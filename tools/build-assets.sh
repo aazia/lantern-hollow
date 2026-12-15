@@ -7,6 +7,10 @@ blender -b -P tools/blender/mushroom.py -- assets/src/textures assets/src/models
 blender -b -P tools/blender/groundcover.py -- assets/src/models | grep EXPORTED
 blender -b -P tools/blender/reef.py -- assets/src/models | grep EXPORTED
 # creature designs (contact sheet stage: not used by the game yet)
+.venv/bin/python tools/paint/creature_tex.py assets/src/textures/creatures
+for c in tools/blender/creatures/*.py; do
+  blender -b -P "$c" -- assets/src/models/creatures assets/src/textures/creatures | grep EXPORTED
+done
 blender -b -P tools/blender/creatures.py -- assets/src/models | grep EXPORTED
 # kits are already low-poly: compress, don't simplify or merge (the game looks meshes up by name)
 for k in groundcover reef; do
