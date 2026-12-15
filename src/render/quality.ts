@@ -11,7 +11,7 @@ export function setQuality(q: 'high' | 'low', save = true): void {
   if (save)
     try {
       localStorage.setItem('lh_quality', q);
-    } catch (e) {}
+    } catch {}
   G.PR = G.Q === 'high' ? Math.min(devicePixelRatio || 1, 1.5) : 1;
   rtMain.samples = G.Q === 'high' ? 4 : 0;
   rtMain.dispose();

@@ -15,13 +15,20 @@ interface Graph {
 function graph(): Graph | null {
   return actx && master && uwOut && nbuf ? { ctx: actx, master, uwOut, nbuf } : null;
 }
-let actx: AudioContext | null, master: GainNode | null, uwOut: GainNode | null, filt: BiquadFilterNode | null, waterG: GainNode | null, humG: GainNode | null, nbuf: AudioBuffer | null, soundOn: boolean, outN: () => GainNode | null;
+let actx: AudioContext | null,
+  master: GainNode | null,
+  uwOut: GainNode | null,
+  filt: BiquadFilterNode | null,
+  waterG: GainNode | null,
+  humG: GainNode | null,
+  nbuf: AudioBuffer | null,
+  soundOn: boolean;
 function initAudio(): void {
   if (actx) return;
   let ctx: AudioContext;
   try {
     ctx = new (window.AudioContext || window.webkitAudioContext)();
-  } catch (e) {
+  } catch {
     return;
   }
   actx = ctx;
@@ -290,7 +297,6 @@ export function initAudio1(): void {
   humG = null;
   nbuf = null;
   soundOn = false;
-  outN = () => (G.mode === 'uw' ? uwOut : master);
   snd.onclick = () => toggleSound();
 }
 export { actx, master, waterG, humG, soundOn };

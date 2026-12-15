@@ -35,7 +35,14 @@ export interface Stall {
   goods: string | undefined;
   vendor?: Fae;
 }
-let wood: THREE.MeshLambertMaterial, wood2: THREE.MeshLambertMaterial, goods: string[], stalls: Stall[], fireC: THREE.Color, fireP: THREE.Vector3, orbC: THREE.Color, orb: THREE.Mesh<THREE.SphereGeometry, THREE.ShaderMaterial>;
+let wood: THREE.MeshLambertMaterial,
+  wood2: THREE.MeshLambertMaterial,
+  goods: string[],
+  stalls: Stall[],
+  fireC: THREE.Color,
+  fireP: THREE.Vector3,
+  orbC: THREE.Color,
+  orb: THREE.Mesh<THREE.SphereGeometry, THREE.ShaderMaterial>;
 export function initGlade1(): void {
   // fairy glade: market stalls, bonfire, communing orb
   wood = lam('#5a4030');
@@ -51,12 +58,14 @@ export function initGlade1(): void {
     g.position.set(x, y, z);
     g.rotation.y = Math.PI / 2;
     scene.add(g);
-    ([
-      [-0.8, -0.55],
-      [0.8, -0.55],
-      [-0.8, 0.55],
-      [0.8, 0.55],
-    ] as const).forEach(([px, pz]) => g.add(mesh(cyl, wood, [px, 0.85, pz], [0.035, 1.7, 0.035])));
+    (
+      [
+        [-0.8, -0.55],
+        [0.8, -0.55],
+        [-0.8, 0.55],
+        [0.8, 0.55],
+      ] as const
+    ).forEach(([px, pz]) => g.add(mesh(cyl, wood, [px, 0.85, pz], [0.035, 1.7, 0.035])));
     const cap = new T.Mesh(
       new T.SphereGeometry(1, 28, 8, 0, 6.29, 0, Math.PI / 2),
       si ? amanitaMat : pick(capMats),

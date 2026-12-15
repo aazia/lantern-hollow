@@ -13,7 +13,10 @@ export interface House {
   z: number;
   door: THREE.Vector3;
 }
-let houses: House[], chimneys: (THREE.Vector3 | THREE.Mesh)[], HOUSE: [number, number, 'shroom' | 'stump'][], brewC: THREE.Color;
+let houses: House[],
+  chimneys: (THREE.Vector3 | THREE.Mesh)[],
+  HOUSE: [number, number, 'shroom' | 'stump'][],
+  brewC: THREE.Color;
 export function initVillage1(): void {
   // goblin village: little houses on the right bank
   houses = [];

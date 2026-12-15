@@ -6,7 +6,24 @@ import { glowPts, inst, plantMat, tints, type InstItem } from '../render/materia
 import { orbMat } from '../render/textures.ts';
 import { KIT } from './models.ts';
 import { shroomTops } from './mushrooms.ts';
-import { C, DANCE, H, R, SX, SZ, T, V, WY, at, bankPt, inClear, pal, pick, rand, type RGB } from './terrain.ts';
+import {
+  C,
+  DANCE,
+  H,
+  R,
+  SX,
+  SZ,
+  T,
+  V,
+  WY,
+  at,
+  bankPt,
+  inClear,
+  pal,
+  pick,
+  rand,
+  type RGB,
+} from './terrain.ts';
 
 /** A little mushroom's cap: always has a height scale and a colour. */
 type Cap = InstItem & { sy: number; c: THREE.Color };
@@ -98,7 +115,15 @@ export function initFlowers1(): void {
   {
     const st: InstItem[] = [],
       caps: [Cap[], Cap[], Cap[]] = [[], [], []];
-    const addSmall = (x: number, z: number, h: number, r: number, col: RGB, glow: boolean, ty: number): void => {
+    const addSmall = (
+      x: number,
+      z: number,
+      h: number,
+      r: number,
+      col: RGB,
+      glow: boolean,
+      ty: number,
+    ): void => {
       const y = H(x, z);
       if (y < WY) return;
       const tilt = rand(-0.2, 0.2);
@@ -140,15 +165,7 @@ export function initFlowers1(): void {
       const a = (i / 26) * 6.283,
         x = DANCE[0] + Math.cos(a) * 3.4,
         z = DANCE[1] + Math.sin(a) * 3.4;
-      addSmall(
-        x,
-        z,
-        rand(0.35, 0.7),
-        rand(0.25, 0.4),
-        times(pal(i / 26), 2.2),
-        true,
-        i % 3,
-      );
+      addSmall(x, z, rand(0.35, 0.7), rand(0.25, 0.4), times(pal(i / 26), 2.2), true, i % 3);
     }
     if (KIT) {
       inst(

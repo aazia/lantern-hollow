@@ -59,10 +59,16 @@ export function ctex(
   if (rep) t.wrapS = t.wrapT = T.RepeatWrapping;
   return t;
 }
-export function merge(gs: THREE.BufferGeometry[], names = ['position', 'normal', 'color']): THREE.BufferGeometry {
+export function merge(
+  gs: THREE.BufferGeometry[],
+  names = ['position', 'normal', 'color'],
+): THREE.BufferGeometry {
   gs = gs.map((g) => (g.index ? g.toNonIndexed() : g));
   const out = new T.BufferGeometry();
-  const attr = (g: THREE.BufferGeometry, n: string): THREE.BufferAttribute | THREE.InterleavedBufferAttribute => {
+  const attr = (
+    g: THREE.BufferGeometry,
+    n: string,
+  ): THREE.BufferAttribute | THREE.InterleavedBufferAttribute => {
     const a = g.getAttribute(n);
     if (!a) throw new Error(`merge: missing attribute ${n}`);
     return a;
@@ -251,13 +257,4 @@ export function initMaterials1(): void {
   glowPts = [];
   anchors = [];
 }
-export {
-  dummy,
-  thinable,
-  sph,
-  cone,
-  cyl,
-  colliders,
-  glowPts,
-  anchors,
-};
+export { dummy, thinable, sph, cone, cyl, colliders, glowPts, anchors };

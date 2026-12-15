@@ -61,7 +61,7 @@ export function surface() {
 export function swim(dt: number, t: number): void {
   const fast = keys.ShiftLeft || keys.ShiftRight,
     sp = fast ? 5.5 : 2.4;
-  let mz = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0) - jv.y,
+  const mz = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0) - jv.y,
     mx = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0) + jv.x,
     my = (keys.Space ? 1 : 0) - (keys.KeyC || keys.ControlLeft ? 1 : 0);
   const cp = Math.cos(G.pitch),

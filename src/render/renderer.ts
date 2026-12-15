@@ -6,7 +6,21 @@ import { G } from '../state.ts';
 
 /** A blur level's two render targets (horizontal pass into [1], vertical back into [0]). */
 type RtPair = [THREE.WebGLRenderTarget, THREE.WebGLRenderTarget];
-let renderer: THREE.WebGLRenderer, LI: number, canvas: HTMLCanvasElement, gl2: boolean, ro: { type: 1016 | 1009; format: 1023; minFilter: 1006; magFilter: 1006; }, rtMain: THREE.WebGLRenderTarget, rtRay: THREE.WebGLRenderTarget, rtRefl: THREE.WebGLRenderTarget, blurs: [RtPair, RtPair, RtPair], MOONDIR: THREE.Vector3, scene: THREE.Scene, FOG: THREE.Color, camera: THREE.PerspectiveCamera, uT: { value: number; }, uS: { value: number; };
+let renderer: THREE.WebGLRenderer,
+  LI: number,
+  canvas: HTMLCanvasElement,
+  gl2: boolean,
+  ro: { type: 1016 | 1009; format: 1023; minFilter: 1006; magFilter: 1006 },
+  rtMain: THREE.WebGLRenderTarget,
+  rtRay: THREE.WebGLRenderTarget,
+  rtRefl: THREE.WebGLRenderTarget,
+  blurs: [RtPair, RtPair, RtPair],
+  MOONDIR: THREE.Vector3,
+  scene: THREE.Scene,
+  FOG: THREE.Color,
+  camera: THREE.PerspectiveCamera,
+  uT: { value: number },
+  uS: { value: number };
 export function initRenderer1(): void {
   // renderer and targets
   renderer = new T.WebGLRenderer({
@@ -24,7 +38,7 @@ export function initRenderer1(): void {
   let q = new URLSearchParams(location.search).get('q');
   try {
     q = q || localStorage.getItem('lh_quality');
-  } catch (e) {}
+  } catch {}
   G.Q =
     q === 'high' || q === 'low'
       ? q

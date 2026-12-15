@@ -4,7 +4,22 @@ import { colliders } from '../render/materials.ts';
 import { H, WY, ZMAX, clamp, rw, rx } from '../world/terrain.ts';
 import { G } from '../state.ts';
 
-let EYE: number, CROUCH: number, P: { x: number; z: number; y: number; vx: number; vz: number; vy: number; ground: boolean; bob: number; eye: number; }, U: { x: number; y: number; z: number; vx: number; vy: number; vz: number; }, inWater: () => boolean, keys: Record<string, boolean>;
+let EYE: number,
+  CROUCH: number,
+  P: {
+    x: number;
+    z: number;
+    y: number;
+    vx: number;
+    vz: number;
+    vy: number;
+    ground: boolean;
+    bob: number;
+    eye: number;
+  },
+  U: { x: number; y: number; z: number; vx: number; vy: number; vz: number },
+  inWater: () => boolean,
+  keys: Record<string, boolean>;
 /** Push o out of every collider (r: its radius) and keep it inside the world. */
 export function collide(o: { x: number; z: number }, r: number): void {
   for (const c of colliders) {

@@ -113,10 +113,12 @@ function fae(x: number, z: number, role: FaeRole, ext: FaeExtra = {}): Fae {
   wg.translate(0.25, 0.15, 0);
   const wings: [THREE.Group, number][] = [];
   [-1, 1].forEach((s) =>
-    ([
-      [1, 0.35],
-      [0.65, -0.6],
-    ] as const).forEach(([k, tilt]) => {
+    (
+      [
+        [1, 0.35],
+        [0.65, -0.6],
+      ] as const
+    ).forEach(([k, tilt]) => {
       const p = new T.Group();
       p.position.set(0, 0.72, -0.06);
       const w = new T.Mesh(wg, wm);

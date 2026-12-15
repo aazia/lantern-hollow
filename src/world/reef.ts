@@ -120,7 +120,9 @@ export function buildUW(): ReefWorld {
       reefs.push([Math.cos(a) * r, Math.sin(a) * r]);
     }
   }
-  G.REEFM = REEF ? reefs.map(([x, z], i): ReefMound => [x, z, rand(9, 14), i < 4 ? rand(2, 3) : rand(2.5, 4.5)]) : [];
+  G.REEFM = REEF
+    ? reefs.map(([x, z], i): ReefMound => [x, z, rand(9, 14), i < 4 ? rand(2, 3) : rand(2.5, 4.5)])
+    : [];
   // sea floor
   {
     const fg = new T.PlaneGeometry(260, 260, 170, 170);
@@ -203,14 +205,14 @@ export function buildUW(): ReefWorld {
     clams: THREE.Vector3[] = [];
   const palet = (
     [
-    ['#ff5a8a', '#ffd0e0'],
-    ['#ff8a2a', '#ffe080'],
-    ['#9a4aff', '#e8b8ff'],
-    ['#2ad0c0', '#c0fff0'],
-    ['#ffd23a', '#fff4b0'],
-    ['#ff3a5a', '#ffb0c0'],
-    ['#4a8aff', '#c0e0ff'],
-  ] as const
+      ['#ff5a8a', '#ffd0e0'],
+      ['#ff8a2a', '#ffe080'],
+      ['#9a4aff', '#e8b8ff'],
+      ['#2ad0c0', '#c0fff0'],
+      ['#ffd23a', '#fff4b0'],
+      ['#ff3a5a', '#ffb0c0'],
+      ['#4a8aff', '#c0e0ff'],
+    ] as const
   ).map(([a, b]): [THREE.Color, THREE.Color] => [C(a), C(b)]);
   function branch(x: number, z: number, s: number): void {
     const pc = pick(palet),
@@ -319,7 +321,15 @@ export function buildUW(): ReefWorld {
           z = cz + Math.sin(a) * r;
         return [x, uwH(x, z), z];
       };
-      const put = (n: string, cnt: number, s0: number, s1: number, f: number, tint: boolean, sink = 0.1): void => {
+      const put = (
+        n: string,
+        cnt: number,
+        s0: number,
+        s1: number,
+        f: number,
+        tint: boolean,
+        sink = 0.1,
+      ): void => {
         for (let i = 0; i < cnt; i++) {
           const [x, y, z] = P(f),
             sc = rand(s0, s1);
@@ -805,7 +815,7 @@ export function buildUW(): ReefWorld {
     );
     fin.setAttribute('normal', new T.Float32BufferAttribute([1, 0, 0, 1, 0, 0, 1, 0, 0], 3));
     const cf = (x: number, y: number, z: number, ny: number): THREE.Color => {
-      let v = 0.75 + 0.35 * ny;
+      const v = 0.75 + 0.35 * ny;
       if (st && (Math.abs(z - 0.12) < 0.035 || Math.abs(z + 0.1) < 0.03)) return tc.setRGB(1.6, 1.6, 1.6);
       if (Math.abs(x) > 0.04 && z > 0.17 && Math.abs(y - 0.03) < 0.03) return tc.setRGB(0.05, 0.05, 0.05);
       return tc.setRGB(v, v, v);
@@ -823,7 +833,7 @@ export function buildUW(): ReefWorld {
     ['angelfish', '#a060ff', 1, 30, 1.2],
     ['sergeant majors', '#e0f060', 1, 45, 0.8],
   ];
-  sdef.forEach(([name, col, st, n, sc], si) => {
+  sdef.forEach(([name, col, st, n, sc]) => {
     const cnt = name === 'clownfish' ? clowns.length * 3 : n;
     if (!cnt) return;
     const m = new T.InstancedMesh(fgeo[st], fishMat, cnt);
@@ -876,7 +886,7 @@ export function buildUW(): ReefWorld {
     }
     mg.computeVertexNormals();
   }
-  colorize(mg, (x, y, z) => {
+  colorize(mg, (x) => {
     const ax = Math.abs(x) * 2;
     const k = sstep(0.75, 1, ax);
     return tc.setRGB(0.08 + k * 0.2, 0.12 + k * 0.9, 0.2 + k * 1.1);
@@ -951,7 +961,6 @@ export function buildUW(): ReefWorld {
       const c = V(Math.sin(a) * s.A, s.h + Math.sin(a * 2.3) * 2.5, Math.sin(a * 1.7) * s.B);
       s.vel.subVectors(c, s.cen).divideScalar(Math.max(dt, 1e-3));
       s.cen.copy(c);
-      const sp = s.vel.length() || 1;
       s.fish.forEach((f, i) => {
         let base: THREE.Vector3;
         if (f.home) {

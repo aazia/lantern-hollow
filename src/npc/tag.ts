@@ -34,8 +34,7 @@ export function updTag(dt: number): void {
   if (G.mode === 'uw') {
     if (!G.UW) throw new Error('underwater before the reef world was built');
     G.UW.tags(look);
-  }
-  else {
+  } else {
     goblins.forEach((b) => look(b.g.position.clone().add(V(0, 0.6, 0)), ['Goblin · ' + b.name, b.doing]));
     fairies.forEach((f) =>
       look(f.g.position.clone(), [
@@ -79,13 +78,13 @@ export function updTag(dt: number): void {
           'Goblin house',
           at(
             [
-            "Mossbottom's place",
-            'the stew house',
-            'a crooked little home',
-            'the spore store',
-            "Old Burl's cottage",
-            'a house with a leaky roof',
-          ],
+              "Mossbottom's place",
+              'the stew house',
+              'a crooked little home',
+              'the spore store',
+              "Old Burl's cottage",
+              'a house with a leaky roof',
+            ],
             i,
           ),
         ],

@@ -181,7 +181,12 @@ export function initFairies1(): void {
   ];
   fairies = [];
   for (let i = 0; i < 18; i++) {
-    let h = i < 6 ? at(shroomTops, i % 3).p.clone().add(V(rand(-4, 4), -rand(1.5, 4), rand(-4, 4))) : fairyHome();
+    const h =
+      i < 6
+        ? at(shroomTops, i % 3)
+            .p.clone()
+            .add(V(rand(-4, 4), -rand(1.5, 4), rand(-4, 4)))
+        : fairyHome();
     h.y = Math.max(h.y, H(h.x, h.z) + 1, WY + 1);
     fairy(h);
   }

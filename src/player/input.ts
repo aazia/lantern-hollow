@@ -16,7 +16,7 @@ export function tryLock(): void {
   try {
     const p = canvas.requestPointerLock();
     if (p && p.catch) p.catch(() => {});
-  } catch (e) {}
+  } catch {}
 }
 export function initInput1(): void {
   addEventListener('keydown', (e) => {

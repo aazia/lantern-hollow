@@ -42,7 +42,7 @@ function tree(x: number, z: number, s: number): void {
   for (let i = 0; i < p.count; i++) {
     const yy = p.getY(i),
       t = yy / h;
-    let X = p.getX(i),
+    const X = p.getX(i),
       Z = p.getZ(i);
     const k =
       1 + 0.2 * Math.sin(Math.atan2(Z, X) * 5 + yy * 0.22 + ph) + 0.15 * vn(X * 0.7 + ph, yy * 0.3 + Z * 0.7);

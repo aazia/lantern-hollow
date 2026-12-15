@@ -71,7 +71,12 @@ window.THREE = THREE_;
 // colours in this file are converted by hand (C() = sRGB hex to linear); keep the engine from converting twice
 THREE_.ColorManagement.enabled = false;
 
-let vc: THREE_.PerspectiveCamera, clip: THREE_.Plane, fw: THREE_.Vector3, up: THREE_.Vector3, bias: THREE_.Matrix4, last: number;
+let vc: THREE_.PerspectiveCamera,
+  clip: THREE_.Plane,
+  fw: THREE_.Vector3,
+  up: THREE_.Vector3,
+  bias: THREE_.Matrix4,
+  last: number;
 function step(dt: number): void {
   uT.value += dt;
   const t = uT.value;

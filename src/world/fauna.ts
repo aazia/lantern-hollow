@@ -220,7 +220,7 @@ export function updSmall(dt: number, t: number): void {
       o.y += Math.cos(t * 7) * 0.003;
       if (d.hold <= 0) {
         d.from.copy(o);
-        let z = clamp(o.z + rand(-6, 6), -ZMAX + 5, ZMAX - 5);
+        const z = clamp(o.z + rand(-6, 6), -ZMAX + 5, ZMAX - 5);
         d.to.set(rx(z) + rand(-0.8, 0.8) * rw(z), WY + rand(0.4, 2.4), z);
         d.t = 0;
         d.hold = rand(0.6, 2.6);
@@ -278,17 +278,17 @@ export function initFauna1(): void {
       to: V(),
       name: at(
         [
-        'Glub',
-        'Pondweed',
-        'Sir Ribbit',
-        'Blink',
-        'Pepper',
-        'Mallow',
-        'Croaksworth',
-        'Dot',
-        'Bloop',
-        'Lily',
-      ],
+          'Glub',
+          'Pondweed',
+          'Sir Ribbit',
+          'Blink',
+          'Pepper',
+          'Mallow',
+          'Croaksworth',
+          'Dot',
+          'Bloop',
+          'Lily',
+        ],
         i,
       ),
     });
@@ -316,11 +316,7 @@ export function initFauna1(): void {
         g.add(p);
         return [p, s];
       });
-      const home = (
-        i < 10 && lanternSpots.length
-          ? pick(lanternSpots)
-          : spotNearGlade()
-      ).clone();
+      const home = (i < 10 && lanternSpots.length ? pick(lanternSpots) : spotNearGlade()).clone();
       home.y += rand(0.5, 2);
       g.scale.setScalar(rand(1.4, 2));
       toLayer(g, 1);
@@ -392,12 +388,14 @@ export function initFauna1(): void {
     wg.translate(0.18, 0, 0);
     wg.rotateX(-Math.PI / 2);
     const wings: Wing[] = [];
-    ([
-      [-1, 0.05],
-      [1, 0.05],
-      [-1, -0.04],
-      [1, -0.04],
-    ] as const).forEach(([s, zz]) => {
+    (
+      [
+        [-1, 0.05],
+        [1, 0.05],
+        [-1, -0.04],
+        [1, -0.04],
+      ] as const
+    ).forEach(([s, zz]) => {
       const p = new T.Group();
       p.position.set(0, 0.02, zz);
       const w = new T.Mesh(wg, wm);

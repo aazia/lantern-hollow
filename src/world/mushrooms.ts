@@ -35,7 +35,11 @@ let stemMat: THREE.MeshLambertMaterial,
   cStemLt: THREE.Color,
   cStemTop: THREE.Color,
   stc: THREE.Color;
-function capStd(c: THREE.ColorRepresentation, e: THREE.ColorRepresentation, ei = 0.7): THREE.MeshStandardMaterial {
+function capStd(
+  c: THREE.ColorRepresentation,
+  e: THREE.ColorRepresentation,
+  ei = 0.7,
+): THREE.MeshStandardMaterial {
   return psy(
     new T.MeshStandardMaterial({
       color: C(c),
@@ -149,10 +153,11 @@ function bigShroom(x: number, z: number, s: number, type: ShroomType = 'dome'): 
     colliders.push([x, z, s * 0.12]);
     return;
   }
+  // (same order as before: the random stream is called sh, sr, bend, R0, Hc)
   let sh = s * rand(0.8, 1),
-    sr = s * 0.055 * rand(0.8, 1.2),
-    bend = s * rand(-0.14, 0.14),
-    R0 = s * rand(0.36, 0.48),
+    sr = s * 0.055 * rand(0.8, 1.2);
+  const bend = s * rand(-0.14, 0.14);
+  let R0 = s * rand(0.36, 0.48),
     Hc = R0 * rand(0.42, 0.6);
   let prof: Profile = (t) => 1 + 1.5 * Math.pow(1 - t, 4) - 0.15 * t + 0.05 * Math.sin(t * 20),
     c1 = cStemLt,
@@ -324,29 +329,31 @@ export function initMushrooms1(): void {
   cStemLt = C('#ddd2ea');
   cStemTop = C('#ffcfa8');
   stc = new T.Color();
-  ([
-    [100, 16, 30, 'dome'],
-    [83, -10, 19, 'amanita'],
-    [86, 13, 16, 'funnel'],
-    [70, -22, 24, 'parasol'],
-    [58, 15, 26, 'dome'],
-    [44, -12, 15, 'bell'],
-    [30, 19, 28, 'amanita'],
-    [15, -14, 21, 'parasol'],
-    [0, 12, 18, 'dome'],
-    [-15, -18, 30, 'amanita'],
-    [-30, 10, 20, 'bell'],
-    [-45, -11, 24, 'dome'],
-    [-62, 16, 28, 'parasol'],
-    [-78, -15, 19, 'funnel'],
-    [-95, 12, 22, 'amanita'],
-    [-110, -17, 29, 'dome'],
-    [-125, 14, 20, 'bell'],
-    [-140, -12, 22, 'parasol'],
-    [116, 13, 14, 'bell'],
-    [128, 15, 22, 'amanita'],
-    [140, -15, 26, 'dome'],
-  ] satisfies [number, number, number, ShroomType][]).forEach(([z, dx, s, ty]) => {
+  (
+    [
+      [100, 16, 30, 'dome'],
+      [83, -10, 19, 'amanita'],
+      [86, 13, 16, 'funnel'],
+      [70, -22, 24, 'parasol'],
+      [58, 15, 26, 'dome'],
+      [44, -12, 15, 'bell'],
+      [30, 19, 28, 'amanita'],
+      [15, -14, 21, 'parasol'],
+      [0, 12, 18, 'dome'],
+      [-15, -18, 30, 'amanita'],
+      [-30, 10, 20, 'bell'],
+      [-45, -11, 24, 'dome'],
+      [-62, 16, 28, 'parasol'],
+      [-78, -15, 19, 'funnel'],
+      [-95, 12, 22, 'amanita'],
+      [-110, -17, 29, 'dome'],
+      [-125, 14, 20, 'bell'],
+      [-140, -12, 22, 'parasol'],
+      [116, 13, 14, 'bell'],
+      [128, 15, 22, 'amanita'],
+      [140, -15, 26, 'dome'],
+    ] satisfies [number, number, number, ShroomType][]
+  ).forEach(([z, dx, s, ty]) => {
     const w = rw(z) + 4.5;
     bigShroom(rx(z) + Math.sign(dx) * Math.max(Math.abs(dx), w), z, s, ty);
   });

@@ -5,7 +5,13 @@ import { ACC, R, T } from '../world/terrain.ts';
 import { ctex } from './materials.ts';
 import { uT } from './renderer.ts';
 
-let gillTex: THREE.CanvasTexture<HTMLCanvasElement>, vineTex: THREE.CanvasTexture<HTMLCanvasElement>, fernTex: THREE.CanvasTexture<HTMLCanvasElement>, wingTex: THREE.CanvasTexture<HTMLCanvasElement>, mothTex: THREE.CanvasTexture<HTMLCanvasElement>, wingMatF: () => THREE.ShaderMaterial, orbMat: (fd?: number) => THREE.ShaderMaterial;
+let gillTex: THREE.CanvasTexture<HTMLCanvasElement>,
+  vineTex: THREE.CanvasTexture<HTMLCanvasElement>,
+  fernTex: THREE.CanvasTexture<HTMLCanvasElement>,
+  wingTex: THREE.CanvasTexture<HTMLCanvasElement>,
+  mothTex: THREE.CanvasTexture<HTMLCanvasElement>,
+  wingMatF: () => THREE.ShaderMaterial,
+  orbMat: (fd?: number) => THREE.ShaderMaterial;
 export function initTextures1(): void {
   // textures
   gillTex = ctex(
