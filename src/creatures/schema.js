@@ -37,6 +37,14 @@ export const PLANS = {
     sockets: ['wing', 'foot', 'eyeA', 'tail_tip', 'head_top', 'nose', 'back'],
     clips: ['idle', 'hop', 'flap'],
   },
+  swimmer: {
+    morphs: ['long', 'flat', 'round', 'head', 'tail'],
+    coats: [],
+    layers: [],
+    parts: ['fin.tail', 'fin.fluke', 'fin.dorsal', 'fin.anal', 'fin.paddle', 'veil.lobes', 'gills.crown', 'whiskers', 'spots.glow', 'filaments', 'eye.round', 'eye.glow', 'cap.glow', 'feeler.whip'],
+    sockets: ['fin', 'finB', 'eyeA', 'flank', 'tail_tip', 'dorsal', 'anal', 'head_top', 'nose', 'back'],
+    clips: ['swim', 'idle'],
+  },
 };
 
 export const LIMITS = {

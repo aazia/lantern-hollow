@@ -63,8 +63,8 @@ def lattice_bind(sk, points):
         cand = []
         for ei, (a, b) in enumerate(E):
             t, q = _closest_on_edge(p, sk.pos[a], sk.pos[b])
-            r = (1 - t) * sum(sk.rad[a]) / 2 + t * sum(sk.rad[b]) / 2
-            cand.append(((p - q).length, ei, t, p - q, max(r, 1e-4)))
+            r = (max((1 - t) * sk.rad[a][0] + t * sk.rad[b][0], 1e-4), max((1 - t) * sk.rad[a][1] + t * sk.rad[b][1], 1e-4))
+            cand.append(((p - q).length, ei, t, p - q, r))
         cand.sort(key=lambda c: c[0])
         two = cand[:2]
         ws = [1 / (c[0] + 1e-3) ** 4 for c in two]; tot = sum(ws)
@@ -80,8 +80,9 @@ def lattice_apply(sk_target, binding):
         for ei, t, off, r, w in b:
             a, c = E[ei]
             q = sk_target.pos[a].lerp(sk_target.pos[c], t)
-            r2 = (1 - t) * sum(sk_target.rad[a]) / 2 + t * sum(sk_target.rad[c]) / 2
-            p += (q + off * (r2 / r)) * w
+            r2 = ((1 - t) * sk_target.rad[a][0] + t * sk_target.rad[c][0], (1 - t) * sk_target.rad[a][1] + t * sk_target.rad[c][1])
+            kx, kz = r2[0] / r[0], r2[1] / r[1]  # width scales x, height scales z (y with their mean)
+            p += (q + V(off.x * kx, off.y * (kx + kz) / 2, off.z * kz)) * w
         res.append(p)
     return res
 
@@ -366,3 +367,41 @@ def frond_part(tex, name='part:frond.leaf', length=.5, width=.2, tip_glow=True, 
         g = ck.tube('tip', [tip, tip + d * .02], [.022, .016], seg=10); paint(g, lambda c, n: (1, 1, 1)); g.data.materials.append(slot_material('glow'))
         out.append(join([g], name + ':glow'))
     return out
+
+
+def balls_from_skeleton(sk, names, per_edge=3):
+    """Metaballs along a chain of skeleton nodes (radius = mean of rx, ry; squashed to rx/ry):
+    a smooth fish or slug body that the lattice can morph."""
+    out = []
+    for a, b in zip(names, names[1:]):
+        for k in range(per_edge):
+            t = k / per_edge
+            p = sk[a].lerp(sk[b], t)
+            rx = (1 - t) * sk.rad[sk.idx[a]][0] + t * sk.rad[sk.idx[b]][0]
+            rz = (1 - t) * sk.rad[sk.idx[a]][1] + t * sk.rad[sk.idx[b]][1]
+            r = (rx + rz) / 2
+            out.append((tuple(p), r, (rx / r, 1, rz / r)))
+    last = names[-1]; rx, rz = sk.rad[sk.idx[last]]; r = (rx + rz) / 2
+    out.append((tuple(sk[last]), r, (rx / r, 1, rz / r)))
+    return out
+
+
+def fin_sheet(name, outline, plane, slot, root=(0, 0), tex=None, light=(.55, 1.0)):
+    """A flat fin from a 2D outline. plane 'yz': x = 0, y = u, z = v (upright fins);
+    'xy': x = u, y = v, z = 0 (flat fins, flukes). Value painted darker at the root."""
+    import bmesh as _bm
+    from kit import link
+    me = bpy.data.meshes.new(name); bm = _bm.new(); cl = bm.verts.layers.float_color.new('col')
+    to3 = (lambda u, v: (0, u, v)) if plane == 'yz' else (lambda u, v: (u, v, 0))
+    far = max(math.hypot(u - root[0], v - root[1]) for u, v in outline) or 1
+    vs = []
+    for u, v in outline:
+        vt = bm.verts.new(to3(u, v)); k = light[0] + (light[1] - light[0]) * math.hypot(u - root[0], v - root[1]) / far
+        vt[cl] = (k, k, k, 1); vs.append(vt)
+    bm.faces.new(vs)
+    _bm.ops.triangulate(bm, faces=bm.faces[:])
+    _bm.ops.subdivide_edges(bm, edges=bm.edges[:], cuts=1, use_grid_fill=True)
+    bm.to_mesh(me); bm.free()
+    ob = link(me, name)
+    me.materials.append(slot_material(slot, tex, alpha=bool(tex)))
+    return ob

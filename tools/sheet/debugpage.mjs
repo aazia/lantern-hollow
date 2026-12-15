@@ -1,4 +1,4 @@
-// Open a page and print its console/page errors: node tools/sheet/debugpage.mjs "<path?query>"
+// Open a page and print its console/page errors: node tools/sheet/debugpage.mjs "<path?query>" [waitMs] [js expression to print]
 import { chromium } from '@playwright/test';
 import { serve } from '../server.mjs';
 const srv = await serve();
@@ -10,4 +10,5 @@ p.on('requestfailed', r => console.log('REQFAIL', r.url()));
 await p.goto(`${srv.url}/${process.argv[2]}`);
 await p.waitForTimeout(+(process.argv[3] || 8000));
 console.log('ready', await p.evaluate(() => window.__ready));
+if (process.argv[4]) console.log(await p.evaluate(process.argv[4]));
 await b.close(); srv.close();

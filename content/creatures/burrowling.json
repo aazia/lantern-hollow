@@ -1,0 +1,79 @@
+{
+  "id": "burrowling",
+  "name": "Burrowling",
+  "plan": "swimmer",
+  "size": 0.45,
+  "morphs": {
+    "long": -0.2,
+    "flat": 0,
+    "round": 1,
+    "head": 0.2,
+    "tail": -0.3
+  },
+  "palette": {
+    "back": "#b88ae0",
+    "belly": "#f0c8d8",
+    "pattern": "#ffe8c0",
+    "accent": "#ffc850",
+    "glow": "#ffe08a",
+    "eye": "#ffffff"
+  },
+  "pattern": {
+    "type": "bands",
+    "scale": 4,
+    "contrast": 0.4
+  },
+  "parts": [
+    {
+      "type": "gills.crown",
+      "socket": "head_top",
+      "scale": 1,
+      "mirror": false
+    },
+    {
+      "type": "fin.paddle",
+      "socket": "fin",
+      "scale": 0.6,
+      "colour": "#d8b8f0"
+    },
+    {
+      "type": "fin.tail",
+      "socket": "tail_tip",
+      "scale": 0.6,
+      "mirror": false,
+      "colour": "#d8b8f0"
+    },
+    {
+      "type": "eye.round",
+      "socket": "eyeA",
+      "scale": 1.0
+    }
+  ],
+  "coats": [],
+  "layers": [],
+  "glow": {
+    "strength": 0.6
+  },
+  "anim": {
+    "speed": 1,
+    "default": "idle"
+  },
+  "ecology": {
+    "role": "symbiont",
+    "biome": "reef anemones",
+    "diet": [
+      "plant:algae"
+    ],
+    "danger": 0,
+    "drops": [],
+    "liveUses": [
+      "keeps the anemones clean"
+    ]
+  },
+  "population": {
+    "start": 16,
+    "growth": 0.05,
+    "cap": 30,
+    "minViable": 4
+  }
+}

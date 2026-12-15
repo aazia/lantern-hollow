@@ -1,0 +1,87 @@
+{
+  "id": "petalfish",
+  "name": "Petalfish",
+  "plan": "swimmer",
+  "size": 0.5,
+  "morphs": {
+    "long": -0.3,
+    "flat": 1,
+    "round": 0.2,
+    "head": 0,
+    "tail": 0
+  },
+  "palette": {
+    "back": "#8a7aa8",
+    "belly": "#ffffff",
+    "pattern": "#5a4a78",
+    "accent": "#d8ccf0",
+    "glow": "#fff0c0",
+    "eye": "#ffffff"
+  },
+  "pattern": {
+    "type": "none",
+    "scale": 3,
+    "contrast": 0.3
+  },
+  "parts": [
+    {
+      "type": "fin.dorsal",
+      "socket": "dorsal",
+      "scale": 1,
+      "mirror": false
+    },
+    {
+      "type": "fin.anal",
+      "socket": "anal",
+      "scale": 1,
+      "mirror": false
+    },
+    {
+      "type": "fin.tail",
+      "socket": "tail_tip",
+      "scale": 1,
+      "mirror": false
+    },
+    {
+      "type": "fin.paddle",
+      "socket": "fin",
+      "scale": 0.5
+    },
+    {
+      "type": "eye.round",
+      "socket": "eyeA",
+      "scale": 0.55
+    }
+  ],
+  "coats": [],
+  "layers": [],
+  "glow": {
+    "strength": 0.4
+  },
+  "anim": {
+    "speed": 1.1,
+    "default": "swim"
+  },
+  "ecology": {
+    "role": "grazer",
+    "biome": "reef",
+    "diet": [
+      "plant:seagrass",
+      "plant:kelp",
+      "plant:algae"
+    ],
+    "danger": 0,
+    "drops": [
+      "meat"
+    ],
+    "liveUses": [
+      "schools move like a blown flower; tinted per school"
+    ]
+  },
+  "population": {
+    "start": 60,
+    "growth": 0.1,
+    "cap": 160,
+    "minViable": 12
+  }
+}

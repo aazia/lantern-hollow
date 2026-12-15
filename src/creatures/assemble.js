@@ -159,7 +159,16 @@ export async function buildCreature(genomeIn, loader, opts = {}) {
   const { info } = kit;
   // clone the armature and the skinned meshes we need (body + chosen layers)
   const root = cloneSkinned(kit.armature);  // the armature node holds the bones and the skinned meshes
-  const keep = new Set(['body', ...g.coats.map((c) => san('coat:' + c.type)), ...g.layers.map((l) => san('layer:' + l.type))]);
+  // a bone and the body mesh can share a name ('body'); the loader then calls the bone 'body_1'.
+  // Give the mesh its own name and the bones their kit names back (clip tracks are remapped below).
+  const renamed = {};
+  root.traverse((o) => { if (o.isSkinnedMesh && o.name === 'body') o.name = 'bodyskin'; });
+  const boneNames = new Set(); root.traverse((o) => { if (o.isBone) boneNames.add(o.name); });
+  root.traverse((o) => {
+    const m = o.isBone && /^(.*)_(\d+)$/.exec(o.name);
+    if (m && !boneNames.has(m[1]) && (info.bones[info.morphs[0]]?.[m[1]] || Object.values(info.sockets).some((s) => s.bone === m[1]) || m[1] === 'body')) { renamed[o.name] = m[1]; o.name = m[1]; }
+  });
+  const keep = new Set(['bodyskin', ...g.coats.map((c) => san('coat:' + c.type)), ...g.layers.map((l) => san('layer:' + l.type))]);
   const drop = [];
   root.traverse((o) => { if ((o.isMesh || o.isGroup) && o.parent === root && o.name && !keep.has(o.name) && !o.isBone && o.type !== 'Bone') drop.push(o); });
   drop.forEach((o) => o.removeFromParent());
@@ -193,7 +202,7 @@ export async function buildCreature(genomeIn, loader, opts = {}) {
   root.traverse((o) => {
     if (!o.isMesh) return;
     const top = o.parent === root ? o : o.parent;
-    if (top.name === 'body' || o.name === 'body') o.material = bodyMaterial(o.material, g);
+    if (top.name === 'bodyskin' || o.name === 'bodyskin') o.material = bodyMaterial(o.material, g);
     else {
       const coat = g.coats.find((c) => san('coat:' + c.type) === top.name);
       const layer = g.layers.find((l) => san('layer:' + l.type) === top.name);
@@ -239,6 +248,7 @@ export async function buildCreature(genomeIn, loader, opts = {}) {
   const mixer = new THREE.AnimationMixer(root), clips = {};
   for (const c of kit.gltf.animations) {
     const cc = c.clone();
+    for (const tr of cc.tracks) { const [n0, ...rest] = tr.name.split('.'); if (renamed[n0]) tr.name = [renamed[n0], ...rest].join('.'); }
     for (const tr of cc.tracks) {
       const [bn, prop] = tr.name.split('.');
       if (prop !== 'position' || !restLocal[bn]) continue;
