@@ -13,7 +13,7 @@ Items marked **[DEFAULT, Azia to confirm]** are usable defaults until Azia decid
 
 ## 1. Principles
 - **Cosmetic only.** No choice changes stats, speed, reach, hunger, skills or how NPCs score
-  you. Wings and antennae are decoration: no flying, no advantage. [DEFAULT, Azia to confirm]
+  you. Wings and antennae are decoration: no flying, no advantage. (decided by Azia 2026-12-15)
 - **Always readable and always in the look.** Ranges are clamped so every settler keeps the
   chibi proportions (big head, short body), reads clearly at a distance, and sits inside the
   look.png palette. No choice can make a settler tiny, giant, invisible or photoreal.
@@ -42,8 +42,8 @@ The preview always shows the settler at true scale beside a faint outline of a 1
 and, for fun, a goblin (0.85) and Hank (1.3).
 
 ## 3. Kin (species family)
-Four kin, each a starting set of parts and morph ranges on the same biped. All drifters, all
-newcomers. [DEFAULT, Azia to confirm the list]
+Six kin (decided by Azia 2026-12-15), each a starting set of parts and morph ranges on the same biped. All
+drifters, all newcomers.
 
 | Kin | Parts it adds | Morph ranges it opens | Notes |
 |---|---|---|---|
@@ -51,9 +51,8 @@ newcomers. [DEFAULT, Azia to confirm the list]
 | **Fae-touched** | `ear.fae`; optional small `wings.fae` at scale 0.5–0.7 | `slender` up to 0.6 | wings are small and petal-like (never Simone's dragonfly blades, never warden size) |
 | **Goblin-kin** | `ear.goblin` | `nose_length` up to 0.8, `hand_size` up to 0.6 | settler-sized (1.0), not a cave goblin (0.85) |
 | **Moth-kin** | thin `feeler.whip`-style antennae (**new** `antennae.thin`); optional short dusty cape wings (`wings.moth` at scale 0.6) and a small ruff | `eye.almond` scale up to 1.3 | Lune's broad feathered antennae and pack stay hers |
-
-Ogre-kin and bat-kin are not offered: they're Bagel's and Augie's alone. [DEFAULT, Azia to
-confirm]
+| **Ogre-kin** | `ear.ogre`; optional `tusk.small` (scale 0.6–0.8) | `girth`, `belly`, `shoulders`, `hand_size`, `brow` up to 0.8 | settler height (0.92–1.08): broad, not tall; Bagel's 1.7, velvet cap and Hegel face stay his |
+| **Bat-kin** | **new** `ear.bat.small` (shorter than Augie's); optional small `wings.bat` at scale 0.6 | `nose_length` down to -0.6, `stoop` up to 0.3 | wings are decoration (no hanging upside down, no flight); Augie's long red scarf stays his |
 
 ## 4. Body
 | Choice | Parameter | Range | Default |
@@ -69,6 +68,7 @@ confirm]
 
 `head` is not a choice: it stays at the settler default so every player keeps the chibi head.
 `age` is not a choice: every settler arrives as a young adult. [DEFAULT, Azia to confirm]
+Height range 0.92–1.08 (decided by Azia 2026-12-15).
 
 ## 5. Face
 | Choice | Parameter | Options / range |
@@ -88,7 +88,7 @@ Our own face style (npcs.md §5.8): no Animal Crossing dot-and-bean faces or nos
 ## 6. Colours
 Every colour comes from a **curated swatch set** drawn from look.png (about 16 per group), with
 an optional **free picker clamped** to the hollow's saturation and brightness range, so a
-settler never looks washed out or neon. [DEFAULT, Azia to confirm]
+settler never looks washed out or neon. (decided by Azia 2026-12-15)
 
 | Group | Genome keys | Swatches include |
 |---|---|---|
@@ -127,11 +127,12 @@ Cloth colours: the same swatch-plus-clamped-picker rule as §6.
   `keepsake_wrist`). It's the one thing you brought from wherever you drifted from.
 - **Keepsakes grow with play** (the same idea as the cast's, character sheets §8–9): gifts
   from NPCs and friends can be worn on the free keepsake sockets (up to 4), chosen by the
-  player. [DEFAULT, Azia to confirm]
+  player (decided by Azia 2026-12-15).
 - **Reserved, never offered to players:** `wings.dragonfly` and `flowers.scatter` (Simone),
-  `antennae.feather`, `pack.travel` with `ukulele` and `skates` together (Lune), `ear.bat`,
-  `wings.bat`, `scarf.long` in red (Augie), `ear.ogre`, `tusk.small`, `cap.velvet` (Bagel),
-  the bow on the back (Hank), `staff.warden` and warden-size wings.
+  `antennae.feather`, `pack.travel` with `ukulele` and `skates` together (Lune), Augie's
+  full-size `ear.bat` and `scarf.long` in red, Bagel's `cap.velvet` and full-size tusks, the bow
+  on the back (Hank), `staff.warden` and warden-size wings. (Ogre-kin and bat-kin get smaller
+  versions of the ogre and bat parts, §3.)
 
 ## 10. Your tent
 The tent is a world prop (owned by visuals), but its look is chosen here, and it's the first
@@ -189,9 +190,10 @@ The settler is saved as a biped preset, the same shape as the cast's:
 
 ## 13. After a final death: a new person
 After a final death (survival.md §16.6) the player goes through this flow again (accounts.md
-§17). **You become a new person:** the previous life's look is shown greyed out, and the new
-settler must differ from it in at least the kin, or the name and three visible groups (hair,
-skin, clothes) [DEFAULT, Azia to confirm]. NPCs may get a faint déjà vu (§16.6). The new tent
+§17). **You become a new person**, but the look is a **free choice** (decided by Azia 2026-12-15): the
+previous life's settler is offered as a starting point, and the player may keep it exactly,
+change it, or start fresh. The name must be new (unique in the world). NPCs may get a faint
+déjà vu (§16.6). The new tent
 gets a new frog.
 
 ## 14. Accessibility
@@ -203,6 +205,7 @@ gets a new frog.
 
 ## 15. Requests to other areas
 - **Visuals:** the new parts and garments marked **new** above (hair styles, `antennae.thin`,
+  `ear.bat.small`,
   `cardigan`, `jacket`, `skirt`, `shorts`, `ribbon.neck`, `scarf`, `hat.soft`, `headband`,
   the bell keepsake); the tent as a parametric prop with the §10 options; a creation preview
   scene.
@@ -210,11 +213,8 @@ gets a new frog.
   reserved parts, the name uniqueness check, and treating "where you drifted from" as
   untrusted text.
 
-## 16. Open questions [Azia]
-- Cosmetic only, with no gameplay difference between kin (§1)?
-- The four kin (§3), and keeping ogre-kin and bat-kin for the cast?
-- Height range 0.92–1.08 (§4)?
-- Curated swatches plus a clamped free picker (§6), or swatches only?
-- Players wearing gifts as keepsakes (§9)?
-- The tent options (§10)?
-- How different a new life must look (§13)?
+## 16. Decisions (Azia, 2026-12-15) and what's still open
+- Decided: cosmetic only; six kin (adding ogre-kin and bat-kin); height 0.92–1.08; swatches
+  plus a clamped picker; players wear gifts as keepsakes; a new life may look the same as the
+  old one.
+- **[Azia]** The tent options (§10); `age` fixed at young adult (§4).

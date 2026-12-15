@@ -214,6 +214,5 @@ scarf dragging, a quiet "Hold." **Don'ts:** not a vampire (no cape collar, no Dr
 no sinister fangs); no real camera or film gear before it's invented; not modelled on any
 real person.
 
-## 10. Open questions [Azia]
-- Scarf in red (as written), or another colour?
-- Tiny fangs that show when he talks: yes or no?
+## 10. Decisions (Azia, 2026-12-15; closed)
+- Scarf: red. Tiny fangs: yes.

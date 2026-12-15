@@ -11,7 +11,7 @@ legs, a long glowing tail he wags at people he likes, ears like moth wings. Loya
 scared of frogs. Inspired by Azia's own dog, not named after him.
 **Size:** body length **0.8** (the bottom of the hexapod range), standing about **0.45** tall
 at the shoulder next to a settler (1.0): the height of a big dog next to a person.
-**Reads as:** a round, fluffy, six-legged dog shape with two big papery ears and a long tail
+**Reads as:** a round, fluffy, orange, six-legged dog shape with two big papery ears and a long tail
 whose tip glows, always near Lune.
 
 ---
@@ -43,16 +43,16 @@ whose tip glows, always near Lune.
 No shell, no spines, no teeth layer, no claws: nothing on him is sharp.
 
 ## 2. Colour palette
-Lune's colours, softened: he should look like he belongs to her (dusty, warm), with a glow
-that's his own.
+**Orange** (decided by Azia, 2026-12-15): a warm orange dog, close to Lune's burnt-orange coat,
+with a cream belly and a pale green-gold tail glow that's his own.
 
 | Key | Hex | Where |
 |---|---|---|
-| `back` | `#a8a088` | dusty grey-sage fur |
-| `belly` | `#efe2c8` | cream belly, muzzle and paws |
-| `pattern` | `#7a7060` | the faint moth-dust freckles |
-| `accent` | `#d8a878` | ear edges and the inner ear eyespots |
-| `coat` | `#b8b098` | fur tips |
+| `back` | `#d0783a` | warm orange fur |
+| `belly` | `#f4dcc0` | cream belly, muzzle and paws |
+| `pattern` | `#a85a2a` | the faint moth-dust freckles, darker orange |
+| `accent` | `#f0b080` | ear edges and the inner ear eyespots |
+| `coat` | `#e8904a` | fur tips, lighter orange |
 | `glow` | `#d8f0a0` | tail bulb: pale green-gold, warm |
 | `eye` | `#1e1a22` | near black |
 
@@ -94,8 +94,8 @@ his sneaking-up-on-food walk; `lunge` becomes a playful pounce.
   "size": 0.8,
   "companion": true,
   "morphs": { "long": 0.1, "girth": 0.25, "legs": -0.25, "neck": 0.2, "head": 0.6, "snout": -0.3, "tail": 1.0 },
-  "palette": { "back": "#a8a088", "belly": "#efe2c8", "pattern": "#7a7060", "accent": "#d8a878",
-               "coat": "#b8b098", "glow": "#d8f0a0", "eye": "#1e1a22" },
+  "palette": { "back": "#d0783a", "belly": "#f4dcc0", "pattern": "#a85a2a", "accent": "#f0b080",
+               "coat": "#e8904a", "glow": "#d8f0a0", "eye": "#1e1a22" },
   "pattern": { "type": "freckles", "scale": 5, "contrast": 0.2 },
   "parts": [
     { "type": "eye.round", "socket": "eyeA", "scale": 1.35 },
@@ -116,5 +116,5 @@ Turnaround; Moss beside Lune (1.15) and a settler (1.0); `wag` at three brightne
 `sulk` by the river at night. **Don'ts:** not a real dog breed; not a mossback (no shell);
 nothing sharp; never hurt in any clip.
 
-## 8. Open questions [Azia]
-- Fur colour: dusty grey-sage (as written), or the colour of your own dog?
+## 8. Decisions (Azia, 2026-12-15; closed)
+- Fur: orange.

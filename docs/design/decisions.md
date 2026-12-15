@@ -340,3 +340,16 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   via the rare-plant table and the ecosystem variant rules); talking to it shows a random
   line from Hank's ticked found lines (no AI). Hank's fireflies settling on him when still:
   yes.
+- 2026-12-15 [characters]: Azia's answers on the sheets: Hank's scar yes; Hank's rabbit
+  speaks only after Hank dies; warden-b recoloured (sea-green hair, moss dress), 3 wardens
+  for now, and they watch the awakening silently; each tent frog has its own colours; Moss is
+  orange; Augie red scarf and tiny fangs; Lune burnt-orange coat, coral-pink skate wheels;
+  Bernardo ink-blue cardigan, round wire spectacles.
+- 2026-12-15 [characters]: settler creation: cosmetic only; six kin (drifter, fae-touched,
+  goblin-kin, moth-kin, ogre-kin, bat-kin; cast signature parts stay reserved); height
+  0.92–1.08; curated swatches plus a clamped picker; players wear gifts as keepsakes; a new
+  life after final death may look the same as the old one.
+- 2026-12-15 [characters]: quote banks may hold short, verified quotes from copyrighted works
+  as well as public-domain ones (limits in npcs.md §5.2 [DEFAULT, Azia to confirm]; each
+  marked "rights" so config can switch copyrighted quotes off). Specific bans stay (Nin, real
+  film dialogue, friends' texts, copyrighted Hegel translations).

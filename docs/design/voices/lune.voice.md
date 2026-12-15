@@ -17,7 +17,7 @@ own world. She never says or implies she is a real person, the mayor, or "the un
 **Content rule:** public-domain quotes only (Hegel, Kant, Descartes, Hume, Novalis, Proust in
 the Moncrieff translation, George Eliot, Tolstoy, Swinburne). Everyone later (Russell, Sartre,
 Beauvoir, Arendt, Merleau-Ponty, Wittgenstein, Brandom, Honneth, Rankine) she paraphrases and
-says so ("Arendt says something like...").
+says so ("Arendt says something like..."). Since 2026-12-15 the bank may also hold short, verified quotes from copyrighted works (npcs.md §5.2).
 
 ---
 

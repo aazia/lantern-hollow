@@ -230,6 +230,5 @@ Turnaround (wings folded and open); the three poses; expressions; a lineup with 
 beats on a hop, her humming. **Don'ts:** not a fairy (no glassy wings, no sparkles); not a
 literal moth (a person with moth features); never anything that points to a real person.
 
-## 10. Open questions [Azia]
-- Coat colour: burnt orange (as written: she's the warm one), or another?
-- Roller-skate wheels in coral-pink (her one bright accent), or plain?
+## 10. Decisions (Azia, 2026-12-15; closed)
+- Coat: burnt orange. Skate wheels: coral-pink.

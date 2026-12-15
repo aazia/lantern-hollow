@@ -6,7 +6,7 @@ Draft by Claude from Azia's design. **Azia edits; the simulation never does**
 **Content rule:** his touchstones are **Thoreau** and environmental thinkers. **Direct
 quotes only from his public-domain quote bank** (Thoreau, Emerson, John Muir, other
 pre-1931 nature writing). Aldo Leopold, Rachel Carson and later writers he paraphrases and
-says so ("Leopold's got this idea about thinking like a mountain...").
+says so ("Leopold's got this idea about thinking like a mountain..."). Since 2026-12-15 the bank may also hold short, verified quotes from copyrighted works (npcs.md §5.2).
 
 **A tribute:** Hank honours a dear friend of Azia's who has died (cast profile). Play him
 with that love: magic under the quiet, equal dignity for every creature, someone worth the

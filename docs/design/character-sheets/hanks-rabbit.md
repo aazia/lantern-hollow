@@ -81,7 +81,8 @@ Hopper clips: `idle`, `hop`, `puff`. **New clips:**
   **very rare** chance (a code roll, in config, capped per real week) that a rare plant from
   the existing rare-plant table appears, or, rarer still, a **new plant variant** through the
   ecosystem's capped variant rules (survival.md §16.4). The AI decides nothing here.
-- **Talk to it and it gives you one of Hank's lines.** Space near the rabbit shows one line,
+- **Talk to it and it gives you one of Hank's lines, only after Hank dies** (decided by Azia
+  2026-12-15; while he lives it's just his quiet rabbit). Space near the rabbit shows one line,
   picked at random, from Hank's **ticked** found lines (`voices/hank.found-lines.md`), the
   deep or beautiful ones. **No AI** (like the tent frog): instant, free, can't be
   prompt-injected, and it can only ever say lines Azia approved. The friend's own chats never
@@ -127,5 +128,4 @@ hay. **Don'ts:** never shown hurt or as food; not a puffhopper (no fronds, no gl
 - After Hank dies: it wanders, its droppings very rarely grow a rare or new plant, and talking
   to it gives a random approved line of Hank's (§5a).
 
-## 9. Open question [Azia]
-- Can players talk to it (and get Hank's lines) while Hank is still alive, or only after?
+- Talking to it works only after Hank dies.

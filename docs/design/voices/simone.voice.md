@@ -8,7 +8,7 @@ Draft by Claude from Azia's design. **Azia edits; the simulation never does**
 Schlegels, Hölderlin), psychoanalysis, and French existentialism. **Direct quotes only from
 her public-domain quote bank** (Schelling, Novalis, Hölderlin, early public-domain Freud
 translations); the existentialists and later psychoanalysts she paraphrases, and says so
-("Beauvoir says something like...").
+("Beauvoir says something like..."). Since 2026-12-15 the bank may also hold short, verified quotes from copyrighted works (npcs.md §5.2).
 
 ---
 

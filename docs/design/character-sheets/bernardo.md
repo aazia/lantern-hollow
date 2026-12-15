@@ -200,6 +200,5 @@ light. **Sound hooks:** pencil scratching, pages, the ladle on the pot, his "Hm.
 **Don'ts:** not a portrait of the real Pessoa (the name is an homage, the face is ours);
 no top hat or Victorian costume; never looks unwell, only tired and kind.
 
-## 10. Open questions [Azia]
-- Cardigan in ink blue (as written), or a warmer colour so he reads at the fire?
-- Spectacles round and wire (as written), or something more his own?
+## 10. Decisions (Azia, 2026-12-15; closed)
+- Cardigan: ink blue. Spectacles: round wire.

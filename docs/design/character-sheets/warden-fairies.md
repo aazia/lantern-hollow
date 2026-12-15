@@ -112,8 +112,8 @@ under the big caps, wings folded). They don't talk, so no talk-driven expression
 - **Seasons:** crowns, glow colours and dress tints shift with the season (a small palette
   shift per season, set in config).
 - **The town's awakening (§14.4, §14.13):** as manifestations accumulate, the wardens appear
-  more often near the changed places, standing very still, watching. [Azia: whether they
-  react at all is open.]
+  more often near the changed places, standing very still, watching (decided by Azia
+  2026-12-15).
 - **Variants they bring** (§16.4): each ecosystem variant appears with a warden's `bring`
   clip nearby, so the player sees where it came from.
 
@@ -123,8 +123,8 @@ pose 1 with the glowing ring; a dusk shot of `conduct` with fireflies.
 **Sound hooks:** none spoken; a soft chime when they plant, wing hush, a low hum at the orb.
 **Don'ts:** never sexualised; no Disney-fairy tutus, wands or sparkle trails; no speech.
 
-## 10. Open questions [Azia]
-- warden-b's colours: change as requested in §7 (sea-green hair, moss dress), or another
-  change you prefer?
-- Wardens 4 and 5 (mender and river warden): add them, or keep 3?
-- Do the wardens react to the town's awakening (§8), or stay outside it like the frog?
+## 10. Decisions (Azia, 2026-12-15; closed)
+- warden-b's colours change as requested in §7 (sea-green hair, moss-green dress); request
+  to visuals.
+- Keep 3 wardens for now; wardens 4 and 5 (§7) wait.
+- During the awakening they **watch, silently** (§8).

@@ -114,5 +114,5 @@ Six variants side by side; the frog in a settler's hand for scale; `lecture` and
 the frog next to Moss (who is scared of it). **Don'ts:** no hats, monocles or clothes (its
 pomposity is in the pose); not a cartoon mascot with human teeth; never glitches.
 
-## 8. Open questions [Azia]
-- Per-tent colour variation (as written), or one look for every frog?
+## 8. Decisions (Azia, 2026-12-15; closed)
+- Each tent's frog has its own colours, set once per tent (§2).

@@ -211,4 +211,4 @@ Robin Hood hat.
 
 ## 10. Decisions and open questions
 - **Decided (Azia, 2026-12-15):** the fireflies settle on him when he's still (§8).
-- **[Azia]** Scar through one eyebrow: yes or no?
+- **Decided (Azia, 2026-12-15):** the small scar through one eyebrow stays.
