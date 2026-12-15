@@ -5,9 +5,12 @@
 (6 poses × 2 qualities) and the input trace are identical to the pre-P2 baseline. PR #6 (private docs out of the
 bundle; `.claude/` ignored) green. PR #31 (server-e2e flake: a test left two tabs open and the Lamplighter opened a
 conversation with one, so later talk got npc_busy) green.
+**Incident, fixed in PR #35:** my local net-e2e runs read the real GitHub token from .dev.vars and filed 25 test issues
+(#7–#32). Now only a live game files (LLM_MODE=live + token + Azia's click), once per prompt sha256; tests blank the token.
+**P2 CI:** client-e2e timed out on SwiftShader; tests now draw only the last stepped frame (8/8 in under 2 min).
 **Next:** section-retrieval plan for the Well-keeper with Azia (plan mode); move this worktree to
 ../lantern-hollow-backend; webhook trigger; requests (visuals' scripts, population tiers, §16.11, judge fields); P5.
-**Needs from Azia:** merge PRs #6, #31, then P2. [Azia] Well-keeper $15/mo; sociability 0.6; busy wrap-up after 2
+**Needs from Azia:** merge PR #35 first, then #6 and P2 (#33). [Azia] Well-keeper $15/mo; sociability 0.6; busy wrap-up after 2
 exchanges; petition caps.
 
 ## Requests to other areas
