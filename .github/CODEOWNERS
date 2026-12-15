@@ -11,3 +11,4 @@
 /package.json               @aazia
 /package-lock.json          @aazia
 /tools/petitions/protected.ts @aazia
+/tools/docs-bundle/gen.ts @aazia

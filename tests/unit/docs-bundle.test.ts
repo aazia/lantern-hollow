@@ -5,10 +5,11 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { estimateTokens } from '../../src/sim/budget.ts';
+import { bundleFiles, OUT, render } from '../../tools/docs-bundle/gen.ts';
 
 const root = new URL('../../', import.meta.url);
-const bundle = readFileSync(new URL('server/docs-bundle.ts', root), 'utf8');
-const bundled = [...bundle.matchAll(/from '\.\.\/([^']+\.md)'/g)].map((m) => m[1] as string);
+// The list is generated from the folders (tools/docs-bundle/gen.ts), so a new design doc needs no code edit.
+const bundled = bundleFiles();
 
 describe('the design docs bundle', () => {
   it('stays under ~80k tokens (the cap Azia chose)', () => {
@@ -25,6 +26,11 @@ describe('the design docs bundle', () => {
     expect(
       bundled.filter((f) => /docs\/design\/(voices\/|character-sheets\/|cast-profiles\.md)/.test(f)),
     ).toEqual([]);
+    expect(bundled).toContain('CLAUDE.md');
+  });
+
+  it('the generated server/docs-bundle.ts on disk is up to date', () => {
+    expect(readFileSync(new URL(OUT, root), 'utf8')).toBe(render(bundled));
   });
 });
 

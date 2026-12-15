@@ -18,6 +18,7 @@
     "dev",
     "tools/sim",
     "tools/petitions",
+    "tools/docs-bundle",
     "tests/unit",
     "vitest.config.ts",
     "server/core",
