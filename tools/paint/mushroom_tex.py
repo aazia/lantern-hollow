@@ -113,7 +113,7 @@ def gills(seed=7):
     W, H = 1024, 256
     rng = np.random.default_rng(seed)
     img = canvas(W, H)
-    vgradient(img, [(0, '#5e1e2e'), (.25, '#b84a44'), (.6, '#f08868'), (.88, '#ffc4a4'), (1, '#ffe2cf')])
+    vgradient(img, [(0, '#5a2236'), (.25, '#b4526a'), (.6, '#ee8a86'), (.88, '#ffc8b8'), (1, '#ffe6dc')])
     dark = np.zeros((H, W), np.float32)
     light = np.zeros((H, W), np.float32)
     N = 110
@@ -162,5 +162,5 @@ for i, (k, p) in enumerate(CAPS.items()):
 gills()
 stem()
 glowcap('bell', [(0, '#0a3a48'), (.3, '#1a8a90'), (.7, '#5fe0d8'), (1, '#c8fff6')], '#0e5a66', 301)
-glowcap('funnel', [(0, '#5a2a10'), (.35, '#c06a20'), (.75, '#ffb850'), (1, '#fff0b8')], '#8a4410', 302, ridges=36)
+glowcap('funnel', [(0, '#4a2418'), (.35, '#b0583a'), (.75, '#f0a070'), (1, '#ffe0c0')], '#7a3a20', 302, ridges=36)
 print('painted', sorted(os.listdir(OUT)))

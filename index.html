@@ -66,7 +66,7 @@ async function loadModels(){
   const gl=await Promise.all(names.map(v=>L.loadAsync(`assets/models/giant-mushroom-${v}.glb`)));
   const infos=gl.map(g=>{const root=g.scene,info={root};
    root.traverse(o=>{if(!o.isMesh)return;const m=o.material,n=m.name;
-    if(n==='gill'){o.material=new THREE_.MeshBasicMaterial({map:m.map,color:new THREE_.Color(.88,.64,.6),side:THREE_.DoubleSide});
+    if(n==='gill'){o.material=new THREE_.MeshBasicMaterial({map:m.map,color:new THREE_.Color(.6,.46,.48),side:THREE_.DoubleSide});
      const b=new THREE_.Box3().setFromObject(o);info.gill=b.getCenter(new THREE_.Vector3());info.gill.y=b.min.y}
     else if(n==='bell'||n==='funnel'){o.material=new THREE_.MeshBasicMaterial({map:m.map,color:new THREE_.Color(1,1,1).multiplyScalar(n==='bell'?1.3:.62),side:THREE_.DoubleSide});
      const b=new THREE_.Box3().setFromObject(o);info.gill=b.getCenter(new THREE_.Vector3());info.capR=Math.max(info.capR||0,(b.max.x-b.min.x)/2)}
@@ -453,6 +453,14 @@ scene.add(new T.Mesh(merge(glowGeos),new T.MeshBasicMaterial({vertexColors:true}
 {const items=[];for(let k=0;k<70;k++){const[cx,cz]=bankPt(2,24);for(let i=0;i<rand(2,7);i++){const x=cx+rand(-1.2,1.2),z=cz+rand(-1.2,1.2),y=H(x,z);if(y<WY||inClear(x,z))continue;const s=rand(.25,.9);items.push({x,y:y+s*.6,z,sx:s,sy:s*.85,c:C(pick(['#e8e0f0','#f0e8d8','#d8e8ff']))});if(R()<.25)glowPts.push([x,y+s*.6,z,.3,.35,.45,s*2.5])}}
  if(KIT)inst(KIT.puffball,painted(new T.MeshLambertMaterial({vertexColors:true}),{top:.3,selfLit:.45,rim:.35,rimColor:C('#c8d8ff')}),items.map(it=>({...it,y:H(it.x,it.z)-it.sx*.1,sx:it.sx*2,sy:it.sy*2,c:C('#ffffff')})));
  else inst(new T.SphereGeometry(1,20,14),new T.MeshLambertMaterial({emissive:C('#2a2838')}),items)}
+// the bank where you arrive: lush and close, like the foreground in the reference (moss, flowers, ferns)
+if(KIT){const g=[],b=[],f=[],sp=[];
+ for(let i=0;i<1600;i++){const a=rand(-Math.PI*.95,Math.PI*.95),d=2.2+Math.pow(R(),1.4)*16,x=SX+Math.sin(a)*d*.8-1,z=SZ-Math.cos(a)*d,y=H(x,z);if(y<WY+.12)continue;
+  const r=R();if(r<.72)g.push({x,y:y-.03,z,sx:rand(1,1.9),sy:rand(.8,2),ry:R()*6,c:tints(['#ffffff','#e8f4ee','#dcefe8'])});
+  else if(r<.84)b.push({x,y:y-.02,z,sx:rand(.8,1.5),ry:R()*6,c:tints(['#ffffff','#fff0f4','#ffe0f0','#f0e4ff'])});
+  else if(r<.94)f.push({x,y,z,sx:rand(1,1.8),ry:R()*6,c:tints(['#ffffff','#e6f2ea'])});
+  else sp.push({x,y,z,sx:rand(.9,1.4),sy:rand(.8,1.4),ry:R()*6,c:tints(['#ffffff','#e8e0ff'])})}
+ inst(KIT.grass,plantMat('grassK',.12),g,1);inst(KIT.blooms,plantMat('bloomK',.03,{selfLit:.5}),b);inst(KIT.fern,plantMat('fernK',.05),f,1);inst(KIT.spike,plantMat('spikeK',.04,{selfLit:.45}),sp)}
 // lantern flowers
 const lanternSpots=[];
 {const st=[],bu=[];for(let k=0;k<110;k++){const[cx,cz]=k<12?bankPt(1.5,9,rand(110,126),k%2?1:-1):bankPt(1.5,18);for(let i=0;i<rand(1,5);i++){const x=cx+rand(-1.5,1.5),z=cz+rand(-1.5,1.5),y=H(x,z);if(y<WY||inClear(x,z))continue;const h=rand(1.5,5),t=rand(-.15,.15),r=rand(.12,.24);
@@ -468,7 +476,7 @@ const lanternSpots=[];
 // lily pads, lotus and reeds on the river
 const pads=[];
 {const pi=[],lo=[];for(let i=0;i<170;i++){const z=rand(-170,170),s=R()<.5?-1:1,x=rx(z)+s*(rw(z)-rand(.1,2.6));if(H(x,z)>WY-.15)continue;const r=rand(.5,1.4);pads.push({x,z,r});pi.push({x,y:WY+.03+R()*.01,z,sx:r,ry:R()*6.28,c:C(pick(['#2f7a3a','#3a8a2a','#2a6a4a']))});
-  if(R()<.35){const ls=rand(.35,.55);lo.push({x:x+rand(-.2,.2),y:WY+.05,z:z+rand(-.2,.2),sx:ls,ry:R()*6});glowPts.push([x,WY+.3,z,1.4,.5,.9,ls*3.5])}}
+  if(R()<.35){const ls=rand(.35,.55);lo.push({x:x+rand(-.2,.2),y:WY+.05,z:z+rand(-.2,.2),sx:ls,ry:R()*6});glowPts.push([x,WY+.3,z,.55,.2,.38,ls*2.2])}}
  const pg=new T.CircleGeometry(1,24,.25,5.9);pg.rotateX(-Math.PI/2);inst(pg,new T.MeshLambertMaterial({emissive:C('#06220e'),side:T.DoubleSide}),pi,1);
  const cp=[];for(let i=0;i<=10;i++){const a=i/10;cp.push(new T.Vector2(.08+.92*Math.sin(a*1.4),a*.9))}const lg=new T.LatheGeometry(cp,48),p=lg.attributes.position,c=[];
  for(let i=0;i<p.count;i++){const X=p.getX(i),Z=p.getZ(i),Y=p.getY(i),k=.55+.45*Math.abs(Math.cos(Math.atan2(Z,X)*4));p.setX(i,X*k);p.setZ(i,Z*k);p.setY(i,Y*(.6+.4*k));const tt=Y/.9;c.push(lerp(1.6,2.4,tt),lerp(1.4,.6,tt),lerp(1.5,1.3,tt))}
@@ -726,18 +734,20 @@ const rayM=qm({t:{value:rtMain.texture},tD:{value:rtMain.depthTexture},uM:{value
 float sky(vec2 p){if(p.x<0.||p.y<0.||p.x>1.||p.y>1.)return 0.;return step(.99999,texture2D(tD,p).r)*dot(texture2D(t,p).rgb,vec3(.3,.5,.2));}
 void main(){if(uOn<=0.){gl_FragColor=vec4(0.);return;}vec2 d=(vUv-uM)/40.;vec2 p=vUv;float a=0.,w=1.;
 for(int i=0;i<40;i++){a+=sky(p)*w;w*=.965;p-=d;}gl_FragColor=vec4(vec3(a/40.)*uOn,1.);}`);
-const compM=qm({t:{value:rtMain.texture},b0:{value:blurs[0][0].texture},b1:{value:blurs[1][0].texture},b2:{value:blurs[2][0].texture},uT,uE:{value:1.2},tR:{value:rtRay.texture},uUW:{value:0}},
-`uniform sampler2D t,b0,b1,b2,tR;uniform float uT,uE,uUW;varying vec2 vUv;
+const compM=qm({t:{value:rtMain.texture},b0:{value:blurs[0][0].texture},b1:{value:blurs[1][0].texture},b2:{value:blurs[2][0].texture},uT,uE:{value:.95},tR:{value:rtRay.texture},uUW:{value:0},tD:{value:rtMain.depthTexture}},
+`uniform sampler2D t,b0,b1,b2,tR,tD;uniform float uT,uE,uUW;varying vec2 vUv;
 vec3 aces(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
 vec3 pal(float h){return .5+.5*cos(6.283*(vec3(0.,.33,.67)+h));}
 void main(){vec2 uv=vUv;uv+=uUW*vec2(sin(vUv.y*24.+uT*1.3),cos(vUv.x*20.+uT*1.1))*.0022;
 vec2 q=uv-.5;float ca=dot(q,q)*.006;
 vec3 c=vec3(texture2D(t,uv-q*ca).r,texture2D(t,uv).g,texture2D(t,uv+q*ca).b);
-vec3 bl=texture2D(b0,uv).rgb*.6+texture2D(b1,uv).rgb*.85+texture2D(b2,uv).rgb*1.25;
+vec3 bl=(texture2D(b0,uv).rgb*.6+texture2D(b1,uv).rgb*.85+texture2D(b2,uv).rgb*1.25)*.7;
 c+=texture2D(tR,uv).r*vec3(.25,.75,1.)*1.6*(1.-uUW);
+{float d=texture2D(tD,uv).r;float z=(.05*1200.)/(1200.-d*(1200.-.05));
+ float fg=(1.-smoothstep(1.2,7.,z))*(1.-uUW);c=mix(c,c*vec3(.22,.3,.38),fg*.85);}
 c+=bl;c*=uE;
-float L=dot(c,vec3(.2126,.7152,.0722));c=max(mix(vec3(L),c,1.3),0.);
-c*=1.-dot(q,q)*.9;c=mix(c,c*vec3(.7,1.05,1.2),uUW*.5);
+float L=dot(c,vec3(.2126,.7152,.0722));c=max(mix(vec3(L),c,1.15),0.);
+c*=1.-smoothstep(.12,.55,dot(q,q)*1.6)*.55;c=mix(c,c*vec3(.7,1.05,1.2),uUW*.5);
 c=pow(aces(c),vec3(1./2.2));
 c+=(fract(sin(dot(vUv*1000.+uT,vec2(12.9898,78.233)))*43758.5453)-.5)/128.;gl_FragColor=vec4(c,1.);}`);
 function pass(m,rt){fsq.material=m;renderer.setRenderTarget(rt);renderer.render(pScene,pCam)}
