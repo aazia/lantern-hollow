@@ -167,6 +167,8 @@ clothing layers, all shared clips.
 | `lantern.candle` | `hand_r` or `ground` | the only `glow` part |
 | `pencil` | `ear_r` / `hand_r` | shared with Bernardo |
 | `cap.velvet` (optional) | `head_top` | cold nights, elder stage |
+| `keepsake.*` (0–3) | `lapel`, `belt`, `neck_pin` | visible memories, set by code (§9); every biped needs a few keepsake sockets |
+| `stick` (elder) | `hand_l` | walking stick, elder stage |
 
 **Anything that needs more than a preset:** nothing. The heavy weight is morphs plus clip speed
 and amplitude. If the shared rig can't stretch to 1.7 with these proportions without the
@@ -199,13 +201,68 @@ file):
     { "type": "lantern.candle", "socket": "hand_r" }
   ],
   "glow": { "strength": 0.6 },
+  "keepsakes": { "sockets": ["lapel", "belt", "neck_pin"], "max": 3 },
   "anim": { "speed": 0.7, "default": "idle",
             "special": ["book_open", "book_page_turn", "book_close", "snuff",
                         "stove_grumble", "keys_unlock", "cards_deal", "stomp_off", "recognise"] }
 }
 ```
 
-## 8. Open questions [Azia]
+## 8. Faces and expressions
+Expressions are face-rig poses shared by every biped (blend shapes or bones), tuned per
+character. The game picks one from the judge's reading of the turn (§5.3) and the NPC's
+mood.
+| Expression | Bagel's version |
+|---|---|
+| neutral | brow low, mouth pressed, eyes half-lidded: looks bored, isn't |
+| interested ("Hmmmm") | brow lifts on one side, eyes open fully, head tilts |
+| sceptical ("Not so fast") | brow drops further, mouth pulls to one side, one tusk shows |
+| pleased (a good reason) | the one-sided dry smile, eyes crinkle, small nod |
+| delighted (rare) | both brows up, a short closed-mouth laugh through the nose |
+| hurt / formal | face goes flat and still, chin up, eyes stop meeting yours |
+| tender (wellbeing, §16.10) | brow softens, mouth relaxes, he looks smaller |
+| asleep | chin on chest, book open on his belly |
+
+## 9. Change over time: memories made visible
+NPCs remember (living-npcs.md §14.2) and change (§14.3–14.4), and players should be able to
+*see* that, not only hear it. Every change below is a parameter or a part on a socket, set by
+code from game state; nothing is modelled per event.
+- **Keepsakes (visible memories).** A small number of `keepsake` sockets (Bagel: 3: coat
+  lapel, belt, hat band or neckcloth pin) show things that matter to him, chosen by code from
+  his most important memories that have an item attached: a gift from a player he likes, a
+  token from a town event, something from a friend who died. A keepsake stays while the
+  memory is important to him and is taken off if the friendship sours (players notice).
+  Likely for Bagel: a quill from the first player who argued him round; a brass Town Hall
+  medal after the first council; a pressed flower from Simone that he'd never admit to
+  keeping (in his book, visible when it falls open).
+- **Ageing** (founder, ~2 real years): the `age` morph (§1), plus the velvet cap and a
+  walking stick at the elder stage (a `stick` part, `hand_l`).
+- **Role changes:** a chain of office if he's ever chosen to chair the council or becomes
+  mayor; a schoolmaster's chalk dust on his sleeves (a texture overlay) once the school
+  exists.
+- **Awakening (§14.4), subtle and per stage:** Uncanny: he stops and looks at things for too
+  long (an idle variant). Questioning: the book is open to blank pages. Suspecting: he looks
+  up at the sky at night, a lot. Knowing: calm; the candle in his lantern burns a slightly
+  different, steadier colour (`glow` hue shift, small).
+- **Mood over days** (from the sim): tired (slower clips, coat unbuttoned), happy (walk
+  speed up 10%, humming idle), grieving (dark armband part, `arm_l`).
+- **Home stage** (cast-profiles.md, Homes over time): his tent, the Town Hall rooms and the
+  armchair change where his evening clips play. No change to the body.
+- **Death and his tree** (§14.10, §16.6): an elder's death leaves a tree shaped like him. For
+  the tree-maker: a broad, heavy trunk with a domed crown and two low branches like long
+  arms; candle-coloured glow fungus in the bark where his lantern hung.
+
+## 10. For the contact sheet (npcs.md §5.8)
+Turnaround front, 3/4, side and back; the three poses; the expressions above; a lineup with
+a settler (1.0), Simone (1.0) and a warden fairy (2.0); a night shot with only his lantern
+lit (he must still read as a shape against the teal haze).
+**Sound hooks** (for the audio pass): key jingle on walk, heavy footfalls, coat rustle, the
+book's thump, snuff sniff, his "Hm." on idle at most every few minutes.
+**Don'ts:** no Animal Crossing features (§5.8); not a photoreal Hegel (the Town Hall statues
+are the only photoreal things, on purpose); never menacing (he's an old scholar, not a
+monster); no tusks bigger than his front teeth.
+
+## 11. Open questions [Azia]
 - Tusks: two small worn lower tusks, or none (more Hegel, less ogre)?
 - Hat: bare dome by default, with the velvet cap only on cold nights and for the elder stage?
 - Coat colour: plum-indigo keeps him in the cool night palette with brass accents. Or a warmer

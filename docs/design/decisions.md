@@ -228,3 +228,23 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   the biggest, Hank tall for a goblin, Bernardo ~1.1, warden fairies 2.0; Lune, Augie and
   generic goblins proposed, pending Azia's approval. Hank's kit: knife at his belt, bow on
   his back.
+- 2026-12-15 [characters]: sizes approved (settler = 1.0): Lune 1.15 (+0.25 antennae), Augie
+  0.85 standing (~1.1 hanging), generic goblins 0.85, Hank ~1.3, Bernardo ~1.1, Simone 1.0,
+  Bagel 1.7, warden fairies 2.0.
+- 2026-12-15 [characters]: Lune and Augie are in v1 (Augie at launch, Lune arriving a few
+  weeks after as an event), with a v1 feature cut in npcs.md §5.5d–e [DEFAULT, Azia to
+  confirm]. CLAUDE.md §0 still lists 4 starting NPCs: Azia to update.
+- 2026-12-15 [characters]: friendship scoring gains three character values, `practice`
+  (Hank), `clarity` (Lune) and `vision` (Augie); `value` in the delta formula is the NPC's
+  weighted mix of insight, warmth and these (npcs.md §5.3) [weights DEFAULT, Azia to confirm].
+- 2026-12-15 [characters]: NPC homes return after launch: everyone starts in a tent, saves
+  from their trade, and pays Hank to help build in visible stages; Hank builds one house at a
+  time; order Hank, Bernardo, Simone (grown), Augie, Bagel (built by the town), and Lune never
+  finishes hers (cast-profiles.md, Homes over time) [timeline DEFAULT, Azia to confirm].
+- 2026-12-15 [characters]: added npcs.md §5.2a (characters drawn from real people: never
+  named, style not text, only ticked found lines load) and living-npcs.md §14.13
+  (manifestations), both referenced but missing. Correction to the cast-size budget entry
+  above: the AI budget is §13.4, not §9.
+- 2026-12-15 [characters]: character sheets include expressions and "change over time":
+  keepsake sockets show an NPC's important memories as worn items, plus ageing, role,
+  awakening, mood and memorial-tree notes, all as parameters or parts.

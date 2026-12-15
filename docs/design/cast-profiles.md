@@ -1,4 +1,4 @@
-# Lantern Hollow — cast profiles (the four founders)
+# Lantern Hollow — cast profiles (six characters and the tent frogs)
 
 The facts and numbers behind each NPC (npcs.md §5.1: "each core NPC needs..."). The voice
 bibles (docs/design/voices/) say **how** they talk; these profiles say **who they are, what
@@ -18,7 +18,7 @@ Numbers are starting values (0–100 unless noted). All times are New York time.
   Scholar's long coat with patched elbows, Town Hall keys on his belt, snuff box.
 - Role: keeper of the **Town Hall**; the town's institution-builder; path to mayorship;
   wants to found the **school** and be its first teacher.
-- Home: rooms at the back of the Town Hall: books stacked to the ceiling, one good
+- Home: **starts in a tent** behind the Town Hall; grows over months (see Homes over time) into: rooms at the back of the Town Hall: books stacked to the ceiling, one good
   armchair, a cold stove he forgets to light, the photoreal statues in the hall beyond.
 - Founder lifespan: ~2 years (elder).
 
@@ -56,7 +56,7 @@ proposals and laws, argument, (later) philosophy at the school.
 **Duel field:** Hegel and German idealism, philosophy generally (trivia). Agility: hopeless
 and proud of it.
 
-**Trade** (limits for §21)
+**Trade** (barter limits, living-npcs.md §14.5d)
 - Offers: access to Town Hall records, introductions, writing help, a book from his shelf
   (rare, only to friends), help drafting proposals.
 - Wants: candles and lamp oil (reads at night), good food, paper and ink, wine (if it's
@@ -101,7 +101,7 @@ inside than out, a library that contains books not yet written, a staircase to t
 - Role: **the best gardener** in the hollow and its teacher; the town's **gossip**; the
   second person new arrivals meet (onboarding §16.7); dream interpreter; film buff and
   script doctor.
-- Home: a mushroom-cap cottage in the middle of her gardens, walls covered in pressed
+- Home: **starts in a tent** in her gardens; grows over months (see Homes over time) into: a mushroom-cap cottage in the middle of her gardens, walls covered in pressed
   flowers, film stills she drew from memory, and dream notes pinned everywhere.
 - Founder lifespan: ~2 years (elder).
 
@@ -193,7 +193,7 @@ it hurts.
   walked everywhere.
 - Role: **teaches hunting, tracking and woodcraft**; **gives new settlers their knife**;
   supplies meat and hides; knows the edges of the map.
-- Home: a simple hut at the forest edge, built by hand: a hearth, drying racks, a shelf
+- Home: **starts in a tent** at the forest edge; he builds first (see Homes over time): a simple hut at the forest edge, built by hand: a hearth, drying racks, a shelf
   with one battered *Walden* and a few other books, a hammock outside, and a whole
   small room full of hay for **his rabbit**, which he would never hunt and won't discuss.
   (He hunts; he also believes every living creature has equal dignity. He knows that's a
@@ -220,7 +220,7 @@ it hurts.
 **Mind**
 - Influences: Thoreau 0.6, Emerson 0.15, Muir 0.15, Leopold/Carson (paraphrase) 0.1.
 - Traits: capable, steady, guarded.
-- Values in conversation: insight 0.3 / warmth 0.4 / doing (shown competence, practice) 0.3.
+- Values in conversation: insight 0.3 / warmth 0.4 / **practice** (shown competence, doing, real help) 0.3 (npcs.md §5.3).
 - Gossip disposition: discreet. Considers gossips: Simone.
 - Openness to awakening: 0.4 (laughs it off for a long time). Max stage: Knowing, slowly.
 - Hostility triggers: waste, cruelty to animals, overhunting, disrespecting the land,
@@ -282,7 +282,7 @@ changed by anyone.
 - Role: **runs the market stall and the communal cooking fire**; keeps the **billboard**;
   later founds the **Hollow Chronicle** (§5.7); knows which mushrooms will kill you;
   default bedside visitor; recommends books.
-- Home: a narrow two-storey hut by the market, mostly shelves; a desk by the window
+- Home: **starts in a tent** behind the market stall; grows over months (see Homes over time) into: a narrow two-storey hut by the market, mostly shelves; a desk by the window
   facing the billboard; his journals in labelled boxes.
 - Founder lifespan: ~2 years (elder).
 
@@ -374,7 +374,7 @@ extraction risk). No third parties, nothing explicit, no drugs, health, money or
   tail he wags at people he likes, ears like moth wings. Loyal, greedy, scared of frogs.
   (Inspired by Azia's own dog, not named after him. **[Azia]** could choose the name.)
 - Role: **exploration engine, the town's organiser, songwriter.**
-- Home: none, on purpose. A hammock strung between two mushrooms near the river path; her
+- Home: none, on purpose (see Homes over time: the house she never finishes). A hammock strung between two mushrooms near the river path; her
   "real" home is the road. Later, maybe, a tent she keeps meaning to grow into a house.
 - Lifespan: not a founder; ordinary NPC lifespan rules.
 
@@ -429,7 +429,7 @@ extraction risk). No third parties, nothing explicit, no drugs, health, money or
   "recognitional phenomenology" (paraphrased: minds are born between us) 0.2, literature
   (Proust, Eliot, Tolstoy, poetry and voice) 0.2, Descartes/Hume as teaching tools 0.1.
 - Traits: warm, funny, restless, brave, scattered, proud, easily ashamed.
-- Values in conversation: insight 0.35 / warmth 0.35 / **being understood** (you explain
+- Values in conversation: insight 0.35 / warmth 0.35 / **clarity**, being understood (npcs.md §5.3) (you explain
   yourself clearly, you ask her real questions back) 0.3.
 - Gossip disposition: shares news freely, never secrets. Considers gossips: Simone.
 - Openness to awakening: 0.8. Max stage: Absolute Knowing (as creation, voice bible §8).
@@ -498,7 +498,7 @@ small joys of the road, making something with others.
 | Hank | 55 | 75 | both know the map edge; he knows the woods, she knows past them. He finds her loud. She'd ask to come to his spring and then leave the next day, and he knows it, so he never invites her (collision, see arcs) |
 | Bernardo | 70 | 65 | he is her memory: she asks him to record what she did, because she'll forget. He's quietly in love with the way she comes back |
 | Augie | 70 | 60 | she believes in his film completely; he wants her songs for it; she wants to be in it and is scared to be seen |
-| Frog | 80 | 40 | Moss is scared of him. She writes him songs anyway |
+| Tent frogs (each tent's own) | 80 | 40 | Moss is scared of all of them. She writes them songs anyway |
 
 **Starting gossip known:** news from "outside" (made up, harmless, mysterious).
 **Default conversation goals:** recruit you to a project; learn one true thing about you;
@@ -526,7 +526,8 @@ favourite lines can be added later as found lines (§5.2a, Azia approves each).
 - Role: **the director**, the town's **invention engine** for the image chain (fire →
   painting → glass → lenses → photography → film), host of shadow plays and, later,
   premieres; the hollow's second script doctor (Simone is the first).
-- Home: a dark hollow mushroom with **one pinhole** in the wall (a camera obscura: the
+- Home: **starts in a black tent with one pinhole** (already a camera obscura, from day
+  one); later (see Homes over time) a dark hollow mushroom with **one pinhole** in the wall (a camera obscura: the
   outside world appears upside down on the back wall; players can visit; it's his secret
   favourite place). Arrives early, with the founders or soon after.
 - Lifespan: **treated as a founder-length life (~2 years)**, and he knows it. His fear is
@@ -590,7 +591,7 @@ The friend's interest in characters at the edges, translated into the hollow:
 - Influences: cinema he paraphrases (invented and real directors, never quoted), the
   painters (light, framing), Plato's cave (he's on the shadows' side), early photographers.
 - Traits: deadpan, obsessive, tender, cowardly about finishing, brave about everything else.
-- Values in conversation: insight 0.3 / warmth 0.2 / **seeing it** (you understand his pitch,
+- Values in conversation: insight 0.3 / warmth 0.2 / **vision**, seeing it (npcs.md §5.3) (you understand his pitch,
   you bring a real detail, you show up to rehearsal) 0.5.
 - Gossip: doesn't gossip; *observes*, which is worse. Considers gossips: Simone.
 - Openness to awakening: 0.7 (he's been half-awake since the start: he "feels the lens").
@@ -647,7 +648,7 @@ startling in the air.
 | Hank | 60 | 70 | "perfect face"; Hank refuses the goblin film; Augie keeps asking |
 | Bernardo | 70 | 60 | the Chronicle is "a film without pictures"; Bernardo lends him the fire every night |
 | Lune | 70 | 60 | she believes in him completely; he wants her songs for the score; he wants to cast her and she's scared to be seen |
-| Frog | 55 | 30 | would be a great actor, refuses to be anyone but himself |
+| Tent frogs (each tent's own) | 55 | 30 | every one of them would be a great actor; each refuses to be anyone but itself |
 
 **Starting gossip known:** what everyone looked like at the exact moment they lied (he
 won't say who).
@@ -669,9 +670,60 @@ he was always feeling the lens that was already there.
 
 ---
 
+## Homes over time [DEFAULT, Azia to confirm the timeline]
+Everyone starts in a tent (survival.md §16.11). Homes come **after launch**, once the barter
+economy (living-npcs.md §14.5d) and slow world change (§14.5c) are live. Each NPC saves up
+from their own trade (barter goods now, coins if currency is ever invented, §14.5a), buys
+materials, and **pays Hank to help build**. The same stages will serve players' houses
+when Azia brings those back.
+
+**Stages (every house, visible in the world, never decaying once built, §16.11)**
+| Stage | Needs | Typical time |
+|---|---|---|
+| 0. Tent | nothing | launch |
+| 1. Camp | an awning, a chest, a fire, one personal touch; cheap, done alone | 1–3 weeks |
+| 2. Plot | savings; the plot registered at the Town Hall (Bagel); ground cleared | ~1 week |
+| 3. Frame | stems and poles, cord, resin; **Hank + helpers** | 2–3 weeks |
+| 4. Walls and roof | cap panels, moss thatch, woven reed; Hank + helpers | 2–4 weeks |
+| 5. Moving in | a housewarming at Bernardo's fire; a Chronicle line | 1 evening |
+| 6. The signature room | months later: the thing that makes it theirs | open-ended |
+
+**Hank is the bottleneck, on purpose.** He can run **one build at a time** (two once a player
+has become his apprentice through the building skill). Who gets Hank next is town drama:
+he chooses by who asks well, who helped, and who doesn't waste materials, not by who pays
+most. He takes payment from his wants list (salt, cord, vegetables, a book), never coins
+for their own sake. Players who work on a build earn friendship with both the owner and
+Hank, and building skill. Every stage is gossip and a Chronicle line.
+
+**Rough calendar (months after the economy goes live)**
+- **Hank, months 0–1: the first house.** He builds his own hut alone, needs no one, and it
+  becomes the town's show house ("the first wall", in the Chronicle). Signature room: the
+  hay room for his rabbit.
+- **Bernardo, months 1–3.** The richest, thanks to the market. His stall grows backwards
+  into the narrow hut; the **second storey** (shelves, the desk at the window) is its own
+  later stage, month 4–5. Signature: the labelled journal boxes.
+- **Simone, months 2–4: grown, not built.** She plants a giant cap in her gardens
+  (gardening ≥ 80) and it grows for weeks; Hank cuts the door and windows and lays the
+  floor. Her cost is time and tending rather than materials. Signature: the pressed-flower
+  walls; the film stills come as she draws them.
+- **Augie, months 3–5.** He finds a naturally hollow mushroom and needs a door that shuts out
+  every speck of light (Hank's hardest job; Augie rejects three). The pinhole moves from the
+  tent to the wall. Signature: the pinhole room.
+- **Bagel, months 3–6: last, and it's an institution.** He won't chop wood and pays only in
+  writing help and records, so he can't afford it alone. He drafts a proposal at his own
+  Town Hall to add rooms at the back "for the use of the keeper", and the town builds it
+  together. He finds this unbearable and perfect (a community recognising itself).
+  Signature: books to the ceiling and the one good armchair.
+- **Lune: the house she never finishes.** Every time she's in town she starts growing her
+  tent into a house; every time she leaves it stalls at the frame. Players can finish it
+  while she's away; coming back to a finished house is her best return in the game (and
+  she'll still sleep in the hammock "for now").
+- **Generic goblins** extend their caves (shelves, doors in the rock, more lanterns), never
+  houses. **Warden fairies** stay wild.
+
 ## Shared starting facts (the town on day one)
 - The four founders arrived first, by different paths, and know each other only a few
-  weeks. They built: Town Hall (Bagel), gardens (Simone), the forest-edge hut and paths
+  weeks. They built: Town Hall (Bagel), gardens (Simone), the forest-edge camp and paths
   (Hank), the market and fire (Bernardo), and the billboard (everyone).
 - Town gossip seeds: the two fish; Bernardo writing at night; Bagel's cold stove; nobody
   knows where Simone goes after 22:00.
