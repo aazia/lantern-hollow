@@ -1,6 +1,6 @@
 # Voice bible template
 
-One file per NPC: `src/content/cast/<npc>.voice.json` (Claude Code converts this markdown
+One file per NPC: `content/cast/<npc>.voice.json` (Claude Code converts this markdown
 into JSON). Written by Azia, with Claude's help. Never edited by the simulation (§14.8a).
 Write it in plain sentences: how they *actually talk*, with examples. Specific beats
 general every time ("says 'mm' before disagreeing" beats "thoughtful").

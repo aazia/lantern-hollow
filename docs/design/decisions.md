@@ -10,6 +10,8 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
 - Where the drifters came from and why; whether the world has a mystery to uncover.
 - What happens at the end of the awakening arc, if anything (does the town change? do
   the NPCs ask the players for something?).
+- Azia to tick Lune's and Hank's found lines; whether the mp3 of the mirror song plays
+  in-game (her voice or instrumental).
 
 ## Decisions log
 - 2026-12-15: creature set (contact sheet, §16.4): seven land creatures (mossback,
@@ -197,6 +199,69 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
 - 2026-12-15: visual goal: storybook warmth, bounced light, density and life (Fable as
   lighting inspiration only), with baked GI/AO and day/night on ET time moved from P11
   into the P1 graphics pass. WebGPU only after a spike shows a clear gain.
+- 2026-12-15: fifth character **Lune, the Wanderer** (moth-folk, companion Moss), built
+  from Azia's own writing via an approved distilled file only (never raw text). A stranger
+  who sounds and acts like Azia; at awakening she realises she is, metaphorically, the
+  creator of her own world, never literally anyone. Roles: expeditions (join only while she's
+  on the map), absences as events, community projects that run without her, songwriter.
+  Secret 100 chosen by Claude: she leaves so someone will have to remember her ("I can be
+  wrong. I just don't want to be unintelligible.") (cast-profiles.md, voices/lune.*).
+- 2026-12-15: sixth character **Augie Obscura, the Director** (a bat), inspired by a friend
+  of Azia's (consented, will play, never named in the repo), his style not his screenplay. He sees the future of
+  images and must explain cameras/film using only what the town has invented; engine of
+  the image invention chain; shadow plays from day one, shoots and premieres later; scripts
+  about outsiders, goblin love, the dirty depths of fairies. Fear: dying before making his
+  film. Secret 100: he already found how to fix an image and hid it (§5.5e).
+- 2026-12-15: Hank is a tribute to a dear friend of Azia's who has died: his spirit, Azia's
+  words, a few approved lines of his (voices/hank.found-lines.md); never names him or his
+  death. Names Lune, Moss and Augie confirmed. Lune may sing Azia's 2025 mirror song verbatim, as an awakening event only (its words
+  don't exist in the hollow). Hank's elder death: Chronicle ends "Knowing him was worth the pain."
+- 2026-12-15: cast is now six AI NPCs + the frog: re-check the monthly AI budget (§9) with
+  Lune's songs/expeditions and Augie's shows added.
+- 2026-12-15: Simone writes a short story about weekly, in three styles distilled from a
+  writer friend's work (style only, never their text) (§5.5c, simone voice §2a). Friend confirmed as one of the
+  five consenting friends.
+- 2026-12-15: character visual sheets live in docs/design/character-sheets/<id>.md, all as
+  presets of one shared biped body plan (the visuals session builds it). Non-bipeds (Moss,
+  the tent frog, Hank's rabbit) are specced as creature-generator genome presets instead.
+  Sizes relative to a player settler (1.0): Simone ~1.0 (player-sized, not smaller), Bagel
+  the biggest, Hank tall for a goblin, Bernardo ~1.1, warden fairies 2.0; Lune, Augie and
+  generic goblins proposed, pending Azia's approval. Hank's kit: knife at his belt, bow on
+  his back.
+- 2026-12-15 [characters]: sizes approved (settler = 1.0): Lune 1.15 (+0.25 antennae), Augie
+  0.85 standing (~1.1 hanging), generic goblins 0.85, Hank ~1.3, Bernardo ~1.1, Simone 1.0,
+  Bagel 1.7, warden fairies 2.0.
+- 2026-12-15 [characters]: Lune and Augie are in v1 (Augie at launch, Lune arriving a few
+  weeks after as an event), with a v1 feature cut in npcs.md §5.5d–e [DEFAULT, Azia to
+  confirm]. CLAUDE.md §0 still lists 4 starting NPCs: Azia to update.
+- 2026-12-15 [characters]: friendship scoring gains three character values, `practice`
+  (Hank), `clarity` (Lune) and `vision` (Augie); `value` in the delta formula is the NPC's
+  weighted mix of insight, warmth and these (npcs.md §5.3) [weights DEFAULT, Azia to confirm].
+- 2026-12-15 [characters]: NPC homes return after launch: everyone starts in a tent, saves
+  from their trade, and pays Hank to help build in visible stages; Hank builds one house at a
+  time; order Hank, Bernardo, Simone (grown), Augie, Bagel (built by the town), and Lune never
+  finishes hers (cast-profiles.md, Homes over time) [timeline DEFAULT, Azia to confirm].
+- 2026-12-15 [characters]: added npcs.md §5.2a (characters drawn from real people: never
+  named, style not text, only ticked found lines load) and living-npcs.md §14.13
+  (manifestations), both referenced but missing. Correction to the cast-size budget entry
+  above: the AI budget is §13.4, not §9.
+- 2026-12-15 [characters]: character sheets include expressions and "change over time":
+  keepsake sockets show an NPC's important memories as worn items, plus ageing, role,
+  awakening, mood and memorial-tree notes, all as parameters or parts.
+- 2026-12-15 [characters]: Azia asked: CLAUDE.md §0 lists the six AI NPCs for v1 (Bagel,
+  Simone de Bouquet, Hank Walden, the Chronicler, Lune, Augie Obscura).
+- 2026-12-15 [characters]: Azia adopted the per-NPC value scores: `practice` (Hank),
+  `clarity` (Lune), `vision` (Augie), with the weights in npcs.md §5.3 (Bagel 0.6 insight +
+  0.4 warmth). Judge fields requested from backend.
+- 2026-12-15 [characters]: Azia confirmed the v1 cuts for Lune and Augie as written
+  (npcs.md §5.5d–e).
+- 2026-12-15 [characters]: Azia confirmed the homes-over-time timeline, for NPC homes only;
+  players' houses are not decided (cast-profiles.md, Homes over time).
+- 2026-12-15 [characters]: Bagel's look: two small worn lower tusks, always the black
+  velvet cap, plum-indigo coat with brass (character-sheets/bagel.md §11).
+- 2026-12-15 [characters]: my §14.13 draft is withdrawn from living-npcs.md; Azia's §14.13
+  ("The world begins to break") is authoritative. My earlier entry that says I added it is
+  superseded.
 - 2026-12-15 [visuals]: one asset framework (assets §18.5): every kit is a body plan built by
   `tools/blender/lh/plan.py`; kits describe themselves (`src/creatures/plans.gen.js`); one
   runtime assembler (`src/assembly/`) for creatures and, next, characters; rules as data
