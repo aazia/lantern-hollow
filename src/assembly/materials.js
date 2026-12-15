@@ -79,11 +79,12 @@ export function layerMaterial(src, colour, { density = 1, length = 1, regionMin 
 }
 
 /** Wings: a mask painting (R value root->edge, G leading edge, B eyespot rings, A shape)
- *  coloured from the palette: back at the root, belly at the edge, accent, pattern. */
+ *  coloured from the palette: back (or wing) at the root, belly (or wingEdge) at the edge,
+ *  accent, pattern. People set wing/wingEdge, so their wings aren't skin-coloured. */
 export function wingMaterial(src, g) {
   const P = g.palette;
   const m = new THREE.MeshLambertMaterial({ map: src.map, alphaTest: .5, side: THREE.DoubleSide });
-  const u = { uRoot: { value: new THREE.Color(P.back) }, uEdge: { value: new THREE.Color(P.belly) }, uLead: { value: new THREE.Color(P.accent) }, uRing: { value: new THREE.Color(P.pattern) } };
+  const u = { uRoot: { value: new THREE.Color(P.wing || P.back) }, uEdge: { value: new THREE.Color(P.wingEdge || P.belly) }, uLead: { value: new THREE.Color(P.accent) }, uRing: { value: new THREE.Color(P.pattern) } };
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, u);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uRoot, uEdge, uLead, uRing;')

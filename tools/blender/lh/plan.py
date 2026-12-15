@@ -12,6 +12,7 @@ A plan module (tools/blender/plans/<plan>.py) defines:
     extra_bones()             optional -> [(bone, head_vec, tail_vec, parent)] (stalks, fronds)
     CLIPS = {name: fn(pose_bones, t)}                one loop each, t in 0..1
     after_rig()               optional: adjust the body's weights (e.g. L.face_weights)
+    MORPH_EXTRA_BONES = True  optional: extra bones follow the morphs (face bones), not just their parent
     layers()                  optional -> skinned layer meshes (coats, spines, teeth)
     sockets(S)                adds named attachment points to S (L.Sockets)
     parts(common)             -> every part object ('part:<type>[@socket][:glow]'): usually
@@ -44,7 +45,8 @@ def build(g):
     lo.name = 'body'
     BONES = g['BONES']
     bones = [(bn, SK[h], SK[t], par) for bn, h, t, par in BONES]
-    bones += g['extra_bones']() if 'extra_bones' in g else []
+    extra = g['extra_bones']() if 'extra_bones' in g else []
+    bones += extra
     arm = g['arm'] = L.rig('kit_' + plan, bones, [lo], g['CLIPS'])
     if 'after_rig' in g:
         g['after_rig']()
@@ -59,4 +61,4 @@ def build(g):
     for o in parts:  # parts are authored in socket space; the runtime places them
         o.location = (0, 0, 0)
     L.finish(plan, arm, lo, layers, parts, SK, MORPHS, BONES, S, g['CLIPS'], g['OUT'],
-             feet=g.get('FEET', ()), extra=g.get('EXTRA'))
+             feet=g.get('FEET', ()), extra=g.get('EXTRA'), free_bones=extra if g.get('MORPH_EXTRA_BONES') else ())

@@ -22,7 +22,9 @@
     "glow": "#90e0ff",
     "glow2": "#e0c0ff",
     "eye": "#f0c060",
-    "metal": "#a0a8b8"
+    "metal": "#a0a8b8",
+    "wing": "#d8e0f8",
+    "wingEdge": "#a0b8e8"
   },
   "cloth": {
     "outer": "#3a4a3a",
@@ -61,6 +63,12 @@
       "scale": 1.0
     },
     {
+      "type": "brow.soft",
+      "socket": "brow",
+      "scale": 1.0,
+      "colour": "#f0f0f8"
+    },
+    {
       "type": "ear.fae",
       "socket": "ear",
       "scale": 1.2
@@ -68,7 +76,7 @@
     {
       "type": "wings.fae",
       "socket": "wing",
-      "scale": 1.1
+      "scale": 0.68
     },
     {
       "type": "staff.warden",

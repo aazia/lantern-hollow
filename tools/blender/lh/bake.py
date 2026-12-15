@@ -103,13 +103,39 @@ def light_copy(ob):
     return c
 
 
-def bake_to_game(his, los, name, tex_dir, size=1024):
+def soften_image(img, radius, normal=False):
+    """Blur a baked map inside its UV islands (masked, so island edges don't pull in the
+    black background): removes per-vertex speckle from vertex AO and voxel ripples."""
+    import numpy as np
+    w, h = img.size
+    a = np.array(img.pixels[:], dtype=np.float32).reshape(h, w, 4)
+    rgb = a[..., :3]
+    mask = (rgb.max(axis=2) > .004).astype(np.float32)
+    def box(x):
+        for _ in range(3):
+            for ax in (0, 1):
+                c = np.cumsum(np.pad(x, [(radius + 1, radius) if i == ax else (0, 0) for i in range(x.ndim)], mode='edge'), axis=ax)
+                x = (np.take(c, range(2 * radius + 1, c.shape[ax]), axis=ax) - np.take(c, range(0, c.shape[ax] - 2 * radius - 1), axis=ax)) / (2 * radius + 1)
+        return x
+    m = box(mask)
+    out = box(rgb * mask[..., None]) / np.maximum(m, 1e-4)[..., None]
+    if normal:
+        n = out * 2 - 1; n /= np.maximum(np.linalg.norm(n, axis=2, keepdims=True), 1e-4); out = n * .5 + .5
+    rgb[:] = np.where(mask[..., None] > 0, out, rgb)
+    img.pixels[:] = a.ravel()
+    img.update(); img.save()
+
+
+def bake_to_game(his, los, name, tex_dir, size=1024, soften=0):
     """Join the detailed meshes and their light copies, bake colour + normal maps, and give
     the game mesh a white 'col' layer so it exports alongside vertex-coloured parts."""
     hi = join(his, name + '_hi'); lo = join(los, name)
     for a in list(lo.data.color_attributes):
         lo.data.color_attributes.remove(a)
     bake_maps(hi, lo, name, tex_dir, size)
+    if soften:
+        soften_image(bpy.data.images[f'{name}_col'], soften)
+        soften_image(bpy.data.images[f'{name}_nrm'], max(1, soften // 2), normal=True)
     ca = lo.data.color_attributes.new('col', 'FLOAT_COLOR', 'POINT')
     for i in range(len(lo.data.vertices)):
         ca.data[i].color = (1, 1, 1, 1)
@@ -192,17 +218,27 @@ def game_mesh(hi, name, tris):
     return lo
 
 
-def detail_body(sk, root, disp, belly, name, tex, subdiv=2, smooth=.6, ao_dist=.15, size=1024, balls=None, voxel=.034):
+def detail_body(sk, root, disp, belly, name, tex, subdiv=2, smooth=.6, ao_dist=.15, size=1024, balls=None, voxel=.034, relax=0, soften=0, lo_tris=None):
     """Neutral body: Skin hull around the skeleton, detailed (disp) and baked to a light mesh.
     Its 'colour' map holds masks the runtime paints with: R ambient occlusion, G edge light
     (curvature), B belly (belly(co, n) -> 0..1). balls: build a round metaball body instead
-    (round plans: a skin hull makes them boxy); it is still bound to the skeleton by the lattice."""
+    (round plans: a skin hull makes them boxy); it is still bound to the skeleton by the lattice.
+    relax: volume-preserving smoothing passes on the detailed body before baking, so the voxel
+    remesh's ripples don't bake into the edge light (smooth skin: people). soften: blur radius
+    (px) for the baked maps, against vertex-AO speckle. lo_tris: decimate the game mesh to
+    this many triangles before baking (the detail goes into the maps)."""
     if balls:
         body = L.blob_mesh('body', balls, voxel=voxel, smooth=8)
     else:
         body = L.skin_mesh('body', sk.nodes(), sk.edge_index_pairs(), root=sk.idx[root], subdiv=subdiv, smooth=smooth)
     lo = L.light_copy(body)
+    if lo_tris:
+        L.decimate(lo, lo_tris)
     L.densify(body, 2)
+    if relax:
+        m = body.modifiers.new('relax', 'LAPLACIANSMOOTH'); m.iterations = relax; m.lambda_factor = .8
+        m.use_volume_preserve = True; m.use_normalized = True
+        L.apply_mods(body)
     if disp:
         L.displace(body, disp)
     paint(body, lambda co, n: (1, 1, 1))
@@ -211,6 +247,6 @@ def detail_body(sk, root, disp, belly, name, tex, subdiv=2, smooth=.6, ao_dist=.
     ca = body.data.color_attributes['col']
     for i, v in enumerate(body.data.vertices):
         ca.data[i].color = (ca.data[i].color[0], sst(.0, .5, cv[i]), belly(v.co, v.normal), 1)
-    lo = L.bake_to_game([body], [lo], name, tex, size)
+    lo = L.bake_to_game([body], [lo], name, tex, size, soften=soften)
     lo.name = 'body'
     return lo

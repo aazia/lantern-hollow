@@ -57,7 +57,7 @@ export function sanitizeGenome(g = {}) {
     back: col(pal.back, '#4a4a78'), belly: col(pal.belly, '#e8d0c0'), pattern: col(pal.pattern, '#2a2048'),
     accent: col(pal.accent, '#8a6ac0'), coat: col(pal.coat, col(pal.back, '#4a4a78')), glow: col(pal.glow, '#ffc070'),
     eye: col(pal.eye, null), eyeGlow: col(pal.eyeGlow, null), glow2: col(pal.glow2, null),
-    ...(P.clothes?.length ? { metal: col(pal.metal, '#b8945a') } : {}),
+    ...(P.clothes?.length ? { metal: col(pal.metal, '#b8945a'), wing: col(pal.wing, '#e8f0f8'), wingEdge: col(pal.wingEdge, '#b8d8f0') } : {}),
   };
   const sockOk = (s) => P.sockets.some((x) => s === x || s.startsWith(x));
   const parts = (Array.isArray(g.parts) ? g.parts : [])

@@ -30,8 +30,9 @@ SEED = 41
 FEET = ['toeL', 'toeR']
 FACE = ['browL', 'browR', 'lidL', 'lidR', 'mouthL', 'mouthR']
 EXTRA = dict(neutralLength=1.0, legs=2, faceBones=FACE)
+MORPH_EXTRA_BONES = True  # face and wing bones follow head and body morphs
 SIDES = ((-1, 'L'), (1, 'R'))
-EYE = {s: V(.085 * sx, -.192, .71) for sx, s in SIDES}   # eye centres (the body faces -Y)
+EYE = {s: V(.085 * sx, -.178, .71) for sx, s in SIDES}   # eye centres (the body faces -Y)
 
 # ---------- neutral skeleton: a settler 1.0 tall ----------
 nodes = [('pelvis', (0, 0, .27), .105, .09), ('belly', (0, -.005, .34), .11, .095), ('chest', (0, 0, .41), .1, .085),
@@ -163,6 +164,10 @@ def skin_mask(co, n):  # B: warm flush (cheeks, nose tip, knuckles, palms)
         m = max(m, .8 * sst(.06, .015, (co - V(.12 * sx, -.17, .645)).length))
         m = max(m, .5 * sst(.05, .01, (co - V(.21 * sx, -.03, .235)).length))
     m = max(m, .6 * sst(.035, .0, (co - V(0, -.25, .695)).length))
+    if co.y < -.15 and .58 < co.z < .67:  # the mouth: a soft line in the lip colour
+        x = co.x; zc = .622 + 1.2 * x * x
+        d = math.hypot(max(0, abs(x) - .045) * 2.5, co.z - zc)
+        m = max(m, sst(.01, .004, d) * sst(-.15, -.18, co.y))
     return m
 
 
@@ -171,7 +176,7 @@ def body():
              ((0, 0, .27), .11, (1.1, .9, 1)), ((0, -.005, .34), .115), ((0, 0, .41), .105, (1.05, .85, 1)), ((0, 0, .48), .05)]
     for sx, s in SIDES:
         balls += L.balls_from_skeleton(SK, ARM(s), 3) + L.balls_from_skeleton(SK, LEG(s), 3)
-    return L.detail_body(SK, 'chest', disp, skin_mask, 'kit_' + PLAN, TEX, balls=balls, voxel=.016, ao_dist=.08, size=1024)
+    return L.detail_body(SK, 'chest', disp, skin_mask, 'kit_' + PLAN, TEX, balls=balls, voxel=.016, ao_dist=.08, size=1024, relax=12, soften=6, lo_tris=5200)
 
 
 # ---------- rig ----------
@@ -200,7 +205,7 @@ def after_rig():
     for sx, s in SIDES:
         specs += [('brow' + s, (.08 * sx, -.21, .795), .055, .9), ('mouth' + s, (.05 * sx, -.21, .625), .035, .85)]
     specs.append(('jaw', (0, -.16, .575), .09, .8))
-    L.face_weights(lo, specs)
+    L.face_weights(lo, specs, clear=['lidL', 'lidR', 'wingL', 'wingR'])
 
 
 # ---------- clips (one loop each; t in 0..1) ----------
@@ -373,7 +378,7 @@ def expr(**pose):
 
 
 up = lambda z: ('location', (0, 0, z))      # face bones point forward: local Z is up
-lidc = lambda a: ('rotation_euler', (a, 0, 0))
+lidc = lambda a: ('rotation_euler', (-a, 0, 0))  # positive a closes the lid
 EXPRESSIONS = {
     'neutral': {},
     'interested': dict(browL=up(.012), browR=up(.004)),
@@ -418,10 +423,13 @@ def layers():
     top = lambda c, n: (c.z > .79 or (c.z > .64 and c.y > -.06)) and not (c.z < .7 and abs(c.x) > .18 and c.y < .04)
     bun = L.blob_mesh('bun', [((0, .2, .86), .09)], voxel=.012, smooth=4)
     long_fall = L.skirt('hair_fall', .74, .44, (.2, .18), flare=.95, back_only=True)
+    def strands(co, n):  # painted locks flowing from the crown
+        a = math.atan2(co.x, co.y + .02)
+        return .8 + .07 * math.sin(a * 14 + 2 * noise.noise(co * 5)) + .1 * n.z
     out += [
-        G(lo, 'hair:short', top, .014, tris=1500, seed=12),
-        G(lo, 'hair:bun', top, .012, extra=[bun], tris=1800, seed=13),
-        G(lo, 'hair:long', lambda c, n: (c.z > .62 and c.y > -.16 and not (c.y < -.1 and c.z < .74)), .016, extra=[long_fall], tris=2000, seed=14),
+        G(lo, 'hair:short', top, .014, tris=1500, seed=12, value=strands),
+        G(lo, 'hair:bun', top, .012, extra=[bun], tris=1800, seed=13, value=strands),
+        G(lo, 'hair:long', lambda c, n: (c.z > .62 and c.y > -.16 and not (c.y < -.1 and c.z < .74)), .016, extra=[long_fall], tris=2000, seed=14, value=strands),
     ]
     return out
 
@@ -431,6 +439,7 @@ def sockets(S):
     for sx, s in SIDES:
         S.add('eye' + s, EYE[s], (.3 * sx, -1, .05), 'head', fwd=(0, 0, -1))
         S.add('lid' + s, EYE[s], (.3 * sx, -1, .05), 'lid' + s, fwd=(0, 0, -1))
+        S.surface('brow' + s, V(.085 * sx, -.1, .772), (.2 * sx, -1, 0), bone='brow' + s, fwd=(0, 0, -1))
         S.surface('ear' + s, SK['head'] + V(0, .01, 0), (sx, .05, .1), bone='head', fwd=(0, -1, 0))
         S.add('jaw' + s, V(.035 * sx, -.2, .6), (0, 0, 1), 'jaw', fwd=(0, -1, 0))
         S.add('hand' + s, SK['hand' + s] + V(0, 0, -.02), (0, 0, -1), 'hand' + s, fwd=(0, -1, 0))  # +Z down along the fingers
@@ -450,8 +459,16 @@ def sockets(S):
 
 
 # ---------- parts (socket space: +Z out of the surface, -Y forward, right side) ----------
+MATS = {}
+
+
 def solid(ob, slot, value=lambda c, n: (.7 + .3 * max(0, n.z),) * 3):
-    paint(ob, value); ob.data.materials.append(L.slot_material(slot)); return ob
+    """Paint a part piece and give it its slot's material: one shared material per slot, so a
+    part made of many pieces exports as one mesh per slot (one draw call), not one per piece."""
+    paint(ob, value)
+    if slot not in MATS:
+        MATS[slot] = L.slot_material(slot)
+    ob.data.materials.append(MATS[slot]); return ob
 
 
 def parts(P):
@@ -459,7 +476,7 @@ def parts(P):
     # eye (socket space: +Z out of the face, +Y up): an almond eyeball with a tintable iris,
     # an upper lid on the lid bone (rotating it closes the eye), and a catch-light
     r = .042
-    eyes, _ = L.eye('eye', V(0, 0, 0), r, V(0, 0, 1), os.path.join(TEX, 'eye_mask.png'))
+    eyes, _ = L.eye('eye', V(0, 0, 0), r, V(0, 0, 1), os.path.join(TEX, 'eye_mask.png'), uvs=True)
     ball = eyes[0]
     for v in ball.data.vertices:
         v.co.y *= .8
@@ -469,6 +486,13 @@ def parts(P):
     hl = solid(L.disc('hl', (r * .32, r * .38, r * .93), r * .2, normal=(0, 0, 1), seg=10), 'white')
     hl2 = solid(L.disc('hl2', (-r * .25, -r * .3, r * .96), r * .08, normal=(0, 0, 1), seg=8), 'white')
     P += [join([ball], 'part:eye.almond'), join([lid], 'part:eye.almond@lid'), join([hl, hl2], 'part:eye.almond:glow')]
+
+    # brows (socket space: +Z out of the face, +Y up, +X outward): a soft tapered arc
+    bp = [V(-.035 + .07 * k / 6, .006 * math.sin(math.pi * k / 6), .004) for k in range(7)]
+    brow = T('brow', bp, [.004, .008, .009, .009, .008, .006, .003], seg=8)
+    for v in brow.data.vertices:
+        v.co.z = .004 + (v.co.z - .004) * .45  # flat against the brow
+    P.append(join([solid(brow, 'pattern', lambda c, n: (1, 1, 1))], 'part:brow.soft'))
 
     # ears (socket space: +Z out of the head, -Y forward, -X up): built straight, flattened,
     # then bent up and back toward the tip
@@ -553,6 +577,9 @@ def lid_shell(R, open_=.3, thick=.004):
     bmesh.ops.create_uvsphere(bm, u_segments=28, v_segments=18, radius=R)
     drop = [v for v in bm.verts if v.co.y < open_ * R - .35 * R * max(0, -v.co.z / R) or v.co.z < -.3 * R]
     bmesh.ops.delete(bm, geom=drop, context='VERTS')
+    L.relax_edges(bm, iters=3, k=.5)
+    for v in bm.verts:  # back onto the sphere after relaxing, so the rim hugs the eye
+        v.co = v.co.normalized() * R
     bm.normal_update()
     for v in bm.verts:
         v.co.x *= 1.04

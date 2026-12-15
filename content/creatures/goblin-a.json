@@ -55,6 +55,12 @@
       "scale": 1.1
     },
     {
+      "type": "brow.soft",
+      "socket": "brow",
+      "scale": 1.0,
+      "colour": "#3a2a20"
+    },
+    {
       "type": "ear.goblin",
       "socket": "ear",
       "scale": 1.0
@@ -62,7 +68,7 @@
     {
       "type": "lantern.goblin",
       "socket": "handR",
-      "scale": 1.1,
+      "scale": 1.4,
       "mirror": false
     },
     {

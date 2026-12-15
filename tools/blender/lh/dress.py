@@ -62,11 +62,11 @@ def relax_edges(bm, iters=8, k=.5):
             v.co = c
 
 
-def garment(lo, name, where, thick=.01, extra=(), tris=1400, seed=0, hem=None):
+def garment(lo, name, where, thick=.01, extra=(), tris=1400, seed=0, hem=None, value=None):
     """A clothing layer named name ('cloth:<type>' or 'hair:<type>'): the body's faces where
     where(co, n) holds, pushed out by thick, joined with extra meshes (skirts, buns), painted
     with folds (value only; the runtime tints it), with layer attributes. hem(co) -> 0..1 darkens
-    toward edges and hems."""
+    toward edges and hems. value(co, n) -> 0..1 replaces the fold painting (hair locks)."""
     ob = _fresh_copy(lo, name)
     bm = bmesh.new(); bm.from_mesh(ob.data)
     bm.normal_update()
@@ -82,7 +82,7 @@ def garment(lo, name, where, thick=.01, extra=(), tris=1400, seed=0, hem=None):
     nz = Vector((seed * 3.1, seed * 1.7, 0))
 
     def col(co, n):
-        v = .78 + .16 * n.z + .1 * noise.noise(co * 14 + nz) + .06 * noise.noise(co * 40 + nz)
+        v = value(co, n) if value else .78 + .16 * n.z + .1 * noise.noise(co * 14 + nz) + .06 * noise.noise(co * 40 + nz)
         if hem:
             v *= 1 - .3 * hem(co)
         return (v, v, v)
@@ -93,10 +93,29 @@ def garment(lo, name, where, thick=.01, extra=(), tris=1400, seed=0, hem=None):
     return ob
 
 
-def face_weights(ob, specs, base='head'):
+def face_weights(ob, specs, base='head', clear=()):
     """Hand-set weights for small face bones (automatic weights don't find them inside a big
     head). specs: [(bone, centre, radius, strength)]. Inside radius the bone takes up to
-    strength (smooth falloff) and the base bone gives the same amount up."""
+    strength (smooth falloff) and the base bone gives the same amount up. clear: bones that
+    must not move the skin at all (eyelids carry their own lid parts); their weight goes back
+    to the base bone."""
+    hb0 = ob.vertex_groups.get(base)
+    for bn in clear:
+        g = ob.vertex_groups.get(bn)
+        if not g:
+            continue
+        for v in ob.data.vertices:
+            try:
+                w = g.weight(v.index)
+            except RuntimeError:
+                continue
+            if hb0 and w > 0:
+                try:
+                    hw = hb0.weight(v.index)
+                except RuntimeError:
+                    hw = 0.0
+                hb0.add([v.index], min(1.0, hw + w), 'REPLACE')
+        ob.vertex_groups.remove(g)
     for bn, *_ in specs:
         g = ob.vertex_groups.get(bn)
         if g:

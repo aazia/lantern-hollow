@@ -9,6 +9,8 @@
 //   parts:    [{type, socket, scale, mirror, material(src, isGlow)}]
 //   size:     body length in game units (kit neutralLength = 1 unit of scale)
 //   speed:    clip speed multiplier
+//   merge:    optional {worn: {layerName: colour}, wornMaterial(mesh)}: bake morphs and merge
+//             into few skinned meshes (people: ~20 draw calls -> under 10; src/assembly/merge.js)
 // }
 // Returns { object, root, mixer, clips, play(name), expression(name), glowMeshes }.
 import * as THREE from 'three';
@@ -17,6 +19,7 @@ import { restoreNames } from './kit.js';
 import { morphAndRebind, feetDrop } from './rebind.js';
 import { attachParts } from './sockets.js';
 import { rebaseClips, splitFace, player } from './motion.js';
+import { mergeCharacter } from './merge.js';
 
 export { loadKit, san, b2t } from './kit.js';
 
@@ -34,7 +37,11 @@ export function assemble(kit, spec) {
     o.material = spec.material(o, o.parent === root ? o : o.parent);
     o.frustumCulled = false;
   });
-  const glowMeshes = attachParts(kit, bones, spec.morphs, spec.parts);
+  let glowMeshes = attachParts(kit, bones, spec.morphs, spec.parts);
+  if (spec.merge) {
+    let body = null; root.traverse((o) => { if (o.isSkinnedMesh && (o.name === 'bodyskin' || o.parent?.name === 'bodyskin')) body = body || o; });
+    if (body) glowMeshes = mergeCharacter(root, body, spec.merge.worn, spec.merge.wornMaterial);
+  }
   const object = new THREE.Group(); object.add(root); root.position.y = -feetDrop(info, spec.morphs);
   object.scale.setScalar(spec.size / (info.neutralLength || 1.75));  // size = body length
   const clips = splitFace(rebaseClips(kit.gltf.animations, { bones, restLocal, renamed }), info.faceBones);

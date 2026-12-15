@@ -419,8 +419,8 @@ export const PLANS = {
     "layers": [],
     "clothes": ["apron", "boots", "cap.velvet", "cloak", "coat.long", "dress.wrap", "hood", "neckcloth", "trousers", "tunic", "waistcoat"],
     "hair": ["bun", "long", "short"],
-    "parts": ["book.huge", "cap.glow", "claw.hook", "ear.fae", "ear.goblin", "ear.ogre", "ear.round", "eye.almond", "eye.glow", "eye.round", "eye.stalk", "feeler.feather", "feeler.whip", "hat.flower", "keepsake.feather", "keepsake.flower", "keepsake.medal", "keepsake.quill", "keepsake.stone", "keys.ring", "knife", "lantern.candle", "lantern.goblin", "pouch.seeds", "staff.warden", "tusk.small", "wings.fae"],
-    "sockets": ["eye", "lid", "ear", "jaw", "hand", "hip", "pocket", "arm_tuck", "wing", "keepsake_wrist", "head_top", "scalp", "neck", "back", "lapel", "neck_pin", "belt", "ground"],
+    "parts": ["book.huge", "brow.soft", "cap.glow", "claw.hook", "ear.fae", "ear.goblin", "ear.ogre", "ear.round", "eye.almond", "eye.glow", "eye.round", "eye.stalk", "feeler.feather", "feeler.whip", "hat.flower", "keepsake.feather", "keepsake.flower", "keepsake.medal", "keepsake.quill", "keepsake.stone", "keys.ring", "knife", "lantern.candle", "lantern.goblin", "pouch.seeds", "staff.warden", "tusk.small", "wings.fae"],
+    "sockets": ["eye", "lid", "brow", "ear", "jaw", "hand", "hip", "pocket", "arm_tuck", "wing", "keepsake_wrist", "head_top", "scalp", "neck", "back", "lapel", "neck_pin", "belt", "ground"],
     "clips": ["idle", "walk", "run", "talk", "carry", "sit", "crouch", "dance", "think", "plant", "hover", "wave", "expr_neutral", "expr_interested", "expr_sceptical", "expr_pleased", "expr_delighted", "expr_hurt", "expr_tender", "expr_asleep"],
     "neutralLength": 1,
     "legs": 2,
@@ -438,6 +438,12 @@ export const PLANS = {
         "types": ["eye.almond"],
         "socket": "eye",
         "scale": [0.9, 1.15]
+      },
+      {
+        "chance": 1,
+        "types": ["brow.soft"],
+        "socket": "brow",
+        "scale": [0.8, 1.3]
       },
       {
         "chance": 1,
