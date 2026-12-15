@@ -325,3 +325,9 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   never-seen species approved.
 - 2026-12-15 [visuals]: variant tiers open on town awakening alone (no time gate), per Azia;
   awakening weights NPCs 1, players 0.35 confirmed; thresholds stay tunable defaults.
+- 2026-12-15 [characters]: Simone's look: four dragonfly-blade wings, coral-auburn hair, and
+  a tiny blue flower behind her ear seen only by players she has shown the blue-flower garden
+  (per-player visual) (character-sheets/simone.md).
+- 2026-12-15 [characters]: cast-profiles.md and the Lune and Augie voice bibles now follow
+  Azia's §14.13 decisions (milestone road as the gate, both caps, her disruption rule, the
+  camera rule); "only at Knowing" and "never undoes" wording removed.

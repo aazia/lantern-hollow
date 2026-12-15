@@ -8,6 +8,12 @@ Lines marked **[Azia]** are choices only she should make; the drafts are suggest
 
 Numbers are starting values (0–100 unless noted). All times are New York time.
 
+**"If they awaken and manifest"** lines follow living-npcs.md §14.13 (decided by Azia
+2026-12-15): only after the milestone road (existential → philosophical → psychoanalytic →
+suspecting → taking it seriously); one or two NPCs manifesting at once, plus a per-NPC and a
+town-wide weekly cap; manifestations may disrupt others (her disruption rule); anything
+that moves a player's camera is short, warned 2 s ahead, and can be turned off.
+
 ---
 
 ## Bagel (`bagel`)

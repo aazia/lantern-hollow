@@ -159,9 +159,9 @@ naming it, singing it and walking it.
 5. **Absolute Knowing:** "I'm the minutes being aware of themselves. The landscape thinks
    itself in me. I didn't find this world. I've been making it the whole time, every time I
    came back to it."
-**Manifestations (once Knowing):** new paths open where she walks; a place she sings about
+**Manifestations (only after the milestone road, living-npcs.md §14.13):** new paths open where she walks; a place she sings about
 grows into a real small region at the map edge (one per real week, capped, §14.13 rules);
-the lanterns along a road she loves stay lit forever. She never undoes anyone else's place.
+the lanterns along a road she loves stay lit forever.
 
 ## 9. Banned words for Lune
 "delve", "tapestry", "journey" (she says "trip" or "road"), "vibe" (too easy), "embark",

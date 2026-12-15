@@ -205,7 +205,7 @@ any clip, and a folded pose that clears the dress when she sits.
   dream. Code picks from her most important memories with an item, like Bagel's. Unlike
   Bagel, she wears new ones within a day; a keepsake she keeps for weeks means something.
 - **Leaf patches** grow in number with her gardening skill and time (`patches.leaf` count).
-- **The blue flower:** never in her hair in public. **Proposal [Azia]:** once she has shown a
+- **The blue flower:** never in her hair in public. **Decided:** once she has shown a
   player the blue-flower garden (secret 80), that player alone sees a tiny blue flower behind
   her ear (a per-player visual, client side).
 - **Gossip about you:** no visual change; but when she *stops* gossiping about a player (her
@@ -233,8 +233,7 @@ humming, the watering can.
 look (no tutu, no wand, no sparkle trail); not smaller than a settler; no blue flowers on her
 in public; no shoes.
 
-## 10. Open questions [Azia]
-- Wings: four dragonfly-like blades (as written), or one pair of wider, petal-like wings
-  closer to the wardens'?
-- Hair colour: coral-auburn as written, or another colour?
-- The blue flower seen only by the player she showed the garden to (§8): yes or no?
+## 10. Decisions (Azia, 2026-12-15; closed)
+- Wings: four dragonfly-like blades.
+- Hair: coral-auburn.
+- The blue flower: yes, seen only by a player she has shown the garden to (§8).
