@@ -110,9 +110,14 @@ describe('NPC starts a conversation', () => {
 
   it('if the player walks off while the line is being written, the NPC says nothing and frees up', async () => {
     let finish!: () => void;
+    let started!: () => void;
+    const inFlight = new Promise<void>((r) => (started = r));
     const t = makeTown({
       temperament: always,
-      script: () => new Promise((r) => (finish = () => r(reply({ say: 'Hello!', concern: false })))),
+      script: () => {
+        started();
+        return new Promise((r) => (finish = () => r(reply({ say: 'Hello!', concern: false }))));
+      },
     });
     const kip = t.join('Kip', 4);
     const n = t.core.snapshot().npcs[0]!;
@@ -127,7 +132,7 @@ describe('NPC starts a conversation', () => {
       z: n.z,
       rotY: 0,
     });
-    await new Promise((res) => setTimeout(res, 5)); // the AI call is now in flight
+    await inFlight; // the AI call is now in flight
     for (let d = 3; d <= 12; d += 3) {
       t.clock.advance(300);
       t.core.move(kip, {

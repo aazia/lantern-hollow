@@ -8,12 +8,13 @@ import { checkMove, distance2d, type Pose } from '../../src/sim/movement.ts';
 import { CONVERSATION, shouldWrapUp, type BusyWith } from '../../src/sim/conversation.ts';
 import { decideOpener, Encounters, OPENER, type Temperament } from '../../src/sim/openers.ts';
 import { createRng, type Rng, type RngState } from '../../src/sim/rng.ts';
-import { TEST_NPC, TEST_NPC_BUSY, TEST_NPC_TEMPERAMENT } from '../../src/sim/testNpc.ts';
+import { TEST_NPC, TEST_NPC_TEMPERAMENT } from '../../src/sim/testNpc.ts';
 import { NOTE_SYSTEM, noteUser } from '../../src/sim/prompts/lamplighterNote.v1.ts';
 import type { Llm } from '../llm/llm.ts';
 import { getMeta, migrate, setMeta } from '../migrations/index.ts';
 import type { Sql } from '../sql.ts';
 import { Conversation } from './conversation.ts';
+import { Mind } from './mind.ts';
 import {
   applyFarewell,
   lastContact,
@@ -51,6 +52,7 @@ export class TownCore {
   readonly jobs: JobQueue;
   readonly rng: Rng;
   readonly conv: Conversation;
+  readonly mind: Mind;
   private readonly live = new Map<string, Live>();
   private readonly encounters = new Encounters();
   private readonly log: (e: Record<string, unknown>) => void;
@@ -72,7 +74,10 @@ export class TownCore {
           ...this.snapshot(),
         });
     });
+    this.mind = new Mind(d.sql, d.clock, this.rng, TEST_NPC.id, TEST_NPC.name);
     this.jobs = new JobQueue(d.sql, d.clock, this.rng, {
+      plan: this.mind.planHandler(d.llm) as JobHandler<never, never>,
+      reflect: this.mind.reflectHandler(d.llm) as JobHandler<never, never>,
       lamplighterNote: this.noteHandler() as JobHandler<never, never>,
       farewell: this.farewellHandler() as JobHandler<never, never>,
     });
@@ -162,9 +167,10 @@ export class TownCore {
     return this.conv.pose(now, partner ? this.live.get(partner) : undefined);
   }
 
-  /** What the NPC is busy with at this hour, if anything. */
+  /** What the NPC is busy with right now, if anything: from its plan (tests may override by phase). */
   busyWith(): string | undefined {
-    return (this.d.busy ?? TEST_NPC_BUSY)[hollowTime(this.clock.now()).phase];
+    if (this.d.busy) return this.d.busy[hollowTime(this.clock.now()).phase];
+    return this.mind.current().busy ?? undefined;
   }
 
   private maybeOpen(playerId: string, name: string, pose: Pose, now: number): Promise<boolean> | undefined {
@@ -209,6 +215,9 @@ export class TownCore {
       conv: this.conv,
       poseOf: (id) => this.live.get(id),
       busyWith: () => this.busyWith(),
+      life: (playerId) => this.mind.context(playerId),
+      remember: (playerId, thought, importance) =>
+        this.mind.remember('thought', thought, importance, playerId, true),
       log: this.log,
     };
   }
@@ -286,6 +295,7 @@ export class TownCore {
     const t = hollowTime(now);
     this.sql.tx(() => {
       this.endOrWrapUp(now);
+      this.followPlan(now, t);
       if (now - Number(getMeta(this.sql, 'last_pose_save') ?? 0) >= POSE_SAVE_MS) {
         this.savePoses([...this.live.keys()]);
         setMeta(this.sql, 'last_pose_save', String(now));
@@ -309,7 +319,7 @@ export class TownCore {
   private endOrWrapUp(now: number): void {
     const r = this.conv.row();
     if (!r.busy_with) {
-      if (r.paused_at !== null) this.conv.resume(now); // a pause nobody holds (e.g. after a crash)
+      if (r.paused_at !== null && r.plan_still === 0) this.conv.resume(now); // a pause nobody holds (e.g. a crash)
       return;
     }
     const partner = this.live.get(r.busy_with);
@@ -344,6 +354,23 @@ export class TownCore {
       priority: PRIORITY.overhear,
       dedupeKey: `bye:${r.busy_with}:${r.last_activity}`,
     });
+  }
+
+  /** The day runs on the NPC's own plan (§14.1): write it in the morning, reflect at night, move by it. */
+  private followPlan(now: number, t: ReturnType<typeof hollowTime>): void {
+    if (t.hour >= 5)
+      this.jobs.enqueue(
+        'plan',
+        { dayKey: t.dayKey },
+        { priority: PRIORITY.reflection, dedupeKey: `plan:${t.dayKey}` },
+      );
+    if (t.hour >= 22)
+      this.jobs.enqueue(
+        'reflect',
+        { dayKey: t.dayKey },
+        { priority: PRIORITY.reflection, dedupeKey: `reflect:${t.dayKey}` },
+      );
+    this.conv.hold(this.d.busy ? false : this.mind.current(now).still, now);
   }
 
   private farewellHandler(): JobHandler<FarewellPayload, { text: string; fallback: boolean }> {

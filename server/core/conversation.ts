@@ -14,6 +14,7 @@ export interface NpcRow {
   paused_at: number | null;
   last_activity: number;
   exchanges: number;
+  plan_still: number;
 }
 
 export class Conversation {
@@ -28,7 +29,7 @@ export class Conversation {
 
   row(): NpcRow {
     this.cache ??= this.sql.one<NpcRow>(
-      'SELECT busy_with, busy_until, version, route_offset_ms, paused_at, last_activity, exchanges FROM npc_state WHERE id = ?',
+      'SELECT busy_with, busy_until, version, route_offset_ms, paused_at, last_activity, exchanges, plan_still FROM npc_state WHERE id = ?',
       this.npcId,
     );
     if (!this.cache) throw new Error(`no npc_state for ${this.npcId}`);
@@ -79,12 +80,31 @@ export class Conversation {
     this.cache = undefined;
   }
 
-  /** End the conversation and pick the route up where it left off. Only if `playerId` still holds it. */
+  /** End the conversation and pick the route up where it left off (unless its plan has it staying put). */
   end(playerId: string, now: number): boolean {
     const r = this.row();
     if (r.busy_with !== playerId) return false;
-    this.resume(now);
+    if (r.plan_still === 1) {
+      this.sql.run(
+        'UPDATE npc_state SET busy_with = NULL, busy_until = 0, exchanges = 0 WHERE id = ?',
+        this.npcId,
+      );
+      this.cache = undefined;
+    } else this.resume(now);
     return true;
+  }
+
+  /** The plan says stay put (sitting, resting, writing) or walk. Talking keeps it still either way. */
+  hold(still: boolean, now: number): void {
+    const r = this.row();
+    if ((r.plan_still === 1) === still) return;
+    this.sql.run('UPDATE npc_state SET plan_still = ? WHERE id = ?', still ? 1 : 0, this.npcId);
+    this.cache = undefined;
+    if (still && r.paused_at === null) {
+      this.sql.run('UPDATE npc_state SET paused_at = ? WHERE id = ?', now, this.npcId);
+      this.cache = undefined;
+      this.onRouteChange();
+    } else if (!still && r.paused_at !== null && !(r.busy_with && r.busy_until > now)) this.resume(now);
   }
 
   /** Walking again (also repairs a pause nobody holds, e.g. after a crash). */

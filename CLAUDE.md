@@ -57,10 +57,13 @@ Build v1 first and nothing else. Everything not listed waits until after launch.
   the knife, 4–6 original creatures, simple hunting, food spoilage.
 - Multiplayer: chat, proximity bubbles, whisper, overhearing (approach and eavesdrop),
   group conversations.
+- **NPCs with their own lives (light):** goals, a morning plan that drives their day, private
+  thoughts from conversations, an evening reflection that updates goals and how they mean
+  to behave (living-npcs.md §14.1–14.2, "light v1 version"). Conversation manners (§5.5c).
 - Journal and writing buddy.
 - Near death, bedside scene, ghost and embodiment, final death and memorial tree.
 - Security (§15), wellbeing (§16.10), budgets, backups, admin view basics.
-After launch, one at a time: morning plans and reflections, full relationship graph and
+After launch, one at a time: full memory stream and re-planning, full relationship graph and
 drama, skills changing the world, economy, inventions and the council, evolving idols,
 awakening, NPC hostility and attacks, language coach.
 

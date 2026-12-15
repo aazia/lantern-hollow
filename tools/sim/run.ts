@@ -188,6 +188,15 @@ const sample = q<{ speaker_name: string; text: string }>(
   'SELECT speaker_name, text FROM lines ORDER BY at LIMIT 8',
 );
 
+const dayPlans = q<{ day_key: string; blocks: string; fallback: number }>(
+  'SELECT day_key, blocks, fallback FROM npc_plan ORDER BY day_key',
+);
+const reflections = q<{ kind: string; text: string; at: number }>(
+  "SELECT kind, text, at FROM npc_memories WHERE kind IN ('reflection', 'conduct', 'oddity') ORDER BY at",
+);
+const goals = q<{ text: string; status: string }>('SELECT text, status FROM npc_goals ORDER BY created_at');
+const thoughts = q<{ n: number }>("SELECT COUNT(*) AS n FROM npc_memories WHERE kind = 'thought'")[0]?.n ?? 0;
+
 const invariants: [string, boolean][] = [
   ['one note per evening, no more', notes.length <= days && notes.length >= days - 1],
   ['no job left dead without its fallback', jobs.dead === 0 || notes.every((n) => n.text.length > 0)],
@@ -197,6 +206,8 @@ const invariants: [string, boolean][] = [
   ['no missing fixtures', !fallbacks.some((f) => f.reason === 'missing_fixture')],
   ['outbox stays bounded', (sql.one<{ n: number }>('SELECT COUNT(*) AS n FROM outbox')?.n ?? 0) <= 501],
   ['some settlers talked', talks > 0],
+  ['one plan per day, no more', dayPlans.length <= days + 1 && dayPlans.length >= days - 1],
+  ['at most 5 active goals', goals.filter((g) => g.status === 'active').length <= 5],
 ];
 
 const md = `# Fast-forward report
@@ -212,6 +223,28 @@ ${perDay.map((d) => `| ${d.day} | ${d.lines} | ${d.settlers} |`).join('\n') || '
 
 ## Notes on the board
 ${notes.map((n) => `- **${n.day_key}**${n.fallback ? ' _(fallback)_' : ''}: ${n.text}`).join('\n') || '- (none)'}
+
+## The Lamplighter's inner life (calibration: read these)
+Thoughts kept from conversations: ${thoughts}
+
+**Goals at the end:** ${goals.map((g) => `${g.text} _(${g.status})_`).join('; ') || '(none)'}
+
+**Plans:**
+${
+  dayPlans
+    .map(
+      (p) =>
+        `- **${p.day_key}**${p.fallback ? ' _(usual day)_' : ''}: ${(
+          JSON.parse(p.blocks) as { from: string; activity: string; why: string }[]
+        )
+          .map((b) => `${b.from} ${b.activity} (${b.why})`)
+          .join(' · ')}`,
+    )
+    .join('\n') || '- (none)'
+}
+
+**Reflections, conduct and oddities:**
+${reflections.map((r) => `- _${r.kind}_ ${new Date(r.at).toISOString().slice(0, 10)}: ${r.text}`).join('\n') || '- (none)'}
 
 ## Sample conversation
 ${sample.map((l) => `> **${l.speaker_name}:** ${l.text}`).join('\n>\n')}

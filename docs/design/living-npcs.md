@@ -562,7 +562,12 @@ lovely in-world ritual and a real feedback channel for improving the game.
    that can hold a conversation through the server.
 1. Memory stream + per-player memory + continuity in dialogue (the starting NPCs).
 2. **(v1)** NPC–NPC conversations on code-driven routines + simple affinity + Chronicle.
-3. Morning plans + evening reflection + full relationship graph.
+3. Morning plans + evening reflection + full relationship graph. **A light version is in v1**
+   (Azia, 2026-12-15): goals (max 5), one plan per day from an activity registry, a private
+   thought per conversation turn (same call), one reflection per night that updates goals and
+   writes conduct notes (how it means to behave) and oddities for the wishing well. Code:
+   `src/sim/innerLife.ts`, `server/core/mind.ts`. Still after launch: the full memory stream
+   with weekly summaries, re-planning, the relationship graph.
 4. Skills, activity registry, world effects (start with gardening), with build times,
    caps and decay (§14.5c), and the barter economy (§14.5d).
 5. Evolving influences + awareness arc.

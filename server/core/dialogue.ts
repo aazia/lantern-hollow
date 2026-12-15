@@ -13,6 +13,7 @@ import {
   DialogueOutput,
   LINES,
   TEST_NPC,
+  type LifeContext,
 } from '../../src/sim/testNpc.ts';
 import type { WrapUp } from '../../src/sim/conversation.ts';
 import { needsCare } from '../../src/sim/wellbeing.ts';
@@ -31,6 +32,10 @@ export interface TalkDeps {
   poseOf(playerId: string): Pose | undefined;
   /** What the NPC is busy with right now, if anything (from its temperament or, later, its plan). */
   busyWith(): string | undefined;
+  /** The NPC's own life for a conversation with this player (time, activity, goals, memories, conduct). */
+  life(playerId: string): LifeContext | undefined;
+  /** Keep a private thought from a conversation (never on the wellbeing path). */
+  remember(playerId: string, thought: string, importance: number): void;
   log(e: Record<string, unknown>): void;
 }
 
@@ -123,7 +128,7 @@ export async function talk(d: TalkDeps, t: TalkIntent): Promise<void> {
   });
 
   const history = recentLines(sql, t.npcId, t.playerId, said.id);
-  const req = buildDialogue(history, said, d.rng, d.busyWith());
+  const req = buildDialogue(history, said, d.rng, d.busyWith(), d.life(t.playerId));
   const res = await d.llm.call({
     job: 'dialogue',
     system: req.system,
@@ -133,7 +138,7 @@ export async function talk(d: TalkDeps, t: TalkIntent): Promise<void> {
     priority: PRIORITY.live,
     playerId: t.playerId,
     npcId: t.npcId,
-    mock: () => ({ say: mockReply(t.text, flagged), concern: false }),
+    mock: (): DialogueOutput => ({ say: mockReply(t.text, flagged), concern: false }),
   });
 
   // Re-check after the await (§20.3): still this conversation, still here?
@@ -163,6 +168,7 @@ export async function talk(d: TalkDeps, t: TalkIntent): Promise<void> {
         text: out.text,
       };
       insertLine(sql, t.npcId, t.playerId, reply, after);
+      if (res.ok && res.value.thought) d.remember(t.playerId, res.value.thought, res.value.importance ?? 3);
     }
     if (out.care) sql.run('DELETE FROM lines WHERE id = ?', said.id); // the model saw distress: forget the line
     if (stillOurs) d.conv.touch(t.playerId, after, false);
@@ -258,7 +264,7 @@ export async function open(d: TalkDeps, o: OpenerIntent, stillNear: () => boolea
   if (lease === 'busy') return false;
 
   const history = recentLines(sql, TEST_NPC.id, o.playerId, '');
-  const req = buildOpener(history, o.playerName, d.rng, d.busyWith());
+  const req = buildOpener(history, o.playerName, d.rng, d.busyWith(), d.life(o.playerId));
   const res = await d.llm.call({
     job: 'dialogue',
     system: req.system,
@@ -347,7 +353,7 @@ export async function writeFarewell(
   f: FarewellPayload,
 ): Promise<{ text: string; fallback: boolean }> {
   const history = recentLines(d.sql, TEST_NPC.id, f.playerId, '');
-  const req = buildFarewell(history, f.playerName, f.reason, d.busyWith(), d.rng);
+  const req = buildFarewell(history, f.playerName, f.reason, d.busyWith(), d.rng, d.life(f.playerId));
   const res = await d.llm.call({
     job: 'dialogue',
     system: req.system,

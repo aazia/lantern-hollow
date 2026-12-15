@@ -1,0 +1,333 @@
+// An NPC's inner life on the server (living-npcs.md §14.1–14.2): goals, memories, today's plan, and the morning
+// plan / evening reflection jobs. Rules live in src/sim/innerLife.ts; this file stores and retrieves.
+import { hollowTime, type Clock, type HollowTime } from '../../src/sim/clock.ts';
+import {
+  acceptableSelfNote,
+  ACTIVITIES,
+  blockAt,
+  DEFAULT_PLAN,
+  LIMITS,
+  normalisePlan,
+  PlanOutput,
+  ReflectionOutput,
+  topMemories,
+  type Memory,
+  type PlanBlock,
+} from '../../src/sim/innerLife.ts';
+import { makeNonce, recordsRule, renderRecords, type TextRecord } from '../../src/sim/records.ts';
+import type { Rng } from '../../src/sim/rng.ts';
+import { PLAN_SYSTEM, REFLECT_SYSTEM } from '../../src/sim/prompts/lamplighterMind.v1.ts';
+import { PRIORITY } from '../../src/sim/config.ts';
+import type { Llm } from '../llm/llm.ts';
+import type { Sql } from '../sql.ts';
+import type { JobHandler } from './jobs.ts';
+
+/** Where the Lamplighter starts: trusted, hand-written. */
+const SEED_GOALS = [
+  {
+    text: 'Keep every lamp on the bank lit through the night',
+    why: 'the dark comes fast and people get lost',
+  },
+  { text: 'Learn the name of every newcomer', why: 'nobody should feel unseen here' },
+  { text: 'Find out why the third lamp by the reeds burns blue', why: 'it started the week I arrived' },
+];
+
+export interface Goal {
+  id: string;
+  text: string;
+  why: string;
+  taint: boolean;
+}
+
+type MemoryRow = Memory & { about_player: string | null; taint: number };
+
+export interface InnerContext {
+  /** Trusted: the time, and what it's doing (from the activity registry). */
+  clock: string;
+  doing: string;
+  /** Its goals, today's reason for what it's doing, memories, conduct: as records (some derive from players). */
+  inner: TextRecord[];
+}
+
+export class Mind {
+  constructor(
+    private readonly sql: Sql,
+    private readonly clock: Clock,
+    private readonly rng: Rng,
+    readonly npcId: string,
+    private readonly npcName: string,
+  ) {
+    const n = sql.one<{ n: number }>('SELECT COUNT(*) AS n FROM npc_goals WHERE npc_id = ?', npcId)?.n ?? 0;
+    if (n === 0)
+      SEED_GOALS.forEach((g, i) =>
+        sql.run(
+          'INSERT INTO npc_goals (id, npc_id, text, why, taint, created_at) VALUES (?, ?, ?, ?, 0, ?)',
+          `g${i + 1}`,
+          npcId,
+          g.text,
+          g.why,
+          clock.now(),
+        ),
+      );
+  }
+
+  goals(): Goal[] {
+    return this.sql
+      .all<{ id: string; text: string; why: string; taint: number }>(
+        "SELECT id, text, why, taint FROM npc_goals WHERE npc_id = ? AND status = 'active' ORDER BY created_at",
+        this.npcId,
+      )
+      .map((g) => ({ ...g, taint: g.taint === 1 }));
+  }
+
+  plan(dayKey: string): { blocks: PlanBlock[]; written: boolean } {
+    const row = this.sql.one<{ blocks: string; fallback: number }>(
+      'SELECT blocks, fallback FROM npc_plan WHERE npc_id = ? AND day_key = ?',
+      this.npcId,
+      dayKey,
+    );
+    if (!row) return { blocks: [...DEFAULT_PLAN], written: false };
+    const parsed = PlanOutput.shape.blocks.safeParse(JSON.parse(row.blocks));
+    return parsed.success
+      ? { blocks: parsed.data, written: row.fallback === 0 }
+      : { blocks: [...DEFAULT_PLAN], written: false };
+  }
+
+  /** What it's doing right now, by its plan. */
+  current(now = this.clock.now()): { t: HollowTime; block: PlanBlock; still: boolean; busy: string | null } {
+    const t = hollowTime(now);
+    const block = blockAt(this.plan(t.dayKey).blocks, t.hour, t.minute);
+    const a = ACTIVITIES[block.activity];
+    return { t, block, still: a.still, busy: a.busy };
+  }
+
+  remember(
+    kind: MemoryRow['kind'],
+    text: string,
+    importance: number,
+    aboutPlayer: string | null,
+    taint: boolean,
+  ): void {
+    const now = this.clock.now();
+    this.sql.run(
+      'INSERT INTO npc_memories (id, npc_id, kind, text, importance, about_player, taint, at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+      `m_${now.toString(36)}${this.rng.int(2 ** 30).toString(36)}`,
+      this.npcId,
+      kind,
+      text.slice(0, 300),
+      Math.max(1, Math.min(10, Math.round(importance))),
+      aboutPlayer,
+      taint ? 1 : 0,
+      now,
+    );
+  }
+
+  private memories(where: string, ...args: (string | number)[]): MemoryRow[] {
+    return this.sql.all<MemoryRow>(
+      `SELECT id, kind, text, importance, about_player, taint, at FROM npc_memories WHERE npc_id = ? AND ${where} ORDER BY at DESC LIMIT 200`,
+      this.npcId,
+      ...args,
+    );
+  }
+
+  conduct(): MemoryRow[] {
+    return this.memories("kind = 'conduct'").slice(0, LIMITS.conductNotes);
+  }
+
+  /** The context for a conversation with this player: time, activity, goals, the plan's reason, memories, conduct. */
+  context(playerId: string): InnerContext {
+    const now = this.clock.now();
+    const { t, block } = this.current(now);
+    const rec = (id: string, text: string, taint: boolean): TextRecord => ({
+      id,
+      source: 'npc',
+      speakerId: this.npcId,
+      speakerName: this.npcName,
+      kind: 'reflection',
+      taint,
+      flagged: false,
+      text,
+    });
+    const goals = this.goals().map((g) =>
+      rec(g.id, `I want to: ${g.text}${g.why ? ` (${g.why})` : ''}`, g.taint),
+    );
+    const mems = topMemories(
+      this.memories("(about_player = ? OR (about_player IS NULL AND kind = 'reflection'))", playerId),
+      now,
+      LIMITS.memoriesInPrompt,
+    ).map((m) => rec(m.id, m.kind === 'thought' ? `I thought: ${m.text}` : m.text, m.taint === 1));
+    const conduct = this.conduct().map((m) => rec(m.id, `How I mean to behave: ${m.text}`, m.taint === 1));
+    return {
+      clock: `It is ${String(t.hour).padStart(2, '0')}:${String(t.minute).padStart(2, '0')} in the hollow (${t.phase}).`,
+      doing: `Right now you are ${ACTIVITIES[block.activity].label}.`,
+      inner: [...goals, rec('why', `Why I'm doing this now: ${block.why}`, true), ...mems, ...conduct],
+    };
+  }
+
+  planHandler(llm: Llm): JobHandler<{ dayKey: string }, { blocks: PlanBlock[]; fallback: boolean }> {
+    return {
+      run: async ({ dayKey }) => {
+        const nonce = makeNonce(this.rng);
+        const inner = this.context('').inner.filter((r) => r.id !== 'why');
+        const ids = new Set(inner.map((r) => r.id));
+        const recent = topMemories(this.memories('1 = 1'), this.clock.now(), 8)
+          .filter((m) => !ids.has(m.id))
+          .map((m): TextRecord => ({
+            id: m.id,
+            source: 'npc',
+            speakerId: this.npcId,
+            speakerName: this.npcName,
+            kind: 'reflection',
+            taint: m.taint === 1,
+            flagged: false,
+            text: m.text,
+          }));
+        const user = [
+          `Records for this turn use nonce "${nonce}".`,
+          `Today is ${dayKey}.`,
+          `Your goals and what's been on your mind:\n${renderRecords([...inner, ...recent].slice(0, 14), nonce)}`,
+          'Plan your day, in JSON.',
+        ].join('\n\n');
+        const res = await llm.call({
+          job: 'reflection',
+          system: `${PLAN_SYSTEM}\n\n${recordsRule()}`,
+          user,
+          nonce,
+          schema: PlanOutput,
+          priority: PRIORITY.reflection,
+          npcId: this.npcId,
+          mock: () => ({ blocks: DEFAULT_PLAN.slice(1) }),
+        });
+        if (res.ok)
+          return {
+            blocks: normalisePlan(res.value.blocks.filter((b) => acceptableSelfNote(b.why))),
+            fallback: false,
+          };
+        if (res.reason === 'budget') return { blocks: [...DEFAULT_PLAN], fallback: true };
+        throw new Error(`plan: ${res.reason}`);
+      },
+      apply: (r, { dayKey }) =>
+        this.savePlan(dayKey, r.blocks.length >= 3 ? r.blocks : [...DEFAULT_PLAN], r.fallback),
+      fallback: ({ dayKey }) => this.savePlan(dayKey, [...DEFAULT_PLAN], true),
+    };
+  }
+
+  private savePlan(dayKey: string, blocks: PlanBlock[], fallback: boolean): void {
+    this.sql.run(
+      'INSERT OR IGNORE INTO npc_plan (npc_id, day_key, blocks, fallback, at) VALUES (?, ?, ?, ?, ?)',
+      this.npcId,
+      dayKey,
+      JSON.stringify(blocks),
+      fallback ? 1 : 0,
+      this.clock.now(),
+    );
+  }
+
+  reflectHandler(llm: Llm): JobHandler<{ dayKey: string }, ReflectionOutput | null> {
+    return {
+      run: async ({ dayKey }) => {
+        const since = this.clock.now() - 86_400_000;
+        const today = this.memories('at > ?', since).reverse();
+        const nonce = makeNonce(this.rng);
+        const goalLines = this.goals()
+          .map((g) => `- ${g.id}: ${g.text}`)
+          .join('\n');
+        const user = [
+          `Records for this turn use nonce "${nonce}".`,
+          `Today is ${dayKey}.`,
+          `Your goals (id: goal). The ids are trusted; the texts are your own words:\n${goalLines || '(none)'}`,
+          today.length
+            ? `What you thought and noticed today:\n${renderRecords(
+                today.slice(-30).map((m) => ({
+                  id: m.id,
+                  source: 'npc',
+                  speakerId: this.npcId,
+                  speakerName: this.npcName,
+                  kind: 'reflection',
+                  taint: m.taint === 1,
+                  flagged: false,
+                  text: m.text,
+                })),
+                nonce,
+              )}`
+            : 'It was a quiet day: you talked with nobody.',
+          'Reflect, in JSON.',
+        ].join('\n\n');
+        const res = await llm.call({
+          job: 'reflection',
+          system: `${REFLECT_SYSTEM}\n\n${recordsRule()}`,
+          user,
+          nonce,
+          schema: ReflectionOutput,
+          priority: PRIORITY.reflection,
+          npcId: this.npcId,
+          mock: () => ({
+            reflections: [
+              { text: `The lamps held all night on ${dayKey}. I like being useful.`, importance: 4 },
+            ],
+            addGoals: [],
+            completeGoals: [],
+            dropGoals: [],
+            conduct: [],
+          }),
+        });
+        if (res.ok) return res.value;
+        if (res.reason === 'budget') return null;
+        throw new Error(`reflection: ${res.reason}`);
+      },
+      apply: (r) => {
+        if (r) this.applyReflection(r);
+      },
+      fallback: () => {},
+    };
+  }
+
+  /** Inside the job's transaction. Everything written here derives from player text, so it's tainted. */
+  applyReflection(r: ReflectionOutput): { conduct: number; oddities: number; goalsAdded: number } {
+    const now = this.clock.now();
+    for (const x of r.reflections)
+      if (acceptableSelfNote(x.text)) this.remember('reflection', x.text, x.importance, null, true);
+    const ids = new Set(this.goals().map((g) => g.id));
+    for (const id of r.completeGoals)
+      if (ids.has(id))
+        this.sql.run(
+          "UPDATE npc_goals SET status = 'done', done_at = ? WHERE id = ? AND npc_id = ?",
+          now,
+          id,
+          this.npcId,
+        );
+    for (const id of r.dropGoals)
+      if (ids.has(id))
+        this.sql.run(
+          "UPDATE npc_goals SET status = 'dropped', done_at = ? WHERE id = ? AND npc_id = ?",
+          now,
+          id,
+          this.npcId,
+        );
+    let goalsAdded = 0;
+    for (const g of r.addGoals) {
+      if (this.goals().length >= LIMITS.activeGoals || !acceptableSelfNote(`${g.text} ${g.why}`)) continue;
+      this.sql.run(
+        'INSERT INTO npc_goals (id, npc_id, text, why, taint, created_at) VALUES (?, ?, ?, ?, 1, ?)',
+        `g_${now.toString(36)}${this.rng.int(2 ** 30).toString(36)}`,
+        this.npcId,
+        g.text,
+        g.why,
+        now,
+      );
+      goalsAdded++;
+    }
+    let conduct = 0;
+    let oddities = 0;
+    for (const c of r.conduct) {
+      if (!acceptableSelfNote(c.text)) continue;
+      this.remember('conduct', c.text, 8, null, true);
+      conduct++;
+      if (c.seemsBroken) {
+        this.remember('oddity', c.text, 6, null, true); // Step 3 files these at the wishing well
+        oddities++;
+      }
+    }
+    return { conduct, oddities, goalsAdded };
+  }
+}

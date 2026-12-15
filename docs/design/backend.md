@@ -56,7 +56,8 @@ Browser ──HTTPS──▶ Worker (edge router)
   awareness, skills), `memories` (with provenance/taint, §15), `friendship`, `relationships`,
   `events` (gossip and town events), `world_mods` (gardens, buildings), `issues`,
   `petitions`, `inventions`, `chronicle`, `jobs`, `ledger` (AI cost), `idempotency`,
-  `audit_log`, `config`.
+  `audit_log`, `config`. Built so far (P3): `npc_goals`, `npc_memories`, `npc_plan` (§14.1–14.2
+  light version).
 - **Every change is a transaction.** Read → validate → write happens inside one storage
   transaction, so a crash mid-action leaves either the old state or the new one, never
   half of each.

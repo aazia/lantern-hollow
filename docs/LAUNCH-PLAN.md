@@ -102,6 +102,8 @@ checks the result before moving on. Rough effort is in focused sessions with Cla
    TODO §1 problem (Wallace's essays and translators' prefaces indexed as Hegel), add an
    `export` command for the public-domain passages only, load them into the game server
    (CLAUDE.md §5.6). *(2–3 sessions)*
+7a2. **NPCs' own lives (light):** goals, morning plans driving their day, thoughts from
+    conversations, evening reflection; conversation manners. Started on the P3 test NPC.
 7b. **NPC–NPC conversations + the Hollow Chronicle:** NPCs meet on their routines, talk
    (one AI call per exchange), remember it, gain or lose affinity, gossip about it, and the
    notice board shows what happened. *(2–3 sessions)*
@@ -122,7 +124,8 @@ checks the result before moving on. Rough effort is in focused sessions with Cla
 15. **Launch** = the friends' world goes live permanently (§7 checklist).
 
 ### Stage D — After launch (one system at a time)
-- NPCs' own lives: morning plans, evening reflection, full relationships and drama
+- NPCs' own lives, the full version: memory stream and weekly summaries, mid-day re-planning,
+  full relationships and drama (the light version, goals + plans + thoughts + reflection, is in v1)
 - Skills and world changes with decay; barter economy
 - Invention tree and the invention council (5 code-level inventions per month)
 - Evolving idols and the awakening arc; player enlightenment

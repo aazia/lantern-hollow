@@ -12,6 +12,9 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   the NPCs ask the players for something?).
 
 ## Decisions log
+- 2026-12-15: NPCs' own lives move into v1 in a light version: goals, a morning plan that
+  drives the day, thoughts from conversations, an evening reflection with conduct notes
+  (living-npcs.md §14.9 phase 3). Azia.
 - 2026-12-15: NPCs stay put while talking, end conversations themselves after a 20 s lull,
   and say when they're busy (npcs.md §5.5c). Azia.
 - 2026-12-15: NPCs never step out of character on the wellbeing path, low mood alone
