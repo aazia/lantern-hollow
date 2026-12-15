@@ -39,13 +39,18 @@ button:focus-visible{outline:3px solid #9fe3ff;outline-offset:3px}
 <div id="tag"><b></b><span></span></div>
 <div id="fade"><span id="fadeT"></span></div>
 <div id="hud"></div><div id="joy"><i></i></div><button id="act" hidden>Dive</button><button id="snd" hidden>Sound off</button>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
+<script>setTimeout(()=>{if(!window.THREE)document.getElementById('go').textContent='The 3D engine could not load'},20000)</script>
+<script type="module">
+import * as THREE_ from 'three';
+window.THREE=THREE_;
+// colours in this file are converted by hand (C() = sRGB hex to linear); keep the engine from converting twice
+THREE_.ColorManagement.enabled=false;
 {
 const go=document.getElementById('go'),intro=document.getElementById('intro'),hud=document.getElementById('hud'),tagEl=document.getElementById('tag'),snd=document.getElementById('snd'),joy=document.getElementById('joy'),knob=joy.firstElementChild,act=document.getElementById('act'),fade=document.getElementById('fade'),fadeT=document.getElementById('fadeT');
 const touch=matchMedia('(pointer:coarse)').matches;
 if(touch)document.getElementById('keys').textContent='Left thumb to walk · right thumb to look · tap Dive in the river';
-if(!window.THREE)go.textContent='The 3D engine could not load';else setTimeout(build,40);
+setTimeout(build,40);
 
 function build(){
 const T=THREE;
@@ -79,12 +84,12 @@ const edgeD=(z,s)=>{for(let d=0;d<5;d+=.15){const[x]=side(s,z,d);if(H(x,z)>WY+.1
 
 // renderer and targets
 const renderer=new T.WebGLRenderer({antialias:false,powerPreference:'high-performance',preserveDrawingBuffer:location.search.includes('shot')});
+renderer.outputColorSpace=T.LinearSRGBColorSpace;const LI=Math.PI;// light units changed in three r155+: legacy intensities x PI
 const canvas=renderer.domElement;document.body.prepend(canvas);
 const PR=Math.min(devicePixelRatio||1,1.5);
 const gl2=renderer.capabilities.isWebGL2;
 const ro={type:gl2?T.HalfFloatType:T.UnsignedByteType,format:T.RGBAFormat,minFilter:T.LinearFilter,magFilter:T.LinearFilter};
-const rtMain=gl2&&T.WebGLMultisampleRenderTarget?new T.WebGLMultisampleRenderTarget(4,4,ro):new T.WebGLRenderTarget(4,4,ro);
-if(rtMain.samples!==undefined)rtMain.samples=4;
+const rtMain=new T.WebGLRenderTarget(4,4,{...ro,samples:4});
 const rtRefl=new T.WebGLRenderTarget(4,4,ro);
 const blurs=[0,1,2].map(()=>[new T.WebGLRenderTarget(4,4,ro),new T.WebGLRenderTarget(4,4,ro)]);
 
@@ -109,11 +114,11 @@ if(s>.996){float st=smoothstep(.3,0.,length(fract(p)-.5))*(s-.996)*700.*(.6+.4*s
 gl_FragColor=vec4(c,1.);}`}));
 sky.frustumCulled=false;sky.renderOrder=-1;scene.add(sky);
 
-scene.add(new T.HemisphereLight(C('#4f86c0'),C('#1c1030'),.6));
-const moon=new T.DirectionalLight(C('#8fd0ff'),.65);moon.position.set(-10,40,-80);scene.add(moon);
+scene.add(new T.HemisphereLight(C('#4f86c0'),C('#1c1030'),.6*LI));
+const moon=new T.DirectionalLight(C('#8fd0ff'),.65*LI);moon.position.set(-10,40,-80);scene.add(moon);
 
 // helpers
-function ctex(w,h,draw,rep){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;if(rep)t.wrapS=t.wrapT=T.RepeatWrapping;return t}
+function ctex(w,h,draw,rep){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;if(rep)t.wrapS=t.wrapT=T.RepeatWrapping;return t}
 function merge(gs,names=['position','normal','color']){gs=gs.map(g=>g.index?g.toNonIndexed():g);const out=new T.BufferGeometry();
  names.forEach(n=>{const sz=gs[0].attributes[n].itemSize;let L=0;gs.forEach(g=>L+=g.attributes[n].array.length);const a=new Float32Array(L);let o=0;gs.forEach(g=>{a.set(g.attributes[n].array,o);o+=g.attributes[n].array.length});out.setAttribute(n,new T.BufferAttribute(a,sz))});return out}
 function colorize(g,fn){const p=g.attributes.position,n=g.attributes.normal,c=[];for(let i=0;i<p.count;i++){const k=fn(p.getX(i),p.getY(i),p.getZ(i),n.getY(i));c.push(k.r,k.g,k.b)}g.setAttribute('color',new T.Float32BufferAttribute(c,3));return g}
@@ -834,7 +839,7 @@ function caustify(mat,key,str){mat.customProgramCacheKey=()=>'cau'+key;mat.onBef
  totalEmissiveRadiance+=vec3(.45,.85,1.)*caust(vWp.xz*.22+vWp.y*.04,uT*.5)*${str}*smoothstep(${SURF}.,0.,vWp.y);`)};return mat}
 function buildUW(){
  const S=new T.Scene(),FC=C('#043852');S.fog=new T.FogExp2(FC,.03);S.background=FC.clone();
- S.add(new T.HemisphereLight(C('#6fc8ff'),C('#1a0c34'),.6));const sun=new T.DirectionalLight(C('#a8e8ff'),.7);sun.position.set(-10,60,-30);S.add(sun);
+ S.add(new T.HemisphereLight(C('#6fc8ff'),C('#1a0c34'),.6*LI));const sun=new T.DirectionalLight(C('#a8e8ff'),.7*LI);sun.position.set(-10,60,-30);S.add(sun);
  const tc=new T.Color();const tags=[];
  // sea floor
  {const fg=new T.PlaneGeometry(260,260,170,170);fg.rotateX(-Math.PI/2);const p=fg.attributes.position,col=[];const sand=C('#c8b088'),sand2=C('#8a7aa0'),alg=C('#2a8a6a'),dkc=C('#3a3050');
@@ -893,7 +898,7 @@ function buildUW(){
  const clamO=clams.map((p,i)=>{const g=new T.Group();g.position.copy(p);g.rotation.y=R()*6.28;S.add(g);const m=new T.MeshLambertMaterial({color:C(pick(['#7a5ab0','#4a8ab0','#a05a8a'])),emissive:C('#1a1030'),side:T.DoubleSide});
   g.add(mesh(new T.SphereGeometry(1,22,8,0,6.29,Math.PI/2,Math.PI/2),m,[0,.35,0],[1.1,.5,.85]));const lid=new T.Group();lid.position.set(0,.35,-.8);g.add(lid);lid.add(mesh(new T.SphereGeometry(1,22,8,0,6.29,0,Math.PI/2),m,[0,0,.8],[1.1,.5,.85]));
   g.add(mesh(sph,glowB(3,2.8,3.4),[0,.45,.1],[.22,.22,.22]));const pw=g.localToWorld(V(0,.5,.1));tips.push([pw.x,pw.y,pw.z,1,1,1.2,2.4]);
-  if(i<3){const L=new T.PointLight(C('#e0d8ff'),2.2,12,1.6);L.position.copy(pw);S.add(L)}tags.push([pw,['Giant clam','guarding a moon pearl'],8]);return{lid,ph:R()*6,pw}});
+  if(i<3){const L=new T.PointLight(C('#e0d8ff'),2.2*LI,12,1.6);L.position.copy(pw);S.add(L)}tags.push([pw,['Giant clam','guarding a moon pearl'],8]);return{lid,ph:R()*6,pw}});
  points(tips,false,S,.03);
  // plankton
  {const pl=[];for(let i=0;i<2200;i++){const a=R()*6.28,r=Math.sqrt(R())*90,x=Math.cos(a)*r,z=Math.sin(a)*r,k=R();pl.push([x,rand(uwH(x,z)+.5,SURF-1),z,...(k<.6?[.3,1.4,1.2]:k<.8?[1.2,.5,1.6]:[1.4,1.2,.5]),.07])}points(pl,true,S,.03)}
@@ -972,7 +977,7 @@ function step(dt){uT.value+=dt;const t=uT.value;frame++;
  dk=0;updGoblins(dt,t);updFairies(dt,t);updFae(dt,t);updBotos(dt,t);updSplash(dt);updSmall(dt,t);
  for(let i=dk;i<dynN;i++)DA.aS.setX(i,0);DA.position.needsUpdate=DA.aC.needsUpdate=DA.aS.needsUpdate=true;
  if(started){updTag(dt);setAct()}
- if(frame%15===1)assignLights();pool.forEach((L,i)=>{const a=poolA[i];if(!a){L.intensity=0;return}L.position.copy(a.p);L.distance=a.r;L.intensity=a.i;L.color.copy(a.c)});
+ if(frame%15===1)assignLights();pool.forEach((L,i)=>{const a=poolA[i];if(!a){L.intensity=0;return}L.position.copy(a.p);L.distance=a.r;L.intensity=a.i*LI;L.color.copy(a.c)});
  const cp=camera.position;fw.set(0,0,-1).applyQuaternion(camera.quaternion);up.set(0,1,0).applyQuaternion(camera.quaternion);
  vc.position.set(cp.x,2*WY-cp.y,cp.z);vc.up.set(up.x,-up.y,up.z);vc.lookAt(cp.x+fw.x,2*WY-(cp.y+fw.y),cp.z+fw.z);vc.updateMatrixWorld();vc.projectionMatrix.copy(camera.projectionMatrix);
  texM.copy(bias).multiply(vc.projectionMatrix).multiply(vc.matrixWorldInverse);
