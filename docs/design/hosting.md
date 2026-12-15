@@ -50,7 +50,7 @@ wrangler.toml
   server-side.
 - **Secrets:** `ANTHROPIC_API_KEY` set with `wrangler secret put`, never in code, never
   in the client, never in git.
-- **Validate every message** against `shared/messages.js` schemas: types, lengths, rates.
+- **Validate every message** against `shared/messages.ts` schemas: types, lengths, rates.
   Drop and log anything malformed.
 - Prompt-injection defences per §15 are enforced server-side.
 

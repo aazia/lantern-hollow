@@ -1,0 +1,17 @@
+{
+  "$comment": "Paths a build run (npc-bug/* or azia-change/* branches) must never change. Checked in CI (tools/petitions/protected.ts) and listed in docs/petitions/PATCH-RUN.md. A trailing / means the whole folder. This file is itself under .github/.",
+  "paths": [
+    ".github/",
+    "wrangler.toml",
+    "server/identity.ts",
+    "server/worker.ts",
+    "server/github.ts",
+    "server/core/town-core.ts",
+    "server/core/wellkeeper.ts",
+    "src/sim/records.ts",
+    "src/sim/wellbeing.ts",
+    "package.json",
+    "package-lock.json",
+    "tools/petitions/protected.ts"
+  ]
+}

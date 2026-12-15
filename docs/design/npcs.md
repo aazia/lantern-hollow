@@ -274,6 +274,34 @@ Chronicle).
   invention XP and the image chain (inventions come after launch), shoots, premieres, and
   camera takeovers (awakening comes after launch).
 
+### 5.5f NPCs start conversations (if they feel like it)
+When a player runs into an NPC (comes within ~3 m), the NPC decides once per encounter
+whether it feels like talking; the player must walk ~6 m away before it decides again.
+- **Temperament:** each NPC has a sociability (0–1) scaled by its mood (by time of day for
+  now; later by its plans, energy and friendship with that player). Code rolls the
+  decision with the seeded RNG; no AI call is spent on deciding.
+- **Never** when it's in a conversation with someone else, when it greeted this player in
+  the last ~10 min, or when the player was talking with it in the last ~2 min.
+- **The opener** is one short in-character line written by the AI, which may pick up a
+  thread from the last conversation. It runs below a player's own message in priority;
+  near the budget cap, or if the AI is down, a pre-written greeting stands in.
+- It never takes control from the player: the line appears, and the player answers with
+  Space or walks on. If the player walks off before the line is ready, the NPC says nothing.
+- Values are in code (`src/sim/openers.ts`, each NPC's temperament) [DEFAULT, Azia to confirm].
+
+### 5.5g Holding and ending a conversation (manners)
+- **Stay put:** while talking, an NPC stops its routine, turns to face the player, and picks
+  its routine up where it left off afterwards. It never walks off mid-conversation.
+- **Lulls:** after **20 s** with nothing said (Azia), the NPC makes a natural excuse or says
+  goodbye in its own voice (one AI line; pre-written lines if the AI is down), then goes back
+  to what it was doing. Saying something resets the timer; it never interrupts a reply
+  being written.
+- **Busy:** when it's in the middle of something (the Lamplighter at dusk: the lamps; later,
+  its morning plan, §14.1), it says so kindly early on and wraps up after a couple of
+  exchanges.
+- If the player walks away (> ~6 m) or logs off, the conversation simply ends.
+- Values in `src/sim/conversation.ts`.
+
 ### 5.6 Hegel's mind: built on Azia's Hegel engine
 Azia built "Ask Hegel" (`~/code/oldprojects/hegel-engine`): a Python retrieval engine over
 Hegel's texts (German originals + old English translations, ~16k passages), with hybrid

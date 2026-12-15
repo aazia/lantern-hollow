@@ -1,0 +1,266 @@
+// Town Durable Object (§13.1, §20.1): one per world. A thin shell around TownCore: hibernating WebSockets,
+// alarms, and the admin API. All rules live in core/.
+import { DurableObject } from 'cloudflare:workers';
+import { ClientMessage, type ServerMessage } from '../shared/messages.ts';
+import { MAX_MESSAGE_BYTES, MIN_PROTOCOL_VERSION, PROTOCOL_VERSION, RELAY_HZ } from '../shared/protocol.ts';
+import type { Pose } from '../src/sim/movement.ts';
+import { handleAdmin } from './admin.ts';
+import { TownCore } from './core/town-core.ts';
+import type { Env } from './env.ts';
+import { isAdmin, readIdentity } from './identity.ts';
+import { DESIGN_DOCS } from './docs-bundle.ts';
+import { github } from './github.ts';
+import { anthropicTransport } from './llm/anthropic.ts';
+import { Llm, sqlFixtures } from './llm/llm.ts';
+import { RateLimiter } from './ratelimit.ts';
+import { doSql } from './do-sql.ts';
+
+/** Survives hibernation with the socket (16 KB max). */
+interface Attachment {
+  playerId: string;
+  name: string;
+  pose: Pose;
+  lastMsgAt: number;
+  helloDone: boolean;
+  /** Set once at connect from the verified identity: only Azia's sockets are admin. */
+  admin: boolean;
+  email: string;
+}
+
+const HEARTBEAT_TIMEOUT_MS = 70_000;
+const clock = { now: () => Date.now() };
+
+export class Town extends DurableObject<Env> {
+  private core!: TownCore;
+  private llm!: Llm;
+  private readonly limiter = new RateLimiter();
+  private flushTimer: ReturnType<typeof setTimeout> | undefined;
+
+  constructor(ctx: DurableObjectState, env: Env) {
+    super(ctx, env);
+    // Heartbeats are answered without waking the object (§20.4).
+    ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong'));
+    void ctx.blockConcurrencyWhile(async () => {
+      const sql = doSql(ctx.storage);
+      this.llm = new Llm({
+        sql,
+        clock,
+        mode: env.LLM_MODE,
+        ...(env.ANTHROPIC_API_KEY && { transport: anthropicTransport(env.ANTHROPIC_API_KEY) }),
+        fixtures: sqlFixtures(sql, clock),
+        onAlert: (f, usd) => log({ ev: 'budget_alert', fraction: f, monthUsd: usd }),
+        log,
+      });
+      this.core = new TownCore({
+        sql,
+        clock,
+        llm: this.llm,
+        tx: this.transmit(),
+        worldName: env.WORLD_NAME,
+        docs: DESIGN_DOCS,
+        ...(env.GITHUB_ISSUES_TOKEN && { github: github(env.GITHUB_ISSUES_TOKEN) }),
+        log,
+      });
+      for (const ws of ctx.getWebSockets()) {
+        const a = ws.deserializeAttachment() as Attachment | null;
+        if (a) this.core.restore(a.playerId, a.name, a.pose, a.admin);
+      }
+      if ((await ctx.storage.getAlarm()) === null) await ctx.storage.setAlarm(Date.now() + 1_000);
+    });
+  }
+
+  override async fetch(req: Request): Promise<Response> {
+    const id = await readIdentity(req, this.env.INTERNAL_SECRET, Date.now());
+    if (!id) return new Response('forbidden', { status: 403 });
+    const url = new URL(req.url);
+    if (url.pathname.startsWith('/admin/')) {
+      if (!isAdmin(id, this.env)) return new Response('forbidden', { status: 403 });
+      return handleAdmin(req, url, id, {
+        core: this.core,
+        llm: this.llm,
+        sockets: this.ctx.getWebSockets().length,
+      });
+    }
+    if (url.pathname !== '/ws' || req.headers.get('Upgrade') !== 'websocket')
+      return new Response('not found', { status: 404 });
+
+    const { playerId, pose } = this.core.connect(id.email, id.name);
+    const pair = new WebSocketPair();
+    const [client, server] = [pair[0], pair[1]];
+    this.ctx.acceptWebSocket(server, [playerId]);
+    const a: Attachment = {
+      playerId,
+      name: id.name,
+      pose,
+      lastMsgAt: Date.now(),
+      helloDone: false,
+      admin: isAdmin(id, this.env),
+      email: id.email,
+    };
+    server.serializeAttachment(a);
+    return new Response(null, { status: 101, webSocket: client });
+  }
+
+  override async webSocketMessage(ws: WebSocket, data: string | ArrayBuffer): Promise<void> {
+    const a = ws.deserializeAttachment() as Attachment;
+    const now = Date.now();
+    const size = typeof data === 'string' ? data.length : data.byteLength;
+    if (size > MAX_MESSAGE_BYTES) return this.drop(ws, a, 'oversized');
+    let raw: unknown;
+    try {
+      raw = JSON.parse(typeof data === 'string' ? data : new TextDecoder().decode(data));
+    } catch {
+      return this.drop(ws, a, 'not_json');
+    }
+    const parsed = ClientMessage.safeParse(raw);
+    if (!parsed.success) return this.drop(ws, a, 'schema');
+    const m = parsed.data;
+    if (m.v < MIN_PROTOCOL_VERSION || m.v > PROTOCOL_VERSION) {
+      this.send(ws, {
+        type: 'refresh',
+        v: PROTOCOL_VERSION,
+        seq: 0,
+        reason: 'The hollow has changed. Refresh to continue.',
+      });
+      return ws.close(4001, 'protocol');
+    }
+    if (!this.limiter.allow(a.playerId, m.type, now)) {
+      // Movement floods are just dropped; other floods get told.
+      if (m.type !== 'move')
+        this.send(ws, { type: 'error', v: PROTOCOL_VERSION, seq: 0, code: 'rate_limited', replyTo: m.msgId });
+      return;
+    }
+    a.lastMsgAt = now;
+
+    if (m.type === 'hello') {
+      const first =
+        this.ctx.getWebSockets(a.playerId).filter((w) => (w.deserializeAttachment() as Attachment).helloDone)
+          .length === 0;
+      a.helloDone = true;
+      ws.serializeAttachment(a);
+      this.core.hello(a.playerId, a.name, a.pose, m.seqAck, first, a.admin);
+      return;
+    }
+    if (!a.helloDone) {
+      this.send(ws, { type: 'error', v: PROTOCOL_VERSION, seq: 0, code: 'not_joined', replyTo: m.msgId });
+      return;
+    }
+    if (m.type === 'move') {
+      const moved = this.core.move(a.playerId, m);
+      if (moved) a.pose = moved.pose;
+      ws.serializeAttachment(a);
+      this.scheduleFlush();
+      if (moved?.opener) await moved.opener; // the NPC decided to start a conversation
+    } else if (m.type === 'talk') {
+      ws.serializeAttachment(a);
+      await this.core.talk(a.playerId, m);
+    } else if (m.type === 'adminSay') {
+      ws.serializeAttachment(a);
+      await this.core.adminSay(a.playerId, a.email, m);
+    } else if (m.type === 'adminConfirm') {
+      ws.serializeAttachment(a);
+      await this.core.adminConfirm(a.playerId, a.email, m);
+    } else if (m.type === 'ping') {
+      ws.serializeAttachment(a);
+      this.send(ws, { type: 'pong', v: PROTOCOL_VERSION, seq: 0, serverTime: now });
+    }
+  }
+
+  override async webSocketClose(ws: WebSocket): Promise<void> {
+    this.closed(ws);
+  }
+
+  override async webSocketError(ws: WebSocket): Promise<void> {
+    this.closed(ws);
+  }
+
+  override async alarm(): Promise<void> {
+    let next = Date.now() + 5_000;
+    try {
+      this.reapDeadSockets();
+      next = this.core.tick().nextAt;
+      await this.core.jobs.runDue();
+      await this.core.keeperTick();
+    } catch (e) {
+      log({ ev: 'tick_error', error: e instanceof Error ? e.message : String(e) });
+    } finally {
+      // Always reschedule: the alarm's own retries give up after six (Cloudflare docs).
+      await this.ctx.storage.setAlarm(next);
+    }
+  }
+
+  private closed(ws: WebSocket): void {
+    const a = ws.deserializeAttachment() as Attachment | null;
+    if (!a) return;
+    const others = this.ctx.getWebSockets(a.playerId).filter((w) => w !== ws);
+    if (others.length === 0) {
+      this.core.leave(a.playerId);
+      this.limiter.forget(a.playerId);
+    }
+  }
+
+  private reapDeadSockets(): void {
+    const now = Date.now();
+    for (const ws of this.ctx.getWebSockets()) {
+      const a = ws.deserializeAttachment() as Attachment | null;
+      const lastPing = this.ctx.getWebSocketAutoResponseTimestamp(ws)?.getTime() ?? 0;
+      if (a && now - Math.max(a.lastMsgAt, lastPing) > HEARTBEAT_TIMEOUT_MS) {
+        ws.close(4002, 'timeout');
+        this.closed(ws);
+      }
+    }
+  }
+
+  /** Batch movement relays at RELAY_HZ. The timer only exists while players are moving. */
+  private scheduleFlush(): void {
+    if (this.flushTimer) return;
+    this.flushTimer = setTimeout(() => {
+      this.flushTimer = undefined;
+      this.core.flushMoves();
+    }, 1000 / RELAY_HZ);
+  }
+
+  private drop(ws: WebSocket, a: Attachment, why: string): void {
+    log({ ev: 'bad_message', player: a.playerId, why });
+    this.send(ws, { type: 'error', v: PROTOCOL_VERSION, seq: 0, code: 'bad_message' });
+  }
+
+  private send(ws: WebSocket, m: ServerMessage): void {
+    try {
+      ws.send(JSON.stringify(m));
+    } catch {
+      /* socket already closing */
+    }
+  }
+
+  private transmit() {
+    return {
+      deliver: (to: string | null, m: ServerMessage, except?: string) => {
+        const body = JSON.stringify(m);
+        for (const ws of to ? this.ctx.getWebSockets(to) : this.ctx.getWebSockets()) {
+          const a = ws.deserializeAttachment() as Attachment | null;
+          if (!a?.helloDone || a.playerId === except) continue;
+          try {
+            ws.send(body);
+          } catch {
+            /* closing */
+          }
+        }
+      },
+      connected: () => [
+        ...new Set(
+          this.ctx
+            .getWebSockets()
+            .map((w) => w.deserializeAttachment() as Attachment | null)
+            .filter((a): a is Attachment => !!a?.helloDone)
+            .map((a) => a.playerId),
+        ),
+      ],
+    };
+  }
+}
+
+/** Structured logs: ids, types, sizes, timings. Never message text or secrets (§19.9). */
+function log(e: Record<string, unknown>): void {
+  console.log(JSON.stringify({ at: new Date().toISOString(), ...e }));
+}

@@ -1,0 +1,101 @@
+// The Durable Object boundary: identity, admin, migrations, alarms. Game rules are tested in tests/unit.
+import { env, exports } from 'cloudflare:workers';
+import { runDurableObjectAlarm, runInDurableObject } from 'cloudflare:test';
+import { describe, expect, it } from 'vitest';
+import { SCHEMA_VERSION } from '../../server/migrations/index.ts';
+import { signIdentity } from '../../server/identity.ts';
+
+const town = () => env.TOWN.get(env.TOWN.idFromName(env.WORLD_NAME));
+const get = (path: string, headers: HeadersInit = {}) =>
+  exports.default.fetch(new Request(`http://hollow.test${path}`, { headers }));
+
+describe('worker and identity', () => {
+  it('serves the dev page without identity, with security headers', async () => {
+    const r = await get('/net');
+    expect(r.status).toBe(200);
+    expect(r.headers.get('Content-Security-Policy')).toContain("script-src 'self'");
+  });
+
+  it('requires an identity for the socket and admin', async () => {
+    expect((await get('/ws')).status).toBe(400);
+    expect((await get('/admin/state')).status).toBe(400);
+  });
+
+  it('admin is Azia only', async () => {
+    expect((await get('/admin/state?as=kip')).status).toBe(403);
+    const r = await get('/admin/state?as=admin');
+    expect(r.status).toBe(200);
+    expect(await r.json()).toMatchObject({ spend: { monthBudget: 100 } });
+  });
+
+  it('the DO rejects requests that did not come through the Worker (forged identity)', async () => {
+    const forged = new Request('http://hollow.test/admin/state', {
+      headers: { 'X-LH-Identity': 'e30.forged' },
+    });
+    expect((await town().fetch(forged)).status).toBe(403);
+    const wrongKey = await signIdentity(
+      new Request('http://hollow.test/admin/state'),
+      { email: 'admin@dev.local', name: 'a' },
+      'other-secret',
+      Date.now(),
+    );
+    expect((await town().fetch(wrongKey)).status).toBe(403);
+    const stale = await signIdentity(
+      new Request('http://hollow.test/admin/state'),
+      { email: 'admin@dev.local', name: 'a' },
+      'test-secret-not-real',
+      Date.now() - 60_000,
+    );
+    expect((await town().fetch(stale)).status).toBe(403);
+  });
+
+  it('a WebSocket upgrade works end to end', async () => {
+    const r = await get('/ws?as=Kip', { Upgrade: 'websocket' });
+    expect(r.status).toBe(101);
+    const ws = r.webSocket!;
+    ws.accept();
+    const got = new Promise<{ type: string }>((res) =>
+      ws.addEventListener('message', (e: MessageEvent) => res(JSON.parse(String(e.data)))),
+    );
+    ws.send(JSON.stringify({ type: 'hello', v: 1, msgId: 'hello-0001', seqAck: 0, name: 'Kip' }));
+    expect((await got).type).toBe('welcome');
+    ws.close();
+  });
+
+  it('only the admin socket is told about the Well-keeper (§14.12a)', async () => {
+    const types = async (who: string) => {
+      const r = await get(`/ws?as=${who}`, { Upgrade: 'websocket' });
+      const ws = r.webSocket!;
+      ws.accept();
+      const seen: string[] = [];
+      ws.addEventListener('message', (e: MessageEvent) =>
+        seen.push((JSON.parse(String(e.data)) as { type: string }).type),
+      );
+      ws.send(JSON.stringify({ type: 'hello', v: 1, msgId: `hello-${who}-01`, seqAck: 0, name: who }));
+      await new Promise((res) => setTimeout(res, 150));
+      ws.close();
+      return seen;
+    };
+    expect(await types('admin')).toContain('adminWelcome');
+    expect(await types('Wren')).not.toContain('adminWelcome');
+  });
+});
+
+describe('durable object', () => {
+  it('migrations ran on start', async () => {
+    const v = await runInDurableObject(
+      town(),
+      (_i, state) =>
+        state.storage.sql.exec("SELECT value FROM meta WHERE key = 'schema_version'").one().value,
+    );
+    expect(v).toBe(String(SCHEMA_VERSION));
+  });
+
+  it('the alarm ticks and always reschedules itself', async () => {
+    const stub = town();
+    await runInDurableObject(stub, () => {}); // construct
+    expect(await runDurableObjectAlarm(stub)).toBe(true);
+    const next = await runInDurableObject(stub, (_i, state) => state.storage.getAlarm());
+    expect(next).toBeGreaterThan(Date.now());
+  });
+});

@@ -1,0 +1,30 @@
+// Runs on DO start, inside blockConcurrencyWhile, before any request is served (§20.2).
+import type { Sql } from '../sql.ts';
+import m0001 from './0001_init.ts';
+import m0002 from './0002_conversation.ts';
+import m0003 from './0003_inner_life.ts';
+import m0004 from './0004_petitions.ts';
+import m0005 from './0005_wellkeeper.ts';
+import m0006 from './0006_prompts.ts';
+
+export const MIGRATIONS = [m0001, m0002, m0003, m0004, m0005, m0006] as const;
+export const SCHEMA_VERSION = MIGRATIONS[MIGRATIONS.length - 1]?.id ?? 0;
+
+export function migrate(sql: Sql): { from: number; to: number } {
+  sql.script('CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)');
+  const row = sql.one<{ value: string }>("SELECT value FROM meta WHERE key = 'schema_version'");
+  const from = row ? Number(row.value) : 0;
+  for (const m of MIGRATIONS) {
+    if (m.id <= from) continue;
+    sql.tx(() => {
+      sql.script(m.sql);
+      sql.run("INSERT OR REPLACE INTO meta (key, value) VALUES ('schema_version', ?)", String(m.id));
+    });
+  }
+  return { from, to: SCHEMA_VERSION };
+}
+
+export const getMeta = (sql: Sql, key: string): string | undefined =>
+  sql.one<{ value: string }>('SELECT value FROM meta WHERE key = ?', key)?.value;
+export const setMeta = (sql: Sql, key: string, value: string): void =>
+  sql.run('INSERT OR REPLACE INTO meta (key, value) VALUES (?, ?)', key, value);

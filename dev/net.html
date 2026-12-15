@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Lantern Hollow · server test page</title>
+    <link rel="icon" href="data:," />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+      :root {
+        color-scheme: dark;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      body {
+        margin: 0;
+        font:
+          14px/1.4 system-ui,
+          sans-serif;
+        background: #0b1a1f;
+        color: #d8f3ee;
+        display: grid;
+        grid-template-columns: 1fr 340px;
+        height: 100vh;
+      }
+      canvas {
+        width: 100%;
+        height: 100vh;
+        display: block;
+        background: radial-gradient(#12343a, #081216);
+      }
+      aside {
+        border-left: 1px solid #1f4a50;
+        padding: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        min-height: 0;
+      }
+      #status {
+        font-weight: 600;
+      }
+      #status.online {
+        color: #6ff0c8;
+      }
+      #status.reconnecting,
+      #status.connecting {
+        color: #ffc46b;
+      }
+      #status.refresh {
+        color: #ff8a8a;
+      }
+      #log {
+        flex: 1;
+        overflow: auto;
+        background: #0e2328;
+        border-radius: 6px;
+        padding: 8px;
+      }
+      #log p {
+        margin: 0 0 6px;
+      }
+      #log .npc {
+        color: #ffcf8a;
+      }
+      #log .me {
+        color: #9fe7ff;
+      }
+      #log .keeper {
+        color: #dcc8ff;
+        white-space: pre-wrap;
+      }
+      #cards {
+        max-height: 45%;
+        overflow: auto;
+        margin-bottom: 8px;
+      }
+      #cards h2 {
+        font-size: 13px;
+        margin: 0 0 6px;
+        color: #b58cff;
+      }
+      .card {
+        border: 1px solid #b58cff;
+        border-radius: 6px;
+        padding: 6px 8px;
+        margin: 0 0 8px;
+        color: #e9e0ff;
+      }
+      .card p {
+        white-space: pre-wrap;
+        font-size: 12px;
+        color: #b9a9d9;
+        max-height: 8em;
+        overflow: auto;
+      }
+      .card.prompt p {
+        max-height: 22em;
+        font-family: ui-monospace, monospace;
+        font-size: 11px;
+      }
+      .card button {
+        margin-right: 6px;
+      }
+      #log .sys {
+        color: #7c9a9a;
+        font-size: 12px;
+      }
+      #log .care {
+        color: #fff;
+        background: #3b2a4a;
+        padding: 6px;
+        border-radius: 4px;
+      }
+      form {
+        display: flex;
+        gap: 6px;
+      }
+      input {
+        flex: 1;
+        padding: 8px;
+        border-radius: 6px;
+        border: 1px solid #2c6a70;
+        background: #0e2328;
+        color: inherit;
+      }
+      button {
+        padding: 8px 10px;
+        border-radius: 6px;
+        border: 0;
+        background: #2c6a70;
+        color: #fff;
+        cursor: pointer;
+      }
+      .hint {
+        color: #7c9a9a;
+        font-size: 12px;
+      }
+      #join {
+        position: fixed;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        background: #0b1a1fdd;
+      }
+      #join form {
+        background: #12343a;
+        padding: 20px;
+        border-radius: 10px;
+        flex-direction: column;
+        width: 260px;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="map"></canvas>
+    <aside>
+      <div id="status" class="connecting">connecting…</div>
+      <div class="hint">
+        Server test page (not the game). ←/→ turn, ↑ walk (Shift runs). Walk close to the amber Lamplighter
+        and press Space to talk. Enter sends and puts you back to walking.
+      </div>
+      <section id="cards" hidden>
+        <h2>Waiting for your click</h2>
+        <div id="cardList"></div>
+      </section>
+      <div id="log" aria-live="polite"></div>
+      <form id="say" hidden>
+        <input
+          id="text"
+          maxlength="500"
+          placeholder="Say something to the Lamplighter…"
+          autocomplete="off"
+        /><button>Say</button>
+      </form>
+    </aside>
+    <div id="join" hidden>
+      <form id="joinForm">
+        <label for="nameIn">Dev identity (local only)</label
+        ><input id="nameIn" maxlength="32" placeholder="e.g. Kip" required />
+        <p id="joinError" class="hint" role="alert"></p>
+        <button>Enter the hollow</button>
+      </form>
+    </div>
+    <script type="module" src="./dist/net.js"></script>
+  </body>
+</html>

@@ -317,8 +317,11 @@ sometimes be about their real lives.
 - If a player's messages suggest real distress, especially any sign of self-harm or
   suicidal thoughts, the NPC drops game mechanics: no scoring, no friendship gain or loss,
   no gossip, nothing stored in shared memory or the gossip log. The NPC responds with
-  care and gently encourages talking to someone they trust. Show a small, non-game panel
-  with crisis resources (e.g. 988 in the US) and a way to pause the game.
+  care and gently encourages talking to someone they trust. No crisis panel (Azia,
+  2026-12-15).
+- **The NPC never steps out of the world.** Its caring reply is in character and in its own
+  voice; it never mentions phone numbers or anything outside the hollow. Ordinary sadness or a bad day ("I'm not feeling great") gets a kind, in-character
+  response and the conversation goes on; the care path is for signs of risk.
 - The game never makes a player's real distress into content: NPCs never repeat it,
   joke about it, gossip about it, or remember it as part of the plot.
 - Existential and dark themes in the world (Schopenhauer, the awakening, death and

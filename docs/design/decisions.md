@@ -262,6 +262,58 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
 - 2026-12-15 [characters]: my §14.13 draft is withdrawn from living-npcs.md; Azia's §14.13
   ("The world begins to break") is authoritative. My earlier entry that says I added it is
   superseded.
+- 2026-12-15 [backend]: changes Azia wants go through review before anything is built. She plans them with the Well-keeper
+  (Haiku), Opus 5.5 writes a rigorous Claude Code prompt, she approves it at the well, and only then is it filed
+  and built as a pull request (within minutes via a GitHub webhook, else nightly). There are no manual steps after
+  her clicks. Earlier unreviewed requests are marked "unplanned" (§14.12a, PATCH-RUN.md).
+- 2026-12-15 [backend]: the Well-keeper becomes a messenger: it listens to Azia and relays her
+  requests (with her words verbatim) to the nightly run, instead of advising. Runs on Haiku
+  5.5 with an hour-long prompt cache: ~1.6¢ a session, ~0.1¢ a message (§14.12a).
+- 2026-12-15 [backend]: the Well-keeper runs on Sonnet 5.5 instead of Opus 5.5, for cost (about
+  half: ~$0.20 to open a session, ~2–3¢ a message) (living-npcs.md §14.12a).
+- 2026-12-15 [backend]: Azia gets an admin character, the Well-keeper, by the wishing well. Only she
+  sees it. She talks to the game engine (Opus 5.5) in plain language, and it proposes
+  actions (mark petitions, file agreed changes as `azia-change` issues for the nightly
+  run) that run only when she clicks Do it. No live world changes. Own budget line, $15 a
+  month [DEFAULT, Azia to confirm] (living-npcs.md §14.12a).
+- 2026-12-15 [backend]: creatures are presets of one parametric generator (parts, look, motion
+  templates, JSON), so new species can be made at runtime later (assets.md §18.3a, §14.13).
+- 2026-12-15 [backend]: players cannot manifest yet; player manifestation is a planned later patch
+  (design notes in §14.13).
+- 2026-12-15 [backend]: the world begins to break as NPCs awaken: after existential, philosophical
+  and psychoanalytic milestones, they manifest changes in character (gold, new species,
+  structures, weather, rules), escalating in scale; code-validated, logged, reversible,
+  photosensitivity-safe glitch visuals (§14.13).
+- 2026-12-15 [backend]: NPC turns return story AND state; deals/debts/promises become binding via a
+  deal card and update the world; trust dimension; evaluation against expectations;
+  stronger model for negotiation turns; simple deals in v1 (§21).
+- 2026-12-15 [backend]: wishing-well bugs (from NPCs' reflections on player feedback) are filed as issues
+  and patched as pull requests by a nightly run; never merged or deployed without Azia
+  (living-npcs.md §14.12, docs/petitions/PATCH-RUN.md). Azia.
+- 2026-12-15 [backend]: NPCs' own lives move into v1 in a light version: goals, a morning plan that
+  drives the day, thoughts from conversations, an evening reflection with conduct notes
+  (living-npcs.md §14.9 phase 3). Azia.
+- 2026-12-15 [backend]: NPCs stay put while talking, end conversations themselves after a 20 s lull,
+  and say when they're busy (npcs.md §5.5g). Azia.
+- 2026-12-15 [backend]: NPCs never step out of character on the wellbeing path, low mood alone
+  doesn't trigger it, and there is no crisis panel (survival.md §16.10). Azia.
+- 2026-12-15 [backend]: NPCs may start a conversation when a player runs into them, if their
+  temperament and mood say so (npcs.md §5.5f).
+- 2026-12-15 [backend]: P3 (server skeleton) built before P2 (restructure), in a worktree, so it
+  could run alongside the P1 art pass: TypeScript/zod/vitest/ESLint/Prettier set up for
+  `server/`, `shared/`, `src/sim/`, `src/net/` only (P2 extends them to the client). The
+  3D client isn't connected yet; a standalone `dev/net.html` test page proves sync and
+  dialogue. Phase 0's test NPC is a placeholder, "the Lamplighter", not a cast NPC.
+- 2026-12-15 [backend]: daily AI budget carry-forward is capped at 3 days ($12) so one evening can't
+  spend a fortnight's savings (Azia confirmed 2026-12-15) (§13.4, `SIM_CONFIG.budget`).
+- 2026-12-15 [backend]: every AI job defaults to `claude-haiku-5-5` (thinking effort low; medium for
+  the Chronicle) until calibration tests say otherwise (§13.4 "cheapest model that passes").
+- 2026-12-15 [backend]: player positions are not written to storage on every move (Workers Free
+  allows 100k SQLite row writes a day); they live with the socket and are saved on leave
+  and every 60 s (§20.2: storage stays the source of truth for everything else).
+- 2026-12-15 [backend]: build-run branches (npc-bug/*, azia-change/*) are kept off protected paths by a CI job (build-run-guard) using one list, .github/protected-paths.json, plus CODEOWNERS for Azia; GitHub Free cannot protect branches on a private repo (PATCH-RUN.md).
+- 2026-12-15 [backend]: cost tracker knows Haiku 5.5's long-prompt tier (5x every price over 100k input tokens incl. cache) and estimates ~3 chars/token; the design-docs bundle for the Well-keeper stays all docs under an ~80k-token cap enforced by a test, never voices/ or character-sheets/ (Azia chose; switch to relevant sections when the test fails).
+- 2026-12-15 [backend]: docs/design/cast-profiles.md is kept out of the Well-keeper's docs bundle, like voices/ and character-sheets/ (character content and personal material never go into prompts; PM + Azia). Section retrieval to be planned with Azia after PR #1.
 - 2026-12-15 [visuals]: one asset framework (assets §18.5): every kit is a body plan built by
   `tools/blender/lh/plan.py`; kits describe themselves (`src/creatures/plans.gen.js`); one
   runtime assembler (`src/assembly/`) for creatures and, next, characters; rules as data
