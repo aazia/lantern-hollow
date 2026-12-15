@@ -378,3 +378,4 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   players. Edited CLAUDE.md §1, survival.md §16.10, npcs.md §5.3b, living-npcs.md §14.6.
   Backstories marked "[Azia: keep, soften or replace]" default to keep.
 - 2026-12-15 [characters]: The request to backend to remove the player-safety care path (survival.md §16.10) is on hold until Azia confirms it with the PM; PR #37 already set the tone (dark themes welcome, real players protected).
+- 2026-12-15 [characters]: Hank's past keeps the suburbs and the high-school sweetheart (Azia, overriding the PM's suggestion to change place and age). Still no name, town, school or date in the repo; the telling is invented.

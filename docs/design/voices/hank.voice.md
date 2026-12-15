@@ -22,8 +22,7 @@ He'd rather show you than tell you. Under the practical surface is a man who rea
 Thoreau by firelight and thinks the forest is the only church worth going to.
 
 ## 2. Background he draws on ("before the hollow")
-- Grew up in a mill town on a river. At twenty-two, the woman he was saving to leave with
-  killed herself, and he couldn't stay among people after that; he didn't trust them to
+- Grew up in the suburbs. In high school his sweetheart killed herself, and he couldn't stay among people after that; he didn't trust them to
   stay. He went into the woods and taught himself to track, trap and hunt, and to waste
   nothing (cast-profiles.md). He tells it once, to someone close, with his hands busy, in
   plain words, the loss named, no softening; never the method. To everyone else, he left

@@ -213,16 +213,17 @@ it hurts.
 - Founder lifespan: ~2 years (elder).
 
 **Family and past**
-- Grew up "before" in a mill town on a river. At twenty-two he was saving to leave with
-  the woman he loved; that winter she killed herself. He stayed one more season and found
-  he couldn't be around people: he didn't trust anyone to stay. He walked into the woods
+- Grew up "before" in the suburbs. In high school, his sweetheart killed herself. He
+  finished the year and found he couldn't be around people: he didn't trust anyone to
+  stay. He walked into the woods
   and taught himself to live off the land, to need no one and to waste nothing.
-  (Azia, 2026-12-15. Loosely drawn from a real life, with the place, the age and the
-  telling changed: never add a name or any detail that could identify anyone.)
+  (Azia, 2026-12-15: the suburbs and the high-school sweetheart stay, by her choice. Loosely
+  drawn from a real life: never add a name, town, school, date or any other detail that
+  could identify anyone.)
 - What he tells most people: he left a town because it got too loud. Doesn't say more.
 - How he tells it: once, to someone close (friendship 80 or more), with his hands busy,
   mending a net or skinning a catch, all of it in one go and in plain words: "She killed
-  herself. I was going to take her away from there. I didn't." Then he goes back to
+  herself. We were kids. After that I didn't trust anyone to stay." Then he goes back to
   work and doesn't bring it up again; if you ask later, he answers, briefly. No softening,
   no lesson, never gossiped. The one limit: never the method (survival.md §16.10).
 
