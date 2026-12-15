@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Sample sheet: ground cover</title><link rel="icon" href="data:,">
+<style>html,body{margin:0;background:#03060f;overflow:hidden}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
+</head><body>
+<script type="module">
+// A small patch of painted ground at night, seen from a tiny person's height, for judging the ground-cover kit.
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { painted } from '../../src/art/painted.js';
+const W = innerWidth, H = innerHeight;
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(W, H); renderer.setPixelRatio(1.5); renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.1;
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color('#0a2430'); scene.fog = new THREE.FogExp2('#0b2c38', .06);
+const camera = new THREE.PerspectiveCamera(60, W / H, .05, 200); camera.position.set(0, .92, 6); camera.lookAt(0, .7, 0);
+scene.add(new THREE.HemisphereLight('#a9b8f0', '#1a1430', 1.3));
+const moon = new THREE.DirectionalLight('#c8dcff', 1.4); moon.position.set(-6, 12, 4); scene.add(moon);
+const L = new THREE.PointLight('#ff9a6a', 6, 6, 1.6); L.position.set(1.2, 1.6, 1.5); scene.add(L);
+scene.add(new THREE.Mesh(new THREE.CircleGeometry(40, 48).rotateX(-Math.PI / 2), painted(new THREE.MeshLambertMaterial({ color: '#1c3a30' }))));
+const g = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync('../../assets/models/groundcover.glb');
+// compressed meshes carry a node scale: apply it per instance below
+const kit = {}; g.scene.updateMatrixWorld(true); g.scene.traverse(o => { if (o.isMesh) kit[o.name] = o });
+const mat = (o, opt) => painted(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), { top: .3, selfLit: .35, rim: .3, ...opt });
+let seed = 3; const R = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+function scatter(name, n, spread, sMin, sMax, m, tint) {
+  const src = kit[name], im = new THREE.InstancedMesh(src.geometry, m || mat(src), n), d = new THREE.Object3D();
+  for (let i = 0; i < n; i++) {
+    d.position.set((R() - .5) * spread, 0, (R() - .5) * spread * .6 - 1); d.rotation.set(0, R() * 6.28, 0);
+    d.scale.setScalar(sMin + R() * (sMax - sMin)); d.updateMatrix(); im.setMatrixAt(i, d.matrix.clone().multiply(src.matrixWorld));
+    if (tint) im.setColorAt(i, new THREE.Color(tint[Math.floor(R() * tint.length)]));
+  }
+  scene.add(im);
+}
+scatter('grass', 120, 10, .8, 1.9);
+scatter('fern', 10, 9, 1, 1.6);
+scatter('blooms', 14, 8, 1, 1.8);
+scatter('spike', 10, 8, .9, 1.6);
+scatter('puffball', 6, 8, .3, .7);
+scatter('rock', 3, 9, .5, 1.2);
+scatter('smallstem', 8, 7, 1, 1.4);
+scatter('smallcap', 8, 7, 1, 1.4, new THREE.MeshBasicMaterial({ vertexColors: true }), ['#8fe8e0', '#ffb090', '#c8a8ff']);
+const composer = new EffectComposer(renderer); composer.addPass(new RenderPass(scene, camera));
+composer.addPass(new UnrealBloomPass(new THREE.Vector2(W, H), .6, .5, .7)); composer.addPass(new OutputPass()); composer.render();
+window.__ready = 1;
+</script></body></html>

@@ -7,8 +7,11 @@ import * as THREE from 'three';
 export function painted(mat, { top = .45, shade = '#2a2350', rim = .35, rimColor = '#6fd8e8', selfLit = .45 } = {}) {
   // colours: hex strings, or THREE.Color objects already in linear space
   const uShade = { value: new THREE.Color(shade) }, uRim = { value: new THREE.Color(rimColor).multiplyScalar(rim) };
-  mat.customProgramCacheKey = () => 'painted' + top + '/' + selfLit;
-  mat.onBeforeCompile = s => {
+  // chains onto an existing onBeforeCompile (e.g. the game's wind sway), so both apply
+  const prev = mat.onBeforeCompile, prevKey = mat.customProgramCacheKey && mat.customProgramCacheKey();
+  mat.customProgramCacheKey = () => (prevKey || '') + 'painted' + top + '/' + selfLit;
+  mat.onBeforeCompile = (s, r) => {
+    if (prev) prev(s, r);
     s.uniforms.uShade = uShade; s.uniforms.uRim = uRim;
     s.vertexShader = s.vertexShader
       .replace('#include <common>', '#include <common>\nvarying vec3 vWN;')

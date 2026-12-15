@@ -57,7 +57,7 @@ const touch=matchMedia('(pointer:coarse)').matches;
 if(touch)document.getElementById('keys').textContent='Left thumb to walk · right thumb to look · tap Dive in the river';
 // hand-painted models made in Blender (tools/blender, assets/). If they can't load (offline, opened as a file),
 // the procedural mushrooms are used instead so the game always works.
-let MODELS=null;
+let MODELS=null,KIT=null;
 const lin=h=>new THREE_.Color(h).convertSRGBToLinear();
 async function loadModels(){
  if(location.protocol==='file:')return null;
@@ -77,8 +77,13 @@ async function loadModels(){
      if(n!=='cap')o.material.color.setScalar(.62)
      if(n==='cap'){const b=new THREE_.Box3().setFromObject(o);info.capR=(b.max.x-b.min.x)/2}}});
    info.stemR=.07;return info});
+  const kit=await L.loadAsync('assets/models/groundcover.glb');KIT={};kit.scene.updateMatrixWorld(true);
+  // compressed meshes keep positions in a -1..1 box plus a node scale: bake that scale in (as plain floats)
+  kit.scene.traverse(o=>{if(!o.isMesh)return;const g=new THREE_.BufferGeometry();
+   for(const[k,a]of Object.entries(o.geometry.attributes)){const f=new Float32Array(a.count*a.itemSize);for(let i=0;i<a.count;i++)for(let j=0;j<a.itemSize;j++)f[i*a.itemSize+j]=a.getComponent(i,j);g.setAttribute(k,new THREE_.BufferAttribute(f,a.itemSize))}
+   if(o.geometry.index)g.setIndex(o.geometry.index.clone());g.applyMatrix4(o.matrixWorld);g.computeBoundingSphere();KIT[o.name]=g});
   return Object.fromEntries(names.map((n,i)=>[n,infos[i]]))}
- catch(e){console.warn('Mushroom models unavailable, using procedural ones:',e.message);return null}}
+ catch(e){console.warn('Mushroom models unavailable, using procedural ones:',e.message);KIT=null;return null}}
 loadModels().then(m=>{MODELS=m;setTimeout(build,40)});
 
 function build(){
@@ -190,6 +195,9 @@ function psy(m){m.customProgramCacheKey=()=>'psy';m.onBeforeCompile=s=>{s.unifor
  vec3 pc=.5+.5*cos(6.283*(vec3(0.,.33,.67)+vWp.y*.05+vWp.x*.015+uT*.04));float bd=.5+.5*sin(vWp.y*2.6-uT*1.1+sin(vWp.x*.4+vWp.z*.4)*2.5);
  totalEmissiveRadiance=totalEmissiveRadiance*.8+mix(vec3(.45,.35,.9),pc,.25)*(pow(bd,8.)*.12+.015);`)};return m}
 const lam=c=>new T.MeshLambertMaterial({color:C(c)});
+// painted ground-cover material: vertex colours carry the painting, instance colour adds variety
+const plantMat=(key,amp,o={})=>painted(sway(new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}),key,amp),{top:.3,selfLit:.3,rim:.25,rimColor:C('#6fd8e8'),shade:C('#1a2a40'),...o});
+const tints=a=>C(pick(a));
 const glowB=(r,g,b)=>new T.MeshBasicMaterial({color:new T.Color(r,g,b)});
 const sph=new T.SphereGeometry(1,14,10),cone=new T.ConeGeometry(1,1,10),cyl=new T.CylinderGeometry(1,1,1,14);
 const mesh=(g,m,p,s,r)=>{const o=new T.Mesh(g,m);if(p)o.position.set(...p);if(s)o.scale.set(...s);if(r)o.rotation.set(...r);return o};
@@ -411,17 +419,22 @@ scene.add(new T.Mesh(merge(glowGeos),new T.MeshBasicMaterial({vertexColors:true}
   g.setAttribute('color',new T.Float32BufferAttribute(c,3));g.computeVertexNormals();g.rotateX(rand(-.15,.15));g.rotateY(R()*6.28);g.translate(rand(-.2,.2),0,rand(-.2,.2));bl.push(g)}
  const items=[];for(let i=0;i<16000;i++){const z=rand(-175,175),s=R()<.5?-1:1,d=rw(z)+1.6+Math.pow(R(),1.7)*30,x=rx(z)+s*d,y=H(x,z);if(y<WY+.15||Math.hypot(x-SX,z-SZ)<7||Math.hypot(x-SX,z-SZ-10)<4)continue;
   if(inClear(x,z)&&R()<.85)continue;
-  items.push({x,y:y-.05,z,sx:rand(.8,1.4),sy:rand(.5,2.2),ry:R()*6,c:C(pick(['#4d8a34','#3a7a3a','#5f9a3a','#2f6a44','#6aa04a','#3a8a6a']))})}
- inst(merge(bl),sway(new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide,emissive:C('#06120a')}),'grass',.12),items,1)}
+  if(KIT){items.push({x,y:y-.03,z,sx:rand(1.1,2),sy:rand(.9,2.4),ry:R()*6,c:tints(['#ffffff','#e8f4ee','#dcefe8','#f4fff0','#d8e8f8'])})}
+  else items.push({x,y:y-.05,z,sx:rand(.8,1.4),sy:rand(.5,2.2),ry:R()*6,c:C(pick(['#4d8a34','#3a7a3a','#5f9a3a','#2f6a44','#6aa04a','#3a8a6a']))})}
+ if(KIT)inst(KIT.grass,plantMat('grassK',.12),items,1);
+ else inst(merge(bl),sway(new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide,emissive:C('#06120a')}),'grass',.12),items,1)}
 // ferns
 {const fr=[];for(let i=0;i<6;i++){const g=new T.PlaneGeometry(.5,1.6,1,5);g.translate(0,.8,0);const p=g.attributes.position;for(let j=0;j<p.count;j++){const y=p.getY(j);p.setZ(j,(y/1.6)**2*.5)}g.computeVertexNormals();g.rotateX(-.75);g.rotateY(i/6*6.28+R()*.4);fr.push(g)}
  const items=[];for(let i=0;i<1400;i++){const[x,z]=bankPt(2,26);const y=H(x,z);if(y<WY)continue;items.push({x,y,z,sx:rand(1.2,2.6),ry:R()*6,c:C(pick(['#7fb860','#5f9a4a','#9ac070']))})}
- inst(merge(fr,['position','normal','uv']),sway(new T.MeshLambertMaterial({map:fernTex,alphaTest:.5,side:T.DoubleSide,emissive:C('#08160a')}),'fern',.05),items,1)}
+ if(KIT)inst(KIT.fern,plantMat('fernK',.05),items.map(it=>({...it,sx:it.sx*.9,c:tints(['#ffffff','#e6f2ea','#f0fff4'])})),1);
+ else inst(merge(fr,['position','normal','uv']),sway(new T.MeshLambertMaterial({map:fernTex,alphaTest:.5,side:T.DoubleSide,emissive:C('#08160a')}),'fern',.05),items,1)}
 // lavender spikes and pink coral blooms
 {const items=[];for(let k=0;k<150;k++){const[cx,cz]=bankPt(1.5,22);for(let i=0;i<rand(10,22);i++){const x=cx+rand(-2.5,2.5),z=cz+rand(-2.5,2.5),y=H(x,z);if(y<WY||inClear(x,z))continue;items.push({x,y,z,sx:rand(1.2,2.2),sy:rand(2,4.2),rx:rand(-.15,.15),rz:rand(-.15,.15),c:C(pick(['#8a5ae0','#a070f0','#6a48c8','#b48af5']))})}}
- const g=new T.ConeGeometry(.08,.6,6,4);g.translate(0,.3,0);inst(g,new T.MeshLambertMaterial({emissive:C('#3a1a78'),emissiveIntensity:.8}),items)}
+ if(KIT)inst(KIT.spike,plantMat('spikeK',.04,{selfLit:.45}),items.map(it=>({...it,sx:it.sx*.8,sy:it.sy*.45,c:tints(['#ffffff','#e8e0ff','#ffe8f8'])})));
+ else{const g=new T.ConeGeometry(.08,.6,6,4);g.translate(0,.3,0);inst(g,new T.MeshLambertMaterial({emissive:C('#3a1a78'),emissiveIntensity:.8}),items)}}
 {const items=[];for(let k=0;k<100;k++){const near=k<14;const[cx,cz]=near?bankPt(1.5,10,rand(110,126),-1):bankPt(1.5,20);for(let i=0;i<rand(14,26);i++){const x=cx+rand(-1.8,1.8),z=cz+rand(-1.8,1.8),y=H(x,z);if(y<WY||inClear(x,z))continue;items.push({x,y:y+rand(.1,1),z,sx:rand(.8,1.8),c:C(pick(['#ff4a6a','#ff6a9a','#e0306a','#ff8ab0']))})}}
- inst(new T.IcosahedronGeometry(.12,1),new T.MeshLambertMaterial({emissive:C('#6a1030'),emissiveIntensity:.9}),items)}
+ if(KIT)inst(KIT.blooms,plantMat('bloomK',.03,{selfLit:.5}),items.filter((_,i)=>i%6===0).map(it=>({...it,y:H(it.x,it.z)-.02,sx:it.sx*.85,ry:R()*6,c:tints(['#ffffff','#fff0f4','#ffe4ec'])})));
+ else inst(new T.IcosahedronGeometry(.12,1),new T.MeshLambertMaterial({emissive:C('#6a1030'),emissiveIntensity:.9}),items)}
 // little mushrooms (still bigger than you) in three shapes, plus the fairy ring
 {const st=[],caps=[[],[],[]];
  const addSmall=(x,z,h,r,col,glow,ty)=>{const y=H(x,z);if(y<WY)return;const tilt=rand(-.2,.2);st.push({x,y,z,sx:r*.25,sy:h,rz:tilt,c:C('#d8d0e0')});const tx=x-Math.sin(tilt)*h,ty2=y+Math.cos(tilt)*h;
@@ -429,13 +442,17 @@ scene.add(new T.Mesh(merge(glowGeos),new T.MeshBasicMaterial({vertexColors:true}
  const cols=[[1.8,.6,1],[2,.9,.4],[1.2,.8,1.8],[1.6,1.4,1.3],[.4,1.4,2],[.5,2,1],[2.2,.4,.4]];
  for(let i=0;i<800;i++){let x,z;if(R()<.5){const b=pick(shroomTops);x=b.p.x+rand(-b.r,b.r);z=b.p.z+rand(-b.r,b.r)}else[x,z]=bankPt(1.5,25);if(inClear(x,z))continue;const h=rand(.4,3.2);addSmall(x,z,h,rand(.25,.25+h*.35),pick(cols),R()<.35,Math.floor(R()*3))}
  for(let i=0;i<26;i++){const a=i/26*6.283,x=DANCE[0]+Math.cos(a)*3.4,z=DANCE[1]+Math.sin(a)*3.4;addSmall(x,z,rand(.35,.7),rand(.25,.4),pal(i/26).map(v=>v*2.2),true,i%3)}
- const sg=new T.CylinderGeometry(.7,1,1,8);sg.translate(0,.5,0);inst(sg,new T.MeshLambertMaterial({emissive:C('#2a2030')}),st);
+ if(KIT){inst(KIT.smallstem,painted(new T.MeshLambertMaterial({vertexColors:true}),{top:.3,selfLit:.4,rim:.2}),st.map(it=>({...it,sx:it.sx*2.8,c:C('#ffffff')})));
+  const capG=KIT.smallcap.clone().translate(0,-1,0);
+  inst(capG,new T.MeshBasicMaterial({vertexColors:true}),[...caps[0],...caps[1],...caps[2]].map(it=>({...it,sx:it.sx/.42,sy:Math.min(it.sy,it.sx*.55)/.26,c:it.c.clone().multiplyScalar(.45)})))}
+ else{const sg=new T.CylinderGeometry(.7,1,1,8);sg.translate(0,.5,0);inst(sg,new T.MeshLambertMaterial({emissive:C('#2a2030')}),st);
  inst(new T.SphereGeometry(1,16,8,0,6.29,0,Math.PI/2),new T.MeshBasicMaterial(),caps[0]);
  const bc=new T.ConeGeometry(1,1,14,1,true);bc.translate(0,.4,0);inst(bc,new T.MeshBasicMaterial({side:T.DoubleSide}),caps[1]);
- inst(new T.SphereGeometry(1,16,6,0,6.29,0,Math.PI/2),new T.MeshBasicMaterial(),caps[2])}
+ inst(new T.SphereGeometry(1,16,6,0,6.29,0,Math.PI/2),new T.MeshBasicMaterial(),caps[2])}}
 // puffballs
 {const items=[];for(let k=0;k<70;k++){const[cx,cz]=bankPt(2,24);for(let i=0;i<rand(2,7);i++){const x=cx+rand(-1.2,1.2),z=cz+rand(-1.2,1.2),y=H(x,z);if(y<WY||inClear(x,z))continue;const s=rand(.25,.9);items.push({x,y:y+s*.6,z,sx:s,sy:s*.85,c:C(pick(['#e8e0f0','#f0e8d8','#d8e8ff']))});if(R()<.25)glowPts.push([x,y+s*.6,z,.3,.35,.45,s*2.5])}}
- inst(new T.SphereGeometry(1,20,14),new T.MeshLambertMaterial({emissive:C('#2a2838')}),items)}
+ if(KIT)inst(KIT.puffball,painted(new T.MeshLambertMaterial({vertexColors:true}),{top:.3,selfLit:.45,rim:.35,rimColor:C('#c8d8ff')}),items.map(it=>({...it,y:H(it.x,it.z)-it.sx*.1,sx:it.sx*2,sy:it.sy*2,c:C('#ffffff')})));
+ else inst(new T.SphereGeometry(1,20,14),new T.MeshLambertMaterial({emissive:C('#2a2838')}),items)}
 // lantern flowers
 const lanternSpots=[];
 {const st=[],bu=[];for(let k=0;k<110;k++){const[cx,cz]=k<12?bankPt(1.5,9,rand(110,126),k%2?1:-1):bankPt(1.5,18);for(let i=0;i<rand(1,5);i++){const x=cx+rand(-1.5,1.5),z=cz+rand(-1.5,1.5),y=H(x,z);if(y<WY||inClear(x,z))continue;const h=rand(1.5,5),t=rand(-.15,.15),r=rand(.12,.24);
