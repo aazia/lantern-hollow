@@ -56,12 +56,12 @@ export const DEFAULT_PLAN: readonly PlanBlock[] = [
 
 const minutes = (t: string): number => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
 
-/** Sort, drop duplicate times, and make sure the day starts at 00:00 (carrying over the last block). */
+/** Sort, drop duplicate times, and make sure the day starts at 00:00 (resting until the first block). */
 export function normalisePlan(blocks: readonly PlanBlock[]): PlanBlock[] {
   const sorted = [...blocks].sort((a, b) => minutes(a.from) - minutes(b.from));
   const unique = sorted.filter((b, i) => i === 0 || b.from !== sorted[i - 1]?.from);
   const first = unique[0];
-  if (first && first.from !== '00:00') unique.unshift({ ...(unique.at(-1) ?? first), from: '00:00' });
+  if (first && first.from !== '00:00') unique.unshift(DEFAULT_PLAN[0] as PlanBlock); // night: rest
   return unique;
 }
 

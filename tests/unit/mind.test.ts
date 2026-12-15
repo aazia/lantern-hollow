@@ -30,7 +30,8 @@ describe('plans (pure)', () => {
       { from: '09:00', activity: 'walk_bank', why: 'a' },
       { from: '06:00', activity: 'watch_river', why: 'b' },
     ]);
-    expect(p[0]?.from).toBe('00:00');
+    expect(p[0]).toMatchObject({ from: '00:00', activity: 'rest' });
+    expect(blockAt(p, 3, 0).activity).toBe('rest');
     expect(blockAt(p, 7, 30).activity).toBe('watch_river');
     expect(blockAt(p, 23, 0).activity).toBe('walk_bank');
     expect(blockAt(DEFAULT_PLAN, 18, 0).activity).toBe('tend_lamps');
