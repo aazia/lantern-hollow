@@ -1,0 +1,15 @@
+{
+  "name": "lantern-hollow",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "shot": "node tools/shot.mjs",
+    "test:e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.0"
+  }
+}

@@ -35,7 +35,7 @@ button:focus-visible{outline:3px solid #9fe3ff;outline-offset:3px}
 </style>
 </head>
 <body>
-<div id="intro"><div class="card"><h1>Lantern Hollow</h1><p>You are no taller than a blade of grass. Giant glowing mushrooms tower over a moonlit river. Goblins fish and cook by their little houses, fairy folk your size barter, dance and commune by the water, and pink river dolphins surface now and then. Wade into the river and dive to find the reef below.</p><button id="go" disabled>Growing the forest…</button><div class="keys" id="keys">WASD or arrows to walk · mouse to look · Shift to run · Space to jump · ↓ in the river to dive · M for sound</div></div></div>
+<div id="intro"><div class="card"><h1>Lantern Hollow</h1><p>You are no taller than a blade of grass. Giant glowing mushrooms tower over a moonlit river. Goblins fish and cook by their little houses, fairy folk your size barter, dance and commune by the water, and pink river dolphins surface now and then. Wade into the river and dive to find the reef below.</p><button id="go" disabled>Growing the forest…</button><div class="keys" id="keys">WASD or arrows to walk · mouse to look · Shift to run · Space to jump · C to crouch · ↓ in the river to dive · M for sound</div></div></div>
 <div id="tag"><b></b><span></span></div>
 <div id="fade"><span id="fadeT"></span></div>
 <div id="hud"></div><div id="joy"><i></i></div><button id="act" hidden>Dive</button><button id="snd" hidden>Sound off</button>
@@ -635,7 +635,7 @@ function resize(){const w=innerWidth,h=innerHeight;renderer.setPixelRatio(PR);re
 addEventListener('resize',resize);resize();
 
 // player
-const EYE=.92,P={x:0,z:118,y:0,vx:0,vz:0,vy:0,ground:true,bob:0};
+const EYE=.92,CROUCH=.5,P={x:0,z:118,y:0,vx:0,vz:0,vy:0,ground:true,bob:0,eye:.92};
 P.x=rx(118)-(rw(118)+3);P.y=H(P.x,P.z);
 let yaw=Math.atan2(-(rx(80)-P.x),-(80-P.z)),pitch=.08,started=false,locked=false,drag=false;
 let mode='land',fading=false,UW=null,diveCool=0;const U={x:0,y:9,z:62,vx:0,vy:0,vz:0};
@@ -656,7 +656,7 @@ canvas.addEventListener('touchstart',e=>{e.preventDefault();for(const t of e.cha
 canvas.addEventListener('touchmove',e=>{e.preventDefault();for(const t of e.changedTouches){if(t.identifier===joyId){let dx=t.clientX-jo.x,dy=t.clientY-jo.y;const l=Math.hypot(dx,dy);if(l>46){dx*=46/l;dy*=46/l}jv={x:dx/46,y:dy/46};knob.style.transform=`translate(${dx}px,${dy}px)`}else if(t.identifier===lookId){yaw-=(t.clientX-lpt.x)*.005;pitch=clamp(pitch-(t.clientY-lpt.y)*.005,-1.35,1.35);lpt={x:t.clientX,y:t.clientY}}}},{passive:false});
 const tEnd=e=>{for(const t of e.changedTouches){if(t.identifier===joyId){joyId=null;jv={x:0,y:0};joy.style.display='none';knob.style.transform=''}if(t.identifier===lookId)lookId=null}};
 canvas.addEventListener('touchend',tEnd);canvas.addEventListener('touchcancel',tEnd);
-function setHud(){hud.textContent=!started?'':mode==='uw'?(touch?'Left thumb swims where you look · tap Surface to climb out':'WASD swim where you look · Space up · C down · Shift fast · E or swim up to surface'):touch?'Left thumb walks · right thumb looks':locked?'WASD walk · Shift run · Space jump · ↓ in the river dives · M sound · Esc frees the mouse':'Click the forest to look around with the mouse · WASD to walk'}
+function setHud(){hud.textContent=!started?'':mode==='uw'?(touch?'Left thumb swims where you look · tap Surface to climb out':'WASD swim where you look · Space up · C down · Shift fast · E or swim up to surface'):touch?'Left thumb walks · right thumb looks':locked?'WASD walk · Shift run · Space jump · C crouch · ↓ in the river dives · M sound · Esc frees the mouse':'Click the forest to look around with the mouse · WASD to walk'}
 let actShown=null;function setAct(){const want=touch&&started&&!fading?(mode==='uw'?'Surface':inWater()?'Dive':''):'';if(want!==actShown){actShown=want;act.hidden=!want;act.textContent=want}}
 act.onclick=()=>{if(mode==='uw')surface();else if(inWater())dive()};
 function collide(o,r){for(const c of colliders){const dx=o.x-c[0],dz=o.z-c[1],rr=c[2]+r,d2=dx*dx+dz*dz;if(d2<rr*rr&&d2>1e-6){const d=Math.sqrt(d2);o.x=c[0]+dx/d*rr;o.z=c[1]+dz/d*rr}}
@@ -959,12 +959,12 @@ function step(dt){uT.value+=dt;const t=uT.value;frame++;
  if(mode==='uw'){swim(dt,t);camera.rotation.set(pitch,yaw,Math.sin(t*.5)*.02);camera.updateMatrixWorld();UW.update(dt,t);updTag(dt);setAct();
   renderer.setRenderTarget(rtMain);renderer.render(UW.S,camera);compM.uniforms.uUW.value=1}
  else{diveCool-=dt;
- if(started){const run=keys.ShiftLeft||keys.ShiftRight;const wet=H(P.x,P.z)<WY;const sp=(run?6:2.6)*(wet?.55:1);
+ if(started){const crouch=keys.KeyC||keys.ControlLeft||keys.ControlRight;const run=(keys.ShiftLeft||keys.ShiftRight)&&!crouch;const wet=H(P.x,P.z)<WY;const sp=(run?6:2.6)*(wet?.55:1)*(crouch?.45:1);P.eye=lerp(P.eye,crouch?CROUCH:EYE,1-Math.exp(-dt*10));
   let mx=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+jv.x,mz=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||(keys.ArrowDown&&!inWater())?1:0)-jv.y;const l=Math.hypot(mx,mz);if(l>1){mx/=l;mz/=l}
   const fx=-Math.sin(yaw),fz=-Math.cos(yaw),k=1-Math.exp(-dt*8);P.vx=lerp(P.vx,(fx*mz+Math.cos(yaw)*mx)*sp,k);P.vz=lerp(P.vz,(fz*mz-Math.sin(yaw)*mx)*sp,k);
   P.x+=P.vx*dt;P.z+=P.vz*dt;collide(P,.3);const fl=Math.max(H(P.x,P.z),WY-.35);
-  if(keys.Space&&P.ground){P.vy=3.6;P.ground=false}P.vy-=11*dt;P.y+=P.vy*dt;if(P.y<=fl){P.y=fl;P.vy=0;P.ground=true}
-  const v=Math.hypot(P.vx,P.vz);P.bob+=dt*v*3.2;camera.position.set(P.x,P.y+EYE+Math.sin(P.bob)*.025*Math.min(v,1),P.z);
+  if(keys.Space&&P.ground&&!crouch){P.vy=3.6;P.ground=false}P.vy-=11*dt;P.y+=P.vy*dt;if(P.y<=fl){P.y=fl;P.vy=0;P.ground=true}
+  const v=Math.hypot(P.vx,P.vz);P.bob+=dt*v*3.2;camera.position.set(P.x,P.y+P.eye+Math.sin(P.bob)*.025*Math.min(v,1),P.z);
   if(wet&&v>.5&&Math.sin(P.bob*.5)>.97)ripple(P.x,P.z,.35);
   if(waterG)waterG.gain.value=.06+.5*Math.exp(-Math.abs(P.x-rx(P.z))/8)}
  else{camera.position.set(P.x+Math.sin(t*.15)*.4,P.y+EYE+.1,P.z);yaw+=Math.sin(t*.2)*.0006}
@@ -983,7 +983,7 @@ function step(dt){uT.value+=dt;const t=uT.value;frame++;
  pass(compM,null)}
 function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;step(dt)}
 // test hooks: ?shot freezes the clock so frames can be stepped one at a time
-if(location.search.includes('shot')){started=true;intro.classList.add('off');window.__h={step,P,U,set:(x,z,yw,pt)=>{P.x=x;P.z=z;P.y=H(x,z);yaw=yw;pitch=pt},dive:()=>{if(!UW)UW=buildUW();mode='uw';U.x=0;U.y=9;U.z=62;yaw=0;pitch=-.12},uwSet:(x,y,z,yw,pt)=>{U.x=x;U.y=y;U.z=z;yaw=yw;pitch=pt},pts:{DANCE,COMM,STALLS,PLAZA,SX},rx,rw,H,botoShow:()=>{botos[0].t=0}};window.__ready=1}
+if(location.search.includes('shot')){started=true;intro.classList.add('off');window.__h={step,P,U,set:(x,z,yw,pt)=>{P.x=x;P.z=z;P.y=H(x,z);yaw=yw;pitch=pt},dive:()=>{if(!UW)UW=buildUW();mode='uw';U.x=0;U.y=9;U.z=62;yaw=0;pitch=-.12},uwSet:(x,y,z,yw,pt)=>{U.x=x;U.y=y;U.z=z;yaw=yw;pitch=pt},pts:{DANCE,COMM,STALLS,PLAZA,SX},rx,rw,H,botoShow:()=>{botos[0].t=0},mode:()=>mode};window.__ready=1}
 else requestAnimationFrame(loop);
 setHud();
 }
