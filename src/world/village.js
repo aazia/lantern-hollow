@@ -1,0 +1,41 @@
+// The goblin village: houses, the cauldron, woodpile and washing line.
+// (Split from the single-file client in P2; behaviour unchanged.)
+import { anchors, colliders, cone, cyl, glowB, glowPts, lam, limb, mesh, sph } from '../render/materials.js';
+import { scene } from '../render/renderer.js';
+import { wood2 } from './glade.js';
+import { amanitaMat, capMats } from './mushrooms.js';
+import { C, H, PLAZA, R, T, V, lerp, pick, rand, side } from './terrain.js';
+
+let houses,chimneys,HOUSE,brewC;
+export function initVillage1(){
+// goblin village: little houses on the right bank
+houses=[];chimneys=[];
+HOUSE=[[62.5,8.5,'shroom'],[66.5,11,'stump'],[71.5,9.5,'shroom'],[75.5,11.5,'stump'],[79.5,8.5,'shroom'],[60.5,12.5,'stump']];
+HOUSE.forEach(([z,d,ty],hi)=>{const[x]=side(1,z,d),y=H(x,z),g=new T.Group();g.position.set(x,y-.05,z);g.rotation.y=-Math.PI/2+rand(-.35,.35);scene.add(g);
+ const door=lam('#3a2416'),win=glowB(3.2,1.9,.6);let roofTop;
+ if(ty==='shroom'){g.add(mesh(cyl,lam('#e8dcc8'),[0,.65,0],[.85,1.3,.85]));const cap=mesh(new T.SphereGeometry(1,28,10,0,6.29,0,Math.PI/2),hi%2?amanitaMat:pick(capMats),[0,1.25,0],[1.45,.95,1.45]);g.add(cap);
+  g.add(mesh(new T.CylinderGeometry(1,1,.12,28),lam('#c86040'),[0,1.25,0],[1.42,1,1.42]));roofTop=V(.6,2.2,-.4)}
+ else{g.add(mesh(cyl,lam('#4a3626'),[0,.7,0],[.9,1.4,.9]));for(let i=0;i<10;i++){const a=i/10*6.283;g.add(mesh(cyl,lam('#3a2a1e'),[Math.cos(a)*.88,.6,Math.sin(a)*.88],[.08,1.25,.08]))}
+  g.add(mesh(cone,lam('#9a7a3a'),[0,1.95,0],[1.3,1.3,1.3]),mesh(cone,lam('#7a5a2a'),[0,1.55,0],[1.32,.08,1.32]));roofTop=V(.5,2.3,.3)}
+ g.add(mesh(sph,door,[0,.42,.86],[.26,.4,.06]),mesh(sph,glowB(1.6,1,.3),[.15,.42,.91],[.03,.03,.03]));
+ [-1,1].forEach(s=>g.add(mesh(sph,win,[s*.5,.88,.7],[.13,.13,.05],[0,s*.6,0])));
+ g.add(mesh(cyl,lam('#5a4a4a'),[roofTop.x,roofTop.y-.3,roofTop.z],[.12,.7,.12]));
+ // little fence and a lantern post
+ for(let i=0;i<6;i++){const a=.9+i*.26;g.add(mesh(cyl,wood2,[Math.sin(a)*1.5,.22,Math.cos(a)*1.5],[.035,.45,.035]))}
+ g.add(mesh(cyl,wood2,[.9,.6,1.2],[.03,1.2,.03]));const lan=mesh(sph,glowB(3.5,1.8,.6),[.9,1.25,1.2],[.06,.08,.06]);g.add(lan);
+ g.updateMatrixWorld(true);const lp=lan.getWorldPosition(V());glowPts.push([lp.x,lp.y,lp.z,1.2,.6,.2,1.2]);anchors.push({p:lp,r:5,i:1.6,c:C('#ffb070')});
+ g.children.forEach(c=>{if(c.material===win){const p=c.getWorldPosition(V());glowPts.push([p.x,p.y,p.z,.9,.55,.2,.6])}});
+ chimneys.push(g.localToWorld(roofTop.clone()));houses.push({x,z,door:g.localToWorld(V(0,0,1.4))});colliders.push([x,z,1.05])});
+// cauldron on the village plaza, woodpile and a washing line
+brewC=new T.Color(.4,3,.8);
+{const[x,z]=PLAZA,y=H(x,z);const cg=mesh(new T.SphereGeometry(1,20,10,0,6.29,Math.PI*.35,Math.PI*.65),new T.MeshLambertMaterial({color:C('#22222a'),side:T.DoubleSide}),[x,y+.5,z],[.5,.5,.5]);scene.add(cg);
+ scene.add(mesh(new T.CircleGeometry(1,24).rotateX(-Math.PI/2),glowB(.4,2.6,.8),[x,y+.75,z],[.42,1,.42]));
+ for(let i=0;i<3;i++){const a=i/3*6.283;scene.add(mesh(cyl,wood2,[x+Math.cos(a)*.4,y+.15,z+Math.sin(a)*.4],[.03,.3,.03]))}
+ anchors.push({p:V(x,y+.9,z),r:7,i:2,c:brewC});colliders.push([x,z,.6]);
+ const[wx,wz]=side(1,67.2,8.3),wy=H(wx,wz);for(let i=0;i<9;i++)scene.add(mesh(cyl,lam('#5a3a24'),[wx+rand(-.3,.3),wy+.08+(i%3)*.13,wz+(i/3|0)*.14-.14],[.06,.6,.06],[0,0,Math.PI/2]));
+ const A=side(1,72.6,4.2),B=side(1,76,5.8);[A,B].forEach(([px,pz])=>scene.add(mesh(cyl,wood2,[px,H(px,pz)+.7,pz],[.03,1.4,.03])));
+ const ya=H(...A)+1.35,yb=H(...B)+1.35;scene.add(new T.Mesh(limb(V(A[0],ya,A[1]),V(B[0],yb,B[1]),.008,.008,4,1),wood2));
+ for(let i=1;i<5;i++){const t=i/5,cl=new T.Mesh(new T.PlaneGeometry(.28,.36).translate(0,-.18,0),new T.MeshLambertMaterial({color:C(pick(['#c04080','#40a0c0','#d0a040','#8040c0'])),side:T.DoubleSide,emissive:C('#140814')}));
+  cl.position.set(lerp(A[0],B[0],t),lerp(ya,yb,t),lerp(A[1],B[1],t));cl.rotation.y=Math.atan2(B[0]-A[0],B[1]-A[1])+Math.PI/2;cl.userData.ph=R()*6;scene.add(cl);chimneys.push(cl)}}
+}
+export { houses, chimneys, brewC };
