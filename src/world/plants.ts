@@ -1,6 +1,7 @@
 // Ground cover: fiddlehead ferns, bell flowers, the canopy, hanging vines, grass and ferns.
 // (Split from the single-file client in P2; behaviour unchanged.)
-import { colorize, glowPts, inst, merge, plantMat, sway, tints } from '../render/materials.ts';
+import type * as THREE from 'three';
+import { colorize, glowPts, inst, merge, plantMat, sway, tints, type InstItem } from '../render/materials.ts';
 import { scene } from '../render/renderer.ts';
 import { fernTex, vineTex } from '../render/textures.ts';
 import { KIT } from './models.ts';
@@ -8,10 +9,13 @@ import { C, H, R, SX, SZ, T, V, WY, bankPt, inClear, pick, rand, rw, rx } from '
 import type { RGB } from './terrain.ts';
 import { btc, curves, glowGeos, trees, woodGeos } from './trees.ts';
 
-let green, bells: never[];
+let bells: InstItem[];
+/** Fern and stem green, lighter where it faces up. */
+function green(X: number, Y: number, Z: number, ny: number): THREE.Color {
+  return btc.copy(C('#2f6a2a')).lerp(C('#6aa84a'), 0.5 + 0.5 * ny);
+}
 export function initPlants1(): void {
   // fiddlehead ferns (spirals) and arching bell-flower stems
-  green = (X, Y, Z, ny) => btc.copy(C('#2f6a2a')).lerp(C('#6aa84a'), 0.5 + 0.5 * ny);
   for (let i = 0; i < 90; i++) {
     const [x, z] = bankPt(1.5, 22);
     const y = H(x, z);
@@ -79,7 +83,7 @@ export function initPlants1(): void {
   }
   // canopy
   {
-    const items = [];
+    const items: InstItem[] = [];
     trees.forEach((t) => {
       for (let i = 0; i < 3; i++) {
         const p = t.at(1);
@@ -97,7 +101,7 @@ export function initPlants1(): void {
     });
     // soft leafy clumps instead of faceted gems: lumpy smooth blob, lit from the moon with a teal rim
     const cg = new T.SphereGeometry(1, 28, 20),
-      cp = cg.attributes.position,
+      cp = cg.getAttribute('position'),
       v = new T.Vector3();
     for (let i = 0; i < cp.count; i++) {
       v.fromBufferAttribute(cp, i);
@@ -125,7 +129,7 @@ export function initPlants1(): void {
     const pl = new T.PlaneGeometry(1, 1, 1, 10);
     pl.translate(0, -0.5, 0);
     const vg = merge([pl, pl.clone().rotateY(Math.PI / 2)], ['position', 'normal', 'uv']);
-    const items = [];
+    const items: InstItem[] = [];
     curves.forEach((cv) => {
       const n = Math.floor(cv.getLength() / 1.1);
       for (let k = 0; k < n; k++) {
@@ -165,7 +169,7 @@ export function initPlants1(): void {
     for (let i = 0; i < 7; i++) {
       const g = new T.PlaneGeometry(0.09, 1, 1, 4);
       g.translate(0, 0.5, 0);
-      const p = g.attributes.position,
+      const p = g.getAttribute('position'),
         c = [];
       for (let j = 0; j < p.count; j++) {
         const y = p.getY(j);
@@ -181,7 +185,7 @@ export function initPlants1(): void {
       g.translate(rand(-0.2, 0.2), 0, rand(-0.2, 0.2));
       bl.push(g);
     }
-    const items = [];
+    const items: InstItem[] = [];
     for (let i = 0; i < 16000; i++) {
       const z = rand(-175, 175),
         s = R() < 0.5 ? -1 : 1,
@@ -230,7 +234,7 @@ export function initPlants1(): void {
     for (let i = 0; i < 6; i++) {
       const g = new T.PlaneGeometry(0.5, 1.6, 1, 5);
       g.translate(0, 0.8, 0);
-      const p = g.attributes.position;
+      const p = g.getAttribute('position');
       for (let j = 0; j < p.count; j++) {
         const y = p.getY(j);
         p.setZ(j, (y / 1.6) ** 2 * 0.5);
@@ -240,7 +244,7 @@ export function initPlants1(): void {
       g.rotateY((i / 6) * 6.28 + R() * 0.4);
       fr.push(g);
     }
-    const items = [];
+    const items: InstItem[] = [];
     for (let i = 0; i < 1400; i++) {
       const [x, z] = bankPt(2, 26);
       const y = H(x, z);

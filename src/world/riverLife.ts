@@ -4,17 +4,51 @@ import type * as THREE from 'three';
 import { noise, panOf, soundOn } from '../audio/audio.ts';
 import { colorize, lam, mesh, sph } from '../render/materials.ts';
 import { camera, scene } from '../render/renderer.ts';
-import { glowGeo, glowMat } from './particles.ts';
-import { C, R, T, WY, ZMAX, clamp, rand, rw, rx, sstep } from './terrain.ts';
+import { glowAttrs, glowGeo, glowMat, type DynAttrs } from './particles.ts';
+import { C, R, T, WY, ZMAX, at, clamp, rand, rw, rx, sstep } from './terrain.ts';
 import { btc } from './trees.ts';
 import { G } from '../state.ts';
 
-let botos: { t: number; arc: number; n: number; dir: number; z: number; off: number; py: number; name: string | undefined; g: THREE.Group<THREE.Object3DEventMap>; fl: THREE.Group<THREE.Object3DEventMap>; }[], SPN: number, spl: THREE.BufferGeometry, splPts: THREE.Points<THREE.BufferGeometry, THREE.ShaderMaterial>, spp: never[], spI: number, ripG: THREE.RingGeometry, rips: { m: THREE.Mesh<THREE.RingGeometry, THREE.MeshBasicMaterial>; l: number; s: number; }[], ripI: number;
+/** A river dolphin: its mesh, when it next surfaces, and the arc it is on. */
+export interface Boto {
+  g: THREE.Group;
+  fl: THREE.Group;
+  t: number;
+  arc: number;
+  n: number;
+  dir: number;
+  z: number;
+  off: number;
+  py: number;
+  name: string;
+}
+/** A splash droplet: position, velocity, life (0 = gone). */
+interface Drop {
+  p: THREE.Vector3;
+  v: THREE.Vector3;
+  l: number;
+}
+interface Ripple {
+  m: THREE.Mesh<THREE.RingGeometry, THREE.MeshBasicMaterial>;
+  l: number;
+  s: number;
+}
+let botos: Boto[],
+  SPN: number,
+  spl: THREE.BufferGeometry,
+  splA: DynAttrs,
+  splPts: THREE.Points<THREE.BufferGeometry, THREE.ShaderMaterial>,
+  spp: Drop[],
+  spI: number,
+  ripG: THREE.RingGeometry,
+  rips: Ripple[],
+  ripI: number;
 // pink river dolphins
-export function dolphinMesh(s) {
+export function dolphinMesh(s: number): { g: THREE.Group; fl: THREE.Group } {
   const g = new T.Group();
   g.rotation.order = 'YXZ';
-  const pts = [
+  const pts = (
+    [
     [0, 0],
     [0.035, 0.06],
     [0.07, 0.16],
@@ -29,7 +63,8 @@ export function dolphinMesh(s) {
     [0.035, 0.95],
     [0.02, 1.02],
     [0, 1.04],
-  ].map((p) => new T.Vector2(p[0], p[1]));
+  ] as const
+  ).map(([x, y]) => new T.Vector2(x, y));
   const bg = new T.LatheGeometry(pts, 20);
   bg.rotateX(Math.PI / 2);
   bg.translate(0, 0, -0.5);
@@ -55,17 +90,17 @@ export function dolphinMesh(s) {
   g.scale.setScalar(s);
   return { g, fl };
 }
-export function ripple(x, z, s = 1) {
-  const r = rips[ripI];
+export function ripple(x: number, z: number, s = 1): void {
+  const r = at(rips, ripI);
   ripI = (ripI + 1) % rips.length;
   r.m.position.set(x, WY + 0.04, z);
   r.l = 1;
   r.s = s;
   r.m.visible = true;
 }
-export function splash(x, z, n, pw) {
+export function splash(x: number, z: number, n: number, pw: number): void {
   for (let k = 0; k < n; k++) {
-    const s = spp[spI];
+    const s = at(spp, spI);
     spI = (spI + 1) % SPN;
     s.p.set(x + rand(-0.5, 0.5) * pw, WY + 0.05, z + rand(-0.5, 0.5) * pw);
     const a = R() * 6.28,
@@ -127,7 +162,7 @@ export function updBotos(dt: number, t: number): void {
   });
 }
 export function updSplash(dt: number): void {
-  const A = spl.attributes;
+  const A = splA;
   spp.forEach((s, i) => {
     if (s.l <= 0) {
       A.aS.setX(i, 0);
@@ -166,12 +201,13 @@ export function initRiverLife1(): void {
       z: 0,
       off: 0,
       py: -9,
-      name: ['Rosa', 'Iara', 'Boto Velho'][i],
+      name: at(['Rosa', 'Iara', 'Boto Velho'], i),
     };
   });
   // splashes and ripples
   SPN = 300;
   spl = glowGeo(SPN);
+  splA = glowAttrs(spl);
   splPts = new T.Points(spl, glowMat(false));
   splPts.frustumCulled = false;
   scene.add(splPts);

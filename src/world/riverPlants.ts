@@ -46,7 +46,7 @@ export function initRiverPlants1(): void {
       cp.push(new T.Vector2(0.08 + 0.92 * Math.sin(a * 1.4), a * 0.9));
     }
     const lg = new T.LatheGeometry(cp, 48),
-      p = lg.attributes.position,
+      p = lg.getAttribute('position'),
       c = [];
     for (let i = 0; i < p.count; i++) {
       const X = p.getX(i),

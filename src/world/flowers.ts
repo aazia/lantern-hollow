@@ -2,11 +2,16 @@
 // (Split from the single-file client in P2; behaviour unchanged.)
 import type * as THREE from 'three';
 import { painted } from '../art/painted.js';
-import { glowPts, inst, plantMat, tints } from '../render/materials.ts';
+import { glowPts, inst, plantMat, tints, type InstItem } from '../render/materials.ts';
 import { orbMat } from '../render/textures.ts';
 import { KIT } from './models.ts';
 import { shroomTops } from './mushrooms.ts';
-import { C, DANCE, H, R, SX, SZ, T, V, WY, bankPt, inClear, pal, pick, rand } from './terrain.ts';
+import { C, DANCE, H, R, SX, SZ, T, V, WY, at, bankPt, inClear, pal, pick, rand, type RGB } from './terrain.ts';
+
+/** A little mushroom's cap: always has a height scale and a colour. */
+type Cap = InstItem & { sy: number; c: THREE.Color };
+/** A colour times k (each channel). */
+const times = (c: RGB, k: number): RGB => [c[0] * k, c[1] * k, c[2] * k];
 
 let lanternSpots: THREE.Vector3[];
 export function initFlowers1(): void {
@@ -91,16 +96,16 @@ export function initFlowers1(): void {
   }
   // little mushrooms (still bigger than you) in three shapes, plus the fairy ring
   {
-    const st = [],
-      caps = [[], [], []];
-    const addSmall = (x, z, h, r, col, glow, ty) => {
+    const st: InstItem[] = [],
+      caps: [Cap[], Cap[], Cap[]] = [[], [], []];
+    const addSmall = (x: number, z: number, h: number, r: number, col: RGB, glow: boolean, ty: number): void => {
       const y = H(x, z);
       if (y < WY) return;
       const tilt = rand(-0.2, 0.2);
       st.push({ x, y, z, sx: r * 0.25, sy: h, rz: tilt, c: C('#d8d0e0') });
       const tx = x - Math.sin(tilt) * h,
         ty2 = y + Math.cos(tilt) * h;
-      caps[ty].push({
+      at(caps, ty).push({
         x: tx,
         y: ty2,
         z,
@@ -111,7 +116,7 @@ export function initFlowers1(): void {
       });
       if (glow) glowPts.push([tx, ty2, z, col[0] * 0.25, col[1] * 0.25, col[2] * 0.25, r * 3.5]);
     };
-    const cols = [
+    const cols: RGB[] = [
       [1.8, 0.6, 1],
       [2, 0.9, 0.4],
       [1.2, 0.8, 1.8],
@@ -121,7 +126,7 @@ export function initFlowers1(): void {
       [2.2, 0.4, 0.4],
     ];
     for (let i = 0; i < 800; i++) {
-      let x, z;
+      let x: number, z: number;
       if (R() < 0.5) {
         const b = pick(shroomTops);
         x = b.p.x + rand(-b.r, b.r);
@@ -140,7 +145,7 @@ export function initFlowers1(): void {
         z,
         rand(0.35, 0.7),
         rand(0.25, 0.4),
-        pal(i / 26).map((v) => v * 2.2),
+        times(pal(i / 26), 2.2),
         true,
         i % 3,
       );

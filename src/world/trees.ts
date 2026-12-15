@@ -2,21 +2,43 @@
 // (Split from the single-file client in P2; behaviour unchanged.)
 import type * as THREE from 'three';
 import { colliders, colorize, glowPts, taperTube } from '../render/materials.ts';
-import { C, H, R, T, V, bankPt, fbm, lerp, pick, rand, rw, rx, sstep, vn } from './terrain.ts';
+import { C, H, R, T, V, bankPt, fbm, lerp, pick, rand, rw, rx, sstep, vn, type Pt } from './terrain.ts';
 
-let cBark: THREE.Color, cBark2: THREE.Color, cMossT: THREE.Color, btc: THREE.Color, barkCol, woodGeos: never[], trees: never[], curves: never[], glowGeos: never[];
-function tree(x, z, s) {
+/** A colossal tree: its foot, height, radius, which bank, and the trunk's centre at height fraction t. */
+export interface Tree {
+  x: number;
+  z: number;
+  y: number;
+  h: number;
+  r: number;
+  side: number;
+  at: (t: number) => THREE.Vector3;
+}
+let cBark: THREE.Color,
+  cBark2: THREE.Color,
+  cMossT: THREE.Color,
+  btc: THREE.Color,
+  woodGeos: THREE.BufferGeometry[],
+  trees: Tree[],
+  curves: THREE.CatmullRomCurve3[],
+  glowGeos: THREE.BufferGeometry[];
+/** Bark colour at a vertex: dark bark, mossy where it faces up. */
+function barkCol(x: number, y: number, z: number, ny: number): THREE.Color {
+  btc.copy(cBark).lerp(cBark2, fbm(x * 0.3 + y * 0.2, z * 0.3));
+  return btc.lerp(cMossT, sstep(0.3, 0.9, ny + fbm(x * 0.5, y * 0.5 + z * 0.5) * 0.6 - 0.2) * 0.85);
+}
+function tree(x: number, z: number, s: number): void {
   const y = H(x, z) - 0.6,
     h = rand(48, 80),
     r = rand(2.6, 5.2),
     ph = R() * 9;
-  const off = (t) => [
+  const off = (t: number): Pt => [
     (Math.sin(t * 3 + ph) - Math.sin(ph)) * r * 0.8,
     (Math.cos(t * 2.3 + ph) - Math.cos(ph)) * r * 0.6,
   ];
   const g = new T.CylinderGeometry(r * 0.45, r, h, 30, 28, true);
   g.translate(0, h / 2, 0);
-  const p = g.attributes.position;
+  const p = g.getAttribute('position');
   for (let i = 0; i < p.count; i++) {
     const yy = p.getY(i),
       t = yy / h;
@@ -55,14 +77,14 @@ function tree(x, z, s) {
       ),
     );
   }
-  const tr = {
+  const tr: Tree = {
     x,
     z,
     y,
     h,
     r,
     side: s,
-    at: (t) => {
+    at: (t: number) => {
       const o = off(t);
       return V(x + o[0], y + t * h, z + o[1]);
     },
@@ -90,7 +112,7 @@ function tree(x, z, s) {
   }
   // shelf fungi climbing the trunk
   const nb = Math.floor(rand(0, 6));
-  const bc = pick([
+  const bc = pick<[THREE.Color, THREE.Color]>([
     [C('#ff8a30'), C('#ffe080')],
     [C('#30e0d0'), C('#d0fff8')],
     [C('#c060ff'), C('#ffc0ff')],
@@ -128,9 +150,9 @@ function tree(x, z, s) {
   }
 }
 // rocks and the mossy cliff
-function rock(x, z, s, sy) {
+function rock(x: number, z: number, s: number, sy: number): void {
   const g = new T.SphereGeometry(1, 40, 28),
-    p = g.attributes.position,
+    p = g.getAttribute('position'),
     ph = R() * 50;
   for (let i = 0; i < p.count; i++) {
     const v = V(p.getX(i), p.getY(i), p.getZ(i));
@@ -152,10 +174,6 @@ export function initTrees1(): void {
   cBark2 = C('#2d2b3c');
   cMossT = C('#3a6a2a');
   btc = new T.Color();
-  barkCol = (x, y, z, ny) => {
-    btc.copy(cBark).lerp(cBark2, fbm(x * 0.3 + y * 0.2, z * 0.3));
-    return btc.lerp(cMossT, sstep(0.3, 0.9, ny + fbm(x * 0.5, y * 0.5 + z * 0.5) * 0.6 - 0.2) * 0.85);
-  };
   woodGeos = [];
   trees = [];
   curves = [];
@@ -171,7 +189,8 @@ export function initTrees1(): void {
       Rt = trees.filter((t) => t.side > 0);
     L.forEach((a, i) => {
       if (i % 2) return;
-      let best = null,
+      // (assigned inside the forEach, so not narrowed to null here)
+      let best = null as Tree | null,
         bd = 14;
       Rt.forEach((b) => {
         const d = Math.abs(b.z - a.z);

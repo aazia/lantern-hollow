@@ -13,7 +13,7 @@ export function initGround1(): void {
   gg = new T.PlaneGeometry(GW, GL, 200, 440);
   gg.rotateX(-Math.PI / 2);
   {
-    const p = gg.attributes.position,
+    const p = gg.getAttribute('position'),
       col = [],
       tc = new T.Color();
     const cBed = C('#0b1820'),
@@ -50,7 +50,7 @@ export function initGround1(): void {
       const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
       x.fillStyle = 'rgb(200,200,200)';
       x.fillRect(0, 0, w, h);
-      const dab = (X, Y, rx, ry, a, col) => {
+      const dab = (X: number, Y: number, rx: number, ry: number, a: number, col: string): void => {
         for (const ox of [-w, 0, w])
           for (const oy of [-h, 0, h]) {
             x.fillStyle = col;

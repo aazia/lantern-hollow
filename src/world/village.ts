@@ -13,7 +13,7 @@ export interface House {
   z: number;
   door: THREE.Vector3;
 }
-let houses: House[], chimneys: (THREE.Vector3 | THREE.Mesh)[], HOUSE: (string | number)[][], brewC: THREE.Color;
+let houses: House[], chimneys: (THREE.Vector3 | THREE.Mesh)[], HOUSE: [number, number, 'shroom' | 'stump'][], brewC: THREE.Color;
 export function initVillage1(): void {
   // goblin village: little houses on the right bank
   houses = [];
@@ -78,7 +78,7 @@ export function initVillage1(): void {
     glowPts.push([lp.x, lp.y, lp.z, 1.2, 0.6, 0.2, 1.2]);
     anchors.push({ p: lp, r: 5, i: 1.6, c: C('#ffb070') });
     g.children.forEach((c) => {
-      if (c.material === win) {
+      if (c instanceof T.Mesh && c.material === win) {
         const p = c.getWorldPosition(V());
         glowPts.push([p.x, p.y, p.z, 0.9, 0.55, 0.2, 0.6]);
       }

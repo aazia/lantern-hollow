@@ -19,7 +19,33 @@ export type Models = Record<string, ModelInfo>;
 /** A kit of baked geometries by mesh name (ground cover, reef). */
 export type Kit = Record<string, THREE_.BufferGeometry>;
 
-let KIT: Kit | null, REEF: Kit | null;
+/** The ground-cover kit (assets/models/groundcover.glb): one geometry per plant. */
+export interface GroundKit {
+  spike: THREE_.BufferGeometry;
+  blooms: THREE_.BufferGeometry;
+  smallstem: THREE_.BufferGeometry;
+  smallcap: THREE_.BufferGeometry;
+  puffball: THREE_.BufferGeometry;
+  grass: THREE_.BufferGeometry;
+  fern: THREE_.BufferGeometry;
+}
+function groundKit(k: Kit): GroundKit {
+  const get = (n: string): THREE_.BufferGeometry => {
+    const g = k[n];
+    if (!g) throw new Error(`groundcover.glb has no ${n}`);
+    return g;
+  };
+  return {
+    spike: get('spike'),
+    blooms: get('blooms'),
+    smallstem: get('smallstem'),
+    smallcap: get('smallcap'),
+    puffball: get('puffball'),
+    grass: get('grass'),
+    fern: get('fern'),
+  };
+}
+let KIT: GroundKit | null, REEF: Kit | null;
 function lin(h: THREE_.ColorRepresentation): THREE_.Color {
   return new THREE_.Color(h).convertSRGBToLinear();
 }
@@ -102,7 +128,7 @@ export async function loadModels(): Promise<Models | null> {
       });
       return out;
     };
-    KIT = bakeKit(await L.loadAsync('assets/models/groundcover.glb'));
+    KIT = groundKit(bakeKit(await L.loadAsync('assets/models/groundcover.glb')));
     REEF = await L.loadAsync('assets/models/reef.glb').then(bakeKit, (e: unknown) => {
       console.warn('Reef kit unavailable:', errMsg(e));
       return null;

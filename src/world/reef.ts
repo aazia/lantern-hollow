@@ -91,7 +91,7 @@ export function buildUW() {
   {
     const fg = new T.PlaneGeometry(260, 260, 170, 170);
     fg.rotateX(-Math.PI / 2);
-    const p = fg.attributes.position,
+    const p = fg.getAttribute('position'),
       col = [];
     const sand = C(REEF ? '#857468' : '#c8b088'),
       sand2 = C('#7a6a9a'),
@@ -211,7 +211,7 @@ export function buildUW() {
   function brain(x, z, s) {
     const pc = pick(palet),
       g = new T.IcosahedronGeometry(1, 4),
-      p = g.attributes.position,
+      p = g.getAttribute('position'),
       ph = R() * 30,
       y0 = uwH(x, z);
     const gv = [];
@@ -230,7 +230,7 @@ export function buildUW() {
     const pc = pick(palet),
       y0 = uwH(x, z) + s * 0.6,
       g = new T.CylinderGeometry(s, s * 0.25, s * 0.12, 28, 1),
-      p = g.attributes.position,
+      p = g.getAttribute('position'),
       ph = R() * 9;
     for (let i = 0; i < p.count; i++) {
       const X = p.getX(i),
@@ -615,7 +615,7 @@ export function buildUW() {
     {
       const pl = new T.PlaneGeometry(1, 1, 1, 16);
       pl.translate(0, 0.5, 0);
-      const p = pl.attributes.position;
+      const p = pl.getAttribute('position');
       for (let i = 0; i < p.count; i++) p.setX(i, p.getX(i) * (0.6 + 0.4 * Math.sin(p.getY(i) * Math.PI)));
       const kg = merge([pl, pl.clone().rotateY(Math.PI / 2)], ['position', 'normal', 'uv']);
       inst(
@@ -727,8 +727,8 @@ export function buildUW() {
   for (let i = 0; i < BN; i++) {
     const v = pick(vents);
     bub.push({ p: V(v.x, rand(v.y, SURF), v.z), v, s: rand(1, 2.4), w: R() * 6 });
-    bg.attributes.aC.setXYZ(i, 0.35, 0.5, 0.65);
-    bg.attributes.aS.setX(i, rand(0.08, 0.22));
+    bg.getAttribute('aC').setXYZ(i, 0.35, 0.5, 0.65);
+    bg.getAttribute('aS').setX(i, rand(0.08, 0.22));
   }
   const bp = new T.Points(bg, glowMat(false, 0.03));
   bp.frustumCulled = false;
@@ -822,7 +822,7 @@ export function buildUW() {
   const mg = new T.PlaneGeometry(1, 0.7, 28, 14);
   mg.rotateX(-Math.PI / 2);
   {
-    const p = mg.attributes.position;
+    const p = mg.getAttribute('position');
     for (let i = 0; i < p.count; i++) {
       const x = p.getX(i),
         z = p.getZ(i),

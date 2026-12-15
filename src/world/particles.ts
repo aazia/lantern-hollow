@@ -1,15 +1,15 @@
 // Glow sprites, fireflies, drifting dust, light shafts and mist, and the dynamic glow points creatures use.
 // (Split from the single-file client in P2; behaviour unchanged.)
 import type * as THREE from 'three';
-import { glowPts } from '../render/materials.ts';
+import { glowPts, type GlowPt } from '../render/materials.ts';
 import { scene, uS, uT } from '../render/renderer.ts';
 import { GL, GW } from './ground.ts';
-import { H, R, T, V, WY, rand, rx } from './terrain.ts';
+import { H, R, T, V, WY, rand, rx, type RGB } from './terrain.ts';
 import { G } from '../state.ts';
 
 let shaftMat: THREE.ShaderMaterial, dynN: number, dyn: THREE.BufferGeometry, dynPts: THREE.Points<THREE.BufferGeometry, THREE.ShaderMaterial>, DA: DynAttrs;
 // glow sprites
-export function glowMat(moving, fd = 0.02) {
+export function glowMat(moving: boolean, fd = 0.02): THREE.ShaderMaterial {
   return new T.ShaderMaterial({
     uniforms: { uT, uS },
     transparent: true,
@@ -21,7 +21,7 @@ export function glowMat(moving, fd = 0.02) {
     fragmentShader: `varying vec3 vC;void main(){float d=length(gl_PointCoord-.5)*2.;gl_FragColor=vec4(vC*(exp(-d*d*5.)+exp(-d*d*40.)*1.2)*smoothstep(1.,.8,d),1.);}`,
   });
 }
-export function glowGeo(n) {
+export function glowGeo(n: number): THREE.BufferGeometry {
   const g = new T.BufferGeometry();
   g.setAttribute('position', new T.BufferAttribute(new Float32Array(n * 3), 3));
   g.setAttribute('aC', new T.BufferAttribute(new Float32Array(n * 3), 3));
@@ -35,19 +35,25 @@ export function glowGeo(n) {
   );
   return g;
 }
-export function points(list, moving, sc = scene, fd = 0.02) {
+export function points(
+  list: GlowPt[],
+  moving: boolean,
+  sc: THREE.Object3D = scene,
+  fd = 0.02,
+): THREE.Points<THREE.BufferGeometry, THREE.ShaderMaterial> {
   const g = glowGeo(list.length);
   list.forEach((q, i) => {
-    g.attributes.position.setXYZ(i, q[0], q[1], q[2]);
-    g.attributes.aC.setXYZ(i, q[3], q[4], q[5]);
-    g.attributes.aS.setX(i, q[6]);
+    g.getAttribute('position').setXYZ(i, q[0], q[1], q[2]);
+    g.getAttribute('aC').setXYZ(i, q[3], q[4], q[5]);
+    g.getAttribute('aS').setX(i, q[6]);
   });
   const p = new T.Points(g, glowMat(moving, fd));
   p.frustumCulled = false;
   sc.add(p);
   return p;
 }
-export function dpush(x, y, z, r, g, b, s) {
+/** Add one glow point for this frame (position, colour, size); dropped when the buffer is full. */
+export function dpush(x: number, y: number, z: number, r: number, g: number, b: number, s: number): void {
   if (G.dk >= dynN) return;
   DA.position.setXYZ(G.dk, x, y, z);
   DA.aC.setXYZ(G.dk, r, g, b);
@@ -57,12 +63,12 @@ export function dpush(x, y, z, r, g, b, s) {
 export function initParticles1(): void {
   points(glowPts, false);
   {
-    const ff = [];
+    const ff: GlowPt[] = [];
     for (let i = 0; i < 1100; i++) {
       const z = rand(-175, 175),
         x = rx(z) + rand(-30, 30),
         k = R(),
-        c =
+        c: RGB =
           k < 0.2 ? [0.5, 1.8, 2.6] : k < 0.35 ? [2.4, 0.6, 2.2] : k < 0.45 ? [0.8, 2.6, 1] : [2.6, 1.7, 0.5];
       ff.push([x, Math.max(H(x, z), WY) + rand(0.4, 5), z, ...c, 0.22]);
     }
@@ -70,7 +76,7 @@ export function initParticles1(): void {
   }
   // drifting dust and spores
   {
-    const du = [];
+    const du: GlowPt[] = [];
     for (let i = 0; i < 3500; i++) {
       const z = rand(-150, 150),
         x = rx(z) + rand(-26, 26);
@@ -78,7 +84,7 @@ export function initParticles1(): void {
         x,
         Math.max(H(x, z), WY) + rand(0.2, 9),
         z,
-        ...(R() < 0.8 ? [0.25, 0.55, 0.65] : [0.7, 0.5, 0.25]),
+        ...((R() < 0.8 ? [0.25, 0.55, 0.65] : [0.7, 0.5, 0.25]) satisfies RGB),
         0.05,
       ]);
     }
@@ -108,7 +114,7 @@ export function initParticles1(): void {
     }
   }
   {
-    const mk = (o) =>
+    const mk = (o: number): THREE.ShaderMaterial =>
       new T.ShaderMaterial({
         uniforms: { uT },
         transparent: true,
@@ -135,13 +141,16 @@ export function initParticles1(): void {
   dynPts.frustumCulled = false;
   scene.add(dynPts);
   G.dk = 0;
-  DA = { position: attr(dyn, 'position'), aC: attr(dyn, 'aC'), aS: attr(dyn, 'aS') };
+  DA = glowAttrs(dyn);
 }
-/** The dynamic glow points' buffers: position, colour and size per point. */
-interface DynAttrs {
+/** A glow-point geometry's buffers: position, colour and size per point. */
+export interface DynAttrs {
   position: THREE.BufferAttribute;
   aC: THREE.BufferAttribute;
   aS: THREE.BufferAttribute;
+}
+export function glowAttrs(g: THREE.BufferGeometry): DynAttrs {
+  return { position: attr(g, 'position'), aC: attr(g, 'aC'), aS: attr(g, 'aS') };
 }
 function attr(g: THREE.BufferGeometry, n: string): THREE.BufferAttribute {
   const a = g.getAttribute(n);
