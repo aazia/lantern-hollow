@@ -5,6 +5,7 @@ import { TownCore } from '../../server/core/town-core.ts';
 import { Llm } from '../../server/llm/llm.ts';
 import type { Completion, LlmMode, Transport, TransportRequest } from '../../server/llm/types.ts';
 import type { Sql } from '../../server/sql.ts';
+import type { Temperament } from '../../src/sim/openers.ts';
 import { nodeSql } from '../../tools/sim/node-sql.ts';
 import { routinePose } from '../../src/sim/testNpc.ts';
 
@@ -24,6 +25,7 @@ export function makeTown(
     sql?: Sql;
     start?: number;
     fixtures?: ReturnType<typeof memoryFixtures>;
+    temperament?: Temperament;
   } = {},
 ) {
   const sql = opts.sql ?? nodeSql();
@@ -50,28 +52,57 @@ export function makeTown(
     clock,
     llm,
     worldName: 'test',
+    ...(opts.temperament && { temperament: opts.temperament }),
     tx: { deliver: (to, m) => sent.push({ to, m }), connected: () => [...online] },
   });
   /** Join a player standing right next to the Lamplighter. */
-  const join = (name: string) => {
+  const join = (name: string, metresAway = 1) => {
     const { playerId } = core.connect(`${name}@test`, name);
     online.add(playerId);
     const n = routinePose(clock.now());
-    core.hello(playerId, name, { x: n.x + 1, y: 0, z: n.z, rotY: 0 }, 0, true);
-    core.restore(playerId, name, { x: n.x + 1, y: 0, z: n.z, rotY: 0 });
+    const pose = { x: n.x + metresAway, y: 0, z: n.z, rotY: 0 };
+    core.hello(playerId, name, pose, 0, true);
+    core.restore(playerId, name, pose);
     return playerId;
   };
   const talk = (playerId: string, text: string, msgId = `m-${Math.random().toString(36).slice(2, 12)}`) =>
     core
       .talk(playerId, { type: 'talk', v: 1, msgId, seqAck: 0, npcId: 'lamplighter', text })
       .then(() => msgId);
+  /** Walk a player from `metres` away straight up to the NPC, at a legal pace. Returns opener promises fired. */
+  const walkUp = async (playerId: string, metres = 10) => {
+    let opened = false;
+    const n = routinePose(clock.now());
+    for (let d = metres; d >= 1; d -= 1) {
+      clock.advance(200);
+      const r = core.move(playerId, {
+        type: 'move',
+        v: 1,
+        msgId: `mv-${d}`,
+        seqAck: 0,
+        x: n.x + d,
+        y: 0,
+        z: n.z,
+        rotY: 0,
+      });
+      if (r?.opener) opened = (await r.opener) || opened;
+    }
+    return opened;
+  };
+  const openers = () =>
+    sent
+      .map((s) => s.m)
+      .filter(
+        (m): m is Extract<ServerMessage, { type: 'npcSay' }> =>
+          m.type === 'npcSay' && m.replyTo.startsWith('opener:'),
+      );
   const said = (msgId: string) =>
     sent
       .map((s) => s.m)
       .filter(
         (m): m is Extract<ServerMessage, { type: 'npcSay' }> => m.type === 'npcSay' && m.replyTo === msgId,
       );
-  return { sql, clock, core, llm, sent, online, calls, join, talk, said };
+  return { sql, clock, core, llm, sent, online, calls, join, talk, said, walkUp, openers };
 }
 
 export function memoryFixtures() {

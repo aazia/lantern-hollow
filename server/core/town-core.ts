@@ -4,14 +4,15 @@ import { z } from 'zod';
 import type { ClientMessage, EntityState } from '../../shared/messages.ts';
 import { PRIORITY, SIM_CONFIG } from '../../src/sim/config.ts';
 import { hollowTime, type Clock } from '../../src/sim/clock.ts';
-import { checkMove, type Pose } from '../../src/sim/movement.ts';
+import { checkMove, distance2d, type Pose } from '../../src/sim/movement.ts';
+import { decideOpener, Encounters, OPENER, type Temperament } from '../../src/sim/openers.ts';
 import { createRng, type Rng, type RngState } from '../../src/sim/rng.ts';
-import { routinePose, TEST_NPC } from '../../src/sim/testNpc.ts';
+import { routinePose, TEST_NPC, TEST_NPC_TEMPERAMENT } from '../../src/sim/testNpc.ts';
 import { NOTE_SYSTEM, noteUser } from '../../src/sim/prompts/lamplighterNote.v1.ts';
 import type { Llm } from '../llm/llm.ts';
 import { getMeta, migrate, setMeta } from '../migrations/index.ts';
 import type { Sql } from '../sql.ts';
-import { releaseLease, talk } from './dialogue.ts';
+import { lastContact, open, releaseLease, talk, type TalkDeps } from './dialogue.ts';
 import { JobQueue, type JobHandler } from './jobs.ts';
 import { Outbox, type Transmit } from './net.ts';
 
@@ -21,6 +22,8 @@ export interface TownDeps {
   llm: Llm;
   tx: Transmit;
   worldName: string;
+  /** Override the NPC's temperament (tests). */
+  temperament?: Temperament;
   log?: (e: Record<string, unknown>) => void;
 }
 
@@ -36,6 +39,7 @@ export class TownCore {
   readonly jobs: JobQueue;
   readonly rng: Rng;
   private readonly live = new Map<string, Live>();
+  private readonly encounters = new Encounters();
   private readonly log: (e: Record<string, unknown>) => void;
 
   constructor(private readonly d: TownDeps) {
@@ -110,7 +114,14 @@ export class TownCore {
     }
   }
 
-  move(playerId: string, m: Extract<ClientMessage, { type: 'move' }>): Pose | undefined {
+  /**
+   * Apply a move. If it brings the player into an NPC's range, the NPC may start a conversation: the returned
+   * promise settles when that's done (the DO awaits it; nothing else waits on it).
+   */
+  move(
+    playerId: string,
+    m: Extract<ClientMessage, { type: 'move' }>,
+  ): { pose: Pose; opener?: Promise<boolean> } | undefined {
     const cur = this.live.get(playerId);
     if (!cur) return undefined;
     const now = this.clock.now();
@@ -118,7 +129,55 @@ export class TownCore {
     this.live.set(playerId, { ...v.pose, name: cur.name, atMs: now, dirty: true });
     if (v.corrected)
       this.outbox.unsequenced(playerId, { type: 'snap', tick: this.tickNo(now), ...this.snapshot() });
-    return v.pose;
+    const opener = this.maybeOpen(playerId, cur.name, v.pose, now);
+    return opener ? { pose: v.pose, opener } : { pose: v.pose };
+  }
+
+  private maybeOpen(playerId: string, name: string, pose: Pose, now: number): Promise<boolean> | undefined {
+    const npcAt = () => routinePose(this.clock.now());
+    if (!this.encounters.entered(`${playerId}:${TEST_NPC.id}`, distance2d(pose, npcAt()))) return undefined;
+    const npc = this.sql.one<{ busy_with: string | null; busy_until: number }>(
+      'SELECT busy_with, busy_until FROM npc_state WHERE id = ?',
+      TEST_NPC.id,
+    );
+    const last = lastContact(this.sql, TEST_NPC.id, playerId);
+    const verdict = decideOpener(
+      this.d.temperament ?? TEST_NPC_TEMPERAMENT,
+      {
+        phase: hollowTime(now).phase,
+        npcBusyWithOther: !!npc?.busy_with && npc.busy_with !== playerId && npc.busy_until > now,
+        msSinceLastOpener: now - last.opener,
+        msSinceLastTalk: now - last.talk,
+      },
+      this.rng,
+    );
+    this.log({
+      ev: 'encounter',
+      player: playerId,
+      open: verdict.open,
+      ...(!verdict.open && { why: verdict.why }),
+    });
+    if (!verdict.open) return undefined;
+    const stillNear = () => {
+      const p = this.live.get(playerId);
+      return !!p && distance2d(p, npcAt()) <= OPENER.resetRange;
+    };
+    return open(this.talkDeps(), { playerId, playerName: name }, stillNear).catch((e: unknown) => {
+      this.log({ ev: 'opener_error', error: e instanceof Error ? e.message : String(e) });
+      return false;
+    });
+  }
+
+  private talkDeps(): TalkDeps {
+    return {
+      sql: this.sql,
+      clock: this.clock,
+      rng: this.rng,
+      llm: this.d.llm,
+      outbox: this.outbox,
+      poseOf: (id) => this.live.get(id),
+      log: this.log,
+    };
   }
 
   /** Relay batched movement to everyone (§20.4). Returns false if nothing moved. */
@@ -133,18 +192,13 @@ export class TownCore {
 
   talk(playerId: string, msg: Extract<ClientMessage, { type: 'talk' }>): Promise<void> {
     const name = this.live.get(playerId)?.name ?? 'someone';
-    return talk(
-      {
-        sql: this.sql,
-        clock: this.clock,
-        rng: this.rng,
-        llm: this.d.llm,
-        outbox: this.outbox,
-        poseOf: (id) => this.live.get(id),
-        log: this.log,
-      },
-      { playerId, playerName: name, msgId: msg.msgId, npcId: msg.npcId, text: msg.text },
-    );
+    return talk(this.talkDeps(), {
+      playerId,
+      playerName: name,
+      msgId: msg.msgId,
+      npcId: msg.npcId,
+      text: msg.text,
+    });
   }
 
   /** Last socket for this player closed. */
@@ -152,6 +206,7 @@ export class TownCore {
     const now = this.clock.now();
     this.savePoses([playerId]);
     this.live.delete(playerId);
+    this.encounters.forget(`${playerId}:`);
     releaseLease(this.sql, playerId);
     this.outbox.reliable(null, { type: 'left', playerId }, now);
   }

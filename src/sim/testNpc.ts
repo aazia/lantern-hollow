@@ -4,8 +4,15 @@ import type { Rng } from './rng.ts';
 import { makeNonce, recordsRule, renderRecords, type TextRecord } from './records.ts';
 import { TEST_NPC_SYSTEM } from './prompts/testNpc.v1.ts';
 import type { Pose } from './movement.ts';
+import type { Temperament } from './openers.ts';
 
 export const TEST_NPC = { id: 'lamplighter', name: 'the Lamplighter' } as const;
+
+/** Fairly sociable, but distracted while lighting the lamps at dusk. [DEFAULT, Azia to confirm] */
+export const TEST_NPC_TEMPERAMENT: Temperament = {
+  sociability: 0.6,
+  moodByPhase: { dawn: 0.8, day: 1, dusk: 0.5, night: 1 },
+};
 
 /** Lamps along the bank the Lamplighter walks between, metres. Placeholder spots near the arrival area. */
 const ROUTE: readonly { x: number; z: number }[] = [
@@ -53,6 +60,23 @@ export function buildDialogue(history: readonly TextRecord[], said: TextRecord, 
   return { system: `${TEST_NPC_SYSTEM}\n\n${recordsRule()}`, user, nonce };
 }
 
+/** The opener turn: the player just walked up, and the NPC feels like talking. */
+export function buildOpener(history: readonly TextRecord[], playerName: string, rng: Rng): DialogueRequest {
+  const nonce = makeNonce(rng);
+  const recent = history.slice(-HISTORY_LINES);
+  const who = cleanName(playerName);
+  const user = [
+    `Records for this turn use nonce "${nonce}".`,
+    recent.length
+      ? `You have talked with ${who} before. The last things said:\n${renderRecords(recent, nonce)}`
+      : `You haven't talked with ${who} before.`,
+    `${who} has just walked up close to you, and you feel like talking. Start the conversation: one short, natural line, as the Lamplighter. If you've talked before you may pick up a thread. Set "concern" to false.`,
+  ].join('\n\n');
+  return { system: `${TEST_NPC_SYSTEM}\n\n${recordsRule()}`, user, nonce };
+}
+
+const cleanName = (n: string): string => n.replace(/[^\p{L}\p{N} _-]/gu, '').slice(0, 32) || 'someone';
+
 /** Pre-written lines (§8, §20.8): latency beats, outage excuses, tiredness at the budget cap, strange words. */
 export const LINES = {
   thinking: [
@@ -68,6 +92,11 @@ export const LINES = {
   tired: [
     "I'm worn thin tonight, friend. Let's talk more tomorrow.",
     'The lamps have taken all my words today. Tomorrow?',
+  ],
+  greet: [
+    'Oh, hello there. Come to watch the lamps wake up?',
+    'Evening! Mind the wick, it spits.',
+    "Ah, a visitor. The river is quiet tonight, isn't it?",
   ],
   strange: [
     'You speak strangely, like someone trying to cast a spell on me.',

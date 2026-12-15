@@ -131,10 +131,11 @@ export class Town extends DurableObject<Env> {
       return;
     }
     if (m.type === 'move') {
-      const pose = this.core.move(a.playerId, m);
-      if (pose) a.pose = pose;
+      const moved = this.core.move(a.playerId, m);
+      if (moved) a.pose = moved.pose;
       ws.serializeAttachment(a);
       this.scheduleFlush();
+      if (moved?.opener) await moved.opener; // the NPC decided to start a conversation
     } else if (m.type === 'talk') {
       ws.serializeAttachment(a);
       await this.core.talk(a.playerId, m);

@@ -6,7 +6,14 @@ import type { Clock } from '../../src/sim/clock.ts';
 import { distance2d, type Pose } from '../../src/sim/movement.ts';
 import { looksLikeInjection, type TextRecord } from '../../src/sim/records.ts';
 import type { Rng } from '../../src/sim/rng.ts';
-import { buildDialogue, DialogueOutput, LINES, routinePose, TEST_NPC } from '../../src/sim/testNpc.ts';
+import {
+  buildDialogue,
+  buildOpener,
+  DialogueOutput,
+  LINES,
+  routinePose,
+  TEST_NPC,
+} from '../../src/sim/testNpc.ts';
 import { CARE_REPLY, needsCare } from '../../src/sim/wellbeing.ts';
 import type { Llm } from '../llm/llm.ts';
 import type { Sql } from '../sql.ts';
@@ -252,4 +259,116 @@ function mockReply(text: string, flagged: boolean): string {
 
 export function releaseLease(sql: Sql, playerId: string): void {
   sql.run('UPDATE npc_state SET busy_with = NULL, busy_until = 0 WHERE busy_with = ?', playerId);
+}
+
+export interface OpenerIntent {
+  playerId: string;
+  playerName: string;
+}
+
+/**
+ * The NPC starts a conversation (npcs.md §5.5b). Called once per encounter, after decideOpener said yes.
+ * Lower priority than a player's own message: near the budget cap it uses a pre-written greeting instead.
+ */
+export async function open(d: TalkDeps, o: OpenerIntent, stillNear: () => boolean): Promise<boolean> {
+  const { sql, clock } = d;
+  const now = clock.now();
+  const lease = sql.tx(() => {
+    const npc = sql.one<{ busy_with: string | null; busy_until: number; version: number }>(
+      'SELECT busy_with, busy_until, version FROM npc_state WHERE id = ?',
+      TEST_NPC.id,
+    );
+    if (!npc || (npc.busy_with && npc.busy_with !== o.playerId && npc.busy_until > now)) return null;
+    const version = npc.version + 1;
+    sql.run(
+      'UPDATE npc_state SET busy_with = ?, busy_until = ?, version = ? WHERE id = ?',
+      o.playerId,
+      now + SIM_CONFIG.npc.conversationLeaseMs,
+      version,
+      TEST_NPC.id,
+    );
+    return version;
+  });
+  if (lease === null) return false;
+
+  const history = recentLines(sql, TEST_NPC.id, o.playerId, '');
+  const req = buildOpener(history, o.playerName, d.rng);
+  const res = await d.llm.call({
+    job: 'dialogue',
+    system: req.system,
+    user: req.user,
+    nonce: req.nonce,
+    schema: DialogueOutput,
+    priority: PRIORITY.overhear,
+    playerId: o.playerId,
+    npcId: TEST_NPC.id,
+    mock: () => ({ say: `Oh, hello, ${o.playerName}. Come to watch the lamps wake up?`, concern: false }),
+  });
+  const text = res.ok ? res.value.say : d.rng.pick(LINES.greet);
+  if (!res.ok) d.log({ ev: 'opener_fallback', reason: res.reason });
+
+  // Re-check after the await (§20.3): still ours, and the player hasn't walked off or started talking first.
+  const after = clock.now();
+  const sent = sql.tx(() => {
+    const npc = sql.one<{ busy_with: string | null; version: number }>(
+      'SELECT busy_with, version FROM npc_state WHERE id = ?',
+      TEST_NPC.id,
+    );
+    if (npc?.busy_with !== o.playerId || npc.version !== lease) return false;
+    if (!stillNear()) {
+      sql.run(
+        'UPDATE npc_state SET busy_with = NULL, busy_until = 0 WHERE id = ? AND version = ?',
+        TEST_NPC.id,
+        lease,
+      );
+      return false;
+    }
+    const line: TextRecord = {
+      id: `o_${o.playerId}_${after.toString(36)}`,
+      source: 'npc',
+      speakerId: TEST_NPC.id,
+      speakerName: TEST_NPC.name,
+      kind: 'said',
+      taint: history.length > 0, // derived from earlier player text if it picked up a thread
+      flagged: false,
+      text,
+    };
+    insertLine(sql, TEST_NPC.id, o.playerId, line, after);
+    sql.run(
+      'INSERT OR REPLACE INTO meta (key, value) VALUES (?, ?)',
+      `opener:${TEST_NPC.id}:${o.playerId}`,
+      String(after),
+    );
+    return true;
+  });
+  if (!sent) return false;
+  d.outbox.reliable(
+    o.playerId,
+    {
+      type: 'npcSay',
+      npcId: TEST_NPC.id,
+      toPlayerId: o.playerId,
+      replyTo: `opener:${after}`,
+      text,
+      fallback: !res.ok,
+      care: false,
+    },
+    after,
+  );
+  return true;
+}
+
+/** When this player last spoke to the NPC, and when the NPC last opened with them (ms since epoch, 0 = never). */
+export function lastContact(sql: Sql, npcId: string, playerId: string): { talk: number; opener: number } {
+  const talk =
+    sql.one<{ t: number | null }>(
+      "SELECT MAX(at) AS t FROM lines WHERE npc_id = ? AND player_id = ? AND source = 'player'",
+      npcId,
+      playerId,
+    )?.t ?? 0;
+  const opener = Number(
+    sql.one<{ value: string }>('SELECT value FROM meta WHERE key = ?', `opener:${npcId}:${playerId}`)
+      ?.value ?? 0,
+  );
+  return { talk, opener };
 }

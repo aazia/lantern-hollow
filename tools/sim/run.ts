@@ -81,6 +81,7 @@ const bots = ['Kip', 'Wren', 'Moss'].map((name) => {
 const active = new Map<string, Bot>();
 const plans = new Map<string, number>(); // bot → arrival time today
 
+let openers = 0;
 let ticks = 0,
   talks = 0,
   maxBusyMs = 0;
@@ -125,14 +126,15 @@ while (clock.now() < end) {
     if (d > 1) {
       const step = Math.min(d, 12);
       bot.pose = { ...bot.pose, x: bot.pose.x + (dx / d) * step, z: bot.pose.z + (dz / d) * step };
-      const p = core.move(bot.id, {
+      const moved = core.move(bot.id, {
         type: 'move',
         v: 1,
         msgId: `mv-${ticks}-${bot.id}`,
         seqAck: 0,
         ...bot.pose,
       });
-      if (p) bot.pose = p;
+      if (moved) bot.pose = moved.pose;
+      if (moved?.opener && (await moved.opener)) openers++;
     } else if (now >= bot.nextTalkAt) {
       bot.nextTalkAt = now + (2 + rng.next() * 6) * 60_000;
       talks++;
@@ -224,6 +226,7 @@ Rough cost if these calls were live (${SIM_CONFIG.models.dialogue}): **$${liveEs
 ## Caps and fallbacks
 - Dialogue fallbacks: ${fallbacks.length} (${[...new Set(fallbacks.map((f) => String(f.reason)))].join(', ') || 'none'})
 - Budget alerts: ${count('budget_alert')} · circuit opened: ${count('circuit_open')} times
+- NPC-started conversations: ${openers} (of ${count('encounter')} encounters)
 - Injection flags: ${count('injection_flag')} · wellbeing path: ${count('wellbeing_path')}
 - Jobs: ${core.jobs.stats.ran} ran, ${core.jobs.stats.failed} failed attempts, ${core.jobs.stats.dead} dead-lettered
 

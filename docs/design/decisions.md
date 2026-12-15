@@ -12,6 +12,8 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   the NPCs ask the players for something?).
 
 ## Decisions log
+- 2026-12-15: NPCs may start a conversation when a player runs into them, if their
+  temperament and mood say so (npcs.md §5.5b).
 - 2026-12-15: P3 (server skeleton) built before P2 (restructure), in a worktree, so it
   could run alongside the P1 art pass: TypeScript/zod/vitest/ESLint/Prettier set up for
   `server/`, `shared/`, `src/sim/`, `src/net/` only (P2 extends them to the client). The
