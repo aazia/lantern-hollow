@@ -114,10 +114,91 @@ def eye(name, iris_out, iris_in, pupil='#08060c', size=256, slit=False):
     save_rgba(img, np.ones((size, size)), name)
 
 
+def arc(pts, n=10):
+    """Catmull-Rom outline through control points."""
+    P = [pts[0]] + list(pts) + [pts[-1]]; out = []
+    for i in range(1, len(P) - 2):
+        p0, p1, p2, p3 = [np.array(P[j], np.float32) for j in (i - 1, i, i + 1, i + 2)]
+        for t in np.linspace(0, 1, n, endpoint=False):
+            out.append(.5 * (2 * p1 + (p2 - p0) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t + (3 * p1 - p0 - 3 * p2 + p3) * t ** 3))
+    return np.array(out + [np.array(pts[-1], np.float32)])
+
+
+# Luna moth wings, in wing space: x = 0 at the body going out to the right, y going back
+# (toward the tail). The 3D wing uses the same box, so UVs are a straight projection.
+LUNA_FORE = dict(box=(0, -.24, .56, .12), outline=[(.02, -.06), (.2, -.16), (.42, -.21), (.53, -.18), (.5, -.05), (.37, .07), (.18, .09), (.03, .04)],
+                 spot=(.3, -.07, .036), veins_from=(.02, -.02))
+LUNA_HIND = dict(box=(0, .0, .37, .82), outline=[(.03, .04), (.2, .05), (.33, .12), (.35, .24), (.32, .34), (.3, .46), (.28, .6), (.28, .71), (.31, .78),
+                                                 (.27, .8), (.23, .72), (.22, .6), (.23, .46), (.22, .37), (.14, .31), (.06, .22)],
+                 spot=(.19, .16, .03), veins_from=(.03, .06))
+
+
+def luna_wing(spec, name, px=900):
+    x0, y0, x1, y1 = spec['box']
+    W = px; H = int(px * (y1 - y0) / (x1 - x0))
+    to_px = lambda p: ((p[0] - x0) / (x1 - x0) * W, (p[1] - y0) / (y1 - y0) * H)
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+    X = x0 + xx / W * (x1 - x0); Y = y0 + yy / H * (y1 - y0)
+    ol = np.array([to_px(p) for p in arc(spec['outline'], 14)], np.int32)
+    mask = np.zeros((H, W), np.float32); cv2.fillPoly(mask, [ol], 1., cv2.LINE_AA)
+    edge_d = cv2.distanceTransform((mask > .5).astype(np.uint8), cv2.DIST_L2, 5) / W * (x1 - x0)  # distance to the wing edge, world units
+    r = np.hypot(X - spec['veins_from'][0], Y - spec['veins_from'][1])
+    ang = np.arctan2(Y - spec['veins_from'][1], X - spec['veins_from'][0])
+    # base colour: mint at the root to pale lime at the edge, with soft painted blotches
+    t = np.clip(r / .45, 0, 1)
+    base = hexc('#8cc878')[None, None] * (1 - t[..., None]) + hexc('#d6f2b0')[None, None] * t[..., None]
+    blot = cv2.GaussianBlur(rng.random((H // 8, W // 8)).astype(np.float32), (0, 0), 2); blot = cv2.resize(blot, (W, H))
+    img = base * (.9 + .2 * blot[..., None])
+    # wing veins: radiating lines with gentle curve, slightly yellow
+    vein = np.exp(-((np.sin(ang * 11 + r * 6) ) / .09) ** 2) * np.clip(r / .05, 0, 1)
+    vein = np.maximum(vein, np.exp(-((r - .19) / .005) ** 2) * .7)  # a cross vein
+    img = img * (1 - .6 * vein[..., None]) + hexc('#c8c860')[None, None] * .6 * vein[..., None]
+    # yellow-pink margin along the outer edge
+    marg = np.exp(-(edge_d / .007) ** 2)
+    img = img * (1 - marg[..., None] * .7) + hexc('#f0d890')[None, None] * marg[..., None] * .7
+    # purple-maroon leading edge on the forewing (front edge = smallest y near the outline)
+    if spec is LUNA_FORE:
+        rows = np.where((mask > .5).any(0), (mask > .5).argmax(0), H)  # first wing row per column = front edge
+        fy = y0 + rows / H * (y1 - y0)
+        wdt = .022 - .03 * X  # wide at the body, thin toward the tip
+        front = np.clip((fy[None, :] + wdt - Y) / .006, 0, 1) * (X < .5) * np.clip(wdt / .006, 0, 1)
+        img = img * (1 - front[..., None] * .9) + hexc('#7a2e58')[None, None] * front[..., None] * .9
+    # eyespot: maroon outer ring, yellow ring, dark crescent, clear pale window
+    sx, sy, sr = spec['spot']
+    d = np.hypot((X - sx) / 1.0, (Y - sy) / 1.25) / sr
+    for rad, wdt, col, k in ((1.0, .14, '#6a2a4a', .95), (.82, .12, '#f0c860', .9), (.66, .12, '#2a1a20', .9)):
+        ring = np.exp(-((d - rad) / wdt) ** 2) * k
+        img = img * (1 - ring[..., None]) + hexc(col)[None, None] * ring[..., None]
+    win = np.clip((.55 - d) / .08, 0, 1)
+    img = img * (1 - win[..., None] * .8) + hexc('#eef8e4')[None, None] * win[..., None] * .8
+    # woolly white hair at the root
+    hair = np.clip(1 - r / .07, 0, 1) ** 1.5
+    img = img * (1 - hair[..., None] * .8) + hexc('#f6f2ea')[None, None] * hair[..., None] * .8
+    alpha = cv2.GaussianBlur(mask, (0, 0), 1.2)
+    save_rgba(img[::-1], alpha[::-1], name)  # row 0 = top = UV v 1 = largest y... flip so v follows y
+
+
+def antenna(w, h, name):
+    """A feathery antenna: a shaft with comb barbs, base at the bottom."""
+    img = np.zeros((h, w, 3), np.float32); alpha = np.zeros((h, w), np.float32)
+    cx = w / 2
+    cv2.line(img, (int(cx), h - 1), (int(cx), 0), (.95, .85, .55), 3, cv2.LINE_AA); cv2.line(alpha, (int(cx), h - 1), (int(cx), 0), 1., 3, cv2.LINE_AA)
+    for yy in range(h - 6, 4, -7):
+        t = 1 - yy / h; L = w * .46 * np.sin(np.pi * min(1, t * 1.1)) ** .7
+        for sg in (-1, 1):
+            p = (int(cx + sg * L), int(yy - L * .5))
+            cv2.line(img, (int(cx), yy), p, (.92, .8, .5), 2, cv2.LINE_AA); cv2.line(alpha, (int(cx), yy), p, 1., 2, cv2.LINE_AA)
+    save_rgba(img, alpha, name)
+
+
+luna_wing(LUNA_FORE, 'luna_fore.png')
+luna_wing(LUNA_HIND, 'luna_hind.png')
+antenna(96, 384, 'antenna_feather.png')
 feather(128, 256, 'feather.png')
 feather(96, 512, 'flight.png', slim=1.6)
 fur(128, 256, 'fur.png')
 moss(256, 256, 'moss.png')
 eye('eye_mossback.png', '#e0a050', '#6a3a1a')
 eye('eye_gillfinch.png', '#8a6ad8', '#2a1850')
+eye('eye_moth.png', '#4a3a52', '#161220')
 print('PAINTED', sorted(os.listdir(OUT)))

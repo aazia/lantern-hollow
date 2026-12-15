@@ -380,7 +380,7 @@ def eye(name, centre, r, look, tex, lid_col=None, lid=.35, lid_tilt=0.0):
 def rig(name, bones, meshes, actions, rigid=None):
     """bones: [(bone_name, head, tail, parent_name|None)]. meshes are parented with automatic
     weights. rigid: {mesh: fn(co) -> bone name} for loose parts (cards, eyes) that should simply
-    ride one bone each. actions: {action_name: fn(pose_bones, t)} keyed over one loop."""
+    ride one bone each (or return {bone: weight} to blend). actions: {action_name: fn(pose_bones, t)} keyed over one loop."""
     arm = bpy.data.armatures.new(name + '_rig'); ao = bpy.data.objects.new(name + '_rig', arm)
     bpy.context.collection.objects.link(ao)
     bpy.ops.object.select_all(action='DESELECT'); ao.select_set(True); bpy.context.view_layer.objects.active = ao
@@ -398,10 +398,13 @@ def rig(name, bones, meshes, actions, rigid=None):
     for m, fn in (rigid or {}).items():
         groups = {}
         for v in m.data.vertices:
-            bn = fn(v.co)
-            if bn not in groups:
-                groups[bn] = m.vertex_groups.get(bn) or m.vertex_groups.new(name=bn)
-            groups[bn].add([v.index], 1.0, 'REPLACE')
+            got = fn(v.co)  # a bone name, or {bone: weight} to blend (smooth bends, e.g. a tail)
+            for bn, wgt in ({got: 1.0} if isinstance(got, str) else got).items():
+                if wgt <= 0:
+                    continue
+                if bn not in groups:
+                    groups[bn] = m.vertex_groups.get(bn) or m.vertex_groups.new(name=bn)
+                groups[bn].add([v.index], wgt, 'REPLACE')
         m.parent = ao
         md = m.modifiers.new('arm', 'ARMATURE'); md.object = ao
     ao.animation_data_create()
