@@ -1,12 +1,15 @@
 // The water world under the river (the reef).
 // (Split from the single-file client in P2; behaviour unchanged.)
-import { painted, paleTips } from '../art/painted.js';
+import type * as THREE from 'three';
+import { painted, paleTips, type PaintedOptions } from '../art/painted.js';
 import { clicks, panOf, soundOn } from '../audio/audio.ts';
 import { tV2 } from '../npc/anim.ts';
 import {
   colorize,
   ctex,
   dummy,
+  type GlowPt,
+  type InstItem,
   glowB,
   inst,
   lam,
@@ -17,15 +20,44 @@ import {
   sway,
 } from '../render/materials.ts';
 import { LI, camera, uT } from '../render/renderer.ts';
-import { jellyMesh } from './fauna.ts';
+import { jellyMesh, type JellyBody } from './fauna.ts';
 import { REEF } from './models.ts';
-import { glowGeo, glowMat, points, shaftMat } from './particles.ts';
+import { glowAttrs, glowGeo, glowMat, points, shaftMat } from './particles.ts';
 import { dolphinMesh } from './riverLife.ts';
-import { C, R, T, V, clamp, fbm, pick, rand, sstep } from './terrain.ts';
-import { G } from '../state.ts';
+import { C, R, T, V, at, clamp, fbm, pick, rand, sstep, type Pt, type RGB } from './terrain.ts';
+import { G, type ReefMound, type ReefWorld, type Tag, type TagLook } from '../state.ts';
+
+/** One fish in a school: offset in the school, dodge offset, phase, and (clownfish) its anemone. */
+interface Fish {
+  o: THREE.Vector3;
+  d: THREE.Vector3;
+  ph: number;
+  home: THREE.Vector3 | null;
+}
+/** A school of fish swimming a slow loop (one instanced mesh). */
+interface School {
+  m: THREE.InstancedMesh;
+  fish: Fish[];
+  name: string;
+  sc: number;
+  cen: THREE.Vector3;
+  vel: THREE.Vector3;
+  A: number;
+  B: number;
+  w: number;
+  ph: number;
+  h: number;
+}
+/** A rising bubble: where it is, the vent it comes from, its speed and wobble phase. */
+interface Bubble {
+  p: THREE.Vector3;
+  v: THREE.Vector3;
+  s: number;
+  w: number;
+}
 
 let SURF: number, caustGL: string;
-function uwM(x, z) {
+function uwM(x: number, z: number): number {
   let m = 0;
   for (const [cx, cz, r, h] of G.REEFM) {
     const d2 = ((x - cx) ** 2 + (z - cz) ** 2) / (r * r);
@@ -33,13 +65,15 @@ function uwM(x, z) {
   }
   return m ? m * (0.7 + 0.6 * fbm(x * 0.18 + 5, z * 0.18)) : 0;
 }
-export function uwH(x, z) {
+/** Height of the reef world's floor at (x, z). */
+export function uwH(x: number, z: number): number {
   let h = fbm(x * 0.03 + 3, z * 0.03) * 6 + fbm(x * 0.12, z * 0.12) * 1.5 - 2 + uwM(x, z);
   const r = Math.hypot(x, z);
   h += Math.pow(Math.max(0, r - 85), 1.2) * 0.45;
   return h;
 }
-function caustify(mat, key, str) {
+/** Add moving caustic light to a material (key: its shader-cache name, str: strength). */
+function caustify<M extends THREE.Material>(mat: M, key: string, str: number): M {
   mat.customProgramCacheKey = () => 'cau' + key;
   mat.onBeforeCompile = (s) => {
     s.uniforms.uT = uT;
@@ -65,7 +99,7 @@ function caustify(mat, key, str) {
   };
   return mat;
 }
-export function buildUW() {
+export function buildUW(): ReefWorld {
   const S = new T.Scene(),
     FC = C('#043852');
   S.fog = new T.FogExp2(FC, REEF ? 0.024 : 0.03);
@@ -76,8 +110,8 @@ export function buildUW() {
   S.add(sun);
   const tc = new T.Color(),
     tc2 = new T.Color();
-  const tags = [];
-  const reefs = [];
+  const tags: [THREE.Vector3, Tag, number][] = [];
+  const reefs: Pt[] = [];
   for (let i = 0; i < 18; i++) {
     if (i < 4) reefs.push([rand(-16, 16), rand(22, 50)]);
     else {
@@ -86,7 +120,7 @@ export function buildUW() {
       reefs.push([Math.cos(a) * r, Math.sin(a) * r]);
     }
   }
-  G.REEFM = REEF ? reefs.map(([x, z], i) => [x, z, rand(9, 14), i < 4 ? rand(2, 3) : rand(2.5, 4.5)]) : [];
+  G.REEFM = REEF ? reefs.map(([x, z], i): ReefMound => [x, z, rand(9, 14), i < 4 ? rand(2, 3) : rand(2.5, 4.5)]) : [];
   // sea floor
   {
     const fg = new T.PlaneGeometry(260, 260, 170, 170);
@@ -141,7 +175,9 @@ export function buildUW() {
   // god rays
   {
     const sm = shaftMat.clone();
-    sm.uniforms.uK.value = 0.07;
+    const uK = sm.uniforms.uK;
+    if (!uK) throw new Error('the light-shaft shader has no uK');
+    uK.value = 0.07;
     const q = new T.Quaternion().setFromUnitVectors(V(0, -1, 0), V(0.15, -1, 0.1).normalize());
     for (let i = 0; i < 12; i++) {
       const g = new T.CylinderGeometry(rand(1.5, 4), rand(3, 7), 40, 20, 1, true);
@@ -154,18 +190,19 @@ export function buildUW() {
     }
   }
   // reefs
-  const clowns = [],
-    cg = [],
-    tips = [],
-    tubes = [],
-    fans = [],
-    anBase = [],
-    anTen = [],
-    kelp = [],
-    grass = [],
-    stars = [],
-    clams = [];
-  const palet = [
+  const clowns: THREE.Vector3[] = [],
+    cg: THREE.BufferGeometry[] = [],
+    tips: GlowPt[] = [],
+    tubes: InstItem[] = [],
+    fans: InstItem[] = [],
+    anBase: InstItem[] = [],
+    anTen: InstItem[] = [],
+    kelp: InstItem[] = [],
+    grass: InstItem[] = [],
+    stars: InstItem[] = [],
+    clams: THREE.Vector3[] = [];
+  const palet = (
+    [
     ['#ff5a8a', '#ffd0e0'],
     ['#ff8a2a', '#ffe080'],
     ['#9a4aff', '#e8b8ff'],
@@ -173,11 +210,12 @@ export function buildUW() {
     ['#ffd23a', '#fff4b0'],
     ['#ff3a5a', '#ffb0c0'],
     ['#4a8aff', '#c0e0ff'],
-  ].map((p) => p.map((c) => C(c)));
-  function branch(x, z, s) {
+  ] as const
+  ).map(([a, b]): [THREE.Color, THREE.Color] => [C(a), C(b)]);
+  function branch(x: number, z: number, s: number): void {
     const pc = pick(palet),
       y0 = uwH(x, z) - 0.2;
-    const br = (a, dir, len, r, d) => {
+    const br = (a: THREE.Vector3, dir: THREE.Vector3, len: number, r: number, d: number): void => {
       const b = a.clone().addScaledVector(dir, len);
       cg.push(
         colorize(limb(a, b, r, r * 0.72, 5, 1), (X, Y) =>
@@ -208,13 +246,13 @@ export function buildUW() {
         3,
       );
   }
-  function brain(x, z, s) {
+  function brain(x: number, z: number, s: number): void {
     const pc = pick(palet),
       g = new T.IcosahedronGeometry(1, 4),
       p = g.getAttribute('position'),
       ph = R() * 30,
       y0 = uwH(x, z);
-    const gv = [];
+    const gv: number[] = [];
     for (let i = 0; i < p.count; i++) {
       const v = V(p.getX(i), p.getY(i), p.getZ(i));
       const gr = Math.sin(v.x * 9 + fbm(v.y * 2 + ph, v.z * 2) * 9) * 0.5 + 0.5;
@@ -224,9 +262,9 @@ export function buildUW() {
     }
     g.computeVertexNormals();
     let j = 0;
-    cg.push(colorize(g, () => tc.copy(pc[0]).lerp(pc[1], gv[j++] * 0.45)));
+    cg.push(colorize(g, () => tc.copy(pc[0]).lerp(pc[1], at(gv, j++) * 0.45)));
   }
-  function plate(x, z, s) {
+  function plate(x: number, z: number, s: number): void {
     const pc = pick(palet),
       y0 = uwH(x, z) + s * 0.6,
       g = new T.CylinderGeometry(s, s * 0.25, s * 0.12, 28, 1),
@@ -251,7 +289,7 @@ export function buildUW() {
   }
   if (REEF) {
     // reef kit: corals tinted per instance (pale tips kept), rock/kelp/grass in their own colours
-    const coralM = (k) =>
+    const coralM = (k: string): THREE.MeshLambertMaterial =>
       paleTips(
         painted(
           caustify(new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }), 'r' + k, 0.18),
@@ -259,7 +297,7 @@ export function buildUW() {
         ),
         0.4,
       );
-    const swayM = (k, a, o = {}) =>
+    const swayM = (k: string, a: number, o: PaintedOptions = {}): THREE.MeshLambertMaterial =>
       painted(sway(new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }), 'rs' + k, a), {
         top: 0.3,
         selfLit: 0.35,
@@ -269,19 +307,19 @@ export function buildUW() {
         ...o,
       });
     const TINT = ['#ff5a8a', '#ff8a4a', '#b070ff', '#30d8c8', '#ffcc40', '#ff4a6a', '#5a9aff', '#ff70c0'];
-    const Lr = {};
-    const add = (n, it) => (Lr[n] ||= []).push(it);
+    const Lr: Record<string, InstItem[]> = {};
+    const add = (n: string, it: InstItem): number => (Lr[n] ||= []).push(it);
     reefs.forEach(([cx, cz], ri) => {
-      const rad = G.REEFM[ri][2],
+      const rad = at(G.REEFM, ri)[2],
         pal = [pick(TINT), pick(TINT), pick(TINT)];
-      const P = (f) => {
+      const P = (f: number): [number, number, number] => {
         const a = R() * 6.28,
           r = Math.sqrt(R()) * rad * f,
           x = cx + Math.cos(a) * r,
           z = cz + Math.sin(a) * r;
         return [x, uwH(x, z), z];
       };
-      const put = (n, cnt, s0, s1, f, tint, sink = 0.1) => {
+      const put = (n: string, cnt: number, s0: number, s1: number, f: number, tint: boolean, sink = 0.1): void => {
         for (let i = 0; i < cnt; i++) {
           const [x, y, z] = P(f),
             sc = rand(s0, s1);
@@ -419,7 +457,7 @@ export function buildUW() {
     }
   } else {
     reefs.forEach(([cx, cz], ri) => {
-      const P2 = () => [cx + rand(-8, 8), cz + rand(-8, 8)];
+      const P2 = (): Pt => [cx + rand(-8, 8), cz + rand(-8, 8)];
       for (let i = 0; i < 4; i++) {
         const [x, z] = P2();
         branch(x, z, rand(2.2, 4.5));
@@ -467,7 +505,7 @@ export function buildUW() {
           y = uwH(x, z) - 0.05,
           r = rand(0.35, 0.6),
           h = rand(0.4, 0.8),
-          c = pick([
+          c = pick<[string, string]>([
             ['#ff60a0', '#ffe0f0'],
             ['#40ffa0', '#d0ffe0'],
             ['#a060ff', '#ffd0ff'],
@@ -561,7 +599,7 @@ export function buildUW() {
       const fanTex = ctex(128, 128, (x, w, h) => {
         x.strokeStyle = '#fff';
         x.lineCap = 'round';
-        const b = (X, Y, a, L, d) => {
+        const b = (X: number, Y: number, a: number, L: number, d: number): void => {
           const X2 = X + Math.cos(a) * L,
             Y2 = Y - Math.sin(a) * L;
           x.lineWidth = d * 1.1 + 0.6;
@@ -693,7 +731,7 @@ export function buildUW() {
   points(tips, false, S, 0.03);
   // plankton
   {
-    const pl = [];
+    const pl: GlowPt[] = [];
     for (let i = 0; i < 2200; i++) {
       const a = R() * 6.28,
         r = Math.sqrt(R()) * 90,
@@ -704,7 +742,7 @@ export function buildUW() {
         x,
         rand(uwH(x, z) + 0.5, SURF - 1),
         z,
-        ...(k < 0.6 ? [0.3, 1.4, 1.2] : k < 0.8 ? [1.2, 0.5, 1.6] : [1.4, 1.2, 0.5]),
+        ...((k < 0.6 ? [0.3, 1.4, 1.2] : k < 0.8 ? [1.2, 0.5, 1.6] : [1.4, 1.2, 0.5]) satisfies RGB),
         0.07,
       ]);
     }
@@ -723,7 +761,8 @@ export function buildUW() {
     );
   const BN = 260,
     bg = glowGeo(BN),
-    bub = [];
+    bgA = glowAttrs(bg),
+    bub: Bubble[] = [];
   for (let i = 0; i < BN; i++) {
     const v = pick(vents);
     bub.push({ p: V(v.x, rand(v.y, SURF), v.z), v, s: rand(1, 2.4), w: R() * 6 });
@@ -750,7 +789,7 @@ export function buildUW() {
   float ph=instanceMatrix[3][0]*.9+instanceMatrix[3][2]*.7+instanceMatrix[3][1]*1.3;transformed.x+=sin(uT*13.+ph+position.z*7.)*.06*smoothstep(.1,-.5,position.z);`,
       );
   };
-  const mkFish = (st) => {
+  const mkFish = (st: number): THREE.BufferGeometry => {
     const b = new T.SphereGeometry(1, 12, 8);
     b.scale(0.07, 0.16, 0.3);
     const tail = new T.BufferGeometry();
@@ -765,7 +804,7 @@ export function buildUW() {
       new T.Float32BufferAttribute([0, 0.12, 0.08, 0, 0.24, -0.12, 0, 0.12, -0.2], 3),
     );
     fin.setAttribute('normal', new T.Float32BufferAttribute([1, 0, 0, 1, 0, 0, 1, 0, 0], 3));
-    const cf = (x, y, z, ny) => {
+    const cf = (x: number, y: number, z: number, ny: number): THREE.Color => {
       let v = 0.75 + 0.35 * ny;
       if (st && (Math.abs(z - 0.12) < 0.035 || Math.abs(z + 0.1) < 0.03)) return tc.setRGB(1.6, 1.6, 1.6);
       if (Math.abs(x) > 0.04 && z > 0.17 && Math.abs(y - 0.03) < 0.03) return tc.setRGB(0.05, 0.05, 0.05);
@@ -773,9 +812,9 @@ export function buildUW() {
     };
     return merge([colorize(b, cf), colorize(tail, cf), colorize(fin, cf)]);
   };
-  const fgeo = [mkFish(0), mkFish(1)];
-  const schools = [];
-  const sdef = [
+  const fgeo = [mkFish(0), mkFish(1)] as const;
+  const schools: School[] = [];
+  const sdef: [string, string, 0 | 1, number, number][] = [
     ['blue tangs', '#3a7aff', 0, 60, 1],
     ['butterflyfish', '#ffd23a', 0, 50, 0.9],
     ['clownfish', '#ff7a20', 1, 0, 0.8],
@@ -790,7 +829,7 @@ export function buildUW() {
     const m = new T.InstancedMesh(fgeo[st], fishMat, cnt);
     m.frustumCulled = false;
     const cc = C(col);
-    const fish = [];
+    const fish: Fish[] = [];
     for (let i = 0; i < cnt; i++) {
       m.setColorAt(i, cc.clone().multiplyScalar(rand(0.8, 1.25)));
       fish.push({
@@ -799,10 +838,10 @@ export function buildUW() {
         ),
         d: V(),
         ph: R() * 6,
-        home: name === 'clownfish' ? clowns[Math.floor(i / 3)] : null,
+        home: name === 'clownfish' ? (clowns[Math.floor(i / 3)] ?? null) : null,
       });
     }
-    m.instanceColor.needsUpdate = true;
+    if (m.instanceColor) m.instanceColor.needsUpdate = true;
     S.add(m);
     schools.push({
       m,
@@ -867,24 +906,27 @@ export function buildUW() {
     return mt;
   });
   // jellies and dolphins
-  const uj = [];
+  const uj: (JellyBody & { p: THREE.Vector3 })[] = [];
   for (let i = 0; i < 16; i++) {
-    const j = jellyMesh(rand(1, 2.2), 0.03, S);
-    j.p = V(rand(-70, 70), rand(3, SURF - 3), rand(-70, 70));
+    const j = Object.assign(jellyMesh(rand(1, 2.2), 0.03, S), {
+      p: V(rand(-70, 70), rand(3, SURF - 3), rand(-70, 70)),
+    });
     uj.push(j);
     tags.push([j.g.position, ['Moon jelly', 'pulsing slowly upward'], 14]);
   }
   const udol = [0, 1, 2].map((i) => {
-    const d = dolphinMesh(rand(3.4, 4.4));
-    S.add(d.g);
-    d.pos = V(rand(-30, 30), rand(5, 12), rand(-30, 30));
-    d.vel = V(rand(-1, 1), 0, rand(-1, 1)).setLength(5);
-    d.a = R() * 6;
-    d.visit = rand(8, 20);
-    d.click = rand(1, 4);
+    const body = dolphinMesh(rand(3.4, 4.4));
+    S.add(body.g);
+    const d = Object.assign(body, {
+      pos: V(rand(-30, 30), rand(5, 12), rand(-30, 30)),
+      vel: V(rand(-1, 1), 0, rand(-1, 1)).setLength(5),
+      a: R() * 6,
+      visit: rand(8, 20),
+      click: rand(1, 4),
+    });
     tags.push([
       d.g.position,
-      ['Boto · ' + ['Rosa', 'Iara', 'Boto Velho'][i], 'a pink river dolphin, curious about you'],
+      ['Boto · ' + at(['Rosa', 'Iara', 'Boto Velho'], i), 'a pink river dolphin, curious about you'],
       22,
     ]);
     return d;
@@ -896,8 +938,8 @@ export function buildUW() {
       16,
     ]),
   );
-  const tagsFn = (look) => {
-    tags.forEach(([p, txt, md]) => look(p.clone ? p.clone() : p, txt, md));
+  const tagsFn = (look: TagLook): void => {
+    tags.forEach(([p, txt, md]) => look(p.clone(), txt, md));
   };
   const q = new T.Quaternion(),
     e = new T.Euler(0, 0, 0, 'YXZ'),
@@ -911,7 +953,7 @@ export function buildUW() {
       s.cen.copy(c);
       const sp = s.vel.length() || 1;
       s.fish.forEach((f, i) => {
-        let base;
+        let base: THREE.Vector3;
         if (f.home) {
           base = tV2
             .copy(f.home)
@@ -983,7 +1025,7 @@ export function buildUW() {
     udol.forEach((d) => {
       d.a += dt * 0.15;
       d.visit -= dt;
-      let tg;
+      let tg: THREE.Vector3;
       if (d.visit < 0 && d.visit > -7)
         tg = V(pp.x + Math.cos(t + d.a) * 4, pp.y + Math.sin(t * 0.7) * 1.5, pp.z + Math.sin(t + d.a) * 4);
       else {
@@ -1006,7 +1048,7 @@ export function buildUW() {
       }
     });
     clamO.forEach((c) => (c.lid.rotation.x = -(0.25 + 0.3 * (0.5 + 0.5 * Math.sin(t * 0.4 + c.ph)))));
-    const A = bg.attributes;
+    const A = bgA;
     bub.forEach((b, i) => {
       b.p.y += b.s * dt;
       b.p.x += Math.sin(t * 3 + b.w) * 0.01;

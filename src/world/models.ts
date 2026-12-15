@@ -49,7 +49,7 @@ let KIT: GroundKit | null, REEF: Kit | null;
 function lin(h: THREE_.ColorRepresentation): THREE_.Color {
   return new THREE_.Color(h).convertSRGBToLinear();
 }
-/** The Blender-made materials carry a map, an emissive colour, and a name that says which part they are. */
+/** glTF materials load as MeshStandardMaterial: a map, an emissive colour, and a name that says which part they are. */
 type GltfMaterial = THREE_.MeshStandardMaterial;
 function errMsg(e: unknown): string {
   return e instanceof Error ? e.message : String(e);
@@ -113,7 +113,7 @@ export async function loadModels(): Promise<Models | null> {
       gl.scene.updateMatrixWorld(true);
       gl.scene.traverse((o) => {
         if (!(o instanceof THREE_.Mesh)) return;
-        const geo = o.geometry as THREE_.BufferGeometry;
+        const geo: THREE_.BufferGeometry = o.geometry;
         const g = new THREE_.BufferGeometry();
         for (const [k, a] of Object.entries(geo.attributes)) {
           const f = new Float32Array(a.count * a.itemSize);
@@ -133,7 +133,12 @@ export async function loadModels(): Promise<Models | null> {
       console.warn('Reef kit unavailable:', errMsg(e));
       return null;
     });
-    return Object.fromEntries(names.map((n, i) => [n, infos[i] as ModelInfo]));
+    const models: Models = {};
+    infos.forEach((info, i) => {
+      const n = names[i];
+      if (n) models[n] = info;
+    });
+    return models;
   } catch (e) {
     console.warn('Mushroom models unavailable, using procedural ones:', errMsg(e));
     KIT = null;
