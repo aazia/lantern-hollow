@@ -1,0 +1,43 @@
+// The assembly core: one way to turn a kit + a spec into a living, animated thing. Creatures
+// (src/creatures) and, next, characters (src/characters: goblins, wardens, settlers) are thin
+// layers that turn their own data (a genome, a character sheet) into this spec.
+//
+// spec = {
+//   morphs:   {name: weight}                       skeleton morphs
+//   keep:     [layer mesh names]                   coats/layers to show (sanitised names)
+//   material: (mesh, topNode) -> Material          for the body and kept layers
+//   parts:    [{type, socket, scale, mirror, material(src, isGlow)}]
+//   size:     body length in game units (kit neutralLength = 1 unit of scale)
+//   speed:    clip speed multiplier
+// }
+// Returns { object, root, mixer, clips, play(name), glowMeshes }.
+import * as THREE from 'three';
+import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
+import { restoreNames } from './kit.js';
+import { morphAndRebind, feetDrop } from './rebind.js';
+import { attachParts } from './sockets.js';
+import { rebaseClips, player } from './motion.js';
+
+export { loadKit, san, b2t } from './kit.js';
+
+export function assemble(kit, spec) {
+  const { info } = kit;
+  const root = cloneSkinned(kit.armature);  // the armature node holds the bones and the skinned meshes
+  const renamed = restoreNames(root, info);
+  const keep = new Set(['bodyskin', ...spec.keep]);
+  const drop = [];
+  root.traverse((o) => { if ((o.isMesh || o.isGroup) && o.parent === root && o.name && !keep.has(o.name) && !o.isBone && o.type !== 'Bone') drop.push(o); });
+  drop.forEach((o) => o.removeFromParent());
+  const { bones, restLocal } = morphAndRebind(root, info, spec.morphs);
+  root.traverse((o) => {
+    if (!o.isMesh) return;
+    o.material = spec.material(o, o.parent === root ? o : o.parent);
+    o.frustumCulled = false;
+  });
+  const glowMeshes = attachParts(kit, bones, spec.morphs, spec.parts);
+  const object = new THREE.Group(); object.add(root); root.position.y = -feetDrop(info, spec.morphs);
+  object.scale.setScalar(spec.size / (info.neutralLength || 1.75));  // size = body length
+  const clips = rebaseClips(kit.gltf.animations, { bones, restLocal, renamed });
+  const { mixer, play } = player(root, clips, spec.speed);
+  return { object, root, mixer, clips, play, glowMeshes };
+}

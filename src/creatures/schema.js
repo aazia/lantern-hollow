@@ -4,56 +4,10 @@
 // renders, animates and stays in the performance budget. Plain JS for now; becomes a zod
 // schema in shared/ at P2.
 
-export const PLANS = {
-  hexapod: {
-    morphs: ['long', 'girth', 'legs', 'neck', 'head', 'snout', 'tail'],
-    coats: ['fur', 'moss'],
-    layers: ['spines', 'teeth'],
-    parts: ['shell.dome_moss', 'shell.dome', 'shell.cap', 'burst.thistle', 'feeler.whip', 'feeler.feather', 'claw.hook', 'claw.pincer', 'eye.round', 'eye.glow', 'eye.stalk', 'cap.glow'],
-    sockets: ['back', 'back_front', 'shoulder', 'head_top', 'eyeA', 'eyeB', 'foot', 'tail_tip', 'nose'],
-    clips: ['idle', 'walk', 'stalk', 'lunge'],
-  },
-  hopper: {
-    morphs: ['round', 'long', 'legs', 'head', 'snout', 'tail'],
-    coats: ['fur', 'moss'],
-    layers: [],
-    parts: ['frond.leaf', 'frond.short', 'tail.puff', 'nose.button', 'eye.round', 'eye.glow', 'eye.stalk', 'cap.glow', 'claw.hook', 'feeler.whip', 'feeler.feather'],
-    sockets: ['back', 'back_front', 'head_top', 'eyeA', 'eyeB', 'cheek', 'foot', 'tail_tip', 'nose'],
-    clips: ['idle', 'hop', 'puff'],
-  },
-  flutter: {
-    morphs: ['plump', 'long', 'head'],
-    coats: ['fur'],
-    layers: [],
-    parts: ['wings.luna', 'wings.round', 'lure.lamp', 'legs.tucked', 'eye.round', 'eye.glow', 'eye.stalk', 'feeler.feather', 'feeler.whip', 'cap.glow'],
-    sockets: ['fore', 'hind', 'ant', 'eyeA', 'under', 'lure', 'back', 'tail_tip', 'nose'],
-    clips: ['rest', 'fly'],
-  },
-  bird: {
-    morphs: ['plump', 'long', 'head', 'neck'],
-    coats: ['feathers'],
-    layers: [],
-    parts: ['wings.folded', 'plume.fan', 'crest.plume', 'beak.seed', 'beak.long', 'legs.bird', 'eye.round', 'eye.glow', 'eye.stalk', 'cap.glow', 'feeler.feather', 'feeler.whip'],
-    sockets: ['wing', 'foot', 'eyeA', 'tail_tip', 'head_top', 'nose', 'back'],
-    clips: ['idle', 'hop', 'flap'],
-  },
-  swimmer: {
-    morphs: ['long', 'flat', 'round', 'head', 'tail'],
-    coats: [],
-    layers: [],
-    parts: ['fin.tail', 'fin.fluke', 'fin.dorsal', 'fin.anal', 'fin.paddle', 'veil.lobes', 'gills.crown', 'whiskers', 'spots.glow', 'filaments', 'eye.round', 'eye.glow', 'eye.stalk', 'cap.glow', 'feeler.whip'],
-    sockets: ['fin', 'finB', 'eyeA', 'flank', 'tail_tip', 'dorsal', 'anal', 'head_top', 'nose', 'back'],
-    clips: ['swim', 'idle'],
-  },
-  slug: {
-    morphs: ['long', 'plump', 'flat', 'tail'],
-    coats: [],
-    layers: [],
-    parts: ['eye.stalk', 'beads.tallow', 'horns.soft', 'eye.round', 'eye.glow', 'cap.glow', 'feeler.whip', 'feeler.feather'],
-    sockets: ['stalk', 'horn', 'back', 'back_rear', 'tail_tip', 'nose'],
-    clips: ['crawl', 'idle'],
-  },
-};
+// What each body plan offers (morphs, parts, sockets, coats, layers, clips) is read from the
+// built kits, never typed by hand: see tools/assets/kits.mjs and content/plans/.
+import { PLANS } from './plans.gen.js';
+export { PLANS };
 
 export const LIMITS = {
   size: [0.05, 5],          // body length, game units
@@ -102,5 +56,7 @@ export function sanitizeGenome(g = {}) {
     glow: { strength: clamp(g.glow?.strength, LIMITS.glowStrength, .6) },
     anim: { speed: clamp(g.anim?.speed, LIMITS.speed, 1), default: P.clips.includes(g.anim?.default) ? g.anim.default : P.clips[0] },
     ecology: g.ecology || {}, population: g.population || {}, parent: g.parent || null,
+    tier: clamp(g.tier, [0, 9], 0) | 0,  // the variant tier it was made at (§16.4), for the admin view
+    ...(typeof g.mate === 'string' ? { mate: g.mate.slice(0, 64) } : {}),
   };
 }

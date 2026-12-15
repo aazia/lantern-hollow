@@ -12,7 +12,7 @@ Run: blender -b -P tools/blender/reef.py -- assets/src/models
 import bpy, bmesh, math, sys, os, random
 from mathutils import Vector, noise, Matrix
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from kit import hexc, mix, ramp, sst, link, apply_mods, paint, decimate, from_metaballs, from_bmesh, join, bake_ao
+from lh import hexc, mix, ramp, sst, link, apply_mods, paint, decimate, from_metaballs, from_bmesh, join, bake_ao
 
 OUT = os.path.abspath(sys.argv[sys.argv.index('--') + 1:][0])
 bpy.ops.wm.read_factory_settings(use_empty=True)

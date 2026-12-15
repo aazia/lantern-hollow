@@ -1,5 +1,5 @@
 """Body plan: SLUG (soft crawlers: tallowslug, and new species built on it).
-Builds assets/src/models/creatures/kit-slug.glb. See plans/hexapod.py and genkit.py.
+Builds assets/src/models/creatures/kit-slug.glb. Built by lh.plan (see tools/blender/lh/plan.py for the plan contract).
 
 - body: a glossy arched crawler with a mantle frill (metaballs bound to the skeleton)
 - morphs: long, plump, flat (low and wide), tail
@@ -9,25 +9,25 @@ Builds assets/src/models/creatures/kit-slug.glb. See plans/hexapod.py and genkit
 
 Run: blender -b -P tools/blender/plans/slug.py -- <out_dir> <texture_dir>
 """
-import bpy, math, os, sys, random
+import math, os, sys
 from mathutils import noise
-HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(HERE, '..'))
-from kit import sst, paint, join
-import creature_kit as ck
-import genkit as gk
-V = gk.V
-wave = ck.wave
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+import lh as L
+from lh import V, sst, paint, join, wave
 
-OUT, TEX = [os.path.abspath(a) for a in sys.argv[sys.argv.index('--') + 1:][:2]]
-ck.scene_reset()
+# set by lh.plan.build as each step finishes (see tools/blender/lh/plan.py)
+OUT = TEX = rnd = SK = MORPHS = lo = arm = S = None
 PLAN = 'slug'
-rnd = random.Random(23)
+SEED = 23
+EXTRA = dict(neutralLength=.85, legs=0)
 
 SPINE = ['head', 'front', 'mid', 'rear', 'tail']
 nodes = [('head', (0, -.38, .11), .15, .1), ('front', (0, -.2, .15), .17, .12), ('mid', (0, 0, .16), .16, .12), ('rear', (0, .2, .13), .11, .08), ('tail', (0, .42, .07), .045, .03)]
 edges = list(zip(SPINE, SPINE[1:]))
-SK = gk.Skeleton(nodes, edges)
+
+
+def skeleton():
+    return L.Skeleton(nodes, edges)
 
 
 def m_long(t):
@@ -36,7 +36,7 @@ def m_long(t):
 
 
 def m_plump(t):
-    gk.scale_rad(t, ['front', 'mid', 'rear'], 1.4); gk.scale_rad(t, ['head'], 1.2)
+    L.scale_rad(t, ['front', 'mid', 'rear'], 1.4); L.scale_rad(t, ['head'], 1.2)
     for n in SPINE:
         i = t.idx[n]; t.pos[i] = V(0, t[n].y, t[n].z + .03)
 
@@ -47,14 +47,10 @@ def m_flat(t):
 
 
 def m_tail(t):
-    gk.shift(t, ['tail'], (0, .2, -.02)); gk.scale_rad(t, ['rear'], 1.2)
+    L.shift(t, ['tail'], (0, .2, -.02)); L.scale_rad(t, ['rear'], 1.2)
 
 
-MORPHS = gk.make_morphs(SK, [('long', m_long), ('plump', m_plump), ('flat', m_flat), ('tail', m_tail)])
-
-balls = gk.balls_from_skeleton(SK, SPINE, 3)
-for sx in (-1, 1):  # the mantle frill along the sides
-    balls.append(((.12 * sx, -.02, .05), .16, (.6, 2.2, .25)))
+MORPH_FNS = [('long', m_long), ('plump', m_plump), ('flat', m_flat), ('tail', m_tail)]
 
 
 def disp(co, n):  # glossy skin with soft tubercles
@@ -65,15 +61,20 @@ def belly(co, n):  # the foot (underside) and the frill edge
     return max(sst(.0, -.6, n.z), sst(.045, .02, co.z))
 
 
-lo = gk.detail_body(SK, 'mid', disp, belly, 'kit_' + PLAN, TEX, balls=balls, voxel=.02, ao_dist=.1, size=512)
+def body():
+    balls = L.balls_from_skeleton(SK, SPINE, 3)
+    for sx in (-1, 1):  # the mantle frill along the sides
+        balls.append(((.12 * sx, -.02, .05), .16, (.6, 2.2, .25)))
+    return L.detail_body(SK, 'mid', disp, belly, 'kit_' + PLAN, TEX, balls=balls, voxel=.02, ao_dist=.1, size=512)
+
 
 # ---------- rig ----------
 BONES = [('body', 'mid', 'front', None), ('head', 'front', 'head', 'body'), ('rearb', 'mid', 'rear', 'body'), ('tailb', 'rear', 'tail', 'rearb')]
-bones = [(bn, SK[h], SK[t], par) for bn, h, t, par in BONES]
-ST = {}
-for sx, s in ((-1, 'L'), (1, 'R')):
-    h = V(.06 * sx, -.36, .2); ST[s] = h
-    bones.append(('stalk' + s, h, h + V(.06 * sx, -.14, .22), 'head'))
+ST = {s: V(.06 * sx, -.36, .2) for sx, s in ((-1, 'L'), (1, 'R'))}  # eye-stalk roots
+
+
+def extra_bones():
+    return [('stalk' + s, ST[s], ST[s] + V(.06 * sx, -.14, .22), 'head') for sx, s in ((-1, 'L'), (1, 'R'))]
 
 
 def stalks(pb, t, amp):
@@ -98,35 +99,37 @@ def idle(pb, t):
 
 
 CLIPS = {'crawl': crawl, 'idle': idle}
-arm = ck.rig('kit_' + PLAN, bones, [lo], CLIPS)
-layers = []
-gk.add_morphs(lo, SK, MORPHS)
+
 
 # ---------- sockets ----------
-S = gk.Sockets(SK, MORPHS, lo, BONES)
-for sx, s in ((-1, 'L'), (1, 'R')):
-    S.add('stalk' + s, ST[s], (.3 * sx, -.45, 1), 'stalk' + s)  # leaning out and forward
-    S.add('horn' + s, gk.surface_point(lo, SK['head'] + V(.05 * sx, -.02, 0), V(.5 * sx, -1, .4))[0], (0, 0, 1), 'head')
-S.add('back', gk.surface_point(lo, V(0, -.05, .16), V(0, 0, 1))[0], (0, 0, 1), 'body')
-S.add('back_rear', gk.surface_point(lo, V(0, .18, .13), V(0, 0, 1))[0], (0, 0, 1), 'rearb')
-S.add('tail_tip', SK['tail'], (0, 0, 1), 'tailb')
-S.add('nose', gk.surface_point(lo, SK['head'], V(0, -1, 0))[0], (0, 0, 1), 'head')
+def sockets(S):
+    for sx, s in ((-1, 'L'), (1, 'R')):
+        S.add('stalk' + s, ST[s], (.3 * sx, -.45, 1), 'stalk' + s)  # leaning out and forward
+        S.add('horn' + s, L.surface_point(lo, SK['head'] + V(.05 * sx, -.02, 0), V(.5 * sx, -1, .4))[0], (0, 0, 1), 'head')
+    S.add('back', L.surface_point(lo, V(0, -.05, .16), V(0, 0, 1))[0], (0, 0, 1), 'body')
+    S.add('back_rear', L.surface_point(lo, V(0, .18, .13), V(0, 0, 1))[0], (0, 0, 1), 'rearb')
+    S.add('tail_tip', SK['tail'], (0, 0, 1), 'tailb')
+    S.add('nose', L.surface_point(lo, SK['head'], V(0, -1, 0))[0], (0, 0, 1), 'head')
+
 
 # ---------- parts ----------
-PARTS = gk.common_parts(TEX)
-# tallow beads along the back (glowing), from the back socket toward the tail
-bd = []
-back0 = V(S.d['back']['pos'])
-for i in range(7):  # set into the skin along the arch of the back, shrinking toward the tail
-    t = i / 6
-    p, n = gk.surface_point(lo, V(rnd.uniform(-.03, .03), -.25 + .6 * t, .1), V(0, 0, 1))
-    r = .03 - .014 * t
-    b = ck.tube('bead', [p - n * r * .4 - back0, p + n * r * 1.1 - back0], [r, r * .7], seg=10)
-    paint(b, lambda c, n: (1, 1, 1)); b.data.materials.append(gk.slot_material('glow')); bd.append(b)
-PARTS.append(join(bd, 'part:beads.tallow:glow'))
-# soft horns (head): short tentacles
-hn = ck.tube('horn', ck.curve_pts((0, 0, 0), (0, -.08, .05), (0, -.02, .02), 5), [.016, .013, .01, .007, .004], seg=8)
-paint(hn, lambda c, n: (1, 1, 1)); hn.data.materials.append(gk.slot_material('accent'))
-PARTS.append(join([hn], 'part:horns.soft'))
+def parts(P):
+    # tallow beads along the back (glowing), from the back socket toward the tail
+    bd = []
+    back0 = V(S.d['back']['pos'])
+    for i in range(7):  # set into the skin along the arch of the back, shrinking toward the tail
+        t = i / 6
+        p, n = L.surface_point(lo, V(rnd.uniform(-.03, .03), -.25 + .6 * t, .1), V(0, 0, 1))
+        r = .03 - .014 * t
+        b = L.tube('bead', [p - n * r * .4 - back0, p + n * r * 1.1 - back0], [r, r * .7], seg=10)
+        paint(b, lambda c, n: (1, 1, 1)); b.data.materials.append(L.slot_material('glow')); bd.append(b)
+    P.append(join(bd, 'part:beads.tallow:glow'))
+    # soft horns (head): short tentacles
+    hn = L.tube('horn', L.curve_pts((0, 0, 0), (0, -.08, .05), (0, -.02, .02), 5), [.016, .013, .01, .007, .004], seg=8)
+    paint(hn, lambda c, n: (1, 1, 1)); hn.data.materials.append(L.slot_material('accent'))
+    P.append(join([hn], 'part:horns.soft'))
+    return P
 
-gk.finish(PLAN, arm, lo, layers, PARTS, SK, MORPHS, BONES, S, CLIPS, OUT, extra=dict(neutralLength=.85, legs=0))
+
+if __name__ == '__main__':
+    L.plan.build(globals())

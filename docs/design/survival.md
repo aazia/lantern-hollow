@@ -118,10 +118,25 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   - **Creatures are data:** every species is a genome (`content/creatures/<id>.json`)
     assembled at runtime from one parts kit (assets §18.3a), so new species can appear
     without new code or art (§14.13).
-  - **Ecosystem variants:** the sim may introduce small variants of existing species on
-    its own (a colour morph, size within ±15%, a pattern change, a new local population),
-    capped per real week in config, logged, and reversible in the admin view. A warden
-    fairy is seen bringing each one.
+  - **Ecosystem variants:** the sim introduces variants of existing species on its own,
+    capped per real week, logged, and reversible in the admin view. A warden fairy is seen
+    bringing each one. **How bold they may be follows how far the NPCs have developed, not
+    time** (Azia, 2026-12-15): variant tiers open on the town's awakening alone, the
+    weighted mean of NPC awareness (§14.4, weight 1) and player awareness (§16.9, weight
+    0.35; weights confirmed by Azia):
+    - tier 0, *asleep* (always open): a colour morph, size within ±15%, small proportion
+      shifts, sometimes a new pattern; 2 a week;
+    - 1, *uncanny* (awakening 20): wider colours and sizes; 3 a week;
+    - 2, *questioning* (40): gain, lose or swap a part, change the coat; 4 a week;
+    - 3, *suspecting* (60): any colour, up to two part changes, much bigger proportion
+      shifts; 5 a week;
+    - 4, *knowing* (80): hybrids of two species with the same body plan; 6 a week;
+    - 5, *absolute* (95): sometimes a whole new species on the parent's body plan; 8 a week.
+    Whatever the tier, the hard limits (size, parts, performance budget, total creatures and
+    species) never move, variants keep their eyes, and food species never go extinct. All
+    numbers are in `content/rules/ecosystem.json` (the sim's weekly cap follows the tier once
+    backend wires it). [DEFAULT, Azia to confirm: thresholds (tunable),
+    sizes and rates]
 - **Fireflies (glowmotes)** fill the hollow at dusk and night, warm amber pools of
   moving light (they are a big part of the "warm light" in the look, §4):
   - Most of the time they just drift, rise from the grass at dusk and gather around
