@@ -74,14 +74,15 @@ describe('who can see and use the Well-keeper', () => {
 });
 
 describe('talking with the engine', () => {
-  it('uses Sonnet on its own budget line, with the docs and live state, and remembers the conversation', async () => {
+  it('uses Haiku with a one-hour cache on its own budget line, with the docs and live state, and remembers the conversation', async () => {
     const t = makeTown({ script: async () => reply({ say: 'Hello Azia.', actions: [] }) });
     const azia = t.joinAt('Azia', near, true);
     await t.core.adminSay(azia, 'azia@test', say("what's in the well?"));
     await t.core.adminSay(azia, 'azia@test', say('and the Lamplighter?'));
     const [first, second] = t.calls as [TransportRequest, TransportRequest];
-    expect(first.model).toBe('claude-sonnet-5-5');
-    expect(first.refusalFallback).toBe(true);
+    expect(first.model).toBe('claude-haiku-5-5');
+    expect(first.cacheHour).toBe(true);
+    expect(first.refusalFallback).toBeUndefined(); // Haiku has no server-side fallback
     expect(first.system).toContain('Well-keeper');
     expect(first.user).toContain('The wishing well');
     expect(first.user).toContain("what's in the well?");
@@ -122,7 +123,7 @@ describe('talking with the engine', () => {
 
     const b = makeTown({ script: async () => reply({ say: 'x', actions: [] }) });
     b.sql.run(
-      "INSERT INTO ledger (at, day_key, month_key, job, model, mode, input_tokens, output_tokens, cache_read, cache_write, cost_usd, ok) VALUES (?, '2026-12-15', '2026-12', 'admin', 'claude-sonnet-5-5', 'live', 0, 0, 0, 0, 15, 1)",
+      "INSERT INTO ledger (at, day_key, month_key, job, model, mode, input_tokens, output_tokens, cache_read, cache_write, cost_usd, ok) VALUES (?, '2026-12-15', '2026-12', 'admin', 'claude-haiku-5-5', 'live', 0, 0, 0, 0, 15, 1)",
       b.clock.now(),
     );
     const a2 = b.joinAt('Azia', near, true);
@@ -148,8 +149,22 @@ describe('actions only happen when Azia clicks Do it', () => {
     expect(rows).toHaveLength(1);
     expect(rows[0]?.status).toBe('queued'); // no token: waits for npm run petitions:file
     expect(rows[0]?.body).toContain('Shorten the lull');
+    // Her own words travel with the request, verbatim.
+    expect(rows[0]?.body).toContain("## Azia's words (verbatim");
+    expect(rows[0]?.body).toContain('> yes, file it');
     expect(of(t.sent, 'adminDone')(azia)[0]?.text).toMatch(/Queued/);
     expect(t.sql.all("SELECT * FROM audit_log WHERE action = 'wellkeeper_do'")).toHaveLength(1);
+  });
+
+  it('the same request proposed twice gives the same card, not two', async () => {
+    const t = makeTown({ script: async () => reply(fileChange) });
+    const azia = t.joinAt('Azia', near, true);
+    await t.core.adminSay(azia, 'azia@test', say('the lull is too long'));
+    await t.core.adminSay(azia, 'azia@test', say('yes, pass it on'));
+    const [a, b] = of(t.sent, 'adminReply')(azia).map((r) => r.actions[0]?.id);
+    expect(a).toBeDefined();
+    expect(b).toBe(a);
+    expect(t.sql.all('SELECT * FROM admin_actions')).toHaveLength(1);
   });
 
   it('No leaves everything as it is', async () => {
@@ -222,5 +237,20 @@ describe('githubIssues', () => {
     expect(url).toBe('https://github.com/aazia/lantern-hollow/issues/9');
     expect(seen?.url).toBe('https://api.github.com/repos/aazia/lantern-hollow/issues');
     expect((seen?.init.headers as Record<string, string>).authorization).toBe('Bearer tok');
+  });
+});
+
+describe('one-hour cache pricing', () => {
+  it('1-hour cache writes cost 2× input, 5-minute writes 1.25×', async () => {
+    const { costUsd } = await import('../../src/sim/budget.ts');
+    const base = { input_tokens: 0, output_tokens: 0 };
+    const fiveMin = costUsd('claude-haiku-5-5', { ...base, cache_creation_input_tokens: 1_000_000 });
+    const hour = costUsd('claude-haiku-5-5', {
+      ...base,
+      cache_creation_input_tokens: 1_000_000,
+      cache_creation: { ephemeral_1h_input_tokens: 1_000_000 },
+    });
+    expect(fiveMin).toBeCloseTo(0.125);
+    expect(hour).toBeCloseTo(0.2);
   });
 });

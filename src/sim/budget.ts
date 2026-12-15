@@ -70,16 +70,20 @@ export interface Usage {
   output_tokens: number;
   cache_read_input_tokens?: number | null;
   cache_creation_input_tokens?: number | null;
+  /** Split of cache writes by lifetime; 1-hour writes cost 2× input, 5-minute ones 1.25×. */
+  cache_creation?: { ephemeral_1h_input_tokens?: number; ephemeral_5m_input_tokens?: number } | null;
 }
 
 export function costUsd(model: string, u: Usage): number {
   const p = SIM_CONFIG.pricing[model];
   if (!p) throw new Error(`No pricing for model ${model}: add it to SIM_CONFIG.pricing`);
+  const write1h = u.cache_creation?.ephemeral_1h_input_tokens ?? 0;
   return (
     (u.input_tokens * p.input +
       u.output_tokens * p.output +
       (u.cache_read_input_tokens ?? 0) * p.cacheRead +
-      (u.cache_creation_input_tokens ?? 0) * p.cacheWrite) /
+      ((u.cache_creation_input_tokens ?? 0) - write1h) * p.cacheWrite +
+      write1h * p.input * 2) /
     1_000_000
   );
 }

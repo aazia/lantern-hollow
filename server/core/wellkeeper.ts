@@ -1,5 +1,5 @@
 // The Well-keeper (living-npcs.md §14.12a): Azia's admin character by the wishing well. Only her account sees or
-// hears it. She talks to the game engine (Sonnet 5.5) in plain language; it reads the well and the world, and proposes
+// hears it. She talks to a messenger (Haiku 5.5) who relays her requests to the main engine (the nightly run) in plain language; it reads the well and the world, and proposes
 // actions that run only when she clicks "Do it". Platform-free.
 import { SIM_CONFIG, PRIORITY } from '../../src/sim/config.ts';
 import type { Clock } from '../../src/sim/clock.ts';
@@ -14,7 +14,7 @@ import {
   wellkeeperSystem,
   WellkeeperOutput,
   type WellkeeperAction,
-} from '../../src/sim/prompts/wellkeeper.v1.ts';
+} from '../../src/sim/prompts/wellkeeper.v2.ts';
 import type { Llm } from '../llm/llm.ts';
 import type { Sql } from '../sql.ts';
 import type { Mind } from './mind.ts';
@@ -208,6 +208,21 @@ export class Wellkeeper {
         clock.now(),
       );
       return res.value.actions.map((a) => {
+        // The same request proposed again (a cheap model repeats itself) reuses its unclicked card.
+        const same = a.kind === 'file_change' ? a.title : `${a.petitionId} ${a.status}`;
+        const open = sql
+          .all<{ id: string; payload: string }>(
+            "SELECT id, payload FROM admin_actions WHERE status = 'proposed' AND kind = ?",
+            a.kind,
+          )
+          .find((r) => {
+            const p = JSON.parse(r.payload) as WellkeeperAction;
+            return (
+              (p.kind === 'file_change' ? p.title : `${p.petitionId} ${p.status}`).toLowerCase() ===
+              same.toLowerCase()
+            );
+          });
+        if (open) return card(open.id, a);
         const id = this.id('act');
         sql.run(
           'INSERT INTO admin_actions (id, kind, payload, created_at) VALUES (?, ?, ?, ?)',
@@ -281,8 +296,18 @@ export class Wellkeeper {
     // file_change: record it, then file it if a token is set; otherwise it waits for `npm run petitions:file`.
     const id = this.id('cr');
     const known = a.petitionIds.filter((p) => sql.one('SELECT 1 AS x FROM petitions WHERE id = ?', p));
+    // Her own words go with the request verbatim, so nothing depends on the model's paraphrase.
+    const since = sql.one<{ t: number | null }>('SELECT MAX(created_at) AS t FROM change_requests')?.t ?? 0;
+    const words = sql
+      .all<{ text: string }>(
+        "SELECT text FROM (SELECT text, at FROM admin_chat WHERE role = 'azia' AND at > ? ORDER BY at DESC LIMIT 10) ORDER BY at",
+        since,
+      )
+      .map((w) => `> ${w.text.slice(0, 1500).replaceAll('\n', '\n> ')}`);
     const body = [
       a.body,
+      '',
+      words.length ? `## Azia's words (verbatim, oldest first)\n\n${words.join('\n\n')}` : '',
       '',
       known.length ? `Wishing-well petitions this answers: ${known.map((p) => `\`${p}\``).join(', ')}` : '',
       '',

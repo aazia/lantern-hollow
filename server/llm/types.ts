@@ -18,8 +18,10 @@ export interface TransportRequest {
   timeoutMs: number;
   effort: 'low' | 'medium' | 'high';
   schema: z.ZodType;
-  /** Well-keeper calls: let the API retry a refused request on its fallback model (server-side fallback beta). */
+  /** Let the API retry a refused request on its fallback model (server-side fallback beta; not on Haiku). */
   refusalFallback?: boolean;
+  /** Keep the cached system prompt for an hour instead of 5 minutes (writes cost 2× input, not 1.25×). */
+  cacheHour?: boolean;
 }
 
 /** Where completions come from: the Anthropic API, or a test double. */

@@ -10,14 +10,15 @@ export function anthropicTransport(apiKey: string): Transport {
   const client = new Anthropic({ apiKey, maxRetries: SIM_CONFIG.ai.maxRetries });
   return {
     async complete(req: TransportRequest): Promise<Completion> {
+      const cacheControl = { type: 'ephemeral' as const, ...(req.cacheHour && { ttl: '1h' as const }) };
       try {
         if (req.refusalFallback) {
-          // The Well-keeper (Sonnet 5.5): if a safety classifier declines, the API retries on its fallback model.
+          // If a safety classifier declines, the API retries on its fallback model.
           const res = await client.beta.messages.create(
             {
               model: req.model,
               max_tokens: req.maxTokens,
-              system: [{ type: 'text', text: req.system, cache_control: { type: 'ephemeral' } }],
+              system: [{ type: 'text', text: req.system, cache_control: cacheControl }],
               messages: [{ role: 'user', content: req.user }],
               output_config: { effort: req.effort, format: betaZodOutputFormat(req.schema) },
               betas: ['server-side-fallback-2026-07-01'],
@@ -33,7 +34,7 @@ export function anthropicTransport(apiKey: string): Transport {
             model: req.model,
             max_tokens: req.maxTokens,
             // The system prompt is trusted and stable: cache it (§19.4). Volatile text stays in the user turn.
-            system: [{ type: 'text', text: req.system, cache_control: { type: 'ephemeral' } }],
+            system: [{ type: 'text', text: req.system, cache_control: cacheControl }],
             messages: [{ role: 'user', content: req.user }],
             output_config: { effort: req.effort, format: zodOutputFormat(req.schema) },
           },

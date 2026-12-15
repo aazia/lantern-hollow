@@ -117,7 +117,9 @@ export class Llm {
       timeoutMs: SIM_CONFIG.ai.timeoutMs[req.job],
       effort: SIM_CONFIG.ai.effort[req.job],
       schema: req.schema,
-      ...(req.job === 'admin' && { refusalFallback: true }),
+      // The Well-keeper's long system prompt (the design docs) stays cached through pauses in a session.
+      ...(req.job === 'admin' && { cacheHour: true }),
+      ...(req.job === 'admin' && !model.startsWith('claude-haiku') && { refusalFallback: true }),
     });
     if (mode === 'record') await fixtures?.put(key, c);
     return c;

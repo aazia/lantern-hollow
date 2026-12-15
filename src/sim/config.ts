@@ -30,8 +30,8 @@ export const SIM_CONFIG = {
     chronicle: 'claude-haiku-5-5',
     reflection: 'claude-haiku-5-5',
     background: 'claude-haiku-5-5',
-    /** The Well-keeper: Azia's design conversations. Sonnet, half Opus's price (Azia, 2026-12-15). */
-    admin: 'claude-sonnet-5-5',
+    /** The Well-keeper: listens to Azia and relays her requests; cheap on purpose (Azia, 2026-12-15). */
+    admin: 'claude-haiku-5-5',
   } satisfies Record<JobKind, string>,
 
   /** USD per million tokens. Check against current Anthropic pricing when changing models. */
@@ -59,7 +59,7 @@ export const SIM_CONFIG = {
       chronicle: 4000,
       reflection: 3000,
       background: 3000,
-      admin: 16_000,
+      admin: 4000,
     } satisfies Record<JobKind, number>,
     /** Circuit breaker: this many failures inside the window opens it for coolDownMs. */
     breaker: { failures: 5, windowMs: 60_000, coolDownMs: 120_000 },
@@ -72,7 +72,7 @@ export const SIM_CONFIG = {
       chronicle: 'medium',
       reflection: 'low',
       background: 'low',
-      admin: 'medium',
+      admin: 'low',
     } satisfies Record<JobKind, 'low' | 'medium' | 'high'>,
   },
 
