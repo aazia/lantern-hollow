@@ -5,7 +5,7 @@ import { pathToFileURL } from 'node:url';
 import path from 'node:path';
 const q = process.argv[2] || '';
 const browser = await chromium.launch({ channel: 'chrome', args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] });
-const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 });
+const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: Number(process.env.DPR || 2) });
 await page.goto(pathToFileURL(path.resolve('index.html')).href + '?shot' + (q ? '&q=' + q : ''));
 await page.waitForFunction(() => window.__ready === 1, null, { timeout: 90000 });
 const r = await page.evaluate(() => {

@@ -28,6 +28,7 @@ button:focus-visible{outline:3px solid #9fe3ff;outline-offset:3px}
 #joy{position:fixed;width:116px;height:116px;border-radius:50%;border:2px solid rgba(180,220,255,.35);display:none;z-index:2;pointer-events:none;transform:translate(-50%,-50%)}
 #joy i{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px;border-radius:50%;background:rgba(255,190,120,.55)}
 #snd{position:fixed;right:14px;bottom:10px;z-index:2;background:rgba(10,20,40,.6);color:#cfe0ff;box-shadow:none;padding:10px 16px;font-size:14px;min-height:44px;border:1px solid rgba(150,190,255,.25)}
+#qual{position:fixed;right:150px;bottom:10px;z-index:2;background:rgba(10,20,40,.6);color:#cfe0ff;box-shadow:none;padding:10px 16px;font-size:14px;min-height:44px;border:1px solid rgba(150,190,255,.25)}
 #act{position:fixed;right:14px;bottom:66px;z-index:2;background:#6fd6ff;color:#04202e;box-shadow:0 0 30px rgba(110,210,255,.6)}
 #fade{position:fixed;inset:0;z-index:4;opacity:0;pointer-events:none;transition:opacity .55s;background:radial-gradient(circle at 50% 40%,#9ff0ff,#1a7aa8 45%,#03243a);display:grid;place-items:center;font:400 30px Marcellus,Georgia,serif;color:#eafcff}
 #fade.on{opacity:1}
@@ -38,7 +39,7 @@ button:focus-visible{outline:3px solid #9fe3ff;outline-offset:3px}
 <div id="intro"><div class="card"><h1>Lantern Hollow</h1><p>You are no taller than a blade of grass. Giant glowing mushrooms tower over a moonlit river. Goblins fish and cook by their little houses, fairy folk your size barter, dance and commune by the water, and pink river dolphins surface now and then. Wade into the river and dive to find the reef below.</p><button id="go" disabled>Growing the forest…</button><div class="keys" id="keys">WASD or arrows to walk · mouse to look · Shift to run · Space to jump · C to crouch · ↓ in the river to dive · M for sound</div></div></div>
 <div id="tag"><b></b><span></span></div>
 <div id="fade"><span id="fadeT"></span></div>
-<div id="hud"></div><div id="joy"><i></i></div><button id="act" hidden>Dive</button><button id="snd" hidden>Sound off</button>
+<div id="hud"></div><div id="joy"><i></i></div><button id="act" hidden>Dive</button><button id="snd" hidden>Sound off</button><button id="qual" hidden>Quality: High</button>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
 <script>setTimeout(()=>{if(!window.THREE)document.getElementById('go').textContent='The 3D engine could not load'},20000)</script>
 <script type="module">
@@ -47,7 +48,7 @@ window.THREE=THREE_;
 // colours in this file are converted by hand (C() = sRGB hex to linear); keep the engine from converting twice
 THREE_.ColorManagement.enabled=false;
 {
-const go=document.getElementById('go'),intro=document.getElementById('intro'),hud=document.getElementById('hud'),tagEl=document.getElementById('tag'),snd=document.getElementById('snd'),joy=document.getElementById('joy'),knob=joy.firstElementChild,act=document.getElementById('act'),fade=document.getElementById('fade'),fadeT=document.getElementById('fadeT');
+const go=document.getElementById('go'),intro=document.getElementById('intro'),hud=document.getElementById('hud'),tagEl=document.getElementById('tag'),snd=document.getElementById('snd'),qual=document.getElementById('qual'),joy=document.getElementById('joy'),knob=joy.firstElementChild,act=document.getElementById('act'),fade=document.getElementById('fade'),fadeT=document.getElementById('fadeT');
 const touch=matchMedia('(pointer:coarse)').matches;
 if(touch)document.getElementById('keys').textContent='Left thumb to walk · right thumb to look · tap Dive in the river';
 setTimeout(build,40);
@@ -89,10 +90,15 @@ const edgeD=(z,s)=>{for(let d=0;d<5;d+=.15){const[x]=side(s,z,d);if(H(x,z)>WY+.1
 const renderer=new T.WebGLRenderer({antialias:false,powerPreference:'high-performance',preserveDrawingBuffer:location.search.includes('shot')});
 renderer.outputColorSpace=T.LinearSRGBColorSpace;const LI=Math.PI;// light units changed in three r155+: legacy intensities x PI
 const canvas=renderer.domElement;document.body.prepend(canvas);
-const PR=Math.min(devicePixelRatio||1,1.5);
+// Quality setting: high = full look; low = 1x resolution, no MSAA, cheaper reflections, no god rays, half the grass.
+// Chosen from ?q=, then the saved choice, then a guess from the device.
+let Q=new URLSearchParams(location.search).get('q');
+try{Q=Q||localStorage.getItem('lh_quality')}catch(e){}
+if(Q!=='high'&&Q!=='low')Q=matchMedia('(pointer:coarse)').matches||(navigator.hardwareConcurrency||8)<=4?'low':'high';
+let PR=Q==="high"?Math.min(devicePixelRatio||1,1.5):1;
 const gl2=renderer.capabilities.isWebGL2;
 const ro={type:gl2?T.HalfFloatType:T.UnsignedByteType,format:T.RGBAFormat,minFilter:T.LinearFilter,magFilter:T.LinearFilter};
-const rtMain=new T.WebGLRenderTarget(4,4,{...ro,samples:4});rtMain.depthTexture=new T.DepthTexture(4,4);
+const rtMain=new T.WebGLRenderTarget(4,4,{...ro,samples:Q==='high'?4:0});rtMain.depthTexture=new T.DepthTexture(4,4);
 const rtRay=new T.WebGLRenderTarget(4,4,ro);
 const rtRefl=new T.WebGLRenderTarget(4,4,ro);
 const blurs=[0,1,2].map(()=>[new T.WebGLRenderTarget(4,4,ro),new T.WebGLRenderTarget(4,4,ro)]);
@@ -145,7 +151,8 @@ function taperTube(cv,ts,rs,r1,r2){const g=new T.TubeGeometry(cv,ts,1,rs,false),
  g.computeVertexNormals();return g}
 function limb(a,b,r1,r2,seg=6,hs=3){const d=new T.Vector3().subVectors(b,a),L=d.length();const g=new T.CylinderGeometry(r2,r1,L,seg,hs,true);g.translate(0,L/2,0);g.applyMatrix4(new T.Matrix4().makeRotationFromQuaternion(new T.Quaternion().setFromUnitVectors(V(0,1,0),d.normalize())));g.translate(a.x,a.y,a.z);return g}
 const dummy=new T.Object3D();
-function inst(geo,mat,items,layer,sc=scene){const m=new T.InstancedMesh(geo,mat,items.length);items.forEach((it,i)=>{dummy.position.set(it.x,it.y,it.z);if(it.q)dummy.quaternion.copy(it.q);else dummy.rotation.set(it.rx||0,it.ry||0,it.rz||0);dummy.scale.set(it.sx,it.sy??it.sx,it.sz??it.sx);dummy.updateMatrix();m.setMatrixAt(i,dummy.matrix);if(it.c)m.setColorAt(i,it.c)});m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true;if(layer)m.layers.set(layer);m.frustumCulled=false;sc.add(m);return m}
+const thinable=[];
+function inst(geo,mat,items,layer,sc=scene){const m=new T.InstancedMesh(geo,mat,items.length);items.forEach((it,i)=>{dummy.position.set(it.x,it.y,it.z);if(it.q)dummy.quaternion.copy(it.q);else dummy.rotation.set(it.rx||0,it.ry||0,it.rz||0);dummy.scale.set(it.sx,it.sy??it.sx,it.sz??it.sx);dummy.updateMatrix();m.setMatrixAt(i,dummy.matrix);if(it.c)m.setColorAt(i,it.c)});m.userData.n=items.length;m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true;if(layer){m.layers.set(layer);if(layer===1)thinable.push(m)}m.frustumCulled=false;sc.add(m);return m}
 function sway(mat,key,amp,down){mat.customProgramCacheKey=()=>key;mat.onBeforeCompile=s=>{s.uniforms.uT=uT;s.vertexShader='uniform float uT;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
  vec3 ip=vec3(instanceMatrix[3][0],instanceMatrix[3][1],instanceMatrix[3][2]);float hh=${down?'-position.y':'max(position.y,0.)'};
  transformed.x+=sin(uT*1.1+ip.x*.6+ip.z*.4)*hh*hh*${amp};transformed.z+=cos(uT*.8+ip.z*.5+ip.x*.3)*hh*hh*${amp};`)};return mat}
@@ -682,7 +689,7 @@ function pass(m,rt){fsq.material=m;renderer.setRenderTarget(rt);renderer.render(
 
 let W=1,Hh=1;
 function resize(){const w=innerWidth,h=innerHeight;renderer.setPixelRatio(PR);renderer.setSize(w,h,false);W=Math.max(1,Math.floor(w*PR));Hh=Math.max(1,Math.floor(h*PR));
- rtMain.setSize(W,Hh);rtRay.setSize(Math.max(1,W>>2),Math.max(1,Hh>>2));rtRefl.setSize(W>>1,Hh>>1);blurs.forEach((p,i)=>p.forEach(r=>r.setSize(Math.max(1,W>>(i+1)),Math.max(1,Hh>>(i+1)))));
+ rtMain.setSize(W,Hh);rtRay.setSize(Math.max(1,W>>2),Math.max(1,Hh>>2));rtRefl.setSize(W>>(Q==='high'?1:2),Hh>>(Q==='high'?1:2));blurs.forEach((p,i)=>p.forEach(r=>r.setSize(Math.max(1,W>>(i+1)),Math.max(1,Hh>>(i+1)))));
  camera.aspect=w/h;camera.updateProjectionMatrix();uS.value=Hh/(2*Math.tan(camera.fov*Math.PI/360))}
 addEventListener('resize',resize);resize();
 
@@ -743,6 +750,10 @@ function blip(){const t=actx.currentTime,o=actx.createOscillator(),g=actx.create
 function setAudioUW(on){if(!actx)return;filt.frequency.setTargetAtTime(on?600:18000,actx.currentTime,.25)}
 function toggleSound(){if(!actx)initAudio();if(!actx)return;soundOn=!soundOn;if(soundOn&&actx.resume)actx.resume();master.gain.setTargetAtTime(soundOn?.6:0,actx.currentTime,.4);uwOut.gain.setTargetAtTime(soundOn?.6:0,actx.currentTime,.4);snd.textContent=soundOn?'Sound off':'Sound on'}
 snd.onclick=()=>toggleSound();
+function setQuality(q,save=true){Q=q;if(save)try{localStorage.setItem('lh_quality',q)}catch(e){}
+ PR=Q==="high"?Math.min(devicePixelRatio||1,1.5):1;rtMain.samples=Q==='high'?4:0;rtMain.dispose();
+ thinable.forEach(m=>{m.count=Q==='high'?m.userData.n:Math.ceil(m.userData.n/2)});resize();qual.textContent='Quality: '+(Q==='high'?'High':'Low')}
+qual.onclick=()=>setQuality(Q==='high'?'low':'high');
 
 // diving
 function dive(){if(fading||mode!=='land')return;fading=true;splash(P.x,P.z,40,1);fadeT.textContent='The water world';fade.classList.add('on');if(soundOn&&actx)noise(.8,500,.6,.3,0,master);setAct();
@@ -751,7 +762,7 @@ function surface(){if(fading||mode!=='uw')return;fading=true;fadeT.textContent='
  setTimeout(()=>{mode='land';P.vy=2.5;P.ground=false;pitch=.05;diveCool=1.2;setAudioUW(false);setHud();tagT=0;fade.classList.remove('on');fading=false;splash(P.x,P.z,30,.8);setAct()},650)}
 
 // start
-function start(){if(started)return;started=true;intro.classList.add('off');snd.hidden=false;setHud();tryLock();toggleSound()}
+function start(){if(started)return;started=true;intro.classList.add('off');snd.hidden=false;qual.hidden=false;setHud();tryLock();toggleSound()}
 go.onclick=start;go.disabled=false;go.textContent='Step into the hollow';
 
 // ===== creature updates =====
@@ -1028,16 +1039,17 @@ function step(dt){uT.value+=dt;const t=uT.value;frame++;
  const cp=camera.position;fw.set(0,0,-1).applyQuaternion(camera.quaternion);up.set(0,1,0).applyQuaternion(camera.quaternion);
  vc.position.set(cp.x,2*WY-cp.y,cp.z);vc.up.set(up.x,-up.y,up.z);vc.lookAt(cp.x+fw.x,2*WY-(cp.y+fw.y),cp.z+fw.z);vc.updateMatrixWorld();vc.projectionMatrix.copy(camera.projectionMatrix);
  texM.copy(bias).multiply(vc.projectionMatrix).multiply(vc.matrixWorldInverse);
- water.visible=false;sky.position.copy(vc.position);renderer.clippingPlanes=[clip];uS.value*=.5;renderer.setRenderTarget(rtRefl);renderer.render(scene,vc);uS.value*=2;renderer.clippingPlanes=[];water.visible=true;
+ if(frame%(Q==='high'?2:3)===0||frame<3){water.visible=false;sky.position.copy(vc.position);renderer.clippingPlanes=[clip];uS.value*=.5;renderer.setRenderTarget(rtRefl);renderer.render(scene,vc);uS.value*=2;renderer.clippingPlanes=[];water.visible=true}
  sky.position.copy(cp);renderer.setRenderTarget(rtMain);renderer.render(scene,camera);compM.uniforms.uUW.value=0}
  brightM.uniforms.t.value=rtMain.texture;pass(brightM,blurs[0][0]);
  blurs.forEach((p,i)=>{const src=i?blurs[i-1][0]:blurs[0][0];blurM.uniforms.t.value=src.texture;blurM.uniforms.dir.value.set(1/p[1].width,0);pass(blurM,p[1]);blurM.uniforms.t.value=p[1].texture;blurM.uniforms.dir.value.set(0,1/p[0].height);pass(blurM,p[0])});
  {const mp=tmpV.copy(camera.position).addScaledVector(MOONDIR,500).project(camera);const front=mp.z<1&&mode!=='uw';
-  rayM.uniforms.uM.value.set(mp.x*.5+.5,mp.y*.5+.5);rayM.uniforms.uOn.value=front?clamp(1.6-Math.hypot(mp.x,mp.y)*.6,0,1):0;pass(rayM,rtRay)}
+  rayM.uniforms.uM.value.set(mp.x*.5+.5,mp.y*.5+.5);rayM.uniforms.uOn.value=front&&Q==='high'?clamp(1.6-Math.hypot(mp.x,mp.y)*.6,0,1):0;pass(rayM,rtRay)}
  pass(compM,null)}
 function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;step(dt)}
+setQuality(Q,false);
 // test hooks: ?shot freezes the clock so frames can be stepped one at a time
-if(location.search.includes('shot')){started=true;intro.classList.add('off');window.__h={step,P,U,set:(x,z,yw,pt)=>{P.x=x;P.z=z;P.y=H(x,z);yaw=yw;pitch=pt},dive:()=>{if(!UW)UW=buildUW();mode='uw';U.x=0;U.y=9;U.z=62;yaw=0;pitch=-.12},uwSet:(x,y,z,yw,pt)=>{U.x=x;U.y=y;U.z=z;yaw=yw;pitch=pt},pts:{DANCE,COMM,STALLS,PLAZA,SX},rx,rw,H,botoShow:()=>{botos[0].t=0},mode:()=>mode,scene,camera};window.__ready=1}
+if(location.search.includes('shot')){started=true;intro.classList.add('off');window.__h={step,P,U,set:(x,z,yw,pt)=>{P.x=x;P.z=z;P.y=H(x,z);yaw=yw;pitch=pt},dive:()=>{if(!UW)UW=buildUW();mode='uw';U.x=0;U.y=9;U.z=62;yaw=0;pitch=-.12},uwSet:(x,y,z,yw,pt)=>{U.x=x;U.y=y;U.z=z;yaw=yw;pitch=pt},pts:{DANCE,COMM,STALLS,PLAZA,SX},rx,rw,H,botoShow:()=>{botos[0].t=0},mode:()=>mode,scene,camera,renderer,rtMain,rtRefl,vc,pool,pass,M:{brightM,blurM,rayM,compM},rt:{blurs,rtRay},Q:()=>Q,setQuality,thinable};window.__ready=1}
 else requestAnimationFrame(loop);
 setHud();
 }
