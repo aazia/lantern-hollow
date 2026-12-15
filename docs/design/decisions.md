@@ -335,3 +335,8 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   script-verified public-domain quotes with full source and locator) plus
   <id>.paraphrase.jsonl (copyrighted writers: ideas only, never quoted); Hank's (Thoreau,
   Walden) is the format sample. Supersedes src/content/quotes/ in npcs.md §5.2.
+- 2026-12-15 [characters]: Hank's rabbit is a real white rabbit. After Hank dies it wanders
+  the hollow; where it poops a rare or new plant very rarely appears (code roll, capped,
+  via the rare-plant table and the ecosystem variant rules); talking to it shows a random
+  line from Hank's ticked found lines (no AI). Hank's fireflies settling on him when still:
+  yes.

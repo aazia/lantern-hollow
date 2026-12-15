@@ -13,7 +13,7 @@ room of hay. It lives in a hay pile in his tent at first, then in the hay room o
 (Homes over time). It has no name anyone has heard; Hank calls it "the rabbit".
 **Size:** body length **0.3** next to a settler (1.0); sits about 0.2 tall. Below the hopper
 plan's random range (0.5–1.1), so the preset sets its own size (the schema allows 0.05–5).
-**Reads as:** a round, soft, long-eared rabbit, very calm, usually in hay or at Hank's feet.
+**Reads as:** a round, soft, white, long-eared rabbit, very calm, usually in hay or at Hank's feet.
 
 ---
 
@@ -41,16 +41,15 @@ plan's random range (0.5–1.1), so the preset sets its own size (the schema all
 | `nose.button` | `nose` | twitches (clip) |
 
 ## 2. Colour palette
-**[Azia]** The rabbit is part of a tribute; you may want a particular colour. Default below:
-a soft grey-brown, plain and gentle.
+**White** (decided by Azia, 2026-12-15).
 
 | Key | Default |
 |---|---|
-| `back` | `#9a8a7a` |
-| `belly` | `#efe4d4` |
-| `pattern` | `#7a6a5a` |
+| `back` | `#f4f0ea` |
+| `belly` | `#fbf8f4` |
+| `pattern` | `#e0d8cc` |
 | `accent` | `#e8a8a0` (inner ears, nose) |
-| `coat` | `#b0a090` |
+| `coat` | `#ffffff` |
 | `glow` | `#ffd8b0` (very faint, inside the ears) |
 | `eye` | `#2a2020` |
 
@@ -73,8 +72,24 @@ Hopper clips: `idle`, `hop`, `puff`. **New clips:**
 - Its hay room is Hank's "signature room" in Homes over time.
 
 ## 5. Change over time
-- Ages gently over Hank's life (greyer muzzle, more `flop`, fewer `binky`). What happens to
-  it when Hank dies as an elder is **[Azia]**.
+- Ages gently over Hank's life (more `flop`, fewer `binky`).
+
+## 5a. After Hank dies (decided by Azia, 2026-12-15)
+- **It wanders the hollow.** No longer kept to Hank's camp: it hops around the whole town on
+  a slow scripted route, and anyone may come across it.
+- **It poops on things, and sometimes something grows.** Where it leaves droppings, there is a
+  **very rare** chance (a code roll, in config, capped per real week) that a rare plant from
+  the existing rare-plant table appears, or, rarer still, a **new plant variant** through the
+  ecosystem's capped variant rules (survival.md §16.4). The AI decides nothing here.
+- **Talk to it and it gives you one of Hank's lines.** Space near the rabbit shows one line,
+  picked at random, from Hank's **ticked** found lines (`voices/hank.found-lines.md`), the
+  deep or beautiful ones. **No AI** (like the tent frog): instant, free, can't be
+  prompt-injected, and it can only ever say lines Azia approved. The friend's own chats never
+  enter the repo or the game; Azia distils lines from them into the found-lines file and ticks
+  them.
+- New clips: `wander` (the town route), `poop` (discreet: a pause and a hop away), `listen`
+  (sits up, ears forward, when a player talks to it), and the line shown in a small speech
+  bubble with no voice.
 
 ## 6. Preset sketch (creature genome format)
 ```json
@@ -85,8 +100,8 @@ Hopper clips: `idle`, `hop`, `puff`. **New clips:**
   "size": 0.3,
   "companion": true,
   "morphs": { "round": 0.5, "long": 0.1, "legs": 0.2, "head": 0.3, "snout": -0.2, "tail": -0.6 },
-  "palette": { "back": "#9a8a7a", "belly": "#efe4d4", "pattern": "#7a6a5a", "accent": "#e8a8a0",
-               "coat": "#b0a090", "glow": "#ffd8b0", "eye": "#2a2020" },
+  "palette": { "back": "#f4f0ea", "belly": "#fbf8f4", "pattern": "#e0d8cc", "accent": "#e8a8a0",
+               "coat": "#ffffff", "glow": "#ffd8b0", "eye": "#2a2020" },
   "pattern": { "type": "none", "scale": 3, "contrast": 0.3 },
   "parts": [
     { "type": "eye.round", "socket": "eyeA", "scale": 1.0 },
@@ -98,7 +113,7 @@ Hopper clips: `idle`, `hop`, `puff`. **New clips:**
   "layers": [],
   "glow": { "strength": 0.15 },
   "anim": { "speed": 0.9, "default": "idle",
-            "special": ["nose_twitch", "nibble", "groom", "flop", "binky", "sit_with_hank", "sleep"] }
+            "special": ["nose_twitch", "nibble", "groom", "flop", "binky", "sit_with_hank", "sleep", "wander", "poop", "listen"] }
 }
 ```
 
@@ -106,10 +121,11 @@ Hopper clips: `idle`, `hop`, `puff`. **New clips:**
 Turnaround; the rabbit next to Hank (1.3) and a settler (1.0); `flop` and `binky`; in the
 hay. **Don'ts:** never shown hurt or as food; not a puffhopper (no fronds, no glow cap).
 
-## 8. Open questions [Azia]
-- **A real rabbit, or a hollow creature Hank calls "the rabbit"?** The hollow is not Earth,
-  and Earth animals are being replaced by original ones (decisions log). As written it's a
-  rabbit with a faint hollow glow in its ears. The alternative: a small original hopper that
-  only Hank calls a rabbit.
-- Its colour (§2).
-- What happens to it when Hank dies as an elder (§5).
+## 8. Decisions (Azia, 2026-12-15)
+- A **real rabbit** (an Earth animal on purpose; the faint glow in its ears stays).
+- **White.**
+- After Hank dies: it wanders, its droppings very rarely grow a rare or new plant, and talking
+  to it gives a random approved line of Hank's (§5a).
+
+## 9. Open question [Azia]
+- Can players talk to it (and get Hank's lines) while Hank is still alive, or only after?

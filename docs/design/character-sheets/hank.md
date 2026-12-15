@@ -209,6 +209,6 @@ goblins (0.8–0.85) and Bagel (1.7); a night shot at the spring with the glowmo
 no gore in hunting clips; no crude-goblin look (no warts, no snaggle teeth); no feathered
 Robin Hood hat.
 
-## 10. Open questions [Azia]
-- The fireflies settling on him when he's still (§8, tribute): yes or no?
-- Scar through one eyebrow: yes or no?
+## 10. Decisions and open questions
+- **Decided (Azia, 2026-12-15):** the fireflies settle on him when he's still (§8).
+- **[Azia]** Scar through one eyebrow: yes or no?

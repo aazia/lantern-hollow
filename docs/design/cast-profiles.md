@@ -201,7 +201,10 @@ it hurts.
   supplies meat and hides; knows the edges of the map.
 - Home: **starts in a tent** at the forest edge; he builds first (see Homes over time): a simple hut at the forest edge, built by hand: a hearth, drying racks, a shelf
   with one battered *Walden* and a few other books, a hammock outside, and a whole
-  small room full of hay for **his rabbit**, which he would never hunt and won't discuss.
+  small room full of hay for **his rabbit** (a real white rabbit), which he would never hunt and
+  won't discuss. After Hank dies, the rabbit wanders the hollow; its droppings very rarely grow
+  a rare or new plant, and talking to it gives one of his approved lines (no AI;
+  character-sheets/hanks-rabbit.md §5a).
   (He hunts; he also believes every living creature has equal dignity. He knows that's a
   contradiction. He lives inside it carefully.)
 - Founder lifespan: ~2 years (elder).

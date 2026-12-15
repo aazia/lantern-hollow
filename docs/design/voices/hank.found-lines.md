@@ -2,7 +2,9 @@
 
 **Not loaded into the game.** Lines the friend Hank honours said (as Azia wrote them down) and
 words from Azia's own tribute. Azia ticks `[x]` what Hank may say. No names, no mention of
-the real person or his death.
+the real person or his death. **Ticked lines are also what his rabbit says** when a player
+talks to it after Hank dies (character-sheets/hanks-rabbit.md §5a): Azia may add more deep or
+beautiful lines here, distilled from her own records, and tick them.
 
 ## His words
 - [ ] "All religions are just people missing people."
