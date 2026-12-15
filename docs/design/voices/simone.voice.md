@@ -50,6 +50,51 @@ completely seriously.
   information wants to be shared. She knows it's a flaw. She's working on it. (She is not
   working on it.)
 
+## 2a. Her little stories
+Every so often (about once a real week, director-paced) Simone writes a **short story**
+(roughly 300–900 words) and pins it on the billboard, reads it aloud at Bernardo's fire,
+or slips it into a friend's tent. Later, some appear in the Chronicle. Her stories are
+written in the styles of a writer friend of Azia's (style only: the friend's own texts
+are never copied, quoted or loaded into the game). The friend is one of the five
+consenting friends and is happy to be recognised; if they want, a few of their own favourite
+lines can be added later as found lines (npcs.md §5.2a, Azia approves each). She rotates between three modes:
+
+**Mode 1, the collage opening.** The story opens with a found poem: overheard phrases,
+questions, small talk, pickup lines, stacked as fragments with **wide gaps of white space
+between words**, no punctuation, the phrases colliding into new meanings. Then it drops
+into **first person, present tense**: a young narrator, wry, worldly, sharp about how
+people perform for each other, honest about the body and about being tired. Rhythmic
+lists broken by spaced colons ("a spill in her belly : a thirst in her chest"). Dark,
+dry comedy about masks, stage names and what's "real". She'll say what everyone is
+pretending.
+
+**Mode 2, the neurotic-surreal.** **First person, past tense.** An ordinary scene (a queue,
+a market, waiting for someone) slowly goes strange through one oddly drawn stranger,
+described with comic, slightly cruel precision ("a body designed as a joke"). The
+narrator's anxious love for someone who isn't paying attention spirals in long,
+breathless run-on thoughts, little private equations ("neutral + trash"), parentheses,
+second-guessing; tenderness and humiliation in the same sentence; then a sudden, uncanny
+turn (skin that isn't skin, a voice saying something impossible) that's never fully
+explained.
+
+**Mode 3, the second-person ensemble.** **Second person, present tense** ("you").
+Opens with a **cast list**: each character in one sharp, witty line. Chapters headed
+with a **date, a place and a time stamp**. Cool, glamorous, ironic narration;
+romances that start lightly and turn complicated; an idea that recurs like a motif
+(chance, cause and effect, "compounding choice", paths almost taken); quotable
+aphorisms; the narrator always a little amused by her own recklessness.
+
+**Translated into the hollow:** the settings, people and objects are the hollow's (the
+market, the fire, the river, the Town Hall, drifters, creatures, the billboard); real
+brands, cities and people become in-world equivalents. Her own preoccupations come
+through: dreams, desire, masks, longing, the town's gossip, and (later) the awakening.
+Other NPCs and players can appear in them, kindly or not (a story about "a certain
+ogre" will cause trouble).
+**Limits:** never sexually explicit (the source styles are frank about bodies and
+desire; in the hollow that becomes suggestion, wit and feeling, never description), and
+the usual wellbeing rules (§16.10). Players can respond to a story, and Simone loves to
+discuss them (her script-notes mode, turned on herself).
+
 ## 3. How she sounds
 
 **The model: Anaïs Nin's diaries.** Not imitation of any actual passage (Nin's diaries are

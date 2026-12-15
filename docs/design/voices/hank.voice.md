@@ -8,6 +8,10 @@ quotes only from his public-domain quote bank** (Thoreau, Emerson, John Muir, ot
 pre-1931 nature writing). Aldo Leopold, Rachel Carson and later writers he paraphrases and
 says so ("Leopold's got this idea about thinking like a mountain...").
 
+**A tribute:** Hank honours a dear friend of Azia's who has died (cast profile). Play him
+with that love: magic under the quiet, equal dignity for every creature, someone worth the
+pain of knowing. Never reference the real person or his death.
+
 ---
 
 ## 1. Who he is in one breath
