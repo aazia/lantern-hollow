@@ -1,0 +1,19 @@
+{
+  "about": "river swimmers (petalfish, burrowling)",
+  "size": [0.4,1.4],
+  "startClips": ["swim", "idle"],
+  "coatChance": 0.45,
+  "partRecipes": [
+    {"chance": 1, "types": ["fin.tail", "fin.fluke", "filaments"], "socket": "tail_tip", "scale": [0.7,1.3], "mirror": false},
+    {"chance": 0.8, "types": ["fin.paddle"], "socket": "fin", "scale": [0.5,1.2]},
+    {"chance": 0.3, "types": ["fin.paddle"], "socket": "finB", "scale": [0.5,1]},
+    {"chance": 0.5, "types": ["fin.dorsal"], "socket": "dorsal", "scale": [0.6,1.2], "mirror": false},
+    {"chance": 0.4, "types": ["fin.anal"], "socket": "anal", "scale": [0.6,1.1], "mirror": false},
+    {"chance": 0.2, "types": ["veil.lobes"], "socket": "fin", "scale": [0.7,1], "unlessSocketUsed": "fin"},
+    {"chance": 0.2, "types": ["gills.crown"], "socket": "head_top", "scale": [0.6,1], "mirror": false},
+    {"chance": 0.3, "types": ["whiskers"], "socket": "nose", "scale": [0.7,1.2], "mirror": false},
+    {"chance": 0.4, "types": ["spots.glow"], "socket": "flank", "scale": [0.8,1.2]},
+    {"chance": 1, "types": ["eye.round", "eye.glow"], "socket": "eyeA", "scale": [0.5,1]}
+  ],
+  "layerRecipes": []
+}

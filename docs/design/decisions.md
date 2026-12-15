@@ -314,3 +314,14 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
 - 2026-12-15 [backend]: build-run branches (npc-bug/*, azia-change/*) are kept off protected paths by a CI job (build-run-guard) using one list, .github/protected-paths.json, plus CODEOWNERS for Azia; GitHub Free cannot protect branches on a private repo (PATCH-RUN.md).
 - 2026-12-15 [backend]: cost tracker knows Haiku 5.5's long-prompt tier (5x every price over 100k input tokens incl. cache) and estimates ~3 chars/token; the design-docs bundle for the Well-keeper stays all docs under an ~80k-token cap enforced by a test, never voices/ or character-sheets/ (Azia chose; switch to relevant sections when the test fails).
 - 2026-12-15 [backend]: docs/design/cast-profiles.md is kept out of the Well-keeper's docs bundle, like voices/ and character-sheets/ (character content and personal material never go into prompts; PM + Azia). Section retrieval to be planned with Azia after PR #1.
+- 2026-12-15 [visuals]: one asset framework (assets §18.5): every kit is a body plan built by
+  `tools/blender/lh/plan.py`; kits describe themselves (`src/creatures/plans.gen.js`); one
+  runtime assembler (`src/assembly/`) for creatures and, next, characters; rules as data
+  (`content/rules/`); one build command (`assets/manifest.json`, `npm run assets`). The
+  six one-off creature pilots and the old Blender libraries are retired (in git history).
+- 2026-12-15 [visuals]: ecosystem variants grow bolder with time and the awakening: six variant tiers
+  open by town awakening and town age (survival.md §16.4, `content/rules/ecosystem.json`);
+  hard limits unchanged; wiring the tiers into the sim is requested from backend. Random
+  never-seen species approved.
+- 2026-12-15 [visuals]: variant tiers open on town awakening alone (no time gate), per Azia;
+  awakening weights NPCs 1, players 0.35 confirmed; thresholds stay tunable defaults.

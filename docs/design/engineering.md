@@ -161,6 +161,11 @@ outside.
 - Lazy-load areas; show a gentle loading state ("the forest is growing...").
 - CREDITS.md is generated/checked from asset metadata (source, licence, author), so nothing
   ships without a licence record.
+- **Today:** `assets/manifest.json` is the asset registry and `tools/assets/build.mjs` the
+  one build command (`sh tools/build-assets.sh` / `npm run assets`; incremental by input hash, parallel, budgets checked, downloads'
+  licences checked against `assets/src/sketchfab/SOURCES.json` and CREDITS.md). Kits
+  describe themselves: `tools/assets/kits.mjs` derives `src/creatures/plans.gen.js` from
+  the built kits, and a unit test fails if it is stale (assets §18.5).
 
 ## 19.12 Documentation as code
 - The design docs in `docs/` are the spec. Any change that alters behaviour updates the

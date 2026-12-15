@@ -1,0 +1,14 @@
+{
+  "about": "moths and lamp-bearers (lunamoth, lampwing, veilwing)",
+  "size": [0.35,0.8],
+  "startClips": ["rest", "fly"],
+  "coatChance": 1,
+  "partRecipes": [
+    {"chance": 1, "types": ["wings.luna", "wings.round"], "socket": "fore", "scale": [0.8,1.25]},
+    {"chance": 0.9, "types": ["feeler.feather", "feeler.whip"], "socket": "ant", "scale": [0.6,1.1]},
+    {"chance": 1, "types": ["eye.round", "eye.glow"], "socket": "eyeA", "scale": [0.3,0.6]},
+    {"chance": 0.8, "types": ["legs.tucked"], "socket": "under", "scale": [0.9,1.2], "mirror": false},
+    {"chance": 0.3, "types": ["lure.lamp"], "socket": "lure", "scale": [0.9,1.1], "mirror": false}
+  ],
+  "layerRecipes": []
+}
