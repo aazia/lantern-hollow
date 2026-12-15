@@ -25,10 +25,22 @@ const bg = WATER ? '#06344c' : '#0b1c26'; scene.background = new THREE.Color(bg)
 scene.add(new THREE.HemisphereLight(WATER ? '#8fe0ff' : '#a9b8f0', WATER ? '#2a1a40' : '#1a1430', 1.4));
 const key = new THREE.DirectionalLight(WATER ? '#c8f0ff' : '#c8dcff', 1.5); key.position.set(-3, 6, 4); scene.add(key);
 const warm = new THREE.PointLight('#ff9a6a', 4, 6, 1.5); warm.position.set(1.6, .8, 1.2); scene.add(warm);
-const FILE = q.get('file');
-const g = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(FILE || q.get('src') || '../../assets/src/models/creatures.glb');
+const FILE = q.get('file'), SPECIES = q.get('species'), GENOME = q.get('genome');
+const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+const g = SPECIES || GENOME ? null : await loader.loadAsync(FILE || q.get('src') || '../../assets/src/models/creatures.glb');
 const root = new THREE.Group(); scene.add(root);
-if (FILE) {
+if (SPECIES || GENOME) {
+  // generator: a genome (content/creatures/<id>.json, or inline base64 JSON) assembled from its body-plan kit
+  const { buildCreature } = await import('../../src/creatures/assemble.js');
+  const genome = GENOME ? JSON.parse(atob(GENOME)) : await (await fetch(`../../content/creatures/${SPECIES}.json`)).json();
+  const c = await buildCreature(genome, loader, { base: '../../assets/src/models/creatures/' });
+  root.add(c.object);
+  const a = c.play(q.get('anim') || c.genome.anim.default); c.mixer.update(0);
+  window.__poseAtT = () => { if (a) c.mixer.update(a.getClip().duration / a.timeScale * +(q.get('t') || 0)); root.updateMatrixWorld(true) };
+  window.__creature = c;
+  root.updateMatrixWorld(true);
+}
+else if (FILE) {
   // textured, skinned model: keep the scene graph (bones), restyle materials with the painted look
   const HIDE = (q.get('hide') || '').split(',').filter(Boolean);
   g.scene.traverse(o => { if (!o.isMesh) return; if (HIDE.some(h => (o.material.name || '').startsWith(h))) { o.visible = false; return } const m = o.material, glow = /_glow/.test(o.name) || /_glow/.test(o.parent?.name || '');
@@ -43,7 +55,7 @@ if (FILE) {
     window.__poseAtT = () => { mixer.update(clip.duration * +(q.get('t') || 0)); g.scene.updateMatrixWorld(true) } }
   g.scene.updateMatrixWorld(true);
 }
-else g.scene.traverse(o => { if (!o.isMesh || (o.name !== name && o.name !== name + '_glow')) return;
+else g?.scene.traverse(o => { if (!o.isMesh || (o.name !== name && o.name !== name + '_glow')) return;
   const m = o.clone(); m.material = o.name.endsWith('_glow') ? new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }) :
     painted(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), { top: .35, selfLit: .4, rim: .45, rimColor: WATER ? '#7fe8ff' : '#a8c8ff', shade: '#2a2350' });
   if (o.name.endsWith('_glow')) m.material.color.setScalar(1.6); else if (q.get('tint')) m.material.color.set('#' + q.get('tint'));

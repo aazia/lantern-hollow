@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json',
   '.glb': 'model/gltf-binary', '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.ico': 'image/x-icon' };
-const PUBLIC = ['index.html', 'assets/', 'src/', 'tools/sheet/']; // never serve docs, .env, node_modules, etc.
+const PUBLIC = ['index.html', 'assets/', 'src/', 'tools/sheet/', 'content/creatures/']; // never serve docs, .env, node_modules, etc.
 
 export function serve(port = 0) {
   const srv = http.createServer((req, res) => {

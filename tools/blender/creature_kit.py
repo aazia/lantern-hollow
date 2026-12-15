@@ -191,6 +191,7 @@ def bake_vertex_ao(objs, distance=.25, samples=32):
         o.select_set(True)
     bpy.context.view_layer.objects.active = objs[0]
     sc.render.bake.target = 'VERTEX_COLORS'
+    sc.render.bake.use_selected_to_active = False  # an earlier map bake may have left this on
     bpy.ops.object.bake(type='AO')
     shade = hexc('#3a2a5a')
     for o in objs:
@@ -528,14 +529,15 @@ def wing_plane(name, box, sx, tex_path, zfn, nx=14):
 
 
 # ---------- 7. export ----------
-def export(path, objs):
+def export(path, objs, extras=False):
     bpy.ops.object.select_all(action='DESELECT')
     for o in objs:
         o.select_set(True)
     os.makedirs(os.path.dirname(path), exist_ok=True)
     bpy.ops.export_scene.gltf(filepath=path, export_format='GLB', use_selection=True, export_vertex_color='ACTIVE',
                               export_apply=False, export_animations=True, export_animation_mode='NLA_TRACKS',
-                              export_image_format='WEBP', export_skins=True)
+                              export_image_format='WEBP', export_skins=True,
+                              export_extras=extras, export_attributes=extras, export_morph=True)
     meshes = [o for o in objs if o.type == 'MESH']
     tris = sum(sum(len(p.vertices) - 2 for p in o.data.polygons) for o in meshes)
     print('EXPORTED', path, 'tris', tris, 'size', os.path.getsize(path))
