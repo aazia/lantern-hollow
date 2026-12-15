@@ -2,7 +2,7 @@
 
 Draft by Claude from Azia's design and the **style** of a screenplay by a friend of hers
 (who has said yes, very much, and will be playing; never named in the repo). **Azia edits; the simulation never does**
-(living-npcs.md §14.8a). Claude Code converts this to `src/content/cast/augie.voice.json`.
+(living-npcs.md §14.8a). Claude Code converts this to `content/cast/augie.voice.json`.
 
 **Content rule:** Augie borrows the friend's *style* (deadpan, escalating, cinematic, tender about
 outsiders), **not** his screenplay's content. No guns, no violence against the vulnerable, no

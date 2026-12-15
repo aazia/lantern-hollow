@@ -3,7 +3,7 @@
 The facts and numbers behind each NPC (npcs.md §5.1: "each core NPC needs..."). The voice
 bibles (docs/design/voices/) say **how** they talk; these profiles say **who they are, what
 they do, what they want, and the numbers the game uses**. Claude Code turns each profile
-into `src/content/cast/<id>.json` (validated by schema). Draft by Claude; **Azia edits**.
+into `content/cast/<id>.json` (validated by schema). Draft by Claude; **Azia edits**.
 Lines marked **[Azia]** are choices only she should make; the drafts are suggestions.
 
 Numbers are starting values (0–100 unless noted). All times are New York time.

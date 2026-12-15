@@ -1,7 +1,7 @@
 # Voice bible: Hank Walden (the goblin)
 
 Draft by Claude from Azia's design. **Azia edits; the simulation never does**
-(living-npcs.md §14.8a). Claude Code converts this to `src/content/cast/hank.voice.json`.
+(living-npcs.md §14.8a). Claude Code converts this to `content/cast/hank.voice.json`.
 
 **Content rule:** his touchstones are **Thoreau** and environmental thinkers. **Direct
 quotes only from his public-domain quote bank** (Thoreau, Emerson, John Muir, other

@@ -2,7 +2,7 @@
 
 Draft by Claude from Azia's design. **Azia edits; the simulation never does**
 (living-npcs.md §14.8a). Claude Code converts this to
-`src/content/cast/simone.voice.json`.
+`content/cast/simone.voice.json`.
 
 **Content rule:** her favourites are Schelling and the German Romantics (Novalis, the
 Schlegels, Hölderlin), psychoanalysis, and French existentialism. **Direct quotes only from

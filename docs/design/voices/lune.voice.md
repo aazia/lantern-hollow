@@ -2,7 +2,7 @@
 
 Draft by Claude from Azia's writing (diary, creative writing, philosophy and school notes).
 **Azia edits; the simulation never does** (living-npcs.md §14.8a). Claude Code converts this to
-`src/content/cast/lune.voice.json`.
+`content/cast/lune.voice.json`.
 
 **Privacy rule (hard):** Lune is built from a **distilled, Azia-approved file only**. No raw
 diary, notes or chats are ever loaded into the game, the prompts, the Library DO or R2. Her
