@@ -1,6 +1,6 @@
-# Status: characters (branch characters-design) — Azia's answers applied; quote banks next
-**Done:** all character sheets and genome specs; settler-creation.md; Hank's quote bank (format approved); Azia's answers recorded across sheets, settler creation, cast profiles; quote banks may now include short copyrighted quotes (npcs.md §5.2).
-**Next:** quote banks for Simone, Bernardo, Lune, Augie (PD first, plus short verified copyrighted quotes from Azia's copies, within §5.2's limits). Not asking to merge until backend generates the Well-keeper docs list from the folder (settler-creation.md, library.md are new docs/design files).
+# Status: characters (branch characters-design) — all quote banks done; ready to merge once backend excludes settler-creation.md and library.md
+**Done:** all character sheets and genome specs; settler-creation.md; Azia's answers recorded; quote banks in content/cast/quotes/ for Hank (23), Augie (19), Lune (20), Bernardo (21), Simone (22 PD + 6 copyrighted), each line checked word for word by script, plus paraphrase lists; Hank's found lines ticked; copyrighted-quote limits in npcs.md §5.2.
+**Next:** wait for backend's "exclude settler-creation.md and library.md" PR on main (not there as of 2026-12-15: gen.ts excludes only cast-profiles.md), then merge origin/main and tell Azia the branch is ready. Bagel has no bank (Hegel engine).
 **Blocked:** nothing.
 **Requests to other areas:**
 - Backend: a zod schema for content/cast/quotes/*.jsonl (fields in its README and hank.jsonl).
