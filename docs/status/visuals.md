@@ -2,7 +2,7 @@
 
 **Done:** main merged into visuals-biped. CI is green (typecheck, lint, format, 138 unit tests) and the 12 creatures match. The biped kit is built: 25.6k tris, face bones, 8 expressions, clothes, hair and keepsake sockets. People merge into 6–12 draw calls each. The settler and 3 goblin + 3 warden presets are on the contact sheet "People of the hollow" (`docs/contact-sheets/biped/`, published).
 
-**Blocked:** waiting for Azia's answers on the sheet (face, proportions, goblins, wardens, hands/hair, people budget, creature-eye fix). Next after her OK: Bagel, then Simone (P5a), and a second sheet. Then the P4 cursor set.
+**Azia's answers (sheet):** biped approved with changes: wardens more elegant; wings idle flutter + night glow; better hair; much stronger expressions (eyes, lids, animated brows); creature-eye fix with before/after for her OK; budget 4 ms / 28 people confirmed. Next: these changes, then Bagel and Simone, then cursors.
 
 **Performance (measured, MacBook Air M2):** 28 people take about 4.8 ms on High (3.4 ms with LOD1), 3.2 ms at Low settings. On Intel Low the estimate is 10–16 ms, so LOD2, impostors and a cap are needed. LOD1–3 are not built yet.
 
@@ -13,4 +13,4 @@
 - backend: `server-e2e` (multiplayer talk test) failed once on PR #5 and passed on rerun, so it looks flaky.
 - characters: biped socket names: `ear` (earL/R), `jaw`, `eye`, `brow`, `head_top`, `scalp`, `neck`, `back`, `wing`, `hand`, `hip`, `pocket`, `arm_tuck`, `ground`. Keepsakes go on `lapel`, `belt`, `neck_pin`, `keepsake_wrist`. The sheets' `ear_l` becomes `earL`.
 
-**Needs from Azia ([Azia] items, not decided):** the sheet's 7 questions; the people budget (4 ms); variant tier thresholds and rates.
+**Needs from Azia ([Azia] items, not decided):** OK on the creature-eye before/after (coming); variant tier thresholds and rates.

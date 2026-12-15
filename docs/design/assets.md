@@ -141,7 +141,8 @@ instead of starting a new pipeline:
   `expression` (face-only clips `expr_*`, played over any body clip). Face bones and wings
   follow the morphs. After assembly a person is merged into 6–12 meshes
   (`src/assembly/merge.js`): drawing costs per mesh, not per triangle.
-  [DEFAULT, Azia to confirm: people take at most 4 ms of the 16.7 ms frame; LOD1–3 to build.]
+  Budget (Azia, confirmed): people take at most 4 ms of the 16.7 ms frame with 28 on screen;
+  LOD1–3 to build.
   Contact sheet: `docs/contact-sheets/biped/`; crowd test: `tools/sheet/crowd.html`.
 - How-tos (add a creature, a part, a body plan) are in `tools/blender/README.md` and
   `content/README.md`.

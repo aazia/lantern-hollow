@@ -329,3 +329,9 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   one biped body plan on the asset framework (assets §18.5), merged to 6-12 draw calls each;
   proposed budget: people at most 4 ms of the frame with LOD1-3 still to build [DEFAULT,
   Azia to confirm]. Contact sheet sent; nothing in the game until she approves.
+- 2026-12-15 [visuals]: Azia on the people sheet: shared face for everyone; warden fairies more
+  elegant (smaller head, longer neck and limbs); goblin colours kept; warden wings get a gentle
+  idle flutter and glow at night; better hair now (hands later); people budget confirmed (at
+  most 4 ms of the frame, 28 people on screen); expressions need much more in the eyes, lids
+  and animated brows (smiling and delighted must read); fix the creature eyes with a
+  before/after for her OK. Biped approved with these changes; go on to Bagel and Simone.
