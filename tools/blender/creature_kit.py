@@ -147,6 +147,36 @@ def curvature(ob, smooth=6):
     return out
 
 
+def paint_edges(ob, light=.35, dark=.4):
+    """Hand-painted look: lighten convex edges, darken creases, from smoothed curvature."""
+    cv = curvature(ob)
+    ca = ob.data.color_attributes['col']
+    for i, k in enumerate(cv):
+        c = ca.data[i].color
+        hi = sst(.05, .5, k) * light; lo = sst(-.05, -.5, k) * dark
+        ca.data[i].color = tuple(c[j] * (1 - lo) + (.45 - .45 * c[j]) * hi for j in range(3)) + (1,)
+
+
+def light_copy(ob):
+    """A copy of a base mesh taken before densifying: it becomes the light game mesh."""
+    c = ob.copy(); c.data = ob.data.copy(); bpy.context.collection.objects.link(c)
+    return c
+
+
+def bake_to_game(his, los, name, tex_dir, size=1024):
+    """Join the detailed meshes and their light copies, bake colour + normal maps, and give
+    the game mesh a white 'col' layer so it exports alongside vertex-coloured parts."""
+    from kit import join as _join
+    hi = _join(his, name + '_hi'); lo = _join(los, name)
+    for a in list(lo.data.color_attributes):
+        lo.data.color_attributes.remove(a)
+    bake_maps(hi, lo, name, tex_dir, size)
+    ca = lo.data.color_attributes.new('col', 'FLOAT_COLOR', 'POINT')
+    for i in range(len(lo.data.vertices)):
+        ca.data[i].color = (1, 1, 1, 1)
+    return lo
+
+
 def bake_vertex_ao(objs, distance=.25, samples=32):
     """Bake AO into a temporary attribute and multiply it into 'col' (soft, violet-tinted)."""
     sc = bpy.context.scene; sc.cycles.samples = samples
