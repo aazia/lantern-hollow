@@ -78,6 +78,25 @@ over a night scene and over the UI before going in.
   layering; simple synthesis for creature calls and UI sounds.
 - **Music:** CC0 ambient tracks, or generative ambient music made in code (Web Audio).
 
+### 18.3a Creatures are presets of one parametric generator (for §14.13)
+The late game lets awakened NPCs create **new species at runtime** (`spawn_species`,
+living-npcs.md §14.13), with no new code or hand-made art. So the creature pipeline must be
+a **kit plus a generator**, and every v1 creature a preset of it:
+- **Parts:** body shapes, heads, legs, wings, fins, tails, feelers, fur/fuzz, leaf fronds,
+  spines, shells, eyes, glow spots and lures, each with size, proportion and placement
+  parameters.
+- **Look:** palette, pattern and painted-texture parameters, and glow colour and strength,
+  all inside the style bible (§18.1), so any combination still looks hand-painted.
+- **Motion:** shared animation templates (idle, walk, hop, fly, swim, rest, puff, stalk,
+  lunge) that bind to whatever parts a preset has.
+- **Data:** a preset is JSON (`content/creatures/*.json`: parts + parameters + behaviour
+  template, role, diet, size, danger, drops, population). A new species is new JSON, built
+  in code at runtime from the same kit, never a new model file.
+- The existing pilots (mossback, gillfinch, luna moth, lampwing, puffhopper, thistlehound)
+  and their shared helpers (wings, discs, bake helpers) are the start of the kit: as each is
+  finished, factor its unique parts into the kit and express it as a preset.
+- Test: a random valid preset must render, animate and stay within the performance budget.
+
 ### 18.4 Approval
 - New or changed assets are shown to Azia before they go in: a contact sheet (images of
   each asset in the riverbank scene lighting), short clips for animations, and audio

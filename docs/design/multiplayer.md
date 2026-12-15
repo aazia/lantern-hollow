@@ -5,8 +5,7 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
 ## 12. Multiplayer (shared town, many players)
 - **Scale target:** realistically **4–8 players online at once** (design and budget for
   this). Must stay smooth with up to 12 online (headroom for a busy night); hard cap
-  configurable, and the design must allow scaling up later (no
-  hard-coded limits; shard by area if ever needed). Up to 50 accounts total. Test with 12 simulated clients. AI budgets in
+  configurable. Up to 50 accounts total. Test with 12 simulated clients. AI budgets in
   §13.4 are sized for 4–8 concurrent players.
 - Client performance with many players: distance-based detail for other avatars, only
   nearby players animated at full rate, network updates throttled by distance.

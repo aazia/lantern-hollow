@@ -25,6 +25,7 @@ night in the hollow.
 | 18 | Assets | docs/design/assets.md |
 | 19 | **Engineering practices: TypeScript, architecture rules, testing, CI, environments, deploying, security, observability** | docs/design/engineering.md |
 | 20 | **Backend robustness: Town and Library Durable Objects, transactions, idempotency, job queue, AI client, degradation, backups, time, tests** | docs/design/backend.md |
+| 21 | **Conversations that change the world: structured NPC turns, deals, debts, promises, trust, actions, evaluation against expectations** | docs/design/agreements.md |
 | — | Voice bibles for the four NPCs | docs/design/voices/ |
 | — | Build order and launch checklist | docs/LAUNCH-PLAN.md |
 | — | The prompt sequence Azia follows | docs/PROMPTS.md |
@@ -55,6 +56,8 @@ Build v1 first and nothing else. Everything not listed waits until after launch.
   notable ones. Azia turns the rate up if the town feels empty.
 - Survival basics: hunger (online/offline), gathering, scavenging, gardening, eating,
   the knife, 4–6 original creatures, simple hunting, food spoilage.
+- Simple deals with NPCs (trade, lend/return, one promise with a due date) via the deal
+  card, with trust and consequences (§21.7).
 - Multiplayer: chat, proximity bubbles, whisper, overhearing (approach and eavesdrop),
   group conversations.
 - **NPCs with their own lives (light):** goals, a morning plan that drives their day, private
@@ -63,6 +66,9 @@ Build v1 first and nothing else. Everything not listed waits until after launch.
 - Journal and writing buddy.
 - Near death, bedside scene, ghost and embodiment, final death and memorial tree.
 - Security (§15), wellbeing (§16.10), budgets, backups, admin view basics.
+**Build v1 systems data-driven so the late game (§14.13, NPCs reshaping the world) is
+possible later:** creatures from a parametric generator, items/currency/structures/weather
+as data, effect primitives with validators, world snapshots and undo.
 After launch, one at a time: full memory stream and re-planning, full relationship graph and
 drama, skills changing the world, economy, inventions and the council, evolving idols,
 awakening, NPC hostility and attacks, language coach.
@@ -96,13 +102,8 @@ are earned by talking well. Online with 4+ friends.
 ## 3. Controls (keyboard-only turning is deliberate, may change later)
 - ← / → turn the camera. ↑ walk forward (Shift = run). ↓ crouch on land / dive in water.
 - Double-tap ↑ (< ~250 ms) = jump. Holding or slow taps must never jump.
-- Space = talk to the nearest NPC in front of you (≤ ~3 m). Close dialogue by clicking
-  outside it, or by walking away (it also closes on its own when you leave). Esc also works
-  when not in fullscreen.
-- Enter = open player chat (to other players). Enter again = send. Click outside the chat
-  (or walk away) to close it; Esc also works when not in fullscreen.
-- **Underwater:** ↑ swims forward, ←/→ turn, double-tap ↑ rises, ↓ sinks; swimming up to
-  the top surfaces you.
+- Space = talk to the nearest NPC in front of you (≤ ~3 m). Esc = close dialogue.
+- Enter = open player chat (to other players). Enter again = send. Esc = cancel.
 - **Mouse = free cursor for UI only** (inventory, journal, items, chat, dialogue).
   No pointer lock, no mouse-look.
 - **Never hide the mouse cursor**, in any state: menus, dialogue, cutscenes, fullscreen,
@@ -145,7 +146,7 @@ grass, drifting particles, flickering lamps).
 
 ## 9. Must keep working (check after every change)
 - Walking, turning, jumping, crouching, diving into and surfacing from the reef world.
-- River dolphins (to be redesigned as alien river creatures, see decisions log), goblins with lanterns and houses, fairy market / dance / communing.
+- River dolphins, goblins with lanterns and houses, fairy market / dance / communing.
 - Sound toggle (M). Intro card. Quality setting.
 - Solo play when nobody else is online, and when AI is unavailable.
 - No console errors. Frame rate within budget.

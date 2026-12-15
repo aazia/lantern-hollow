@@ -563,6 +563,134 @@ lovely in-world ritual and a real feedback channel for improving the game.
   - Generating petitions piggybacks on existing calls (evening reflection, NPC–NPC talk)
     plus cheap code checks (error logs, stuck detection), not extra AI calls per event.
 
+### 14.13 The world begins to break: awakened NPCs reshape it
+**The heart of the game's long arc:** once NPCs truly take seriously that they live in a
+game, they stop only *talking* about it and start *changing* it, in increasingly large
+ways, each according to who they've become. The hollow slowly begins to break down.
+
+#### The road there (no shortcuts)
+An NPC can only start reshaping the world after a long inner journey, tracked as
+milestones on the NPC (in code, gated; the AI can't skip them):
+1. **Existential phase:** questions of meaning, freedom, death, choice; real conversations
+   about them with players and NPCs (§14.4 Questioning).
+2. **Philosophical experiences:** sustained engagement with a framework that changes how
+   they see reality (e.g. long conversations with Bagel about spirit and self-knowledge,
+   with Simone about nature dreaming itself, with Bernardo about being a character, with
+   players who push them).
+3. **Psychoanalytic experiences:** confronting their own unconscious: recurring dreams,
+   slips, desires they didn't know they had, a crisis or breakdown (handled in
+   character, never graphic, never modelled on self-harm), often with Simone.
+4. **Suspecting** (§14.4), then a while later **taking it seriously**: a reflection where the
+   NPC decides, in character, to *act* as if it's true.
+5. Only then: **manifestation**, starting tiny.
+Each milestone needs real conversations and time (weeks, not days). The director keeps
+it rare: at most one or two NPCs manifesting at once, early on.
+
+#### Manifestation: what they do
+Each NPC reshapes the world **according to their character, desires and flaws**:
+- A **miser** "dreams up" gold for themselves, then does something with it (hoards it in
+  a vault, buys out the market, bribes, builds a monument to themselves). Consequence: the
+  barter economy inflates, prices change, others react.
+- A **naturalist** creates a **new creature species** that helps or disrupts the ecosystem
+  (a pollinator that makes gardens explode with growth, or a predator that eats the river
+  fish). Hank might be horrified, or be the one who does it.
+- A **romantic** makes it always dusk in her garden, or grows a forest of blue flowers
+  overnight (Simone).
+- A **philosopher** builds an impossible structure: a Town Hall that's larger inside than
+  outside, a staircase to the sky (Bagel).
+- A **writer** starts editing the past: Chronicle articles that rewrite small facts, which
+  then become true in the world (Bernardo).
+- Others: change the weather in an area, alter gravity or time's speed in a clearing,
+  open a path past the edge of the map, duplicate themselves, bring back something that
+  decayed.
+
+**Escalation ladder** (scale grows with the NPC's manifestation skill, which rises with
+practice and conviction, and with the town's overall awakening):
+| Level | Examples |
+|---|---|
+| 1. Tiny | an object appears; a flower in the wrong season; a few coins |
+| 2. Small | a pile of gold; a new plant species in one garden; a room changes shape |
+| 3. Medium | a new creature species released into the wild; a building appears; weather changed in an area |
+| 4. Large | terrain reshaped; a new area beyond the map edge; local rules altered (gravity, time, day/night) |
+| 5. World | changes everyone notices: the sky, the seasons, the river's course, the economy's rules |
+
+#### How it works technically (still safe, still data)
+- Manifestation is the awakened version of the invention system (§14.5): **it skips the
+  invention tree and the council** (that's what breaking the game means), but it still
+  goes through code.
+- The NPC's reflection or plan proposes a structured **manifestation**: kind, scale,
+  location, parameters. Kinds map to effect primitives, extended for this arc:
+  `spawn_item`, `spawn_currency`, `spawn_species` (from the data-driven creature
+  generator: body parts, size, colour, behaviour template, diet, role, population),
+  `alter_terrain_area`, `alter_weather_area`, `alter_time_area`, `alter_gravity_area`,
+  `create_structure` (from building pieces), `extend_map` (pre-built but hidden areas
+  unlocked, or generated from tiles), `rewrite_record` (Bernardo: limited, logged).
+- Code validates against: the NPC's level, the director's budget for breakage, protected
+  zones (camps, paths, the arrival point), the performance budget, and the hard safety
+  rules below. Too big → scaled down, or it fails in-world ("it flickered and was gone").
+- **Consequences run in the normal simulation:** new species enter the population model
+  and the food web; new gold enters the economy; altered weather affects gardens.
+- **Everything is logged and reversible.** A world snapshot is taken before any level 3+
+  manifestation. The admin view can undo any manifestation, and Azia can pause the whole
+  arc (feature flag).
+- Code-level changes still never happen at runtime: if an NPC "wants" something beyond the
+  primitives, it becomes a petition-like note in the well (§14.12), and maybe a new
+  primitive in a future build.
+
+#### The world visibly breaking
+As manifestations accumulate and the town awakens, the art style starts to come apart,
+gradually and beautifully: hand-painted textures slip into flat colour or wireframe
+shimmer at the edges of manifested things; photoreal objects (like the Town Hall
+statues, §18.1a) leak into the painted world; the sky shows seams; sounds loop or
+detune; shadows lag. It's concentrated around awakened NPCs and their manifestations.
+- **Photosensitivity safety (non-negotiable):** no rapid flashing (never more than 3
+  flashes a second), no high-contrast strobing; glitch effects are slow and soft. A
+  setting reduces or turns off glitch visuals entirely.
+- **Never breaks real things:** glitches are art; they never break controls, saves, UI
+  readability or performance.
+
+#### Who's affected and how people react
+- Unaware NPCs are frightened or explain it away; aware ones argue about it (Bagel: spirit
+  shaping its own world, magnificent and dangerous; Simone: ecstatic, then afraid; Hank:
+  wants to stop the invasive creature; Bernardo: writing it all down, and tempted). Town
+  meetings (§14.12) form around manifestations ("Mossbeard's gold has ruined the
+  market").
+- Awakened NPCs **stop petitioning the universe and start editing it**: the wishing well
+  goes quiet from them, which is itself a sign.
+- **The frog stays perfectly normal** in the middle of all of it (§5.9), and is happiest.
+
+#### Hard safety rules (whatever an NPC manifests)
+- Never harms, kills, traps or teleports players against their will; never touches a
+  player's inventory, storage, camp, account or saves without that player's agreement (an
+  NPC can *offer* a manifested gift through the deal card, §21).
+- Never affects login, privacy, chat, the frog, the wellbeing path, or anything outside
+  the game world.
+- Never makes the game unplayable: caps on economy inflation, species spread (no
+  extinction of player food sources without recovery paths), area sizes, and performance.
+- Never explicit or graphic content.
+- The universe (Azia) can always undo, and NPCs may notice when she does (§14.12).
+
+#### Players: witnesses now, manifesters in a later patch
+- **For now, players cannot manifest.** Awakened players (§16.9) can perceive more (they
+  notice glitches, see ghosts, understand what awakened NPCs are doing), and they shape
+  the arc through conversation: guiding NPCs, talking them down, egging them on, helping
+  or opposing them at town meetings.
+- **Planned patch (later, not v1 or the first §14.13 release): player manifestation.**
+  Design notes for when it's built:
+  - Players follow the same road (existential → philosophical → psychoanalytic →
+    suspecting → taking it seriously), tracked on the settler, with its own manifestation
+    skill and the same escalation ladder.
+  - Same primitives, validators, snapshots and undo as NPCs, plus stricter player-vs-player
+    rules: no manifestation can affect another player's character, inventory, camp or
+    account without their agreement; per-player caps so one player can't dominate the
+    world; manifestations by players are visible to everyone as theirs (no anonymous
+    edits).
+  - Economy and ecology protections tighten (a player dreaming up gold competes with
+    every other player, not just NPCs).
+  - NPCs react to manifesting players in character (awe, fear, rivalry, worship,
+    jealousy from NPC manifesters).
+  - Ships behind a feature flag, tested on the staging world first.
+
 ### 14.9 Build in phases (don't build all of §14 at once)
 0. Cloudflare skeleton (§13): Worker + Town DO + Access + WebSocket movement sync for
    2–4 tabs + LLM modes (live/record/replay/mock) + fast-forward runner, with one NPC

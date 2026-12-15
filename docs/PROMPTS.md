@@ -241,7 +241,7 @@ rewrite anything that doesn't sound right.
 **Mode:** Plan
 ```
 In plan mode: plan the v1 town life from CLAUDE.md §0: NPCs on code-driven routines,
-NPC–NPC conversations (start rare: about one per hour while players are online plus 2–3 overnight, favouring ones near players),
+NPC–NPC conversations (start rare: 3–5 per in-game day, favouring ones near players),
 simple affinity, the billboard, and the Chronicler's arc from journal-keeper to founding
 the Chronicle with a player co-writing an early article (docs/design/npcs.md §5.7,
 living-npcs.md §14.7). Wait for my approval. Then run a fast-forward week and show me the

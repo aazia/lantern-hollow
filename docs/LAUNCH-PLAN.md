@@ -131,6 +131,8 @@ checks the result before moving on. Rough effort is in focused sessions with Cla
 - Evolving idols and the awakening arc; player enlightenment
 - Hostility and NPC attacks
 - Language coach, educational secrets, new areas
+- The world begins to break: NPC manifestation (§14.13)
+- Later patch: player manifestation (§14.13 design notes)
 - Petitions to the universe: the wishing well and the admin inbox (a simple version, from
   bug reports and player feedback, could come early, right after launch)
 

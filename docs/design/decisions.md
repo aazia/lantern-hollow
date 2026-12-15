@@ -12,6 +12,17 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   the NPCs ask the players for something?).
 
 ## Decisions log
+- 2026-12-15: creatures are presets of one parametric generator (parts, look, motion
+  templates, JSON), so new species can be made at runtime later (assets.md §18.3a, §14.13).
+- 2026-12-15: players cannot manifest yet; player manifestation is a planned later patch
+  (design notes in §14.13).
+- 2026-12-15: the world begins to break as NPCs awaken: after existential, philosophical
+  and psychoanalytic milestones, they manifest changes in character (gold, new species,
+  structures, weather, rules), escalating in scale; code-validated, logged, reversible,
+  photosensitivity-safe glitch visuals (§14.13).
+- 2026-12-15: NPC turns return story AND state; deals/debts/promises become binding via a
+  deal card and update the world; trust dimension; evaluation against expectations;
+  stronger model for negotiation turns; simple deals in v1 (§21).
 - 2026-12-15: wishing-well bugs (from NPCs' reflections on player feedback) are filed as issues
   and patched as pull requests by a nightly run; never merged or deployed without Azia
   (living-npcs.md §14.12, docs/petitions/PATCH-RUN.md). Azia.
@@ -123,16 +134,14 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   Hegel engine), the player-sized fairy (Schelling, Romantics, psychoanalysis,
   existentialism, gardening), the hot practical goblin (hunting, knife, Thoreau and
   environmentalists). Fourth NPC proposed: the Chronicler (§5.1, §5.6, §5.7).
-- 2026-12-15: (replaced by ~1/hour while players are online + 2–3 overnight) NPC–NPC
-  conversations start rare (3–5 per in-game day town-wide), tunable
+- 2026-12-15: NPC–NPC conversations start rare (3–5 per in-game day town-wide), tunable
   up (§0).
 - 2026-12-15: realistic concurrency is 4–8 players online; smooth up to 12 (§12).
 - 2026-12-15: v1 scope defined (§0). NPC–NPC conversations and the Chronicle are in v1;
   the rest of §14 comes after launch.
 - 2026-12-15: login via Cloudflare Access email codes + invite codes; sign-up flow with
   notices and settler creation (§17). Claude Code sources free assets and makes the rest
-  with free tools, with Azia approving (§18). Target up to 50 accounts, 20 online (§12)
-  (replaced: 4–8 online, smooth to 12, able to scale later).
+  with free tools, with Azia approving (§18). Target up to 50 accounts, 20 online (§12).
   Azia already has Cloudflare and GitHub; Claude Code reminds her when a domain is needed.
 - 2026-12-15: the bedside visitor is sometimes an NPC you've wronged who came anyway;
   a sincere apology there can turn the relationship around (§16.2).

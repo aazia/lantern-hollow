@@ -12,7 +12,7 @@ Browser (Three.js client)  ⇄ WebSocket ⇄  Town Durable Object (one per world
                                               │
                                               ├─ Anthropic API (key = Worker secret)
                                               ├─ DO SQLite storage (hot state)
-                                              └─ R2 (backups, exports, large blobs; see §20)
+                                              └─ D1 (history, chronicle, exports)
 Static client + assets: Workers static assets (or Pages)
 Access control: Cloudflare Access (invite-only, friends' emails)
 ```
@@ -33,13 +33,13 @@ Access control: Cloudflare Access (invite-only, friends' emails)
 ### 13.2 Folder additions
 ```
 server/
-  worker.ts            routes: static assets, /ws (upgrade to Town DO), /admin API
-  town.ts              Town Durable Object: connections, tick loop, message handling
-  llm.ts               Anthropic client: retries, timeouts, budget accounting
-  storage.ts           DO SQLite helpers, schema migrations
-  admin.ts             admin endpoints (Azia only)
-src/net/client.ts      WebSocket client, reconnect with backoff, message schemas
-shared/messages.ts     message types + validation (used by client AND server)
+  worker.js            routes: static assets, /ws (upgrade to Town DO), /admin API
+  town.js              Town Durable Object: connections, tick loop, message handling
+  llm.js               Anthropic client: retries, timeouts, budget accounting
+  storage.js           DO SQLite + D1 helpers, schema migrations
+  admin.js             admin endpoints (Azia only)
+src/net/client.js      WebSocket client, reconnect with backoff, message schemas
+shared/messages.js     message types + validation (used by client AND server)
 wrangler.toml
 ```
 
@@ -76,7 +76,7 @@ wrangler.toml
 - Every stored record and document has `schemaVersion`. Migrations in `server/` run on
   DO startup.
 - Admin "export world" (JSON) and "import world" for backups and resets. Daily automatic
-  backup of the DO state to R2.
+  backup of the DO state to D1 (or R2).
 
 ### 13.6 Local development and testing
 - `wrangler dev` runs the Worker and the Town DO locally. Open 2–4 browser tabs to test
