@@ -85,8 +85,8 @@ head shake), `dig` (pick or trowel at a cave wall), `lantern_raise` (pose 1), `t
 The presets already match the design (caves, lanterns, small, varied). Only small
 suggestions; none is required:
 1. **Tusks on goblin-b** use Bagel's `tusk.small`. In a lineup, tusks are Bagel's mark as an
-   ogre. Suggestion: keep goblin-b's tusks at scale 0.8 or below, so the ogre's stay the
-   memorable ones. Builder's call.
+   ogre, so goblin-b's tusks stay at **scale 0.8 or below** of Bagel's (decided by Azia
+   2026-12-15).
 2. **Variety in a crowd:** the market and procession will want more than three goblins. Small
    per-instance variation (palette ±10%, size 0.78–0.88, hood up or down) from these three
    presets, rather than new presets.
@@ -105,7 +105,18 @@ procession with lanterns. **Sound hooks:** lantern creak, quick footsteps, short
 barks and laughter (no words). **Don'ts:** no crude-goblin look (warts, rotten teeth,
 menace); not Tolkien or Warcraft goblins; never shown as less than the settlers.
 
-## 10. Open questions [Azia]
-- Goblin-b's tusks: keep as they are, or smaller (§7)?
-- Should one goblin be promoted to a named background character later (e.g. the market
-  trader)?
+## 10. Decisions (Azia, 2026-12-15)
+- Goblin-b's tusks: smaller, at most 0.8 of Bagel's (§7).
+- The market trader (`goblin-a`) becomes a named background character later: not an AI
+  NPC, scripted lines only, like the tent frog (§11).
+
+## 11. The market trader: Pip Wickfern **[Claude's draft, Azia to check name and lines]**
+`goblin-a`, the lamp-keeper. Minds the goblin side of the market next to Simone and keeps
+the cave lanterns lit. Quick, chatty, haggles for fun and always gives in at the end.
+Never an AI NPC: a handful of scripted lines, picked at random, no memory.
+- Greeting: "Light's good tonight. Things look better in good light. Prices too."
+- Haggling: "Two? For that? ... Fine. Fine! Don't tell the elder."
+- Closing up: "Lanterns first, then the stall. Lanterns are the important bit."
+- About Simone: "She sells flowers. I sell what's under the flowers. We get on."
+- At dusk: "Off to the caves. Mind the dark, it's bigger than it looks."
+- Data later: `content/cast/goblins/pip.json` (lines with ids), once Azia approves.
