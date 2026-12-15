@@ -248,3 +248,5 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
 - 2026-12-15 [characters]: character sheets include expressions and "change over time":
   keepsake sockets show an NPC's important memories as worn items, plus ageing, role,
   awakening, mood and memorial-tree notes, all as parameters or parts.
+- 2026-12-15 [characters]: Azia asked: CLAUDE.md §0 lists the six AI NPCs for v1 (Bagel,
+  Simone de Bouquet, Hank Walden, the Chronicler, Lune, Augie Obscura).
