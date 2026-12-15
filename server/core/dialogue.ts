@@ -254,7 +254,7 @@ export interface OpenerIntent {
 }
 
 /**
- * The NPC starts a conversation (npcs.md §5.5b). Called once per encounter, after decideOpener said yes.
+ * The NPC starts a conversation (npcs.md §5.5f). Called once per encounter, after decideOpener said yes.
  * Lower priority than a player's own message: near the budget cap it uses a pre-written greeting instead.
  */
 export async function open(d: TalkDeps, o: OpenerIntent, stillNear: () => boolean): Promise<boolean> {
@@ -347,7 +347,7 @@ export interface FarewellPayload {
   reason: Exclude<WrapUp, null>;
 }
 
-/** The NPC ends the conversation itself (npcs.md §5.5c): AI writes the line; `applyFarewell` re-checks. */
+/** The NPC ends the conversation itself (npcs.md §5.5g): AI writes the line; `applyFarewell` re-checks. */
 export async function writeFarewell(
   d: TalkDeps,
   f: FarewellPayload,

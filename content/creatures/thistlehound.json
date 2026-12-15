@@ -1,0 +1,102 @@
+{
+  "id": "thistlehound",
+  "name": "Thistlehound",
+  "plan": "hexapod",
+  "size": 1.7,
+  "morphs": {
+    "long": 0.15,
+    "girth": 0.15,
+    "legs": 0.15,
+    "neck": 0.1,
+    "head": 0.45,
+    "snout": 0.55,
+    "tail": 0.7
+  },
+  "palette": {
+    "back": "#1c3038",
+    "belly": "#7a7488",
+    "pattern": "#3a2a4a",
+    "accent": "#9a4ab0",
+    "coat": "#1c3038",
+    "glow": "#ffa040",
+    "eyeGlow": "#ffa040"
+  },
+  "pattern": {
+    "type": "stripes",
+    "scale": 3.2,
+    "contrast": 0.55
+  },
+  "parts": [
+    {
+      "type": "burst.thistle",
+      "socket": "back_front",
+      "scale": 1.95
+    },
+    {
+      "type": "burst.thistle",
+      "socket": "back",
+      "scale": 1.65
+    },
+    {
+      "type": "burst.thistle",
+      "socket": "tail_tip",
+      "scale": 1.2
+    },
+    {
+      "type": "eye.glow",
+      "socket": "eyeA",
+      "scale": 1.0
+    },
+    {
+      "type": "eye.glow",
+      "socket": "eyeB",
+      "scale": 0.75
+    },
+    {
+      "type": "claw.hook",
+      "socket": "foot",
+      "scale": 1.0
+    }
+  ],
+  "coats": [],
+  "layers": [
+    {
+      "type": "spines",
+      "density": 0.9,
+      "length": 1.0
+    },
+    {
+      "type": "teeth",
+      "density": 1,
+      "length": 1
+    }
+  ],
+  "glow": {
+    "strength": 0.8
+  },
+  "anim": {
+    "speed": 1.0,
+    "default": "stalk"
+  },
+  "ecology": {
+    "role": "predator",
+    "biome": "tall grass",
+    "diet": [
+      "puffhopper",
+      "gillfinch"
+    ],
+    "danger": 3,
+    "drops": [
+      "hide",
+      "thistle spines",
+      "meat"
+    ],
+    "liveUses": []
+  },
+  "population": {
+    "start": 4,
+    "growth": 0.05,
+    "cap": 12,
+    "minViable": 2
+  }
+}

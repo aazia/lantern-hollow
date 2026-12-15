@@ -10,57 +10,25 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
 - Where the drifters came from and why; whether the world has a mystery to uncover.
 - What happens at the end of the awakening arc, if anything (does the town change? do
   the NPCs ask the players for something?).
+- Azia to tick Lune's and Hank's found lines; whether the mp3 of the mirror song plays
+  in-game (her voice or instrumental).
 
 ## Decisions log
-- 2026-12-15: changes Azia wants go through review before anything is built. She plans them with the Well-keeper
-  (Haiku), Opus 5.5 writes a rigorous Claude Code prompt, she approves it at the well, and only then is it filed
-  and built as a pull request (within minutes via a GitHub webhook, else nightly). There are no manual steps after
-  her clicks. Earlier unreviewed requests are marked "unplanned" (§14.12a, PATCH-RUN.md).
-- 2026-12-15: the Well-keeper becomes a messenger: it listens to Azia and relays her
-  requests (with her words verbatim) to the nightly run, instead of advising. Runs on Haiku
-  5.5 with an hour-long prompt cache: ~1.6¢ a session, ~0.1¢ a message (§14.12a).
-- 2026-12-15: the Well-keeper runs on Sonnet 5.5 instead of Opus 5.5, for cost (about
-  half: ~$0.20 to open a session, ~2–3¢ a message) (living-npcs.md §14.12a).
-- 2026-12-15: Azia gets an admin character, the Well-keeper, by the wishing well. Only she
-  sees it. She talks to the game engine (Opus 5.5) in plain language, and it proposes
-  actions (mark petitions, file agreed changes as `azia-change` issues for the nightly
-  run) that run only when she clicks Do it. No live world changes. Own budget line, $15 a
-  month [DEFAULT, Azia to confirm] (living-npcs.md §14.12a).
-- 2026-12-15: creatures are presets of one parametric generator (parts, look, motion
-  templates, JSON), so new species can be made at runtime later (assets.md §18.3a, §14.13).
-- 2026-12-15: players cannot manifest yet; player manifestation is a planned later patch
-  (design notes in §14.13).
-- 2026-12-15: the world begins to break as NPCs awaken: after existential, philosophical
-  and psychoanalytic milestones, they manifest changes in character (gold, new species,
-  structures, weather, rules), escalating in scale; code-validated, logged, reversible,
-  photosensitivity-safe glitch visuals (§14.13).
-- 2026-12-15: NPC turns return story AND state; deals/debts/promises become binding via a
-  deal card and update the world; trust dimension; evaluation against expectations;
-  stronger model for negotiation turns; simple deals in v1 (§21).
-- 2026-12-15: wishing-well bugs (from NPCs' reflections on player feedback) are filed as issues
-  and patched as pull requests by a nightly run; never merged or deployed without Azia
-  (living-npcs.md §14.12, docs/petitions/PATCH-RUN.md). Azia.
-- 2026-12-15: NPCs' own lives move into v1 in a light version: goals, a morning plan that
-  drives the day, thoughts from conversations, an evening reflection with conduct notes
-  (living-npcs.md §14.9 phase 3). Azia.
-- 2026-12-15: NPCs stay put while talking, end conversations themselves after a 20 s lull,
-  and say when they're busy (npcs.md §5.5c). Azia.
-- 2026-12-15: NPCs never step out of character on the wellbeing path, low mood alone
-  doesn't trigger it, and there is no crisis panel (survival.md §16.10). Azia.
-- 2026-12-15: NPCs may start a conversation when a player runs into them, if their
-  temperament and mood say so (npcs.md §5.5b).
-- 2026-12-15: P3 (server skeleton) built before P2 (restructure), in a worktree, so it
-  could run alongside the P1 art pass: TypeScript/zod/vitest/ESLint/Prettier set up for
-  `server/`, `shared/`, `src/sim/`, `src/net/` only (P2 extends them to the client). The
-  3D client isn't connected yet; a standalone `dev/net.html` test page proves sync and
-  dialogue. Phase 0's test NPC is a placeholder, "the Lamplighter", not a cast NPC.
-- 2026-12-15: daily AI budget carry-forward is capped at 3 days ($12) so one evening can't
-  spend a fortnight's savings (Azia confirmed 2026-12-15) (§13.4, `SIM_CONFIG.budget`).
-- 2026-12-15: every AI job defaults to `claude-haiku-5-5` (thinking effort low; medium for
-  the Chronicle) until calibration tests say otherwise (§13.4 "cheapest model that passes").
-- 2026-12-15: player positions are not written to storage on every move (Workers Free
-  allows 100k SQLite row writes a day); they live with the socket and are saved on leave
-  and every 60 s (§20.2: storage stays the source of truth for everything else).
+- 2026-12-15: creature set (contact sheet, §16.4): seven land creatures (mossback,
+  lampwing, luna moth, thistlehound, puffhopper, tallowslug, capcrab) plus the gillfinch, a
+  seed-eating bird, and four water creatures replacing the Earth animals (veilwing,
+  whistlewhorl, petalfish, burrowling). Sizes on the sheet are confirmed.
+- 2026-12-15: every plant type has an eater, so regrowing plants never overgrow the hollow
+  (§16.4).
+- 2026-12-15: veilwing and whistlewhorl are protected except in their hunting season, and
+  in season the whole town shares a cap on how many may be taken (§16.4).
+- 2026-12-15: luna moths are in the hollow, and Hank Walden is obsessed with them: he
+  tells everyone luna-moth facts, from a verified list only. Possible future: the
+  mouthless adult becomes part of his philosophy [DEFAULT, Azia to confirm]
+  (voices/hank.voice.md).
+- 2026-12-15: creature art stays with free tools, using a deeper Blender pipeline (skin
+  base meshes, sculpted detail, painted texture maps, fur and feather cards, real eyes,
+  rigs and animation clips), proved on two pilots before the rest (§18.3).
 - 2026-12-15: river dolphins and the reef's Earth fish (clownfish, tangs, mantas) are to be
   redesigned as original alien creatures, with a contact sheet first (§18); until then
   they stay as they are.
@@ -148,14 +116,16 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   Hegel engine), the player-sized fairy (Schelling, Romantics, psychoanalysis,
   existentialism, gardening), the hot practical goblin (hunting, knife, Thoreau and
   environmentalists). Fourth NPC proposed: the Chronicler (§5.1, §5.6, §5.7).
-- 2026-12-15: NPC–NPC conversations start rare (3–5 per in-game day town-wide), tunable
+- 2026-12-15: (replaced by ~1/hour while players are online + 2–3 overnight) NPC–NPC
+  conversations start rare (3–5 per in-game day town-wide), tunable
   up (§0).
 - 2026-12-15: realistic concurrency is 4–8 players online; smooth up to 12 (§12).
 - 2026-12-15: v1 scope defined (§0). NPC–NPC conversations and the Chronicle are in v1;
   the rest of §14 comes after launch.
 - 2026-12-15: login via Cloudflare Access email codes + invite codes; sign-up flow with
   notices and settler creation (§17). Claude Code sources free assets and makes the rest
-  with free tools, with Azia approving (§18). Target up to 50 accounts, 20 online (§12).
+  with free tools, with Azia approving (§18). Target up to 50 accounts, 20 online (§12)
+  (replaced: 4–8 online, smooth to 12, able to scale later).
   Azia already has Cloudflare and GitHub; Claude Code reminds her when a domain is needed.
 - 2026-12-15: the bedside visitor is sometimes an NPC you've wronged who came anyway;
   a sincere apology there can turn the relationship around (§16.2).
@@ -210,5 +180,136 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   walk up before speaking; nosy ones hide and eavesdrop on juicy talk (§12).
 - 2026-12-15: friendship scored on relevance, insight, curiosity, specificity and
   continuity, with code computing the delta and calibration tests (§5.3).
+- 2026-12-15: creature art stays on the free deeper Blender pipeline (pilots approved);
+  animation by hand-timed clips plus light in-game motion, no paid tool for now.
+- 2026-12-15: Sketchfab props allowed per §18.2; Azia's token lives in ~/code/.env as
+  SKETCHFAB_TOKEN (never in the repo).
+- 2026-12-15: fireflies (glowmotes): ambient warm light that drifts, gathers, and forms
+  shapes and synchronised blinking by the day's weather and mood; adds a daily server
+  weather + mood (§16.4) [DEFAULT, Azia to confirm the shapes and moods].
+- 2026-12-15: no buildings for now: players and NPCs live in tents; goblins live in caves
+  (replacing the goblin houses); tent-to-house growth (§16.11) on hold.
+- 2026-12-15: first Sketchfab props downloaded (9 CC-BY packs: lamp post, candle, basic
+  props, crates, wizard props, two rock sets, logs, fence), credited in CREDITS.md.
+- 2026-12-15: creatures are presets of one parametric generator (parts kit + runtime
+  assembler + genome JSON, per assets §18.3a on PR #1); the six one-off pilots are the
+  quality bar. The ecosystem may make small capped variants (§16.4).
+- 2026-12-15: fairies: 3–5 wordless warden fairies (no AI) at twice player height; Simone
+  stays settler-sized; the market is Simone's and the goblins'.
+- 2026-12-15: visual goal: storybook warmth, bounced light, density and life (Fable as
+  lighting inspiration only), with baked GI/AO and day/night on ET time moved from P11
+  into the P1 graphics pass. WebGPU only after a spike shows a clear gain.
+- 2026-12-15: fifth character **Lune, the Wanderer** (moth-folk, companion Moss), built
+  from Azia's own writing via an approved distilled file only (never raw text). A stranger
+  who sounds and acts like Azia; at awakening she realises she is, metaphorically, the
+  creator of her own world, never literally anyone. Roles: expeditions (join only while she's
+  on the map), absences as events, community projects that run without her, songwriter.
+  Secret 100 chosen by Claude: she leaves so someone will have to remember her ("I can be
+  wrong. I just don't want to be unintelligible.") (cast-profiles.md, voices/lune.*).
+- 2026-12-15: sixth character **Augie Obscura, the Director** (a bat), inspired by a friend
+  of Azia's (consented, will play, never named in the repo), his style not his screenplay. He sees the future of
+  images and must explain cameras/film using only what the town has invented; engine of
+  the image invention chain; shadow plays from day one, shoots and premieres later; scripts
+  about outsiders, goblin love, the dirty depths of fairies. Fear: dying before making his
+  film. Secret 100: he already found how to fix an image and hid it (§5.5e).
+- 2026-12-15: Hank is a tribute to a dear friend of Azia's who has died: his spirit, Azia's
+  words, a few approved lines of his (voices/hank.found-lines.md); never names him or his
+  death. Names Lune, Moss and Augie confirmed. Lune may sing Azia's 2025 mirror song verbatim, as an awakening event only (its words
+  don't exist in the hollow). Hank's elder death: Chronicle ends "Knowing him was worth the pain."
+- 2026-12-15: cast is now six AI NPCs + the frog: re-check the monthly AI budget (§9) with
+  Lune's songs/expeditions and Augie's shows added.
+- 2026-12-15: Simone writes a short story about weekly, in three styles distilled from a
+  writer friend's work (style only, never their text) (§5.5c, simone voice §2a). Friend confirmed as one of the
+  five consenting friends.
+- 2026-12-15: character visual sheets live in docs/design/character-sheets/<id>.md, all as
+  presets of one shared biped body plan (the visuals session builds it). Non-bipeds (Moss,
+  the tent frog, Hank's rabbit) are specced as creature-generator genome presets instead.
+  Sizes relative to a player settler (1.0): Simone ~1.0 (player-sized, not smaller), Bagel
+  the biggest, Hank tall for a goblin, Bernardo ~1.1, warden fairies 2.0; Lune, Augie and
+  generic goblins proposed, pending Azia's approval. Hank's kit: knife at his belt, bow on
+  his back.
+- 2026-12-15 [characters]: sizes approved (settler = 1.0): Lune 1.15 (+0.25 antennae), Augie
+  0.85 standing (~1.1 hanging), generic goblins 0.85, Hank ~1.3, Bernardo ~1.1, Simone 1.0,
+  Bagel 1.7, warden fairies 2.0.
+- 2026-12-15 [characters]: Lune and Augie are in v1 (Augie at launch, Lune arriving a few
+  weeks after as an event), with a v1 feature cut in npcs.md §5.5d–e [DEFAULT, Azia to
+  confirm]. CLAUDE.md §0 still lists 4 starting NPCs: Azia to update.
+- 2026-12-15 [characters]: friendship scoring gains three character values, `practice`
+  (Hank), `clarity` (Lune) and `vision` (Augie); `value` in the delta formula is the NPC's
+  weighted mix of insight, warmth and these (npcs.md §5.3) [weights DEFAULT, Azia to confirm].
+- 2026-12-15 [characters]: NPC homes return after launch: everyone starts in a tent, saves
+  from their trade, and pays Hank to help build in visible stages; Hank builds one house at a
+  time; order Hank, Bernardo, Simone (grown), Augie, Bagel (built by the town), and Lune never
+  finishes hers (cast-profiles.md, Homes over time) [timeline DEFAULT, Azia to confirm].
+- 2026-12-15 [characters]: added npcs.md §5.2a (characters drawn from real people: never
+  named, style not text, only ticked found lines load) and living-npcs.md §14.13
+  (manifestations), both referenced but missing. Correction to the cast-size budget entry
+  above: the AI budget is §13.4, not §9.
+- 2026-12-15 [characters]: character sheets include expressions and "change over time":
+  keepsake sockets show an NPC's important memories as worn items, plus ageing, role,
+  awakening, mood and memorial-tree notes, all as parameters or parts.
+- 2026-12-15 [characters]: Azia asked: CLAUDE.md §0 lists the six AI NPCs for v1 (Bagel,
+  Simone de Bouquet, Hank Walden, the Chronicler, Lune, Augie Obscura).
+- 2026-12-15 [characters]: Azia adopted the per-NPC value scores: `practice` (Hank),
+  `clarity` (Lune), `vision` (Augie), with the weights in npcs.md §5.3 (Bagel 0.6 insight +
+  0.4 warmth). Judge fields requested from backend.
+- 2026-12-15 [characters]: Azia confirmed the v1 cuts for Lune and Augie as written
+  (npcs.md §5.5d–e).
+- 2026-12-15 [characters]: Azia confirmed the homes-over-time timeline, for NPC homes only;
+  players' houses are not decided (cast-profiles.md, Homes over time).
+- 2026-12-15 [characters]: Bagel's look: two small worn lower tusks, always the black
+  velvet cap, plum-indigo coat with brass (character-sheets/bagel.md §11).
+- 2026-12-15 [characters]: my §14.13 draft is withdrawn from living-npcs.md; Azia's §14.13
+  ("The world begins to break") is authoritative. My earlier entry that says I added it is
+  superseded.
+- 2026-12-15 [backend]: changes Azia wants go through review before anything is built. She plans them with the Well-keeper
+  (Haiku), Opus 5.5 writes a rigorous Claude Code prompt, she approves it at the well, and only then is it filed
+  and built as a pull request (within minutes via a GitHub webhook, else nightly). There are no manual steps after
+  her clicks. Earlier unreviewed requests are marked "unplanned" (§14.12a, PATCH-RUN.md).
+- 2026-12-15 [backend]: the Well-keeper becomes a messenger: it listens to Azia and relays her
+  requests (with her words verbatim) to the nightly run, instead of advising. Runs on Haiku
+  5.5 with an hour-long prompt cache: ~1.6¢ a session, ~0.1¢ a message (§14.12a).
+- 2026-12-15 [backend]: the Well-keeper runs on Sonnet 5.5 instead of Opus 5.5, for cost (about
+  half: ~$0.20 to open a session, ~2–3¢ a message) (living-npcs.md §14.12a).
+- 2026-12-15 [backend]: Azia gets an admin character, the Well-keeper, by the wishing well. Only she
+  sees it. She talks to the game engine (Opus 5.5) in plain language, and it proposes
+  actions (mark petitions, file agreed changes as `azia-change` issues for the nightly
+  run) that run only when she clicks Do it. No live world changes. Own budget line, $15 a
+  month [DEFAULT, Azia to confirm] (living-npcs.md §14.12a).
+- 2026-12-15 [backend]: creatures are presets of one parametric generator (parts, look, motion
+  templates, JSON), so new species can be made at runtime later (assets.md §18.3a, §14.13).
+- 2026-12-15 [backend]: players cannot manifest yet; player manifestation is a planned later patch
+  (design notes in §14.13).
+- 2026-12-15 [backend]: the world begins to break as NPCs awaken: after existential, philosophical
+  and psychoanalytic milestones, they manifest changes in character (gold, new species,
+  structures, weather, rules), escalating in scale; code-validated, logged, reversible,
+  photosensitivity-safe glitch visuals (§14.13).
+- 2026-12-15 [backend]: NPC turns return story AND state; deals/debts/promises become binding via a
+  deal card and update the world; trust dimension; evaluation against expectations;
+  stronger model for negotiation turns; simple deals in v1 (§21).
+- 2026-12-15 [backend]: wishing-well bugs (from NPCs' reflections on player feedback) are filed as issues
+  and patched as pull requests by a nightly run; never merged or deployed without Azia
+  (living-npcs.md §14.12, docs/petitions/PATCH-RUN.md). Azia.
+- 2026-12-15 [backend]: NPCs' own lives move into v1 in a light version: goals, a morning plan that
+  drives the day, thoughts from conversations, an evening reflection with conduct notes
+  (living-npcs.md §14.9 phase 3). Azia.
+- 2026-12-15 [backend]: NPCs stay put while talking, end conversations themselves after a 20 s lull,
+  and say when they're busy (npcs.md §5.5g). Azia.
+- 2026-12-15 [backend]: NPCs never step out of character on the wellbeing path, low mood alone
+  doesn't trigger it, and there is no crisis panel (survival.md §16.10). Azia.
+- 2026-12-15 [backend]: NPCs may start a conversation when a player runs into them, if their
+  temperament and mood say so (npcs.md §5.5f).
+- 2026-12-15 [backend]: P3 (server skeleton) built before P2 (restructure), in a worktree, so it
+  could run alongside the P1 art pass: TypeScript/zod/vitest/ESLint/Prettier set up for
+  `server/`, `shared/`, `src/sim/`, `src/net/` only (P2 extends them to the client). The
+  3D client isn't connected yet; a standalone `dev/net.html` test page proves sync and
+  dialogue. Phase 0's test NPC is a placeholder, "the Lamplighter", not a cast NPC.
+- 2026-12-15 [backend]: daily AI budget carry-forward is capped at 3 days ($12) so one evening can't
+  spend a fortnight's savings (Azia confirmed 2026-12-15) (§13.4, `SIM_CONFIG.budget`).
+- 2026-12-15 [backend]: every AI job defaults to `claude-haiku-5-5` (thinking effort low; medium for
+  the Chronicle) until calibration tests say otherwise (§13.4 "cheapest model that passes").
+- 2026-12-15 [backend]: player positions are not written to storage on every move (Workers Free
+  allows 100k SQLite row writes a day); they live with the socket and are saved on leave
+  and every 60 s (§20.2: storage stays the source of truth for everything else).
 - 2026-12-15 [backend]: build-run branches (npc-bug/*, azia-change/*) are kept off protected paths by a CI job (build-run-guard) using one list, .github/protected-paths.json, plus CODEOWNERS for Azia; GitHub Free cannot protect branches on a private repo (PATCH-RUN.md).
 - 2026-12-15 [backend]: cost tracker knows Haiku 5.5's long-prompt tier (5x every price over 100k input tokens incl. cache) and estimates ~3 chars/token; the design-docs bundle for the Well-keeper stays all docs under an ~80k-token cap enforced by a test, never voices/ or character-sheets/ (Azia chose; switch to relevant sections when the test fails).

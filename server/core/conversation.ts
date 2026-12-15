@@ -1,4 +1,4 @@
-// The NPC's conversation state (npcs.md §5.5c): who it's talking with, its paused route, the last time anyone
+// The NPC's conversation state (npcs.md §5.5g): who it's talking with, its paused route, the last time anyone
 // spoke. Every write to npc_state's conversation columns goes through here, so the cached row stays true.
 import { facing, resumed, routeTime, type RouteClock } from '../../src/sim/conversation.ts';
 import type { Pose } from '../../src/sim/movement.ts';

@@ -6,6 +6,7 @@ import d2 from '../docs/design/agreements.md';
 import d3 from '../docs/design/arcs.md';
 import d4 from '../docs/design/assets.md';
 import d5 from '../docs/design/backend.md';
+import d16 from '../docs/design/cast-profiles.md';
 import d6 from '../docs/design/decisions.md';
 import d7 from '../docs/design/engineering.md';
 import d8 from '../docs/design/hosting.md';
@@ -25,6 +26,7 @@ export const DESIGN_DOCS: string = [
   `\n\n# FILE: docs/design/arcs.md\n\n` + d3,
   `\n\n# FILE: docs/design/assets.md\n\n` + d4,
   `\n\n# FILE: docs/design/backend.md\n\n` + d5,
+  `\n\n# FILE: docs/design/cast-profiles.md\n\n` + d16,
   `\n\n# FILE: docs/design/decisions.md\n\n` + d6,
   `\n\n# FILE: docs/design/engineering.md\n\n` + d7,
   `\n\n# FILE: docs/design/hosting.md\n\n` + d8,

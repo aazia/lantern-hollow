@@ -1,0 +1,92 @@
+{
+  "id": "whistlewhorl",
+  "name": "Whistlewhorl",
+  "plan": "swimmer",
+  "size": 1.1,
+  "morphs": {
+    "long": 0.5,
+    "flat": 0,
+    "round": 0,
+    "head": 0.8,
+    "tail": 0.3
+  },
+  "palette": {
+    "back": "#1e4a6a",
+    "belly": "#c8e8e8",
+    "pattern": "#2a2050",
+    "accent": "#5a9ab0",
+    "glow": "#8affff",
+    "eye": "#ffffff"
+  },
+  "pattern": {
+    "type": "spots",
+    "scale": 5,
+    "contrast": 0.35
+  },
+  "parts": [
+    {
+      "type": "fin.fluke",
+      "socket": "tail_tip",
+      "scale": 1.1,
+      "mirror": false
+    },
+    {
+      "type": "fin.paddle",
+      "socket": "fin",
+      "scale": 1.0
+    },
+    {
+      "type": "fin.paddle",
+      "socket": "finB",
+      "scale": 0.8
+    },
+    {
+      "type": "whiskers",
+      "socket": "nose",
+      "scale": 1,
+      "mirror": false,
+      "colour": "#a8d8e0"
+    },
+    {
+      "type": "eye.round",
+      "socket": "eyeA",
+      "scale": 0.6
+    },
+    {
+      "type": "spots.glow",
+      "socket": "flank",
+      "scale": 1.0
+    }
+  ],
+  "coats": [],
+  "layers": [],
+  "glow": {
+    "strength": 0.7
+  },
+  "anim": {
+    "speed": 0.9,
+    "default": "swim"
+  },
+  "ecology": {
+    "role": "hunter",
+    "biome": "river",
+    "diet": [
+      "petalfish"
+    ],
+    "danger": 1,
+    "drops": [
+      "meat",
+      "oil"
+    ],
+    "liveUses": [
+      "clicks and whistles; follows swimmers out of curiosity"
+    ],
+    "season": "protected except in its hunting season; town-wide cap (\u00a716.4)"
+  },
+  "population": {
+    "start": 6,
+    "growth": 0.03,
+    "cap": 12,
+    "minViable": 2
+  }
+}

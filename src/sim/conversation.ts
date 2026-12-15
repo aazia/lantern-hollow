@@ -1,4 +1,4 @@
-// How an NPC holds and ends a conversation (npcs.md §5.5c). Pure: times and state in, decisions out.
+// How an NPC holds and ends a conversation (npcs.md §5.5g). Pure: times and state in, decisions out.
 import type { DayPhase } from './clock.ts';
 import type { Pose } from './movement.ts';
 

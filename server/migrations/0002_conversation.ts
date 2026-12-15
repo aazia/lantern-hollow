@@ -1,4 +1,4 @@
-// Migration 2: NPCs stay put while talking and end conversations on their own (npcs.md §5.5c).
+// Migration 2: NPCs stay put while talking and end conversations on their own (npcs.md §5.5g).
 export default {
   id: 2,
   name: 'conversation',

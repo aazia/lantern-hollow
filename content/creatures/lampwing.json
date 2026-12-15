@@ -1,0 +1,19 @@
+{
+  "id": "lampwing", "name": "Lampwing", "plan": "flutter", "size": 0.62,
+  "morphs": { "plump": 0.75, "long": 0.2, "head": 0.4 },
+  "palette": { "back": "#1a1230", "belly": "#9a6aae", "pattern": "#d07a8a", "accent": "#3a2858", "coat": "#6a4a80", "glow": "#ffc070", "glow2": "#7ff0e0", "eye": "#ffffff" },
+  "pattern": { "type": "bands", "scale": 6, "contrast": 0.3 },
+  "parts": [
+    { "type": "wings.round", "socket": "fore", "scale": 1.0 },
+    { "type": "lure.lamp", "socket": "lure", "scale": 1.0, "mirror": false },
+    { "type": "feeler.feather", "socket": "ant", "scale": 0.8, "colour": "#e8b8a0" },
+    { "type": "eye.round", "socket": "eyeA", "scale": 0.5 },
+    { "type": "legs.tucked", "socket": "under", "scale": 1.2, "mirror": false }
+  ],
+  "coats": [{ "type": "fur", "density": 1, "length": 1.3 }],
+  "layers": [],
+  "glow": { "strength": 0.9 },
+  "anim": { "speed": 1.0, "default": "rest" },
+  "ecology": { "role": "pollinator", "biome": "cap canopy", "diet": ["plant:cap_spores"], "danger": 0, "drops": ["lamp dust"], "liveUses": ["a few in a jar make a lamp"] },
+  "population": { "start": 18, "growth": 0.05, "cap": 40, "minViable": 4 }
+}

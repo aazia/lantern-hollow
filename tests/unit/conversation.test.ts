@@ -1,4 +1,4 @@
-// NPCs stay put while talking and end conversations themselves (npcs.md §5.5c).
+// NPCs stay put while talking and end conversations themselves (npcs.md §5.5g).
 import { describe, expect, it } from 'vitest';
 import type { ServerMessage } from '../../shared/messages.ts';
 import { CONVERSATION, shouldWrapUp } from '../../src/sim/conversation.ts';

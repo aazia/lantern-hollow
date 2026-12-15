@@ -2,7 +2,7 @@
 
 Draft by Claude from Azia's design. **Azia edits; the simulation never does**
 (living-npcs.md §14.8a). Claude Code converts this to
-`src/content/cast/bernardo.voice.json`.
+`content/cast/bernardo.voice.json`.
 
 **Content rule:** his name is an homage to Fernando Pessoa's semi-heteronym, the
 bookkeeper who "wrote" *The Book of Disquiet*. He loves the canon and the obscure (npcs.md

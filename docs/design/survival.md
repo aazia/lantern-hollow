@@ -105,6 +105,41 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   - Some are dangerous: they can wound or kill a careless settler.
   - Populations are simulated in code: overhunting collapses a species, which ripples
     through the ecosystem and the economy (§14.5d). Left alone, populations recover.
+  - **Plants regrow every day, and every plant type has an eater**, so nothing overgrows
+    paths and gardens: grass and ferns (mossbacks), grass and flower seeds and fern spores
+    (gillfinches), flowers and seedlings (puffhoppers), young giant mushrooms (mossbacks),
+    small mushrooms (tallowslugs), reeds and river weed (capcrabs), seagrass, kelp and
+    algae (petalfish). Too few eaters and plants spread; too many and they strip it bare.
+  - **Seasons and caps:** some species are protected outside their hunting season
+    (veilwing, whistlewhorl). In season the whole town shares a cap on how many can be
+    taken; when it is reached, hunting them stops until next season. Eggs (gillfinch) are
+    take-some-leave-some.
+  - The first creature set is on the contact sheet in `docs/contact-sheets/creatures/`.
+  - **Creatures are data:** every species is a genome (`content/creatures/<id>.json`)
+    assembled at runtime from one parts kit (assets §18.3a), so new species can appear
+    without new code or art (§14.13).
+  - **Ecosystem variants:** the sim may introduce small variants of existing species on
+    its own (a colour morph, size within ±15%, a pattern change, a new local population),
+    capped per real week in config, logged, and reversible in the admin view. A warden
+    fairy is seen bringing each one.
+- **Fireflies (glowmotes)** fill the hollow at dusk and night, warm amber pools of
+  moving light (they are a big part of the "warm light" in the look, §4):
+  - Most of the time they just drift, rise from the grass at dusk and gather around
+    lanterns, water and people standing still, lighting the place warmly.
+  - **They make shapes and blink together** depending on the **weather and the day's
+    mood**: slow synchronised waves on calm clear nights, spirals and rising columns on
+    festive nights (market, dances, a new settler), a ring or a slow fading pulse over a
+    memorial tree after a death, scattered nervous flickers before rain, few and low in
+    wind or rain. Rare nights bring a big formation (a luna moth, a mushroom, the moon)
+    that a player might be lucky to see. [DEFAULT, Azia to confirm: shapes, triggers]
+  - **Day mood** [DEFAULT, Azia to confirm]: each day the server picks the hollow's
+    weather (clear, mist, drizzle, rain, wind) and a mood (calm, festive, eerie,
+    mournful, restless), seeded per day and nudged by what happened in town (a death,
+    a festival, a big council vote). Fireflies, music and NPC small talk read it.
+  - Not food, not hunted. Catching one in your hands briefly is allowed; it flies off.
+  - Performance: one instanced draw, motion and shapes computed on the graphics card,
+    glow from bloom and cheap light splats on the ground, no real lights. Count scales
+    with the quality setting.
 - **The knife:** early on, an NPC gives you a knife (§16.7). With it you can hunt and
   butcher creatures, and harvest some plants. Hunting is a skill (in code, §14.5e).
 - **You cannot kill NPCs.** Attacks on NPCs do nothing (the NPC reacts, offended, and it
@@ -232,6 +267,12 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   §5.3). NPCs listen, care, and respond in character without lecturing.
 
 ### 16.11 Camps and houses
+- **For now everyone lives in tents: players and NPCs alike** (the warden fairies live
+  wild, in the glade) (Azia: "tents are perfect
+  for users and npcs"). No buildings yet. The tent-to-house growth below is **on hold**
+  until Azia brings it back.
+- **Goblins live in caves**, not houses: hollows in the rock and under roots along the
+  bank, lit by their lanterns (original designs, made by us).
 - **Tent first, house over months.** You start with a tent and a few cosy upgrades
   (bedroll, lantern, storage chest, cooking fire, a mat, small decorations). Over months
   of real time, with materials, labour and skills (living-npcs.md §14.5c), the tent can grow

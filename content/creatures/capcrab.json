@@ -1,0 +1,85 @@
+{
+  "id": "capcrab",
+  "name": "Capcrab",
+  "plan": "hexapod",
+  "size": 0.9,
+  "morphs": {
+    "long": -1,
+    "girth": 0.6,
+    "legs": 0.15,
+    "neck": -1,
+    "head": -0.3,
+    "snout": -1,
+    "tail": -1
+  },
+  "palette": {
+    "back": "#3a6a7a",
+    "belly": "#7ab8c0",
+    "pattern": "#2a1e2a",
+    "accent": "#9a7ad0",
+    "glow": "#ffc070",
+    "glow2": "#ff9a7a",
+    "eye": "#ffffff"
+  },
+  "pattern": {
+    "type": "freckles",
+    "scale": 3,
+    "contrast": 0.3
+  },
+  "parts": [
+    {
+      "type": "shell.cap",
+      "socket": "back",
+      "scale": 0.8,
+      "mirror": false
+    },
+    {
+      "type": "claw.pincer",
+      "socket": "shoulder",
+      "scale": 1.3
+    },
+    {
+      "type": "eye.stalk",
+      "socket": "head_top",
+      "scale": 0.9,
+      "colour": "#3a6a7a"
+    },
+    {
+      "type": "claw.hook",
+      "socket": "foot",
+      "scale": 0.8,
+      "colour": "#2a3a4a"
+    }
+  ],
+  "coats": [],
+  "layers": [],
+  "glow": {
+    "strength": 0.7
+  },
+  "anim": {
+    "speed": 1.2,
+    "default": "walk"
+  },
+  "ecology": {
+    "role": "scavenger",
+    "biome": "riverbank",
+    "diet": [
+      "plant:reed",
+      "plant:river_weed"
+    ],
+    "danger": 0,
+    "drops": [
+      "outgrown cap (a bowl)",
+      "meat"
+    ],
+    "liveUses": [
+      "swaps its cap for a bigger one as it grows"
+    ]
+  },
+  "population": {
+    "start": 16,
+    "growth": 0.05,
+    "cap": 36,
+    "minViable": 4
+  }
+}

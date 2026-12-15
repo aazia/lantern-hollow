@@ -1,0 +1,70 @@
+{
+  "id": "tallowslug",
+  "name": "Tallowslug",
+  "plan": "slug",
+  "size": 0.85,
+  "morphs": {
+    "long": 0,
+    "plump": 0.2,
+    "flat": 0,
+    "tail": 0
+  },
+  "palette": {
+    "back": "#c0643a",
+    "belly": "#6a3220",
+    "pattern": "#ffe0a8",
+    "accent": "#d88a50",
+    "glow": "#ffc860",
+    "eye": "#ffffff"
+  },
+  "pattern": {
+    "type": "freckles",
+    "scale": 5,
+    "contrast": 0.35
+  },
+  "parts": [
+    {
+      "type": "eye.stalk",
+      "socket": "stalk",
+      "scale": 1.0
+    },
+    {
+      "type": "beads.tallow",
+      "socket": "back",
+      "scale": 1.0,
+      "mirror": false
+    }
+  ],
+  "coats": [],
+  "layers": [],
+  "glow": {
+    "strength": 0.45
+  },
+  "anim": {
+    "speed": 0.7,
+    "default": "crawl"
+  },
+  "ecology": {
+    "role": "decomposer",
+    "biome": "forest floor",
+    "diet": [
+      "plant:small_mushroom",
+      "rot"
+    ],
+    "danger": 0,
+    "drops": [
+      "tallow",
+      "slime"
+    ],
+    "liveUses": [
+      "its slime keeps food from spoiling",
+      "follow one to find what has gone off"
+    ]
+  },
+  "population": {
+    "start": 14,
+    "growth": 0.05,
+    "cap": 30,
+    "minViable": 3
+  }
+}

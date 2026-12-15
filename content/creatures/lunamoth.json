@@ -1,0 +1,18 @@
+{
+  "id": "lunamoth", "name": "Luna moth", "plan": "flutter", "size": 0.5,
+  "morphs": { "plump": 0, "long": 0, "head": 0 },
+  "palette": { "back": "#8cc878", "belly": "#e2f6c0", "pattern": "#6a2a4a", "accent": "#7a2e58", "coat": "#fbf8f0", "glow": "#c8f0b0", "glow2": "#c8f0b0", "eye": "#ffffff" },
+  "pattern": { "type": "none", "scale": 3, "contrast": 0.3 },
+  "parts": [
+    { "type": "wings.luna", "socket": "fore", "scale": 1.0 },
+    { "type": "feeler.feather", "socket": "ant", "scale": 1.0, "colour": "#e8c878" },
+    { "type": "eye.round", "socket": "eyeA", "scale": 0.34 },
+    { "type": "legs.tucked", "socket": "under", "scale": 1.0, "mirror": false, "colour": "#e8a0b8" }
+  ],
+  "coats": [{ "type": "fur", "density": 1, "length": 1 }],
+  "layers": [],
+  "glow": { "strength": 0.4 },
+  "anim": { "speed": 1.0, "default": "rest" },
+  "ecology": { "role": "flier", "biome": "glade", "diet": [], "danger": 0, "drops": ["wing scale"], "liveUses": ["Hank Walden's obsession"], "season": "lives about a week" },
+  "population": { "start": 8, "growth": 0.02, "cap": 16, "minViable": 2 }
+}

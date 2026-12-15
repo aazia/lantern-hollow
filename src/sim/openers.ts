@@ -1,4 +1,4 @@
-// NPCs start conversations (npcs.md §5.5b): when a player runs into an NPC, the NPC decides once per
+// NPCs start conversations (npcs.md §5.5f): when a player runs into an NPC, the NPC decides once per
 // encounter whether it feels like talking. Pure: positions, times, mood and a seeded roll in; a verdict out.
 import type { DayPhase } from './clock.ts';
 import type { Rng } from './rng.ts';

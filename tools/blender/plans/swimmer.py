@@ -1,0 +1,187 @@
+"""Body plan: SWIMMER (river and reef swimmers: whistlewhorl, petalfish, burrowling, veilwing,
+and new species built on them). Builds assets/src/models/creatures/kit-swimmer.glb.
+See plans/hexapod.py and genkit.py.
+
+- body: a smooth spindle along a spine chain (metaballs from the skeleton)
+- morphs: long, flat (tall and thin like a petal; negative = wide and flat like a veil),
+  round, head (broad head), tail
+- parts: fin.tail, fin.fluke, fin.dorsal, fin.anal, fin.paddle (pectoral, on fin bones),
+  veil.lobes (a broad four-lobed veil on the fin bones, with a lattice of light),
+  gills.crown (feathery gills with glowing tips), whiskers, spots.glow (glowing freckles),
+  filaments (trailing, glowing tips), + common (eyes, caps)
+- clips: swim, idle
+
+Run: blender -b -P tools/blender/plans/swimmer.py -- <out_dir> <texture_dir>
+"""
+import bpy, math, os, sys, random
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, '..'))
+from kit import sst, paint, join
+import creature_kit as ck
+import genkit as gk
+V = gk.V
+wave = ck.wave
+
+OUT, TEX = [os.path.abspath(a) for a in sys.argv[sys.argv.index('--') + 1:][:2]]
+ck.scene_reset()
+PLAN = 'swimmer'
+rnd = random.Random(17)
+Z = .5
+
+# ---------- neutral skeleton: a spine along y, facing -Y ----------
+SPINE = ['nose', 'head', 'chest', 'mid', 'rear', 'tailA', 'tailB']
+nodes = [('nose', (0, -.48, Z), .05, .045), ('head', (0, -.36, Z), .13, .12), ('chest', (0, -.18, Z), .16, .15), ('mid', (0, 0, Z), .15, .14),
+         ('rear', (0, .18, Z), .1, .095), ('tailA', (0, .32, Z), .055, .05), ('tailB', (0, .42, Z), .03, .03)]
+edges = list(zip(SPINE, SPINE[1:]))
+SK = gk.Skeleton(nodes, edges)
+
+
+def m_long(t):
+    for n in SPINE:
+        t.pos[t.idx[n]] = V(0, t[n].y * 1.45, Z)
+
+
+def m_flat(t):  # tall and thin (petal); negative weights give wide and flat (veil)
+    for n in SPINE:
+        i = t.idx[n]; t.rad[i] = (t.rad[i][0] * .4, t.rad[i][1] * 1.6)
+
+
+def m_round(t):
+    gk.scale_rad(t, ['head', 'chest', 'mid', 'rear'], 1.45)
+    for n in SPINE:
+        t.pos[t.idx[n]] = V(0, t[n].y * .8, Z)
+
+
+def m_head(t):
+    i = t.idx['head']; t.rad[i] = (t.rad[i][0] * 1.6, t.rad[i][1] * 1.15)
+    i = t.idx['nose']; t.rad[i] = (t.rad[i][0] * 2.2, t.rad[i][1] * 1.3)
+    gk.shift(t, ['nose'], (0, -.04, 0))
+
+
+def m_tail(t):
+    gk.shift(t, ['tailA'], (0, .1, 0)); gk.shift(t, ['tailB'], (0, .22, 0)); gk.scale_rad(t, ['tailA', 'rear'], 1.3)
+
+
+MORPHS = gk.make_morphs(SK, [('long', m_long), ('flat', m_flat), ('round', m_round), ('head', m_head), ('tail', m_tail)])
+
+
+def belly(co, n):  # pale underside (countershading)
+    return sst(.1, -.55, n.z)
+
+
+lo = gk.detail_body(SK, 'mid', None, belly, 'kit_' + PLAN, TEX, balls=gk.balls_from_skeleton(SK, SPINE, 3), voxel=.02, ao_dist=.1, size=512)
+
+# ---------- rig ----------
+BONES = [('body', 'mid', 'chest', None), ('head', 'chest', 'nose', 'body'), ('tail1', 'mid', 'rear', 'body'), ('tail2', 'rear', 'tailA', 'tail1'), ('tail3', 'tailA', 'tailB', 'tail2')]
+bones = [(bn, SK[h], SK[t], par) for bn, h, t, par in BONES]
+for sx, s in ((-1, 'L'), (1, 'R')):
+    bones += [('fin' + s, V(.1 * sx, -.2, Z - .03), V(.3 * sx, -.2, Z - .03), 'body'), ('finB' + s, V(.08 * sx, .1, Z - .03), V(.25 * sx, .1, Z - .03), 'tail1')]
+
+
+def tailwave(pb, t, amp, cycles=1):
+    for i, b in enumerate(('tail1', 'tail2', 'tail3')):
+        pb[b].rotation_euler = (0, 0, amp * (.5 + .6 * i) * math.sin(2 * math.pi * (t * cycles - .12 * i)))
+
+
+def fins(pb, a):
+    for s, sg in (('L', 1), ('R', -1)):
+        pb['fin' + s].rotation_euler = (a, 0, 0)
+        pb['finB' + s].rotation_euler = (a * .8, 0, 0)
+
+
+def swim(pb, t):
+    tailwave(pb, t, .32, 2)
+    pb['head'].rotation_euler = (0, 0, -.06 * math.sin(2 * math.pi * (t * 2 + .1)))  # the head counters the tail
+    pb['body'].location = (.01 * math.sin(2 * math.pi * t * 2), 0, 0)
+    fins(pb, .35 * math.sin(2 * math.pi * (t * 2 - .2)))
+
+
+def idle(pb, t):
+    tailwave(pb, t, .1, 1)
+    pb['body'].location = (0, 0, .015 * wave(t))  # hovering, bobbing slowly
+    pb['body'].scale = (1 + .015 * wave(t, .2), 1, 1 + .015 * wave(t, .2))
+    fins(pb, .25 * math.sin(2 * math.pi * t * 2))
+
+
+CLIPS = {'swim': swim, 'idle': idle}
+arm = ck.rig('kit_' + PLAN, bones, [lo], CLIPS)
+layers = []
+gk.add_morphs(lo, SK, MORPHS)
+
+# ---------- sockets ----------
+S = gk.Sockets(SK, MORPHS, lo, BONES)
+for sx, s in ((-1, 'L'), (1, 'R')):
+    S.add('fin' + s, gk.surface_point(lo, V(0, -.2, Z - .03), V(sx, 0, -.15))[0], (0, 0, 1), 'fin' + s)
+    S.add('finB' + s, gk.surface_point(lo, V(0, .1, Z - .03), V(sx, 0, -.15))[0], (0, 0, 1), 'finB' + s)
+    S.surface('eyeA' + s, SK['head'], (sx, -.6, .3), bone='head', fwd=(sx * .5, -1, 0))
+    S.add('flank' + s, gk.surface_point(lo, V(0, 0, Z), V(sx, 0, .2))[0], (0, 0, 1), 'body')
+S.add('tail_tip', SK['tailB'], (0, 0, 1), 'tail3')
+S.add('dorsal', gk.surface_point(lo, V(0, -.02, Z), V(0, 0, 1))[0], (0, 0, 1), 'body')
+S.add('anal', gk.surface_point(lo, V(0, .14, Z), V(0, 0, -1))[0], (0, 0, 1), 'tail1')
+S.add('head_top', gk.surface_point(lo, V(0, -.3, Z), V(0, .3, 1))[0], (0, 0, 1), 'head')
+S.add('nose', gk.surface_point(lo, SK['nose'], V(0, -1, 0))[0], (0, 0, 1), 'head')
+S.add('back', gk.surface_point(lo, V(0, -.1, Z), V(0, 0, 1))[0], (0, 0, 1), 'body')
+
+# ---------- parts (socket space, plain frame: +Z up, -Y forward; right side) ----------
+PARTS = gk.common_parts(TEX)
+PARTS.append(join([gk.fin_sheet('tail', [(0, 0), (.26, .24), (.2, 0), (.28, -.22)], 'yz', 'accent')], 'part:fin.tail'))
+PARTS.append(join([gk.fin_sheet('fluke', [(.0, -.03), (.12, -.2), (.2, -.12), (.16, 0), (.2, .12), (.12, .2), (0, .03)], 'xy', 'accent', root=(0, 0))], 'part:fin.fluke'))
+# fluke outline was drawn with u along y: swap to (x across, y back)
+fl = PARTS[-1]
+for v in fl.data.vertices:
+    v.co.x, v.co.y = v.co.y, v.co.x
+PARTS.append(join([gk.fin_sheet('dorsal', [(-.12, 0), (.0, .2), (.15, .16), (.3, -.02)], 'yz', 'accent')], 'part:fin.dorsal'))
+PARTS.append(join([gk.fin_sheet('anal', [(-.08, 0), (.05, -.16), (.2, -.1), (.18, 0)], 'yz', 'accent')], 'part:fin.anal'))
+PARTS.append(join([gk.fin_sheet('paddle', [(0, -.04), (.12, -.07), (.22, -.02), (.2, .05), (.08, .06), (0, .03)], 'xy', 'accent')], 'part:fin.paddle'))
+# the veil: one half of a broad four-lobed veil (the left half mirrors), with a lattice of light
+lobe = lambda a: .34 + .16 * math.cos(2 * a) ** 2 * (1 if math.sin(a) < .3 else .7) + .05 * math.cos(4 * a)
+pts = []
+for i in range(25):
+    a = -math.pi / 2 + math.pi * i / 24
+    pts.append((math.cos(a) * lobe(a) * 1.4, math.sin(a) * lobe(a)))
+veil = gk.fin_sheet('veil', [(0, -.3)] + pts + [(0, .3)], 'xy', 'back', root=(0, 0), light=(.35, 1.0))
+for v in veil.data.vertices:  # drape: the edges curl down a little
+    r = math.hypot(v.co.x / 1.4, v.co.y)
+    v.co.z = -.05 * r * r + .03 * (1 - r)
+glowv = []
+for k in range(5):
+    a = -math.pi / 2 + math.pi * (k + .5) / 5
+    line = [V(math.cos(a) * lobe(a) * u * 1.4, math.sin(a) * lobe(a) * u, -.05 * u * u + .03 * (1 - u) + .006) for u in [.2 + .75 * i / 7 for i in range(8)]]
+    g = ck.tube('lat', line, [.006] * 8, seg=5); paint(g, lambda c, n: (1, 1, 1)); g.data.materials.append(gk.slot_material('glow')); glowv.append(g)
+ring = [V(math.cos(a) * lobe(a) * .6 * 1.4, math.sin(a) * lobe(a) * .6, -.05 * .36 + .03 * .4 + .007) for a in [-math.pi / 2 + math.pi * i / 24 for i in range(25)]]
+g = ck.tube('ring', ring, [.005] * 25, seg=5, cap=False); paint(g, lambda c, n: (1, 1, 1)); g.data.materials.append(gk.slot_material('glow2')); glowv.append(g)
+PARTS += [join([veil], 'part:veil.lobes'), join(glowv, 'part:veil.lobes:glow')]
+# feathery gill crown (head_top): golden gills fanning around the head, glowing tips
+gp, gg = [], []
+for k in range(16):
+    a = -1.2 + 2.4 * k / 15
+    base = V(math.sin(a) * .2, .02, -.12 + math.cos(a) * .2)
+    tip = base + V(math.sin(a) * .16, .08, math.cos(a) * .16)
+    tb = ck.tube('gill', ck.curve_pts(base, tip, (0, .03, 0), 5), [.016, .014, .012, .009, .006], seg=6); paint(tb, lambda c, n: (1, 1, 1)); tb.data.materials.append(gk.slot_material('accent')); gp.append(tb)
+    if k % 3 == 0:
+        s_ = ck.tube('gt', [tip, tip + V(math.sin(a), .3, math.cos(a)).normalized() * .02], [.016, .012], seg=8); paint(s_, lambda c, n: (1, 1, 1)); s_.data.materials.append(gk.slot_material('glow')); gg.append(s_)
+PARTS += [join(gp, 'part:gills.crown'), join(gg, 'part:gills.crown:glow')]
+# whisker frills (nose)
+wh = []
+for sx in (-1, 1):
+    for k in range(3):
+        w_ = ck.tube('wh', ck.curve_pts((.08 * sx, 0, -.02 * k), (.22 * sx, -.06 + .05 * k, -.06 - .04 * k), (0, -.03, .02), 5), [.006] * 5, seg=5)
+        paint(w_, lambda c, n: (1, 1, 1)); w_.data.materials.append(gk.slot_material('belly')); wh.append(w_)
+PARTS.append(join(wh, 'part:whiskers'))
+# glowing freckles (flank): a loose row of dots
+fr = []
+for i in range(8):
+    y = -.2 + .42 * i / 7
+    d = ck.disc('fr', (0, y, .02 * math.sin(i * 1.7)), .012, normal=(1, 0, 0), seg=10)
+    d.data.materials.append(gk.slot_material('glow')); fr.append(d)
+PARTS.append(join(fr, 'part:spots.glow:glow'))
+# trailing filaments (tail_tip), glowing tips
+fp, fg = [], []
+for k in range(5):
+    x = (k - 2) * .05
+    line = [V(x, .1 * i, -.02 * i + .02 * math.sin(i + k)) for i in range(10)]
+    t_ = ck.tube('fil', line, [.008 - .0006 * i for i in range(10)], seg=5); paint(t_, lambda c, n: (1, 1, 1)); t_.data.materials.append(gk.slot_material('back')); fp.append(t_)
+    e = ck.tube('ft', [line[-1], line[-1] + V(0, .02, 0)], [.014, .01], seg=8); paint(e, lambda c, n: (1, 1, 1)); e.data.materials.append(gk.slot_material('glow')); fg.append(e)
+PARTS += [join(fp, 'part:filaments'), join(fg, 'part:filaments:glow')]
+
+gk.finish(PLAN, arm, lo, layers, PARTS, SK, MORPHS, BONES, S, CLIPS, OUT, extra=dict(neutralLength=.9, legs=0, swims=True))

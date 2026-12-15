@@ -1,0 +1,79 @@
+{
+  "id": "mossback",
+  "name": "Mossback",
+  "plan": "hexapod",
+  "size": 1.3,
+  "morphs": {
+    "long": -0.5,
+    "girth": 0.9,
+    "legs": -0.9,
+    "neck": -0.2,
+    "head": 0.8,
+    "snout": -0.75,
+    "tail": -0.6
+  },
+  "palette": {
+    "back": "#b87a6a",
+    "belly": "#f6dcc4",
+    "pattern": "#8a5048",
+    "accent": "#5e4e98",
+    "coat": "#4e8a3a",
+    "glow": "#ffc070",
+    "eye": "#ffffff"
+  },
+  "pattern": {
+    "type": "freckles",
+    "scale": 4,
+    "contrast": 0.35
+  },
+  "parts": [
+    {
+      "type": "shell.dome_moss",
+      "socket": "back",
+      "scale": 0.8
+    },
+    {
+      "type": "eye.round",
+      "socket": "eyeA",
+      "scale": 1.1
+    },
+    {
+      "type": "feeler.whip",
+      "socket": "head_top",
+      "scale": 1.0
+    }
+  ],
+  "coats": [],
+  "layers": [],
+  "glow": {
+    "strength": 0.7
+  },
+  "anim": {
+    "speed": 0.8,
+    "default": "idle"
+  },
+  "ecology": {
+    "role": "grazer",
+    "biome": "riverbank",
+    "diet": [
+      "plant:grass",
+      "plant:fern",
+      "plant:young_cap"
+    ],
+    "danger": 0,
+    "drops": [
+      "moss",
+      "shell plate",
+      "meat"
+    ],
+    "liveUses": [
+      "its back garden can be harvested for moss"
+    ]
+  },
+  "population": {
+    "start": 14,
+    "growth": 0.04,
+    "cap": 30,
+    "minViable": 4
+  }
+}

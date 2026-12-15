@@ -45,7 +45,7 @@ Build v1 first and nothing else. Everything not listed waits until after launch.
 - Graphics pass, controls, A-key actions, inventory, tuning panel.
 - Cloudflare server, login with invite codes, sign-up and settler creation.
 - Arrival onboarding, tent claiming, sleeping to log off.
-- The 4 starting NPCs (Bagel the Hegel ogre, Simone de Bouquet the fairy, Hank Walden the goblin, the Chronicler; §5.1, §5.7) with memory, continuity, friendship scoring (insight + warmth), voice
+- The 6 AI NPCs (Bagel the Hegel ogre, Simone de Bouquet the fairy, Hank Walden the goblin, the Chronicler, Lune the moth-folk wanderer, Augie Obscura the bat director; §5.1, §5.7) with memory, continuity, friendship scoring (insight + warmth), voice
   bibles, real quote banks, gossip dispositions.
 - **NPC–NPC conversations and the Hollow Chronicle** (the town visibly alive), using
   code-driven routines (§5.5) and a simple relationship value (affinity only).
@@ -62,7 +62,7 @@ Build v1 first and nothing else. Everything not listed waits until after launch.
   group conversations.
 - **NPCs with their own lives (light):** goals, a morning plan that drives their day, private
   thoughts from conversations, an evening reflection that updates goals and how they mean
-  to behave (living-npcs.md §14.1–14.2, "light v1 version"). Conversation manners (§5.5c).
+  to behave (living-npcs.md §14.1–14.2, "light v1 version"). Conversation manners (§5.5g).
 - Journal and writing buddy.
 - Near death, bedside scene, ghost and embodiment, final death and memorial tree.
 - Security (§15), wellbeing (§16.10), budgets, backups, admin view basics.
@@ -102,8 +102,13 @@ are earned by talking well. Online with 4+ friends.
 ## 3. Controls (keyboard-only turning is deliberate, may change later)
 - ← / → turn the camera. ↑ walk forward (Shift = run). ↓ crouch on land / dive in water.
 - Double-tap ↑ (< ~250 ms) = jump. Holding or slow taps must never jump.
-- Space = talk to the nearest NPC in front of you (≤ ~3 m). Esc = close dialogue.
-- Enter = open player chat (to other players). Enter again = send. Esc = cancel.
+- Space = talk to the nearest NPC in front of you (≤ ~3 m). Close dialogue by clicking
+  outside it, or by walking away (it also closes on its own when you leave). Esc also works
+  when not in fullscreen.
+- Enter = open player chat (to other players). Enter again = send. Click outside the chat
+  (or walk away) to close it; Esc also works when not in fullscreen.
+- **Underwater:** ↑ swims forward, ←/→ turn, double-tap ↑ rises, ↓ sinks; swimming up to
+  the top surfaces you.
 - **Mouse = free cursor for UI only** (inventory, journal, items, chat, dialogue).
   No pointer lock, no mouse-look.
 - **Never hide the mouse cursor**, in any state: menus, dialogue, cutscenes, fullscreen,
@@ -146,7 +151,7 @@ grass, drifting particles, flickering lamps).
 
 ## 9. Must keep working (check after every change)
 - Walking, turning, jumping, crouching, diving into and surfacing from the reef world.
-- River dolphins, goblins with lanterns and houses, fairy market / dance / communing.
+- River dolphins (to be redesigned as alien river creatures, see decisions log), goblins with lanterns (they live in caves; no houses for now, §16.11), the market (Simone and goblins), warden fairies dancing and communing.
 - Sound toggle (M). Intro card. Quality setting.
 - Solo play when nobody else is online, and when AI is unavailable.
 - No console errors. Frame rate within budget.

@@ -5,6 +5,7 @@
 </head><body>
 <script type="module">
 // One creature, framed: ?c=<name>&yaw=<deg>&pitch=<deg>&water (under-water light)&tint=<hex> (per-school colour)
+// New pipeline models: &file=<path to .glb> (textured, rigged) &anim=<clip>&t=<0..1 of the loop>&hide=<material prefixes>&zoom=&at=x,y,z
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
@@ -24,9 +25,40 @@ const bg = WATER ? '#06344c' : '#0b1c26'; scene.background = new THREE.Color(bg)
 scene.add(new THREE.HemisphereLight(WATER ? '#8fe0ff' : '#a9b8f0', WATER ? '#2a1a40' : '#1a1430', 1.4));
 const key = new THREE.DirectionalLight(WATER ? '#c8f0ff' : '#c8dcff', 1.5); key.position.set(-3, 6, 4); scene.add(key);
 const warm = new THREE.PointLight('#ff9a6a', 4, 6, 1.5); warm.position.set(1.6, .8, 1.2); scene.add(warm);
-const g = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(q.get('src') || '../../assets/src/models/creatures.glb');
+const FILE = q.get('file'), SPECIES = q.get('species'), GENOME = q.get('genome'), VARIANT = q.get('variant'), RANDOM = q.get('random');
+const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+const g = SPECIES || GENOME || VARIANT || RANDOM ? null : await loader.loadAsync(FILE || q.get('src') || '../../assets/src/models/creatures.glb');
 const root = new THREE.Group(); scene.add(root);
-g.scene.traverse(o => { if (!o.isMesh || (o.name !== name && o.name !== name + '_glow')) return;
+if (SPECIES || GENOME || VARIANT || RANDOM) {
+  // generator: a genome (content/creatures/<id>.json, or inline base64 JSON) assembled from its body-plan kit
+  const { buildCreature } = await import('../../src/creatures/assemble.js');
+  const V = await import('../../src/creatures/variant.js');
+  const fetchG = async (id) => (await fetch(`../../content/creatures/${id}.json`)).json();
+  const genome = GENOME ? JSON.parse(atob(GENOME)) : RANDOM ? V.randomGenome(RANDOM)
+    : VARIANT ? V.variant(await fetchG(VARIANT.split(':')[0]), VARIANT.split(':')[1]) : await fetchG(SPECIES);
+  const c = await buildCreature(genome, loader, { base: '../../assets/src/models/creatures/' });
+  root.add(c.object);
+  const a = c.play(q.get('anim') || c.genome.anim.default); c.mixer.update(0);
+  window.__poseAtT = () => { if (a) c.mixer.update(a.getClip().duration / a.timeScale * +(q.get('t') || 0)); root.updateMatrixWorld(true) };
+  window.__creature = c;
+  root.updateMatrixWorld(true);
+}
+else if (FILE) {
+  // textured, skinned model: keep the scene graph (bones), restyle materials with the painted look
+  const HIDE = (q.get('hide') || '').split(',').filter(Boolean);
+  g.scene.traverse(o => { if (!o.isMesh) return; if (HIDE.some(h => (o.material.name || '').startsWith(h))) { o.visible = false; return } const m = o.material, glow = /_glow/.test(o.name) || /_glow/.test(o.parent?.name || '');
+    o.material = glow ? new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false, color: new THREE.Color(1.6, 1.6, 1.6) }) :
+      painted(new THREE.MeshLambertMaterial({ map: m.map, normalMap: m.normalMap, vertexColors: !!o.geometry.attributes.color, alphaTest: m.map && m.alphaTest ? .5 : (m.transparent || m.alphaTest ? .5 : 0), side: THREE.DoubleSide }),
+        { top: .35, selfLit: .35, rim: .4, rimColor: WATER ? '#7fe8ff' : '#a8c8ff', shade: '#2a2350' });
+    o.frustumCulled = false });
+  root.add(g.scene);
+  if (g.animations.length) { const mixer = new THREE.AnimationMixer(g.scene); const clip = THREE.AnimationClip.findByName(g.animations, q.get('anim') || 'idle') || g.animations[0];
+    const a = mixer.clipAction(clip); a.play(); mixer.update(0);
+    // frame the camera and ground on the clip's first pose, THEN pose at t, so hops and lifts show
+    window.__poseAtT = () => { mixer.update(clip.duration * +(q.get('t') || 0)); g.scene.updateMatrixWorld(true) } }
+  g.scene.updateMatrixWorld(true);
+}
+else g?.scene.traverse(o => { if (!o.isMesh || (o.name !== name && o.name !== name + '_glow')) return;
   const m = o.clone(); m.material = o.name.endsWith('_glow') ? new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }) :
     painted(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), { top: .35, selfLit: .4, rim: .45, rimColor: WATER ? '#7fe8ff' : '#a8c8ff', shade: '#2a2350' });
   if (o.name.endsWith('_glow')) m.material.color.setScalar(1.6); else if (q.get('tint')) m.material.color.set('#' + q.get('tint'));
@@ -34,7 +66,9 @@ g.scene.traverse(o => { if (!o.isMesh || (o.name !== name && o.name !== name + '
 // ground disc for walkers
 const box = new THREE.Box3().setFromObject(root), c = box.getCenter(new THREE.Vector3()), sz = box.getSize(new THREE.Vector3());
 if (!WATER) { const gd = new THREE.Mesh(new THREE.CircleGeometry(Math.max(sz.x, sz.z) * .75, 48).rotateX(-Math.PI / 2), painted(new THREE.MeshLambertMaterial({ color: '#1c3a30' }), { selfLit: .2 })); gd.position.y = box.min.y - .002; scene.add(gd) }
-const R = Math.max(sz.x, sz.y, sz.z) * .95;
+const R = Math.max(sz.x, sz.y, sz.z) * .95 / +(q.get('zoom') || 1);
+window.__poseAtT?.();
+if (q.get('at')) c.fromArray(q.get('at').split(',').map(Number));
 const camera = new THREE.PerspectiveCamera(30, W / H, .01, 100);
 camera.position.set(c.x + Math.sin(yaw) * Math.cos(pitch) * R * 2.1, c.y + Math.sin(pitch) * R * 2.1, c.z + Math.cos(yaw) * Math.cos(pitch) * R * 2.1); camera.lookAt(c);
 const composer = new EffectComposer(renderer); composer.addPass(new RenderPass(scene, camera));

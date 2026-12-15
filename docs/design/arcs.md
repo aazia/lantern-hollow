@@ -51,3 +51,22 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   a password that opens a sealed area).
 - Every unlock is tied to an item or a known secret, never to a random roll.
 
+## Arcs for Lune and Augie (drafts, 2026-12-15)
+- **Lune and Simone: the leaver and the left.** Simone's fear of being left meets the one who
+  always leaves. Starts as instant friendship; Lune's first long absence breaks it; repaired
+  only if Lune stays through one whole festival (a project she leads to the end).
+- **Lune and Hank: the spring.** Hank's 100 hope is someone who'll come to the spring and
+  stay. Lune would come, and leave the next day; he knows it and never asks. If a player
+  reaches Lune's 100 secret *and* Hank's, a rare scene: Lune asks to come to the spring and
+  promises nothing. Hank says yes anyway.
+- **Lune and Bernardo: the memory keeper.** She asks him to write down what she did because
+  she'll forget. Over time the Chronicle becomes the record of who she is.
+- **Augie and Hank: the goblin film.** Augie asks Hank to star forty times. The day Hank
+  says yes is the day the image chain reaches film (or Hank's elder year, whichever first).
+- **Augie and Simone: two script doctors.** Rivalry over the fairy film; she wants the lead;
+  premiere night decides whether they're friends.
+- **Augie's clock.** If he dies before film exists, Bernardo's Chronicle and Lune's song
+  finish his film for him (players vote on the ending). If film exists in time, his
+  premiere is a town holiday.
+- **Lune and Augie at awakening.** He feels the lens; she feels the world being made. They
+  reach Knowing together: "Someone's filming us." / "Or we're making it. Same thing?"

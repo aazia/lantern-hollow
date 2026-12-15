@@ -1,4 +1,4 @@
-// NPCs start conversations when you run into them, if they feel like it (npcs.md §5.5b).
+// NPCs start conversations when you run into them, if they feel like it (npcs.md §5.5f).
 import { describe, expect, it } from 'vitest';
 import { decideOpener, Encounters, OPENER, type Temperament } from '../../src/sim/openers.ts';
 import { createRng } from '../../src/sim/rng.ts';

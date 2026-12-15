@@ -1,10 +1,18 @@
 # Backend status (branch p3-server-skeleton, PR #1)
 
-**Done (this prompt):** A1 build-run guard (CI job + `.github/protected-paths.json` + CODEOWNERS); A2 cost tracker
-(Haiku long-prompt tier, 3 chars/token, docs-bundle ≤80k-token test, no voices/character-sheets); A3 below.
-Local server restarted with the GitHub token. **Next:** B (merge main, restore overridden text, population.ts).
-**Blocked:** issue #2 builds after PR #1 merges (the cloud run now waits politely instead of failing).
-**Needs from Azia:** [Azia] confirm Well-keeper budget $15/mo; sociability 0.6; busy wrap-up 2 exchanges; petition caps.
+**Done:** A1 build-run guard; A2 cost tracker; A3 estimate (below). B4 merged main (PR #3): main's text restored
+(dialogue/chat closing, underwater, NPC–NPC ~1/hour + 2–3 overnight in PROMPTS P10, scaling note, goblins in caves,
+dolphins, hosting R2); decisions.md is main's log unchanged + my entries appended with [backend]; my npcs.md manners
+sections renumbered §5.5f/§5.5g (main took b–e). B5 population.ts: no-op guards, same output; its tests pass.
+**Blocked: PR #1 is NOT green yet; needs Azia (three items):**
+1. Main's `tests/unit/population.test.ts` (15) and `creatures.test.ts` (5) fail the strict typecheck, and fail
+   prettier/eslint (one `any`). I can't fix them without editing the tests (PM: population.test unchanged), and
+   excluding them from tsc was refused as hiding errors. Options: allow me to add guards in those tests, or
+   creatures waits for P2 (it imports untyped src/creatures JS).
+2. Design docs bundle is ~90k tokens with cast-profiles.md (cap ~80k, test red). Azia's rule: switch to relevant
+   sections, planned first. Also matters for cost: over 100k input Haiku costs 5×.
+3. Then CI green → "PR #1 ready to merge".
+**Needs from Azia:** [Azia] the above; Well-keeper $15/mo; sociability 0.6; busy wrap-up 2 exchanges; petition caps.
 
 ## Six-NPC monthly AI estimate (against the $100 cap) — estimate only
 Prices: Haiku 5.5 $0.10/$0.50 per M in/out (×5 over 100k input), Opus 5.5 $4/$20, Sonnet 5.5 $2/$10. Measured today:

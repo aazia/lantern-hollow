@@ -541,7 +541,7 @@ lovely in-world ritual and a real feedback channel for improving the game.
   priority. Similar petitions are merged. Azia can mark them **accepted / later / no /
   answered**, and with one click have it **drafted as a Claude Code prompt** saved to
   `docs/petitions/<id>.md` (same idea as invention prompts, §14.5b), for her to review and
-  send.
+  send. Nothing is ever implemented automatically.
 - **Bugs become pull requests (Azia, 2026-12-15).** In the early version (built in P3) each
   evening reflection turns conduct feedback ("you shouldn't walk away when people are
   talking") into a petition: `bug` if the NPC thinks the world misbehaved, `feedback`

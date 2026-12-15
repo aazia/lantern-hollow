@@ -408,7 +408,7 @@ export class TownCore {
     return { ran: true, nextAt: nextAt() };
   }
 
-  /** The NPC ends conversations itself (npcs.md §5.5c): lease expired, walked away, a lull, or busy. */
+  /** The NPC ends conversations itself (npcs.md §5.5g): lease expired, walked away, a lull, or busy. */
   private endOrWrapUp(now: number): void {
     const r = this.conv.row();
     if (!r.busy_with) {
