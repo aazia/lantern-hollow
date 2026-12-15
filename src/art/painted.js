@@ -5,6 +5,7 @@ import * as THREE from 'three';
 
 // selfLit: how much of the painted texture shows regardless of lights (hand-painted assets carry their own light)
 export function painted(mat, { top = .45, shade = '#2a2350', rim = .35, rimColor = '#6fd8e8', selfLit = .45 } = {}) {
+  // colours: hex strings, or THREE.Color objects already in linear space
   const uShade = { value: new THREE.Color(shade) }, uRim = { value: new THREE.Color(rimColor).multiplyScalar(rim) };
   mat.customProgramCacheKey = () => 'painted' + top + '/' + selfLit;
   mat.onBeforeCompile = s => {

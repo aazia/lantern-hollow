@@ -16,6 +16,7 @@ const pts = await p.evaluate(() => ({ ...__h.pts }));
 // village plaza, looking across it
 await p.evaluate(([x, z]) => __h.set(x + 6, z + 6, Math.PI * .25, -.05), pts.PLAZA); await snap('village');
 await p.evaluate(([x, z]) => __h.set(x + 5, z + 5, Math.PI * .25, -.02), pts.DANCE); await snap('glade');
+await p.evaluate(() => __h.set(__h.rx(100) + 4, 108, Math.PI * .15, .32)); await snap('mushroom');
 await p.evaluate(() => { __h.dive(); }); await snap('reef');
 console.log(JSON.stringify({ dir, errors }));
 await b.close(); srv.close();
