@@ -206,3 +206,5 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   open by town awakening and town age (survival.md §16.4, `content/rules/ecosystem.json`);
   hard limits unchanged; wiring the tiers into the sim is requested from backend. Random
   never-seen species approved.
+- 2026-12-15 [visuals]: variant tiers open on town awakening alone (no time gate), per Azia;
+  awakening weights NPCs 1, players 0.35 confirmed; thresholds stay tunable defaults.

@@ -37,7 +37,7 @@ const shift = (hex, dh, ds = 0, dl = 0) => { if (!hex) return hex; const [h, s, 
 export const VARIANT_LIMITS = TIERS[0];
 
 /** An ecosystem variant of a species (survival.md §16.4). How bold it may be depends on the
- *  variant tier (content/rules/ecosystem.json), which opens with the town's awakening and age
+ *  variant tier (content/rules/ecosystem.json), which opens with the town's awakening
  *  (tierFor in src/creatures/ecosystem.js): tier 0 shifts colour, size, proportions and pattern;
  *  later tiers may also gain, lose or swap parts, change the coat, blend with a mate of the same
  *  body plan (hybrids) or become a brand-new species on the parent's body plan.

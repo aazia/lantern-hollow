@@ -20,11 +20,11 @@ export function checkEcosystem(d) {
     }
     const prev = tiers[i - 1];
     if (prev) {
-      if (t.minAwakening < prev.minAwakening || t.minDays < prev.minDays) errs.push(`tier ${i}: opens before tier ${i - 1}`);
+      if (t.minAwakening < prev.minAwakening) errs.push(`tier ${i}: opens before tier ${i - 1}`);
       for (const k of Object.keys(CEILINGS)) if (t[k] < prev[k]) errs.push(`tier ${i}: ${k} is smaller than at tier ${i - 1} (tiers only ever allow more)`);
     }
   });
-  if (tiers[0] && (tiers[0].minAwakening !== 0 || tiers[0].minDays !== 0)) errs.push('tier 0 must always be open');
+  if (tiers[0] && tiers[0].minAwakening !== 0) errs.push('tier 0 must always be open');
   return errs;
 }
 
@@ -45,10 +45,11 @@ export function townAwakening(npcAwareness = [], playerAwareness = [], rules = d
   return parts.reduce((s, [v, k]) => s + v * k, 0) / parts.reduce((s, [, k]) => s + k, 0);
 }
 
-/** The variant tier open now: the highest whose awakening AND town age (days) are reached. */
-export function tierFor(awakening = 0, townDays = 0, rules = data) {
+/** The variant tier open now: the highest whose awakening threshold the town has reached.
+ *  It depends on how far the NPCs (and players) have developed, never on time alone. */
+export function tierFor(awakening = 0, rules = data) {
   let out = rules.variantTiers.tiers[0];
-  for (const t of rules.variantTiers.tiers) if (awakening >= t.minAwakening && townDays >= t.minDays) out = t;
+  for (const t of rules.variantTiers.tiers) if (awakening >= t.minAwakening) out = t;
   return out;
 }
 

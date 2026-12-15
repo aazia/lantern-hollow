@@ -1,5 +1,5 @@
 // Ecosystem variant rules as data (content/rules/ecosystem.json) and variant tiers that open with the
-// town's awakening and age (survival.md §16.4, living-npcs.md §14.13).
+// town's awakening (survival.md §16.4, living-npcs.md §14.13).
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 // @ts-expect-error plain ES module
@@ -21,7 +21,7 @@ describe('ecosystem rules', () => {
     const bad = structuredClone(ECOSYSTEM);
     bad.variantTiers.tiers[2].size = 5;
     bad.variantTiers.tiers[3].hue = 1;
-    bad.variantTiers.tiers[4].minDays = 1;
+    bad.variantTiers.tiers[4].minAwakening = 1;
     const errs = checkEcosystem(bad).join('\n');
     expect(errs).toMatch(/tier 2: size must be/);
     expect(errs).toMatch(/tier 3: hue is smaller/);
@@ -38,12 +38,12 @@ describe('ecosystem rules', () => {
     expect(townAwakening([500, -9], [])).toBe(50);  // clamped to 0..100
   });
 
-  it('a tier opens only when awakening AND town age both reach it', () => {
-    expect(tierFor(0, 0).tier).toBe(0);
-    expect(tierFor(99, 0).tier).toBe(0);    // a young town stays gentle, however awake
-    expect(tierFor(0, 999).tier).toBe(0);   // an old town that is still asleep too
-    expect(tierFor(45, 30).tier).toBe(2);
-    expect(tierFor(100, 365).tier).toBe(TIERS.length - 1);
+  it('a tier opens on town awakening alone, never on time', () => {
+    expect(tierFor(0).tier).toBe(0);
+    expect(tierFor(19.9).tier).toBe(0);
+    expect(tierFor(45).tier).toBe(2);
+    expect(tierFor(100).tier).toBe(TIERS.length - 1);
+    for (const t of TIERS) expect(t).not.toHaveProperty('minDays');
     expect(tier(99).tier).toBe(TIERS.length - 1);
   });
 });
