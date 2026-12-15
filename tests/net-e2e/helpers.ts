@@ -1,5 +1,6 @@
 // A headless player speaking the real protocol over a WebSocket, for server tests.
 import { routinePose } from '../../src/sim/testNpc.ts';
+import type { NpcState } from '../../shared/messages.ts';
 import { PROTOCOL_VERSION } from '../../shared/protocol.ts';
 
 export type Msg = Record<string, unknown> & { type: string; seq: number };
@@ -48,10 +49,20 @@ export class Bot {
     throw new Error(`timed out waiting (${this.name}); got ${this.msgs.map((m) => m.type).join(',')}`);
   }
 
+  /** Where the NPC is, from the latest snapshot's route clock (it stops while talking). */
+  npcNow(): { x: number; z: number } {
+    const last = [...this.msgs].reverse().find((m) => m.type === 'snap' || m.type === 'welcome') as
+      | { npcs: NpcState[] }
+      | undefined;
+    const n = last?.npcs[0];
+    if (!n) return routinePose(Date.now());
+    return n.pausedAt !== null ? n : routinePose(Date.now() - n.routeOffsetMs);
+  }
+
   /** Walk toward the Lamplighter at a legal speed until within reach. */
   async walkToNpc(): Promise<void> {
     for (let i = 0; i < 400; i++) {
-      const n = routinePose(Date.now());
+      const n = this.npcNow();
       const dx = n.x - this.pose.x, dz = n.z - this.pose.z, d = Math.hypot(dx, dz);
       if (d < 1.5) return;
       const step = Math.min(d - 1, 0.8); // 0.8 m per 100 ms = 8 m/s
@@ -64,7 +75,7 @@ export class Bot {
 
   async walkAwayFromNpc(metres: number): Promise<void> {
     for (let i = 0; i < 200; i++) {
-      const n = routinePose(Date.now());
+      const n = this.npcNow();
       const dx = this.pose.x - n.x, dz = this.pose.z - n.z, d = Math.hypot(dx, dz) || 1;
       if (d >= metres) return;
       this.pose = { ...this.pose, x: this.pose.x + (dx / d) * 0.8, z: this.pose.z + (dz / d) * 0.8 };

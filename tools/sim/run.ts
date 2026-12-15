@@ -7,7 +7,7 @@ import { SIM_CONFIG } from '../../src/sim/config.ts';
 import { costUsd } from '../../src/sim/budget.ts';
 import { hollowTime, manualClock } from '../../src/sim/clock.ts';
 import { createRng } from '../../src/sim/rng.ts';
-import { routinePose, TEST_NPC } from '../../src/sim/testNpc.ts';
+import { TEST_NPC } from '../../src/sim/testNpc.ts';
 import { TownCore } from '../../server/core/town-core.ts';
 import { anthropicTransport } from '../../server/llm/anthropic.ts';
 import { Llm } from '../../server/llm/llm.ts';
@@ -119,7 +119,7 @@ while (clock.now() < end) {
       continue;
     }
     // Walk toward the Lamplighter (≤ 12 m per message: legal speed), then talk every few minutes.
-    const n = routinePose(now);
+    const n = core.npcPose();
     const dx = n.x + 1.5 - bot.pose.x,
       dz = n.z - bot.pose.z,
       d = Math.hypot(dx, dz);

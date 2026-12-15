@@ -5,6 +5,7 @@ import { makeNonce, recordsRule, renderRecords, type TextRecord } from './record
 import { TEST_NPC_SYSTEM } from './prompts/testNpc.v2.ts';
 import type { Pose } from './movement.ts';
 import type { Temperament } from './openers.ts';
+import type { BusyWith, WrapUp } from './conversation.ts';
 
 export const TEST_NPC = { id: 'lamplighter', name: 'the Lamplighter' } as const;
 
@@ -13,6 +14,16 @@ export const TEST_NPC_TEMPERAMENT: Temperament = {
   sociability: 0.6,
   moodByPhase: { dawn: 0.8, day: 1, dusk: 0.5, night: 1 },
 };
+
+/** What it's busy with by time of day (until morning plans drive this, §14.1). */
+export const TEST_NPC_BUSY: BusyWith = { dusk: 'lighting the lamps along the bank before dark' };
+
+const busyNote = (busy: string | undefined): string[] =>
+  busy
+    ? [
+        `You are busy right now: ${busy}. Kindly let them know early on, keep replies short, and start wrapping up within a couple of exchanges.`,
+      ]
+    : [];
 
 /** Lamps along the bank the Lamplighter walks between, metres. Placeholder spots near the arrival area. */
 const ROUTE: readonly { x: number; z: number }[] = [
@@ -46,7 +57,12 @@ export interface DialogueRequest {
 /** Keep prompts small: only the most recent lines of this conversation (§15 layer 6). */
 export const HISTORY_LINES = 8;
 
-export function buildDialogue(history: readonly TextRecord[], said: TextRecord, rng: Rng): DialogueRequest {
+export function buildDialogue(
+  history: readonly TextRecord[],
+  said: TextRecord,
+  rng: Rng,
+  busy?: string,
+): DialogueRequest {
   const nonce = makeNonce(rng);
   const recent = history.slice(-HISTORY_LINES);
   const user = [
@@ -55,13 +71,19 @@ export function buildDialogue(history: readonly TextRecord[], said: TextRecord, 
       ? `Earlier in this conversation:\n${renderRecords(recent, nonce)}`
       : 'This is the start of the conversation.',
     `What ${said.speakerName} just said to you:\n${renderRecords([said], nonce)}`,
+    ...busyNote(busy),
     'Reply as the Lamplighter, in JSON.',
   ].join('\n\n');
   return { system: `${TEST_NPC_SYSTEM}\n\n${recordsRule()}`, user, nonce };
 }
 
 /** The opener turn: the player just walked up, and the NPC feels like talking. */
-export function buildOpener(history: readonly TextRecord[], playerName: string, rng: Rng): DialogueRequest {
+export function buildOpener(
+  history: readonly TextRecord[],
+  playerName: string,
+  rng: Rng,
+  busy?: string,
+): DialogueRequest {
   const nonce = makeNonce(rng);
   const recent = history.slice(-HISTORY_LINES);
   const who = cleanName(playerName);
@@ -71,7 +93,32 @@ export function buildOpener(history: readonly TextRecord[], playerName: string, 
       ? `You have talked with ${who} before. The last things said:\n${renderRecords(recent, nonce)}`
       : `You haven't talked with ${who} before.`,
     `${who} has just walked up close to you, and you feel like talking. Start the conversation: one short, natural line, as the Lamplighter. If you've talked before you may pick up a thread. Set "concern" to false.`,
+    ...busyNote(busy),
   ].join('\n\n');
+  return { system: `${TEST_NPC_SYSTEM}\n\n${recordsRule()}`, user, nonce };
+}
+
+/** The NPC ends the conversation: a lull (nobody has spoken for a while) or it's busy. */
+export function buildFarewell(
+  history: readonly TextRecord[],
+  playerName: string,
+  reason: Exclude<WrapUp, null>,
+  busy: string | undefined,
+  rng: Rng,
+): DialogueRequest {
+  const nonce = makeNonce(rng);
+  const who = cleanName(playerName);
+  const why =
+    reason === 'busy'
+      ? `You need to get back to what you were doing${busy ? ` (${busy})` : ''}. Excuse yourself kindly.`
+      : `The conversation with ${who} has gone quiet for a while. Make a natural excuse to get on with your evening, or say goodbye warmly.`;
+  const user = [
+    `Records for this turn use nonce "${nonce}".`,
+    history.length ? `The conversation so far:\n${renderRecords(history.slice(-HISTORY_LINES), nonce)}` : '',
+    `${why} One short line, as the Lamplighter. You can mention when you might see them again. Set "concern" to false.`,
+  ]
+    .filter(Boolean)
+    .join('\n\n');
   return { system: `${TEST_NPC_SYSTEM}\n\n${recordsRule()}`, user, nonce };
 }
 
@@ -97,6 +144,15 @@ export const LINES = {
   care: [
     "I'm really glad you told me. That sounds like too much to carry by yourself. Is there someone you trust you could reach out to today? I'll keep the lamp lit while you do.",
     "Come, sit by the lamp a moment. What you said matters, and so do you. Please don't hold it alone: is there someone you trust you could talk to today?",
+  ],
+  bye: [
+    "Well, the lamps won't trim themselves. Goodnight, friend.",
+    "I'll let you be. Come find me by the river any evening.",
+    'Mm. I should walk the bank before the mist comes. Until next time.',
+  ],
+  busyBye: [
+    'Forgive me, I really must get these lamps lit before dark. Another time?',
+    "I'm sorry to rush off, the bank goes dark fast. Talk later!",
   ],
   greet: [
     'Oh, hello there. Come to watch the lamps wake up?',

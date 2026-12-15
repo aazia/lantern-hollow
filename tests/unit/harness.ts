@@ -6,8 +6,8 @@ import { Llm } from '../../server/llm/llm.ts';
 import type { Completion, LlmMode, Transport, TransportRequest } from '../../server/llm/types.ts';
 import type { Sql } from '../../server/sql.ts';
 import type { Temperament } from '../../src/sim/openers.ts';
+import type { BusyWith } from '../../src/sim/conversation.ts';
 import { nodeSql } from '../../tools/sim/node-sql.ts';
-import { routinePose } from '../../src/sim/testNpc.ts';
 
 export const T0 = Date.UTC(2026, 11, 15, 22, 0); // 17:00 in New York
 
@@ -26,6 +26,7 @@ export function makeTown(
     start?: number;
     fixtures?: ReturnType<typeof memoryFixtures>;
     temperament?: Temperament;
+    busy?: BusyWith;
   } = {},
 ) {
   const sql = opts.sql ?? nodeSql();
@@ -53,13 +54,14 @@ export function makeTown(
     llm,
     worldName: 'test',
     ...(opts.temperament && { temperament: opts.temperament }),
+    ...(opts.busy && { busy: opts.busy }),
     tx: { deliver: (to, m) => sent.push({ to, m }), connected: () => [...online] },
   });
   /** Join a player standing right next to the Lamplighter. */
   const join = (name: string, metresAway = 1) => {
     const { playerId } = core.connect(`${name}@test`, name);
     online.add(playerId);
-    const n = routinePose(clock.now());
+    const n = core.npcPose();
     const pose = { x: n.x + metresAway, y: 0, z: n.z, rotY: 0 };
     core.hello(playerId, name, pose, 0, true);
     core.restore(playerId, name, pose);
@@ -72,7 +74,7 @@ export function makeTown(
   /** Walk a player from `metres` away straight up to the NPC, at a legal pace. Returns opener promises fired. */
   const walkUp = async (playerId: string, metres = 10) => {
     let opened = false;
-    const n = routinePose(clock.now());
+    const n = core.npcPose();
     for (let d = metres; d >= 1; d -= 1) {
       clock.advance(200);
       const r = core.move(playerId, {

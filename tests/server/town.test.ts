@@ -2,6 +2,7 @@
 import { env, exports } from 'cloudflare:workers';
 import { runDurableObjectAlarm, runInDurableObject } from 'cloudflare:test';
 import { describe, expect, it } from 'vitest';
+import { SCHEMA_VERSION } from '../../server/migrations/index.ts';
 import { signIdentity } from '../../server/identity.ts';
 
 const town = () => env.TOWN.get(env.TOWN.idFromName(env.WORLD_NAME));
@@ -69,7 +70,7 @@ describe('durable object', () => {
       (_i, state) =>
         state.storage.sql.exec("SELECT value FROM meta WHERE key = 'schema_version'").one().value,
     );
-    expect(v).toBe('1');
+    expect(v).toBe(String(SCHEMA_VERSION));
   });
 
   it('the alarm ticks and always reschedules itself', async () => {

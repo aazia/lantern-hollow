@@ -1,8 +1,9 @@
 // Runs on DO start, inside blockConcurrencyWhile, before any request is served (§20.2).
 import type { Sql } from '../sql.ts';
 import m0001 from './0001_init.ts';
+import m0002 from './0002_conversation.ts';
 
-export const MIGRATIONS = [m0001] as const;
+export const MIGRATIONS = [m0001, m0002] as const;
 export const SCHEMA_VERSION = MIGRATIONS[MIGRATIONS.length - 1]?.id ?? 0;
 
 export function migrate(sql: Sql): { from: number; to: number } {

@@ -33,6 +33,10 @@ export type ClientMessageType = ClientMessage['type'];
 export const EntityState = z.object({ id: z.string(), name: z.string(), ...pos });
 export type EntityState = z.infer<typeof EntityState>;
 
+/** NPCs also send their route clock, so clients can predict where they walk (and see them stop to talk). */
+export const NpcState = EntityState.extend({ routeOffsetMs: z.number(), pausedAt: z.number().nullable() });
+export type NpcState = z.infer<typeof NpcState>;
+
 /** Reliable server messages carry `seq` (> 0) and are replayed on resume; movement snapshots use seq 0. */
 const serverEnvelope = { v: z.number().int(), seq: z.number().int().nonnegative() };
 
@@ -44,7 +48,7 @@ export const ServerMessage = z.discriminatedUnion('type', [
     serverTime: z.number(),
     tick: z.number().int(),
     players: z.array(EntityState),
-    npcs: z.array(EntityState),
+    npcs: z.array(NpcState),
     resumed: z.boolean(),
   }),
   z.object({
@@ -52,7 +56,7 @@ export const ServerMessage = z.discriminatedUnion('type', [
     ...serverEnvelope,
     tick: z.number().int(),
     players: z.array(EntityState),
-    npcs: z.array(EntityState),
+    npcs: z.array(NpcState),
   }),
   z.object({ type: z.literal('joined'), ...serverEnvelope, player: EntityState }),
   z.object({ type: z.literal('left'), ...serverEnvelope, playerId: z.string() }),

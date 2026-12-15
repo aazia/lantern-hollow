@@ -1,6 +1,6 @@
 // Phase 0 test page: a top-down map proving movement sync and server-side dialogue, without touching the 3D
 // client (index.html is being reworked by the P1 art pass). Every server/AI string goes in via textContent.
-import type { EntityState, ServerMessage } from '../shared/messages.ts';
+import type { EntityState, NpcState, ServerMessage } from '../shared/messages.ts';
 import { WORLD } from '../shared/world.ts';
 import { routinePose, TEST_NPC } from '../src/sim/testNpc.ts';
 import { NetClient } from '../src/net/client.ts';
@@ -26,7 +26,7 @@ function start(myName: string): void {
   let me = { x: 0, y: 0, z: 0, rotY: 0 };
   let myId = '';
   let others: EntityState[] = [];
-  let npc: EntityState | undefined;
+  let npc: NpcState | undefined;
   let clockOffset = 0;
   const keys = new Set<string>();
 
@@ -84,6 +84,7 @@ function start(myName: string): void {
           case 'npcSay':
             line('npc', `Lamplighter: ${m.text}`);
             if (m.replyTo.startsWith('opener:')) line('sys', '(press Space to answer, or walk on)');
+            if (m.replyTo.startsWith('bye:')) line('sys', '(the Lamplighter goes back to the lamps)');
             break;
           case 'error':
             if (m.code === 'too_far')
@@ -142,14 +143,13 @@ function start(myName: string): void {
     if (!say.hidden && !say.contains(e.target as Node)) closeSay();
   });
 
-  const npcPose = () =>
-    npc &&
-    Math.hypot(
-      npc.x - routinePose(Date.now() + clockOffset).x,
-      npc.z - routinePose(Date.now() + clockOffset).z,
-    ) > 3
-      ? npc
-      : { ...routinePose(Date.now() + clockOffset), name: TEST_NPC.name };
+  // Predict the NPC from its route clock; while it's talking (pausedAt set) it stands still facing its partner.
+  const npcPose = () => {
+    if (!npc) return { ...routinePose(Date.now() + clockOffset), name: TEST_NPC.name };
+    if (npc.pausedAt !== null) return npc;
+    const p = routinePose(Date.now() + clockOffset - npc.routeOffsetMs);
+    return Math.hypot(npc.x - p.x, npc.z - p.z) > 3 ? npc : { ...p, name: npc.name };
+  };
 
   function npcDistance(): number {
     const n = npcPose();

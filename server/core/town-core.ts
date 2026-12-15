@@ -1,18 +1,28 @@
 // The Town: authoritative state and rules for one world (§13.1, §20). Platform-free; the Durable Object in
 // server/town.ts feeds it sockets and alarms, and tools/sim/run.ts feeds it a fake clock.
 import { z } from 'zod';
-import type { ClientMessage, EntityState } from '../../shared/messages.ts';
+import type { ClientMessage, EntityState, NpcState } from '../../shared/messages.ts';
 import { PRIORITY, SIM_CONFIG } from '../../src/sim/config.ts';
 import { hollowTime, type Clock } from '../../src/sim/clock.ts';
 import { checkMove, distance2d, type Pose } from '../../src/sim/movement.ts';
+import { CONVERSATION, shouldWrapUp, type BusyWith } from '../../src/sim/conversation.ts';
 import { decideOpener, Encounters, OPENER, type Temperament } from '../../src/sim/openers.ts';
 import { createRng, type Rng, type RngState } from '../../src/sim/rng.ts';
-import { routinePose, TEST_NPC, TEST_NPC_TEMPERAMENT } from '../../src/sim/testNpc.ts';
+import { TEST_NPC, TEST_NPC_BUSY, TEST_NPC_TEMPERAMENT } from '../../src/sim/testNpc.ts';
 import { NOTE_SYSTEM, noteUser } from '../../src/sim/prompts/lamplighterNote.v1.ts';
 import type { Llm } from '../llm/llm.ts';
 import { getMeta, migrate, setMeta } from '../migrations/index.ts';
 import type { Sql } from '../sql.ts';
-import { lastContact, open, releaseLease, talk, type TalkDeps } from './dialogue.ts';
+import { Conversation } from './conversation.ts';
+import {
+  applyFarewell,
+  lastContact,
+  open,
+  talk,
+  writeFarewell,
+  type FarewellPayload,
+  type TalkDeps,
+} from './dialogue.ts';
 import { JobQueue, type JobHandler } from './jobs.ts';
 import { Outbox, type Transmit } from './net.ts';
 
@@ -24,6 +34,8 @@ export interface TownDeps {
   worldName: string;
   /** Override the NPC's temperament (tests). */
   temperament?: Temperament;
+  /** Override what the NPC is busy with by time of day (tests). */
+  busy?: BusyWith;
   log?: (e: Record<string, unknown>) => void;
 }
 
@@ -38,6 +50,7 @@ export class TownCore {
   readonly outbox: Outbox;
   readonly jobs: JobQueue;
   readonly rng: Rng;
+  readonly conv: Conversation;
   private readonly live = new Map<string, Live>();
   private readonly encounters = new Encounters();
   private readonly log: (e: Record<string, unknown>) => void;
@@ -51,8 +64,17 @@ export class TownCore {
     this.rng = createRng(saved ? (JSON.parse(saved) as RngState) : `${d.worldName}:${d.clock.now()}`);
     d.sql.run('INSERT OR IGNORE INTO npc_state (id, name) VALUES (?, ?)', TEST_NPC.id, TEST_NPC.name);
     this.outbox = new Outbox(d.sql, d.tx);
+    this.conv = new Conversation(d.sql, TEST_NPC.id, () => {
+      if (this.d.tx.connected().length > 0)
+        this.outbox.unsequenced(null, {
+          type: 'snap',
+          tick: this.tickNo(this.clock.now()),
+          ...this.snapshot(),
+        });
+    });
     this.jobs = new JobQueue(d.sql, d.clock, this.rng, {
       lamplighterNote: this.noteHandler() as JobHandler<never, never>,
+      farewell: this.farewellHandler() as JobHandler<never, never>,
     });
   }
 
@@ -133,19 +155,28 @@ export class TownCore {
     return opener ? { pose: v.pose, opener } : { pose: v.pose };
   }
 
+  /** Where the NPC is now (stands still facing its partner while talking). */
+  npcPose(): Pose {
+    const now = this.clock.now();
+    const partner = this.conv.with(now);
+    return this.conv.pose(now, partner ? this.live.get(partner) : undefined);
+  }
+
+  /** What the NPC is busy with at this hour, if anything. */
+  busyWith(): string | undefined {
+    return (this.d.busy ?? TEST_NPC_BUSY)[hollowTime(this.clock.now()).phase];
+  }
+
   private maybeOpen(playerId: string, name: string, pose: Pose, now: number): Promise<boolean> | undefined {
-    const npcAt = () => routinePose(this.clock.now());
+    const npcAt = () => this.npcPose();
     if (!this.encounters.entered(`${playerId}:${TEST_NPC.id}`, distance2d(pose, npcAt()))) return undefined;
-    const npc = this.sql.one<{ busy_with: string | null; busy_until: number }>(
-      'SELECT busy_with, busy_until FROM npc_state WHERE id = ?',
-      TEST_NPC.id,
-    );
+    const talkingWith = this.conv.with(now);
     const last = lastContact(this.sql, TEST_NPC.id, playerId);
     const verdict = decideOpener(
       this.d.temperament ?? TEST_NPC_TEMPERAMENT,
       {
         phase: hollowTime(now).phase,
-        npcBusyWithOther: !!npc?.busy_with && npc.busy_with !== playerId && npc.busy_until > now,
+        npcBusyWithOther: !!talkingWith && talkingWith !== playerId,
         msSinceLastOpener: now - last.opener,
         msSinceLastTalk: now - last.talk,
       },
@@ -175,7 +206,9 @@ export class TownCore {
       rng: this.rng,
       llm: this.d.llm,
       outbox: this.outbox,
+      conv: this.conv,
       poseOf: (id) => this.live.get(id),
+      busyWith: () => this.busyWith(),
       log: this.log,
     };
   }
@@ -207,16 +240,28 @@ export class TownCore {
     this.savePoses([playerId]);
     this.live.delete(playerId);
     this.encounters.forget(`${playerId}:`);
-    releaseLease(this.sql, playerId);
+    this.conv.end(playerId, now);
     this.outbox.reliable(null, { type: 'left', playerId }, now);
   }
 
-  snapshot(): { players: EntityState[]; npcs: EntityState[] } {
+  snapshot(): { players: EntityState[]; npcs: NpcState[] } {
     const online = new Set(this.d.tx.connected());
     const players = [...this.live.entries()]
       .filter(([id]) => online.has(id))
       .map(([id, p]) => ({ id, name: p.name, x: p.x, y: p.y, z: p.z, rotY: p.rotY }));
-    return { players, npcs: [{ id: TEST_NPC.id, name: TEST_NPC.name, ...routinePose(this.clock.now()) }] };
+    const route = this.conv.route();
+    return {
+      players,
+      npcs: [
+        {
+          id: TEST_NPC.id,
+          name: TEST_NPC.name,
+          ...this.npcPose(),
+          routeOffsetMs: route.offsetMs,
+          pausedAt: route.pausedAt,
+        },
+      ],
+    };
   }
 
   tickNo(now: number): number {
@@ -240,7 +285,7 @@ export class TownCore {
 
     const t = hollowTime(now);
     this.sql.tx(() => {
-      this.sql.run('UPDATE npc_state SET busy_with = NULL WHERE busy_until < ?', now);
+      this.endOrWrapUp(now);
       if (now - Number(getMeta(this.sql, 'last_pose_save') ?? 0) >= POSE_SAVE_MS) {
         this.savePoses([...this.live.keys()]);
         setMeta(this.sql, 'last_pose_save', String(now));
@@ -258,6 +303,58 @@ export class TownCore {
     });
     if (online) this.outbox.unsequenced(null, { type: 'snap', tick: n, ...this.snapshot() });
     return { ran: true, nextAt: nextAt() };
+  }
+
+  /** The NPC ends conversations itself (npcs.md §5.5c): lease expired, walked away, a lull, or busy. */
+  private endOrWrapUp(now: number): void {
+    const r = this.conv.row();
+    if (!r.busy_with) {
+      if (r.paused_at !== null) this.conv.resume(now); // a pause nobody holds (e.g. after a crash)
+      return;
+    }
+    const partner = this.live.get(r.busy_with);
+    if (r.busy_until <= now || !partner || distance2d(partner, this.npcPose()) > CONVERSATION.walkAwayM) {
+      this.log({
+        ev: 'conversation_end',
+        player: r.busy_with,
+        why: r.busy_until <= now ? 'lease' : 'walked_away',
+      });
+      this.conv.end(r.busy_with, now);
+      return;
+    }
+    const turnInFlight = !!this.sql.one(
+      "SELECT 1 AS x FROM idempotency WHERE player_id = ? AND status = 'pending'",
+      r.busy_with,
+    );
+    const wrap = shouldWrapUp({
+      now,
+      lastActivity: r.last_activity,
+      exchanges: r.exchanges,
+      busy: !!this.busyWith(),
+      turnInFlight,
+    });
+    if (!wrap) return;
+    const payload: FarewellPayload = {
+      playerId: r.busy_with,
+      playerName: partner.name,
+      lastActivity: r.last_activity,
+      reason: wrap,
+    };
+    this.jobs.enqueue('farewell', payload, {
+      priority: PRIORITY.overhear,
+      dedupeKey: `bye:${r.busy_with}:${r.last_activity}`,
+    });
+  }
+
+  private farewellHandler(): JobHandler<FarewellPayload, { text: string; fallback: boolean }> {
+    return {
+      run: (f) => writeFarewell(this.talkDeps(), f),
+      apply: (out, f) => {
+        if (applyFarewell(this.talkDeps(), f, out))
+          this.log({ ev: 'farewell', player: f.playerId, why: f.reason });
+      },
+      fallback: () => {}, // writeFarewell never throws for AI trouble; a crash just means no goodbye this time
+    };
   }
 
   private savePoses(ids: string[]): void {
