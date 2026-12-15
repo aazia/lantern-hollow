@@ -327,3 +327,16 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   awakening weights NPCs 1, players 0.35 confirmed; thresholds stay tunable defaults.
 - 2026-12-15 [backend]: the Well-keeper's docs bundle (server/docs-bundle.ts) is generated from the folders by tools/docs-bundle/gen.ts (gitignored, made before typecheck/lint/tests/dev/deploy), so new design docs are picked up with no code edit; same exclusions (voices/, character-sheets/, cast-profiles.md); the ~80k cap test stays; the generator is a protected path.
 - 2026-12-15 [backend]: the Well-keeper files to GitHub only when LLM_MODE=live AND GITHUB_ISSUES_TOKEN is set AND Azia approved the change with her own click (approved_by recorded); mock, replay and record never call GitHub, and the server tests and e2e run with the token blanked. The same prompt (sha256) is never filed twice (filed_prompts table, migration 7). Cause: local net-e2e runs read the real token from .dev.vars and filed 25 test issues (#7–#32) from the mock Well-keeper reply.
+- 2026-12-15 [backend]: docs/design/settler-creation.md and library.md are kept out of the Well-keeper's docs bundle, like cast-profiles.md (character and personal material; PM + Azia); keeps the bundle under the ~80k cap until section retrieval is planned.
+- 2026-12-15 [pm, Azia asked]: the game is not afraid of the dark. No rule softens dark
+  themes: awakening, existential crisis, love and hate, grudges, grief and death land with
+  real weight; NPC–NPC romance can be messy, never explicit. Limits unchanged: content
+  safety (nothing sexual or gory, player–NPC flirting only) and wellbeing §16.10 for real
+  players. Edited CLAUDE.md §1, survival.md §16.10, npcs.md §5.3b, living-npcs.md §14.6.
+  Backstories marked "[Azia: keep, soften or replace]" default to keep.
+- 2026-12-15 [pm, Azia asked]: wellbeing §16.10 narrowed to stated intent only. Sadness,
+  despair, crisis and thoughts of suicide get normal in-character conversation with normal
+  scoring and memory. Only a first-person statement of intent ("I'm going to kill myself")
+  triggers: Azia alerted in the admin view, in-character care reply, exchange kept out of
+  scoring, gossip, memory and Chronicle. Sign-up notice says so. Supersedes the 2026-12-15
+  "signs of distress" rule; no method, no encouragement of self-harm still apply.
