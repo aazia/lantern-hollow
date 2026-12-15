@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Sample sheet: giant mushrooms</title>
+<style>html,body{margin:0;background:#03060f;overflow:hidden}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
+</head><body>
+<script type="module">
+// Night diorama for judging the mushroom set: teal fog, moonlight, warm gill light, bloom.
+// ?view=row (three variants side by side) or ?view=close (one up close, from a tiny person's height)
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { painted } from './painted.js';
+
+const view = new URLSearchParams(location.search).get('view') || 'row', DEBUG = new URLSearchParams(location.search).get('debug');
+const W = innerWidth, H = innerHeight;
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(W, H); renderer.setPixelRatio(1);
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.1;
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#05101c');
+{ const g = new THREE.SphereGeometry(300, 32, 16), c = [], p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) { const y = p.getY(i) / 300, k = Math.max(0, 1 - Math.abs(y - .05) * 3); c.push(.02 + .06 * k, .06 + .2 * k, .1 + .24 * k) }
+  g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3));
+  scene.add(new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, fog: false }))) }
+scene.fog = new THREE.FogExp2('#0b2c38', view === 'close' ? .035 : .028);
+const camera = new THREE.PerspectiveCamera(view === 'close' ? 70 : 45, W / H, .05, 400);
+
+scene.add(new THREE.HemisphereLight('#a9b8f0', '#1a1430', 1.3));
+const moon = new THREE.DirectionalLight('#c8dcff', 1.4); moon.position.set(-6, 12, 4); scene.add(moon);
+
+// ground: dark moss disc with a soft blue-violet undergrowth tone
+const ground = new THREE.Mesh(new THREE.CircleGeometry(60, 64).rotateX(-Math.PI / 2),
+  painted(new THREE.MeshLambertMaterial({ color: '#1e3a34' })));
+scene.add(ground);
+
+const loader = new GLTFLoader();
+const load = n => new Promise(r => loader.load(`../../assets/models/giant-mushroom-${n}.glb`, g => r(g.scene)));
+function dress(root) {
+  root.traverse(o => {
+    if (!o.isMesh) return;
+    const m = o.material, name = m.name;
+    if (name === 'gill') {
+      o.material = new THREE.MeshBasicMaterial({ map: m.map, color: new THREE.Color(1.5, 1.0, .88), side: THREE.DoubleSide, fog: true });
+    } else if (name.startsWith('glow')) {
+      o.material = new THREE.MeshBasicMaterial({ color: m.emissive.clone().multiplyScalar(1.8) });
+    } else {
+      o.material = DEBUG ? new THREE.MeshBasicMaterial({ map: m.map, vertexColors: DEBUG === 'ao' })
+        : painted(new THREE.MeshLambertMaterial({ map: m.map, vertexColors: true }), { top: name === 'cap' ? .5 : .35, selfLit: .6, rim: name === 'cap' ? .55 : .35, rimColor: name === 'cap' ? '#d8ccff' : '#6fd8e8' });
+    }
+  });
+  return root;
+}
+const glowLight = (x, y, z, c, i, d) => { const L = new THREE.PointLight(c, i, d, 1.6); L.position.set(x, y, z); scene.add(L); };
+
+const [a, b, c] = (await Promise.all(['a', 'b', 'c'].map(load))).map(dress);
+if (view === 'row') {
+  [[a, -9, 0, 9], [b, 0, -2, 9.5], [c, 9, 0, 8.5]].forEach(([m, x, z, s]) => {
+    m.scale.setScalar(s); m.position.set(x, 0, z); scene.add(m);
+    glowLight(x + s * .25, s * .62, z + s * .25, '#ff9a6a', 25, s * 1.1);  // warm light from the gills
+    glowLight(x, .4, z, '#5fe0d0', 6, s * .5);                  // babies at the base
+  });
+  camera.position.set(0, 5.5, 24); camera.lookAt(0, 5, 0);
+} else {
+  a.scale.setScalar(10); scene.add(a);
+  glowLight(2.5, 6, 2.5, '#ff9a6a', 30, 12); glowLight(0, .3, 0, '#5fe0d0', 8, 4);
+  c.scale.setScalar(8); c.position.set(9, 0, -10); scene.add(c); glowLight(11, 5, -8, '#ff9a6a', 20, 9);
+  camera.position.set(-4, 1.2, 9); camera.lookAt(1, 5, 0);
+}
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+composer.addPass(new UnrealBloomPass(new THREE.Vector2(W, H), .7, .55, .62));
+composer.addPass(new OutputPass());
+composer.render();
+window.__ready = 1;
+</script></body></html>
