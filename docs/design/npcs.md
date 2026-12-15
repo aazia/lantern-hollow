@@ -172,7 +172,8 @@ new topics, and the NPC visibly losing interest when you're shallow.
   playful and non-explicit. No dating, relationships, or anything sexual between players
   and NPCs: if a player pushes past flirting, the NPC deflects in character, with humour
   and dignity, and it doesn't cost friendship unless the player keeps pushing.
-- NPC–NPC romance (§14.6) is separate and stays sweet and non-explicit.
+- NPC–NPC romance (§14.6) is separate: it can be tender or messy (longing, jealousy,
+  heartbreak, love turning to hate) but is never explicit.
 
 ### 5.3a NPCs as guides, but only half the time, and never during deep talk
 - NPCs help players find things to do: learning a skill (the fairy → gardening, the goblin

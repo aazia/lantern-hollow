@@ -371,3 +371,9 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
 - 2026-12-15 [characters]: Settler tent at creation is shape and canvas colour only; trim, pennant, lantern glow and doorstep come later as decorations. Settler age fixed at young adult (Azia).
 - 2026-12-15 [characters]: Goblin-b's tusks at most 0.8 of Bagel's; the market trader (goblin-a) becomes a named scripted background character later, not AI (name and lines drafted in goblins.md §11, Azia to check) (Azia).
 - 2026-12-15 [characters]: Azia asks backend to remove the player-wellbeing care path (survival.md §16.10) and the rule that dark themes stay philosophical; request in docs/status/characters.md.
+- 2026-12-15 [pm, Azia asked]: the game is not afraid of the dark. No rule softens dark
+  themes: awakening, existential crisis, love and hate, grudges, grief and death land with
+  real weight; NPC–NPC romance can be messy, never explicit. Limits unchanged: content
+  safety (nothing sexual or gory, player–NPC flirting only) and wellbeing §16.10 for real
+  players. Edited CLAUDE.md §1, survival.md §16.10, npcs.md §5.3b, living-npcs.md §14.6.
+  Backstories marked "[Azia: keep, soften or replace]" default to keep.
