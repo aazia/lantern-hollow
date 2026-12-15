@@ -355,3 +355,4 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   film dialogue, friends' texts, copyrighted Hegel translations).
 - 2026-12-15 [characters]: Hank's rabbit answers each player once per real day; after that it
   won't reply that day. The limits for copyrighted quotes in npcs.md §5.2 are confirmed.
+- 2026-12-15 [backend]: the Well-keeper's docs bundle (server/docs-bundle.ts) is generated from the folders by tools/docs-bundle/gen.ts (gitignored, made before typecheck/lint/tests/dev/deploy), so new design docs are picked up with no code edit; same exclusions (voices/, character-sheets/, cast-profiles.md); the ~80k cap test stays; the generator is a protected path.
