@@ -4,7 +4,7 @@ import { panOf, soundOn, tock } from '../audio/audio.ts';
 import { collide } from '../player/player.ts';
 import { camera } from '../render/renderer.ts';
 import { ripple } from '../world/riverLife.ts';
-import { H, PLAZA, R, V, WY, ZMAX, clamp, pick, rand, rw, rx, sstep } from '../world/terrain.ts';
+import { H, PLAZA, R, V, WY, ZMAX, at, clamp, pick, rand, rw, rx, sstep } from '../world/terrain.ts';
 import { angWrap, headWatch, tV2, walkAnim } from './anim.ts';
 import { goblins } from './goblins.ts';
 
@@ -30,6 +30,7 @@ export function updGoblins(dt: number, t: number): void {
       } else o.y = y0;
       if (b.act === 'fish') {
         const e = b.ext;
+        if (!e) throw new Error('a fisher without gear');
         e.bite -= dt;
         let jerk = 0;
         if (e.bite < 0) {
@@ -37,7 +38,7 @@ export function updGoblins(dt: number, t: number): void {
           if (e.bite < -1.2) {
             e.bite = rand(10, 30);
             b.doing = pick(['caught a tiny glowfish!', 'lost the bait again', 'caught an old boot']);
-            setTimeout(() => (b.doing = b.ext.d0 || 'fishing for glowfish'), 6000);
+            setTimeout(() => (b.doing = e.d0 || 'fishing for glowfish'), 6000);
           }
         }
         if (!e.d0) e.d0 = b.doing;
@@ -49,7 +50,7 @@ export function updGoblins(dt: number, t: number): void {
           bz = tip.z;
         const dip = e.bite < 0 && e.bite > -1 ? -0.06 * Math.abs(Math.sin(t * 20)) : 0;
         e.bob.position.set(bx, WY + 0.02 + Math.sin(t * 2.2 + b.phase) * 0.015 + dip, bz);
-        const lp = e.line.geometry.attributes.position;
+        const lp = e.line.geometry.getAttribute('position');
         lp.setXYZ(0, tip.x, tip.y, tip.z);
         lp.setXYZ(1, bx, e.bob.position.y, bz);
         lp.needsUpdate = true;
@@ -112,7 +113,7 @@ export function updGoblins(dt: number, t: number): void {
     if (b.route) {
       if (b.wait > 0) b.wait -= dt;
       else {
-        const tp = b.route[b.ri];
+        const tp = at(b.route, b.ri);
         const dx = tp.x - o.x,
           dz = tp.z - o.z,
           l = Math.hypot(dx, dz);
@@ -156,7 +157,9 @@ export function updGoblins(dt: number, t: number): void {
           z = o.z + b.dir * 10;
         }
         z = clamp(z, -ZMAX + 4, ZMAX - 4);
-        b.tgt = V(rx(z) + b.side * (rw(z) + rand(3, b.dir ? 7 : 16)), 0, z);
+        const sd = b.side;
+        if (sd === undefined) throw new Error('a wandering goblin without a bank');
+        b.tgt = V(rx(z) + sd * (rw(z) + rand(3, b.dir ? 7 : 16)), 0, z);
         b.tt = 0;
       }
     }

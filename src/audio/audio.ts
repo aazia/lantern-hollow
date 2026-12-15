@@ -5,26 +5,38 @@ import { snd } from '../ui/dom.ts';
 import { clamp, pick } from '../world/terrain.ts';
 import { G } from '../state.ts';
 
+/** The audio graph, once sound has been switched on (until then every sound is skipped). */
+interface Graph {
+  ctx: AudioContext;
+  master: GainNode;
+  uwOut: GainNode;
+  nbuf: AudioBuffer;
+}
+function graph(): Graph | null {
+  return actx && master && uwOut && nbuf ? { ctx: actx, master, uwOut, nbuf } : null;
+}
 let actx: AudioContext | null, master: GainNode | null, uwOut: GainNode | null, filt: BiquadFilterNode | null, waterG: GainNode | null, humG: GainNode | null, nbuf: AudioBuffer | null, soundOn: boolean, outN: () => GainNode | null;
-function initAudio() {
+function initAudio(): void {
   if (actx) return;
+  let ctx: AudioContext;
   try {
-    actx = new (window.AudioContext || window.webkitAudioContext)();
+    ctx = new (window.AudioContext || window.webkitAudioContext)();
   } catch (e) {
     return;
   }
-  filt = actx.createBiquadFilter();
-  filt.type = 'lowpass';
-  filt.frequency.value = 18000;
-  filt.connect(actx.destination);
-  master = actx.createGain();
-  master.gain.value = 0;
-  master.connect(filt);
-  uwOut = actx.createGain();
-  uwOut.gain.value = 0;
-  uwOut.connect(actx.destination);
-  const len = actx.sampleRate * 4,
-    buf = actx.createBuffer(2, len, actx.sampleRate);
+  actx = ctx;
+  const fl = (filt = ctx.createBiquadFilter());
+  fl.type = 'lowpass';
+  fl.frequency.value = 18000;
+  fl.connect(ctx.destination);
+  const m = (master = ctx.createGain());
+  m.gain.value = 0;
+  m.connect(fl);
+  const uo = (uwOut = ctx.createGain());
+  uo.gain.value = 0;
+  uo.connect(ctx.destination);
+  const len = ctx.sampleRate * 4,
+    buf = ctx.createBuffer(2, len, ctx.sampleRate);
   for (let ch = 0; ch < 2; ch++) {
     const d = buf.getChannelData(ch);
     let l = 0;
@@ -33,59 +45,59 @@ function initAudio() {
       d[i] = l * 3.5;
     }
   }
-  nbuf = actx.createBuffer(1, actx.sampleRate * 3, actx.sampleRate);
+  const nb = (nbuf = ctx.createBuffer(1, ctx.sampleRate * 3, ctx.sampleRate));
   {
-    const d = nbuf.getChannelData(0);
+    const d = nb.getChannelData(0);
     for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
   }
-  const src = actx.createBufferSource();
+  const src = ctx.createBufferSource();
   src.buffer = buf;
   src.loop = true;
-  const bp = actx.createBiquadFilter();
+  const bp = ctx.createBiquadFilter();
   bp.type = 'bandpass';
   bp.frequency.value = 900;
   bp.Q.value = 0.5;
-  const lfo = actx.createOscillator(),
-    lg = actx.createGain();
+  const lfo = ctx.createOscillator(),
+    lg = ctx.createGain();
   lfo.frequency.value = 0.3;
   lg.gain.value = 350;
   lfo.connect(lg).connect(bp.frequency);
   lfo.start();
-  waterG = actx.createGain();
-  waterG.gain.value = 0.3;
-  src.connect(bp).connect(waterG).connect(master);
-  const lp2 = actx.createBiquadFilter();
+  const wG = (waterG = ctx.createGain());
+  wG.gain.value = 0.3;
+  src.connect(bp).connect(wG).connect(m);
+  const lp2 = ctx.createBiquadFilter();
   lp2.type = 'lowpass';
   lp2.frequency.value = 250;
-  const wg = actx.createGain();
+  const wg = ctx.createGain();
   wg.gain.value = 0.45;
-  src.connect(lp2).connect(wg).connect(master);
+  src.connect(lp2).connect(wg).connect(m);
   src.start();
   [110, 164.8, 220.5].forEach((f, i) => {
-    const o = actx.createOscillator();
+    const o = ctx.createOscillator();
     o.frequency.value = f;
     o.detune.value = (i - 1) * 7;
-    const g = actx.createGain();
+    const g = ctx.createGain();
     g.gain.value = 0.01;
-    o.connect(g).connect(master);
+    o.connect(g).connect(m);
     o.start();
   });
-  humG = actx.createGain();
-  humG.gain.value = 0;
-  humG.connect(master);
+  const hG = (humG = ctx.createGain());
+  hG.gain.value = 0;
+  hG.connect(m);
   [196, 293.7, 392].forEach((f, i) => {
-    const o = actx.createOscillator();
+    const o = ctx.createOscillator();
     o.frequency.value = f;
     o.detune.value = i * 4;
-    const g = actx.createGain();
+    const g = ctx.createGain();
     g.gain.value = 0.3 / (i + 1);
-    const tl = actx.createOscillator(),
-      tg = actx.createGain();
+    const tl = ctx.createOscillator(),
+      tg = ctx.createGain();
     tl.frequency.value = 0.2 + i * 0.13;
     tg.gain.value = 0.15;
     tl.connect(tg).connect(g.gain);
     tl.start();
-    o.connect(g).connect(humG);
+    o.connect(g).connect(hG);
     o.start();
   });
   setInterval(() => {
@@ -98,8 +110,8 @@ function initAudio() {
     }
   }, 380);
 }
-function pan(node, v) {
-  if (actx.createStereoPanner) {
+function pan(node: AudioNode, v: number): AudioNode {
+  if (actx && actx.createStereoPanner) {
     const p = actx.createStereoPanner();
     p.pan.value = clamp(v, -1, 1);
     node.connect(p);
@@ -107,16 +119,18 @@ function pan(node, v) {
   }
   return node;
 }
-export function panOf(p) {
+export function panOf(p: { x: number; z: number }): number {
   const dx = p.x - camera.position.x,
     dz = p.z - camera.position.z,
     l = Math.hypot(dx, dz) || 1;
   return (dx * Math.cos(G.yaw) - dz * Math.sin(G.yaw)) / l;
 }
-function chirp() {
-  const t = actx.currentTime,
-    o = actx.createOscillator(),
-    g = actx.createGain();
+function chirp(): void {
+  const au = graph();
+  if (!au) return;
+  const t = au.ctx.currentTime,
+    o = au.ctx.createOscillator(),
+    g = au.ctx.createGain();
   o.frequency.value = 3800 + Math.random() * 1000;
   g.gain.value = 0;
   const n = 3 + Math.floor(Math.random() * 3);
@@ -127,60 +141,68 @@ function chirp() {
     g.gain.linearRampToValueAtTime(0, s + 0.04);
   }
   o.connect(g);
-  pan(g, Math.random() * 2 - 1).connect(master);
+  pan(g, Math.random() * 2 - 1).connect(au.master);
   o.start(t);
   o.stop(t + n * 0.06 + 0.1);
 }
-export function chime(f, v, p = Math.random() * 2 - 1) {
-  const t = actx.currentTime;
+export function chime(f: number, v: number, p = Math.random() * 2 - 1): void {
+  const au = graph();
+  if (!au) return;
+  const t = au.ctx.currentTime;
   [1, 2.76, 5.4].forEach((k, i) => {
-    const o = actx.createOscillator(),
-      g = actx.createGain();
+    const o = au.ctx.createOscillator(),
+      g = au.ctx.createGain();
     o.frequency.value = f * k;
     g.gain.setValueAtTime(v / (i + 1), t);
     g.gain.exponentialRampToValueAtTime(0.0001, t + 2.5 / (i + 1));
     o.connect(g);
-    pan(g, p).connect(master);
+    pan(g, p).connect(au.master);
     o.start(t);
     o.stop(t + 2.6);
   });
 }
-export function pluck(f, v, p) {
-  const t = actx.currentTime,
-    o = actx.createOscillator(),
-    g = actx.createGain();
+export function pluck(f: number, v: number, p: number): void {
+  const au = graph();
+  if (!au) return;
+  const t = au.ctx.currentTime,
+    o = au.ctx.createOscillator(),
+    g = au.ctx.createGain();
   o.type = 'triangle';
   o.frequency.value = f;
   g.gain.setValueAtTime(v, t);
   g.gain.exponentialRampToValueAtTime(0.0001, t + 0.9);
   o.connect(g);
-  pan(g, p).connect(master);
+  pan(g, p).connect(au.master);
   o.start(t);
   o.stop(t + 1);
 }
-export function noise(dur, f, q, v, p = 0, out) {
-  const t = actx.currentTime,
-    s = actx.createBufferSource();
-  s.buffer = nbuf;
-  const b = actx.createBiquadFilter();
+export function noise(dur: number, f: number, q: number, v: number, p = 0, out?: AudioNode | null): void {
+  const au = graph();
+  if (!au) return;
+  const t = au.ctx.currentTime,
+    s = au.ctx.createBufferSource();
+  s.buffer = au.nbuf;
+  const b = au.ctx.createBiquadFilter();
   b.type = 'bandpass';
   b.frequency.value = f;
   b.Q.value = q;
-  const g = actx.createGain();
+  const g = au.ctx.createGain();
   g.gain.setValueAtTime(0, t);
   g.gain.linearRampToValueAtTime(v, t + 0.03);
   g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
   s.connect(b).connect(g);
-  pan(g, p).connect(out || master);
+  pan(g, p).connect(out || au.master);
   s.start(t, Math.random() * 2);
   s.stop(t + dur + 0.1);
 }
-export function croak(p, v) {
-  const t = actx.currentTime;
+export function croak(p: number, v: number): void {
+  const au = graph();
+  if (!au) return;
+  const t = au.ctx.currentTime;
   for (let i = 0; i < 2; i++) {
-    const o = actx.createOscillator(),
-      g = actx.createGain(),
-      lp = actx.createBiquadFilter();
+    const o = au.ctx.createOscillator(),
+      g = au.ctx.createGain(),
+      lp = au.ctx.createBiquadFilter();
     o.type = 'square';
     const s = t + i * 0.18;
     o.frequency.setValueAtTime(140, s);
@@ -191,61 +213,67 @@ export function croak(p, v) {
     g.gain.linearRampToValueAtTime(v, s + 0.02);
     g.gain.linearRampToValueAtTime(0, s + 0.13);
     o.connect(lp).connect(g);
-    pan(g, p).connect(master);
+    pan(g, p).connect(au.master);
     o.start(s);
     o.stop(s + 0.15);
   }
 }
-export function tock(p, v) {
-  const t = actx.currentTime,
-    o = actx.createOscillator(),
-    g = actx.createGain();
+export function tock(p: number, v: number): void {
+  const au = graph();
+  if (!au) return;
+  const t = au.ctx.currentTime,
+    o = au.ctx.createOscillator(),
+    g = au.ctx.createGain();
   o.frequency.setValueAtTime(420, t);
   o.frequency.exponentialRampToValueAtTime(160, t + 0.06);
   g.gain.setValueAtTime(v, t);
   g.gain.exponentialRampToValueAtTime(0.0001, t + 0.1);
   o.connect(g);
-  pan(g, p).connect(master);
+  pan(g, p).connect(au.master);
   o.start(t);
   o.stop(t + 0.12);
 }
-export function clicks(p, v) {
-  const t = actx.currentTime,
+export function clicks(p: number, v: number): void {
+  const au = graph();
+  if (!au) return;
+  const t = au.ctx.currentTime,
     n = 6 + ((Math.random() * 10) | 0);
   for (let i = 0; i < n; i++) {
-    const o = actx.createOscillator(),
-      g = actx.createGain(),
+    const o = au.ctx.createOscillator(),
+      g = au.ctx.createGain(),
       s = t + i * 0.035;
     o.frequency.value = 2500 + Math.random() * 2500;
     g.gain.setValueAtTime(0, s);
     g.gain.linearRampToValueAtTime(v, s + 0.003);
     g.gain.linearRampToValueAtTime(0, s + 0.012);
     o.connect(g);
-    pan(g, p).connect(uwOut);
+    pan(g, p).connect(au.uwOut);
     o.start(s);
     o.stop(s + 0.02);
   }
 }
-function blip() {
-  const t = actx.currentTime,
-    o = actx.createOscillator(),
-    g = actx.createGain();
+function blip(): void {
+  const au = graph();
+  if (!au) return;
+  const t = au.ctx.currentTime,
+    o = au.ctx.createOscillator(),
+    g = au.ctx.createGain();
   o.frequency.setValueAtTime(250 + Math.random() * 300, t);
   o.frequency.exponentialRampToValueAtTime(900 + Math.random() * 600, t + 0.12);
   g.gain.setValueAtTime(0.02, t);
   g.gain.exponentialRampToValueAtTime(0.0001, t + 0.15);
   o.connect(g);
-  pan(g, Math.random() * 2 - 1).connect(uwOut);
+  pan(g, Math.random() * 2 - 1).connect(au.uwOut);
   o.start(t);
   o.stop(t + 0.2);
 }
-export function setAudioUW(on) {
-  if (!actx) return;
+export function setAudioUW(on: boolean): void {
+  if (!actx || !filt) return;
   filt.frequency.setTargetAtTime(on ? 600 : 18000, actx.currentTime, 0.25);
 }
-export function toggleSound() {
+export function toggleSound(): void {
   if (!actx) initAudio();
-  if (!actx) return;
+  if (!actx || !master || !uwOut) return;
   soundOn = !soundOn;
   if (soundOn && actx.resume) actx.resume();
   master.gain.setTargetAtTime(soundOn ? 0.6 : 0, actx.currentTime, 0.4);

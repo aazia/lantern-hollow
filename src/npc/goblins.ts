@@ -1,7 +1,7 @@
 // Goblins: the goblin model, the lantern carriers and the village goblins at work.
 // (Split from the single-file client in P2; behaviour unchanged.)
 import type * as THREE from 'three';
-import { limbs, type Walker } from './anim.ts';
+import { pair, type Walker } from './anim.ts';
 import { anchors, cone, cyl, glowB, lam, limb, mesh, sph, toLayer } from '../render/materials.ts';
 import { scene } from '../render/renderer.ts';
 import { wood } from '../world/glade.ts';
@@ -31,7 +31,7 @@ export interface GoblinOpts {
   act?: GoblinAct;
   route?: THREE.Vector3[];
   layer?: number;
-  ext?: Partial<FisherGear>;
+  ext?: FisherGear;
 }
 export interface Goblin extends Walker {
   g: THREE.Group;
@@ -52,7 +52,8 @@ export interface Goblin extends Walker {
   route: THREE.Vector3[] | undefined;
   ri: number;
   home: THREE.Vector3;
-  ext: Partial<FisherGear>;
+  /** Fishers only. */
+  ext: FisherGear | null;
   /** Kids: angle round the plaza. Wanderers: seconds spent on the current target. */
   ka?: number;
   tt?: number;
@@ -64,7 +65,7 @@ function goblin(x: number, z: number, opts: GoblinOpts): Goblin {
     skin = lam(pick(['#5d8a3a', '#6f9a48', '#4c7a52', '#7a8a3a', '#5a7a6a'])),
     cloth = lam(pick(['#5a3a22', '#3d2f4a', '#6a2f2a', '#2f4a3a', '#4a2a5a'])),
     dark = lam('#2a1c14');
-  const legs = [-1, 1].map((s) => {
+  const legs = pair((s) => {
     const p = new T.Group();
     p.position.set(s * 0.08, 0.32, 0);
     p.add(
@@ -101,7 +102,7 @@ function goblin(x: number, z: number, opts: GoblinOpts): Goblin {
   });
   head.add(mesh(sph, dark, [0, -0.06, 0.13], [0.05, 0.012, 0.02]));
   if (R() < 0.6) head.add(mesh(cone, cloth, [0, 0.15, -0.02], [0.15, 0.3, 0.15], [-0.3, 0, rand(-0.3, 0.3)]));
-  const arms = [-1, 1].map((s) => {
+  const arms = pair((s) => {
     const p = new T.Group();
     p.position.set(s * 0.19, 0.62, 0);
     p.rotation.z = s * 0.25;
@@ -109,7 +110,7 @@ function goblin(x: number, z: number, opts: GoblinOpts): Goblin {
     body.add(p);
     return p;
   });
-  const [, arm1] = limbs(arms);
+  const [, arm1] = arms;
   let lantern: THREE.Group | null = null;
   if (opts.lantern) {
     lantern = new T.Group();
@@ -174,7 +175,7 @@ function goblin(x: number, z: number, opts: GoblinOpts): Goblin {
     route: opts.route,
     ri: 0,
     home: V(x, 0, z),
-    ext: opts.ext || {},
+    ext: opts.ext ?? null,
   };
   if (lantern) anchors.push({ p: gb.lp, r: 7, i: 1.6, c: C('#ffb060'), dyn: 1 });
   if (opts.layer) toLayer(g, 1);

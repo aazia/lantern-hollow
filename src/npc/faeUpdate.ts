@@ -4,13 +4,14 @@ import { actx, humG, noise, panOf, pluck, soundOn } from '../audio/audio.ts';
 import { camera } from '../render/renderer.ts';
 import { fireC, fireP, orb, orbC, stalls } from '../world/glade.ts';
 import { dpush } from '../world/particles.ts';
-import { COMM, DANCE, H, PLAZA, R, T, clamp, pal, pick, rand } from '../world/terrain.ts';
+import { COMM, DANCE, H, PLAZA, R, T, at, clamp, pal, pick, rand } from '../world/terrain.ts';
 import { brewC, chimneys } from '../world/village.ts';
 import { angWrap, handW } from './anim.ts';
-import { faes, gladePt, offers, wants } from './fae.ts';
+import { faes, gladePt, offers, wants, type Fae } from './fae.ts';
 import { G } from '../state.ts';
 
-function faeMove(f, tx, tz, dt, sp) {
+/** Walk f toward (tx, tz) at speed sp; true once it's there. */
+function faeMove(f: Fae, tx: number, tz: number, dt: number, sp: number): boolean {
   const o = f.g.position,
     dx = tx - o.x,
     dz = tz - o.z,
@@ -39,14 +40,15 @@ export function updFae(dt: number, t: number): void {
       seated = false;
     f.st += dt;
     if (f.role === 'dance') {
-      f.a += dt * 0.55;
+      const fa = (f.a ?? 0) + dt * 0.55;
+      f.a = fa;
       const r = 2.3 + 0.25 * Math.sin(t * 1.3 + f.ph);
-      o.x = DANCE[0] + Math.cos(f.a) * r;
-      o.z = DANCE[1] + Math.sin(f.a) * r;
+      o.x = DANCE[0] + Math.cos(fa) * r;
+      o.z = DANCE[1] + Math.sin(fa) * r;
       const hov = Math.pow(Math.max(0, Math.sin(t * 0.7 + f.ph * 3)), 8) * 0.9;
       o.y = H(o.x, o.z) + hov + Math.abs(Math.sin(t * 4 + f.ph)) * 0.07;
       if (Math.sin(t * 0.37 + f.ph * 5) > 0.96) f.spin += dt * 9;
-      f.yaw = Math.atan2(-Math.sin(f.a), Math.cos(f.a)) + f.spin;
+      f.yaw = Math.atan2(-Math.sin(fa), Math.cos(fa)) + f.spin;
       moving = true;
       f.phase = (f.phase || 0) + dt * 5;
       armL = armR = 2.4 + Math.sin(t * 4 + f.ph) * 0.45;
@@ -60,8 +62,9 @@ export function updFae(dt: number, t: number): void {
       flap = 1.3;
       amp = 0.55;
     } else if (f.role === 'vendor') {
-      const s = f.stall,
-        c = s.busy;
+      const s = f.stall;
+      if (!s) throw new Error('a vendor without a stall');
+      const c = s.busy;
       f.yaw = Math.PI / 2;
       if (c && c.state === 'trade') {
         const k = c.st;
@@ -94,7 +97,9 @@ export function updFae(dt: number, t: number): void {
           }
         }
       } else if (f.state === 'go') {
-        if (faeMove(f, f.tgt[0], f.tgt[1], dt, 0.85)) {
+        const tg = f.tgt;
+        if (!tg) throw new Error('a fairy walking nowhere');
+        if (faeMove(f, tg[0], tg[1], dt, 0.85)) {
           if (f.tStall) {
             if (!f.tStall.busy && Math.hypot(o.x - f.tStall.cp.x, o.z - f.tStall.cp.z) < 0.3) {
               f.tStall.busy = f;
@@ -118,7 +123,9 @@ export function updFae(dt: number, t: number): void {
         } else moving = true;
       } else if (f.state === 'trade') {
         const s = f.tStall,
+          v = s?.vendor,
           k = f.st;
+        if (!s || !v) throw new Error('trading without a stall');
         f.yaw = -Math.PI / 2;
         armXR = k > 1.2 && k < 3.8 ? -1.3 : -0.3;
         armXL = k < 1.2 ? -0.6 + Math.sin(t * 5 + 1) * 0.3 : -0.2;
@@ -127,14 +134,14 @@ export function updFae(dt: number, t: number): void {
         if (k > 1.2 && k < 2.5) {
           const u = (k - 1.2) / 1.3,
             a = handW(f, 1),
-            b = handW(s.vendor, 1);
+            b = handW(v, 1);
           ta.visible = true;
           ta.position.lerpVectors(a, b, u);
           ta.position.y += Math.sin(u * Math.PI) * 0.25;
         } else ta.visible = false;
         if (k > 2.5 && k < 3.8) {
           const u = (k - 2.5) / 1.3,
-            a = handW(s.vendor, 1),
+            a = handW(v, 1),
             b = handW(f, 1);
           tb.visible = true;
           tb.position.lerpVectors(a, b, u);
@@ -157,7 +164,7 @@ export function updFae(dt: number, t: number): void {
       L[1].rotation.z = 0.3;
     } else {
       if (f.role !== 'dance') o.y = H(o.x, o.z);
-      const sw = moving ? Math.sin(f.phase) : 0;
+      const sw = moving ? Math.sin(f.phase ?? 0) : 0;
       L[0].rotation.x = sw * 0.6;
       L[1].rotation.x = -sw * 0.6;
       if (moving && f.role !== 'dance') {
@@ -259,11 +266,11 @@ export function updFae(dt: number, t: number): void {
       G.danceT = t + 0.3;
       const sc = [392, 440, 523, 587, 659, 784, 880];
       const pat = [0, 2, 4, 2, 5, 4, 2, 1, 0, 2, 4, 6, 5, 4, 2, 4];
-      const n = pat[G.danceI++ % pat.length];
-      if (R() < 0.9) pluck(sc[n], 0.06 * Math.exp(-dD / 6), panOf(fireP));
+      const n = at(pat, G.danceI++ % pat.length);
+      if (R() < 0.9) pluck(at(sc, n), 0.06 * Math.exp(-dD / 6), panOf(fireP));
       if (G.danceI % 4 === 0) noise(0.15, 180, 1, 0.05 * Math.exp(-dD / 6), panOf(fireP));
     }
-    if (humG && G.frame % 10 === 0)
+    if (humG && actx && G.frame % 10 === 0)
       humG.gain.setTargetAtTime(
         0.12 * Math.exp(-Math.hypot(pp.x - COMM[0], pp.z - COMM[1]) / 4),
         actx.currentTime,

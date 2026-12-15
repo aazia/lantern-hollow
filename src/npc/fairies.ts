@@ -6,15 +6,35 @@ import { camera, scene } from '../render/renderer.ts';
 import { wingTex } from '../render/textures.ts';
 import { shroomTops } from '../world/mushrooms.ts';
 import { dpush } from '../world/particles.ts';
-import { H, R, T, V, WY, pick, rand } from '../world/terrain.ts';
+import type * as THREE from 'three';
+import { H, R, T, V, WY, at, pick, rand } from '../world/terrain.ts';
 import { angWrap, tmpV } from './anim.ts';
 import { goblins } from './goblins.ts';
 import { G } from '../state.ts';
 
-let fNames: string[], fairies: never[], fairyHome;
-function fairy(home) {
+/** A small flying fairy: wanders near its home under a mushroom cap, leaves a glowing trail. */
+export interface Fairy {
+  g: THREE.Group;
+  /** Each wing's pivot and side (-1 left, 1 right). */
+  wings: [THREE.Group, number][];
+  home: THREE.Vector3;
+  vel: THREE.Vector3;
+  c: THREE.Color;
+  hist: THREE.Vector3[];
+  t0: number;
+  curious: boolean;
+  next: number;
+  name: string;
+}
+let fNames: string[], fairies: Fairy[];
+/** A new home spot under a random mushroom cap. */
+function fairyHome(): THREE.Vector3 {
+  const b = pick(shroomTops);
+  return b.p.clone().add(V(rand(-b.r, b.r) * 0.7, rand(-4, -1), rand(-b.r, b.r) * 0.7));
+}
+function fairy(home: THREE.Vector3): void {
   const g = new T.Group(),
-    hue = pick([
+    hue = pick<[number, number, number]>([
       [0.5, 1.8, 3],
       [3, 0.9, 2.2],
       [3, 2.2, 0.7],
@@ -36,12 +56,14 @@ function fairy(home) {
   });
   const wg = new T.PlaneGeometry(0.24, 0.36);
   wg.translate(0.12, 0.1, 0);
-  const wings = [];
+  const wings: [THREE.Group, number][] = [];
   [-1, 1].forEach((s) =>
-    [
-      [1, 0.45],
-      [0.7, -0.5],
-    ].forEach(([k, tilt]) => {
+    (
+      [
+        [1, 0.45],
+        [0.7, -0.5],
+      ] as const
+    ).forEach(([k, tilt]) => {
       const p = new T.Group();
       p.position.set(0, 0.04, -0.03);
       const w = new T.Mesh(wg, wm);
@@ -54,7 +76,7 @@ function fairy(home) {
   );
   g.position.copy(home);
   scene.add(g);
-  const f = {
+  const f: Fairy = {
     g,
     wings,
     home: home.clone(),
@@ -64,7 +86,7 @@ function fairy(home) {
     t0: R() * 50,
     curious: R() < 0.35,
     next: rand(8, 20),
-    name: fNames[fairies.length % fNames.length],
+    name: at(fNames, fairies.length % fNames.length),
   };
   anchors.push({ p: g.position, r: 5, i: 1.1, c: col.clone().multiplyScalar(0.35), dyn: 1 });
   fairies.push(f);
@@ -81,7 +103,7 @@ export function updFairies(dt: number, t: number): void {
       f.next = rand(12, 28);
     }
     const dP = o.distanceTo(pp);
-    let tgt;
+    let tgt: THREE.Vector3;
     if (f.curious && dP < 10) {
       tgt = tmpV.set(
         pp.x + Math.sin(tt * 0.9) * 1.4,
@@ -158,12 +180,8 @@ export function initFairies1(): void {
     'Sylva',
   ];
   fairies = [];
-  fairyHome = () => {
-    const b = pick(shroomTops);
-    return b.p.clone().add(V(rand(-b.r, b.r) * 0.7, rand(-4, -1), rand(-b.r, b.r) * 0.7));
-  };
   for (let i = 0; i < 18; i++) {
-    let h = i < 6 ? shroomTops[i % 3].p.clone().add(V(rand(-4, 4), -rand(1.5, 4), rand(-4, 4))) : fairyHome();
+    let h = i < 6 ? at(shroomTops, i % 3).p.clone().add(V(rand(-4, 4), -rand(1.5, 4), rand(-4, 4))) : fairyHome();
     h.y = Math.max(h.y, H(h.x, h.z) + 1, WY + 1);
     fairy(h);
   }

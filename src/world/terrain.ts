@@ -4,10 +4,12 @@ import * as THREE_ from 'three';
 
 /** A point beside the river: [x, z]. */
 export type Pt = [number, number];
+/** A colour as three numbers (linear, may exceed 1 for glow). */
+export type RGB = [number, number, number];
 
 let T: typeof THREE_,
   seed: number,
-  ACCS: [number, number, number][],
+  ACCS: RGB[],
   ACC: string,
   WY: number,
   ZMAX: number,
@@ -38,6 +40,12 @@ function clamp(x: number, a: number, b: number): number {
 function pick<E>(a: readonly E[]): E {
   return a[Math.floor(R() * a.length)] as E;
 }
+/** a[i], for an index the code knows is in range (throws if it isn't, rather than going on with undefined). */
+function at<E>(a: readonly E[], i: number): E {
+  const e = a[i];
+  if (e === undefined) throw new Error(`index ${i} out of range (${a.length})`);
+  return e;
+}
 function sstep(a: number, b: number, x: number): number {
   const t = clamp((x - a) / (b - a), 0, 1);
   return t * t * (3 - 2 * t);
@@ -50,13 +58,13 @@ function V(x?: number, y?: number, z?: number): THREE_.Vector3 {
   return new T.Vector3(x, y, z);
 }
 /** The accent palette at hue h (0..1, wraps): teal, violet, coral. */
-function pal(h: number): number[] {
+function pal(h: number): RGB {
   h = (((h % 1) + 1) % 1) * 3;
   const i = Math.floor(h),
     f = h - i,
-    a = ACCS[i] as [number, number, number],
-    b = ACCS[(i + 1) % 3] as [number, number, number];
-  return a.map((v, k) => v + (b[k] as number - v) * f);
+    a = at(ACCS, i),
+    b = at(ACCS, (i + 1) % 3);
+  return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f];
 }
 /** The river's centre line x at z, and its half-width. */
 function rx(z: number): number {
@@ -158,6 +166,7 @@ export function initTerrain1(): void {
 export {
   T,
   R,
+  at,
   lerp,
   rand,
   clamp,

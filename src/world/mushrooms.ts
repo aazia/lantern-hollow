@@ -6,26 +6,51 @@ import { scene } from '../render/renderer.ts';
 import { gillTex } from '../render/textures.ts';
 import { C, H, R, T, V, bankPt, lerp, pick, rand, rw, rx, sstep } from './terrain.ts';
 import { G } from '../state.ts';
+import type { Models } from './models.ts';
+import type { Pt } from './terrain.ts';
 
+/** The underside of a giant mushroom's cap, where fairies gather: its centre and radius. */
+export interface ShroomTop {
+  p: THREE.Vector3;
+  r: number;
+}
+export type ShroomType = 'dome' | 'amanita' | 'parasol' | 'bell' | 'funnel';
+/** A stem's radius profile along its height (t: 0 at the foot, 1 at the cap). */
+type Profile = (t: number) => number;
+/** A point on a cap's surface at t: [radius, height, normal radius, normal height]. */
+type CapProfile = (t: number) => [number, number, number, number];
 let stemMat: THREE.MeshLambertMaterial,
   gillMat: THREE.MeshBasicMaterial,
   gillMatT: THREE.MeshBasicMaterial,
-  capStd,
-  capMats,
+  capMats: THREE.MeshStandardMaterial[],
   amanitaMat: THREE.MeshStandardMaterial,
   parasolMat: THREE.MeshStandardMaterial,
   bellMat: THREE.MeshStandardMaterial,
   funnelMat: THREE.MeshStandardMaterial,
-  spotM: never[],
-  spotW: never[],
-  shroomTops: never[],
-  MODEL_FOR: { dome: string[]; amanita: string[]; parasol: string[]; bell: string[]; funnel: string[]; },
+  spotM: THREE.Matrix4[],
+  spotW: THREE.Matrix4[],
+  shroomTops: ShroomTop[],
+  MODEL_FOR: Record<ShroomType, string[]>,
   cStemDk: THREE.Color,
   cStemLt: THREE.Color,
   cStemTop: THREE.Color,
   stc: THREE.Color;
-function shroomModel(x, z, s, type) {
-  const M = G.MODELS[pick(MODEL_FOR[type] || MODEL_FOR.dome)],
+function capStd(c: THREE.ColorRepresentation, e: THREE.ColorRepresentation, ei = 0.7): THREE.MeshStandardMaterial {
+  return psy(
+    new T.MeshStandardMaterial({
+      color: C(c),
+      roughness: 0.55,
+      emissive: C(e),
+      emissiveIntensity: ei,
+      side: T.DoubleSide,
+    }),
+  );
+}
+function shroomModel(models: Models, x: number, z: number, s: number, type: ShroomType): void {
+  const M = models[pick(MODEL_FOR[type] || MODEL_FOR.dome)];
+  if (!M || !M.gill || M.capR === undefined) throw new Error(`mushroom model for ${type} is incomplete`);
+  const gill = M.gill,
+    capR0 = M.capR,
     o = M.root.clone(),
     y = H(x, z),
     sc = s * rand(0.85, 1.05);
@@ -34,8 +59,8 @@ function shroomModel(x, z, s, type) {
   o.rotation.y = R() * 6.28;
   scene.add(o);
   o.updateMatrixWorld(true);
-  const under = M.gill.clone().applyMatrix4(o.matrixWorld),
-    capR = M.capR * sc,
+  const under = gill.clone().applyMatrix4(o.matrixWorld),
+    capR = capR0 * sc,
     col = C('#ff9a6a');
   const glowC = type === 'bell' ? C('#5fe0d8') : type === 'funnel' ? C('#ffc060') : col;
   anchors.push({ p: under, r: capR * 4.5, i: 2.6, c: glowC });
@@ -51,15 +76,22 @@ function shroomModel(x, z, s, type) {
   shroomTops.push({ p: under, r: capR });
   colliders.push([x, z, M.stemR * sc * 1.8]);
 }
-function stemGeo(sh, sr, bend, prof, c1 = cStemLt, c2 = cStemTop) {
-  const pts = [];
+function stemGeo(
+  sh: number,
+  sr: number,
+  bend: number,
+  prof: Profile,
+  c1 = cStemLt,
+  c2 = cStemTop,
+): THREE.LatheGeometry {
+  const pts: THREE.Vector2[] = [];
   for (let i = 0; i <= 16; i++) {
     const t = i / 16;
     pts.push(new T.Vector2(sr * prof(t), t * sh));
   }
   const sg = new T.LatheGeometry(pts, 20),
-    sp = sg.attributes.position,
-    sc = [];
+    sp = sg.getAttribute('position'),
+    sc: number[] = [];
   for (let i = 0; i < sp.count; i++) {
     const t = sp.getY(i) / sh;
     sp.setX(i, sp.getX(i) + bend * t * t);
@@ -73,7 +105,15 @@ function stemGeo(sh, sr, bend, prof, c1 = cStemLt, c2 = cStemTop) {
   sg.computeVertexNormals();
   return sg;
 }
-function addSpots(arr, cap, n, R0, Hc, prof, sz) {
+function addSpots(
+  arr: THREE.Matrix4[],
+  cap: THREE.Object3D,
+  n: number,
+  R0: number,
+  Hc: number,
+  prof: CapProfile,
+  sz: [number, number],
+): void {
   for (let i = 0; i < n; i++) {
     const t = rand(0.12, 0.85),
       th = R() * 6.28,
@@ -89,9 +129,9 @@ function addSpots(arr, cap, n, R0, Hc, prof, sz) {
     arr.push(new T.Matrix4().multiplyMatrices(cap.matrixWorld, m));
   }
 }
-function bigShroom(x, z, s, type = 'dome') {
+function bigShroom(x: number, z: number, s: number, type: ShroomType = 'dome'): void {
   if (G.MODELS) {
-    shroomModel(x, z, s, type);
+    shroomModel(G.MODELS, x, z, s, type);
     return;
   }
   const y = H(x, z);
@@ -114,7 +154,7 @@ function bigShroom(x, z, s, type = 'dome') {
     bend = s * rand(-0.14, 0.14),
     R0 = s * rand(0.36, 0.48),
     Hc = R0 * rand(0.42, 0.6);
-  let prof = (t) => 1 + 1.5 * Math.pow(1 - t, 4) - 0.15 * t + 0.05 * Math.sin(t * 20),
+  let prof: Profile = (t) => 1 + 1.5 * Math.pow(1 - t, 4) - 0.15 * t + 0.05 * Math.sin(t * 20),
     c1 = cStemLt,
     c2 = cStemTop;
   if (type === 'parasol') {
@@ -147,7 +187,7 @@ function bigShroom(x, z, s, type = 'dome') {
   cap.rotation.set(rand(-0.12, 0.12), 0, (-bend / sh) * 0.8 + rand(-0.08, 0.08));
   g.add(cap);
   let under = V(0, -Hc * 0.9, 0),
-    cp = [];
+    cp: THREE.Vector2[] = [];
   if (type === 'dome' || type === 'amanita') {
     for (let i = 0; i <= 16; i++) {
       const a = ((i / 16) * Math.PI) / 2;
@@ -155,21 +195,21 @@ function bigShroom(x, z, s, type = 'dome') {
     }
     cp.push(new T.Vector2(R0 * 1.04, -Hc * 0.06), new T.Vector2(R0 * 0.99, -Hc * 0.12));
     cap.add(new T.Mesh(new T.LatheGeometry(cp, 48), type === 'amanita' ? amanitaMat : pick(capMats)));
-    const gp = [];
+    const gp: THREE.Vector2[] = [];
     for (let i = 0; i <= 8; i++) {
       const t = i / 8;
       gp.push(new T.Vector2(lerp(sr * 0.8, R0 * 0.985, t), lerp(-Hc * 0.38, -Hc * 0.1, Math.sqrt(t))));
     }
     cap.add(new T.Mesh(new T.LatheGeometry(gp, 64), gillMat));
     g.updateMatrixWorld(true);
-    const pr = (t) => {
+    const pr: CapProfile = (t) => {
       const a = (t * Math.PI) / 2;
       return [R0 * Math.sin(a) * (1 + 0.05 * t), Hc * Math.pow(Math.cos(a), 0.75), Math.sin(a), Math.cos(a)];
     };
     if (type === 'amanita') addSpots(spotW, cap, Math.floor(rand(25, 45)), R0, Hc, pr, [0.035, 0.08]);
     else addSpots(spotM, cap, Math.floor(rand(10, 30)), R0, Hc, pr, [0.03, 0.06]);
   } else if (type === 'parasol') {
-    const pp = [
+    const pp: Pt[] = [
       [0, 1.5],
       [0.08, 1.45],
       [0.18, 1.1],
@@ -180,7 +220,7 @@ function bigShroom(x, z, s, type = 'dome') {
     ];
     cp = pp.map(([r, h]) => new T.Vector2(R0 * r, Hc * h));
     cap.add(new T.Mesh(new T.LatheGeometry(cp, 56), parasolMat));
-    const gp = [];
+    const gp: THREE.Vector2[] = [];
     for (let i = 0; i <= 8; i++) {
       const t = i / 8;
       gp.push(new T.Vector2(lerp(sr * 1.2, R0 * 0.98, t), lerp(-Hc * 0.25, -Hc * 0.1, t)));
@@ -204,7 +244,7 @@ function bigShroom(x, z, s, type = 'dome') {
       cp.push(new T.Vector2(R0 * (0.05 + t), Hc * (Math.pow(t, 1.6) * 0.9 - 0.05)));
     }
     const fg = new T.LatheGeometry(cp, n),
-      p = fg.attributes.position;
+      p = fg.getAttribute('position');
     for (let i = 0; i < p.count; i++) {
       const X = p.getX(i),
         Z = p.getZ(i),
@@ -223,7 +263,7 @@ function bigShroom(x, z, s, type = 'dome') {
   shroomTops.push({ p: under, r: R0 });
   colliders.push([x, z, sr * 1.7]);
 }
-function bellOne(g, ox, oz, s, bend) {
+function bellOne(g: THREE.Object3D, ox: number, oz: number, s: number, bend: number): void {
   const sh = s,
     sr = s * 0.03,
     R0 = s * 0.15,
@@ -235,13 +275,13 @@ function bellOne(g, ox, oz, s, bend) {
   cap.position.set(ox + bend, sh, oz);
   cap.rotation.set(rand(-0.2, 0.2), 0, rand(-0.2, 0.2));
   g.add(cap);
-  const cp = [];
+  const cp: THREE.Vector2[] = [];
   for (let i = 0; i <= 14; i++) {
     const a = i / 14;
     cp.push(new T.Vector2(R0 * (Math.pow(a, 0.6) + (a > 0.85 ? (a - 0.85) * 0.8 : 0)), Hc * (1 - a)));
   }
   cap.add(new T.Mesh(new T.LatheGeometry(cp, 32), bellMat));
-  const gp = [];
+  const gp: THREE.Vector2[] = [];
   for (let i = 0; i <= 6; i++) {
     const t = i / 6;
     gp.push(new T.Vector2(lerp(sr, R0 * 0.97, t), lerp(Hc * 0.55, 0.02, t)));
@@ -262,16 +302,6 @@ export function initMushrooms1(): void {
     side: T.DoubleSide,
   });
   gillMatT = new T.MeshBasicMaterial({ map: gillTex, color: new T.Color(0.6, 2.4, 2.2), side: T.DoubleSide });
-  capStd = (c, e, ei = 0.7) =>
-    psy(
-      new T.MeshStandardMaterial({
-        color: C(c),
-        roughness: 0.55,
-        emissive: C(e),
-        emissiveIntensity: ei,
-        side: T.DoubleSide,
-      }),
-    );
   capMats = ['#9c8ad4', '#a896dc', '#8c7cc6', '#b39ad4', '#8270bc', '#b48cc8'].map((c) =>
     capStd(c, '#3a2058', 0.55),
   );
@@ -294,7 +324,7 @@ export function initMushrooms1(): void {
   cStemLt = C('#ddd2ea');
   cStemTop = C('#ffcfa8');
   stc = new T.Color();
-  [
+  ([
     [100, 16, 30, 'dome'],
     [83, -10, 19, 'amanita'],
     [86, 13, 16, 'funnel'],
@@ -316,13 +346,13 @@ export function initMushrooms1(): void {
     [116, 13, 14, 'bell'],
     [128, 15, 22, 'amanita'],
     [140, -15, 26, 'dome'],
-  ].forEach(([z, dx, s, ty]) => {
+  ] satisfies [number, number, number, ShroomType][]).forEach(([z, dx, s, ty]) => {
     const w = rw(z) + 4.5;
     bigShroom(rx(z) + Math.sign(dx) * Math.max(Math.abs(dx), w), z, s, ty);
   });
   for (let i = 0; i < 54; i++) {
     const [x, z] = bankPt(3, 28);
-    bigShroom(x, z, rand(5, 12), pick(['dome', 'dome', 'amanita', 'parasol', 'bell', 'funnel']));
+    bigShroom(x, z, rand(5, 12), pick<ShroomType>(['dome', 'dome', 'amanita', 'parasol', 'bell', 'funnel']));
   }
   {
     const sg = new T.SphereGeometry(1, 8, 6);

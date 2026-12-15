@@ -3,7 +3,13 @@
 import { glowPts, inst, sph } from '../render/materials.ts';
 import { C, H, R, T, WY, inClear, lerp, pick, rand, rw, rx } from './terrain.ts';
 
-let pads: never[];
+/** A lily pad: where it floats and its radius. */
+export interface Pad {
+  x: number;
+  z: number;
+  r: number;
+}
+let pads: Pad[];
 export function initRiverPlants1(): void {
   // lily pads, lotus and reeds on the river
   pads = [];

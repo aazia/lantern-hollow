@@ -5,6 +5,7 @@ import { scene } from '../render/renderer.ts';
 import { fernTex, vineTex } from '../render/textures.ts';
 import { KIT } from './models.ts';
 import { C, H, R, SX, SZ, T, V, WY, bankPt, inClear, pick, rand, rw, rx } from './terrain.ts';
+import type { RGB } from './terrain.ts';
 import { btc, curves, glowGeos, trees, woodGeos } from './trees.ts';
 
 let green, bells: never[];
@@ -49,7 +50,7 @@ export function initPlants1(): void {
       V(x, y + h * 0.85, z).addScaledVector(d, reach * 1.2),
     ]);
     woodGeos.push(colorize(new T.TubeGeometry(cv, 16, 0.035, 4), green));
-    const col = pick([
+    const col = pick<RGB>([
       [0.4, 2.2, 3],
       [1.6, 0.8, 3],
       [0.6, 3, 2],

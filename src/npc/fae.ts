@@ -4,17 +4,60 @@ import { cone, glowB, lam, mesh, sph, toLayer } from '../render/materials.ts';
 import { scene } from '../render/renderer.ts';
 import { wingMatF } from '../render/textures.ts';
 import { stalls } from '../world/glade.ts';
-import { C, COMM, DANCE, H, R, T, pal, pick, rand, side } from '../world/terrain.ts';
+import type * as THREE from 'three';
+import { pair } from './anim.ts';
+import type { Stall } from '../world/glade.ts';
+import type { Pt } from '../world/terrain.ts';
+import { C, COMM, DANCE, H, R, T, at, pal, pick, rand, side } from '../world/terrain.ts';
 
-let faeNames: string[], offers: string[], wants: string[], faes: never[], gladePt: () => import("../world/terrain.ts").Pt;
-function fae(x, z, role, ext = {}) {
+export type FaeRole = 'vendor' | 'cust' | 'dance' | 'commune';
+/** One of the fairy folk (your size): a stall vendor, a customer, a dancer round the fire, or a communer. */
+export interface Fae {
+  g: THREE.Group;
+  body: THREE.Group;
+  head: THREE.Group;
+  legs: [THREE.Group, THREE.Group];
+  arms: [THREE.Group, THREE.Group];
+  /** Each wing's pivot and side (-1 left, 1 right). */
+  wings: [THREE.Group, number][];
+  role: FaeRole;
+  name: string;
+  ph: number;
+  yaw: number;
+  spin: number;
+  dress: THREE.Color;
+  state: 'idle' | 'go' | 'trade';
+  wait: number;
+  /** Where a customer is walking to. */
+  tgt: Pt | null;
+  /** Seconds in the current state. */
+  st: number;
+  offer: string;
+  want: string;
+  /** Vendors: their stall. Customers: the stall they're heading to or trading at. */
+  stall?: Stall;
+  tStall?: Stall | null;
+  /** Dancers: angle round the fire. */
+  a?: number;
+  dirA?: number;
+  /** Walk cycle, once it has walked. */
+  phase?: number;
+  last?: string;
+}
+type FaeExtra = Pick<Fae, 'stall' | 'a' | 'dirA'>;
+let faeNames: string[], offers: string[], wants: string[], faes: Fae[];
+/** A random spot in the glade. */
+function gladePt(): Pt {
+  return side(-1, rand(91, 106), rand(3, 11));
+}
+function fae(x: number, z: number, role: FaeRole, ext: FaeExtra = {}): Fae {
   const g = new T.Group();
   const skin = lam(pick(['#f2d2c0', '#c9a08a', '#8a6a5a', '#b8c8f0', '#c8b0f0', '#a8e0c8', '#f0c0d8']));
   const hc = pick(['#ff5ab0', '#6ad0ff', '#b070ff', '#ffd050', '#50f0b0', '#ff8040', '#f0f0ff']),
     hair = new T.MeshLambertMaterial({ color: C(hc), emissive: C(hc).multiplyScalar(0.25) });
   const dc = pick(['#ff70c0', '#70a0ff', '#a070ff', '#60e0b0', '#ffb050', '#e0f070']),
     dress = new T.MeshLambertMaterial({ color: C(dc), emissive: C(dc).multiplyScalar(0.25) });
-  const legs = [-1, 1].map((s) => {
+  const legs = pair((s) => {
     const p = new T.Group();
     p.position.set(s * 0.05, 0.42, 0);
     p.add(mesh(sph, skin, [0, -0.21, 0], [0.032, 0.21, 0.032]));
@@ -35,7 +78,7 @@ function fae(x, z, role, ext = {}) {
   head.position.set(0, 0.9, 0);
   body.add(head);
   head.add(
-    mesh(sph, skin, null, [0.09, 0.1, 0.09]),
+    mesh(sph, skin, undefined, [0.09, 0.1, 0.09]),
     mesh(sph, hair, [0, 0.025, -0.02], [0.1, 0.095, 0.095]),
     mesh(sph, hair, [0, -0.11, -0.06], [0.08, 0.16, 0.05]),
   );
@@ -57,7 +100,7 @@ function fae(x, z, role, ext = {}) {
       ),
     );
   }
-  const arms = [-1, 1].map((s) => {
+  const arms = pair((s) => {
     const p = new T.Group();
     p.position.set(s * 0.1, 0.77, 0);
     p.rotation.z = s * 0.15;
@@ -68,12 +111,12 @@ function fae(x, z, role, ext = {}) {
   const wm = wingMatF(),
     wg = new T.PlaneGeometry(0.5, 0.75);
   wg.translate(0.25, 0.15, 0);
-  const wings = [];
+  const wings: [THREE.Group, number][] = [];
   [-1, 1].forEach((s) =>
-    [
+    ([
       [1, 0.35],
       [0.65, -0.6],
-    ].forEach(([k, tilt]) => {
+    ] as const).forEach(([k, tilt]) => {
       const p = new T.Group();
       p.position.set(0, 0.72, -0.06);
       const w = new T.Mesh(wg, wm);
@@ -88,7 +131,7 @@ function fae(x, z, role, ext = {}) {
   g.position.set(x, H(x, z), z);
   toLayer(g, 1);
   scene.add(g);
-  const f = {
+  const f: Fae = {
     g,
     body,
     head,
@@ -96,7 +139,7 @@ function fae(x, z, role, ext = {}) {
     arms,
     wings,
     role,
-    name: faeNames[faes.length % faeNames.length],
+    name: at(faeNames, faes.length % faeNames.length),
     ph: R() * 6,
     yaw: 0,
     spin: 0,
@@ -105,6 +148,8 @@ function fae(x, z, role, ext = {}) {
     wait: rand(0, 4),
     tgt: null,
     st: 0,
+    offer: '',
+    want: '',
     ...ext,
   };
   f.offer = pick(offers);
@@ -172,6 +217,5 @@ export function initFae1(): void {
     const f = fae(x, z, 'commune');
     f.yaw = Math.atan2(COMM[0] - x, COMM[1] - z);
   }
-  gladePt = () => side(-1, rand(91, 106), rand(3, 11));
 }
 export { offers, wants, faes, gladePt };

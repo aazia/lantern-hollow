@@ -17,10 +17,25 @@ import {
 import { scene, uT } from '../render/renderer.ts';
 import { orbMat } from '../render/textures.ts';
 import { amanitaMat, capMats } from './mushrooms.ts';
+import type { Fae } from '../npc/fae.ts';
 import { ACC, C, COMM, DANCE, H, R, STALLS, T, V, pal, pick, rand } from './terrain.ts';
+import type { RGB } from './terrain.ts';
 import { btc } from './trees.ts';
 
-let wood: THREE.MeshLambertMaterial, wood2: THREE.MeshLambertMaterial, goods: string[], stalls: { x: number; z: number; vp: THREE.Vector3; cp: THREE.Vector3; busy: null; tok: THREE.Mesh<THREE.SphereGeometry, THREE.MeshBasicMaterial>[]; goods: string | undefined; }[], fireC: THREE.Color, fireP: THREE.Vector3, orbC: THREE.Color, orb: THREE.Mesh<THREE.SphereGeometry, THREE.ShaderMaterial>;
+type Glow = THREE.Mesh<THREE.SphereGeometry, THREE.MeshBasicMaterial>;
+/** A market stall: where it stands, where its vendor and a customer stand, the two tokens they swap. */
+export interface Stall {
+  x: number;
+  z: number;
+  vp: THREE.Vector3;
+  cp: THREE.Vector3;
+  /** The customer trading here now, if any. */
+  busy: Fae | null;
+  tok: [Glow, Glow];
+  goods: string | undefined;
+  vendor?: Fae;
+}
+let wood: THREE.MeshLambertMaterial, wood2: THREE.MeshLambertMaterial, goods: string[], stalls: Stall[], fireC: THREE.Color, fireP: THREE.Vector3, orbC: THREE.Color, orb: THREE.Mesh<THREE.SphereGeometry, THREE.ShaderMaterial>;
 export function initGlade1(): void {
   // fairy glade: market stalls, bonfire, communing orb
   wood = lam('#5a4030');
@@ -36,12 +51,12 @@ export function initGlade1(): void {
     g.position.set(x, y, z);
     g.rotation.y = Math.PI / 2;
     scene.add(g);
-    [
+    ([
       [-0.8, -0.55],
       [0.8, -0.55],
       [-0.8, 0.55],
       [0.8, 0.55],
-    ].forEach(([px, pz]) => g.add(mesh(cyl, wood, [px, 0.85, pz], [0.035, 1.7, 0.035])));
+    ] as const).forEach(([px, pz]) => g.add(mesh(cyl, wood, [px, 0.85, pz], [0.035, 1.7, 0.035])));
     const cap = new T.Mesh(
       new T.SphereGeometry(1, 28, 8, 0, 6.29, 0, Math.PI / 2),
       si ? amanitaMat : pick(capMats),
@@ -53,9 +68,9 @@ export function initGlade1(): void {
       mesh(cyl, wood, [0, 0.55, 0.12], [0.9, 0.06, 0.42]),
       mesh(cyl, wood2, [0, 0.27, 0.12], [0.25, 0.54, 0.25]),
     );
-    const jars = [];
+    const jars: [THREE.Mesh, RGB][] = [];
     for (let i = 0; i < 5; i++) {
-      const c = pick([
+      const c = pick<RGB>([
         [0.5, 2.4, 3],
         [3, 1, 2.4],
         [3, 2.4, 0.6],
@@ -101,12 +116,13 @@ export function initGlade1(): void {
     glowPts.push([lp.x, lp.y, lp.z, 1.2, 0.6, 0.2, 1.4]);
     anchors.push({ p: lp, r: 6, i: 2, c: C('#ffb070') });
     colliders.push([x, z, 1.05]);
-    const tok = [0, 1].map(() => {
-      const m = mesh(sph, glowB(3, 2.2, 3), null, [0.045, 0.045, 0.045]);
+    const token = (): Glow => {
+      const m = mesh(sph, glowB(3, 2.2, 3), undefined, [0.045, 0.045, 0.045]);
       m.visible = false;
       scene.add(m);
       return m;
-    });
+    };
+    const tok: [Glow, Glow] = [token(), token()];
     return {
       x,
       z,

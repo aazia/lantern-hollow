@@ -118,10 +118,10 @@ export function initParticles1(): void {
         fragmentShader: `uniform float uT;varying vec3 vW;float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
  void main(){vec2 p=vW.xz*.06+vec2(uT*.015+${o}.,uT*.01);float v=n(p)*.55+n(p*2.3-uT*.02)*.3+n(p*5.)*.15;float d=length(cameraPosition-vW);vec3 c=mix(vec3(.08,.45,.55),vec3(.2,.6,.75),n(p*.4));gl_FragColor=vec4(c*.22*smoothstep(.45,.85,v)*smoothstep(2.,14.,d)*exp(-pow(d*.02,2.))*.15,1.);}`,
       });
-    [
+    ([
       [0.5, 0],
       [1.8, 7],
-    ].forEach(([y, o]) => {
+    ] as const).forEach(([y, o]) => {
       const m = new T.Mesh(new T.PlaneGeometry(GW, GL).rotateX(-Math.PI / 2), mk(o));
       m.position.y = WY + y;
       m.layers.set(1);

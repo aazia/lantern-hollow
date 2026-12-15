@@ -1,5 +1,6 @@
 // Flowers and small growth: lavender and coral blooms, little mushrooms and the fairy ring, puffballs, the arrival bank, lantern flowers, dandelions, orb pods.
 // (Split from the single-file client in P2; behaviour unchanged.)
+import type * as THREE from 'three';
 import { painted } from '../art/painted.js';
 import { glowPts, inst, plantMat, tints } from '../render/materials.ts';
 import { orbMat } from '../render/textures.ts';
@@ -7,7 +8,7 @@ import { KIT } from './models.ts';
 import { shroomTops } from './mushrooms.ts';
 import { C, DANCE, H, R, SX, SZ, T, V, WY, bankPt, inClear, pal, pick, rand } from './terrain.ts';
 
-let lanternSpots: never[];
+let lanternSpots: THREE.Vector3[];
 export function initFlowers1(): void {
   // lavender spikes and pink coral blooms
   {

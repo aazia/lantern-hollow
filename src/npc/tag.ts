@@ -5,20 +5,22 @@ import { camera } from '../render/renderer.ts';
 import { tagEl, touch } from '../ui/dom.ts';
 import { dflies, frogs, jellies, moths, snails } from '../world/fauna.ts';
 import { botos } from '../world/riverLife.ts';
-import { H, V } from '../world/terrain.ts';
+import { H, V, at } from '../world/terrain.ts';
 import { houses } from '../world/village.ts';
 import { camF, tmpV } from './anim.ts';
 import { faes } from './fae.ts';
 import { fairies } from './fairies.ts';
 import { goblins } from './goblins.ts';
-import { G } from '../state.ts';
+import type * as THREE from 'three';
+import { G, type Tag } from '../state.ts';
 
 export function updTag(dt: number): void {
   camera.getWorldDirection(camF);
   const pp = camera.position;
-  let best = null,
+  // (assigned inside look(), so not narrowed to null here)
+  let best = null as Tag | null,
     bs = 0;
-  const look = (o, txt, md = 8) => {
+  const look = (o: THREE.Vector3, txt: Tag, md = 8): void => {
     tmpV.subVectors(o, pp);
     const d = tmpV.length();
     if (d > md || d < 0.2) return;
@@ -29,7 +31,10 @@ export function updTag(dt: number): void {
       best = txt;
     }
   };
-  if (G.mode === 'uw') G.UW.tags(look);
+  if (G.mode === 'uw') {
+    if (!G.UW) throw new Error('underwater before the reef world was built');
+    G.UW.tags(look);
+  }
   else {
     goblins.forEach((b) => look(b.g.position.clone().add(V(0, 0.6, 0)), ['Goblin · ' + b.name, b.doing]));
     fairies.forEach((f) =>
@@ -48,7 +53,7 @@ export function updTag(dt: number): void {
             : f.role === 'commune'
               ? 'communing with the river spirits'
               : f.role === 'vendor'
-                ? 'trading ' + f.stall.goods
+                ? 'trading ' + f.stall?.goods
                 : f.state === 'trade'
                   ? 'bartering ' + f.offer + ' for ' + f.want
                   : f.last || 'browsing the market',
@@ -72,14 +77,17 @@ export function updTag(dt: number): void {
         V(h.x, H(h.x, h.z) + 1, h.z),
         [
           'Goblin house',
-          [
+          at(
+            [
             "Mossbottom's place",
             'the stew house',
             'a crooked little home',
             'the spore store',
             "Old Burl's cottage",
             'a house with a leaky roof',
-          ][i],
+          ],
+            i,
+          ),
         ],
         10,
       ),
@@ -89,11 +97,14 @@ export function updTag(dt: number): void {
   }
   if (best) {
     if (!G.tagWho || G.tagWho[0] !== best[0] || G.tagWho[1] !== best[1]) {
-      tagEl.querySelector('b').textContent = best[0];
-      tagEl.querySelector('span').textContent = best[1];
+      const title = tagEl.querySelector('b'),
+        sub = tagEl.querySelector('span');
+      if (!title || !sub) throw new Error('the name tag needs a <b> and a <span>');
+      title.textContent = best[0];
+      sub.textContent = best[1];
     }
     G.tagWho = best;
     G.tagT = 1.2;
   } else G.tagT -= dt;
-  tagEl.style.opacity = G.tagT > 0 ? 1 : 0;
+  tagEl.style.opacity = G.tagT > 0 ? '1' : '0';
 }

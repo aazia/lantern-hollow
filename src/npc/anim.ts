@@ -8,8 +8,8 @@ import { G } from '../state.ts';
 let tmpV: THREE.Vector3, camF: THREE.Vector3, tV2: THREE.Vector3;
 /** A creature with legs, arms, a body and a head that walks and turns to watch the player. */
 export interface Walker {
-  legs: THREE.Object3D[];
-  arms: THREE.Object3D[];
+  legs: [THREE.Object3D, THREE.Object3D];
+  arms: [THREE.Object3D, THREE.Object3D];
   body: THREE.Object3D;
   head: THREE.Object3D;
   lantern?: THREE.Object3D | null;
@@ -23,8 +23,8 @@ export function angWrap(a: number): number {
 }
 export function walkAnim(b: Walker, moving: boolean, dt: number, t: number): void {
   const sw = moving ? Math.sin(b.phase) : 0;
-  const [l0, l1] = limbs(b.legs),
-    [a0, a1] = limbs(b.arms);
+  const [l0, l1] = b.legs,
+    [a0, a1] = b.arms;
   l0.rotation.x = sw * 0.7;
   l1.rotation.x = -sw * 0.7;
   a0.rotation.x = -sw * 0.5;
@@ -32,11 +32,9 @@ export function walkAnim(b: Walker, moving: boolean, dt: number, t: number): voi
   b.body.position.y = moving ? Math.abs(Math.cos(b.phase)) * 0.035 : Math.sin(t * 2 + b.phase) * 0.008;
   b.body.rotation.z = moving ? Math.sin(b.phase) * 0.06 : 0;
 }
-/** Left and right limb of a pair (every creature here has both). */
-export function limbs(p: THREE.Object3D[]): [THREE.Object3D, THREE.Object3D] {
-  const [a, b] = p;
-  if (!a || !b) throw new Error('a limb pair is missing');
-  return [a, b];
+/** A left/right pair, made left first (as [-1, 1].map(f) did). */
+export function pair<E>(f: (s: number) => E): [E, E] {
+  return [f(-1), f(1)];
 }
 export function headWatch(
   b: Walker,
@@ -54,7 +52,7 @@ export function headWatch(
   return watch;
 }
 /** Where a creature's hand is (arm i), in world space. */
-export function handW(f: Walker, i: number): THREE.Vector3 {
+export function handW(f: { arms: THREE.Object3D[] }, i: number): THREE.Vector3 {
   const arm = f.arms[i];
   if (!arm) throw new Error('no such arm');
   arm.updateMatrixWorld(true);

@@ -18,6 +18,7 @@ import {
   V,
   WY,
   ZMAX,
+  at,
   bankD,
   bankPt,
   clamp,
@@ -29,10 +30,59 @@ import {
   side,
   sstep,
 } from './terrain.ts';
+import type { RGB } from './terrain.ts';
+import type * as THREE from 'three';
+import type { Pad } from './riverPlants.ts';
 
-let frogs: never[], moths: never[], snails: never[], jellies: never[], dflies: never[];
+/** A wing's pivot and side (-1 left, 1 right). */
+type Wing = [THREE.Group, number];
+export interface Frog {
+  g: THREE.Group;
+  sac: THREE.Mesh;
+  pad: Pad;
+  /** -1 sitting; 0..1 through a hop. */
+  hop: number;
+  t: number;
+  cr: number;
+  from: THREE.Vector3;
+  to: THREE.Vector3;
+  name: string;
+}
+export interface Moth {
+  g: THREE.Group;
+  wings: Wing[];
+  home: THREE.Vector3;
+  ph: number;
+  prev: THREE.Vector3;
+}
+export interface Snail {
+  g: THREE.Group;
+  sm: THREE.MeshBasicMaterial;
+  yaw: number;
+  ph: number;
+  name: string;
+}
+export interface JellyBody {
+  g: THREE.Group;
+  bell: THREE.Mesh;
+  sz: number;
+  ph: number;
+}
+export interface Jelly extends JellyBody {
+  home: THREE.Vector3;
+}
+export interface Dragonfly {
+  g: THREE.Group;
+  wings: Wing[];
+  from: THREE.Vector3;
+  to: THREE.Vector3;
+  t: number;
+  hold: number;
+  yaw: number;
+}
+let frogs: Frog[], moths: Moth[], snails: Snail[], jellies: Jelly[], dflies: Dragonfly[];
 // sky jellies
-export function jellyMesh(sz, fd, sc) {
+export function jellyMesh(sz: number, fd: number, sc: THREE.Object3D): JellyBody {
   const g = new T.Group();
   const hue = R();
   const bm = new T.ShaderMaterial({
@@ -46,7 +96,7 @@ export function jellyMesh(sz, fd, sc) {
   });
   const bell = new T.Mesh(new T.SphereGeometry(0.5, 24, 12, 0, 6.29, 0, Math.PI * 0.55), bm);
   g.add(bell);
-  const pos = [],
+  const pos: number[] = [],
     N = 14;
   for (let i = 0; i < N; i++) {
     const a = (i / N) * 6.28,
@@ -181,6 +231,11 @@ export function updSmall(dt: number, t: number): void {
     d.wings.forEach(([p, s], i) => (p.rotation.z = s * Math.sin(t * 70 + i) * 0.5));
   });
 }
+/** A moth's home by the glade: a bank spot, raised to the glade's height plus 2 m. */
+function spotNearGlade(): THREE.Vector3 {
+  const [x, z] = side(-1, rand(90, 106), rand(3, 9));
+  return V(x, H(...side(-1, 90, 5)) + 2, z);
+}
 export function initFauna1(): void {
   // frogs on lily pads
   frogs = [];
@@ -221,7 +276,8 @@ export function initFauna1(): void {
       cr: rand(2, 8),
       from: V(),
       to: V(),
-      name: [
+      name: at(
+        [
         'Glub',
         'Pondweed',
         'Sir Ribbit',
@@ -232,7 +288,9 @@ export function initFauna1(): void {
         'Dot',
         'Bloop',
         'Lily',
-      ][i],
+      ],
+        i,
+      ),
     });
   }
   // luna moths
@@ -250,7 +308,7 @@ export function initFauna1(): void {
     for (let i = 0; i < 14; i++) {
       const g = new T.Group();
       g.add(mesh(sph, glowB(1.4, 1.6, 1.3), [0, 0, 0], [0.04, 0.04, 0.16]));
-      const wings = [-1, 1].map((s) => {
+      const wings = [-1, 1].map((s): Wing => {
         const p = new T.Group();
         const w = new T.Mesh(mg, mm);
         w.scale.x = s;
@@ -261,11 +319,7 @@ export function initFauna1(): void {
       const home = (
         i < 10 && lanternSpots.length
           ? pick(lanternSpots)
-          : V(
-              ...side(-1, rand(90, 106), rand(3, 9)).flatMap((v, k) =>
-                k ? [H(...side(-1, 90, 5)) + 2, v] : [v],
-              ),
-            )
+          : spotNearGlade()
       ).clone();
       home.y += rand(0.5, 2);
       g.scale.setScalar(rand(1.4, 2));
@@ -309,21 +363,20 @@ export function initFauna1(): void {
       sm,
       yaw: R() * 6.28,
       ph: R(),
-      name: ['Slowpoke', 'Lady Glim', 'Trundle', 'Ooze', 'Sheen'][i % 5],
+      name: at(['Slowpoke', 'Lady Glim', 'Trundle', 'Ooze', 'Sheen'], i % 5),
     });
   }
   jellies = [];
   for (let i = 0; i < 10; i++) {
     const z = rand(-120, 125),
       j = jellyMesh(rand(1.5, 3), 0.02, scene);
-    j.home = V(rx(z) + rand(-9, 9), WY + rand(5, 13), z);
-    jellies.push(j);
+    jellies.push(Object.assign(j, { home: V(rx(z) + rand(-9, 9), WY + rand(5, 13), z) }));
   }
   // dragonflies
   dflies = [];
   for (let i = 0; i < 10; i++) {
     const g = new T.Group();
-    const col = pick([
+    const col = pick<RGB>([
         [0.4, 2.4, 3],
         [3, 0.6, 2],
         [0.6, 3, 1],
@@ -338,13 +391,13 @@ export function initFauna1(): void {
       wg = new T.PlaneGeometry(0.36, 0.07);
     wg.translate(0.18, 0, 0);
     wg.rotateX(-Math.PI / 2);
-    const wings = [];
-    [
+    const wings: Wing[] = [];
+    ([
       [-1, 0.05],
       [1, 0.05],
       [-1, -0.04],
       [1, -0.04],
-    ].forEach(([s, zz]) => {
+    ] as const).forEach(([s, zz]) => {
       const p = new T.Group();
       p.position.set(0, 0.02, zz);
       const w = new T.Mesh(wg, wm);
