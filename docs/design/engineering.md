@@ -69,7 +69,7 @@ Claude Code should fix the older note.
 | Kind | What | Runs |
 |---|---|---|
 | Unit | `sim/` logic: friendship maths, drop tables, decay, inventions, hostility gates, schemas, migrations | every commit (fast, seconds) |
-| Server | Town Durable Object with `@cloudflare/vitest-pool-workers`: messages, authority, locking, budgets | every commit |
+| Server | Town Durable Object with `@cloudflare/vitest-plugin` (replaced `vitest-pool-workers`): messages, authority, locking, budgets | every commit |
 | Replay sim | fast-forward a week with recorded AI fixtures; assert invariants (caps respected, no NPC stuck, no runaway events, no crash) | every commit |
 | Evals | judge, voice, injection, wellbeing, Hegel grounding (replay); live on demand | every commit (replay) / before prompt or model changes (live) |
 | E2E | Playwright: controls, sign-up, onboarding, multiplayer with several browser contexts, frog answers | before every deploy |

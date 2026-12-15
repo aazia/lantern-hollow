@@ -1,0 +1,128 @@
+// A TownCore on node:sqlite with a fake clock, fake sockets and a scriptable AI transport.
+import type { ServerMessage } from '../../shared/messages.ts';
+import { manualClock } from '../../src/sim/clock.ts';
+import { TownCore } from '../../server/core/town-core.ts';
+import { Llm } from '../../server/llm/llm.ts';
+import type { Completion, LlmMode, Transport, TransportRequest } from '../../server/llm/types.ts';
+import type { Sql } from '../../server/sql.ts';
+import type { Temperament } from '../../src/sim/openers.ts';
+import type { BusyWith } from '../../src/sim/conversation.ts';
+import { nodeSql } from '../../tools/sim/node-sql.ts';
+
+export const T0 = Date.UTC(2026, 11, 15, 22, 0); // 17:00 in New York
+
+export type Script = (req: TransportRequest) => Promise<Completion>;
+export const reply = (o: unknown, usage = { input_tokens: 500, output_tokens: 60 }): Completion => ({
+  text: typeof o === 'string' ? o : JSON.stringify(o),
+  usage,
+  stopReason: 'end_turn',
+});
+
+export function makeTown(
+  opts: {
+    mode?: LlmMode;
+    script?: Script;
+    sql?: Sql;
+    start?: number;
+    fixtures?: ReturnType<typeof memoryFixtures>;
+    temperament?: Temperament;
+    busy?: BusyWith;
+    github?: import('../../server/github.ts').Github;
+  } = {},
+) {
+  const sql = opts.sql ?? nodeSql();
+  const clock = manualClock(opts.start ?? T0);
+  const sent: { to: string | null; m: ServerMessage }[] = [];
+  const online = new Set<string>();
+  const calls: TransportRequest[] = [];
+  const transport: Transport = {
+    complete: async (req) => {
+      calls.push(req);
+      if (!opts.script) throw new Error('no script');
+      return opts.script(req);
+    },
+  };
+  const llm = new Llm({
+    sql,
+    clock,
+    mode: opts.mode ?? 'live',
+    transport,
+    fixtures: opts.fixtures ?? memoryFixtures(),
+  });
+  const core = new TownCore({
+    sql,
+    clock,
+    llm,
+    worldName: 'test',
+    ...(opts.temperament && { temperament: opts.temperament }),
+    ...(opts.busy && { busy: opts.busy }),
+    ...(opts.github && { github: opts.github }),
+    tx: { deliver: (to, m) => sent.push({ to, m }), connected: () => [...online] },
+  });
+  /** Join a player standing right next to the Lamplighter. */
+  const join = (name: string, metresAway = 1) => {
+    const { playerId } = core.connect(`${name}@test`, name);
+    online.add(playerId);
+    const n = core.npcPose();
+    const pose = { x: n.x + metresAway, y: 0, z: n.z, rotY: 0 };
+    core.hello(playerId, name, pose, 0, true);
+    core.restore(playerId, name, pose);
+    return playerId;
+  };
+  /** Join a player at a given spot; `admin` marks Azia's account (as the DO does from the verified identity). */
+  const joinAt = (name: string, at: { x: number; z: number }, admin = false) => {
+    const { playerId } = core.connect(`${name}@test`, name);
+    online.add(playerId);
+    const pose = { x: at.x, y: 0, z: at.z, rotY: 0 };
+    core.hello(playerId, name, pose, 0, true, admin);
+    core.restore(playerId, name, pose, admin);
+    return playerId;
+  };
+  const talk = (playerId: string, text: string, msgId = `m-${Math.random().toString(36).slice(2, 12)}`) =>
+    core
+      .talk(playerId, { type: 'talk', v: 1, msgId, seqAck: 0, npcId: 'lamplighter', text })
+      .then(() => msgId);
+  /** Walk a player from `metres` away straight up to the NPC, at a legal pace. Returns opener promises fired. */
+  const walkUp = async (playerId: string, metres = 10) => {
+    let opened = false;
+    const n = core.npcPose();
+    for (let d = metres; d >= 1; d -= 1) {
+      clock.advance(200);
+      const r = core.move(playerId, {
+        type: 'move',
+        v: 1,
+        msgId: `mv-${d}`,
+        seqAck: 0,
+        x: n.x + d,
+        y: 0,
+        z: n.z,
+        rotY: 0,
+      });
+      if (r?.opener) opened = (await r.opener) || opened;
+    }
+    return opened;
+  };
+  const openers = () =>
+    sent
+      .map((s) => s.m)
+      .filter(
+        (m): m is Extract<ServerMessage, { type: 'npcSay' }> =>
+          m.type === 'npcSay' && m.replyTo.startsWith('opener:'),
+      );
+  const said = (msgId: string) =>
+    sent
+      .map((s) => s.m)
+      .filter(
+        (m): m is Extract<ServerMessage, { type: 'npcSay' }> => m.type === 'npcSay' && m.replyTo === msgId,
+      );
+  return { sql, clock, core, llm, sent, online, calls, join, joinAt, talk, said, walkUp, openers };
+}
+
+export function memoryFixtures() {
+  const m = new Map<string, Completion>();
+  return {
+    get: async (k: string) => m.get(k),
+    put: async (k: string, v: Completion) => void m.set(k, v),
+    map: m,
+  };
+}

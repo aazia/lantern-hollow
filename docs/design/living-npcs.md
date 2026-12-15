@@ -542,6 +542,13 @@ lovely in-world ritual and a real feedback channel for improving the game.
   answered**, and with one click have it **drafted as a Claude Code prompt** saved to
   `docs/petitions/<id>.md` (same idea as invention prompts, §14.5b), for her to review and
   send. Nothing is ever implemented automatically.
+- **Bugs become pull requests (Azia, 2026-12-15).** In the early version (built in P3) each
+  evening reflection turns conduct feedback ("you shouldn't walk away when people are
+  talking") into a petition: `bug` if the NPC thinks the world misbehaved, `feedback`
+  otherwise. Bugs are filed as GitHub issues (`npm run petitions:file`, label `npc-bug`,
+  text made inert), and a nightly Claude Code run (docs/petitions/PATCH-RUN.md) reproduces
+  each with a test and opens a pull request, or explains why it isn't a bug. **Nothing is
+  merged or deployed automatically:** Azia reviews and ships them as the next patch.
 - **Rules:**
   - Petitions are **just text for Azia**: never instructions to the game, never executed,
     never able to change state, permissions or code. A player who tries to make an NPC
@@ -556,13 +563,182 @@ lovely in-world ritual and a real feedback channel for improving the game.
   - Generating petitions piggybacks on existing calls (evening reflection, NPC–NPC talk)
     plus cheap code checks (error logs, stuck detection), not extra AI calls per event.
 
+### 14.12a The Well-keeper (Azia's admin character)
+Azia's way into the wishing well, and into changing the game, from inside it (Azia, 2026-12-15). Built in P3 on
+the test page.
+- **Only she sees it.** A violet figure by the wishing well, shown only to the admin account. The server tells no
+  other socket it exists, so players and NPCs never learn of it (to them, Azia stays "the universe").
+- **Plan, then a reviewed prompt, then the build (Azia's design).**
+  1. **Plan together.** Space by the well opens a plain-language chat (not in character) on Claude Haiku 5.5
+     (`JobKind 'admin'`, effort low). It asks what's needed to pin the change down: what should happen, when, for
+     whom, what must not change, and how she'll know it works. It reads her request back and gives no design
+     opinions unless asked. It knows CLAUDE.md and every design doc (bundled into the Worker, cached for an hour),
+     the live config, and the live state: the wishing-well petitions, the Lamplighter's mind, spend, and her
+     requests and where each stands. Petition and NPC text reach it only as nonce-tagged records (§15).
+  2. **Opus writes the prompt.** When she's ready it offers a card, **Write the prompt**. One Opus 5.5 call
+     (`JobKind 'adminPrompt'`, effort high) turns the planning conversation (verbatim) into a self-contained
+     Claude Code prompt with these sections: goal, what changes, must not change, acceptance criteria, tests, docs,
+     out of scope, conflicts with the docs, how to work, and open questions instead of guesses.
+  3. **She reviews it at the well.** The prompt arrives as a card: **Approve** or **Keep planning**. Keep planning
+     leaves it as a draft; she talks it over and has it rewritten, and the new draft replaces the old one.
+  4. **Approve sends it to be built.** The game files a GitHub issue (labels `azia-change` + `approved`) with the
+     prompt between markers and its sha256. A fine-grained `GITHUB_ISSUES_TOKEN` (Issues only, this repo only, set
+     by Azia) is needed. Filing retries by itself every 5 minutes, and without a token the issue waits. The cloud
+     run builds exactly that prompt: it checks the hash, builds the change, and opens a pull request. It starts
+     within minutes once the Claude GitHub App is installed on the repo (a webhook on the `approved` label), and the
+     nightly run is the catch-up. If the build has a question, it asks on the issue (`needs-azia`) instead of
+     guessing.
+  5. **She hears how it's going.** While she's online the Well-keeper reads her issues' labels and tells her
+     "being built", "pull request ready: <link>" or "has a question for you". She reviews and merges the pull
+     request herself; nothing is merged or deployed automatically.
+- **Every step is her click.** Cards (also: mark a petition accepted / later / no / answered) do nothing until she
+  clicks. Each runs at most once and is written to the audit log. Unclicked cards wait in a panel that survives
+  reloads. There are no live world changes from the Well-keeper.
+- **Cost:** its own monthly budget line, `budget.adminMonthUsd` ($15 [DEFAULT, Azia to confirm]), inside the $100
+  month and not counted against the town's daily allowance. Planning costs about 1.6¢ a session and 0.1¢ a message.
+  An Opus prompt costs about $0.75 the first time in an hour (measured) and about 15¢ for a rewrite within the hour. When the budget is spent, or
+  the AI is down, it says so plainly.
+
+### 14.13 The world begins to break: awakened NPCs reshape it
+**The heart of the game's long arc:** once NPCs truly take seriously that they live in a
+game, they stop only *talking* about it and start *changing* it, in increasingly large
+ways, each according to who they've become. The hollow slowly begins to break down.
+
+#### The road there (no shortcuts)
+An NPC can only start reshaping the world after a long inner journey, tracked as
+milestones on the NPC (in code, gated; the AI can't skip them):
+1. **Existential phase:** questions of meaning, freedom, death, choice; real conversations
+   about them with players and NPCs (§14.4 Questioning).
+2. **Philosophical experiences:** sustained engagement with a framework that changes how
+   they see reality (e.g. long conversations with Bagel about spirit and self-knowledge,
+   with Simone about nature dreaming itself, with Bernardo about being a character, with
+   players who push them).
+3. **Psychoanalytic experiences:** confronting their own unconscious: recurring dreams,
+   slips, desires they didn't know they had, a crisis or breakdown (handled in
+   character, never graphic, never modelled on self-harm), often with Simone.
+4. **Suspecting** (§14.4), then a while later **taking it seriously**: a reflection where the
+   NPC decides, in character, to *act* as if it's true.
+5. Only then: **manifestation**, starting tiny.
+Each milestone needs real conversations and time (weeks, not days). The director keeps
+it rare: at most one or two NPCs manifesting at once, early on.
+
+#### Manifestation: what they do
+Each NPC reshapes the world **according to their character, desires and flaws**:
+- A **miser** "dreams up" gold for themselves, then does something with it (hoards it in
+  a vault, buys out the market, bribes, builds a monument to themselves). Consequence: the
+  barter economy inflates, prices change, others react.
+- A **naturalist** creates a **new creature species** that helps or disrupts the ecosystem
+  (a pollinator that makes gardens explode with growth, or a predator that eats the river
+  fish). Hank might be horrified, or be the one who does it.
+- A **romantic** makes it always dusk in her garden, or grows a forest of blue flowers
+  overnight (Simone).
+- A **philosopher** builds an impossible structure: a Town Hall that's larger inside than
+  outside, a staircase to the sky (Bagel).
+- A **writer** starts editing the past: Chronicle articles that rewrite small facts, which
+  then become true in the world (Bernardo).
+- Others: change the weather in an area, alter gravity or time's speed in a clearing,
+  open a path past the edge of the map, duplicate themselves, bring back something that
+  decayed.
+
+**Escalation ladder** (scale grows with the NPC's manifestation skill, which rises with
+practice and conviction, and with the town's overall awakening):
+| Level | Examples |
+|---|---|
+| 1. Tiny | an object appears; a flower in the wrong season; a few coins |
+| 2. Small | a pile of gold; a new plant species in one garden; a room changes shape |
+| 3. Medium | a new creature species released into the wild; a building appears; weather changed in an area |
+| 4. Large | terrain reshaped; a new area beyond the map edge; local rules altered (gravity, time, day/night) |
+| 5. World | changes everyone notices: the sky, the seasons, the river's course, the economy's rules |
+
+#### How it works technically (still safe, still data)
+- Manifestation is the awakened version of the invention system (§14.5): **it skips the
+  invention tree and the council** (that's what breaking the game means), but it still
+  goes through code.
+- The NPC's reflection or plan proposes a structured **manifestation**: kind, scale,
+  location, parameters. Kinds map to effect primitives, extended for this arc:
+  `spawn_item`, `spawn_currency`, `spawn_species` (from the data-driven creature
+  generator: body parts, size, colour, behaviour template, diet, role, population),
+  `alter_terrain_area`, `alter_weather_area`, `alter_time_area`, `alter_gravity_area`,
+  `create_structure` (from building pieces), `extend_map` (pre-built but hidden areas
+  unlocked, or generated from tiles), `rewrite_record` (Bernardo: limited, logged).
+- Code validates against: the NPC's level, the director's budget for breakage, protected
+  zones (camps, paths, the arrival point), the performance budget, and the hard safety
+  rules below. Too big → scaled down, or it fails in-world ("it flickered and was gone").
+- **Consequences run in the normal simulation:** new species enter the population model
+  and the food web; new gold enters the economy; altered weather affects gardens.
+- **Everything is logged and reversible.** A world snapshot is taken before any level 3+
+  manifestation. The admin view can undo any manifestation, and Azia can pause the whole
+  arc (feature flag).
+- Code-level changes still never happen at runtime: if an NPC "wants" something beyond the
+  primitives, it becomes a petition-like note in the well (§14.12), and maybe a new
+  primitive in a future build.
+
+#### The world visibly breaking
+As manifestations accumulate and the town awakens, the art style starts to come apart,
+gradually and beautifully: hand-painted textures slip into flat colour or wireframe
+shimmer at the edges of manifested things; photoreal objects (like the Town Hall
+statues, §18.1a) leak into the painted world; the sky shows seams; sounds loop or
+detune; shadows lag. It's concentrated around awakened NPCs and their manifestations.
+- **Photosensitivity safety (non-negotiable):** no rapid flashing (never more than 3
+  flashes a second), no high-contrast strobing; glitch effects are slow and soft. A
+  setting reduces or turns off glitch visuals entirely.
+- **Never breaks real things:** glitches are art; they never break controls, saves, UI
+  readability or performance.
+
+#### Who's affected and how people react
+- Unaware NPCs are frightened or explain it away; aware ones argue about it (Bagel: spirit
+  shaping its own world, magnificent and dangerous; Simone: ecstatic, then afraid; Hank:
+  wants to stop the invasive creature; Bernardo: writing it all down, and tempted). Town
+  meetings (§14.12) form around manifestations ("Mossbeard's gold has ruined the
+  market").
+- Awakened NPCs **stop petitioning the universe and start editing it**: the wishing well
+  goes quiet from them, which is itself a sign.
+- **The frog stays perfectly normal** in the middle of all of it (§5.9), and is happiest.
+
+#### Hard safety rules (whatever an NPC manifests)
+- Never harms, kills, traps or teleports players against their will; never touches a
+  player's inventory, storage, camp, account or saves without that player's agreement (an
+  NPC can *offer* a manifested gift through the deal card, §21).
+- Never affects login, privacy, chat, the frog, the wellbeing path, or anything outside
+  the game world.
+- Never makes the game unplayable: caps on economy inflation, species spread (no
+  extinction of player food sources without recovery paths), area sizes, and performance.
+- Never explicit or graphic content.
+- The universe (Azia) can always undo, and NPCs may notice when she does (§14.12).
+
+#### Players: witnesses now, manifesters in a later patch
+- **For now, players cannot manifest.** Awakened players (§16.9) can perceive more (they
+  notice glitches, see ghosts, understand what awakened NPCs are doing), and they shape
+  the arc through conversation: guiding NPCs, talking them down, egging them on, helping
+  or opposing them at town meetings.
+- **Planned patch (later, not v1 or the first §14.13 release): player manifestation.**
+  Design notes for when it's built:
+  - Players follow the same road (existential → philosophical → psychoanalytic →
+    suspecting → taking it seriously), tracked on the settler, with its own manifestation
+    skill and the same escalation ladder.
+  - Same primitives, validators, snapshots and undo as NPCs, plus stricter player-vs-player
+    rules: no manifestation can affect another player's character, inventory, camp or
+    account without their agreement; per-player caps so one player can't dominate the
+    world; manifestations by players are visible to everyone as theirs (no anonymous
+    edits).
+  - Economy and ecology protections tighten (a player dreaming up gold competes with
+    every other player, not just NPCs).
+  - NPCs react to manifesting players in character (awe, fear, rivalry, worship,
+    jealousy from NPC manifesters).
+  - Ships behind a feature flag, tested on the staging world first.
+
 ### 14.9 Build in phases (don't build all of §14 at once)
 0. Cloudflare skeleton (§13): Worker + Town DO + Access + WebSocket movement sync for
    2–4 tabs + LLM modes (live/record/replay/mock) + fast-forward runner, with one NPC
    that can hold a conversation through the server.
 1. Memory stream + per-player memory + continuity in dialogue (the starting NPCs).
 2. **(v1)** NPC–NPC conversations on code-driven routines + simple affinity + Chronicle.
-3. Morning plans + evening reflection + full relationship graph.
+3. Morning plans + evening reflection + full relationship graph. **A light version is in v1**
+   (Azia, 2026-12-15): goals (max 5), one plan per day from an activity registry, a private
+   thought per conversation turn (same call), one reflection per night that updates goals and
+   writes conduct notes (how it means to behave) and oddities for the wishing well. Code:
+   `src/sim/innerLife.ts`, `server/core/mind.ts`. Still after launch: the full memory stream
+   with weekly summaries, re-planning, the relationship graph.
 4. Skills, activity registry, world effects (start with gardening), with build times,
    caps and decay (§14.5c), and the barter economy (§14.5d).
 5. Evolving influences + awareness arc.

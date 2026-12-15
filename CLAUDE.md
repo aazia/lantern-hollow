@@ -25,6 +25,7 @@ night in the hollow.
 | 18 | Assets | docs/design/assets.md |
 | 19 | **Engineering practices: TypeScript, architecture rules, testing, CI, environments, deploying, security, observability** | docs/design/engineering.md |
 | 20 | **Backend robustness: Town and Library Durable Objects, transactions, idempotency, job queue, AI client, degradation, backups, time, tests** | docs/design/backend.md |
+| 21 | **Conversations that change the world: structured NPC turns, deals, debts, promises, trust, actions, evaluation against expectations** | docs/design/agreements.md |
 | — | Voice bibles for the four NPCs | docs/design/voices/ |
 | — | Build order and launch checklist | docs/LAUNCH-PLAN.md |
 | — | The prompt sequence Azia follows | docs/PROMPTS.md |
@@ -55,12 +56,20 @@ Build v1 first and nothing else. Everything not listed waits until after launch.
   notable ones. Azia turns the rate up if the town feels empty.
 - Survival basics: hunger (online/offline), gathering, scavenging, gardening, eating,
   the knife, 4–6 original creatures, simple hunting, food spoilage.
+- Simple deals with NPCs (trade, lend/return, one promise with a due date) via the deal
+  card, with trust and consequences (§21.7).
 - Multiplayer: chat, proximity bubbles, whisper, overhearing (approach and eavesdrop),
   group conversations.
+- **NPCs with their own lives (light):** goals, a morning plan that drives their day, private
+  thoughts from conversations, an evening reflection that updates goals and how they mean
+  to behave (living-npcs.md §14.1–14.2, "light v1 version"). Conversation manners (§5.5g).
 - Journal and writing buddy.
 - Near death, bedside scene, ghost and embodiment, final death and memorial tree.
 - Security (§15), wellbeing (§16.10), budgets, backups, admin view basics.
-After launch, one at a time: morning plans and reflections, full relationship graph and
+**Build v1 systems data-driven so the late game (§14.13, NPCs reshaping the world) is
+possible later:** creatures from a parametric generator, items/currency/structures/weather
+as data, effect primitives with validators, world snapshots and undo.
+After launch, one at a time: full memory stream and re-planning, full relationship graph and
 drama, skills changing the world, economy, inventions and the council, evolving idols,
 awakening, NPC hostility and attacks, language coach.
 

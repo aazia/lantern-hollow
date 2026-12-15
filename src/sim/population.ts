@@ -84,7 +84,14 @@ export const RULES = {
   /** Hard ceiling on any one species' cap, whatever its data says (spread cap, §14.13). */
   maxSpeciesCap: 400,
   /** Biomass one animal eats per day, by role. */
-  appetite: { grazer: 1, predator: 0.8, scavenger: 0.4, pollinator: 0.15, decomposer: 0.3, symbiont: 0.1 } as Record<Role, number>,
+  appetite: {
+    grazer: 1,
+    predator: 0.8,
+    scavenger: 0.4,
+    pollinator: 0.15,
+    decomposer: 0.3,
+    symbiont: 0.1,
+  } as Record<Role, number>,
   /** Prey caught per predator per day when prey is plentiful (Holling type II). */
   catchRate: 1.2,
   /** Prey count at which catching is half its maximum. */
@@ -113,10 +120,17 @@ function pushLog(s: PopulationState, e: LogEntry): void {
 }
 
 export function createState(now: number, plants: Record<string, PlantState> = {}): PopulationState {
-  return { now, species: {}, plants: JSON.parse(JSON.stringify(plants)) as Record<string, PlantState>, variantTimes: [], log: [] };
+  return {
+    now,
+    species: {},
+    plants: JSON.parse(JSON.stringify(plants)) as Record<string, PlantState>,
+    variantTimes: [],
+    log: [],
+  };
 }
 
-const totalCount = (s: PopulationState): number => Object.values(s.species).reduce((n, sp) => n + sp.count, 0);
+const totalCount = (s: PopulationState): number =>
+  Object.values(s.species).reduce((n, sp) => n + sp.count, 0);
 
 /** Clamp a definition to the rules, so data (or a manifestation) can't break the sim. */
 export function sanitize(def: SpeciesDef): SpeciesDef {
@@ -136,7 +150,12 @@ export function sanitize(def: SpeciesDef): SpeciesDef {
 
 /** Add a species (preset, variant or manifested) at runtime. Unknown ids are fine; a
  * duplicate id, or one past the species or creature budget, is refused (logged). */
-export function addSpecies(state: PopulationState, def: SpeciesDef, now: number = state.now, count?: number): PopulationState {
+export function addSpecies(
+  state: PopulationState,
+  def: SpeciesDef,
+  now: number = state.now,
+  count?: number,
+): PopulationState {
   const s = clone(state);
   const d = sanitize(def);
   if (s.species[d.id]) {
@@ -150,7 +169,12 @@ export function addSpecies(state: PopulationState, def: SpeciesDef, now: number 
   const room = Math.max(0, RULES.maxTotalCreatures - totalCount(s));
   const n = Math.min(count ?? d.population.start, d.population.cap, room);
   s.species[d.id] = { def: d, count: n, addedAt: now, takenThisSeason: 0, seasonKey: -1 };
-  pushLog(s, { at: now, kind: d.parent ? 'variant' : 'added', id: d.id, note: d.parent ? `from ${d.parent}` : undefined });
+  pushLog(s, {
+    at: now,
+    kind: d.parent ? 'variant' : 'added',
+    id: d.id,
+    note: d.parent ? `from ${d.parent}` : undefined,
+  });
   return s;
 }
 
@@ -175,22 +199,30 @@ function substep(s: PopulationState, ms: number, rng: Rng): void {
   const days = ms / RULES.dayMs;
   const ids = Object.keys(s.species).sort(); // stable order: deterministic
   // 1. plants regrow (logistic toward cap)
-  for (const p of Object.values(s.plants)) p.biomass += p.regrow * days * (1 - p.biomass / Math.max(p.cap, 1e-6)) * p.cap;
+  for (const p of Object.values(s.plants))
+    p.biomass += p.regrow * days * (1 - p.biomass / Math.max(p.cap, 1e-6)) * p.cap;
   // 2. measure food BEFORE anyone eats (what was there this step), then eat:
   //    grazers take biomass, predators take prey
   const fed: Record<string, number> = {};
-  for (const id of ids) fed[id] = foodFraction(s, s.species[id]);
   for (const id of ids) {
     const sp = s.species[id];
-    if (sp.count <= 0) continue;
-    const plants = sp.def.diet.filter((d) => d.startsWith('plant:')).map((d) => s.plants[d.slice(6)]).filter(Boolean);
+    if (sp) fed[id] = foodFraction(s, sp);
+  }
+  for (const id of ids) {
+    const sp = s.species[id];
+    if (!sp || sp.count <= 0) continue;
+    const plants = sp.def.diet
+      .filter((d) => d.startsWith('plant:'))
+      .map((d) => s.plants[d.slice(6)])
+      .filter((p): p is NonNullable<typeof p> => p !== undefined);
     const want = sp.count * RULES.appetite[sp.def.role] * days;
     for (const p of plants) p.biomass -= Math.min(p.biomass, want / plants.length);
     if (sp.def.role === 'predator') {
       for (const preyId of sp.def.diet) {
         const prey = s.species[preyId];
         if (!prey || prey.count <= 0) continue;
-        const caught = (RULES.catchRate * sp.count * prey.count) / (prey.count + RULES.halfSaturation) * days;
+        const caught =
+          ((RULES.catchRate * sp.count * prey.count) / (prey.count + RULES.halfSaturation)) * days;
         prey.count = Math.max(0, prey.count - caught);
       }
     }
@@ -198,17 +230,24 @@ function substep(s: PopulationState, ms: number, rng: Rng): void {
   // 3. growth or starvation, with a little noise
   for (const id of ids) {
     const sp = s.species[id];
+    if (!sp) continue;
     const { growth, cap } = sp.def.population;
-    const f = fed[id];
+    const f = fed[id] ?? 0;
     const noise = 1 + (rng.next() - 0.5) * 0.1;
     // a starving population near its minimum hides and hangs on (refuge), so it can rebound
-    const refuge = clamp((sp.count - sp.def.population.minViable * 0.5) / Math.max(sp.def.population.minViable * 1.5, 1), 0.03, 1);
-    const rate = f >= 0.5 ? growth * (2 * f - 1) * (1 - sp.count / cap) : -RULES.starveRate * (1 - 2 * f) * refuge;
+    const refuge = clamp(
+      (sp.count - sp.def.population.minViable * 0.5) / Math.max(sp.def.population.minViable * 1.5, 1),
+      0.03,
+      1,
+    );
+    const rate =
+      f >= 0.5 ? growth * (2 * f - 1) * (1 - sp.count / cap) : -RULES.starveRate * (1 - 2 * f) * refuge;
     sp.count = clamp(sp.count + sp.count * rate * noise * days, 0, cap);
   }
   // 4. extinction, and the recovery floor for food sources
   for (const id of ids) {
     const sp = s.species[id];
+    if (!sp) continue;
     if (sp.def.foodSource && sp.count < RULES.foodFloor) {
       const before = sp.count;
       sp.count = Math.min(RULES.foodFloor, sp.count + RULES.migrantsPerDay * days);
@@ -220,10 +259,13 @@ function substep(s: PopulationState, ms: number, rng: Rng): void {
   }
   // 5. the creature budget: trim the most numerous species first
   let over = totalCount(s) - RULES.maxTotalCreatures;
-  for (const id of ids.slice().sort((a, b) => s.species[b].count - s.species[a].count)) {
+  const countOf = (id: string): number => s.species[id]?.count ?? 0;
+  for (const id of ids.slice().sort((a, b) => countOf(b) - countOf(a))) {
     if (over <= 0) break;
-    const cut = Math.min(over, s.species[id].count);
-    s.species[id].count -= cut;
+    const sp = s.species[id];
+    if (!sp) continue;
+    const cut = Math.min(over, sp.count);
+    sp.count -= cut;
     over -= cut;
   }
   s.now += ms;
@@ -244,12 +286,19 @@ export function step(state: PopulationState, dtMs: number, rng: Rng): Population
 
 const dayOfYear = (now: number): number => Math.floor(now / RULES.dayMs) % 365;
 const inSeason = (season: NonNullable<SpeciesDef['season']>, day: number): boolean =>
-  season.startDay <= season.endDay ? day >= season.startDay && day <= season.endDay : day >= season.startDay || day <= season.endDay;
+  season.startDay <= season.endDay
+    ? day >= season.startDay && day <= season.endDay
+    : day >= season.startDay || day <= season.endDay;
 
 /** Hunting: take up to n animals. Protected species can only be taken in season, under the
  * town cap; a food source never drops below its floor. Returns the new state and how many
  * were actually taken. */
-export function take(state: PopulationState, id: string, n: number, now: number = state.now): { state: PopulationState; taken: number; reason?: string } {
+export function take(
+  state: PopulationState,
+  id: string,
+  n: number,
+  now: number = state.now,
+): { state: PopulationState; taken: number; reason?: string } {
   const s = clone(state);
   const sp = s.species[id];
   if (!sp) return { state: s, taken: 0, reason: 'unknown species' };
@@ -275,19 +324,31 @@ export function take(state: PopulationState, id: string, n: number, now: number 
 /** The ecosystem's own small variants (§16.4). Call once per sim day: it may propose a
  * parent and a seed; the caller builds the look with src/creatures/variant (same seed) and
  * then calls addVariant. Respects the weekly cap. */
-export function proposeVariant(state: PopulationState, rng: Rng, now: number = state.now): { parent: string; seed: number } | null {
+export function proposeVariant(
+  state: PopulationState,
+  rng: Rng,
+  now: number = state.now,
+): { parent: string; seed: number } | null {
   const recent = state.variantTimes.filter((t) => now - t < 7 * RULES.dayMs).length;
   if (recent >= RULES.variantsPerWeek) return null;
   if (rng.next() >= RULES.variantChancePerDay) return null;
   const parents = Object.keys(state.species)
     .sort()
-    .filter((id) => state.species[id].count >= Math.max(10, state.species[id].def.population.minViable * 2));
+    .filter((id) => {
+      const sp = state.species[id];
+      return sp !== undefined && sp.count >= Math.max(10, sp.def.population.minViable * 2);
+    });
   if (!parents.length) return null;
   return { parent: rng.pick(parents), seed: rng.int(2 ** 31) };
 }
 
 /** Split a share of the parent off as a new variant species (cap rules inside). */
-export function addVariant(state: PopulationState, parentId: string, variantId: string, now: number = state.now): PopulationState {
+export function addVariant(
+  state: PopulationState,
+  parentId: string,
+  variantId: string,
+  now: number = state.now,
+): PopulationState {
   const parent = state.species[parentId];
   if (!parent) return state;
   const recent = state.variantTimes.filter((t) => now - t < 7 * RULES.dayMs).length;
@@ -297,10 +358,17 @@ export function addVariant(state: PopulationState, parentId: string, variantId: 
     return s;
   }
   const share = Math.floor(parent.count * RULES.variantShare);
-  const def: SpeciesDef = { ...parent.def, id: variantId, parent: parentId, population: { ...parent.def.population, start: share } };
+  const def: SpeciesDef = {
+    ...parent.def,
+    id: variantId,
+    parent: parentId,
+    population: { ...parent.def.population, start: share },
+  };
   const s = addSpecies(state, def, now, share);
-  if (s.species[variantId]?.def.parent === parentId && s.species[variantId].addedAt === now) {
-    s.species[parentId].count -= share;
+  const added = s.species[variantId];
+  const parentNow = s.species[parentId];
+  if (added?.def.parent === parentId && added.addedAt === now && parentNow) {
+    parentNow.count -= share;
     s.variantTimes = s.variantTimes.filter((t) => now - t < 7 * RULES.dayMs).concat(now);
   }
   return s;
