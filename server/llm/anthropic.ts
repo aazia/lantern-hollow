@@ -12,7 +12,7 @@ export function anthropicTransport(apiKey: string): Transport {
     async complete(req: TransportRequest): Promise<Completion> {
       try {
         if (req.refusalFallback) {
-          // Opus 5.5 (the Well-keeper): if a safety classifier declines, the API retries on its fallback model.
+          // The Well-keeper (Sonnet 5.5): if a safety classifier declines, the API retries on its fallback model.
           const res = await client.beta.messages.create(
             {
               model: req.model,

@@ -1,5 +1,5 @@
 // The Well-keeper (living-npcs.md §14.12a): Azia's admin character by the wishing well. Only her account sees or
-// hears it. She talks to the game engine (Opus) in plain language; it reads the well and the world, and proposes
+// hears it. She talks to the game engine (Sonnet 5.5) in plain language; it reads the well and the world, and proposes
 // actions that run only when she clicks "Do it". Platform-free.
 import { SIM_CONFIG, PRIORITY } from '../../src/sim/config.ts';
 import type { Clock } from '../../src/sim/clock.ts';

@@ -12,6 +12,8 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   the NPCs ask the players for something?).
 
 ## Decisions log
+- 2026-12-15: the Well-keeper runs on Sonnet 5.5 instead of Opus 5.5, for cost (about
+  half: ~$0.20 to open a session, ~2–3¢ a message) (living-npcs.md §14.12a).
 - 2026-12-15: Azia gets an admin character, the Well-keeper, by the wishing well. Only she
   sees it. She talks to the game engine (Opus 5.5) in plain language, and it proposes
   actions (mark petitions, file agreed changes as `azia-change` issues for the nightly

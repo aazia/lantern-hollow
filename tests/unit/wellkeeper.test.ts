@@ -74,13 +74,13 @@ describe('who can see and use the Well-keeper', () => {
 });
 
 describe('talking with the engine', () => {
-  it('uses Opus on its own budget line, with the docs and live state, and remembers the conversation', async () => {
+  it('uses Sonnet on its own budget line, with the docs and live state, and remembers the conversation', async () => {
     const t = makeTown({ script: async () => reply({ say: 'Hello Azia.', actions: [] }) });
     const azia = t.joinAt('Azia', near, true);
     await t.core.adminSay(azia, 'azia@test', say("what's in the well?"));
     await t.core.adminSay(azia, 'azia@test', say('and the Lamplighter?'));
     const [first, second] = t.calls as [TransportRequest, TransportRequest];
-    expect(first.model).toBe('claude-opus-5-5');
+    expect(first.model).toBe('claude-sonnet-5-5');
     expect(first.refusalFallback).toBe(true);
     expect(first.system).toContain('Well-keeper');
     expect(first.user).toContain('The wishing well');
@@ -122,7 +122,7 @@ describe('talking with the engine', () => {
 
     const b = makeTown({ script: async () => reply({ say: 'x', actions: [] }) });
     b.sql.run(
-      "INSERT INTO ledger (at, day_key, month_key, job, model, mode, input_tokens, output_tokens, cache_read, cache_write, cost_usd, ok) VALUES (?, '2026-12-15', '2026-12', 'admin', 'claude-opus-5-5', 'live', 0, 0, 0, 0, 15, 1)",
+      "INSERT INTO ledger (at, day_key, month_key, job, model, mode, input_tokens, output_tokens, cache_read, cache_write, cost_usd, ok) VALUES (?, '2026-12-15', '2026-12', 'admin', 'claude-sonnet-5-5', 'live', 0, 0, 0, 0, 15, 1)",
       b.clock.now(),
     );
     const a2 = b.joinAt('Azia', near, true);

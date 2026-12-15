@@ -30,8 +30,8 @@ export const SIM_CONFIG = {
     chronicle: 'claude-haiku-5-5',
     reflection: 'claude-haiku-5-5',
     background: 'claude-haiku-5-5',
-    /** The Well-keeper: Azia's design conversations (Azia chose Opus). */
-    admin: 'claude-opus-5-5',
+    /** The Well-keeper: Azia's design conversations. Sonnet, half Opus's price (Azia, 2026-12-15). */
+    admin: 'claude-sonnet-5-5',
   } satisfies Record<JobKind, string>,
 
   /** USD per million tokens. Check against current Anthropic pricing when changing models. */

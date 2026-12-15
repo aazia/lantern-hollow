@@ -569,7 +569,8 @@ Azia's way into the wishing well from inside the game (Azia, 2026-12-15). Built 
   server tells no other socket it exists, so players and NPCs never learn of it (to them, Azia
   stays "the universe").
 - **She talks to the game engine in plain language.** Space by the well opens a chat with the
-  engine (Claude Opus 5.5, `JobKind 'admin'`, effort medium), which is not in character. It knows
+  engine (Claude Sonnet 5.5, `JobKind 'admin'`, effort medium; Opus at first, switched to
+  Sonnet for cost the same day), which is not in character. It knows
   CLAUDE.md and every design doc (bundled into the Worker, cached), the live config, and each
   turn's state: the wishing-well petitions, the Lamplighter's goals, plan and reflections, AI
   spend, who is online and the job queue. It remembers the last 20 turns (`admin_chat`).

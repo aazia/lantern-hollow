@@ -89,7 +89,7 @@ export class NetClient {
     return msgId;
   }
 
-  /** Admin only (the Well-keeper). Not retried: each one is an Opus call. */
+  /** Admin only (the Well-keeper). Not retried: each one is a paid AI call. */
   adminSay(text: string): string {
     const msgId = crypto.randomUUID();
     this.raw({ type: 'adminSay', text }, msgId);
