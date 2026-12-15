@@ -1,5 +1,5 @@
 """Body plan: BIRD (round little perching birds: gillfinch, and new species built on it).
-Builds assets/src/models/creatures/kit-bird.glb. See plans/hexapod.py and genkit.py.
+Builds assets/src/models/creatures/kit-bird.glb. Built by lh.plan (see tools/blender/lh/plan.py).
 
 - body: round metaball body bound to the skeleton; morphs plump, long, head, neck
 - coat: feathers (contour feathers on the back and flanks; the breast stays smooth)
@@ -9,46 +9,50 @@ Builds assets/src/models/creatures/kit-bird.glb. See plans/hexapod.py and genkit
 
 Run: blender -b -P tools/blender/plans/bird.py -- <out_dir> <texture_dir>
 """
-import bpy, math, os, sys, random
-HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(HERE, '..'))
-from kit import sst, paint, join, ramp
-import creature_kit as ck
-import genkit as gk
-V = gk.V
+import math, os, sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+import lh as L
+from lh import V, sst, paint, join, ramp
 
-OUT, TEX = [os.path.abspath(a) for a in sys.argv[sys.argv.index('--') + 1:][:2]]
-ck.scene_reset()
+# set by lh.plan.build as each step finishes (see tools/blender/lh/plan.py)
+OUT = TEX = rnd = SK = MORPHS = lo = arm = S = None
 PLAN = 'bird'
-rnd = random.Random(8)
+SEED = 8
+EYE_TEX = 'eye_gillfinch.png'
+EXTRA = dict(neutralLength=.75, legs=2, flies=True)
 
 nodes = [('tail', (0, .33, .39), .05, .05), ('rump', (0, .2, .41), .12, .1), ('mid', (0, .02, .44), .2, .19), ('chest', (0, -.12, .5), .16, .16),
          ('neck', (0, -.18, .6), .11, .11), ('head', (0, -.2, .7), .135, .135), ('crown', (0, -.24, .82), .06, .06)]
 edges = [('tail', 'rump'), ('rump', 'mid'), ('mid', 'chest'), ('chest', 'neck'), ('neck', 'head'), ('head', 'crown')]
-SK = gk.Skeleton(nodes, edges)
+
+
+def skeleton():
+    return L.Skeleton(nodes, edges)
+
+
 FRONT = ['neck', 'head', 'crown']
 
 
 def m_plump(t):
-    gk.scale_rad(t, ['mid', 'chest', 'rump'], 1.35)
+    L.scale_rad(t, ['mid', 'chest', 'rump'], 1.35)
 
 
 def m_long(t):
     b = {n: t[n].copy() for n in SK.names}
     for n in ('tail', 'rump', 'mid', 'chest'):
         t.pos[t.idx[n]] = V(t[n].x, (t[n].y - .02) * 1.45 + .02, t[n].z)
-    gk.shift(t, FRONT, t['chest'] - b['chest'])
+    L.shift(t, FRONT, t['chest'] - b['chest'])
 
 
 def m_head(t):
-    gk.scale_rad(t, ['head', 'crown'], 1.4); gk.shift(t, ['head'], (0, -.02, .03)); gk.shift(t, ['crown'], (0, -.03, .07))
+    L.scale_rad(t, ['head', 'crown'], 1.4); L.shift(t, ['head'], (0, -.02, .03)); L.shift(t, ['crown'], (0, -.03, .07))
 
 
 def m_neck(t):
-    gk.shift(t, ['head', 'crown'], (0, -.04, .14)); gk.shift(t, ['neck'], (0, -.02, .07)); gk.scale_rad(t, ['neck'], .85)
+    L.shift(t, ['head', 'crown'], (0, -.04, .14)); L.shift(t, ['neck'], (0, -.02, .07)); L.scale_rad(t, ['neck'], .85)
 
 
-MORPHS = gk.make_morphs(SK, [('plump', m_plump), ('long', m_long), ('head', m_head), ('neck', m_neck)])
+MORPH_FNS = [('plump', m_plump), ('long', m_long), ('head', m_head), ('neck', m_neck)]
 
 BALLS = [((0, .02, .44), .2, (1, 1.2, .95)), ((0, -.12, .5), .16), ((0, .2, .41), .12, (1, 1.3, .8)), ((0, .32, .39), .05),
          ((0, -.18, .6), .11), ((0, -.2, .7), .135)]
@@ -58,13 +62,19 @@ def belly(co, n):  # the breast and belly (the coat leaves them smooth), not the
     return max(sst(-.02, -.16, co.y) * sst(.25, -.2, n.z) * sst(.62, .5, co.z), .8 * sst(.0, -.6, n.z))
 
 
-lo = gk.detail_body(SK, 'mid', None, belly, 'kit_' + PLAN, TEX, balls=BALLS, voxel=.025, ao_dist=.12, size=512)
+def body():
+    return L.detail_body(SK, 'mid', None, belly, 'kit_' + PLAN, TEX, balls=BALLS, voxel=.025, ao_dist=.12, size=512)
+
 
 # ---------- rig ----------
 BONES = [('body', 'rump', 'chest', None), ('neck', 'chest', 'neck', 'body'), ('head', 'neck', 'crown', 'neck'), ('tail', 'rump', 'tail', 'body')]
-bones = [(bn, SK[h], SK[t], par) for bn, h, t, par in BONES]
-for sx, s in ((-1, 'L'), (1, 'R')):
-    bones += [('wing' + s, V(.18 * sx, -.04, .5), V(.17 * sx, .34, .38), 'body'), ('leg' + s, V(.06 * sx, 0, .3), V(.065 * sx, -.02, .12), 'body')]
+
+
+def extra_bones():
+    bones = []
+    for sx, s in ((-1, 'L'), (1, 'R')):
+        bones += [('wing' + s, V(.18 * sx, -.04, .5), V(.17 * sx, .34, .38), 'body'), ('leg' + s, V(.06 * sx, 0, .3), V(.065 * sx, -.02, .12), 'body')]
+    return bones
 
 
 def snap(t, t0, d=.04):  # birds move in quick snaps between still holds
@@ -123,86 +133,87 @@ def flap(pb, t):
 
 
 CLIPS = {'idle': idle, 'hop': hop, 'flap': flap}
-arm = ck.rig('kit_' + PLAN, bones, [lo], CLIPS)
 
 # ---------- coat: contour feathers on the back, shoulders and flanks ----------
-fmat = gk.slot_material('coat', os.path.join(TEX, 'feather.png'), alpha=True); fmat.name = 'coat:feathers'
-items = []
-for co, n in ck.surface_samples(lo, 900, lambda c, n: (n.z > .1 or abs(n.x) > .55) and c.y > -.2 and c.z < .66, seed=2):
-    f = V(0, 1, -.3) if co.z < .62 else V(0, .55, .9)
-    d = f - n * f.dot(n); d = d.normalized() if d.length > 1e-4 else V(0, 1, 0)
-    L = rnd.uniform(.08, .11) * (1.15 if abs(n.x) > .55 else 1)
-    g = rnd.uniform(.85, 1.1)
-    items.append((co + n * .004, d, n, L * .6, L, (g, g, g), -.05, rnd.random(), n.z))
-layers = [gk.card_layer('coat:feathers', items, fmat, segs=2)]
-for L in layers:
-    gk.transfer_weights(lo, L, arm)
-for ob in [lo] + layers:
-    gk.add_morphs(ob, SK, MORPHS)
+def layers():
+    fmat = L.slot_material('coat', os.path.join(TEX, 'feather.png'), alpha=True); fmat.name = 'coat:feathers'
+    items = []
+    for co, n in L.surface_samples(lo, 900, lambda c, n: (n.z > .1 or abs(n.x) > .55) and c.y > -.2 and c.z < .66, seed=2):
+        f = V(0, 1, -.3) if co.z < .62 else V(0, .55, .9)
+        d = f - n * f.dot(n); d = d.normalized() if d.length > 1e-4 else V(0, 1, 0)
+        ln = rnd.uniform(.08, .11) * (1.15 if abs(n.x) > .55 else 1)
+        g = rnd.uniform(.85, 1.1)
+        items.append((co + n * .004, d, n, ln * .6, ln, (g, g, g), -.05, rnd.random(), n.z))
+    return [L.card_layer('coat:feathers', items, fmat, segs=2)]
+
 
 # ---------- sockets ----------
-S = gk.Sockets(SK, MORPHS, lo, BONES)
-for sx, s in ((-1, 'L'), (1, 'R')):
-    S.add('wing' + s, V(.18 * sx, -.04, .5), (0, 0, 1), 'wing' + s)  # pieces are built in body axes: plain frame
-    S.add('foot' + s, V(.06 * sx, 0, .3), (0, 0, 1), 'leg' + s)
-    S.surface('eyeA' + s, SK['head'], (.65 * sx, -1, .1), bone='head', fwd=(sx * .5, -1, 0))
-S.add('tail_tip', V(0, .27, .39), (0, 0, 1), 'tail')
-S.add('head_top', gk.surface_point(lo, SK['crown'] + V(0, .02, -.04), V(0, -.1, 1))[0], (0, 0, 1), 'head')
-S.add('nose', V(0, -.31, .66), (0, 0, 1), 'head')
-S.surface('back', SK['mid'], (0, 0, 1))
+def sockets(S):
+    for sx, s in ((-1, 'L'), (1, 'R')):
+        S.add('wing' + s, V(.18 * sx, -.04, .5), (0, 0, 1), 'wing' + s)  # pieces are built in body axes: plain frame
+        S.add('foot' + s, V(.06 * sx, 0, .3), (0, 0, 1), 'leg' + s)
+        S.surface('eyeA' + s, SK['head'], (.65 * sx, -1, .1), bone='head', fwd=(sx * .5, -1, 0))
+    S.add('tail_tip', V(0, .27, .39), (0, 0, 1), 'tail')
+    S.add('head_top', L.surface_point(lo, SK['crown'] + V(0, .02, -.04), V(0, -.1, 1))[0], (0, 0, 1), 'head')
+    S.add('nose', V(0, -.31, .66), (0, 0, 1), 'head')
+    S.surface('back', SK['mid'], (0, 0, 1))
+
 
 # ---------- parts (socket space, right side) ----------
-PARTS = gk.common_parts(TEX, eye_tex='eye_gillfinch.png')
-flm = os.path.join(TEX, 'flight.png')
-# folded wing: rows of coverts, then long primaries sweeping back (value painted, tinted by back)
-wing = []
-out = V(1, 0, .25).normalized(); o = V(.18, -.04, .5)
-for row, (y0, z0, L, w, cnt) in enumerate(((-.04, .52, .1, .06, 6), (.0, .47, .15, .065, 7), (.04, .42, .3, .07, 8))):
-    for k in range(cnt):
-        t = k / (cnt - 1)
-        base = V(.19 - .03 * t, y0 + .12 * t, z0 - .06 * t) - o
-        d = V(-.12, 1, -.18 - .08 * t).normalized()
-        v = ramp([(0, '#404040'), (.6, '#9a9a9a'), (1, '#ffffff')], .25 + .35 * row + .2 * t)
-        wing.append((base, d, out, w, L * (1 + .15 * t), v, .06))
-PARTS.append(join([ck.cards('wing', wing, gk.slot_material('back', flm, alpha=True), segs=3)], 'part:wings.folded'))
-# tail plume: a fan of long feathers with glowing tips (alternating glow colours)
-fan, g1, g2 = [], [], []
-for k in range(7):
-    a = (k - 3) * .14
-    d = V(math.sin(a), 1, .32).normalized(); Lf = .48 - .05 * abs(k - 3); nrm = V(0, -.3, 1).normalized()
-    fan.append((V(0, 0, 0), d, nrm, .07, Lf, (.8, .8, .8), -.08))
-    tip = d * Lf + nrm * .08 * Lf
-    gt = ck.tube('tt', [tip, tip + d * .01], [.018, .014], seg=8); paint(gt, lambda c, nn: (1, 1, 1)); (g2 if k % 2 else g1).append(gt)
-for g in g1:
-    g.data.materials.append(gk.slot_material('glow'))
-for g in g2:
-    g.data.materials.append(gk.slot_material('glow2'))
-PARTS += [join([ck.cards('plume', fan, gk.slot_material('accent', flm, alpha=True), segs=4)], 'part:plume.fan'), join(g1 + g2, 'part:plume.fan:glow')]
-# crest
-cr, cg = [], []
-for k in range(3):
-    a = (k - 1) * .25
-    d = V(math.sin(a), .35, 1).normalized(); Lc = .17 - .02 * abs(k - 1)
-    cr.append((V(0, .04 * k - .04, 0), d, V(0, -1, .2).normalized(), .05, Lc, (.85, .85, .85), .15))
-    tip = V(0, .04 * k - .04, 0) + d * Lc
-    gt = ck.tube('ct', [tip, tip + d * .01], [.014, .01], seg=8); paint(gt, lambda c, nn: (1, 1, 1)); gt.data.materials.append(gk.slot_material('glow')); cg.append(gt)
-PARTS += [join([ck.cards('crest', cr, gk.slot_material('accent', flm, alpha=True), segs=4)], 'part:crest.plume'), join(cg, 'part:crest.plume:glow')]
-# beaks: a short seed-cracker and a long probing beak
-for name, L0, L1 in (('beak.seed', .12, .09), ('beak.long', .26, .22)):
+def parts(P):
+    flm = os.path.join(TEX, 'flight.png')
+    # folded wing: rows of coverts, then long primaries sweeping back (value painted, tinted by back)
+    wing = []
+    out = V(1, 0, .25).normalized(); o = V(.18, -.04, .5)
+    for row, (y0, z0, ln, w, cnt) in enumerate(((-.04, .52, .1, .06, 6), (.0, .47, .15, .065, 7), (.04, .42, .3, .07, 8))):
+        for k in range(cnt):
+            t = k / (cnt - 1)
+            base = V(.19 - .03 * t, y0 + .12 * t, z0 - .06 * t) - o
+            d = V(-.12, 1, -.18 - .08 * t).normalized()
+            v = ramp([(0, '#404040'), (.6, '#9a9a9a'), (1, '#ffffff')], .25 + .35 * row + .2 * t)
+            wing.append((base, d, out, w, ln * (1 + .15 * t), v, .06))
+    P.append(join([L.cards('wing', wing, L.slot_material('back', flm, alpha=True), segs=3)], 'part:wings.folded'))
+    # tail plume: a fan of long feathers with glowing tips (alternating glow colours)
+    fan, g1, g2 = [], [], []
+    for k in range(7):
+        a = (k - 3) * .14
+        d = V(math.sin(a), 1, .32).normalized(); Lf = .48 - .05 * abs(k - 3); nrm = V(0, -.3, 1).normalized()
+        fan.append((V(0, 0, 0), d, nrm, .07, Lf, (.8, .8, .8), -.08))
+        tip = d * Lf + nrm * .08 * Lf
+        gt = L.tube('tt', [tip, tip + d * .01], [.018, .014], seg=8); paint(gt, lambda c, nn: (1, 1, 1)); (g2 if k % 2 else g1).append(gt)
+    for g in g1:
+        g.data.materials.append(L.slot_material('glow'))
+    for g in g2:
+        g.data.materials.append(L.slot_material('glow2'))
+    P += [join([L.cards('plume', fan, L.slot_material('accent', flm, alpha=True), segs=4)], 'part:plume.fan'), join(g1 + g2, 'part:plume.fan:glow')]
+    # crest
+    cr, cg = [], []
+    for k in range(3):
+        a = (k - 1) * .25
+        d = V(math.sin(a), .35, 1).normalized(); Lc = .17 - .02 * abs(k - 1)
+        cr.append((V(0, .04 * k - .04, 0), d, V(0, -1, .2).normalized(), .05, Lc, (.85, .85, .85), .15))
+        tip = V(0, .04 * k - .04, 0) + d * Lc
+        gt = L.tube('ct', [tip, tip + d * .01], [.014, .01], seg=8); paint(gt, lambda c, nn: (1, 1, 1)); gt.data.materials.append(L.slot_material('glow')); cg.append(gt)
+    P += [join([L.cards('crest', cr, L.slot_material('accent', flm, alpha=True), segs=4)], 'part:crest.plume'), join(cg, 'part:crest.plume:glow')]
+    # beaks: a short seed-cracker and a long probing beak
+    for name, L0, L1 in (('beak.seed', .12, .09), ('beak.long', .26, .22)):
+        pcs = []
+        for k, (ln, z, r) in enumerate(((L0, 0, .04), (L1, -.025, .028))):
+            b = L.tube('beak', L.curve_pts((0, 0, z), (0, -ln, z - .02 - .015 * k), (0, 0, -.006 * (1 - k)), 5), [r, r * .8, r * .55, r * .3, r * .08], seg=10)
+            paint(b, lambda c, n: ramp([(0, '#707070'), (1, '#ffffff')], .5 + .5 * n.z)); b.data.materials.append(L.slot_material('accent')); pcs.append(b)
+        P.append(join(pcs, 'part:' + name))
+    # legs with toes (built at the hip, right side)
     pcs = []
-    for k, (L, z, r) in enumerate(((L0, 0, .04), (L1, -.025, .028))):
-        b = ck.tube('beak', ck.curve_pts((0, 0, z), (0, -L, z - .02 - .015 * k), (0, 0, -.006 * (1 - k)), 5), [r, r * .8, r * .55, r * .3, r * .08], seg=10)
-        paint(b, lambda c, n: ramp([(0, '#707070'), (1, '#ffffff')], .5 + .5 * n.z)); b.data.materials.append(gk.slot_material('accent')); pcs.append(b)
-    PARTS.append(join(pcs, 'part:' + name))
-# legs with toes (built at the hip, right side)
-pcs = []
-hip = V(.06, 0, .3)
-leg = ck.tube('leg', [V(.06, 0, .3) - hip, V(.065, -.01, .2) - hip, V(.065, -.02, .12) - hip], [.03, .02, .017], seg=8, cap=False); pcs.append(leg)
-for a in (-.6, 0, .6):
-    pcs.append(ck.tube('toe', [V(.065, -.02, .12) - hip, V(.065 + math.sin(a) * .07, -.02 - math.cos(a) * .07, .1) - hip], [.014, .008], seg=6))
-pcs.append(ck.tube('toe', [V(.065, -.02, .12) - hip, V(.065, .04, .1) - hip], [.012, .008], seg=6))
-for p_ in pcs:
-    paint(p_, lambda c, n: (.75 + .25 * max(0, n.z),) * 3); p_.data.materials.append(gk.slot_material('accent'))
-PARTS.append(join(pcs, 'part:legs.bird'))
+    hip = V(.06, 0, .3)
+    leg = L.tube('leg', [V(.06, 0, .3) - hip, V(.065, -.01, .2) - hip, V(.065, -.02, .12) - hip], [.03, .02, .017], seg=8, cap=False); pcs.append(leg)
+    for a in (-.6, 0, .6):
+        pcs.append(L.tube('toe', [V(.065, -.02, .12) - hip, V(.065 + math.sin(a) * .07, -.02 - math.cos(a) * .07, .1) - hip], [.014, .008], seg=6))
+    pcs.append(L.tube('toe', [V(.065, -.02, .12) - hip, V(.065, .04, .1) - hip], [.012, .008], seg=6))
+    for p_ in pcs:
+        paint(p_, lambda c, n: (.75 + .25 * max(0, n.z),) * 3); p_.data.materials.append(L.slot_material('accent'))
+    P.append(join(pcs, 'part:legs.bird'))
+    return P
 
-gk.finish(PLAN, arm, lo, layers, PARTS, SK, MORPHS, BONES, S, CLIPS, OUT, extra=dict(neutralLength=.75, legs=2, flies=True))
+
+if __name__ == '__main__':
+    L.plan.build(globals())

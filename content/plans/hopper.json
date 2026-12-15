@@ -1,0 +1,16 @@
+{
+  "about": "round hoppers on big hind feet (puffhopper)",
+  "size": [0.5,1.1],
+  "startClips": ["idle", "hop"],
+  "coatChance": 0.45,
+  "partRecipes": [
+    {"chance": 0.8, "types": ["frond.leaf", "frond.short"], "socket": "head_top", "scale": [0.7,1.2]},
+    {"chance": 0.4, "types": ["frond.short"], "socket": "head_top", "scale": [0.7,1.1]},
+    {"chance": 0.7, "types": ["tail.puff"], "socket": "tail_tip", "scale": [0.6,1.4], "mirror": false},
+    {"chance": 0.7, "types": ["nose.button"], "socket": "nose", "scale": [0.8,1.3], "mirror": false},
+    {"chance": 1, "types": ["eye.round", "eye.glow"], "socket": "eyeA", "scale": [0.8,1.3]},
+    {"chance": 0.2, "types": ["cap.glow"], "socket": "back", "scale": [0.8,1.2], "mirror": false},
+    {"chance": 0.3, "types": ["feeler.whip", "feeler.feather"], "socket": "head_top", "scale": [0.5,1]}
+  ],
+  "layerRecipes": []
+}

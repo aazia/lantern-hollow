@@ -3,6 +3,7 @@
 // stores only { parent, seed } (or the genome) and every client builds the same thing.
 // Everything returned goes through sanitizeGenome, so it is always valid and in budget.
 import { sanitizeGenome, PLANS, LIMITS } from './schema.js';
+import { TIERS, tier as tierN } from './ecosystem.js';
 
 /** sfc32, the same generator the sim uses (src/sim/rng.ts on the server branch). */
 export function rngFrom(seed) {
@@ -32,48 +33,86 @@ function hslToHex([h, s, l]) {
 }
 const shift = (hex, dh, ds = 0, dl = 0) => { if (!hex) return hex; const [h, s, l] = hexToHsl(hex); return hslToHex([(h + dh + 360) % 360, s + ds, l + dl]); };
 
-/** Small variant of a species: colour morph, size ±15%, pattern, small proportion shifts. */
-export const VARIANT_LIMITS = { hue: 25, size: .15, morph: .2, patternScale: .3 };
+/** Tier 0 limits (the hollow asleep): colour morph, size ±15%, pattern, small proportion shifts. */
+export const VARIANT_LIMITS = TIERS[0];
 
-export function variant(parentIn, seed, limits = VARIANT_LIMITS) {
+/** An ecosystem variant of a species (survival.md §16.4). How bold it may be depends on the
+ *  variant tier (content/rules/ecosystem.json), which opens with the town's awakening and age
+ *  (tierFor in src/creatures/ecosystem.js): tier 0 shifts colour, size, proportions and pattern;
+ *  later tiers may also gain, lose or swap parts, change the coat, blend with a mate of the same
+ *  body plan (hybrids) or become a brand-new species on the parent's body plan.
+ *  t: a tier number or a limits object; mate: a second genome for hybrids. */
+export function variant(parentIn, seed, t = 0, { mate = null } = {}) {
+  const L = typeof t === 'number' ? tierN(t) : { ...TIERS[0], ...t };
   const p = sanitizeGenome(parentIn), r = rngFrom(`${p.id}:${seed}`);
-  const g = structuredClone(p);
+  let g = structuredClone(p);
   g.id = `${p.id}-v${String(seed).replace(/[^a-z0-9]/gi, '').slice(0, 12)}`;
   g.parent = p.id;
   g.name = p.name; // the town names variants; the default is the parent's name
-  const dh = r.range(-limits.hue, limits.hue);
+  // tier 0 draws: their order is fixed (the same parent + seed must keep giving the same variant)
+  const dh = r.range(-L.hue, L.hue);
   for (const k of Object.keys(g.palette)) if (g.palette[k] && k !== 'eye') g.palette[k] = shift(g.palette[k], dh * (k === 'glow' ? .4 : 1), r.range(-.06, .06), r.range(-.04, .04));
-  g.size = p.size * (1 + r.range(-limits.size, limits.size));
-  for (const k of Object.keys(g.morphs)) g.morphs[k] = p.morphs[k] + r.range(-limits.morph, limits.morph);
-  g.pattern.scale = p.pattern.scale * (1 + r.range(-limits.patternScale, limits.patternScale));
-  if (r.next() < .2) g.pattern.type = r.pick(['stripes', 'spots', 'rosettes', 'bands', 'freckles']);
-  for (const part of g.parts) part.scale *= 1 + r.range(-.12, .12);
+  g.size = p.size * (1 + r.range(-L.size, L.size));
+  for (const k of Object.keys(g.morphs)) g.morphs[k] = p.morphs[k] + r.range(-L.morph, L.morph);
+  g.pattern.scale = p.pattern.scale * (1 + r.range(-L.patternScale, L.patternScale));
+  if (r.next() < L.patternChange) g.pattern.type = r.pick(['stripes', 'spots', 'rosettes', 'bands', 'freckles']);
+  for (const part of g.parts) part.scale *= 1 + r.range(-L.partScale, L.partScale);
+  // bolder changes: each draws only when its tier allows it
+  if (L.partChanges) changeParts(g, r, L.partChanges);
+  if (L.coatChange && r.next() < L.coatChange) changeCoat(g, r);
+  if (L.hybrid && mate && sanitizeGenome(mate).plan === g.plan && r.next() < L.hybrid) blend(g, sanitizeGenome(mate), r);
+  if (L.newSpecies && r.next() < L.newSpecies) {
+    const n = randomGenome(`${p.id}:${seed}`, p.plan);
+    g = { ...n, id: g.id, parent: p.id, name: p.name, ecology: p.ecology, population: p.population };
+    if (!g.parts.some((x) => isEye(x.type))) g.parts.push(...p.parts.filter((x) => isEye(x.type)));  // variants keep their eyes
+  }
+  g.tier = L.tier ?? 0;
   return sanitizeGenome(g);
 }
 
-// What each body plan may wear when a brand-new species is made: [chance, [part types], socket,
-// [min, max] scale, mirror]. One entry with several types picks one of them.
-const CENTRE = false;
-const RECIPES = {
-  hexapod: [[.85, ['shell.dome_moss', 'shell.dome', 'shell.cap', 'burst.thistle'], 'back', [.6, 1], CENTRE], [.3, ['burst.thistle'], 'back_front', [1, 1.6], CENTRE],
-    [1, ['eye.round', 'eye.glow'], 'eyeA', [.7, 1.3]], [.25, ['eye.stalk'], 'head_top', [.6, 1]], [.3, ['eye.glow'], 'eyeB', [.6, 1]],
-    [.5, ['feeler.whip', 'feeler.feather'], 'head_top', [.6, 1.4]], [.5, ['claw.hook'], 'foot', [.7, 1.2]], [.25, ['claw.pincer'], 'shoulder', [.8, 1.3]],
-    [.4, ['cap.glow'], 'tail_tip', [.7, 1.2], CENTRE], [.25, ['burst.thistle'], 'tail_tip', [.8, 1.4], CENTRE]],
-  hopper: [[.8, ['frond.leaf', 'frond.short'], 'head_top', [.7, 1.2]], [.4, ['frond.short'], 'head_top', [.7, 1.1]], [.7, ['tail.puff'], 'tail_tip', [.6, 1.4], CENTRE],
-    [.7, ['nose.button'], 'nose', [.8, 1.3], CENTRE], [1, ['eye.round', 'eye.glow'], 'eyeA', [.8, 1.3]], [.2, ['cap.glow'], 'back', [.8, 1.2], CENTRE],
-    [.3, ['feeler.whip', 'feeler.feather'], 'head_top', [.5, 1]]],
-  flutter: [[1, ['wings.luna', 'wings.round'], 'fore', [.8, 1.25]], [.9, ['feeler.feather', 'feeler.whip'], 'ant', [.6, 1.1]], [1, ['eye.round', 'eye.glow'], 'eyeA', [.3, .6]],
-    [.8, ['legs.tucked'], 'under', [.9, 1.2], CENTRE], [.3, ['lure.lamp'], 'lure', [.9, 1.1], CENTRE]],
-  bird: [[1, ['wings.folded'], 'wing', [.85, 1.2]], [.9, ['plume.fan'], 'tail_tip', [.7, 1.3], CENTRE], [.6, ['crest.plume'], 'head_top', [.6, 1.4], CENTRE],
-    [1, ['beak.seed', 'beak.long'], 'nose', [.8, 1.2], CENTRE], [1, ['legs.bird'], 'foot', [.9, 1.15]], [1, ['eye.round', 'eye.glow'], 'eyeA', [.5, .9]]],
-  swimmer: [[1, ['fin.tail', 'fin.fluke', 'filaments'], 'tail_tip', [.7, 1.3], CENTRE], [.8, ['fin.paddle'], 'fin', [.5, 1.2]], [.3, ['fin.paddle'], 'finB', [.5, 1]],
-    [.5, ['fin.dorsal'], 'dorsal', [.6, 1.2], CENTRE], [.4, ['fin.anal'], 'anal', [.6, 1.1], CENTRE], [.2, ['veil.lobes'], 'fin', [.7, 1]],
-    [.2, ['gills.crown'], 'head_top', [.6, 1], CENTRE], [.3, ['whiskers'], 'nose', [.7, 1.2], CENTRE], [.4, ['spots.glow'], 'flank', [.8, 1.2]],
-    [1, ['eye.round', 'eye.glow'], 'eyeA', [.5, 1]]],
-  slug: [[.9, ['eye.stalk'], 'stalk', [.7, 1.2]], [.6, ['beads.tallow'], 'back', [.8, 1.1], CENTRE], [.4, ['horns.soft'], 'horn', [.7, 1.3]],
-    [.3, ['cap.glow'], 'back_rear', [.7, 1.2], CENTRE]],
-};
-const CLIP0 = { hexapod: ['idle', 'walk'], hopper: ['idle', 'hop'], flutter: ['rest', 'fly'], bird: ['idle', 'hop'], swimmer: ['swim', 'idle'], slug: ['crawl', 'idle'] };
+const isEye = (type) => type.startsWith('eye.');
+
+/** Gain, lose or swap up to n parts, drawn from the body plan's recipes (content/plans). */
+function changeParts(g, r, n) {
+  const recipes = PLANS[g.plan].partRecipes;
+  for (let i = 1 + r.int(n); i > 0; i--) {
+    const act = r.pick(['gain', 'lose', 'swap']);
+    if (act === 'gain') {
+      const free = recipes.filter((rec) => !g.parts.some((x) => x.socket === rec.socket) && !(rec.unlessSocketUsed && g.parts.some((x) => x.socket === rec.unlessSocketUsed)));
+      if (!free.length) continue;
+      const rec = r.pick(free);
+      g.parts.push({ type: r.pick(rec.types), socket: rec.socket, scale: r.range(...rec.scale), mirror: rec.mirror !== false });
+    } else if (act === 'lose') {
+      const loose = g.parts.filter((x) => !isEye(x.type));  // creatures keep their eyes
+      if (loose.length) g.parts.splice(g.parts.indexOf(r.pick(loose)), 1);
+    } else {
+      const part = g.parts.length ? r.pick(g.parts) : null;
+      const other = part && recipes.filter((rec) => rec.socket === part.socket).flatMap((rec) => rec.types)
+        .filter((x) => x !== part.type && isEye(x) === isEye(part.type));  // an eye only becomes another kind of eye
+      if (other?.length) part.type = r.pick(other);
+    }
+  }
+}
+
+/** Grow, shed or change the coat (to another the kit offers). */
+function changeCoat(g, r) {
+  const coats = PLANS[g.plan].coats;
+  if (!coats.length) return;
+  if (g.coats.length && r.next() < .4) g.coats = [];
+  else g.coats = [{ type: r.pick(coats), density: r.range(.5, 1), length: r.range(.7, 1.4) }];
+}
+
+/** A hybrid: the mate's share k of proportions, size, colours and pattern, plus up to two of
+ *  its parts on sockets the variant leaves free. Same body plan only. */
+function blend(g, m, r) {
+  const k = r.range(.3, .7);
+  for (const key of Object.keys(g.morphs)) g.morphs[key] += (m.morphs[key] - g.morphs[key]) * k;
+  g.size += (m.size - g.size) * k;
+  for (const key of Object.keys(g.palette)) if (m.palette[key] && r.next() < k) g.palette[key] = m.palette[key];
+  if (r.next() < k) g.pattern = { ...m.pattern };
+  for (const part of m.parts.filter((x) => !g.parts.some((y) => y.socket === x.socket)).slice(0, 2)) g.parts.push({ ...part });
+  g.mate = m.id;
+}
 
 /** A never-before-seen species (any body plan unless one is given): what a manifestation or
  *  a wild mutation spawns. Always valid and within budget. */
@@ -90,21 +129,23 @@ export function randomGenome(seed, plan) {
     glow2: hslToHex([r.pick([40, 170, 190, 300]), .9, .68]),
   };
   const parts = [];
-  for (const [chance, types, socket, [lo, hi], mirror] of RECIPES[plan]) {
-    if (r.next() >= chance) continue;
-    const type = r.pick(types);
-    if (type === 'veil.lobes' && parts.some((p) => p.socket === 'fin')) continue;
-    parts.push({ type, socket, scale: r.range(lo, hi), mirror: mirror !== false });
+  // recipes live in content/plans/<plan>.json; the order of random draws below is part of the
+  // contract (the same seed must keep giving the same species), so add new draws at the end
+  for (const rec of P.partRecipes) {
+    if (r.next() >= rec.chance) continue;
+    const type = r.pick(rec.types);
+    if (rec.unlessSocketUsed && parts.some((p) => p.socket === rec.unlessSocketUsed)) continue;
+    parts.push({ type, socket: rec.socket, scale: r.range(...rec.scale), mirror: rec.mirror !== false });
   }
-  const coats = P.coats.length && r.next() < (plan === 'bird' ? 1 : plan === 'flutter' ? 1 : .45) ? [{ type: r.pick(P.coats), density: r.range(.5, 1), length: r.range(.7, 1.4) }] : [];
-  const layers = []; if (P.layers.includes('spines') && r.next() < .4) layers.push({ type: 'spines', density: r.range(.3, 1), length: r.range(.6, 1.4) });
-  if (P.layers.includes('teeth') && r.next() < .5) layers.push({ type: 'teeth', density: 1, length: r.range(.8, 1.3) });
-  const size = { hexapod: [.8, 2], hopper: [.5, 1.1], flutter: [.35, .8], bird: [.5, 1], swimmer: [.4, 1.4], slug: [.5, 1.1] }[plan];
+  const coats = P.coats.length && r.next() < P.coatChance ? [{ type: r.pick(P.coats), density: r.range(.5, 1), length: r.range(.7, 1.4) }] : [];
+  const draw = (v) => (Array.isArray(v) ? r.range(...v) : v);
+  const layers = [];
+  for (const rec of P.layerRecipes) if (r.next() < rec.chance) layers.push({ type: rec.type, density: draw(rec.density), length: draw(rec.length) });
   return sanitizeGenome({
     id: `new-${plan}-${String(seed).replace(/[^a-z0-9]/gi, '').slice(0, 16)}`, name: 'Unnamed', plan,
-    size: r.range(...size), morphs, palette, parts, coats, layers,
+    size: r.range(...P.size), morphs, palette, parts, coats, layers,
     pattern: { type: r.pick(['none', 'stripes', 'spots', 'rosettes', 'bands', 'freckles']), scale: r.range(2, 6), contrast: r.range(.2, .7) },
-    glow: { strength: r.range(.2, 1) }, anim: { speed: r.range(.7, 1.3), default: r.pick(CLIP0[plan]) },
+    glow: { strength: r.range(.2, 1) }, anim: { speed: r.range(.7, 1.3), default: r.pick(P.startClips) },
   });
 }
 

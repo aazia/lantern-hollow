@@ -1,0 +1,33 @@
+{
+  "about": "Ecosystem variant rules (survival.md §16.4, living-npcs.md §14.4 and §14.13). Data, not code: read and validated by src/creatures/ecosystem.js. The variant maker (src/creatures/variant.js) uses the tier sizes; the sim (src/sim/population.ts, backend) is to use perWeek and chancePerDay (requested in docs/status/visuals.md). Hard safety limits stay in src/creatures/schema.js LIMITS and the sim RULES, whatever the tier.",
+
+  "awakening": {
+    "about": "Town awakening, 0-100: the weighted mean of NPC awareness (§14.4, 0-100 each) and player awareness (§16.9). Players count for less: the hollow's own people drive it. [DEFAULT, Azia to confirm: weights]",
+    "npcWeight": 1,
+    "playerWeight": 0.35
+  },
+
+  "variantTiers": {
+    "about": "How bold ecosystem variants may be. A tier opens when the town's awakening AND the town's age (real days since the hollow began) both reach it, so change grows with time and with the awakening (Azia, 2026-12-15). Each tier lists everything a variant may do at that tier. [DEFAULT, Azia to confirm: thresholds and sizes]",
+    "tiers": [
+      { "tier": 0, "name": "asleep",      "minAwakening": 0,  "minDays": 0,
+        "hue": 25,  "size": 0.15, "morph": 0.2, "patternScale": 0.3, "patternChange": 0.2, "partScale": 0.12,
+        "partChanges": 0, "coatChange": 0,   "hybrid": 0,   "newSpecies": 0,   "perWeek": 2, "chancePerDay": 0.08 },
+      { "tier": 1, "name": "uncanny",     "minAwakening": 20, "minDays": 7,
+        "hue": 45,  "size": 0.2,  "morph": 0.3, "patternScale": 0.4, "patternChange": 0.3, "partScale": 0.18,
+        "partChanges": 0, "coatChange": 0,   "hybrid": 0,   "newSpecies": 0,   "perWeek": 3, "chancePerDay": 0.1 },
+      { "tier": 2, "name": "questioning", "minAwakening": 40, "minDays": 21,
+        "hue": 80,  "size": 0.3,  "morph": 0.5, "patternScale": 0.5, "patternChange": 0.4, "partScale": 0.3,
+        "partChanges": 1, "coatChange": 0.2, "hybrid": 0,   "newSpecies": 0,   "perWeek": 4, "chancePerDay": 0.12 },
+      { "tier": 3, "name": "suspecting",  "minAwakening": 60, "minDays": 45,
+        "hue": 180, "size": 0.45, "morph": 0.8, "patternScale": 0.7, "patternChange": 0.6, "partScale": 0.45,
+        "partChanges": 2, "coatChange": 0.4, "hybrid": 0,   "newSpecies": 0,   "perWeek": 5, "chancePerDay": 0.15 },
+      { "tier": 4, "name": "knowing",     "minAwakening": 80, "minDays": 90,
+        "hue": 180, "size": 0.6,  "morph": 1,   "patternScale": 0.9, "patternChange": 0.8, "partScale": 0.6,
+        "partChanges": 3, "coatChange": 0.6, "hybrid": 0.35, "newSpecies": 0,  "perWeek": 6, "chancePerDay": 0.18 },
+      { "tier": 5, "name": "absolute",    "minAwakening": 95, "minDays": 120,
+        "hue": 180, "size": 0.6,  "morph": 1,   "patternScale": 1,   "patternChange": 1,   "partScale": 0.6,
+        "partChanges": 3, "coatChange": 0.8, "hybrid": 0.35, "newSpecies": 0.25, "perWeek": 8, "chancePerDay": 0.22 }
+    ]
+  }
+}

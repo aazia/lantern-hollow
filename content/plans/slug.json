@@ -1,0 +1,13 @@
+{
+  "about": "soft crawlers (tallowslug)",
+  "size": [0.5,1.1],
+  "startClips": ["crawl", "idle"],
+  "coatChance": 0.45,
+  "partRecipes": [
+    {"chance": 0.9, "types": ["eye.stalk"], "socket": "stalk", "scale": [0.7,1.2]},
+    {"chance": 0.6, "types": ["beads.tallow"], "socket": "back", "scale": [0.8,1.1], "mirror": false},
+    {"chance": 0.4, "types": ["horns.soft"], "socket": "horn", "scale": [0.7,1.3]},
+    {"chance": 0.3, "types": ["cap.glow"], "socket": "back_rear", "scale": [0.7,1.2], "mirror": false}
+  ],
+  "layerRecipes": []
+}

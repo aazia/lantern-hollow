@@ -197,3 +197,12 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
 - 2026-12-15: visual goal: storybook warmth, bounced light, density and life (Fable as
   lighting inspiration only), with baked GI/AO and day/night on ET time moved from P11
   into the P1 graphics pass. WebGPU only after a spike shows a clear gain.
+- 2026-12-15 [visuals]: one asset framework (assets §18.5): every kit is a body plan built by
+  `tools/blender/lh/plan.py`; kits describe themselves (`src/creatures/plans.gen.js`); one
+  runtime assembler (`src/assembly/`) for creatures and, next, characters; rules as data
+  (`content/rules/`); one build command (`assets/manifest.json`, `npm run assets`). The
+  six one-off creature pilots and the old Blender libraries are retired (in git history).
+- 2026-12-15 [visuals]: ecosystem variants grow bolder with time and the awakening: six variant tiers
+  open by town awakening and town age (survival.md §16.4, `content/rules/ecosystem.json`);
+  hard limits unchanged; wiring the tiers into the sim is requested from backend. Random
+  never-seen species approved.
