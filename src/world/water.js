@@ -4,13 +4,16 @@ import { FOG, rtRefl, scene, uT } from '../render/renderer.js';
 import { GL, GW } from './ground.js';
 import { T, WY } from './terrain.js';
 
-let texM,water;
-export function initWater1(){
-// water with real reflections
-texM=new T.Matrix4();
-water=new T.Mesh(new T.PlaneGeometry(GW,GL).rotateX(-Math.PI/2),new T.ShaderMaterial({uniforms:{uT,tR:{value:rtRefl.texture},tM:{value:texM},fogC:{value:FOG}},
-vertexShader:`uniform mat4 tM;varying vec4 vR;varying vec3 vW;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vR=tM*w;gl_Position=projectionMatrix*viewMatrix*w;}`,
-fragmentShader:`uniform sampler2D tR;uniform float uT;uniform vec3 fogC;varying vec4 vR;varying vec3 vW;
+let texM, water;
+export function initWater1() {
+  // water with real reflections
+  texM = new T.Matrix4();
+  water = new T.Mesh(
+    new T.PlaneGeometry(GW, GL).rotateX(-Math.PI / 2),
+    new T.ShaderMaterial({
+      uniforms: { uT, tR: { value: rtRefl.texture }, tM: { value: texM }, fogC: { value: FOG } },
+      vertexShader: `uniform mat4 tM;varying vec4 vR;varying vec3 vW;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vR=tM*w;gl_Position=projectionMatrix*viewMatrix*w;}`,
+      fragmentShader: `uniform sampler2D tR;uniform float uT;uniform vec3 fogC;varying vec4 vR;varying vec3 vW;
 float h2(vec2 i){return fract(sin(dot(i,vec2(127.1,311.7)))*43758.5453);}
 float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
 void main(){vec2 p=vW.xz;
@@ -31,7 +34,10 @@ float ln=smoothstep(.06,.0,abs(fract(f*3.)-.5)-.38);
 float fade=smoothstep(60.,6.,dist);
 c+=vec3(.25,.55,.85)*ln*.03*fade*(.4+.6*n2(p*.3+uT*.1));
 c+=vec3(.5,.8,1.)*pow(n2(p*3.+uT)*n2(p*2.3-uT*1.3),6.)*.45*smoothstep(25.,4.,dist);
-c=mix(vec3(.002,.012,.022),c,exp(-pow(dist*.012,2.)));gl_FragColor=vec4(c,1.);}`}));
-water.position.y=WY;scene.add(water);
+c=mix(vec3(.002,.012,.022),c,exp(-pow(dist*.012,2.)));gl_FragColor=vec4(c,1.);}`,
+    }),
+  );
+  water.position.y = WY;
+  scene.add(water);
 }
 export { texM, water };

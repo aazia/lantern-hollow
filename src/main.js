@@ -3,8 +3,36 @@
 import * as THREE_ from 'three';
 import { initDom1, intro } from './ui/dom.js';
 import { initModels1, loadModels } from './world/models.js';
-import { initTerrain1, T, lerp, clamp, V, rx, rw, WY, SX, H, COMM, STALLS, DANCE, PLAZA } from './world/terrain.js';
-import { initRenderer1, renderer, LI, rtMain, rtRay, rtRefl, blurs, MOONDIR, scene, camera, uT, uS } from './render/renderer.js';
+import {
+  initTerrain1,
+  T,
+  lerp,
+  clamp,
+  V,
+  rx,
+  rw,
+  WY,
+  SX,
+  H,
+  COMM,
+  STALLS,
+  DANCE,
+  PLAZA,
+} from './world/terrain.js';
+import {
+  initRenderer1,
+  renderer,
+  LI,
+  rtMain,
+  rtRay,
+  rtRefl,
+  blurs,
+  MOONDIR,
+  scene,
+  camera,
+  uT,
+  uS,
+} from './render/renderer.js';
 import { initSky1, sky } from './world/sky.js';
 import { initMaterials1, thinable } from './render/materials.js';
 import { initGround1 } from './world/ground.js';
@@ -13,12 +41,16 @@ import { initTextures1 } from './render/textures.js';
 import { initMushrooms1 } from './world/mushrooms.js';
 import { initTrees1 } from './world/trees.js';
 import { initPlants1 } from './world/plants.js';
+import { initFlowers1 } from './world/flowers.js';
+import { initRiverPlants1 } from './world/riverPlants.js';
 import { initGlade1 } from './world/glade.js';
 import { initVillage1 } from './world/village.js';
 import { initParticles1, dynN, DA } from './world/particles.js';
-import { initGoblins1, updGoblins } from './npc/goblins.js';
-import { initFairies1, updFairies, updFae } from './npc/fairies.js';
-import { initFauna1, botos, ripple, updBotos, updSplash, updSmall } from './world/fauna.js';
+import { initGoblins1 } from './npc/goblins.js';
+import { initFairies1, updFairies } from './npc/fairies.js';
+import { initFae1 } from './npc/fae.js';
+import { initRiverLife1, botos, ripple, updBotos, updSplash } from './world/riverLife.js';
+import { initFauna1, updSmall } from './world/fauna.js';
 import { initLights1, pool, poolA, assignLights } from './render/lights.js';
 import { initPost1, brightM, blurM, rayM, compM, pass } from './render/post.js';
 import { initPlayer1, EYE, CROUCH, P, U, inWater, keys, collide } from './player/player.js';
@@ -29,84 +61,257 @@ import { initQuality1, setQuality } from './render/quality.js';
 import { initIntro1 } from './ui/intro.js';
 import { initAnim1, tmpV } from './npc/anim.js';
 import { initReef1, buildUW } from './world/reef.js';
+import { updGoblins } from './npc/goblinUpdate.js';
+import { updFae } from './npc/faeUpdate.js';
 import { updTag } from './npc/tag.js';
 import { swim } from './player/dive.js';
 import { G } from './state.js';
 
-window.THREE=THREE_;
+window.THREE = THREE_;
 // colours in this file are converted by hand (C() = sRGB hex to linear); keep the engine from converting twice
-THREE_.ColorManagement.enabled=false;
+THREE_.ColorManagement.enabled = false;
 
-let vc,clip,fw,up,bias,last;
-function step(dt){uT.value+=dt;const t=uT.value;G.frame++;
- if(G.mode==='uw'){swim(dt,t);camera.rotation.set(G.pitch,G.yaw,Math.sin(t*.5)*.02);camera.updateMatrixWorld();G.UW.update(dt,t);updTag(dt);setAct();
-  renderer.setRenderTarget(rtMain);renderer.render(G.UW.S,camera);compM.uniforms.uUW.value=1}
- else{G.diveCool-=dt;
- if(G.started){const crouch=keys.KeyC||keys.ControlLeft||keys.ControlRight;const run=(keys.ShiftLeft||keys.ShiftRight)&&!crouch;const wet=H(P.x,P.z)<WY;const sp=(run?6:2.6)*(wet?.55:1)*(crouch?.45:1);P.eye=lerp(P.eye,crouch?CROUCH:EYE,1-Math.exp(-dt*10));
-  let mx=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+jv.x,mz=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||(keys.ArrowDown&&!inWater())?1:0)-jv.y;const l=Math.hypot(mx,mz);if(l>1){mx/=l;mz/=l}
-  const fx=-Math.sin(G.yaw),fz=-Math.cos(G.yaw),k=1-Math.exp(-dt*8);P.vx=lerp(P.vx,(fx*mz+Math.cos(G.yaw)*mx)*sp,k);P.vz=lerp(P.vz,(fz*mz-Math.sin(G.yaw)*mx)*sp,k);
-  P.x+=P.vx*dt;P.z+=P.vz*dt;collide(P,.3);const fl=Math.max(H(P.x,P.z),WY-.35);
-  if(keys.Space&&P.ground&&!crouch){P.vy=3.6;P.ground=false}P.vy-=11*dt;P.y+=P.vy*dt;if(P.y<=fl){P.y=fl;P.vy=0;P.ground=true}
-  const v=Math.hypot(P.vx,P.vz);P.bob+=dt*v*3.2;camera.position.set(P.x,P.y+P.eye+Math.sin(P.bob)*.025*Math.min(v,1),P.z);
-  if(wet&&v>.5&&Math.sin(P.bob*.5)>.97)ripple(P.x,P.z,.35);
-  if(waterG)waterG.gain.value=.06+.5*Math.exp(-Math.abs(P.x-rx(P.z))/8)}
- else{camera.position.set(P.x+Math.sin(t*.15)*.4,P.y+EYE+.1,P.z);G.yaw+=Math.sin(t*.2)*.0006}
- camera.rotation.set(G.pitch,G.yaw,0);camera.updateMatrixWorld();
- G.dk=0;updGoblins(dt,t);updFairies(dt,t);updFae(dt,t);updBotos(dt,t);updSplash(dt);updSmall(dt,t);
- for(let i=G.dk;i<dynN;i++)DA.aS.setX(i,0);DA.position.needsUpdate=DA.aC.needsUpdate=DA.aS.needsUpdate=true;
- if(G.started){updTag(dt);setAct()}
- if(G.frame%15===1)assignLights();pool.forEach((L,i)=>{const a=poolA[i];if(!a){L.intensity=0;return}L.position.copy(a.p);L.distance=a.r;L.intensity=a.i*LI;L.color.copy(a.c)});
- const cp=camera.position;fw.set(0,0,-1).applyQuaternion(camera.quaternion);up.set(0,1,0).applyQuaternion(camera.quaternion);
- vc.position.set(cp.x,2*WY-cp.y,cp.z);vc.up.set(up.x,-up.y,up.z);vc.lookAt(cp.x+fw.x,2*WY-(cp.y+fw.y),cp.z+fw.z);vc.updateMatrixWorld();vc.projectionMatrix.copy(camera.projectionMatrix);
- texM.copy(bias).multiply(vc.projectionMatrix).multiply(vc.matrixWorldInverse);
- if(G.frame%(G.Q==='high'?2:3)===0||G.frame<3){water.visible=false;sky.position.copy(vc.position);renderer.clippingPlanes=[clip];uS.value*=.5;renderer.setRenderTarget(rtRefl);renderer.render(scene,vc);uS.value*=2;renderer.clippingPlanes=[];water.visible=true}
- sky.position.copy(cp);renderer.setRenderTarget(rtMain);renderer.render(scene,camera);compM.uniforms.uUW.value=0}
- brightM.uniforms.t.value=rtMain.texture;pass(brightM,blurs[0][0]);
- blurs.forEach((p,i)=>{const src=i?blurs[i-1][0]:blurs[0][0];blurM.uniforms.t.value=src.texture;blurM.uniforms.dir.value.set(1/p[1].width,0);pass(blurM,p[1]);blurM.uniforms.t.value=p[1].texture;blurM.uniforms.dir.value.set(0,1/p[0].height);pass(blurM,p[0])});
- {const mp=tmpV.copy(camera.position).addScaledVector(MOONDIR,500).project(camera);const front=mp.z<1&&G.mode!=='uw';
-  rayM.uniforms.uM.value.set(mp.x*.5+.5,mp.y*.5+.5);rayM.uniforms.uOn.value=front&&G.Q==='high'?clamp(1.6-Math.hypot(mp.x,mp.y)*.6,0,1):0;pass(rayM,rtRay)}
- pass(compM,null)}
-function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;step(dt)}
-function initMain2(){
-// loop
-vc=new T.PerspectiveCamera();clip=new T.Plane(V(0,1,0),-WY+.02);fw=new T.Vector3();up=new T.Vector3();
-bias=new T.Matrix4().set(.5,0,0,.5,0,.5,0,.5,0,0,.5,.5,0,0,0,1);
-last=performance.now();G.frame=0;
-setQuality(G.Q,false);
-// test hooks: ?shot freezes the clock so frames can be stepped one at a time
-if(location.search.includes('shot')){G.started=true;intro.classList.add('off');window.__h={step,P,U,set:(x,z,yw,pt)=>{P.x=x;P.z=z;P.y=H(x,z);G.yaw=yw;G.pitch=pt},dive:()=>{if(!G.UW)G.UW=buildUW();G.mode='uw';U.x=0;U.y=9;U.z=62;G.yaw=0;G.pitch=-.12},uwSet:(x,y,z,yw,pt)=>{U.x=x;U.y=y;U.z=z;G.yaw=yw;G.pitch=pt},pts:{DANCE,COMM,STALLS,PLAZA,SX},rx,rw,H,botoShow:()=>{botos[0].t=0},mode:()=>G.mode,scene,camera,renderer,rtMain,rtRefl,vc,pool,pass,M:{brightM,blurM,rayM,compM},rt:{blurs,rtRay},Q:()=>G.Q,setQuality,thinable};window.__ready=1}
-else requestAnimationFrame(loop);
-setHud();
+let vc, clip, fw, up, bias, last;
+function step(dt) {
+  uT.value += dt;
+  const t = uT.value;
+  G.frame++;
+  if (G.mode === 'uw') {
+    swim(dt, t);
+    camera.rotation.set(G.pitch, G.yaw, Math.sin(t * 0.5) * 0.02);
+    camera.updateMatrixWorld();
+    G.UW.update(dt, t);
+    updTag(dt);
+    setAct();
+    renderer.setRenderTarget(rtMain);
+    renderer.render(G.UW.S, camera);
+    compM.uniforms.uUW.value = 1;
+  } else {
+    G.diveCool -= dt;
+    if (G.started) {
+      const crouch = keys.KeyC || keys.ControlLeft || keys.ControlRight;
+      const run = (keys.ShiftLeft || keys.ShiftRight) && !crouch;
+      const wet = H(P.x, P.z) < WY;
+      const sp = (run ? 6 : 2.6) * (wet ? 0.55 : 1) * (crouch ? 0.45 : 1);
+      P.eye = lerp(P.eye, crouch ? CROUCH : EYE, 1 - Math.exp(-dt * 10));
+      let mx = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0) + jv.x,
+        mz =
+          (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || (keys.ArrowDown && !inWater()) ? 1 : 0) - jv.y;
+      const l = Math.hypot(mx, mz);
+      if (l > 1) {
+        mx /= l;
+        mz /= l;
+      }
+      const fx = -Math.sin(G.yaw),
+        fz = -Math.cos(G.yaw),
+        k = 1 - Math.exp(-dt * 8);
+      P.vx = lerp(P.vx, (fx * mz + Math.cos(G.yaw) * mx) * sp, k);
+      P.vz = lerp(P.vz, (fz * mz - Math.sin(G.yaw) * mx) * sp, k);
+      P.x += P.vx * dt;
+      P.z += P.vz * dt;
+      collide(P, 0.3);
+      const fl = Math.max(H(P.x, P.z), WY - 0.35);
+      if (keys.Space && P.ground && !crouch) {
+        P.vy = 3.6;
+        P.ground = false;
+      }
+      P.vy -= 11 * dt;
+      P.y += P.vy * dt;
+      if (P.y <= fl) {
+        P.y = fl;
+        P.vy = 0;
+        P.ground = true;
+      }
+      const v = Math.hypot(P.vx, P.vz);
+      P.bob += dt * v * 3.2;
+      camera.position.set(P.x, P.y + P.eye + Math.sin(P.bob) * 0.025 * Math.min(v, 1), P.z);
+      if (wet && v > 0.5 && Math.sin(P.bob * 0.5) > 0.97) ripple(P.x, P.z, 0.35);
+      if (waterG) waterG.gain.value = 0.06 + 0.5 * Math.exp(-Math.abs(P.x - rx(P.z)) / 8);
+    } else {
+      camera.position.set(P.x + Math.sin(t * 0.15) * 0.4, P.y + EYE + 0.1, P.z);
+      G.yaw += Math.sin(t * 0.2) * 0.0006;
+    }
+    camera.rotation.set(G.pitch, G.yaw, 0);
+    camera.updateMatrixWorld();
+    G.dk = 0;
+    updGoblins(dt, t);
+    updFairies(dt, t);
+    updFae(dt, t);
+    updBotos(dt, t);
+    updSplash(dt);
+    updSmall(dt, t);
+    for (let i = G.dk; i < dynN; i++) DA.aS.setX(i, 0);
+    DA.position.needsUpdate = DA.aC.needsUpdate = DA.aS.needsUpdate = true;
+    if (G.started) {
+      updTag(dt);
+      setAct();
+    }
+    if (G.frame % 15 === 1) assignLights();
+    pool.forEach((L, i) => {
+      const a = poolA[i];
+      if (!a) {
+        L.intensity = 0;
+        return;
+      }
+      L.position.copy(a.p);
+      L.distance = a.r;
+      L.intensity = a.i * LI;
+      L.color.copy(a.c);
+    });
+    const cp = camera.position;
+    fw.set(0, 0, -1).applyQuaternion(camera.quaternion);
+    up.set(0, 1, 0).applyQuaternion(camera.quaternion);
+    vc.position.set(cp.x, 2 * WY - cp.y, cp.z);
+    vc.up.set(up.x, -up.y, up.z);
+    vc.lookAt(cp.x + fw.x, 2 * WY - (cp.y + fw.y), cp.z + fw.z);
+    vc.updateMatrixWorld();
+    vc.projectionMatrix.copy(camera.projectionMatrix);
+    texM.copy(bias).multiply(vc.projectionMatrix).multiply(vc.matrixWorldInverse);
+    if (G.frame % (G.Q === 'high' ? 2 : 3) === 0 || G.frame < 3) {
+      water.visible = false;
+      sky.position.copy(vc.position);
+      renderer.clippingPlanes = [clip];
+      uS.value *= 0.5;
+      renderer.setRenderTarget(rtRefl);
+      renderer.render(scene, vc);
+      uS.value *= 2;
+      renderer.clippingPlanes = [];
+      water.visible = true;
+    }
+    sky.position.copy(cp);
+    renderer.setRenderTarget(rtMain);
+    renderer.render(scene, camera);
+    compM.uniforms.uUW.value = 0;
+  }
+  brightM.uniforms.t.value = rtMain.texture;
+  pass(brightM, blurs[0][0]);
+  blurs.forEach((p, i) => {
+    const src = i ? blurs[i - 1][0] : blurs[0][0];
+    blurM.uniforms.t.value = src.texture;
+    blurM.uniforms.dir.value.set(1 / p[1].width, 0);
+    pass(blurM, p[1]);
+    blurM.uniforms.t.value = p[1].texture;
+    blurM.uniforms.dir.value.set(0, 1 / p[0].height);
+    pass(blurM, p[0]);
+  });
+  {
+    const mp = tmpV.copy(camera.position).addScaledVector(MOONDIR, 500).project(camera);
+    const front = mp.z < 1 && G.mode !== 'uw';
+    rayM.uniforms.uM.value.set(mp.x * 0.5 + 0.5, mp.y * 0.5 + 0.5);
+    rayM.uniforms.uOn.value = front && G.Q === 'high' ? clamp(1.6 - Math.hypot(mp.x, mp.y) * 0.6, 0, 1) : 0;
+    pass(rayM, rtRay);
+  }
+  pass(compM, null);
 }
-function build(){
-initTerrain1();
-initRenderer1();
-initSky1();
-initMaterials1();
-initGround1();
-initWater1();
-initTextures1();
-initMushrooms1();
-initTrees1();
-initPlants1();
-initGlade1();
-initVillage1();
-initParticles1();
-initGoblins1();
-initFairies1();
-initFauna1();
-initLights1();
-initPost1();
-initPlayer1();
-initInput1();
-initHud1();
-initAudio1();
-initQuality1();
-initIntro1();
-initAnim1();
-initReef1();
-initMain2();
+function loop(now) {
+  requestAnimationFrame(loop);
+  const dt = Math.min(0.05, (now - last) / 1000);
+  last = now;
+  step(dt);
+}
+function initMain2() {
+  // loop
+  vc = new T.PerspectiveCamera();
+  clip = new T.Plane(V(0, 1, 0), -WY + 0.02);
+  fw = new T.Vector3();
+  up = new T.Vector3();
+  bias = new T.Matrix4().set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1);
+  last = performance.now();
+  G.frame = 0;
+  setQuality(G.Q, false);
+  // test hooks: ?shot freezes the clock so frames can be stepped one at a time
+  if (location.search.includes('shot')) {
+    G.started = true;
+    intro.classList.add('off');
+    window.__h = {
+      step,
+      P,
+      U,
+      set: (x, z, yw, pt) => {
+        P.x = x;
+        P.z = z;
+        P.y = H(x, z);
+        G.yaw = yw;
+        G.pitch = pt;
+      },
+      dive: () => {
+        if (!G.UW) G.UW = buildUW();
+        G.mode = 'uw';
+        U.x = 0;
+        U.y = 9;
+        U.z = 62;
+        G.yaw = 0;
+        G.pitch = -0.12;
+      },
+      uwSet: (x, y, z, yw, pt) => {
+        U.x = x;
+        U.y = y;
+        U.z = z;
+        G.yaw = yw;
+        G.pitch = pt;
+      },
+      pts: { DANCE, COMM, STALLS, PLAZA, SX },
+      rx,
+      rw,
+      H,
+      botoShow: () => {
+        botos[0].t = 0;
+      },
+      mode: () => G.mode,
+      scene,
+      camera,
+      renderer,
+      rtMain,
+      rtRefl,
+      vc,
+      pool,
+      pass,
+      M: { brightM, blurM, rayM, compM },
+      rt: { blurs, rtRay },
+      Q: () => G.Q,
+      setQuality,
+      thinable,
+    };
+    window.__ready = 1;
+  } else requestAnimationFrame(loop);
+  setHud();
+}
+function build() {
+  initTerrain1();
+  initRenderer1();
+  initSky1();
+  initMaterials1();
+  initGround1();
+  initWater1();
+  initTextures1();
+  initMushrooms1();
+  initTrees1();
+  initPlants1();
+  initFlowers1();
+  initRiverPlants1();
+  initGlade1();
+  initVillage1();
+  initParticles1();
+  initGoblins1();
+  initFairies1();
+  initFae1();
+  initRiverLife1();
+  initFauna1();
+  initLights1();
+  initPost1();
+  initPlayer1();
+  initInput1();
+  initHud1();
+  initAudio1();
+  initQuality1();
+  initIntro1();
+  initAnim1();
+  initReef1();
+  initMain2();
 }
 initDom1();
 initModels1();
-loadModels().then(m=>{G.MODELS=m;setTimeout(build,40)});
+loadModels().then((m) => {
+  G.MODELS = m;
+  setTimeout(build, 40);
+});

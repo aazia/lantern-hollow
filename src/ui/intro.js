@@ -7,7 +7,18 @@ import { setHud } from './hud.js';
 import { G } from '../state.js';
 
 // start
-function start(){if(G.started)return;G.started=true;intro.classList.add('off');snd.hidden=false;qual.hidden=false;setHud();tryLock();toggleSound()}
-export function initIntro1(){
-go.onclick=start;go.disabled=false;go.textContent='Step into the hollow';
+function start() {
+  if (G.started) return;
+  G.started = true;
+  intro.classList.add('off');
+  snd.hidden = false;
+  qual.hidden = false;
+  setHud();
+  tryLock();
+  toggleSound();
+}
+export function initIntro1() {
+  go.onclick = start;
+  go.disabled = false;
+  go.textContent = 'Step into the hollow';
 }
