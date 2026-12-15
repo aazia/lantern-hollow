@@ -10,4 +10,4 @@
 - Backend (survival.md §16.11): NPC homes come back after launch (cast-profiles.md, Homes over time); players' houses stay on hold.
 - Visuals: Simone needs new parts `wings.dragonfly`, `flowers.scatter`, `gloves.garden`, `patches.leaf`, `trowel`, `can.water`, `seedling`; clips `wings_buzz`, `wings_still`, `write` and others (simone.md §7); Bagel: `snuffbox`, `pencil`, `stick` (bagel.md §7).
 **Needs from Azia:**
-- Lune's and Hank's found lines to tick (ticked Hank lines are also what his rabbit says); the [Azia] items in cast-profiles.md; settler tent options and fixed age; goblin-b's tusks and a named goblin; the limits for copyrighted quotes (npcs.md §5.2).
+- Lune's and Hank's found lines to tick (ticked Hank lines are also what his rabbit says); the [Azia] items in cast-profiles.md; settler tent options and fixed age; goblin-b's tusks and a named goblin.

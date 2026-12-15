@@ -353,3 +353,5 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   as well as public-domain ones (limits in npcs.md §5.2 [DEFAULT, Azia to confirm]; each
   marked "rights" so config can switch copyrighted quotes off). Specific bans stay (Nin, real
   film dialogue, friends' texts, copyrighted Hegel translations).
+- 2026-12-15 [characters]: Hank's rabbit answers each player once per real day; after that it
+  won't reply that day. The limits for copyrighted quotes in npcs.md §5.2 are confirmed.

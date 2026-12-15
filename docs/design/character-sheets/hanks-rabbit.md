@@ -84,7 +84,9 @@ Hopper clips: `idle`, `hop`, `puff`. **New clips:**
 - **Talk to it and it gives you one of Hank's lines, only after Hank dies** (decided by Azia
   2026-12-15; while he lives it's just his quiet rabbit). Space near the rabbit shows one line,
   picked at random, from Hank's **ticked** found lines (`voices/hank.found-lines.md`), the
-  deep or beautiful ones. **No AI** (like the tent frog): instant, free, can't be
+  deep or beautiful ones. **Once a day:** each player gets one line per real day (New York
+  time, decided by Azia 2026-12-15); after that it won't reply that day, only twitches its
+  nose and hops a little way off. **No AI** (like the tent frog): instant, free, can't be
   prompt-injected, and it can only ever say lines Azia approved. The friend's own chats never
   enter the repo or the game; Azia distils lines from them into the found-lines file and ticks
   them.
@@ -128,4 +130,4 @@ hay. **Don'ts:** never shown hurt or as food; not a puffhopper (no fronds, no gl
 - After Hank dies: it wanders, its droppings very rarely grow a rare or new plant, and talking
   to it gives a random approved line of Hank's (§5a).
 
-- Talking to it works only after Hank dies.
+- Talking to it works only after Hank dies, once per player per day.
