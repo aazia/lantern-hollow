@@ -90,15 +90,19 @@ function bodyMaterial(src, g) {
 }
 
 /** Coats and layers: density and length set here from the per-vertex attributes. */
-function layerMaterial(src, colour, { density = 1, length = 1, regionMin = -1 } = {}) {
+function layerMaterial(src, colour, { density = 1, length = 1, regionMin = -1, under = null } = {}) {
   const m = new THREE.MeshLambertMaterial({ map: src.map || null, color: new THREE.Color(colour), vertexColors: true, alphaTest: src.map ? .5 : 0, side: THREE.DoubleSide });
-  const u = { uDensity: { value: density }, uLen: { value: length }, uRegionMin: { value: regionMin } };
+  const u = { uDensity: { value: density }, uLen: { value: length }, uRegionMin: { value: regionMin }, uUnder: { value: new THREE.Color(under || colour) }, uCoat: { value: new THREE.Color(colour) } };
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, u);
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 _root; attribute float _rand; attribute float _region; uniform float uDensity, uLen, uRegionMin;')
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 _root; attribute float _rand; attribute float _region; uniform float uDensity, uLen, uRegionMin; varying float vRegion;')
       .replace('#include <begin_vertex>', `#include <begin_vertex>
         transformed = _root + (position - _root) * uLen;
-        if (_rand > uDensity || _region < uRegionMin) transformed = _root;  // strand switched off: collapse it`);
+        if (_rand > uDensity || _region < uRegionMin) transformed = _root;  // strand switched off: collapse it
+        vRegion = _region;`);
+    // strands on the underside take the belly colour (pale breast feathers, belly fur)
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vRegion; uniform vec3 uUnder, uCoat;')
+      .replace('#include <color_fragment>', '#include <color_fragment>\n diffuseColor.rgb *= mix(uUnder, uCoat, smoothstep(-.55, .15, vRegion)) / max(uCoat, vec3(.001));');
   };
   m.customProgramCacheKey = () => 'creatureLayer';
   return painted(m, { top: .3, selfLit: .4, rim: .35, shade: '#2a2350' });
@@ -195,7 +199,7 @@ export async function buildCreature(genomeIn, loader, opts = {}) {
       const layer = g.layers.find((l) => san('layer:' + l.type) === top.name);
       const spec = coat || layer || {};
       const colour = coat ? (g.palette.coat || g.palette.back) : layer?.type === 'teeth' ? '#ece4d8' : g.palette.accent;
-      o.material = layerMaterial(o.material, colour, { density: spec.density ?? 1, length: spec.length ?? 1, regionMin: spec.regionMin ?? -1 });
+      o.material = layerMaterial(o.material, colour, { density: spec.density ?? 1, length: spec.length ?? 1, regionMin: spec.regionMin ?? -1, under: coat ? g.palette.belly : null });
     }
     o.frustumCulled = false;
   });

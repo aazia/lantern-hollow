@@ -1,0 +1,20 @@
+{
+  "id": "gillfinch", "name": "Gillfinch", "plan": "bird", "size": 0.75,
+  "morphs": { "plump": 0, "long": 0, "head": 0, "neck": 0 },
+  "palette": { "back": "#4e56b8", "belly": "#ffcfb0", "pattern": "#1e1a5a", "accent": "#7a6ae0", "coat": "#5a62c8", "glow": "#ffd08a", "glow2": "#9af0ff", "eye": "#ffffff" },
+  "pattern": { "type": "none", "scale": 3, "contrast": 0.3 },
+  "parts": [
+    { "type": "wings.folded", "socket": "wing", "scale": 1.0 },
+    { "type": "plume.fan", "socket": "tail_tip", "scale": 1.0, "mirror": false },
+    { "type": "crest.plume", "socket": "head_top", "scale": 1.0, "mirror": false },
+    { "type": "beak.seed", "socket": "nose", "scale": 1.0, "mirror": false, "colour": "#e08850" },
+    { "type": "legs.bird", "socket": "foot", "scale": 1.0, "colour": "#c8784a" },
+    { "type": "eye.round", "socket": "eyeA", "scale": 0.65 }
+  ],
+  "coats": [{ "type": "feathers", "density": 1, "length": 1 }],
+  "layers": [],
+  "glow": { "strength": 0.7 },
+  "anim": { "speed": 1.0, "default": "idle" },
+  "ecology": { "role": "seed eater", "biome": "cap gills", "diet": ["plant:grass_seed", "plant:flower_seed", "plant:fern_spores", "lampwing"], "danger": 0, "drops": ["feathers", "eggs", "meat"], "liveUses": ["nests in the gills of the giant caps"] },
+  "population": { "start": 20, "growth": 0.06, "cap": 50, "minViable": 4 }
+}

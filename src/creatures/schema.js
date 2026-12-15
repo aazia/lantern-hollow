@@ -29,6 +29,14 @@ export const PLANS = {
     sockets: ['fore', 'hind', 'ant', 'eyeA', 'under', 'lure', 'back', 'tail_tip', 'nose'],
     clips: ['rest', 'fly'],
   },
+  bird: {
+    morphs: ['plump', 'long', 'head', 'neck'],
+    coats: ['feathers'],
+    layers: [],
+    parts: ['wings.folded', 'plume.fan', 'crest.plume', 'beak.seed', 'beak.long', 'legs.bird', 'eye.round', 'eye.glow', 'cap.glow', 'feeler.feather', 'feeler.whip'],
+    sockets: ['wing', 'foot', 'eyeA', 'tail_tip', 'head_top', 'nose', 'back'],
+    clips: ['idle', 'hop', 'flap'],
+  },
 };
 
 export const LIMITS = {

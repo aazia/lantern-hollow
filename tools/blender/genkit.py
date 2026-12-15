@@ -262,7 +262,7 @@ def fur_coat(lo, tex, n, where, flow=(0, 1, -.15), size=(.045, .055), lie=.7, cu
         d = (f - nn * f.dot(nn)).normalized()
         if d.length < .5:
             d = nn.orthogonal().normalized()
-        items.append((co - nn * .006, (d * lie + nn).normalized(), d.cross(nn), size[0], size[1], (1, 1, 1), curl, r.random(), max(0, nn.z)))
+        items.append((co - nn * .006, (d * lie + nn).normalized(), d.cross(nn), size[0], size[1], (1, 1, 1), curl, r.random(), nn.z))  # region: facing up 1, down -1
     return card_layer(name, items, m, segs=1)
 
 
