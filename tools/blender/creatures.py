@@ -1,4 +1,4 @@
-"""Creature designs for the contact sheet (and later the game): ten original creatures of
+"""Creature designs for the contact sheet (and later the game): twelve original creatures (the luna moth is Azia's pick) of
 the hollow. Each is built at a "design size" of about 1 m (the sheet and the game scale
 them to their real size). Each creature is two meshes: '<name>' (painted vertex colour
 with baked AO) and '<name>_glow' (bioluminescent parts, drawn unlit and bloomed).
@@ -412,10 +412,91 @@ def burrowling():
     return finish('burrowling', parts, glow)
 
 
-# Ten builders. The sheet and game read the real size (metres, longest dimension) from here too.
-SIZES = dict(mossback=1.3, lampwing=.45, thistlehound=1.7, puffhopper=.35, tallowslug=.45, capcrab=.5,
+def gillfinch():
+    """Seed eater (the bird). A round little bird that nests in the gills of the giant caps,
+    eats grass and flower seeds and fern spores (so they don't carpet everything), and snaps
+    up lampwings. A crest and a plume of tail fronds with glowing tips."""
+    body = from_metaballs('gf', [(V(0, .02, .42), .2, (1, 1.15, .95)), (V(0, -.18, .55), .13), (V(0, .22, .4), .1, (.8, 1.2, .7))], .012)
+
+    def col(co, n):
+        c = ramp([(0, '#f0c0a0'), (.45, '#7a8ad8'), (1, '#3a3a8a')], .5 + .5 * n.z)
+        c = mix(c, hexc('#ffe0c8'), sst(-.05, -.2, co.y) * sst(.5, .35, co.z))  # pale breast
+        return mix(c, hexc('#2a2a6a'), sst(.25, .45, noise.noise(co * 18)) * .3)
+    paint(body, col)
+    parts = [body] + eyes('gfe', (.075, -.27, .6), .03)
+    # beak: two short leaf-like halves, slightly parted
+    for k, dz in enumerate((.012, -.014)):
+        parts.append(sphere('beak', (0, -.32, .55 + dz), .05, (.45, 1, .28 - .06 * k), fn=lambda co, n: ramp([(0, '#8a4a2a'), (1, '#ffb070')], .5 + .5 * n.z), seg=10))
+    glow = []
+    for sx in (-1, 1):  # folded wings
+        # folded wing: an upright teardrop against the body's side, tip pointing back
+        wing = [(-.1, .52), (.0, .58), (.14, .56), (.3, .48), (.4, .42), (.3, .38), (.14, .33), (0, .36), (-.08, .42)]
+        w = vsheet('wing', wing, lambda co, n: mix(ramp([(0, '#2a2a6a'), (1, '#8a9ae8')], sst(.33, .58, co.z)), hexc('#c0b0ff'), sst(.25, .4, co.y) * .6), .025)
+        w.data.transform(Matrix.Rotation(-.18 * sx, 4, 'Y') @ Matrix.Rotation(.08 * sx, 4, 'Z'))
+        w.data.transform(Matrix.Translation((.19 * sx, 0, 0)))
+        parts.append(w)
+        for y in (-.02, .08):  # little feet gripping
+            parts.append(tube('leg', [V(.05 * sx, y, .34), V(.06 * sx, y - .01, .22), V(.06 * sx, y - .06, .14)], [.02, .016, .014], '#c87a4a', 6, cap=False))
+            for a in (-.5, 0, .5):  # toes
+                parts.append(tube('toe', [V(.06 * sx, y - .06, .14), V(.06 * sx + math.sin(a) * .05, y - .06 - math.cos(a) * .05, .12)], [.012, .008], '#c87a4a', 5))
+    for k in range(5):  # tail plume
+        a = (k - 2) * .22
+        pts = curve_pts((0, .3, .42), (math.sin(a) * .3, .78, .5 + .08 * math.cos(a * 3)), (0, 0, .12), 8)
+        parts.append(tube('tail', pts, [.024 * (1 - i / 9) + .006 for i in range(8)], seg=6, fn=lambda co, n: ramp([(0, '#3a3a8a'), (1, '#c0a8ff')], sst(.3, .8, co.y))))
+        glow.append(sphere('tt', pts[-1], .022, col='#ffd08a' if k % 2 else '#9af0ff', seg=8))
+    for k in range(3):  # crest
+        parts.append(tube('crest', curve_pts((0, -.15 + .04 * k, .66), (0, -.05 + .08 * k, .84 - .04 * k), (0, -.04, 0), 5), [.016, .013, .01, .008, .006], '#7a8ad8', 6))
+    glow.append(sphere('ct', (0, -.05, .84), .018, col='#ffd08a', seg=8))
+    for o in parts + glow:  # perch it: feet on the ground
+        o.data.transform(Matrix.Translation((0, 0, -.12)))
+    return finish('gillfinch', parts, glow)
+
+
+def lunamoth():
+    """Luna moth. Pale green wings with long trailing hindwing tails and small eyespots.
+    The caterpillars eat fern fronds and leaves; the adult has no working mouth and lives
+    about a week. Hank Walden's obsession (voices/hank.voice.md)."""
+    body = from_metaballs('lm', [(V(0, -.02, .55), .075), (V(0, .12, .53), .075, (.75, 1.5, .8)), (V(0, -.11, .56), .055)], .01)
+    paint(body, lambda co, n: mix(hexc('#f4f0e4'), hexc('#d8e8c0'), sst(.4, .7, noise.noise(co * 40)) * .5))
+    parts = [body] + eyes('lme', (.035, -.155, .58), .02)
+    glow = []
+    green = lambda co, n: mix(mix(ramp([(0, '#7aa868'), (.6, '#b0dc98'), (1, '#d4f0bc')], sst(.05, .45, abs(co.x))), hexc('#e8f4d0'), sst(.4, .7, noise.noise(co * 12)) * .3),
+                              hexc('#7a3a5a'), sst(-.1, -.15, co.y - .25 * abs(co.x) + .12) * .9)  # purple-brown leading edge
+    lift = lambda x, y: .56 + abs(x) * .2
+    def arc(pts, n=6):  # smooth a polyline of control points into an outline (Catmull-Rom)
+        out = []
+        P = [pts[0]] + pts + [pts[-1]]
+        for i in range(1, len(P) - 2):
+            for k in range(n):
+                t = k / n; p0, p1, p2, p3 = P[i - 1], P[i], P[i + 1], P[i + 2]
+                out.append(tuple(.5 * ((2 * p1[j]) + (-p0[j] + p2[j]) * t + (2 * p0[j] - 5 * p1[j] + 4 * p2[j] - p3[j]) * t * t + (-p0[j] + 3 * p1[j] - 3 * p2[j] + p3[j]) * t ** 3) for j in (0, 1)))
+        return out + [pts[-1]]
+    for sx in (-1, 1):
+        m = lambda pts: [(sx * x, y) for x, y in pts]
+        fw = arc([(.03, -.07), (.2, -.16), (.42, -.2), (.52, -.17), (.48, -.04), (.36, .07), (.18, .08), (.04, .03)])
+        parts.append(flat('fw', m(fw), lift, green))
+        hw = arc([(.04, .05), (.2, .06), (.32, .12), (.3, .24), (.2, .32), (.08, .24)])
+        parts.append(flat('hw', m(hw), lambda x, y: .55 + abs(x) * .18, green))
+        tail = arc([(.16, .28), (.24, .42), (.26, .58), (.22, .72), (.25, .72), (.3, .58), (.28, .4), (.22, .27)], 4)
+        parts.append(flat('tail', m(tail), lambda x, y: .55 + abs(x) * .18 - .12 * max(0, y - .3), green))
+        for (ex, ey, er, z) in ((.3, -.07, .03, .56 + .3 * .2), (.2, .17, .026, .55 + .2 * .18)):  # eyespots: dark rim, pale centre
+            parts.append(sphere('ring', (sx * ex, ey, z + .006), er, (1.1, 1, .12), '#4a3a2a', 12))
+            glow.append(sphere('spot', (sx * ex, ey, z + .01), er * .5, (1.1, 1, .12), '#a8b888', 10))
+        ant = curve_pts((.03 * sx, -.18, .62), (.12 * sx, -.34, .74), (0, 0, .04), 8)
+        parts.append(tube('ant', ant, [.006] * 8, '#c8a050', 5))
+        for i in range(1, 8):
+            p = ant[i]; w = .045 * math.sin(math.pi * i / 8)
+            for d in (-1, 1):
+                parts.append(tube('barb', [p, p + V(w * sx, -.01 * d - .01, .015 * d)], [.003, .002], '#d8b060', 4, cap=False))
+        for y in (-.06, .02, .1):
+            parts.append(tube('leg', curve_pts((.03 * sx, y, .5), (.09 * sx, y + .03, .4), (.03 * sx, 0, .02), 5), [.008] * 5, '#e0d0b8', 5))
+    return finish('lunamoth', parts, glow)
+
+
+# Eleven builders. The sheet and game read the real size (metres, longest dimension) from here too.
+SIZES = dict(lunamoth=.3, gillfinch=.3, mossback=1.3, lampwing=.45, thistlehound=1.7, puffhopper=.35, tallowslug=.45, capcrab=.5,
              veilwing=4.0, whistlewhorl=2.6, petalfish=.16, burrowling=.1)
-built = [mossback(), lampwing(), thistlehound(), puffhopper(), tallowslug(), capcrab(), veilwing(), whistlewhorl(), petalfish(), burrowling()]
+built = [lunamoth(), gillfinch(), mossback(), lampwing(), thistlehound(), puffhopper(), tallowslug(), capcrab(), veilwing(), whistlewhorl(), petalfish(), burrowling()]
 bodies = [b for b, g in built]
 for o in bpy.data.objects:
     if o.data and hasattr(o.data, 'materials') and not o.data.materials:
