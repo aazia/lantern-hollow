@@ -427,6 +427,76 @@ def rig(name, bones, meshes, actions, rigid=None):
     return ao
 
 
+# ---------- 6b. shared helpers for scripted motion and painted wing planes ----------
+def ease(x):
+    """Smooth in/out over one loop (x wraps): weight and settle instead of a constant sine."""
+    x = x % 1
+    return x * x * (3 - 2 * x)
+
+
+def wave(t, ph=0):
+    """An eased back-and-forth, -1..1, once per loop."""
+    x = (t + ph) % 1
+    return 1 - 2 * ease(x * 2) if x < .5 else -1 + 2 * ease(x * 2 - 1)
+
+
+def disc(name, centre, r, normal=(0, 0, 1), seg=16, col=(1, 1, 1)):
+    """A flat round disc (glow spots on wings), double-sided by material."""
+    from kit import link
+    c, n = Vector(centre), Vector(normal).normalized()
+    a = n.cross(Vector((0, 1, 0)) if abs(n.y) < .9 else Vector((1, 0, 0))).normalized(); b = n.cross(a)
+    bm = bmesh.new(); cl = bm.verts.layers.float_color.new('col')
+    mid = bm.verts.new(c); mid[cl] = tuple(col) + (1,)
+    ring = []
+    for i in range(seg):
+        t = 2 * math.pi * i / seg
+        v = bm.verts.new(c + (a * math.cos(t) + b * math.sin(t)) * r); v[cl] = tuple(col) + (1,); ring.append(v)
+    for i in range(seg):
+        bm.faces.new((mid, ring[i], ring[(i + 1) % seg]))
+    me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free()
+    return link(me, name)
+
+
+def vc_material(o):
+    """Give a mesh with no material a plain vertex-colour material."""
+    if not o.data.materials:
+        m = bpy.data.materials.new(o.name + '_vc'); m.use_nodes = True
+        vc = m.node_tree.nodes.new('ShaderNodeVertexColor'); vc.layer_name = 'col'
+        m.node_tree.links.new(vc.outputs['Color'], m.node_tree.nodes['Principled BSDF'].inputs['Base Color'])
+        o.data.materials.append(m)
+
+
+def wing_plane(name, box, sx, tex_path, zfn, nx=14):
+    """A painted wing: a grid over the wing-space box (x0, y0, x1, y1), x outward from the body
+    and y toward the tail, mirrored by sx, bent by zfn(x, y). The texture (painted over the
+    same box, saved flipped) is cut out by its alpha."""
+    from kit import link
+    x0, y0, x1, y1 = box
+    ny = max(6, int(nx * (y1 - y0) / (x1 - x0)))
+    bm = bmesh.new(); uvl = bm.loops.layers.uv.new('UVMap'); cl = bm.verts.layers.float_color.new('col')
+    grid = [[None] * (nx + 1) for _ in range(ny + 1)]
+    for j in range(ny + 1):
+        for i in range(nx + 1):
+            u, v = i / nx, j / ny
+            x, y = x0 + u * (x1 - x0), y0 + v * (y1 - y0)
+            vt = bm.verts.new((sx * x, y, zfn(x, y))); vt[cl] = (1, 1, 1, 1)
+            grid[j][i] = (vt, (u, v))
+    for j in range(ny):
+        for i in range(nx):
+            q = [grid[j][i], grid[j][i + 1], grid[j + 1][i + 1], grid[j + 1][i]]
+            if sx < 0:
+                q = q[::-1]
+            f = bm.faces.new([a for a, _ in q])
+            for lp, (_, uv) in zip(f.loops, q):
+                lp[uvl].uv = uv
+    me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free()
+    ob = link(me, name)
+    me.materials.append(textured_material(name + '_m', tex_path))
+    for p in me.polygons:
+        p.use_smooth = True
+    return ob
+
+
 # ---------- 7. export ----------
 def export(path, objs):
     bpy.ops.object.select_all(action='DESELECT')

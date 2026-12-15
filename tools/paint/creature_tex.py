@@ -127,13 +127,17 @@ def arc(pts, n=10):
 # Luna moth wings, in wing space: x = 0 at the body going out to the right, y going back
 # (toward the tail). The 3D wing uses the same box, so UVs are a straight projection.
 LUNA_FORE = dict(box=(0, -.24, .56, .12), outline=[(.02, -.06), (.2, -.16), (.42, -.21), (.53, -.18), (.5, -.05), (.37, .07), (.18, .09), (.03, .04)],
-                 spot=(.3, -.07, .036), veins_from=(.02, -.02))
+                 spot=(.3, -.07, .036), veins_from=(.02, -.02), lead=True)
 LUNA_HIND = dict(box=(0, .0, .37, .82), outline=[(.03, .04), (.2, .05), (.33, .12), (.35, .24), (.32, .34), (.3, .46), (.28, .6), (.28, .71), (.31, .78),
                                                  (.27, .8), (.23, .72), (.22, .6), (.23, .46), (.22, .37), (.14, .31), (.06, .22)],
                  spot=(.19, .16, .03), veins_from=(.03, .06))
 
 
-def luna_wing(spec, name, px=900):
+LUNA_PAL = dict(root='#8cc878', edge='#d6f2b0', vein='#c8c860', margin='#f0d890', lead='#7a2e58', hair='#f6f2ea',
+                rings=(('#6a2a4a', 1.0), ('#f0c860', .82), ('#2a1a20', .66)), window='#eef8e4', blot=.2, scales=0)
+
+
+def luna_wing(spec, name, px=900, pal=LUNA_PAL):
     x0, y0, x1, y1 = spec['box']
     W = px; H = int(px * (y1 - y0) / (x1 - x0))
     to_px = lambda p: ((p[0] - x0) / (x1 - x0) * W, (p[1] - y0) / (y1 - y0) * H)
@@ -146,34 +150,38 @@ def luna_wing(spec, name, px=900):
     ang = np.arctan2(Y - spec['veins_from'][1], X - spec['veins_from'][0])
     # base colour: mint at the root to pale lime at the edge, with soft painted blotches
     t = np.clip(r / .45, 0, 1)
-    base = hexc('#8cc878')[None, None] * (1 - t[..., None]) + hexc('#d6f2b0')[None, None] * t[..., None]
+    base = hexc(pal['root'])[None, None] * (1 - t[..., None]) + hexc(pal['edge'])[None, None] * t[..., None]
     blot = cv2.GaussianBlur(rng.random((H // 8, W // 8)).astype(np.float32), (0, 0), 2); blot = cv2.resize(blot, (W, H))
-    img = base * (.9 + .2 * blot[..., None])
+    img = base * (1 - pal['blot'] / 2 + pal['blot'] * blot[..., None])
+    if pal['scales']:  # fine streaks of wing scales running out from the root
+        st = cv2.resize(rng.random((H // 3, W // 3)).astype(np.float32), (W, H))
+        st = .5 + .5 * np.sin(ang * 160 + st * 3)
+        img *= (1 - pal['scales'] / 2 + pal['scales'] * st)[..., None]
     # wing veins: radiating lines with gentle curve, slightly yellow
     vein = np.exp(-((np.sin(ang * 11 + r * 6) ) / .09) ** 2) * np.clip(r / .05, 0, 1)
     vein = np.maximum(vein, np.exp(-((r - .19) / .005) ** 2) * .7)  # a cross vein
-    img = img * (1 - .6 * vein[..., None]) + hexc('#c8c860')[None, None] * .6 * vein[..., None]
+    img = img * (1 - .6 * vein[..., None]) + hexc(pal['vein'])[None, None] * .6 * vein[..., None]
     # yellow-pink margin along the outer edge
     marg = np.exp(-(edge_d / .007) ** 2)
-    img = img * (1 - marg[..., None] * .7) + hexc('#f0d890')[None, None] * marg[..., None] * .7
+    img = img * (1 - marg[..., None] * .7) + hexc(pal['margin'])[None, None] * marg[..., None] * .7
     # purple-maroon leading edge on the forewing (front edge = smallest y near the outline)
-    if spec is LUNA_FORE:
+    if spec.get('lead') and pal['lead']:
         rows = np.where((mask > .5).any(0), (mask > .5).argmax(0), H)  # first wing row per column = front edge
         fy = y0 + rows / H * (y1 - y0)
         wdt = .022 - .03 * X  # wide at the body, thin toward the tip
         front = np.clip((fy[None, :] + wdt - Y) / .006, 0, 1) * (X < .5) * np.clip(wdt / .006, 0, 1)
-        img = img * (1 - front[..., None] * .9) + hexc('#7a2e58')[None, None] * front[..., None] * .9
+        img = img * (1 - front[..., None] * .9) + hexc(pal['lead'])[None, None] * front[..., None] * .9
     # eyespot: maroon outer ring, yellow ring, dark crescent, clear pale window
     sx, sy, sr = spec['spot']
     d = np.hypot((X - sx) / 1.0, (Y - sy) / 1.25) / sr
-    for rad, wdt, col, k in ((1.0, .14, '#6a2a4a', .95), (.82, .12, '#f0c860', .9), (.66, .12, '#2a1a20', .9)):
-        ring = np.exp(-((d - rad) / wdt) ** 2) * k
+    for col, rad in pal['rings']:
+        ring = np.exp(-((d - rad) / .13) ** 2) * .92
         img = img * (1 - ring[..., None]) + hexc(col)[None, None] * ring[..., None]
     win = np.clip((.55 - d) / .08, 0, 1)
-    img = img * (1 - win[..., None] * .8) + hexc('#eef8e4')[None, None] * win[..., None] * .8
+    img = img * (1 - win[..., None] * .8) + hexc(pal['window'])[None, None] * win[..., None] * .8
     # woolly white hair at the root
     hair = np.clip(1 - r / .07, 0, 1) ** 1.5
-    img = img * (1 - hair[..., None] * .8) + hexc('#f6f2ea')[None, None] * hair[..., None] * .8
+    img = img * (1 - hair[..., None] * .8) + hexc(pal['hair'])[None, None] * hair[..., None] * .8
     alpha = cv2.GaussianBlur(mask, (0, 0), 1.2)
     save_rgba(img[::-1], alpha[::-1], name)  # row 0 = top = UV v 1 = largest y... flip so v follows y
 
@@ -193,6 +201,15 @@ def antenna(w, h, name):
 
 luna_wing(LUNA_FORE, 'luna_fore.png')
 luna_wing(LUNA_HIND, 'luna_hind.png')
+# lampwing: dusky violet to peach, cream margin, scaly, with glowing lamp spots
+LAMP_PAL = dict(root='#1a1230', edge='#8a5a9e', vein='#3a2858', margin='#ffd2b0', lead=None, hair='#c8a8c0',
+                rings=(('#d07a8a', 1.45), ('#3a1a30', 1.0), ('#ff9a50', .8)), window='#fff0c0', blot=.4, scales=.1)
+LAMP_FORE = dict(box=(0, -.3, .6, .12), outline=[(.03, -.05), (.15, -.2), (.35, -.28), (.52, -.24), (.58, -.12), (.52, .0), (.36, .08), (.18, .08), (.04, .03)],
+                 spot=(.38, -.13, .055), veins_from=(.02, -.02))
+LAMP_HIND = dict(box=(0, 0, .43, .43), outline=[(.03, .04), (.18, .04), (.34, .1), (.41, .22), (.36, .34), (.22, .39), (.1, .3), (.04, .16)],
+                 spot=(.25, .22, .035), veins_from=(.03, .05))
+luna_wing(LAMP_FORE, 'lamp_fore.png', pal=LAMP_PAL)
+luna_wing(LAMP_HIND, 'lamp_hind.png', pal=dict(LAMP_PAL, rings=(('#1a2a3a', 1.0), ('#7ff0e0', .8)), window='#e0fff8'))
 antenna(96, 384, 'antenna_feather.png')
 feather(128, 256, 'feather.png')
 feather(96, 512, 'flight.png', slim=1.6)

@@ -73,8 +73,7 @@ for sx, s in ((-1, 'L'), (1, 'R')):
     for spec in (FORE, HIND):  # the clear eyespot windows glow faintly at night
         x, y, r = spec['spot']
         for side in (1, -1):
-            d = ck.tube('spot', [V(sx * x, y, wing_z(x, y, spec) + .0025 * side), V(sx * x, y, wing_z(x, y, spec) + .0026 * side)], [r * .5, r * .5], seg=16)
-            paint(d, lambda c, n: hexc('#c8f0b0')); glow.append(d)
+            glow.append(ck.disc('spot', (sx * x, y, wing_z(x, y, spec) + .0025 * side), r * .5, col=hexc('#c8f0b0')))
 
 # ---------- body: thorax, abdomen, head, all fuzzy ----------
 BALLS = [((0, -.03, .55), .07), ((0, .05, .54), .06), ((0, .14, .525), .055, (.9, 1.5, .85)), ((0, .25, .515), .035), ((0, -.11, .56), .045)]
