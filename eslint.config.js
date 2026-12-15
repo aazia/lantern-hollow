@@ -2,7 +2,7 @@
 import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
-  { ignores: ['**/*.js', '**/*.mjs', 'node_modules/**', '.wrangler/**', 'tests/e2e/**', 'tools/*.mjs'] },
+  { ignores: ['**/*.js', '**/*.mjs', 'node_modules/**', '.wrangler/**', 'tests/e2e/**', 'tools/*.mjs', '.claude/**'] },
   ...tseslint.configs.strict,
   { files: ['tests/**/*.ts'], rules: { '@typescript-eslint/no-non-null-assertion': 'off' } },
   {
