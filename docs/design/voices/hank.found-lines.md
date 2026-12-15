@@ -15,6 +15,6 @@ beautiful lines here, distilled from her own records, and tick them.
 ## In the spirit of Azia's tribute (Hank's traits, not quotes)
 - [x] He is "made of magic" (others say this about him; he'd deny it).
 - [x] The rabbit with a whole room of hay.
-- [ x Equal dignity to every living creature.
+- [x] Equal dignity to every living creature.
 - [x] **Approved 2026-12-15:** when Hank dies as an elder, Bernardo's Chronicle entry about
       him ends with: "Knowing him was worth the pain." (Fixed line, not generated.)
