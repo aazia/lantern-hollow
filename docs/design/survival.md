@@ -105,6 +105,16 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   - Some are dangerous: they can wound or kill a careless settler.
   - Populations are simulated in code: overhunting collapses a species, which ripples
     through the ecosystem and the economy (§14.5d). Left alone, populations recover.
+  - **Plants regrow every day, and every plant type has an eater**, so nothing overgrows
+    paths and gardens: grass and ferns (mossbacks), grass and flower seeds and fern spores
+    (gillfinches), flowers and seedlings (puffhoppers), young giant mushrooms (mossbacks),
+    small mushrooms (tallowslugs), reeds and river weed (capcrabs), seagrass, kelp and
+    algae (petalfish). Too few eaters and plants spread; too many and they strip it bare.
+  - **Seasons and caps:** some species are protected outside their hunting season
+    (veilwing, whistlewhorl). In season the whole town shares a cap on how many can be
+    taken; when it is reached, hunting them stops until next season. Eggs (gillfinch) are
+    take-some-leave-some.
+  - The first creature set is on the contact sheet in `docs/contact-sheets/creatures/`.
 - **The knife:** early on, an NPC gives you a knife (§16.7). With it you can hunt and
   butcher creatures, and harvest some plants. Hunting is a skill (in code, §14.5e).
 - **You cannot kill NPCs.** Attacks on NPCs do nothing (the NPC reacts, offended, and it

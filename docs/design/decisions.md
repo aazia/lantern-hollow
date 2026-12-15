@@ -12,6 +12,21 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   the NPCs ask the players for something?).
 
 ## Decisions log
+- 2026-12-15: creature set (contact sheet, §16.4): seven land creatures (mossback,
+  lampwing, luna moth, thistlehound, puffhopper, tallowslug, capcrab) plus the gillfinch, a
+  seed-eating bird, and four water creatures replacing the Earth animals (veilwing,
+  whistlewhorl, petalfish, burrowling). Sizes on the sheet are confirmed.
+- 2026-12-15: every plant type has an eater, so regrowing plants never overgrow the hollow
+  (§16.4).
+- 2026-12-15: veilwing and whistlewhorl are protected except in their hunting season, and
+  in season the whole town shares a cap on how many may be taken (§16.4).
+- 2026-12-15: luna moths are in the hollow, and Hank Walden is obsessed with them: he
+  tells everyone luna-moth facts, from a verified list only. Possible future: the
+  mouthless adult becomes part of his philosophy [DEFAULT, Azia to confirm]
+  (voices/hank.voice.md).
+- 2026-12-15: creature art stays with free tools, using a deeper Blender pipeline (skin
+  base meshes, sculpted detail, painted texture maps, fur and feather cards, real eyes,
+  rigs and animation clips), proved on two pilots before the rest (§18.3).
 - 2026-12-15: river dolphins and the reef's Earth fish (clownfish, tangs, mantas) are to be
   redesigned as original alien creatures, with a contact sheet first (§18); until then
   they stay as they are.

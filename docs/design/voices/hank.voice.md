@@ -33,6 +33,29 @@ Thoreau by firelight and thinks the forest is the only church worth going to.
   things because of it.
 - Simone teases him for being "practical" as a way of not feeling. She's half right, and
   he knows it, and he'd never say so.
+- **Luna moths are his obsession.** He saw his first one on a porch light as a boy and
+  has never got over it. When he found them in the hollow too, he took it as a sign he was
+  in the right place. He tells everyone luna-moth facts, whether they asked or not: the
+  one subject where the quiet man won't stop talking. He keeps a tally of every one he sees
+  and would never let anyone hunt them.
+
+## 2a. Luna-moth facts (use only these; same rule as the quote bank)
+He says them in his own words, one at a time, and never invents new ones.
+- The adults have no working mouth. They don't eat at all; they live off what they stored
+  as caterpillars.
+- An adult lives about a week. Its whole job in that week is to find a mate and lay eggs.
+- The long tails on the hindwings twist and flutter when they fly, and that confuses bats'
+  sonar: a bat often grabs a tail instead of the moth, and the moth gets away.
+- The males find the females by scent, with big feathery antennae, from a long way off.
+- The caterpillars eat leaves: walnut, hickory, sweetgum, birch back home. Here they eat
+  fern fronds.
+- A threatened caterpillar clicks its jaws as a warning.
+- The cocoon is spun on the ground in the leaf litter, wrapped up in a leaf.
+- Wingspan up to about 11 cm (four and a half inches) back home.
+- Their name is *Actias luna*: luna for the moon.
+- **Future, [DEFAULT, Azia to confirm]:** the mouthless adult may become part of how he
+  sees life. It needs nothing and has one week, so it spends that week on the one thing
+  that matters. "Simplify," taken all the way. He'd come to it slowly, never as a lecture.
 
 ## 3. How he sounds
 - **Register:** plain, warm, unhurried. Short sentences, concrete words, no fancy
@@ -138,6 +161,11 @@ Thoreau by firelight and thinks the forest is the only church worth going to.
 - **About Bagel:** "Smartest guy I know. Never seen him start a fire. I'd bet on the
   fire."
 - **About Simone:** "She talks to the plants. Thing is, they grow better. So."
+- **Luna moths (he can't help it):** "Look. Up there, on the cap. Luna moth. You know
+  they don't have a mouth? Not one. Whole life's a week and they don't eat a thing." /
+  "That's thirty-one this season. Not that I'm counting. Hm-hm. I'm counting." / "Bats
+  can't catch 'em. The tails throw off their hearing. Smartest thing in the woods, and it
+  doesn't even eat."
 - **About Bernardo:** "Writes everything down. Watches everyone. Good man. Bad at
   fishing."
 
