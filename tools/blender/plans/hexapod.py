@@ -377,46 +377,25 @@ bud = ck.tube('bud', [V((0, 0, -.01)), V((0, 0, .03))], [.03, .035], seg=10); pa
 bud.data.materials.append(gk.slot_material('back'))
 PARTS.append(join([burst, bud], 'part:burst.thistle'))
 
-# feelers: a soft whip, and a feathery antenna (two crossed cards)
-f = ck.tube('feeler', ck.curve_pts((0, 0, 0), (0, -.3, .15), (0, -.06, .14), 10), [.016 - .0011 * i for i in range(10)], seg=8)
-paint(f, lambda co, n: (.6 + .4 * n.z,) * 3); f.data.materials.append(gk.slot_material('belly'))
-PARTS.append(join([f], 'part:feeler.whip'))
-amat = gk.slot_material('accent', os.path.join(TEX, 'antenna_feather.png'), alpha=True)
-af = ck.cards('antenna', [(V((0, 0, 0)), V((0, -1, .8)).normalized(), nrm, .085, .25, (1, 1, 1), -.12) for nrm in (V((0, .55, .8)).normalized(), V((1, 0, .2)).normalized())], amat, segs=4)
-PARTS.append(join([af], 'part:feeler.feather'))
+PARTS += gk.common_parts(TEX)  # eyes (round, glow, stalk), cap, claw, feelers
 
-# claw
-cl = ck.tube('claw', [V((0, 0, 0)), V((0, -.06, -.015))], [.012, .002], seg=5); paint(cl, lambda c, n: (1, 1, 1))
-cl.data.materials.append(gk.slot_material('dark'))
-PARTS.append(join([cl], 'part:claw.hook'))
+# borrowed mushroom cap (capcrab): a lavender dome with pale spots, glowing gills underneath
+cap = ck.dome('cap', (0, 0, -.02), (.4, .4, .2), seg=48, rings=18, flare=.05, bottom=-.02)
+paint(cap, lambda co, n: (lambda v: (v, v, v))(min(1.6, (.55 + .35 * n.z) * (1 + 1.1 * sst(.3, .38, noise.noise(co * 9))))))  # pale spots
+cap.data.materials.append(gk.slot_material('accent'))
+gill = ck.disc('gill', (0, 0, -.022), .41, normal=(0, 0, -1), seg=40)  # the gill rim shows under the cap edge
+gill.data.materials.append(gk.slot_material('glow2'))
+PARTS += [join([cap], 'part:shell.cap'), join([gill], 'part:shell.cap:glow')]
 
-# eyes: a round textured eye with a lid (in socket space it looks along -Y... we use +Z: out of the surface)
-eparts, hl = ck.eye('eye', V((0, 0, 0)), .05, V((0, 0, 1)), os.path.join(TEX, 'eye_mossback.png'), lid_col=(1, 1, 1), lid=.35)
-for o in eparts:
-    if not o.data.materials or o.data.materials[0].name.startswith('eye'):
-        if o.data.materials:
-            o.data.materials[0].name = 'slot:eye'
-    else:
-        pass
-for o in eparts:
-    if not o.data.materials:
-        o.data.materials.append(gk.slot_material('back'))
-hl.data.materials.append(gk.slot_material('white'))
-PARTS.append(join(eparts, 'part:eye.round'))
-PARTS.append(join([hl], 'part:eye.round:glow'))
-r = .022
-e = ck.tube('eye', [V((0, 0, -r)), V((0, 0, -r * .5)), V((0, 0, r * .5)), V((0, 0, r))], [r * .3, r * .9, r * .9, r * .3], seg=12)
-paint(e, lambda co, n: (1, 1, 1)); e.data.materials.append(gk.slot_material('eyeglow'))
-pu = ck.tube('pupil', [V((0, -r * .6, r * 1.02)), V((0, r * .6, r * 1.02))], [r * .14, r * .14], seg=6)
-paint(pu, lambda co, n: hexc('#140808')); pu.data.materials.append(gk.slot_material('dark'))
-PARTS.append(join([pu], 'part:eye.glow'))
-PARTS.append(join([e], 'part:eye.glow:glow'))
-
-# a single glowing cap (sprinkle on backs)
-st = ck.tube('stalk', [V((0, 0, -.01)), V((0, 0, .1))], [.01, .008], seg=6, cap=False); paint(st, lambda c, n: (1, 1, 1)); st.data.materials.append(gk.slot_material('bone'))
-cp = ck.tube('cap', ck.curve_pts(V((0, 0, .095)), V((0, 0, .13)), (0, 0, 0), 3), [.035, .03, .014], seg=12); paint(cp, lambda c, n: (1, 1, 1)); cp.data.materials.append(gk.slot_material('glow'))
-PARTS.append(join([st], 'part:cap.glow'))
-PARTS.append(join([cp], 'part:cap.glow:glow'))
+# pincer arm (shoulder socket; reaches forward): arm, then a two-part pincer
+arm_pts = ck.curve_pts((0, 0, 0), (.06, -.22, -.04), (.04, 0, .06), 5)
+pa = ck.tube('arm', arm_pts, [.045, .042, .04, .038, .036], seg=8)
+pa_tip = V(arm_pts[-1])
+p1 = ck.tube('claw1', ck.curve_pts(pa_tip, pa_tip + V(.01, -.12, .02), (0, 0, .02), 5), [.06, .065, .05, .03, .008], seg=12)
+p2 = ck.tube('claw2', ck.curve_pts(pa_tip + V(.015, -.01, -.02), pa_tip + V(.03, -.09, -.04), (0, 0, -.01), 4), [.03, .03, .02, .006], seg=10)
+for o_ in (pa, p1, p2):
+    paint(o_, lambda c, n: (.6 + .4 * max(0, n.z),) * 3); o_.data.materials.append(gk.slot_material('back'))
+PARTS.append(join([pa, p1, p2], 'part:claw.pincer'))
 
 for o in PARTS:  # park parts away from the body in the file; the runtime re-places them
     o.location = (0, 0, 0)

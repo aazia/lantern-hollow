@@ -351,6 +351,13 @@ def common_parts(tex, eye_tex='eye_mossback.png'):
     amat = slot_material('accent', os.path.join(tex, 'antenna_feather.png'), alpha=True)
     af = ck.cards('antenna', [(V((0, 0, 0)), V((0, -1, .8)).normalized(), nrm, .085, .25, (1, 1, 1), -.12) for nrm in (V((0, .55, .8)).normalized(), V((1, 0, .2)).normalized())], amat, segs=4)
     P.append(join([af], 'part:feeler.feather'))
+    # eye stalk: a soft stalk with a dark glossy eyeball and a highlight
+    st = ck.tube('stalk', ck.curve_pts((0, 0, -.03), (0, -.06, .24), (0, -.03, .02), 6), [.022 - .002 * i for i in range(6)], seg=8)
+    paint(st, lambda c, n: (1, 1, 1)); st.data.materials.append(slot_material('accent'))
+    tip = V(0, -.06, .24)
+    eb = ck.tube('eb', [tip + V(0, .025, 0), tip + V(0, -.025, 0)], [.026, .026], seg=12); paint(eb, lambda c, n: (1, 1, 1)); eb.data.materials.append(slot_material('dark'))
+    hl = ck.tube('eh', [tip + V(.008, -.025, .012), tip + V(.008, -.03, .012)], [.008, .008], seg=6); paint(hl, lambda c, n: (1, 1, 1)); hl.data.materials.append(slot_material('white'))
+    P += [join([st, eb], 'part:eye.stalk'), join([hl], 'part:eye.stalk:glow')]
     return P
 
 

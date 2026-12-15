@@ -44,14 +44,16 @@ describe('creature genomes', () => {
   });
 
   it('random new species are always valid, varied and deterministic', () => {
-    const seen = new Set<string>();
+    const seen = new Set<string>(), plans = new Set<string>();
     for (let i = 0; i < 200; i++) {
       const g = randomGenome(i);
       expect(sanitizeGenome(g)).toEqual(g);
-      expect(PLANS.hexapod.clips).toContain(g.anim.default);
+      expect(PLANS[g.plan as keyof typeof PLANS].clips).toContain(g.anim.default);
+      plans.add(g.plan);
       seen.add(g.palette.back);
     }
     expect(seen.size).toBeGreaterThan(150);
+    expect(plans.size).toBe(Object.keys(PLANS).length);  // every body plan gets new species
     expect(randomGenome(5)).toEqual(randomGenome(5));
   });
 

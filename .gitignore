@@ -10,3 +10,4 @@ playwright-report/
 .venv/
 .claude/worktrees/
 __pycache__/
+tools/sheet/out/
