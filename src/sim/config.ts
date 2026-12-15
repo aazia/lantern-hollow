@@ -39,10 +39,27 @@ export const SIM_CONFIG = {
 
   /** USD per million tokens. Check against current Anthropic pricing when changing models. */
   pricing: {
-    'claude-haiku-5-5': { input: 0.1, output: 0.5, cacheRead: 0.01, cacheWrite: 0.125 },
+    // Haiku 5.5 has a long-prompt tier: every price is 5× when a request's total input (including cache reads
+    // and writes) is over 100,000 tokens (Anthropic pricing page).
+    'claude-haiku-5-5': {
+      input: 0.1,
+      output: 0.5,
+      cacheRead: 0.01,
+      cacheWrite: 0.125,
+      longPrompt: { overTokens: 100_000, multiplier: 5 },
+    },
     'claude-sonnet-5-5': { input: 2, output: 10, cacheRead: 0.1, cacheWrite: 2.5 },
     'claude-opus-5-5': { input: 4, output: 20, cacheRead: 0.2, cacheWrite: 5 },
-  } as Record<string, { input: number; output: number; cacheRead: number; cacheWrite: number }>,
+  } as Record<
+    string,
+    {
+      input: number;
+      output: number;
+      cacheRead: number;
+      cacheWrite: number;
+      longPrompt?: { overTokens: number; multiplier: number };
+    }
+  >,
 
   ai: {
     /** Per-attempt timeouts (§20.7). The SDK retries 429/5xx itself, honouring retry-after. */

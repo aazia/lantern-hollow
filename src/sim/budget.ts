@@ -78,17 +78,27 @@ export function costUsd(model: string, u: Usage): number {
   const p = SIM_CONFIG.pricing[model];
   if (!p) throw new Error(`No pricing for model ${model}: add it to SIM_CONFIG.pricing`);
   const write1h = u.cache_creation?.ephemeral_1h_input_tokens ?? 0;
+  const totalInput = u.input_tokens + (u.cache_read_input_tokens ?? 0) + (u.cache_creation_input_tokens ?? 0);
+  const tier = p.longPrompt && totalInput > p.longPrompt.overTokens ? p.longPrompt.multiplier : 1;
   return (
-    (u.input_tokens * p.input +
-      u.output_tokens * p.output +
-      (u.cache_read_input_tokens ?? 0) * p.cacheRead +
-      ((u.cache_creation_input_tokens ?? 0) - write1h) * p.cacheWrite +
-      write1h * p.input * 2) /
+    (tier *
+      (u.input_tokens * p.input +
+        u.output_tokens * p.output +
+        (u.cache_read_input_tokens ?? 0) * p.cacheRead +
+        ((u.cache_creation_input_tokens ?? 0) - write1h) * p.cacheWrite +
+        write1h * p.input * 2)) /
     1_000_000
   );
 }
 
-/** Rough pre-call estimate: ~4 characters per token, plus the full output allowance. */
+/** Characters per token for estimates: the current tokenizer gives ~30% more tokens than the old ~4. */
+export const CHARS_PER_TOKEN = 3;
+
+export function estimateTokens(chars: number): number {
+  return Math.ceil(chars / CHARS_PER_TOKEN);
+}
+
+/** Rough pre-call estimate: ~3 characters per token, plus the full output allowance. */
 export function estimateUsd(model: string, inputChars: number, maxOutputTokens: number): number {
-  return costUsd(model, { input_tokens: Math.ceil(inputChars / 4), output_tokens: maxOutputTokens });
+  return costUsd(model, { input_tokens: estimateTokens(inputChars), output_tokens: maxOutputTokens });
 }

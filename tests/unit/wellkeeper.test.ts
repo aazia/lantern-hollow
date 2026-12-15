@@ -342,15 +342,15 @@ describe('one-hour cache pricing', () => {
   it('1-hour cache writes cost 2× input, 5-minute writes 1.25×', async () => {
     const { costUsd } = await import('../../src/sim/budget.ts');
     const base = { input_tokens: 0, output_tokens: 0 };
-    expect(costUsd('claude-haiku-5-5', { ...base, cache_creation_input_tokens: 1_000_000 })).toBeCloseTo(
-      0.125,
+    expect(costUsd('claude-haiku-5-5', { ...base, cache_creation_input_tokens: 100_000 })).toBeCloseTo(
+      0.0125,
     );
     expect(
       costUsd('claude-haiku-5-5', {
         ...base,
-        cache_creation_input_tokens: 1_000_000,
-        cache_creation: { ephemeral_1h_input_tokens: 1_000_000 },
+        cache_creation_input_tokens: 100_000,
+        cache_creation: { ephemeral_1h_input_tokens: 100_000 },
       }),
-    ).toBeCloseTo(0.2);
+    ).toBeCloseTo(0.02);
   });
 });

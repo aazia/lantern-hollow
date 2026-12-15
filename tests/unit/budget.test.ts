@@ -43,13 +43,14 @@ describe('budget', () => {
     expect(crossedAlerts(40, 85)).toEqual([0.5, 0.8]);
   });
   it('costs tokens by model, cache reads cheaper', () => {
-    const plain = costUsd('claude-haiku-5-5', { input_tokens: 1_000_000, output_tokens: 0 });
+    // 100k tokens: under Haiku's long-prompt tier.
+    const plain = costUsd('claude-haiku-5-5', { input_tokens: 100_000, output_tokens: 0 });
     const cached = costUsd('claude-haiku-5-5', {
       input_tokens: 0,
       output_tokens: 0,
-      cache_read_input_tokens: 1_000_000,
+      cache_read_input_tokens: 100_000,
     });
-    expect(plain).toBeCloseTo(0.1);
+    expect(plain).toBeCloseTo(0.01);
     expect(cached).toBeLessThan(plain);
     expect(() => costUsd('nope', { input_tokens: 1, output_tokens: 1 })).toThrow();
   });

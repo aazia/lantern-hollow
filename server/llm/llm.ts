@@ -4,6 +4,7 @@ import { SIM_CONFIG } from '../../src/sim/config.ts';
 import {
   checkAdminBudget,
   checkBudget,
+  estimateTokens,
   costUsd,
   crossedAlerts,
   estimateUsd,
@@ -103,8 +104,8 @@ export class Llm {
       // Mock costs nothing, but token estimates are recorded so fast-forward reports can estimate live spend.
       const text = JSON.stringify(req.mock());
       const usage = {
-        input_tokens: Math.ceil((req.system.length + user.length) / 4),
-        output_tokens: Math.ceil(text.length / 4),
+        input_tokens: estimateTokens(req.system.length + user.length),
+        output_tokens: estimateTokens(text.length),
       };
       return { text, usage, stopReason: 'end_turn' };
     }
