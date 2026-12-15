@@ -219,3 +219,28 @@ eye('eye_mossback.png', '#e0a050', '#6a3a1a')
 eye('eye_gillfinch.png', '#8a6ad8', '#2a1850')
 eye('eye_moth.png', '#4a3a52', '#161220')
 print('PAINTED', sorted(os.listdir(OUT)))
+
+
+# ---------- tintable wing masks for the creature generator (flutter plan) ----------
+# R = value (dark root -> pale edge, veins, scales, blotches, margin and hair pale),
+# G = leading-edge band (accent), B = eyespot rings (pattern), A = wing shape.
+# The runtime colours them from the species palette, so one painting serves every species.
+def wing_mask(spec, name, px=900, rings=((1.0, 1.0), (.66, .7)), blot=.2, scales=0):
+    grey = lambda v: '#%02x%02x%02x' % ((int(v * 255),) * 3)
+    tmp = '_m_' + name
+    val = dict(root=grey(.45), edge=grey(1), vein=grey(.55), margin=grey(1), lead=None, hair=grey(1), rings=(), window=grey(1), blot=blot, scales=scales)
+    blk = dict(root='#000000', edge='#000000', vein='#000000', margin='#000000', lead=None, hair='#000000', rings=(), window='#000000', blot=0, scales=0)
+    luna_wing(spec, tmp + 'r.png', px, val)
+    luna_wing(spec, tmp + 'g.png', px, dict(blk, lead='#ffffff'))
+    luna_wing(spec, tmp + 'b.png', px, dict(blk, rings=tuple((grey(v), r) for r, v in rings)))
+    ch = [cv2.imread(os.path.join(OUT, tmp + c + '.png'), cv2.IMREAD_UNCHANGED) for c in 'rgb']
+    out = np.dstack([ch[2][..., 2], ch[1][..., 2], ch[0][..., 2], ch[0][..., 3]])  # BGRA order for cv2: B=rings, G=lead, R=value
+    cv2.imwrite(os.path.join(OUT, name), out)
+    for c in 'rgb':
+        os.remove(os.path.join(OUT, tmp + c + '.png'))
+
+
+wing_mask(LUNA_FORE, 'wingmask_luna_fore.png')
+wing_mask(LUNA_HIND, 'wingmask_luna_hind.png')
+wing_mask(LAMP_FORE, 'wingmask_round_fore.png', rings=((1.45, .8), (1.0, 1.0)), blot=.4, scales=.1)
+wing_mask(LAMP_HIND, 'wingmask_round_hind.png', rings=((1.0, 1.0),), blot=.4, scales=.1)

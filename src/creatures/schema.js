@@ -21,6 +21,14 @@ export const PLANS = {
     sockets: ['back', 'back_front', 'head_top', 'eyeA', 'eyeB', 'cheek', 'foot', 'tail_tip', 'nose'],
     clips: ['idle', 'hop', 'puff'],
   },
+  flutter: {
+    morphs: ['plump', 'long', 'head'],
+    coats: ['fur'],
+    layers: [],
+    parts: ['wings.luna', 'wings.round', 'lure.lamp', 'legs.tucked', 'eye.round', 'eye.glow', 'feeler.feather', 'feeler.whip', 'cap.glow'],
+    sockets: ['fore', 'hind', 'ant', 'eyeA', 'under', 'lure', 'back', 'tail_tip', 'nose'],
+    clips: ['rest', 'fly'],
+  },
 };
 
 export const LIMITS = {
@@ -50,13 +58,14 @@ export function sanitizeGenome(g = {}) {
   const palette = {
     back: col(pal.back, '#4a4a78'), belly: col(pal.belly, '#e8d0c0'), pattern: col(pal.pattern, '#2a2048'),
     accent: col(pal.accent, '#8a6ac0'), coat: col(pal.coat, col(pal.back, '#4a4a78')), glow: col(pal.glow, '#ffc070'),
-    eye: col(pal.eye, null), eyeGlow: col(pal.eyeGlow, null),
+    eye: col(pal.eye, null), eyeGlow: col(pal.eyeGlow, null), glow2: col(pal.glow2, null),
   };
   const sockOk = (s) => P.sockets.some((x) => s === x || s.startsWith(x));
   const parts = (Array.isArray(g.parts) ? g.parts : [])
     .filter((p) => p && P.parts.includes(p.type) && typeof p.socket === 'string' && sockOk(p.socket))
     .slice(0, LIMITS.maxParts)
-    .map((p) => ({ type: p.type, socket: p.socket, scale: clamp(p.scale, LIMITS.partScale, 1), mirror: p.mirror !== false }));
+    .map((p) => ({ type: p.type, socket: p.socket, scale: clamp(p.scale, LIMITS.partScale, 1), mirror: p.mirror !== false,
+      ...(col(p.colour, null) ? { colour: col(p.colour, null) } : {}) }));  // optional own colour for the part's main slot
   const coats = (Array.isArray(g.coats) ? g.coats : []).filter((c) => c && P.coats.includes(c.type)).slice(0, 2)
     .map((c) => ({ type: c.type, density: clamp(c.density, LIMITS.coatDensity, .7), length: clamp(c.length, LIMITS.coatLength, 1), regionMin: clamp(c.regionMin, [-1, 1], -1) }));
   const layers = (Array.isArray(g.layers) ? g.layers : []).filter((l) => l && P.layers.includes(l.type)).slice(0, 3)

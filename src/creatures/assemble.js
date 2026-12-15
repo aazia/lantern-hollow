@@ -104,12 +104,33 @@ function layerMaterial(src, colour, { density = 1, length = 1, regionMin = -1 } 
   return painted(m, { top: .3, selfLit: .4, rim: .35, shade: '#2a2350' });
 }
 
+/** Wings: a mask painting (R value root->edge, G leading edge, B eyespot rings, A shape)
+ *  coloured from the palette: back at the root, belly at the edge, accent, pattern. */
+function wingMaterial(src, g) {
+  const P = g.palette;
+  const m = new THREE.MeshLambertMaterial({ map: src.map, alphaTest: .5, side: THREE.DoubleSide });
+  const u = { uRoot: { value: new THREE.Color(P.back) }, uEdge: { value: new THREE.Color(P.belly) }, uLead: { value: new THREE.Color(P.accent) }, uRing: { value: new THREE.Color(P.pattern) } };
+  m.onBeforeCompile = (s) => {
+    Object.assign(s.uniforms, u);
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uRoot, uEdge, uLead, uRing;')
+      .replace('#include <map_fragment>', `
+        vec4 wm = texture2D(map, vMapUv);
+        vec3 wc = mix(uRoot, uEdge, smoothstep(.45, 1., wm.r)) * (.6 + .4 * wm.r);
+        wc = mix(wc, uLead, wm.g * .9);
+        wc = mix(wc, uRing, wm.b * .92);
+        diffuseColor.rgb *= wc; diffuseColor.a *= wm.a;`);
+  };
+  m.customProgramCacheKey = () => 'creatureWing';
+  return painted(m, { top: .3, selfLit: .45, rim: .5, shade: '#2a2350' });
+}
+
 function slotOf(name) { const m = /^slot:([a-z]+)/.exec(name || ''); return m ? m[1] : null; }
 
-function partMaterial(src, g) {
-  const slot = slotOf(src.name) || 'back', P = g.palette;
-  const col = { back: P.back, belly: P.belly, accent: P.accent, coat: P.coat, pattern: P.pattern, bone: '#ece4d8', dark: '#1a1418', eye: P.eye || '#ffffff', white: '#ffffff', glow: P.glow, eyeglow: P.eyeGlow || P.glow }[slot] || P.back;
-  if (slot === 'glow' || slot === 'eyeglow' || slot === 'white') {
+function partMaterial(src, g, own) {
+  const slot = slotOf(src.name) || 'back', P = own && !/glow|white|eye|wing/.test(slotOf(src.name) || '') ? { ...g.palette, back: own, belly: own, accent: own, coat: own, pattern: own } : g.palette;
+  if (slot === 'wing') return wingMaterial(src, g);
+  const col = { back: P.back, belly: P.belly, accent: P.accent, coat: P.coat, pattern: P.pattern, bone: '#ece4d8', dark: '#1a1418', eye: P.eye || '#ffffff', white: '#ffffff', glow: P.glow, glow2: P.glow2 || P.glow, eyeglow: P.eyeGlow || P.glow }[slot] || P.back;
+  if (slot === 'glow' || slot === 'glow2' || slot === 'eyeglow' || slot === 'white') {
     const k = slot === 'white' ? 1.4 : 1 + 1.6 * g.glow.strength;
     return new THREE.MeshBasicMaterial({ color: new THREE.Color(col).multiplyScalar(k), vertexColors: true, toneMapped: false });
   }
@@ -180,16 +201,21 @@ export async function buildCreature(genomeIn, loader, opts = {}) {
   });
   // 4. parts at sockets
   const glowMeshes = [];
+  const expand = (sock) => (info.sockets[sock] ? [sock] : Object.keys(info.sockets).filter((s) => s.startsWith(sock) && /^(?:[LR]|\d[LR])$/.test(s.slice(sock.length))));
   for (const p of g.parts) {
-    const names = info.sockets[p.socket] ? [p.socket] : Object.keys(info.sockets).filter((s) => s.startsWith(p.socket) && /(?:[LR]|\d[LR])$/.test(s.slice(p.socket.length)));
-    for (const sname of names) {
+    // a part's pieces: 'part:<type>' at the genome's socket, 'part:<type>@<socket>' pinned to another
+    // socket (a lure's bulb, a hindwing), each with an optional ':glow' twin
+    const re = new RegExp('^part' + san(p.type) + '(?:@([A-Za-z0-9_]+?))?(glow)?$');
+    const pieces = Object.keys(kit.byName).map((k) => [k, re.exec(k)]).filter(([, m]) => m);
+    for (const [key, m] of pieces) for (const sname of expand(m[1] || p.socket)) {
       const s = info.sockets[sname]; const bone = bones[s.bone]; if (!bone) continue;
-      const pos = b2t(s.pos); for (const [m, w] of Object.entries(weights)) { const d = s.morph?.[m]; if (d && w) pos.addScaledVector(b2t(d), w); }
+      const pos = b2t(s.pos); for (const [mm, w] of Object.entries(weights)) { const d = s.morph?.[mm]; if (d && w) pos.addScaledVector(b2t(d), w); }
       const M = socketMatrix(pos, b2t(s.normal), b2t(s.fwd));
-      for (const suffix of ['', 'glow']) {
-        const src = kit.byName['part' + san(p.type) + suffix]; if (!src) continue;
+      {
+        const suffix = m[2] || '';
+        const src = kit.byName[key];
         const inst = src.clone(true);
-        inst.traverse((o) => { if (o.isMesh) { o.material = partMaterial(o.material, g); o.frustumCulled = false; if (suffix) glowMeshes.push(o); } });
+        inst.traverse((o) => { if (o.isMesh) { o.material = partMaterial(o.material, g, p.colour); o.frustumCulled = false; if (suffix) glowMeshes.push(o); } });
         const holder = new THREE.Object3D();
         holder.matrixAutoUpdate = true;
         bone.updateMatrixWorld(true);
