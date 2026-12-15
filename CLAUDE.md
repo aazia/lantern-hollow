@@ -142,7 +142,7 @@ grass, drifting particles, flickering lamps).
 
 ## 9. Must keep working (check after every change)
 - Walking, turning, jumping, crouching, diving into and surfacing from the reef world.
-- River dolphins (to be redesigned as alien river creatures, see decisions log), goblins with lanterns and houses, fairy market / dance / communing.
+- River dolphins (to be redesigned as alien river creatures, see decisions log), goblins with lanterns (they live in caves; no houses for now, §16.11), fairy market / dance / communing.
 - Sound toggle (M). Intro card. Quality setting.
 - Solo play when nobody else is online, and when AI is unavailable.
 - No console errors. Frame rate within budget.

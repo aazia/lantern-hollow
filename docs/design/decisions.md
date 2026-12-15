@@ -185,3 +185,7 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
 - 2026-12-15: fireflies (glowmotes): ambient warm light that drifts, gathers, and forms
   shapes and synchronised blinking by the day's weather and mood; adds a daily server
   weather + mood (§16.4) [DEFAULT, Azia to confirm the shapes and moods].
+- 2026-12-15: no buildings for now: players and NPCs live in tents; goblins live in caves
+  (replacing the goblin houses); tent-to-house growth (§16.11) on hold.
+- 2026-12-15: first Sketchfab props downloaded (9 CC-BY packs: lamp post, candle, basic
+  props, crates, wizard props, two rock sets, logs, fence), credited in CREDITS.md.

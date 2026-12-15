@@ -260,6 +260,11 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   §5.3). NPCs listen, care, and respond in character without lecturing.
 
 ### 16.11 Camps and houses
+- **For now everyone lives in tents: players and NPCs alike** (Azia: "tents are perfect
+  for users and npcs"). No buildings yet. The tent-to-house growth below is **on hold**
+  until Azia brings it back.
+- **Goblins live in caves**, not houses: hollows in the rock and under roots along the
+  bank, lit by their lanterns (original designs, made by us).
 - **Tent first, house over months.** You start with a tent and a few cosy upgrades
   (bedroll, lantern, storage chest, cooking fire, a mat, small decorations). Over months
   of real time, with materials, labour and skills (living-npcs.md §14.5c), the tent can grow
