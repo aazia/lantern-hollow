@@ -113,8 +113,9 @@ export async function handleAdmin(req: Request, url: URL, who: Identity, c: Admi
       }
       const issueUrl = body.data.issueUrl;
       sql.run(
-        "UPDATE change_requests SET status = 'filed', issue_url = ?, filed_at = ? WHERE id = ?",
+        "UPDATE change_requests SET status = 'filed', issue_url = ?, issue_number = ?, filed_at = ? WHERE id = ?",
         issueUrl,
+        Number(/\/issues\/(\d+)$/.exec(issueUrl)?.[1]),
         clock.now(),
         id,
       );
