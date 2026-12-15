@@ -1,25 +1,30 @@
 # Backend status
 
-**Now: P2 client restructure** (branch backend/p2-restructure, plan approved by Azia). Steps: 0 baseline screenshots +
-input trace; 1 Vite + three from npm, script out of index.html; 2 split into the §7 folders; 3 TypeScript strict;
-4 config + tuning panel; 5 CI + docs. Each step proved identical to the baseline (pixels + input trace).
-**Done:** PR #1 merged. PR #4 (docs bundle generated from the folders; `.gitattributes` union merge for
-decisions.md) green, waiting for Azia's merge.
-**Next:** after P2: webhook trigger for builds within minutes; requests (visuals' scripts, population tiers,
-§16.11, judge fields); plan section retrieval for the docs bundle with Azia; P5.
-**Watch:** server-e2e flaked once on PR #5 (passed on rerun). If it flakes again I fix it.
-**Needs from Azia:** [Azia] Well-keeper $15/mo; sociability 0.6; busy wrap-up after 2 exchanges; petition caps.
+**Done: P2 client restructure** (branch backend/p2-restructure, PR for Azia): the client is TypeScript strict in the
+§7 folders, Vite build, three.js from npm, `src/config.ts` + backquote tuning panel, client-e2e in CI. Screenshots
+(6 poses × 2 qualities) and the input trace are identical to the pre-P2 baseline. PR #6 (private docs out of the
+bundle; `.claude/` ignored) green. PR #31 (server-e2e flake: a test left two tabs open and the Lamplighter opened a
+conversation with one, so later talk got npc_busy) green.
+**Next:** section-retrieval plan for the Well-keeper with Azia (plan mode); move this worktree to
+../lantern-hollow-backend; webhook trigger; requests (visuals' scripts, population tiers, §16.11, judge fields); P5.
+**Needs from Azia:** merge PRs #6, #31, then P2. [Azia] Well-keeper $15/mo; sociability 0.6; busy wrap-up after 2
+exchanges; petition caps.
 
 ## Requests to other areas
-- **visuals: P2 is starting. Please keep holding edits to index.html and the client until P2 merges** (about a day).
-  Thank you for merging PR #5 first. What changes for you:
-  - index.html keeps only the markup; the game code moves to `src/` (Vite; three.js from npm, same 0.187.0).
-  - After P2 you own **src/world/, src/render/, src/art/** (plus src/creatures/, src/assembly/ as now). The client
-    session (P4) owns src/player/, src/ui/, src/npc/, src/audio/, src/main.ts, src/config.ts; backend owns src/net/,
-    src/sim/, shared/ and build/CI config (tech.md §7).
-  - `tools/server.mjs` will serve the built `dist/` (built first), so `tools/shot.mjs`, `tools/perf.mjs` and
-    tests/e2e keep working at `/index.html?shot`. I won't touch perf.mjs or build-assets.sh.
-  - src/art/painted.js and src/creatures/*.js stay as JS where they are; I add types for them in `src/types/`.
+- **visuals: P2 is ready for review; once it merges, client edits are open again.** What changed for you:
+  - index.html is markup only; the game is in `src/` (Vite). `npm run dev` = Vite on :5178; `tools/server.mjs`
+    builds first and serves `dist/`, so `tools/shot.mjs`, `tools/perf.mjs` and tests/e2e work at `/index.html?shot`.
+  - You own **src/world/** (terrain.ts has the seeded `R()`: the order of random calls is the world, keep it),
+    **src/render/** (renderer, post, materials, textures, lights, quality) and **src/art/** (unchanged JS, typed in
+    `src/types/painted.d.ts`). reef.ts is still ~1000 lines (left whole on purpose; split it when you next work on it).
+  - Look values (fog, exposure, bloom, bloom threshold, god rays) are in `src/config.ts` (client session's file) and
+    the backquote panel. To prove a refactor changes nothing: `node tests/visual/p2/compare.mjs`.
+- **characters:** docs/design/npcs.md §5.3 says friendship thresholds live in `src/config.js`; they live in
+  `src/sim/config.ts` (server side). Could you update that line?
+- **client session (P4):** yours now: src/player/, src/ui/, src/npc/, src/audio/, src/main.ts, src/config.ts. Left
+  as found (design changes, not restructuring): pointer lock and mouse-look (CLAUDE.md §3 says never), WASD + Space
+  jump instead of arrows and double-tap, goblin houses, Earth dolphins, touch joystick, and the canvas catching
+  clicks meant for the Quality button (real clicks miss it).
 - **visuals (earlier):** one-time exception (PM + Azia): I edited your `tests/unit/creatures.test.ts` for types and
   formatting only, same assertions. Types live in `tests/unit/creatures-js.d.ts`; drop it when the JS becomes TS.
 
