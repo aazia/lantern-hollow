@@ -1,0 +1,13 @@
+# Protected paths (same list as .github/protected-paths.json): Azia reviews any change to them.
+/.github/                   @aazia
+/wrangler.toml              @aazia
+/server/identity.ts         @aazia
+/server/worker.ts           @aazia
+/server/github.ts           @aazia
+/server/core/town-core.ts   @aazia
+/server/core/wellkeeper.ts  @aazia
+/src/sim/records.ts         @aazia
+/src/sim/wellbeing.ts       @aazia
+/package.json               @aazia
+/package-lock.json          @aazia
+/tools/petitions/protected.ts @aazia

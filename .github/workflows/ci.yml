@@ -6,6 +6,19 @@ on:
 permissions:
   contents: read
 jobs:
+  # Build runs (npc-bug/*, azia-change/*) must not touch protected paths (.github/protected-paths.json).
+  build-run-guard:
+    if: github.event_name == 'pull_request' && (startsWith(github.head_ref, 'npc-bug/') || startsWith(github.head_ref, 'azia-change/'))
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 26, cache: npm }
+      - run: npm ci
+      # The checker and list come from the base branch, so a PR can't weaken them for itself.
+      - run: git checkout "origin/${{ github.base_ref }}" -- .github/protected-paths.json tools/petitions/protected.ts
+      - run: git diff --name-only "origin/${{ github.base_ref }}...HEAD" | npx tsx tools/petitions/protected.ts "${{ github.head_ref }}"
   checks:
     runs-on: ubuntu-latest
     steps:

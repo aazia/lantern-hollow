@@ -210,3 +210,4 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   walk up before speaking; nosy ones hide and eavesdrop on juicy talk (§12).
 - 2026-12-15: friendship scored on relevance, insight, curiosity, specificity and
   continuity, with code computing the delta and calibration tests (§5.3).
+- 2026-12-15 [backend]: build-run branches (npc-bug/*, azia-change/*) are kept off protected paths by a CI job (build-run-guard) using one list, .github/protected-paths.json, plus CODEOWNERS for Azia; GitHub Free cannot protect branches on a private repo (PATCH-RUN.md).
