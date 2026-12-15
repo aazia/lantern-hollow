@@ -115,6 +115,24 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
     taken; when it is reached, hunting them stops until next season. Eggs (gillfinch) are
     take-some-leave-some.
   - The first creature set is on the contact sheet in `docs/contact-sheets/creatures/`.
+- **Fireflies (glowmotes)** fill the hollow at dusk and night, warm amber pools of
+  moving light (they are a big part of the "warm light" in the look, §4):
+  - Most of the time they just drift, rise from the grass at dusk and gather around
+    lanterns, water and people standing still, lighting the place warmly.
+  - **They make shapes and blink together** depending on the **weather and the day's
+    mood**: slow synchronised waves on calm clear nights, spirals and rising columns on
+    festive nights (market, dances, a new settler), a ring or a slow fading pulse over a
+    memorial tree after a death, scattered nervous flickers before rain, few and low in
+    wind or rain. Rare nights bring a big formation (a luna moth, a mushroom, the moon)
+    that a player might be lucky to see. [DEFAULT, Azia to confirm: shapes, triggers]
+  - **Day mood** [DEFAULT, Azia to confirm]: each day the server picks the hollow's
+    weather (clear, mist, drizzle, rain, wind) and a mood (calm, festive, eerie,
+    mournful, restless), seeded per day and nudged by what happened in town (a death,
+    a festival, a big council vote). Fireflies, music and NPC small talk read it.
+  - Not food, not hunted. Catching one in your hands briefly is allowed; it flies off.
+  - Performance: one instanced draw, motion and shapes computed on the graphics card,
+    glow from bloom and cheap light splats on the ground, no real lights. Count scales
+    with the quality setting.
 - **The knife:** early on, an NPC gives you a knife (§16.7). With it you can hunt and
   butcher creatures, and harvest some plants. Hunting is a skill (in code, §14.5e).
 - **You cannot kill NPCs.** Attacks on NPCs do nothing (the NPC reacts, offended, and it

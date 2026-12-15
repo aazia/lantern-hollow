@@ -178,3 +178,10 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   walk up before speaking; nosy ones hide and eavesdrop on juicy talk (§12).
 - 2026-12-15: friendship scored on relevance, insight, curiosity, specificity and
   continuity, with code computing the delta and calibration tests (§5.3).
+- 2026-12-15: creature art stays on the free deeper Blender pipeline (pilots approved);
+  animation by hand-timed clips plus light in-game motion, no paid tool for now.
+- 2026-12-15: Sketchfab props allowed per §18.2; Azia's token lives in ~/code/.env as
+  SKETCHFAB_TOKEN (never in the repo).
+- 2026-12-15: fireflies (glowmotes): ambient warm light that drifts, gathers, and forms
+  shapes and synchronised blinking by the day's weather and mood; adds a daily server
+  weather + mood (§16.4) [DEFAULT, Azia to confirm the shapes and moods].
