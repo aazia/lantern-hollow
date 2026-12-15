@@ -324,7 +324,9 @@ sometimes be about their real lives.
   response and the conversation goes on; the care path is for signs of risk.
 - The game never makes a player's real distress into content: NPCs never repeat it,
   joke about it, gossip about it, or remember it as part of the plot.
-- Existential and dark themes in the world (Schopenhauer, the awakening, death and
-  rebirth) stay philosophical, never encouraging self-harm.
+- Dark themes in the world are welcome and are not softened: the awakening, existential
+  crisis, despair, love, hate, grief, death and rebirth (Azia, 2026-12-15). The limits are
+  the ones above: never encourage self-harm, and never turn a real player's distress into
+  content. This section protects real people, not the fiction.
 - Test this path in `tests/wellbeing/` with a set of messages and expected behaviour.
 

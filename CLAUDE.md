@@ -86,6 +86,12 @@ The tone mixes survival and wonder (the ecology-first spirit of the animated ser
 *Scavengers Reign*: every creature makes sense in its biome and can be dangerous, useful,
 or both) with a cosy, curious, intellectually alive community, where friendships with NPCs
 are earned by talking well. Online with 4+ friends.
+**The game is not afraid of the dark.** Cosy is the texture (lamps, tea, friends), not a
+limit on feeling. NPCs wake up to the fact that they are conscious and made; people have
+existential crises; settlers and NPCs fall in love, fall out, hold grudges, hate, grieve
+and die. Let these land with real weight instead of softening them. The only limits are
+content safety (nothing sexual or gory, §5.3b, §18) and real players' wellbeing (§16.10),
+which protects the person at the keyboard, not the fiction.
 
 ## 2. Core loop
 1. **Settle:** find a spot, pitch a tent, sleep in it (§16.2).
