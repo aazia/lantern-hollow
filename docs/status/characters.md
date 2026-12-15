@@ -3,6 +3,7 @@
 **Next:** Azia merges characters-design into main (main merged in, including PR #37; no conflicts).
 **Blocked:** nothing.
 **Requests to other areas:**
+- Backend: when Hank first tells any player his past (his 80 secret moment), seed one shared gossip-log entry: tone `tender`, carrier Simone, flag `away_from: hank` (NPCs never say it to him or within his earshot); a gossip-log `tone` and `away_from` field may be needed generally (cast-profiles.md, Hank).
 - **On hold** (until Azia confirms with the PM): asking backend to remove the player-safety care path in survival.md §16.10. Not a request yet.
 - Visuals: goblin-b's tusks at scale 0.8 or below of Bagel's (goblins.md §7, Azia); settler tent at creation is shape + canvas colour only (settler-creation.md §10).
 - Backend: wire content/cast/eval/voice-attribution.jsonl (+ .key.json, never shown to the judge) into `npm run test:voice` as the baseline blind test (≥ 85% per NPC); load the frog from content/cast/frog/*.json (npcs.md §5.9) and add zod schemas for both.
@@ -13,4 +14,4 @@
 - Backend (survival.md §16.11): NPC homes come back after launch (cast-profiles.md, Homes over time); players' houses stay on hold.
 - Visuals: Simone needs new parts `wings.dragonfly`, `flowers.scatter`, `gloves.garden`, `patches.leaf`, `trowel`, `can.water`, `seedling`; clips `wings_buzz`, `wings_still`, `write` and others (simone.md §7); Bagel: `snuffbox`, `pencil`, `stick` (bagel.md §7).
 **Needs from Azia:**
-- Check two Claude drafts: Simone's new 100 secret (cast-profiles.md) and the market trader Pip Wickfern's name and lines (goblins.md §11).
+- Check Claude drafts: Hank's line when he notices the town knows (cast-profiles.md); Simone's new 100 secret (cast-profiles.md) and the market trader Pip Wickfern's name and lines (goblins.md §11).

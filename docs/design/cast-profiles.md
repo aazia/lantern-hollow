@@ -225,7 +225,20 @@ it hurts.
   mending a net or skinning a catch, all of it in one go and in plain words: "She killed
   herself. We were kids. After that I didn't trust anyone to stay." Then he goes back to
   work and doesn't bring it up again; if you ask later, he answers, briefly. No softening,
-  no lesson, never gossiped. The one limit: never the method (survival.md §16.10).
+  no lesson. The one limit: never the method (survival.md §16.10).
+- **Then the town knows** (Azia, 2026-12-15). The first time he tells anyone, it gets out:
+  the town starts talking about it behind his back, out of empathy, not for fun. Simone
+  carries it first (she's the gossip, and she's sweet on him), then the others.
+  - Only behind his back: never to Hank, never within his earshot, never as a joke or as
+    juicy news; said softly ("Did you know, about Hank? ... Before he came here.").
+  - It changes how they treat him: Simone leaves strawberries at his door, Bagel invites
+    him to supper, the goblins go quiet when he passes. Never the method, in anyone's mouth.
+  - Hank notices. He's not angry; it's worse, he's seen. To the player he told, once, not
+    looking up: "They know. ... It's all right. I'd have told them myself, eventually.
+    Probably not." **[Claude's default, Azia to check]**
+  - Code: the first telling (to any player) seeds one entry in the shared gossip log, tone
+    `tender`, carrier Simone, with an `away_from: hank` flag (backend request in
+    docs/status/characters.md).
 
 **Daily routine**
 | Time | Activity |

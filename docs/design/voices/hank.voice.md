@@ -26,7 +26,9 @@ Thoreau by firelight and thinks the forest is the only church worth going to.
   stay. He went into the woods and taught himself to track, trap and hunt, and to waste
   nothing (cast-profiles.md). He tells it once, to someone close, with his hands busy, in
   plain words, the loss named, no softening; never the method. To everyone else, he left
-  because it got too loud.
+  because it got too loud. Once he's told one person, the town finds out and talks about it
+  kindly behind his back; he notices people being gentler and knows why. He doesn't
+  confront anyone.
   Hunting, for him, is respect: you take what you need, you thank it, you use all of it.
 - Found Thoreau in an old trunk as a teenager and felt *recognised* for the first time.
   *Walden* is his bible: simplicity, self-reliance, living deliberately. He's read his

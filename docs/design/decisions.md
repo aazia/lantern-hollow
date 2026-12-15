@@ -379,3 +379,4 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   Backstories marked "[Azia: keep, soften or replace]" default to keep.
 - 2026-12-15 [characters]: The request to backend to remove the player-safety care path (survival.md §16.10) is on hold until Azia confirms it with the PM; PR #37 already set the tone (dark themes welcome, real players protected).
 - 2026-12-15 [characters]: Hank's past keeps the suburbs and the high-school sweetheart (Azia, overriding the PM's suggestion to change place and age). Still no name, town, school or date in the repo; the telling is invented.
+- 2026-12-15 [characters]: Once Hank tells anyone about his sweetheart, the town gossips about it behind his back out of empathy (Azia): Simone first, softly, never to him or in his earshot, never the method; they treat him more gently and he notices. Hank's reaction line is Claude's default, Azia to check.
