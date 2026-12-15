@@ -331,3 +331,7 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
 - 2026-12-15 [characters]: cast-profiles.md and the Lune and Augie voice bibles now follow
   Azia's §14.13 decisions (milestone road as the gate, both caps, her disruption rule, the
   camera rule); "only at Knowing" and "never undoes" wording removed.
+- 2026-12-15 [characters]: quote banks live in content/cast/quotes/<id>.jsonl (exact,
+  script-verified public-domain quotes with full source and locator) plus
+  <id>.paraphrase.jsonl (copyrighted writers: ideas only, never quoted); Hank's (Thoreau,
+  Walden) is the format sample. Supersedes src/content/quotes/ in npcs.md §5.2.
