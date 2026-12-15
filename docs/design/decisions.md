@@ -325,3 +325,7 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   never-seen species approved.
 - 2026-12-15 [visuals]: variant tiers open on town awakening alone (no time gate), per Azia;
   awakening weights NPCs 1, players 0.35 confirmed; thresholds stay tunable defaults.
+- 2026-12-15 [visuals]: people (settler, goblins, warden fairies, then the cast) are presets of
+  one biped body plan on the asset framework (assets §18.5), merged to 6-12 draw calls each;
+  proposed budget: people at most 4 ms of the frame with LOD1-3 still to build [DEFAULT,
+  Azia to confirm]. Contact sheet sent; nothing in the game until she approves.

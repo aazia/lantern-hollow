@@ -1,21 +1,16 @@
-# Visuals status (branch `visuals`, pushed to origin)
+# Visuals status (branch `visuals-biped`, pushed; `visuals` merged as PR #5)
 
-**READY TO MERGE.** origin/main (PR #1) is merged in. decisions.md kept both sides, with visuals appended at the end. typecheck, lint, format:check and test:unit (134) pass. `assets --check` is ok. Visual regression: all 12 presets match.
+**Done:** main merged into visuals-biped. CI is green (typecheck, lint, format, 138 unit tests) and the 12 creatures match. The biped kit is built: 25.6k tris, face bones, 8 expressions, clothes, hair and keepsake sockets. People merge into 6–12 draw calls each. The settler and 3 goblin + 3 warden presets are on the contact sheet "People of the hollow" (`docs/contact-sheets/biped/`, published).
 
-**Done:** one asset framework (assets §18.5); ecosystem variant tiers that open on town awakening alone; tests typed for the new CI. `tests/unit/creatures-js.d.ts` is kept until P2, and now declares the real variant/ecosystem API.
+**Blocked:** waiting for Azia's answers on the sheet (face, proportions, goblins, wardens, hands/hair, people budget, creature-eye fix). Next after her OK: Bagel, then Simone (P5a), and a second sheet. Then the P4 cursor set.
 
-**Parked, not in this merge:** the biped body plan (approved plan), on branch `visuals-biped` (7e0e99c, pushed). It has the kit (37.7k tris), people fields, the settler, and 3 goblin and 3 warden presets. Next: the contact sheet for Azia, then rebase onto main. The P4 cursor set comes after that.
+**Performance (measured, MacBook Air M2):** 28 people take about 4.8 ms on High (3.4 ms with LOD1), 3.2 ms at Low settings. On Intel Low the estimate is 10–16 ms, so LOD2, impostors and a cap are needed. LOD1–3 are not built yet.
 
-**On hold:** client rendering (Part C) until Azia says P2 has merged.
+**On hold:** index.html and client rendering (Part C) until Azia says P2 has merged.
 
-**Requests to backend:**
-- `package.json` scripts: `"assets": "node tools/assets/build.mjs"`, `"assets:check": "node tools/assets/build.mjs --check"` (CI).
-- `src/sim/population.ts`:
-  - read the variant caps from `content/rules/ecosystem.json` (`variantTiers.tiers[n].perWeek / chancePerDay / hybrid`);
-  - `proposeVariant(state, rng, now, { tier })` → `{ parent, seed, tier, mate? }`;
-  - `addVariant(..., { tier })` logs the tier;
-  - the tier comes from `tierFor(townAwakening(npcAwareness, playerAwareness))`, with no days;
-  - tier 0 keeps today's draws;
-  - store `tier` and `mate` with `{ parent, seed }`.
+**Requests to other areas:**
+- backend: `package.json` scripts `assets` / `assets:check`; tier wiring in `src/sim/population.ts` with `tierFor(townAwakening(...))`, and store `tier` / `mate` with each variant.
+- backend: `server-e2e` (multiplayer talk test) failed once on PR #5 and passed on rerun, so it looks flaky.
+- characters: biped socket names: `ear` (earL/R), `jaw`, `eye`, `brow`, `head_top`, `scalp`, `neck`, `back`, `wing`, `hand`, `hip`, `pocket`, `arm_tuck`, `ground`. Keepsakes go on `lapel`, `belt`, `neck_pin`, `keepsake_wrist`. The sheets' `ear_l` becomes `earL`.
 
-**Needs from Azia ([Azia] items, not decided):** variant tier awakening thresholds (20/40/60/80/95, tunable), sizes and weekly rates.
+**Needs from Azia ([Azia] items, not decided):** the sheet's 7 questions; the people budget (4 ms); variant tier thresholds and rates.
