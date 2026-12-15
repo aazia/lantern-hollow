@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Sample sheet: creatures</title><link rel="icon" href="data:,">
+<style>html,body{margin:0;background:#06101a;overflow:hidden}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
+</head><body>
+<script type="module">
+// One creature, framed: ?c=<name>&yaw=<deg>&pitch=<deg>&water (under-water light)&tint=<hex> (per-school colour)
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { painted } from '../../src/art/painted.js';
+const q = new URLSearchParams(location.search), name = q.get('c') || 'mossback', WATER = q.has('water');
+const yaw = +(q.get('yaw') ?? 35) * Math.PI / 180, pitch = +(q.get('pitch') ?? 14) * Math.PI / 180;
+const W = innerWidth, H = innerHeight;
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(W, H); renderer.setPixelRatio(2); renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.1;
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+const bg = WATER ? '#06344c' : '#0b1c26'; scene.background = new THREE.Color(bg);
+scene.add(new THREE.HemisphereLight(WATER ? '#8fe0ff' : '#a9b8f0', WATER ? '#2a1a40' : '#1a1430', 1.4));
+const key = new THREE.DirectionalLight(WATER ? '#c8f0ff' : '#c8dcff', 1.5); key.position.set(-3, 6, 4); scene.add(key);
+const warm = new THREE.PointLight('#ff9a6a', 4, 6, 1.5); warm.position.set(1.6, .8, 1.2); scene.add(warm);
+const g = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(q.get('src') || '../../assets/src/models/creatures.glb');
+const root = new THREE.Group(); scene.add(root);
+g.scene.traverse(o => { if (!o.isMesh || (o.name !== name && o.name !== name + '_glow')) return;
+  const m = o.clone(); m.material = o.name.endsWith('_glow') ? new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }) :
+    painted(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), { top: .35, selfLit: .4, rim: .45, rimColor: WATER ? '#7fe8ff' : '#a8c8ff', shade: '#2a2350' });
+  if (o.name.endsWith('_glow')) m.material.color.setScalar(1.6); else if (q.get('tint')) m.material.color.set('#' + q.get('tint'));
+  o.updateWorldMatrix(true, false); m.applyMatrix4(o.matrixWorld); root.add(m) });
+// ground disc for walkers
+const box = new THREE.Box3().setFromObject(root), c = box.getCenter(new THREE.Vector3()), sz = box.getSize(new THREE.Vector3());
+if (!WATER) { const gd = new THREE.Mesh(new THREE.CircleGeometry(Math.max(sz.x, sz.z) * .75, 48).rotateX(-Math.PI / 2), painted(new THREE.MeshLambertMaterial({ color: '#1c3a30' }), { selfLit: .2 })); gd.position.y = box.min.y - .002; scene.add(gd) }
+const R = Math.max(sz.x, sz.y, sz.z) * .95;
+const camera = new THREE.PerspectiveCamera(30, W / H, .01, 100);
+camera.position.set(c.x + Math.sin(yaw) * Math.cos(pitch) * R * 2.1, c.y + Math.sin(pitch) * R * 2.1, c.z + Math.cos(yaw) * Math.cos(pitch) * R * 2.1); camera.lookAt(c);
+const composer = new EffectComposer(renderer); composer.addPass(new RenderPass(scene, camera));
+composer.addPass(new UnrealBloomPass(new THREE.Vector2(W, H), .5, .4, .85)); composer.addPass(new OutputPass()); composer.render();
+window.__ready = 1;
+</script></body></html>

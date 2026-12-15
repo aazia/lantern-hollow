@@ -6,6 +6,8 @@ cd "$(dirname "$0")/.."
 blender -b -P tools/blender/mushroom.py -- assets/src/textures assets/src/models | grep EXPORTED
 blender -b -P tools/blender/groundcover.py -- assets/src/models | grep EXPORTED
 blender -b -P tools/blender/reef.py -- assets/src/models | grep EXPORTED
+# creature designs (contact sheet stage: not used by the game yet)
+blender -b -P tools/blender/creatures.py -- assets/src/models | grep EXPORTED
 # kits are already low-poly: compress, don't simplify or merge (the game looks meshes up by name)
 for k in groundcover reef; do
   npx gltf-transform optimize assets/src/models/$k.glb assets/models/$k.glb --compress meshopt --simplify false --join false --palette false --instance false | tail -1
