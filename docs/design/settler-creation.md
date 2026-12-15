@@ -67,7 +67,7 @@ drifters, all newcomers.
 | Posture | `stoop` | 0 … 0.3 | 0 |
 
 `head` is not a choice: it stays at the settler default so every player keeps the chibi head.
-`age` is not a choice: every settler arrives as a young adult. [DEFAULT, Azia to confirm]
+`age` is not a choice: every settler arrives as a young adult (decided by Azia 2026-12-15).
 Height range 0.92–1.08 (decided by Azia 2026-12-15).
 
 ## 5. Face
@@ -136,16 +136,18 @@ Cloth colours: the same swatch-plus-clamped-picker rule as §6.
 
 ## 10. Your tent
 The tent is a world prop (owned by visuals), but its look is chosen here, and it's the first
-thing other players see of you. [DEFAULT, Azia to confirm the options]
+thing other players see of you. **At settler creation you choose only the shape and the
+canvas colour** (decided by Azia 2026-12-15); everything else comes later, through skills
+and decorations (survival.md §16.2, "your camp grows later").
 
 | Choice | Options |
 |---|---|
 | Shape | ridge tent, round dome, lean-to with an awning |
 | Canvas | swatches: undyed, moss, rust, plum, teal, ochre |
-| Trim and patches | none, a patch or two, stitched border |
-| Pennant | colour swatch, or none |
-| Lantern | glow colour from the warm range (§6) |
-| Doorstep | a mat, a stone, a few flowers |
+
+**Later, not at creation** (ideas for the decorations list): trim and patches (a patch or
+two, a stitched border), a pennant, the lantern's glow colour (warm range, §6), a doorstep
+(a mat, a stone, a few flowers).
 
 **Not chosen:** the **tent frog** (npcs.md §5.9) appears when the tent first goes up, in a
 colour variant seeded from the tent (`character-sheets/tent-frog.md`), and you name it then.
@@ -216,5 +218,6 @@ gets a new frog.
 ## 16. Decisions (Azia, 2026-12-15) and what's still open
 - Decided: cosmetic only; six kin (adding ogre-kin and bat-kin); height 0.92–1.08; swatches
   plus a clamped picker; players wear gifts as keepsakes; a new life may look the same as the
-  old one.
-- **[Azia]** The tent options (§10); `age` fixed at young adult (§4).
+  old one; the tent is only shape and canvas colour at creation (§10); `age` is fixed at
+  young adult (§4).
+- Nothing open.
