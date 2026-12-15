@@ -9,8 +9,15 @@
 // Species are data: any id can be added at runtime (new species from §14.13 manifestations,
 // ecosystem variants), with no code change. All cap rules live in RULES below.
 //
+// Variant tiers (§14.13): how bold and how frequent variants are comes from content/rules/ecosystem.json, per
+// tier. The caller picks the tier with tierFor(townAwakening(npcAwareness, playerAwareness)).tier
+// (src/creatures/ecosystem.js): the town's awakening alone, never the passing of time. Tier 0 is the default.
+//
 // Written with erasable TypeScript only (types, no enums or namespaces), so Node runs it
 // directly today and the strict tsconfig on the server branch accepts it unchanged.
+
+import { z } from 'zod';
+import ecosystem from '../../content/rules/ecosystem.json' with { type: 'json' };
 
 export interface Rng {
   next(): number; // [0, 1)
@@ -38,7 +45,11 @@ export interface SpeciesDef {
   foodSource?: boolean;
   /** Protected outside its hunting season; in season the town shares a cap (§16.4). */
   season?: { startDay: number; endDay: number; townCap: number };
+  /** Ecosystem variants only: where it came from, its look seed, its tier, and a second parent (hybrids). */
   parent?: string;
+  seed?: number;
+  tier?: number;
+  mate?: string;
 }
 
 export interface SpeciesState {
@@ -61,6 +72,8 @@ export interface LogEntry {
   kind: 'added' | 'variant' | 'extinct' | 'recovered' | 'taken' | 'refused';
   id: string;
   note?: string;
+  /** Variant entries: the tier it was made at. */
+  tier?: number;
 }
 
 export interface PopulationState {
@@ -101,10 +114,10 @@ export const RULES = {
   /** Recovery floor for food sources: migrants trickle back in to this many. */
   foodFloor: 4,
   migrantsPerDay: 0.5,
-  /** Ecosystem variants (§16.4): at most this many per real week, town-wide. */
-  variantsPerWeek: 2,
-  /** Chance per day that the ecosystem proposes a variant (before the weekly cap). */
-  variantChancePerDay: 0.08,
+  /** Hard ceilings under the variant tiers' data (equal to CEILINGS in src/creatures/ecosystem.js; a test checks). */
+  maxVariantsPerWeek: 10,
+  maxVariantChancePerDay: 0.5,
+  maxHybrid: 1,
   /** Share of the parent population that becomes the variant. */
   variantShare: 0.15,
   /** Keep the log bounded. */
@@ -112,6 +125,42 @@ export const RULES = {
 } as const;
 
 const clamp = (x: number, a: number, b: number): number => Math.min(b, Math.max(a, x));
+
+/** What the sim reads from each variant tier; the rest of the tier is the variant maker's. */
+const TierRow = z.object({
+  tier: z.number().int().nonnegative(),
+  perWeek: z.number().int().nonnegative(),
+  chancePerDay: z.number().min(0).max(1),
+  hybrid: z.number().min(0).max(1),
+});
+export type VariantTier = z.infer<typeof TierRow>;
+
+/** Parse the variant tiers out of the ecosystem rules (throws if the shape is wrong or tiers are out of order). */
+export function parseVariantTiers(rules: unknown): VariantTier[] {
+  const tiers = z.object({ variantTiers: z.object({ tiers: z.array(TierRow).min(1) }) }).parse(rules)
+    .variantTiers.tiers;
+  tiers.forEach((t, i) => {
+    if (t.tier !== i) throw new Error(`variant tier ${i} is numbered ${t.tier}`);
+  });
+  return tiers.map((t) => ({
+    tier: t.tier,
+    perWeek: Math.min(t.perWeek, RULES.maxVariantsPerWeek),
+    chancePerDay: Math.min(t.chancePerDay, RULES.maxVariantChancePerDay),
+    hybrid: Math.min(t.hybrid, RULES.maxHybrid),
+  }));
+}
+
+const VARIANT_TIERS = parseVariantTiers(ecosystem);
+
+/** A tier's caps by number, clamped to the tiers that exist (like tier() in src/creatures/ecosystem.js). */
+export function variantTier(n = 0): VariantTier {
+  const t = VARIANT_TIERS[clamp(Math.floor(Number.isFinite(n) ? n : 0), 0, VARIANT_TIERS.length - 1)];
+  if (!t) throw new Error('no variant tiers'); // unreachable: parseVariantTiers needs at least one
+  return t;
+}
+
+const variantsThisWeek = (s: PopulationState, now: number): number =>
+  s.variantTimes.filter((t) => now - t < 7 * RULES.dayMs).length;
 const clone = (s: PopulationState): PopulationState => JSON.parse(JSON.stringify(s)) as PopulationState;
 
 function pushLog(s: PopulationState, e: LogEntry): void {
@@ -139,6 +188,8 @@ export function sanitize(def: SpeciesDef): SpeciesDef {
     ...def,
     id: String(def.id).slice(0, 64),
     diet: def.diet.slice(0, 12).map(String),
+    ...(def.tier !== undefined && { tier: variantTier(def.tier).tier }),
+    ...(def.mate !== undefined && { mate: String(def.mate).slice(0, 64) }),
     population: {
       cap,
       start: clamp(Math.round(def.population.start), 0, cap),
@@ -174,6 +225,7 @@ export function addSpecies(
     kind: d.parent ? 'variant' : 'added',
     id: d.id,
     note: d.parent ? `from ${d.parent}` : undefined,
+    ...(d.parent && d.tier !== undefined && { tier: d.tier }),
   });
   return s;
 }
@@ -321,17 +373,26 @@ export function take(
   return { state: s, taken: allowed };
 }
 
-/** The ecosystem's own small variants (§16.4). Call once per sim day: it may propose a
- * parent and a seed; the caller builds the look with src/creatures/variant (same seed) and
- * then calls addVariant. Respects the weekly cap. */
+export interface VariantProposal {
+  parent: string;
+  seed: number;
+  tier: number;
+  /** A second parent, for hybrids (only tiers with hybrid > 0). */
+  mate?: string;
+}
+
+/** The ecosystem's own variants (§16.4). Call once per sim day with the town's current tier: it may propose a
+ * parent and a seed; the caller builds the look with src/creatures/variant (same seed) and then calls
+ * addVariant. Respects the tier's weekly cap and daily chance. Tier 0 draws exactly what it did before tiers. */
 export function proposeVariant(
   state: PopulationState,
   rng: Rng,
   now: number = state.now,
-): { parent: string; seed: number } | null {
-  const recent = state.variantTimes.filter((t) => now - t < 7 * RULES.dayMs).length;
-  if (recent >= RULES.variantsPerWeek) return null;
-  if (rng.next() >= RULES.variantChancePerDay) return null;
+  opts: { tier?: number } = {},
+): VariantProposal | null {
+  const t = variantTier(opts.tier);
+  if (variantsThisWeek(state, now) >= t.perWeek) return null;
+  if (rng.next() >= t.chancePerDay) return null;
   const parents = Object.keys(state.species)
     .sort()
     .filter((id) => {
@@ -339,7 +400,13 @@ export function proposeVariant(
       return sp !== undefined && sp.count >= Math.max(10, sp.def.population.minViable * 2);
     });
   if (!parents.length) return null;
-  return { parent: rng.pick(parents), seed: rng.int(2 ** 31) };
+  const out: VariantProposal = { parent: rng.pick(parents), seed: rng.int(2 ** 31), tier: t.tier };
+  // Extra draws only where hybrids are allowed, so lower tiers keep their exact random sequence.
+  if (t.hybrid > 0 && rng.next() < t.hybrid) {
+    const others = parents.filter((id) => id !== out.parent);
+    if (others.length) out.mate = rng.pick(others);
+  }
+  return out;
 }
 
 /** Split a share of the parent off as a new variant species (cap rules inside). */
@@ -348,11 +415,12 @@ export function addVariant(
   parentId: string,
   variantId: string,
   now: number = state.now,
+  opts: { tier?: number; seed?: number; mate?: string } = {},
 ): PopulationState {
   const parent = state.species[parentId];
   if (!parent) return state;
-  const recent = state.variantTimes.filter((t) => now - t < 7 * RULES.dayMs).length;
-  if (recent >= RULES.variantsPerWeek) {
+  const t = variantTier(opts.tier);
+  if (variantsThisWeek(state, now) >= t.perWeek) {
     const s = clone(state);
     pushLog(s, { at: now, kind: 'refused', id: variantId, note: 'weekly variant cap' });
     return s;
@@ -362,8 +430,14 @@ export function addVariant(
     ...parent.def,
     id: variantId,
     parent: parentId,
+    tier: t.tier,
     population: { ...parent.def.population, start: share },
   };
+  delete def.seed;
+  delete def.mate;
+  if (opts.seed !== undefined) def.seed = opts.seed;
+  // A mate that isn't a species (any more) is dropped, not an error.
+  if (opts.mate !== undefined && opts.mate !== parentId && state.species[opts.mate]) def.mate = opts.mate;
   const s = addSpecies(state, def, now, share);
   const added = s.species[variantId];
   const parentNow = s.species[parentId];
