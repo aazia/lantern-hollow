@@ -1,0 +1,94 @@
+// Every WebSocket message, both directions, as zod schemas (§19.1). Types derive from these.
+import { z } from 'zod';
+import { MAX_NAME_CHARS, MAX_SAY_CHARS } from './protocol.ts';
+
+const finite = z.number().finite();
+const pos = { x: finite, y: finite, z: finite, rotY: finite };
+
+/** Fields on every client message (§20.3). `msgId` is unique per client message; `seqAck` is the last server seq seen. */
+const clientEnvelope = {
+  v: z.number().int(),
+  msgId: z.string().min(8).max(64),
+  seqAck: z.number().int().nonnegative(),
+};
+
+export const ClientMessage = z.discriminatedUnion('type', [
+  z.object({
+    type: z.literal('hello'),
+    ...clientEnvelope,
+    name: z.string().trim().min(1).max(MAX_NAME_CHARS),
+  }),
+  z.object({ type: z.literal('move'), ...clientEnvelope, ...pos }),
+  z.object({
+    type: z.literal('talk'),
+    ...clientEnvelope,
+    npcId: z.string().max(32),
+    text: z.string().trim().min(1).max(MAX_SAY_CHARS),
+  }),
+  z.object({ type: z.literal('ping'), ...clientEnvelope }),
+]);
+export type ClientMessage = z.infer<typeof ClientMessage>;
+export type ClientMessageType = ClientMessage['type'];
+
+export const EntityState = z.object({ id: z.string(), name: z.string(), ...pos });
+export type EntityState = z.infer<typeof EntityState>;
+
+/** Reliable server messages carry `seq` (> 0) and are replayed on resume; movement snapshots use seq 0. */
+const serverEnvelope = { v: z.number().int(), seq: z.number().int().nonnegative() };
+
+export const ServerMessage = z.discriminatedUnion('type', [
+  z.object({
+    type: z.literal('welcome'),
+    ...serverEnvelope,
+    playerId: z.string(),
+    serverTime: z.number(),
+    tick: z.number().int(),
+    players: z.array(EntityState),
+    npcs: z.array(EntityState),
+    resumed: z.boolean(),
+  }),
+  z.object({
+    type: z.literal('snap'),
+    ...serverEnvelope,
+    tick: z.number().int(),
+    players: z.array(EntityState),
+    npcs: z.array(EntityState),
+  }),
+  z.object({ type: z.literal('joined'), ...serverEnvelope, player: EntityState }),
+  z.object({ type: z.literal('left'), ...serverEnvelope, playerId: z.string() }),
+  z.object({
+    type: z.literal('npcSay'),
+    ...serverEnvelope,
+    npcId: z.string(),
+    toPlayerId: z.string(),
+    replyTo: z.string(),
+    text: z.string(),
+    /** true when a pre-written line stood in for the AI (outage, budget, bad output). */
+    fallback: z.boolean(),
+    /** true for the wellbeing path (§16.10): the client shows the crisis-resources panel. */
+    care: z.boolean(),
+  }),
+  z.object({
+    type: z.literal('npcThinking'),
+    ...serverEnvelope,
+    npcId: z.string(),
+    replyTo: z.string(),
+    text: z.string(),
+  }),
+  z.object({
+    type: z.literal('error'),
+    ...serverEnvelope,
+    code: z.enum(['bad_message', 'rate_limited', 'too_far', 'npc_busy', 'unknown_npc', 'not_joined']),
+    replyTo: z.string().optional(),
+  }),
+  z.object({ type: z.literal('refresh'), ...serverEnvelope, reason: z.string() }),
+  z.object({ type: z.literal('pong'), ...serverEnvelope, serverTime: z.number() }),
+]);
+export type ServerMessage = z.infer<typeof ServerMessage>;
+
+/** A server message before the envelope is stamped on. */
+export type ServerPayload = ServerMessage extends infer M
+  ? M extends ServerMessage
+    ? Omit<M, 'v' | 'seq'>
+    : never
+  : never;

@@ -10,3 +10,5 @@ playwright-report/
 .venv/
 .claude/worktrees/
 __pycache__/
+dev/dist/
+reports/

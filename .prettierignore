@@ -1,0 +1,13 @@
+# Until P2 converts the client, Prettier only formats the new TypeScript island.
+*
+!*/
+!shared/**
+!src/sim/**
+!src/net/**
+!server/**
+!dev/**
+!tools/sim/**
+!tests/unit/**
+!tests/server/**
+src/art/**
+tests/fixtures/**

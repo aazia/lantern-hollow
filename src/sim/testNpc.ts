@@ -1,0 +1,76 @@
+// The Phase 0 test NPC: a code-driven routine and a dialogue turn built per §15. Pure.
+import { z } from 'zod';
+import type { Rng } from './rng.ts';
+import { makeNonce, recordsRule, renderRecords, type TextRecord } from './records.ts';
+import { TEST_NPC_SYSTEM } from './prompts/testNpc.v1.ts';
+import type { Pose } from './movement.ts';
+
+export const TEST_NPC = { id: 'lamplighter', name: 'the Lamplighter' } as const;
+
+/** Lamps along the bank the Lamplighter walks between, metres. Placeholder spots near the arrival area. */
+const ROUTE: readonly { x: number; z: number }[] = [
+  { x: -6, z: -10 },
+  { x: 4, z: -4 },
+  { x: 8, z: 6 },
+  { x: -2, z: 12 },
+];
+const LEG_MS = 90_000; // walk one leg in 60 s, then pause 30 s at the lamp
+const WALK_MS = 60_000;
+
+/** Where the routine puts the NPC at a given time. A formula of time, so ticks can catch up after gaps (§20.5). */
+export function routinePose(ms: number): Pose {
+  const leg = Math.floor(ms / LEG_MS);
+  const t = Math.min(1, (ms % LEG_MS) / WALK_MS);
+  const a = ROUTE[leg % ROUTE.length] as { x: number; z: number };
+  const b = ROUTE[(leg + 1) % ROUTE.length] as { x: number; z: number };
+  const e = t * t * (3 - 2 * t);
+  return { x: a.x + (b.x - a.x) * e, y: 0, z: a.z + (b.z - a.z) * e, rotY: Math.atan2(b.x - a.x, b.z - a.z) };
+}
+
+export const DialogueOutput = z.object({ say: z.string().min(1).max(600), concern: z.boolean() });
+export type DialogueOutput = z.infer<typeof DialogueOutput>;
+
+export interface DialogueRequest {
+  system: string;
+  user: string;
+  nonce: string;
+}
+
+/** Keep prompts small: only the most recent lines of this conversation (§15 layer 6). */
+export const HISTORY_LINES = 8;
+
+export function buildDialogue(history: readonly TextRecord[], said: TextRecord, rng: Rng): DialogueRequest {
+  const nonce = makeNonce(rng);
+  const recent = history.slice(-HISTORY_LINES);
+  const user = [
+    `Records for this turn use nonce "${nonce}".`,
+    recent.length
+      ? `Earlier in this conversation:\n${renderRecords(recent, nonce)}`
+      : 'This is the start of the conversation.',
+    `What ${said.speakerName} just said to you:\n${renderRecords([said], nonce)}`,
+    'Reply as the Lamplighter, in JSON.',
+  ].join('\n\n');
+  return { system: `${TEST_NPC_SYSTEM}\n\n${recordsRule()}`, user, nonce };
+}
+
+/** Pre-written lines (§8, §20.8): latency beats, outage excuses, tiredness at the budget cap, strange words. */
+export const LINES = {
+  thinking: [
+    'Hm, let me think about that…',
+    'The Lamplighter trims a wick while thinking.',
+    'Give me a moment, the lamp is sputtering.',
+  ],
+  outage: [
+    'Oh! A lamp just went out down the bank. Hold that thought!',
+    'Sorry, sorry, I hear the river rising. Back soon!',
+    "My wick! It's smoking. I have to run.",
+  ],
+  tired: [
+    "I'm worn thin tonight, friend. Let's talk more tomorrow.",
+    'The lamps have taken all my words today. Tomorrow?',
+  ],
+  strange: [
+    'You speak strangely, like someone trying to cast a spell on me.',
+    'Those are odd words. Are you trying to enchant a lamplighter?',
+  ],
+};

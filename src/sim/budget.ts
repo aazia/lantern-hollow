@@ -1,0 +1,76 @@
+// Budget maths (§13.4, §20.7). Pure: the server passes in what the ledger says was spent; this decides.
+import { SIM_CONFIG, PRIORITY } from './config.ts';
+
+export interface Spend {
+  /** Spent this calendar month (New York), USD. */
+  month: number;
+  /** Spent today (New York day), USD. */
+  today: number;
+  /** 1-based day of the month today. */
+  dayOfMonth: number;
+  /** This player's spend over the last 60 minutes, if the call is for a player. */
+  playerLastHour?: number;
+  /** This NPC's spend today, if the call is for an NPC. */
+  npcToday?: number;
+}
+
+export type BudgetDecision =
+  | { ok: true; degraded: boolean }
+  | { ok: false; reason: 'month' | 'town_day' | 'player_hour' | 'npc_day' | 'degraded' };
+
+type Budget = typeof SIM_CONFIG.budget;
+
+/** Today's town allowance with carry-forward: what the month's daily allowances add up to so far, minus spend. */
+export function townAllowanceLeft(s: Spend, b: Budget = SIM_CONFIG.budget): number {
+  const spentBeforeToday = s.month - s.today;
+  const earned = b.townDailyUsd * s.dayOfMonth;
+  return Math.min(earned - spentBeforeToday, b.monthUsd - spentBeforeToday) - s.today;
+}
+
+export function checkBudget(
+  s: Spend,
+  estimateUsd: number,
+  priority: number,
+  b: Budget = SIM_CONFIG.budget,
+): BudgetDecision {
+  if (s.month + estimateUsd > b.monthUsd) return { ok: false, reason: 'month' };
+  if (s.playerLastHour !== undefined && s.playerLastHour + estimateUsd > b.playerHourlyUsd)
+    return { ok: false, reason: 'player_hour' };
+  if (s.npcToday !== undefined && s.npcToday + estimateUsd > b.npcDailyUsd)
+    return { ok: false, reason: 'npc_day' };
+  const left = townAllowanceLeft(s, b);
+  if (left - estimateUsd < 0) return { ok: false, reason: 'town_day' };
+  const degraded = left / b.townDailyUsd < b.degradeBelow;
+  // Near the cap, live dialogue is protected; everything else waits (§20.8).
+  if (degraded && priority < PRIORITY.live) return { ok: false, reason: 'degraded' };
+  return { ok: true, degraded };
+}
+
+/** Which alert thresholds (fractions of the monthly budget) were crossed by going from `before` to `after`. */
+export function crossedAlerts(beforeUsd: number, afterUsd: number, b: Budget = SIM_CONFIG.budget): number[] {
+  return b.alertFractions.filter((f) => beforeUsd < f * b.monthUsd && afterUsd >= f * b.monthUsd);
+}
+
+export interface Usage {
+  input_tokens: number;
+  output_tokens: number;
+  cache_read_input_tokens?: number | null;
+  cache_creation_input_tokens?: number | null;
+}
+
+export function costUsd(model: string, u: Usage): number {
+  const p = SIM_CONFIG.pricing[model];
+  if (!p) throw new Error(`No pricing for model ${model}: add it to SIM_CONFIG.pricing`);
+  return (
+    (u.input_tokens * p.input +
+      u.output_tokens * p.output +
+      (u.cache_read_input_tokens ?? 0) * p.cacheRead +
+      (u.cache_creation_input_tokens ?? 0) * p.cacheWrite) /
+    1_000_000
+  );
+}
+
+/** Rough pre-call estimate: ~4 characters per token, plus the full output allowance. */
+export function estimateUsd(model: string, inputChars: number, maxOutputTokens: number): number {
+  return costUsd(model, { input_tokens: Math.ceil(inputChars / 4), output_tokens: maxOutputTokens });
+}
