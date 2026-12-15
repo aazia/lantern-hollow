@@ -138,31 +138,63 @@ def bone_of(co):
     return 'body'
 
 
+def ease(x):
+    x = min(1, max(0, x))
+    return x * x * (3 - 2 * x)
+
+
+def snap(t, t0, d=.04):  # birds move in quick snaps between still holds
+    return ease((t - t0) / d)
+
+
 def idle(pb, t):
-    a = 2 * math.pi * t
-    pb['body'].scale = (1 + .02 * math.sin(2 * a), 1, 1 + .02 * math.sin(2 * a))
-    pb['head'].rotation_euler = (.1 * math.sin(a), 0, .35 * math.sin(a) * (abs(math.sin(a)) > .5))  # quick head turns
-    pb['tail'].rotation_euler = (.25 * max(0, math.sin(a * 3)) ** 4, 0, 0)  # tail flicks
+    # beats: look left, look right, peck the ground, look up, settle. Fast moves, long holds.
+    turn = .7 * (snap(t, .05) - 2 * snap(t, .25) + snap(t, .45))
+    tilt = .35 * (snap(t, .1) - snap(t, .3))  # head cock, curious
+    peck = snap(t, .55, .05) - snap(t, .62, .05) + snap(t, .66, .04) - snap(t, .72, .05)
+    up = snap(t, .8) - snap(t, .95)
+    pb['body'].rotation_euler = (.55 * peck, 0, 0)
+    pb['neck'].rotation_euler = (.5 * peck - .25 * up, 0, 0)
+    pb['head'].rotation_euler = (.3 * peck - .35 * up, tilt, turn)
+    br = math.sin(2 * math.pi * t * 3)
+    pb['body'].scale = (1 + .03 * br, 1 + .02 * br, 1 + .03 * br)
+    # tail flicks up with overshoot right after each move, then settles
+    fl = 0
+    for t0 in (.05, .25, .55, .8):
+        u = (t - t0) / .12
+        if 0 < u < 1:
+            fl += math.sin(math.pi * u) * (1 - u) * 2.2
+    pb['tail'].rotation_euler = (-.5 * fl, 0, 0)
+    for s, sg in (('L', 1), ('R', -1)):
+        pb['wing' + s].rotation_euler = (0, sg * .25 * fl, 0)  # wings twitch with the tail
 
 
 def hop(pb, t):
-    a = 2 * math.pi * t
-    up = max(0, math.sin(a))
-    pb['body'].location = (0, 0, 0)
-    pb['body'].rotation_euler = (-.1 * up, 0, 0)
-    pb['tail'].rotation_euler = (.3 * up, 0, 0)
-    for s in 'LR':
-        pb['leg' + s].rotation_euler = (.5 * up, 0, 0)
-        pb['wing' + s].rotation_euler = (0, (.3 if s == 'L' else -.3) * up, 0)
+    # anticipation (crouch), launch (stretch), hang, land (squash), recover
+    c = ease(t / .25) - ease((t - .25) / .08)
+    air = math.sin(math.pi * min(1, max(0, (t - .3) / .4)))
+    land = ease((t - .68) / .06) - ease((t - .76) / .2)
+    pb['body'].location = (0, .06 * c + .05 * land, -.25 * air)
+    pb['body'].scale = (1 + .12 * c + .15 * land, 1, 1 - .15 * c + .2 * air - .2 * land)
+    pb['body'].rotation_euler = (-.3 * air + .2 * c, 0, 0)
+    pb['tail'].rotation_euler = (.6 * air - .3 * land, 0, 0)
+    for s, sg in (('L', 1), ('R', -1)):
+        pb['leg' + s].rotation_euler = (1.0 * air, 0, 0)
+        pb['wing' + s].rotation_euler = (0, sg * 1.3 * air, 0)
 
 
 def flap(pb, t):
-    a = 2 * math.pi * t * 2
+    a = 2 * math.pi * t * 3
     for s, sg in (('L', 1), ('R', -1)):
-        pb['wing' + s].rotation_euler = (0, sg * (.9 + .8 * math.sin(a)), 0)
-    pb['tail'].rotation_euler = (.15 * math.sin(a), 0, 0)
+        # fast powerful downstroke, slower recovery, wingtips lag (overlap)
+        d = math.sin(a) + .3 * math.sin(2 * a)
+        pb['wing' + s].rotation_euler = (.3 * math.cos(a), sg * (1.1 + 1.1 * d), 0)
+    pb['body'].location = (0, 0, .03 * math.sin(a + 1.2))  # body lifts on each downstroke
+    pb['body'].rotation_euler = (-.25, 0, 0)
+    pb['tail'].rotation_euler = (.2 * math.sin(a + 2), 0, 0)
+    pb['head'].rotation_euler = (.15 - .05 * math.sin(a + 1.5), 0, 0)  # head stays steady
     for s in 'LR':
-        pb['leg' + s].rotation_euler = (1.1, 0, 0)
+        pb['leg' + s].rotation_euler = (1.2, 0, 0)
 
 
 arm = ck.rig(NAME, bones, [], {'idle': idle, 'hop': hop, 'flap': flap}, rigid={model: bone_of, glow_ob: bone_of})

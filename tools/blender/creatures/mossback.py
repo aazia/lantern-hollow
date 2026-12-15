@@ -161,30 +161,60 @@ model = join(parts, NAME)
 # ---------- rig and motion ----------
 bones = [('body', (0, .32, .32), (0, -.3, .32), None), ('neck', (0, -.3, .32), (0, -.56, .34), 'body'),
          ('head', (0, -.56, .34), (0, -.9, .32), 'neck'), ('tail', (0, .32, .32), (0, .56, .25), 'body')]
+for sx, s in ((-1, 'L'), (1, 'R')):
+    p0, p1, p2 = V(.06 * sx, -.76, .5), V(.15 * sx, -.93, .44), V(.2 * sx, -1.05, .32)
+    bones += [(f'feel{s}1', p0, p1, 'head'), (f'feel{s}2', p1, p2, f'feel{s}1')]
 for k, sx, (hip, knee, foot) in LEGS:
     s = 'L' if sx < 0 else 'R'
     bones += [(f'thigh{k}{s}', hip, knee, 'body'), (f'shin{k}{s}', knee, foot, f'thigh{k}{s}')]
 
 
+def ease(x):  # smooth in/out: weight and settle instead of a constant sine
+    x = x % 1
+    return x * x * (3 - 2 * x)
+
+
+def wave(t, ph=0):  # eased back-and-forth, -1..1
+    x = (t + ph) % 1
+    return 1 - 2 * ease(x * 2) if x < .5 else -1 + 2 * ease(x * 2 - 1)
+
+
+def feelers(pb, t, amp, lag=.12):  # overlap: the tips follow the head late, like springs
+    for s, sg in (('L', 1), ('R', -1)):
+        pb[f'feel{s}1'].rotation_euler = (amp * wave(t, -lag), 0, sg * amp * .6 * wave(t, -lag + .25))
+        pb[f'feel{s}2'].rotation_euler = (amp * 1.6 * wave(t, -2 * lag), 0, sg * amp * wave(t, -2 * lag + .25))
+
+
 def idle(pb, t):
     a = 2 * math.pi * t
-    pb['body'].scale = (1 + .012 * math.sin(a), 1, 1 + .015 * math.sin(a))  # breathing
-    pb['neck'].rotation_euler = (.05 * math.sin(a), 0, .06 * math.sin(a + 1))
-    pb['head'].rotation_euler = (.06 * math.sin(a + .6), 0, .08 * math.sin(a))
-    pb['tail'].rotation_euler = (0, 0, .2 * math.sin(a))
+    br = wave(t)
+    pb['body'].scale = (1 + .025 * br, 1, 1 + .035 * br)  # slow, visible breathing
+    pb['body'].location = (0, -.01 * br, 0)
+    # looks around: turn, hold, turn back (holds make it feel like it is thinking)
+    look = ease(min(1, max(0, (t - .1) * 4))) - ease(min(1, max(0, (t - .6) * 4)))
+    pb['neck'].rotation_euler = (.08 * br, 0, .35 * look)
+    pb['head'].rotation_euler = (.12 * math.sin(a * 2) * look - .06 * br, 0, .2 * look)
+    pb['tail'].rotation_euler = (0, 0, .3 * wave(t, .3))
+    feelers(pb, t * 2, .25)
 
 
 def walk(pb, t):
-    a = 2 * math.pi * t
     for k in range(3):
-        for s, ph in (('L', 0), ('R', math.pi)):
-            p = a + ph + (math.pi if k == 1 else 0)  # tripod gait
-            pb[f'thigh{k}{s}'].rotation_euler = (.35 * math.sin(p), 0, 0)
-            pb[f'shin{k}{s}'].rotation_euler = (-.3 * max(0, math.cos(p)), 0, 0)
-    pb['body'].location = (0, .006 * math.sin(2 * a), 0)
-    pb['body'].rotation_euler = (0, .03 * math.sin(a), 0)
-    pb['head'].rotation_euler = (.05 * math.sin(2 * a), 0, .04 * math.sin(a))
-    pb['tail'].rotation_euler = (0, 0, .25 * math.sin(a))
+        for s, ph in (('L', 0), ('R', .5)):
+            q = (t + ph + (.5 if k == 1 else 0)) % 1  # tripod gait
+            if q < .5:  # stance: foot planted, leg sweeps back steadily
+                sw = .55 - 1.1 * (q / .5); lift = 0
+            else:  # swing: foot lifts high and reaches forward fast
+                u = (q - .5) / .5; sw = -.55 + 1.1 * ease(u); lift = math.sin(math.pi * u)
+            pb[f'thigh{k}{s}'].rotation_euler = (sw, 0, (.25 if s == 'L' else -.25) * lift)
+            pb[f'shin{k}{s}'].rotation_euler = (-.9 * lift, 0, 0)
+    b = wave(t * 2)  # two steps per loop: the body dips as weight lands
+    pb['body'].location = (0, .025 * b, 0)
+    pb['body'].rotation_euler = (0, .07 * wave(t, .1), .04 * wave(t, .35))  # waddle and roll
+    pb['neck'].rotation_euler = (.1 * wave(t * 2, -.1), 0, -.08 * wave(t, .25))  # counter-sway
+    pb['head'].rotation_euler = (.12 * wave(t * 2, -.2), 0, -.06 * wave(t, .35))  # follows late
+    pb['tail'].rotation_euler = (0, 0, .4 * wave(t, .45))
+    feelers(pb, t * 2, .35)
 
 
 arm = ck.rig(NAME, bones, [model, glow_ob], {'idle': idle, 'walk': walk})
