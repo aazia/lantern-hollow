@@ -363,7 +363,7 @@ export class Wellkeeper {
       return { ok, text, actions: [] };
     }
     if (a.kind === 'write_prompt') return this.writePrompt(a);
-    return this.approve(a);
+    return this.approve(actor, a);
   }
 
   /** Opus writes the Claude Code prompt from her planning; it comes back as a card for her to review. */
@@ -462,6 +462,7 @@ export class Wellkeeper {
 
   /** She approved the prompt: it goes to GitHub (now, or by itself once GitHub answers) to be built. */
   private async approve(
+    actor: string,
     a: Extract<WellkeeperAction, { kind: 'approve_prompt' }>,
   ): Promise<{ ok: boolean; text: string; actions: ActionCard[] }> {
     const { sql, clock } = this.d;
@@ -490,14 +491,15 @@ export class Wellkeeper {
     ].join('\n');
     sql.tx(() => {
       sql.run(
-        "UPDATE change_requests SET status = 'queued', body = ?, stage = 'approved' WHERE id = ?",
+        "UPDATE change_requests SET status = 'queued', body = ?, stage = 'approved', approved_by = ? WHERE id = ?",
         issueBody,
+        actor,
         a.changeId,
       );
       sql.run(
         'INSERT INTO audit_log (at, actor, action, detail) VALUES (?, ?, ?, ?)',
         clock.now(),
-        'azia',
+        actor,
         'prompt_approved',
         `${a.changeId} ${row.prompt_sha}`,
       );
@@ -510,10 +512,22 @@ export class Wellkeeper {
     const text =
       now?.status === 'filed'
         ? `Approved and filed: ${now.issue_url}. The build starts within minutes; I'll tell you when the pull request is up.`
-        : this.d.github
-          ? "Approved. GitHub didn't answer just now; it will be filed automatically in a few minutes."
-          : 'Approved. It will be filed automatically once the game has its GitHub token (server/README.md).';
+        : !this.githubIfLive()
+          ? this.d.llm.mode === 'live'
+            ? 'Approved. It will be filed automatically once the game has its GitHub token (server/README.md).'
+            : `Approved. Not filed: this game runs in ${this.d.llm.mode} mode, and only a live game files to GitHub.`
+          : "Approved. GitHub didn't answer just now; it will be filed automatically in a few minutes.";
     return { ok: true, text, actions: [] };
+  }
+
+  /** GitHub is used only by a live game with a token (server/github.ts githubFor); this checks again here. */
+  /** True when approved prompts really go to GitHub (shown on /admin/state). */
+  filesToGithub(): boolean {
+    return !!this.githubIfLive();
+  }
+
+  private githubIfLive(): Github | undefined {
+    return this.d.llm.mode === 'live' ? this.d.github : undefined;
   }
 
   private lastFileAttempt = 0;
@@ -529,8 +543,9 @@ export class Wellkeeper {
    * nothing needs a manual step. Each row is claimed ('filing') before the call, so two runs can't file it twice.
    */
   async fileQueued(actor = 'wellkeeper', fromAlarm = false): Promise<void> {
-    const { sql, clock, github } = this.d;
+    const github = this.githubIfLive();
     if (!github) return;
+    const { sql, clock } = this.d;
     const now = clock.now();
     if (fromAlarm && now - this.lastFileAttempt < FILE_RETRY_MS) return;
     this.lastFileAttempt = now;
@@ -539,14 +554,45 @@ export class Wellkeeper {
       "UPDATE change_requests SET status = 'queued' WHERE status = 'filing' AND filed_at < ?",
       now - FILE_RETRY_MS,
     );
-    const queued = sql.all<{ id: string; title: string; body: string; petition_ids: string }>(
-      "SELECT id, title, body, petition_ids FROM change_requests WHERE status = 'queued' ORDER BY created_at LIMIT 5",
+    // Only changes Azia approved with a click (approve() records who) are filed.
+    const queued = sql.all<{
+      id: string;
+      title: string;
+      body: string;
+      petition_ids: string;
+      prompt_sha: string | null;
+    }>(
+      "SELECT id, title, body, petition_ids, prompt_sha FROM change_requests WHERE status = 'queued' AND approved_by IS NOT NULL ORDER BY created_at LIMIT 5",
     );
     for (const c of queued) {
+      if (!c.prompt_sha) continue;
+      // The same prompt is never filed twice: it points at the issue it already has.
+      const known = sql.one<{ issue_url: string; issue_number: number }>(
+        'SELECT issue_url, issue_number FROM filed_prompts WHERE prompt_sha = ?',
+        c.prompt_sha,
+      );
+      if (known) {
+        sql.run(
+          "UPDATE change_requests SET status = 'filed', issue_url = ?, issue_number = ?, filed_at = ? WHERE id = ?",
+          known.issue_url,
+          known.issue_number,
+          now,
+          c.id,
+        );
+        this.d.log({ ev: 'change_already_filed', id: c.id });
+        continue;
+      }
       sql.run("UPDATE change_requests SET status = 'filing', filed_at = ? WHERE id = ?", now, c.id);
       try {
         const issue = await github.createIssue(c.title, c.body, ['azia-change', 'approved']);
         sql.tx(() => {
+          sql.run(
+            'INSERT OR IGNORE INTO filed_prompts (prompt_sha, issue_url, issue_number, at) VALUES (?, ?, ?, ?)',
+            c.prompt_sha,
+            issue.url,
+            issue.number,
+            clock.now(),
+          );
           sql.run(
             "UPDATE change_requests SET status = 'filed', issue_url = ?, issue_number = ?, filed_at = ? WHERE id = ?",
             issue.url,
@@ -571,8 +617,9 @@ export class Wellkeeper {
    * the pull request is up. Returns the updates to tell her.
    */
   async checkProgress(): Promise<string[]> {
-    const { sql, clock, github } = this.d;
+    const github = this.githubIfLive();
     if (!github) return [];
+    const { sql, clock } = this.d;
     const now = clock.now();
     if (now - this.lastProgressCheck < FILE_RETRY_MS) return [];
     this.lastProgressCheck = now;

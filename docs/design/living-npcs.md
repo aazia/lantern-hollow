@@ -583,7 +583,9 @@ the test page.
      leaves it as a draft; she talks it over and has it rewritten, and the new draft replaces the old one.
   4. **Approve sends it to be built.** The game files a GitHub issue (labels `azia-change` + `approved`) with the
      prompt between markers and its sha256. A fine-grained `GITHUB_ISSUES_TOKEN` (Issues only, this repo only, set
-     by Azia) is needed. Filing retries by itself every 5 minutes, and without a token the issue waits. The cloud
+     by Azia) is needed. Filing retries by itself every 5 minutes, and without a token the issue waits. **Only a live
+     game files** (`LLM_MODE=live` and a token), only changes Azia approved with her own click, and never the same
+     prompt twice (by sha256); mock, replay and record never call GitHub, and tests never see the token. The cloud
      run builds exactly that prompt: it checks the hash, builds the change, and opens a pull request. It starts
      within minutes once the Claude GitHub App is installed on the repo (a webhook on the `approved` label), and the
      nightly run is the catch-up. If the build has a question, it asks on the issue (`needs-azia`) instead of

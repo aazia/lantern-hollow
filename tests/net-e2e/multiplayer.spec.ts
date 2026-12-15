@@ -140,6 +140,9 @@ test('bad input is dropped, floods are limited, old clients are told to refresh'
 });
 
 test('the Well-keeper: only Azia sees it; plan, Opus writes the prompt, she approves', async ({ baseURL }) => {
+  // This test clicks Approve: it must never reach GitHub (decisions 2026-12-15). Stop before anything if it could.
+  const state = await (await fetch(`${baseURL}/admin/state?as=admin`)).json();
+  expect(state).toMatchObject({ ai: { mode: 'mock' }, filesToGithub: false });
   const azia = new Bot(baseURL!, 'admin');
   const kip = new Bot(baseURL!, 'Watcher');
   await azia.join();
@@ -160,7 +163,7 @@ test('the Well-keeper: only Azia sees it; plan, Opus writes the prompt, she appr
 
   azia.send({ type: 'adminConfirm', actionId: review?.id, accept: true });
   const done = await azia.wait((m) => m.type === 'adminDone' && m.actionId === review?.id);
-  expect(String(done.text)).toMatch(/Approved/);
+  expect(String(done.text)).toMatch(/Approved\. Not filed: this game runs in mock mode/);
 
   // Kip heard none of it, and can't talk to the keeper or click its cards.
   await kip.walkTo(keeper, 2);
