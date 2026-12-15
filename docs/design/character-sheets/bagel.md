@@ -7,8 +7,8 @@ Animal Crossing features), art direction CLAUDE.md §4.
 **Kind:** preset of the shared **biped** body plan (not a separate model).
 **Height:** **1.7** × player settler (the biggest cast NPC; warden fairies at 2.0 are taller
 but slender). **Width:** about 2× a settler at the shoulders.
-**Reads as, from across the river:** a huge, soft, dark coat-shape with a pale domed head and
-a warm candle at hip height. Slow, careful, heavy.
+**Reads as, from across the river:** a huge, soft, dark coat-shape under a small black velvet
+cap, and a warm candle at hip height. Slow, careful, heavy.
 
 ---
 
@@ -68,6 +68,7 @@ the rim light is a texture tint, not a light.
 | Boots | `#4a3428` | |
 | Brass (keys, buttons, snuff box) | `#c99a4a` | catches lantern light |
 | Candle glow | `#ffb35c` | his reading lantern (the only emissive on him) |
+| Velvet cap | `#2a2433` | soft black with a violet sheen `#4a3d5e` on the folds |
 | Book cover | `#7b2f2a` | oxblood leather, gilt `#d8b25e` on the spine |
 
 Genome palette keys (same names as the creature genome, plus clothing slots the biped will
@@ -87,8 +88,9 @@ need): `back #8c9a72`, `belly #a3ad86`, `pattern #5d6b55`, `accent #c98670`, `gl
 - **Trousers and boots:** plain, dark, boots scuffed and very large.
 - **Hair:** thin, ash-grey, brushed forward over the temples and flat on top of the bald dome.
   Hand-painted strands on a simple shell, not cards (it barely moves).
-- **No hat** by default (the dome is his silhouette). **Optional:** a soft black velvet
-  scholar's cap for cold nights and the elder stage.
+- **Always the velvet cap:** a soft black velvet scholar's cap, slightly too small for his
+  head, sitting on the back of the dome so the high forehead still shows. He never takes it
+  off (it comes off only in the `sleep` pose, on his book).
 - Materials: matte skin with painted subsurface warmth; matte cloth; only brass and the
   candle have any shine.
 
@@ -166,7 +168,7 @@ clothing layers, all shared clips.
 | `book.huge` | `hand_l` / `arm_l_tuck` | two carry positions |
 | `lantern.candle` | `hand_r` or `ground` | the only `glow` part |
 | `pencil` | `ear_r` / `hand_r` | shared with Bernardo |
-| `cap.velvet` (optional) | `head_top` | cold nights, elder stage |
+| `cap.velvet` | `head_top` | always worn |
 | `keepsake.*` (0–3) | `lapel`, `belt`, `neck_pin` | visible memories, set by code (§9); every biped needs a few keepsake sockets |
 | `stick` (elder) | `hand_l` | walking stick, elder stage |
 
@@ -196,6 +198,7 @@ file):
     { "type": "coat.long", "socket": "body_outer" },
     { "type": "waistcoat", "socket": "body_mid" },
     { "type": "neckcloth", "socket": "neck" },
+    { "type": "cap.velvet", "socket": "head_top" },
     { "type": "keys.ring", "socket": "hip_r" },
     { "type": "book.huge", "socket": "arm_l_tuck" },
     { "type": "lantern.candle", "socket": "hand_r" }
@@ -228,14 +231,14 @@ NPCs remember (living-npcs.md §14.2) and change (§14.3–14.4), and players sh
 *see* that, not only hear it. Every change below is a parameter or a part on a socket, set by
 code from game state; nothing is modelled per event.
 - **Keepsakes (visible memories).** A small number of `keepsake` sockets (Bagel: 3: coat
-  lapel, belt, hat band or neckcloth pin) show things that matter to him, chosen by code from
+  lapel, belt, neckcloth pin) show things that matter to him, chosen by code from
   his most important memories that have an item attached: a gift from a player he likes, a
   token from a town event, something from a friend who died. A keepsake stays while the
   memory is important to him and is taken off if the friendship sours (players notice).
   Likely for Bagel: a quill from the first player who argued him round; a brass Town Hall
   medal after the first council; a pressed flower from Simone that he'd never admit to
   keeping (in his book, visible when it falls open).
-- **Ageing** (founder, ~2 real years): the `age` morph (§1), plus the velvet cap and a
+- **Ageing** (founder, ~2 real years): the `age` morph (§1), plus a
   walking stick at the elder stage (a `stick` part, `hand_l`).
 - **Role changes:** a chain of office if he's ever chosen to chair the council or becomes
   mayor; a schoolmaster's chalk dust on his sleeves (a texture overlay) once the school
@@ -262,8 +265,7 @@ book's thump, snuff sniff, his "Hm." on idle at most every few minutes.
 are the only photoreal things, on purpose); never menacing (he's an old scholar, not a
 monster); no tusks bigger than his front teeth.
 
-## 11. Open questions [Azia]
-- Tusks: two small worn lower tusks, or none (more Hegel, less ogre)?
-- Hat: bare dome by default, with the velvet cap only on cold nights and for the elder stage?
-- Coat colour: plum-indigo keeps him in the cool night palette with brass accents. Or a warmer
-  brown, so he reads as "old professor" more than "night"?
+## 11. Decisions (Azia, 2026-12-15; closed)
+- Tusks: two small, worn lower tusks.
+- Hat: the black velvet cap, always.
+- Coat: plum-indigo with brass.

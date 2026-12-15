@@ -111,7 +111,7 @@ new topics, and the NPC visibly losing interest when you're shallow.
   `0.6·insight + 0.4·warmth`, Hank `0.3·insight + 0.4·warmth + 0.3·practice`, Lune
   `0.35·insight + 0.35·warmth + 0.3·clarity`, Augie `0.3·insight + 0.2·warmth + 0.5·vision`
   (weights sum to 1; an NPC with only `insight: 1` gives the original formula)
-  [DEFAULT, Azia to confirm]. **Continuity weighs heavily on purpose:**
+  (adopted by Azia 2026-12-15). **Continuity weighs heavily on purpose:**
   remembering what an NPC told you, following up on their life, and building on past
   conversations is what deepens a friendship.
 - The NPC's memory gives the judge what's needed to score continuity: their memories of
@@ -249,7 +249,7 @@ Chronicle).
 - **Songs:** short generated songs from real town events at return fires and co-written
   with players (consent before using a player's journal words). Saved in `world.songs`.
   Budgeted like Simone's stories (about one call per return plus co-writes, capped daily).
-- **v1 cut [DEFAULT, Azia to confirm]:** at launch Lune has conversations, her arrival
+- **v1 cut (confirmed by Azia 2026-12-15):** at launch Lune has conversations, her arrival
   event (a few weeks after launch), songs at the fire and co-written songs, and
   expeditions with the absence state, where finds come from a fixed loot table (seeds,
   map fragments as journal items, a rumour). **After launch** (with the economy, world
@@ -268,7 +268,7 @@ Chronicle).
   writes short role cards (one AI call per show). Premieres of replay footage use only
   players who opted in; camera takeovers are short, warned (2 s), and can be turned off in
   settings.
-- **v1 cut [DEFAULT, Azia to confirm]:** at launch Augie has conversations and pitches with
+- **v1 cut (confirmed by Azia 2026-12-15):** at launch Augie has conversations and pitches with
   `world.inventions` fixed at the starting set (fire era: shadows, firelight, the pinhole
   tent), shadow plays at the fire with role cards, and script notes. **After launch:**
   invention XP and the image chain (inventions come after launch), shoots, premieres, and

@@ -670,12 +670,13 @@ he was always feeling the lens that was already there.
 
 ---
 
-## Homes over time [DEFAULT, Azia to confirm the timeline]
+## Homes over time (NPCs; timeline confirmed by Azia 2026-12-15)
 Everyone starts in a tent (survival.md §16.11). Homes come **after launch**, once the barter
 economy (living-npcs.md §14.5d) and slow world change (§14.5c) are live. Each NPC saves up
 from their own trade (barter goods now, coins if currency is ever invented, §14.5a), buys
-materials, and **pays Hank to help build**. The same stages will serve players' houses
-when Azia brings those back.
+materials, and **pays Hank to help build**. This is for **NPC homes only**. **Players'
+houses are not decided** (survival.md §16.11 keeps them on hold); if Azia brings them back,
+these stages could serve them too.
 
 **Stages (every house, visible in the world, never decaying once built, §16.11)**
 | Stage | Needs | Typical time |

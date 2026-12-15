@@ -250,3 +250,15 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   awakening, mood and memorial-tree notes, all as parameters or parts.
 - 2026-12-15 [characters]: Azia asked: CLAUDE.md §0 lists the six AI NPCs for v1 (Bagel,
   Simone de Bouquet, Hank Walden, the Chronicler, Lune, Augie Obscura).
+- 2026-12-15 [characters]: Azia adopted the per-NPC value scores: `practice` (Hank),
+  `clarity` (Lune), `vision` (Augie), with the weights in npcs.md §5.3 (Bagel 0.6 insight +
+  0.4 warmth). Judge fields requested from backend.
+- 2026-12-15 [characters]: Azia confirmed the v1 cuts for Lune and Augie as written
+  (npcs.md §5.5d–e).
+- 2026-12-15 [characters]: Azia confirmed the homes-over-time timeline, for NPC homes only;
+  players' houses are not decided (cast-profiles.md, Homes over time).
+- 2026-12-15 [characters]: Bagel's look: two small worn lower tusks, always the black
+  velvet cap, plum-indigo coat with brass (character-sheets/bagel.md §11).
+- 2026-12-15 [characters]: my §14.13 draft is withdrawn from living-npcs.md; Azia's §14.13
+  ("The world begins to break") is authoritative. My earlier entry that says I added it is
+  superseded.
