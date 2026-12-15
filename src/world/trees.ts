@@ -4,7 +4,7 @@ import type * as THREE from 'three';
 import { colliders, colorize, glowPts, taperTube } from '../render/materials.ts';
 import { C, H, R, T, V, bankPt, fbm, lerp, pick, rand, rw, rx, sstep, vn } from './terrain.ts';
 
-let cBark, cBark2, cMossT, btc: THREE.Color, barkCol, woodGeos: never[], trees: never[], curves: never[], glowGeos: never[];
+let cBark: THREE.Color, cBark2: THREE.Color, cMossT: THREE.Color, btc: THREE.Color, barkCol, woodGeos: never[], trees: never[], curves: never[], glowGeos: never[];
 function tree(x, z, s) {
   const y = H(x, z) - 0.6,
     h = rand(48, 80),
@@ -146,7 +146,7 @@ function rock(x, z, s, sy) {
   );
   colliders.push([x, z, s * 0.95]);
 }
-export function initTrees1() {
+export function initTrees1(): void {
   // colossal trees, branches, vines
   cBark = C('#1d2433');
   cBark2 = C('#2d2b3c');

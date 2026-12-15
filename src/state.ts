@@ -19,7 +19,7 @@ export interface GameState {
   MODELS: Models | null;
   REEFM: ReefMound[];
   /** Quality: chosen from ?q=, then the saved choice, then a guess from the device. */
-  Q: string | null;
+  Q: 'high' | 'low';
   /** Pixel ratio for the chosen quality. */
   PR: number;
   /** Next free slot in the dynamic particle buffer this frame. */
@@ -48,7 +48,7 @@ export interface GameState {
 export const G: GameState = {
   MODELS: null,
   REEFM: [],
-  Q: null,
+  Q: 'high',
   PR: 1,
   dk: 0,
   yaw: 0,

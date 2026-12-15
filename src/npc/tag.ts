@@ -13,7 +13,7 @@ import { fairies } from './fairies.ts';
 import { goblins } from './goblins.ts';
 import { G } from '../state.ts';
 
-export function updTag(dt) {
+export function updTag(dt: number): void {
   camera.getWorldDirection(camF);
   const pp = camera.position;
   let best = null,

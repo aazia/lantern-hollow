@@ -46,7 +46,7 @@ function sstep(a: number, b: number, x: number): number {
 function C(h: THREE_.ColorRepresentation, m = 1): THREE_.Color {
   return new T.Color(h).convertSRGBToLinear().multiplyScalar(m);
 }
-function V(x: number, y: number, z: number): THREE_.Vector3 {
+function V(x?: number, y?: number, z?: number): THREE_.Vector3 {
   return new T.Vector3(x, y, z);
 }
 /** The accent palette at hue h (0..1, wraps): teal, violet, coral. */

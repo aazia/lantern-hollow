@@ -4,8 +4,8 @@ import type * as THREE from 'three';
 import { LI, scene, uT } from '../render/renderer.ts';
 import { C, T } from './terrain.ts';
 
-let sky: THREE.Mesh<THREE.SphereGeometry, THREE.ShaderMaterial, THREE.Object3DEventMap>, moon: THREE.DirectionalLight;
-export function initSky1() {
+let sky: THREE.Mesh<THREE.SphereGeometry, THREE.ShaderMaterial>, moon: THREE.DirectionalLight;
+export function initSky1(): void {
   // sky with aurora
   sky = new T.Mesh(
     new T.SphereGeometry(800, 32, 16),

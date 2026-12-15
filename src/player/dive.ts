@@ -58,7 +58,7 @@ export function surface() {
     setAct();
   }, 650);
 }
-export function swim(dt, t) {
+export function swim(dt: number, t: number): void {
   const fast = keys.ShiftLeft || keys.ShiftRight,
     sp = fast ? 5.5 : 2.4;
   let mz = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0) - jv.y,

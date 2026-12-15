@@ -8,7 +8,7 @@ import { shroomTops } from './mushrooms.ts';
 import { C, DANCE, H, R, SX, SZ, T, V, WY, bankPt, inClear, pal, pick, rand } from './terrain.ts';
 
 let lanternSpots: never[];
-export function initFlowers1() {
+export function initFlowers1(): void {
   // lavender spikes and pink coral blooms
   {
     const items = [];

@@ -4,7 +4,7 @@ import { actx, humG, noise, panOf, pluck, soundOn } from '../audio/audio.ts';
 import { camera } from '../render/renderer.ts';
 import { fireC, fireP, orb, orbC, stalls } from '../world/glade.ts';
 import { dpush } from '../world/particles.ts';
-import { COMM, DANCE, H, PLAZA, R, clamp, pal, pick, rand } from '../world/terrain.ts';
+import { COMM, DANCE, H, PLAZA, R, T, clamp, pal, pick, rand } from '../world/terrain.ts';
 import { brewC, chimneys } from '../world/village.ts';
 import { angWrap, handW } from './anim.ts';
 import { faes, gladePt, offers, wants } from './fae.ts';
@@ -23,7 +23,7 @@ function faeMove(f, tx, tz, dt, sp) {
   f.phase = (f.phase || 0) + dt * sp * 7;
   return false;
 }
-export function updFae(dt, t) {
+export function updFae(dt: number, t: number): void {
   const pp = camera.position;
   faes.forEach((f) => {
     const o = f.g.position;
@@ -222,8 +222,8 @@ export function updFae(dt, t) {
   }
   // chimney smoke and brew bubbles
   chimneys.forEach((c, ci) => {
-    if (c.isMesh) {
-      c.rotation.x = Math.sin(t * 1.3 + c.userData.ph) * 0.25;
+    if (c instanceof T.Mesh) {
+      c.rotation.x = Math.sin(t * 1.3 + (c.userData.ph as number)) * 0.25;
       return;
     }
     for (let i = 0; i < 5; i++) {

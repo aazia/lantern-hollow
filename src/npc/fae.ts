@@ -6,7 +6,7 @@ import { wingMatF } from '../render/textures.ts';
 import { stalls } from '../world/glade.ts';
 import { C, COMM, DANCE, H, R, T, pal, pick, rand, side } from '../world/terrain.ts';
 
-let faeNames: string[], offers: string[], wants: string[], faes: never[], gladePt;
+let faeNames: string[], offers: string[], wants: string[], faes: never[], gladePt: () => import("../world/terrain.ts").Pt;
 function fae(x, z, role, ext = {}) {
   const g = new T.Group();
   const skin = lam(pick(['#f2d2c0', '#c9a08a', '#8a6a5a', '#b8c8f0', '#c8b0f0', '#a8e0c8', '#f0c0d8']));
@@ -112,7 +112,7 @@ function fae(x, z, role, ext = {}) {
   faes.push(f);
   return f;
 }
-export function initFae1() {
+export function initFae1(): void {
   // fairy folk, your size
   faeNames = [
     'Aelin',

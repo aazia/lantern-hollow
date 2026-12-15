@@ -4,8 +4,10 @@ import type * as THREE from 'three';
 import { C, T, V } from '../world/terrain.ts';
 import { G } from '../state.ts';
 
-let renderer: THREE.WebGLRenderer, LI: number, canvas: HTMLCanvasElement, gl2: boolean, ro: { type: 1016 | 1009; format: 1023; minFilter: 1006; magFilter: 1006; }, rtMain: THREE.WebGLRenderTarget, rtRay: THREE.WebGLRenderTarget, rtRefl: THREE.WebGLRenderTarget, blurs: THREE.WebGLRenderTarget[][], MOONDIR, scene: THREE.Scene, FOG, camera: THREE.PerspectiveCamera, uT: { value: number; }, uS: { value: number; };
-export function initRenderer1() {
+/** A blur level's two render targets (horizontal pass into [1], vertical back into [0]). */
+type RtPair = [THREE.WebGLRenderTarget, THREE.WebGLRenderTarget];
+let renderer: THREE.WebGLRenderer, LI: number, canvas: HTMLCanvasElement, gl2: boolean, ro: { type: 1016 | 1009; format: 1023; minFilter: 1006; magFilter: 1006; }, rtMain: THREE.WebGLRenderTarget, rtRay: THREE.WebGLRenderTarget, rtRefl: THREE.WebGLRenderTarget, blurs: [RtPair, RtPair, RtPair], MOONDIR: THREE.Vector3, scene: THREE.Scene, FOG: THREE.Color, camera: THREE.PerspectiveCamera, uT: { value: number; }, uS: { value: number; };
+export function initRenderer1(): void {
   // renderer and targets
   renderer = new T.WebGLRenderer({
     antialias: false,
@@ -19,13 +21,16 @@ export function initRenderer1() {
   document.body.prepend(canvas);
   // Quality setting: high = full look; low = 1x resolution, no MSAA, cheaper reflections, no god rays, half the grass.
   // Chosen from ?q=, then the saved choice, then a guess from the device.
-  G.Q = new URLSearchParams(location.search).get('q');
+  let q = new URLSearchParams(location.search).get('q');
   try {
-    G.Q = G.Q || localStorage.getItem('lh_quality');
+    q = q || localStorage.getItem('lh_quality');
   } catch (e) {}
-  if (G.Q !== 'high' && G.Q !== 'low')
-    G.Q =
-      matchMedia('(pointer:coarse)').matches || (navigator.hardwareConcurrency || 8) <= 4 ? 'low' : 'high';
+  G.Q =
+    q === 'high' || q === 'low'
+      ? q
+      : matchMedia('(pointer:coarse)').matches || (navigator.hardwareConcurrency || 8) <= 4
+        ? 'low'
+        : 'high';
   G.PR = G.Q === 'high' ? Math.min(devicePixelRatio || 1, 1.5) : 1;
   gl2 = renderer.capabilities.isWebGL2;
   ro = {
@@ -38,7 +43,8 @@ export function initRenderer1() {
   rtMain.depthTexture = new T.DepthTexture(4, 4);
   rtRay = new T.WebGLRenderTarget(4, 4, ro);
   rtRefl = new T.WebGLRenderTarget(4, 4, ro);
-  blurs = [0, 1, 2].map(() => [new T.WebGLRenderTarget(4, 4, ro), new T.WebGLRenderTarget(4, 4, ro)]);
+  const pair = (): RtPair => [new T.WebGLRenderTarget(4, 4, ro), new T.WebGLRenderTarget(4, 4, ro)];
+  blurs = [pair(), pair(), pair()];
   MOONDIR = V(0.05, 0.35, -1).normalize();
   {
     const SC = T.ShaderChunk;

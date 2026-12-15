@@ -5,8 +5,8 @@ import { FOG, rtRefl, scene, uT } from '../render/renderer.ts';
 import { GL, GW } from './ground.ts';
 import { T, WY } from './terrain.ts';
 
-let texM: THREE.Matrix4, water: THREE.Mesh<THREE.PlaneGeometry, THREE.ShaderMaterial, THREE.Object3DEventMap>;
-export function initWater1() {
+let texM: THREE.Matrix4, water: THREE.Mesh<THREE.PlaneGeometry, THREE.ShaderMaterial>;
+export function initWater1(): void {
   // water with real reflections
   texM = new T.Matrix4();
   water = new T.Mesh(

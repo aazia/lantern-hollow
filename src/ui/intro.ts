@@ -17,7 +17,7 @@ function start() {
   tryLock();
   toggleSound();
 }
-export function initIntro1() {
+export function initIntro1(): void {
   go.onclick = start;
   go.disabled = false;
   go.textContent = 'Step into the hollow';

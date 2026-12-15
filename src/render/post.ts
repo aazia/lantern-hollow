@@ -5,13 +5,48 @@ import { T } from '../world/terrain.ts';
 import { blurs, camera, renderer, rtMain, rtRay, rtRefl, uS, uT } from './renderer.ts';
 import { G } from '../state.ts';
 
-let pScene: THREE.Scene, pCam: THREE.OrthographicCamera, fsq: THREE.Mesh<THREE.PlaneGeometry, THREE.Material<THREE.MaterialEventMap> | THREE.Material<THREE.MaterialEventMap>[], THREE.Object3DEventMap>, vsQ: string, qm, brightM: THREE.ShaderMaterial, blurM: THREE.ShaderMaterial, rayM: THREE.ShaderMaterial, compM: THREE.ShaderMaterial, W: number, Hh: number;
-export function pass(m, rt) {
+/** A full-screen shader whose uniforms are known by name. */
+export type Shader<U> = THREE.ShaderMaterial & { uniforms: U };
+type Tex = THREE.IUniform<THREE.Texture | null>;
+const tex = (t: THREE.Texture | null = null): Tex => ({ value: t });
+const num = (v: number): THREE.IUniform<number> => ({ value: v });
+
+let pScene: THREE.Scene,
+  pCam: THREE.OrthographicCamera,
+  fsq: THREE.Mesh<THREE.PlaneGeometry, THREE.Material>,
+  vsQ: string,
+  brightM: Shader<{ t: Tex }>,
+  blurM: Shader<{ t: Tex; dir: THREE.IUniform<THREE.Vector2> }>,
+  rayM: Shader<{ t: Tex; tD: Tex; uM: THREE.IUniform<THREE.Vector2>; uOn: THREE.IUniform<number> }>,
+  compM: Shader<{
+    t: Tex;
+    b0: Tex;
+    b1: Tex;
+    b2: Tex;
+    uT: THREE.IUniform<number>;
+    uE: THREE.IUniform<number>;
+    tR: Tex;
+    uUW: THREE.IUniform<number>;
+    tD: Tex;
+  }>,
+  W: number,
+  Hh: number;
+function qm<U extends Record<string, THREE.IUniform>>(u: U, fs: string): Shader<U> {
+  // three types uniforms as a string-keyed map; this material's are exactly u
+  return new T.ShaderMaterial({
+    uniforms: u,
+    vertexShader: vsQ,
+    fragmentShader: fs,
+    depthTest: false,
+    depthWrite: false,
+  }) as Shader<U>;
+}
+export function pass(m: THREE.Material, rt: THREE.WebGLRenderTarget | null): void {
   fsq.material = m;
   renderer.setRenderTarget(rt);
   renderer.render(pScene, pCam);
 }
-export function resize() {
+export function resize(): void {
   const w = innerWidth,
     h = innerHeight;
   renderer.setPixelRatio(G.PR);
@@ -26,7 +61,7 @@ export function resize() {
   camera.updateProjectionMatrix();
   uS.value = Hh / (2 * Math.tan((camera.fov * Math.PI) / 360));
 }
-export function initPost1() {
+export function initPost1(): void {
   // post processing
   pScene = new T.Scene();
   pCam = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1);
@@ -34,28 +69,20 @@ export function initPost1() {
   fsq.frustumCulled = false;
   pScene.add(fsq);
   vsQ = 'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}';
-  qm = (u, fs) =>
-    new T.ShaderMaterial({
-      uniforms: u,
-      vertexShader: vsQ,
-      fragmentShader: fs,
-      depthTest: false,
-      depthWrite: false,
-    });
   brightM = qm(
-    { t: { value: null } },
+    { t: tex() },
     `uniform sampler2D t;varying vec2 vUv;void main(){vec3 c=texture2D(t,vUv).rgb;float l=max(c.r,max(c.g,c.b));gl_FragColor=vec4(c*max(l-.45,0.)/max(l,1e-4),1.);}`,
   );
   blurM = qm(
-    { t: { value: null }, dir: { value: new T.Vector2() } },
+    { t: tex(), dir: { value: new T.Vector2() } },
     `uniform sampler2D t;uniform vec2 dir;varying vec2 vUv;void main(){vec3 c=texture2D(t,vUv).rgb*.227;c+=(texture2D(t,vUv+dir*1.385).rgb+texture2D(t,vUv-dir*1.385).rgb)*.316;c+=(texture2D(t,vUv+dir*3.231).rgb+texture2D(t,vUv-dir*3.231).rgb)*.07;gl_FragColor=vec4(c,1.);}`,
   );
   rayM = qm(
     {
-      t: { value: rtMain.texture },
-      tD: { value: rtMain.depthTexture },
+      t: tex(rtMain.texture),
+      tD: tex(rtMain.depthTexture),
       uM: { value: new T.Vector2(0.5, 0.6) },
-      uOn: { value: 0 },
+      uOn: num(0),
     },
     `uniform sampler2D t,tD;uniform vec2 uM;uniform float uOn;varying vec2 vUv;
 float sky(vec2 p){if(p.x<0.||p.y<0.||p.x>1.||p.y>1.)return 0.;return step(.99999,texture2D(tD,p).r)*dot(texture2D(t,p).rgb,vec3(.3,.5,.2));}
@@ -64,15 +91,15 @@ for(int i=0;i<40;i++){a+=sky(p)*w;w*=.965;p-=d;}gl_FragColor=vec4(vec3(a/40.)*uO
   );
   compM = qm(
     {
-      t: { value: rtMain.texture },
-      b0: { value: blurs[0][0].texture },
-      b1: { value: blurs[1][0].texture },
-      b2: { value: blurs[2][0].texture },
+      t: tex(rtMain.texture),
+      b0: tex(blurs[0][0].texture),
+      b1: tex(blurs[1][0].texture),
+      b2: tex(blurs[2][0].texture),
       uT,
-      uE: { value: 0.95 },
-      tR: { value: rtRay.texture },
-      uUW: { value: 0 },
-      tD: { value: rtMain.depthTexture },
+      uE: num(0.95),
+      tR: tex(rtRay.texture),
+      uUW: num(0),
+      tD: tex(rtMain.depthTexture),
     },
     `uniform sampler2D t,b0,b1,b2,tR,tD;uniform float uT,uE,uUW;varying vec2 vUv;
 vec3 aces(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}

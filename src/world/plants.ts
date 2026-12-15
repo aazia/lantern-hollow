@@ -8,7 +8,7 @@ import { C, H, R, SX, SZ, T, V, WY, bankPt, inClear, pick, rand, rw, rx } from '
 import { btc, curves, glowGeos, trees, woodGeos } from './trees.ts';
 
 let green, bells: never[];
-export function initPlants1() {
+export function initPlants1(): void {
   // fiddlehead ferns (spirals) and arching bell-flower stems
   green = (X, Y, Z, ny) => btc.copy(C('#2f6a2a')).lerp(C('#6aa84a'), 0.5 + 0.5 * ny);
   for (let i = 0; i < 90; i++) {

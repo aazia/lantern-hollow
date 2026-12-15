@@ -902,7 +902,7 @@ export function buildUW() {
   const q = new T.Quaternion(),
     e = new T.Euler(0, 0, 0, 'YXZ'),
     sc3 = V(1, 1, 1);
-  function update(dt, t) {
+  function update(dt: number, t: number): void {
     const pp = camera.position;
     schools.forEach((s) => {
       const a = t * s.w + s.ph;
@@ -1019,7 +1019,7 @@ export function buildUW() {
   }
   return { S, update, tags: tagsFn };
 }
-export function initReef1() {
+export function initReef1(): void {
   // ===== the water world =====
   SURF = 22;
   caustGL = `float caust(vec2 p,float t){vec2 q=p;float c=0.;for(int i=0;i<3;i++){q+=.7*vec2(sin(q.y*1.3+t+float(i)),cos(q.x*1.1-t*.9));c+=pow(1.-abs(sin(q.x*.9)*sin(q.y*.9)),12.);}return c*.45;}\n`;

@@ -9,7 +9,7 @@ import { C, R, T, WY, ZMAX, clamp, rand, rw, rx, sstep } from './terrain.ts';
 import { btc } from './trees.ts';
 import { G } from '../state.ts';
 
-let botos, SPN: number, spl: THREE.BufferGeometry<THREE.NormalBufferAttributes, THREE.BufferGeometryEventMap>, splPts: THREE.Points<THREE.BufferGeometry<THREE.NormalBufferAttributes, THREE.BufferGeometryEventMap>, THREE.ShaderMaterial, THREE.Object3DEventMap>, spp: never[], spI: number, ripG: THREE.RingGeometry, rips: { m: THREE.Mesh<THREE.RingGeometry, THREE.MeshBasicMaterial, THREE.Object3DEventMap>; l: number; s: number; }[], ripI: number;
+let botos: { t: number; arc: number; n: number; dir: number; z: number; off: number; py: number; name: string | undefined; g: THREE.Group<THREE.Object3DEventMap>; fl: THREE.Group<THREE.Object3DEventMap>; }[], SPN: number, spl: THREE.BufferGeometry, splPts: THREE.Points<THREE.BufferGeometry, THREE.ShaderMaterial>, spp: never[], spI: number, ripG: THREE.RingGeometry, rips: { m: THREE.Mesh<THREE.RingGeometry, THREE.MeshBasicMaterial>; l: number; s: number; }[], ripI: number;
 // pink river dolphins
 export function dolphinMesh(s) {
   const g = new T.Group();
@@ -75,7 +75,7 @@ export function splash(x, z, n, pw) {
   }
   ripple(x, z, pw);
 }
-export function updBotos(dt, t) {
+export function updBotos(dt: number, t: number): void {
   const pp = camera.position;
   botos.forEach((b) => {
     if (b.arc < 0) {
@@ -126,7 +126,7 @@ export function updBotos(dt, t) {
     }
   });
 }
-export function updSplash(dt) {
+export function updSplash(dt: number): void {
   const A = spl.attributes;
   spp.forEach((s, i) => {
     if (s.l <= 0) {
@@ -152,7 +152,7 @@ export function updSplash(dt) {
     if (r.l <= 0) r.m.visible = false;
   });
 }
-export function initRiverLife1() {
+export function initRiverLife1(): void {
   botos = [...Array(3)].map((_, i) => {
     const d = dolphinMesh(rand(3.8, 4.8));
     d.g.visible = false;

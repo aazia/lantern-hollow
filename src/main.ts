@@ -71,8 +71,8 @@ window.THREE = THREE_;
 // colours in this file are converted by hand (C() = sRGB hex to linear); keep the engine from converting twice
 THREE_.ColorManagement.enabled = false;
 
-let vc: THREE_.PerspectiveCamera, clip: THREE_.Plane, fw: THREE_.Vector3, up: THREE_.Vector3, bias: THREE_.Matrix4, last;
-function step(dt) {
+let vc: THREE_.PerspectiveCamera, clip: THREE_.Plane, fw: THREE_.Vector3, up: THREE_.Vector3, bias: THREE_.Matrix4, last: number;
+function step(dt: number): void {
   uT.value += dt;
   const t = uT.value;
   G.frame++;
@@ -80,11 +80,13 @@ function step(dt) {
     swim(dt, t);
     camera.rotation.set(G.pitch, G.yaw, Math.sin(t * 0.5) * 0.02);
     camera.updateMatrixWorld();
-    G.UW.update(dt, t);
+    const uw = G.UW;
+    if (!uw) throw new Error('underwater before the reef world was built');
+    uw.update(dt, t);
     updTag(dt);
     setAct();
     renderer.setRenderTarget(rtMain);
-    renderer.render(G.UW.S, camera);
+    renderer.render(uw.S, camera);
     compM.uniforms.uUW.value = 1;
   } else {
     G.diveCool -= dt;
@@ -186,7 +188,7 @@ function step(dt) {
   brightM.uniforms.t.value = rtMain.texture;
   pass(brightM, blurs[0][0]);
   blurs.forEach((p, i) => {
-    const src = i ? blurs[i - 1][0] : blurs[0][0];
+    const src = (blurs[i - 1] ?? blurs[0])[0];
     blurM.uniforms.t.value = src.texture;
     blurM.uniforms.dir.value.set(1 / p[1].width, 0);
     pass(blurM, p[1]);
@@ -203,7 +205,7 @@ function step(dt) {
   }
   pass(compM, null);
 }
-function loop(now) {
+function loop(now: number): void {
   requestAnimationFrame(loop);
   const dt = Math.min(0.05, (now - last) / 1000);
   last = now;
@@ -227,7 +229,7 @@ function initMain2() {
       step,
       P,
       U,
-      set: (x, z, yw, pt) => {
+      set: (x: number, z: number, yw: number, pt: number) => {
         P.x = x;
         P.z = z;
         P.y = H(x, z);
@@ -243,7 +245,7 @@ function initMain2() {
         G.yaw = 0;
         G.pitch = -0.12;
       },
-      uwSet: (x, y, z, yw, pt) => {
+      uwSet: (x: number, y: number, z: number, yw: number, pt: number) => {
         U.x = x;
         U.y = y;
         U.z = z;
@@ -255,7 +257,8 @@ function initMain2() {
       rw,
       H,
       botoShow: () => {
-        botos[0].t = 0;
+        const b = botos[0];
+        if (b) b.t = 0;
       },
       mode: () => G.mode,
       scene,

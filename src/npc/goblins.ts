@@ -1,13 +1,65 @@
 // Goblins: the goblin model, the lantern carriers and the village goblins at work.
 // (Split from the single-file client in P2; behaviour unchanged.)
+import type * as THREE from 'three';
+import { limbs, type Walker } from './anim.ts';
 import { anchors, cone, cyl, glowB, lam, limb, mesh, sph, toLayer } from '../render/materials.ts';
 import { scene } from '../render/renderer.ts';
 import { wood } from '../world/glade.ts';
 import { C, H, PLAZA, R, T, V, bankPt, edgeD, pick, rand, rw, rx, side } from '../world/terrain.ts';
 import { houses } from '../world/village.ts';
 
-let gNames: string[], gDo: string[], goblins: never[], fishers: never[];
-function goblin(x, z, opts) {
+/** What a working goblin does in place (village); kids run in circles. */
+export type GoblinAct = 'fish' | 'wash' | 'stir' | 'hammer' | 'chat' | 'doze' | 'kid';
+/** A fisher's rod, line, float and bite timer (d0: what it was doing before the last bite). */
+export interface FisherGear {
+  bob: THREE.Mesh;
+  line: THREE.Line;
+  bite: number;
+  tip: THREE.Vector3;
+  d0?: string;
+}
+export interface GoblinOpts {
+  lantern?: number | boolean;
+  sack?: number | boolean;
+  tool?: 'hammer' | 'spoon' | 'cloth';
+  small?: number;
+  doing?: string;
+  yaw?: number;
+  lead?: Goblin;
+  side?: number;
+  dir?: number;
+  act?: GoblinAct;
+  route?: THREE.Vector3[];
+  layer?: number;
+  ext?: Partial<FisherGear>;
+}
+export interface Goblin extends Walker {
+  g: THREE.Group;
+  lantern: THREE.Group | null;
+  tool: THREE.Object3D | null;
+  name: string;
+  doing: string;
+  speed: number;
+  tgt: THREE.Vector3 | null;
+  wait: number;
+  lead: Goblin | undefined;
+  side: number | undefined;
+  dir: number;
+  lp: THREE.Vector3;
+  h: number;
+  sc: number;
+  act: GoblinAct | undefined;
+  route: THREE.Vector3[] | undefined;
+  ri: number;
+  home: THREE.Vector3;
+  ext: Partial<FisherGear>;
+  /** Kids: angle round the plaza. Wanderers: seconds spent on the current target. */
+  ka?: number;
+  tt?: number;
+}
+
+let gNames: string[], gDo: string[], goblins: Goblin[], fishers: Goblin[];
+function goblin(x: number, z: number, opts: GoblinOpts): Goblin {
   const g = new T.Group(),
     skin = lam(pick(['#5d8a3a', '#6f9a48', '#4c7a52', '#7a8a3a', '#5a7a6a'])),
     cloth = lam(pick(['#5a3a22', '#3d2f4a', '#6a2f2a', '#2f4a3a', '#4a2a5a'])),
@@ -32,7 +84,7 @@ function goblin(x, z, opts) {
   head.position.set(0, 0.78, 0);
   body.add(head);
   head.add(
-    mesh(sph, skin, null, [0.15, 0.14, 0.15]),
+    mesh(sph, skin, undefined, [0.15, 0.14, 0.15]),
     mesh(cone, skin, [0, -0.015, 0.16], [0.035, 0.13, 0.035], [Math.PI / 2.2, 0, 0]),
   );
   [-1, 1].forEach((s) => {
@@ -57,22 +109,23 @@ function goblin(x, z, opts) {
     body.add(p);
     return p;
   });
-  let lantern = null;
+  const [, arm1] = limbs(arms);
+  let lantern: THREE.Group | null = null;
   if (opts.lantern) {
     lantern = new T.Group();
     lantern.position.set(0, -0.3, 0.06);
-    arms[1].add(lantern);
+    arm1.add(lantern);
     lantern.add(
       mesh(sph, dark, [0, 0, 0], [0.012, 0.08, 0.012]),
       mesh(sph, glowB(4, 2, 0.6), [0, -0.1, 0], [0.05, 0.06, 0.05]),
     );
   }
   if (opts.sack) body.add(mesh(sph, lam('#8a6a3a'), [0, 0.58, -0.2], [0.17, 0.2, 0.14]));
-  let tool = null;
+  let tool: THREE.Object3D | null = null;
   if (opts.tool === 'hammer') {
     tool = new T.Group();
     tool.position.set(0, -0.28, 0);
-    arms[1].add(tool);
+    arm1.add(tool);
     tool.add(
       mesh(cyl, wood, [0, 0, 0.1], [0.015, 0.22, 0.015], [Math.PI / 2, 0, 0]),
       mesh(cyl, lam('#6a6a7a'), [0, 0, 0.22], [0.04, 0.1, 0.04]),
@@ -81,7 +134,7 @@ function goblin(x, z, opts) {
   if (opts.tool === 'spoon') {
     tool = new T.Group();
     tool.position.set(0, -0.28, 0);
-    arms[1].add(tool);
+    arm1.add(tool);
     tool.add(mesh(cyl, wood, [0, -0.2, 0], [0.015, 0.45, 0.015]));
   }
   if (opts.tool === 'cloth') {
@@ -90,13 +143,13 @@ function goblin(x, z, opts) {
       new T.MeshLambertMaterial({ color: C(pick(['#c04080', '#40a0c0', '#d0c040'])), side: T.DoubleSide }),
       [0, -0.3, 0.05],
     );
-    arms[1].add(tool);
+    arm1.add(tool);
   }
   const sc = opts.small ? rand(0.55, 0.65) : rand(0.85, 1.1);
   g.scale.setScalar(sc);
   g.position.set(x, H(x, z), z);
   scene.add(g);
-  const gb = {
+  const gb: Goblin = {
     g,
     body,
     head,
@@ -104,7 +157,7 @@ function goblin(x, z, opts) {
     arms,
     lantern,
     tool,
-    name: gNames[goblins.length % gNames.length],
+    name: gNames[goblins.length % gNames.length] as string,
     doing: opts.doing || pick(gDo),
     speed: rand(0.9, 1.3) * (opts.small ? 1.6 : 1),
     phase: R() * 6,
@@ -128,7 +181,7 @@ function goblin(x, z, opts) {
   goblins.push(gb);
   return gb;
 }
-function fisher(z, s, doing) {
+function fisher(z: number, s: number, doing?: string): Goblin {
   const d = edgeD(z, s) + 0.15,
     [x] = side(s, z, d);
   const b = goblin(x, z, {
@@ -139,7 +192,7 @@ function fisher(z, s, doing) {
   });
   const rod = new T.Mesh(limb(V(0.17, 0.45, 0.12), V(0.25, 1.25, 1.7), 0.018, 0.008, 4, 1), wood);
   b.body.add(rod);
-  const bob = mesh(sph, glowB(3, 0.6, 0.5), null, [0.05, 0.05, 0.05]);
+  const bob = mesh(sph, glowB(3, 0.6, 0.5), undefined, [0.05, 0.05, 0.05]);
   scene.add(bob);
   const line = new T.Line(
     new T.BufferGeometry().setFromPoints([V(), V()]),
@@ -151,7 +204,7 @@ function fisher(z, s, doing) {
   fishers.push(b);
   return b;
 }
-export function initGoblins1() {
+export function initGoblins1(): void {
   // goblins
   gNames = [
     'Mossbottom',
@@ -281,13 +334,15 @@ export function initGoblins1() {
         doing: pick(['playing tag', 'chasing the others', 'shrieking happily']),
       });
     const doors = houses.slice(0, 5).map((h) => h.door);
-    goblin(doors[0].x, doors[0].z, {
+    const [d0, , , d3] = doors;
+    if (!d0 || !d3) throw new Error('the village needs five houses');
+    goblin(d0.x, d0.z, {
       sack: 1,
       route: doors,
       layer: 1,
       doing: 'carrying spores between houses',
     });
-    goblin(doors[3].x, doors[3].z, {
+    goblin(d3.x, d3.z, {
       sack: 1,
       route: doors.slice().reverse(),
       layer: 1,

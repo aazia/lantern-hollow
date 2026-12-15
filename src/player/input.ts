@@ -9,15 +9,16 @@ import { dive, surface } from './dive.ts';
 import { inWater, keys } from './player.ts';
 import { G } from '../state.ts';
 
-let joyId: number | null, jo: { x: number; y: number; } | null, jv: { x: number; y: number; } | { x: number; y: number; } | { x: number; y: number; }, lookId: number | null, lpt: { x: number; y: number; } | { x: number; y: number; } | null, tEnd;
-export function tryLock() {
+type Pt2 = { x: number; y: number };
+let joyId: number | null, jo: Pt2 | null, jv: Pt2, lookId: number | null, lpt: Pt2 | null;
+export function tryLock(): void {
   if (touch) return;
   try {
     const p = canvas.requestPointerLock();
     if (p && p.catch) p.catch(() => {});
   } catch (e) {}
 }
-export function initInput1() {
+export function initInput1(): void {
   addEventListener('keydown', (e) => {
     keys[e.code] = true;
     if (e.code === 'KeyM') toggleSound();
@@ -73,7 +74,7 @@ export function initInput1() {
     (e) => {
       e.preventDefault();
       for (const t of e.changedTouches) {
-        if (t.identifier === joyId) {
+        if (t.identifier === joyId && jo) {
           let dx = t.clientX - jo.x,
             dy = t.clientY - jo.y;
           const l = Math.hypot(dx, dy);
@@ -83,7 +84,7 @@ export function initInput1() {
           }
           jv = { x: dx / 46, y: dy / 46 };
           knob.style.transform = `translate(${dx}px,${dy}px)`;
-        } else if (t.identifier === lookId) {
+        } else if (t.identifier === lookId && lpt) {
           G.yaw -= (t.clientX - lpt.x) * 0.005;
           G.pitch = clamp(G.pitch - (t.clientY - lpt.y) * 0.005, -1.35, 1.35);
           lpt = { x: t.clientX, y: t.clientY };
@@ -92,7 +93,7 @@ export function initInput1() {
     },
     { passive: false },
   );
-  tEnd = (e) => {
+  const tEnd = (e: TouchEvent): void => {
     for (const t of e.changedTouches) {
       if (t.identifier === joyId) {
         joyId = null;

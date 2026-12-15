@@ -69,7 +69,7 @@ function fairy(home) {
   anchors.push({ p: g.position, r: 5, i: 1.1, c: col.clone().multiplyScalar(0.35), dyn: 1 });
   fairies.push(f);
 }
-export function updFairies(dt, t) {
+export function updFairies(dt: number, t: number): void {
   const pp = camera.position;
   fairies.forEach((f) => {
     const o = f.g.position,
@@ -137,7 +137,7 @@ export function updFairies(dt, t) {
     if (b.lantern) dpush(b.lp.x, b.lp.y, b.lp.z, 1.3, 0.65, 0.2, 1.6);
   });
 }
-export function initFairies1() {
+export function initFairies1(): void {
   // small fairies
   fNames = [
     'Lumen',

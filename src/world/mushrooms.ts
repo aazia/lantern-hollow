@@ -12,17 +12,17 @@ let stemMat: THREE.MeshLambertMaterial,
   gillMatT: THREE.MeshBasicMaterial,
   capStd,
   capMats,
-  amanitaMat,
-  parasolMat,
-  bellMat,
-  funnelMat,
+  amanitaMat: THREE.MeshStandardMaterial,
+  parasolMat: THREE.MeshStandardMaterial,
+  bellMat: THREE.MeshStandardMaterial,
+  funnelMat: THREE.MeshStandardMaterial,
   spotM: never[],
   spotW: never[],
   shroomTops: never[],
   MODEL_FOR: { dome: string[]; amanita: string[]; parasol: string[]; bell: string[]; funnel: string[]; },
-  cStemDk,
-  cStemLt,
-  cStemTop,
+  cStemDk: THREE.Color,
+  cStemLt: THREE.Color,
+  cStemTop: THREE.Color,
   stc: THREE.Color;
 function shroomModel(x, z, s, type) {
   const M = G.MODELS[pick(MODEL_FOR[type] || MODEL_FOR.dome)],
@@ -253,7 +253,7 @@ function bellOne(g, ox, oz, s, bend) {
   anchors.push({ p: u, r: R0 * 6, i: 1.8, c: C('#40ffe0') });
   shroomTops.push({ p: u, r: R0 });
 }
-export function initMushrooms1() {
+export function initMushrooms1(): void {
   // giant mushrooms of several species
   stemMat = new T.MeshLambertMaterial({ vertexColors: true });
   gillMat = new T.MeshBasicMaterial({

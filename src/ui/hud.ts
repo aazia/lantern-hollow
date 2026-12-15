@@ -27,7 +27,7 @@ export function setAct() {
     act.textContent = want;
   }
 }
-export function initHud1() {
+export function initHud1(): void {
   actShown = null;
   act.onclick = () => {
     if (G.mode === 'uw') surface();

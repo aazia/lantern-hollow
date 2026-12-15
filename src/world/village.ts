@@ -7,8 +7,14 @@ import { wood2 } from './glade.ts';
 import { amanitaMat, capMats } from './mushrooms.ts';
 import { C, H, PLAZA, R, T, V, lerp, pick, rand, side } from './terrain.ts';
 
-let houses: never[], chimneys: never[], HOUSE: (string | number)[][], brewC: THREE.Color;
-export function initVillage1() {
+/** A goblin house: where it stands and the point just outside its door. */
+export interface House {
+  x: number;
+  z: number;
+  door: THREE.Vector3;
+}
+let houses: House[], chimneys: (THREE.Vector3 | THREE.Mesh)[], HOUSE: (string | number)[][], brewC: THREE.Color;
+export function initVillage1(): void {
   // goblin village: little houses on the right bank
   houses = [];
   chimneys = [];

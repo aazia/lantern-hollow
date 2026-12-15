@@ -7,7 +7,7 @@ import { GL, GW } from './ground.ts';
 import { H, R, T, V, WY, rand, rx } from './terrain.ts';
 import { G } from '../state.ts';
 
-let shaftMat: THREE.ShaderMaterial, dynN: number, dyn: THREE.BufferGeometry<THREE.NormalBufferAttributes, THREE.BufferGeometryEventMap>, dynPts: THREE.Points<THREE.BufferGeometry<THREE.NormalBufferAttributes, THREE.BufferGeometryEventMap>, THREE.ShaderMaterial, THREE.Object3DEventMap>, DA: THREE.NormalBufferAttributes;
+let shaftMat: THREE.ShaderMaterial, dynN: number, dyn: THREE.BufferGeometry, dynPts: THREE.Points<THREE.BufferGeometry, THREE.ShaderMaterial>, DA: DynAttrs;
 // glow sprites
 export function glowMat(moving, fd = 0.02) {
   return new T.ShaderMaterial({
@@ -54,7 +54,7 @@ export function dpush(x, y, z, r, g, b, s) {
   DA.aS.setX(G.dk, s);
   G.dk++;
 }
-export function initParticles1() {
+export function initParticles1(): void {
   points(glowPts, false);
   {
     const ff = [];
@@ -135,6 +135,17 @@ export function initParticles1() {
   dynPts.frustumCulled = false;
   scene.add(dynPts);
   G.dk = 0;
-  DA = dyn.attributes;
+  DA = { position: attr(dyn, 'position'), aC: attr(dyn, 'aC'), aS: attr(dyn, 'aS') };
+}
+/** The dynamic glow points' buffers: position, colour and size per point. */
+interface DynAttrs {
+  position: THREE.BufferAttribute;
+  aC: THREE.BufferAttribute;
+  aS: THREE.BufferAttribute;
+}
+function attr(g: THREE.BufferGeometry, n: string): THREE.BufferAttribute {
+  const a = g.getAttribute(n);
+  if (!(a instanceof T.BufferAttribute)) throw new Error(`glow points have no ${n} buffer`);
+  return a;
 }
 export { shaftMat, dynN, DA };

@@ -6,7 +6,7 @@ import { renderer, scene } from '../render/renderer.ts';
 import { C, H, T, WY, fbm, inVillage, rw, rx, sstep } from './terrain.ts';
 
 let GW: number, GL: number, gg: THREE.PlaneGeometry, groundTex: THREE.CanvasTexture<HTMLCanvasElement>, groundMat: THREE.MeshPhongMaterial;
-export function initGround1() {
+export function initGround1(): void {
   // ground
   GW = 220;
   GL = 480;

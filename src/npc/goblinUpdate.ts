@@ -8,7 +8,7 @@ import { H, PLAZA, R, V, WY, ZMAX, clamp, pick, rand, rw, rx, sstep } from '../w
 import { angWrap, headWatch, tV2, walkAnim } from './anim.ts';
 import { goblins } from './goblins.ts';
 
-export function updGoblins(dt, t) {
+export function updGoblins(dt: number, t: number): void {
   const pp = camera.position;
   goblins.forEach((b) => {
     const o = b.g.position;

@@ -81,7 +81,7 @@ export function jellyMesh(sz, fd, sc) {
   sc.add(g);
   return { g, bell, sz, ph: R() * 20 };
 }
-export function updSmall(dt, t) {
+export function updSmall(dt: number, t: number): void {
   const pp = camera.position;
   frogs.forEach((f) => {
     const o = f.g.position;
@@ -181,7 +181,7 @@ export function updSmall(dt, t) {
     d.wings.forEach(([p, s], i) => (p.rotation.z = s * Math.sin(t * 70 + i) * 0.5));
   });
 }
-export function initFauna1() {
+export function initFauna1(): void {
   // frogs on lily pads
   frogs = [];
   for (let i = 0; i < 10; i++) {

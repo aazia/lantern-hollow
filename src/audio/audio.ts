@@ -252,7 +252,7 @@ export function toggleSound() {
   uwOut.gain.setTargetAtTime(soundOn ? 0.6 : 0, actx.currentTime, 0.4);
   snd.textContent = soundOn ? 'Sound off' : 'Sound on';
 }
-export function initAudio1() {
+export function initAudio1(): void {
   // sound
   actx = null;
   master = null;

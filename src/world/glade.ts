@@ -20,8 +20,8 @@ import { amanitaMat, capMats } from './mushrooms.ts';
 import { ACC, C, COMM, DANCE, H, R, STALLS, T, V, pal, pick, rand } from './terrain.ts';
 import { btc } from './trees.ts';
 
-let wood, wood2, goods: string[], stalls, fireC: THREE.Color, fireP, orbC: THREE.Color, orb: THREE.Mesh<THREE.SphereGeometry, THREE.ShaderMaterial, THREE.Object3DEventMap>;
-export function initGlade1() {
+let wood: THREE.MeshLambertMaterial, wood2: THREE.MeshLambertMaterial, goods: string[], stalls: { x: number; z: number; vp: THREE.Vector3; cp: THREE.Vector3; busy: null; tok: THREE.Mesh<THREE.SphereGeometry, THREE.MeshBasicMaterial>[]; goods: string | undefined; }[], fireC: THREE.Color, fireP: THREE.Vector3, orbC: THREE.Color, orb: THREE.Mesh<THREE.SphereGeometry, THREE.ShaderMaterial>;
+export function initGlade1(): void {
   // fairy glade: market stalls, bonfire, communing orb
   wood = lam('#5a4030');
   wood2 = lam('#3a2a20');

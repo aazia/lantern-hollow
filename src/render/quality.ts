@@ -6,7 +6,7 @@ import { resize } from './post.ts';
 import { rtMain } from './renderer.ts';
 import { G } from '../state.ts';
 
-export function setQuality(q, save = true) {
+export function setQuality(q: 'high' | 'low', save = true): void {
   G.Q = q;
   if (save)
     try {
@@ -16,11 +16,12 @@ export function setQuality(q, save = true) {
   rtMain.samples = G.Q === 'high' ? 4 : 0;
   rtMain.dispose();
   thinable.forEach((m) => {
-    m.count = G.Q === 'high' ? m.userData.n : Math.ceil(m.userData.n / 2);
+    const n = m.userData.n as number;
+    m.count = G.Q === 'high' ? n : Math.ceil(n / 2);
   });
   resize();
   qual.textContent = 'Quality: ' + (G.Q === 'high' ? 'High' : 'Low');
 }
-export function initQuality1() {
+export function initQuality1(): void {
   qual.onclick = () => setQuality(G.Q === 'high' ? 'low' : 'high');
 }
