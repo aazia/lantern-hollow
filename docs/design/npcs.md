@@ -459,8 +459,9 @@ turn that output into speech; they never add Hegelian claims of their own.
   NPCs notice it too, in character (Bagel: "The frog is the only one of us who achieved
   Absolute Knowing without reading anything. I find it unbearable."; Simone thinks it's
   a Zen master; Hank envies it).
-- **Help content** lives in `src/content/frog/*.json` (topic, question variants, answer,
-  keywords). **Keep it in sync:** whenever a feature ships or changes, update the frog's
+- **Help content** lives in `content/cast/frog/` (`help.json`: menu, question variants,
+  keywords, answer and the `feature` each answer describes; `personality.json`;
+  `awakening.json`). **Keep it in sync:** whenever a feature ships or changes, update the frog's
   answers in the same change (part of "done").
 - After a final death (§16.6), the new settler's new tent gets a new frog that doesn't
   know them. (The old one might be found near the memorial tree.)

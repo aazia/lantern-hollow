@@ -361,3 +361,6 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   with author, work, year and locator; at most 5 per copyrighted author (public-domain
   authors unlimited); marked "rights": "copyrighted" so config can switch them off; on at
   launch. PROMPTS.md P9 and LAUNCH-PLAN.md §4 updated to match (Azia asked).
+- 2026-12-15 [characters]: the tent frog's scripted content lives in content/cast/frog/
+  (help.json, personality.json, awakening.json); each help answer names the feature it
+  describes, so it's changed in the same commit as that feature (CLAUDE.md §10).
