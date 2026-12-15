@@ -89,10 +89,24 @@ const canvas=renderer.domElement;document.body.prepend(canvas);
 const PR=Math.min(devicePixelRatio||1,1.5);
 const gl2=renderer.capabilities.isWebGL2;
 const ro={type:gl2?T.HalfFloatType:T.UnsignedByteType,format:T.RGBAFormat,minFilter:T.LinearFilter,magFilter:T.LinearFilter};
-const rtMain=new T.WebGLRenderTarget(4,4,{...ro,samples:4});
+const rtMain=new T.WebGLRenderTarget(4,4,{...ro,samples:4});rtMain.depthTexture=new T.DepthTexture(4,4);
+const rtRay=new T.WebGLRenderTarget(4,4,ro);
 const rtRefl=new T.WebGLRenderTarget(4,4,ro);
 const blurs=[0,1,2].map(()=>[new T.WebGLRenderTarget(4,4,ro),new T.WebGLRenderTarget(4,4,ro)]);
 
+const MOONDIR=V(.05,.35,-1).normalize();
+{const SC=T.ShaderChunk;
+ SC.fog_pars_vertex='#ifdef USE_FOG\nvarying vec3 vFogW;\n#endif';
+ SC.fog_vertex='#ifdef USE_FOG\nvFogW=transpose(mat3(viewMatrix))*(mvPosition.xyz-viewMatrix[3].xyz);\n#endif';
+ SC.fog_pars_fragment='#ifdef USE_FOG\nuniform vec3 fogColor;uniform float fogDensity;varying vec3 vFogW;\n#endif';
+ SC.fog_fragment=`#ifdef USE_FOG
+ vec3 fv=vFogW-cameraPosition;float fd=length(fv);vec3 fdir=fv/max(fd,1e-4);
+ float dens=fogDensity*(.55+1.1*exp(-max(vFogW.y+1.,0.)*.16));
+ float ff=1.-exp(-pow(fd*dens,1.3));
+ vec3 fc=mix(fogColor,vec3(.004,.012,.045),smoothstep(3.,40.,vFogW.y));
+ fc+=vec3(.05,.3,.42)*pow(max(dot(fdir,vec3(${MOONDIR.x.toFixed(4)},${MOONDIR.y.toFixed(4)},${MOONDIR.z.toFixed(4)})),0.),5.)*.55;
+ gl_FragColor.rgb=mix(gl_FragColor.rgb,fc,ff);
+#endif`}
 const scene=new T.Scene();
 const FOG=C('#0f3150');
 scene.fog=new T.FogExp2(FOG,.02);
@@ -105,10 +119,10 @@ vertexShader:`varying vec3 vP;void main(){vP=(modelMatrix*vec4(position,1.)).xyz
 fragmentShader:`uniform float uT;varying vec3 vP;float h3(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}
 void main(){vec3 d=normalize(vP-cameraPosition);vec3 m=normalize(vec3(.05,.35,-1.));float g=max(dot(d,m),0.);float y=max(d.y,0.);
 vec3 c=mix(vec3(.02,.04,.1),vec3(.004,.004,.03),pow(y,.6));
-c+=vec3(.05,.35,.6)*pow(g,6.)*.9+vec3(.3,.8,1.)*pow(g,60.)*1.6+vec3(1.)*pow(g,900.)*6.;
+c+=vec3(.04,.3,.5)*pow(g,4.)*1.1+vec3(.25,.75,1.)*pow(g,30.)*2.2+vec3(1.)*pow(g,900.)*8.;
 float az=atan(d.x,d.z);
 for(int i=0;i<2;i++){float fi=float(i);float cy=.42+fi*.13+.06*sin(az*3.+uT*.07+fi*2.)+.03*sin(az*9.-uT*.11);float b=exp(-pow((d.y-cy)*(9.+fi*6.),2.));float cur=.55+.45*sin(az*26.+uT*.6+fi*3.+sin(az*7.)*2.);
- vec3 ac=.5+.5*cos(6.283*(vec3(0.,.33,.67)+az*.25+uT*.015+fi*.3+(d.y-cy)*2.));c+=ac*b*cur*.24;}
+ vec3 ac=mix(vec3(.1,.7,.8),vec3(.5,.3,.9),.5+.5*sin(az*2.+uT*.02+fi));c+=ac*b*cur*.05;}
 vec3 p=d*260.;float s=h3(floor(p));
 if(s>.996){float st=smoothstep(.3,0.,length(fract(p)-.5))*(s-.996)*700.*(.6+.4*sin(uT*2.+s*80.));c+=vec3(.8,.9,1.)*st*smoothstep(0.,.15,d.y);}
 gl_FragColor=vec4(c,1.);}`}));
@@ -132,7 +146,7 @@ function sway(mat,key,amp,down){mat.customProgramCacheKey=()=>key;mat.onBeforeCo
 function psy(m){m.customProgramCacheKey=()=>'psy';m.onBeforeCompile=s=>{s.uniforms.uT=uT;s.vertexShader='varying vec3 vWp;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvWp=(modelMatrix*vec4(transformed,1.)).xyz;');
  s.fragmentShader='uniform float uT;varying vec3 vWp;\n'+s.fragmentShader.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
  vec3 pc=.5+.5*cos(6.283*(vec3(0.,.33,.67)+vWp.y*.05+vWp.x*.015+uT*.04));float bd=.5+.5*sin(vWp.y*2.6-uT*1.1+sin(vWp.x*.4+vWp.z*.4)*2.5);
- totalEmissiveRadiance=totalEmissiveRadiance*.75+pc*(pow(bd,6.)*.5+.05);`)};return m}
+ totalEmissiveRadiance=totalEmissiveRadiance*.8+mix(vec3(.45,.35,.9),pc,.25)*(pow(bd,8.)*.12+.015);`)};return m}
 const lam=c=>new T.MeshLambertMaterial({color:C(c)});
 const glowB=(r,g,b)=>new T.MeshBasicMaterial({color:new T.Color(r,g,b)});
 const sph=new T.SphereGeometry(1,14,10),cone=new T.ConeGeometry(1,1,10),cyl=new T.CylinderGeometry(1,1,1,14);
@@ -444,6 +458,8 @@ function points(list,moving,sc=scene,fd=.02){const g=glowGeo(list.length);list.f
 points(glowPts,false);
 {const ff=[];for(let i=0;i<1100;i++){const z=rand(-175,175),x=rx(z)+rand(-30,30),k=R(),c=k<.2?[.5,1.8,2.6]:k<.35?[2.4,.6,2.2]:k<.45?[.8,2.6,1]:[2.6,1.7,.5];ff.push([x,Math.max(H(x,z),WY)+rand(.4,5),z,...c,.22])}points(ff,true)}
 
+// drifting dust and spores
+{const du=[];for(let i=0;i<3500;i++){const z=rand(-150,150),x=rx(z)+rand(-26,26);du.push([x,Math.max(H(x,z),WY)+rand(.2,9),z,...(R()<.8?[.25,.55,.65]:[.7,.5,.25]),.05])}points(du,true)}
 // light shafts and mist
 const shaftMat=new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide,uniforms:{uK:{value:.05}},
  vertexShader:`varying vec2 vU;varying vec3 vN,vW;void main(){vU=uv;vN=normalize(mat3(modelMatrix)*normal);vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
@@ -453,7 +469,7 @@ const shaftMat=new T.ShaderMaterial({transparent:true,depthWrite:false,blending:
 {const mk=o=>new T.ShaderMaterial({uniforms:{uT},transparent:true,depthWrite:false,blending:T.AdditiveBlending,
  vertexShader:`varying vec3 vW;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
  fragmentShader:`uniform float uT;varying vec3 vW;float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
- void main(){vec2 p=vW.xz*.06+vec2(uT*.015+${o}.,uT*.01);float v=n(p)*.55+n(p*2.3-uT*.02)*.3+n(p*5.)*.15;float d=length(cameraPosition-vW);vec3 c=.5+.5*cos(6.283*(vec3(.55,.75,.95)+n(p*.4)*.8+uT*.01));gl_FragColor=vec4(c*.55*smoothstep(.45,.85,v)*smoothstep(2.,14.,d)*exp(-pow(d*.02,2.))*.15,1.);}`});
+ void main(){vec2 p=vW.xz*.06+vec2(uT*.015+${o}.,uT*.01);float v=n(p)*.55+n(p*2.3-uT*.02)*.3+n(p*5.)*.15;float d=length(cameraPosition-vW);vec3 c=mix(vec3(.08,.45,.55),vec3(.2,.6,.75),n(p*.4));gl_FragColor=vec4(c*.75*smoothstep(.45,.85,v)*smoothstep(2.,14.,d)*exp(-pow(d*.02,2.))*.15,1.);}`});
  [[.5,0],[1.8,7]].forEach(([y,o])=>{const m=new T.Mesh(new T.PlaneGeometry(GW,GL).rotateX(-Math.PI/2),mk(o));m.position.y=WY+y;m.layers.set(1);scene.add(m)})}
 
 // ===== creatures =====
@@ -617,15 +633,20 @@ const vsQ='varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1
 const qm=(u,fs)=>new T.ShaderMaterial({uniforms:u,vertexShader:vsQ,fragmentShader:fs,depthTest:false,depthWrite:false});
 const brightM=qm({t:{value:null}},`uniform sampler2D t;varying vec2 vUv;void main(){vec3 c=texture2D(t,vUv).rgb;float l=max(c.r,max(c.g,c.b));gl_FragColor=vec4(c*max(l-.45,0.)/max(l,1e-4),1.);}`);
 const blurM=qm({t:{value:null},dir:{value:new T.Vector2()}},`uniform sampler2D t;uniform vec2 dir;varying vec2 vUv;void main(){vec3 c=texture2D(t,vUv).rgb*.227;c+=(texture2D(t,vUv+dir*1.385).rgb+texture2D(t,vUv-dir*1.385).rgb)*.316;c+=(texture2D(t,vUv+dir*3.231).rgb+texture2D(t,vUv-dir*3.231).rgb)*.07;gl_FragColor=vec4(c,1.);}`);
-const compM=qm({t:{value:rtMain.texture},b0:{value:blurs[0][0].texture},b1:{value:blurs[1][0].texture},b2:{value:blurs[2][0].texture},uT,uE:{value:1.45},uUW:{value:0}},
-`uniform sampler2D t,b0,b1,b2;uniform float uT,uE,uUW;varying vec2 vUv;
+const rayM=qm({t:{value:rtMain.texture},tD:{value:rtMain.depthTexture},uM:{value:new T.Vector2(.5,.6)},uOn:{value:0}},
+`uniform sampler2D t,tD;uniform vec2 uM;uniform float uOn;varying vec2 vUv;
+float sky(vec2 p){if(p.x<0.||p.y<0.||p.x>1.||p.y>1.)return 0.;return step(.99999,texture2D(tD,p).r)*dot(texture2D(t,p).rgb,vec3(.3,.5,.2));}
+void main(){if(uOn<=0.){gl_FragColor=vec4(0.);return;}vec2 d=(vUv-uM)/40.;vec2 p=vUv;float a=0.,w=1.;
+for(int i=0;i<40;i++){a+=sky(p)*w;w*=.965;p-=d;}gl_FragColor=vec4(vec3(a/40.)*uOn,1.);}`);
+const compM=qm({t:{value:rtMain.texture},b0:{value:blurs[0][0].texture},b1:{value:blurs[1][0].texture},b2:{value:blurs[2][0].texture},uT,uE:{value:1.2},tR:{value:rtRay.texture},uUW:{value:0}},
+`uniform sampler2D t,b0,b1,b2,tR;uniform float uT,uE,uUW;varying vec2 vUv;
 vec3 aces(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
 vec3 pal(float h){return .5+.5*cos(6.283*(vec3(0.,.33,.67)+h));}
 void main(){vec2 uv=vUv;uv+=uUW*vec2(sin(vUv.y*24.+uT*1.3),cos(vUv.x*20.+uT*1.1))*.0022;
-vec2 q=uv-.5;float ca=.004+dot(q,q)*.025;
+vec2 q=uv-.5;float ca=dot(q,q)*.006;
 vec3 c=vec3(texture2D(t,uv-q*ca).r,texture2D(t,uv).g,texture2D(t,uv+q*ca).b);
 vec3 bl=texture2D(b0,uv).rgb*.6+texture2D(b1,uv).rgb*.85+texture2D(b2,uv).rgb*1.25;
-bl*=mix(vec3(1.),pal(uT*.03+uv.x*.6-uv.y*.4)*1.6,.35);
+c+=texture2D(tR,uv).r*vec3(.25,.75,1.)*1.6*(1.-uUW);
 c+=bl;c*=uE;
 float L=dot(c,vec3(.2126,.7152,.0722));c=max(mix(vec3(L),c,1.3),0.);
 c*=1.-dot(q,q)*.9;c=mix(c,c*vec3(.7,1.05,1.2),uUW*.5);
@@ -635,7 +656,7 @@ function pass(m,rt){fsq.material=m;renderer.setRenderTarget(rt);renderer.render(
 
 let W=1,Hh=1;
 function resize(){const w=innerWidth,h=innerHeight;renderer.setPixelRatio(PR);renderer.setSize(w,h,false);W=Math.max(1,Math.floor(w*PR));Hh=Math.max(1,Math.floor(h*PR));
- rtMain.setSize(W,Hh);rtRefl.setSize(W>>1,Hh>>1);blurs.forEach((p,i)=>p.forEach(r=>r.setSize(Math.max(1,W>>(i+1)),Math.max(1,Hh>>(i+1)))));
+ rtMain.setSize(W,Hh);rtRay.setSize(Math.max(1,W>>2),Math.max(1,Hh>>2));rtRefl.setSize(W>>1,Hh>>1);blurs.forEach((p,i)=>p.forEach(r=>r.setSize(Math.max(1,W>>(i+1)),Math.max(1,Hh>>(i+1)))));
  camera.aspect=w/h;camera.updateProjectionMatrix();uS.value=Hh/(2*Math.tan(camera.fov*Math.PI/360))}
 addEventListener('resize',resize);resize();
 
@@ -985,6 +1006,8 @@ function step(dt){uT.value+=dt;const t=uT.value;frame++;
  sky.position.copy(cp);renderer.setRenderTarget(rtMain);renderer.render(scene,camera);compM.uniforms.uUW.value=0}
  brightM.uniforms.t.value=rtMain.texture;pass(brightM,blurs[0][0]);
  blurs.forEach((p,i)=>{const src=i?blurs[i-1][0]:blurs[0][0];blurM.uniforms.t.value=src.texture;blurM.uniforms.dir.value.set(1/p[1].width,0);pass(blurM,p[1]);blurM.uniforms.t.value=p[1].texture;blurM.uniforms.dir.value.set(0,1/p[0].height);pass(blurM,p[0])});
+ {const mp=tmpV.copy(camera.position).addScaledVector(MOONDIR,500).project(camera);const front=mp.z<1&&mode!=='uw';
+  rayM.uniforms.uM.value.set(mp.x*.5+.5,mp.y*.5+.5);rayM.uniforms.uOn.value=front?clamp(1.6-Math.hypot(mp.x,mp.y)*.6,0,1):0;pass(rayM,rtRay)}
  pass(compM,null)}
 function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;step(dt)}
 // test hooks: ?shot freezes the clock so frames can be stepped one at a time
