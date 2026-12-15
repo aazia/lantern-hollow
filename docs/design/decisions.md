@@ -189,3 +189,11 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   (replacing the goblin houses); tent-to-house growth (§16.11) on hold.
 - 2026-12-15: first Sketchfab props downloaded (9 CC-BY packs: lamp post, candle, basic
   props, crates, wizard props, two rock sets, logs, fence), credited in CREDITS.md.
+- 2026-12-15: creatures are presets of one parametric generator (parts kit + runtime
+  assembler + genome JSON, per assets §18.3a on PR #1); the six one-off pilots are the
+  quality bar. The ecosystem may make small capped variants (§16.4).
+- 2026-12-15: fairies: 3–5 wordless warden fairies (no AI) at twice player height; Simone
+  stays settler-sized; the market is Simone's and the goblins'.
+- 2026-12-15: visual goal: storybook warmth, bounced light, density and life (Fable as
+  lighting inspiration only), with baked GI/AO and day/night on ET time moved from P11
+  into the P1 graphics pass. WebGPU only after a spike shows a clear gain.

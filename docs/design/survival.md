@@ -115,6 +115,13 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
     taken; when it is reached, hunting them stops until next season. Eggs (gillfinch) are
     take-some-leave-some.
   - The first creature set is on the contact sheet in `docs/contact-sheets/creatures/`.
+  - **Creatures are data:** every species is a genome (`content/creatures/<id>.json`)
+    assembled at runtime from one parts kit (assets §18.3a), so new species can appear
+    without new code or art (§14.13).
+  - **Ecosystem variants:** the sim may introduce small variants of existing species on
+    its own (a colour morph, size within ±15%, a pattern change, a new local population),
+    capped per real week in config, logged, and reversible in the admin view. A warden
+    fairy is seen bringing each one.
 - **Fireflies (glowmotes)** fill the hollow at dusk and night, warm amber pools of
   moving light (they are a big part of the "warm light" in the look, §4):
   - Most of the time they just drift, rise from the grass at dusk and gather around
@@ -260,7 +267,8 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   §5.3). NPCs listen, care, and respond in character without lecturing.
 
 ### 16.11 Camps and houses
-- **For now everyone lives in tents: players and NPCs alike** (Azia: "tents are perfect
+- **For now everyone lives in tents: players and NPCs alike** (the warden fairies live
+  wild, in the glade) (Azia: "tents are perfect
   for users and npcs"). No buildings yet. The tent-to-house growth below is **on hold**
   until Azia brings it back.
 - **Goblins live in caves**, not houses: hollows in the rock and under roots along the
