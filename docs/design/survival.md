@@ -1,0 +1,271 @@
+# Lantern Hollow — Settling and survival: tents, hunger, creatures, death, ghost, bedside, onboarding, NPC hostility, wellbeing
+
+Part of the design docs. Section numbers (§) match across all files; CLAUDE.md has the map.
+
+## 16. Settling and survival
+
+### 16.1 Premise and world start
+- Everyone in the hollow is a **drifter**: NPCs and players alike are newcomers to this
+  world. At world launch, NPCs arrive and settle too (their first days are about finding
+  spots and making homes). Players who arrive later find a young settlement already
+  forming.
+- **Where the drifters came from:** they're an **intentional community**: like-minded
+  people (and fairies, goblins, ogres...) who found each other in an online group and
+  agreed to gather in a forest to build a new kind of town together. They arrived to find
+  the forest stranger than anyone expected (not Earth). Everyone came by choice, with
+  ideals; the comedy and drama come from living up to them.
+- **The town's shared goal:** build the settlement into a real town with real buildings,
+  and above all **a school for the children** that teaches philosophy, literature,
+  psychoanalysis and theory (living-npcs.md §14.11).
+- **Being asked to leave (very rare):** like any intentional community, people can be
+  voted out for serious, repeated harm to the community. For NPCs, this is the director-
+  managed exile (§16.8); for players it's an admin action by Azia only, never automated.
+- The fairies, goblins and other NPC species are drifters too, from elsewhere
+  (confirmed).
+
+### 16.2 Your spot, your tent, sleeping
+- A new player gets a **tent kit**. They choose a spot (A → "Pitch tent here"). Valid
+  spots: not on paths, the river, protected zones, NPC homes or other camps, with a
+  minimum distance between camps (config). The UI shows the claim radius before
+  confirming and tells you what will happen.
+- **At the next world save (the next in-game dawn)**, the claimed area is cleared
+  (whatever plants or objects were there are removed) and a tent stands there. Until then,
+  a marker shows the claim.
+- **Sleeping in your tent** (A → "Sleep") ends your session safely: it records your
+  state, restores energy, and passes your night. This is the intended way to log off.
+  If you close the browser elsewhere, your character is moved to your tent and treated as
+  asleep.
+- **Offline, hunger decays at 10% of the normal rate.** You can still die if you stay
+  away too long. Tuning target: a full stomach lasts about 3 real days offline.
+- **Pantry:** food stored in your tent is eaten automatically
+  while you're away (best food first), stretching that time. Preparing before a trip
+  becomes part of the game.
+- On return after a long absence, a gentle warning first ("You're starving, eat soon"),
+  and a friendly NPC may have left food at your tent if they like you.
+- **Starving offline never kills you.** Offline hunger stops at **near death**. Final death
+  and the ghost state only happen while you're playing.
+
+#### Waking from near death (the bedside scene)
+- If you log in near death, you wake **in bed in your tent**, and **an NPC is sitting
+  with you**. Who it is:
+  - Usually whoever likes you most among those awake (or, if no one does, the most
+    caring NPC in the cast).
+  - **Sometimes, someone you've wronged, who came anyway** (chance in config, default
+    ~30%, when such an NPC exists). Eligible: an NPC with a real grievance against you
+    (hostility above a "wronged" level but **below** the danger threshold of §16.8), and a
+    caring or forgiving streak in their cast file. Never someone who is planning to hurt
+    you.
+  - The wronged visitor is a distinct scene: they're awkward, maybe still angry, and they
+    say why they came anyway, in character. **If you apologise sincerely and make it
+    right in words** (the judge scores sincerity, specificity about what you did, and
+    warmth), their hostility drops sharply and the relationship can turn around. This is
+    one of the biggest amends opportunities in the game. If you're dismissive, they still
+    feed you (they came to help, not to bargain), but leave hurt, and the grievance
+    stays.
+  - The Chronicle and gossip NPCs may notice ("Lune sat by Kip's bed all night, after
+    everything"). They talk to you as if you've been very ill and bedridden for a
+  long time ("There you are. We thought we'd lost you. You've been burning up for days.").
+- **You have to convince them you're well:** show you're lucid, explain your absence
+  (any explanation works if it's sincere; the NPC reacts in character to what you say),
+  and apologise for worrying them. This is a normal AI conversation, scored with the usual
+  rubric, so warmth and honesty go a long way. Hostile or dismissive answers make them
+  insist you stay in bed a bit longer (a few more exchanges), never trap you.
+- **Then they feed you:** a food item appears, you eat it (A → "Eat"), and hunger
+  recovers to a low but safe level.
+- **You get out of bed weak:** walking speed is reduced (e.g. 50%, no running or
+  jumping) for a while (e.g. 10 real minutes, recovering gradually), shown as a subtle
+  visual (slightly washed-out edges) (values tunable).
+- The NPC remembers it (they may check on you later, or gossip that you were ill), and
+  the visit counts as a friendship moment for both.
+- If no NPC cares about you at all, the bedside visitor is a stranger NPC who found
+  you, with the same scene, and it's a chance to make a new friend.
+- Your camp grows later: storage, a fire pit, a garden plot, decorations (via skills and
+  inventions).
+
+### 16.3 Needs
+- **Hunger** (and **energy**; maybe thirst later). Hunger falls slowly while you play.
+  Low hunger slows you and blurs the edges of the screen; at zero for too long, you die
+  (§16.6). Warnings come early and in character (NPCs notice you look pale).
+- Food comes from gathering, gardening, scavenging, hunting, cooking and trade. Cooked
+  food is better than raw; some foods are risky (alien biology: a mushroom can feed you or
+  poison you, and players learn which).
+- Needs run in code, tuned to be pressure, not a chore: a well-fed player should be able
+  to spend most of a session talking and exploring.
+
+### 16.4 Creatures and hunting
+- **An original alien ecosystem** (never copy designs or names from *Scavengers Reign*
+  or any other work; use its principles only):
+  - Every creature has an ecological role (grazer, predator, scavenger, pollinator,
+    decomposer, symbiont) and makes sense in its biome.
+  - Creatures interact with each other and with plants (who eats whom, who spreads whose
+    spores, who glows to lure what).
+  - Many creatures are **useful alive** as well as dead: light, cleaning water, carrying
+    seeds, tools made from their parts (this ties into inventions: alien biotech instead
+    of human tech).
+  - Some are dangerous: they can wound or kill a careless settler.
+  - Populations are simulated in code: overhunting collapses a species, which ripples
+    through the ecosystem and the economy (§14.5d). Left alone, populations recover.
+- **The knife:** early on, an NPC gives you a knife (§16.7). With it you can hunt and
+  butcher creatures, and harvest some plants. Hunting is a skill (in code, §14.5e).
+- **You cannot kill NPCs.** Attacks on NPCs do nothing (the NPC reacts, offended, and it
+  costs friendship). **Players can't hurt other players (yet).**
+- **NPCs can kill players** if they hate them enough (§16.8).
+- Creature products (meat, hide, shell, glands, spores) can be eaten, used, or bartered.
+- Killing is never graphic: stylised, quick, respectful animations.
+- NPCs have views about hunting in character (the goblin teaches respect for the
+  animal and wasting nothing; the fairy is torn about it; later NPCs may not eat meat).
+- `content/creatures/*.json`: name, biome, role, behaviour, diet, danger, drops,
+  live uses, population settings. Start with 6–8 creatures.
+
+### 16.5 Food and barter
+- Food spoils over time (fresh, stale, rotten). Preserving food can be an invention.
+- Barter with NPCs and players (§14.5d): creature products, harvests and scavenged goods
+  for what others gathered.
+
+### 16.6 Death and rebirth
+- **Causes:** starvation (including staying away too long), dangerous creatures, poison,
+  environmental hazards, and NPCs who hate you (§16.8). Never other players (yet).
+- **Death is rare.** Strong warnings come first, and the first time you "die" you don't:
+  you become a ghost.
+
+#### The ghost state (near-death)
+- When you would die, you become a **ghost** at that spot instead. Your body is gone,
+  your tent, inventory and relationships are kept for now.
+- As a ghost you can move and look, but you can't hold or use objects. Most NPCs can't see
+  or hear you. **NPCs far along the awakening arc (§14.4) can**, and other players can see you as a faint shimmer and chat with you.
+- **Embodiment** is a skill (code-only, §14.5e). You practise physical things you can't
+  yet do: at first your hand passes through the shovel; with practice you can nudge it,
+  then lift it, then dig. Each practice attempt gives embodiment XP. Steps: touch →
+  nudge → hold → use → embodied.
+- **When embodiment is complete, you return to life as yourself**, weak and hungry, with
+  some skill loss (−20% on each skill).
+- **Final death:** if you don't re-embody within a time limit
+  (5 real days), or you die again within a short time after returning, the death
+  is final.
+
+#### Final death and rebirth
+- **When you finally die, that life is over.** You start again as a **new person**: new name, new
+  appearance, back at the arrival point. Your tent area is erased, your inventory and
+  skills are gone, and you need to find a new spot.
+- **No one remembers you.** NPCs treat you as a stranger. Your friendships, journal and
+  writing buddy belonged to your old self. (The old self's records are archived, not
+  deleted.)
+- **A memorial tree** begins to grow where you died, very slowly (weeks), into a tree shaped
+  like your old self. It's permanent, can't be cleared, and NPCs may visit it, tend it,
+  or tell stories about the person it was.
+- **Echoes:** NPCs far along the awakening arc (§14.4) may feel
+  déjà vu with a reborn player ("Have we met? You remind me of someone under the old
+  tree...").
+- Your friends (other players) obviously still know it's you.
+
+### 16.7 First arrival (onboarding)
+1. **Arrival:** the player wakes at the arrival point by the river. Tiny tutorial hints
+   for turning and walking appear on screen.
+2. **The welcome:** the **most active NPC** in town (highest recent activity: number of
+   conversations, actions and events; changes as the town develops) runs up to the new
+   player and welcomes them in character. They explain: you'll need a spot for a tent,
+   here's roughly where spots are free, and here's what happens when you claim one (the
+   area gets cleared at dawn and your tent goes up). They hand over a tent kit, show
+   the A key, and tell the player to come find a specific other NPC once the tent is up.
+3. **Pitching the tent:** the player picks a spot and pitches (§16.2).
+4. **The second NPC:** the one they were sent to is **the fairy** (§5.1): brilliant,
+   playful, delighted by beauty and ideas, a little chaotic, never sexual. If the fairy
+   was the welcomer, she does both steps herself. This NPC
+   talks about why they love this place of drifters, introduces the kinds of people who live
+   here, and invites the player into a deeper conversation.
+5. **If the player isn't interested** (short replies, changing the subject, judged by the
+   same rubric), the NPC doesn't push: they suggest the player go meet another NPC (chosen
+   at random from those awake and nearby) and give directions.
+6. **Early survival:** soon after, **the goblin** finds the player, gives them a
+   **knife** and offers to teach hunting; the fairy offers gardening. The player follows
+   whichever interests them.
+- The onboarding uses pre-written lines for instructions (so they're reliable and fast)
+  and the AI for the conversational parts.
+
+### 16.8 NPCs who want you dead
+- NPC→player relationships have a **hostility** value alongside friendship (§14.6
+  `rivalry`/`affinity`). Hostility grows from real grievances: cruelty, betrayal,
+  stealing, humiliating them, hurting someone they love, destroying their work, killing
+  creatures they protect. Gossip and lies about a player can raise it too.
+- **Murder is the end of a long, visible escalation, never sudden or random.** Before
+  anything happens: coldness, refusing to trade, public insults, warnings, threats, other
+  NPCs and the Chronicle noticing ("Mossbeard has been sharpening his knife and muttering
+  your name"). Friendly NPCs warn you. There are ways to make amends (apology, gifts,
+  making things right), and they work.
+- **Two ways it can happen:**
+  - **In the moment:** in a heated conversation, an NPC whose hostility is past the threshold
+    may draw a knife. The player gets a short, clear window to flee (run, break line of
+    sight, reach other people or your tent). Escaping is the likely outcome if the player
+    reacts.
+  - **Planned:** the NPC makes a plan (a time and place where you'll be alone: your
+    garden at night, a far scavenging spot), stored on the NPC and hidden from you. It can
+    be foiled: you avoid being alone, friends or other NPCs warn you or intervene, the NPC
+    is talked out of it, or their hostility drops before then.
+- **The AI proposes, the code decides.** The NPC's model can *want* to attack (structured
+  output: `intent: "attack_now" | "plan_attack" | null`), but code only allows it when
+  all are true: hostility ≥ threshold for long enough, warnings have been shown, the
+  director allows it (very rare: at most one attempt per player per in-game month, config),
+  no attempt on a player who returned to life recently, and never during the first week
+  of a new player.
+- **A successful attack sends the player into the ghost state**, never straight to final
+  death.
+- Non-graphic: a stylised lunge and fade, no gore, no lingering. Dialogue stays in
+  character but never describes violence in detail.
+- **Murder has consequences for the NPC:** the town finds out, relationships with others
+  sour, they may be exiled or shunned (director-managed), and it becomes a lasting part of
+  the town's story.
+- **Abuse guard:** players can't directly turn NPCs against another player by asking them
+  to ("kill Kip for me" is rejected in character and costs the asker friendship). Lies
+  spread through gossip can raise hostility only slightly, with a cap, and NPCs weigh who
+  is telling them. Watch this in the admin view.
+
+### 16.9 Conversation is the heart of survival
+- A typical evening is mostly conversation. Talking well is how you survive: NPCs who
+  like you feed you, trade fairly, help build and repair your home, teach you skills,
+  warn you about danger and hostile NPCs, and help with your life questions.
+- **Players can awaken too.** Over many deep conversations, a player can move toward their
+  own kind of enlightenment (a player-side awareness track, mirroring §14.4, unlocking
+  insight-based dialogue, perceiving ghosts, understanding the world's mystery).
+  **NPCs never pressure** players toward it.
+- **Feelings are valid conversation.** Talking about how you feel, your relationships, or a
+  personal existential crisis counts as meaningful conversation (warmth and depth in
+  §5.3). NPCs listen, care, and respond in character without lecturing.
+
+### 16.11 Camps and houses
+- **Tent first, house over months.** You start with a tent and a few cosy upgrades
+  (bedroll, lantern, storage chest, cooking fire, a mat, small decorations). Over months
+  of real time, with materials, labour and skills (living-npcs.md §14.5c), the tent can grow
+  into a **real house**: walls, rooms, a garden plot, a workshop, a porch. Stages are
+  visible and the look follows the hand-painted references (mushroom houses, treehouses,
+  cosy cluttered docks).
+- **What it's for:** **storage** (your chest), **cooking**, **safety from creatures**
+  (creatures never enter your camp area; sleeping there is always safe), **hosting
+  guests** (sit, share food, talk: hosting counts for friendship with NPCs and is where
+  players gather), and **logging off** (sleeping, §16.2).
+- **Living together:** friends can **move into the same tent or house**. Each player
+  always keeps **their own inventory and their own storage** (a personal chest only they
+  can open). **Decorating is shared**: any housemate can place and move decorations.
+  Building upgrades needs agreement (one housemate proposes, another confirms).
+- **NPCs can help build** if they like you (conversation is survival, §16.9): Hank with
+  the heavy work, Simone with the garden, others with what they're good at.
+- **Camps and houses don't decay.** (Exception to §14.5c: gardens inside your camp still
+  need tending; the building itself doesn't fall apart.)
+- **After a final death (§16.6):** your tent area is erased. If you lived with others,
+  the shared house stays for them; only your own storage and your personal things are
+  removed. A reborn settler starts a new camp anywhere valid; there's no link to the
+  memorial tree.
+
+### 16.10 Player wellbeing (non-negotiable)
+Players are real people, and conversations about feelings and existential crisis will
+sometimes be about their real lives.
+- If a player's messages suggest real distress, especially any sign of self-harm or
+  suicidal thoughts, the NPC drops game mechanics: no scoring, no friendship gain or loss,
+  no gossip, nothing stored in shared memory or the gossip log. The NPC responds with
+  care and gently encourages talking to someone they trust. Show a small, non-game panel
+  with crisis resources (e.g. 988 in the US) and a way to pause the game.
+- The game never makes a player's real distress into content: NPCs never repeat it,
+  joke about it, gossip about it, or remember it as part of the plot.
+- Existential and dark themes in the world (Schopenhauer, the awakening, death and
+  rebirth) stay philosophical, never encouraging self-harm.
+- Test this path in `tests/wellbeing/` with a set of messages and expected behaviour.
+

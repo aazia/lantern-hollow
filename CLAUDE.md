@@ -1,0 +1,164 @@
+# Lantern Hollow — design doc for Claude Code
+
+Read this at the start of every session. Together with docs/design/ it is the source of
+truth for what the game is. If a request conflicts with the docs, ask before acting.
+
+## Time
+The world clock is **real New York time** (America/New_York). One in-game day is one real
+day; "in-game day" anywhere in the docs means a real day. Evenings in ET are dusk and
+night in the hollow.
+
+## Where everything is (read the file for the task at hand, not all of them)
+| § | Topic | File |
+|---|---|---|
+| 0–4, 9, 10 | v1 scope, vision, core loop, controls, art, must-keep-working, how to work | this file |
+| 5 | NPCs, cast, quotes, friendship scoring (5.3), guidance (5.3a), gossip, Hegel engine (5.6), Chronicler (5.7) | docs/design/npcs.md |
+| 6 | Journal and writing buddy, language coach, secrets | docs/design/arcs.md |
+| 7–8 | Tech structure, folders, tuning panel, constraints | docs/design/tech.md |
+| 11 + log | Open questions and decisions log | docs/design/decisions.md |
+| 12 | Multiplayer | docs/design/multiplayer.md |
+| 13 | Hosting on Cloudflare, costs, testing modes, fast-forward | docs/design/hosting.md |
+| 14 | Living NPCs, skills, inventions, council, mayor, economy, Chronicle, voice integrity | docs/design/living-npcs.md |
+| 15 | Security: prompt injection | docs/design/security.md |
+| 16 | Survival, tents, creatures, death, ghost, bedside, onboarding, hostility, wellbeing | docs/design/survival.md |
+| 17 | Accounts and sign-up | docs/design/accounts.md |
+| 18 | Assets | docs/design/assets.md |
+| 19 | **Engineering practices: TypeScript, architecture rules, testing, CI, environments, deploying, security, observability** | docs/design/engineering.md |
+| 20 | **Backend robustness: Town and Library Durable Objects, transactions, idempotency, job queue, AI client, degradation, backups, time, tests** | docs/design/backend.md |
+| — | Voice bibles for the four NPCs | docs/design/voices/ |
+| — | Build order and launch checklist | docs/LAUNCH-PLAN.md |
+| — | The prompt sequence Azia follows | docs/PROMPTS.md |
+| — | Target look | docs/reference/look.png |
+
+Rules for these docs:
+- Before working on a system, read its design file. If a task touches several, read each.
+- **Engineering practices (§19) apply to every code change.**
+- **Security (§15) and wellbeing (§16.10) apply to every AI feature**, always read them
+  before touching prompts.
+- When a decision changes, update the right design file and add a line to the decisions
+  log in docs/design/decisions.md. Never silently diverge from the docs.
+- Items marked [DEFAULT, Azia to confirm] are usable defaults until she says otherwise.
+
+## 0. What v1 (the first launch) includes
+Build v1 first and nothing else. Everything not listed waits until after launch.
+- Graphics pass, controls, A-key actions, inventory, tuning panel.
+- Cloudflare server, login with invite codes, sign-up and settler creation.
+- Arrival onboarding, tent claiming, sleeping to log off.
+- The 4 starting NPCs (Bagel the Hegel ogre, Simone de Bouquet the fairy, Hank Walden the goblin, the Chronicler; §5.1, §5.7) with memory, continuity, friendship scoring (insight + warmth), voice
+  bibles, real quote banks, gossip dispositions.
+- **NPC–NPC conversations and the Hollow Chronicle** (the town visibly alive), using
+  code-driven routines (§5.5) and a simple relationship value (affinity only).
+  **Start rare:** about one NPC–NPC conversation per hour while players are online,
+  plus 2–3 overnight for the Chronicle (in config), favouring ones near online players so
+  they can be overheard.
+  Each one should matter (a disagreement, a confidence, news). The Chronicle lists only
+  notable ones. Azia turns the rate up if the town feels empty.
+- Survival basics: hunger (online/offline), gathering, scavenging, gardening, eating,
+  the knife, 4–6 original creatures, simple hunting, food spoilage.
+- Multiplayer: chat, proximity bubbles, whisper, overhearing (approach and eavesdrop),
+  group conversations.
+- Journal and writing buddy.
+- Near death, bedside scene, ghost and embodiment, final death and memorial tree.
+- Security (§15), wellbeing (§16.10), budgets, backups, admin view basics.
+After launch, one at a time: morning plans and reflections, full relationship graph and
+drama, skills changing the world, economy, inventions and the council, evolving idols,
+awakening, NPC hostility and attacks, language coach.
+
+## 0a. How it's played
+Online only, in the browser: no download, no install. Players open the link, log in, and
+play; optional fullscreen (§3).
+
+## 1. Vision
+**You are a settler on a world that is not Earth.** You arrive, no taller than a blade of
+grass, in a forest of giant glowing mushrooms by a moonlit river, among other drifters:
+NPCs and your friends, all newcomers too. You have to find a spot, make a home, feed
+yourself, and build a life here, alongside a living alien ecosystem.
+The tone mixes survival and wonder (the ecology-first spirit of the animated series
+*Scavengers Reign*: every creature makes sense in its biome and can be dangerous, useful,
+or both) with a cosy, curious, intellectually alive community, where friendships with NPCs
+are earned by talking well. Online with 4+ friends.
+
+## 2. Core loop
+1. **Settle:** find a spot, pitch a tent, sleep in it (§16.2).
+2. **Survive:** gather, garden, scavenge and hunt creatures for food; cook; eat; barter
+   with NPCs and players for what you lack (§16.3–16.5, §14.5d–e).
+3. **Belong:** talk to NPCs in free text, alone or with friends. Friendship grows with
+   meaningful, insightful or kind conversation (§5.3), unlocking gossip, stories, secrets,
+   gifts, and your journal and writing buddy (§6.1).
+4. **Build:** skills rise with practice, inventions enter the world through the town
+   (§14.5), and the landscape slowly changes.
+5. **Die and begin again:** if you die, you become a new person. Your old life is gone,
+   and a tree slowly grows where you fell, shaped like you (§16.6).
+
+## 3. Controls (keyboard-only turning is deliberate, may change later)
+- ← / → turn the camera. ↑ walk forward (Shift = run). ↓ crouch on land / dive in water.
+- Double-tap ↑ (< ~250 ms) = jump. Holding or slow taps must never jump.
+- Space = talk to the nearest NPC in front of you (≤ ~3 m). Esc = close dialogue.
+- Enter = open player chat (to other players). Enter again = send. Esc = cancel.
+- **Mouse = free cursor for UI only** (inventory, journal, items, chat, dialogue).
+  No pointer lock, no mouse-look.
+- **Never hide the mouse cursor**, in any state: menus, dialogue, cutscenes, fullscreen,
+  onboarding, idle. No `cursor: none`, no pointer lock, no auto-hide.
+- **The cursor is super cute and big:** a custom hand-painted cursor in the game's style
+  (e.g. a tiny glowing mushroom with a sparkle at its tip, or a firefly), about **64×64 px**
+  (browsers allow up to 128×128; test that it isn't clipped), with a clear hotspot and a
+  soft dark outline so it reads on both dark night scenes and bright UI. Different
+  images per state via CSS `cursor: url(...) x y, auto` (default, clickable/hover with a
+  glow, talk, grab/move item, busy). Always a system-cursor fallback. A setting for size
+  (normal / big / huge) for accessibility.
+- **Cursor magic without a fake cursor (hybrid):** the real cursor stays (the cute image
+  above), and a light effects layer follows it: a faint sparkle trail, a little glow
+  pulse when hovering something interactive, a burst of spores or petals on click, a soft
+  bob when idle. Drawn in the existing canvas or a CSS overlay, purely decorative, never
+  blocking clicks, turned off by "reduced motion". This gives the animated feel without
+  the downsides of a fake cursor (lag behind the real mouse, and no cursor at all if the
+  game freezes). Azia was fine with a fake cursor; the hybrid was chosen because it's
+  better.
+- **Fullscreen mode:** a button in the corner and the **F** key toggle fullscreen (the
+  browser Fullscreen API); Esc leaves it as browsers require. The cursor stays visible in
+  fullscreen. The game remembers the preference but only enters fullscreen on a click or
+  key press (browsers don't allow it automatically).
+- **A = actions here:** shows what can be done at your location (pitch a tent at first;
+  later plant a seed or mushroom, set a creature trap, scavenge, harvest, cook...).
+  Pick with the mouse or number keys.
+- I = inventory, J = journal (once you have one). Both also clickable on-screen.
+- Movement keys are disabled while any text input is focused.
+
+## 4. Art direction
+**Style: stylised, hand-painted 3D** (chunky, soft, slightly exaggerated shapes; colour
+and light painted into textures; glowing accents), in the spirit of the Sketchfab
+references in `docs/reference/` (see its README for what to take from each). **Not
+photorealistic**, and never a mix of photoreal scans with hand-painted models.
+**Mood:** `docs/reference/look.png`: teal/cyan haze vs warm amber light pools; lavender cap tops,
+glowing salmon-orange gill undersides; pale stems with warm rim light; dark glassy river;
+saturated moss; coral-pink and violet flowers; dark silhouetted foreground; god rays and
+drifting dust; high contrast, saturated, never washed out. Motion everywhere (swaying
+grass, drifting particles, flickering lamps).
+
+## 9. Must keep working (check after every change)
+- Walking, turning, jumping, crouching, diving into and surfacing from the reef world.
+- River dolphins, goblins with lanterns and houses, fairy market / dance / communing.
+- Sound toggle (M). Intro card. Quality setting.
+- Solo play when nobody else is online, and when AI is unavailable.
+- No console errors. Frame rate within budget.
+
+## 10. How to work with Azia
+- **One system per change.** Commit with git before and after each change, with clear
+  messages.
+- Use **plan mode** for anything structural. Show the plan, wait for approval.
+- After visual changes: Playwright screenshot from the fixed riverbank camera, compared to
+  the reference, with an honest note on what's still off.
+- After gameplay changes: tests for the controls and a sample NPC conversation transcript.
+- After judge or prompt changes: run `npm run test:judge` and report.
+- Multiplayer testing: `wrangler dev` with 2–4 browser tabs. Sim testing: fast-forward
+  with recorded fixtures (§13.6).
+- If something here is ambiguous, ask one clear question rather than guessing.
+- **Accounts Azia already has:** Cloudflare and GitHub (check they're connected; ask her to
+  log in if a command needs it). **Remind Azia to buy a domain** when it becomes necessary:
+  before setting up Cloudflare Access for real players, or earlier if a step needs it.
+  Tell her why and what to buy (via Cloudflare Registrar).
+- When a feature ships or changes, update the tent frog's help answers in the same change
+  (docs/design/npcs.md §5.9).
+- Clean up after yourself: no stray temp files, test servers, or downloads left on the
+  machine when a task is done.
+

@@ -1,0 +1,32 @@
+# Lantern Hollow — Accounts, login, invite codes, sign-up flow
+
+Part of the design docs. Section numbers (§) match across all files; CLAUDE.md has the map.
+
+## 17. Accounts, sign-up and first launch
+- **Login is Cloudflare Access with email one-time codes:** the player enters their email,
+  gets a code, and is in. No passwords are stored by the game.
+- **Who can join: invite codes.** Access lets anyone with an email authenticate, but the
+  game server only creates an account with a valid invite code. Azia generates codes in the
+  admin view (single-use, optional expiry, labelled with who it's for). Later, trusted
+  players could get codes to invite friends [DEFAULT off].
+  Note: Access's free plan covers up to 50 users; past that, revisit.
+- **First open, no account yet (sign-up flow):**
+  1. Title screen with the game's art and music → "Enter the hollow".
+  2. Access login (email → code).
+  3. Invite code.
+  4. Short notices, one screen each, plain language: 18+ only; privacy (your messages go
+     to an AI service and are stored on the game's server; what's kept, how to export or
+     delete); the hollow has ears (NPCs overhear and gossip; use /w to whisper).
+  5. **Create your settler:** name (unique in the world, checked), appearance (a few
+     simple choices of species/body, colours, a small accessory), a one-line "where you
+     drifted from" that NPCs may ask about.
+  6. → First arrival onboarding (§16.7).
+- **Returning players** go straight from login to their tent (or wherever the game says:
+  ghost state, bedside scene).
+- **After final death (§16.6),** the player goes through step 5 again (new settler), not
+  the notices or invite code.
+- Account settings: change display preferences, export my data (journal, conversation
+  history), delete my account (with confirmation). The deletion screen explains in plain
+  language that NPCs will remember them only anonymously, as "a drifter", and offers the
+  export first (backend.md §20.10).
+

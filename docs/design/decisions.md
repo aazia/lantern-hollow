@@ -1,0 +1,144 @@
+# Lantern Hollow — Open questions and the decisions log
+
+Part of the design docs. Section numbers (§) match across all files; CLAUDE.md has the map.
+
+## 11. Open questions (Azia to decide)
+- Names and full bios for the core cast.
+- Whether the game has an ending or long-term goal (becoming a resident? the hollow's
+  secret?).
+- What camping involves (just a tent, or building and decorating a camp).
+- Where the drifters came from and why; whether the world has a mystery to uncover.
+- What happens at the end of the awakening arc, if anything (does the town change? do
+  the NPCs ask the players for something?).
+
+## Decisions log
+- 2026-12-15: deleted players are remembered anonymously ("a drifter who once argued
+  that..."), paraphrase only, identifying details stripped; private data deleted (§20.10).
+- 2026-12-15: backend robustness design (§20): one authoritative Town DO + read-only
+  Library DO, transactional SQLite, idempotent messages, alarm tick, durable AI job queue,
+  defensive AI client with circuit breaker and budgets, degradation modes, tested backups.
+- 2026-12-15: cursor = real custom cursor + decorative effects layer (sparkles, glow, click
+  burst), not a fake DOM cursor (§3).
+- 2026-12-15: online, in the browser only. Fullscreen mode (F + button). Super cute, big
+  custom cursor (~64 px, per-state images, size setting, never hidden) (§0a, §3).
+- 2026-12-15: Azia's time is about 5 h/week now; human review only for `needs-human` PRs,
+  production approvals, playtesting and the weekly report; CI takes over more over time
+  (§19.13).
+- 2026-12-15: Simone speaks in the register of Anaïs Nin's diaries (never quoting them) and
+  gives sharp, sometimes cutting, always insightful portraits of other characters.
+- 2026-12-15: engineering practices adopted (§19): TypeScript strict, zod schemas, pure sim,
+  server authority, prompts as versioned code with eval gates, CI on GitHub Actions,
+  local/staging/production environments, approval-gated deploys, backups and rollback.
+- 2026-12-15: the Chronicler is Bernardo Soares. All four voice bibles drafted. Simone is
+  also a huge movie buff who talks through players' scripts.
+- 2026-12-15: NPCs form their own theories about the universe's character from which
+  petitions get answered and how fast; only in-game patterns, nothing about Azia as a
+  real person (§14.12).
+- 2026-12-15: all petitions go through the wishing well; real errors reach Azia directly
+  and also appear in the well as unsigned notes "written by the world" (§14.12).
+- 2026-12-15: problems grow in public (talk, gossip, billboard) until someone calls a town
+  meeting; meetings decide to handle issues themselves or send a formal petition to the
+  universe (§14.12).
+- 2026-12-15: NPCs petition "the universe" (Azia) at a wishing well with wishes,
+  improvements, player feedback and bugs; admin inbox with one-click Claude Code prompt
+  drafts; never auto-executed (§14.12).
+- 2026-12-15: founders live ~2 years as elders. Players adopt children with an NPC or
+  another player as a bond of friendship (no player–NPC romance beyond flirting); adopted
+  children take 50/50 from both adopters through upbringing (§14.10).
+- 2026-12-15: the tent frog is the happiest creature in the hollow and immune to the
+  awakening: a running joke with scripted lines as the town wakes (§5.9).
+- 2026-12-15: camps: tent → house over months, shared houses with separate storage,
+  shared decorating, no decay (§16.11). No ending; Absolute Knowing is the town's
+  culmination; awakened NPCs choose paths (leave, meaning, immortality, children, a gentle
+  farewell). NPC life cycle: ~6-month lifespan, children grow 2 years/week, 50/50
+  inheritance (§14.10). Origin: an intentional community; goal: real town + a school
+  (§16.1, §14.11). Make original assets inspired by references; photoreal statues in the
+  Town Hall on purpose (§18.1a). Bagel voice bible drafted.
+- 2026-12-15: chibi base form for all characters (own mesh, proportions from Azia's
+  reference, no Animal Crossing features). A scripted (non-AI) help frog lives by every
+  tent (§5.8, §5.9). Beach Buggy Racing 2 rip excluded; ogre-fairy model pending licence.
+- 2026-12-15: art style = stylised hand-painted 3D (Sketchfab references), with the mood of
+  look.png; not photoreal. Sketchfab models allowed per licence (CC0, CC-BY, CC-BY-NC while
+  non-commercial). References and what to take from each: docs/reference/README.md.
+- 2026-12-15: names: Bagel (Hegel ogre), Simone de Bouquet (fairy), Hank Walden (goblin).
+  World clock = real New York time; 1 in-game day = 1 real day. Player–NPC romance:
+  flirting only (§5.3b). AI budget: $100/month Console limit to start, ~$4/day in-game
+  (§13.4). All §16 defaults confirmed. Duels = feather-fencing decided by obscure trivia
+  (curated bank) or a 2D rope agility course (§14.6). NPC–NPC conversations ~1/hour while
+  players are online + 2–3 overnight.
+- 2026-12-15: new players get guidance in their first 5 conversations (in deep ones, saved
+  for the goodbye); the 50% rule starts after that (§5.3a).
+- 2026-12-15: NPCs nudge players toward skills and tasks in about half of conversations;
+  guidance stops once a conversation is deep (§5.3a).
+- 2026-12-15: the fairy is the gossip. Fourth NPC = the Chronicler: starts as a guy with a
+  journal; billboard early; the Chronicle founded mid-game through friendship and gossip,
+  with a player invited to co-write an early article. Literature lover of canon and the
+  obscure (Eltit, Atay, Pessoa...). Hegel's rejection of a mayoral candidate is
+  overridden when 3/4 of the population (players + NPCs) has put in a good word with him
+  (§5.7, §14.5b). Population = NPCs + players active in the last 7 days.
+- 2026-12-15: starting cast = Hegel the ogre (Town Hall, mayor path, grounded in Azia's
+  Hegel engine), the player-sized fairy (Schelling, Romantics, psychoanalysis,
+  existentialism, gardening), the hot practical goblin (hunting, knife, Thoreau and
+  environmentalists). Fourth NPC proposed: the Chronicler (§5.1, §5.6, §5.7).
+- 2026-12-15: NPC–NPC conversations start rare (3–5 per in-game day town-wide), tunable
+  up (§0).
+- 2026-12-15: realistic concurrency is 4–8 players online; smooth up to 12 (§12).
+- 2026-12-15: v1 scope defined (§0). NPC–NPC conversations and the Chronicle are in v1;
+  the rest of §14 comes after launch.
+- 2026-12-15: login via Cloudflare Access email codes + invite codes; sign-up flow with
+  notices and settler creation (§17). Claude Code sources free assets and makes the rest
+  with free tools, with Azia approving (§18). Target up to 50 accounts, 20 online (§12).
+  Azia already has Cloudflare and GitHub; Claude Code reminds her when a domain is needed.
+- 2026-12-15: the bedside visitor is sometimes an NPC you've wronged who came anyway;
+  a sincere apology there can turn the relationship around (§16.2).
+- 2026-12-15: starving offline stops at near death. Logging in near death = bedside scene:
+  an NPC sits with you, you convince them you're well, explain and apologise, they feed
+  you, and you walk slowly for a while (§16.2).
+- 2026-12-15: offline hunger at 10% rate (you can die if away too long). NPCs can kill
+  players who they hate, in the moment or by plan, only after long visible escalation and
+  code-gated. Death is rare; first death = ghost state with an embodiment skill to return.
+  Evenings are mostly conversation; conversation is key to survival. Players can awaken
+  too, without pressure. Feelings and personal crisis are valid conversation, with a
+  wellbeing safeguard. Second NPC is the brilliant, playful "manic pixie" type, not sexual
+  (§16).
+- 2026-12-15: PIVOT. Premise is now settlers on a non-Earth world (Scavengers Reign
+  spirit, original creatures). Tents claimed and cleared at dawn, sleeping in the tent ends
+  a session, hunger, hunting with a knife, no killing NPCs, death = new person with a
+  memorial tree, onboarding by the most active NPC (§16). A = context actions.
+- 2026-12-15: keyboard-only turning; mouse for UI only. Core loop = explore, befriend,
+  secrets, trade for unlocks. Language coach arc. Real quotes only, from quote banks.
+- 2026-12-15: online multiplayer, 4+ friends, shared town. Typing chat only. NPCs overhear
+  nearby chat and react when relevant to the conversation and their character.
+- 2026-12-15: (replaced) beta on a Claude artifact.
+- 2026-12-15: host on Cloudflare from the start: Town Durable Object is authoritative,
+  AI only on the server, invite-only with Cloudflare Access, Azia pays for AI with budget
+  caps. Recorded AI fixtures, replay mode, and headless fast-forward sim (§13).
+- 2026-12-15: awareness is driven by exposure (players' and NPCs' existential talk) and
+  each NPC's openness, so NPCs are at different stages. Voice integrity: immutable voice
+  bibles, stage-specific voice, neutral memories, banned phrases, blind attribution
+  tests (§14.4, §14.8a).
+- 2026-12-15: at most 5 code-level inventions per month. Skill progression is code only.
+  Gardening + scavenging first, with cross-skill bonuses and a town rarity tier driven
+  by high-level gardeners, capped so rare stays rare (§14.5e).
+- 2026-12-15: world changes are slow (materials, labour, time, hard caps) and decay
+  without upkeep; a small barter economy reacts to crops and scarcity (§14.5c–d).
+- 2026-12-15: every player gets one journal, from the first NPC with whom a conversation
+  reaches real depth; that NPC becomes their writing buddy with a daily prompt (§6.1).
+- 2026-12-15: continuity weighted double in friendship scoring. NPCs are generative
+  agents with their own lives, memories, evolving idols, relationships, skills that
+  change the world, new skills from conversation, and a slow awakening to being in a game
+  (§14).
+- 2026-12-15: invention tree. Skills can only be invented once their prerequisites exist
+  in the town; otherwise they become NPC dreams that drive their plans (§14.5a).
+- 2026-12-15: new inventions go through town development: everyone hears of it,
+  guardian NPCs question the proposer section by section, invention XP fills, a council
+  approves. Data-only at runtime; anything beyond primitives becomes a Claude Code prompt
+  for Azia to review (§14.5b).
+- 2026-12-15: mayor has final approval (Azia for now); mayorship never transferred by AI
+  alone. Kindness befriends too; NPCs adapt to players' knowledge level. AI outage → funny
+  excuse and the NPC runs off. Pre-written lines hide latency. Security layers against
+  stored prompt injection (§15).
+- 2026-12-15: NPC gossip dispositions (gossip / discreet / disdainful). Overhearing NPCs
+  walk up before speaking; nosy ones hide and eavesdrop on juicy talk (§12).
+- 2026-12-15: friendship scored on relevance, insight, curiosity, specificity and
+  continuity, with code computing the delta and calibration tests (§5.3).

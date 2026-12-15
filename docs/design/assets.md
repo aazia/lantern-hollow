@@ -1,0 +1,87 @@
+# Lantern Hollow — Asset style bible, sourcing, making assets with free tools, approval
+
+Part of the design docs. Section numbers (§) match across all files; CLAUDE.md has the map.
+
+## 18. Assets: Claude Code finds and makes them (Azia doesn't)
+Azia doesn't make assets. Claude Code sources free ones and creates the rest with free
+tools, then shows Azia for approval.
+
+### 18.1 Style bible (what every asset must fit)
+**Stylised, hand-painted 3D**, per the references in `docs/reference/` and their README:
+chunky, soft, slightly exaggerated shapes; hand-painted textures with light and colour
+painted in (gradients, painted highlights and edge wear, painted swirling water); low to
+mid poly with soft silhouettes; glowing accents (lanterns, green-glass floats, glowing
+mushrooms, crystals, hanging glowing strands). Never photoreal, and never mix the two:
+photoreal scans (e.g. Poly Haven) are only references for variety, or get restyled
+(simplified, repainted) before use. Cosy clutter where people live (docks, stalls, homes),
+open painted space in the wild.
+Psychedelic but calming fairyland. Bioluminescent, soft, glowing; teal/cyan night air
+with warm amber and salmon lights; lavender, violet, coral-pink, saturated moss green.
+Organic, rounded, slightly strange shapes (alien ecology, not Earth). Dreamy, never
+harsh, never gory, never neon-garish. Motion: slow, breathing, drifting. Sound: soft,
+airy, resonant, gentle.
+
+### 18.1a Make originals, inspired by the references
+- **Default: make our own assets** inspired by the references in `docs/reference/`, using
+  creativity: similar spirit, style and quality, but original designs. Don't reproduce the
+  exact models in the references (not the dock, the wagon, the mushroom houses, the
+  Melongena mushroom...), and never anything resembling other companies' characters (the
+  Cookie Run fairy, the Dota character, Animal Crossing villagers).
+- Downloaded models (§18.2) are only for generic building blocks (rocks, logs, simple
+  props, textures) when making them would take too long, restyled to fit.
+- **One deliberate exception: Bagel's Town Hall statues and antiques** are photoreal CC0
+  scans (e.g. Poly Haven busts, statues, clock, mirror, screen) used *as is*, not
+  restyled: they're meant to look like they come from a different universe, and the
+  awakening arc uses them (living-npcs.md §14.4).
+
+### 18.1b The cursor set
+Part of the first asset batch: an original, super cute, big cursor set (CLAUDE.md §3)
+in the hand-painted style, for each state (default, hover, talk, grab, busy), in 64 px
+with 32 px and 128 px variants for the size setting. Shown to Azia on a contact sheet
+over a night scene and over the UI before going in.
+
+### 18.2 Sourcing (free only)
+- Allowed: CC0 first (Poly Haven, ambientCG, Kenney, Quaternius, Freesound CC0,
+  OpenGameArt CC0). **Sketchfab** downloadable models are allowed when their licence
+  permits: CC0 and CC-BY (with attribution) freely; CC-BY-NC only because the game is
+  non-commercial (flag these in CREDITS.md so they can be replaced if that ever changes);
+  never CC-BY-ND if we need to modify it, never "Standard"/"Editorial"/paid-store
+  licences, never fan art of game, film or brand characters (e.g. Cookie Run, Dota), even
+  if downloadable. Check the licence on each model's page and record it.
+- Sketchfab downloads need a signed-in account. Use the Sketchfab download API with
+  Azia's API token (she provides it as an environment variable, never in chat or git), or
+  ask her to download specific files into `assets/src/`.
+- Never non-commercial-only sources other than the Sketchfab case above, never "free for
+  personal use" only, never anything with unclear licence, never assets ripped from games
+  or shows.
+- **Never use assets ripped from commercial games**, even when someone has uploaded them
+  for download. Example: `~/Downloads/bbr2-mushroom-grotto` is from *Beach Buggy Racing 2*
+  (Vector Unit's texture names give it away): reference only, never in the game.
+- **Unknown licence = don't use** until Azia finds the source page. Example:
+  `~/Downloads/ogre-fairy` (a fairy model with PBR textures): use only once its licence is
+  known and allowed.
+- Restyle where needed so everything matches: repaint or tint textures toward the
+  palette, simplify geometry, unify lighting and outline treatment.
+- Every asset is logged in CREDITS.md: name, source URL, author, licence, what we changed.
+- Store originals in `assets/src/` and optimised versions in `assets/`.
+
+### 18.3 Making assets with free tools
+- **Procedural in code** (preferred for the alien look): Three.js geometry and shaders
+  for mushrooms, plants, creatures' bodies, glow, particles; textures painted on canvas or
+  generated with noise.
+- **Blender, run headless by script** (`blender -b -P script.py`): procedural models
+  (creatures, tents, props, the memorial trees in the player's likeness), exported to
+  glTF.
+- **Image tools:** ImageMagick / Python (Pillow, OpenCV) for texture work; gltf-transform
+  and KTX tools to compress.
+- **Sound:** CC0 recordings processed with free tools (sox, ffmpeg): pitch, reverb,
+  layering; simple synthesis for creature calls and UI sounds.
+- **Music:** CC0 ambient tracks, or generative ambient music made in code (Web Audio).
+
+### 18.4 Approval
+- New or changed assets are shown to Azia before they go in: a contact sheet (images of
+  each asset in the riverbank scene lighting), short clips for animations, and audio
+  files for sounds. She says yes, no, or what to change.
+- Performance budget per asset type (triangles, texture size, file size) in config;
+  Claude Code checks it.
+

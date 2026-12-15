@@ -1,0 +1,61 @@
+# Lantern Hollow — Multiplayer: scale, chat, overhearing, eavesdropping, group talk, trust
+
+Part of the design docs. Section numbers (§) match across all files; CLAUDE.md has the map.
+
+## 12. Multiplayer (shared town, many players)
+- **Scale target:** realistically **4–8 players online at once** (design and budget for
+  this). Must stay smooth with up to 12 online (headroom for a busy night); hard cap
+  configurable. Up to 50 accounts total. Test with 12 simulated clients. AI budgets in
+  §13.4 are sized for 4–8 concurrent players.
+- Client performance with many players: distance-based detail for other avatars, only
+  nearby players animated at full rate, network updates throttled by distance.
+- One shared world. Every player sees the others as a small character (chosen look and
+  name), moving and animating smoothly. Network state is absolute snapshots (position,
+  heading, animation) about 10×/s, interpolated on other clients. Messages can drop and the
+  game must not care.
+- **Player chat (typing only):** speech bubbles above heads, readable within ~10 m
+  (proximity), plus a global channel in a chat log. Voice: not planned; players use a call
+  app alongside if they want.
+- **NPCs overhear and react:**
+  - Any NPC within the overhearing radius (~8 m, tunable) "hears" player chat.
+  - A cheap first pass in code (keywords from the NPC's interests, their name, topics from
+    the gossip log) decides whether it's worth an LLM call. Only then the NPC gets the last
+    few chat lines and decides whether to chime in. The decision call returns
+    `{ "action": "ignore" | "approach" | "eavesdrop", "line": "...", "quote_used": ...,
+       "juiciness": 0-3, "gossip": "..." }`.
+  - Reactions must be relevant to BOTH the conversation and the character (the goblin
+    chimes in on the land or self-reliance, with Thoreau; the fairy on dreams, nature or
+    desire; Hegel on freedom and recognition; the Chronicler on a book it reminds him of). Most
+    of the time the answer should be `ignore`.
+  - **`approach`:** the NPC stops its routine, walks over to the players (steering to
+    ~2 m, avoiding obstacles), turns to face them, and only then speaks its line as a
+    speech bubble, joining the conversation. Players can answer it (it becomes a group
+    conversation, §12). It goes back to its routine when ignored for a while or the talk
+    moves on.
+  - **`eavesdrop`:** when the conversation is juicy (high `juiciness`) and the NPC is
+    nosy (gossip disposition or a `nosy` trait), it does NOT engage. It sneaks to a hiding
+    spot nearby (behind a mushroom stem, in tall ferns, under a cap), with a crouched,
+    peeking animation, and keeps listening with a larger hearing radius. Players can
+    spot it (rustling sound, a peeking head, occasional giggle). If a player walks up to it
+    or says its name, it's caught: an embarrassed in-character excuse, then it scurries
+    off. Whatever it heard goes into the gossip log under its name.
+  - Discreet or disdainful NPCs never eavesdrop; they might leave the area if the talk gets
+    too juicy for their taste.
+  - **Whisper:** players can type `/w` to whisper. Whispers have a ~2 m radius, so only
+    hiding eavesdroppers very close by can hear them.
+  - Limits: at most one NPC reaction per ~20 s per area, a per-NPC cooldown, and never
+    interrupting a player who is mid-conversation with that NPC.
+  - What NPCs overhear can enter the gossip log ("I heard you two talking about
+    Spinoza by the river").
+  - Overheard remarks don't change friendship by default (tunable later).
+- **Group conversations:** if two players stand by the same NPC, both can join, and the
+  NPC answers both (one LLM call per NPC turn, not per player). Each player's lines are
+  scored for that player.
+- **Who makes the AI call:** always the server (Town Durable Object), once, then it
+  broadcasts the result. An NPC handles one exchange at a time (busy state in the DO);
+  others queue or get a pre-written "one moment, love" line.
+- **Trust:** anything received from other players is untrusted. Escape all text, validate
+  all state, cap message length and rate. Never let player text reach an NPC's
+  instructions (prompt injection between players).
+- **Late joiners** get the current world state from the server on connect.
+

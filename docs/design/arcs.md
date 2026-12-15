@@ -1,0 +1,53 @@
+# Lantern Hollow — Special arcs: journal and writing buddy, language coach, educational secrets
+
+Part of the design docs. Section numbers (§) match across all files; CLAUDE.md has the map.
+
+## 6. Special arcs
+
+### 6.1 The journal and the writing buddy (one per player)
+- There are as many journals as players. **Every player gets exactly one**, from whichever
+  NPC they connect with best.
+- **Trigger:** the journal is offered *during a conversation*, when that conversation
+  reaches real depth: the running "conversation depth" (average of insight + specificity +
+  curiosity over the last ~5 player turns, plus intimacy: the player sharing something
+  personal and genuine) crosses a threshold (tunable), AND friendship with that NPC is at
+  least 40. The NPC offers it in character, in the moment ("Here. You should be writing
+  these thoughts down."). The first NPC to reach this moment with a player is the one.
+  The player can't decline-and-shop; the moment is the point.
+- **That NPC becomes the player's writing buddy** for the rest of the game.
+- **Daily prompt:** once per real-world day (player's local date; tunable), the buddy has
+  a new writing prompt drawn from their world and their `journal_themes` (Bernardo
+  → character, narrative, the strange and obscure; Simone → dreams, the unconscious,
+  nature, longing, and screenplays (she prompts scenes and talks through your script); the goblin → land, self-reliance, wildness; Hegel → recognition,
+  freedom, history), shaped by what the two of them have talked about.
+  The buddy gives it in conversation and it's also written into the journal (J).
+- **Writing and handing it in:**
+  - The player writes in the journal (J) at any time. Drafts are saved.
+  - To share, the player pastes the piece into the conversation with the buddy. If the
+    player is still in the conversation where the prompt was given, they can paste it
+    right there.
+  - Or the player can leave, come back later (hours or days), and tell the buddy it's
+    ready ("I finished the piece you asked for"). The buddy remembers the pending prompt
+    (stored as `pendingPrompt` on the player's buddy record) and asks to read it.
+  - If the player comes back without it, the buddy may ask how it's going, in character.
+- **Discussion:** the buddy reads the piece, responds in character (what moved them, one
+  craft note, a question about it, a fitting quote from their quote bank), and the two
+  discuss it. Scored with the same rubric as conversation. Finished pieces are saved in
+  the journal with the buddy's response.
+- Players with the same buddy can be invited to a shared writing-club meeting at the
+  NPC's home.
+
+### 6.2 The language coach
+- If a player brings up wanting to learn a language, a coach NPC reveals they come from a
+  place where it's spoken and offers lessons.
+- After accepting, the coach **only speaks that language to that player** and expects
+  replies in it. Difficulty adapts. Gentle corrections are shown in a side note. Friendship
+  comes from effort and progress, not perfection (the fairness rules in §5.3 apply
+  doubly).
+
+### 6.3 Hidden educational gifts and unlocks
+- Some NPC secrets are educational (a lesson, a reading list, a philosophical
+  puzzle, a public-domain poem); others are game-mechanical (a key, a map fragment, a boat,
+  a password that opens a sealed area).
+- Every unlock is tied to an item or a known secret, never to a random roll.
+

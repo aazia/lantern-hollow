@@ -1,0 +1,572 @@
+# Lantern Hollow — Living NPCs: agent loop, memory, idols, awakening, skills, inventions, council, mayor, economy, drama, Chronicle, voice integrity, phases
+
+Part of the design docs. Section numbers (§) match across all files; CLAUDE.md has the map.
+
+## 14. Living NPCs (generative agents)
+NPCs are small AI agents. Their task: live as this character in this world. They decide
+what to do each day, talk to each other, change their minds, form relationships, learn
+skills that change the landscape, and slowly come to suspect they're in a game. This is
+modelled on the "Generative Agents" architecture (memory stream, reflection, planning),
+kept cheap by using the LLM only where judgement is needed and plain code everywhere else.
+
+### 14.1 The agent loop (per NPC)
+- **Morning plan (1 LLM call per NPC per in-game day):** from their identity, current
+  state, recent memories, reflections, relationships and goals, the NPC writes a day plan:
+  6–10 blocks like `{time, place, activity, with?, why}`. Activities must come from the
+  world's activity registry (§14.5) or be a conversation.
+- **Acting (code, no LLM):** routine movement, animations and activity progress run in
+  code from the plan. An NPC can re-plan mid-day when something important happens
+  (a challenge, a confession, a player bringing news): one call, rate-limited.
+- **Conversations:** NPC–NPC conversations happen when plans or chance put two NPCs
+  together. One LLM call produces the whole short exchange (4–8 lines) as JSON plus its
+  consequences: memories for each, relationship changes, opinions changed, gossip,
+  new desires. Players nearby see it as speech bubbles and can overhear (§12).
+- **Evening reflection (1 call per NPC per day):** the NPC reviews the day's important
+  memories and writes 1–3 reflections ("I think I envy Mossbeard's certainty"),
+  updates goals, and may update its intellectual idols (§14.3) and game-awareness
+  (§14.4).
+
+### 14.2 Memory
+- **Memory stream** per NPC: observations, conversations, things players said, things
+  they did, reflections. Each memory has a timestamp, an importance score (1–10, from the
+  LLM when the memory is created) and tags (people, topics).
+- **Retrieval** for any LLM call: the top ~15 memories by recency × importance ×
+  relevance (keyword/embedding match done in code). Old low-importance memories are
+  summarised weekly into a compact "life so far".
+- Per-player memory (what this NPC knows about each player) is a separate summary,
+  updated after each conversation, and always included in dialogue with that player.
+
+### 14.3 Changing minds: evolving idols and opinions
+- Each NPC has an **influences** map: thinker → weight (e.g. Schelling 0.8, Böhme 0.2).
+  Persuasive conversations with players or NPCs shift the weights (small steps, logged
+  with the reason). A new thinker can enter; an old idol can fade.
+- An NPC can only quote thinkers who have a quote bank (§5.2). If an NPC becomes
+  interested in a thinker with no bank, they talk about them in paraphrase and the request
+  is logged to `content/requests.json` so Azia (with Claude Code) can add a bank later.
+- Opinions on topics are stored too, so an NPC can say "You changed my mind about that,
+  you know."
+
+### 14.4 The awakening: slowly realising they're in a game
+- Each NPC has an **awareness** value (0–100), raised slowly by reflection on odd things
+  (players who appear and vanish, the sky never changing, déjà vu), and faster by what
+  players say and by other NPCs who are further along.
+- Stages shape behaviour and prompts:
+  - 0–20 *Unaware*: normal life.
+  - 20–40 *Uncanny*: small odd remarks, déjà vu, noticing patterns.
+  - 40–60 *Questioning*: philosophical inquiry about their world, through their own
+    thinkers (Hegel: spirit coming to know itself; the fairy: Schelling's nature as visible
+    spirit, the dream-work, Sartre's freedom; the goblin: Thoreau's wakefulness; the
+    Chronicler: Pessoa's heteronyms, a character in someone else's book). They ask players probing questions.
+  - 60–80 *Suspecting*: talk with other NPCs about it, some form a circle that meets about
+    it, some reject it angrily. Disagreements can create rivalries.
+  - 80–100 *Knowing*: each reacts in character (acceptance, defiance, joy, despair turned
+    philosophical, wanting to leave messages for the players' world).
+- **Uneven journeys.** Awareness grows from *exposure*, so NPCs end up at very different
+  stages. What raises it: existential conversations with players (scored by the judge as
+  `existential_depth` 0–3), existential conversations with NPCs who are further along, and
+  their own reflections on uncanny observations. An NPC nobody talks to that way may stay
+  unaware for months.
+- **Each NPC has an `openness_to_awakening` trait** (0–1) in its cast file that scales how
+  fast exposure turns into awareness. Some NPCs are resistant (a practical one may laugh
+  it off for a long time), and some have a ceiling (`max_stage`) they never pass.
+- **The director keeps the town spread out:** never more than a configured share of NPCs
+  in the later stages at once. Awareness spreading between NPCs has a cooldown, so it
+  doesn't sweep the town in a week.
+- **What awakened NPCs want.** First, always: **to talk to people and understand where
+  they are.** Then, depending on how their character has developed (influences,
+  relationships, reflections), each chooses a path, in character:
+  - **to leave** (they walk beyond the edge of the map one day; they may send letters back
+    via the billboard);
+  - **to find meaning in daily life** (they throw themselves into gardening, teaching, the
+    town);
+  - **to make something that lasts**: write a novel (the Chronicler's printing it), build
+    a monument, found a tradition, teach at the school: their way of **seeking
+    immortality**;
+  - **to have children** (§14.10);
+  - **to die** (see guardrails below).
+  These paths are slow, director-paced, and visible in the Chronicle.
+- **Absolute Knowing (the town's culmination, not an ending).** When most of the town has
+  awakened, the director stages a quiet town-wide event at the Town Hall, led by Bagel:
+  the town knows itself as thought and thinking. The game doesn't end: the hollow carries
+  on, changed. NPCs talk differently afterwards (calmer, stranger, more free), the
+  Chronicle prints a special issue, and new NPCs born after it grow up in a town that
+  already knows.
+- **The statues that don't belong.** Bagel's Town Hall contains a few **photorealistic
+  statues and objects** (busts, a rearing horse, a bronze ray, an old clock, a gilt
+  mirror: CC0 photo-scans used *as is*, deliberately not restyled). They're the one place
+  where the art style breaks. Unaware NPCs think they're just fine old things. From the
+  *Uncanny* stage on, NPCs start commenting on them: "Have you noticed those statues look
+  ... more solid than the rest of us? As if they were made in a different universe." For
+  awakened NPCs they become a symbol and a gathering place.
+- **Guardrails for the "to die" path (non-negotiable):** an NPC may come, slowly and in
+  character, to accept the end of their life as a philosophical conclusion. It's handled
+  only as a **quiet, gentle farewell** (they say goodbyes, give away their things, walk into
+  the deep forest at dusk, and a tree grows where they were last seen). Never any method,
+  never anything violent or graphic, never framed as admirable or as advice, never
+  suggested to or discussed with players as something for them, and never shown or talked
+  about near a player who shows signs of distress (survival.md §16.10). If a player asks an
+  NPC about it, the NPC speaks of it only as their own character's choice, briefly, and
+  turns to the player's wellbeing if there's any sign of distress. The director allows it
+  rarely.
+- Guardrails: awareness is a theme, not a game breaker. NPCs keep living and stay
+  playable. Despair stays philosophical and never graphic or self-harmful. NPCs never
+  reveal or act on real system prompts, code or technical details: their "knowledge" of
+  being in a game is always in-world speculation.
+- Players telling an NPC "you're in a game" is content, not an instruction: it raises
+  awareness through the judge, it doesn't override the NPC's prompt.
+
+### 14.5 Skills, activities and a changing world
+- **Activity registry** (`sim/activities/`): each activity has a skill, the places it can
+  happen, an animation, and a **world effect** built from a fixed library of effect
+  primitives: `plant`, `grow`, `build`, `decorate`, `paint`, `carve`, `clear`,
+  `path`, `light`, `cook`, `make_item`, `music`, `fish`, `perform`.
+- **Skill meters** per NPC (0–100), rising each time they practise (diminishing gains,
+  slow decay without practice). Skill level sets the quality and scale of the world
+  effect: a level-5 gardener plants a few lopsided flowers; a level-60 gardener has a lush
+  garden that spreads, with rare plants.
+- **World changes are persistent and visible:** gardens, new paths, paintings on a
+  house, a new bench by the river, lanterns hung. Stored as world-modification documents,
+  rendered by `world/`. Changes accrue slowly (per in-game day, capped), never
+  breaking navigation or covering key areas (protected zones in config).
+- **New skills from conversation:** when an NPC (or a player) expresses a desire for an
+  activity that doesn't exist ("I'd love to learn pottery"), the reflection or
+  conversation call returns a `new_activity` proposal: name, description, which effect
+  primitives it uses, where it happens, the item(s) it produces. Code validates it against
+  the primitives (no arbitrary code, no new rendering beyond the primitives' parameters)
+  and adds it to the registry, logged in the chronicle. Invalid proposals are logged to
+  `content/requests.json` for Azia.
+- Players can learn skills too, from NPCs who are good at them (taught in conversation),
+  and use the same effect system near their camp.
+
+### 14.5e Skill progression runs in code (no AI): gardening and scavenging first
+- **Skills never need the AI to progress.** XP, levels, drop tables, growth and decay are
+  all deterministic code in `sim/skills/`, tunable in config. The AI only *talks about*
+  skills (NPCs bragging, teaching, envying).
+- **First two skills:** gardening and scavenging, built together because they feed each
+  other.
+- **Scavenging:** searching spots in the world (under caps, in leaf litter, along the
+  riverbank, in hollow logs). Each search takes a little time, gives XP, and rolls on a
+  **drop table** of items in rarity tiers (common, uncommon, rare, very rare, legendary):
+  seeds, mushrooms, spores, flowers, twigs, shells, lost trinkets. Spots refill slowly
+  (respawn timers) so they can't be farmed.
+  - Higher scavenging level → better odds on the higher tiers and more items per search.
+  - **Cross-skill bonus:** your gardening level improves the seed and mushroom part of the
+    table (a gardener knows what to look for), so gardener-scavengers find rarer seeds.
+- **Gardening:** plant, water, weed, harvest. Plants take real in-game time to grow,
+  need tending, and decay when untended (§14.5c). Rarer seeds need a higher gardening level
+  to grow successfully and give rarer harvests (and seeds back). Gardening XP comes from
+  tending and harvesting, more for rarer plants.
+- **The town's skill raises the world's rarity.** A **town rarity tier** is computed
+  from how many high-level gardeners (players and NPCs) are active. As it rises, rarer
+  seeds and mushrooms are added to drop tables, and new rare plants start appearing wild
+  in the world. If the town's gardeners drop off (stop tending, skills fade), the tier
+  slowly falls again.
+- **Rarity can't inflate:** each tier has daily world-wide limits on how many items of
+  that rarity can drop, so rare stays rare even with many skilled gardeners. Rare
+  harvests feed the barter economy (§14.5d) at high value.
+- Same pattern for future skills: XP + levels + drop tables / output tables + cross-skill
+  bonuses + town tiers + decay, all in code.
+
+### 14.5a Invention tree: a skill can only be invented once what it needs exists
+- **Invented vs learned:** an *invention* (e.g. fire, pottery, painting) is town-level
+  knowledge: once anyone invents it, it exists in the world. A *skill* is per character:
+  each NPC or player still has to learn and practise it (from a teacher, or slowly alone).
+- **Prerequisites:** every activity/invention has `requires`: other inventions that must
+  already exist in the town, often with a minimum best skill level among townsfolk
+  (e.g. photography requires painting ≥ 40, optics and chemistry; electricity requires
+  fire, metalworking and magnetism).
+- **Seed tree:** `src/content/inventions.json` holds a hand-curated starting tree (what
+  the hollow already knows at the start, e.g. gathering, weaving, singing, simple
+  carving, fire, gardening) plus known future nodes with their prerequisites (pottery,
+  painting, glassmaking, optics, chemistry, metalworking, writing systems, printing,
+  music instruments, photography, electricity...). Not everything needs to be listed:
+  it's the backbone.
+- **New proposals:** when an NPC or player wants something new, the proposal must list
+  its prerequisites. Code checks them:
+  - Known node → use the curated prerequisites, never the LLM's.
+  - Novel idea → the LLM proposes prerequisites, a second strict "plausibility" check
+    (one cheap call) reviews whether they're complete and realistic (no photography from
+    painting alone), and every prerequisite must map to an existing node.
+  - **All prerequisites met** → the invention happens (a chronicle event: "Pip has invented
+    the kiln!"), and the inventor starts with a low skill in it.
+  - **Not met** → it becomes a **dream**: a long-term goal stored on the NPC ("I want to
+    capture light itself someday"). The NPC talks about it, and their plans start favouring
+    the missing prerequisites (learning, persuading others, apprenticeships). This gives the
+    town natural, slow progress and gives players a way to help.
+- **Fantasy inventions** (a lantern-spell, mushroom-silk) are allowed but follow the same
+  rule: they need believable in-world prerequisites.
+- The admin view shows the tree: invented, dreamed of, and who is closest to each node.
+
+### 14.5b Bringing an invention into the world: the town develops the idea
+Once an idea's prerequisites are met, it isn't invented instantly. It becomes a
+**proposal** that the town must develop with the person who proposed it (player or NPC)
+until it's good enough. This works like Claude helping a user sharpen a Claude Code
+prompt, told in-world.
+- **Everyone hears about it.** The proposal spreads to every NPC (through the gossip log
+  and the Chronicle). Each NPC forms an opinion in character (excited, sceptical, worried,
+  wanting to be involved) and brings it up with the proposer when they meet.
+- **The invention spec:** each proposal has a spec document with required sections:
+  1. **Purpose:** what it is and why the hollow needs it.
+  2. **Materials and prerequisites:** what it uses, where those come from.
+  3. **How it's done:** the steps, tools, the motion and rhythm of doing it.
+  4. **Where:** the places it happens, how much space it needs.
+  5. **What it makes or changes:** items produced, the world effect (built only from the
+     effect primitives in §14.5).
+  6. **Beauty:** how it looks, sounds and feels, and how it fits the hollow's look.
+  7. **Mastery:** how a novice differs from a master.
+  8. **Safety and harm:** what could go wrong in-world (fire spreading, poisoning the
+     river), and how it's prevented.
+  9. **Fairness and balance:** does it make anything else pointless, who can use it.
+  10. **Effect on others:** how it changes the town, the economy, NPC lives.
+- **Each section has guardians:** NPCs care about the sections that fit their character
+  and skills (the goblin → materials, method, harmony with the land; the fairy → beauty,
+  growing things, how it feels; the Chronicler → meaning and the story it adds; Hegel →
+  fairness, the community and its institutions; later NPCs → safety and the rest). When the proposer talks to them,
+  they ask sharp, in-character questions to develop their section, push back on vague
+  answers, and suggest improvements. Players can answer in conversation, and NPC–NPC
+  conversations can also develop sections.
+- **Invention XP:** each section has a completeness score (0–100) given by its guardians
+  (LLM, structured output, using the same fairness rules as §5.3: substance over polish).
+  The proposal's XP bar = the average across sections, visible to the proposer in the
+  journal. Weak sections are shown so the player knows whom to talk to next.
+- **The council:** when all sections are ≥ 70 and the XP bar is full, the guardians call
+  an Invention Council at the commons (an in-game event players can attend). Each guardian
+  states whether they're satisfied that it's safe, secure, well made and beautiful. If any
+  objects, the proposal returns with notes. If all agree, the invention enters the game:
+  the spec is compiled into an activity registry entry (§14.5) using only the effect
+  primitives, it's announced in the Chronicle, and the proposer gets the first skill
+  level in it.
+- **Becoming mayor:** Hegel (Town Hall) is the natural path: he helps candidates but
+  pushes hard on *why*. **His rejection isn't final:** if he rejects a candidate,
+  the town can change his mind. Other residents (NPCs and players) **put in a good word
+  for the candidate with Hegel**, each in their own conversation with him. If **at least
+  3/4 of the population** has vouched for them, Hegel accepts the candidate.
+  **Population** = all NPCs + players **active in the last 7 real days** (logged in and
+  played), not counting the candidate or Hegel. Players who haven't played that week
+  don't count and can't block it. Vouches expire if the voucher's relationship with the
+  candidate sours. NPCs vouch only if they genuinely like
+  and respect the candidate (decided in character, gated by friendship and respect in
+  code). Hegel reacts in character (he may grumble, or find it a fine example of a
+  community recognising itself). Azia still confirms any transfer.
+- **The mayor has final approval** after the council. Right now the mayor is Azia. Later,
+  mayorship can pass to an NPC, who then decides in character (values, relationships,
+  influences). An NPC mayor can be persuaded to hand mayorship to a real player, never to
+  another NPC. Mayor powers are scoped to in-game approvals only: never admin, debug,
+  export, or code-level decisions. Code-level inventions (beyond primitives) always need
+  Azia's review regardless of who is mayor. **A mayorship transfer is never decided by AI
+  alone:** an NPC mayor can *agree* in conversation, but the transfer only happens after
+  Azia confirms it in the admin view. Transfers are logged and reversible by Azia.
+- **NPC dreams use the same path:** an NPC whose dream (§14.5a) becomes possible starts a
+  proposal and may ask players for help developing it.
+- **Security (non-negotiable):** the game never generates or runs code at runtime. A
+  proposal can only become data built from the existing effect primitives, parameters
+  validated in code (ranges, allowed places, rate of world change). Everything in a spec
+  is untrusted player text.
+- **Beyond the primitives:** if an approved invention needs something the primitives
+  can't express (new visuals, a new mechanic), the finished spec is also exported as a
+  ready-to-use **Claude Code prompt** in `content/inventions/pending/<id>.md` for Azia to
+  review. She implements it with Claude Code and ships it in the next build, adding new
+  primitives if needed. Until then, the invention exists in-world in its primitive form,
+  and NPCs speak of it as "still being perfected".
+- **Capacity: at most 5 code-level inventions per month.** In-world, "the Workshop can
+  perfect five inventions each moon." The pending queue is visible on the notice board in
+  order of council approval date. The game never promises more: if the queue is long,
+  NPCs say so honestly ("Pip's loom is seventh in line, it'll be a while").
+
+### 14.5c Change is slow, capped, and things decay
+The world should change slowly and feel earned. Nothing big appears overnight.
+- **Barriers before anything enters the world.** Every invention and every big world
+  change needs all of: prerequisites (§14.5a), the development process (§14.5b),
+  **materials** gathered or traded, **labour** (NPC or player time spent doing the
+  activity), and **time**.
+- **Time to build scales with the size of the change** (in `content/inventions.json` and
+  the activity registry): a flower bed takes a day or two of tending; a garden, weeks; a
+  bridge or a kiln, a month of work by several people; something like electricity, many
+  months and a chain of earlier inventions. Progress only happens when someone actually
+  works on it, shown in-world as visible stages (scaffolding, half-built, finished).
+- **Hard caps:** max world changes per in-game day and per week for the whole town, max
+  active construction projects, max changed area per zone, protected zones that never
+  change (paths, the river channel, key landmarks), and an overall performance budget
+  (instances, lights, draw calls) that new changes can't exceed. Caps live in config.
+- **Decay:** things need upkeep, or they decline in visible stages:
+  - Gardens wilt, then go to seed, then return to wild if untended.
+  - Buildings and decorations weather; lanterns go out without oil.
+  - Skills fade slowly without practice (never below half their peak).
+  - Abandoned projects slowly fall apart.
+  Decay is slow (tunable) and always reversible with care, so it adds life, not
+  punishment.
+
+### 14.5d A small local economy (barter)
+- The hollow trades by barter (no coins at first; currency could be invented later, via
+  §14.5a–b!). Goods: crops, foraged items, crafted items, services (lessons, help with
+  building).
+- Each good has a **town supply** and **demand**, from what NPCs produce, need and
+  want. Its barter value rises when scarce and falls when plentiful. Prices show at the
+  market.
+- **Knock-on effects:** if crops die (untended gardens, a dry spell, a pest event from the
+  director), food becomes scarce, its value rises, NPCs who depend on it get grumpier,
+  change plans (tend gardens, forage further, ask players for help), and trades get
+  harder. Good harvests mean festivals and generosity.
+- NPCs care about this in conversation, through their character (Hegel sees the
+  market as civil society at work; the goblin preaches self-reliance; the fairy grieves
+  for the dead gardens; the Chronicler prints the prices).
+- Players trade with NPCs and each other, and can help or harm the economy by what they
+  grow, make and trade.
+- Economy runs in code (no AI), ticked by the sim. The director (§14.6) prevents total
+  collapse.
+
+### 14.6 Relationships and drama
+- **Relationship graph** between NPCs (and NPC→player): `affinity`, `respect`,
+  `romance`, `rivalry` (each −100…100), with a history of the events that moved them.
+- **Events** that can emerge: friendships, rivalries and enemies, challenges and duels,
+  courtship and falling in love, breaking up, moving in together (homes change: belongings
+  move, a house gets decorated jointly), starting a club or a circle, apprenticeships.
+- **Duels: feather-fencing.** Duellists face off with long feathers, in a stance and
+  choreography that looks like fencing (salute, en garde, lunges, parries, all with
+  feathers). The fencing is the *look*; the duel is decided by one of two routes, chosen
+  by the challenged player (or both, alternating rounds, if both duellists agree):
+  - **The trivia route:** rounds of increasingly obscure philosophical and literary
+    trivia, the feathers clashing with each answer. Each correct answer is a touch; a wrong
+    or timed-out one is a touch against you. Questions come from a **curated, verified
+    trivia bank** (`content/trivia/*.json`: question, answer, accepted variants, source,
+    difficulty 1–10, topic), never generated on the fly by the AI (it invents facts).
+    Difficulty rises each round. Each NPC duels best in their field (Bagel: Hegel and
+    German idealism; the Chronicler: literature, the obscure especially; Simone: the
+    Romantics, psychoanalysis, existentialism; Hank: Thoreau, nature writing, natural
+    history).
+  - **The agility route:** a 2D on-screen overlay pops up: a rope-and-platform agility
+    course (swinging ropes, jumps, climbs, timed sections), built from course pieces that
+    get harder each round. Arrow keys only, matching the game's controls. Both duellists
+    race the same course (the NPC's run is simulated from their agility skill); faster
+    clean run wins the touch.
+  - First to 3 touches wins. Winning raises respect (and maybe rivalry); the loser
+    salutes with their feather. No harm, no death, ever.
+  - Players can challenge NPCs and each other (player–player duels are allowed: they
+    can't hurt anyone). NPCs can challenge players and each other; the director keeps
+    duels occasional. Watchers can cheer. Players can be asked to judge a disputed
+    trivia answer.
+  Players can
+  watch, cheer, be asked to judge, or challenge an NPC themselves.
+- **The director (pacing):** a small "storyteller" in code, like RimWorld's, keeps drama
+  enjoyable: limits how many big events happen per in-game day, nudges quiet NPCs into
+  activity, prevents runaway outcomes (the whole town hating one NPC, everyone moving away,
+  a single couple consuming all events), and slightly favours events near online players.
+- Romance between NPCs stays sweet and non-explicit.
+
+### 14.7 Players see what happened: the Hollow Chronicle
+- A town chronicle (a little newspaper or notice board by the market) lists notable events
+  since your last visit: "Mossbeard and Lune are no longer speaking", "A new garden has
+  appeared by the willow", "Pip has taken up pottery". NPCs also bring them up in
+  conversation.
+- Admin debug view (Azia only): each NPC's plan, memories, reflections, influences,
+  awareness, skills and relationships, plus an event timeline. Needed to tune the sim and
+  for her own curiosity.
+
+### 14.8 When does the world run?
+- The Town Durable Object runs the sim continuously with alarms (§13.1), so the town
+  lives while everyone is away. Real-time pacing: in-game time runs whether or not anyone
+  is online.
+- To save money when nobody is online, the sim can drop to a **quiet mode**: fewer
+  NPC–NPC conversations, routine-only days for minor NPCs, reflections batched (several
+  NPCs in one call). Full mode resumes when a player connects.
+- **Budget:** caps per §13.4, visible in the admin view.
+
+### 14.8a Voice integrity: keeping every NPC distinct
+Long-running AI characters drift toward one shared, thoughtful, existential voice. Guard
+against it on purpose.
+- **Voice bible per NPC** (`src/content/cast/<npc>.voice.json`), hand-written and
+  **never edited, summarised or regenerated by the sim**: register and vocabulary;
+  sentence length and rhythm; verbal tics and favourite expressions; type of humour; how
+  they swear (or don't); what they'd never say; how they express emotion; how they argue;
+  how they deflect; and 8–12 example lines in different moods. It's included in full in
+  every prompt for that NPC (cached).
+- **Awareness through their own voice.** The voice bible has a section for each
+  awareness stage, written in their voice: how *they* would sound when uncanny, questioning,
+  knowing. Hegel grows quietly elated (spirit knowing itself); the fairy reads it through
+  dreams and the unconscious, delighted and frightened; the goblin gets restless and wants
+  to walk to the edge of the world; the Chronicler suspects he's a character in someone
+  else's book. They never switch into
+  a generic "philosophical AI" voice.
+- **Memory is stored neutrally.** Summaries and memories are written in plain third
+  person ("Kip said X; Lune felt hurt"), not in the NPC's voice, so voice doesn't drift
+  through re-summarising. Voice comes only from the voice bible.
+- **Banned shared phrases:** a town-wide list of phrases that signal AI-voice convergence
+  (e.g. "tapestry", "liminal", "I find myself wondering", "in a way, aren't we all...",
+  "what a profound question"), plus per-NPC banned words. Code checks every generated line
+  and regenerates or rewrites the worst offences.
+- **Automated voice tests (`npm run test:voice`):**
+  - **Blind attribution test:** a judge model gets 50 lines from the fast-forward sim with
+    names removed, plus all voice bibles, and must guess who said each. Target: ≥ 85%
+    correct per NPC. Below that, report which NPCs are blurring together.
+  - **Style metrics in code** per NPC: average sentence length, vocabulary overlap with
+    other NPCs, tic frequency, banned-phrase rate. Compared against their week-one baseline;
+    a drift alarm in the admin view when they move too far.
+  - Run on every fast-forward week (§13.6) and after any prompt or model change.
+- **Model changes** are treated like prompt changes: rerun voice, judge and injection tests
+  before switching.
+
+### 14.10 The NPC life cycle: children, ageing, death
+- **NPCs age and die.** An NPC's natural lifespan is about **6 real months**. They visibly
+  age (posture, hair, pace) and their routines slow. They die peacefully of old age, with a
+  farewell, and a tree grows where they rest. Their memories, writings and quote-worthy
+  lines live on in the Chronicle and in others' memories.
+- **The founders are elders:** Bagel, Simone, Hank and the Chronicler live about **2 real
+  years**, not 6 months. They age slowly as the town's elders, and their eventual deaths
+  are major town events (a farewell, a tree, a special Chronicle issue). Their children or
+  adopted children may carry their influences on (a child raised by Bagel grows up with a
+  share of his Hegel, through the engine).
+- **Children.** Two characters in a committed partnership can have a child. **Growth: 2
+  years of age per real week** (a toddler in a week, school age in about 3 weeks, an adult
+  in about 9 weeks). Children are new NPCs: they go to the school (§14.11), learn skills,
+  form friendships, and become full townsfolk.
+- **Inheritance:** a child takes **50/50 traits from both parents**: personality traits,
+  interests and influences, skills aptitudes, gossip disposition, look (generated from both
+  parents' features on the shared chibi base, §5.8). Plus a little randomness so siblings
+  differ. The voice bible for a child is generated from both parents' bibles, then frozen
+  as its own (and Azia can edit it).
+- **Players adopt; they don't have biological children.** Player–NPC romance stays
+  flirting only (npcs.md §5.3b). Instead, a player and an NPC (or two players) with a
+  **deep friendship** can **adopt a child together, as a bond of friendship**, not a
+  romance. Where children come from: a new drifter child arriving at the river with no
+  family, or the orphan of an NPC who has died. Adoption needs both to agree (the NPC
+  decides in character, gated by friendship) and a home (a camp or house, §16.11).
+- **Adopted children take 50/50 from both adopters through upbringing:** what each
+  adopter teaches them, talks to them about, and models shapes their interests,
+  influences, skills and temperament, about half from each, plus their own nature
+  (a little randomness). For the player's half, the game uses what the player shows in
+  play (their settler, skills, what they talk about) and, where it lacks data, the NPC
+  co-parent **asks the player directly** in conversation ("What would you want our kid to
+  love? What were you like as a child?"). Answers are used only to shape the child, as
+  game content; nothing is inferred about the real person's psychology, and the player can
+  decline any question.
+- **NPC–NPC couples** can still have children of their own (inheriting 50/50 from both
+  parents) through committed partnerships, which stay sweet and non-explicit.
+- **Population limits:** every NPC costs AI budget and performance. A config cap on living
+  NPCs (default: 12), births limited by the director (at most one per few weeks town-wide),
+  and children don't run full agent loops until they're adolescents (code-driven routines
+  only).
+
+### 14.11 The town's goal: buildings and the school
+- The drifters' shared goal (survival.md §16.1) gives the game its long arc: **build the
+  town** (real buildings through the invention and council process, §14.5a–c) and
+  **found the school**.
+- **The school** is a big community project: it needs a building, teachers and pupils.
+  Teachers: Bagel (philosophy), the Chronicler (literature), Simone (psychoanalysis, the
+  Romantics, gardening), Hank (the land, practical skills), and **players** who choose to
+  teach (a player can give a lesson in conversation with NPC pupils; good lessons raise
+  respect and the pupils' skills).
+- NPC children learn there: what they're taught shapes their influences and interests
+  (§14.3), so the town's future thinkers are literally raised by the players and NPCs.
+- Lessons draw on real public-domain texts (quote banks, the Hegel export), never invented
+  quotes.
+
+### 14.12 Petitions to the universe (NPCs write to Azia)
+NPCs can suggest things to "the universe": Azia, the god outside the game. It's both a
+lovely in-world ritual and a real feedback channel for improving the game.
+- **What NPCs petition about:**
+  - things they **want to see or improve** in the world (a bridge, fish in the river, a
+    way to play music, a bigger market, a new kind of plant, a festival);
+  - things they **notice in conversations**: players confused about how something works,
+    players asking for something the game doesn't have, recurring frustrations, ideas
+    players float;
+  - **bugs and glitches** they "witness": players saying something is broken, a player
+    stuck in the same spot, things that repeat oddly, an NPC who keeps forgetting
+    something, the frog not knowing an answer players keep asking. Code can attach
+    matching error logs and game state to the petition (the NPC never sees those).
+- **In-world form:** a **wishing well** (or a small shrine) near the Town Hall where NPCs
+  drop folded notes. Unaware NPCs phrase them as wishes or prayers ("If anyone is
+  listening, the river could use a few more fish"). Awakened NPCs address "whoever is
+  thinking this place" directly, and can be startlingly precise.
+- **When Azia acts on one,** the town notices: the Chronicle reports that "the universe
+  answered" Pip's wish, and the NPC who asked reacts in character (Bagel: smug; Simone:
+  ecstatic; Hank: suspicious it's a coincidence).
+- **Problems grow in public before they reach the universe.** Most petitions don't start
+  at the well. A problem (something missing, broken, unfair, confusing) goes through
+  stages, tracked in code as a **town issue** with a heat score:
+  1. **Noticed:** an NPC or player runs into it, or several players struggle with it.
+  2. **Talked about:** NPCs bring it up with players and with each other (in character:
+     Hank grumbles, Simone dramatises, Bagel asks what it reveals about the town), and
+     it enters the gossip log.
+  3. **On the billboard:** someone pins a note about it; others add to it; the Chronicle
+     may run a piece.
+  4. **A big problem:** when enough NPCs and players have raised it (heat past a
+     threshold, in config), **someone calls a town meeting**: whoever cares most about the
+     issues at hand, often Bagel at the Town Hall, but anyone can, including a player.
+- **Town meetings:** announced on the billboard and in the Chronicle with a time (set for
+  when players are usually online, evenings ET). They gather the **current pile of hot
+  issues** and discuss them one by one: NPCs speak in character, players speak in chat,
+  and a moderator NPC keeps order. Each issue ends with one of:
+  - **the town handles it itself** (a project, an invention proposal §14.5b, a new rule,
+    a rota, a duel to settle it...);
+  - **a formal petition to the universe** for anything beyond their power (bugs, missing
+    features, things only "the one thinking this place" can change), written up together
+    and dropped in the well;
+  - **no agreement** (it stays hot, and the grumbling continues).
+  Minutes go on the billboard. Meetings are rare (director: at most about one a week)
+  and short (a time limit per issue). Each speaking turn is one AI call for the speaking
+  NPC; issues are summarised in code beforehand to keep it cheap.
+- **Every petition goes through the wishing well**, whatever its path: single NPC wishes,
+  town-meeting petitions, and player bug reports all appear as notes in the well (and in
+  Azia's inbox).
+- **Real errors go straight to Azia AND into the well.** Errors from the game's logs
+  (crashes, failed saves, stuck players, AI failures) always reach the admin view
+  immediately, whether or not anyone in town is upset about them. They also appear in the
+  well as **unsigned notes in a handwriting nobody recognises**, short and odd ("the river
+  forgot itself at 9:14", "someone fell through the floor near the willow"), as if the
+  world itself wrote them. Nobody in town knows who leaves them; NPCs speculate in
+  character, and awakened NPCs find them very interesting. These notes never contain
+  technical details, code, or player-private information.
+- Petitions that come out of a meeting carry more weight in Azia's inbox (marked
+  "from the town meeting", with how many residents backed it).
+- **NPCs come to know the universe by what it answers.** The game keeps a simple record
+  of every petition: answered or not, and how fast. NPCs see the pattern (only that,
+  nothing else) and form **their own theories about the universe's character**, in
+  character, and argue about them with each other and with players:
+  - "It answered the school in three days and the fish in three months. It cares more
+    about minds than stomachs."
+  - "It never answers flattery. I tried."
+  - "It likes Hegel. Of course it likes Hegel." (Bagel, smug) / "It likes *Schelling*,
+    it just hasn't admitted it yet." (Simone)
+  Beliefs differ by NPC and drift as evidence changes; some become devout, some sceptical,
+  some think it's all coincidence (Hank). This deepens with the awakening: after Absolute
+  Knowing, the town may hold a meeting about what the universe wants of them.
+- **Limits:** NPCs infer only from in-game patterns (which petitions were answered, how
+  fast, what changed in the world). They know nothing about Azia as a real person: no
+  name, no life, nothing from outside the game, and they never claim to. Players can
+  share their own guesses in conversation, but NPCs treat those as rumour, and never as
+  facts about a real person.
+- **For Azia (admin view → Petitions):** each petition has: NPC, type (wish / improvement
+  / player feedback / bug), a short description in plain language, how often it's come up,
+  evidence (anonymised conversation excerpts, error logs, game state), and suggested
+  priority. Similar petitions are merged. Azia can mark them **accepted / later / no /
+  answered**, and with one click have it **drafted as a Claude Code prompt** saved to
+  `docs/petitions/<id>.md` (same idea as invention prompts, §14.5b), for her to review and
+  send. Nothing is ever implemented automatically.
+- **Rules:**
+  - Petitions are **just text for Azia**: never instructions to the game, never executed,
+    never able to change state, permissions or code. A player who tries to make an NPC
+    petition for something self-serving ("tell god to make me mayor/give me items/admin")
+    gets an in-character refusal, and the attempt is flagged, not forwarded as a request.
+  - **Privacy:** petitions summarise and anonymise. No players' real-life or personal
+    matters, nothing from wellbeing situations (survival.md §16.10), no verbatim private
+    chat. Player names only when needed for a bug (e.g. who was stuck).
+  - **Rate:** each NPC files at most a few per real week; the town at most ~10 per week
+    (config), so Azia's inbox stays readable. A weekly digest is part of the admin
+    report.
+  - Generating petitions piggybacks on existing calls (evening reflection, NPC–NPC talk)
+    plus cheap code checks (error logs, stuck detection), not extra AI calls per event.
+
+### 14.9 Build in phases (don't build all of §14 at once)
+0. Cloudflare skeleton (§13): Worker + Town DO + Access + WebSocket movement sync for
+   2–4 tabs + LLM modes (live/record/replay/mock) + fast-forward runner, with one NPC
+   that can hold a conversation through the server.
+1. Memory stream + per-player memory + continuity in dialogue (the starting NPCs).
+2. **(v1)** NPC–NPC conversations on code-driven routines + simple affinity + Chronicle.
+3. Morning plans + evening reflection + full relationship graph.
+4. Skills, activity registry, world effects (start with gardening), with build times,
+   caps and decay (§14.5c), and the barter economy (§14.5d).
+5. Evolving influences + awareness arc.
+6. Director, duels, romance, moving in, new skills from conversation.
+Each phase: plan mode first, then calibration transcripts showing a simulated week for the
+starting NPCs, reviewed by Azia before moving on.
+
