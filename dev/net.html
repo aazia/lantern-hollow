@@ -122,7 +122,7 @@
       <div id="status" class="connecting">connecting…</div>
       <div class="hint">
         Server test page (not the game). ←/→ turn, ↑ walk (Shift runs). Walk close to the amber Lamplighter
-        and press Space to talk.
+        and press Space to talk. Enter sends and puts you back to walking.
       </div>
       <div id="log" aria-live="polite"></div>
       <form id="say" hidden>
@@ -137,7 +137,9 @@
     <div id="join" hidden>
       <form id="joinForm">
         <label for="nameIn">Dev identity (local only)</label
-        ><input id="nameIn" maxlength="32" placeholder="e.g. Kip" required /><button>Enter the hollow</button>
+        ><input id="nameIn" maxlength="32" placeholder="e.g. Kip" required />
+        <p id="joinError" class="hint" role="alert"></p>
+        <button>Enter the hollow</button>
       </form>
     </div>
     <script type="module" src="./dist/net.js"></script>

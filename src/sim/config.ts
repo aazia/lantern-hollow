@@ -12,7 +12,7 @@ export const SIM_CONFIG = {
     monthUsd: 100,
     /** Daily town allowance; unused budget carries forward within the month (§13.4). */
     townDailyUsd: 4,
-    /** Carry-forward is capped so one evening can't spend a fortnight's savings. [DEFAULT, Azia to confirm] */
+    /** Carry-forward is capped so one evening can't spend a fortnight's savings (Azia confirmed). */
     carryForwardMaxDays: 3,
     playerHourlyUsd: 0.5,
     npcDailyUsd: 1.5,

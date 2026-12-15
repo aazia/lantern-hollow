@@ -18,7 +18,7 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   3D client isn't connected yet; a standalone `dev/net.html` test page proves sync and
   dialogue. Phase 0's test NPC is a placeholder, "the Lamplighter", not a cast NPC.
 - 2026-12-15: daily AI budget carry-forward is capped at 3 days ($12) so one evening can't
-  spend a fortnight's savings [DEFAULT, Azia to confirm] (§13.4, `SIM_CONFIG.budget`).
+  spend a fortnight's savings (Azia confirmed 2026-12-15) (§13.4, `SIM_CONFIG.budget`).
 - 2026-12-15: every AI job defaults to `claude-haiku-5-5` (thinking effort low; medium for
   the Chronicle) until calibration tests say otherwise (§13.4 "cheapest model that passes").
 - 2026-12-15: player positions are not written to storage on every move (Workers Free

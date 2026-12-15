@@ -6,9 +6,11 @@ import { routinePose, TEST_NPC } from '../src/sim/testNpc.ts';
 import { NetClient } from '../src/net/client.ts';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
-const name = new URLSearchParams(location.search).get('as');
-if (!name) {
+const NAME_OK = /^[\p{L}\p{N} _-]{1,32}$/u; // the same rule the dev identity check uses
+const name = new URLSearchParams(location.search).get('as')?.trim() ?? '';
+if (!NAME_OK.test(name)) {
   $('join').hidden = false;
+  if (name) $('joinError').textContent = `"${name}" can't be used: letters, numbers, spaces, - and _ only.`;
   $<HTMLFormElement>('joinForm').onsubmit = (e) => {
     e.preventDefault();
     location.search = `?as=${encodeURIComponent($<HTMLInputElement>('nameIn').value.trim())}`;
@@ -83,7 +85,13 @@ function start(myName: string): void {
             line(m.care ? 'care' : 'npc', `${m.care ? '' : 'Lamplighter: '}${m.text}`);
             break;
           case 'error':
-            line('sys', `(${m.code.replace('_', ' ')})`);
+            if (m.code === 'too_far')
+              line('sys', `The Lamplighter is ${Math.round(npcDistance())} m away. Walk closer.`);
+            else if (m.code === 'npc_busy')
+              line('sys', 'The Lamplighter is talking with someone else. Try again in a moment.');
+            else if (m.code === 'rate_limited')
+              line('sys', 'Slow down a little: one message every few seconds.');
+            else line('sys', `(${m.code.replace('_', ' ')})`);
             break;
           default:
             break;
@@ -93,20 +101,23 @@ function start(myName: string): void {
   );
   net.connect();
   // Test hook for Playwright (dev page only): what this tab currently believes.
-  (window as unknown as { __lh: unknown }).__lh = { others: () => others, me: () => me };
+  (window as unknown as { __lh: unknown }).__lh = {
+    others: () => others,
+    me: () => me,
+    npc: () => npcPose(),
+  };
 
   addEventListener('keydown', (e) => {
     if (document.activeElement === text) {
-      if (e.key === 'Escape') text.blur();
+      if (e.key === 'Escape') closeSay();
       return; // movement keys are disabled while typing (§3)
     }
     if (e.key === ' ') {
       e.preventDefault();
-      const n = npcPose();
-      if (Math.hypot(n.x - me.x, n.z - me.z) <= WORLD.talkRange - 0.5) {
+      if (npcDistance() <= WORLD.talkRange - 0.5) {
         say.hidden = false;
         text.focus();
-      } else line('sys', 'Nobody close enough to talk to.');
+      } else line('sys', `The Lamplighter is ${Math.round(npcDistance())} m away. Follow the amber arrow.`);
       return;
     }
     keys.add(e.key);
@@ -119,7 +130,16 @@ function start(myName: string): void {
     line('me', `${myName}: ${t}`);
     net.talk(TEST_NPC.id, t);
     text.value = '';
+    closeSay(); // Enter sends and hands the arrow keys straight back; Space opens it again
   };
+  function closeSay(): void {
+    text.blur();
+    say.hidden = true;
+  }
+  // Clicking outside the text box also closes it (§3).
+  addEventListener('mousedown', (e) => {
+    if (!say.hidden && !say.contains(e.target as Node)) closeSay();
+  });
 
   const npcPose = () =>
     npc &&
@@ -129,6 +149,11 @@ function start(myName: string): void {
     ) > 3
       ? npc
       : { ...routinePose(Date.now() + clockOffset), name: TEST_NPC.name };
+
+  function npcDistance(): number {
+    const n = npcPose();
+    return Math.hypot(n.x - me.x, n.z - me.z);
+  }
 
   let last = performance.now();
   const frame = (t: number) => {
@@ -144,6 +169,7 @@ function start(myName: string): void {
     me.x = Math.max(-WORLD.halfWidth, Math.min(WORLD.halfWidth, me.x));
     me.z = Math.max(-WORLD.halfLength, Math.min(WORLD.halfLength, me.z));
     net.move(me.x, me.y, me.z, me.rotY, Date.now());
+    if (!say.hidden && npcDistance() > WORLD.talkRange + 2) closeSay(); // walking away closes it (§3)
     draw();
     requestAnimationFrame(frame);
   };
@@ -193,5 +219,30 @@ function start(myName: string): void {
     dot(n, '#ffb347', TEST_NPC.name, 0.7);
     for (const o of others) dot(o, '#c69cff', o.name);
     dot(me, '#6ff0c8', `${myName} (you)`);
+    // Off-screen: an arrow at the edge pointing to the Lamplighter, with the distance.
+    const margin = 40 * devicePixelRatio;
+    if (nx < margin || nx > w - margin || ny < margin || ny > h - margin) {
+      const ang = Math.atan2(ny - h / 2, nx - w / 2);
+      const r = Math.min(w / 2 - margin, h / 2 - margin);
+      const ax = w / 2 + Math.cos(ang) * r;
+      const ay = h / 2 + Math.sin(ang) * r;
+      const k = devicePixelRatio;
+      ctx.save();
+      ctx.translate(ax, ay);
+      ctx.rotate(ang);
+      ctx.fillStyle = '#ffb347';
+      ctx.beginPath();
+      ctx.moveTo(14 * k, 0);
+      ctx.lineTo(-8 * k, -9 * k);
+      ctx.lineTo(-8 * k, 9 * k);
+      ctx.fill();
+      ctx.restore();
+      ctx.fillStyle = '#ffcf8a';
+      ctx.font = `${12 * k}px system-ui`;
+      const right = ax > w / 2;
+      ctx.textAlign = right ? 'right' : 'left';
+      ctx.fillText(`Lamplighter ${Math.round(npcDistance())} m`, ax + (right ? -20 : 20) * k, ay + 4 * k);
+      ctx.textAlign = 'left';
+    }
   }
 }
