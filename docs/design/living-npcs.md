@@ -351,7 +351,8 @@ The world should change slowly and feel earned. Nothing big appears overnight.
   enjoyable: limits how many big events happen per in-game day, nudges quiet NPCs into
   activity, prevents runaway outcomes (the whole town hating one NPC, everyone moving away,
   a single couple consuming all events), and slightly favours events near online players.
-- Romance between NPCs stays sweet and non-explicit.
+- Romance between NPCs can be tender or messy (longing, jealousy, heartbreak, love turning
+  to hate) but is never explicit (Azia, 2026-12-15: the game is not afraid of the dark).
 
 ### 14.7 Players see what happened: the Hollow Chronicle
 - A town chronicle (a little newspaper or notice board by the market) lists notable events
