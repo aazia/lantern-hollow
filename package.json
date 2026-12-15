@@ -6,6 +6,7 @@
     "node": ">=24"
   },
   "scripts": {
+    "dev": "node tools/server.mjs",
     "shot": "node tools/shot.mjs",
     "test:e2e": "playwright test"
   },

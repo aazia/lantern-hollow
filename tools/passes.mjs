@@ -1,10 +1,11 @@
 // Times each render pass on the GPU (main, reflection, bloom, god rays, composite): node tools/passes.mjs
 import { chromium } from '@playwright/test';
-import { pathToFileURL } from 'node:url';
+import { serve } from './server.mjs';
+const srv = await serve();
 import path from 'node:path';
 const b = await chromium.launch({ channel: 'chrome', args: ['--use-angle=metal','--enable-gpu','--ignore-gpu-blocklist'] });
 const p = await b.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 });
-await p.goto(pathToFileURL(path.resolve('index.html')).href + '?shot');
+await p.goto(srv.url + '/index.html' + '?shot');
 await p.waitForFunction(() => window.__ready === 1, null, { timeout: 90000 });
 const r = await p.evaluate(() => { const h=__h,R=h.renderer,gl=R.getContext(),px=new Uint8Array(4);
   for(let i=0;i<30;i++)h.step(1/60);
@@ -26,4 +27,4 @@ const r = await p.evaluate(() => { const h=__h,R=h.renderer,gl=R.getContext(),px
   o.comp=time(()=>h.pass(h.M.compM,null));
   o.size=[h.rtMain.width,h.rtMain.height];
   return o});
-console.log(JSON.stringify(r)); await b.close();
+console.log(JSON.stringify(r)); await b.close(); srv.close();
