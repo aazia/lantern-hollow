@@ -3,6 +3,7 @@
 import type * as THREE from 'three';
 import { C, T, V } from '../world/terrain.ts';
 import { G } from '../state.ts';
+import { CONFIG } from '../config.ts';
 
 /** A blur level's two render targets (horizontal pass into [1], vertical back into [0]). */
 type RtPair = [THREE.WebGLRenderTarget, THREE.WebGLRenderTarget];
@@ -18,6 +19,7 @@ let renderer: THREE.WebGLRenderer,
   MOONDIR: THREE.Vector3,
   scene: THREE.Scene,
   FOG: THREE.Color,
+  fog: THREE.FogExp2,
   camera: THREE.PerspectiveCamera,
   uT: { value: number },
   uS: { value: number };
@@ -78,11 +80,12 @@ export function initRenderer1(): void {
   }
   scene = new T.Scene();
   FOG = C('#0f3150');
-  scene.fog = new T.FogExp2(FOG, 0.02);
+  fog = new T.FogExp2(FOG, CONFIG.look.fog);
+  scene.fog = fog;
   camera = new T.PerspectiveCamera(72, 1, 0.05, 1200);
   camera.rotation.order = 'YXZ';
   camera.layers.enable(1);
   uT = { value: 0 };
   uS = { value: 600 };
 }
-export { renderer, LI, canvas, rtMain, rtRay, rtRefl, blurs, MOONDIR, scene, FOG, camera, uT, uS };
+export { renderer, LI, canvas, rtMain, rtRay, rtRefl, blurs, MOONDIR, scene, FOG, fog, camera, uT, uS };

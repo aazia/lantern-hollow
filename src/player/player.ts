@@ -3,10 +3,9 @@
 import { colliders } from '../render/materials.ts';
 import { H, WY, ZMAX, clamp, rw, rx } from '../world/terrain.ts';
 import { G } from '../state.ts';
+import { CONFIG } from '../config.ts';
 
-let EYE: number,
-  CROUCH: number,
-  P: {
+let P: {
     x: number;
     z: number;
     y: number;
@@ -39,9 +38,7 @@ export function collide(o: { x: number; z: number }, r: number): void {
 }
 export function initPlayer1(): void {
   // player
-  EYE = 0.92;
-  CROUCH = 0.5;
-  P = { x: 0, z: 118, y: 0, vx: 0, vz: 0, vy: 0, ground: true, bob: 0, eye: 0.92 };
+  P = { x: 0, z: 118, y: 0, vx: 0, vz: 0, vy: 0, ground: true, bob: 0, eye: CONFIG.camera.eye };
   P.x = rx(118) - (rw(118) + 3);
   P.y = H(P.x, P.z);
   G.yaw = Math.atan2(-(rx(80) - P.x), -(80 - P.z));
@@ -57,4 +54,4 @@ export function initPlayer1(): void {
   inWater = () => H(P.x, P.z) < WY - 0.12;
   keys = {};
 }
-export { EYE, CROUCH, P, U, inWater, keys };
+export { P, U, inWater, keys };

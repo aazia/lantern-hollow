@@ -4,10 +4,12 @@ import { toggleSound } from '../audio/audio.ts';
 import { canvas } from '../render/renderer.ts';
 import { joy, knob, touch } from '../ui/dom.ts';
 import { setHud } from '../ui/hud.ts';
+import { typingIn } from '../ui/tuning.ts';
 import { clamp } from '../world/terrain.ts';
 import { dive, surface } from './dive.ts';
 import { inWater, keys } from './player.ts';
 import { G } from '../state.ts';
+import { CONFIG } from '../config.ts';
 
 type Pt2 = { x: number; y: number };
 let joyId: number | null, jo: Pt2 | null, jv: Pt2, lookId: number | null, lpt: Pt2 | null;
@@ -20,6 +22,8 @@ export function tryLock(): void {
 }
 export function initInput1(): void {
   addEventListener('keydown', (e) => {
+    // keys typed into a field (the tuning panel, chat later) don't move you (CLAUDE.md §3)
+    if (typingIn(e.target)) return;
     keys[e.code] = true;
     if (e.code === 'KeyM') toggleSound();
     if (G.started && e.code === 'ArrowDown' && !e.repeat && G.mode === 'land' && inWater() && G.diveCool <= 0)
@@ -42,8 +46,8 @@ export function initInput1(): void {
   addEventListener('mouseup', () => (G.drag = false));
   addEventListener('mousemove', (e) => {
     if (!G.started || !(G.locked || G.drag)) return;
-    G.yaw -= e.movementX * 0.0022;
-    G.pitch = clamp(G.pitch - e.movementY * 0.0022, -1.35, 1.35);
+    G.yaw -= e.movementX * CONFIG.move.mouseTurn;
+    G.pitch = clamp(G.pitch - e.movementY * CONFIG.move.mouseTurn, -1.35, 1.35);
   });
   joyId = null;
   jo = null;
@@ -85,8 +89,8 @@ export function initInput1(): void {
           jv = { x: dx / 46, y: dy / 46 };
           knob.style.transform = `translate(${dx}px,${dy}px)`;
         } else if (t.identifier === lookId && lpt) {
-          G.yaw -= (t.clientX - lpt.x) * 0.005;
-          G.pitch = clamp(G.pitch - (t.clientY - lpt.y) * 0.005, -1.35, 1.35);
+          G.yaw -= (t.clientX - lpt.x) * CONFIG.move.touchTurn;
+          G.pitch = clamp(G.pitch - (t.clientY - lpt.y) * CONFIG.move.touchTurn, -1.35, 1.35);
           lpt = { x: t.clientX, y: t.clientY };
         }
       }

@@ -29,6 +29,7 @@ import {
   blurs,
   MOONDIR,
   scene,
+  fog,
   camera,
   uT,
   uS,
@@ -53,7 +54,9 @@ import { initRiverLife1, botos, ripple, updBotos, updSplash } from './world/rive
 import { initFauna1, updSmall } from './world/fauna.ts';
 import { initLights1, pool, poolA, assignLights } from './render/lights.ts';
 import { initPost1, brightM, blurM, rayM, compM, pass } from './render/post.ts';
-import { initPlayer1, EYE, CROUCH, P, U, inWater, keys, collide } from './player/player.ts';
+import { initPlayer1, P, U, inWater, keys, collide } from './player/player.ts';
+import { initTuning } from './ui/tuning.ts';
+import { CONFIG } from './config.ts';
 import { initInput1, jv } from './player/input.ts';
 import { initHud1, setHud, setAct } from './ui/hud.ts';
 import { initAudio1, waterG } from './audio/audio.ts';
@@ -99,8 +102,10 @@ function step(dt: number): void {
       const crouch = keys.KeyC || keys.ControlLeft || keys.ControlRight;
       const run = (keys.ShiftLeft || keys.ShiftRight) && !crouch;
       const wet = H(P.x, P.z) < WY;
-      const sp = (run ? 6 : 2.6) * (wet ? 0.55 : 1) * (crouch ? 0.45 : 1);
-      P.eye = lerp(P.eye, crouch ? CROUCH : EYE, 1 - Math.exp(-dt * 10));
+      const M = CONFIG.move,
+        cam = CONFIG.camera;
+      const sp = (run ? M.run : M.walk) * (wet ? M.wade : 1) * (crouch ? M.crouch : 1);
+      P.eye = lerp(P.eye, crouch ? cam.crouchEye : cam.eye, 1 - Math.exp(-dt * cam.eyeEase));
       let mx = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0) + jv.x,
         mz =
           (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || (keys.ArrowDown && !inWater()) ? 1 : 0) - jv.y;
@@ -111,7 +116,7 @@ function step(dt: number): void {
       }
       const fx = -Math.sin(G.yaw),
         fz = -Math.cos(G.yaw),
-        k = 1 - Math.exp(-dt * 8);
+        k = 1 - Math.exp(-dt * M.accel);
       P.vx = lerp(P.vx, (fx * mz + Math.cos(G.yaw) * mx) * sp, k);
       P.vz = lerp(P.vz, (fz * mz - Math.sin(G.yaw) * mx) * sp, k);
       P.x += P.vx * dt;
@@ -119,10 +124,10 @@ function step(dt: number): void {
       collide(P, 0.3);
       const fl = Math.max(H(P.x, P.z), WY - 0.35);
       if (keys.Space && P.ground && !crouch) {
-        P.vy = 3.6;
+        P.vy = CONFIG.jump.speed;
         P.ground = false;
       }
-      P.vy -= 11 * dt;
+      P.vy -= CONFIG.jump.gravity * dt;
       P.y += P.vy * dt;
       if (P.y <= fl) {
         P.y = fl;
@@ -130,12 +135,12 @@ function step(dt: number): void {
         P.ground = true;
       }
       const v = Math.hypot(P.vx, P.vz);
-      P.bob += dt * v * 3.2;
-      camera.position.set(P.x, P.y + P.eye + Math.sin(P.bob) * 0.025 * Math.min(v, 1), P.z);
+      P.bob += dt * v * cam.bobRate;
+      camera.position.set(P.x, P.y + P.eye + Math.sin(P.bob) * cam.bobAmount * Math.min(v, 1), P.z);
       if (wet && v > 0.5 && Math.sin(P.bob * 0.5) > 0.97) ripple(P.x, P.z, 0.35);
       if (waterG) waterG.gain.value = 0.06 + 0.5 * Math.exp(-Math.abs(P.x - rx(P.z)) / 8);
     } else {
-      camera.position.set(P.x + Math.sin(t * 0.15) * 0.4, P.y + EYE + 0.1, P.z);
+      camera.position.set(P.x + Math.sin(t * 0.15) * 0.4, P.y + CONFIG.camera.eye + 0.1, P.z);
       G.yaw += Math.sin(t * 0.2) * 0.0006;
     }
     camera.rotation.set(G.pitch, G.yaw, 0);
@@ -190,6 +195,11 @@ function step(dt: number): void {
     renderer.render(scene, camera);
     compM.uniforms.uUW.value = 0;
   }
+  // look values from the tuning panel (same numbers unless changed there)
+  fog.density = CONFIG.look.fog;
+  compM.uniforms.uE.value = CONFIG.look.exposure;
+  compM.uniforms.uB.value = CONFIG.look.bloom;
+  brightM.uniforms.uTh.value = CONFIG.look.bloomThreshold;
   brightM.uniforms.t.value = rtMain.texture;
   pass(brightM, blurs[0][0]);
   blurs.forEach((p, i) => {
@@ -205,7 +215,8 @@ function step(dt: number): void {
     const mp = tmpV.copy(camera.position).addScaledVector(MOONDIR, 500).project(camera);
     const front = mp.z < 1 && G.mode !== 'uw';
     rayM.uniforms.uM.value.set(mp.x * 0.5 + 0.5, mp.y * 0.5 + 0.5);
-    rayM.uniforms.uOn.value = front && G.Q === 'high' ? clamp(1.6 - Math.hypot(mp.x, mp.y) * 0.6, 0, 1) : 0;
+    rayM.uniforms.uOn.value =
+      front && G.Q === 'high' ? clamp(CONFIG.look.godRays - Math.hypot(mp.x, mp.y) * 0.6, 0, 1) : 0;
     pass(rayM, rtRay);
   }
   pass(compM, null);
@@ -312,6 +323,7 @@ function build() {
   initHud1();
   initAudio1();
   initQuality1();
+  initTuning();
   initIntro1();
   initAnim1();
   initReef1();

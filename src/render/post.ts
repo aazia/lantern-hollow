@@ -4,6 +4,7 @@ import type * as THREE from 'three';
 import { T } from '../world/terrain.ts';
 import { blurs, camera, renderer, rtMain, rtRay, rtRefl, uS, uT } from './renderer.ts';
 import { G } from '../state.ts';
+import { CONFIG } from '../config.ts';
 
 /** A full-screen shader whose uniforms are known by name. */
 export type Shader<U> = THREE.ShaderMaterial & { uniforms: U };
@@ -15,7 +16,7 @@ let pScene: THREE.Scene,
   pCam: THREE.OrthographicCamera,
   fsq: THREE.Mesh<THREE.PlaneGeometry, THREE.Material>,
   vsQ: string,
-  brightM: Shader<{ t: Tex }>,
+  brightM: Shader<{ t: Tex; uTh: THREE.IUniform<number> }>,
   blurM: Shader<{ t: Tex; dir: THREE.IUniform<THREE.Vector2> }>,
   rayM: Shader<{ t: Tex; tD: Tex; uM: THREE.IUniform<THREE.Vector2>; uOn: THREE.IUniform<number> }>,
   compM: Shader<{
@@ -25,6 +26,7 @@ let pScene: THREE.Scene,
     b2: Tex;
     uT: THREE.IUniform<number>;
     uE: THREE.IUniform<number>;
+    uB: THREE.IUniform<number>;
     tR: Tex;
     uUW: THREE.IUniform<number>;
     tD: Tex;
@@ -70,8 +72,8 @@ export function initPost1(): void {
   pScene.add(fsq);
   vsQ = 'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}';
   brightM = qm(
-    { t: tex() },
-    `uniform sampler2D t;varying vec2 vUv;void main(){vec3 c=texture2D(t,vUv).rgb;float l=max(c.r,max(c.g,c.b));gl_FragColor=vec4(c*max(l-.45,0.)/max(l,1e-4),1.);}`,
+    { t: tex(), uTh: num(CONFIG.look.bloomThreshold) },
+    `uniform sampler2D t;uniform float uTh;varying vec2 vUv;void main(){vec3 c=texture2D(t,vUv).rgb;float l=max(c.r,max(c.g,c.b));gl_FragColor=vec4(c*max(l-uTh,0.)/max(l,1e-4),1.);}`,
   );
   blurM = qm(
     { t: tex(), dir: { value: new T.Vector2() } },
@@ -96,18 +98,19 @@ for(int i=0;i<40;i++){a+=sky(p)*w;w*=.965;p-=d;}gl_FragColor=vec4(vec3(a/40.)*uO
       b1: tex(blurs[1][0].texture),
       b2: tex(blurs[2][0].texture),
       uT,
-      uE: num(0.95),
+      uE: num(CONFIG.look.exposure),
+      uB: num(CONFIG.look.bloom),
       tR: tex(rtRay.texture),
       uUW: num(0),
       tD: tex(rtMain.depthTexture),
     },
-    `uniform sampler2D t,b0,b1,b2,tR,tD;uniform float uT,uE,uUW;varying vec2 vUv;
+    `uniform sampler2D t,b0,b1,b2,tR,tD;uniform float uT,uE,uB,uUW;varying vec2 vUv;
 vec3 aces(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
 vec3 pal(float h){return .5+.5*cos(6.283*(vec3(0.,.33,.67)+h));}
 void main(){vec2 uv=vUv;uv+=uUW*vec2(sin(vUv.y*24.+uT*1.3),cos(vUv.x*20.+uT*1.1))*.0022;
 vec2 q=uv-.5;float ca=dot(q,q)*.006;
 vec3 c=vec3(texture2D(t,uv-q*ca).r,texture2D(t,uv).g,texture2D(t,uv+q*ca).b);
-vec3 bl=(texture2D(b0,uv).rgb*.6+texture2D(b1,uv).rgb*.85+texture2D(b2,uv).rgb*1.25)*.7;
+vec3 bl=(texture2D(b0,uv).rgb*.6+texture2D(b1,uv).rgb*.85+texture2D(b2,uv).rgb*1.25)*uB;
 c+=texture2D(tR,uv).r*vec3(.25,.75,1.)*1.6*(1.-uUW);
 {float d=texture2D(tD,uv).r;float z=(.05*1200.)/(1200.-d*(1200.-.05));
  float fg=(1.-smoothstep(1.2,7.,z))*(1.-uUW);c=mix(c,c*vec3(.22,.3,.38),fg*.85);}

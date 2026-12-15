@@ -10,6 +10,7 @@ import { lerp } from '../world/terrain.ts';
 import { jv } from './input.ts';
 import { P, U, keys } from './player.ts';
 import { G } from '../state.ts';
+import { CONFIG } from '../config.ts';
 
 // diving
 export function dive() {
@@ -60,7 +61,7 @@ export function surface() {
 }
 export function swim(dt: number, t: number): void {
   const fast = keys.ShiftLeft || keys.ShiftRight,
-    sp = fast ? 5.5 : 2.4;
+    sp = fast ? CONFIG.move.swimFast : CONFIG.move.swim;
   const mz = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0) - jv.y,
     mx = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0) + jv.x,
     my = (keys.Space ? 1 : 0) - (keys.KeyC || keys.ControlLeft ? 1 : 0);

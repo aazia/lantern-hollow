@@ -10,6 +10,7 @@
 !tests/unit/**
 !tests/server/**
 !src/main.ts
+!src/config.ts
 !src/state.ts
 !src/types/**
 !src/world/*.ts
