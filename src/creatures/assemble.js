@@ -27,6 +27,12 @@ export async function loadKit(plan, loader, base = 'assets/src/models/creatures/
     if (!info) throw new Error(`kit-${plan}: no kit extras`);
     const byName = {};
     g.scene.traverse((o) => { if (o.name) byName[o.name] = byName[o.name] || o; });
+    // glTF export converts POSITION to Y-up but not custom attributes: bring _root along
+    g.scene.traverse((o) => {
+      const r = o.geometry?.attributes?._root; if (!r) return;  // runs once per kit load
+      for (let i = 0; i < r.count; i++) { const y = r.getY(i), z = r.getZ(i); r.setY(i, z); r.setZ(i, -y); }
+      r.needsUpdate = true;
+    });
     return { plan, gltf: g, info, armature, byName };
   });
   kits.set(plan, p);

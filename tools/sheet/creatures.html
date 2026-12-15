@@ -25,14 +25,17 @@ const bg = WATER ? '#06344c' : '#0b1c26'; scene.background = new THREE.Color(bg)
 scene.add(new THREE.HemisphereLight(WATER ? '#8fe0ff' : '#a9b8f0', WATER ? '#2a1a40' : '#1a1430', 1.4));
 const key = new THREE.DirectionalLight(WATER ? '#c8f0ff' : '#c8dcff', 1.5); key.position.set(-3, 6, 4); scene.add(key);
 const warm = new THREE.PointLight('#ff9a6a', 4, 6, 1.5); warm.position.set(1.6, .8, 1.2); scene.add(warm);
-const FILE = q.get('file'), SPECIES = q.get('species'), GENOME = q.get('genome');
+const FILE = q.get('file'), SPECIES = q.get('species'), GENOME = q.get('genome'), VARIANT = q.get('variant'), RANDOM = q.get('random');
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-const g = SPECIES || GENOME ? null : await loader.loadAsync(FILE || q.get('src') || '../../assets/src/models/creatures.glb');
+const g = SPECIES || GENOME || VARIANT || RANDOM ? null : await loader.loadAsync(FILE || q.get('src') || '../../assets/src/models/creatures.glb');
 const root = new THREE.Group(); scene.add(root);
-if (SPECIES || GENOME) {
+if (SPECIES || GENOME || VARIANT || RANDOM) {
   // generator: a genome (content/creatures/<id>.json, or inline base64 JSON) assembled from its body-plan kit
   const { buildCreature } = await import('../../src/creatures/assemble.js');
-  const genome = GENOME ? JSON.parse(atob(GENOME)) : await (await fetch(`../../content/creatures/${SPECIES}.json`)).json();
+  const V = await import('../../src/creatures/variant.js');
+  const fetchG = async (id) => (await fetch(`../../content/creatures/${id}.json`)).json();
+  const genome = GENOME ? JSON.parse(atob(GENOME)) : RANDOM ? V.randomGenome(RANDOM)
+    : VARIANT ? V.variant(await fetchG(VARIANT.split(':')[0]), VARIANT.split(':')[1]) : await fetchG(SPECIES);
   const c = await buildCreature(genome, loader, { base: '../../assets/src/models/creatures/' });
   root.add(c.object);
   const a = c.play(q.get('anim') || c.genome.anim.default); c.mixer.update(0);

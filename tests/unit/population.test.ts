@@ -1,6 +1,6 @@
-// Population model tests (node --test; the sim island on the server branch uses vitest,
-// and these port one-to-one: describe/it/expect).
-import { test } from 'node:test';
+// Population model tests (vitest, like the sim island on the server branch;
+// ported one-to-one from node:test, assertions unchanged).
+import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import { createState, addSpecies, step, take, proposeVariant, addVariant, RULES, type SpeciesDef, type Rng } from '../../src/sim/population.ts';
 
