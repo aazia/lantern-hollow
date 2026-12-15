@@ -12,7 +12,7 @@ export interface Spend {
   playerLastHour?: number;
   /** This NPC's spend today, if the call is for an NPC. */
   npcToday?: number;
-  /** The Well-keeper's spend this month (already included in `month`). */
+  /** The Well-keeper's spend this month (admin + adminPrompt; already included in `month`). */
   adminMonth?: number;
 }
 

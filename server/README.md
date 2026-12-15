@@ -28,9 +28,8 @@ Local secrets go in `.dev.vars` (gitignored): `INTERNAL_SECRET=<random>` and, on
 `LLM_MODE=live` or `record`, `ANTHROPIC_API_KEY`. Admin locally: `?as=admin`.
 
 **The Well-keeper** (living-npcs.md §14.12a): as `?as=admin` on `/net`, walk to the violet figure by the
-wishing well and press Space. `core/wellkeeper.ts` talks to Haiku 5.5 (a messenger that relays Azia's requests) with the design docs (`docs-bundle.ts`,
-bundled by the `[[rules]] Text` rule in wrangler.toml) and live state; proposed actions run only on
-`adminConfirm`. Optional secret `GITHUB_ISSUES_TOKEN` (fine-grained, Issues read/write on this repo only)
-lets it file agreed changes the moment Azia clicks Do it (retried from the alarm every 5 minutes if GitHub
-fails); without it they wait. `npm run petitions:file -- --apply` remains as a manual fallback.
-`GET /admin/changes` lists them.
+wishing well and press Space. Plan a change (Haiku), click **Write the prompt** (Opus writes a Claude Code prompt),
+then **Approve** or **Keep planning**. `core/wellkeeper.ts` holds the flow; the design docs come from
+`docs-bundle.ts` (the `[[rules]] Text` rule in wrangler.toml). Optional secret `GITHUB_ISSUES_TOKEN` (fine-grained,
+Issues read/write on this repo only) lets approved prompts be filed and followed on GitHub; without it they wait.
+`GET /admin/changes` lists requests and drafts.

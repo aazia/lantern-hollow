@@ -55,7 +55,9 @@ export class Llm {
     const estimate = estimateUsd(model, req.system.length + req.user.length, maxTokens);
     const spend = this.spend(req.playerId, req.npcId);
     const verdict =
-      req.job === 'admin' ? checkAdminBudget(spend, estimate) : checkBudget(spend, estimate, req.priority);
+      req.job === 'admin' || req.job === 'adminPrompt'
+        ? checkAdminBudget(spend, estimate)
+        : checkBudget(spend, estimate, req.priority);
     if (!verdict.ok) return { ok: false, reason: 'budget', budgetReason: verdict.reason };
 
     let user = req.user;
@@ -118,8 +120,9 @@ export class Llm {
       effort: SIM_CONFIG.ai.effort[req.job],
       schema: req.schema,
       // The Well-keeper's long system prompt (the design docs) stays cached through pauses in a session.
-      ...(req.job === 'admin' && { cacheHour: true }),
-      ...(req.job === 'admin' && !model.startsWith('claude-haiku') && { refusalFallback: true }),
+      ...((req.job === 'admin' || req.job === 'adminPrompt') && { cacheHour: true }),
+      ...((req.job === 'admin' || req.job === 'adminPrompt') &&
+        !model.startsWith('claude-haiku') && { refusalFallback: true }),
     });
     if (mode === 'record') await fixtures?.put(key, c);
     return c;
@@ -145,9 +148,12 @@ export class Llm {
       this.d.sql.one<{ s: number | null }>(q, ...b)?.s ?? 0;
     return {
       month: sum('SELECT SUM(cost_usd) AS s FROM ledger WHERE month_key = ?', monthKey),
-      today: sum("SELECT SUM(cost_usd) AS s FROM ledger WHERE day_key = ? AND job != 'admin'", t.dayKey),
+      today: sum(
+        "SELECT SUM(cost_usd) AS s FROM ledger WHERE day_key = ? AND job NOT IN ('admin', 'adminPrompt')",
+        t.dayKey,
+      ),
       adminMonth: sum(
-        "SELECT SUM(cost_usd) AS s FROM ledger WHERE month_key = ? AND job = 'admin'",
+        "SELECT SUM(cost_usd) AS s FROM ledger WHERE month_key = ? AND job IN ('admin', 'adminPrompt')",
         monthKey,
       ),
       dayOfMonth: Number(t.dayKey.slice(8, 10)),

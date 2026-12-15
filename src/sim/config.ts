@@ -1,7 +1,8 @@
 // Server/sim tunables. Client feel and look values go in src/config.js (P2) and the tuning panel; these are
 // read by the Town DO and the fast-forward runner. Budget figures from hosting.md §13.4.
 
-export type JobKind = 'dialogue' | 'npcTalk' | 'chronicle' | 'reflection' | 'background' | 'admin';
+export type JobKind =
+  'dialogue' | 'npcTalk' | 'chronicle' | 'reflection' | 'background' | 'admin' | 'adminPrompt';
 
 export const SIM_CONFIG = {
   tickMs: 5_000,
@@ -32,6 +33,8 @@ export const SIM_CONFIG = {
     background: 'claude-haiku-5-5',
     /** The Well-keeper: listens to Azia and relays her requests; cheap on purpose (Azia, 2026-12-15). */
     admin: 'claude-haiku-5-5',
+    /** Writes the final Claude Code prompt from Azia's planning with the Well-keeper (Azia: Opus, for rigour). */
+    adminPrompt: 'claude-opus-5-5',
   } satisfies Record<JobKind, string>,
 
   /** USD per million tokens. Check against current Anthropic pricing when changing models. */
@@ -49,7 +52,8 @@ export const SIM_CONFIG = {
       chronicle: 60_000,
       reflection: 60_000,
       background: 60_000,
-      admin: 180_000,
+      admin: 60_000,
+      adminPrompt: 300_000,
     } satisfies Record<JobKind, number>,
     maxRetries: 2,
     /** Includes thinking tokens (Haiku 5.5 thinks adaptively), so leave room above the visible reply. */
@@ -60,6 +64,8 @@ export const SIM_CONFIG = {
       reflection: 3000,
       background: 3000,
       admin: 4000,
+      // Includes thinking. Kept under ~21k so a non-streaming call stays allowed by the SDK.
+      adminPrompt: 20_000,
     } satisfies Record<JobKind, number>,
     /** Circuit breaker: this many failures inside the window opens it for coolDownMs. */
     breaker: { failures: 5, windowMs: 60_000, coolDownMs: 120_000 },
@@ -73,6 +79,7 @@ export const SIM_CONFIG = {
       reflection: 'low',
       background: 'low',
       admin: 'low',
+      adminPrompt: 'high',
     } satisfies Record<JobKind, 'low' | 'medium' | 'high'>,
   },
 

@@ -3,6 +3,14 @@ import { z } from 'zod';
 import { MAX_NAME_CHARS, MAX_SAY_CHARS } from './protocol.ts';
 
 const finite = z.number().finite();
+
+/** A Well-keeper card (admin only): something Azia can click to do. */
+const ActionCard = z.object({
+  id: z.string(),
+  kind: z.enum(['set_petition_status', 'write_prompt', 'approve_prompt']),
+  label: z.string(),
+  detail: z.string(),
+});
 const pos = { x: finite, y: finite, z: finite, rotY: finite };
 
 /** Fields on every client message (§20.3). `msgId` is unique per client message; `seqAck` is the last server seq seen. */
@@ -102,14 +110,7 @@ export const ServerMessage = z.discriminatedUnion('type', [
     keeper: z.object({ id: z.string(), name: z.string(), x: finite, z: finite, rotY: finite }),
     well: z.object({ x: finite, z: finite }),
     /** Cards still waiting for her click (they survive reconnects and reloads). */
-    pending: z.array(
-      z.object({
-        id: z.string(),
-        kind: z.enum(['set_petition_status', 'file_change']),
-        label: z.string(),
-        detail: z.string(),
-      }),
-    ),
+    pending: z.array(ActionCard),
   }),
   z.object({
     type: z.literal('adminReply'),
@@ -117,14 +118,7 @@ export const ServerMessage = z.discriminatedUnion('type', [
     replyTo: z.string(),
     text: z.string(),
     fallback: z.boolean(),
-    actions: z.array(
-      z.object({
-        id: z.string(),
-        kind: z.enum(['set_petition_status', 'file_change']),
-        label: z.string(),
-        detail: z.string(),
-      }),
-    ),
+    actions: z.array(ActionCard),
   }),
   z.object({
     type: z.literal('adminDone'),
@@ -132,7 +126,11 @@ export const ServerMessage = z.discriminatedUnion('type', [
     actionId: z.string(),
     ok: z.boolean(),
     text: z.string(),
+    /** New cards this click produced (a written prompt to review). */
+    actions: z.array(ActionCard),
   }),
+  /** News about her approved changes (e.g. the pull request is up). */
+  z.object({ type: z.literal('adminNews'), ...serverEnvelope, text: z.string() }),
 ]);
 export type ServerMessage = z.infer<typeof ServerMessage>;
 

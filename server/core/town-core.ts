@@ -16,6 +16,7 @@ import type { Sql } from '../sql.ts';
 import { Conversation } from './conversation.ts';
 import { Mind } from './mind.ts';
 import { KEEPER, KEEPER_RANGE_M, WELL, Wellkeeper } from './wellkeeper.ts';
+import type { Github } from '../github.ts';
 import {
   applyFarewell,
   lastContact,
@@ -38,8 +39,8 @@ export interface TownDeps {
   temperament?: Temperament;
   /** The design docs, for the Well-keeper (bundled by the DO; empty in Node). */
   docs?: string;
-  /** Files GitHub issues for agreed changes, if Azia set a token. */
-  fileIssue?: (title: string, body: string, labels: string[]) => Promise<string>;
+  /** GitHub (Issues only), if Azia set a token: approved prompts are filed and followed there. */
+  github?: Github;
   /** Override what the NPC is busy with by time of day (tests). */
   busy?: BusyWith;
   log?: (e: Record<string, unknown>) => void;
@@ -90,7 +91,7 @@ export class TownCore {
       llm: d.llm,
       mind: this.mind,
       docs: d.docs ?? '',
-      ...(d.fileIssue && { fileIssue: d.fileIssue }),
+      ...(d.github && { github: d.github }),
       facts: () => ({ online: this.d.tx.connected().length, jobs: this.jobs.depth() }),
       log: this.log,
     });
@@ -163,6 +164,7 @@ export class TownCore {
       resumed: missed !== null,
     });
     for (const m of missed ?? []) this.d.tx.deliver(playerId, m);
+    if (this.admins.has(playerId)) this.keeper.checkSoon();
     if (this.admins.has(playerId))
       this.outbox.unsequenced(playerId, {
         type: 'adminWelcome',
@@ -310,6 +312,14 @@ export class TownCore {
     if (!this.refuseNonAdmin(playerId, actor, 'adminConfirm')) return;
     const r = await this.keeper.confirm(actor, m.actionId, m.accept);
     this.outbox.reliable(playerId, { type: 'adminDone', actionId: m.actionId, ...r }, this.clock.now());
+  }
+
+  /** From the alarm: file approved prompts, and while Azia is online tell her how her changes are moving. */
+  async keeperTick(): Promise<void> {
+    await this.keeper.fileQueued('wellkeeper', true);
+    if (this.admins.size === 0) return;
+    for (const text of await this.keeper.checkProgress())
+      for (const a of this.admins) this.outbox.reliable(a, { type: 'adminNews', text }, this.clock.now());
   }
 
   private refuseNonAdmin(playerId: string, actor: string, what: string): boolean {

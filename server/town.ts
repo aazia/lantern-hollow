@@ -9,7 +9,7 @@ import { TownCore } from './core/town-core.ts';
 import type { Env } from './env.ts';
 import { isAdmin, readIdentity } from './identity.ts';
 import { DESIGN_DOCS } from './docs-bundle.ts';
-import { githubIssues } from './github.ts';
+import { github } from './github.ts';
 import { anthropicTransport } from './llm/anthropic.ts';
 import { Llm, sqlFixtures } from './llm/llm.ts';
 import { RateLimiter } from './ratelimit.ts';
@@ -58,7 +58,7 @@ export class Town extends DurableObject<Env> {
         tx: this.transmit(),
         worldName: env.WORLD_NAME,
         docs: DESIGN_DOCS,
-        ...(env.GITHUB_ISSUES_TOKEN && { fileIssue: githubIssues(env.GITHUB_ISSUES_TOKEN) }),
+        ...(env.GITHUB_ISSUES_TOKEN && { github: github(env.GITHUB_ISSUES_TOKEN) }),
         log,
       });
       for (const ws of ctx.getWebSockets()) {
@@ -180,7 +180,7 @@ export class Town extends DurableObject<Env> {
       this.reapDeadSockets();
       next = this.core.tick().nextAt;
       await this.core.jobs.runDue();
-      await this.core.keeper.fileQueued('wellkeeper', true);
+      await this.core.keeperTick();
     } catch (e) {
       log({ ev: 'tick_error', error: e instanceof Error ? e.message : String(e) });
     } finally {

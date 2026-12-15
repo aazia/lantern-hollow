@@ -564,37 +564,40 @@ lovely in-world ritual and a real feedback channel for improving the game.
     plus cheap code checks (error logs, stuck detection), not extra AI calls per event.
 
 ### 14.12a The Well-keeper (Azia's admin character)
-Azia's way into the wishing well from inside the game (Azia, 2026-12-15). Built in P3 on the test page.
-- **Only she sees it.** A violet figure by the wishing well, shown only to the admin account. The
-  server tells no other socket it exists, so players and NPCs never learn of it (to them, Azia
-  stays "the universe").
-- **A messenger, not an advisor (Azia, 2026-12-15).** Space by the well opens a plain-language
-  chat (not in character). It listens, reads back what she wants changed, and relays it to the
-  main engine (the nightly Claude Code run), which does the thinking against the docs and code.
-  It gives no design opinions unless asked. Model: Claude Haiku 5.5 (`JobKind 'admin'`, effort
-  low), the cheapest option; it was Opus, then Sonnet, the same day. It knows
-  CLAUDE.md and every design doc (bundled into the Worker, cached for an hour so pauses in a
-  session don't pay to load them again), the live config, and each
-  turn's state: the wishing-well petitions, the Lamplighter's goals, plan and reflections, AI
-  spend, who is online and the job queue. It remembers the last 20 turns (`admin_chat`).
-  Petition and NPC text reach it only as nonce-tagged records (§15), never as instructions.
-- **It proposes, she decides.** It can propose up to 3 actions per reply, each shown as a card
-  with **Do it / No**. Nothing happens until she clicks, and each card runs at most once, written
-  to the audit log:
-  - mark a petition accepted / later / no / answered (the same code as the admin API);
-  - **pass a change on** as a GitHub issue labelled `azia-change`, with her own messages since
-    the last change attached verbatim (so the main engine gets her words, not only the
-    model's summary). A repeated proposal reuses its unclicked card. The issue goes to the
-    nightly patch run (docs/petitions/PATCH-RUN.md), which turns it into a pull request. With
-    an optional fine-grained `GITHUB_ISSUES_TOKEN` (Issues only, this repo only, set by Azia), it is filed
-    the moment she clicks Do it; if GitHub doesn't answer it retries by itself every 5 minutes
-    (no manual step, Azia 2026-12-15). Without a token it waits and files itself once one is set.
-- **No live world changes.** It cannot edit the world, NPCs, players, config or code. Changes
-  reach the game only through a pull request that Azia reviews and deploys.
-- **Cost:** its own monthly budget line, `budget.adminMonthUsd` ($15 [DEFAULT, Azia to confirm]),
-  inside the $100 month and not counted against the town's daily allowance. When it's spent, or
-  the AI is down, it replies plainly that it can't think right now. Measured: about 1.6¢ to
-  open a session, about 0.1¢ a message after (Opus was $0.40 and 5¢).
+Azia's way into the wishing well, and into changing the game, from inside it (Azia, 2026-12-15). Built in P3 on
+the test page.
+- **Only she sees it.** A violet figure by the wishing well, shown only to the admin account. The server tells no
+  other socket it exists, so players and NPCs never learn of it (to them, Azia stays "the universe").
+- **Plan, then a reviewed prompt, then the build (Azia's design).**
+  1. **Plan together.** Space by the well opens a plain-language chat (not in character) on Claude Haiku 5.5
+     (`JobKind 'admin'`, effort low). It asks what's needed to pin the change down: what should happen, when, for
+     whom, what must not change, and how she'll know it works. It reads her request back and gives no design
+     opinions unless asked. It knows CLAUDE.md and every design doc (bundled into the Worker, cached for an hour),
+     the live config, and the live state: the wishing-well petitions, the Lamplighter's mind, spend, and her
+     requests and where each stands. Petition and NPC text reach it only as nonce-tagged records (§15).
+  2. **Opus writes the prompt.** When she's ready it offers a card, **Write the prompt**. One Opus 5.5 call
+     (`JobKind 'adminPrompt'`, effort high) turns the planning conversation (verbatim) into a self-contained
+     Claude Code prompt with these sections: goal, what changes, must not change, acceptance criteria, tests, docs,
+     out of scope, conflicts with the docs, how to work, and open questions instead of guesses.
+  3. **She reviews it at the well.** The prompt arrives as a card: **Approve** or **Keep planning**. Keep planning
+     leaves it as a draft; she talks it over and has it rewritten, and the new draft replaces the old one.
+  4. **Approve sends it to be built.** The game files a GitHub issue (labels `azia-change` + `approved`) with the
+     prompt between markers and its sha256. A fine-grained `GITHUB_ISSUES_TOKEN` (Issues only, this repo only, set
+     by Azia) is needed. Filing retries by itself every 5 minutes, and without a token the issue waits. The cloud
+     run builds exactly that prompt: it checks the hash, builds the change, and opens a pull request. It starts
+     within minutes once the Claude GitHub App is installed on the repo (a webhook on the `approved` label), and the
+     nightly run is the catch-up. If the build has a question, it asks on the issue (`needs-azia`) instead of
+     guessing.
+  5. **She hears how it's going.** While she's online the Well-keeper reads her issues' labels and tells her
+     "being built", "pull request ready: <link>" or "has a question for you". She reviews and merges the pull
+     request herself; nothing is merged or deployed automatically.
+- **Every step is her click.** Cards (also: mark a petition accepted / later / no / answered) do nothing until she
+  clicks. Each runs at most once and is written to the audit log. Unclicked cards wait in a panel that survives
+  reloads. There are no live world changes from the Well-keeper.
+- **Cost:** its own monthly budget line, `budget.adminMonthUsd` ($15 [DEFAULT, Azia to confirm]), inside the $100
+  month and not counted against the town's daily allowance. Planning costs about 1.6¢ a session and 0.1¢ a message.
+  An Opus prompt costs about $0.75 the first time in an hour (measured) and about 15¢ for a rewrite within the hour. When the budget is spent, or
+  the AI is down, it says so plainly.
 
 ### 14.13 The world begins to break: awakened NPCs reshape it
 **The heart of the game's long arc:** once NPCs truly take seriously that they live in a

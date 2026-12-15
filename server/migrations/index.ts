@@ -5,8 +5,9 @@ import m0002 from './0002_conversation.ts';
 import m0003 from './0003_inner_life.ts';
 import m0004 from './0004_petitions.ts';
 import m0005 from './0005_wellkeeper.ts';
+import m0006 from './0006_prompts.ts';
 
-export const MIGRATIONS = [m0001, m0002, m0003, m0004, m0005] as const;
+export const MIGRATIONS = [m0001, m0002, m0003, m0004, m0005, m0006] as const;
 export const SCHEMA_VERSION = MIGRATIONS[MIGRATIONS.length - 1]?.id ?? 0;
 
 export function migrate(sql: Sql): { from: number; to: number } {

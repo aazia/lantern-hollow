@@ -27,7 +27,7 @@ export function makeTown(
     fixtures?: ReturnType<typeof memoryFixtures>;
     temperament?: Temperament;
     busy?: BusyWith;
-    fileIssue?: (title: string, body: string, labels: string[]) => Promise<string>;
+    github?: import('../../server/github.ts').Github;
   } = {},
 ) {
   const sql = opts.sql ?? nodeSql();
@@ -56,7 +56,7 @@ export function makeTown(
     worldName: 'test',
     ...(opts.temperament && { temperament: opts.temperament }),
     ...(opts.busy && { busy: opts.busy }),
-    ...(opts.fileIssue && { fileIssue: opts.fileIssue }),
+    ...(opts.github && { github: opts.github }),
     tx: { deliver: (to, m) => sent.push({ to, m }), connected: () => [...online] },
   });
   /** Join a player standing right next to the Lamplighter. */

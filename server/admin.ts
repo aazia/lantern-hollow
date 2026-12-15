@@ -92,7 +92,16 @@ export async function handleAdmin(req: Request, url: URL, who: Identity, c: Admi
       );
       if (!row) return false;
       if ('drop' in body.data) {
-        sql.run("UPDATE change_requests SET status = 'dropped' WHERE id = ? AND status = 'queued'", id);
+        sql.run(
+          "UPDATE change_requests SET status = 'dropped' WHERE id = ? AND status IN ('queued', 'draft', 'unplanned')",
+          id,
+        );
+        // Its review card (if any) goes too, so the Well-keeper's panel doesn't offer a dropped draft.
+        for (const r of sql.all<{ id: string; payload: string }>(
+          "SELECT id, payload FROM admin_actions WHERE status = 'proposed' AND kind = 'approve_prompt'",
+        ))
+          if ((JSON.parse(r.payload) as { changeId?: string }).changeId === id)
+            sql.run("UPDATE admin_actions SET status = 'declined', result = 'Dropped.' WHERE id = ?", r.id);
         sql.run(
           'INSERT INTO audit_log (at, actor, action, detail) VALUES (?, ?, ?, ?)',
           clock.now(),

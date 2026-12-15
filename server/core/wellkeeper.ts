@@ -1,6 +1,7 @@
 // The Well-keeper (living-npcs.md §14.12a): Azia's admin character by the wishing well. Only her account sees or
-// hears it. She talks to a messenger (Haiku 5.5) who relays her requests to the main engine (the nightly run) in plain language; it reads the well and the world, and proposes
-// actions that run only when she clicks "Do it". Platform-free.
+// hears it. She plans changes with it (Haiku); when she's ready, Opus writes a rigorous Claude Code prompt; she
+// approves it; only then is it filed on GitHub, where a cloud run builds it as a pull request. Every step is a card
+// she clicks. Platform-free.
 import { SIM_CONFIG, PRIORITY } from '../../src/sim/config.ts';
 import type { Clock } from '../../src/sim/clock.ts';
 import { CONVERSATION } from '../../src/sim/conversation.ts';
@@ -13,8 +14,10 @@ import { TEST_NPC_TEMPERAMENT } from '../../src/sim/testNpc.ts';
 import {
   wellkeeperSystem,
   WellkeeperOutput,
-  type WellkeeperAction,
-} from '../../src/sim/prompts/wellkeeper.v2.ts';
+  type WellkeeperAction as ModelAction,
+} from '../../src/sim/prompts/wellkeeper.v3.ts';
+import { changePromptSystem, ChangePromptOutput } from '../../src/sim/prompts/changePrompt.v1.ts';
+import type { Github } from '../github.ts';
 import type { Llm } from '../llm/llm.ts';
 import type { Sql } from '../sql.ts';
 import type { Mind } from './mind.ts';
@@ -32,6 +35,13 @@ export const KEEPER = {
 export const KEEPER_RANGE_M = 4;
 const HISTORY_TURNS = 20;
 const FILE_RETRY_MS = 5 * 60_000;
+/** How much of the planning conversation Opus gets, verbatim. */
+const PROMPT_CHAT_TURNS = 40;
+
+/** What a card does: the model's proposals, plus approving a written prompt (made by the server, never a model). */
+type WellkeeperAction =
+  | ModelAction
+  | { kind: 'approve_prompt'; changeId: string; title: string; prompt: string; openQuestions: string[] };
 
 export interface ActionCard {
   id: string;
@@ -39,6 +49,9 @@ export interface ActionCard {
   label: string;
   detail: string;
 }
+
+/** Where an approved change is, read from its issue's labels. */
+export type Stage = 'approved' | 'in-progress' | 'needs-azia' | 'pr-open' | 'closed';
 
 export interface WellkeeperDeps {
   sql: Sql;
@@ -48,8 +61,8 @@ export interface WellkeeperDeps {
   mind: Mind;
   /** The design docs, bundled at build time (empty in Node tests unless given). */
   docs: string;
-  /** Files a GitHub issue and returns its URL; absent when no token is set (changes stay queued). */
-  fileIssue?: (title: string, body: string, labels: string[]) => Promise<string>;
+  /** GitHub (Issues only); absent when no token is set, and approved prompts wait until it is. */
+  github?: Github;
   /** Who is online, jobs, sockets: cheap live facts. */
   facts: () => Record<string, unknown>;
   log: (e: Record<string, unknown>) => void;
@@ -139,10 +152,41 @@ export class Wellkeeper {
             nonce,
           )}`
         : 'No reflections yet.',
+      `## Azia's requests (ids are trusted; drafts are prompts written for her to review)`,
+      this.requests(),
       `## Spend and the world`,
       JSON.stringify({ spend: this.d.llm.spend(), ...this.d.facts() }),
     ];
     return lines.join('\n\n');
+  }
+
+  private requests(): string {
+    const rows = this.d.sql.all<{
+      id: string;
+      title: string;
+      status: string;
+      stage: string | null;
+      issue_url: string | null;
+      pr_url: string | null;
+      body: string;
+    }>(
+      "SELECT id, title, status, stage, issue_url, pr_url, body FROM change_requests WHERE status NOT IN ('dropped', 'replaced') ORDER BY created_at DESC LIMIT 12",
+    );
+    if (!rows.length) return '(none yet)';
+    return rows
+      .map((r) => {
+        const where =
+          r.status === 'unplanned'
+            ? 'from before planning existed: not built; plan it with her if she wants it'
+            : r.status === 'draft'
+              ? 'prompt written, waiting for her review'
+              : r.status === 'queued' || r.status === 'filing'
+                ? 'approved, waiting to reach GitHub'
+                : `approved and filed (${r.issue_url ?? ''}): ${STAGE_WORDS[(r.stage ?? 'approved') as Stage]}${r.pr_url ? ` ${r.pr_url}` : ''}`;
+        const draft = r.status === 'draft' ? `\n  The draft prompt:\n${r.body.slice(0, 3000)}` : '';
+        return `- ${r.id} · "${r.title}" · ${where}${draft}`;
+      })
+      .join('\n');
   }
 
   /** Cards proposed but not yet clicked, oldest first. */
@@ -154,11 +198,49 @@ export class Wellkeeper {
       .map((r) => card(r.id, JSON.parse(r.payload) as WellkeeperAction));
   }
 
-  history(): { role: 'azia' | 'keeper'; text: string }[] {
+  history(limit = HISTORY_TURNS): { role: 'azia' | 'keeper'; text: string }[] {
     return this.d.sql.all<{ role: 'azia' | 'keeper'; text: string }>(
       'SELECT role, text FROM (SELECT role, text, at FROM admin_chat ORDER BY at DESC LIMIT ?) ORDER BY at',
-      HISTORY_TURNS,
+      limit,
     );
+  }
+
+  private say(role: 'azia' | 'keeper', text: string): void {
+    this.d.sql.run(
+      'INSERT INTO admin_chat (id, role, text, at) VALUES (?, ?, ?, ?)',
+      this.id('ac'),
+      role,
+      text,
+      this.d.clock.now(),
+    );
+  }
+
+  /** Store a proposed card, or return the open one for the same thing (a cheap model repeats itself). */
+  private propose(a: WellkeeperAction): ActionCard {
+    const { sql, clock } = this.d;
+    const key = (x: WellkeeperAction) =>
+      (x.kind === 'set_petition_status'
+        ? `${x.petitionId} ${x.status}`
+        : x.kind === 'write_prompt'
+          ? x.title
+          : x.changeId
+      ).toLowerCase();
+    const open = sql
+      .all<{ id: string; payload: string }>(
+        "SELECT id, payload FROM admin_actions WHERE status = 'proposed' AND kind = ?",
+        a.kind,
+      )
+      .find((r) => key(JSON.parse(r.payload) as WellkeeperAction) === key(a));
+    if (open) return card(open.id, a);
+    const id = this.id('act');
+    sql.run(
+      'INSERT INTO admin_actions (id, kind, payload, created_at) VALUES (?, ?, ?, ?)',
+      id,
+      a.kind,
+      JSON.stringify(a),
+      clock.now(),
+    );
+    return card(id, a);
   }
 
   /** Azia said something. Returns the keeper's reply and any proposed actions (not yet done). */
@@ -166,15 +248,9 @@ export class Wellkeeper {
     actor: string,
     text: string,
   ): Promise<{ text: string; actions: ActionCard[]; fallback: boolean }> {
-    const { sql, clock } = this.d;
+    const { sql } = this.d;
     const history = this.history();
-    sql.run(
-      'INSERT INTO admin_chat (id, role, text, at) VALUES (?, ?, ?, ?)',
-      this.id('ac'),
-      'azia',
-      text,
-      clock.now(),
-    );
+    this.say('azia', text);
     const nonce = makeNonce(this.d.rng);
     const user = [
       this.state(nonce),
@@ -192,12 +268,13 @@ export class Wellkeeper {
       priority: PRIORITY.live,
       mock: () => ({
         say: `The well holds ${sql.one<{ n: number }>('SELECT COUNT(*) AS n FROM petitions')?.n ?? 0} petition(s). (mock reply)`,
-        actions: /\bfile\b/i.test(text)
+        actions: /\bprompt\b|write it/i.test(text)
           ? [
               {
-                kind: 'file_change' as const,
+                kind: 'write_prompt' as const,
                 title: 'Test change from the Well-keeper',
-                body: `Azia asked: ${text.slice(0, 200)}`,
+                summary: `Azia asked: ${text.slice(0, 200)}`,
+                replaces: null,
                 petitionIds: [],
               },
             ]
@@ -206,50 +283,26 @@ export class Wellkeeper {
     });
     if (!res.ok) {
       this.d.log({ ev: 'wellkeeper_fallback', reason: res.reason });
-      const say = res.reason === 'budget' ? FALLBACK.budget : FALLBACK.other;
-      return { text: say, actions: [], fallback: true };
+      return {
+        text: res.reason === 'budget' ? FALLBACK.budget : FALLBACK.other,
+        actions: [],
+        fallback: true,
+      };
     }
     const cards = sql.tx(() => {
-      sql.run(
-        'INSERT INTO admin_chat (id, role, text, at) VALUES (?, ?, ?, ?)',
-        this.id('ac'),
-        'keeper',
-        res.value.say,
-        clock.now(),
-      );
-      return res.value.actions.map((a) => {
-        // The same request proposed again (a cheap model repeats itself) reuses its unclicked card.
-        const same = a.kind === 'file_change' ? a.title : `${a.petitionId} ${a.status}`;
-        const open = sql
-          .all<{ id: string; payload: string }>(
-            "SELECT id, payload FROM admin_actions WHERE status = 'proposed' AND kind = ?",
-            a.kind,
-          )
-          .find((r) => {
-            const p = JSON.parse(r.payload) as WellkeeperAction;
-            return (
-              (p.kind === 'file_change' ? p.title : `${p.petitionId} ${p.status}`).toLowerCase() ===
-              same.toLowerCase()
-            );
-          });
-        if (open) return card(open.id, a);
-        const id = this.id('act');
-        sql.run(
-          'INSERT INTO admin_actions (id, kind, payload, created_at) VALUES (?, ?, ?, ?)',
-          id,
-          a.kind,
-          JSON.stringify(a),
-          clock.now(),
-        );
-        return card(id, a);
-      });
+      this.say('keeper', res.value.say);
+      return res.value.actions.map((a) => this.propose(a));
     });
     this.d.log({ ev: 'wellkeeper_reply', actions: cards.length, actor });
     return { text: res.value.say, actions: cards, fallback: false };
   }
 
-  /** Azia clicked Do it / No on a card. Runs at most once per action. */
-  async confirm(actor: string, actionId: string, accept: boolean): Promise<{ ok: boolean; text: string }> {
+  /** Azia clicked a card. Runs at most once per card. May hand back new cards (a written prompt to review). */
+  async confirm(
+    actor: string,
+    actionId: string,
+    accept: boolean,
+  ): Promise<{ ok: boolean; text: string; actions: ActionCard[] }> {
     const { sql, clock } = this.d;
     type Claim = { done: { ok: boolean; text: string } } | { action: WellkeeperAction };
     const claimed = sql.tx((): Claim => {
@@ -270,20 +323,24 @@ export class Wellkeeper {
       );
       return { action: JSON.parse(row.payload) as WellkeeperAction };
     });
-    if ('done' in claimed) return claimed.done;
+    if ('done' in claimed) return { ...claimed.done, actions: [] };
     if (!accept) {
-      sql.run(
-        "UPDATE admin_actions SET result = 'Left as it is.', done_at = ? WHERE id = ?",
-        clock.now(),
-        actionId,
-      );
-      return { ok: true, text: 'Left as it is.' };
+      const text =
+        claimed.action.kind === 'approve_prompt'
+          ? "Kept as a draft. Tell me what to change, and I'll have the prompt rewritten."
+          : 'Left as it is.';
+      sql.run('UPDATE admin_actions SET result = ?, done_at = ? WHERE id = ?', text, clock.now(), actionId);
+      return { ok: true, text, actions: [] };
     }
-    let out: { ok: boolean; text: string };
+    let out: { ok: boolean; text: string; actions: ActionCard[] };
     try {
       out = await this.run(actor, claimed.action);
     } catch (e) {
-      out = { ok: false, text: `That didn't work: ${e instanceof Error ? e.message : 'error'}.` };
+      out = {
+        ok: false,
+        text: `That didn't work: ${e instanceof Error ? e.message : 'error'}.`,
+        actions: [],
+      };
     }
     sql.run(
       'UPDATE admin_actions SET status = ?, result = ?, done_at = ? WHERE id = ?',
@@ -295,71 +352,185 @@ export class Wellkeeper {
     return out;
   }
 
-  private async run(actor: string, a: WellkeeperAction): Promise<{ ok: boolean; text: string }> {
+  private async run(
+    actor: string,
+    a: WellkeeperAction,
+  ): Promise<{ ok: boolean; text: string; actions: ActionCard[] }> {
     const { sql, clock } = this.d;
     if (a.kind === 'set_petition_status') {
       const ok = sql.tx(() => setPetitionStatus(sql, clock, actor, a.petitionId, a.status));
-      return ok
-        ? { ok, text: `Marked ${a.petitionId} as ${a.status}.` }
-        : { ok, text: `There's no petition ${a.petitionId}.` };
+      const text = ok ? `Marked ${a.petitionId} as ${a.status}.` : `There's no petition ${a.petitionId}.`;
+      return { ok, text, actions: [] };
     }
-    // file_change: record it, then file it on GitHub (now, or automatically later if GitHub or the token isn't there).
-    const id = this.id('cr');
-    const known = a.petitionIds.filter((p) => sql.one('SELECT 1 AS x FROM petitions WHERE id = ?', p));
-    // Her own words go with the request verbatim, so nothing depends on the model's paraphrase.
-    const since = sql.one<{ t: number | null }>('SELECT MAX(created_at) AS t FROM change_requests')?.t ?? 0;
-    const words = sql
-      .all<{ text: string }>(
-        "SELECT text FROM (SELECT text, at FROM admin_chat WHERE role = 'azia' AND at > ? ORDER BY at DESC LIMIT 10) ORDER BY at",
-        since,
-      )
-      .map((w) => `> ${w.text.slice(0, 1500).replaceAll('\n', '\n> ')}`);
-    const body = [
-      a.body,
-      '',
-      words.length ? `## Azia's words (verbatim, oldest first)\n\n${words.join('\n\n')}` : '',
-      '',
-      known.length ? `Wishing-well petitions this answers: ${known.map((p) => `\`${p}\``).join(', ')}` : '',
-      '',
-      `_Agreed with Azia via the Well-keeper (change request \`${id}\`). Fixes go in a pull request; nothing is merged or deployed automatically._`,
+    if (a.kind === 'write_prompt') return this.writePrompt(a);
+    return this.approve(a);
+  }
+
+  /** Opus writes the Claude Code prompt from her planning; it comes back as a card for her to review. */
+  private async writePrompt(
+    a: Extract<WellkeeperAction, { kind: 'write_prompt' }>,
+  ): Promise<{ ok: boolean; text: string; actions: ActionCard[] }> {
+    const { sql, clock } = this.d;
+    const before = a.replaces
+      ? sql.one<{ title: string; body: string; status: string }>(
+          'SELECT title, body, status FROM change_requests WHERE id = ?',
+          a.replaces,
+        )
+      : undefined;
+    const chat = this.history(PROMPT_CHAT_TURNS);
+    const user = [
+      `## What she wants (the Well-keeper's summary, from the conversation below)\n**${a.title}**\n\n${a.summary}`,
+      before?.status === 'draft'
+        ? `## The previous draft prompt, which she wanted changed (the conversation says how)\n${before.body}`
+        : before
+          ? `## Her earlier request this replaces\n${before.title}\n${before.body}`
+          : '',
+      `## The planning conversation, verbatim (Azia and the Well-keeper)\n${chat
+        .map((h) => `${h.role === 'azia' ? 'Azia' : 'Well-keeper'}: ${h.text}`)
+        .join('\n\n')}`,
     ]
-      .filter((l, i, all) => l !== '' || all[i - 1] !== '')
-      .join('\n');
-    const title = inert(a.title).slice(0, 100);
-    sql.tx(() =>
+      .filter(Boolean)
+      .join('\n\n');
+    const res = await this.d.llm.call({
+      job: 'adminPrompt',
+      system: changePromptSystem(this.d.docs, this.config()),
+      user,
+      schema: ChangePromptOutput,
+      priority: PRIORITY.live,
+      mock: () => ({
+        title: a.title,
+        prompt: `## Goal\n${a.summary}\n\n## What changes\n(mock prompt)\n\n## Acceptance criteria\n- [ ] it works`,
+        openQuestions: [],
+      }),
+    });
+    if (!res.ok) {
+      this.d.log({ ev: 'prompt_write_failed', reason: res.reason });
+      const why =
+        res.reason === 'budget'
+          ? "the Well-keeper's AI budget for this month is used up"
+          : "the AI didn't answer properly";
+      return {
+        ok: false,
+        text: `I couldn't get the prompt written (${why}). Try again in a minute.`,
+        actions: [],
+      };
+    }
+    const id = this.id('cr');
+    const title = inert(res.value.title).slice(0, 100);
+    const prompt = res.value.prompt.trim();
+    const sha = await sha256(prompt);
+    const known = a.petitionIds.filter((p) => sql.one('SELECT 1 AS x FROM petitions WHERE id = ?', p));
+    const approval: WellkeeperAction = {
+      kind: 'approve_prompt',
+      changeId: id,
+      title,
+      prompt,
+      openQuestions: res.value.openQuestions,
+    };
+    const next = sql.tx(() => {
       sql.run(
-        'INSERT INTO change_requests (id, title, body, petition_ids, created_at) VALUES (?, ?, ?, ?, ?)',
+        `INSERT INTO change_requests (id, title, body, summary, petition_ids, status, prompt_sha, created_at)
+         VALUES (?, ?, ?, ?, ?, 'draft', ?, ?)`,
         id,
         title,
-        body,
+        prompt,
+        a.summary,
         JSON.stringify(known),
+        sha,
         clock.now(),
-      ),
+      );
+      if (a.replaces) {
+        sql.run(
+          "UPDATE change_requests SET status = 'replaced' WHERE id = ? AND status IN ('draft', 'unplanned')",
+          a.replaces,
+        );
+        for (const r of sql.all<{ id: string; payload: string }>(
+          "SELECT id, payload FROM admin_actions WHERE status = 'proposed' AND kind = 'approve_prompt'",
+        ))
+          if ((JSON.parse(r.payload) as { changeId: string }).changeId === a.replaces)
+            sql.run(
+              "UPDATE admin_actions SET status = 'declined', result = 'Replaced by a new draft.' WHERE id = ?",
+              r.id,
+            );
+      }
+      this.say('keeper', `(I had the prompt for "${title}" written. It's in the card for you to review.)`);
+      return this.propose(approval);
+    });
+    this.d.log({ ev: 'prompt_written', id, cost: res.costUsd });
+    return { ok: true, text: `The prompt for "${title}" is ready for your review.`, actions: [next] };
+  }
+
+  /** She approved the prompt: it goes to GitHub (now, or by itself once GitHub answers) to be built. */
+  private async approve(
+    a: Extract<WellkeeperAction, { kind: 'approve_prompt' }>,
+  ): Promise<{ ok: boolean; text: string; actions: ActionCard[] }> {
+    const { sql, clock } = this.d;
+    const row = sql.one<{ status: string; prompt_sha: string; body: string; summary: string | null }>(
+      'SELECT status, prompt_sha, body, summary FROM change_requests WHERE id = ?',
+      a.changeId,
     );
-    await this.fileQueued(actor);
-    const row = sql.one<{ status: string; issue_url: string | null }>(
+    if (row?.status !== 'draft')
+      return { ok: false, text: 'That draft was replaced or already approved.', actions: [] };
+    if ((await sha256(row.body)) !== row.prompt_sha)
+      return { ok: false, text: 'That draft changed after it was written; not approving it.', actions: [] };
+    const questions = a.openQuestions.length
+      ? `\n\n## Open questions she approved without answering\nIf any still matters for the build, stop: comment the question on this issue and label it \`needs-azia\`.\n${a.openQuestions.map((q) => `- ${q}`).join('\n')}`
+      : '';
+    const issueBody = [
+      `Approved by Azia at the Well-keeper. Build exactly the prompt between the markers; its sha256 must match.`,
+      '',
+      '<!-- lh-prompt:start -->',
+      row.body,
+      '<!-- lh-prompt:end -->',
+      questions,
+      '',
+      `Prompt sha256: \`${row.prompt_sha}\``,
+      '',
+      `_Change request \`${a.changeId}\`. Built as a pull request; nothing is merged or deployed automatically._`,
+    ].join('\n');
+    sql.tx(() => {
+      sql.run(
+        "UPDATE change_requests SET status = 'queued', body = ?, stage = 'approved' WHERE id = ?",
+        issueBody,
+        a.changeId,
+      );
+      sql.run(
+        'INSERT INTO audit_log (at, actor, action, detail) VALUES (?, ?, ?, ?)',
+        clock.now(),
+        'azia',
+        'prompt_approved',
+        `${a.changeId} ${row.prompt_sha}`,
+      );
+    });
+    await this.fileQueued('azia');
+    const now = sql.one<{ status: string; issue_url: string | null }>(
       'SELECT status, issue_url FROM change_requests WHERE id = ?',
-      id,
+      a.changeId,
     );
-    if (row?.status === 'filed')
-      return { ok: true, text: `Filed "${title}": ${row.issue_url}. The nightly run picks it up.` };
-    return {
-      ok: true,
-      text: this.d.fileIssue
-        ? `Saved "${title}". GitHub didn't answer just now; it will be filed automatically in a few minutes.`
-        : `Saved "${title}". It will be filed automatically once the game has its GitHub token (server/README.md).`,
-    };
+    const text =
+      now?.status === 'filed'
+        ? `Approved and filed: ${now.issue_url}. The build starts within minutes; I'll tell you when the pull request is up.`
+        : this.d.github
+          ? "Approved. GitHub didn't answer just now; it will be filed automatically in a few minutes."
+          : 'Approved. It will be filed automatically once the game has its GitHub token (server/README.md).';
+    return { ok: true, text, actions: [] };
   }
 
   private lastFileAttempt = 0;
+  private lastProgressCheck = 0;
+
+  /** Check soon (Azia just arrived). */
+  checkSoon(): void {
+    this.lastProgressCheck = 0;
+  }
 
   /**
-   * File every queued change on GitHub. Runs after each click and from the alarm (at most every 5 minutes), so a
-   * change never needs a manual step. Each row is claimed ('filing') before the call, so two runs can't file it twice.
+   * File every approved prompt on GitHub. Runs after each approval and from the alarm (at most every 5 minutes), so
+   * nothing needs a manual step. Each row is claimed ('filing') before the call, so two runs can't file it twice.
    */
   async fileQueued(actor = 'wellkeeper', fromAlarm = false): Promise<void> {
-    const { sql, clock, fileIssue } = this.d;
-    if (!fileIssue) return;
+    const { sql, clock, github } = this.d;
+    if (!github) return;
     const now = clock.now();
     if (fromAlarm && now - this.lastFileAttempt < FILE_RETRY_MS) return;
     this.lastFileAttempt = now;
@@ -374,16 +545,17 @@ export class Wellkeeper {
     for (const c of queued) {
       sql.run("UPDATE change_requests SET status = 'filing', filed_at = ? WHERE id = ?", now, c.id);
       try {
-        const url = await fileIssue(c.title, c.body, ['azia-change']);
+        const issue = await github.createIssue(c.title, c.body, ['azia-change', 'approved']);
         sql.tx(() => {
           sql.run(
-            "UPDATE change_requests SET status = 'filed', issue_url = ?, filed_at = ? WHERE id = ?",
-            url,
+            "UPDATE change_requests SET status = 'filed', issue_url = ?, issue_number = ?, filed_at = ? WHERE id = ?",
+            issue.url,
+            issue.number,
             clock.now(),
             c.id,
           );
           for (const p of JSON.parse(c.petition_ids) as string[])
-            setPetitionStatus(sql, clock, actor, p, 'accepted', url);
+            setPetitionStatus(sql, clock, actor, p, 'accepted', issue.url);
         });
         this.d.log({ ev: 'change_filed', id: c.id });
       } catch (e) {
@@ -393,10 +565,83 @@ export class Wellkeeper {
       }
     }
   }
+
+  /**
+   * While Azia is online (at most every 5 minutes): read the labels of her filed changes and say what moved, e.g.
+   * the pull request is up. Returns the updates to tell her.
+   */
+  async checkProgress(): Promise<string[]> {
+    const { sql, clock, github } = this.d;
+    if (!github) return [];
+    const now = clock.now();
+    if (now - this.lastProgressCheck < FILE_RETRY_MS) return [];
+    this.lastProgressCheck = now;
+    const rows = sql.all<{
+      id: string;
+      title: string;
+      issue_number: number;
+      stage: string | null;
+      pr_url: string | null;
+    }>(
+      "SELECT id, title, issue_number, stage, pr_url FROM change_requests WHERE status = 'filed' AND issue_number IS NOT NULL AND COALESCE(stage, '') != 'closed' ORDER BY filed_at LIMIT 8",
+    );
+    const updates: string[] = [];
+    for (const r of rows) {
+      try {
+        const issue = await github.issue(r.issue_number);
+        const stage: Stage =
+          issue.state === 'closed'
+            ? 'closed'
+            : issue.labels.includes('pr-open')
+              ? 'pr-open'
+              : issue.labels.includes('needs-azia')
+                ? 'needs-azia'
+                : issue.labels.includes('in-progress')
+                  ? 'in-progress'
+                  : 'approved';
+        let pr = r.pr_url;
+        if (stage === 'pr-open' && !pr) {
+          const found = (await github.comments(r.issue_number))
+            .flatMap((c) => c.match(/https:\/\/github\.com\/aazia\/lantern-hollow\/pull\/\d+/g) ?? [])
+            .at(-1);
+          pr = found ?? null;
+        }
+        if (stage === r.stage && pr === r.pr_url) continue;
+        sql.run('UPDATE change_requests SET stage = ?, pr_url = ? WHERE id = ?', stage, pr, r.id);
+        updates.push(`"${r.title}": ${STAGE_WORDS[stage]}${pr ? ` ${pr}` : ''}`);
+      } catch (e) {
+        this.d.log({
+          ev: 'progress_check_failed',
+          id: r.id,
+          error: e instanceof Error ? e.message : 'error',
+        });
+        break;
+      }
+    }
+    return updates;
+  }
+}
+
+const STAGE_WORDS: Record<Stage, string> = {
+  approved: 'waiting for the build to start',
+  'in-progress': 'being built now',
+  'needs-azia': 'the build has a question for you on the issue',
+  'pr-open': 'pull request ready for your review:',
+  closed: 'closed',
+};
+
+async function sha256(text: string): Promise<string> {
+  const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
 function card(id: string, a: WellkeeperAction): ActionCard {
-  return a.kind === 'set_petition_status'
-    ? { id, kind: a.kind, label: `Mark ${a.petitionId} as ${a.status}`, detail: a.why }
-    : { id, kind: a.kind, label: `File change: ${a.title}`, detail: a.body };
+  if (a.kind === 'set_petition_status')
+    return { id, kind: a.kind, label: `Mark ${a.petitionId} as ${a.status}`, detail: a.why };
+  if (a.kind === 'write_prompt')
+    return { id, kind: a.kind, label: `Write the prompt: ${a.title}`, detail: a.summary };
+  const qs = a.openQuestions.length
+    ? `\n\nOpen questions:\n${a.openQuestions.map((q) => `- ${q}`).join('\n')}`
+    : '';
+  return { id, kind: a.kind, label: `Review the prompt: ${a.title}`, detail: `${a.prompt}${qs}` };
 }

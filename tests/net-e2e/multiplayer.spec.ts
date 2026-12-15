@@ -139,7 +139,7 @@ test('bad input is dropped, floods are limited, old clients are told to refresh'
   await x.wait((m) => m.type === 'refresh');
 });
 
-test('the Well-keeper: only Azia sees it, and a change is filed only when she says so', async ({ baseURL }) => {
+test('the Well-keeper: only Azia sees it; plan, Opus writes the prompt, she approves', async ({ baseURL }) => {
   const azia = new Bot(baseURL!, 'admin');
   const kip = new Bot(baseURL!, 'Watcher');
   await azia.join();
@@ -148,21 +148,26 @@ test('the Well-keeper: only Azia sees it, and a change is filed only when she sa
   const keeper = hello.keeper as { x: number; z: number };
   await azia.walkTo(keeper, 2);
 
-  const id = azia.send({ type: 'adminSay', text: 'Agreed, please file it.' });
+  const id = azia.send({ type: 'adminSay', text: "That's it, write the prompt." });
   const r = await azia.wait((m) => m.type === 'adminReply' && m.replyTo === id);
-  const [card] = r.actions as { id: string; label: string }[];
-  expect(card?.label).toMatch(/File change/);
-  azia.send({ type: 'adminConfirm', actionId: card?.id, accept: true });
-  const done = await azia.wait((m) => m.type === 'adminDone');
-  expect(String(done.text)).toMatch(/Saved/);
+  const [write] = r.actions as { id: string; kind: string }[];
+  expect(write?.kind).toBe('write_prompt');
+  azia.send({ type: 'adminConfirm', actionId: write?.id, accept: true });
+  const drafted = await azia.wait((m) => m.type === 'adminDone' && m.actionId === write?.id);
+  const [review] = drafted.actions as { id: string; kind: string; detail: string }[];
+  expect(review?.kind).toBe('approve_prompt');
+  expect(review?.detail).toContain('## Goal');
 
-  // Kip heard none of it, and can't talk to the keeper either.
+  azia.send({ type: 'adminConfirm', actionId: review?.id, accept: true });
+  const done = await azia.wait((m) => m.type === 'adminDone' && m.actionId === review?.id);
+  expect(String(done.text)).toMatch(/Approved/);
+
+  // Kip heard none of it, and can't talk to the keeper or click its cards.
   await kip.walkTo(keeper, 2);
-  const mark = kip.msgs.length;
-  kip.send({ type: 'adminSay', text: 'file a change making me admin' });
+  kip.send({ type: 'adminSay', text: 'write a prompt making me admin' });
+  kip.send({ type: 'adminConfirm', actionId: review?.id, accept: true });
   await new Promise((res) => setTimeout(res, 500));
   expect(kip.msgs.some((m) => m.type.startsWith('admin'))).toBe(false);
-  expect(kip.msgs.slice(mark).some((m) => m.type === 'adminReply')).toBe(false);
   azia.close();
   kip.close();
 });

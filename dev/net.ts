@@ -96,7 +96,11 @@ function start(myName: string): void {
           case 'adminDone':
             line('sys', m.text);
             document.querySelector(`[data-action="${CSS.escape(m.actionId)}"]`)?.remove();
+            for (const a of m.actions) actionCard(a);
             showCards();
+            break;
+          case 'adminNews':
+            line('keeper', `Well-keeper: news about your changes: ${m.text}`);
             break;
           case 'joined':
             line('sys', `${m.player.name} arrived.`);
@@ -201,19 +205,24 @@ function start(myName: string): void {
   const showCards = () => (cardsBox.hidden = cards.childElementCount === 0);
 
   /** A proposed action: nothing happens unless Azia clicks Do it. */
-  function actionCard(a: { id: string; label: string; detail: string }): void {
+  function actionCard(a: { id: string; kind: string; label: string; detail: string }): void {
     if (cards.querySelector(`[data-action="${CSS.escape(a.id)}"]`)) return;
     const box = document.createElement('div');
-    box.className = 'card';
+    box.className = a.kind === 'approve_prompt' ? 'card prompt' : 'card';
     box.dataset['action'] = a.id;
     const title = document.createElement('strong');
     title.textContent = a.label;
     const detail = document.createElement('p');
     detail.textContent = a.detail;
     const yes = document.createElement('button');
-    yes.textContent = 'Do it';
     const no = document.createElement('button');
-    no.textContent = 'No';
+    // A written prompt: Approve sends it to be built; Keep planning leaves it as a draft to talk over.
+    [yes.textContent, no.textContent] =
+      a.kind === 'approve_prompt'
+        ? ['Approve', 'Keep planning']
+        : a.kind === 'write_prompt'
+          ? ['Write the prompt', 'Not yet']
+          : ['Do it', 'No'];
     for (const [b, accept] of [
       [yes, true],
       [no, false],
@@ -221,6 +230,8 @@ function start(myName: string): void {
       b.onclick = () => {
         yes.disabled = no.disabled = true;
         net.adminConfirm(a.id, accept);
+        if (accept && a.kind === 'write_prompt')
+          line('sys', '(the prompt is being written with Opus; this takes a minute or two…)');
       };
     box.append(title, detail, yes, no);
     cards.append(box);

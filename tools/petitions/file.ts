@@ -36,7 +36,7 @@ console.log(
 );
 
 if (apply) {
-  execFileSync('gh', ['label', 'create', 'azia-change', '--repo', repo, '--color', 'B58CFF', '--description', 'Change Azia agreed with the Well-keeper', '--force'], { stdio: 'ignore' });
+  execFileSync('gh', ['label', 'create', 'azia-change', '--repo', repo, '--color', 'B58CFF', '--description', 'A prompt Azia approved at the Well-keeper', '--force'], { stdio: 'ignore' });
   execFileSync('gh', ['label', 'create', 'npc-bug', '--repo', repo, '--color', 'F2A65A', '--description', 'Bug noticed by an NPC (wishing well)', '--force'], { stdio: 'ignore' });
 }
 const dir = mkdtempSync(join(tmpdir(), 'lh-petitions-'));
@@ -68,7 +68,7 @@ try {
     }
     const file = join(dir, `${c.id}.md`);
     writeFileSync(file, c.body);
-    const url = execFileSync('gh', ['issue', 'create', '--repo', repo, '--label', 'azia-change', '--title', c.title, '--body-file', file], {
+    const url = execFileSync('gh', ['issue', 'create', '--repo', repo, '--label', 'azia-change', '--label', 'approved', '--title', c.title, '--body-file', file], {
       encoding: 'utf8',
     }).trim();
     const res = await fetch(admin(`/admin/changes/${c.id}`), {

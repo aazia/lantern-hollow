@@ -12,6 +12,10 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   the NPCs ask the players for something?).
 
 ## Decisions log
+- 2026-12-15: changes Azia wants go through review before anything is built. She plans them with the Well-keeper
+  (Haiku), Opus 5.5 writes a rigorous Claude Code prompt, she approves it at the well, and only then is it filed
+  and built as a pull request (within minutes via a GitHub webhook, else nightly). There are no manual steps after
+  her clicks. Earlier unreviewed requests are marked "unplanned" (§14.12a, PATCH-RUN.md).
 - 2026-12-15: the Well-keeper becomes a messenger: it listens to Azia and relays her
   requests (with her words verbatim) to the nightly run, instead of advising. Runs on Haiku
   5.5 with an hour-long prompt cache: ~1.6¢ a session, ~0.1¢ a message (§14.12a).

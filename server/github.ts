@@ -1,11 +1,23 @@
-// Files a GitHub issue with a fine-grained token (Issues: read/write on one repo). Only used when Azia has set
-// GITHUB_ISSUES_TOKEN herself; otherwise changes stay queued for `npm run petitions:file`.
+// GitHub, through a fine-grained token (Issues: read/write on one repo). Only used when Azia has set
+// GITHUB_ISSUES_TOKEN herself; without it, approved prompts wait and file themselves once it's set.
 export const REPO = 'aazia/lantern-hollow';
 
-export function githubIssues(token: string, fetcher: typeof fetch = fetch) {
-  return async (title: string, body: string, labels: string[]): Promise<string> => {
-    const res = await fetcher(`https://api.github.com/repos/${REPO}/issues`, {
-      method: 'POST',
+export interface IssueState {
+  state: 'open' | 'closed';
+  labels: string[];
+}
+
+export interface Github {
+  createIssue(title: string, body: string, labels: string[]): Promise<{ url: string; number: number }>;
+  issue(n: number): Promise<IssueState>;
+  /** Comment bodies, newest last (first 100). */
+  comments(n: number): Promise<string[]>;
+}
+
+export function github(token: string, fetcher: typeof fetch = fetch): Github {
+  const call = async (method: string, path: string, body?: unknown): Promise<unknown> => {
+    const res = await fetcher(`https://api.github.com/repos/${REPO}${path}`, {
+      method,
       headers: {
         authorization: `Bearer ${token}`,
         accept: 'application/vnd.github+json',
@@ -13,11 +25,30 @@ export function githubIssues(token: string, fetcher: typeof fetch = fetch) {
         'user-agent': 'lantern-hollow-wellkeeper',
         'content-type': 'application/json',
       },
-      body: JSON.stringify({ title, body, labels }),
+      ...(body !== undefined && { body: JSON.stringify(body) }),
     });
     if (!res.ok) throw new Error(`github ${res.status}`);
-    const json = (await res.json()) as { html_url?: string };
-    if (!json.html_url) throw new Error('github: no issue url');
-    return json.html_url;
+    return res.json();
+  };
+  return {
+    async createIssue(title, body, labels) {
+      const j = (await call('POST', '/issues', { title, body, labels })) as {
+        html_url?: string;
+        number?: number;
+      };
+      if (!j.html_url || typeof j.number !== 'number') throw new Error('github: no issue url');
+      return { url: j.html_url, number: j.number };
+    },
+    async issue(n) {
+      const j = (await call('GET', `/issues/${n}`)) as {
+        state: 'open' | 'closed';
+        labels: { name: string }[];
+      };
+      return { state: j.state, labels: j.labels.map((l) => l.name) };
+    },
+    async comments(n) {
+      const j = (await call('GET', `/issues/${n}/comments?per_page=100`)) as { body?: string }[];
+      return j.map((c) => c.body ?? '');
+    },
   };
 }
