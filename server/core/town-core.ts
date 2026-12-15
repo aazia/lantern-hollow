@@ -164,7 +164,12 @@ export class TownCore {
     });
     for (const m of missed ?? []) this.d.tx.deliver(playerId, m);
     if (this.admins.has(playerId))
-      this.outbox.unsequenced(playerId, { type: 'adminWelcome', keeper: { ...KEEPER }, well: { ...WELL } });
+      this.outbox.unsequenced(playerId, {
+        type: 'adminWelcome',
+        keeper: { ...KEEPER },
+        well: { ...WELL },
+        pending: this.keeper.pending(),
+      });
     if (firstSocket) {
       const me = snap.players.find((p) => p.id === playerId);
       if (me) this.outbox.reliable(null, { type: 'joined', player: me }, now, playerId);

@@ -78,12 +78,15 @@ function start(myName: string): void {
             break;
           }
           case 'adminWelcome':
+            if (!keeper)
+              line(
+                'sys',
+                'You can see the Well-keeper by the wishing well (only you can). Walk up and press Space.',
+              );
             keeper = m.keeper;
             well = m.well;
-            line(
-              'sys',
-              'You can see the Well-keeper by the wishing well (only you can). Walk up and press Space.',
-            );
+            cards.replaceChildren();
+            for (const a of m.pending) actionCard(a);
             break;
           case 'adminReply': {
             line('keeper', `Well-keeper: ${m.text}`);
@@ -92,9 +95,8 @@ function start(myName: string): void {
           }
           case 'adminDone':
             line('sys', m.text);
-            document
-              .querySelectorAll<HTMLButtonElement>(`[data-action="${CSS.escape(m.actionId)}"] button`)
-              .forEach((b) => (b.disabled = true));
+            document.querySelector(`[data-action="${CSS.escape(m.actionId)}"]`)?.remove();
+            showCards();
             break;
           case 'joined':
             line('sys', `${m.player.name} arrived.`);
@@ -193,8 +195,14 @@ function start(myName: string): void {
     return keeper ? Math.hypot(keeper.x - me.x, keeper.z - me.z) : Infinity;
   }
 
+  /** Unclicked cards live in their own panel, so a reload or reconnect never loses them. */
+  const cardsBox = $('cards');
+  const cards = $('cardList');
+  const showCards = () => (cardsBox.hidden = cards.childElementCount === 0);
+
   /** A proposed action: nothing happens unless Azia clicks Do it. */
   function actionCard(a: { id: string; label: string; detail: string }): void {
+    if (cards.querySelector(`[data-action="${CSS.escape(a.id)}"]`)) return;
     const box = document.createElement('div');
     box.className = 'card';
     box.dataset['action'] = a.id;
@@ -215,8 +223,9 @@ function start(myName: string): void {
         net.adminConfirm(a.id, accept);
       };
     box.append(title, detail, yes, no);
-    log.append(box);
-    log.scrollTop = log.scrollHeight;
+    cards.append(box);
+    showCards();
+    line('sys', `(card waiting above: ${a.label})`);
   }
 
   function npcDistance(): number {

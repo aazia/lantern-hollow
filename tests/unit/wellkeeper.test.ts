@@ -167,6 +167,25 @@ describe('actions only happen when Azia clicks Do it', () => {
     expect(t.sql.all('SELECT * FROM admin_actions')).toHaveLength(1);
   });
 
+  it('unclicked cards come back when she reconnects, and leave once clicked', async () => {
+    const t = makeTown({ script: async () => reply(fileChange) });
+    const azia = t.joinAt('Azia', near, true);
+    await t.core.adminSay(azia, 'azia@test', say('pass it on'));
+    const id = of(t.sent, 'adminReply')(azia)[0]?.actions[0]?.id ?? '';
+    t.core.hello(azia, 'Azia', { x: near.x, y: 0, z: near.z, rotY: 0 }, 0, true, true);
+    expect(
+      of(
+        t.sent,
+        'adminWelcome',
+      )(azia)
+        .at(-1)
+        ?.pending.map((c) => c.id),
+    ).toEqual([id]);
+    await t.core.adminConfirm(azia, 'azia@test', confirm(id));
+    t.core.hello(azia, 'Azia', { x: near.x, y: 0, z: near.z, rotY: 0 }, 0, true, true);
+    expect(of(t.sent, 'adminWelcome')(azia).at(-1)?.pending).toEqual([]);
+  });
+
   it('No leaves everything as it is', async () => {
     const t = makeTown({ script: async () => reply(fileChange) });
     const azia = t.joinAt('Azia', near, true);

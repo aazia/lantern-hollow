@@ -144,6 +144,15 @@ export class Wellkeeper {
     return lines.join('\n\n');
   }
 
+  /** Cards proposed but not yet clicked, oldest first. */
+  pending(): ActionCard[] {
+    return this.d.sql
+      .all<{ id: string; payload: string }>(
+        "SELECT id, payload FROM admin_actions WHERE status = 'proposed' ORDER BY created_at LIMIT 20",
+      )
+      .map((r) => card(r.id, JSON.parse(r.payload) as WellkeeperAction));
+  }
+
   history(): { role: 'azia' | 'keeper'; text: string }[] {
     return this.d.sql.all<{ role: 'azia' | 'keeper'; text: string }>(
       'SELECT role, text FROM (SELECT role, text, at FROM admin_chat ORDER BY at DESC LIMIT ?) ORDER BY at',

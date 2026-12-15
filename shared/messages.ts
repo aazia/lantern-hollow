@@ -101,6 +101,15 @@ export const ServerMessage = z.discriminatedUnion('type', [
     ...serverEnvelope,
     keeper: z.object({ id: z.string(), name: z.string(), x: finite, z: finite, rotY: finite }),
     well: z.object({ x: finite, z: finite }),
+    /** Cards still waiting for her click (they survive reconnects and reloads). */
+    pending: z.array(
+      z.object({
+        id: z.string(),
+        kind: z.enum(['set_petition_status', 'file_change']),
+        label: z.string(),
+        detail: z.string(),
+      }),
+    ),
   }),
   z.object({
     type: z.literal('adminReply'),
