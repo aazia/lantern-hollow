@@ -34,3 +34,19 @@ export function painted(mat, { top = .45, shade = '#2a2350', rim = .35, rimColor
   };
   return mat;
 }
+
+// For neutral-painted pieces tinted per instance (reef corals): the brightest painted parts
+// keep only part of the tint, so tips and rims stay pale like real coral.
+export function paleTips(mat, k = .65) {
+  const prev = mat.onBeforeCompile, prevKey = mat.customProgramCacheKey && mat.customProgramCacheKey();
+  mat.customProgramCacheKey = () => (prevKey || '') + 'pale' + k;
+  mat.onBeforeCompile = (s, r) => {
+    if (prev) prev(s, r);
+    s.vertexShader = s.vertexShader.replace('#include <color_vertex>', `#include <color_vertex>
+      #if defined( USE_COLOR ) && defined( USE_INSTANCING_COLOR )
+        { float l = dot(color.rgb, vec3(.3, .5, .2));
+          vColor.rgb = mix(vColor.rgb, color.rgb * mix(instanceColor, vec3(1.), ${k.toFixed(3)}), smoothstep(.28, .8, l)); }
+      #endif`);
+  };
+  return mat;
+}

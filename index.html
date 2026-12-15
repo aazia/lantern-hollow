@@ -47,7 +47,7 @@ button:focus-visible{outline:3px solid #9fe3ff;outline-offset:3px}
 import * as THREE_ from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
-import { painted } from './src/art/painted.js';
+import { painted, paleTips } from './src/art/painted.js';
 window.THREE=THREE_;
 // colours in this file are converted by hand (C() = sRGB hex to linear); keep the engine from converting twice
 THREE_.ColorManagement.enabled=false;
@@ -57,7 +57,7 @@ const touch=matchMedia('(pointer:coarse)').matches;
 if(touch)document.getElementById('keys').textContent='Left thumb to walk · right thumb to look · tap Dive in the river';
 // hand-painted models made in Blender (tools/blender, assets/). If they can't load (offline, opened as a file),
 // the procedural mushrooms are used instead so the game always works.
-let MODELS=null,KIT=null;
+let MODELS=null,KIT=null,REEF=null,REEFM=[];
 const lin=h=>new THREE_.Color(h).convertSRGBToLinear();
 async function loadModels(){
  if(location.protocol==='file:')return null;
@@ -77,11 +77,12 @@ async function loadModels(){
      if(n!=='cap')o.material.color.setScalar(.62)
      if(n==='cap'){const b=new THREE_.Box3().setFromObject(o);info.capR=(b.max.x-b.min.x)/2}}});
    info.stemR=.07;return info});
-  const kit=await L.loadAsync('assets/models/groundcover.glb');KIT={};kit.scene.updateMatrixWorld(true);
   // compressed meshes keep positions in a -1..1 box plus a node scale: bake that scale in (as plain floats)
-  kit.scene.traverse(o=>{if(!o.isMesh)return;const g=new THREE_.BufferGeometry();
+  const bakeKit=gl=>{const out={};gl.scene.updateMatrixWorld(true);gl.scene.traverse(o=>{if(!o.isMesh)return;const g=new THREE_.BufferGeometry();
    for(const[k,a]of Object.entries(o.geometry.attributes)){const f=new Float32Array(a.count*a.itemSize);for(let i=0;i<a.count;i++)for(let j=0;j<a.itemSize;j++)f[i*a.itemSize+j]=a.getComponent(i,j);g.setAttribute(k,new THREE_.BufferAttribute(f,a.itemSize))}
-   if(o.geometry.index)g.setIndex(o.geometry.index.clone());g.applyMatrix4(o.matrixWorld);g.computeBoundingSphere();KIT[o.name]=g});
+   if(o.geometry.index)g.setIndex(o.geometry.index.clone());g.applyMatrix4(o.matrixWorld);g.computeBoundingSphere();out[o.name]=g});return out};
+  KIT=bakeKit(await L.loadAsync('assets/models/groundcover.glb'));
+  REEF=await L.loadAsync('assets/models/reef.glb').then(bakeKit,e=>{console.warn('Reef kit unavailable:',e.message);return null});
   return Object.fromEntries(names.map((n,i)=>[n,infos[i]]))}
  catch(e){console.warn('Mushroom models unavailable, using procedural ones:',e.message);KIT=null;return null}}
 loadModels().then(m=>{MODELS=m;setTimeout(build,40)});
@@ -960,7 +961,8 @@ function updTag(dt){camera.getWorldDirection(camF);const pp=camera.position;let 
 
 // ===== the water world =====
 const SURF=22;
-function uwH(x,z){let h=fbm(x*.03+3,z*.03)*6+fbm(x*.12,z*.12)*1.5-2;const r=Math.hypot(x,z);h+=Math.pow(Math.max(0,r-85),1.2)*.45;return h}
+function uwM(x,z){let m=0;for(const[cx,cz,r,h]of REEFM){const d2=((x-cx)**2+(z-cz)**2)/(r*r);if(d2<4)m+=h*Math.exp(-d2*2.2)}return m?m*(.7+.6*fbm(x*.18+5,z*.18)):0}
+function uwH(x,z){let h=fbm(x*.03+3,z*.03)*6+fbm(x*.12,z*.12)*1.5-2+uwM(x,z);const r=Math.hypot(x,z);h+=Math.pow(Math.max(0,r-85),1.2)*.45;return h}
 const caustGL=`float caust(vec2 p,float t){vec2 q=p;float c=0.;for(int i=0;i<3;i++){q+=.7*vec2(sin(q.y*1.3+t+float(i)),cos(q.x*1.1-t*.9));c+=pow(1.-abs(sin(q.x*.9)*sin(q.y*.9)),12.);}return c*.45;}\n`;
 function caustify(mat,key,str){mat.customProgramCacheKey=()=>'cau'+key;mat.onBeforeCompile=s=>{s.uniforms.uT=uT;
  s.vertexShader='varying vec3 vWp;\n'+s.vertexShader.replace('#include <project_vertex>',`#include <project_vertex>
@@ -972,13 +974,15 @@ function caustify(mat,key,str){mat.customProgramCacheKey=()=>'cau'+key;mat.onBef
  s.fragmentShader='uniform float uT;varying vec3 vWp;\n'+caustGL+s.fragmentShader.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
  totalEmissiveRadiance+=vec3(.45,.85,1.)*caust(vWp.xz*.22+vWp.y*.04,uT*.5)*${str}*smoothstep(${SURF}.,0.,vWp.y);`)};return mat}
 function buildUW(){
- const S=new T.Scene(),FC=C('#043852');S.fog=new T.FogExp2(FC,.03);S.background=FC.clone();
+ const S=new T.Scene(),FC=C('#043852');S.fog=new T.FogExp2(FC,REEF?.024:.03);S.background=FC.clone();
  S.add(new T.HemisphereLight(C('#6fc8ff'),C('#1a0c34'),.6*LI));const sun=new T.DirectionalLight(C('#a8e8ff'),.7*LI);sun.position.set(-10,60,-30);S.add(sun);
- const tc=new T.Color();const tags=[];
+ const tc=new T.Color(),tc2=new T.Color();const tags=[];
+ const reefs=[];for(let i=0;i<18;i++){if(i<4)reefs.push([rand(-16,16),rand(22,50)]);else{const a=R()*6.28,r=10+Math.sqrt(R())*65;reefs.push([Math.cos(a)*r,Math.sin(a)*r])}}
+ REEFM=REEF?reefs.map(([x,z],i)=>[x,z,rand(9,14),i<4?rand(2,3):rand(2.5,4.5)]):[];
  // sea floor
- {const fg=new T.PlaneGeometry(260,260,170,170);fg.rotateX(-Math.PI/2);const p=fg.attributes.position,col=[];const sand=C('#c8b088'),sand2=C('#8a7aa0'),alg=C('#2a8a6a'),dkc=C('#3a3050');
-  for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),y=uwH(x,z);p.setY(i,y);tc.copy(sand).lerp(sand2,fbm(x*.05+9,z*.05)).lerp(alg,sstep(.55,.75,fbm(x*.08-4,z*.08+2))*.8).lerp(dkc,sstep(85,105,Math.hypot(x,z)));const n=(.45+.4*fbm(x*.6,z*.6));col.push(tc.r*n,tc.g*n,tc.b*n)}
-  fg.setAttribute('color',new T.Float32BufferAttribute(col,3));fg.computeVertexNormals();S.add(new T.Mesh(fg,caustify(new T.MeshLambertMaterial({vertexColors:true}),'floor',.4)))}
+ {const fg=new T.PlaneGeometry(260,260,170,170);fg.rotateX(-Math.PI/2);const p=fg.attributes.position,col=[];const sand=C(REEF?'#857468':'#c8b088'),sand2=C('#7a6a9a'),alg=C('#2a8a6a'),dkc=C('#3a3050'),rk=C('#3a3658'),rk2=C('#6a3a6a');
+  for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),y=uwH(x,z);p.setY(i,y);tc.copy(sand).lerp(sand2,fbm(x*.05+9,z*.05)).lerp(alg,sstep(.55,.75,fbm(x*.08-4,z*.08+2))*.8).lerp(dkc,sstep(85,105,Math.hypot(x,z)));if(REEF){const m=uwM(x,z);tc.lerp(tc2.copy(rk).lerp(rk2,sstep(.45,.7,fbm(x*.3,z*.3+7))),sstep(.4,1.6,m))}const n=(.45+.4*fbm(x*.6,z*.6));col.push(tc.r*n,tc.g*n,tc.b*n)}
+  fg.setAttribute('color',new T.Float32BufferAttribute(col,3));fg.computeVertexNormals();S.add(new T.Mesh(fg,caustify(new T.MeshLambertMaterial({vertexColors:true}),'floor',REEF?.15:.4)))}
  // the surface from below
  {const m=new T.Mesh(new T.PlaneGeometry(700,700).rotateX(Math.PI/2),new T.ShaderMaterial({uniforms:{uT,fc:{value:FC}},side:T.DoubleSide,
   vertexShader:`varying vec3 vW;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
@@ -990,7 +994,6 @@ function buildUW(){
  {const sm=shaftMat.clone();sm.uniforms.uK.value=.07;const q=new T.Quaternion().setFromUnitVectors(V(0,-1,0),V(.15,-1,.1).normalize());
   for(let i=0;i<12;i++){const g=new T.CylinderGeometry(rand(1.5,4),rand(3,7),40,20,1,true);g.translate(0,-20,0);g.rotateX(Math.PI);const s=new T.Mesh(g,sm);s.position.set(rand(-60,60),SURF,rand(-60,60));s.quaternion.copy(q);S.add(s)}}
  // reefs
- const reefs=[];for(let i=0;i<18;i++){if(i<4)reefs.push([rand(-16,16),rand(22,50)]);else{const a=R()*6.28,r=10+Math.sqrt(R())*65;reefs.push([Math.cos(a)*r,Math.sin(a)*r])}}
  const clowns=[],cg=[],tips=[],tubes=[],fans=[],anBase=[],anTen=[],kelp=[],grass=[],stars=[],clams=[];
  const palet=[['#ff5a8a','#ffd0e0'],['#ff8a2a','#ffe080'],['#9a4aff','#e8b8ff'],['#2ad0c0','#c0fff0'],['#ffd23a','#fff4b0'],['#ff3a5a','#ffb0c0'],['#4a8aff','#c0e0ff']].map(p=>p.map(c=>C(c)));
  function branch(x,z,s){const pc=pick(palet),y0=uwH(x,z)-.2;
@@ -1003,6 +1006,36 @@ function buildUW(){
  function plate(x,z,s){const pc=pick(palet),y0=uwH(x,z)+s*.6,g=new T.CylinderGeometry(s,s*.25,s*.12,28,1),p=g.attributes.position,ph=R()*9;
   for(let i=0;i<p.count;i++){const X=p.getX(i),Z=p.getZ(i),r=Math.hypot(X,Z);p.setXYZ(i,X+x,p.getY(i)+y0+Math.sin(Math.atan2(Z,X)*5+ph)*.12*s*(r/s)+r*.15,Z+z)}
   g.computeVertexNormals();cg.push(colorize(g,(X,Y,Z)=>tc.copy(pc[0]).lerp(pc[1],sstep(s*.4,s,Math.hypot(X-x,Z-z)))),colorize(limb(V(x,y0-s*.7,z),V(x,y0,z),s*.12,s*.1,6,1),()=>tc.copy(pc[0])))}
+ if(REEF){
+  // reef kit: corals tinted per instance (pale tips kept), rock/kelp/grass in their own colours
+  const coralM=k=>paleTips(painted(caustify(new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}),'r'+k,.18),{top:.35,selfLit:.55,rim:.4,rimColor:C('#7fe8ff'),shade:C('#2a1a50')}),.4);
+  const swayM=(k,a,o={})=>painted(sway(new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}),'rs'+k,a),{top:.3,selfLit:.35,rim:.3,rimColor:C('#7fe8ff'),shade:C('#1a2a40'),...o});
+  const TINT=['#ff5a8a','#ff8a4a','#b070ff','#30d8c8','#ffcc40','#ff4a6a','#5a9aff','#ff70c0'];
+  const Lr={};const add=(n,it)=>(Lr[n]||=[]).push(it);
+  reefs.forEach(([cx,cz],ri)=>{const rad=REEFM[ri][2],pal=[pick(TINT),pick(TINT),pick(TINT)];
+   const P=f=>{const a=R()*6.28,r=Math.sqrt(R())*rad*f,x=cx+Math.cos(a)*r,z=cz+Math.sin(a)*r;return[x,uwH(x,z),z]};
+   const put=(n,cnt,s0,s1,f,tint,sink=.1)=>{for(let i=0;i<cnt;i++){const[x,y,z]=P(f),sc=rand(s0,s1);
+    add(n,{x,y:y-sink*sc,z,sx:sc,ry:R()*6.28,c:tint?C(R()<.75?pick(pal):pick(TINT)).multiplyScalar(rand(1,1.35)):C('#ffffff').multiplyScalar(rand(.8,1.1))})}};
+   put('reefrock',3,1.6,3,.6,false,.45);
+   put('branch',24,1.8,3.8,1,true);put('brain',9,1.4,3,.9,true,.15);put('table',3,2.4,4,.85,true,.05);put('tubes',9,1.4,2.8,1,true);
+   put('fan',7,2.2,4,1,true,.02);put('finger',14,1.4,2.8,1,true);put('bubble',9,1.2,2.4,1,true,.12);
+   for(let i=0;i<3;i++){const[x,y,z]=P(.8),sc=rand(1.2,1.8);add('anemone',{x,y:y-.05,z,sx:sc,ry:R()*6,c:C(pick(['#ff60a0','#40ffa0','#a060ff','#ff9040','#ffd040']))});
+    if(ri%3===0)clowns.push(V(x,y+sc*.6,z));tips.push([x,y+sc*.6,z,.3,.3,.3,1.4])}
+   put('seagrass',45,.8,1.6,1.4,false,0);
+   for(let i=0;i<5;i++){const[x,y,z]=P(1.1);stars.push({x,y:y+.02,z,sx:rand(.25,.55),ry:R()*6,c:C(pick(['#ff6a3a','#c040ff','#ff3a5a','#ffb030','#40c0ff']))})}
+   if(ri%3===1){const[x,y,z]=P(1.2);clams.push(V(x,y,z))}
+   // glowing polyps drifting just above the reef
+   for(let i=0;i<14;i++){const[x,y,z]=P(.9),c=C(pick(pal));tips.push([x,y+rand(.5,2.5),z,c.r*.6,c.g*.6,c.b*.6,.35])}});
+  for(let i=0;i<14;i++){const a=R()*6.28,r=rand(40,80),cx=Math.cos(a)*r,cz=Math.sin(a)*r;for(let k=0;k<22;k++){const x=cx+rand(-7,7),z=cz+rand(-7,7);if(Math.hypot(x,z-62)<16||uwM(x,z)>1)continue;add('kelp',{x,y:uwH(x,z)-.2,z,sx:rand(9,17),ry:R()*6.28,c:C('#ffffff').multiplyScalar(rand(.8,1.1))})}}
+  // seagrass meadows on the sand between reefs
+  for(let i=0;i<3200;i++){const a=R()*6.28,r=Math.sqrt(R())*90,x=Math.cos(a)*r,z=Math.sin(a)*r;if(fbm(x*.05+20,z*.05)<.45)continue;add('seagrass',{x,y:uwH(x,z),z,sx:rand(1,2.2),ry:R()*6,c:C('#ffffff').multiplyScalar(rand(.8,1.1))})}
+  for(let i=0;i<120;i++){const a=R()*6.28,r=Math.sqrt(R())*85,x=Math.cos(a)*r,z=Math.sin(a)*r;if(uwM(x,z)>.5)continue;const n=pick(['brain','bubble','finger','branch','tubes']),sc=rand(.8,1.8);
+   add(n,{x,y:uwH(x,z)-.1*sc,z,sx:sc,ry:R()*6.28,c:C(pick(TINT)).multiplyScalar(rand(1,1.3))})}
+  for(const[n,items]of Object.entries(Lr)){const g=REEF[n];if(!g)continue;
+   const mat=n==='kelp'?swayM('kelp',.1,{selfLit:.45}):n==='seagrass'?swayM('sg',.2):n==='fan'?paleTips(swayM('fan',.05,{selfLit:.4})):n==='anemone'?paleTips(swayM('an',.25,{selfLit:.45}))
+    :n==='reefrock'?painted(caustify(new T.MeshLambertMaterial({vertexColors:true}),'rock',.3),{top:.35,selfLit:.3,rim:.25,rimColor:C('#7fe8ff'),shade:C('#1a1a40')}):coralM(n);
+   inst(g,mat,items,0,S)}}
+ else{
  reefs.forEach(([cx,cz],ri)=>{const P2=()=>[cx+rand(-8,8),cz+rand(-8,8)];
   for(let i=0;i<4;i++){const[x,z]=P2();branch(x,z,rand(2.2,4.5))}
   for(let i=0;i<2;i++){const[x,z]=P2();brain(x,z,rand(1,2.4))}
@@ -1026,6 +1059,7 @@ function buildUW(){
  {const pl=new T.PlaneGeometry(1,1,1,16);pl.translate(0,.5,0);const p=pl.attributes.position;for(let i=0;i<p.count;i++)p.setX(i,p.getX(i)*(.6+.4*Math.sin(p.getY(i)*Math.PI)));const kg=merge([pl,pl.clone().rotateY(Math.PI/2)],['position','normal','uv']);
   inst(kg,sway(new T.MeshLambertMaterial({side:T.DoubleSide,emissive:C('#0a1a08')}),'kelp',1.4),kelp,0,S)}
  {const g=new T.PlaneGeometry(.1,1,1,4);g.translate(0,.5,0);inst(merge([g,g.clone().rotateY(1.05),g.clone().rotateY(2.1)],['position','normal','uv']),sway(new T.MeshLambertMaterial({side:T.DoubleSide,emissive:C('#06180c')}),'sgrass',.35),grass,0,S)}
+ }
  {const sh=new T.Shape();for(let i=0;i<=10;i++){const a=i/10*6.283+Math.PI/2,r=i%2?.4:1;if(i)sh.lineTo(Math.cos(a)*r,Math.sin(a)*r);else sh.moveTo(Math.cos(a)*r,Math.sin(a)*r)}
   const g=new T.ExtrudeGeometry(sh,{depth:.12,bevelEnabled:true,bevelThickness:.07,bevelSize:.08,bevelSegments:2});g.rotateX(-Math.PI/2);inst(g,new T.MeshLambertMaterial({emissive:C('#200a0a')}),stars,0,S)}
  // giant clams with glowing pearls

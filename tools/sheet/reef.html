@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Sample sheet: reef kit</title><link rel="icon" href="data:,">
+<style>html,body{margin:0;background:#021a2a;overflow:hidden}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
+</head><body>
+<script type="module">
+// The reef kit under water. ?row = every piece side by side; default = a small composed reef.
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { painted, paleTips } from '../../src/art/painted.js';
+const q = new URLSearchParams(location.search), ROW = q.has('row'), SRC = q.get('src') || '../../assets/models/reef.glb';
+const W = innerWidth, H = innerHeight;
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(W, H); renderer.setPixelRatio(1.5); renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.15;
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color('#06405e'); scene.fog = new THREE.FogExp2('#06405e', ROW ? .035 : .07);
+const camera = new THREE.PerspectiveCamera(55, W / H, .05, 200);
+if (ROW) { const cx = +(q.get('cx') || 0); camera.position.set(cx, q.has('cx') ? .9 : 1.4, q.has('cx') ? 2.6 : 7.5); camera.lookAt(cx, .45, 0) } else { camera.position.set(0, 1.6, 6.5); camera.lookAt(0, .7, 0) }
+scene.add(new THREE.HemisphereLight('#8fe0ff', '#2a1a40', 1.6));
+const sun = new THREE.DirectionalLight('#c8f0ff', 1.6); sun.position.set(-3, 12, 4); scene.add(sun);
+scene.add(new THREE.Mesh(new THREE.CircleGeometry(60, 48).rotateX(-Math.PI / 2), painted(new THREE.MeshLambertMaterial({ color: '#5a6a8a' }), { selfLit: .2 })));
+const g = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(SRC);
+const kit = {}; g.scene.updateMatrixWorld(true); g.scene.traverse(o => { if (o.isMesh) kit[o.name] = o });
+const coral = () => paleTips(painted(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), { top: .35, selfLit: .4, rim: .4, rimColor: '#7fe8ff', shade: '#2a1a50' }));
+const own = () => painted(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), { top: .35, selfLit: .35, rim: .3, rimColor: '#7fe8ff' });
+const TINTS = ['#ff5a8a', '#ff8a4a', '#b070ff', '#30d8c8', '#ffcc40', '#ff4a6a', '#5a9aff'];
+let seed = 5; const R = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+const OWN = new Set(['reefrock', 'kelp', 'seagrass']);
+function put(list) { // list of [name, x, z, scale, tint|null]
+  const by = {}; list.forEach(it => (by[it[0]] ||= []).push(it));
+  for (const [name, items] of Object.entries(by)) {
+    const src = kit[name]; if (!src) { console.error('missing ' + name); continue }
+    const im = new THREE.InstancedMesh(src.geometry, OWN.has(name) ? own() : coral(), items.length), d = new THREE.Object3D();
+    items.forEach(([, x, z, s, t, y = 0], i) => { d.position.set(x, y, z); d.rotation.set(0, R() * 6.28, 0); d.scale.setScalar(s); d.updateMatrix(); im.setMatrixAt(i, d.matrix.clone().multiply(src.matrixWorld)); im.setColorAt(i, new THREE.Color(t || '#ffffff')) });
+    scene.add(im);
+  }
+}
+if (ROW) {
+  const names = ['branch', 'brain', 'table', 'tubes', 'anemone', 'fan', 'finger', 'bubble', 'reefrock', 'kelp', 'seagrass'];
+  put(names.map((n, i) => [n, (i - 5) * 1.25, 0, n === 'kelp' ? 2 : 1, OWN.has(n) ? null : TINTS[i % TINTS.length]]));
+} else {
+  const L = [];
+  for (let i = 0; i < 5; i++) L.push(['reefrock', (R() - .5) * 5, -1 - R() * 2, .8 + R() * .9]);
+  const pick = a => a[Math.floor(R() * a.length)];
+  for (let i = 0; i < 46; i++) { const n = pick(['branch', 'branch', 'brain', 'table', 'tubes', 'anemone', 'fan', 'finger', 'bubble', 'bubble']);
+    L.push([n, (R() - .5) * 8, -R() * 5, (n === 'fan' ? 1.1 : n === 'brain' || n === 'bubble' ? .6 : .8) * (.6 + R() * .8), pick(TINTS), R() * .3]) }
+  for (let i = 0; i < 10; i++) L.push(['kelp', (R() - .5) * 10, -3 - R() * 4, 3 + R() * 2]);
+  for (let i = 0; i < 40; i++) L.push(['seagrass', (R() - .5) * 9, R() * 2, .4 + R() * .4]);
+  put(L);
+}
+const composer = new EffectComposer(renderer); composer.addPass(new RenderPass(scene, camera));
+composer.addPass(new UnrealBloomPass(new THREE.Vector2(W, H), .35, .5, .8)); composer.addPass(new OutputPass()); composer.render();
+window.__ready = 1;
+</script></body></html>
