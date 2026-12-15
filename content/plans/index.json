@@ -1,4 +1,4 @@
 {
-  "about": "The body plans the generator can build, in a fixed order (randomGenome picks from this list, so reordering changes every random species). Each needs tools/blender/plans/<plan>.py and content/plans/<plan>.json.",
-  "plans": ["hexapod", "hopper", "flutter", "bird", "swimmer", "slug"]
+  "about": "The body plans the generator can build, in a fixed order (randomGenome picks from this list, so reordering changes every random species; plans marked wild: false (the bipeds) are never rolled). Each needs tools/blender/plans/<plan>.py and content/plans/<plan>.json.",
+  "plans": ["hexapod", "hopper", "flutter", "bird", "swimmer", "slug", "biped"]
 }

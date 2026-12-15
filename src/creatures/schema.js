@@ -26,6 +26,26 @@ const HEX = /^#[0-9a-f]{6}$/i;
 const col = (c, d) => (typeof c === 'string' && HEX.test(c) ? c.toLowerCase() : d);
 const PATTERN_TYPES = ['none', 'stripes', 'spots', 'rosettes', 'bands', 'freckles', 'plates'];
 
+// People (plans whose kit offers clothes: the biped). Cloth colours are slots a garment names.
+export const CLOTH_SLOTS = ['outer', 'mid', 'lower', 'feet', 'neck', 'lining'];
+export const KEEPSAKE_SOCKETS = ['lapel', 'belt', 'neck_pin', 'keepsake_wrist'];
+const CLOTH_DEFAULTS = { outer: '#6a5a8a', mid: '#c8a878', lower: '#4a4060', feet: '#3a2a28', neck: '#e8d8c0', lining: '#8a6a4a' };
+
+/** Clothes, hair, keepsakes and expression for a person genome (empty for creatures). */
+function dressed(g, P) {
+  const c = g.cloth || {}, cloth = {};
+  for (const k of CLOTH_SLOTS) cloth[k] = col(c[k], CLOTH_DEFAULTS[k]);
+  const colourOf = (x, d) => (CLOTH_SLOTS.includes(x) ? x : col(x, d));
+  const clothes = (Array.isArray(g.clothes) ? g.clothes : []).filter((x) => x && P.clothes.includes(x.type)).slice(0, 6)
+    .map((x) => ({ type: x.type, colour: colourOf(x.colour, 'outer') }));
+  const hair = g.hair && P.hair.includes(g.hair.type) ? { type: g.hair.type, colour: col(g.hair.colour, '#3a2a2a') } : null;
+  const keepsakes = (Array.isArray(g.keepsakes) ? g.keepsakes : [])
+    .filter((k) => k && typeof k.type === 'string' && k.type.startsWith('keepsake.') && P.parts.includes(k.type) && KEEPSAKE_SOCKETS.some((s) => k.socket === s || k.socket === s + 'L' || k.socket === s + 'R'))
+    .slice(0, 3).map((k) => ({ type: k.type, socket: k.socket, scale: clamp(k.scale, LIMITS.partScale, 1), mirror: false, ...(col(k.colour, null) ? { colour: col(k.colour, null) } : {}) }));
+  const faces = P.clips.filter((x) => x.startsWith('expr_')).map((x) => x.slice(5));
+  return { cloth, clothes, hair, keepsakes, expression: faces.includes(g.expression) ? g.expression : 'neutral' };
+}
+
 /** Defaults + clamps. Unknown parts, coats, layers, sockets and morphs are dropped. */
 export function sanitizeGenome(g = {}) {
   const plan = PLANS[g.plan] ? g.plan : 'hexapod';
@@ -37,6 +57,7 @@ export function sanitizeGenome(g = {}) {
     back: col(pal.back, '#4a4a78'), belly: col(pal.belly, '#e8d0c0'), pattern: col(pal.pattern, '#2a2048'),
     accent: col(pal.accent, '#8a6ac0'), coat: col(pal.coat, col(pal.back, '#4a4a78')), glow: col(pal.glow, '#ffc070'),
     eye: col(pal.eye, null), eyeGlow: col(pal.eyeGlow, null), glow2: col(pal.glow2, null),
+    ...(P.clothes?.length ? { metal: col(pal.metal, '#b8945a') } : {}),
   };
   const sockOk = (s) => P.sockets.some((x) => s === x || s.startsWith(x));
   const parts = (Array.isArray(g.parts) ? g.parts : [])
@@ -58,5 +79,6 @@ export function sanitizeGenome(g = {}) {
     ecology: g.ecology || {}, population: g.population || {}, parent: g.parent || null,
     tier: clamp(g.tier, [0, 9], 0) | 0,  // the variant tier it was made at (§16.4), for the admin view
     ...(typeof g.mate === 'string' ? { mate: g.mate.slice(0, 64) } : {}),
+    ...(P.clothes?.length ? dressed(g, P) : {}),
   };
 }

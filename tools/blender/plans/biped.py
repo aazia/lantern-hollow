@@ -1,0 +1,568 @@
+"""Body plan: BIPED (settlers, goblins, warden fairies, and the cast: npcs.md §5.8).
+Builds assets/src/models/creatures/kit-biped.glb. Built by lh.plan (see tools/blender/lh/plan.py).
+
+- body: a settler 1.0 tall in chibi proportions (head about as tall as the body), our own
+  shapes (reference: docs/reference/base-character-proportions.obj for proportions only)
+- morphs: head, girth, belly, shoulders, arm_length, hand_size, leg_length, stoop, slender,
+  brow, jowls, nose_length, forehead, age
+- clothes (skinned layers, tinted from the cloth palette): tunic, trousers, boots, coat.long,
+  waistcoat, neckcloth, cloak, dress.wrap, apron, hood, cap.velvet; hair: short, bun, long
+- parts: eye.almond (lids on their own bones), ears (round, goblin, ogre, fae), tusk.small,
+  wings.fae, hat.flower, props (lanterns, staff, seed pouch, knife, book, keys) and
+  keepsakes (quill, medal, flower, feather, stone) + common parts
+- sockets: eye, lid, ear, jaw, head_top, scalp, neck, back, wing, hand, hip, pocket,
+  arm_tuck, ground; keepsakes: lapel, belt, neck_pin, keepsake_wrist
+- clips: idle, walk, run, talk, carry, sit, crouch, dance, think, plant, hover, wave;
+  expressions expr_* (face bones only, played over any clip)
+
+Run: blender -b -P tools/blender/plans/biped.py -- <out_dir> <texture_dir>
+"""
+import math, os, sys
+from mathutils import noise
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+import lh as L
+from lh import V, sst, paint, join, ease, wave
+
+# set by lh.plan.build as each step finishes (see tools/blender/lh/plan.py)
+OUT = TEX = rnd = SK = MORPHS = lo = arm = S = None
+PLAN = 'biped'
+SEED = 41
+FEET = ['toeL', 'toeR']
+FACE = ['browL', 'browR', 'lidL', 'lidR', 'mouthL', 'mouthR']
+EXTRA = dict(neutralLength=1.0, legs=2, faceBones=FACE)
+SIDES = ((-1, 'L'), (1, 'R'))
+EYE = {s: V(.085 * sx, -.192, .71) for sx, s in SIDES}   # eye centres (the body faces -Y)
+
+# ---------- neutral skeleton: a settler 1.0 tall ----------
+nodes = [('pelvis', (0, 0, .27), .105, .09), ('belly', (0, -.005, .34), .11, .095), ('chest', (0, 0, .41), .1, .085),
+         ('neck', (0, 0, .48), .045, .045), ('head', (0, -.01, .73), .23, .21), ('crown', (0, .01, .86), .15, .14),
+         ('brow', (0, -.17, .79), .07, .05), ('nose', (0, -.225, .7), .03, .03), ('chin', (0, -.15, .58), .1, .07)]
+edges = [('pelvis', 'belly'), ('belly', 'chest'), ('chest', 'neck'), ('neck', 'head'), ('head', 'crown'),
+         ('head', 'brow'), ('head', 'nose'), ('head', 'chin')]
+for sx, s in SIDES:
+    nodes += [('shoulder' + s, (.11 * sx, 0, .44), .045, .045), ('elbow' + s, (.17 * sx, 0, .36), .038, .038),
+              ('wrist' + s, (.2 * sx, -.01, .28), .033, .033), ('hand' + s, (.21 * sx, -.02, .235), .045, .04),
+              ('hip' + s, (.055 * sx, 0, .23), .055, .055), ('knee' + s, (.06 * sx, 0, .13), .048, .048),
+              ('ankle' + s, (.06 * sx, 0, .045), .043, .043), ('toe' + s, (.06 * sx, -.06, .025), .04, .028)]
+    edges += [('chest', 'shoulder' + s), ('shoulder' + s, 'elbow' + s), ('elbow' + s, 'wrist' + s), ('wrist' + s, 'hand' + s),
+              ('pelvis', 'hip' + s), ('hip' + s, 'knee' + s), ('knee' + s, 'ankle' + s), ('ankle' + s, 'toe' + s)]
+
+HEAD = ['head', 'crown', 'brow', 'nose', 'chin']
+ARM = lambda s: [n + s for n in ('shoulder', 'elbow', 'wrist', 'hand')]
+LEG = lambda s: [n + s for n in ('hip', 'knee', 'ankle', 'toe')]
+
+
+def skeleton():
+    return L.Skeleton(nodes, edges)
+
+
+# ---------- morphs (weights -1..1.2 in the genome) ----------
+def scale_about(t, names, c, k):
+    for n in names:
+        i = t.idx[n]; t.pos[i] = c + (t[n] - c) * k; t.rad[i] = (t.rad[i][0] * k, t.rad[i][1] * k)
+
+
+def m_head(t):  # a bigger head (the settler's head is already about half the height)
+    scale_about(t, HEAD, t['neck'].copy(), 1.3)
+
+
+def m_girth(t):
+    L.scale_rad(t, ['pelvis', 'belly', 'chest'], 1.45); L.scale_rad(t, ['neck'], 1.4)
+    for sx, s in SIDES:
+        L.shift(t, ARM(s), (.045 * sx, 0, 0)); L.shift(t, LEG(s), (.025 * sx, 0, 0))
+        L.scale_rad(t, ARM(s) + LEG(s), 1.3)
+
+
+def m_belly(t):
+    i = t.idx['belly']; t.rad[i] = (t.rad[i][0] * 1.45, t.rad[i][1] * 1.6); t.pos[i] = t['belly'] + V(0, -.04, .01)
+
+
+def m_shoulders(t):
+    i = t.idx['chest']; t.rad[i] = (t.rad[i][0] * 1.5, t.rad[i][1] * 1.15)
+    for sx, s in SIDES:
+        L.shift(t, ARM(s), (.06 * sx, 0, .01)); L.scale_rad(t, ['shoulder' + s], 1.4)
+
+
+def m_arm_length(t):
+    for sx, s in SIDES:
+        sh = t['shoulder' + s].copy()
+        for n in ('elbow', 'wrist', 'hand'):
+            t.pos[t.idx[n + s]] = sh + (t[n + s] - sh) * 1.55
+
+
+def m_hand_size(t):
+    for sx, s in SIDES:
+        L.scale_rad(t, ['hand' + s], 1.6); L.scale_rad(t, ['wrist' + s], 1.25)
+
+
+def m_leg_length(t):  # longer legs; the feet go down and the runtime lifts the body back up
+    for sx, s in SIDES:
+        h = t['hip' + s].copy()
+        for n in ('knee', 'ankle', 'toe'):
+            t.pos[t.idx[n + s]] = h + (t[n + s] - h) * 1.7
+
+
+def m_stoop(t):
+    L.shift(t, ['chest'], (0, -.02, -.01))
+    L.shift(t, ['neck'] + HEAD, (0, -.07, -.03))
+    for sx, s in SIDES:
+        L.shift(t, ARM(s), (0, -.025, -.01))
+
+
+def m_slender(t):
+    L.scale_rad(t, ['pelvis', 'belly', 'chest'], .7); L.scale_rad(t, ['neck'], .8)
+    for sx, s in SIDES:
+        L.scale_rad(t, ARM(s) + LEG(s), .72); L.shift(t, ARM(s), (-.02 * sx, 0, 0))
+
+
+def m_brow(t):
+    i = t.idx['brow']; t.rad[i] = (t.rad[i][0] * 1.7, t.rad[i][1] * 1.6); t.pos[i] = t['brow'] + V(0, -.035, -.005)
+
+
+def m_jowls(t):
+    i = t.idx['chin']; t.rad[i] = (t.rad[i][0] * 1.5, t.rad[i][1] * 1.4); t.pos[i] = t['chin'] + V(0, -.01, -.03)
+
+
+def m_nose_length(t):
+    i = t.idx['nose']; t.pos[i] = t['nose'] + V(0, -.05, -.012); t.rad[i] = (t.rad[i][0] * 1.15, t.rad[i][1] * 1.1)
+
+
+def m_forehead(t):
+    i = t.idx['crown']; t.pos[i] = t['crown'] + V(0, -.04, .05); t.rad[i] = (t.rad[i][0] * 1.15, t.rad[i][1] * 1.2)
+
+
+def m_age(t):  # toward elder: a little stoop, the belly drops, a narrower chest
+    m_stoop_part = .5
+    L.shift(t, ['neck'] + HEAD, (0, -.035 * m_stoop_part * 2, -.02))
+    i = t.idx['belly']; t.pos[i] = t['belly'] + V(0, -.015, -.025)
+    L.scale_rad(t, ['chest'], .92)
+
+
+MORPH_FNS = [('head', m_head), ('girth', m_girth), ('belly', m_belly), ('shoulders', m_shoulders), ('arm_length', m_arm_length),
+             ('hand_size', m_hand_size), ('leg_length', m_leg_length), ('stoop', m_stoop), ('slender', m_slender),
+             ('brow', m_brow), ('jowls', m_jowls), ('nose_length', m_nose_length), ('forehead', m_forehead), ('age', m_age)]
+
+
+# ---------- body ----------
+def disp(co, n):
+    out = 0.0
+    # mouth: a soft painted crease with a slight smile, on the front of the face
+    if co.y < -.15 and .58 < co.z < .67:
+        x = co.x; zc = .622 + 1.2 * x * x
+        d = math.hypot(max(0, abs(x) - .045) * 2, co.z - zc)
+        out -= .011 * sst(.008, .0, d) * sst(-.15, -.19, co.y)
+    for s in 'LR':  # eye sockets, so the eyes sit in the face
+        d = (co - EYE[s]).length
+        out -= .008 * sst(.07, .03, d)
+    return out
+
+
+def skin_mask(co, n):  # B: warm flush (cheeks, nose tip, knuckles, palms)
+    m = 0
+    for sx in (-1, 1):
+        m = max(m, .8 * sst(.06, .015, (co - V(.12 * sx, -.17, .645)).length))
+        m = max(m, .5 * sst(.05, .01, (co - V(.21 * sx, -.03, .235)).length))
+    m = max(m, .6 * sst(.035, .0, (co - V(0, -.25, .695)).length))
+    return m
+
+
+def body():
+    balls = [((0, -.01, .73), .235, (1.06, 1, .93)), ((0, .01, .84), .17), ((0, -.12, .6), .12, (1, 1, .8)), ((0, -.225, .7), .03),
+             ((0, 0, .27), .11, (1.1, .9, 1)), ((0, -.005, .34), .115), ((0, 0, .41), .105, (1.05, .85, 1)), ((0, 0, .48), .05)]
+    for sx, s in SIDES:
+        balls += L.balls_from_skeleton(SK, ARM(s), 3) + L.balls_from_skeleton(SK, LEG(s), 3)
+    return L.detail_body(SK, 'chest', disp, skin_mask, 'kit_' + PLAN, TEX, balls=balls, voxel=.016, ao_dist=.08, size=1024)
+
+
+# ---------- rig ----------
+BONES = [('hips', 'pelvis', 'belly', None), ('spine', 'belly', 'chest', 'hips'), ('chest', 'chest', 'neck', 'spine'),
+         ('neck', 'neck', 'head', 'chest'), ('head', 'head', 'crown', 'neck')]
+for sx, s in SIDES:
+    BONES += [('clav' + s, 'chest', 'shoulder' + s, 'chest'), ('arm' + s, 'shoulder' + s, 'elbow' + s, 'clav' + s),
+              ('fore' + s, 'elbow' + s, 'wrist' + s, 'arm' + s), ('hand' + s, 'wrist' + s, 'hand' + s, 'fore' + s),
+              ('thigh' + s, 'hip' + s, 'knee' + s, 'hips'), ('shin' + s, 'knee' + s, 'ankle' + s, 'thigh' + s),
+              ('foot' + s, 'ankle' + s, 'toe' + s, 'shin' + s)]
+WING = {s: V(.05 * sx, .1, .44) for sx, s in SIDES}
+
+
+def extra_bones():
+    out = [('jaw', V(0, -.04, .64), V(0, -.17, .585), 'head')]
+    for sx, s in SIDES:
+        out += [('brow' + s, V(.08 * sx, -.2, .79), V(.08 * sx, -.26, .79), 'head'),
+                ('lid' + s, EYE[s], EYE[s] + V(0, -.06, 0), 'head'),
+                ('mouth' + s, V(.05 * sx, -.2, .625), V(.05 * sx, -.25, .625), 'head'),
+                ('wing' + s, WING[s], WING[s] + V(.12 * sx, .06, .1), 'chest')]
+    return out
+
+
+def after_rig():
+    specs = []
+    for sx, s in SIDES:
+        specs += [('brow' + s, (.08 * sx, -.21, .795), .055, .9), ('mouth' + s, (.05 * sx, -.21, .625), .035, .85)]
+    specs.append(('jaw', (0, -.16, .575), .09, .8))
+    L.face_weights(lo, specs)
+
+
+# ---------- clips (one loop each; t in 0..1) ----------
+def legs(pb, a, lift=.0, k=1.0):
+    """Walk-cycle legs: a = phase angle. Thigh swings, the shin folds on the back swing."""
+    for s, ph in (('L', 0), ('R', math.pi)):
+        sw = math.sin(a + ph)
+        pb['thigh' + s].rotation_euler = (-.5 * k * sw - lift, 0, 0)
+        pb['shin' + s].rotation_euler = (.7 * k * max(0, math.sin(a + ph - 1.2)) + lift * 1.6, 0, 0)
+        pb['foot' + s].rotation_euler = (-.2 * k * sw, 0, 0)
+
+
+def arms_swing(pb, a, k=1.0, out=.12):
+    for s, ph, sg in (('L', math.pi, -1), ('R', 0, 1)):
+        pb['arm' + s].rotation_euler = (.45 * k * math.sin(a + ph), 0, sg * out)
+        pb['fore' + s].rotation_euler = (-.25 * k - .15 * k * max(0, math.sin(a + ph)), 0, 0)
+
+
+def idle(pb, t):
+    br = wave(t * 2)
+    pb['chest'].scale = (1 + .015 * br, 1 + .02 * br, 1 + .015 * br)
+    pb['hips'].location = (.006 * math.sin(2 * math.pi * t), 0, 0)
+    look = ease(min(1, max(0, (t - .45) / .1))) - ease(min(1, max(0, (t - .8) / .1)))
+    pb['head'].rotation_euler = (.03 * br, .0, .25 * look)
+    for s, sg in (('L', -1), ('R', 1)):
+        pb['arm' + s].rotation_euler = (.04 * br, 0, sg * .1)
+        pb['fore' + s].rotation_euler = (-.15, 0, 0)
+
+
+def walk(pb, t):
+    a = 2 * math.pi * t
+    legs(pb, a)
+    arms_swing(pb, a)
+    pb['hips'].location = (0, .012 * abs(math.cos(a)), 0)
+    pb['spine'].rotation_euler = (0, .08 * math.sin(a), 0)
+    pb['head'].rotation_euler = (.03 * math.cos(2 * a), -.06 * math.sin(a), 0)
+
+
+def run(pb, t):
+    a = 2 * math.pi * t
+    legs(pb, a, lift=.25, k=1.5)
+    arms_swing(pb, a, k=1.6, out=.18)
+    for s in 'LR':
+        pb['fore' + s].rotation_euler = (-1.1, 0, 0)
+    pb['hips'].location = (0, .03 * abs(math.cos(a)), 0)
+    pb['spine'].rotation_euler = (.18, .12 * math.sin(a), 0)
+    pb['head'].rotation_euler = (-.12, -.08 * math.sin(a), 0)
+
+
+def talk(pb, t):
+    """The three-beat gesture: palm out, palm turns, both hands lift; the jaw moves with words."""
+    b1, b2, b3 = (ease(min(1, max(0, (t - t0) / .1))) for t0 in (.05, .35, .62))
+    back = ease(min(1, max(0, (t - .85) / .12)))
+    up = (b1 - back)
+    pb['armR'].rotation_euler = (-.6 * up - .3 * b3 * (1 - back), 0, .25 * up)
+    pb['foreR'].rotation_euler = (-.9 * up, .9 * (b2 - back), 0)
+    pb['armL'].rotation_euler = (-.5 * b3 * (1 - back), 0, -.2 * b3 * (1 - back) - .08)
+    pb['foreL'].rotation_euler = (-.8 * b3 * (1 - back) - .15, 0, 0)
+    pb['jaw'].rotation_euler = (.12 * max(0, math.sin(2 * math.pi * t * 7)) * (1 - back), 0, 0)
+    pb['head'].rotation_euler = (.06 * math.sin(2 * math.pi * t * 2), .04 * up, .08 * b2)
+    pb['chest'].scale = (1, 1 + .015 * wave(t), 1)
+
+
+def carry(pb, t):
+    br = wave(t * 2)
+    for s, sg in (('L', -1), ('R', 1)):
+        pb['arm' + s].rotation_euler = (-.75, 0, sg * -.12)
+        pb['fore' + s].rotation_euler = (-.9, 0, sg * .3)
+    pb['spine'].rotation_euler = (-.06, 0, 0)
+    pb['chest'].scale = (1, 1 + .015 * br, 1)
+    pb['head'].rotation_euler = (.12, 0, 0)
+
+
+def sit(pb, t):
+    br = wave(t * 2)
+    pb['hips'].location = (0, -.13, 0)  # hips local y points up the spine: down toward the ground
+    for s, sg in (('L', -1), ('R', 1)):
+        pb['thigh' + s].rotation_euler = (-1.45, 0, sg * -.12)
+        pb['shin' + s].rotation_euler = (1.45, 0, 0)
+        pb['arm' + s].rotation_euler = (-.35, 0, sg * .05)
+        pb['fore' + s].rotation_euler = (-.6, 0, 0)
+    pb['chest'].scale = (1 + .015 * br, 1 + .02 * br, 1)
+    pb['head'].rotation_euler = (.05, 0, .1 * math.sin(2 * math.pi * t))
+
+
+def crouch(pb, t):
+    br = wave(t * 2)
+    pb['hips'].location = (0, -.09, 0)
+    pb['spine'].rotation_euler = (.35, 0, 0)
+    pb['head'].rotation_euler = (-.3, .15 * math.sin(2 * math.pi * t), 0)
+    for s, sg in (('L', -1), ('R', 1)):
+        pb['thigh' + s].rotation_euler = (-1.1, 0, sg * -.15)
+        pb['shin' + s].rotation_euler = (1.7, 0, 0)
+        pb['foot' + s].rotation_euler = (-.5, 0, 0)
+        pb['arm' + s].rotation_euler = (-.5, 0, sg * .1)
+        pb['fore' + s].rotation_euler = (-.7, 0, 0)
+    pb['chest'].scale = (1, 1 + .02 * br, 1)
+
+
+def dance(pb, t):
+    a = 2 * math.pi * t
+    sway = math.sin(a)
+    pb['hips'].location = (.03 * sway, .02 * abs(math.sin(a)), 0)
+    pb['hips'].rotation_euler = (0, .2 * sway, 0)
+    pb['spine'].rotation_euler = (0, 0, -.12 * sway)
+    pb['head'].rotation_euler = (.05, 0, .2 * sway)
+    for s, ph, sg in (('L', 0, -1), ('R', math.pi, 1)):
+        u = .5 + .5 * math.sin(a * 2 + ph)
+        pb['arm' + s].rotation_euler = (-.6 * u, 0, sg * (.4 + .9 * u))
+        pb['fore' + s].rotation_euler = (-.6 - .4 * u, 0, 0)
+        pb['thigh' + s].rotation_euler = (-.25 * max(0, math.sin(a + ph)), 0, 0)
+        pb['shin' + s].rotation_euler = (.5 * max(0, math.sin(a + ph)), 0, 0)
+
+
+def think(pb, t):
+    br = wave(t)
+    pb['armR'].rotation_euler = (-.9, 0, .35)
+    pb['foreR'].rotation_euler = (-2.0, 0, .2)   # hand to the chin
+    pb['armL'].rotation_euler = (-.35, 0, -.3)
+    pb['foreL'].rotation_euler = (-1.3, 0, -.5)  # arm across the waist
+    pb['head'].rotation_euler = (.12, .05 * br, -.12)
+    pb['chest'].scale = (1, 1 + .015 * br, 1)
+
+
+def plant(pb, t):
+    """Kneel, press a seed into the ground, rise: the wardens' ring-planting."""
+    down = ease(min(1, t / .3)) - ease(min(1, max(0, (t - .7) / .25)))
+    press = math.sin(math.pi * min(1, max(0, (t - .35) / .3)))
+    pb['hips'].location = (0, -.1 * down, 0)
+    pb['spine'].rotation_euler = (.55 * down, 0, 0)
+    pb['chest'].rotation_euler = (.25 * down, 0, 0)
+    pb['head'].rotation_euler = (.2 * down, 0, 0)
+    for s, sg in (('L', -1), ('R', 1)):
+        pb['thigh' + s].rotation_euler = (-1.0 * down, 0, sg * -.1 * down)
+        pb['shin' + s].rotation_euler = (1.5 * down, 0, 0)
+    pb['armR'].rotation_euler = (-.9 * down - .15 * press, 0, .1)
+    pb['foreR'].rotation_euler = (-.3 * down + .2 * press, 0, 0)
+    pb['armL'].rotation_euler = (-.4 * down, 0, -.25 * down)
+    pb['foreL'].rotation_euler = (-.9 * down, 0, 0)
+
+
+def hover(pb, t):
+    a = 2 * math.pi * t * 4
+    for s, sg in (('L', -1), ('R', 1)):
+        pb['wing' + s].rotation_euler = (0, sg * (.5 + .55 * math.sin(a)), .15 * math.cos(a))
+        pb['thigh' + s].rotation_euler = (-.15 + .05 * math.sin(2 * math.pi * t + (0 if s == 'L' else 1)), 0, 0)
+        pb['shin' + s].rotation_euler = (.35, 0, 0)
+        pb['foot' + s].rotation_euler = (.5, 0, 0)
+        pb['arm' + s].rotation_euler = (.1, 0, sg * .35)
+        pb['fore' + s].rotation_euler = (-.3, 0, 0)
+    pb['hips'].location = (0, .05 + .02 * math.sin(2 * math.pi * t), 0)
+    pb['head'].rotation_euler = (-.05, 0, .1 * math.sin(2 * math.pi * t))
+
+
+def wave_hello(pb, t):
+    a = 2 * math.pi * t * 3
+    up = ease(min(1, t / .15)) - ease(min(1, max(0, (t - .85) / .15)))
+    pb['armR'].rotation_euler = (-.2 * up, 0, 2.3 * up)
+    pb['foreR'].rotation_euler = (0, 0, (.5 + .35 * math.sin(a)) * up)
+    pb['head'].rotation_euler = (0, 0, .15 * up)
+    pb['armL'].rotation_euler = (0, 0, -.1)
+
+
+def expr(**pose):
+    """A face pose held for the whole loop (played over the body clip by the runtime)."""
+    def fn(pb, t):
+        for bone, (kind, val) in pose.items():
+            setattr(pb[bone], kind, val)
+    return fn
+
+
+up = lambda z: ('location', (0, 0, z))      # face bones point forward: local Z is up
+lidc = lambda a: ('rotation_euler', (a, 0, 0))
+EXPRESSIONS = {
+    'neutral': {},
+    'interested': dict(browL=up(.012), browR=up(.004)),
+    'sceptical': dict(browL=up(-.008), browR=up(.006), mouthL=up(.004), mouthR=up(-.004), lidL=lidc(.25)),
+    'pleased': dict(mouthL=up(.008), mouthR=up(.008), lidL=lidc(.2), lidR=lidc(.2), browL=up(.003), browR=up(.003)),
+    'delighted': dict(mouthL=up(.012), mouthR=up(.012), browL=up(.012), browR=up(.012), lidL=lidc(.35), lidR=lidc(.35)),
+    'hurt': dict(browL=up(-.008), browR=up(-.008), mouthL=up(-.008), mouthR=up(-.008), lidL=lidc(.15), lidR=lidc(.15)),
+    'tender': dict(browL=up(.006), browR=up(.006), mouthL=up(.005), mouthR=up(.005), lidL=lidc(.3), lidR=lidc(.3)),
+    'asleep': dict(lidL=lidc(.95), lidR=lidc(.95), mouthL=up(-.002), mouthR=up(-.002)),
+}
+
+CLIPS = {'idle': idle, 'walk': walk, 'run': run, 'talk': talk, 'carry': carry, 'sit': sit, 'crouch': crouch, 'dance': dance,
+         'think': think, 'plant': plant, 'hover': hover, 'wave': wave_hello}
+CLIPS.update({'expr_' + k: expr(**v) for k, v in EXPRESSIONS.items()})
+
+
+# ---------- clothes and hair (skinned layers; tinted per character) ----------
+def layers():
+    G = L.garment
+    ax = lambda c: abs(c.x)
+    torso = lambda c: .2 < c.z < .47
+    sleeves_short = lambda c: c.z > .34 and ax(c) < .2
+    sleeves_long = lambda c: c.z > .27 and ax(c) < .23
+    hem = lambda lo_z, hi_z: (lambda c: max(sst(lo_z + .02, lo_z, c.z), sst(hi_z - .02, hi_z, c.z)))
+    out = [
+        G(lo, 'cloth:tunic', lambda c, n: torso(c) and (ax(c) < .135 or sleeves_short(c)), .008, hem=hem(.2, .47), seed=1),
+        G(lo, 'cloth:trousers', lambda c, n: .06 < c.z < .27 and ax(c) < .13, .007, hem=hem(.06, .27), seed=2),
+        G(lo, 'cloth:boots', lambda c, n: c.z < .085, .011, hem=hem(-.1, .085), seed=3),
+        G(lo, 'cloth:waistcoat', lambda c, n: .26 < c.z < .46 and ax(c) < .118, .016, hem=hem(.26, .46), seed=4),
+        G(lo, 'cloth:neckcloth', lambda c, n: .44 < c.z < .53 and math.hypot(c.x, c.y) < .095, .02, tris=500, seed=5),
+        G(lo, 'cloth:coat.long', lambda c, n: torso(c) and (ax(c) < .14 or sleeves_long(c)), .022,
+          extra=[L.skirt('coat_skirt', .3, .07, (.125, .11), flare=1.3)], tris=2200, hem=hem(.07, .47), seed=6),
+        G(lo, 'cloth:cloak', lambda c, n: .25 < c.z < .5 and c.y > -.03 and ax(c) < .2, .026,
+          extra=[L.skirt('cloak_skirt', .44, .08, (.15, .11), flare=1.25, back_only=True)], tris=1800, seed=7),
+        G(lo, 'cloth:dress.wrap', lambda c, n: .24 < c.z < .46 and ax(c) < .13, .012,
+          extra=[L.skirt('dress_skirt', .29, .04, (.12, .105), flare=1.45)], tris=2000, hem=hem(.04, .46), seed=8),
+        G(lo, 'cloth:apron', lambda c, n: .26 < c.z < .42 and c.y < -.04 and ax(c) < .1, .03,
+          extra=[L.skirt('apron_skirt', .28, .12, (.12, .11), flare=1.12, front_only=True)], tris=900, hem=hem(.12, .42), seed=9),
+        G(lo, 'cloth:hood', lambda c, n: c.z > .6 and c.y > -.15, .03, tris=1400, hem=hem(.6, 2), seed=10),
+        G(lo, 'cloth:cap.velvet', lambda c, n: c.z > .87 and c.y > -.12, .016, tris=600, hem=hem(.87, 2), seed=11),
+    ]
+    top = lambda c, n: (c.z > .79 or (c.z > .64 and c.y > -.06)) and not (c.z < .7 and abs(c.x) > .18 and c.y < .04)
+    bun = L.blob_mesh('bun', [((0, .2, .86), .09)], voxel=.012, smooth=4)
+    long_fall = L.skirt('hair_fall', .74, .44, (.2, .18), flare=.95, back_only=True)
+    out += [
+        G(lo, 'hair:short', top, .014, tris=1500, seed=12),
+        G(lo, 'hair:bun', top, .012, extra=[bun], tris=1800, seed=13),
+        G(lo, 'hair:long', lambda c, n: (c.z > .62 and c.y > -.16 and not (c.y < -.1 and c.z < .74)), .016, extra=[long_fall], tris=2000, seed=14),
+    ]
+    return out
+
+
+# ---------- sockets ----------
+def sockets(S):
+    for sx, s in SIDES:
+        S.add('eye' + s, EYE[s], (.3 * sx, -1, .05), 'head', fwd=(0, 0, -1))
+        S.add('lid' + s, EYE[s], (.3 * sx, -1, .05), 'lid' + s, fwd=(0, 0, -1))
+        S.surface('ear' + s, SK['head'] + V(0, .01, 0), (sx, .05, .1), bone='head', fwd=(0, -1, 0))
+        S.add('jaw' + s, V(.035 * sx, -.2, .6), (0, 0, 1), 'jaw', fwd=(0, -1, 0))
+        S.add('hand' + s, SK['hand' + s] + V(0, 0, -.02), (0, 0, -1), 'hand' + s, fwd=(0, -1, 0))  # +Z down along the fingers
+        S.surface('hip' + s, SK['pelvis'] + V(0, 0, .01), (sx, 0, 0), bone='hips', fwd=(0, -1, 0))
+        S.surface('pocket' + s, SK['belly'] + V(.06 * sx, 0, -.02), (0, -1, 0), bone='spine', fwd=(0, 0, 1))
+        S.surface('arm_tuck' + s, SK['elbow' + s] + V(0, 0, .04), (sx, 0, 0), bone='arm' + s, fwd=(0, -1, 0))
+        S.add('wing' + s, WING[s], (0, 1, .2), 'wing' + s, fwd=(0, 0, 1))
+        S.surface('keepsake_wrist' + s, SK['wrist' + s], (sx * .3, -1, 0), bone='fore' + s, fwd=(0, 0, 1))
+    S.surface('head_top', SK['crown'] + V(0, -.02, 0), (0, -.1, 1), bone='head')
+    S.surface('scalp', SK['crown'], (0, .2, 1), bone='head')
+    S.surface('neck', SK['neck'] + V(0, 0, .01), (0, -1, 0), bone='chest', fwd=(0, 0, 1))
+    S.surface('back', SK['chest'], (0, 1, 0), bone='chest', fwd=(0, 0, 1))
+    S.surface('lapel', SK['chest'] + V(-.05, 0, .01), (-.2, -1, .2), bone='chest', fwd=(0, 0, 1))
+    S.surface('neck_pin', SK['neck'] + V(0, 0, -.03), (0, -1, 0), bone='chest', fwd=(0, 0, 1))
+    S.surface('belt', SK['pelvis'] + V(0, 0, .04), (0, -1, 0), bone='hips', fwd=(0, 0, 1))
+    S.add('ground', V(.14, -.06, 0), (0, 0, 1), 'hips', fwd=(0, -1, 0))
+
+
+# ---------- parts (socket space: +Z out of the surface, -Y forward, right side) ----------
+def solid(ob, slot, value=lambda c, n: (.7 + .3 * max(0, n.z),) * 3):
+    paint(ob, value); ob.data.materials.append(L.slot_material(slot)); return ob
+
+
+def parts(P):
+    T = L.tube
+    # eye (socket space: +Z out of the face, +Y up): an almond eyeball with a tintable iris,
+    # an upper lid on the lid bone (rotating it closes the eye), and a catch-light
+    r = .042
+    eyes, _ = L.eye('eye', V(0, 0, 0), r, V(0, 0, 1), os.path.join(TEX, 'eye_mask.png'))
+    ball = eyes[0]
+    for v in ball.data.vertices:
+        v.co.y *= .8
+    ball.data.materials[0].name = 'slot:iris'
+    lid = lid_shell(r * 1.13, open_=.3)
+    solid(lid, 'back', lambda c, n: (.82 + .18 * max(0, n.y),) * 3)
+    hl = solid(L.disc('hl', (r * .32, r * .38, r * .93), r * .2, normal=(0, 0, 1), seg=10), 'white')
+    hl2 = solid(L.disc('hl2', (-r * .25, -r * .3, r * .96), r * .08, normal=(0, 0, 1), seg=8), 'white')
+    P += [join([ball], 'part:eye.almond'), join([lid], 'part:eye.almond@lid'), join([hl, hl2], 'part:eye.almond:glow')]
+
+    # ears (socket space: +Z out of the head, -Y forward, -X up): built straight, flattened,
+    # then bent up and back toward the tip
+    def ear(length, width, up, back, cup=.3):
+        e = T('ear', [V(0, 0, -.012 + length * k) for k in (0, .15, .35, .55, .75, .9, 1)], [width * k for k in (.75, 1, .95, .8, .55, .3, .04)], seg=12)
+        for v in e.data.vertices:
+            t = max(0, v.co.z / length)
+            v.co.y *= .3
+            v.co.y += cup * width * (v.co.x / width) ** 2  # a little cupped
+            v.co += V(-up * t ** 1.4, back * t ** 1.4, 0)
+        return solid(e, 'back')
+    P += [join([ear(.06, .032, .0, .01)], 'part:ear.round'), join([ear(.2, .05, .06, .07)], 'part:ear.goblin'),
+          join([ear(.075, .04, -.015, .015)], 'part:ear.ogre'), join([ear(.13, .032, .07, .04)], 'part:ear.fae')]
+    tusk = T('tusk', L.curve_pts((0, 0, -.005), (0, -.004, .025), (0, -.006, 0), 4), [.008, .007, .005, .002], seg=8)
+    P.append(join([solid(tusk, 'bone')], 'part:tusk.small'))
+
+    # warden wings: two painted wing planes on the wing bone (tinted like moth wings)
+    wl = []
+    for kind, box, dz in (('fore', (0, -.25, .55, .1), 0), ('hind', (0, 0, .4, .4), -.006)):
+        w = L.wing_plane(kind, box, 1, os.path.join(TEX, f'wingmask_round_{kind}.png'), lambda x, y, dz=dz: .06 * x + dz)
+        w.data.materials.clear(); w.data.materials.append(L.slot_material('wing', os.path.join(TEX, f'wingmask_round_{kind}.png'), alpha=True))
+        wl.append(w)
+    P.append(join(wl, 'part:wings.fae'))
+
+    # flower crown (head_top)
+    fl, cg = [], []
+    for k in range(7):
+        a = 2 * math.pi * k / 7
+        c = V(math.cos(a) * .12, math.sin(a) * .11, -.02)
+        for j in range(5):
+            b = a + 2 * math.pi * j / 5
+            p = T('petal', [c, c + V(math.cos(b), math.sin(b), .6).normalized() * .03], [.012, .004], seg=6)
+            fl.append(solid(p, 'accent'))
+        cg.append(solid(T('fc', [c, c + V(0, 0, .01)], [.008, .006], seg=6), 'glow'))
+    P += [join(fl, 'part:hat.flower'), join(cg, 'part:hat.flower:glow')]
+
+    # props held in the hand (socket +Z points down along the fingers)
+    def lantern(name, s, glow_slot='glow'):
+        bail = solid(T('bail', L.curve_pts((-.025 * s, 0, 0), (.025 * s, 0, 0), (0, 0, -.03 * s), 6), [.004 * s] * 6, seg=5, cap=False), 'metal')
+        frame = solid(T('frame', [V(0, 0, .03 * s), V(0, 0, .04 * s), V(0, 0, .1 * s), V(0, 0, .11 * s)], [.02 * s, .035 * s, .035 * s, .02 * s], seg=8), 'metal')
+        core = solid(T('core', [V(0, 0, .045 * s), V(0, 0, .095 * s)], [.026 * s, .026 * s], seg=10), glow_slot)
+        return [join([bail, frame], f'part:{name}'), join([core], f'part:{name}:glow')]
+    P += lantern('lantern.goblin', 1.0) + lantern('lantern.candle', .8)
+    staff = solid(T('staff', L.curve_pts((0, 0, .12), (0, 0, -.62), (.02, 0, 0), 8), [.012, .011, .011, .01, .01, .011, .012, .01], seg=8), 'lining',
+                  lambda c, n: (.6 + .3 * max(0, n.x) + .1 * noise.noise(c * 40),) * 3)
+    curl = solid(T('curl', [V(0, 0, -.62)] + [V(math.cos(a) * .035, 0, -.66 - math.sin(a) * .035) for a in [i * .5 for i in range(9)]], [.01] * 10, seg=6), 'lining')
+    orb = solid(T('orb', [V(.0, 0, -.645), V(0, 0, -.685)], [.022, .022], seg=12), 'glow')
+    P += [join([staff, curl], 'part:staff.warden'), join([orb], 'part:staff.warden:glow')]
+    book = solid(T('book', [V(0, -.09, 0), V(0, .09, 0)], [.07, .07], seg=4), 'accent')
+    for v in book.data.vertices:
+        v.co.x *= .35
+    P.append(join([book], 'part:book.huge'))
+    # at the hip and belt (+Z out of the body)
+    pouch = solid(T('pouch', L.curve_pts((0, 0, .0), (0, 0, -.06), (0, 0, .0), 5), [.02, .032, .035, .03, .015], seg=10), 'lining')
+    for v in pouch.data.vertices:
+        v.co.z, v.co.x = v.co.z * .6 + .02, v.co.x
+    P.append(join([pouch], 'part:pouch.seeds'))
+    knife = [solid(T('grip', [V(0, 0, .01), V(0, 0, -.04)], [.008, .008], seg=6), 'dark'), solid(T('blade', [V(0, 0, -.04), V(0, 0, -.11)], [.01, .001], seg=4), 'metal')]
+    P.append(join(knife, 'part:knife'))
+    keys = [solid(T('ring', [V(math.cos(a) * .02, 0, math.sin(a) * .02) for a in [i * .7 for i in range(10)]], [.003] * 10, seg=4, cap=False), 'metal')]
+    for k in range(5):
+        a = -.6 + .3 * k
+        keys.append(solid(T('key', [V(math.sin(a) * .02, 0, -.02), V(math.sin(a) * .06, 0, -.02 - math.cos(a) * .05)], [.004, .003], seg=4), 'metal'))
+    P.append(join(keys, 'part:keys.ring'))
+
+    # keepsakes (small, on lapel / belt / neck_pin / keepsake_wrist; set by code from memories)
+    P.append(join([solid(T('quill', L.curve_pts((0, 0, 0), (0, .01, .09), (.01, 0, 0), 5), [.002, .008, .01, .008, .002], seg=6), 'white')], 'part:keepsake.quill'))
+    md = [solid(T('ribbon', [V(0, 0, .002), V(0, .0, -.03)], [.008, .008], seg=4), 'accent'), solid(L.disc('medal', (0, 0, -.035), .014, normal=(0, 0, 1), seg=14), 'metal')]
+    P.append(join(md, 'part:keepsake.medal'))
+    fw = [solid(T('fp', [V(0, 0, 0), V(math.cos(a) * .015, math.sin(a) * .015, .004)], [.006, .002], seg=5), 'accent') for a in [i * 1.256 for i in range(5)]]
+    P += [join(fw, 'part:keepsake.flower'), join([solid(L.disc('fc', (0, 0, .004), .004, seg=8), 'glow')], 'part:keepsake.flower:glow')]
+    P.append(join([solid(T('feather', L.curve_pts((0, 0, 0), (0, -.01, .06), (.008, 0, 0), 5), [.002, .009, .01, .006, .001], seg=6), 'accent')], 'part:keepsake.feather'))
+    P.append(join([solid(L.blob_mesh('stone', [((0, 0, .006), .012, (1.2, .9, .7))], voxel=.004, smooth=2), 'pattern')], 'part:keepsake.stone'))
+    return P
+
+
+def lid_shell(R, open_=.3, thick=.004):
+    """An upper eyelid in socket space (+Z out, +Y up): a sphere shell over the top of the eye,
+    covering it down to height open_*R in front, thickened inward."""
+    import bmesh
+    bm = bmesh.new()
+    bmesh.ops.create_uvsphere(bm, u_segments=28, v_segments=18, radius=R)
+    drop = [v for v in bm.verts if v.co.y < open_ * R - .35 * R * max(0, -v.co.z / R) or v.co.z < -.3 * R]
+    bmesh.ops.delete(bm, geom=drop, context='VERTS')
+    bm.normal_update()
+    for v in bm.verts:
+        v.co.x *= 1.04
+    ob = L.from_bmesh('lid', bm)
+    m = ob.modifiers.new('t', 'SOLIDIFY'); m.thickness = thick; m.offset = -1
+    L.apply_mods(ob)
+    for p in ob.data.polygons:
+        p.use_smooth = True
+    return ob
+
+
+if __name__ == '__main__':
+    L.plan.build(globals())

@@ -1,0 +1,88 @@
+{
+  "id": "goblin-a",
+  "name": "Cave goblin (lamp-keeper)",
+  "plan": "biped",
+  "size": 0.85,
+  "about": "a generic cave goblin: hood, apron, lantern, keys",
+  "morphs": {
+    "head": 0.25,
+    "hand_size": 0.6,
+    "nose_length": 0.7,
+    "arm_length": 0.25,
+    "leg_length": -0.3,
+    "belly": 0.2
+  },
+  "palette": {
+    "back": "#8a9a6a",
+    "belly": "#c87868",
+    "pattern": "#5a6a40",
+    "accent": "#d8a040",
+    "glow": "#ffb050",
+    "eye": "#d8a030",
+    "metal": "#a88a4a"
+  },
+  "cloth": {
+    "outer": "#6a4a3a",
+    "mid": "#c8b088",
+    "lower": "#3a3440",
+    "feet": "#2a2020",
+    "neck": "#a85a3a",
+    "lining": "#7a5a3a"
+  },
+  "clothes": [
+    {
+      "type": "tunic",
+      "colour": "mid"
+    },
+    {
+      "type": "trousers",
+      "colour": "lower"
+    },
+    {
+      "type": "apron",
+      "colour": "lining"
+    },
+    {
+      "type": "hood",
+      "colour": "outer"
+    }
+  ],
+  "hair": null,
+  "parts": [
+    {
+      "type": "eye.almond",
+      "socket": "eye",
+      "scale": 1.1
+    },
+    {
+      "type": "ear.goblin",
+      "socket": "ear",
+      "scale": 1.0
+    },
+    {
+      "type": "lantern.goblin",
+      "socket": "handR",
+      "scale": 1.1,
+      "mirror": false
+    },
+    {
+      "type": "keys.ring",
+      "socket": "hipL",
+      "scale": 1.0,
+      "mirror": false
+    }
+  ],
+  "keepsakes": [],
+  "pattern": {
+    "type": "none",
+    "scale": 3,
+    "contrast": 0.3
+  },
+  "glow": {
+    "strength": 0.7
+  },
+  "anim": {
+    "speed": 1.0,
+    "default": "idle"
+  }
+}

@@ -18,9 +18,29 @@ export function rebaseClips(animations, { bones, restLocal, renamed }) {
   return clips;
 }
 
-/** A player: play(name) stops the others and starts one clip at the given speed. */
+/** Kits with face bones (bipeds, extras.kit.faceBones): body clips lose their face tracks and
+ *  expression clips (expr_*) keep only theirs, so an expression plays over any body clip. */
+export function splitFace(clips, faceBones = []) {
+  if (!faceBones.length) return clips;
+  const face = new Set(faceBones), isFace = (tr) => face.has(tr.name.split('.')[0]);
+  for (const c of Object.values(clips)) c.tracks = c.tracks.filter((tr) => (c.name.startsWith('expr_') ? isFace(tr) : !isFace(tr)));
+  return clips;
+}
+
+/** A player: play(name) stops the other body clips and starts one at the given speed;
+ *  expression(name) holds a face pose (expr_<name>) over whatever the body plays. */
 export function player(root, clips, speed) {
   const mixer = new THREE.AnimationMixer(root);
-  const play = (name) => { mixer.stopAllAction(); const c = clips[name] || clips.idle || Object.values(clips)[0]; if (!c) return null; const a = mixer.clipAction(c); a.timeScale = speed; a.play(); return a; };
-  return { mixer, play };
+  let face = null, body = null;
+  const play = (name) => {
+    const c = clips[name] || clips.idle || Object.values(clips)[0]; if (!c) return null;
+    if (!face) mixer.stopAllAction(); else if (body) body.stop();
+    body = mixer.clipAction(c); body.timeScale = speed; body.play(); return body;
+  };
+  const expression = (name) => {
+    const c = clips['expr_' + name]; if (!c) return null;
+    if (face) face.stop();
+    face = mixer.clipAction(c); face.play(); return face;
+  };
+  return { mixer, play, expression };
 }

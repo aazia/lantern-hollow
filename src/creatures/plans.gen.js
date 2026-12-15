@@ -6,6 +6,8 @@ export const PLANS = {
     "morphs": ["long", "girth", "legs", "neck", "head", "snout", "tail"],
     "coats": ["fur", "moss"],
     "layers": ["spines", "teeth"],
+    "clothes": [],
+    "hair": [],
     "parts": ["burst.thistle", "cap.glow", "claw.hook", "claw.pincer", "eye.glow", "eye.round", "eye.stalk", "feeler.feather", "feeler.whip", "shell.cap", "shell.dome", "shell.dome_moss"],
     "sockets": ["back", "back_front", "shoulder", "head_top", "eyeA", "eyeB", "foot", "tail_tip", "nose"],
     "clips": ["idle", "walk", "stalk", "lunge"],
@@ -102,6 +104,8 @@ export const PLANS = {
     "morphs": ["round", "long", "legs", "head", "snout", "tail"],
     "coats": ["fur", "moss"],
     "layers": [],
+    "clothes": [],
+    "hair": [],
     "parts": ["cap.glow", "claw.hook", "eye.glow", "eye.round", "eye.stalk", "feeler.feather", "feeler.whip", "frond.leaf", "frond.short", "nose.button", "tail.puff"],
     "sockets": ["back", "back_front", "head_top", "eyeA", "eyeB", "cheek", "foot", "tail_tip", "nose"],
     "clips": ["idle", "hop", "puff"],
@@ -166,6 +170,8 @@ export const PLANS = {
     "morphs": ["plump", "long", "head"],
     "coats": ["fur"],
     "layers": [],
+    "clothes": [],
+    "hair": [],
     "parts": ["cap.glow", "claw.hook", "eye.glow", "eye.round", "eye.stalk", "feeler.feather", "feeler.whip", "legs.tucked", "lure.lamp", "wings.luna", "wings.round"],
     "sockets": ["fore", "hind", "ant", "eyeA", "under", "lure", "lure2", "bulb", "back", "tail_tip", "nose"],
     "clips": ["rest", "fly"],
@@ -217,6 +223,8 @@ export const PLANS = {
     "morphs": ["plump", "long", "head", "neck"],
     "coats": ["feathers"],
     "layers": [],
+    "clothes": [],
+    "hair": [],
     "parts": ["beak.long", "beak.seed", "cap.glow", "claw.hook", "crest.plume", "eye.glow", "eye.round", "eye.stalk", "feeler.feather", "feeler.whip", "legs.bird", "plume.fan", "wings.folded"],
     "sockets": ["wing", "foot", "eyeA", "tail_tip", "head_top", "nose", "back"],
     "clips": ["idle", "hop", "flap"],
@@ -275,6 +283,8 @@ export const PLANS = {
     "morphs": ["long", "flat", "round", "head", "tail"],
     "coats": [],
     "layers": [],
+    "clothes": [],
+    "hair": [],
     "parts": ["cap.glow", "claw.hook", "eye.glow", "eye.round", "eye.stalk", "feeler.feather", "feeler.whip", "filaments", "fin.anal", "fin.dorsal", "fin.fluke", "fin.paddle", "fin.tail", "gills.crown", "spots.glow", "veil.lobes", "whiskers"],
     "sockets": ["fin", "finB", "eyeA", "flank", "tail_tip", "dorsal", "anal", "head_top", "nose", "back"],
     "clips": ["swim", "idle"],
@@ -360,6 +370,8 @@ export const PLANS = {
     "morphs": ["long", "plump", "flat", "tail"],
     "coats": [],
     "layers": [],
+    "clothes": [],
+    "hair": [],
     "parts": ["beads.tallow", "cap.glow", "claw.hook", "eye.glow", "eye.round", "eye.stalk", "feeler.feather", "feeler.whip", "horns.soft"],
     "sockets": ["stalk", "horn", "back", "back_rear", "tail_tip", "nose"],
     "clips": ["crawl", "idle"],
@@ -396,6 +408,68 @@ export const PLANS = {
         "types": ["cap.glow"],
         "socket": "back_rear",
         "scale": [0.7, 1.2],
+        "mirror": false
+      }
+    ],
+    "layerRecipes": []
+  },
+  "biped": {
+    "morphs": ["head", "girth", "belly", "shoulders", "arm_length", "hand_size", "leg_length", "stoop", "slender", "brow", "jowls", "nose_length", "forehead", "age"],
+    "coats": [],
+    "layers": [],
+    "clothes": ["apron", "boots", "cap.velvet", "cloak", "coat.long", "dress.wrap", "hood", "neckcloth", "trousers", "tunic", "waistcoat"],
+    "hair": ["bun", "long", "short"],
+    "parts": ["book.huge", "cap.glow", "claw.hook", "ear.fae", "ear.goblin", "ear.ogre", "ear.round", "eye.almond", "eye.glow", "eye.round", "eye.stalk", "feeler.feather", "feeler.whip", "hat.flower", "keepsake.feather", "keepsake.flower", "keepsake.medal", "keepsake.quill", "keepsake.stone", "keys.ring", "knife", "lantern.candle", "lantern.goblin", "pouch.seeds", "staff.warden", "tusk.small", "wings.fae"],
+    "sockets": ["eye", "lid", "ear", "jaw", "hand", "hip", "pocket", "arm_tuck", "wing", "keepsake_wrist", "head_top", "scalp", "neck", "back", "lapel", "neck_pin", "belt", "ground"],
+    "clips": ["idle", "walk", "run", "talk", "carry", "sit", "crouch", "dance", "think", "plant", "hover", "wave", "expr_neutral", "expr_interested", "expr_sceptical", "expr_pleased", "expr_delighted", "expr_hurt", "expr_tender", "expr_asleep"],
+    "neutralLength": 1,
+    "legs": 2,
+    "flies": false,
+    "swims": false,
+    "faceBones": ["browL", "browR", "lidL", "lidR", "mouthL", "mouthR"],
+    "about": "people: settlers, goblins, warden fairies and the cast (npcs.md §5.8); designed presets, never random wild species",
+    "wild": false,
+    "size": [0.8, 2],
+    "startClips": ["idle", "walk"],
+    "coatChance": 0,
+    "partRecipes": [
+      {
+        "chance": 1,
+        "types": ["eye.almond"],
+        "socket": "eye",
+        "scale": [0.9, 1.15]
+      },
+      {
+        "chance": 1,
+        "types": ["ear.round", "ear.goblin", "ear.ogre", "ear.fae"],
+        "socket": "ear",
+        "scale": [0.8, 1.2]
+      },
+      {
+        "chance": 0.3,
+        "types": ["tusk.small"],
+        "socket": "jaw",
+        "scale": [0.8, 1.2]
+      },
+      {
+        "chance": 0.4,
+        "types": ["lantern.goblin", "lantern.candle", "staff.warden"],
+        "socket": "handR",
+        "scale": [0.9, 1.1],
+        "mirror": false
+      },
+      {
+        "chance": 0.3,
+        "types": ["pouch.seeds", "knife", "keys.ring"],
+        "socket": "hipL",
+        "scale": [0.9, 1.1],
+        "mirror": false
+      },
+      {
+        "chance": 0.3,
+        "types": ["keepsake.flower", "keepsake.medal", "keepsake.feather", "keepsake.stone", "keepsake.quill"],
+        "socket": "lapel",
+        "scale": [0.9, 1.2],
         "mirror": false
       }
     ],

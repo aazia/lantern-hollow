@@ -1,0 +1,17 @@
+{
+  "id": "settler", "name": "Settler", "plan": "biped", "size": 1.0,
+  "about": "the neutral player settler (size 1.0): the base every person is measured against",
+  "morphs": {},
+  "palette": { "back": "#e8b898", "belly": "#f08a80", "pattern": "#a06a50", "accent": "#d86a8a", "glow": "#ffc070", "eye": "#5a8a6a" },
+  "cloth": { "outer": "#5a7aa8", "mid": "#e8d8b8", "lower": "#4a4060", "feet": "#5a3a2a", "neck": "#f0e0c8", "lining": "#8a6a4a" },
+  "clothes": [{ "type": "tunic", "colour": "outer" }, { "type": "trousers", "colour": "lower" }, { "type": "boots", "colour": "feet" }],
+  "hair": { "type": "short", "colour": "#4a2e22" },
+  "parts": [
+    { "type": "eye.almond", "socket": "eye", "scale": 1.0 },
+    { "type": "ear.round", "socket": "ear", "scale": 1.0 }
+  ],
+  "keepsakes": [],
+  "pattern": { "type": "none", "scale": 3, "contrast": 0.3 },
+  "glow": { "strength": 0.6 },
+  "anim": { "speed": 1.0, "default": "idle" }
+}

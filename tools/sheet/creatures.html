@@ -39,7 +39,7 @@ if (SPECIES || GENOME || VARIANT || RANDOM) {
     : VARIANT ? await (async ([id, seed, t, mate]) => V.variant(await fetchG(id), seed, +(t || 0), { mate: mate ? await fetchG(mate) : null }))(VARIANT.split(':')) : await fetchG(SPECIES);
   const c = await buildCreature(genome, loader, { base: '../../assets/src/models/creatures/' });
   root.add(c.object);
-  const a = c.play(q.get('anim') || c.genome.anim.default); c.mixer.update(0);
+  const a = c.play(q.get('anim') || c.genome.anim.default); if (q.get('expr')) c.expression(q.get('expr')); c.mixer.update(0);
   window.__poseAtT = () => { if (a) c.mixer.update(a.getClip().duration / a.timeScale * +(q.get('t') || 0)); root.updateMatrixWorld(true) };
   window.__creature = c;
   root.updateMatrixWorld(true);

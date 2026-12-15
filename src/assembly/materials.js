@@ -4,6 +4,7 @@
 //   layerMaterial  coats and layers: density, length and region set per vertex
 //   wingMaterial   painted wing masks coloured from the palette
 //   partMaterial   rigid parts by slot ("slot:<name>" material names from the kit)
+//   irisMaterial   character eyes: tinted iris, white whites
 // Every material takes a look `g` = { palette, pattern: {type, scale, contrast}, glow: {strength} }.
 import * as THREE from 'three';
 import { painted } from '../art/painted.js';
@@ -99,10 +100,27 @@ export function wingMaterial(src, g) {
 
 export function slotOf(name) { const m = /^slot:([a-z]+)/.exec(name || ''); return m ? m[1] : null; }
 
+/** Character eyes: a mask painting (R value, G iris) with the iris coloured from palette.eye,
+ *  so the whites stay white. */
+export function irisMaterial(src, colour) {
+  const m = new THREE.MeshLambertMaterial({ map: src.map });
+  const u = { uIris: { value: new THREE.Color(colour) } };
+  m.onBeforeCompile = (s) => {
+    Object.assign(s.uniforms, u);
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uIris;')
+      .replace('#include <map_fragment>', `
+        vec4 em = texture2D(map, vMapUv);
+        diffuseColor.rgb *= mix(vec3(1.), uIris, em.g) * em.r;`);
+  };
+  m.customProgramCacheKey = () => 'creatureIris';
+  return painted(m, { top: .2, selfLit: .55, rim: .2, shade: '#2a2350' });
+}
+
 export function partMaterial(src, g, own) {
   const slot = slotOf(src.name) || 'back', P = own && !/glow|white|eye|wing/.test(slotOf(src.name) || '') ? { ...g.palette, back: own, belly: own, accent: own, coat: own, pattern: own } : g.palette;
   if (slot === 'wing') return wingMaterial(src, g);
-  const col = { back: P.back, belly: P.belly, accent: P.accent, coat: P.coat, pattern: P.pattern, bone: '#ece4d8', dark: '#1a1418', eye: P.eye || '#ffffff', white: '#ffffff', glow: P.glow, glow2: P.glow2 || P.glow, eyeglow: P.eyeGlow || P.glow }[slot] || P.back;
+  if (slot === 'iris') return irisMaterial(src, P.eye || '#6a4a2a');
+  const col = { metal: P.metal || '#b8945a', lining: g.cloth?.lining || P.pattern, back: P.back, belly: P.belly, accent: P.accent, coat: P.coat, pattern: P.pattern, bone: '#ece4d8', dark: '#1a1418', eye: P.eye || '#ffffff', white: '#ffffff', glow: P.glow, glow2: P.glow2 || P.glow, eyeglow: P.eyeGlow || P.glow }[slot] || P.back;
   if (slot === 'glow' || slot === 'glow2' || slot === 'eyeglow' || slot === 'white') {
     const k = slot === 'white' ? 1.4 : 1 + 1.6 * g.glow.strength;
     return new THREE.MeshBasicMaterial({ color: new THREE.Color(col).multiplyScalar(k), vertexColors: true, toneMapped: false });
