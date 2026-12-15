@@ -2,7 +2,7 @@
 
 Draft by Claude from Azia's answers, filled in with what's known of the historical Hegel.
 **Azia edits; the simulation never does** (living-npcs.md §14.8a). Claude Code converts this
-to `src/content/cast/bagel.voice.json`.
+to `content/cast/bagel.voice.json`.
 
 **Content rule:** this file shapes *how Bagel talks*. *What Bagel claims about philosophy*
 comes only from the Hegel engine's grounded answers (npcs.md §5.6). The few famous phrases

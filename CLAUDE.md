@@ -44,7 +44,7 @@ Build v1 first and nothing else. Everything not listed waits until after launch.
 - Graphics pass, controls, A-key actions, inventory, tuning panel.
 - Cloudflare server, login with invite codes, sign-up and settler creation.
 - Arrival onboarding, tent claiming, sleeping to log off.
-- The 4 starting NPCs (Bagel the Hegel ogre, Simone de Bouquet the fairy, Hank Walden the goblin, the Chronicler; §5.1, §5.7) with memory, continuity, friendship scoring (insight + warmth), voice
+- The 6 AI NPCs (Bagel the Hegel ogre, Simone de Bouquet the fairy, Hank Walden the goblin, the Chronicler, Lune the moth-folk wanderer, Augie Obscura the bat director; §5.1, §5.7) with memory, continuity, friendship scoring (insight + warmth), voice
   bibles, real quote banks, gossip dispositions.
 - **NPC–NPC conversations and the Hollow Chronicle** (the town visibly alive), using
   code-driven routines (§5.5) and a simple relationship value (affinity only).
