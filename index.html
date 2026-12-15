@@ -59,7 +59,10 @@ const lerp=(a,b,t)=>a+(b-a)*t,rand=(a,b)=>a+(b-a)*R(),clamp=(x,a,b)=>Math.max(a,
 const sstep=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
 const C=(h,m=1)=>new T.Color(h).convertSRGBToLinear().multiplyScalar(m);
 const V=(x,y,z)=>new T.Vector3(x,y,z);
-const pal=h=>[.5+.5*Math.cos(6.283*h),.5+.5*Math.cos(6.283*(h+.33)),.5+.5*Math.cos(6.283*(h+.67))];
+// accent palette (decision 2026-12-15: rainbow toned down to teal / violet / coral accents)
+const ACCS=[[.3,.85,.95],[.62,.45,1],[1,.55,.7]];
+const pal=h=>{h=((h%1)+1)%1*3;const i=Math.floor(h),f=h-i,a=ACCS[i],b=ACCS[(i+1)%3];return a.map((v,k)=>v+(b[k]-v)*f)};
+const ACC='vec3 acc(float h){h=fract(h)*3.;vec3 a=vec3(.3,.85,.95),b=vec3(.62,.45,1.),c=vec3(1.,.55,.7);return h<1.?mix(a,b,h):h<2.?mix(b,c,h-1.):mix(c,a,h-2.);}';
 function hash(x,y){const s=Math.sin(x*127.1+y*311.7)*43758.5453;return s-Math.floor(s)}
 function vn(x,y){const ix=Math.floor(x),iy=Math.floor(y),fx=x-ix,fy=y-iy,ux=fx*fx*(3-2*fx),uy=fy*fy*(3-2*fy);return lerp(lerp(hash(ix,iy),hash(ix+1,iy),ux),lerp(hash(ix,iy+1),hash(ix+1,iy+1),ux),uy)}
 function fbm(x,y){let v=0,a=.5;for(let i=0;i<4;i++){v+=a*vn(x,y);x*=2.03;y*=2.03;a*=.5}return v/.9375}
@@ -189,9 +192,12 @@ c=mix(fogC,c,exp(-pow(dist*.02,2.)));gl_FragColor=vec4(c,1.);}`}));
 water.position.y=WY;scene.add(water);
 
 // textures
-const gillTex=ctex(256,128,(x,w,h)=>{const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#ffe6c0');g.addColorStop(.35,'#ff9a5c');g.addColorStop(1,'#3a1408');x.fillStyle=g;x.fillRect(0,0,w,h);
- for(let i=0;i<32;i++){const X=i*8+R()*2;x.fillStyle='rgba(60,15,5,.55)';x.fillRect(X,0,2.5,h);x.fillStyle='rgba(255,230,200,.3)';x.fillRect(X+4,0,1.5,h)}},true);
-gillTex.repeat.set(5,1);
+const gillTex=ctex(512,128,(x,w,h)=>{let sd=7;const R=()=>(sd=(sd*16807)%2147483647)/2147483647;// own random: keeps the world layout seed untouched
+const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#ffd8c0');g.addColorStop(.3,'#ff9a78');g.addColorStop(.7,'#e0604a');g.addColorStop(1,'#401018');x.fillStyle=g;x.fillRect(0,0,w,h);
+ for(let i=0;i<64;i++){const X=i*8+R()*2,wd=2+R()*1.5;const lg=x.createLinearGradient(X-wd,0,X+wd*2,0);lg.addColorStop(0,'rgba(70,12,20,0)');lg.addColorStop(.5,'rgba(70,12,20,.6)');lg.addColorStop(1,'rgba(70,12,20,0)');x.fillStyle=lg;x.fillRect(X-wd,0,wd*3,h);
+  x.fillStyle='rgba(255,225,205,.28)';x.fillRect(X+4,h*.05,1.2,h*.85)}
+ for(let i=0;i<500;i++){x.fillStyle=`rgba(255,${200+R()*40|0},${170+R()*40|0},${R()*.12})`;x.fillRect(R()*w,R()*h,1+R()*2,1+R()*5)}},true);
+gillTex.repeat.set(3,1);for(let i=0;i<32;i++)R();
 const vineTex=ctex(64,256,(x,w,h)=>{for(let i=0;i<300;i++){const y=R()*h,sp=5+(y/h)*16;x.fillStyle=`hsl(${90+R()*35},${40+R()*25}%,${14+R()*30}%)`;x.beginPath();x.ellipse(w/2+(R()-.5)*2*sp,y,2+R()*3,4+R()*5,R()*3,0,7);x.fill()}});
 const fernTex=ctex(64,256,(x,w,h)=>{x.strokeStyle='#3a6a28';x.lineWidth=3;x.beginPath();x.moveTo(w/2,h);x.lineTo(w/2,6);x.stroke();
  for(let y=10;y<h-8;y+=6){const L=Math.sin(Math.PI*(1-y/h)*.95+.1)*28;x.fillStyle=`hsl(${100+R()*20},50%,${26+R()*16}%)`;[-1,1].forEach(s=>{x.beginPath();x.ellipse(w/2+s*L/2,y+2,L/2,3,s*.35,0,7);x.fill()})}});
@@ -203,7 +209,7 @@ const mothTex=ctex(128,128,(x,w,h)=>{x.fillStyle='rgba(190,255,205,.95)';x.begin
  x.strokeStyle='rgba(255,150,210,.95)';x.lineWidth=3;x.beginPath();x.moveTo(0,h*.42);x.quadraticCurveTo(w*.6,h*.02,w*.97,h*.22);x.stroke()});
 const wingMatF=()=>new T.ShaderMaterial({uniforms:{uT,tW:{value:wingTex},uH:{value:R()}},transparent:true,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide,
  vertexShader:`varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
- fragmentShader:`uniform sampler2D tW;uniform float uT,uH;varying vec2 vU;void main(){float a=texture2D(tW,vU).a;vec3 c=.5+.5*cos(6.283*(vec3(0.,.33,.67)+uH+vU.y*.8+vU.x*.4+uT*.08));gl_FragColor=vec4(c*a*.85,1.);}`});
+ fragmentShader:`uniform sampler2D tW;uniform float uT,uH;varying vec2 vU;${ACC}void main(){float a=texture2D(tW,vU).a;vec3 c=acc(uH+vU.y*.8+vU.x*.4+uT*.08);gl_FragColor=vec4(c*a*.85,1.);}`});
 // iridescent glowing orbs (instanced or single)
 const orbMat=(fd=.02)=>new T.ShaderMaterial({uniforms:{uT},transparent:true,depthWrite:false,blending:T.AdditiveBlending,
  vertexShader:`varying vec3 vN,vV,vI;void main(){mat4 im=mat4(1.);
@@ -211,15 +217,15 @@ const orbMat=(fd=.02)=>new T.ShaderMaterial({uniforms:{uT},transparent:true,dept
  im=instanceMatrix;
  #endif
  mat4 mm=modelMatrix*im;vec4 w=mm*vec4(position,1.);vI=mm[3].xyz;vN=normalize(mat3(mm)*normal);vV=cameraPosition-w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
- fragmentShader:`uniform float uT;varying vec3 vN,vV,vI;void main(){float d=length(vV);float f=1.-abs(dot(vV/d,normalize(vN)));vec3 c=.5+.5*cos(6.283*(vec3(0.,.33,.67)+vI.x*.05+vI.z*.03+uT*.1+f*.6));
+ fragmentShader:`uniform float uT;varying vec3 vN,vV,vI;${ACC}void main(){float d=length(vV);float f=1.-abs(dot(vV/d,normalize(vN)));vec3 c=acc(vI.x*.05+vI.z*.03+uT*.1+f*.6);
  float a=(pow(f,2.)*1.5+.22)*(.8+.2*sin(uT*2.+vI.y*3.));gl_FragColor=vec4(c*a*exp(-pow(d*${fd},2.)),1.);}`});
 
 // giant mushrooms of several species
 const stemMat=new T.MeshLambertMaterial({vertexColors:true});
-const gillMat=new T.MeshBasicMaterial({map:gillTex,color:new T.Color(2.4,1.6,1.25),side:T.DoubleSide});
+const gillMat=new T.MeshBasicMaterial({map:gillTex,color:new T.Color(1.55,.95,.85),side:T.DoubleSide});
 const gillMatT=new T.MeshBasicMaterial({map:gillTex,color:new T.Color(.6,2.4,2.2),side:T.DoubleSide});
 const capStd=(c,e,ei=.7)=>psy(new T.MeshStandardMaterial({color:C(c),roughness:.55,emissive:C(e),emissiveIntensity:ei,side:T.DoubleSide}));
-const capMats=['#8a78c4','#9a86d0','#7b6bb5','#a58cc8','#6f5fa8','#b07fb8'].map(c=>capStd(c,'#2a1640'));
+const capMats=['#9c8ad4','#a896dc','#8c7cc6','#b39ad4','#8270bc','#b48cc8'].map(c=>capStd(c,'#3a2058',.55));
 const amanitaMat=capStd('#e0202c','#5a0614',.9),parasolMat=capStd('#c8a07c','#3a2014'),bellMat=capStd('#40e8d8','#0a7a7a',1.3),funnelMat=capStd('#ffaa30','#7a3a08',1.1);
 const spotM=[],spotW=[],shroomTops=[];
 const cStemDk=C('#26372a'),cStemLt=C('#ddd2ea'),cStemTop=C('#ffcfa8'),stc=new T.Color();
@@ -414,7 +420,7 @@ anchors.push({p:orb.position,r:9,i:2.4,c:orbC});
 {const y=H(...COMM);for(let i=0;i<9;i++){const a=i/9*6.283;const c=pal(i/9);scene.add(mesh(sph,glowB(c[0]*1.5,c[1]*1.5,c[2]*1.5),[COMM[0]+Math.cos(a)*.6,y+.05,COMM[1]+Math.sin(a)*.6],[.06,.04,.06]))}
  const col=new T.Mesh(new T.CylinderGeometry(.22,.3,14,20,1,true).translate(0,7,0),new T.ShaderMaterial({uniforms:{uT},transparent:true,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide,
  vertexShader:`varying vec2 vU;varying vec3 vN,vW;void main(){vU=uv;vN=normalize(mat3(modelMatrix)*normal);vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
- fragmentShader:`uniform float uT;varying vec2 vU;varying vec3 vN,vW;void main(){vec3 v=normalize(cameraPosition-vW);float a=pow(abs(dot(v,vN)),2.)*(1.-vU.y)*(.6+.4*sin(vU.y*30.-uT*3.));vec3 c=.5+.5*cos(6.283*(vec3(0.,.33,.67)+vU.y*2.-uT*.1));gl_FragColor=vec4(c*a*.35,1.);}`}));
+ fragmentShader:`uniform float uT;varying vec2 vU;varying vec3 vN,vW;${ACC}void main(){vec3 v=normalize(cameraPosition-vW);float a=pow(abs(dot(v,vN)),2.)*(1.-vU.y)*(.6+.4*sin(vU.y*30.-uT*3.));vec3 c=acc(vU.y*2.-uT*.1);gl_FragColor=vec4(c*a*.35,1.);}`}));
  col.position.set(COMM[0],y,COMM[1]);col.layers.set(1);scene.add(col)}
 
 // goblin village: little houses on the right bank
@@ -606,13 +612,13 @@ for(let i=0;i<16;i++){const[x,z]=bankPt(1.5,20);const g=new T.Group();const body
 function jellyMesh(sz,fd,sc){const g=new T.Group();const hue=R();
  const bm=new T.ShaderMaterial({uniforms:{uT,uH:{value:hue}},transparent:true,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide,
  vertexShader:`varying vec3 vN,vV;varying float vY;void main(){vY=position.y;vec4 w=modelMatrix*vec4(position,1.);vN=normalize(mat3(modelMatrix)*normal);vV=cameraPosition-w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
- fragmentShader:`uniform float uT,uH;varying vec3 vN,vV;varying float vY;void main(){float d=length(vV);float f=1.-abs(dot(vV/d,normalize(vN)));vec3 c=.5+.5*cos(6.283*(vec3(0.,.33,.67)+uH+vY*.8+uT*.05));float a=(.12+pow(f,2.5)*1.2)*(.75+.25*sin(vY*30.-uT*3.));gl_FragColor=vec4(c*a*exp(-pow(d*${fd},2.)),1.);}`});
+ fragmentShader:`uniform float uT,uH;varying vec3 vN,vV;varying float vY;${ACC}void main(){float d=length(vV);float f=1.-abs(dot(vV/d,normalize(vN)));vec3 c=acc(uH+vY*.8+uT*.05);float a=(.12+pow(f,2.5)*1.2)*(.75+.25*sin(vY*30.-uT*3.));gl_FragColor=vec4(c*a*exp(-pow(d*${fd},2.)),1.);}`});
  const bell=new T.Mesh(new T.SphereGeometry(.5,24,12,0,6.29,0,Math.PI*.55),bm);g.add(bell);
  const pos=[],N=14;for(let i=0;i<N;i++){const a=i/N*6.28,r=.36*rand(.5,1),L=rand(1.2,2.8);for(let k=0;k<10;k++)pos.push(Math.cos(a)*r,-k/10*L,Math.sin(a)*r,Math.cos(a)*r,-(k+1)/10*L,Math.sin(a)*r)}
  const tg=new T.BufferGeometry();tg.setAttribute('position',new T.Float32BufferAttribute(pos,3));
  const tl=new T.LineSegments(tg,new T.ShaderMaterial({uniforms:{uT,uH:{value:hue}},transparent:true,depthWrite:false,blending:T.AdditiveBlending,
  vertexShader:`uniform float uT;varying float vY;void main(){vec3 p=position;vec3 o=modelMatrix[3].xyz;float ph=o.x*.7+o.z*.3;p.x+=sin(uT*1.7+p.y*2.5+ph+p.z*3.)*.12*(-p.y);p.z+=cos(uT*1.3+p.y*2.+ph)*.12*(-p.y);vY=p.y;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}`,
- fragmentShader:`uniform float uT,uH;varying float vY;void main(){vec3 c=.5+.5*cos(6.283*(vec3(0.,.33,.67)+uH+vY*.3+uT*.05));gl_FragColor=vec4(c*.5*exp(vY*.8),1.);}`}));tl.frustumCulled=false;g.add(tl);
+ fragmentShader:`uniform float uT,uH;varying float vY;${ACC}void main(){vec3 c=acc(uH+vY*.3+uT*.05);gl_FragColor=vec4(c*.5*exp(vY*.8),1.);}`}));tl.frustumCulled=false;g.add(tl);
  g.scale.setScalar(sz);sc.add(g);return{g,bell,sz,ph:R()*20}}
 const jellies=[];for(let i=0;i<10;i++){const z=rand(-120,125),j=jellyMesh(rand(1.5,3),.02,scene);j.home=V(rx(z)+rand(-9,9),WY+rand(5,13),z);jellies.push(j)}
 // dragonflies
