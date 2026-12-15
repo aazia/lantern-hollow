@@ -1,6 +1,6 @@
 """Body plan: HOPPER (round hoppers on big hind feet: puffhopper, and new species built on
-it). Builds assets/src/models/creatures/kit-hopper.glb. See plans/hexapod.py and genkit.py
-for how a kit works.
+it). Builds assets/src/models/creatures/kit-hopper.glb. Built by lh.plan (see tools/blender/lh/plan.py
+for the plan contract).
 
 - morphs: round, long, legs (hind legs), head, snout, tail
 - coat: fur (dense, lying along the body)
@@ -9,20 +9,18 @@ for how a kit works.
 
 Run: blender -b -P tools/blender/plans/hopper.py -- <out_dir> <texture_dir>
 """
-import bpy, math, os, sys, random
+import math, os, sys
 from mathutils import noise
-HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(HERE, '..'))
-from kit import sst, paint, join
-import creature_kit as ck
-import genkit as gk
-V = gk.V
-ease, wave = ck.ease, ck.wave
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+import lh as L
+from lh import V, sst, paint, join, ease, wave
 
-OUT, TEX = [os.path.abspath(a) for a in sys.argv[sys.argv.index('--') + 1:][:2]]
-ck.scene_reset()
+# set by lh.plan.build as each step finishes (see tools/blender/lh/plan.py)
+OUT = TEX = rnd = SK = MORPHS = lo = arm = S = None
 PLAN = 'hopper'
-rnd = random.Random(31)
+SEED = 31
+FEET = ['toeL', 'toeR']
+EXTRA = dict(neutralLength=.8, legs=2)
 
 # ---------- neutral skeleton (faces -Y) ----------
 nodes = [('tail', (0, .38, .36), .05, .05), ('rump', (0, .15, .42), .29, .27), ('belly', (0, -.02, .44), .3, .28),
@@ -32,25 +30,30 @@ for sx, s in ((-1, 'L'), (1, 'R')):
     nodes += [('hip' + s, (.18 * sx, .12, .3), .13, .13), ('knee' + s, (.22 * sx, .14, .18), .1, .1), ('ankle' + s, (.22 * sx, .1, .06), .06, .05),
               ('toe' + s, (.22 * sx, -.1, .04), .045, .03), ('shoulder' + s, (.1 * sx, -.2, .32), .05, .05), ('paw' + s, (.12 * sx, -.25, .2), .05, .045)]
     edges += [('rump', 'hip' + s), ('hip' + s, 'knee' + s), ('knee' + s, 'ankle' + s), ('ankle' + s, 'toe' + s), ('chest', 'shoulder' + s), ('shoulder' + s, 'paw' + s)]
-SK = gk.Skeleton(nodes, edges)
+
+
+def skeleton():
+    return L.Skeleton(nodes, edges)
+
+
 HIND = lambda: [n + s for n in ('hip', 'knee', 'ankle', 'toe') for s in 'LR']
 FRONT = ['head', 'snout']
 
 
 def m_round(t):
-    gk.scale_rad(t, ['rump', 'belly', 'chest'], 1.35); gk.scale_rad(t, ['head'], 1.1)
+    L.scale_rad(t, ['rump', 'belly', 'chest'], 1.35); L.scale_rad(t, ['head'], 1.1)
     for n in HIND():
-        gk.shift(t, [n], (.06 * (1 if n.endswith('R') else -1), 0, 0))
+        L.shift(t, [n], (.06 * (1 if n.endswith('R') else -1), 0, 0))
     for s in 'LR':
-        gk.shift(t, ['shoulder' + s, 'paw' + s], (.03 * (1 if s == 'R' else -1), 0, 0))
+        L.shift(t, ['shoulder' + s, 'paw' + s], (.03 * (1 if s == 'R' else -1), 0, 0))
 
 
 def m_long(t):
     b = {n: t[n].copy() for n in SK.names}
     for n in ('rump', 'belly', 'chest', 'tail'):
         t.pos[t.idx[n]] = V(t[n].x, t[n].y * 1.45, t[n].z)
-    gk.shift(t, FRONT + ['shoulderL', 'shoulderR', 'pawL', 'pawR'], t['chest'] - b['chest'])
-    gk.shift(t, HIND(), t['rump'] - b['rump'])
+    L.shift(t, FRONT + ['shoulderL', 'shoulderR', 'pawL', 'pawR'], t['chest'] - b['chest'])
+    L.shift(t, HIND(), t['rump'] - b['rump'])
 
 
 def m_legs(t):
@@ -58,22 +61,22 @@ def m_legs(t):
         h = t['hip' + s]
         for n in ('knee', 'ankle', 'toe'):
             t.pos[t.idx[n + s]] = h + (t[n + s] - h) * 1.5
-    gk.scale_rad(t, HIND(), 1.3)
+    L.scale_rad(t, HIND(), 1.3)
 
 
 def m_head(t):
-    gk.scale_rad(t, ['head'], 1.4); gk.scale_rad(t, ['snout'], 1.2); gk.shift(t, ['head'], (0, -.03, .03)); gk.shift(t, ['snout'], (0, -.07, .02))
+    L.scale_rad(t, ['head'], 1.4); L.scale_rad(t, ['snout'], 1.2); L.shift(t, ['head'], (0, -.03, .03)); L.shift(t, ['snout'], (0, -.07, .02))
 
 
 def m_snout(t):
-    gk.shift(t, ['snout'], (0, -.12, -.01)); gk.scale_rad(t, ['snout'], .85)
+    L.shift(t, ['snout'], (0, -.12, -.01)); L.scale_rad(t, ['snout'], .85)
 
 
 def m_tail(t):
-    gk.shift(t, ['tail'], (0, .25, .12)); gk.scale_rad(t, ['tail'], 1.8)
+    L.shift(t, ['tail'], (0, .25, .12)); L.scale_rad(t, ['tail'], 1.8)
 
 
-MORPHS = gk.make_morphs(SK, [('round', m_round), ('long', m_long), ('legs', m_legs), ('head', m_head), ('snout', m_snout), ('tail', m_tail)])
+MORPH_FNS = [('round', m_round), ('long', m_long), ('legs', m_legs), ('head', m_head), ('snout', m_snout), ('tail', m_tail)]
 
 # ---------- body ----------
 def disp(co, n):
@@ -87,20 +90,29 @@ def belly(co, n):  # pale underside, muzzle and chest
 BALLS = [((0, .02, .44), .32, (1, 1.05, .92)), ((0, -.2, .52), .2), ((0, .3, .38), .07)]  # the pilot's shape
 for sx in (-1, 1):
     BALLS += [((.22 * sx, .12, .22), .14, (.85, 1.1, 1)), ((.22 * sx, -.02, .05), .075, (.85, 2, .5)), ((.12 * sx, -.24, .22), .055)]
-lo = gk.detail_body(SK, 'belly', disp, belly, 'kit_' + PLAN, TEX, balls=BALLS, voxel=.034)
+
+
+def body():
+    return L.detail_body(SK, 'belly', disp, belly, 'kit_' + PLAN, TEX, balls=BALLS, voxel=.034)
+
+
 
 # ---------- rig ----------
 BONES = [('body', 'rump', 'chest', None), ('head', 'chest', 'snout', 'body'), ('tail', 'rump', 'tail', 'body')]
 for s in 'LR':
     BONES += [('thigh' + s, 'hip' + s, 'knee' + s, 'body'), ('shin' + s, 'knee' + s, 'ankle' + s, 'thigh' + s), ('foot' + s, 'ankle' + s, 'toe' + s, 'shin' + s),
               ('arm' + s, 'shoulder' + s, 'paw' + s, 'body')]
-bones = [(bn, SK[h], SK[t], par) for bn, h, t, par in BONES]
-# frond bones (no skin; parts at head_top sockets ride them, so fronds sway and lag)
-FR = {}
-for sx, s in ((-1, 'L'), (1, 'R')):
-    h = SK['head'] + V(.05 * sx, .06, .16); FR[s] = h
-    bones.append(('frond' + s, h, h + V(.06 * sx, .12, .06), 'head'))
-BONES_ALL = BONES + [('frond' + s, None, None, 'head') for s in 'LR']
+FR = {}  # frond bone roots, set by extra_bones and used by sockets
+
+
+def extra_bones():
+    """Frond bones (no skin; parts at head_top sockets ride them, so fronds sway and lag)."""
+    out = []
+    for sx, s in ((-1, 'L'), (1, 'R')):
+        h = SK['head'] + V(.05 * sx, .06, .16); FR[s] = h
+        out.append(('frond' + s, h, h + V(.06 * sx, .12, .06), 'head'))
+    return out
+
 
 
 def fronds(pb, a0, a1=0, side=0):
@@ -146,47 +158,47 @@ def puff(pb, t):
 
 
 CLIPS = {'idle': idle, 'hop': hop, 'puff': puff}
-arm = ck.rig('kit_' + PLAN, bones, [lo], CLIPS)
 
 # ---------- coats ----------
-fur = gk.fur_coat(lo, TEX, 1800, lambda c, n: c.z > .09, flow=(0, 1, .1), size=(.06, .055), lie=2.2, curl=.35, seed=3)
-moss = gk.moss_coat(lo, TEX, 700, lambda c, n: n.z > .35 and c.z > .45)
-layers = [fur, moss]
-for L in layers:
-    gk.transfer_weights(lo, L, arm)
-for ob in [lo] + layers:
-    gk.add_morphs(ob, SK, MORPHS)
+def layers():
+    fur = L.fur_coat(lo, TEX, 1800, lambda c, n: c.z > .09, flow=(0, 1, .1), size=(.06, .055), lie=2.2, curl=.35, seed=3)
+    moss = L.moss_coat(lo, TEX, 700, lambda c, n: n.z > .35 and c.z > .45)
+    return [fur, moss]
+
 
 # ---------- sockets ----------
-S = gk.Sockets(SK, MORPHS, lo, BONES)
-S.surface('back', SK['rump'] + V(0, -.05, 0), (0, .2, 1))
-S.surface('back_front', SK['chest'], (0, -.1, 1))
-for sx, s in ((-1, 'L'), (1, 'R')):
-    S.add('head_top' + s, FR[s], (0, -.2, 1), 'frond' + s, fwd=(0, -1, 0))
-    S.surface('eyeA' + s, SK['head'], (.5 * sx, -1, .35), bone='head', fwd=(sx * .5, -1, 0))
-    S.surface('eyeB' + s, SK['head'] + V(0, .04, .04), (.8 * sx, -.4, .7), bone='head', fwd=(sx * .5, -1, 0))
-    S.surface('cheek' + s, SK['head'] + V(0, -.04, -.04), (sx, -.5, -.1), bone='head', fwd=(0, -1, 0))
-    S.add('foot' + s, SK['toe' + s] + V(0, -.03, -.01), (0, 0, 1), 'foot' + s)
-S.surface('tail_tip', SK['tail'], (0, 1, .3), bone='tail', fwd=(0, 1, 0))
-S.surface('nose', SK['snout'], (0, -1, 0), bone='head')
+def sockets(S):
+    S.surface('back', SK['rump'] + V(0, -.05, 0), (0, .2, 1))
+    S.surface('back_front', SK['chest'], (0, -.1, 1))
+    for sx, s in ((-1, 'L'), (1, 'R')):
+        S.add('head_top' + s, FR[s], (0, -.2, 1), 'frond' + s, fwd=(0, -1, 0))
+        S.surface('eyeA' + s, SK['head'], (.5 * sx, -1, .35), bone='head', fwd=(sx * .5, -1, 0))
+        S.surface('eyeB' + s, SK['head'] + V(0, .04, .04), (.8 * sx, -.4, .7), bone='head', fwd=(sx * .5, -1, 0))
+        S.surface('cheek' + s, SK['head'] + V(0, -.04, -.04), (sx, -.5, -.1), bone='head', fwd=(0, -1, 0))
+        S.add('foot' + s, SK['toe' + s] + V(0, -.03, -.01), (0, 0, 1), 'foot' + s)
+    S.surface('tail_tip', SK['tail'], (0, 1, .3), bone='tail', fwd=(0, 1, 0))
+    S.surface('nose', SK['snout'], (0, -1, 0), bone='head')
+
 
 # ---------- parts ----------
-PARTS = gk.common_parts(TEX)
-PARTS += gk.frond_part(TEX, length=.55, width=.2, spread=.25)
-PARTS += gk.frond_part(TEX, 'part:frond.short', length=.4, width=.2, spread=.6)
-# tail puff: a ball of fur cards (tinted by the coat colour)
-fm = gk.slot_material('coat', os.path.join(TEX, 'fur.png'), alpha=True)
-items = []
-for k in range(120):
-    d = V(rnd.gauss(0, 1), rnd.gauss(0, 1), rnd.gauss(0, 1)).normalized()
-    if d.z < -.3:
-        d.z = -d.z
-    side = d.orthogonal().normalized()
-    g = .8 + .2 * rnd.random()
-    items.append((d * .03 + V(0, 0, .04), d, side, .05, .07, (g, g, g), .2))
-PARTS.append(join([ck.cards('puff', items, fm, segs=1)], 'part:tail.puff'))
-nz = ck.tube('nose', [V(0, 0, -.006), V(0, 0, .012)], [.022, .016], seg=10); paint(nz, lambda c, n: (1, 1, 1)); nz.data.materials.append(gk.slot_material('pattern'))
-PARTS.append(join([nz], 'part:nose.button'))
+def parts(P):
+    P += L.frond_part(TEX, length=.55, width=.2, spread=.25)
+    P += L.frond_part(TEX, 'part:frond.short', length=.4, width=.2, spread=.6)
+    # tail puff: a ball of fur cards (tinted by the coat colour)
+    fm = L.slot_material('coat', os.path.join(TEX, 'fur.png'), alpha=True)
+    items = []
+    for k in range(120):
+        d = V(rnd.gauss(0, 1), rnd.gauss(0, 1), rnd.gauss(0, 1)).normalized()
+        if d.z < -.3:
+            d.z = -d.z
+        side = d.orthogonal().normalized()
+        g = .8 + .2 * rnd.random()
+        items.append((d * .03 + V(0, 0, .04), d, side, .05, .07, (g, g, g), .2))
+    P.append(join([L.cards('puff', items, fm, segs=1)], 'part:tail.puff'))
+    nz = L.tube('nose', [V(0, 0, -.006), V(0, 0, .012)], [.022, .016], seg=10); paint(nz, lambda c, n: (1, 1, 1)); nz.data.materials.append(L.slot_material('pattern'))
+    P.append(join([nz], 'part:nose.button'))
+    return P
 
-gk.finish(PLAN, arm, lo, layers, PARTS, SK, MORPHS, BONES, S, CLIPS, OUT, feet=[f'toe{s}' for s in 'LR'],
-          extra=dict(neutralLength=.8, legs=2))
+
+if __name__ == '__main__':
+    L.plan.build(globals())

@@ -1,0 +1,44 @@
+{
+  "about": "Every built asset: how it is made, from what, what it may cost. Build with `node tools/assets/build.mjs [id...|all]` (or npm run assets). Inputs are hashed: an asset rebuilds only when its inputs or command change. Budgets are checked on every build (engineering §19.11). Kinds: textures (painted in Python), model (Blender script), kit (a body plan: tools/blender/plans/<plan>.py, built by lh.plan), generated (derived files), optimize (compressed copies the game loads).",
+  "budgets": {
+    "kit": { "tris": 45000 },
+    "model": { "tris": 60000 }
+  },
+  "assets": [
+    { "id": "tex-mushroom", "kind": "textures", "run": [".venv/bin/python", "tools/paint/mushroom_tex.py", "assets/src/textures"],
+      "inputs": ["tools/paint/mushroom_tex.py", "tools/paint/brush.py"] },
+    { "id": "tex-creatures", "kind": "textures", "run": [".venv/bin/python", "tools/paint/creature_tex.py", "assets/src/textures/creatures"],
+      "inputs": ["tools/paint/creature_tex.py", "tools/paint/brush.py"] },
+
+    { "id": "mushrooms", "kind": "model", "blender": "tools/blender/mushroom.py", "args": ["assets/src/textures", "assets/src/models"],
+      "inputs": ["tools/blender/mushroom.py"], "after": ["tex-mushroom"] },
+    { "id": "groundcover", "kind": "model", "blender": "tools/blender/groundcover.py", "args": ["assets/src/models"],
+      "inputs": ["tools/blender/groundcover.py"] },
+    { "id": "reef", "kind": "model", "blender": "tools/blender/reef.py", "args": ["assets/src/models"],
+      "inputs": ["tools/blender/reef.py", "tools/blender/lh/*.py"] },
+
+    { "id": "kit-hexapod", "kind": "kit", "plan": "hexapod" },
+    { "id": "kit-hopper", "kind": "kit", "plan": "hopper" },
+    { "id": "kit-flutter", "kind": "kit", "plan": "flutter" },
+    { "id": "kit-bird", "kind": "kit", "plan": "bird" },
+    { "id": "kit-swimmer", "kind": "kit", "plan": "swimmer" },
+    { "id": "kit-slug", "kind": "kit", "plan": "slug" },
+
+    { "id": "plans", "kind": "generated", "run": ["node", "tools/assets/kits.mjs"],
+      "inputs": ["assets/src/models/creatures/kit-*.glb", "content/plans/*.json", "tools/assets/kits.mjs"],
+      "after": ["kit-hexapod", "kit-hopper", "kit-flutter", "kit-bird", "kit-swimmer", "kit-slug"] },
+
+    { "id": "game-kits", "kind": "optimize", "note": "already low-poly: compress only (the game looks meshes up by name)",
+      "run": ["sh", "-c", "for k in groundcover reef; do npx gltf-transform optimize assets/src/models/$k.glb assets/models/$k.glb --compress meshopt --simplify false --join false --palette false --instance false | tail -1; done"],
+      "inputs": ["assets/src/models/groundcover.glb", "assets/src/models/reef.glb"], "after": ["groundcover", "reef"] },
+    { "id": "game-mushrooms", "kind": "optimize",
+      "run": ["sh", "-c", "for f in assets/src/models/giant-*.glb; do npx gltf-transform optimize \"$f\" \"assets/models/$(basename \"$f\")\" --compress meshopt --texture-compress webp --texture-size 1024 --simplify-ratio 0.35 --simplify-error 0.002 | tail -1; done"],
+      "inputs": ["assets/src/models/giant-*.glb"], "after": ["mushrooms"] }
+  ],
+  "downloads": {
+    "about": "Third-party models (CC0 / CC-BY only, assets §18.2): each folder in assets/src/sketchfab needs a record in its SOURCES.json and a line in CREDITS.md, or the build fails.",
+    "dir": "assets/src/sketchfab",
+    "records": "assets/src/sketchfab/SOURCES.json",
+    "allowedLicences": ["CC Attribution", "CC0 Public Domain"]
+  }
+}

@@ -104,3 +104,34 @@ a **kit plus a generator**, and every v1 creature a preset of it:
 - Performance budget per asset type (triangles, texture size, file size) in config;
   Claude Code checks it.
 
+
+### 18.5 One asset framework (how every asset is made)
+Azia (2026-12-15): "make structures that help us work with the game and build on it in
+the future". So there is **one way** to make each kind of asset, and new things extend it
+instead of starting a new pipeline:
+- **Characters and creatures share one kit system.** A *body plan* (hexapod, hopper,
+  flutter, bird, swimmer, slug; next a biped for goblins, warden fairies and settlers) is a
+  short declaration in `tools/blender/plans/<plan>.py`: skeleton, morphs, body, bones,
+  clips, layers, sockets, parts. `tools/blender/lh/plan.py` builds every plan by the same
+  steps into `kit-<plan>.glb`. Shared building blocks (meshes, painting, bakes, rigs,
+  shared parts like eyes and feelers) live once in the `lh` library.
+- **What a kit offers is read from the kit.** `tools/assets/kits.mjs` reads every built
+  kit (its parts, sockets, morphs, coats, layers, clips) and writes
+  `src/creatures/plans.gen.js`, adding the hand-written plan data in
+  `content/plans/<plan>.json` (random-species recipes, sizes, starting clips) and the plan
+  order in `content/plans/index.json`. Nobody types a list of parts twice; a recipe that
+  names a part the kit lacks fails the tests.
+- **One runtime assembler.** `src/assembly/` turns a kit plus a spec (morphs, layers,
+  materials, parts at sockets, size, speed) into a living, animated object.
+  `src/creatures/` maps a genome to that spec; characters will map a character sheet to
+  it the same way.
+- **Rules are data.** Ecosystem numbers and variant tiers are in
+  `content/rules/ecosystem.json`, validated by `src/creatures/ecosystem.js` (§16.4).
+- **One build command.** `assets/manifest.json` lists every asset (how it is built, from
+  what, its budget); `npm run assets` rebuilds what changed, checks triangle budgets and
+  the licence record of every download. `node tools/assets/build.mjs --check` runs the checks alone (CI).
+- **Safety net.** `node tools/sheet/regress.mjs` renders every creature preset and compares
+  it with the approved images in `tests/visual/creatures/`; a refactor must not change
+  them. After an approved look change, `--update` stores the new images.
+- How-tos (add a creature, a part, a body plan) are in `tools/blender/README.md` and
+  `content/README.md`.
