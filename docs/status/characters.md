@@ -1,8 +1,9 @@
-# Status: characters (branch characters-design) — all quote banks done; ready to merge once backend excludes settler-creation.md and library.md
-**Done:** all character sheets and genome specs; settler-creation.md; Azia's answers recorded; quote banks in content/cast/quotes/ for Hank (23), Augie (19), Lune (20), Bernardo (21), Simone (22 PD + 6 copyrighted), each line checked word for word by script, plus paraphrase lists; Hank's found lines ticked; copyrighted-quote limits in npcs.md §5.2.
-**Next:** wait for backend's "exclude settler-creation.md and library.md" PR on main (not there as of 2026-12-15: gen.ts excludes only cast-profiles.md), then merge origin/main and tell Azia the branch is ready. Bagel has no bank (Hegel engine).
+# Status: characters (branch characters-design, pushed) — frog content and voice test set done; waiting on PR #6
+**Done:** character sheets, genome specs, settler-creation.md; quote banks for Hank, Augie, Lune, Bernardo, Simone (all verified); tent frog content in content/cast/frog/ (28 help entries tagged by feature, personality, awakening lines); blind voice-attribution set in content/cast/eval/ (60 lines + separate key).
+**Next:** when Azia says PR #6 (backend's docs exclusion) has merged: merge origin/main, push, set this to "ready to merge".
 **Blocked:** nothing.
 **Requests to other areas:**
+- Backend: wire content/cast/eval/voice-attribution.jsonl (+ .key.json, never shown to the judge) into `npm run test:voice` as the baseline blind test (≥ 85% per NPC); load the frog from content/cast/frog/*.json (npcs.md §5.9) and add zod schemas for both.
 - Backend: a zod schema for content/cast/quotes/*.jsonl (fields in its README and hank.jsonl).
 - Visuals: recolour warden-b (sea-green hair `#b8e0d0`, moss dress `#3a6a4a`; Azia decided, warden-fairies.md §7); recolour Moss orange (moss.md §2); new kin parts `ear.bat.small`, smaller ogre tusks (settler-creation.md §3); new parts and clips listed in §7 of each sheet; genome specs moss.md, tent-frog.md, hanks-rabbit.md (need a `companion` flag and sizes below the plan ranges); exclude the tent frog from glitch effects.
 - Backend: add judge fields `warmth`, `practice`, `clarity`, `vision` (npcs.md §5.3, adopted).
