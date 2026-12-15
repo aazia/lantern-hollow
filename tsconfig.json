@@ -21,6 +21,7 @@
     "tools/docs-bundle",
     "tests/unit",
     "vitest.config.ts",
+    "vite.config.ts",
     "server/core",
     "server/llm",
     "server/migrations",
