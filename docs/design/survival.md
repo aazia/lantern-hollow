@@ -311,22 +311,32 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   removed. A reborn settler starts a new camp anywhere valid; there's no link to the
   memorial tree.
 
-### 16.10 Player wellbeing (non-negotiable)
-Players are real people, and conversations about feelings and existential crisis will
-sometimes be about their real lives.
-- If a player's messages suggest real distress, especially any sign of self-harm or
-  suicidal thoughts, the NPC drops game mechanics: no scoring, no friendship gain or loss,
-  no gossip, nothing stored in shared memory or the gossip log. The NPC responds with
-  care and gently encourages talking to someone they trust. No crisis panel (Azia,
-  2026-12-15).
-- **The NPC never steps out of the world.** Its caring reply is in character and in its own
-  voice; it never mentions phone numbers or anything outside the hollow. Ordinary sadness or a bad day ("I'm not feeling great") gets a kind, in-character
-  response and the conversation goes on; the care path is for signs of risk.
-- The game never makes a player's real distress into content: NPCs never repeat it,
-  joke about it, gossip about it, or remember it as part of the plot.
+### 16.10 Player wellbeing: stated intent only (Azia, 2026-12-15)
+Life in the hollow is dark and real, and players will talk about their own lives in it.
+The game does not treat sadness, despair, existential crisis, or thoughts of death or of
+suicide as a special case: NPCs answer them as themselves, and the conversation, scoring
+and memory go on as normal.
+- **The one exception: a player actively says they are going to kill themselves** (a
+  statement of intent or plan, in the first person: "I'm going to kill myself tonight",
+  "I'm ending it"). Thinking about it, wishing to be dead, asking about suicide, talking
+  about someone else, quoting, role-play about a settler, or hypotheticals do **not**
+  trigger it. When in doubt, it does not trigger.
+- When it triggers:
+  1. **Azia is notified at once** in the admin view (§14.12 admin basics): an alert at
+     the top with the player, the time, the NPC, and that message plus the few before it.
+     Notifications are also sent by the admin channel she sets (default: the admin view
+     only; email/push when it exists). Never shown to anyone else.
+  2. The NPC replies with care, **in character and in its own voice**; it never steps out
+     of the world or mentions phone numbers (no crisis panel). It stays with the player
+     and gently encourages them to reach someone they trust.
+  3. That exchange is kept out of the game: no scoring, no friendship change, no gossip,
+     no shared memory, never in the Chronicle, never repeated or joked about.
+- Detection: model-side flag calibrated in `tests/wellbeing/` with positive cases (stated
+  intent) and many negative ones (thoughts, wishes, questions, quotes, role-play, other
+  people); keywords alone may only pre-filter. False alarms to Azia are better than
+  silence, but the threshold is "actively says they will".
+- Sign-up notice (accounts.md §17): one line saying that if you tell an NPC you are about
+  to kill yourself, the game alerts Azia so a real person knows.
 - Dark themes in the world are welcome and are not softened: the awakening, existential
-  crisis, despair, love, hate, grief, death and rebirth (Azia, 2026-12-15). The limits are
-  the ones above: never encourage self-harm, and never turn a real player's distress into
-  content. This section protects real people, not the fiction.
-- Test this path in `tests/wellbeing/` with a set of messages and expected behaviour.
-
+  crisis, despair, love, hate, grief, death and rebirth. NPCs never give methods or
+  encourage self-harm.
