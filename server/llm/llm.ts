@@ -89,12 +89,15 @@ export class Llm {
     maxTokens: number,
   ): Promise<Completion | undefined> {
     const { mode, transport, fixtures } = this.d;
-    if (mode === 'mock')
-      return {
-        text: JSON.stringify(req.mock()),
-        usage: { input_tokens: 0, output_tokens: 0 },
-        stopReason: 'end_turn',
+    if (mode === 'mock') {
+      // Mock costs nothing, but token estimates are recorded so fast-forward reports can estimate live spend.
+      const text = JSON.stringify(req.mock());
+      const usage = {
+        input_tokens: Math.ceil((req.system.length + user.length) / 4),
+        output_tokens: Math.ceil(text.length / 4),
       };
+      return { text, usage, stopReason: 'end_turn' };
+    }
     const key = await fixtureKey(model, req.system, req.nonce ? user.replaceAll(req.nonce, '{NONCE}') : user);
     if (mode === 'replay') return fixtures?.get(key);
     if (!transport) throw new Error('no transport');

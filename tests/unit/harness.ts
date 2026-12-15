@@ -1,0 +1,84 @@
+// A TownCore on node:sqlite with a fake clock, fake sockets and a scriptable AI transport.
+import type { ServerMessage } from '../../shared/messages.ts';
+import { manualClock } from '../../src/sim/clock.ts';
+import { TownCore } from '../../server/core/town-core.ts';
+import { Llm } from '../../server/llm/llm.ts';
+import type { Completion, LlmMode, Transport, TransportRequest } from '../../server/llm/types.ts';
+import type { Sql } from '../../server/sql.ts';
+import { nodeSql } from '../../tools/sim/node-sql.ts';
+import { routinePose } from '../../src/sim/testNpc.ts';
+
+export const T0 = Date.UTC(2026, 11, 15, 22, 0); // 17:00 in New York
+
+export type Script = (req: TransportRequest) => Promise<Completion>;
+export const reply = (o: unknown, usage = { input_tokens: 500, output_tokens: 60 }): Completion => ({
+  text: typeof o === 'string' ? o : JSON.stringify(o),
+  usage,
+  stopReason: 'end_turn',
+});
+
+export function makeTown(
+  opts: {
+    mode?: LlmMode;
+    script?: Script;
+    sql?: Sql;
+    start?: number;
+    fixtures?: ReturnType<typeof memoryFixtures>;
+  } = {},
+) {
+  const sql = opts.sql ?? nodeSql();
+  const clock = manualClock(opts.start ?? T0);
+  const sent: { to: string | null; m: ServerMessage }[] = [];
+  const online = new Set<string>();
+  const calls: TransportRequest[] = [];
+  const transport: Transport = {
+    complete: async (req) => {
+      calls.push(req);
+      if (!opts.script) throw new Error('no script');
+      return opts.script(req);
+    },
+  };
+  const llm = new Llm({
+    sql,
+    clock,
+    mode: opts.mode ?? 'live',
+    transport,
+    fixtures: opts.fixtures ?? memoryFixtures(),
+  });
+  const core = new TownCore({
+    sql,
+    clock,
+    llm,
+    worldName: 'test',
+    tx: { deliver: (to, m) => sent.push({ to, m }), connected: () => [...online] },
+  });
+  /** Join a player standing right next to the Lamplighter. */
+  const join = (name: string) => {
+    const { playerId } = core.connect(`${name}@test`, name);
+    online.add(playerId);
+    const n = routinePose(clock.now());
+    core.hello(playerId, name, { x: n.x + 1, y: 0, z: n.z, rotY: 0 }, 0, true);
+    core.restore(playerId, name, { x: n.x + 1, y: 0, z: n.z, rotY: 0 });
+    return playerId;
+  };
+  const talk = (playerId: string, text: string, msgId = `m-${Math.random().toString(36).slice(2, 12)}`) =>
+    core
+      .talk(playerId, { type: 'talk', v: 1, msgId, seqAck: 0, npcId: 'lamplighter', text })
+      .then(() => msgId);
+  const said = (msgId: string) =>
+    sent
+      .map((s) => s.m)
+      .filter(
+        (m): m is Extract<ServerMessage, { type: 'npcSay' }> => m.type === 'npcSay' && m.replyTo === msgId,
+      );
+  return { sql, clock, core, llm, sent, online, calls, join, talk, said };
+}
+
+export function memoryFixtures() {
+  const m = new Map<string, Completion>();
+  return {
+    get: async (k: string) => m.get(k),
+    put: async (k: string, v: Completion) => void m.set(k, v),
+    map: m,
+  };
+}

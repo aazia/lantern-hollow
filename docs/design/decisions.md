@@ -12,6 +12,18 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   the NPCs ask the players for something?).
 
 ## Decisions log
+- 2026-12-15: P3 (server skeleton) built before P2 (restructure), in a worktree, so it
+  could run alongside the P1 art pass: TypeScript/zod/vitest/ESLint/Prettier set up for
+  `server/`, `shared/`, `src/sim/`, `src/net/` only (P2 extends them to the client). The
+  3D client isn't connected yet; a standalone `dev/net.html` test page proves sync and
+  dialogue. Phase 0's test NPC is a placeholder, "the Lamplighter", not a cast NPC.
+- 2026-12-15: daily AI budget carry-forward is capped at 3 days ($12) so one evening can't
+  spend a fortnight's savings [DEFAULT, Azia to confirm] (§13.4, `SIM_CONFIG.budget`).
+- 2026-12-15: every AI job defaults to `claude-haiku-5-5` (thinking effort low; medium for
+  the Chronicle) until calibration tests say otherwise (§13.4 "cheapest model that passes").
+- 2026-12-15: player positions are not written to storage on every move (Workers Free
+  allows 100k SQLite row writes a day); they live with the socket and are saved on leave
+  and every 60 s (§20.2: storage stays the source of truth for everything else).
 - 2026-12-15: river dolphins and the reef's Earth fish (clownfish, tangs, mantas) are to be
   redesigned as original alien creatures, with a contact sheet first (§18); until then
   they stay as they are.

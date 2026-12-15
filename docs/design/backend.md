@@ -6,6 +6,23 @@ and engineering.md §19; where they differ, this file wins. **Claude Code: verif
 Cloudflare feature named here against the current Cloudflare docs before relying on it,
 and note any difference in this file.**
 
+**Checked against the Cloudflare docs on 2026-12-15 (P3):**
+- SQLite-backed Durable Objects work on Workers Free (it's the only kind there). We
+  declare them with a `[[migrations]] new_sqlite_classes` entry; Cloudflare now also
+  offers a declarative `exports` map, but switching to it is one-way, so we stay on
+  migrations for now.
+- `ctx.storage.transactionSync(fn)` is the transaction primitive (`sql.exec` can't run
+  `BEGIN`). Cursors must be consumed before any `await`.
+- Hibernation: attachments are limited to 16 KB; heartbeats use
+  `setWebSocketAutoResponse` (answered without waking the object).
+- Alarms retry a thrown handler only 6 times, then stop, so the Town always reschedules
+  its own next alarm in a `finally`.
+- Point-in-time recovery exists for SQLite DOs (30 days, via bookmarks), but not in local
+  dev. §20.9's second layer is real.
+- Free plan daily limits that shape the design: 100k requests, 100k SQLite rows written,
+  5M rows read, 13,000 GB-s. Hence movement isn't persisted per message.
+- Testing uses `@cloudflare/vitest-plugin` (it replaced `@cloudflare/vitest-pool-workers`).
+
 ## 20.1 Components
 ```
 Browser ──HTTPS──▶ Worker (edge router)

@@ -56,7 +56,7 @@ downloads left on the Mac when a task is done.
 | `wrangler` | Run the server locally, deploy to Cloudflare |
 | `@anthropic-ai/sdk` | AI calls from the server |
 | `zod` | Validating every message between client and server |
-| `vitest` + `@cloudflare/vitest-pool-workers` | Testing the server and the Durable Object |
+| `vitest` + `@cloudflare/vitest-plugin` | Testing the server and the Durable Object |
 | `@playwright/test` | Browser tests (controls, onboarding, multiplayer tabs) |
 | `tweakpane` (or `lil-gui`) | The tuning panel |
 | `seedrandom` | Seeded randomness for replayable simulations |

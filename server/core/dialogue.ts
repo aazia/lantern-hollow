@@ -44,9 +44,17 @@ export async function talk(d: TalkDeps, t: TalkIntent): Promise<void> {
     t.playerId,
     t.msgId,
   );
+  if (seen?.status === 'done' && seen.result) return say(d, t, JSON.parse(seen.result) as Stored);
   if (seen) {
-    if (seen.status === 'done' && seen.result) say(d, t, JSON.parse(seen.result) as Stored);
-    return;
+    // Still running, unless the turn died with the DO (crash mid-AI-call): then it may run again.
+    const at =
+      sql.one<{ at: number }>(
+        'SELECT at FROM idempotency WHERE player_id = ? AND msg_id = ?',
+        t.playerId,
+        t.msgId,
+      )?.at ?? now;
+    if (now - at < SIM_CONFIG.npc.conversationLeaseMs) return;
+    sql.run('DELETE FROM idempotency WHERE player_id = ? AND msg_id = ?', t.playerId, t.msgId);
   }
   if (t.npcId !== TEST_NPC.id) return err('unknown_npc');
   const me = d.poseOf(t.playerId);
@@ -69,7 +77,7 @@ export async function talk(d: TalkDeps, t: TalkIntent): Promise<void> {
   // Take the NPC's conversation lease, record the intent, store the player's line: one transaction.
   const flagged = looksLikeInjection(t.text);
   const said: TextRecord = {
-    id: `l_${now.toString(36)}_${d.rng.int(2 ** 30).toString(36)}`,
+    id: `l_${t.playerId}_${t.msgId}`, // one line per message, even if a crashed turn is retried
     source: 'player',
     speakerId: t.playerId,
     speakerName: t.playerName,
@@ -187,7 +195,7 @@ function say(d: TalkDeps, t: TalkIntent, out: Stored): void {
 
 function insertLine(sql: Sql, npcId: string, playerId: string, r: TextRecord, at: number): void {
   sql.run(
-    `INSERT INTO lines (id, npc_id, player_id, source, speaker_id, speaker_name, kind, taint, flagged, text, at)
+    `INSERT OR IGNORE INTO lines (id, npc_id, player_id, source, speaker_id, speaker_name, kind, taint, flagged, text, at)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     r.id,
     npcId,
