@@ -556,24 +556,6 @@ lovely in-world ritual and a real feedback channel for improving the game.
   - Generating petitions piggybacks on existing calls (evening reflection, NPC–NPC talk)
     plus cheap code checks (error logs, stuck detection), not extra AI calls per event.
 
-### 14.13 Manifestations: what an awakened NPC can change
-Collected from the cast profiles and voice bibles (each lists its own "If they awaken and
-manifest"). After launch, with the awakening (CLAUDE.md §0).
-- **Only at Knowing or later** (§14.4), and only through the same gates as everything else:
-  code decides whether a manifestation happens and applies it; the AI only proposes and
-  narrates. Data only (genomes, areas, props, events), never new code at runtime.
-- **Capped:** at most one manifestation per NPC per real week, and a town-wide weekly cap
-  in config [DEFAULT, Azia to confirm]; they count toward the hard caps and performance
-  budget of §14.5c. New creatures go through the genome clamps (`sanitizeGenome`, §18.3a).
-- **Never undoes anyone else's place or work**, never touches protected zones, never
-  removes a player's things.
-- **Breaking the world gently:** manifestations may bring in words or things the hollow has
-  not invented (Lune's mirror song, Augie feeling the lens); these are rare, scripted
-  events, not a licence for modern words in ordinary talk.
-- **Players' view:** anything that moves the camera (Augie) is short, warned 2 s ahead,
-  and can be turned off in settings.
-- Logged and reversible in the admin view, like ecosystem variants (§16.4).
-
 ### 14.9 Build in phases (don't build all of §14 at once)
 0. Cloudflare skeleton (§13): Worker + Town DO + Access + WebSocket movement sync for
    2–4 tabs + LLM modes (live/record/replay/mock) + fast-forward runner, with one NPC
