@@ -4,6 +4,7 @@ import tseslint from 'typescript-eslint';
 export default tseslint.config(
   { ignores: ['**/*.js', '**/*.mjs', 'node_modules/**', '.wrangler/**', 'tests/e2e/**', 'tools/*.mjs'] },
   ...tseslint.configs.strict,
+  { files: ['tests/**/*.ts'], rules: { '@typescript-eslint/no-non-null-assertion': 'off' } },
   {
     files: ['src/sim/**/*.ts'],
     rules: {

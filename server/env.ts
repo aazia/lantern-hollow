@@ -1,0 +1,25 @@
+import type { Town } from './town.ts';
+import type { Library } from './library.ts';
+
+import type { LlmMode } from './llm/types.ts';
+export type { LlmMode };
+
+/** Bindings and vars from wrangler.toml, plus secrets set with `wrangler secret put`. */
+export interface Env {
+  TOWN: DurableObjectNamespace<Town>;
+  LIBRARY: DurableObjectNamespace<Library>;
+  ASSETS: Fetcher;
+  /** Which world this deployment serves; one Town DO per world (§13.1). */
+  WORLD_NAME: string;
+  LLM_MODE: LlmMode;
+  ADMIN_EMAIL: string;
+  /** "true" only in local dev: the dev identity picker replaces Cloudflare Access (§13.6). */
+  DEV_IDENTITY?: string;
+  /** Cloudflare Access team domain (e.g. "lanternhollow.cloudflareaccess.com") and application AUD tag. */
+  ACCESS_TEAM_DOMAIN?: string;
+  ACCESS_AUD?: string;
+  /** Secret: signs the identity the Worker hands to the DO (§20.1). */
+  INTERNAL_SECRET: string;
+  /** Secret: only needed for LLM_MODE live or record. */
+  ANTHROPIC_API_KEY?: string;
+}

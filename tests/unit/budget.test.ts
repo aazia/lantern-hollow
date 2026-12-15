@@ -11,6 +11,9 @@ describe('budget', () => {
     // Day 3, $5 spent on earlier days, $1 today: 12 - 5 - 1.
     expect(townAllowanceLeft({ month: 6, today: 1, dayOfMonth: 3 })).toBe(6);
   });
+  it('carry-forward is capped at a few days', () => {
+    expect(townAllowanceLeft({ ...base, dayOfMonth: 15 })).toBe(12);
+  });
   it('never exceeds the monthly budget', () => {
     expect(checkBudget({ month: 99.99, today: 0, dayOfMonth: 31 }, 0.05, PRIORITY.live)).toEqual({
       ok: false,

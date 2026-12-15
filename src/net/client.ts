@@ -1,0 +1,101 @@
+// The browser's one way to the server (§19.2 rule 5, §20.4): reconnect with backoff and jitter, resume from
+// the last seq seen, retry unanswered talk messages with the same msgId (the server answers each msgId once).
+import { ServerMessage, type ClientMessage } from '../../shared/messages.ts';
+import { MOVE_SEND_HZ, PROTOCOL_VERSION } from '../../shared/protocol.ts';
+
+type Status = 'connecting' | 'online' | 'reconnecting' | 'refresh';
+type Outgoing = ClientMessage extends infer M
+  ? M extends ClientMessage
+    ? Omit<M, 'v' | 'msgId' | 'seqAck'>
+    : never
+  : never;
+
+export interface NetHandlers {
+  message(m: ServerMessage): void;
+  status(s: Status): void;
+}
+
+const HEARTBEAT_MS = 20_000;
+
+export class NetClient {
+  private ws: WebSocket | undefined;
+  private seqAck = 0;
+  private attempt = 0;
+  private lastMoveAt = 0;
+  private pendingTalk = new Map<string, Outgoing & { type: 'talk' }>();
+  private heartbeat: ReturnType<typeof setInterval> | undefined;
+  private stopped = false;
+
+  constructor(
+    private readonly url: string,
+    private readonly name: string,
+    private readonly h: NetHandlers,
+  ) {}
+
+  connect(): void {
+    this.h.status(this.attempt === 0 ? 'connecting' : 'reconnecting');
+    const ws = new WebSocket(this.url);
+    this.ws = ws;
+    ws.onopen = () => {
+      this.attempt = 0;
+      this.raw({ type: 'hello', name: this.name });
+      for (const [msgId, m] of this.pendingTalk) this.raw(m, msgId); // same msgId: applied once
+      this.heartbeat = setInterval(() => ws.readyState === WebSocket.OPEN && ws.send('ping'), HEARTBEAT_MS);
+    };
+    ws.onmessage = (e) => {
+      if (e.data === 'pong') return;
+      let parsed;
+      try {
+        parsed = ServerMessage.safeParse(JSON.parse(String(e.data)));
+      } catch {
+        return;
+      }
+      if (!parsed.success) return;
+      const m = parsed.data;
+      if (m.seq > 0) {
+        if (m.seq <= this.seqAck) return; // duplicate after resume
+        this.seqAck = m.seq;
+      }
+      if (m.type === 'welcome') this.h.status('online');
+      if (m.type === 'npcSay' || (m.type === 'error' && m.replyTo)) this.pendingTalk.delete(m.replyTo ?? '');
+      if (m.type === 'refresh') {
+        this.stopped = true;
+        this.h.status('refresh');
+      }
+      this.h.message(m);
+    };
+    ws.onclose = () => {
+      clearInterval(this.heartbeat);
+      if (this.stopped) return;
+      // Exponential backoff with full jitter, capped at 15 s.
+      const delay = Math.random() * Math.min(15_000, 500 * 2 ** this.attempt++);
+      this.h.status('reconnecting');
+      setTimeout(() => this.connect(), delay);
+    };
+  }
+
+  /** Throttled to MOVE_SEND_HZ; extra calls in between are dropped (the next one carries the latest pose). */
+  move(x: number, y: number, z: number, rotY: number, nowMs: number): void {
+    if (nowMs - this.lastMoveAt < 1000 / MOVE_SEND_HZ) return;
+    this.lastMoveAt = nowMs;
+    this.raw({ type: 'move', x, y, z, rotY });
+  }
+
+  talk(npcId: string, text: string): string {
+    const msgId = crypto.randomUUID();
+    const m = { type: 'talk' as const, npcId, text };
+    this.pendingTalk.set(msgId, m);
+    this.raw(m, msgId);
+    return msgId;
+  }
+
+  close(): void {
+    this.stopped = true;
+    this.ws?.close();
+  }
+
+  private raw(m: Outgoing, msgId: string = crypto.randomUUID()): void {
+    if (this.ws?.readyState !== WebSocket.OPEN) return;
+    this.ws.send(JSON.stringify({ ...m, v: PROTOCOL_VERSION, msgId, seqAck: this.seqAck }));
+  }
+}

@@ -24,7 +24,8 @@ type Budget = typeof SIM_CONFIG.budget;
 export function townAllowanceLeft(s: Spend, b: Budget = SIM_CONFIG.budget): number {
   const spentBeforeToday = s.month - s.today;
   const earned = b.townDailyUsd * s.dayOfMonth;
-  return Math.min(earned - spentBeforeToday, b.monthUsd - spentBeforeToday) - s.today;
+  const carried = Math.min(earned - spentBeforeToday, b.townDailyUsd * b.carryForwardMaxDays);
+  return Math.min(carried, b.monthUsd - spentBeforeToday) - s.today;
 }
 
 export function checkBudget(

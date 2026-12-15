@@ -1,0 +1,79 @@
+// A headless player speaking the real protocol over a WebSocket, for server tests.
+import { routinePose } from '../../src/sim/testNpc.ts';
+import { PROTOCOL_VERSION } from '../../shared/protocol.ts';
+
+export type Msg = Record<string, unknown> & { type: string; seq: number };
+
+export class Bot {
+  ws!: WebSocket;
+  msgs: Msg[] = [];
+  seqAck = 0;
+  pose = { x: 0, y: 0, z: 0, rotY: 0 };
+  id = '';
+
+  constructor(
+    readonly base: string,
+    readonly name: string,
+  ) {}
+
+  async join(seqAck = this.seqAck): Promise<Msg> {
+    this.ws = new WebSocket(`${this.base.replace(/^http/, 'ws')}/ws?as=${encodeURIComponent(this.name)}`);
+    this.ws.onmessage = (e) => {
+      if (e.data === 'pong') return;
+      const m = JSON.parse(String(e.data)) as Msg;
+      if (m.seq > this.seqAck) this.seqAck = m.seq;
+      this.msgs.push(m);
+    };
+    await new Promise((r, j) => ((this.ws.onopen = r), (this.ws.onerror = j)));
+    this.send({ type: 'hello', name: this.name }, undefined, seqAck);
+    const w = await this.wait((m) => m.type === 'welcome');
+    this.id = String(w.playerId);
+    const me = (w.players as { id: string; x: number; z: number }[]).find((p) => p.id === this.id);
+    if (me) this.pose = { ...this.pose, x: me.x, z: me.z };
+    return w;
+  }
+
+  send(m: Record<string, unknown>, msgId = crypto.randomUUID(), seqAck = this.seqAck): string {
+    this.ws.send(JSON.stringify({ v: PROTOCOL_VERSION, msgId, seqAck, ...m }));
+    return msgId;
+  }
+
+  async wait(pred: (m: Msg) => boolean, ms = 10_000, from = 0): Promise<Msg> {
+    const end = Date.now() + ms;
+    while (Date.now() < end) {
+      const m = this.msgs.slice(from).find(pred);
+      if (m) return m;
+      await new Promise((r) => setTimeout(r, 25));
+    }
+    throw new Error(`timed out waiting (${this.name}); got ${this.msgs.map((m) => m.type).join(',')}`);
+  }
+
+  /** Walk toward the Lamplighter at a legal speed until within reach. */
+  async walkToNpc(): Promise<void> {
+    for (let i = 0; i < 400; i++) {
+      const n = routinePose(Date.now());
+      const dx = n.x - this.pose.x, dz = n.z - this.pose.z, d = Math.hypot(dx, dz);
+      if (d < 1.5) return;
+      const step = Math.min(d - 1, 0.8); // 0.8 m per 100 ms = 8 m/s
+      this.pose = { ...this.pose, x: this.pose.x + (dx / d) * step, z: this.pose.z + (dz / d) * step };
+      this.send({ type: 'move', ...this.pose });
+      await new Promise((r) => setTimeout(r, 100));
+    }
+    throw new Error('never reached the NPC');
+  }
+
+  async walkAwayFromNpc(metres: number): Promise<void> {
+    for (let i = 0; i < 200; i++) {
+      const n = routinePose(Date.now());
+      const dx = this.pose.x - n.x, dz = this.pose.z - n.z, d = Math.hypot(dx, dz) || 1;
+      if (d >= metres) return;
+      this.pose = { ...this.pose, x: this.pose.x + (dx / d) * 0.8, z: this.pose.z + (dz / d) * 0.8 };
+      this.send({ type: 'move', ...this.pose });
+      await new Promise((r) => setTimeout(r, 100));
+    }
+  }
+
+  close(): void {
+    this.ws.close();
+  }
+}

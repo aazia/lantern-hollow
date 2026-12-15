@@ -12,6 +12,8 @@ export const SIM_CONFIG = {
     monthUsd: 100,
     /** Daily town allowance; unused budget carries forward within the month (§13.4). */
     townDailyUsd: 4,
+    /** Carry-forward is capped so one evening can't spend a fortnight's savings. [DEFAULT, Azia to confirm] */
+    carryForwardMaxDays: 3,
     playerHourlyUsd: 0.5,
     npcDailyUsd: 1.5,
     alertFractions: [0.5, 0.8],
@@ -45,17 +47,26 @@ export const SIM_CONFIG = {
       background: 60_000,
     } satisfies Record<JobKind, number>,
     maxRetries: 2,
+    /** Includes thinking tokens (Haiku 5.5 thinks adaptively), so leave room above the visible reply. */
     maxOutputTokens: {
-      dialogue: 400,
-      npcTalk: 800,
-      chronicle: 1500,
-      reflection: 800,
-      background: 800,
+      dialogue: 1500,
+      npcTalk: 3000,
+      chronicle: 4000,
+      reflection: 3000,
+      background: 3000,
     } satisfies Record<JobKind, number>,
     /** Circuit breaker: this many failures inside the window opens it for coolDownMs. */
     breaker: { failures: 5, windowMs: 60_000, coolDownMs: 120_000 },
     /** Max AI calls running at once from the job queue (§20.6). Live dialogue has its own lane. */
     concurrency: 3,
+    /** Thinking effort per job; low keeps live replies quick. */
+    effort: {
+      dialogue: 'low',
+      npcTalk: 'low',
+      chronicle: 'medium',
+      reflection: 'low',
+      background: 'low',
+    } satisfies Record<JobKind, 'low' | 'medium' | 'high'>,
   },
 
   jobs: { leaseMs: 90_000, maxAttempts: 4, backoffBaseMs: 5_000 },

@@ -2,8 +2,27 @@
   "//": "Client, shared, pure sim, Node tools and unit tests. The Worker has its own: server/tsconfig.json.",
   "extends": "./tsconfig.base.json",
   "compilerOptions": {
-    "lib": ["ES2023", "DOM", "DOM.Iterable"],
-    "types": ["node"]
+    "lib": [
+      "ES2023",
+      "DOM",
+      "DOM.Iterable"
+    ],
+    "types": [
+      "node"
+    ]
   },
-  "include": ["shared", "src/sim", "src/net", "dev", "tools/sim", "tests/unit", "vitest.config.ts", "eslint.config.js"]
+  "include": [
+    "shared",
+    "src/sim",
+    "src/net",
+    "dev",
+    "tools/sim",
+    "tests/unit",
+    "vitest.config.ts",
+    "server/core",
+    "server/llm",
+    "server/migrations",
+    "server/sql.ts",
+    "server/ratelimit.ts"
+  ]
 }
