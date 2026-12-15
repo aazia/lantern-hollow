@@ -46,7 +46,10 @@ export class Bot {
       if (m) return m;
       await new Promise((r) => setTimeout(r, 25));
     }
-    throw new Error(`timed out waiting (${this.name}); got ${this.msgs.map((m) => m.type).join(',')}`);
+    const errors = this.msgs.filter((m) => m.type === 'error').map((m) => JSON.stringify(m));
+    throw new Error(
+      `timed out waiting (${this.name}); got ${this.msgs.map((m) => m.type).join(',')}; errors: ${errors.join(' ')}`,
+    );
   }
 
   /** Where the NPC is, from the latest snapshot's route clock (it stops while talking). */

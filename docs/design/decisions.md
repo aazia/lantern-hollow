@@ -364,3 +364,4 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
 - 2026-12-15 [characters]: the tent frog's scripted content lives in content/cast/frog/
   (help.json, personality.json, awakening.json); each help answer names the feature it
   describes, so it's changed in the same commit as that feature (CLAUDE.md §10).
+- 2026-12-15 [backend]: docs/design/settler-creation.md and library.md are kept out of the Well-keeper's docs bundle, like cast-profiles.md (character and personal material; PM + Azia); keeps the bundle under the ~80k cap until section retrieval is planned.
