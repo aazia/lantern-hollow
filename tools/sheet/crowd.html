@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Crowd cost: people on screen</title><link rel="icon" href="data:,">
+<style>html,body{margin:0;background:#06101a;overflow:hidden}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
+</head><body>
+<script type="module">
+// The busiest likely scene, timed: ?npcs=6&players=12&goblins=6&wardens=4&quality=high|low&frames=240
+// Everyone animated, the game's post (bloom on High). Each frame is synced to the GPU (1-pixel
+// readback), so the times are real frame costs, not vsync. Result in window.__result.
+// &anim=0 freezes the clips (separates animation cost from drawing).
+// Characters only: the world (mushrooms, river, grass) is not in the scene.
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { buildCreature } from '../../src/creatures/assemble.js';
+const q = new URLSearchParams(location.search), HIGH = (q.get('quality') || 'high') === 'high';
+const n = (k, d) => +(q.get(k) ?? d);
+const W = innerWidth, H = innerHeight;
+const renderer = new THREE.WebGLRenderer({ antialias: HIGH, preserveDrawingBuffer: true });
+renderer.setSize(W, H); renderer.setPixelRatio(HIGH ? 2 : 1); renderer.toneMapping = THREE.ACESFilmicToneMapping;
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color('#0b1c26'); scene.fog = new THREE.Fog('#0b1c26', 8, 30);
+scene.add(new THREE.HemisphereLight('#a9b8f0', '#1a1430', 1.4));
+const key = new THREE.DirectionalLight('#c8dcff', 1.5); key.position.set(-3, 6, 4); scene.add(key);
+scene.add(new THREE.Mesh(new THREE.PlaneGeometry(60, 60).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: '#1c3a30' })));
+const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+const get = async (id) => (await fetch(`../../content/creatures/${id}.json`)).json();
+const rng = (() => { let s = 7; return () => ((s = (s * 16807) % 2147483647) / 2147483647); })();
+const cast = [];
+const NPC = ['goblin-c', 'warden-b', 'settler', 'goblin-a', 'warden-c', 'settler'];  // stand-ins for the 6 cast NPCs until their presets exist
+for (let i = 0; i < n('npcs', 6); i++) cast.push(NPC[i % NPC.length]);
+for (let i = 0; i < n('players', 12); i++) cast.push('settler');
+for (let i = 0; i < n('goblins', 6); i++) cast.push(['goblin-a', 'goblin-b', 'goblin-c'][i % 3]);
+for (let i = 0; i < n('wardens', 4); i++) cast.push(['warden-a', 'warden-b', 'warden-c'][i % 3]);
+const people = [];
+let calls0 = 0;
+for (const [i, id] of cast.entries()) {
+  const g = await get(id);
+  if (id === 'settler') g.palette.back = new THREE.Color().setHSL(.05 + rng() * .06, .45, .45 + rng() * .3).getHexString().replace(/^/, '#');
+  const c = await buildCreature(g, loader, { base: '../../assets/src/models/creatures/' });
+  const a = i / cast.length * Math.PI * 2, r = 2 + rng() * 7;
+  c.object.position.set(Math.cos(a) * r, 0, -4 - Math.sin(a) * r * .8 - r * .3);
+  c.object.rotation.y = rng() * Math.PI * 2;
+  c.play(['idle', 'walk', 'talk', 'idle', 'dance'][i % 5]);
+  scene.add(c.object); people.push(c);
+}
+const camera = new THREE.PerspectiveCamera(50, W / H, .05, 80); camera.position.set(0, 1.2, 4); camera.lookAt(0, .6, -6);
+// &lod=<metres>: a stand-in for LOD1, people further than this keep body, clothes and glow only
+const LOD = +(q.get('lod') || 0);
+if (LOD) for (const c of people) if (c.object.position.distanceTo(camera.position) > LOD)
+  c.object.traverse((o) => { if (o.isMesh && o.name === 'parts' && !o.material.isMeshBasicMaterial) o.visible = false; });
+const composer = new EffectComposer(renderer); composer.addPass(new RenderPass(scene, camera));
+if (HIGH) composer.addPass(new UnrealBloomPass(new THREE.Vector2(W, H), .5, .4, .85));
+composer.addPass(new OutputPass());
+const gl = renderer.getContext(), px = new Uint8Array(4), clock = new THREE.Clock();
+const ANIM = q.get('anim') !== '0';
+const frame = () => { const dt = 1 / 60; if (ANIM) for (const c of people) c.mixer.update(dt); renderer.info.reset(); composer.render(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); };
+renderer.info.autoReset = false;
+for (let i = 0; i < 30; i++) frame();  // warm up: shader compiles
+const times = [];
+for (let i = 0; i < n('frames', 240); i++) { const t0 = performance.now(); frame(); times.push(performance.now() - t0); }
+times.sort((x, y) => x - y);
+let tris = 0, meshes = 0; for (const c of people) c.object.traverse((o) => { if (o.isMesh && o.visible) { meshes++; tris += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; } });
+window.__result = { quality: HIGH ? 'high' : 'low', people: people.length, size: [W, H], characterMeshes: meshes, characterTris: Math.round(tris),
+  drawCallsLastFrame: renderer.info.render.calls, medianMs: +times[times.length >> 1].toFixed(2), p95Ms: +times[Math.floor(times.length * .95)].toFixed(2) };
+window.__ready = 1;
+</script></body></html>
