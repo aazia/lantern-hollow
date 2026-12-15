@@ -21,7 +21,27 @@ CAPS = {
                      blot='#c4e8ff', edge='#2c3f86', tint='#a6f0e0'),
     'rose':     dict(top='#f0cfe6', hi='#ffe8f6', mid='#c79ad6', low='#8a5ca6', under='#3a2252',
                      blot='#f6d4ee', edge='#5e3478', tint='#ffc8b0'),
+    'peach':    dict(top='#f4dccb', hi='#fff1e6', mid='#d9a990', low='#a8708a', under='#4a2a48',
+                     blot='#fff0e2', edge='#8a5a78', tint='#ffd0c0'),
+    'coral':    dict(top='#ff8c8a', hi='#ffb8b0', mid='#e2546a', low='#a8305a', under='#4a1430',
+                     blot='#ff9c98', edge='#8a2448', tint='#ff7a9a'),
 }
+
+
+def glowcap(name, stops, line, seed, ridges=48):
+    """Caps that glow (bells, funnels): soft gradient, painted ridges, brighter edge."""
+    W, H = 512, 512
+    rng = np.random.default_rng(seed)
+    img = canvas(W, H)
+    vgradient(img, stops)
+    rid = np.zeros((H, W), np.float32)
+    for i in range(ridges):
+        x = (i + rng.uniform(-.3, .3)) * W / ridges
+        cv2.line(rid, (int(x), 0), (int(x + rng.normal(0, 4)), H), 1.0, 2, cv2.LINE_AA)
+    blend(img, soft(rid, 1.5), line, .35)
+    blend(img, noise(W, H, 6, seed) * .6, '#ffffff', .15)
+    strokes(img, 300, rng, '#ffffff', 30, 2, .15, angle=90, jitter=10)
+    save(img, os.path.join(OUT, f'cap-{name}.png'))
 
 
 def cap(name, p, seed):
@@ -141,4 +161,6 @@ for i, (k, p) in enumerate(CAPS.items()):
     cap(k, p, 100 + i)
 gills()
 stem()
+glowcap('bell', [(0, '#0a3a48'), (.3, '#1a8a90'), (.7, '#5fe0d8'), (1, '#c8fff6')], '#0e5a66', 301)
+glowcap('funnel', [(0, '#5a2a10'), (.35, '#c06a20'), (.75, '#ffb850'), (1, '#fff0b8')], '#8a4410', 302, ridges=36)
 print('painted', sorted(os.listdir(OUT)))

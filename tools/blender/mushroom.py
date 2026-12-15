@@ -125,13 +125,20 @@ def mushroom(cfg, seed):
     R0, Hc = cfg['cap_r'], cfg['cap_r'] * cfg['cap_h']
     top = axis(1.0)
     tilt = Matrix.Rotation(cfg['tilt'], 4, 'Y') @ Matrix.Rotation(rnd.uniform(-.08, .08), 4, 'X')
+    kind = cfg.get('kind', 'dome')
     cprof = []
     ND = 22
     for i in range(ND + 1):
-        a = i / ND * math.pi / 2 * .94
-        cprof.append((math.sin(a) * R0, Hc * math.cos(a) ** .55, 1 - .82 * i / ND))
+        f = i / ND
+        if kind == 'parasol':   # flat and wide with a little knob in the middle
+            z = .1 * math.exp(-(f / .22) ** 2) + .34 * (1 - f) ** 1.25 - .03 * f ** 3
+            cprof.append((f * R0, z * R0, 1 - .82 * f))
+        else:
+            a = f * math.pi / 2 * .94
+            cprof.append((math.sin(a) * R0, Hc * math.cos(a) ** .55, 1 - .82 * f))
     lip = [(1.03, .1, .16), (1.085, .02, .12), (1.08, -.07, .07), (1.0, -.13, .03), (.92, -.12, 0.0)]
-    cprof += [(R0 * r, R0 * .55 * z, v) for r, z, v in lip]
+    thick = .42 if kind == 'parasol' else .55
+    cprof += [(R0 * r, R0 * thick * z, v) for r, z, v in lip]
 
     def cx(th, r, z, i):
         k = 1 + .07 * noise.noise(Vector((math.cos(th) * 1.6, math.sin(th) * 1.6, ph))) + .035 * math.sin(3 * th + ph)
@@ -143,6 +150,28 @@ def mushroom(cfg, seed):
     # gills: a shallow cone tucked under the rim
     gprof = [(R0 * .95, -R0 * .06, 1.0)] + [(R0 * (.95 - .8 * (i / 8)), -R0 * .06 - Hc * .3 * (i / 8) ** 1.4, 1 - i / 8) for i in range(1, 9)]
     gill = lathe('gills', gprof, 64, lambda th, r, z, i: cx(th, r, z + Hc * 0.0, i), mats['gill'], 'down', 1)
+
+    extras = []
+    if kind == 'spotted':
+        mats['spots'] = material('spots', emit=(1.0, 0.86, 0.7), strength=1.5)
+        for k in range(cfg.get('warts', 40)):
+            f = rnd.uniform(.08, .8)
+            a = f * math.pi / 2 * .94
+            th = rnd.uniform(0, 2 * math.pi)
+            r = math.sin(a) * R0
+            z = Hc * math.cos(a) ** .55
+            ws = R0 * rnd.uniform(.035, .075)
+            centre = cx(th, r, z, 0)
+            nrm = (tilt.to_3x3() @ Vector((math.cos(th) * math.sin(a), math.sin(th) * math.sin(a), math.cos(a)))).normalized()
+            rot = nrm.to_track_quat('Z', 'Y').to_matrix().to_4x4()
+            extras.append(lathe('wart', [(math.sin(i / 5 * math.pi / 2) * ws, ws * .45 * math.cos(i / 5 * math.pi / 2), 1 - i / 5) for i in range(6)], 10,
+                                lambda th2, rr, zz, i, c=centre, R=rot: c + R @ Vector((math.cos(th2) * rr, math.sin(th2) * rr, zz)), mats['spots'], 'up', 1))
+    if kind == 'parasol':
+        t = .72
+        a = axis(t)
+        ringr = sr * 1.25
+        extras.append(lathe('ring', [(ringr * .9, .01, 1), (ringr * 1.5, -.004, .75), (ringr * 1.9, -.03, .5), (ringr * 1.85, -.045, .25), (ringr * .9, -.03, 0)], 32,
+                            lambda th, r, z, i: Vector((a.x + math.cos(th) * r, a.y + math.sin(th) * r, a.z + z)), mats['stem'], 'up', 1))
 
     # --- babies: small glowing mushrooms around the base
     babies = []
@@ -167,7 +196,47 @@ def mushroom(cfg, seed):
     bpy.context.view_layer.objects.active = babies[0]
     bpy.ops.object.join()
     babies[0].name = 'babies'
-    return [stem, cap, gill, babies[0]]
+    return [stem, cap, gill, babies[0]] + extras
+
+
+def bells(cfg, seed):
+    """A cluster of slender glowing bells on thin stems."""
+    rnd = random.Random(seed)
+    stem_m, bell_m = material('stem', 'stem.png'), material('bell', 'cap-bell.png', emit=True, strength=2)
+    objs = []
+    for k in range(cfg['count']):
+        a = rnd.uniform(0, 2 * math.pi)
+        d = rnd.uniform(0, .09) if k else 0
+        h = rnd.uniform(.55, 1.0)
+        lean = rnd.uniform(-.25, .25)
+        base = Vector((math.cos(a) * d, math.sin(a) * d, 0))
+        sr = .022 * rnd.uniform(.8, 1.2)
+        ax = lambda t, b=base, h=h, l=lean, a=a: b + Vector((math.cos(a) * l * t * t * h, math.sin(a) * l * t * t * h, h * t))
+        objs.append(lathe('stem', [(1, i / 14, i / 14) for i in range(15)], 16,
+                          lambda th, r, t, i, ax=ax, sr=sr: ax(t) + Vector((math.cos(th) * sr * (1 + 1.6 * math.exp(-t * 8)), math.sin(th) * sr * (1 + 1.6 * math.exp(-t * 8)), 0)),
+                          stem_m, 'radial', 1))
+        R0 = rnd.uniform(.12, .18)
+        tip = ax(1.0)
+        prof = [(0, R0 * 1.7, 1)] + [(R0 * (.55 * math.sin(f * math.pi / 2) + .45 * f), R0 * 1.7 * (1 - f ** 1.6), 1 - f) for f in [i / 12 for i in range(1, 13)]] + [(R0 * 1.14, -R0 * .18, .02), (R0 * 1.08, -R0 * .26, 0)]
+        objs.append(lathe('bell', prof, 24, lambda th, r, z, i, t=tip: t + Vector((math.cos(th) * r, math.sin(th) * r, z - R0 * .4)), bell_m, 'up', 1))
+    return objs
+
+
+def funnel(cfg, seed):
+    """An upturned cup on a short stout stem, glowing amber inside."""
+    rnd = random.Random(seed)
+    stem_m, cup_m = material('stem', 'stem.png'), material('funnel', 'cap-funnel.png', emit=True, strength=1.5)
+    H, sr = cfg['height'], cfg['stem_r']
+    stem = lathe('stem', [(1, i / 16, i / 16) for i in range(17)], 28,
+                 lambda th, r, t, i: Vector((math.cos(th) * sr * (1 + 1.8 * math.exp(-t * 6) + .6 * t ** 4) * (1 + .3 * math.exp(-t * 10) * max(0, math.cos(4 * th)) ** 2),
+                                             math.sin(th) * sr * (1 + 1.8 * math.exp(-t * 6) + .6 * t ** 4) * (1 + .3 * math.exp(-t * 10) * max(0, math.cos(4 * th)) ** 2), H * t)),
+                 stem_m, 'radial', 1)
+    R0 = cfg['cap_r']
+    # inside surface, then over the rim and down the outside
+    prof = [(R0 * (.08 + .92 * f), H + R0 * .9 * f ** 1.7, f) for f in [i / 14 for i in range(15)]]
+    prof += [(R0 * 1.04, H + R0 * .9, 1.0), (R0 * 1.02, H + R0 * .8, .9), (R0 * .7, H + R0 * .32, .6), (sr * 1.6, H - R0 * .05, .3)]
+    cup = lathe('funnel', prof, 48, lambda th, r, z, i: Vector((math.cos(th) * r, math.sin(th) * r, z + (R0 * .1 * math.sin(7 * th) * (r / R0) ** 3 if i >= 10 else 0))), cup_m, 'up', 1)
+    return [stem, cup]
 
 
 def bake_ao(objs):
@@ -204,9 +273,16 @@ VARIANTS = {
     'b': dict(palette='blue', height=.78, stem_r=.08, bend=-.05, sway=-.04, cap_r=.52, cap_h=.62, tilt=.06, babies=5, teal=.3),
     'c': dict(palette='rose', height=1.1, stem_r=.058, bend=.18, sway=-.06, cap_r=.4, cap_h=.92, tilt=-.22, babies=6, teal=.8),
 }
+VARIANTS.update({
+    'parasol': dict(kind='parasol', palette='peach', height=1.15, stem_r=.04, bend=.06, sway=.03, cap_r=.56, cap_h=.22, tilt=-.06, babies=4, teal=.5),
+    'spotted': dict(kind='spotted', palette='coral', height=.85, stem_r=.075, bend=-.08, sway=.04, cap_r=.44, cap_h=.82, tilt=.1, babies=5, teal=.7, warts=46),
+    'bell': dict(builder='bells', count=5),
+    'funnel': dict(builder='funnel', height=.7, stem_r=.06, cap_r=.42),
+})
 for k, cfg in VARIANTS.items():
     clear()
-    objs = mushroom(cfg, seed=ord(k))
+    b = cfg.get('builder')
+    objs = bells(cfg, ord(k[0])) if b == 'bells' else funnel(cfg, ord(k[0])) if b == 'funnel' else mushroom(cfg, seed=ord(k[0]))
     bake_ao(objs)
     bpy.ops.object.select_all(action='DESELECT')
     for o in objs:
