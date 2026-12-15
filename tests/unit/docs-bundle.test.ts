@@ -1,6 +1,7 @@
 // The design docs bundled into the Worker for the Well-keeper (server/docs-bundle.ts, living-npcs.md §14.12a).
 // Azia's choice: keep sending all the docs, under an ~80k-token cap; when this fails, switch to sending only
-// relevant sections (plan that then). Private writing (voices, character sheets) never goes into a prompt.
+// relevant sections (plan that then). Private writing never goes into a prompt: voices/, character-sheets/ and
+// cast-profiles.md (character content and personal material; PM + Azia, 2026-12-15).
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { estimateTokens } from '../../src/sim/budget.ts';
@@ -15,13 +16,15 @@ describe('the design docs bundle', () => {
     expect(estimateTokens(chars)).toBeLessThan(80_000);
   });
 
-  it('holds every docs/design/*.md and nothing from voices/ or character-sheets/', () => {
+  it('holds every docs/design/*.md except cast-profiles.md, and nothing from voices/ or character-sheets/', () => {
     const design = readdirSync(new URL('docs/design/', root))
-      .filter((f) => f.endsWith('.md'))
+      .filter((f) => f.endsWith('.md') && f !== 'cast-profiles.md')
       .map((f) => `docs/design/${f}`)
       .sort();
     expect(bundled.filter((f) => f.startsWith('docs/design/')).sort()).toEqual(design);
-    expect(bundled.filter((f) => /docs\/design\/(voices|character-sheets)\//.test(f))).toEqual([]);
+    expect(
+      bundled.filter((f) => /docs\/design\/(voices\/|character-sheets\/|cast-profiles\.md)/.test(f)),
+    ).toEqual([]);
   });
 });
 

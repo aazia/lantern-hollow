@@ -1,18 +1,19 @@
 # Backend status (branch p3-server-skeleton, PR #1)
 
-**Done:** A1 build-run guard; A2 cost tracker; A3 estimate (below). B4 merged main (PR #3): main's text restored
-(dialogue/chat closing, underwater, NPC–NPC ~1/hour + 2–3 overnight in PROMPTS P10, scaling note, goblins in caves,
-dolphins, hosting R2); decisions.md is main's log unchanged + my entries appended with [backend]; my npcs.md manners
-sections renumbered §5.5f/§5.5g (main took b–e). B5 population.ts: no-op guards, same output; its tests pass.
-**Blocked: PR #1 is NOT green yet; needs Azia (three items):**
-1. Main's `tests/unit/population.test.ts` (15) and `creatures.test.ts` (5) fail the strict typecheck, and fail
-   prettier/eslint (one `any`). I can't fix them without editing the tests (PM: population.test unchanged), and
-   excluding them from tsc was refused as hiding errors. Options: allow me to add guards in those tests, or
-   creatures waits for P2 (it imports untyped src/creatures JS).
-2. Design docs bundle is ~90k tokens with cast-profiles.md (cap ~80k, test red). Azia's rule: switch to relevant
-   sections, planned first. Also matters for cost: over 100k input Haiku costs 5×.
-3. Then CI green → "PR #1 ready to merge".
-**Needs from Azia:** [Azia] the above; Well-keeper $15/mo; sociability 0.6; busy wrap-up 2 exchanges; petition caps.
+**PR #1 ready to merge** (once CI is green on the last push; Azia merges it).
+**Done:** A1 build-run guard; A2 cost tracker; A3 estimate (below). B4 merged main (PR #3), main's text restored,
+decisions.md = main's log + my [backend] entries appended; my npcs.md sections are §5.5f/§5.5g. B5 population.ts
+guards (same output). Main's two unit tests typed (types/format only). cast-profiles.md out of the docs bundle
+(now under the ~80k cap). All green: typecheck, lint, format, unit 124, server 8, sim 10/10.
+**Next (after the merge, plan mode each):** webhook trigger for builds within minutes; plan section retrieval for
+the docs bundle with Azia; P2 restructure; requests (visuals' scripts, population tiers, §16.11, judge fields); P5.
+**Blocked:** issue #2 builds once PR #1 is on main.
+**Needs from Azia:** [Azia] Well-keeper $15/mo; sociability 0.6; busy wrap-up after 2 exchanges; petition caps.
+
+## Requests to other areas
+- **visuals:** one-time exception (PM + Azia): I edited your `tests/unit/creatures.test.ts` for types and
+  formatting only (Prettier, `!` on two map lookups, `as any` → a typed cast), same assertions, all pass. Types for
+  `src/creatures/*.js` as the test uses them live in `tests/unit/creatures-js.d.ts`; drop it when P2 converts them.
 
 ## Six-NPC monthly AI estimate (against the $100 cap) — estimate only
 Prices: Haiku 5.5 $0.10/$0.50 per M in/out (×5 over 100k input), Opus 5.5 $4/$20, Sonnet 5.5 $2/$10. Measured today:
