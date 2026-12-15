@@ -7,9 +7,10 @@ Rules: npcs.md §5.2; sources and status: docs/design/library.md.
 - **Quotes** (`kind: "quote"`): copied **exactly** from the source text, with author, work,
   translator, year and a locator. Public-domain-in-the-US sources first (Project Gutenberg,
   with the ebook number; `"pd"` says why). **Short quotes from copyrighted works are allowed**
-  (Azia, 2026-12-15), within the limits in npcs.md §5.2: checked against Azia's own copy
-  (read-only), with edition and page, and marked `"rights": "copyrighted"` so config can turn
-  them off at once. Public-domain lines are marked `"rights": "public-domain"`.
+  (Azia, 2026-12-15; npcs.md §5.2): each under two sentences; verified word for word against
+  Azia's own copy (read-only); with author, work, year and a locator (edition and page); at
+  most 5 per copyrighted author (public-domain authors unlimited); marked
+  `"rights": "copyrighted"` so config can switch them off at once; on at launch. Public-domain lines are marked `"rights": "public-domain"`.
 - Every quote is checked by script as an exact match (whitespace collapsed) against the
   source text, on the date in `verified`. Never from memory: if it can't be checked, it's
   left out.

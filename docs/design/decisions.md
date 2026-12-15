@@ -356,3 +356,8 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
 - 2026-12-15 [characters]: Hank's rabbit answers each player once per real day; after that it
   won't reply that day. The limits for copyrighted quotes in npcs.md §5.2 are confirmed.
 - 2026-12-15 [backend]: the Well-keeper's docs bundle (server/docs-bundle.ts) is generated from the folders by tools/docs-bundle/gen.ts (gitignored, made before typecheck/lint/tests/dev/deploy), so new design docs are picked up with no code edit; same exclusions (voices/, character-sheets/, cast-profiles.md); the ~80k cap test stays; the generator is a protected path.
+- 2026-12-15 [characters]: Azia's limits for copyrighted quotes (npcs.md §5.2, replacing the
+  earlier draft limits): each under two sentences, verified word for word against her copy,
+  with author, work, year and locator; at most 5 per copyrighted author (public-domain
+  authors unlimited); marked "rights": "copyrighted" so config can switch them off; on at
+  launch. PROMPTS.md P9 and LAUNCH-PLAN.md §4 updated to match (Azia asked).
