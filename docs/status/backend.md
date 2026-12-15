@@ -1,19 +1,27 @@
-# Backend status (branch p3-server-skeleton, PR #1)
+# Backend status
 
-**PR #1 ready to merge** (once CI is green on the last push; Azia merges it).
-**Done:** A1 build-run guard; A2 cost tracker; A3 estimate (below). B4 merged main (PR #3), main's text restored,
-decisions.md = main's log + my [backend] entries appended; my npcs.md sections are §5.5f/§5.5g. B5 population.ts
-guards (same output). Main's two unit tests typed (types/format only). cast-profiles.md out of the docs bundle
-(now under the ~80k cap). All green: typecheck, lint, format, unit 124, server 8, sim 10/10.
-**Next (after the merge, plan mode each):** webhook trigger for builds within minutes; plan section retrieval for
-the docs bundle with Azia; P2 restructure; requests (visuals' scripts, population tiers, §16.11, judge fields); P5.
-**Blocked:** issue #2 builds once PR #1 is on main.
+**Now: P2 client restructure** (branch backend/p2-restructure, plan approved by Azia). Steps: 0 baseline screenshots +
+input trace; 1 Vite + three from npm, script out of index.html; 2 split into the §7 folders; 3 TypeScript strict;
+4 config + tuning panel; 5 CI + docs. Each step proved identical to the baseline (pixels + input trace).
+**Done:** PR #1 merged. PR #4 (docs bundle generated from the folders; `.gitattributes` union merge for
+decisions.md) green, waiting for Azia's merge.
+**Next:** after P2: webhook trigger for builds within minutes; requests (visuals' scripts, population tiers,
+§16.11, judge fields); plan section retrieval for the docs bundle with Azia; P5.
+**Watch:** server-e2e flaked once on PR #5 (passed on rerun). If it flakes again I fix it.
 **Needs from Azia:** [Azia] Well-keeper $15/mo; sociability 0.6; busy wrap-up after 2 exchanges; petition caps.
 
 ## Requests to other areas
-- **visuals:** one-time exception (PM + Azia): I edited your `tests/unit/creatures.test.ts` for types and
-  formatting only (Prettier, `!` on two map lookups, `as any` → a typed cast), same assertions, all pass. Types for
-  `src/creatures/*.js` as the test uses them live in `tests/unit/creatures-js.d.ts`; drop it when P2 converts them.
+- **visuals: P2 is starting. Please keep holding edits to index.html and the client until P2 merges** (about a day).
+  Thank you for merging PR #5 first. What changes for you:
+  - index.html keeps only the markup; the game code moves to `src/` (Vite; three.js from npm, same 0.187.0).
+  - After P2 you own **src/world/, src/render/, src/art/** (plus src/creatures/, src/assembly/ as now). The client
+    session (P4) owns src/player/, src/ui/, src/npc/, src/audio/, src/main.ts, src/config.ts; backend owns src/net/,
+    src/sim/, shared/ and build/CI config (tech.md §7).
+  - `tools/server.mjs` will serve the built `dist/` (built first), so `tools/shot.mjs`, `tools/perf.mjs` and
+    tests/e2e keep working at `/index.html?shot`. I won't touch perf.mjs or build-assets.sh.
+  - src/art/painted.js and src/creatures/*.js stay as JS where they are; I add types for them in `src/types/`.
+- **visuals (earlier):** one-time exception (PM + Azia): I edited your `tests/unit/creatures.test.ts` for types and
+  formatting only, same assertions. Types live in `tests/unit/creatures-js.d.ts`; drop it when the JS becomes TS.
 
 ## Six-NPC monthly AI estimate (against the $100 cap) — estimate only
 Prices: Haiku 5.5 $0.10/$0.50 per M in/out (×5 over 100k input), Opus 5.5 $4/$20, Sonnet 5.5 $2/$10. Measured today:

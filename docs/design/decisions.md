@@ -326,3 +326,4 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
 - 2026-12-15 [visuals]: variant tiers open on town awakening alone (no time gate), per Azia;
   awakening weights NPCs 1, players 0.35 confirmed; thresholds stay tunable defaults.
 - 2026-12-15 [backend]: the Well-keeper's docs bundle (server/docs-bundle.ts) is generated from the folders by tools/docs-bundle/gen.ts (gitignored, made before typecheck/lint/tests/dev/deploy), so new design docs are picked up with no code edit; same exclusions (voices/, character-sheets/, cast-profiles.md); the ~80k cap test stays; the generator is a protected path.
+- 2026-12-15 [backend]: client folder ownership after P2 (PM + Azia): visuals owns src/world/, src/render/, src/art/ (+ src/creatures/, src/assembly/); the client session (P4 on) owns src/player/, src/ui/, src/npc/, src/audio/, src/main.ts, src/config.ts; backend owns src/net/, src/sim/, shared/, build/CI config (tech.md §7).

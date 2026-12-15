@@ -33,6 +33,9 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   CREDITS.md             every asset with source + licence
   ```
 - Keep files under ~400 lines; split when they grow.
+- **Who owns which client folder (after P2; PM + Azia, 2026-12-15):** visuals: `src/world/`, `src/render/`,
+  `src/art/`, `src/creatures/`, `src/assembly/`. Client session (P4 onwards): `src/player/`, `src/ui/`, `src/npc/`,
+  `src/audio/`, `src/main.ts`, `src/config.ts`. Backend: `src/net/`, `src/sim/`, `shared/`, build and CI config.
 - **Tuning panel:** all feel, look and scoring values (walk/run/turn speed, jump
   height/time, crouch, camera bob, fog, bloom, exposure, god rays, friendship
   weights, penalties, thresholds, overhearing radius and cooldown) live in
