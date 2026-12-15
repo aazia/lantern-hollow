@@ -1,0 +1,37 @@
+// The sky dome with aurora, the moon and the ambient light.
+// (Split from the single-file client in P2; behaviour unchanged.)
+import type * as THREE from 'three';
+import { LI, scene, uT } from '../render/renderer.ts';
+import { C, T } from './terrain.ts';
+
+let sky: THREE.Mesh<THREE.SphereGeometry, THREE.ShaderMaterial, THREE.Object3DEventMap>, moon: THREE.DirectionalLight;
+export function initSky1() {
+  // sky with aurora
+  sky = new T.Mesh(
+    new T.SphereGeometry(800, 32, 16),
+    new T.ShaderMaterial({
+      side: T.BackSide,
+      depthWrite: false,
+      uniforms: { uT },
+      vertexShader: `varying vec3 vP;void main(){vP=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.);}`,
+      fragmentShader: `uniform float uT;varying vec3 vP;float h3(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}
+void main(){vec3 d=normalize(vP-cameraPosition);vec3 m=normalize(vec3(.05,.35,-1.));float g=max(dot(d,m),0.);float y=max(d.y,0.);
+vec3 c=mix(vec3(.02,.04,.1),vec3(.004,.004,.03),pow(y,.6));
+c+=vec3(.04,.3,.5)*pow(g,4.)*1.1+vec3(.25,.75,1.)*pow(g,30.)*2.2+vec3(1.)*pow(g,900.)*8.;
+float az=atan(d.x,d.z);
+for(int i=0;i<2;i++){float fi=float(i);float cy=.42+fi*.13+.06*sin(az*3.+uT*.07+fi*2.)+.03*sin(az*9.-uT*.11);float b=exp(-pow((d.y-cy)*(9.+fi*6.),2.));float cur=.55+.45*sin(az*26.+uT*.6+fi*3.+sin(az*7.)*2.);
+ vec3 ac=mix(vec3(.1,.7,.8),vec3(.5,.3,.9),.5+.5*sin(az*2.+uT*.02+fi));c+=ac*b*cur*.05;}
+vec3 p=d*260.;float s=h3(floor(p));
+if(s>.996){float st=smoothstep(.3,0.,length(fract(p)-.5))*(s-.996)*700.*(.6+.4*sin(uT*2.+s*80.));c+=vec3(.8,.9,1.)*st*smoothstep(0.,.15,d.y);}
+gl_FragColor=vec4(c,1.);}`,
+    }),
+  );
+  sky.frustumCulled = false;
+  sky.renderOrder = -1;
+  scene.add(sky);
+  scene.add(new T.HemisphereLight(C('#4f86c0'), C('#1c1030'), 0.6 * LI));
+  moon = new T.DirectionalLight(C('#8fd0ff'), 0.65 * LI);
+  moon.position.set(-10, 40, -80);
+  scene.add(moon);
+}
+export { sky };

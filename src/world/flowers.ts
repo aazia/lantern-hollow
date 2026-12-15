@@ -1,0 +1,347 @@
+// Flowers and small growth: lavender and coral blooms, little mushrooms and the fairy ring, puffballs, the arrival bank, lantern flowers, dandelions, orb pods.
+// (Split from the single-file client in P2; behaviour unchanged.)
+import { painted } from '../art/painted.js';
+import { glowPts, inst, plantMat, tints } from '../render/materials.ts';
+import { orbMat } from '../render/textures.ts';
+import { KIT } from './models.ts';
+import { shroomTops } from './mushrooms.ts';
+import { C, DANCE, H, R, SX, SZ, T, V, WY, bankPt, inClear, pal, pick, rand } from './terrain.ts';
+
+let lanternSpots: never[];
+export function initFlowers1() {
+  // lavender spikes and pink coral blooms
+  {
+    const items = [];
+    for (let k = 0; k < 150; k++) {
+      const [cx, cz] = bankPt(1.5, 22);
+      for (let i = 0; i < rand(10, 22); i++) {
+        const x = cx + rand(-2.5, 2.5),
+          z = cz + rand(-2.5, 2.5),
+          y = H(x, z);
+        if (y < WY || inClear(x, z)) continue;
+        items.push({
+          x,
+          y,
+          z,
+          sx: rand(1.2, 2.2),
+          sy: rand(2, 4.2),
+          rx: rand(-0.15, 0.15),
+          rz: rand(-0.15, 0.15),
+          c: C(pick(['#8a5ae0', '#a070f0', '#6a48c8', '#b48af5'])),
+        });
+      }
+    }
+    if (KIT)
+      inst(
+        KIT.spike,
+        plantMat('spikeK', 0.04, { selfLit: 0.45 }),
+        items.map((it) => ({
+          ...it,
+          sx: it.sx * 0.8,
+          sy: it.sy * 0.45,
+          c: tints(['#ffffff', '#e8e0ff', '#ffe8f8']),
+        })),
+      );
+    else {
+      const g = new T.ConeGeometry(0.08, 0.6, 6, 4);
+      g.translate(0, 0.3, 0);
+      inst(g, new T.MeshLambertMaterial({ emissive: C('#3a1a78'), emissiveIntensity: 0.8 }), items);
+    }
+  }
+  {
+    const items = [];
+    for (let k = 0; k < 100; k++) {
+      const near = k < 14;
+      const [cx, cz] = near ? bankPt(1.5, 10, rand(110, 126), -1) : bankPt(1.5, 20);
+      for (let i = 0; i < rand(14, 26); i++) {
+        const x = cx + rand(-1.8, 1.8),
+          z = cz + rand(-1.8, 1.8),
+          y = H(x, z);
+        if (y < WY || inClear(x, z)) continue;
+        items.push({
+          x,
+          y: y + rand(0.1, 1),
+          z,
+          sx: rand(0.8, 1.8),
+          c: C(pick(['#ff4a6a', '#ff6a9a', '#e0306a', '#ff8ab0'])),
+        });
+      }
+    }
+    if (KIT)
+      inst(
+        KIT.blooms,
+        plantMat('bloomK', 0.03, { selfLit: 0.5 }),
+        items
+          .filter((_, i) => i % 6 === 0)
+          .map((it) => ({
+            ...it,
+            y: H(it.x, it.z) - 0.02,
+            sx: it.sx * 0.85,
+            ry: R() * 6,
+            c: tints(['#ffffff', '#fff0f4', '#ffe4ec']),
+          })),
+      );
+    else
+      inst(
+        new T.IcosahedronGeometry(0.12, 1),
+        new T.MeshLambertMaterial({ emissive: C('#6a1030'), emissiveIntensity: 0.9 }),
+        items,
+      );
+  }
+  // little mushrooms (still bigger than you) in three shapes, plus the fairy ring
+  {
+    const st = [],
+      caps = [[], [], []];
+    const addSmall = (x, z, h, r, col, glow, ty) => {
+      const y = H(x, z);
+      if (y < WY) return;
+      const tilt = rand(-0.2, 0.2);
+      st.push({ x, y, z, sx: r * 0.25, sy: h, rz: tilt, c: C('#d8d0e0') });
+      const tx = x - Math.sin(tilt) * h,
+        ty2 = y + Math.cos(tilt) * h;
+      caps[ty].push({
+        x: tx,
+        y: ty2,
+        z,
+        sx: r * (ty === 2 ? 1.4 : 1),
+        sy: r * (ty === 1 ? 1.1 : ty === 2 ? 0.22 : 0.45),
+        rz: tilt,
+        c: new T.Color(...col).multiplyScalar(0.8),
+      });
+      if (glow) glowPts.push([tx, ty2, z, col[0] * 0.25, col[1] * 0.25, col[2] * 0.25, r * 3.5]);
+    };
+    const cols = [
+      [1.8, 0.6, 1],
+      [2, 0.9, 0.4],
+      [1.2, 0.8, 1.8],
+      [1.6, 1.4, 1.3],
+      [0.4, 1.4, 2],
+      [0.5, 2, 1],
+      [2.2, 0.4, 0.4],
+    ];
+    for (let i = 0; i < 800; i++) {
+      let x, z;
+      if (R() < 0.5) {
+        const b = pick(shroomTops);
+        x = b.p.x + rand(-b.r, b.r);
+        z = b.p.z + rand(-b.r, b.r);
+      } else [x, z] = bankPt(1.5, 25);
+      if (inClear(x, z)) continue;
+      const h = rand(0.4, 3.2);
+      addSmall(x, z, h, rand(0.25, 0.25 + h * 0.35), pick(cols), R() < 0.35, Math.floor(R() * 3));
+    }
+    for (let i = 0; i < 26; i++) {
+      const a = (i / 26) * 6.283,
+        x = DANCE[0] + Math.cos(a) * 3.4,
+        z = DANCE[1] + Math.sin(a) * 3.4;
+      addSmall(
+        x,
+        z,
+        rand(0.35, 0.7),
+        rand(0.25, 0.4),
+        pal(i / 26).map((v) => v * 2.2),
+        true,
+        i % 3,
+      );
+    }
+    if (KIT) {
+      inst(
+        KIT.smallstem,
+        painted(new T.MeshLambertMaterial({ vertexColors: true }), { top: 0.3, selfLit: 0.4, rim: 0.2 }),
+        st.map((it) => ({ ...it, sx: it.sx * 2.8, c: C('#ffffff') })),
+      );
+      const capG = KIT.smallcap.clone().translate(0, -1, 0);
+      inst(
+        capG,
+        new T.MeshBasicMaterial({ vertexColors: true }),
+        [...caps[0], ...caps[1], ...caps[2]].map((it) => ({
+          ...it,
+          sx: it.sx / 0.42,
+          sy: Math.min(it.sy, it.sx * 0.55) / 0.26,
+          c: it.c.clone().multiplyScalar(0.45),
+        })),
+      );
+    } else {
+      const sg = new T.CylinderGeometry(0.7, 1, 1, 8);
+      sg.translate(0, 0.5, 0);
+      inst(sg, new T.MeshLambertMaterial({ emissive: C('#2a2030') }), st);
+      inst(new T.SphereGeometry(1, 16, 8, 0, 6.29, 0, Math.PI / 2), new T.MeshBasicMaterial(), caps[0]);
+      const bc = new T.ConeGeometry(1, 1, 14, 1, true);
+      bc.translate(0, 0.4, 0);
+      inst(bc, new T.MeshBasicMaterial({ side: T.DoubleSide }), caps[1]);
+      inst(new T.SphereGeometry(1, 16, 6, 0, 6.29, 0, Math.PI / 2), new T.MeshBasicMaterial(), caps[2]);
+    }
+  }
+  // puffballs
+  {
+    const items = [];
+    for (let k = 0; k < 70; k++) {
+      const [cx, cz] = bankPt(2, 24);
+      for (let i = 0; i < rand(2, 7); i++) {
+        const x = cx + rand(-1.2, 1.2),
+          z = cz + rand(-1.2, 1.2),
+          y = H(x, z);
+        if (y < WY || inClear(x, z)) continue;
+        const s = rand(0.25, 0.9);
+        items.push({
+          x,
+          y: y + s * 0.6,
+          z,
+          sx: s,
+          sy: s * 0.85,
+          c: C(pick(['#e8e0f0', '#f0e8d8', '#d8e8ff'])),
+        });
+        if (R() < 0.25) glowPts.push([x, y + s * 0.6, z, 0.3, 0.35, 0.45, s * 2.5]);
+      }
+    }
+    if (KIT)
+      inst(
+        KIT.puffball,
+        painted(new T.MeshLambertMaterial({ vertexColors: true }), {
+          top: 0.3,
+          selfLit: 0.45,
+          rim: 0.35,
+          rimColor: C('#c8d8ff'),
+        }),
+        items.map((it) => ({
+          ...it,
+          y: H(it.x, it.z) - it.sx * 0.1,
+          sx: it.sx * 2,
+          sy: it.sy * 2,
+          c: C('#ffffff'),
+        })),
+      );
+    else inst(new T.SphereGeometry(1, 20, 14), new T.MeshLambertMaterial({ emissive: C('#2a2838') }), items);
+  }
+  // the bank where you arrive: lush and close, like the foreground in the reference (moss, flowers, ferns)
+  if (KIT) {
+    const g = [],
+      b = [],
+      f = [],
+      sp = [];
+    for (let i = 0; i < 1600; i++) {
+      const a = rand(-Math.PI * 0.95, Math.PI * 0.95),
+        d = 2.2 + Math.pow(R(), 1.4) * 16,
+        x = SX + Math.sin(a) * d * 0.8 - 1,
+        z = SZ - Math.cos(a) * d,
+        y = H(x, z);
+      if (y < WY + 0.12) continue;
+      const r = R();
+      if (r < 0.72)
+        g.push({
+          x,
+          y: y - 0.03,
+          z,
+          sx: rand(1, 1.9),
+          sy: rand(0.8, 2),
+          ry: R() * 6,
+          c: tints(['#ffffff', '#e8f4ee', '#dcefe8']),
+        });
+      else if (r < 0.84)
+        b.push({
+          x,
+          y: y - 0.02,
+          z,
+          sx: rand(0.8, 1.5),
+          ry: R() * 6,
+          c: tints(['#ffffff', '#fff0f4', '#ffe0f0', '#f0e4ff']),
+        });
+      else if (r < 0.94) f.push({ x, y, z, sx: rand(1, 1.8), ry: R() * 6, c: tints(['#ffffff', '#e6f2ea']) });
+      else
+        sp.push({
+          x,
+          y,
+          z,
+          sx: rand(0.9, 1.4),
+          sy: rand(0.8, 1.4),
+          ry: R() * 6,
+          c: tints(['#ffffff', '#e8e0ff']),
+        });
+    }
+    inst(KIT.grass, plantMat('grassK', 0.12), g, 1);
+    inst(KIT.blooms, plantMat('bloomK', 0.03, { selfLit: 0.5 }), b);
+    inst(KIT.fern, plantMat('fernK', 0.05), f, 1);
+    inst(KIT.spike, plantMat('spikeK', 0.04, { selfLit: 0.45 }), sp);
+  }
+  // lantern flowers
+  lanternSpots = [];
+  {
+    const st = [],
+      bu = [];
+    for (let k = 0; k < 110; k++) {
+      const [cx, cz] = k < 12 ? bankPt(1.5, 9, rand(110, 126), k % 2 ? 1 : -1) : bankPt(1.5, 18);
+      for (let i = 0; i < rand(1, 5); i++) {
+        const x = cx + rand(-1.5, 1.5),
+          z = cz + rand(-1.5, 1.5),
+          y = H(x, z);
+        if (y < WY || inClear(x, z)) continue;
+        const h = rand(1.5, 5),
+          t = rand(-0.15, 0.15),
+          r = rand(0.12, 0.24);
+        st.push({ x, y, z, sx: 1, sy: h, rz: t, c: C('#2f5a2a') });
+        const bx = x - Math.sin(t) * h,
+          by = y + Math.cos(t) * h;
+        bu.push({ x: bx, y: by, z, sx: r, c: new T.Color(3.4, 1.8, 0.6) });
+        glowPts.push([bx, by, z, 1.1, 0.6, 0.18, r * 9]);
+        if (i === 0) lanternSpots.push(V(bx, by, z));
+      }
+    }
+    const sg = new T.CylinderGeometry(0.025, 0.04, 1, 5);
+    sg.translate(0, 0.5, 0);
+    inst(sg, new T.MeshLambertMaterial(), st);
+    inst(new T.SphereGeometry(1, 12, 8), new T.MeshBasicMaterial(), bu);
+  }
+  // dandelion puffs of glowing seeds
+  {
+    const st = [];
+    for (let k = 0; k < 60; k++) {
+      const [x, z] = bankPt(2, 22);
+      const y = H(x, z);
+      if (y < WY || inClear(x, z)) continue;
+      const h = rand(2.5, 5);
+      st.push({ x, y, z, sx: 0.8, sy: h, c: C('#6a8a5a') });
+      for (let i = 0; i < 40; i++) {
+        const u = i / 40,
+          th = i * 2.39996,
+          yy = 1 - 2 * u,
+          rr = Math.sqrt(1 - yy * yy);
+        glowPts.push([
+          x + Math.cos(th) * rr * 0.5,
+          y + h + 0.45 + yy * 0.5,
+          z + Math.sin(th) * rr * 0.5,
+          0.35,
+          0.4,
+          0.5,
+          0.1,
+        ]);
+      }
+      glowPts.push([x, y + h + 0.45, z, 0.3, 0.35, 0.5, 1.2]);
+    }
+    const sg = new T.CylinderGeometry(0.025, 0.04, 1, 5);
+    sg.translate(0, 0.5, 0);
+    inst(sg, new T.MeshLambertMaterial(), st);
+  }
+  // rainbow orb pods
+  {
+    const st = [],
+      orbs = [];
+    for (let k = 0; k < 55; k++) {
+      const [x, z] = bankPt(2, 24);
+      const y = H(x, z);
+      if (y < WY || inClear(x, z)) continue;
+      for (let i = 0; i < rand(1, 4); i++) {
+        const ox = x + rand(-0.6, 0.6),
+          oz = z + rand(-0.6, 0.6),
+          h = rand(1.5, 5),
+          r = rand(0.25, 0.7);
+        st.push({ x: ox, y, z: oz, sx: 1.4, sy: h, rz: rand(-0.1, 0.1), c: C('#3a5a4a') });
+        orbs.push({ x: ox, y: y + h + r * 0.8, z: oz, sx: r });
+      }
+    }
+    const sg = new T.CylinderGeometry(0.025, 0.04, 1, 5);
+    sg.translate(0, 0.5, 0);
+    inst(sg, new T.MeshLambertMaterial(), st);
+    inst(new T.SphereGeometry(1, 20, 14), orbMat(), orbs);
+  }
+}
+export { lanternSpots };
