@@ -1,14 +1,16 @@
-# Visuals status (branch `visuals`)
+# Visuals status (branch `visuals`, pushed to origin)
 
-**Done:** one asset framework (assets §18.5): `tools/blender/lh` library + `lh.plan` builder (6 plans converted, renders pixel-identical); kits describe themselves → `src/creatures/plans.gen.js` (found 4 plans missing shared parts in the old hand list); `src/assembly/` core; `assets/manifest.json` + `tools/assets/build.mjs`; visual regression `tools/sheet/regress.mjs`; variant tiers by town awakening + age (`content/rules/ecosystem.json`, `src/creatures/ecosystem.js`); old pilots retired; 23 unit tests pass.
+**Done:** one asset framework (assets §18.5: lh library, lh.plan, kits → plans.gen.js, src/assembly, assets/manifest.json + build.mjs, visual regression); ecosystem variant tiers, now opening on town awakening alone (Azia: no time gate; weights confirmed).
 
-**Next:** Part C visuals (2a perf/cameras/day-night → 2h gate); biped plan for goblins and warden fairies on the same framework.
+**Next:** biped body plan (goblins, warden fairies, then the cast) in plan mode, waiting for Azia's approval; then the P4 cursor set (contact sheet first).
+
+**On hold:** client rendering (Part C: perf, cameras, day/night) until Azia says P2 has merged. Not touching index.html or client code outside src/creatures/ and src/assembly/.
 
 **Requests to backend:**
 - `package.json` scripts: `"assets": "node tools/assets/build.mjs"`, `"assets:check": "node tools/assets/build.mjs --check"` (CI).
-- `src/sim/population.ts`: take `RULES` and the variant caps from `content/rules/ecosystem.json` (`variantTiers.tiers[n].perWeek / chancePerDay / hybrid`); `proposeVariant(state, rng, now, { tier })` returning `{ parent, seed, tier, mate? }` and `addVariant(..., { tier })` logging the tier; the director computes the tier with `tierFor(townAwakening(npcAwareness, playerAwareness), townDays)` from `src/creatures/ecosystem.js` (or a shared copy you own). Tier 0 must keep today's draws.
-- Variant genomes now carry `tier` (and `mate` for hybrids): store with the `{ parent, seed }`.
+- `src/sim/population.ts`: read the variant caps from `content/rules/ecosystem.json` (`variantTiers.tiers[n].perWeek / chancePerDay / hybrid`); `proposeVariant(state, rng, now, { tier })` → `{ parent, seed, tier, mate? }`; `addVariant(..., { tier })` logs the tier. The director picks the tier with `tierFor(townAwakening(npcAwareness, playerAwareness))` from `src/creatures/ecosystem.js` (no days). Tier 0 must keep today's random draws.
+- Store each variant's `tier` (and `mate` for hybrids) with its `{ parent, seed }`.
 
-**Needs PM ruling:** I edited docs outside a named area: assets.md §18.5 (new), engineering.md §19.11, survival.md §16.4 (variant tiers), and added content/plans, content/rules, tests/unit/{kits,ecosystem}.test.ts.
+**Merge plan:** I merge last: after Azia says PR #1 merged, `git merge origin/main`, fix my tests for strict TS + ESLint, keep decisions.md both sides, then mark "ready to merge" here.
 
-**Needs from Azia ([Azia] items, not decided):** variant tier thresholds, sizes and rates; awakening weights (players count 0.35 of NPCs).
+**Needs from Azia ([Azia] items, not decided):** variant tier awakening thresholds (20/40/60/80/95, tunable), sizes and weekly rates.
