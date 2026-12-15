@@ -75,8 +75,7 @@ export function blockAt(plan: readonly PlanBlock[], hour: number, minute: number
 
 export interface Memory {
   id: string;
-  /** oddity: something that seemed broken in the world, for the wishing well (§14.12). */
-  kind: 'thought' | 'reflection' | 'conduct' | 'oddity';
+  kind: 'thought' | 'reflection' | 'conduct';
   text: string;
   importance: number;
   at: number;

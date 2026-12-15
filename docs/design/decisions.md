@@ -12,6 +12,9 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   the NPCs ask the players for something?).
 
 ## Decisions log
+- 2026-12-15: wishing-well bugs (from NPCs' reflections on player feedback) are filed as issues
+  and patched as pull requests by a nightly run; never merged or deployed without Azia
+  (living-npcs.md §14.12, docs/petitions/PATCH-RUN.md). Azia.
 - 2026-12-15: NPCs' own lives move into v1 in a light version: goals, a morning plan that
   drives the day, thoughts from conversations, an evening reflection with conduct notes
   (living-npcs.md §14.9 phase 3). Azia.

@@ -17,6 +17,7 @@
     "src/net",
     "dev",
     "tools/sim",
+    "tools/petitions",
     "tests/unit",
     "vitest.config.ts",
     "server/core",

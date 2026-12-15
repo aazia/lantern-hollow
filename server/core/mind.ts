@@ -14,6 +14,7 @@ import {
   type Memory,
   type PlanBlock,
 } from '../../src/sim/innerLife.ts';
+import { anonymise, PETITION_LIMITS, petitionKey, type PetitionType } from '../../src/sim/petitions.ts';
 import { makeNonce, recordsRule, renderRecords, type TextRecord } from '../../src/sim/records.ts';
 import type { Rng } from '../../src/sim/rng.ts';
 import { PLAN_SYSTEM, REFLECT_SYSTEM } from '../../src/sim/prompts/lamplighterMind.v1.ts';
@@ -283,7 +284,7 @@ export class Mind {
   }
 
   /** Inside the job's transaction. Everything written here derives from player text, so it's tainted. */
-  applyReflection(r: ReflectionOutput): { conduct: number; oddities: number; goalsAdded: number } {
+  applyReflection(r: ReflectionOutput): { conduct: number; petitions: number; goalsAdded: number } {
     const now = this.clock.now();
     for (const x of r.reflections)
       if (acceptableSelfNote(x.text)) this.remember('reflection', x.text, x.importance, null, true);
@@ -318,16 +319,47 @@ export class Mind {
       goalsAdded++;
     }
     let conduct = 0;
-    let oddities = 0;
+    let petitions = 0;
     for (const c of r.conduct) {
       if (!acceptableSelfNote(c.text)) continue;
       this.remember('conduct', c.text, 8, null, true);
       conduct++;
-      if (c.seemsBroken) {
-        this.remember('oddity', c.text, 6, null, true); // Step 3 files these at the wishing well
-        oddities++;
-      }
+      // Every conduct note goes to the wishing well; the ones that sound like the world misbehaving are bugs.
+      if (this.petition(c.seemsBroken ? 'bug' : 'feedback', c.text) !== 'capped') petitions++;
     }
-    return { conduct, oddities, goalsAdded };
+    return { conduct, petitions, goalsAdded };
+  }
+
+  /** Send a note to the wishing well (§14.12): anonymised, merged with similar ones, rate-capped. */
+  petition(type: PetitionType, text: string): 'new' | 'merged' | 'capped' {
+    const now = this.clock.now();
+    const names = this.sql.all<{ name: string }>('SELECT name FROM players').map((p) => p.name);
+    const summary = anonymise(text, names);
+    const key = petitionKey(type, summary);
+    if (this.sql.one('SELECT 1 AS x FROM petitions WHERE key = ?', key)) {
+      this.sql.run('UPDATE petitions SET count = count + 1, updated_at = ? WHERE key = ?', now, key);
+      return 'merged';
+    }
+    const week = now - 7 * 86_400_000;
+    const mine =
+      this.sql.one<{ n: number }>(
+        'SELECT COUNT(*) AS n FROM petitions WHERE npc_id = ? AND created_at > ?',
+        this.npcId,
+        week,
+      )?.n ?? 0;
+    const town =
+      this.sql.one<{ n: number }>('SELECT COUNT(*) AS n FROM petitions WHERE created_at > ?', week)?.n ?? 0;
+    if (mine >= PETITION_LIMITS.perNpcPerWeek || town >= PETITION_LIMITS.townPerWeek) return 'capped';
+    this.sql.run(
+      'INSERT INTO petitions (id, npc_id, type, key, summary, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)',
+      `pt_${now.toString(36)}${this.rng.int(2 ** 30).toString(36)}`,
+      this.npcId,
+      type,
+      key,
+      summary,
+      now,
+      now,
+    );
+    return 'new';
   }
 }

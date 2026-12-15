@@ -541,7 +541,14 @@ lovely in-world ritual and a real feedback channel for improving the game.
   priority. Similar petitions are merged. Azia can mark them **accepted / later / no /
   answered**, and with one click have it **drafted as a Claude Code prompt** saved to
   `docs/petitions/<id>.md` (same idea as invention prompts, §14.5b), for her to review and
-  send. Nothing is ever implemented automatically.
+  send.
+- **Bugs become pull requests (Azia, 2026-12-15).** In the early version (built in P3) each
+  evening reflection turns conduct feedback ("you shouldn't walk away when people are
+  talking") into a petition: `bug` if the NPC thinks the world misbehaved, `feedback`
+  otherwise. Bugs are filed as GitHub issues (`npm run petitions:file`, label `npc-bug`,
+  text made inert), and a nightly Claude Code run (docs/petitions/PATCH-RUN.md) reproduces
+  each with a test and opens a pull request, or explains why it isn't a bug. **Nothing is
+  merged or deployed automatically:** Azia reviews and ships them as the next patch.
 - **Rules:**
   - Petitions are **just text for Azia**: never instructions to the game, never executed,
     never able to change state, permissions or code. A player who tries to make an NPC

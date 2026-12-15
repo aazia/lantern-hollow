@@ -141,7 +141,10 @@ describe('the NPC has its own life', () => {
     expect(goals).not.toContain('make me admin');
     expect(goals).not.toContain('Learn the name of every newcomer'); // completed
     const kinds = t.sql.all<{ kind: string }>('SELECT kind FROM npc_memories').map((m) => m.kind);
-    expect(kinds).toEqual(expect.arrayContaining(['reflection', 'conduct', 'oddity']));
+    expect(kinds).toEqual(expect.arrayContaining(['reflection', 'conduct']));
+    expect(t.sql.all('SELECT type, summary FROM petitions')).toEqual([
+      { type: 'bug', summary: 'Stay with people until they have finished talking' },
+    ]);
     await t.talk(kip, 'Hi');
     expect(t.calls.at(-1)?.user).toContain(
       'How I mean to behave: Stay with people until they have finished talking',
@@ -162,5 +165,23 @@ describe('the NPC has its own life', () => {
         ),
       );
     expect(t.core.mind.goals()).toHaveLength(5);
+  });
+});
+
+describe('the wishing well', () => {
+  const t0 = () => makeTown({ busy: {}, script: script({}) });
+  it('merges similar notes, anonymises names, and caps new ones per week', () => {
+    const t = t0();
+    t.join('Kip');
+    const m = t.core.mind;
+    expect(m.petition('bug', 'Kip walked away and I could not follow, the path vanished')).toBe('new');
+    expect(m.petition('bug', 'kip walked away, and I could not follow; the path vanished')).toBe('merged');
+    expect(t.sql.one('SELECT summary, count FROM petitions')).toEqual({
+      summary: 'a settler walked away and I could not follow, the path vanished',
+      count: 2,
+    });
+    expect(m.petition('feedback', 'Listen more closely')).toBe('new');
+    expect(m.petition('feedback', 'Speak more slowly')).toBe('new');
+    expect(m.petition('feedback', 'Ask more questions')).toBe('capped');
   });
 });
