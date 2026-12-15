@@ -1,0 +1,46 @@
+# CI (engineering.md §19.7). Server/shared/sim checks for now; P2 adds the client.
+name: ci
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  # Build runs (npc-bug/*, azia-change/*) must not touch protected paths (.github/protected-paths.json).
+  build-run-guard:
+    if: github.event_name == 'pull_request' && (startsWith(github.head_ref, 'npc-bug/') || startsWith(github.head_ref, 'azia-change/'))
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 26, cache: npm }
+      - run: npm ci
+      # The checker and list come from the base branch, so a PR can't weaken them for itself.
+      - run: git checkout "origin/${{ github.base_ref }}" -- .github/protected-paths.json tools/petitions/protected.ts
+      - run: git diff --name-only "origin/${{ github.base_ref }}...HEAD" | npx tsx tools/petitions/protected.ts "${{ github.head_ref }}"
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 26, cache: npm }
+      - run: npm ci
+      - run: npm run format:check
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run test:unit
+      - run: npm run test:server
+      - run: npm run test:sim
+      - run: npm audit --audit-level=high
+  server-e2e:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 26, cache: npm }
+      - run: npm ci
+      - run: npx playwright install --with-deps chrome
+      - run: printf 'INTERNAL_SECRET=%s\n' "$(openssl rand -hex 32)" > .dev.vars
+      - run: npx playwright test -c playwright.server.config.mjs

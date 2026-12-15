@@ -23,10 +23,14 @@ describe('body plan kits', () => {
       const g = JSON.parse(fs.readFileSync(`content/creatures/${f}`, 'utf8'));
       const P = PLANS[g.plan];
       expect(P, `${f}: plan ${g.plan}`).toBeTruthy();
+      if (!P) continue;
       for (const m of Object.keys(g.morphs || {})) expect(P.morphs, `${f}: morph ${m}`).toContain(m);
       for (const p of g.parts || []) {
         expect(P.parts, `${f}: part ${p.type}`).toContain(p.type);
-        expect(P.sockets.some((s: string) => p.socket.startsWith(s)), `${f}: socket ${p.socket}`).toBe(true);
+        expect(
+          P.sockets.some((s: string) => p.socket.startsWith(s)),
+          `${f}: socket ${p.socket}`,
+        ).toBe(true);
       }
       for (const c of g.coats || []) expect(P.coats, `${f}: coat ${c.type}`).toContain(c.type);
       for (const l of g.layers || []) expect(P.layers, `${f}: layer ${l.type}`).toContain(l.type);

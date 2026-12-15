@@ -1,0 +1,61 @@
+# Lantern Hollow server (§13, §19.8). Local: `npm run dev:server`. Staging: `npm run deploy:staging`.
+# Production ([env.production]) is added in P15, with approval-gated deploys.
+name = "lantern-hollow-dev"
+main = "server/worker.ts"
+
+# The design docs ship inside the Worker as text, for the Well-keeper (§14.12a).
+[[rules]]
+type = "Text"
+globs = ["**/*.md"]
+fallthrough = false
+compatibility_date = "2026-12-01"
+compatibility_flags = ["nodejs_compat"]
+
+# Phase 0 serves only the dev test page. P2 points this at the Vite build of the real client.
+[assets]
+directory = "./dev"
+binding = "ASSETS"
+run_worker_first = ["/ws", "/admin/*"]
+
+[[durable_objects.bindings]]
+name = "TOWN"
+class_name = "Town"
+
+[[durable_objects.bindings]]
+name = "LIBRARY"
+class_name = "Library"
+
+# SQLite-backed Durable Objects (the only kind on Workers Free). Never edit a released tag; add a new one.
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Town", "Library"]
+
+[vars]
+WORLD_NAME = "local"
+LLM_MODE = "mock"
+DEV_IDENTITY = "true"
+ADMIN_EMAIL = "admin@dev.local"
+# INTERNAL_SECRET and ANTHROPIC_API_KEY come from .dev.vars locally (gitignored).
+
+[env.staging]
+name = "lantern-hollow-staging"
+# Staging has its own Worker, so its own Durable Object namespaces and data: it can never touch production.
+[env.staging.assets]
+directory = "./dev"
+binding = "ASSETS"
+run_worker_first = ["/ws", "/admin/*"]
+
+[[env.staging.durable_objects.bindings]]
+name = "TOWN"
+class_name = "Town"
+
+[[env.staging.durable_objects.bindings]]
+name = "LIBRARY"
+class_name = "Library"
+
+[env.staging.vars]
+WORLD_NAME = "test-world"
+LLM_MODE = "mock"
+DEV_IDENTITY = "false"
+# ADMIN_EMAIL, ACCESS_TEAM_DOMAIN and ACCESS_AUD are set when Access is configured (P5).
+# Secrets: wrangler secret put INTERNAL_SECRET --env staging (and ANTHROPIC_API_KEY for live mode).
