@@ -38,7 +38,9 @@ if (FILE) {
     o.frustumCulled = false });
   root.add(g.scene);
   if (g.animations.length) { const mixer = new THREE.AnimationMixer(g.scene); const clip = THREE.AnimationClip.findByName(g.animations, q.get('anim') || 'idle') || g.animations[0];
-    const a = mixer.clipAction(clip); a.play(); mixer.update(clip.duration * +(q.get('t') || 0)); }
+    const a = mixer.clipAction(clip); a.play(); mixer.update(0);
+    // frame the camera and ground on the clip's first pose, THEN pose at t, so hops and lifts show
+    window.__poseAtT = () => { mixer.update(clip.duration * +(q.get('t') || 0)); g.scene.updateMatrixWorld(true) } }
   g.scene.updateMatrixWorld(true);
 }
 else g.scene.traverse(o => { if (!o.isMesh || (o.name !== name && o.name !== name + '_glow')) return;
@@ -50,6 +52,7 @@ else g.scene.traverse(o => { if (!o.isMesh || (o.name !== name && o.name !== nam
 const box = new THREE.Box3().setFromObject(root), c = box.getCenter(new THREE.Vector3()), sz = box.getSize(new THREE.Vector3());
 if (!WATER) { const gd = new THREE.Mesh(new THREE.CircleGeometry(Math.max(sz.x, sz.z) * .75, 48).rotateX(-Math.PI / 2), painted(new THREE.MeshLambertMaterial({ color: '#1c3a30' }), { selfLit: .2 })); gd.position.y = box.min.y - .002; scene.add(gd) }
 const R = Math.max(sz.x, sz.y, sz.z) * .95 / +(q.get('zoom') || 1);
+window.__poseAtT?.();
 if (q.get('at')) c.fromArray(q.get('at').split(',').map(Number));
 const camera = new THREE.PerspectiveCamera(30, W / H, .01, 100);
 camera.position.set(c.x + Math.sin(yaw) * Math.cos(pitch) * R * 2.1, c.y + Math.sin(pitch) * R * 2.1, c.z + Math.cos(yaw) * Math.cos(pitch) * R * 2.1); camera.lookAt(c);
