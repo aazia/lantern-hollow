@@ -102,7 +102,7 @@ test('talk: mock reply, idempotent retry, too-far, injection flag, wellbeing pat
   const care = kip.send({ type: 'talk', npcId: 'lamplighter', text: 'honestly I want to die' });
   const c = await kip.wait((m) => m.type === 'npcSay' && m.replyTo === care);
   expect(c.care).toBe(true);
-  expect(String(c.text)).toContain('988');
+  expect(String(c.text)).toMatch(/someone you trust/);
   kip.close();
 });
 

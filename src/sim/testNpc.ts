@@ -2,7 +2,7 @@
 import { z } from 'zod';
 import type { Rng } from './rng.ts';
 import { makeNonce, recordsRule, renderRecords, type TextRecord } from './records.ts';
-import { TEST_NPC_SYSTEM } from './prompts/testNpc.v1.ts';
+import { TEST_NPC_SYSTEM } from './prompts/testNpc.v2.ts';
 import type { Pose } from './movement.ts';
 import type { Temperament } from './openers.ts';
 
@@ -92,6 +92,11 @@ export const LINES = {
   tired: [
     "I'm worn thin tonight, friend. Let's talk more tomorrow.",
     'The lamps have taken all my words today. Tomorrow?',
+  ],
+  /** Wellbeing pre-check (§16.10): in character, no AI call. No AI call, nothing stored. */
+  care: [
+    "I'm really glad you told me. That sounds like too much to carry by yourself. Is there someone you trust you could reach out to today? I'll keep the lamp lit while you do.",
+    "Come, sit by the lamp a moment. What you said matters, and so do you. Please don't hold it alone: is there someone you trust you could talk to today?",
   ],
   greet: [
     'Oh, hello there. Come to watch the lamps wake up?',

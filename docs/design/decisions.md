@@ -12,6 +12,8 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   the NPCs ask the players for something?).
 
 ## Decisions log
+- 2026-12-15: NPCs never step out of character on the wellbeing path, low mood alone
+  doesn't trigger it, and there is no crisis panel (survival.md §16.10). Azia.
 - 2026-12-15: NPCs may start a conversation when a player runs into them, if their
   temperament and mood say so (npcs.md §5.5b).
 - 2026-12-15: P3 (server skeleton) built before P2 (restructure), in a worktree, so it

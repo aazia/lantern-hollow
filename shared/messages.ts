@@ -65,7 +65,7 @@ export const ServerMessage = z.discriminatedUnion('type', [
     text: z.string(),
     /** true when a pre-written line stood in for the AI (outage, budget, bad output). */
     fallback: z.boolean(),
-    /** true for the wellbeing path (§16.10): the client shows the crisis-resources panel. */
+    /** true for the wellbeing path (§16.10): an in-character caring reply; never stored. */
     care: z.boolean(),
   }),
   z.object({

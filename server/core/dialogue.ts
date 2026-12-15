@@ -14,7 +14,7 @@ import {
   routinePose,
   TEST_NPC,
 } from '../../src/sim/testNpc.ts';
-import { CARE_REPLY, needsCare } from '../../src/sim/wellbeing.ts';
+import { needsCare } from '../../src/sim/wellbeing.ts';
 import type { Llm } from '../llm/llm.ts';
 import type { Sql } from '../sql.ts';
 import type { Outbox } from './net.ts';
@@ -69,7 +69,7 @@ export async function talk(d: TalkDeps, t: TalkIntent): Promise<void> {
 
   // Wellbeing first (§16.10): no AI, no memory, no scoring, no logging of the text.
   if (needsCare(t.text)) {
-    const out: Stored = { text: CARE_REPLY, fallback: false, care: true };
+    const out: Stored = { text: d.rng.pick(LINES.care), fallback: false, care: true };
     sql.run(
       "INSERT INTO idempotency (player_id, msg_id, status, result, at) VALUES (?, ?, 'done', ?, ?)",
       t.playerId,
@@ -147,7 +147,7 @@ export async function talk(d: TalkDeps, t: TalkIntent): Promise<void> {
   const after = clock.now();
   const out: Stored = res.ok
     ? res.value.concern
-      ? { text: CARE_REPLY, fallback: false, care: true }
+      ? { text: res.value.say, fallback: false, care: true } // its own in-character reply; never stored
       : { text: res.value.say, fallback: false, care: false }
     : {
         text: d.rng.pick(flagged ? LINES.strange : res.reason === 'budget' ? LINES.tired : LINES.outage),

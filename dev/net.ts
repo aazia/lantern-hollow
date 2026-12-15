@@ -82,7 +82,7 @@ function start(myName: string): void {
             line('sys', m.text);
             break;
           case 'npcSay':
-            line(m.care ? 'care' : 'npc', `${m.care ? '' : 'Lamplighter: '}${m.text}`);
+            line('npc', `Lamplighter: ${m.text}`);
             if (m.replyTo.startsWith('opener:')) line('sys', '(press Space to answer, or walk on)');
             break;
           case 'error':

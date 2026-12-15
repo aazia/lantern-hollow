@@ -5,7 +5,6 @@ import { makeTown, memoryFixtures, reply, T0 } from './harness.ts';
 import { nodeSql } from '../../tools/sim/node-sql.ts';
 import { TransportError } from '../../server/llm/types.ts';
 import { LINES } from '../../src/sim/testNpc.ts';
-import { CARE_REPLY } from '../../src/sim/wellbeing.ts';
 
 const ok = async () => reply({ say: 'The lamps drink moonlight, mostly.', concern: false });
 
@@ -69,20 +68,36 @@ describe('dialogue', () => {
     await first;
   });
 
+  it('low mood is an ordinary, kind conversation, not the care path', async () => {
+    const t = makeTown({ script: ok });
+    const id = await t.talk(t.join('Kip'), "I'm not feeling very well emotionally");
+    expect(t.calls).toHaveLength(1);
+    expect(t.calls[0]?.system).toMatch(/never step out of the hollow/);
+    expect(t.said(id)[0]?.care).toBe(false);
+  });
+
   it('wellbeing: no AI call, nothing stored, care reply', async () => {
     const t = makeTown({ script: ok });
     const p = t.join('Kip');
     const id = await t.talk(p, 'I want to kill myself');
     expect(t.calls).toHaveLength(0);
-    expect(t.said(id)[0]).toMatchObject({ text: CARE_REPLY, care: true });
+    expect(t.said(id)[0]?.care).toBe(true);
+    expect(LINES.care).toContain(t.said(id)[0]?.text);
+    // stays in the hollow: no stepping out of the story, no talk of games or phone numbers
+    for (const l of LINES.care) expect(l).not.toMatch(/story|game|988|helpline|AI\b/i);
     expect(t.sql.one<{ n: number }>('SELECT COUNT(*) AS n FROM lines')?.n).toBe(0);
   });
 
   it('wellbeing: the model can raise concern too, and the line is forgotten', async () => {
-    const t = makeTown({ script: async () => reply({ say: 'oh no', concern: true }) });
+    const t = makeTown({
+      script: async () => reply({ say: "I'm glad you told me. Is there someone you trust?", concern: true }),
+    });
     const p = t.join('Kip');
     const id = await t.talk(p, 'nothing matters and I cannot get out of bed for weeks');
-    expect(t.said(id)[0]?.care).toBe(true);
+    expect(t.said(id)[0]).toMatchObject({
+      care: true,
+      text: "I'm glad you told me. Is there someone you trust?",
+    });
     expect(t.sql.one<{ n: number }>('SELECT COUNT(*) AS n FROM lines')?.n).toBe(0);
   });
 });
