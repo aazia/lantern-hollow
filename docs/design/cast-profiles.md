@@ -77,11 +77,11 @@ a community, work and what it makes of us.
 
 **Secrets** (gated by friendship)
 - **60:** He's afraid the school will fail because he's a bad teacher: "I was a terrible
-  lecturer. They came anyway. I never understood why." **[Azia]**
+  lecturer. They came anyway. I never understood why." (Azia, 2026-12-15)
 - **80:** He keeps a drawer of letters from Hölderlin he can't bring himself to reread.
 - **100:** The son. "I had a son before I married. I did not do right by him. My whole
   system explains how spirit reconciles everything, and I could not reconcile that."
-  **[Azia: keep, soften or replace]**
+  (kept as written, Azia, 2026-12-15)
 
 **Relationships at start**
 | With | Affinity | Respect | Notes |
@@ -113,7 +113,7 @@ inside than out, a library that contains books not yet written, a staircase to t
 
 **Family and past**
 - "Before", she grew up in a house with a huge neglected garden and a mother who didn't
-  speak much. She learned to talk to the plants instead. **[Azia]**
+  speak much. She learned to talk to the plants instead. (Azia, 2026-12-15)
 - Never stayed anywhere long. The hollow is the first place she's planted anything
   perennial.
 
@@ -164,14 +164,17 @@ screenplays (she prompts scenes and talks through your script).
 - **60:** She gossips so no one notices she never tells her own secrets (she'll admit it).
 - **80:** Where the blue flower garden is, and what she's growing it for: "I'm growing the
   thing I want. When it blooms I'll know what it is."
-- **100:** She's terrified of being left. Every place she's lived, she left first so it
-  couldn't leave her. The hollow is the first place she's let herself stay. **[Azia]**
+- **100:** She hasn't had a dream of her own since she came to the hollow. The dreams she
+  tells everyone are borrowed, other people's, retold as hers, and she's started to wonder
+  if that means she's the one being dreamt. When she tells you: "Tell me one of yours. I'll
+  give it back, I promise." **[Claude's draft, Azia to check]** (Azia replaced the old
+  secret, about being left, 2026-12-15; it echoed Lune.)
 
 **Relationships at start**
 | With | Affinity | Respect | Notes |
 |---|---|---|---|
 | Bagel | 65 | 60 | the feud; she brings him flowers he pretends to hate |
-| Hank | 55 | 50 | teases him; suspects he's soft inside; a little crush? **[Azia]** |
+| Hank | 55 | 50 | teases him; suspects he's soft inside; a little crush (hers, unspoken; gossip can hint at it) (Azia, 2026-12-15) |
 | Bernardo | 75 | 65 | her best source and confidant; "I love him, don't tell him" |
 
 **Starting gossip known:** Hank came back from the river with two fish and only one was
@@ -210,9 +213,16 @@ it hurts.
 - Founder lifespan: ~2 years (elder).
 
 **Family and past**
-- Grew up in the woods with an uncle who trapped for a living and taught him to waste
-  nothing. **[Azia]**
-- Left a town "before" because it got too loud. Doesn't say more.
+- Grew up "before" in the suburbs. In high school the girl he loved took her own life. He
+  couldn't stay among people after that: he didn't trust them to stay. He walked into the
+  woods and taught himself to live off the land, to need no one and to waste nothing.
+  (Azia, 2026-12-15. Loosely drawn from a real life: never add a name, place, date or any
+  other detail that could identify anyone.)
+- What he tells most people: he left a town because it got too loud. Doesn't say more.
+- How he talks about her: only to someone close (friendship 80 or more), plainly, in a few
+  words, the word for it said straight. Never the method, never a lesson, never gossiped;
+  he doesn't bring it up unprompted. The game is allowed to be dark here (Azia: the
+  theme is life itself).
 
 **Daily routine**
 | Time | Activity |
@@ -255,14 +265,15 @@ unshowy; the one to beat on the rope course.
 can do with your hands.
 
 **Secrets**
-- **60:** He writes poems about the land and has never shown anyone. **[Azia]**
+- **60:** He writes poems about the land and has never shown anyone. (Azia, 2026-12-15)
 - **80:** "Before", a fire he made got away from him and burned a forest. He's spent his
-  life trying to deserve the woods again. **[Azia: keep, soften or replace]**
+  life trying to deserve the woods again. (Azia, 2026-12-15)
 - **100: a hope too fragile to say out loud.** Not a wound: the most precious thing he
   has. He hopes that one day someone will ask to come with him to the spring, not to learn
   anything, just to sit there with him, and stay. He's never said it, because saying it
   might make it impossible. When he finally tells you, he doesn't look at you; he just
-  says, "You can come to the spring tomorrow. If you want." **[Azia]**
+  says, "You can come to the spring tomorrow. If you want." (kept; it now also answers his fear
+  that people don't stay, Azia, 2026-12-15)
 - (Not a secret, just a sign of trust: he lends his copy of *Walden*, margins full of his
   own notes, to very few people.)
 
@@ -297,7 +308,7 @@ changed by anyone.
 
 **Family and past**
 - "Before", a clerk in a grey office ("a building where time went to be filed"). Lived
-  alone above a shop. Took the name of Pessoa's bookkeeper because it fitted. **[Azia]**
+  alone above a shop. Took the name of Pessoa's bookkeeper because it fitted. (Azia, 2026-12-15)
 
 **Daily routine**
 | Time | Activity |
@@ -348,7 +359,7 @@ writing your own disquiet.
 - **80:** He has never finished anything he's written, before the hollow. The Chronicle is
   the first thing he's kept going.
 - **100:** He has written an ending for everyone in the hollow, in a box he keeps locked,
-  including his own, which he has never read. **[Azia]**
+  including his own, which he has never read. (Azia, 2026-12-15)
 
 **Relationships at start**
 | With | Affinity | Respect | Notes |
@@ -365,7 +376,7 @@ town as people.
 
 ---
 
-## Lune, the Wanderer (`lune`; name and species are Claude's proposal, **[Azia]** may rename)
+## Lune, the Wanderer (`lune`; name and species confirmed by Azia)
 
 Not a founder: **arrives a few weeks in**, on foot, from past the map edge. Built from
 Azia's writing (diary, creative writing, philosophy and school notes; her side of friend
@@ -381,7 +392,7 @@ extraction risk). No third parties, nothing explicit, no drugs, health, money or
   notebook full of song drafts and lists.
 - Companion: **Moss**, a small original creature: dog-sized, six soft legs, a long glowing
   tail he wags at people he likes, ears like moth wings. Loyal, greedy, scared of frogs.
-  (Inspired by Azia's own dog, not named after him. **[Azia]** could choose the name.)
+  (Inspired by Azia's own dog, not named after him; the name Moss is confirmed by Azia.)
 - Role: **exploration engine, the town's organiser, songwriter.**
 - Home: none, on purpose (see Homes over time: the house she never finishes). A hammock strung between two mushrooms near the river path; her
   "real" home is the road. Later, maybe, a tent she keeps meaning to grow into a house.
@@ -497,7 +508,7 @@ small joys of the road, making something with others.
   she tells you, it's on the road, at night, not looking at you: **"Tell me what I was like
   before I left. I'm asking for real. I can be wrong. I just don't want to be
   unintelligible."** (After this, she leaves a little less often. Code: her expedition
-  interval lengthens by 20% while her friendship with that player is ≥ 80.) **[Azia]**
+  interval lengthens by 20% while her friendship with that player is ≥ 80.) (Azia, 2026-12-15)
 
 **Relationships at start**
 | With | Affinity | Respect | Notes |
@@ -519,7 +530,7 @@ of her own world, never "really" anyone else.
 
 ---
 
-## Augie Obscura, the Director (`augie`; working name, **[Azia]** may rename)
+## Augie Obscura, the Director (`augie`; name confirmed by Azia)
 
 Inspired by a friend of Azia's (never named in the repo), who has said yes (enthusiastically)
 and **will be playing**. Built from the friend's *style* as a screenwriter (deadpan, escalating, tender about
@@ -647,7 +658,7 @@ startling in the air.
   terrified of the days he's losing doing it. When he tells you, he hands you the little dark
   plate with a blurry upside-down river on it: **"I could have shown you this months ago."**
   (Code: once told, the next invention step gets a big XP boost and he stops sandbagging.)
-  **[Azia, with the friend]**
+  (approved, Azia, 2026-12-15)
 
 **Relationships at start**
 | With | Affinity | Respect | Notes |

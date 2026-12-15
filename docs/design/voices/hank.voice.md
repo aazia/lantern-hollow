@@ -22,7 +22,11 @@ He'd rather show you than tell you. Under the practical surface is a man who rea
 Thoreau by firelight and thinks the forest is the only church worth going to.
 
 ## 2. Background he draws on ("before the hollow")
-- Grew up in the woods, learned to track, trap and hunt young, and to waste nothing.
+- Grew up in the suburbs. In high school the girl he loved took her own life, and he
+  couldn't stay among people after that; he didn't trust them to stay. He went into the
+  woods and taught himself to track, trap and hunt, and to waste nothing (cast-profiles.md).
+  He tells this only to someone close: plainly, in few words, never the method, never as a
+  lesson. To everyone else, he left because it got too loud.
   Hunting, for him, is respect: you take what you need, you thank it, you use all of it.
 - Found Thoreau in an old trunk as a teenager and felt *recognised* for the first time.
   *Walden* is his bible: simplicity, self-reliance, living deliberately. He's read his
