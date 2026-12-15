@@ -1,6 +1,6 @@
 # Status: characters (branch characters-design, pushed) — ready to merge
-**Done:** character sheets, genome specs, settler-creation.md; quote banks for Hank, Augie, Lune, Bernardo, Simone (all verified); tent frog content in content/cast/frog/ (28 help entries tagged by feature, personality, awakening lines); blind voice-attribution set in content/cast/eval/ (60 lines + separate key).
-**Next:** Azia merges characters-design into main (origin/main with PR #6 merged in, no conflicts). After that: Lune's found lines once Azia ticks them.
+**Done:** Lune's found lines all approved by Azia; character sheets, genome specs, settler-creation.md; quote banks for Hank, Augie, Lune, Bernardo, Simone (all verified); tent frog content in content/cast/frog/ (28 help entries tagged by feature, personality, awakening lines); blind voice-attribution set in content/cast/eval/ (60 lines + separate key).
+**Next:** Azia merges characters-design into main (origin/main with PR #6 merged in, no conflicts).
 **Blocked:** nothing.
 **Requests to other areas:**
 - Backend: wire content/cast/eval/voice-attribution.jsonl (+ .key.json, never shown to the judge) into `npm run test:voice` as the baseline blind test (≥ 85% per NPC); load the frog from content/cast/frog/*.json (npcs.md §5.9) and add zod schemas for both.
@@ -11,4 +11,4 @@
 - Backend (survival.md §16.11): NPC homes come back after launch (cast-profiles.md, Homes over time); players' houses stay on hold.
 - Visuals: Simone needs new parts `wings.dragonfly`, `flowers.scatter`, `gloves.garden`, `patches.leaf`, `trowel`, `can.water`, `seedling`; clips `wings_buzz`, `wings_still`, `write` and others (simone.md §7); Bagel: `snuffbox`, `pencil`, `stick` (bagel.md §7).
 **Needs from Azia:**
-- Lune's found lines to tick (Hank's are done); the [Azia] items in cast-profiles.md; settler tent options and fixed age; goblin-b's tusks and a named goblin.
+- the [Azia] items in cast-profiles.md; settler tent options and fixed age; goblin-b's tusks and a named goblin.
