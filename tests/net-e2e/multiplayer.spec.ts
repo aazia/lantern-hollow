@@ -6,38 +6,47 @@ const SHOTS = process.env.SHOT_DIR;
 type Seen = { name: string; x: number; z: number }[];
 
 test('two tabs see each other move', async ({ browser, baseURL }) => {
-  const a = await (await browser.newContext()).newPage();
-  const b = await (await browser.newContext()).newPage();
-  const errors: string[] = [];
-  for (const p of [a, b]) p.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
-  await a.goto(`${baseURL}/net?as=Kip`);
-  await b.goto(`${baseURL}/net?as=Wren`);
-  await expect(a.locator('#status')).toHaveText('online as Kip');
-  await expect(b.locator('#status')).toHaveText('online as Wren');
-  await expect(a.locator('#log')).toContainText('Wren arrived.');
+  const ctxA = await browser.newContext();
+  const ctxB = await browser.newContext();
+  // Close both tabs at the end even on failure: an open tab keeps sending moves while idle, so the Lamplighter
+  // can walk into it and start a conversation, which makes later tests' talk turns fail with npc_busy.
+  try {
+    const a = await ctxA.newPage();
+    const b = await ctxB.newPage();
+    const errors: string[] = [];
+    for (const p of [a, b]) p.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+    await a.goto(`${baseURL}/net?as=Kip`);
+    await b.goto(`${baseURL}/net?as=Wren`);
+    await expect(a.locator('#status')).toHaveText('online as Kip');
+    await expect(b.locator('#status')).toHaveText('online as Wren');
+    await expect(a.locator('#log')).toContainText('Wren arrived.');
 
-  const kipSeenByWren = () =>
-    b.evaluate(() => ((window as unknown as { __lh: { others(): Seen } }).__lh.others() as Seen).find((o) => o.name === 'Kip'));
-  const start = await kipSeenByWren();
-  expect(start).toBeTruthy();
+    const kipSeenByWren = () =>
+      b.evaluate(() => ((window as unknown as { __lh: { others(): Seen } }).__lh.others() as Seen).find((o) => o.name === 'Kip'));
+    const start = await kipSeenByWren();
+    expect(start).toBeTruthy();
 
-  // Kip walks forward for two seconds; Wren's view of Kip must follow.
-  await a.keyboard.down('ArrowUp');
-  await a.waitForTimeout(2000);
-  await a.keyboard.up('ArrowUp');
-  const kipOwn = await a.evaluate(() => (window as unknown as { __lh: { me(): { x: number; z: number } } }).__lh.me());
-  expect(Math.hypot(kipOwn.x - start!.x, kipOwn.z - start!.z)).toBeGreaterThan(5);
-  await expect
-    .poll(async () => {
-      const k = await kipSeenByWren();
-      return k ? Math.hypot(k.x - kipOwn.x, k.z - kipOwn.z) : 999;
-    }, { timeout: 3000 })
-    .toBeLessThan(0.5);
-  if (SHOTS) {
-    await a.screenshot({ path: `${SHOTS}/tab-kip.png` });
-    await b.screenshot({ path: `${SHOTS}/tab-wren.png` });
+    // Kip walks forward for two seconds; Wren's view of Kip must follow.
+    await a.keyboard.down('ArrowUp');
+    await a.waitForTimeout(2000);
+    await a.keyboard.up('ArrowUp');
+    const kipOwn = await a.evaluate(() => (window as unknown as { __lh: { me(): { x: number; z: number } } }).__lh.me());
+    expect(Math.hypot(kipOwn.x - start!.x, kipOwn.z - start!.z)).toBeGreaterThan(5);
+    await expect
+      .poll(async () => {
+        const k = await kipSeenByWren();
+        return k ? Math.hypot(k.x - kipOwn.x, k.z - kipOwn.z) : 999;
+      }, { timeout: 3000 })
+      .toBeLessThan(0.5);
+    if (SHOTS) {
+      await a.screenshot({ path: `${SHOTS}/tab-kip.png` });
+      await b.screenshot({ path: `${SHOTS}/tab-wren.png` });
+    }
+    expect(errors).toEqual([]);
+  } finally {
+    await ctxA.close();
+    await ctxB.close();
   }
-  expect(errors).toEqual([]);
 });
 
 test('server relays movement between players', async ({ baseURL }) => {
