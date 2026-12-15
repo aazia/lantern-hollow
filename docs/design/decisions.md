@@ -326,3 +326,4 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
 - 2026-12-15 [visuals]: variant tiers open on town awakening alone (no time gate), per Azia;
   awakening weights NPCs 1, players 0.35 confirmed; thresholds stay tunable defaults.
 - 2026-12-15 [backend]: the Well-keeper's docs bundle (server/docs-bundle.ts) is generated from the folders by tools/docs-bundle/gen.ts (gitignored, made before typecheck/lint/tests/dev/deploy), so new design docs are picked up with no code edit; same exclusions (voices/, character-sheets/, cast-profiles.md); the ~80k cap test stays; the generator is a protected path.
+- 2026-12-15 [backend]: docs/design/settler-creation.md and library.md are kept out of the Well-keeper's docs bundle, like cast-profiles.md (character and personal material; PM + Azia); keeps the bundle under the ~80k cap until section retrieval is planned.
