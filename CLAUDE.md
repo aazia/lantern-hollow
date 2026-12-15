@@ -93,8 +93,13 @@ are earned by talking well. Online with 4+ friends.
 ## 3. Controls (keyboard-only turning is deliberate, may change later)
 - ← / → turn the camera. ↑ walk forward (Shift = run). ↓ crouch on land / dive in water.
 - Double-tap ↑ (< ~250 ms) = jump. Holding or slow taps must never jump.
-- Space = talk to the nearest NPC in front of you (≤ ~3 m). Esc = close dialogue.
-- Enter = open player chat (to other players). Enter again = send. Esc = cancel.
+- Space = talk to the nearest NPC in front of you (≤ ~3 m). Close dialogue by clicking
+  outside it, or by walking away (it also closes on its own when you leave). Esc also works
+  when not in fullscreen.
+- Enter = open player chat (to other players). Enter again = send. Click outside the chat
+  (or walk away) to close it; Esc also works when not in fullscreen.
+- **Underwater:** ↑ swims forward, ←/→ turn, double-tap ↑ rises, ↓ sinks; swimming up to
+  the top surfaces you.
 - **Mouse = free cursor for UI only** (inventory, journal, items, chat, dialogue).
   No pointer lock, no mouse-look.
 - **Never hide the mouse cursor**, in any state: menus, dialogue, cutscenes, fullscreen,
@@ -137,7 +142,7 @@ grass, drifting particles, flickering lamps).
 
 ## 9. Must keep working (check after every change)
 - Walking, turning, jumping, crouching, diving into and surfacing from the reef world.
-- River dolphins, goblins with lanterns and houses, fairy market / dance / communing.
+- River dolphins (to be redesigned as alien river creatures, see decisions log), goblins with lanterns and houses, fairy market / dance / communing.
 - Sound toggle (M). Intro card. Quality setting.
 - Solo play when nobody else is online, and when AI is unavailable.
 - No console errors. Frame rate within budget.

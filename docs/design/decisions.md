@@ -12,6 +12,25 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   the NPCs ask the players for something?).
 
 ## Decisions log
+- 2026-12-15: river dolphins and the reef's Earth fish (clownfish, tangs, mantas) are to be
+  redesigned as original alien creatures, with a contact sheet first (§18); until then
+  they stay as they are.
+- 2026-12-15: rainbow/psychedelic effects (cap bands, aurora, orbs, colour fringing) are
+  toned down to accents in the graphics pass; the mood follows look.png.
+- 2026-12-15: art style stays stylised hand-painted (docs win over the earlier PBR brief).
+- 2026-12-15: NPC–NPC conversations: about one per hour while players are online, plus
+  2–3 overnight (the 3–5/day figure is replaced).
+- 2026-12-15: concurrency 4–8 online, smooth to 12, built so it can scale later.
+- 2026-12-15: dialogue and chat close by clicking outside them or walking away (Esc also
+  works outside fullscreen, since browsers reserve Esc for leaving fullscreen) (§3).
+- 2026-12-15: underwater controls: ↑ forward, ←/→ turn, double-tap ↑ rise, ↓ sink,
+  surfacing by swimming to the top (§3).
+- 2026-12-15: crouch and the Quality setting get built now (they were listed as
+  must-keep-working but did not exist yet).
+- 2026-12-15: hosting.md corrected to match engineering.md/backend.md (R2, not D1;
+  TypeScript file names).
+- 2026-12-15: Azia keeps the existing Anthropic API key (not rotated) and has set the
+  Console spend limit.
 - 2026-12-15: deleted players are remembered anonymously ("a drifter who once argued
   that..."), paraphrase only, identifying details stripped; private data deleted (§20.10).
 - 2026-12-15: backend robustness design (§20): one authoritative Town DO + read-only
@@ -80,14 +99,16 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   Hegel engine), the player-sized fairy (Schelling, Romantics, psychoanalysis,
   existentialism, gardening), the hot practical goblin (hunting, knife, Thoreau and
   environmentalists). Fourth NPC proposed: the Chronicler (§5.1, §5.6, §5.7).
-- 2026-12-15: NPC–NPC conversations start rare (3–5 per in-game day town-wide), tunable
+- 2026-12-15: (replaced by ~1/hour while players are online + 2–3 overnight) NPC–NPC
+  conversations start rare (3–5 per in-game day town-wide), tunable
   up (§0).
 - 2026-12-15: realistic concurrency is 4–8 players online; smooth up to 12 (§12).
 - 2026-12-15: v1 scope defined (§0). NPC–NPC conversations and the Chronicle are in v1;
   the rest of §14 comes after launch.
 - 2026-12-15: login via Cloudflare Access email codes + invite codes; sign-up flow with
   notices and settler creation (§17). Claude Code sources free assets and makes the rest
-  with free tools, with Azia approving (§18). Target up to 50 accounts, 20 online (§12).
+  with free tools, with Azia approving (§18). Target up to 50 accounts, 20 online (§12)
+  (replaced: 4–8 online, smooth to 12, able to scale later).
   Azia already has Cloudflare and GitHub; Claude Code reminds her when a domain is needed.
 - 2026-12-15: the bedside visitor is sometimes an NPC you've wronged who came anyway;
   a sincere apology there can turn the relationship around (§16.2).
