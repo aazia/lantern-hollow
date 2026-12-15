@@ -154,7 +154,7 @@ test('the Well-keeper: only Azia sees it, and a change is filed only when she sa
   expect(card?.label).toMatch(/File change/);
   azia.send({ type: 'adminConfirm', actionId: card?.id, accept: true });
   const done = await azia.wait((m) => m.type === 'adminDone');
-  expect(String(done.text)).toMatch(/Queued/);
+  expect(String(done.text)).toMatch(/Saved/);
 
   // Kip heard none of it, and can't talk to the keeper either.
   await kip.walkTo(keeper, 2);

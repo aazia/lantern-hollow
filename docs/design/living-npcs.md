@@ -587,7 +587,8 @@ Azia's way into the wishing well from inside the game (Azia, 2026-12-15). Built 
     model's summary). A repeated proposal reuses its unclicked card. The issue goes to the
     nightly patch run (docs/petitions/PATCH-RUN.md), which turns it into a pull request. With
     an optional fine-grained `GITHUB_ISSUES_TOKEN` (Issues only, this repo only, set by Azia), it is filed
-    at once. Without one, it is queued until `npm run petitions:file -- --apply` runs.
+    the moment she clicks Do it; if GitHub doesn't answer it retries by itself every 5 minutes
+    (no manual step, Azia 2026-12-15). Without a token it waits and files itself once one is set.
 - **No live world changes.** It cannot edit the world, NPCs, players, config or code. Changes
   reach the game only through a pull request that Azia reviews and deploys.
 - **Cost:** its own monthly budget line, `budget.adminMonthUsd` ($15 [DEFAULT, Azia to confirm]),

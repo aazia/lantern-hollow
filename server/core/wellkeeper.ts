@@ -31,6 +31,7 @@ export const KEEPER = {
 } as const;
 export const KEEPER_RANGE_M = 4;
 const HISTORY_TURNS = 20;
+const FILE_RETRY_MS = 5 * 60_000;
 
 export interface ActionCard {
   id: string;
@@ -302,7 +303,7 @@ export class Wellkeeper {
         ? { ok, text: `Marked ${a.petitionId} as ${a.status}.` }
         : { ok, text: `There's no petition ${a.petitionId}.` };
     }
-    // file_change: record it, then file it if a token is set; otherwise it waits for `npm run petitions:file`.
+    // file_change: record it, then file it on GitHub (now, or automatically later if GitHub or the token isn't there).
     const id = this.id('cr');
     const known = a.petitionIds.filter((p) => sql.one('SELECT 1 AS x FROM petitions WHERE id = ?', p));
     // Her own words go with the request verbatim, so nothing depends on the model's paraphrase.
@@ -335,22 +336,62 @@ export class Wellkeeper {
         clock.now(),
       ),
     );
-    if (!this.d.fileIssue)
-      return {
-        ok: true,
-        text: `Queued "${title}". Run npm run petitions:file -- --apply to file it on GitHub.`,
-      };
-    const url = await this.d.fileIssue(title, body, ['azia-change']);
-    sql.tx(() => {
-      sql.run(
-        "UPDATE change_requests SET status = 'filed', issue_url = ?, filed_at = ? WHERE id = ?",
-        url,
-        clock.now(),
-        id,
-      );
-      for (const p of known) setPetitionStatus(sql, clock, actor, p, 'accepted', url);
-    });
-    return { ok: true, text: `Filed "${title}": ${url}` };
+    await this.fileQueued(actor);
+    const row = sql.one<{ status: string; issue_url: string | null }>(
+      'SELECT status, issue_url FROM change_requests WHERE id = ?',
+      id,
+    );
+    if (row?.status === 'filed')
+      return { ok: true, text: `Filed "${title}": ${row.issue_url}. The nightly run picks it up.` };
+    return {
+      ok: true,
+      text: this.d.fileIssue
+        ? `Saved "${title}". GitHub didn't answer just now; it will be filed automatically in a few minutes.`
+        : `Saved "${title}". It will be filed automatically once the game has its GitHub token (server/README.md).`,
+    };
+  }
+
+  private lastFileAttempt = 0;
+
+  /**
+   * File every queued change on GitHub. Runs after each click and from the alarm (at most every 5 minutes), so a
+   * change never needs a manual step. Each row is claimed ('filing') before the call, so two runs can't file it twice.
+   */
+  async fileQueued(actor = 'wellkeeper', fromAlarm = false): Promise<void> {
+    const { sql, clock, fileIssue } = this.d;
+    if (!fileIssue) return;
+    const now = clock.now();
+    if (fromAlarm && now - this.lastFileAttempt < FILE_RETRY_MS) return;
+    this.lastFileAttempt = now;
+    // A claim older than the retry interval belongs to a run that died (the object was evicted mid-call).
+    sql.run(
+      "UPDATE change_requests SET status = 'queued' WHERE status = 'filing' AND filed_at < ?",
+      now - FILE_RETRY_MS,
+    );
+    const queued = sql.all<{ id: string; title: string; body: string; petition_ids: string }>(
+      "SELECT id, title, body, petition_ids FROM change_requests WHERE status = 'queued' ORDER BY created_at LIMIT 5",
+    );
+    for (const c of queued) {
+      sql.run("UPDATE change_requests SET status = 'filing', filed_at = ? WHERE id = ?", now, c.id);
+      try {
+        const url = await fileIssue(c.title, c.body, ['azia-change']);
+        sql.tx(() => {
+          sql.run(
+            "UPDATE change_requests SET status = 'filed', issue_url = ?, filed_at = ? WHERE id = ?",
+            url,
+            clock.now(),
+            c.id,
+          );
+          for (const p of JSON.parse(c.petition_ids) as string[])
+            setPetitionStatus(sql, clock, actor, p, 'accepted', url);
+        });
+        this.d.log({ ev: 'change_filed', id: c.id });
+      } catch (e) {
+        sql.run("UPDATE change_requests SET status = 'queued' WHERE id = ?", c.id);
+        this.d.log({ ev: 'change_file_failed', id: c.id, error: e instanceof Error ? e.message : 'error' });
+        return; // GitHub is unhappy: try the rest next time
+      }
+    }
   }
 }
 

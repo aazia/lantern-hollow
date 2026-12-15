@@ -180,6 +180,7 @@ export class Town extends DurableObject<Env> {
       this.reapDeadSockets();
       next = this.core.tick().nextAt;
       await this.core.jobs.runDue();
+      await this.core.keeper.fileQueued('wellkeeper', true);
     } catch (e) {
       log({ ev: 'tick_error', error: e instanceof Error ? e.message : String(e) });
     } finally {

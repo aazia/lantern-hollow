@@ -31,5 +31,6 @@ Local secrets go in `.dev.vars` (gitignored): `INTERNAL_SECRET=<random>` and, on
 wishing well and press Space. `core/wellkeeper.ts` talks to Haiku 5.5 (a messenger that relays Azia's requests) with the design docs (`docs-bundle.ts`,
 bundled by the `[[rules]] Text` rule in wrangler.toml) and live state; proposed actions run only on
 `adminConfirm`. Optional secret `GITHUB_ISSUES_TOKEN` (fine-grained, Issues read/write on this repo only)
-lets it file agreed changes at once; without it they queue for `npm run petitions:file -- --apply`.
+lets it file agreed changes the moment Azia clicks Do it (retried from the alarm every 5 minutes if GitHub
+fails); without it they wait. `npm run petitions:file -- --apply` remains as a manual fallback.
 `GET /admin/changes` lists them.

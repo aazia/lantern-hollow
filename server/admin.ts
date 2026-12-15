@@ -91,14 +91,26 @@ export async function handleAdmin(req: Request, url: URL, who: Identity, c: Admi
         id,
       );
       if (!row) return false;
+      if ('drop' in body.data) {
+        sql.run("UPDATE change_requests SET status = 'dropped' WHERE id = ? AND status = 'queued'", id);
+        sql.run(
+          'INSERT INTO audit_log (at, actor, action, detail) VALUES (?, ?, ?, ?)',
+          clock.now(),
+          who.email,
+          'change_dropped',
+          id,
+        );
+        return true;
+      }
+      const issueUrl = body.data.issueUrl;
       sql.run(
         "UPDATE change_requests SET status = 'filed', issue_url = ?, filed_at = ? WHERE id = ?",
-        body.data.issueUrl,
+        issueUrl,
         clock.now(),
         id,
       );
       for (const p of JSON.parse(row.petition_ids) as string[])
-        setPetitionStatus(sql, clock, who.email, p, 'accepted', body.data.issueUrl);
+        setPetitionStatus(sql, clock, who.email, p, 'accepted', issueUrl);
       return true;
     });
     return ok ? json({ ok: true }) : new Response('not found', { status: 404 });
@@ -117,7 +129,7 @@ export async function handleAdmin(req: Request, url: URL, who: Identity, c: Admi
 }
 
 const issueUrl = z.string().regex(/^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/issues\/\d+$/);
-const ChangeFiled = z.object({ issueUrl });
+const ChangeFiled = z.union([z.object({ issueUrl }), z.object({ drop: z.literal(true) })]);
 
 const PetitionUpdate = z.object({
   status: z.enum(['new', 'filed', 'accepted', 'later', 'no', 'answered']),

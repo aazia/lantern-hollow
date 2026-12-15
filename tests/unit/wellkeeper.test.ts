@@ -152,7 +152,9 @@ describe('actions only happen when Azia clicks Do it', () => {
     // Her own words travel with the request, verbatim.
     expect(rows[0]?.body).toContain("## Azia's words (verbatim");
     expect(rows[0]?.body).toContain('> yes, file it');
-    expect(of(t.sent, 'adminDone')(azia)[0]?.text).toMatch(/Queued/);
+    expect(of(t.sent, 'adminDone')(azia)[0]?.text).toMatch(
+      /filed automatically once the game has its GitHub token/,
+    );
     expect(t.sql.all("SELECT * FROM audit_log WHERE action = 'wellkeeper_do'")).toHaveLength(1);
   });
 
@@ -220,6 +222,30 @@ describe('actions only happen when Azia clicks Do it', () => {
       status: 'accepted',
       issue_url: 'https://github.com/aazia/lantern-hollow/issues/7',
     });
+  });
+
+  it('if GitHub fails, the change is retried automatically from the alarm, never filed twice', async () => {
+    let calls = 0;
+    const t = makeTown({
+      script: async () => reply(fileChange),
+      fileIssue: async () => {
+        calls++;
+        if (calls === 1) throw new Error('github 502');
+        return 'https://github.com/aazia/lantern-hollow/issues/8';
+      },
+    });
+    const azia = t.joinAt('Azia', near, true);
+    await t.core.adminSay(azia, 'azia@test', say('pass it on'));
+    const id = of(t.sent, 'adminReply')(azia)[0]?.actions[0]?.id ?? '';
+    await t.core.adminConfirm(azia, 'azia@test', confirm(id));
+    expect(of(t.sent, 'adminDone')(azia)[0]?.text).toMatch(/filed automatically in a few minutes/);
+    await t.core.keeper.fileQueued('wellkeeper', true); // too soon: waits
+    expect(calls).toBe(1);
+    t.clock.advance(5 * 60_000 + 1);
+    await t.core.keeper.fileQueued('wellkeeper', true);
+    await t.core.keeper.fileQueued('wellkeeper', true);
+    expect(calls).toBe(2);
+    expect(t.sql.one<{ status: string }>('SELECT status FROM change_requests')?.status).toBe('filed');
   });
 
   it('marking a petition goes through the same audited path as the admin API', async () => {
