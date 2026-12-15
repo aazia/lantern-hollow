@@ -22,4 +22,7 @@ export interface Env {
   INTERNAL_SECRET: string;
   /** Secret: only needed for LLM_MODE live or record. */
   ANTHROPIC_API_KEY?: string;
+  /** Secret, optional: fine-grained GitHub token (Issues read/write on aazia/lantern-hollow only). When set, the
+   * Well-keeper files agreed changes as issues right away; otherwise they wait for `npm run petitions:file`. */
+  GITHUB_ISSUES_TOKEN?: string;
 }

@@ -15,6 +15,7 @@ import { getMeta, migrate, setMeta } from '../migrations/index.ts';
 import type { Sql } from '../sql.ts';
 import { Conversation } from './conversation.ts';
 import { Mind } from './mind.ts';
+import { KEEPER, KEEPER_RANGE_M, WELL, Wellkeeper } from './wellkeeper.ts';
 import {
   applyFarewell,
   lastContact,
@@ -35,6 +36,10 @@ export interface TownDeps {
   worldName: string;
   /** Override the NPC's temperament (tests). */
   temperament?: Temperament;
+  /** The design docs, for the Well-keeper (bundled by the DO; empty in Node). */
+  docs?: string;
+  /** Files GitHub issues for agreed changes, if Azia set a token. */
+  fileIssue?: (title: string, body: string, labels: string[]) => Promise<string>;
   /** Override what the NPC is busy with by time of day (tests). */
   busy?: BusyWith;
   log?: (e: Record<string, unknown>) => void;
@@ -53,6 +58,9 @@ export class TownCore {
   readonly rng: Rng;
   readonly conv: Conversation;
   readonly mind: Mind;
+  readonly keeper: Wellkeeper;
+  /** Players whose identity is the admin (Azia). Only they see and hear the Well-keeper. */
+  private readonly admins = new Set<string>();
   private readonly live = new Map<string, Live>();
   private readonly encounters = new Encounters();
   private readonly log: (e: Record<string, unknown>) => void;
@@ -75,6 +83,17 @@ export class TownCore {
         });
     });
     this.mind = new Mind(d.sql, d.clock, this.rng, TEST_NPC.id, TEST_NPC.name);
+    this.keeper = new Wellkeeper({
+      sql: d.sql,
+      clock: d.clock,
+      rng: this.rng,
+      llm: d.llm,
+      mind: this.mind,
+      docs: d.docs ?? '',
+      ...(d.fileIssue && { fileIssue: d.fileIssue }),
+      facts: () => ({ online: this.d.tx.connected().length, jobs: this.jobs.depth() }),
+      log: this.log,
+    });
     this.jobs = new JobQueue(d.sql, d.clock, this.rng, {
       plan: this.mind.planHandler(d.llm) as JobHandler<never, never>,
       reflect: this.mind.reflectHandler(d.llm) as JobHandler<never, never>,
@@ -115,14 +134,23 @@ export class TownCore {
   }
 
   /** Rebuild the in-memory cache after the DO wakes from hibernation (§20.2: memory is only a cache). */
-  restore(playerId: string, name: string, pose: Pose): void {
+  restore(playerId: string, name: string, pose: Pose, admin = false): void {
+    if (admin) this.admins.add(playerId);
     if (!this.live.has(playerId))
       this.live.set(playerId, { ...pose, name, atMs: this.clock.now(), dirty: false });
   }
 
   /** First message on a connection. Sends a snapshot, then any reliable messages missed since seqAck. */
-  hello(playerId: string, name: string, pose: Pose, seqAck: number, firstSocket: boolean): void {
+  hello(
+    playerId: string,
+    name: string,
+    pose: Pose,
+    seqAck: number,
+    firstSocket: boolean,
+    admin = false,
+  ): void {
     const now = this.clock.now();
+    if (admin) this.admins.add(playerId);
     this.live.set(playerId, { ...(this.live.get(playerId) ?? pose), name, atMs: now, dirty: false });
     const missed = seqAck > 0 ? this.outbox.since(playerId, seqAck) : null;
     const snap = this.snapshot();
@@ -135,6 +163,8 @@ export class TownCore {
       resumed: missed !== null,
     });
     for (const m of missed ?? []) this.d.tx.deliver(playerId, m);
+    if (this.admins.has(playerId))
+      this.outbox.unsequenced(playerId, { type: 'adminWelcome', keeper: { ...KEEPER }, well: { ...WELL } });
     if (firstSocket) {
       const me = snap.players.find((p) => p.id === playerId);
       if (me) this.outbox.reliable(null, { type: 'joined', player: me }, now, playerId);
@@ -243,12 +273,60 @@ export class TownCore {
     });
   }
 
+  isAdmin(playerId: string): boolean {
+    return this.admins.has(playerId);
+  }
+
+  /** Azia talks to the Well-keeper. Anyone else is refused and it's written to the audit log. */
+  async adminSay(
+    playerId: string,
+    actor: string,
+    m: Extract<ClientMessage, { type: 'adminSay' }>,
+  ): Promise<void> {
+    if (!this.refuseNonAdmin(playerId, actor, 'adminSay')) return;
+    const me = this.live.get(playerId);
+    if (!me || distance2d(me, KEEPER) > KEEPER_RANGE_M) {
+      this.outbox.unsequenced(playerId, { type: 'error', code: 'too_far', replyTo: m.msgId });
+      return;
+    }
+    const r = await this.keeper.ask(actor, m.text);
+    this.outbox.reliable(
+      playerId,
+      { type: 'adminReply', replyTo: m.msgId, text: r.text, fallback: r.fallback, actions: r.actions },
+      this.clock.now(),
+    );
+  }
+
+  async adminConfirm(
+    playerId: string,
+    actor: string,
+    m: Extract<ClientMessage, { type: 'adminConfirm' }>,
+  ): Promise<void> {
+    if (!this.refuseNonAdmin(playerId, actor, 'adminConfirm')) return;
+    const r = await this.keeper.confirm(actor, m.actionId, m.accept);
+    this.outbox.reliable(playerId, { type: 'adminDone', actionId: m.actionId, ...r }, this.clock.now());
+  }
+
+  private refuseNonAdmin(playerId: string, actor: string, what: string): boolean {
+    if (this.admins.has(playerId)) return true;
+    this.sql.run(
+      'INSERT INTO audit_log (at, actor, action, detail) VALUES (?, ?, ?, ?)',
+      this.clock.now(),
+      actor,
+      'admin_denied',
+      what,
+    );
+    this.log({ ev: 'admin_denied', player: playerId, what });
+    return false;
+  }
+
   /** Last socket for this player closed. */
   leave(playerId: string): void {
     const now = this.clock.now();
     this.savePoses([playerId]);
     this.live.delete(playerId);
     this.encounters.forget(`${playerId}:`);
+    this.admins.delete(playerId);
     this.conv.end(playerId, now);
     this.outbox.reliable(null, { type: 'left', playerId }, now);
   }

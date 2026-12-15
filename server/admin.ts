@@ -2,6 +2,7 @@
 import { z } from 'zod';
 import { SIM_CONFIG } from '../src/sim/config.ts';
 import { townAllowanceLeft } from '../src/sim/budget.ts';
+import { setPetitionStatus } from './core/petitions.ts';
 import type { TownCore } from './core/town-core.ts';
 import type { Identity } from './identity.ts';
 import type { Llm } from './llm/llm.ts';
@@ -72,33 +73,51 @@ export async function handleAdmin(req: Request, url: URL, who: Identity, c: Admi
       ),
     );
   }
+  if (req.method === 'GET' && url.pathname === '/admin/changes') {
+    return json(
+      sql.all(
+        'SELECT id, title, body, petition_ids, status, issue_url, created_at FROM change_requests ORDER BY created_at',
+      ),
+    );
+  }
+  const cm = /^\/admin\/changes\/(cr_[a-z0-9]+)$/.exec(url.pathname);
+  if (req.method === 'POST' && cm) {
+    const body = ChangeFiled.safeParse(await req.json().catch(() => null));
+    if (!body.success) return new Response('bad request', { status: 400 });
+    const id = cm[1] as string;
+    const ok = sql.tx(() => {
+      const row = sql.one<{ petition_ids: string }>(
+        'SELECT petition_ids FROM change_requests WHERE id = ?',
+        id,
+      );
+      if (!row) return false;
+      sql.run(
+        "UPDATE change_requests SET status = 'filed', issue_url = ?, filed_at = ? WHERE id = ?",
+        body.data.issueUrl,
+        clock.now(),
+        id,
+      );
+      for (const p of JSON.parse(row.petition_ids) as string[])
+        setPetitionStatus(sql, clock, who.email, p, 'accepted', body.data.issueUrl);
+      return true;
+    });
+    return ok ? json({ ok: true }) : new Response('not found', { status: 404 });
+  }
   const m = /^\/admin\/petitions\/(pt_[a-z0-9]+)$/.exec(url.pathname);
   if (req.method === 'POST' && m) {
     const body = PetitionUpdate.safeParse(await req.json().catch(() => null));
     if (!body.success) return new Response('bad request', { status: 400 });
     const id = m[1] as string;
-    const found = sql.tx(() => {
-      if (!sql.one('SELECT 1 AS x FROM petitions WHERE id = ?', id)) return false;
-      sql.run(
-        'UPDATE petitions SET status = ?, issue_url = COALESCE(?, issue_url), updated_at = ? WHERE id = ?',
-        body.data.status,
-        body.data.issueUrl ?? null,
-        clock.now(),
-        id,
-      );
-      sql.run(
-        'INSERT INTO audit_log (at, actor, action, detail) VALUES (?, ?, ?, ?)',
-        clock.now(),
-        who.email,
-        'petition_status',
-        `${id} ${body.data.status}`,
-      );
-      return true;
-    });
+    const found = sql.tx(() =>
+      setPetitionStatus(sql, clock, who.email, id, body.data.status, body.data.issueUrl),
+    );
     return found ? json({ ok: true }) : new Response('not found', { status: 404 });
   }
   return new Response('not found', { status: 404 });
 }
+
+const issueUrl = z.string().regex(/^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/issues\/\d+$/);
+const ChangeFiled = z.object({ issueUrl });
 
 const PetitionUpdate = z.object({
   status: z.enum(['new', 'filed', 'accepted', 'later', 'no', 'answered']),

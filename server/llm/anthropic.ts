@@ -2,6 +2,7 @@
 // so there is no retry loop here; we set its retry count and a per-attempt timeout (§20.7).
 import Anthropic from '@anthropic-ai/sdk';
 import { zodOutputFormat } from '@anthropic-ai/sdk/helpers/zod';
+import { betaZodOutputFormat } from '@anthropic-ai/sdk/helpers/beta/zod';
 import { SIM_CONFIG } from '../../src/sim/config.ts';
 import { TransportError, type Completion, type Transport, type TransportRequest } from './types.ts';
 
@@ -10,6 +11,23 @@ export function anthropicTransport(apiKey: string): Transport {
   return {
     async complete(req: TransportRequest): Promise<Completion> {
       try {
+        if (req.refusalFallback) {
+          // Opus 5.5 (the Well-keeper): if a safety classifier declines, the API retries on its fallback model.
+          const res = await client.beta.messages.create(
+            {
+              model: req.model,
+              max_tokens: req.maxTokens,
+              system: [{ type: 'text', text: req.system, cache_control: { type: 'ephemeral' } }],
+              messages: [{ role: 'user', content: req.user }],
+              output_config: { effort: req.effort, format: betaZodOutputFormat(req.schema) },
+              betas: ['server-side-fallback-2026-07-01'],
+              fallbacks: 'default',
+            },
+            { timeout: req.timeoutMs },
+          );
+          const text = res.content.flatMap((b) => (b.type === 'text' ? [b.text] : [])).join('');
+          return { text, usage: res.usage, stopReason: res.stop_reason };
+        }
         const res = await client.messages.create(
           {
             model: req.model,

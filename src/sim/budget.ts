@@ -4,7 +4,7 @@ import { SIM_CONFIG, PRIORITY } from './config.ts';
 export interface Spend {
   /** Spent this calendar month (New York), USD. */
   month: number;
-  /** Spent today (New York day), USD. */
+  /** Spent today (New York day) by the game, USD (the Well-keeper's spend is not counted here). */
   today: number;
   /** 1-based day of the month today. */
   dayOfMonth: number;
@@ -12,20 +12,33 @@ export interface Spend {
   playerLastHour?: number;
   /** This NPC's spend today, if the call is for an NPC. */
   npcToday?: number;
+  /** The Well-keeper's spend this month (already included in `month`). */
+  adminMonth?: number;
 }
 
 export type BudgetDecision =
   | { ok: true; degraded: boolean }
-  | { ok: false; reason: 'month' | 'town_day' | 'player_hour' | 'npc_day' | 'degraded' };
+  | { ok: false; reason: 'month' | 'town_day' | 'player_hour' | 'npc_day' | 'degraded' | 'admin_month' };
 
 type Budget = typeof SIM_CONFIG.budget;
 
 /** Today's town allowance with carry-forward: what the month's daily allowances add up to so far, minus spend. */
 export function townAllowanceLeft(s: Spend, b: Budget = SIM_CONFIG.budget): number {
-  const spentBeforeToday = s.month - s.today;
+  const spentBeforeToday = s.month - (s.adminMonth ?? 0) - s.today;
   const earned = b.townDailyUsd * s.dayOfMonth;
   const carried = Math.min(earned - spentBeforeToday, b.townDailyUsd * b.carryForwardMaxDays);
   return Math.min(carried, b.monthUsd - spentBeforeToday) - s.today;
+}
+
+/** Azia's Well-keeper: its own monthly line, and never past the month's total. It doesn't touch the town allowance. */
+export function checkAdminBudget(
+  s: Spend,
+  estimateUsd: number,
+  b: Budget = SIM_CONFIG.budget,
+): BudgetDecision {
+  if (s.month + estimateUsd > b.monthUsd) return { ok: false, reason: 'month' };
+  if ((s.adminMonth ?? 0) + estimateUsd > b.adminMonthUsd) return { ok: false, reason: 'admin_month' };
+  return { ok: true, degraded: false };
 }
 
 export function checkBudget(

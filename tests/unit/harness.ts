@@ -27,6 +27,7 @@ export function makeTown(
     fixtures?: ReturnType<typeof memoryFixtures>;
     temperament?: Temperament;
     busy?: BusyWith;
+    fileIssue?: (title: string, body: string, labels: string[]) => Promise<string>;
   } = {},
 ) {
   const sql = opts.sql ?? nodeSql();
@@ -55,6 +56,7 @@ export function makeTown(
     worldName: 'test',
     ...(opts.temperament && { temperament: opts.temperament }),
     ...(opts.busy && { busy: opts.busy }),
+    ...(opts.fileIssue && { fileIssue: opts.fileIssue }),
     tx: { deliver: (to, m) => sent.push({ to, m }), connected: () => [...online] },
   });
   /** Join a player standing right next to the Lamplighter. */
@@ -65,6 +67,15 @@ export function makeTown(
     const pose = { x: n.x + metresAway, y: 0, z: n.z, rotY: 0 };
     core.hello(playerId, name, pose, 0, true);
     core.restore(playerId, name, pose);
+    return playerId;
+  };
+  /** Join a player at a given spot; `admin` marks Azia's account (as the DO does from the verified identity). */
+  const joinAt = (name: string, at: { x: number; z: number }, admin = false) => {
+    const { playerId } = core.connect(`${name}@test`, name);
+    online.add(playerId);
+    const pose = { x: at.x, y: 0, z: at.z, rotY: 0 };
+    core.hello(playerId, name, pose, 0, true, admin);
+    core.restore(playerId, name, pose, admin);
     return playerId;
   };
   const talk = (playerId: string, text: string, msgId = `m-${Math.random().toString(36).slice(2, 12)}`) =>
@@ -104,7 +115,7 @@ export function makeTown(
       .filter(
         (m): m is Extract<ServerMessage, { type: 'npcSay' }> => m.type === 'npcSay' && m.replyTo === msgId,
       );
-  return { sql, clock, core, llm, sent, online, calls, join, talk, said, walkUp, openers };
+  return { sql, clock, core, llm, sent, online, calls, join, joinAt, talk, said, walkUp, openers };
 }
 
 export function memoryFixtures() {

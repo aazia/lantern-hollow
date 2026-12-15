@@ -26,6 +26,14 @@ export const ClientMessage = z.discriminatedUnion('type', [
     text: z.string().trim().min(1).max(MAX_SAY_CHARS),
   }),
   z.object({ type: z.literal('ping'), ...clientEnvelope }),
+  // Admin only (the Well-keeper, §14.12a). The server drops these from anyone else.
+  z.object({ type: z.literal('adminSay'), ...clientEnvelope, text: z.string().trim().min(1).max(2000) }),
+  z.object({
+    type: z.literal('adminConfirm'),
+    ...clientEnvelope,
+    actionId: z.string().max(40),
+    accept: z.boolean(),
+  }),
 ]);
 export type ClientMessage = z.infer<typeof ClientMessage>;
 export type ClientMessageType = ClientMessage['type'];
@@ -87,6 +95,35 @@ export const ServerMessage = z.discriminatedUnion('type', [
   }),
   z.object({ type: z.literal('refresh'), ...serverEnvelope, reason: z.string() }),
   z.object({ type: z.literal('pong'), ...serverEnvelope, serverTime: z.number() }),
+  // Admin only: sent to Azia's sockets alone.
+  z.object({
+    type: z.literal('adminWelcome'),
+    ...serverEnvelope,
+    keeper: z.object({ id: z.string(), name: z.string(), x: finite, z: finite, rotY: finite }),
+    well: z.object({ x: finite, z: finite }),
+  }),
+  z.object({
+    type: z.literal('adminReply'),
+    ...serverEnvelope,
+    replyTo: z.string(),
+    text: z.string(),
+    fallback: z.boolean(),
+    actions: z.array(
+      z.object({
+        id: z.string(),
+        kind: z.enum(['set_petition_status', 'file_change']),
+        label: z.string(),
+        detail: z.string(),
+      }),
+    ),
+  }),
+  z.object({
+    type: z.literal('adminDone'),
+    ...serverEnvelope,
+    actionId: z.string(),
+    ok: z.boolean(),
+    text: z.string(),
+  }),
 ]);
 export type ServerMessage = z.infer<typeof ServerMessage>;
 

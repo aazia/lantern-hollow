@@ -18,6 +18,8 @@ export interface TransportRequest {
   timeoutMs: number;
   effort: 'low' | 'medium' | 'high';
   schema: z.ZodType;
+  /** Opus calls: let the API retry a refused request on its fallback model (server-side fallback beta). */
+  refusalFallback?: boolean;
 }
 
 /** Where completions come from: the Anthropic API, or a test double. */

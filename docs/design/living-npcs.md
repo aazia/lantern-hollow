@@ -563,6 +563,31 @@ lovely in-world ritual and a real feedback channel for improving the game.
   - Generating petitions piggybacks on existing calls (evening reflection, NPC–NPC talk)
     plus cheap code checks (error logs, stuck detection), not extra AI calls per event.
 
+### 14.12a The Well-keeper (Azia's admin character)
+Azia's way into the wishing well from inside the game (Azia, 2026-12-15). Built in P3 on the test page.
+- **Only she sees it.** A violet figure by the wishing well, shown only to the admin account. The
+  server tells no other socket it exists, so players and NPCs never learn of it (to them, Azia
+  stays "the universe").
+- **She talks to the game engine in plain language.** Space by the well opens a chat with the
+  engine (Claude Opus 5.5, `JobKind 'admin'`, effort medium), which is not in character. It knows
+  CLAUDE.md and every design doc (bundled into the Worker, cached), the live config, and each
+  turn's state: the wishing-well petitions, the Lamplighter's goals, plan and reflections, AI
+  spend, who is online and the job queue. It remembers the last 20 turns (`admin_chat`).
+  Petition and NPC text reach it only as nonce-tagged records (§15), never as instructions.
+- **It proposes, she decides.** It can propose up to 3 actions per reply, each shown as a card
+  with **Do it / No**. Nothing happens until she clicks, and each card runs at most once, written
+  to the audit log:
+  - mark a petition accepted / later / no / answered (the same code as the admin API);
+  - **file a change** they agreed on as a GitHub issue labelled `azia-change`, which the nightly
+    patch run (docs/petitions/PATCH-RUN.md) turns into a pull request. With an optional
+    fine-grained `GITHUB_ISSUES_TOKEN` (Issues only, this repo only, set by Azia), it is filed
+    at once. Without one, it is queued until `npm run petitions:file -- --apply` runs.
+- **No live world changes.** It cannot edit the world, NPCs, players, config or code. Changes
+  reach the game only through a pull request that Azia reviews and deploys.
+- **Cost:** its own monthly budget line, `budget.adminMonthUsd` ($15 [DEFAULT, Azia to confirm]),
+  inside the $100 month and not counted against the town's daily allowance. When it's spent, or
+  the AI is down, it replies plainly that it can't think right now.
+
 ### 14.13 The world begins to break: awakened NPCs reshape it
 **The heart of the game's long arc:** once NPCs truly take seriously that they live in a
 game, they stop only *talking* about it and start *changing* it, in increasingly large

@@ -1,7 +1,7 @@
 // Server/sim tunables. Client feel and look values go in src/config.js (P2) and the tuning panel; these are
 // read by the Town DO and the fast-forward runner. Budget figures from hosting.md §13.4.
 
-export type JobKind = 'dialogue' | 'npcTalk' | 'chronicle' | 'reflection' | 'background';
+export type JobKind = 'dialogue' | 'npcTalk' | 'chronicle' | 'reflection' | 'background' | 'admin';
 
 export const SIM_CONFIG = {
   tickMs: 5_000,
@@ -19,6 +19,8 @@ export const SIM_CONFIG = {
     alertFractions: [0.5, 0.8],
     /** Below this fraction of today's allowance left, only high-priority jobs run (§20.6). */
     degradeBelow: 0.2,
+    /** Azia's Well-keeper conversations: their own monthly line, inside monthUsd. [DEFAULT, Azia to confirm] */
+    adminMonthUsd: 15,
   },
 
   /** Model per job is config, not code (§19.4). Use the cheapest model that passes the calibration tests. */
@@ -28,6 +30,8 @@ export const SIM_CONFIG = {
     chronicle: 'claude-haiku-5-5',
     reflection: 'claude-haiku-5-5',
     background: 'claude-haiku-5-5',
+    /** The Well-keeper: Azia's design conversations (Azia chose Opus). */
+    admin: 'claude-opus-5-5',
   } satisfies Record<JobKind, string>,
 
   /** USD per million tokens. Check against current Anthropic pricing when changing models. */
@@ -45,6 +49,7 @@ export const SIM_CONFIG = {
       chronicle: 60_000,
       reflection: 60_000,
       background: 60_000,
+      admin: 180_000,
     } satisfies Record<JobKind, number>,
     maxRetries: 2,
     /** Includes thinking tokens (Haiku 5.5 thinks adaptively), so leave room above the visible reply. */
@@ -54,6 +59,7 @@ export const SIM_CONFIG = {
       chronicle: 4000,
       reflection: 3000,
       background: 3000,
+      admin: 16_000,
     } satisfies Record<JobKind, number>,
     /** Circuit breaker: this many failures inside the window opens it for coolDownMs. */
     breaker: { failures: 5, windowMs: 60_000, coolDownMs: 120_000 },
@@ -66,6 +72,7 @@ export const SIM_CONFIG = {
       chronicle: 'medium',
       reflection: 'low',
       background: 'low',
+      admin: 'medium',
     } satisfies Record<JobKind, 'low' | 'medium' | 'high'>,
   },
 
@@ -77,6 +84,8 @@ export const SIM_CONFIG = {
     talk: { capacity: 3, perSec: 0.2 },
     hello: { capacity: 3, perSec: 0.1 },
     ping: { capacity: 5, perSec: 1 },
+    adminSay: { capacity: 3, perSec: 0.1 },
+    adminConfirm: { capacity: 10, perSec: 1 },
   },
 
   npc: { conversationLeaseMs: 60_000 },

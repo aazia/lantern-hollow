@@ -26,3 +26,10 @@ npm run sim -- --days 7 --llm mock                    # fast-forward week → re
 
 Local secrets go in `.dev.vars` (gitignored): `INTERNAL_SECRET=<random>` and, only for
 `LLM_MODE=live` or `record`, `ANTHROPIC_API_KEY`. Admin locally: `?as=admin`.
+
+**The Well-keeper** (living-npcs.md §14.12a): as `?as=admin` on `/net`, walk to the violet figure by the
+wishing well and press Space. `core/wellkeeper.ts` talks to Opus with the design docs (`docs-bundle.ts`,
+bundled by the `[[rules]] Text` rule in wrangler.toml) and live state; proposed actions run only on
+`adminConfirm`. Optional secret `GITHUB_ISSUES_TOKEN` (fine-grained, Issues read/write on this repo only)
+lets it file agreed changes at once; without it they queue for `npm run petitions:file -- --apply`.
+`GET /admin/changes` lists them.

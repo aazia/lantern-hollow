@@ -12,6 +12,11 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   the NPCs ask the players for something?).
 
 ## Decisions log
+- 2026-12-15: Azia gets an admin character, the Well-keeper, by the wishing well. Only she
+  sees it. She talks to the game engine (Opus 5.5) in plain language, and it proposes
+  actions (mark petitions, file agreed changes as `azia-change` issues for the nightly
+  run) that run only when she clicks Do it. No live world changes. Own budget line, $15 a
+  month [DEFAULT, Azia to confirm] (living-npcs.md §14.12a).
 - 2026-12-15: creatures are presets of one parametric generator (parts, look, motion
   templates, JSON), so new species can be made at runtime later (assets.md §18.3a, §14.13).
 - 2026-12-15: players cannot manifest yet; player manifestation is a planned later patch

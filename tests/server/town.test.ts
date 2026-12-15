@@ -61,6 +61,24 @@ describe('worker and identity', () => {
     expect((await got).type).toBe('welcome');
     ws.close();
   });
+
+  it('only the admin socket is told about the Well-keeper (§14.12a)', async () => {
+    const types = async (who: string) => {
+      const r = await get(`/ws?as=${who}`, { Upgrade: 'websocket' });
+      const ws = r.webSocket!;
+      ws.accept();
+      const seen: string[] = [];
+      ws.addEventListener('message', (e: MessageEvent) =>
+        seen.push((JSON.parse(String(e.data)) as { type: string }).type),
+      );
+      ws.send(JSON.stringify({ type: 'hello', v: 1, msgId: `hello-${who}-01`, seqAck: 0, name: who }));
+      await new Promise((res) => setTimeout(res, 150));
+      ws.close();
+      return seen;
+    };
+    expect(await types('admin')).toContain('adminWelcome');
+    expect(await types('Wren')).not.toContain('adminWelcome');
+  });
 });
 
 describe('durable object', () => {

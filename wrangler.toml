@@ -2,6 +2,12 @@
 # Production ([env.production]) is added in P15, with approval-gated deploys.
 name = "lantern-hollow-dev"
 main = "server/worker.ts"
+
+# The design docs ship inside the Worker as text, for the Well-keeper (§14.12a).
+[[rules]]
+type = "Text"
+globs = ["**/*.md"]
+fallthrough = false
 compatibility_date = "2026-12-01"
 compatibility_flags = ["nodejs_compat"]
 

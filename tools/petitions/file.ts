@@ -27,10 +27,16 @@ interface Row {
 }
 
 const rows = (await (await fetch(admin('/admin/petitions'))).json()) as Row[];
+const changes = (
+  (await (await fetch(admin('/admin/changes'))).json()) as { id: string; title: string; body: string; status: string }[]
+).filter((c) => c.status === 'queued');
 const bugs = rows.filter((r) => r.type === 'bug' && r.status === 'new');
-console.log(`${rows.length} petition(s) at the well; ${bugs.length} new bug(s) to file.${apply ? '' : ' (dry run: add --apply to file)'}`);
+console.log(
+  `${rows.length} petition(s) at the well; ${bugs.length} new bug(s) and ${changes.length} change(s) agreed with the Well-keeper to file.${apply ? '' : ' (dry run: add --apply to file)'}`,
+);
 
 if (apply) {
+  execFileSync('gh', ['label', 'create', 'azia-change', '--repo', repo, '--color', 'B58CFF', '--description', 'Change Azia agreed with the Well-keeper', '--force'], { stdio: 'ignore' });
   execFileSync('gh', ['label', 'create', 'npc-bug', '--repo', repo, '--color', 'F2A65A', '--description', 'Bug noticed by an NPC (wishing well)', '--force'], { stdio: 'ignore' });
 }
 const dir = mkdtempSync(join(tmpdir(), 'lh-petitions-'));
@@ -54,6 +60,23 @@ try {
       body: JSON.stringify({ status: 'filed', issueUrl: url }),
     });
     console.log(`filed ${b.id} → ${url}${res.ok ? '' : ' (could not mark it filed!)'}`);
+  }
+  for (const c of changes) {
+    if (!apply) {
+      console.log(`\n--- [azia-change] ${c.title}\n${c.body}`);
+      continue;
+    }
+    const file = join(dir, `${c.id}.md`);
+    writeFileSync(file, c.body);
+    const url = execFileSync('gh', ['issue', 'create', '--repo', repo, '--label', 'azia-change', '--title', c.title, '--body-file', file], {
+      encoding: 'utf8',
+    }).trim();
+    const res = await fetch(admin(`/admin/changes/${c.id}`), {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ issueUrl: url }),
+    });
+    console.log(`filed ${c.id} → ${url}${res.ok ? '' : ' (could not mark it filed!)'}`);
   }
 } finally {
   rmSync(dir, { recursive: true, force: true });

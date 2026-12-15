@@ -1,7 +1,14 @@
 // The only way to the AI (§19.2 rule 5, §20.7): modes, budgets, ledger, circuit breaker, validation, fallbacks.
 // Platform-free: runs in the Town DO and in the Node fast-forward runner.
 import { SIM_CONFIG } from '../../src/sim/config.ts';
-import { checkBudget, costUsd, crossedAlerts, estimateUsd, type Usage } from '../../src/sim/budget.ts';
+import {
+  checkAdminBudget,
+  checkBudget,
+  costUsd,
+  crossedAlerts,
+  estimateUsd,
+  type Usage,
+} from '../../src/sim/budget.ts';
 import { hollowTime, type Clock } from '../../src/sim/clock.ts';
 import type { Sql } from '../sql.ts';
 import {
@@ -47,7 +54,8 @@ export class Llm {
 
     const estimate = estimateUsd(model, req.system.length + req.user.length, maxTokens);
     const spend = this.spend(req.playerId, req.npcId);
-    const verdict = checkBudget(spend, estimate, req.priority);
+    const verdict =
+      req.job === 'admin' ? checkAdminBudget(spend, estimate) : checkBudget(spend, estimate, req.priority);
     if (!verdict.ok) return { ok: false, reason: 'budget', budgetReason: verdict.reason };
 
     let user = req.user;
@@ -109,6 +117,7 @@ export class Llm {
       timeoutMs: SIM_CONFIG.ai.timeoutMs[req.job],
       effort: SIM_CONFIG.ai.effort[req.job],
       schema: req.schema,
+      ...(req.job === 'admin' && { refusalFallback: true }),
     });
     if (mode === 'record') await fixtures?.put(key, c);
     return c;
@@ -134,7 +143,11 @@ export class Llm {
       this.d.sql.one<{ s: number | null }>(q, ...b)?.s ?? 0;
     return {
       month: sum('SELECT SUM(cost_usd) AS s FROM ledger WHERE month_key = ?', monthKey),
-      today: sum('SELECT SUM(cost_usd) AS s FROM ledger WHERE day_key = ?', t.dayKey),
+      today: sum("SELECT SUM(cost_usd) AS s FROM ledger WHERE day_key = ? AND job != 'admin'", t.dayKey),
+      adminMonth: sum(
+        "SELECT SUM(cost_usd) AS s FROM ledger WHERE month_key = ? AND job = 'admin'",
+        monthKey,
+      ),
       dayOfMonth: Number(t.dayKey.slice(8, 10)),
       ...(playerId && {
         playerLastHour: sum(

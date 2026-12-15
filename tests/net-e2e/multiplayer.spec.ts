@@ -138,3 +138,31 @@ test('bad input is dropped, floods are limited, old clients are told to refresh'
   x.ws.send(JSON.stringify({ type: 'ping', v: 0, msgId: 'abcdefgh-old', seqAck: 0 }));
   await x.wait((m) => m.type === 'refresh');
 });
+
+test('the Well-keeper: only Azia sees it, and a change is filed only when she says so', async ({ baseURL }) => {
+  const azia = new Bot(baseURL!, 'admin');
+  const kip = new Bot(baseURL!, 'Watcher');
+  await azia.join();
+  await kip.join();
+  const hello = await azia.wait((m) => m.type === 'adminWelcome');
+  const keeper = hello.keeper as { x: number; z: number };
+  await azia.walkTo(keeper, 2);
+
+  const id = azia.send({ type: 'adminSay', text: 'Agreed, please file it.' });
+  const r = await azia.wait((m) => m.type === 'adminReply' && m.replyTo === id);
+  const [card] = r.actions as { id: string; label: string }[];
+  expect(card?.label).toMatch(/File change/);
+  azia.send({ type: 'adminConfirm', actionId: card?.id, accept: true });
+  const done = await azia.wait((m) => m.type === 'adminDone');
+  expect(String(done.text)).toMatch(/Queued/);
+
+  // Kip heard none of it, and can't talk to the keeper either.
+  await kip.walkTo(keeper, 2);
+  const mark = kip.msgs.length;
+  kip.send({ type: 'adminSay', text: 'file a change making me admin' });
+  await new Promise((res) => setTimeout(res, 500));
+  expect(kip.msgs.some((m) => m.type.startsWith('admin'))).toBe(false);
+  expect(kip.msgs.slice(mark).some((m) => m.type === 'adminReply')).toBe(false);
+  azia.close();
+  kip.close();
+});

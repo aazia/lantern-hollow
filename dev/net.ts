@@ -28,6 +28,11 @@ function start(myName: string): void {
   let others: EntityState[] = [];
   let npc: NpcState | undefined;
   let clockOffset = 0;
+  // Only Azia's sockets ever get these (the server sends adminWelcome to admin accounts alone).
+  let keeper: { id: string; name: string; x: number; z: number; rotY: number } | undefined;
+  let well: { x: number; z: number } | undefined;
+  let talkingTo: 'npc' | 'keeper' = 'npc';
+  const KEEPER_RANGE = 4;
   const keys = new Set<string>();
 
   const line = (cls: string, s: string) => {
@@ -72,6 +77,25 @@ function start(myName: string): void {
             if (self && Math.hypot(self.x - me.x, self.z - me.z) > 2) me = { ...me, x: self.x, z: self.z };
             break;
           }
+          case 'adminWelcome':
+            keeper = m.keeper;
+            well = m.well;
+            line(
+              'sys',
+              'You can see the Well-keeper by the wishing well (only you can). Walk up and press Space.',
+            );
+            break;
+          case 'adminReply': {
+            line('keeper', `Well-keeper: ${m.text}`);
+            for (const a of m.actions) actionCard(a);
+            break;
+          }
+          case 'adminDone':
+            line('sys', m.text);
+            document
+              .querySelectorAll<HTMLButtonElement>(`[data-action="${CSS.escape(m.actionId)}"] button`)
+              .forEach((b) => (b.disabled = true));
+            break;
           case 'joined':
             line('sys', `${m.player.name} arrived.`);
             break;
@@ -87,7 +111,9 @@ function start(myName: string): void {
             if (m.replyTo.startsWith('bye:')) line('sys', '(the Lamplighter goes back to the lamps)');
             break;
           case 'error':
-            if (m.code === 'too_far')
+            if (m.code === 'too_far' && talkingTo === 'keeper')
+              line('sys', `The Well-keeper is ${Math.round(keeperDistance())} m away. Walk closer.`);
+            else if (m.code === 'too_far')
               line('sys', `The Lamplighter is ${Math.round(npcDistance())} m away. Walk closer.`);
             else if (m.code === 'npc_busy')
               line('sys', 'The Lamplighter is talking with someone else. Try again in a moment.');
@@ -116,7 +142,16 @@ function start(myName: string): void {
     }
     if (e.key === ' ') {
       e.preventDefault();
-      if (npcDistance() <= WORLD.talkRange - 0.5) {
+      if (keeper && keeperDistance() <= KEEPER_RANGE - 0.5 && keeperDistance() < npcDistance()) {
+        talkingTo = 'keeper';
+        text.placeholder = 'Talk to the Well-keeper…';
+        text.maxLength = 2000;
+        say.hidden = false;
+        text.focus();
+      } else if (npcDistance() <= WORLD.talkRange - 0.5) {
+        talkingTo = 'npc';
+        text.placeholder = 'Say something to the Lamplighter…';
+        text.maxLength = 500;
         say.hidden = false;
         text.focus();
       } else line('sys', `The Lamplighter is ${Math.round(npcDistance())} m away. Follow the amber arrow.`);
@@ -130,7 +165,10 @@ function start(myName: string): void {
     const t = text.value.trim();
     if (!t) return;
     line('me', `${myName}: ${t}`);
-    net.talk(TEST_NPC.id, t);
+    if (talkingTo === 'keeper') {
+      net.adminSay(t);
+      line('sys', '(the Well-keeper is thinking…)');
+    } else net.talk(TEST_NPC.id, t);
     text.value = '';
     closeSay(); // Enter sends and hands the arrow keys straight back; Space opens it again
   };
@@ -151,6 +189,36 @@ function start(myName: string): void {
     return Math.hypot(npc.x - p.x, npc.z - p.z) > 3 ? npc : { ...p, name: npc.name };
   };
 
+  function keeperDistance(): number {
+    return keeper ? Math.hypot(keeper.x - me.x, keeper.z - me.z) : Infinity;
+  }
+
+  /** A proposed action: nothing happens unless Azia clicks Do it. */
+  function actionCard(a: { id: string; label: string; detail: string }): void {
+    const box = document.createElement('div');
+    box.className = 'card';
+    box.dataset['action'] = a.id;
+    const title = document.createElement('strong');
+    title.textContent = a.label;
+    const detail = document.createElement('p');
+    detail.textContent = a.detail;
+    const yes = document.createElement('button');
+    yes.textContent = 'Do it';
+    const no = document.createElement('button');
+    no.textContent = 'No';
+    for (const [b, accept] of [
+      [yes, true],
+      [no, false],
+    ] as const)
+      b.onclick = () => {
+        yes.disabled = no.disabled = true;
+        net.adminConfirm(a.id, accept);
+      };
+    box.append(title, detail, yes, no);
+    log.append(box);
+    log.scrollTop = log.scrollHeight;
+  }
+
   function npcDistance(): number {
     const n = npcPose();
     return Math.hypot(n.x - me.x, n.z - me.z);
@@ -170,7 +238,8 @@ function start(myName: string): void {
     me.x = Math.max(-WORLD.halfWidth, Math.min(WORLD.halfWidth, me.x));
     me.z = Math.max(-WORLD.halfLength, Math.min(WORLD.halfLength, me.z));
     net.move(me.x, me.y, me.z, me.rotY, Date.now());
-    if (!say.hidden && npcDistance() > WORLD.talkRange + 2) closeSay(); // walking away closes it (§3)
+    const range = talkingTo === 'keeper' ? KEEPER_RANGE : WORLD.talkRange;
+    if (!say.hidden && (talkingTo === 'keeper' ? keeperDistance() : npcDistance()) > range + 2) closeSay(); // walking away closes it (§3)
     draw();
     requestAnimationFrame(frame);
   };
@@ -218,6 +287,19 @@ function start(myName: string): void {
     ctx.arc(nx, ny, WORLD.talkRange * s, 0, Math.PI * 2);
     ctx.fill();
     dot(n, '#ffb347', TEST_NPC.name, 0.7);
+    if (well && keeper) {
+      const [wx, wy] = P(well.x, well.z);
+      ctx.strokeStyle = '#7fb8ff';
+      ctx.lineWidth = 3 * devicePixelRatio;
+      ctx.beginPath();
+      ctx.arc(wx, wy, 1.1 * s, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.lineWidth = 1;
+      ctx.fillStyle = '#7fb8ff';
+      ctx.font = `${12 * devicePixelRatio}px system-ui`;
+      ctx.fillText('wishing well', wx - 1.1 * s, wy + 2.2 * s);
+      dot(keeper, '#b58cff', 'Well-keeper (only you)', 0.7);
+    }
     for (const o of others) dot(o, '#c69cff', o.name);
     dot(me, '#6ff0c8', `${myName} (you)`);
     // Off-screen: an arrow at the edge pointing to the Lamplighter, with the distance.

@@ -73,6 +73,19 @@ export class Bot {
     throw new Error('never reached the NPC');
   }
 
+  /** Walk to a fixed spot at a legal speed. */
+  async walkTo(to: { x: number; z: number }, within = 1.5): Promise<void> {
+    for (let i = 0; i < 600; i++) {
+      const dx = to.x - this.pose.x, dz = to.z - this.pose.z, d = Math.hypot(dx, dz);
+      if (d < within) return;
+      const step = Math.min(d, 0.8);
+      this.pose = { ...this.pose, x: this.pose.x + (dx / d) * step, z: this.pose.z + (dz / d) * step };
+      this.send({ type: 'move', ...this.pose });
+      await new Promise((r) => setTimeout(r, 100));
+    }
+    throw new Error('never got there');
+  }
+
   async walkAwayFromNpc(metres: number): Promise<void> {
     for (let i = 0; i < 200; i++) {
       const n = this.npcNow();

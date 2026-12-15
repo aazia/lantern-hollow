@@ -8,6 +8,8 @@ import { handleAdmin } from './admin.ts';
 import { TownCore } from './core/town-core.ts';
 import type { Env } from './env.ts';
 import { isAdmin, readIdentity } from './identity.ts';
+import { DESIGN_DOCS } from './docs-bundle.ts';
+import { githubIssues } from './github.ts';
 import { anthropicTransport } from './llm/anthropic.ts';
 import { Llm, sqlFixtures } from './llm/llm.ts';
 import { RateLimiter } from './ratelimit.ts';
@@ -20,6 +22,9 @@ interface Attachment {
   pose: Pose;
   lastMsgAt: number;
   helloDone: boolean;
+  /** Set once at connect from the verified identity: only Azia's sockets are admin. */
+  admin: boolean;
+  email: string;
 }
 
 const HEARTBEAT_TIMEOUT_MS = 70_000;
@@ -52,11 +57,13 @@ export class Town extends DurableObject<Env> {
         llm: this.llm,
         tx: this.transmit(),
         worldName: env.WORLD_NAME,
+        docs: DESIGN_DOCS,
+        ...(env.GITHUB_ISSUES_TOKEN && { fileIssue: githubIssues(env.GITHUB_ISSUES_TOKEN) }),
         log,
       });
       for (const ws of ctx.getWebSockets()) {
         const a = ws.deserializeAttachment() as Attachment | null;
-        if (a) this.core.restore(a.playerId, a.name, a.pose);
+        if (a) this.core.restore(a.playerId, a.name, a.pose, a.admin);
       }
       if ((await ctx.storage.getAlarm()) === null) await ctx.storage.setAlarm(Date.now() + 1_000);
     });
@@ -81,7 +88,15 @@ export class Town extends DurableObject<Env> {
     const pair = new WebSocketPair();
     const [client, server] = [pair[0], pair[1]];
     this.ctx.acceptWebSocket(server, [playerId]);
-    const a: Attachment = { playerId, name: id.name, pose, lastMsgAt: Date.now(), helloDone: false };
+    const a: Attachment = {
+      playerId,
+      name: id.name,
+      pose,
+      lastMsgAt: Date.now(),
+      helloDone: false,
+      admin: isAdmin(id, this.env),
+      email: id.email,
+    };
     server.serializeAttachment(a);
     return new Response(null, { status: 101, webSocket: client });
   }
@@ -123,7 +138,7 @@ export class Town extends DurableObject<Env> {
           .length === 0;
       a.helloDone = true;
       ws.serializeAttachment(a);
-      this.core.hello(a.playerId, a.name, a.pose, m.seqAck, first);
+      this.core.hello(a.playerId, a.name, a.pose, m.seqAck, first, a.admin);
       return;
     }
     if (!a.helloDone) {
@@ -139,6 +154,12 @@ export class Town extends DurableObject<Env> {
     } else if (m.type === 'talk') {
       ws.serializeAttachment(a);
       await this.core.talk(a.playerId, m);
+    } else if (m.type === 'adminSay') {
+      ws.serializeAttachment(a);
+      await this.core.adminSay(a.playerId, a.email, m);
+    } else if (m.type === 'adminConfirm') {
+      ws.serializeAttachment(a);
+      await this.core.adminConfirm(a.playerId, a.email, m);
     } else if (m.type === 'ping') {
       ws.serializeAttachment(a);
       this.send(ws, { type: 'pong', v: PROTOCOL_VERSION, seq: 0, serverTime: now });

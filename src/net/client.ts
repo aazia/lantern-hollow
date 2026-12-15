@@ -89,6 +89,17 @@ export class NetClient {
     return msgId;
   }
 
+  /** Admin only (the Well-keeper). Not retried: each one is an Opus call. */
+  adminSay(text: string): string {
+    const msgId = crypto.randomUUID();
+    this.raw({ type: 'adminSay', text }, msgId);
+    return msgId;
+  }
+
+  adminConfirm(actionId: string, accept: boolean): void {
+    this.raw({ type: 'adminConfirm', actionId, accept });
+  }
+
   close(): void {
     this.stopped = true;
     this.ws?.close();
