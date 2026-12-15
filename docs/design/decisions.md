@@ -333,3 +333,9 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   safety (nothing sexual or gory, player–NPC flirting only) and wellbeing §16.10 for real
   players. Edited CLAUDE.md §1, survival.md §16.10, npcs.md §5.3b, living-npcs.md §14.6.
   Backstories marked "[Azia: keep, soften or replace]" default to keep.
+- 2026-12-15 [pm, Azia asked]: wellbeing §16.10 narrowed to stated intent only. Sadness,
+  despair, crisis and thoughts of suicide get normal in-character conversation with normal
+  scoring and memory. Only a first-person statement of intent ("I'm going to kill myself")
+  triggers: Azia alerted in the admin view, in-character care reply, exchange kept out of
+  scoring, gossip, memory and Chronicle. Sign-up notice says so. Supersedes the 2026-12-15
+  "signs of distress" rule; no method, no encouragement of self-harm still apply.

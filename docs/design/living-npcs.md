@@ -104,9 +104,9 @@ kept cheap by using the LLM only where judgement is needed and plain code everyw
   the deep forest at dusk, and a tree grows where they were last seen). Never any method,
   never anything violent or graphic, never framed as admirable or as advice, never
   suggested to or discussed with players as something for them, and never shown or talked
-  about near a player who shows signs of distress (survival.md §16.10). If a player asks an
+  about near a player who has just stated intent to kill themselves (survival.md §16.10). If a player asks an
   NPC about it, the NPC speaks of it only as their own character's choice, briefly, and
-  turns to the player's wellbeing if there's any sign of distress. The director allows it
+  turns to the player's wellbeing if the player states intent (§16.10). The director allows it
   rarely.
 - Guardrails: awareness is a theme, not a game breaker. NPCs keep living and stay
   playable. Despair stays philosophical and never graphic or self-harmful. NPCs never
