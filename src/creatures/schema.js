@@ -13,6 +13,14 @@ export const PLANS = {
     sockets: ['back', 'back_front', 'shoulder', 'head_top', 'eyeA', 'eyeB', 'foot', 'tail_tip', 'nose'],
     clips: ['idle', 'walk', 'stalk', 'lunge'],
   },
+  hopper: {
+    morphs: ['round', 'long', 'legs', 'head', 'snout', 'tail'],
+    coats: ['fur', 'moss'],
+    layers: [],
+    parts: ['frond.leaf', 'frond.short', 'tail.puff', 'nose.button', 'eye.round', 'eye.glow', 'cap.glow', 'claw.hook', 'feeler.whip', 'feeler.feather'],
+    sockets: ['back', 'back_front', 'head_top', 'eyeA', 'eyeB', 'cheek', 'foot', 'tail_tip', 'nose'],
+    clips: ['idle', 'hop', 'puff'],
+  },
 };
 
 export const LIMITS = {

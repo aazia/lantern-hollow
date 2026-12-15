@@ -1,0 +1,19 @@
+{
+  "id": "puffhopper", "name": "Puffhopper", "plan": "hopper", "size": 0.8,
+  "morphs": { "round": 0.2, "long": 0, "legs": 0, "head": 0.1, "snout": -0.3, "tail": 0 },
+  "palette": { "back": "#c8b0ec", "belly": "#fff0ee", "pattern": "#8a4a5a", "accent": "#7ab870", "coat": "#dcc4f0", "glow": "#d0ff9a", "eye": "#ffffff" },
+  "pattern": { "type": "none", "scale": 3, "contrast": 0.3 },
+  "parts": [
+    { "type": "frond.leaf", "socket": "head_top", "scale": 1.0 },
+    { "type": "frond.short", "socket": "head_top", "scale": 1.0 },
+    { "type": "eye.round", "socket": "eyeA", "scale": 1.1 },
+    { "type": "tail.puff", "socket": "tail_tip", "scale": 1.0 },
+    { "type": "nose.button", "socket": "nose", "scale": 1.0 }
+  ],
+  "coats": [{ "type": "fur", "density": 1, "length": 1 }],
+  "layers": [],
+  "glow": { "strength": 0.6 },
+  "anim": { "speed": 1.0, "default": "idle" },
+  "ecology": { "role": "grazer", "biome": "meadow", "diet": ["plant:flower", "plant:seedling"], "danger": 0, "drops": ["fluff", "meat"], "liveUses": ["startled, it puffs and scatters spores"] },
+  "population": { "start": 24, "growth": 0.09, "cap": 60, "minViable": 6 }
+}

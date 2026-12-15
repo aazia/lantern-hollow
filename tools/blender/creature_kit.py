@@ -460,8 +460,10 @@ def rig(name, bones, meshes, actions, rigid=None):
 
 # ---------- 6b. shared helpers for scripted motion and painted wing planes ----------
 def ease(x):
-    """Smooth in/out over one loop (x wraps): weight and settle instead of a constant sine."""
-    x = x % 1
+    """Smooth in/out over 0..1: weight and settle instead of a constant sine. Inputs outside
+    0..1 wrap (loop time); 1 itself stays 1, so ease(min(1, ...)) holds at the end."""
+    if x < 0 or x > 1:
+        x = x % 1
     return x * x * (3 - 2 * x)
 
 

@@ -205,3 +205,164 @@ def bone_deltas(sk, morphs, bones):
 
 def write_extras(arm, data):
     arm['kit'] = json.dumps(data)
+
+
+# ---------- shared by every body plan ----------
+def make_morphs(sk, fns):
+    out = {}
+    for name, fn in fns:
+        t = sk.copy(); fn(t); out[name] = t
+    return out
+
+
+def shift(t, names, d):
+    for n in names:
+        t.pos[t.idx[n]] = t[n] + V(d)
+
+
+def scale_rad(t, names, k):
+    for n in names:
+        i = t.idx[n]; t.rad[i] = (t.rad[i][0] * k, t.rad[i][1] * k)
+
+
+def detail_body(sk, root, disp, belly, name, tex, subdiv=2, smooth=.6, ao_dist=.15, size=1024, balls=None, voxel=.034):
+    """Neutral body: Skin hull around the skeleton, detailed (disp) and baked to a light mesh.
+    Its 'colour' map holds masks the runtime paints with: R ambient occlusion, G edge light
+    (curvature), B belly (belly(co, n) -> 0..1). balls: build a round metaball body instead
+    (round plans: a skin hull makes them boxy); it is still bound to the skeleton by the lattice."""
+    import creature_kit as ck
+    from kit import paint, sst
+    if balls:
+        body = ck.blob_mesh('body', balls, voxel=voxel, smooth=8)
+    else:
+        body = ck.skin_mesh('body', sk.nodes(), sk.edge_index_pairs(), root=sk.idx[root], subdiv=subdiv, smooth=smooth)
+    lo = ck.light_copy(body)
+    ck.densify(body, 2)
+    if disp:
+        ck.displace(body, disp)
+    paint(body, lambda co, n: (1, 1, 1))
+    ck.bake_vertex_ao([body], distance=ao_dist)
+    cv = ck.curvature(body)
+    ca = body.data.color_attributes['col']
+    for i, v in enumerate(body.data.vertices):
+        ca.data[i].color = (ca.data[i].color[0], sst(.0, .5, cv[i]), belly(v.co, v.normal), 1)
+    lo = ck.bake_to_game([body], [lo], name, tex, size)
+    lo.name = 'body'
+    return lo
+
+
+def fur_coat(lo, tex, n, where, flow=(0, 1, -.15), size=(.045, .055), lie=.7, curl=.25, seed=3, name='coat:fur', texname='fur.png'):
+    """Short cards lying along the body (the pilots' look). flow: the direction fur lies."""
+    import creature_kit as ck, os, random
+    r = random.Random(seed)
+    m = slot_material('coat', os.path.join(tex, texname), alpha=True); m.name = name
+    items = []
+    for co, nn in ck.surface_samples(lo, n, where, seed=seed):
+        f = V(flow)
+        d = (f - nn * f.dot(nn)).normalized()
+        if d.length < .5:
+            d = nn.orthogonal().normalized()
+        items.append((co - nn * .006, (d * lie + nn).normalized(), d.cross(nn), size[0], size[1], (1, 1, 1), curl, r.random(), max(0, nn.z)))
+    return card_layer(name, items, m, segs=1)
+
+
+def moss_coat(lo, tex, n, where, seed=5, size=(.06, .05)):
+    import creature_kit as ck, os, random
+    from mathutils import noise
+    r = random.Random(seed)
+    m = slot_material('coat', os.path.join(tex, 'moss.png'), alpha=True); m.name = 'coat:moss'
+    items = []
+    for co, nn in ck.surface_samples(lo, n, where, seed=seed):
+        for k in range(2):
+            dd = V((math.cos(k * 1.57 + co.x * 9), math.sin(k * 1.57 + co.x * 9), 0))
+            side = dd.cross(nn)
+            if side.length < .1:
+                side = nn.orthogonal()
+            g = .65 + .35 * noise.noise(co * 20)
+            items.append((co - nn * .004, nn, side.normalized(), size[0], size[1], (g, g, g), 0, r.random(), nn.z))
+    return card_layer('coat:moss', items, m, segs=1)
+
+
+class Sockets:
+    """Named attachment points on the body: bone, position, surface normal, forward, morph deltas."""
+
+    def __init__(self, sk, morphs, lo, bones):
+        self.sk, self.morphs, self.lo, self.bones, self.d = sk, morphs, lo, bones, {}
+
+    def bone_for(self, p):
+        b = lattice_bind(self.sk, [p])[0][0]
+        a, c = self.sk.edges[b[0]]
+        for bn, h, t, par in self.bones:
+            if {h, t} == {a, c}:
+                return bn
+        for bn, h, t, par in self.bones:
+            if t in (a, c) or h in (a, c):
+                return bn
+        return self.bones[0][0]
+
+    def surface(self, name, origin, direction, bone=None, fwd=(0, -1, 0)):
+        p, n = surface_point(self.lo, V(origin), V(direction))
+        self.add(name, p, n, bone or self.bone_for(p), fwd)
+
+    def add(self, name, p, n, bone, fwd=(0, -1, 0)):
+        self.d[name] = dict(bone=bone, pos=list(p), normal=list(V(n).normalized()), fwd=list(fwd), morph=point_deltas(self.sk, self.morphs, V(p)))
+
+
+def finish(plan, arm, lo, layers, parts, sk, morphs, bones, sockets, clips, out, feet=(), extra=None):
+    """Write extras.kit and export kit-<plan>.glb (with shape keys and layer attributes)."""
+    import creature_kit as ck, os
+    feet_drop = {m: (min(morphs[m][f].z - sk[f].z for f in feet) if feet else 0) for m in morphs}
+    data = dict(plan=plan, version=1, morphs=list(morphs), feetDrop=feet_drop, bones=bone_deltas(sk, morphs, bones),
+                sockets=sockets.d, clips=list(clips))
+    data.update(extra or {})
+    write_extras(arm, data)
+    ck.export(os.path.join(out, f'kit-{plan}.glb'), [arm, lo] + layers + parts, extras=True)
+
+
+def common_parts(tex, eye_tex='eye_mossback.png'):
+    """Parts every plan can use: eye.round, eye.glow, cap.glow, claw.hook, feeler.whip,
+    feeler.feather. Built in socket space (+Z out of the surface, -Y forward)."""
+    import creature_kit as ck, os
+    from kit import paint, join, hexc
+    P = []
+    eparts, hl = ck.eye('eye', V((0, 0, 0)), .05, V((0, 0, 1)), os.path.join(tex, eye_tex), lid_col=(1, 1, 1), lid=.35)
+    for o in eparts:
+        if o.data.materials:
+            o.data.materials[0].name = 'slot:eye'
+        else:
+            o.data.materials.append(slot_material('back'))
+    hl.data.materials.append(slot_material('white'))
+    P += [join(eparts, 'part:eye.round'), join([hl], 'part:eye.round:glow')]
+    r = .022
+    e = ck.tube('eye', [V((0, 0, -r)), V((0, 0, -r * .5)), V((0, 0, r * .5)), V((0, 0, r))], [r * .3, r * .9, r * .9, r * .3], seg=12)
+    paint(e, lambda co, n: (1, 1, 1)); e.data.materials.append(slot_material('eyeglow'))
+    pu = ck.tube('pupil', [V((0, -r * .6, r * 1.02)), V((0, r * .6, r * 1.02))], [r * .14, r * .14], seg=6)
+    paint(pu, lambda co, n: hexc('#140808')); pu.data.materials.append(slot_material('dark'))
+    P += [join([pu], 'part:eye.glow'), join([e], 'part:eye.glow:glow')]
+    st = ck.tube('stalk', [V((0, 0, -.01)), V((0, 0, .1))], [.01, .008], seg=6, cap=False); paint(st, lambda c, n: (1, 1, 1)); st.data.materials.append(slot_material('bone'))
+    cp = ck.tube('cap', ck.curve_pts(V((0, 0, .095)), V((0, 0, .13)), (0, 0, 0), 3), [.035, .03, .014], seg=12); paint(cp, lambda c, n: (1, 1, 1)); cp.data.materials.append(slot_material('glow'))
+    P += [join([st], 'part:cap.glow'), join([cp], 'part:cap.glow:glow')]
+    cl = ck.tube('claw', [V((0, 0, 0)), V((0, -.06, -.015))], [.012, .002], seg=5); paint(cl, lambda c, n: (1, 1, 1)); cl.data.materials.append(slot_material('dark'))
+    P.append(join([cl], 'part:claw.hook'))
+    f = ck.tube('feeler', ck.curve_pts((0, 0, 0), (0, -.3, .15), (0, -.06, .14), 10), [.016 - .0011 * i for i in range(10)], seg=8)
+    paint(f, lambda co, n: (.6 + .4 * n.z,) * 3); f.data.materials.append(slot_material('belly'))
+    P.append(join([f], 'part:feeler.whip'))
+    amat = slot_material('accent', os.path.join(tex, 'antenna_feather.png'), alpha=True)
+    af = ck.cards('antenna', [(V((0, 0, 0)), V((0, -1, .8)).normalized(), nrm, .085, .25, (1, 1, 1), -.12) for nrm in (V((0, .55, .8)).normalized(), V((1, 0, .2)).normalized())], amat, segs=4)
+    P.append(join([af], 'part:feeler.feather'))
+    return P
+
+
+def frond_part(tex, name='part:frond.leaf', length=.5, width=.2, tip_glow=True, spread=.25):
+    """A leafy frond arching back from its socket, with an optional glowing tip."""
+    import creature_kit as ck, os
+    from kit import paint, join
+    m = slot_material('accent', os.path.join(tex, 'feather.png'), alpha=True)
+    d = V((spread, .75, .55)).normalized(); nrm = V((0, -.4, 1)).normalized()  # the left socket mirrors x
+    fr = ck.cards('frond', [(V((0, 0, 0)), d, nrm, width, length, (1, 1, 1), .55)], m, segs=5)
+    out = [join([fr], name)]
+    if tip_glow:
+        tip = d * length - nrm * .55 * length
+        g = ck.tube('tip', [tip, tip + d * .02], [.022, .016], seg=10); paint(g, lambda c, n: (1, 1, 1)); g.data.materials.append(slot_material('glow'))
+        out.append(join([g], name + ':glow'))
+    return out

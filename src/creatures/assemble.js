@@ -150,12 +150,14 @@ export async function buildCreature(genomeIn, loader, opts = {}) {
   const restWorld = {}, restLocal = {};
   for (const [n, b] of Object.entries(bones)) { restWorld[n] = b.getWorldPosition(new THREE.Vector3()); restLocal[n] = b.position.clone(); }
   const target = {};
-  for (const n of Object.keys(bones)) {
-    const p = restWorld[n].clone();
-    for (const [m, w] of Object.entries(weights)) { const d = info.bones[m]?.[n]; if (d && w) p.addScaledVector(b2t(d[0]), w); }
+  const order = []; root.traverse((o) => { if (o.isBone) order.push(o); });  // parents first
+  for (const b of order) {
+    const n = b.name, p = restWorld[n].clone();
+    const own = Object.keys(info.bones).some((m) => info.bones[m]?.[n]);
+    if (own) { for (const [m, w] of Object.entries(weights)) { const d = info.bones[m]?.[n]; if (d && w) p.addScaledVector(b2t(d[0]), w); } }
+    else if (b.parent?.isBone && target[b.parent.name]) p.add(target[b.parent.name]).sub(restWorld[b.parent.name]);  // e.g. frond bones ride the head
     target[n] = p;
   }
-  const order = []; root.traverse((o) => { if (o.isBone) order.push(o); });
   for (const b of order) {
     b.parent.updateMatrixWorld(true);
     b.position.copy(b.parent.worldToLocal(target[b.name].clone()));
@@ -202,7 +204,7 @@ export async function buildCreature(genomeIn, loader, opts = {}) {
   // 5. stand on the ground whatever the legs morph did; overall size
   let drop2 = 0; for (const [m, w] of Object.entries(weights)) drop2 += (info.feetDrop?.[m] || 0) * w;
   const body = new THREE.Group(); body.add(root); root.position.y = -drop2;
-  body.scale.setScalar(g.size / (info.neutralLength || 1.75));
+  body.scale.setScalar(g.size / (info.neutralLength || 1.75));  // size = body length
   // 6. motion: the kit's clips, with bone translation tracks re-based on the morphed rest
   const mixer = new THREE.AnimationMixer(root), clips = {};
   for (const c of kit.gltf.animations) {
