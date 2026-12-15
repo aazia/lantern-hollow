@@ -80,7 +80,8 @@ let vc: THREE_.PerspectiveCamera,
   up: THREE_.Vector3,
   bias: THREE_.Matrix4,
   last: number;
-function step(dt: number): void {
+/** One frame. `draw = false` (tests only) advances the game without rendering; SwiftShader in CI draws slowly. */
+function step(dt: number, draw = true): void {
   uT.value += dt;
   const t = uT.value;
   G.frame++;
@@ -93,8 +94,10 @@ function step(dt: number): void {
     uw.update(dt, t);
     updTag(dt);
     setAct();
-    renderer.setRenderTarget(rtMain);
-    renderer.render(uw.S, camera);
+    if (draw) {
+      renderer.setRenderTarget(rtMain);
+      renderer.render(uw.S, camera);
+    }
     compM.uniforms.uUW.value = 1;
   } else {
     G.diveCool -= dt;
@@ -179,7 +182,7 @@ function step(dt: number): void {
     vc.updateMatrixWorld();
     vc.projectionMatrix.copy(camera.projectionMatrix);
     texM.copy(bias).multiply(vc.projectionMatrix).multiply(vc.matrixWorldInverse);
-    if (G.frame % (G.Q === 'high' ? 2 : 3) === 0 || G.frame < 3) {
+    if (draw && (G.frame % (G.Q === 'high' ? 2 : 3) === 0 || G.frame < 3)) {
       water.visible = false;
       sky.position.copy(vc.position);
       renderer.clippingPlanes = [clip];
@@ -191,10 +194,13 @@ function step(dt: number): void {
       water.visible = true;
     }
     sky.position.copy(cp);
-    renderer.setRenderTarget(rtMain);
-    renderer.render(scene, camera);
+    if (draw) {
+      renderer.setRenderTarget(rtMain);
+      renderer.render(scene, camera);
+    }
     compM.uniforms.uUW.value = 0;
   }
+  if (!draw) return;
   // look values from the tuning panel (same numbers unless changed there)
   fog.density = CONFIG.look.fog;
   compM.uniforms.uE.value = CONFIG.look.exposure;
