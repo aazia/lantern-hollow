@@ -183,6 +183,28 @@
           "text": "That's a secret. Thank you."
         }
       ]
+    },
+    {
+      "id": "hank-simone-11",
+      "when": "day",
+      "lines": [
+        {
+          "by": "simone",
+          "text": "Your caterpillars ate my moonflowers again."
+        },
+        {
+          "by": "hank",
+          "text": "Not mine."
+        },
+        {
+          "by": "simone",
+          "text": "They're fat and green and they look exactly like you."
+        },
+        {
+          "by": "hank",
+          "text": "Leave them the outer row. They only get to be caterpillars once."
+        }
+      ]
     }
   ]
 }
