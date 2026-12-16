@@ -12,6 +12,7 @@ import {
   effectiveTrust,
   evaluate,
   initialStock,
+  outcomeOf,
   owed,
   restock,
   settle,
@@ -159,6 +160,30 @@ export class DealStore {
         ? undefined
         : new Intl.DateTimeFormat('en-US', { weekday: 'long', timeZone: 'America/New_York' }).format(dueAt);
     return dealLine(code, this.banks[npcId], { items: names, ...(due && { due }) }, pick);
+  }
+
+  /** The deal an agree with this msgId made, if it bound. */
+  agreedBy(msgId: string): Deal | undefined {
+    return this.deal(`deal-${msgId}`.slice(0, 64));
+  }
+
+  /**
+   * A retried agree or settle (same msgId after a reconnect) whose first try took effect: the answer again, nothing
+   * applied twice. Null when the first try changed nothing (refused, or never arrived): then it simply runs.
+   */
+  replay(
+    playerId: string,
+    a: { type: 'agree'; msgId: string } | { type: 'settle'; dealId: string },
+  ): { deal: Deal; outcome?: Outcome; line: string } | null {
+    if (a.type === 'agree') {
+      const d = this.agreedBy(a.msgId);
+      if (!d || d.playerId !== playerId) return null;
+      return { deal: d, line: this.line(d.npcId, d.kind === 'trade' ? 'kept' : 'accept', owed(d), d.dueAt) };
+    }
+    const d = this.deal(a.dealId);
+    const outcome = d && d.playerId === playerId ? outcomeOf(d) : null;
+    if (!d || !outcome) return null;
+    return { deal: d, outcome, line: this.line(d.npcId, outcome, owed(d)) };
   }
 
   /** The card's terms, checked against the state now (what the NPC would say before Agree). */

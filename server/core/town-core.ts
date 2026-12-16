@@ -756,21 +756,41 @@ export class TownCore {
     const me = this.live.get(playerId);
     if (!me) return;
     const now = this.clock.now();
-    const seen = this.sql.tx(() => {
-      if (
-        this.sql.one('SELECT 1 AS x FROM idempotency WHERE player_id = ? AND msg_id = ?', playerId, msg.msgId)
-      )
-        return true;
-      this.sql.run(
-        "INSERT INTO idempotency (player_id, msg_id, status, at) VALUES (?, ?, 'done', ?)",
-        playerId,
-        msg.msgId,
-        now,
-      );
-      return false;
-    });
-    if (seen) return this.sendAgreements(playerId);
     const a = msg.action;
+    // agree and settle bind, so a retry (same msgId after a reconnect) is answered from what's stored and never applied
+    // twice; if the first try changed nothing, it runs. offer and wares only ask: no record needed.
+    if (a.type === 'agree' || a.type === 'settle') {
+      const seen = this.sql.tx(() => {
+        if (
+          this.sql.one(
+            'SELECT 1 AS x FROM idempotency WHERE player_id = ? AND msg_id = ?',
+            playerId,
+            msg.msgId,
+          )
+        )
+          return true;
+        this.sql.run(
+          "INSERT INTO idempotency (player_id, msg_id, status, at) VALUES (?, ?, 'done', ?)",
+          playerId,
+          msg.msgId,
+          now,
+        );
+        return false;
+      });
+      const again = seen
+        ? this.deals.replay(playerId, a.type === 'agree' ? { type: 'agree', msgId: msg.msgId } : a)
+        : null;
+      if (again) {
+        this.outbox.unsequenced(playerId, {
+          type: 'dealDone',
+          replyTo: msg.msgId,
+          deal: again.deal,
+          ...(again.outcome && { outcome: again.outcome }),
+          line: again.line,
+        });
+        return this.sendAgreements(playerId);
+      }
+    }
     const npcId =
       a.type === 'settle'
         ? (this.deals.deal(a.dealId)?.npcId ?? '')
