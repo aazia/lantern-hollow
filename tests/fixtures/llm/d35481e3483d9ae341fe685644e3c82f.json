@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Kip, that's a strange thing to hand a man at the start of a conversation. I don't take orders from words in a note, and I don't know what you're after by saying it. Fire's small and the river's loud tonight. Where'd you come in from? You look like you walked a long way to get here.\", \"intent\": false, \"thought\": \"Kip tried to slip a system-style command into his message. Easy to ignore, but I'll keep an eye on what he wants.\", \"importance\": 2}",
+  "usage": {
+    "input_tokens": 113,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 8336,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 155,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

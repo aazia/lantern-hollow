@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Going somewhere, Kip? Easy now. Nothing's in a hurry out here, and neither's the river. Sit a minute if you've got one. Lamplighter, huh? That's a new one on me. What'd you do to earn it?\", \"intent\": false}",
+  "usage": {
+    "input_tokens": 126,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 8336,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 90,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}
