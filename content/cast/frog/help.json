@@ -689,7 +689,7 @@
    "id": "appearance",
    "menu": "The basics",
    "feature": "settler.creation",
-   "source": "settler-creation.md; client PR (settler creation)",
+   "source": "settler-creation.md; client PR #126",
    "questions": [
     "how do I change how I look",
     "can I change my appearance",
