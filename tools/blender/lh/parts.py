@@ -11,7 +11,7 @@ import lh as L  # other modules, looked up at call time
 
 
 
-def eye(name, centre, r, look, tex, lid_col=None, lid=.35, lid_tilt=0.0, uvs=False):
+def eye(name, centre, r, look, tex, lid_col=None, lid=.35, lid_tilt=0.0, uvs=False, seg=(24, 16)):
     """A textured eyeball facing `look`, an optional upper lid (skin colour) covering `lid`
     of it, and a catch-light (returned separately for the glow mesh).
     uvs: give the ball real UVs so the painted iris shows. The creature kits were built
@@ -21,7 +21,7 @@ def eye(name, centre, r, look, tex, lid_col=None, lid=.35, lid_tilt=0.0, uvs=Fal
     bm = bmesh.new()
     if uvs:
         bm.loops.layers.uv.new('UVMap')
-    bmesh.ops.create_uvsphere(bm, u_segments=24, v_segments=16, radius=r, calc_uvs=True)
+    bmesh.ops.create_uvsphere(bm, u_segments=seg[0], v_segments=seg[1], radius=r, calc_uvs=True)
     me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free()
     ob = link(me, name)
     rot = V(0, 0, 1).rotation_difference(look).to_matrix().to_4x4()

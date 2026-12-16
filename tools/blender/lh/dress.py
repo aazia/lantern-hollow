@@ -6,7 +6,7 @@ A garment is a shell of the body over a region, pushed out a little, optionally 
 layer attributes (_root, _rand, _region), so the runtime treats it like a coat: it is kept
 or dropped per character and tinted from the character's cloth palette.
 """
-import bpy, bmesh, math, random
+import bpy, bmesh, math
 from mathutils import Vector, noise
 from .base import *
 import lh as L  # other modules, looked up at call time
@@ -137,29 +137,3 @@ def face_weights(ob, specs, base='head', clear=()):
                 continue
             hb.add([v.index], max(0.0, hw * (1 - min(1, taken))), 'REPLACE')
 
-
-def locks(lo, n, where, flow, length, width, seed=0, lift=.008):
-    """Chunky sculpted hair locks: n flattened, tapering tubes rooted on lo's surface where
-    where(co, n) holds, each lying along flow(co, n) (projected onto the surface) and curling
-    down at the tip. Joined into one mesh to pass as a garment's extra (hair layers)."""
-    r = random.Random(seed)
-    obs = []
-    for co, nn in L.surface_samples(lo, n, where, seed=seed):
-        f = Vector(flow(co, nn))
-        d = (f - nn * f.dot(nn))
-        if d.length < 1e-4:
-            d = nn.orthogonal()
-        d.normalize()
-        ln = length * r.uniform(.7, 1.25)
-        pts = []
-        for k in range(5):
-            s = k / 4
-            # along the surface, lifted a little, the tip curling in toward the head
-            pts.append(co + nn * (lift * (1 - .5 * s) - .004 * s) + d * ln * s + Vector((0, 0, -.15 * ln * s * s)))
-        w = width * r.uniform(.8, 1.25)
-        t = L.tube('lock', pts, [w * .9, w, w * .9, w * .7, w * .4], seg=6)
-        for v in t.data.vertices:  # flatten across the lock: a ribbon of hair, not a noodle
-            rel = v.co - co
-            v.co = co + rel - nn * rel.dot(nn) * .45
-        obs.append(t)
-    return join(obs, 'locks') if obs else L.blob_mesh('locks', [((0, 0, -5), .001)])

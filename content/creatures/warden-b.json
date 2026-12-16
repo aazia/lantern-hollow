@@ -52,7 +52,7 @@
     {
       "type": "eye.almond",
       "socket": "eye",
-      "scale": 1.05
+      "scale": 1
     },
     {
       "type": "brow.soft",

@@ -26,7 +26,11 @@ export function creatureSpec(g) {
     morphs: g.morphs,
     keep: [...g.coats.map((c) => san('coat:' + c.type)), ...g.layers.map((l) => san('layer:' + l.type)), ...worn.map(([n]) => n)],
     material(o, top) {
-      if (top.name === 'bodyskin' || o.name === 'bodyskin') return bodyMaterial(o.material, g);
+      if (top.name === 'bodyskin' || o.name === 'bodyskin') {
+        const uv = o.geometry.getAttribute('uv1');  // the kit's "mouth" UV set (people)
+        if (uv) o.geometry.setAttribute('mouthUv', uv);
+        return bodyMaterial(o.material, g, { mouth: !!uv });
+      }
       if (wornColour[top.name]) return layerMaterial(o.material, wornColour[top.name]);
       const coat = coatOf(top), layer = layerOf(top), spec = coat || layer || {};
       const colour = coat ? (g.palette.coat || g.palette.back) : layer?.type === 'teeth' ? '#ece4d8' : g.palette.accent;

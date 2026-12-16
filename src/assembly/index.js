@@ -20,6 +20,7 @@ import { morphAndRebind, feetDrop } from './rebind.js';
 import { attachParts } from './sockets.js';
 import { rebaseClips, splitFace, player } from './motion.js';
 import { mergeCharacter } from './merge.js';
+import { EXPRESSION_MOUTH } from './mouths.js';
 
 export { loadKit, san, b2t } from './kit.js';
 
@@ -45,6 +46,8 @@ export function assemble(kit, spec) {
   const object = new THREE.Group(); object.add(root); root.position.y = -feetDrop(info, spec.morphs);
   object.scale.setScalar(spec.size / (info.neutralLength || 1.75));  // size = body length
   const clips = splitFace(rebaseClips(kit.gltf.animations, { bones, restLocal, renamed }), info.faceBones);
-  const { mixer, play, expression } = player(root, clips, spec.speed);
+  const { mixer, play, expression: face } = player(root, clips, spec.speed);
+  const mouths = []; root.traverse((o) => { if (o.isMesh && o.material?.userData?.setMouth) mouths.push(o.material); });
+  const expression = (name) => { for (const m of mouths) m.userData.setMouth(EXPRESSION_MOUTH[name] || 'rest'); return face(name); };
   return { object, root, mixer, clips, play, expression, glowMeshes };
 }

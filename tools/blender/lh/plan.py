@@ -61,4 +61,5 @@ def build(g):
     for o in parts:  # parts are authored in socket space; the runtime places them
         o.location = (0, 0, 0)
     L.finish(plan, arm, lo, layers, parts, SK, MORPHS, BONES, S, g['CLIPS'], g['OUT'],
-             feet=g.get('FEET', ()), extra=g.get('EXTRA'), free_bones=extra if g.get('MORPH_EXTRA_BONES') else ())
+             feet=g.get('FEET', ()), extra=g.get('EXTRA'), free_bones=extra if g.get('MORPH_EXTRA_BONES') else (),
+             free_at=g.get('FREE_BONE_AT'))
