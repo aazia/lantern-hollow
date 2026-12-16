@@ -86,7 +86,7 @@ violet):
 | stairlight | small green lights climbing a trunk |
 | thinking gourd | a yellow-green gourd with pink heads |
 | veil lace | a rainbow lace cap on a bent stalk |
-| lantern giant | a giant red-capped mushroom with glowing gills |
+| lantern giant | a towering brown-capped mushroom with teal-veined gills |
 | honey spire | a glossy yellow cone with a pink skirt |
 | curlwisp | blue caps curling into tendrils |
 | weeping knob | pink caps dripping sap from old wood |
