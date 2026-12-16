@@ -62,7 +62,7 @@ import { initFullscreen } from './ui/fullscreen.ts';
 import { initSettings } from './ui/settings.ts';
 import { cursorFxState, initCursorFx } from './ui/cursorFx.ts';
 import { fakeConnection, feed, initOnline, sentState, updOnline } from './player/online.ts';
-import { townsfolkState, updTownsfolk } from './npc/townsfolk.ts';
+import { setTownHour, townsfolkState, updTownsfolk } from './npc/townsfolk.ts';
 import { overheardQueue, updOverheard } from './npc/overheard.ts';
 import { mapState, updMap } from './ui/map.ts';
 import { applyLook, initLook, lookState, reduced, resetLook } from './player/look.ts';
@@ -281,6 +281,8 @@ function initMain2() {
       townsfolk: townsfolkState,
       /** The server's creatures near you (src/npc/wild.ts). */
       wild: wildState,
+      /** Pretend it is this hour in New York (null: the real clock), for NPCs' evening habits. */
+      townHour: setTownHour,
       /** The Forum panel (src/ui/forum.ts). */
       forum: forumState,
       /** Azia's relationship panel (src/ui/admin-relationships.ts). */
