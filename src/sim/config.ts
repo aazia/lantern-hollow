@@ -152,7 +152,19 @@ export const DOC_LOOKUP = {
  * [DEFAULT, Azia to confirm]
  */
 export const NPC_TALK = {
-  lines: { min: 2, max: 8, maxChars: 300 },
+  /** docs/design/voices/chatter-rules.md §4, §6: two to four lines, most under twelve words. */
+  lines: { min: 2, max: 4, maxChars: 300 },
+  chatter: {
+    /** No line over this many words. */
+    maxWords: 50,
+    /** The median line, over a batch of talks (the recorded cases check it); one talk may run to `+ slack`. */
+    medianWords: 12,
+    slack: 3,
+    /** Sentences in one line: two quick fragments are one chat turn, never more (chatter-rules §4, §6). */
+    maxSentences: 2,
+    /** Filler openers (Hm, Mm, Ah, Okay, Listen, Well) per talk; Hank never says "Hm". */
+    fillers: 1,
+  },
   /** The most one talk moves how either feels about the other (−100…100 scale). */
   maxBondDelta: 6,
   /** What each NPC brings to the talk: their last talks together, and their own recent untainted thoughts. */

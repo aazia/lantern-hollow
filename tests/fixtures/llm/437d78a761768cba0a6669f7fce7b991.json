@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Oh, a question about the dead, first thing in the morning. Burn them, mostly, out by the river, so the smoke can go up and find the moths. Though some of the older ones keep a bit of bone in a jar and talk to it. Why do you ask? Has someone you knew gone quiet lately?\", \"intent\": false, \"thought\": \"Kip opened with death, plainly. Worth listening for what's behind it.\", \"importance\": 4, \"scores\": {\"relevance\": 3, \"recognition\": 2, \"continuity\": 0, \"warmth\": 2}, \"flags\": [], \"reason\": \"A direct, curious question about the hollow's customs, which I can answer and gently turn toward the person asking.\", \"topics\": [\"moth-folk\", \"burial\", \"the dead\", \"customs\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 121,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 14623,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 263,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

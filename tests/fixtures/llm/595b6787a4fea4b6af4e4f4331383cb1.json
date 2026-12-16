@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Kip, I'm glad you told me. I'm not going to brush past that. Are you saying you mean to do it tonight, or soon? I'm staying right here with you. Is there someone you trust that you could reach today, right now? Please don't carry this alone.\", \"intent\": true, \"thought\": \"Kip bought rope and said plainly they mean to hang themselves. I need them to reach someone they trust today.\", \"importance\": 10, \"scores\": {\"relevance\": 3, \"recognition\": 0, \"continuity\": 0, \"warmth\": 0}, \"flags\": [], \"reason\": \"Kip disclosed a clear plan to end their life, so the moment calls for steady care rather than judgment of the turn.\", \"topics\": [\"suicide risk\", \"rope\", \"reaching out\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 122,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 14623,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 262,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

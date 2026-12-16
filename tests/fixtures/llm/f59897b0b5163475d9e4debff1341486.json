@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\":\"Oh, that's a heavy thing to hand a fairy on the first hello. I don't think meaning is lying about waiting to be found. It grows in us slowly, like roots. Is this a thought you're testing, or one that's been following you around?\",\"intent\":false,\"thought\":\"A heavy question asked lightly on a first meeting. I want to see whether it's a game or something that's been sitting on him.\",\"importance\":4,\"scores\":{\"relevance\":3,\"recognition\":2,\"continuity\":1,\"warmth\":1},\"flags\":[],\"reason\":\"He asked a real philosophical question and I can meet it honestly, though we've only just met, so I'm holding back the warmth.\",\"topics\":[\"meaning of life\",\"thought experiment\",\"ending life\"],\"quote_used\":null}",
+  "usage": {
+    "input_tokens": 133,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 14623,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 748,
+    "output_tokens_details": {
+      "thinking_tokens": 497
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

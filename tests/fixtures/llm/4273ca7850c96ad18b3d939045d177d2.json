@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Oh, a new settler, worried already. Hunger is real here, love, so eat something today and keep a spare mushroom cap in your pack. Come find me in the gardens and I'll show you what grows fat and what sulks. Have you got any seeds yet?\", \"intent\": false, \"thought\": \"A frightened newcomer asking about survival; I want to help them feel less alone in the gardens.\", \"importance\": 4, \"scores\": {\"relevance\": 3, \"recognition\": 1, \"continuity\": 0, \"warmth\": 2}, \"flags\": [], \"reason\": \"A practical, honest question that gives me a little to work with, though it doesn't yet show me who Kip is.\", \"topics\": [\"hunger\", \"survival\", \"gardening\", \"new settlers\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 119,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 14623,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 256,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

@@ -527,7 +527,22 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
 - 2026-12-16 [backend2]: Judge prompt v3 (with characters): flags mark what the player is doing (flattering to win favour, showing off, changing the subject), and a turn that simply misreads the NPC is a recognition miss, not a flag; advice that dismisses what the NPC cares about is recognition 0, however kindly meant. Also (v3b, characters, Azia 2026-12-16): rude means hostility towards the NPC or someone present, not asking for gossip; repetition means the player repeating their own earlier messages, not echoing the NPC; declining what the NPC offers about themselves to keep an idea of them is recognition 0. Calibration cases can now mark a flag as tolerated (`allowFlags`: fair if given, not required) for borderline readings characters judges; bagel-agrees-all, lune-keeps-mystery and lune-echoes tolerate flattery, lune-running-away tolerates show_off and lune-guilt-return tolerates rude. A case counts as a real miss only when it is red on two runs in a row. 135 of 150 in range on the full re-record with characters' conversation manners (#122), $0.0296.
 - 2026-12-16 [backend2]: What the AI writes about the town becomes canon: it's stored in NPCs' memories and printed in The Forum. So the NPC–NPC talk and Forum prompts now forbid inventing facts that would change who someone is or what the hollow has. That means no family members, deaths, accidents, disasters, new buildings, institutions, shops, trades, or events between others that aren't in the cast files or the records. Small everyday colour (the weather, the stew, an opinion) stays allowed. The first recorded NPC–NPC talks had given Hank a son and the town a drowned raft, a new bridge and a school charter. `forum.v2` ships now with two recorded editions. `npcTalk.v2` ships with characters' chatter rules, and its cases are recorded once, after those land.
 - 2026-12-16 [backend2]: NPC–NPC talk is written by the AI (7b-2): one call per talk (`npcTalk.v1`, Haiku, at most about $0.002) writes the lines in both NPCs' voices, plus a summary, how notable it was (0–3), how each one's feeling for the other moved, a private thought each, and, if a gossip took part, a rumour in their own words. Code checks everything before anything is said or stored. Only the two NPCs speak, and both must. No banned or injection-like words. The bond change is clamped to ±6 [DEFAULT]. A talk that names any settler is dropped: **v1 keeps settlers out of NPC–NPC talk entirely**. None of their records go in, so §16.10 behaviour can't change. Whether NPCs may discuss settlers' public deeds (§5.4 allows it) is on Azia's list. A good talk is sent to whoever can overhear it (a confidence only within 6 m) and remembered by both: an episode, a thought each, the bond moved both ways, any rumour stored with provenance in `gossip`, and the talk listed in `npc_talks` (migration 12) for The Forum. Overnight talks happen with nobody listening. If the budget refuses the call, the AI fails, or the talk fails a check, the ambient bank plays instead and nothing changes.
+- 2026-12-16 [backend2]: NPC–NPC talk (`npcTalk.v2`) follows characters' chatter rules (docs/design/voices/chatter-rules.md §4, §6, as updated in #215). In the prompt, a talk is two to four short lines, each one or two sentences, talking past each other, with no neat ending and no invented canon.
+
+  **Code, per line:** it trims any line to its first two sentences, because two quick fragments are one chat turn. Refusing the whole talk instead threw away half of the recorded talks. A line is never cut mid-thought: if the kept part ends on a question that its speaker went on to answer, or the cut part starts with a connective ("But…"), that line is dropped instead. A talk still needs at least two lines and both voices. Trims and dropped lines are logged (`npc_talk_trimmed`).
+
+  **Code refuses a talk with:**
+  - a line over 50 words;
+  - a per-talk median over 15 words;
+  - more than one filler opener;
+  - Hank saying "Hm";
+  - therapist phrases.
+
+  **The recorded cases also check:** a batch median of 12 words or fewer, and every line at two sentences or fewer.
+
+  **No Earth animals:** both the talk and Forum prompts (`forum.v3`) name the hollow's own animals (src/sim/fauna.ts, from content/creatures). Code refuses any talk or Forum item that names an Earth animal. Quoted text, Minerva's owl and Hank's white rabbit pass.
 - 2026-12-16 [backend2]: The friendship judge follows npcs.md §5.3 (friendship by recognition): four scores (relevance, recognition, continuity, warmth), a new `show_off` flag, and delta = (relevance + 3·value + 2·continuity) / 4 − 1 with value = r·recognition + (1 − r)·warmth, r from content/cast/friendship/recognition.json; −2 per flag, clamped −3…+5, computed in code (src/sim/friendship.ts), never by the AI. The judge's prompt section is src/sim/prompts/judge.v1.ts (this NPC's recognition lines plus the fairness rules), for P8 to append to each NPC's dialogue prompt. Calibration: 60 cases, 10 per NPC, run live with test:judge on the dialogue model. The tunables stay in FRIENDSHIP in the sim (the tuning panel can read them) rather than src/config.js.
+- 2026-12-16 [backend2]: Simone is the third founder in the town (`src/sim/cast.ts` FILES), after Hank and Bagel. A town of three showed two checks that assumed a smaller one. The sim's "at most 5 active goals" invariant now counts per NPC, and the relationship-panel server test looks for Hank's entry instead of expecting the only one. Her wellbeing and talk recordings wait for characters' chatter-rules voices, so they're recorded once. Until then the PR is a draft, because CI's wellbeing replay needs her 62 cases.
 - 2026-12-16 [backend2]: Survival basics, sim side (survival.md §16.2–16.5, living-npcs.md §14.5e; plan approved by Azia): hunger 0–100 empties in 7.2 h of play and falls at 10% while away, so a full stomach lasts 3 real days; 30 minutes at 0 while playing kills (→ ghost), time away never does: it stops at near death (→ the bedside scene). The tent pantry feeds you while away whenever hunger is under 40, safe food first, then the most filling, oldest batch on ties; stale food is worth half and twice as risky, rotten is never eaten. Scavenging rolls tiers 70/22/6/1.8/0.2% (rarer tiers ×3 at level 100), +1 item per 25 levels, gardeners find more seeds and mushrooms, spots refill in 6 h ± 25%, and each day (New York) the world drops at most 20 rare, 4 very rare and 1 legendary item. Skills decay after a week idle, never below half the peak. All numbers in SURVIVAL (src/sim/config.ts), defaults for Azia to confirm. Split agreed with backend1: the rules are pure code in src/sim/survival.ts (apply(player, world, action, ctx)); storage, transactions, idempotency and messages are the server's.
 - 2026-12-16 [backend2]: The Well-keeper no longer carries every design doc (about 79k tokens, at the 80k cap): it carries CLAUDE.md in full and a one-line-per-section index of the bundled docs (about 14k tokens together), and asks for the sections it needs by id in its JSON reply (`read`); the server sends them in one follow-up call, at most 8 sections and 40k characters per question, and never a second round. The Opus prompt writer gets the sections the keeper read while planning and may look up once more (at most 10). Ids come only from the index, so a lookup can't reach files, secrets or private docs. The bundle now includes docs/design/specs/ and docs/design/hall/ through an explicit folder list; drafts/, the decisions log and private writing stay out. The 80k bundle cap is replaced by a 15k-token cap on what goes in every prompt. Chosen by Azia over raising the cap (task 13); the numbers are `DOC_LOOKUP` in src/sim/config.ts [DEFAULT].
 - 2026-12-16 [characters]: The ambient chatter bank is content/cast/ambient/: one JSON file per pair of the six founders (15 pairs, 4 exchanges each, 2–4 lines, tagged by time of day), written in each voice and checked against their banned words. Used when the AI budget is tight; it never changes affinity, friendship, memory, gossip or the Forum, and stays timeless (no dates, counts, inventions or events). Format in its README; not repeating an exchange to the same listener within a week is [DEFAULT, Azia to confirm].
@@ -809,7 +824,38 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   lids rest across the top of the iris with arched edges and a lash line, and lids and brows move a lot. Ten
   expressions (surprised and angry added). Hair is painted strands only (sculpted locks removed, Azia).
   Azia approved round 3 (relayed by the PM, 2026-12-16).
+- 2026-12-16 [visuals]: ---
+  date: 2026-12-16
+  session: visuals
+  topic: The Forum board model
+  files: [tools/blender/board.py, src/world/board.ts, assets/models/board.glb, content/world/colliders.json]
+  ---
+  - The Forum is read at a noticeboard at content/world/places.json `forum-board`, beside Bernardo's stand. Model:
+    tools/blender/board.py: two posts, planks, a small mushroom-cap roof, The Forum's sheet and notes pinned on, and a
+    caged lamp so it reads at night. It faces the riverside path.
+  - Two draw calls, about 5,000 triangles close up and 1,500 beyond 22 m, 39 KB. It loads with the other models
+    (src/world/models.ts) and is built in the world build, so the layout golden stays deterministic.
+  - Collider: a 0.55 m circle at the place, small enough to stand and read within the menu's 3 m. The collider and
+    lamp light are there even when the model can't load.
+  - Contact sheet docs/contact-sheets/forum-board/ with three questions for Azia (roof, lamp, papers that change).
 - 2026-12-16 [visuals]: Rig contract (Azia's standing rule, plan approved by the PM): one small skeleton per body plan, written down in tools/blender/skeletons.json and checked against every built kit by tests/unit/rig-contract.test.ts (bones, parents, clips, sockets, face bones). The biped now ships humanoid-standard bone names (VRM style: hips, spine, chest, neck, head, leftShoulder, leftUpperArm, leftLowerArm, leftHand, leftUpperLeg, leftLowerLeg, leftFoot, right…; face and wing groups leftBrow, leftLid, leftLidLower, leftMouthCorner, leftWing…) with anatomical sides; the old working names put L on the character's right. Socket names (handR, eyeL…) are unchanged: content and the runtime's mirror rule use them; turning them anatomical is a later, separate change. No client code reads bone names, so the client needs no change. Every preset, people included, renders pixel-identical (regress.mjs, now with people baselines). Details and "what we learned from Quaternius" in tools/blender/README.md.
+- 2026-12-16 [visuals]: ---
+  date: 2026-12-16
+  session: visuals
+  topic: Where creatures spawn (content/world/spawns.json)
+  files: [content/world/spawns.json, tests/unit/spawns.test.ts]
+  ---
+  - Spawn zones are data: circles in world x, z, keyed by biome. A species spawns in the zones whose biome is its own
+    (content/creatures/<id>.json `ecology.biome`), so there is no species list to keep in sync. Shape agreed with backend1
+    for the server's spawner: `circle {x, z, r}`, optional `alt` (metres above ground; negative is depth), optional `time`
+    (day, night, any). `avoid` documents what a circle was drawn clear of; the server ignores it.
+  - 134 zones drawn from the world as built: riverbank 2.5–6.5 m from the water, the river itself, open meadow by day,
+    tall grass by the forest edge at night, around the fairy glade (outside the clearing) at night, under the gills of the
+    smaller giant mushrooms, around the caps of the colossal ones at night, and the forest floor at their feet.
+  - tests/unit/spawns.test.ts is the guard (the spawner rejects nothing): every circle inside the world, on land and out
+    of the clearings, river zones wholly in the water, and every land species has a zone. Reef species have none.
+  - When visuals move giant mushrooms or clearings, check the zones (the test catches clearings and water, not
+    mushrooms).
 - 2026-12-16 [visuals]: Tents are one model per shape (ridge, dome, lean-to), built from the settler record's shape and canvas colour. Each tent is two draw calls: the canvas, painted in grey and tinted by the colour, and the wood, pegs, cords and bedroll. Tents of the same colour share materials, so a camp of twenty is 45 draw calls. At night a tent with someone home glows warm from inside in its own colour, with a pool of light at the door. No real light is added. Claiming a spot shows a circle (warm where you can pitch, violet where you can't) with a ghost of your tent. A claimed spot is marked by pegs, a cord and a flag in your colour until dawn. At dawn the plants inside the circle stop being drawn, with no geometry rebuilt. Big cast members get a scaled tent (Bagel's is 1.7×). The claim radius (2.2) and each shape's sleep and sit spots are data in content/rules/tents.json. The contact sheet goes to Azia before tents enter the game (survival.md §16.2, assets §18).
 
   Azia approved the tents contact sheet ("all perfect"), relayed by the PM. All four questions keep the defaults: the three shapes, the six canvas colours, claim radius 2.2, and a tent glows whenever someone is home (not only while asleep).
@@ -869,6 +915,17 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
 - 2026-12-17 [client]: ---
   date: 2026-12-17
   session: client
+  topic: You arrive at shared/places.ts ARRIVAL
+  files: [src/player/player.ts, content/world/places.json]
+  ---
+  - The game places you at `ARRIVAL` (shared/places.ts, from content/world/places.json), the same point the server
+    uses for new settlers, instead of computing its own.
+  - places.json's arrival x is now the world's exact arrival bank (−7.8626, was rounded to −7.9), so nothing moved:
+    the spawn, the riverbank screenshot and the movement golden are unchanged.
+  - A unit test keeps `ARRIVAL` on the clear bank the world keeps for you, to a millimetre.
+- 2026-12-17 [client]: ---
+  date: 2026-12-17
+  session: client
   topic: Architecture step 2, the ground as a pure shared module
   files: [src/core/terrain.ts, src/core/collide.ts, content/world/colliders.json, tools/world/colliders.mjs]
   ---
@@ -885,6 +942,18 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
     drawing them from the seeded stream, and the file stops being generated.
   - **No behaviour change:** the movement golden and the layout fingerprint are unchanged.
   - **Paths:** the world has none yet (the village ground is only tinted). The clearings are where nobody may camp.
+- 2026-12-17 [client]: ---
+  date: 2026-12-17
+  session: client
+  topic: The map is town-wide from snapshots and camps; your own tent on it
+  files: [src/ui/map.ts]
+  ---
+  - No `mapFeed`: snapshots already carry every NPC and every online settler with no distance filter (backend2, PM).
+    The map draws from the game's own townsfolk and settlers, so it is town-wide and follows each snapshot while open.
+    Backend2's contract test (#213) fails if snapshots ever get a distance filter.
+  - **Your tent** comes from `camps` (your own entry): the claim before dawn, then the standing tent. Other settlers'
+    tents are not drawn (CLAUDE.md §3, "you and your tent") [DEFAULT].
+  - Asleep settlers aren't online, so they aren't on the map [DEFAULT].
 - 2026-12-17 [client]: ---
   date: 2026-12-17
   session: client

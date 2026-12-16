@@ -1,0 +1,20 @@
+{
+  "text": "{\"lines\": [{\"by\": \"bagel\", \"text\": \"Hank. You're out late for a man who likes his bed early.\"}, {\"by\": \"hank\", \"text\": \"Moths were out by the spring. Counted six.\"}, {\"by\": \"bagel\", \"text\": \"Six. And you came back to tell me about moths at night?\"}, {\"by\": \"hank\", \"text\": \"Yeah. Figured you'd want the number for your ledger.\"}, {\"by\": \"bagel\", \"text\": \"Ha. Keep your numbers. The stove in my record-house has been cold for a week.\"}, {\"by\": \"hank\", \"text\": \"Then light it. Fern wood's dry by the door.\"}], \"summary\": \"Hank and Bagel met at night and traded small talk: Hank counted six luna moths by the spring, and Bagel complained about his cold stove, which Hank told him to light with dry fern wood.\", \"topics\": [\"luna moths\", \"stove\", \"fern wood\", \"evening\"], \"notable\": 0, \"bond\": {\"aToB\": 1, \"bToA\": 1}, \"thoughts\": {\"a\": \"Bagel's got a head full of books and a cold stove. Fair trade for six moths.\", \"b\": \"Hank counts moths like Palm Court counts coins. Less useful, more honest.\"}}",
+  "usage": {
+    "input_tokens": 110,
+    "cache_creation_input_tokens": 15018,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 15018,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 409,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

@@ -7,7 +7,7 @@
     "player": "assets/models/map/icon-player.svg"
   },
   "places": [
-    { "id": "arrival", "name": "The arrival bank", "kind": "arrival", "x": -7.9, "z": 118 },
+    { "id": "arrival", "name": "The arrival bank", "kind": "arrival", "x": -7.8626, "z": 118 },
     { "id": "palm-court", "name": "Palm Court", "kind": "civic", "x": -26.7, "z": 110, "placeholder": true },
     { "id": "ancient-hall", "name": "The ancient hall", "kind": "landmark", "x": -24, "z": 106, "placeholder": true },
     { "id": "bernardo-stand", "name": "Bernardo's stand", "kind": "market", "x": -9.9, "z": 99.5 },

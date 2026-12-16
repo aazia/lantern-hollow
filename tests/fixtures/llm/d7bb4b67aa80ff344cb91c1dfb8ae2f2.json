@@ -1,0 +1,20 @@
+{
+  "text": "{\"lines\":[{\"by\":\"augie\",\"text\":\"I put a hole in my tent. One hole. Small as a seed.\"},{\"by\":\"bernardo\",\"text\":\"Is it for air, or are you letting the moon in on purpose?\"},{\"by\":\"augie\",\"text\":\"The moon comes in upside down, on the back wall. Wide. Hold. It's the best thing I've made all week.\"},{\"by\":\"bernardo\",\"text\":\"Upside down, like you. Let me finish the stew and I'll come look.\"}],\"summary\":\"Augie told Bernardo he'd cut a pinhole in his tent, and the moon now shows upside down on the back wall. Bernardo teased him and promised to come look after finishing his stew.\",\"topics\":[\"pinhole\",\"tent\",\"moon\",\"stew\"],\"notable\":1,\"bond\":{\"aToB\":2,\"bToA\":1},\"thoughts\":{\"a\":\"He's a good listener, and he asked the right question about the hole.\",\"b\":\"Augie's hole is a small thing, but he talked about it like it was the sky.\"}}",
+  "usage": {
+    "input_tokens": 112,
+    "cache_creation_input_tokens": 16279,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 16279,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 889,
+    "output_tokens_details": {
+      "thinking_tokens": 554
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

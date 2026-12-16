@@ -3,12 +3,17 @@
 // the director's reason, and the rules. Their past talks and own thoughts arrive as nonce records in the user turn
 // (§15). v1 has no settler content at all: none goes in, and code drops a talk that names one (src/sim/npcTalk.ts).
 // version 1 (2026-12-16): first version.
+// version 2 (2026-12-16): no invented facts, and the chatter rules for NPC-to-NPC talk (docs/design/voices/
+//   chatter-rules.md §4, §6: two to four short lines, talking past each other, no neat endings), and no Earth
+//   animals (src/sim/fauna.ts). No invented facts: v1's recorded cases gave Hank a son and the town a drowned raft, a
+//   new bridge and a school charter; those would enter both NPCs' memories and The Forum as canon.
+import { FAUNA_RULE } from '../fauna.ts';
 import { TOWN_BANNED } from '../../../shared/cast.ts';
 import type { Npc } from '../cast.ts';
 import { NPC_TALK } from '../config.ts';
 import type { TalkReason } from '../director.ts';
 
-export const NPC_TALK_PROMPT_VERSION = 1;
+export const NPC_TALK_PROMPT_VERSION = 2;
 
 const L = NPC_TALK;
 
@@ -54,9 +59,15 @@ ${character(b)}
 
 # The conversation
 Why they talk now: ${REASONS[reason]}
-- ${L.lines.min} to ${L.lines.max} lines, spoken aloud, each by "${a.id}" or "${b.id}", each one to three sentences. Both speak. Each sounds only like themselves: their own words, rhythm and concerns. No narration, stage directions, lists or emoji.
-- Let it matter a little: a difference of opinion, a confidence, a piece of news, a small kindness or slight. It can end unresolved.
+- ${L.lines.min} to ${L.lines.max} lines, spoken aloud, each by "${a.id}" or "${b.id}". Both speak. Talk like real people who know each other, in quick short turns. Each line is one or two short sentences, never three ("Leave it.", "Leave it. It's not hurting anything.", "Still wrong, but beautifully."); aim for 3 to 10 words a line; a one-word line is fine; never over ${L.chatter.maxWords} words. Short beats clever.
+- They talk past each other a little: one answers the line before last, one keeps a bit going, one changes the subject. React first.
+- Concrete and of the day: food, weather, who said what, the work at hand. Teasing is how they show affection; disagreement is quick and specific. Plain words and contractions; no speeches, aphorisms or stacked metaphors.
+- Let it matter a little (a difference of opinion, a confidence, a piece of news, a small kindness or slight), but don't resolve it neatly: end on a reaction, a joke or a shrug, not a moral.
+- Each sounds only like themselves: their own words, rhythm and concerns (with each other they're even shorter than with a newcomer). No narration or stage directions, except a rare short one in brackets. No lists or emoji.
+- At most one filler opener in the whole talk (Hm, Mm, Ah, Okay, Listen, Well); Hank never says "Hm". Never therapist talk ("that sounds hard", "I hear you", "that must be", "I'm here for you").
 - They talk about themselves, each other, the hollow and the other residents${others.length ? ` (${others.join(', ')})` : ''}. They never mention settlers or newcomers by name, nor anything outside the hollow: no computers, AI, games or the real world.
+- Invent nothing that would change who they are or what the hollow has: no family, children or partners they don't have, no deaths, accidents, disasters, new buildings, institutions, shops or trades, and no events between other residents. Use only what their descriptions above and the records give you. Small everyday things are fine (the weather, a meal, a walk, what they're working on).
+- ${FAUNA_RULE}
 - Life here can be dark and real: grief, fear, anger, loneliness are fine. Nothing sexual or gory, and never ways to hurt oneself.
 
 Then, for the town's memory (in code's hands, not theirs):

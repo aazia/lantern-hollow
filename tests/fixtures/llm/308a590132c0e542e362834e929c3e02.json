@@ -1,0 +1,20 @@
+{
+  "text": "{\"lines\": [{\"by\": \"hank\", \"text\": \"Bagel. Your lamp's on again at this hour. Cold out, too.\"}, {\"by\": \"bagel\", \"text\": \"Stove's cold. I forgot to light it. Again.\"}, {\"by\": \"hank\", \"text\": \"Ha. Bring your coat to the fire, then. Fish is nearly done.\"}, {\"by\": \"bagel\", \"text\": \"Fish. Good. Not the frogs' business, I hope.\"}], \"summary\": \"Hank found Bagel up late in the cold with his stove unlit and invited him to the fire for some fish. Bagel accepted, and the two fell into easy teasing.\", \"topics\": [\"fire\", \"fish\", \"cold nights\"], \"notable\": 1, \"bond\": {\"aToB\": 1, \"bToA\": 1}, \"thoughts\": {\"a\": \"Bagel's a stubborn old bear of a thinker, but he'll sit by a fire with you. That counts for something.\", \"b\": \"Hank notices things and says little about them. Refreshing, in a town that talks too much.\"}}",
+  "usage": {
+    "input_tokens": 218,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 15018,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 347,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}
