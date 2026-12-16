@@ -406,3 +406,11 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   size preference, variety threshold 25 for 14 days) accepted as defaults. Client P4
   defaults accepted: touch controls removed (phones see "best on a computer"); underwater
   rise = double-tap ↑ and hold.
+- 2026-12-15 [pm, Azia asked]: Azia's concept note adopted. (1) Principle in CLAUDE.md §1:
+  "a world in which being known by another person changes what is possible". (2) The
+  townspeople's own social lives come first; when priorities compete, NPC lives, memory and
+  relationships win (backend does P8 conversation core and P10 town life before section
+  retrieval and accounts). (3) Friendship by recognition: each NPC deepens friendship when
+  understood in its own way (npcs.md §5.3 to be rewritten by characters; judge reworked by
+  backend2); silence, ordinary companionship and imperfect language welcome; one beautiful
+  sentence can earn more than a lecture. (4) At most 50 accounts, on purpose. Six AI NPCs stay.
