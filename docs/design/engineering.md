@@ -85,7 +85,10 @@ Rule: **a bug fix comes with a test that would have caught it.**
 tests (controls, quality, tuning panel) run in `client-e2e` after `vite build`, with WebGL on SwiftShader in
 CI; the multiplayer tests run in `server-e2e` on pull requests, followed by the game against the Worker
 (`tests/game-e2e`, client's). The Worker serves the Vite build (`dist/`), with the dev test page copied in as `/net`
-(`npm run build:serve`); locally `npm run dev:server` serves the game at `/index.html?as=Name`.
+(`npm run build:serve`); locally `npm run dev:server` serves the game at `/index.html?as=Name`. Both e2e configs pass their own throwaway
+`INTERNAL_SECRET` (and blank API key and GitHub token), so they run in a fresh worktree with no `.dev.vars`; for
+`npm run dev:server` by hand, put a test-only value in `.dev.vars` (`INTERNAL_SECRET=` any random string, never the
+real one), or `/ws` answers 500 "server misconfigured".
 
 **Client refactors that should change nothing** (moving code, types, formatting) are proved with
 `node tests/visual/p2/compare.mjs`: screenshots in six poses at both qualities plus a recorded input trace,
