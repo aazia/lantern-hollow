@@ -170,10 +170,35 @@ const LANDMARKS: [number, number][] = [
 ];
 /** Whether a giant of height sc at (x, z), cap reaching capR × sc around its gill at gillY × sc, hangs low over a
  * bridge deck or a place. */
-function overhangs(x: number, z: number, sc: number, capR: number, gillY: number): boolean {
+function overhangs(x: number, z: number, sc: number, capR: number, gillY: number, off = 0): boolean {
+  // as the world measures it (giantOverhangs): the cap may sit off the stem by its gill's offset, turned any way, and
+  // its underside counts from the landmark's own ground
+  const y = H(x, z) + gillY * sc;
   return LANDMARKS.some(
-    ([lx, lz]) => Math.hypot(lx - x, lz - z) < capR * sc && gillY * sc < GIANTS.overhang.clear,
+    ([lx, lz]) => Math.hypot(lx - x, lz - z) < (capR + off) * sc && y - H(lx, lz) < GIANTS.overhang.clear,
   );
+}
+/** Giants moved off a landmark (Azia): where they were drawn, and where they stand. */
+export const giantMoves: { from: [number, number]; to: [number, number] }[] = [];
+/** A giant whose cap would hang low over a bridge deck or a place even at the smallest height steps away from it,
+ * a quarter metre at a time, just far enough to clear (Azia: "a few metres, just enough to clear"). */
+function clearSpot(x: number, z: number, capR: number, gillY: number, off: number): [number, number] {
+  const sc = GIANTS.clamp[0] ?? 7,
+    x0 = x,
+    z0 = z;
+  for (let k = 0; k < 60 && overhangs(x, z, sc, capR, gillY, off); k++) {
+    let best: [number, number] = [x, z + 1],
+      bd = Infinity;
+    for (const [lx, lz] of LANDMARKS) {
+      const d = Math.hypot(lx - x, lz - z);
+      if (d < (capR + off) * sc && d < bd) [best, bd] = [[lx, lz], d];
+    }
+    const d = bd || 1;
+    x += ((x - best[0]) / d) * 0.25;
+    z += ((z - best[1]) / d) * 0.25;
+  }
+  if (x !== x0 || z !== z0) giantMoves.push({ from: [x0, z0], to: [x, z] });
+  return [x, z];
 }
 /** For the tests: giants whose cap still hangs low over a bridge deck or a place (should be none). */
 export function giantOverhangs(): [number, number][] {
@@ -231,21 +256,23 @@ function shroomModel(models: Models, x: number, z: number, s: number, type: Shro
   if (!M || !M.gill || M.capR === undefined) throw new Error(`mushroom model for ${type} is incomplete`);
   const gill = M.gill,
     capR0 = M.capR,
-    o = M.root.clone(),
-    y = H(x, z),
-    j = rand(0.85, 1.05),
-    sc0 = s * j; // still drawn, so the seeded stream (and everything placed after) stays the same
-  // the Moonbell stands where the red spotted giant would have: that giant's height and overhang are worked out with
-  // its measurements (SPOTTED_UNDER), and then the Moonbell is drawn at its own height
+    o = M.root.clone();
+  // the Moonbell stands where the red spotted giant would have: that giant's place, height and overhang are worked
+  // out with its measurements (SPOTTED_UNDER), and then the Moonbell is drawn at its own height
   const gv = M.fixedH ? new T.Vector3(SPOTTED_UNDER.gx, SPOTTED_UNDER.gy, 0) : gill,
     cv = M.fixedH ? SPOTTED_UNDER.capR : capR0;
+  const off = Math.hypot(gv.x, gv.z);
+  if (!OLD_HEIGHTS) [x, z] = clearSpot(x, z, cv, gv.y, off);
+  const y = H(x, z),
+    j = rand(0.85, 1.05),
+    sc0 = s * j; // still drawn, so the seeded stream (and everything placed after) stays the same
   // heights by location (content/world/giants.json); ?heights=old keeps the old random ones, for comparison
   let sc = sc0;
   if (!OLD_HEIGHTS) {
     const g = giantHeight(x, z);
     sc = g.h;
     // a cap must not hang low over a bridge deck or a place: shrink until it clears (to 7 m at least)
-    while (sc > (GIANTS.clamp[0] ?? 7) && overhangs(x, z, sc, cv, gv.y))
+    while (sc > (GIANTS.clamp[0] ?? 7) && overhangs(x, z, sc, cv, gv.y, off))
       sc = Math.max(GIANTS.clamp[0] ?? 7, sc - 0.5);
     giantHeights.push({ x, z, h: sc, zone: g.zone, was: sc0 });
   }
@@ -559,6 +586,7 @@ export function initMushrooms1(): void {
   shroomTops = [];
   giantShrinks.length = 0;
   giantHeights.length = 0;
+  giantMoves.length = 0;
   // a painted giant mushroom from the Blender set; s = its height in metres
   MODEL_FOR = {
     dome: ['a', 'b', 'c'],

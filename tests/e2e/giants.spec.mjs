@@ -83,16 +83,11 @@ test('heights by location (content/world/giants.json): 7–41 m, each in its zon
   expect(med('river')).toBeGreaterThan(med('meadow'));
   expect(med('meadow')).toBeGreaterThan(med('grove'));
   // caps: every giant's cap (its underside and reach, measured in the world) clears bridge decks and places by 6 m
-  // Known, from before heights by location: two small giants (already 7.4 m and 9.2 m) stand so close to the cooking
-  // fire and to Palm Court that even at the 7 m minimum their caps reach over them. Fixing them means moving them
-  // (asked of Azia via the PM); remove each line when it's fixed.
-  const KNOWN = [
-    [-18.1, 96.8],
-    [-25.1, 111.9],
-  ];
-  const low = (await page.evaluate(() => __h.giantOverhangs())).filter(
-    ([x, z]) => !KNOWN.some(([kx, kz]) => Math.hypot(kx - x, kz - z) < 1),
-  );
+  // Azia: the two giants whose caps hung over the cooking fire and Palm Court moved just far enough to clear
+  const low = await page.evaluate(() => __h.giantOverhangs());
+  const moves = await page.evaluate(() => __h.giantMoves());
+  expect(moves).toHaveLength(2);
+  for (const m of moves) expect(Math.hypot(m.to[0] - m.from[0], m.to[1] - m.from[1])).toBeLessThan(6);
   expect(low).toEqual([]);
   expect(errors).toEqual([]);
 });

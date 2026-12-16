@@ -13,3 +13,8 @@ Giant mushrooms take their height from where they stand (Azia; the PM approved t
 - **Solids:** taller giants have wider stems, kept off routes by the batch 1 guard.
 - **Fungi spots:** four spots that the wider stems now cover were placed again (`tools/world/fungi-spots.ts --keep`, which keeps every spot that is still valid): hushcap-3, dusk-rockets-1, pockmark-2 and speckled-sweetcap-2. The other 56 did not move.
 - **Cost:** frame time is unchanged within noise at High and Low.
+
+**Azia's answers (2026-12-16, via the PM):**
+- Giants beside a trail stay medium, as built.
+- The two giants whose caps hung over the cooking fire and Palm Court move just far enough to clear: 0.5 m and 1.5 m. Any giant whose cap would still hang low at the 7 m minimum steps away a quarter metre at a time, and the seeded draws don't change. The overhang check now predicts the cap the way the world measures it: off the stem by the gill's offset, and counted from the landmark's own ground.
+- A tall "cathedral" ring at the dance ground: later, maybe.
