@@ -1,0 +1,451 @@
+{
+  "$comment": "Survival content (backend2; item ids and words from characters, docs/design/drafts/items-draft.md). Spots and nodes are placeholders until the world places them: ids by kind, positions come with the world. Numbers: SURVIVAL in src/sim/config.ts.",
+  "tables": [
+    {
+      "id": "cap-litter",
+      "entries": [
+        {
+          "item": "glowcap",
+          "tier": "common",
+          "weight": 3,
+          "qty": [
+            1,
+            2
+          ]
+        },
+        {
+          "item": "pillowcap",
+          "tier": "common",
+          "weight": 2
+        },
+        {
+          "item": "cap-shard",
+          "tier": "common",
+          "weight": 2,
+          "qty": [
+            1,
+            2
+          ]
+        },
+        {
+          "item": "bittercap",
+          "tier": "common"
+        },
+        {
+          "item": "spore-pinch",
+          "tier": "uncommon",
+          "weight": 2
+        },
+        {
+          "item": "freckled-shelf",
+          "tier": "uncommon"
+        },
+        {
+          "item": "hushcap",
+          "tier": "uncommon"
+        },
+        {
+          "item": "lamp-dust",
+          "tier": "uncommon",
+          "qty": [
+            1,
+            3
+          ]
+        },
+        {
+          "item": "wing-scale",
+          "tier": "rare"
+        },
+        {
+          "item": "pink-stone",
+          "tier": "rare"
+        },
+        {
+          "item": "amber-bead",
+          "tier": "very_rare"
+        },
+        {
+          "item": "lost-locket",
+          "tier": "legendary"
+        }
+      ]
+    },
+    {
+      "id": "leaf-litter",
+      "entries": [
+        {
+          "item": "twig",
+          "tier": "common",
+          "weight": 3,
+          "qty": [
+            1,
+            3
+          ]
+        },
+        {
+          "item": "duskberry",
+          "tier": "common",
+          "weight": 2,
+          "qty": [
+            2,
+            4
+          ]
+        },
+        {
+          "item": "violet-bell",
+          "tier": "common"
+        },
+        {
+          "item": "moon-seed",
+          "tier": "common"
+        },
+        {
+          "item": "ember-bean-seed",
+          "tier": "common"
+        },
+        {
+          "item": "odd-button",
+          "tier": "uncommon",
+          "weight": 2
+        },
+        {
+          "item": "coil-squash-seed",
+          "tier": "uncommon"
+        },
+        {
+          "item": "gloam-petal",
+          "tier": "uncommon"
+        },
+        {
+          "item": "tin-whistle",
+          "tier": "rare"
+        },
+        {
+          "item": "spinning-top",
+          "tier": "rare"
+        },
+        {
+          "item": "star-seed",
+          "tier": "rare",
+          "weight": 0.5
+        },
+        {
+          "item": "amber-bead",
+          "tier": "very_rare"
+        },
+        {
+          "item": "lost-locket",
+          "tier": "legendary"
+        }
+      ]
+    },
+    {
+      "id": "riverbank",
+      "entries": [
+        {
+          "item": "reed-fibre",
+          "tier": "common",
+          "weight": 2,
+          "qty": [
+            1,
+            3
+          ]
+        },
+        {
+          "item": "twig",
+          "tier": "common"
+        },
+        {
+          "item": "reedroot-seed",
+          "tier": "common"
+        },
+        {
+          "item": "coral-lily",
+          "tier": "common"
+        },
+        {
+          "item": "shell",
+          "tier": "uncommon",
+          "weight": 2
+        },
+        {
+          "item": "glass-pebble",
+          "tier": "uncommon",
+          "weight": 2
+        },
+        {
+          "item": "pink-stone",
+          "tier": "rare"
+        },
+        {
+          "item": "tin-whistle",
+          "tier": "rare"
+        },
+        {
+          "item": "amber-bead",
+          "tier": "very_rare"
+        },
+        {
+          "item": "lost-locket",
+          "tier": "legendary"
+        }
+      ]
+    },
+    {
+      "id": "hollow-log",
+      "entries": [
+        {
+          "item": "twig",
+          "tier": "common",
+          "weight": 2,
+          "qty": [
+            2,
+            4
+          ]
+        },
+        {
+          "item": "cap-shard",
+          "tier": "common",
+          "weight": 2
+        },
+        {
+          "item": "tallow",
+          "tier": "common"
+        },
+        {
+          "item": "bittercap",
+          "tier": "common"
+        },
+        {
+          "item": "resin",
+          "tier": "uncommon",
+          "weight": 2
+        },
+        {
+          "item": "slug-slime",
+          "tier": "uncommon"
+        },
+        {
+          "item": "odd-button",
+          "tier": "uncommon"
+        },
+        {
+          "item": "freckled-shelf",
+          "tier": "uncommon"
+        },
+        {
+          "item": "spinning-top",
+          "tier": "rare"
+        },
+        {
+          "item": "amber-bead",
+          "tier": "very_rare"
+        },
+        {
+          "item": "lost-locket",
+          "tier": "legendary"
+        }
+      ]
+    }
+  ],
+  "spots": [
+    {
+      "id": "cap-litter-1",
+      "kind": "cap-litter",
+      "table": "cap-litter"
+    },
+    {
+      "id": "cap-litter-2",
+      "kind": "cap-litter",
+      "table": "cap-litter"
+    },
+    {
+      "id": "cap-litter-3",
+      "kind": "cap-litter",
+      "table": "cap-litter"
+    },
+    {
+      "id": "cap-litter-4",
+      "kind": "cap-litter",
+      "table": "cap-litter"
+    },
+    {
+      "id": "cap-litter-5",
+      "kind": "cap-litter",
+      "table": "cap-litter"
+    },
+    {
+      "id": "cap-litter-6",
+      "kind": "cap-litter",
+      "table": "cap-litter"
+    },
+    {
+      "id": "leaf-litter-1",
+      "kind": "leaf-litter",
+      "table": "leaf-litter"
+    },
+    {
+      "id": "leaf-litter-2",
+      "kind": "leaf-litter",
+      "table": "leaf-litter"
+    },
+    {
+      "id": "leaf-litter-3",
+      "kind": "leaf-litter",
+      "table": "leaf-litter"
+    },
+    {
+      "id": "leaf-litter-4",
+      "kind": "leaf-litter",
+      "table": "leaf-litter"
+    },
+    {
+      "id": "leaf-litter-5",
+      "kind": "leaf-litter",
+      "table": "leaf-litter"
+    },
+    {
+      "id": "leaf-litter-6",
+      "kind": "leaf-litter",
+      "table": "leaf-litter"
+    },
+    {
+      "id": "riverbank-1",
+      "kind": "riverbank",
+      "table": "riverbank"
+    },
+    {
+      "id": "riverbank-2",
+      "kind": "riverbank",
+      "table": "riverbank"
+    },
+    {
+      "id": "riverbank-3",
+      "kind": "riverbank",
+      "table": "riverbank"
+    },
+    {
+      "id": "riverbank-4",
+      "kind": "riverbank",
+      "table": "riverbank"
+    },
+    {
+      "id": "riverbank-5",
+      "kind": "riverbank",
+      "table": "riverbank"
+    },
+    {
+      "id": "riverbank-6",
+      "kind": "riverbank",
+      "table": "riverbank"
+    },
+    {
+      "id": "hollow-log-1",
+      "kind": "hollow-log",
+      "table": "hollow-log",
+      "respawnH": 12
+    },
+    {
+      "id": "hollow-log-2",
+      "kind": "hollow-log",
+      "table": "hollow-log",
+      "respawnH": 12
+    },
+    {
+      "id": "hollow-log-3",
+      "kind": "hollow-log",
+      "table": "hollow-log",
+      "respawnH": 12
+    },
+    {
+      "id": "hollow-log-4",
+      "kind": "hollow-log",
+      "table": "hollow-log",
+      "respawnH": 12
+    },
+    {
+      "id": "hollow-log-5",
+      "kind": "hollow-log",
+      "table": "hollow-log",
+      "respawnH": 12
+    },
+    {
+      "id": "hollow-log-6",
+      "kind": "hollow-log",
+      "table": "hollow-log",
+      "respawnH": 12
+    }
+  ],
+  "nodes": [
+    {
+      "id": "glowcap-patch-1",
+      "item": "glowcap",
+      "qty": 2
+    },
+    {
+      "id": "glowcap-patch-2",
+      "item": "glowcap",
+      "qty": 2
+    },
+    {
+      "id": "lanterngill-stem-1",
+      "item": "lanterngill",
+      "qty": 1,
+      "regrowH": 24
+    },
+    {
+      "id": "pillowcap-ring-1",
+      "item": "pillowcap",
+      "qty": 2,
+      "regrowH": 18
+    },
+    {
+      "id": "duskberry-moss-1",
+      "item": "duskberry",
+      "qty": 4,
+      "regrowH": 24
+    },
+    {
+      "id": "duskberry-moss-2",
+      "item": "duskberry",
+      "qty": 4,
+      "regrowH": 24
+    },
+    {
+      "id": "reed-bed-1",
+      "item": "reed-fibre",
+      "qty": 3,
+      "regrowH": 8
+    },
+    {
+      "id": "coral-lily-bank-1",
+      "item": "coral-lily",
+      "qty": 1,
+      "regrowH": 48
+    },
+    {
+      "id": "violet-bell-patch-1",
+      "item": "violet-bell",
+      "qty": 1,
+      "regrowH": 48
+    },
+    {
+      "id": "resin-stem-1",
+      "item": "resin",
+      "qty": 1,
+      "regrowH": 48
+    },
+    {
+      "id": "gillfinch-nest-1",
+      "item": "gillfinch-egg",
+      "qty": 1,
+      "regrowH": 48
+    },
+    {
+      "id": "gillfinch-nest-2",
+      "item": "gillfinch-egg",
+      "qty": 1,
+      "regrowH": 48
+    }
+  ]
+}
