@@ -20,6 +20,8 @@
 
 **Done (route check, PR #163):** NPC routes must stay within 2 m of open ground; 24 known problems listed for characters.
 
+**Open PRs (2026-12-16 night):** #166 the map (green), #163 route check, #178 architecture step 1 (golden layout + movement tests), #180 no dolphins (stacked on #178), and this one: creation uses visuals' swatches.json.
+
 **Next (PM's order):** mapFeed when backend1 sends it → swatches.json (#140) in creation → ARRIVAL from shared/places.ts (#147) → overheard NPC lines (npcLine, #150) and the Forum board (#158) → Hank-slice actions (tent pitch/sleep, eat, hunt) → report-a-player UI → busy-evening scene budget doc with visuals. Technical plans go to the PM for approval (Azia's rule, 2026-12-16).
 
 **Blocked:** nothing (#87 merged).
