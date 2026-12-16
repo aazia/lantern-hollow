@@ -4,6 +4,8 @@ import items from '../../content/items.json' with { type: 'json' };
 import scavenging from '../../content/rules/scavenging.json' with { type: 'json' };
 import harvests from '../../content/rules/harvests.json' with { type: 'json' };
 import fungi from '../../content/rules/fungi.json' with { type: 'json' };
+import hankFungi from '../../content/cast/mushrooms/hank.json' with { type: 'json' };
+import { checkHankLines, HankFungiLines, noFungi } from '../../src/sim/fungi.ts';
 import deals from '../../content/rules/deals.json' with { type: 'json' };
 import augieDeals from '../../content/cast/deals/augie.json' with { type: 'json' };
 import bagelDeals from '../../content/cast/deals/bagel.json' with { type: 'json' };
@@ -23,6 +25,19 @@ export function survivalContent(): SurvivalContent {
   if (!r.content) throw new Error(`survival content: ${r.errors.slice(0, 5).join('; ')}`);
   cached = r.content;
   return cached;
+}
+
+let hankCached: HankFungiLines | undefined;
+
+/** Hank's mushroom lines (content/cast/mushrooms/hank.json, characters): one per species, checked against fungi.json. */
+export function hankFungiLines(): HankFungiLines {
+  if (hankCached) return hankCached;
+  const r = HankFungiLines.safeParse(hankFungi);
+  if (!r.success) throw new Error(`hank mushroom lines: ${r.error.issues[0]?.message ?? 'invalid'}`);
+  const bad = checkHankLines(r.data, survivalContent().fungi ?? noFungi());
+  if (bad.length) throw new Error(`hank mushroom lines: ${bad.slice(0, 5).join('; ')}`);
+  hankCached = r.data;
+  return hankCached;
 }
 
 let dealsCached: DealRules | undefined;

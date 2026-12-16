@@ -1,5 +1,5 @@
 {
-  "$comment": "Simple deals with NPCs (agreements.md §21.3, §21.7). [DEFAULT, Azia to confirm]; wants, stock and lends reviewed by characters (2026-12-16). value: worth per item by rarity. Each NPC: wants (item id or tag → multiplier on its worth to them; anything else counts at baseWant), stock (what it can trade or lend, with a daily restock), lends (stock items it will lend), maxLendDays, margin (how much more it wants back than it gives, before trust). Mushrooms (backend2, 2026-12-16, mushrooms.md): Hank wants the wood species' strands and sap; Bernardo won't buy bluewart or the thinking gourd, and sells pockmark and violet shelf; Bagel wants the thinking gourd.",
+  "$comment": "Simple deals with NPCs (agreements.md §21.3, §21.7). [DEFAULT, Azia to confirm]; wants, stock and lends reviewed by characters (2026-12-16). value: worth per item by rarity. Each NPC: wants (item id or tag → multiplier on its worth to them; anything else counts at baseWant), stock (what it can trade or lend, with a daily restock), lends (stock items it will lend), maxLendDays, margin (how much more it wants back than it gives, before trust). Mushrooms (backend2, 2026-12-16, mushrooms.md): Hank wants the wood species' strands and sap; Bernardo won't buy bluewart or the thinking gourd; no NPC sells mushrooms (a sale would name one without Hank); Bagel wants the thinking gourd.",
   "value": {
     "common": 1,
     "uncommon": 3,
@@ -131,16 +131,6 @@
           "item": "tin-whistle",
           "qty": 1,
           "restockPerDay": 0
-        },
-        {
-          "item": "pockmark",
-          "qty": 3,
-          "restockPerDay": 1
-        },
-        {
-          "item": "violet-shelf",
-          "qty": 2,
-          "restockPerDay": 0.5
         }
       ],
       "lends": [

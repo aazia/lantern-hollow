@@ -60,6 +60,8 @@ export interface TalkDeps {
     quoteIds: string[];
     /** Deal notes for this turn (DealStore.notes): the trusted text, the one-off ids it carries, their AI-down line. */
     deals?: { text?: string; wronged: string[]; fallback?: string };
+    /** The trusted unnamed-mushrooms line (Hank, when it applies). */
+    mushrooms?: string;
   };
   /** This answered turn carried these one-off deal lines: never again (marked on inclusion, whatever the model did). */
   dealNotesDelivered?(playerId: string, dealIds: readonly string[]): void;
@@ -188,6 +190,7 @@ export async function talk(d: TalkDeps, t: TalkIntent): Promise<void> {
     ...(extra.quotes && { quotes: extra.quotes }),
     ...(extra.guidance && { guidance: extra.guidance }),
     ...(extra.deals?.text && { deals: extra.deals.text }),
+    ...(extra.mushrooms && { mushrooms: extra.mushrooms }),
   };
   const wronged = life ? (extra.deals?.wronged ?? []) : [];
   const ask = (repeated: boolean) => {

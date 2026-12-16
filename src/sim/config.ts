@@ -122,6 +122,8 @@ export const SIM_CONFIG = {
     ping: { capacity: 5, perSec: 1 },
     adminSay: { capacity: 3, perSec: 0.1 },
     adminConfirm: { capacity: 10, perSec: 1 },
+    /** Asking Hank what a mushroom is: a few at once, then slow (a sack of twenty gets his "sack" line). */
+    ask: { capacity: 3, perSec: 0.2 },
   },
 
   /** The lease outlasts the idle goodbye (src/sim/conversation.ts idleMs), so a crash can't hold an NPC for long but
@@ -439,6 +441,15 @@ export const CREATURES = {
 } as const;
 
 /** Simple deals with NPCs (agreements.md §21.3, §21.7), the rules code applies. [DEFAULT, Azia to confirm] */
+/**
+ * Mushrooms on the server (docs/design/drafts/mushrooms.md) [DEFAULT]: how close you must be to pick, and how many asks
+ * Hank answers in a window before "that's a whole sack".
+ */
+export const FUNGI = {
+  pickM: 3,
+  ask: { windowMs: 10 * 60_000, max: 2 },
+} as const;
+
 export const DEALS = {
   /** Trust per player–NPC, −100..100, from kept and broken deals only. Never shown to players (#161). */
   trust: {

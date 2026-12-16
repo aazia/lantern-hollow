@@ -163,6 +163,8 @@ export interface Offer {
   /** The player's open (unsettled) deals with this NPC. */
   openWithNpc: number;
   now: number;
+  /** Mushrooms this player can't name yet (src/sim/fungi.ts unnamedItems): refused as `unnamed`. */
+  unnamed?: ReadonlySet<string>;
 }
 
 export type Verdict = { ok: true } | { ok: false; why: Refusal };
@@ -192,6 +194,7 @@ export function evaluate(o: Offer): Verdict {
     const def = defs.get(item);
     if (!def) return no('unknown_item');
     if (!def.tradable) return no('untradable');
+    if (o.unnamed?.has(item)) return no('unnamed');
   }
   if (!has(o.stock, t.get)) return no('not_in_stock');
   if (t.kind === 'lend') {
@@ -316,6 +319,7 @@ export const PLAIN_LINES: Record<DealLineCode, string> = {
   bad_terms: "I don't follow. Put it to me plainly.",
   unknown_item: "I don't know what that is.",
   untradable: "That's not something to trade.",
+  unnamed: "Don't know what that is, and neither do you. Ask Hank.",
   not_in_stock: "I haven't got that to spare.",
   not_lendable: "That's not something I lend.",
   player_lacks: "You haven't got that with you.",

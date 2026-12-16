@@ -85,7 +85,8 @@ describe('when the window runs out', () => {
     expect(t.diedAt()).not.toBeNull();
     expect(t.core.ghosts.all()[0]?.ended).toBe('final');
     expect(t.core.camps.of(t.kip)).toBeUndefined();
-    expect(t.sql.all('SELECT 1 FROM survival_players WHERE player_id = ?', t.kip)).toHaveLength(0);
+    // The things go; the row stays only to carry a faint mushroom hunch to the next life (fungi.ts finalDeath).
+    expect(t.core.survival.get(t.kip).bag.items).toEqual([]);
     const trees = t.last('memorials', null)?.memorials ?? [];
     expect(trees).toEqual([expect.objectContaining({ name: 'Kip', growth: MEMORIAL.sapling })]);
     expect(t.core.snapshot().players.some((p) => p.id === t.kip)).toBe(false);
@@ -104,7 +105,8 @@ describe('when the window runs out', () => {
     t.join('Kip');
     expect(t.last('ghost')?.state).toBe('final');
     expect(t.sent.some((s) => s.to === t.kip && s.m.type === 'bedside')).toBe(false);
-    expect(t.sql.all('SELECT 1 FROM survival_players WHERE player_id = ?', t.kip)).toHaveLength(0);
+    // The things go; the row stays only to carry a faint mushroom hunch to the next life (fungi.ts finalDeath).
+    expect(t.core.survival.get(t.kip).bag.items).toEqual([]);
   });
 });
 

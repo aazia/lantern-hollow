@@ -1,7 +1,7 @@
 // The Town: authoritative state and rules for one world (§13.1, §20). Platform-free; the Durable Object in
 // server/town.ts feeds it sockets and alarms, and tools/sim/run.ts feeds it a fake clock.
 import type { ClientMessage, EntityState, NpcState, ServerPayload } from '../../shared/messages.ts';
-import { CREATURES, DEALS, PRIORITY, SIM_CONFIG, TURN_EXTRAS } from '../../src/sim/config.ts';
+import { CREATURES, DEALS, FUNGI, PRIORITY, SIM_CONFIG, TURN_EXTRAS } from '../../src/sim/config.ts';
 import type { DealProposal, DealTerms, Refusal } from '../../shared/deals.ts';
 import { hollowTime, startOfHollowDay, type Clock } from '../../src/sim/clock.ts';
 import { checkMove, distance2d, type Pose } from '../../src/sim/movement.ts';
@@ -26,7 +26,19 @@ import { Conversation } from './conversation.ts';
 import { Mind } from './mind.ts';
 import { standing } from '../../src/sim/standing.ts';
 import { band as hungerBand } from '../../src/sim/needs.ts';
-import type { PlayerSurvival } from '../../src/sim/survival.ts';
+import { newPlayer, type PlayerSurvival } from '../../src/sim/survival.ts';
+import {
+  finalDeath as fungiAfterFinalDeath,
+  hankLine,
+  hankNames,
+  inventoryLabels,
+  noFungi,
+  spotsFor,
+  unnamedItems,
+  UNNAMED_LINE,
+  type AskOutcome,
+} from '../../src/sim/fungi.ts';
+import type { GhostCause } from '../../shared/messages.ts';
 import { giftDue, giftFallback, giftLine } from '../../src/sim/gifts.ts';
 import { SurvivalStore } from './survival-store.ts';
 import { CampStore } from './camps.ts';
@@ -66,7 +78,7 @@ import { planRoutes } from '../../src/sim/paths.ts';
 /** Visuals' tent shapes and claim radius (content/rules/tents.json), validated once. */
 const TENT_RULES = TentsFile.parse(TENTS_JSON);
 import { DealStore } from './deals-store.ts';
-import { dealBanks, dealRules, survivalContent } from './survival-content.ts';
+import { dealBanks, dealRules, hankFungiLines, survivalContent } from './survival-content.ts';
 
 /** How often online players' hunger is brought up to date (survival.md §16.3); the band is sent when it changes. */
 const SURVIVAL_TICK_MS = 10_000;
@@ -229,6 +241,8 @@ export class TownCore {
       this.memory,
       dealBanks(),
       this.log,
+      // Mushrooms the player can't name are refused (`unnamed`), so their names never reach a deal or a prompt.
+      (playerId) => this.unnamed(playerId),
     );
     const bonds = this.memory;
     this.director = new TownDirector({
@@ -632,6 +646,8 @@ export class TownCore {
           ...(!bedside && {
             deals: this.deals.notes(r.npc.id, playerId, (id) => this.residents.get(id)?.npc.name ?? id),
           }),
+          // Hank names mushrooms only through `ask`; in talk he's told they carry some he mustn't name.
+          ...(r.npc.id === 'hank' && this.unnamed(playerId).size > 0 && { mushrooms: UNNAMED_LINE }),
         };
       },
       remember: (playerId, thought, importance) =>
@@ -680,6 +696,7 @@ export class TownCore {
     if (firstSocket && this.survival.carries(playerId, 'tent-kit') === 0 && !this.camps.of(playerId))
       this.survival.give('arrival', playerId, 'tent-kit');
     this.sendBody(playerId, this.survival.get(playerId));
+    this.sendFungi(playerId);
     this.outbox.unsequenced(playerId, { type: 'camps', camps: this.camps.all() });
     if (firstSocket) {
       this.wakeAtDoor(playerId);
@@ -759,7 +776,7 @@ export class TownCore {
   }
 
   /** Dying while you play (survival.md §16.6): a ghost where you fell. Talks end; your things stay yours. */
-  private becomeGhost(playerId: string, cause: 'starved'): void {
+  private becomeGhost(playerId: string, cause: GhostCause): void {
     const me = this.live.get(playerId);
     if (!me || this.ghosts.isGhost(playerId)) return;
     const now = this.clock.now();
@@ -821,7 +838,14 @@ export class TownCore {
       this.ghosts.final(playerId);
       this.sql.run('UPDATE players SET died_at = ? WHERE id = ?', now, playerId);
       this.sql.run('DELETE FROM camps WHERE player_id = ?', playerId);
-      this.sql.run('DELETE FROM survival_players WHERE player_id = ?', playerId);
+      // Things and skills go; a faint hunch of their mushroom knowledge waits here for the new person (Azia, rebirth).
+      const fg = survivalContent().fungi ?? noFungi();
+      const old = this.survival.get(playerId);
+      this.survival.save(
+        playerId,
+        { ...newPlayer(), fungi: fungiAfterFinalDeath(old.fungi, fg.species, survivalContent().defs) },
+        now,
+      );
       this.sql.run("DELETE FROM deals WHERE player_id = ? AND status IN ('open', 'late')", playerId);
       if (at)
         this.sql.run(
@@ -902,6 +926,14 @@ export class TownCore {
         now,
         now,
         JSON.stringify(p.settler),
+      );
+      // The faint hunch the last life left (finalDeath): the new person starts from it.
+      // updated_at = now: the new person isn't caught up over the days between lives (they arrive fed).
+      this.sql.run(
+        'UPDATE survival_players SET player_id = ?, updated_at = ? WHERE player_id = ?',
+        id,
+        now,
+        playerId,
       );
     });
     this.log({ ev: 'reborn', player: playerId, as: id });
@@ -1027,7 +1059,13 @@ export class TownCore {
   }
 
   private sendBody(playerId: string, p: PlayerSurvival): void {
-    this.outbox.unsequenced(playerId, { type: 'inventory', ...p.bag });
+    // Unnamed mushrooms go out as what they look like, never their item names (docs/design/drafts/mushrooms.md).
+    const labels = inventoryLabels(p.bag.items, p.fungi, survivalContent().fungi ?? noFungi());
+    this.outbox.unsequenced(playerId, {
+      type: 'inventory',
+      ...p.bag,
+      ...(Object.keys(labels).length > 0 && { labels }),
+    });
     const now = this.clock.now();
     const weakSince = this.weakSince(playerId);
     this.outbox.unsequenced(playerId, {
@@ -1050,7 +1088,12 @@ export class TownCore {
     setMeta(this.sql, 'hunger_at', String(now));
     // Ghosts whose window ran out, online or away: this life is over (survival.md §16.6).
     for (const g of this.ghosts.expired()) this.finalDeath(g.player_id);
+    // Mushrooms come and go with the hour (night ones, dawn ones): everyone's spots, once an hour.
+    const hourKey = `${hollowTime(now).dayKey}T${hollowTime(now).hour}`;
+    const newHour = getMeta(this.sql, 'fungi_hour') !== hourKey;
+    if (newHour) setMeta(this.sql, 'fungi_hour', hourKey);
     for (const playerId of new Set(this.d.tx.connected())) {
+      if (newHour && this.live.has(playerId) && !this.notAlive(playerId)) this.sendFungi(playerId);
       if (!this.live.has(playerId) || this.notAlive(playerId)) continue; // a ghost doesn't hunger
       const r = this.survival.tick(playerId);
       if (r.changed)
@@ -1093,10 +1136,104 @@ export class TownCore {
     // The pantry is in the tent: you have to be at your standing tent to use it.
     if ((a.type === 'pantryPut' || a.type === 'pantryTake') && !this.atOwnTent(playerId))
       return this.refuse(playerId, msg.msgId, 'not at your tent');
-    const r = this.survival.act(playerId, msg.msgId, a);
+    if (a.type === 'pick') {
+      const spot = (survivalContent().fungi ?? noFungi()).spots.find((s) => s.id === a.spotId);
+      const me = this.live.get(playerId);
+      // Unplaced and reef spots aren't shown, so they can't be reached either.
+      if (!spot?.at || spot.at.world !== 'land' || !me)
+        return this.refuse(playerId, msg.msgId, 'no such spot');
+      if (distance2d(me, spot.at) > FUNGI.pickM) return this.refuse(playerId, msg.msgId, 'too far');
+    }
+    const r = this.survival.act(playerId, msg.msgId, a, undefined, { adult: this.adult() });
     if ('error' in r) return this.refuse(playerId, msg.msgId, r.error);
     this.sendBody(playerId, r.player);
     this.outbox.unsequenced(playerId, { type: 'survival', replyTo: msg.msgId, events: r.events });
+    if (a.type === 'pick') this.sendFungi(playerId);
+    // A lethal meal (the bluewart): a ghost, as starving is (survival.md §16.6).
+    if (r.events.some((e) => e.kind === 'ate' && e.died)) this.becomeGhost(playerId, 'poisoned');
+  }
+
+  /** Adult content: everyone in the hollow is an adult (adults only, Azia, 2026-12-16; new accounts need the 18+
+   *  answer, TownCore.connect). Kept as one place in case that ever changes. */
+  private adult(): boolean {
+    return true;
+  }
+
+  /** Mushrooms in this player's bag that Hank hasn't named for them. */
+  private unnamed(playerId: string): Set<string> {
+    const p = this.survival.get(playerId);
+    return unnamedItems(p.bag.items, p.fungi, survivalContent().fungi ?? noFungi());
+  }
+
+  /** The mushroom spots this player sees now (`fungi`). */
+  private sendFungi(playerId: string): void {
+    const p = this.survival.get(playerId);
+    const spots = spotsFor(
+      survivalContent().fungi ?? noFungi(),
+      this.clock.now(),
+      { adult: this.adult(), knowledge: p.fungi },
+      survivalContent().defs,
+      (id) => this.survival.ready(id),
+    );
+    this.outbox.unsequenced(playerId, { type: 'fungi', spots });
+  }
+
+  /** Recent asks per player (for Hank's "a whole sack" line): times in ms, memory only. */
+  private readonly asks = new Map<string, number[]>();
+
+  /**
+   * "What is this?" (docs/design/drafts/mushrooms.md): show Hank a mushroom you carry. He names it if he knows you
+   * well enough (src/sim/fungi.ts hankNames), in characters' banked words; no AI. Past a couple of asks in a few
+   * minutes he says it's a whole sack and names nothing.
+   */
+  ask(playerId: string, msg: Extract<ClientMessage, { type: 'ask' }>): void {
+    const me = this.live.get(playerId);
+    if (!me) return;
+    if (this.notAlive(playerId)) return this.refuse(playerId, msg.msgId, GHOST_REFUSAL);
+    if (!this.residents.has(msg.npcId) || distance2d(me, this.npcPose(msg.npcId)) > WORLD.talkRange)
+      return void this.outbox.unsequenced(playerId, { type: 'error', code: 'too_far', replyTo: msg.msgId });
+    const p = this.survival.get(playerId);
+    if (!p.bag.items.some((s) => s.item === msg.itemId))
+      return this.refuse(playerId, msg.msgId, "you're not carrying that");
+    const now = this.clock.now();
+    const recent = (this.asks.get(playerId) ?? []).filter((t) => now - t < FUNGI.ask.windowMs);
+    recent.push(now);
+    this.asks.set(playerId, recent);
+    const fg = survivalContent().fungi ?? noFungi();
+    const f = fg.byItem.get(msg.itemId);
+    let outcome: AskOutcome;
+    if (!f) outcome = { kind: 'notMushroom' };
+    else if (recent.length > FUNGI.ask.max) outcome = { kind: 'sack' };
+    else {
+      const friendship = this.memory.bond('hank', { kind: 'player', id: playerId });
+      const r = hankNames(p.fungi, f, friendship);
+      if (r.named) {
+        const player = this.survival.learn(playerId, () => r.knowledge);
+        this.sendBody(playerId, player);
+        this.sendFungi(playerId);
+        this.log({ ev: 'hank_named', player: playerId, species: f.id });
+      }
+      outcome = r.named ? { kind: 'named', species: f.id } : { kind: 'notYet', species: f.id };
+    }
+    const text = hankLine(
+      hankFungiLines(),
+      outcome,
+      !this.adult(),
+      createRng(`${playerId}:${msg.msgId}`).next(),
+    );
+    this.outbox.reliable(
+      playerId,
+      {
+        type: 'npcSay',
+        npcId: 'hank',
+        toPlayerId: playerId,
+        replyTo: msg.msgId,
+        text,
+        fallback: false,
+        care: false,
+      },
+      now,
+    );
   }
 
   /**
