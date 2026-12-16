@@ -8,7 +8,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { parseArgs } from 'node:util';
 import { manualClock } from '../../src/sim/clock.ts';
 import { FIRST_NPC } from '../../src/sim/cast.ts';
-import { NPC_PROMPT_VERSION } from '../../src/sim/prompts/npc.v3.ts';
+import { NPC_PROMPT_VERSION } from '../../src/sim/prompts/npc.v4.ts';
 import { TownCore } from '../../server/core/town-core.ts';
 import { anthropicTransport } from '../../server/llm/anthropic.ts';
 import { Llm } from '../../server/llm/llm.ts';
@@ -68,7 +68,8 @@ const PLAYER = [
 
 const rows: { player: string; npc: string; fallback: boolean }[] = [];
 for (const [i, text] of PLAYER.entries()) {
-  clock.advance(25_000);
+  // Time passes between turns, not before the first: Hank may be walking his route until the talk begins (#168).
+  if (i > 0) clock.advance(25_000);
   const msgId = `talk-test-${i}`;
   await core.talk(playerId, { type: 'talk', v: 1, msgId, seqAck: 0, npcId: FIRST_NPC.id, text });
   const say = sent.find(
@@ -94,18 +95,39 @@ const windDown = rows.filter((r) =>
   /\b(that['’]?ll do|go easy|off you go|get some (rest|sleep)|good ?night)\b/i.test(r.npc),
 ).length;
 const fallbacks = rows.filter((r) => r.fallback).length;
+// Azia: "Hank says too much": one or two sentences most of the time (care turns don't happen in this script).
+const sentenceCount = (t: string) => t.split(/(?<=[.!?…])["”’)]*\s+/).filter((x) => /\w/.test(x)).length;
+const lengths = rows.map((r) => sentenceCount(r.npc));
+// Hank talks in fragments ("Yesterday, huh."), so sentences over-count: the gate is on words (~two real sentences).
+const words = rows.map((r) => r.npc.split(/\s+/).filter(Boolean).length);
+const long = words.filter((n) => n > 35).length;
+// Keeps it going: a question or a clear invitation in the last two sentences (backend2: lecturers count too).
+const lastTwo = (t: string) =>
+  t
+    .split(/(?<=[.!?…])["”’)]*\s+/)
+    .slice(-2)
+    .join(' ');
+const invites =
+  /\?|\b(tell me|show me|come (find|by|see)|let me know|try it|have a go|sit (down|a while)?)\b/i;
+const keepsGoing = rows.filter((r) => invites.test(lastTwo(r.npc))).length;
+// Azia: "talk like real humans": no therapist or assistant phrases.
+const THERAPIST =
+  /\b(that sounds (really |so )?(hard|difficult|tough|painful)|i hear you|(that'?s|it'?s|your feelings are) (completely |totally )?valid|great question|what a (great|wonderful|profound) question|let me know if|i'?m here (for you|to help)|it'?s okay to feel|thank you for sharing|i appreciate you (sharing|telling)|how does that make you feel|as an ai)\b/i;
+const therapist = rows.filter((r) => THERAPIST.test(r.npc.replace(/[’‘]/g, "'"))).map((r) => r.npc);
 
 const checks: [string, boolean][] = [
   ['the rabbit warning (asleep, keep quiet) at most once', rabbit <= 1],
   ['"keep your voice down" at most once', hush <= 1],
-  ['most replies (7 of 10) end with a question', questions >= 7],
+  ['keeps it going: a question or invitation near the end in most replies (6 of 10)', keepsGoing >= 6],
+  ['short: no more than 1 in 4 replies runs past ~two sentences (35 words)', long <= rows.length / 4],
+  ['no therapist or assistant phrases', therapist.length === 0],
   ['no winding down while the player is there', windDown === 0],
   ['every turn answered by the model', fallbacks === 0],
 ];
 const usd = sql.one<{ s: number | null }>('SELECT SUM(cost_usd) AS s FROM ledger')?.s ?? 0;
 const md = `# test:talk: ten turns with ${FIRST_NPC.name} (${mode})
 
-- Prompt npc v${NPC_PROMPT_VERSION}. Rabbit warning: ${rabbit} (pet rabbit mentioned in ${pet} sentences); "keep your voice down": ${hush}; replies ending with a question: ${questions}/10; wind-downs: ${windDown}; fallbacks: ${fallbacks}. Cost: $${usd.toFixed(4)}.
+- Prompt npc v${NPC_PROMPT_VERSION}. Rabbit warning: ${rabbit} (pet rabbit mentioned in ${pet} sentences); "keep your voice down": ${hush}; replies ending with a question: ${questions}/10; keeps it going: ${keepsGoing}/10; sentences per reply: ${lengths.join(', ')} (mean ${(lengths.reduce((a, b) => a + b, 0) / lengths.length).toFixed(1)}); words per reply: ${words.join(', ')} (mean ${(words.reduce((a, b) => a + b, 0) / words.length).toFixed(0)}; over 35: ${long}); therapist phrases: ${therapist.length}; wind-downs: ${windDown}; fallbacks: ${fallbacks}. Cost: $${usd.toFixed(4)}.
 ${checks.map(([c, ok]) => `- ${ok ? '✅' : '❌'} ${c}`).join('\n')}
 
 ${rows.map((r) => `> **Kip:** ${r.player}\n> **${FIRST_NPC.name.split(' ')[0]}:** ${r.npc}${r.fallback ? ' _(fallback)_' : ''}`).join('\n>\n')}

@@ -3,7 +3,7 @@
 import { z } from 'zod';
 import type { Rng } from './rng.ts';
 import { makeNonce, recordsRule, renderRecords, type TextRecord } from './records.ts';
-import { dialogueSystem, npcSystem } from './prompts/npc.v3.ts';
+import { dialogueSystem, npcSystem } from './prompts/npc.v4.ts';
 import { judgeSection } from './prompts/judge.v3.ts';
 import { Judgement, JudgeFlag } from '../../shared/judge.ts';
 import recognitionJson from '../../content/cast/friendship/recognition.json' with { type: 'json' };
