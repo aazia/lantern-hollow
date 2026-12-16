@@ -4,7 +4,7 @@ Worktree: `../lantern-hollow-backend2`. Every PR carries this file, so it confli
 merges I merge main into the others and keep the newest text.
 
 **Done:**
-1. Quote bank schema — PR #34. All 135 lines in characters' banks pass; real-bank tests skip until
+1. Quote bank schema — PR #34, **merged**. All 135 lines in characters' banks pass; real-bank tests skip until
    `content/cast/quotes/` is on main.
 2. Friendship judge fields — PR #36 (stacked on #34, `needs-human`). `npm run test:judge` doesn't exist yet.
 3. Population tiers — PR #39, **merged**. Tier 0 matches a golden run recorded from main before the change.
@@ -19,9 +19,8 @@ merges I merge main into the others and keep the newest text.
 **Next:** 6. wire `content/cast/eval/voice-attribution.jsonl` into `test:voice` once characters' set is on main
 (it's on `characters-design`, not main yet). After each merge: merge main into my open PRs (this file).
 **Blocked:** task 6 waits for characters to merge.
-**Needs from Azia:** merge #34 (ready: main merged in, conflicts resolved), #36 (review judge weights and cases),
-and #41 (docs); confirm the weekly
-manifestation cap numbers (default 1 per NPC, 2 town-wide).
+**Needs from Azia:** merge #41 (docs, ready) and #36 (review judge weights and the sample exchanges in its
+description).
 
 ## Requests to other areas
 - **visuals:** population request done (#39, merged); caller passes `{ tier: tierFor(townAwakening(npc, players)).tier }`.
