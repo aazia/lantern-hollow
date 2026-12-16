@@ -426,6 +426,25 @@ export class DealStore {
     };
   }
 
+  /**
+   * The settler's agreements with this NPC for the per-turn deal lines (dealContextLines, npc v5): open and late ones,
+   * and a broken one only until the NPC has raised it; after that it is only lower trust (Azia, 2026-12-16).
+   */
+  contextAgreements(npcId: string, playerId: string): Deal[] {
+    const said = new Set(
+      this.sql
+        .all<{ deal_id: string }>(
+          'SELECT deal_id FROM deal_notes WHERE npc_id = ? AND player_id = ? AND said_at IS NOT NULL',
+          npcId,
+          playerId,
+        )
+        .map((r) => r.deal_id),
+    );
+    return this.agreements(playerId).filter(
+      (d) => d.npcId === npcId && ['open', 'late', 'broken'].includes(d.status) && !said.has(d.id),
+    );
+  }
+
   /** The turn that carried these one-off lines was answered: they are never shown again (backend1: on inclusion). */
   delivered(dealIds: readonly string[]): void {
     const now = this.clock.now();

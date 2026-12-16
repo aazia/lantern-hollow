@@ -60,10 +60,12 @@ describe('the wronged NPC raises a broken deal once', () => {
   it("at the next ordinary talk, in characters' voice, then never again; trust stays hidden", async () => {
     const t = brokenWithHank();
     expect(t.core.deals.agreements(t.kip)[0]?.status).toBe('broken');
+    expect(t.core.deals.contextAgreements('hank', t.kip).map((d) => d.status)).toEqual(['broken']);
     await t.talk(t.kip, 'Hello, Hank.');
     await t.talk(t.kip, 'Nice evening.');
     const turns = t.prompts.filter((p) => p.includes('Hello, Hank.') || p.includes('Nice evening.'));
     expect(turns.map(wrongedIn)).toEqual([true, false]);
+    expect(t.core.deals.contextAgreements('hank', t.kip)).toEqual([]); // only lower trust from here on
     const first = turns[0] ?? '';
     expect(first).toContain('They never brought you the 2 reed fibre they promised, due');
     expect(first).toContain(
