@@ -520,6 +520,7 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
 - 2026-12-16 [backend2]: Conversation depth (npcs.md §5.3a, arcs.md §6.1: when the journal is offered and when guidance switches off) is the average of recognition + continuity over the last ~5 player turns, plus intimacy (the player sharing something personal and genuine), replacing insight + specificity + curiosity, which the judge no longer returns. Azia approved this default on 2026-12-16; characters updates §6.1 and §5.3a.
 - 2026-12-16 [backend2]: Creatures move the way small animals really do (agreed with visuals). A new `alert` mode is the freeze-and-look, held still. Flee is no longer one straight run but dash, freeze, scan: dashes of fleeDistM / fleeDashes, each followed by an `alert` freeze of 0.4–1.2 s facing the nearest player. The creature dashes on while a player is still inside fleeRadiusM; otherwise it goes back to grazing. A quarter of the quiet in-place pauses are a watchful `alert` with a head turn instead of graze. All tuning lives in `CREATURES` (src/sim/config.ts). `stalk` stays reserved for predators hunting prey later. Visuals' clips map one-to-one onto the modes (content/plans/<plan>.json modeClips), and the client turns the head toward the nearest player during freezes.
 - 2026-12-16 [backend2]: The director (living-npcs.md §14.6) is built early as a pure, seeded module (src/sim/director.ts) with its numbers in `DIRECTOR` (src/sim/config.ts, [DEFAULT]) and a thin server adapter (server/core/director.ts, a 30-day director_log, its own random stream per tick so it never shifts other systems). It paces NPC–NPC talk (about one an hour while anyone is online, 2–3 overnight for The Forum, each with a reason), keeps the evening slot (one talk players can overhear, at most one shared moment), keeps pairs fair (6 h cooldown, 4 talks per NPC a day, no pair over 30% of the last 20), boosts quiet NPCs, damps a whole-town grudge into repair, and picks The Forum's items (5 notable, 2 per NPC, no repeats from the last 3 issues). Duels, births, meetings, attacks and awakening are declared as budgets and off until their features ship; big events are capped at 3 a day. It decides and never writes: NPC–NPC talk and The Forum writer (LAUNCH-PLAN 7b) call it, and until then picks are only logged. A 30-day fast-forward with 6 NPCs and 4 players gave about 6 talks a day, all 15 pairs, the busiest at 10%, and an overhearable talk on every played evening.
+- 2026-12-16 [backend2]: Embodiment, the ghost's skill (survival.md §16.6), is its own code-only track in `src/sim/skills/embodiment.ts`, apart from the practical skills: it never decays and isn't listed with them. Practice attempts walk it through touch, nudge, hold, use and embodied, each step beginning at a share of 360 attempts (0, 15%, 40%, 70%, 100%). Attempts closer than 20 s together count for nothing, so it takes about 2 hours of real play [DEFAULT, Azia to confirm]. Coming back to life costs 20% of each skill's level (`loseSkills`, `SURVIVAL.skills.returnLoss`). XP drops to the new level, and the peak is kept, so the decay floor doesn't fall with it.
 - 2026-12-16 [backend2]: The Forum's morning edition is built (7b-3). A `forum` job runs once a night between 03:00 and 05:00 New York, so each edition is posted by 06:00. It takes what happened since the last edition and may print: notable (≥ 2) AI-written NPC–NPC talks that weren't confidences and aren't tainted, and the rumours gossips spread. A confidence reaches the paper only if a gossip spread it, as a rumour. The director picks (novelty over the last 3 issues, at most 2 items per NPC; a talk's notability now counts in its score). Bernardo writes in his "Writing for the Forum" voice (`forum.v1`, the `chronicle` model). Code checks every item against the format: kind, lengths, byline, sources among those given, a rumour labelled "It is said", names only the NPCs its sources are about, no settlers, no banned or strange words. Bad items are cut. A night with nothing to write about (no AI call), or nothing left, prints one quiet-day line. There are no notices until there are town events. After `welcome`, players get a `forum` message with the last 7 days, newest first, and when they last saw it (`forum_seen`, migration 13). The founders' cast files are loaded in `server/core/forum.ts`, so Bernardo writes and names are checked even before every NPC has joined the town.
 - 2026-12-16 [backend2]: Creature founders now draw each gene triangular over ±100 (was ±50), so individuals differ visibly, as Azia asked (2026-12-16): a typical founder sits about ±33 from its species' look, about 1 in 12 genes past ±70, and the extremes are reachable. Together with visuals' wider gene ranges (each at its tier-0 cap) this is the "stronger, more obvious differences" change; inheritance, selection and the caps are unchanged. DNA.foundSpread in src/sim/dna.ts.
 - 2026-12-16 [backend2]: Gate numbers are defaults in `GATES` (src/sim/config.ts), read by src/sim/gates.ts: conversation depth is recognition + continuity averaged over the last 5 judged player turns, +1 if the player shared something personal (0–7, none before 3 turns); guidance switches off at 3 and the journal is offered at 4 with friendship ≥ 40. Bernardo's paper starts when town-wide involvement (conversations + 3 × gossip shared + 0.1 × the sum of players' friendship with him) reaches 60. Hostility runs 0–100: "wronged" from 25, "danger" from 60, and an attack needs danger held 48 hours among the other checks; the bedside's wronged visitor comes 30% of the time. Friendship gains stop at +10 per NPC per player per New York day (`FRIENDSHIP.dailyGainCap`, silent; agreed with characters). There is no target time to friendship 100. Separately, Azia kept the survival defaults (SURVIVAL) as they are, to be tuned in the alpha, so their [DEFAULT] markers are gone.
@@ -636,6 +637,17 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
     voice and profile text, not in invented "found" lines.
 - 2026-12-16 [characters]: Hank never starts a reply with "Hm" (Azia), firmer than the shared openers rule because the wellbeing replays still showed "Hm." opening his replies in heavy moments: in those he starts with the person or with what his hands do. A new example line for someone saying something heavy shows it. His "Hm-hm" low laugh stays a rare signature bit, never an opener.
 - 2026-12-16 [characters]: Friendship misscores and caps (npcs.md §5.3): a turn moves friendship by −3 to +5; gains stop at +10 per NPC per player per New York day (FRIENDSHIP.dailyGainCap, agreed with backend2), losses are not capped daily, and the NPC never mentions the cap. Azia can reverse a judgement from the debug view within 30 days with a required reason: code undoes that turn's delta (outside the daily cap), logs it, and offers it as a calibration case; the NPC never un-remembers what was said, and unlocked content is never taken back. All numbers [DEFAULT, Azia to confirm].
+- 2026-12-16 [characters]: Near death: the bedside note, fallback bedside lines, caring ranks and the words on screen
+
+  For backend1's near-death build (survival.md §16.2, §16.6), characters drafted the words in
+  docs/design/drafts/near-death-words.md, all [DEFAULT, Azia to confirm]. The bedside scene note
+  keeps §16.2's "convince them you're well" as the visiting NPC's wish, not a demand: they ask
+  once, gently, take whatever the player says, and never press for reassurance, ask for promises
+  or lecture. Each of the six NPCs has four lines for when the AI is down and one line for
+  leaving the food. The caring rank that picks a visitor when no one likes the player yet is
+  Bernardo 0.9, Hank 0.8, Simone 0.7, Lune 0.6, Bagel 0.4, Augie 0.3. The words on screen for
+  dying, the ghost, each embodiment step, the return and final death are plain and said once,
+  because Azia wants death to land, not to be cute.
 - 2026-12-16 [characters]: Measuring NPC–NPC lines: at most two sentences per line, median 12 words or fewer
 
   Backend2's NPC–NPC recordings now read like people (median 11 words), but only about 2 in 20
@@ -668,6 +680,28 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
 - 2026-12-16 [characters]: Trials, Azia's answers ("yes, yes, yes"; docs/design/specs/trials.md): there is an AI judge that presides, keeps order, checks every claim against the evidence pack, rules evidence out and sums up, but never votes or chooses the sentence (code does); in-world it is the Eldest of the Upper Years (Azia's choice), the one Upper Year who speaks, and only at trials; when she dies of age she becomes a palm of Palm Court and goes on judging from there forever (Azia), echoing the memorial-tree rule: at a trial the wind drops except in her crown, her voice comes in the rattle of the fronds, and at the verdict one frond falls. The statues stay silent. NPCs may sit on a jury even when they love or hate the accused, and the judge declares it openly. NPCs can be put on trial for their public doings (never their private thoughts or reflections), defend themselves in character, and face restitution, a public mark with a role lost for 7 days, or 30 days' exile from Palm Court, never death, deletion or memory loss; the trial becomes a core memory, adds a goal and nudges awareness. Still post-launch; v1 is the report button. Numbers are technical defaults.
 - 2026-12-16 [characters]: Trials have a spec, docs/design/specs/trials.md (post-launch; v1 is only the report button). Only Azia opens a trial; the Upper Years state facts checked against an evidence pack built by code from what the town saw (never whispers, journals or anything under wellbeing §16.10); the accused always sees the evidence first, speaks, and can appeal; a jury of 12 (up to 6 players, NPCs voting in character) needs 8 votes; code, not the AI, sets the sentence from a fixed list by the severity Azia chose (restitution, a public mark, exile only with 10 votes and her confirmation). No AI judge by default. Every number is [DEFAULT, Azia to confirm]. The spec lives in specs/ for the docs-bundle cap, while CLAUDE.md §0 still names docs/design/trials.md (only Azia edits CLAUDE.md).
 - 2026-12-16 [client]: Player chat goes through the server when connected (`?as=<name>` for now): Enter sends with NetClient.chat, and the server's `chat` comes back to everyone, the sender included (shown as "You"), so a line shows once. Every line goes in the chat log; a line said within CONFIG.chat.bubbleRange (10 m, tunable in the new `chat` group) of you also floats as a bubble for CONFIG.chat.bubbleSec (6 s). Other settlers aren't drawn yet, so the bubble sits over where the speaker stood when they said it, not over a head; it hides underwater and never takes a click. While reconnecting, a sent line isn't queued: the log says it wasn't sent. Solo, chat stays local as before. The server's `inventory` message fills the bag (nothing sends it yet; the `?dev` stand-in stays for solo).
+- 2026-12-16 [client]: ---
+  date: 2026-12-16
+  session: client
+  topic: The player's movement as a pure fixed step (architecture step 3)
+  files: [src/core/move.ts, src/player/move.ts, src/player/dive.ts, src/main.ts]
+  ---
+  - **src/core/move.ts** is the player's movement as a pure step: state and intents in, events out (walking, turning,
+    jumping, crouching, swimming, diving and surfacing). It runs on **fixed steps of 1/60 s of core time**
+    (engineering.md §19.2-8); the frame loop adds real time to an accumulator and runs whole steps (at most 8 a frame).
+  - **The dive and surface switch** happens after **0.65 s of core time (39 steps)**, no longer on a real 650 ms timer:
+    frame-rate independent, and it feels the same. The cool-down after surfacing (1.2 s) and A's menu (no cool-down)
+    are unchanged.
+  - **Intents are read every step:** keys held as they are at that step; one-shots (the double-tap jump, a dive or
+    surfacing asked for) wait for the next step, never longer than one step. The double-tap is still read from the
+    key events' real timestamps (it's input, not simulation).
+  - **Only the camera is interpolated**, between the last two steps (a jump of more than 5 m isn't smoothed). The state
+    everything else reads (P, U, yaw, pitch) is always the last step's.
+  - **The adapter** (src/player/move.ts, dive.ts) turns events into effects: splashes, ripples, the fade card, sounds,
+    building the reef.
+  - **Movement golden:** identical up to the dive. The script now runs the 39 frames of the fade instead of waiting a
+    real second, so those frames appear in the trace and later frame numbers move by 39; underwater values are the
+    same. A new e2e runs the same script at 30 fps and ends within 4 cm of the 60 fps recording.
 - 2026-12-16 [client]: ---
   date: 2026-12-16
   session: client
@@ -755,6 +789,15 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
 - 2026-12-16 [client]: ---
   date: 2026-12-16
   session: client
+  topic: The game draws NPCs along the server's paths round trees
+  files: [src/npc/townsfolk.ts]
+  ---
+  - The game's prediction of where a walking NPC is passes the server's `legs` (backend1's #205) to `routinePose`, so
+    NPCs walk round trees and big mushrooms exactly as the server moves them, instead of a straight line that cut
+    through them.
+- 2026-12-16 [client]: ---
+  date: 2026-12-16
+  session: client
   topic: Talking with the town's NPCs in the 3D game
   files: [src/npc/townsfolk.ts, src/ui/talk.ts, src/ui/dialogue.ts, src/ui/labels.ts, src/player/online.ts]
   ---
@@ -822,6 +865,24 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   flock of individuals costs the same draw calls as copies of the species; each quirk kind adds one shared
   shader. The odd eye needs the creature-eye UV fix, so the two go to Azia together on the DNA contact sheet
   (survival.md §16.4, assets §18.5).
+- 2026-12-16 [visuals]: ---
+  date: 2026-12-16
+  session: visuals
+  topic: A clip for every server creature mode; hunted creatures curl up and fade
+  files: [content/plans/index.json, content/plans/*.json, src/creatures/modes.js, tools/blender/plans/*.py]
+  ---
+  - Every wild body plan has a clip for each server mode (src/sim/creatures.ts: idle, wander, graze, flee, stalk,
+    sleep, alert), mapped in content/plans/<plan>.json `modeClips` and read with `clipForMode(plan, mode, genome)`
+    (src/creatures/modes.js). New clips: run/dart/shrink (flee), graze/peck, sleep, alert, curl. Agreed with backend2
+    (alert, dash-freeze-scan flee in #225) and backend1 (no hit or death event; gone {why}).
+  - Small animals read as small by quick short steps, a level body and stop-start movement: the slow hexapod gait is a
+    back-to-front ripple, one leg at a time; flee is short dashes with alert freezes (the server's timing). The client
+    turns the head toward the nearest player while alert.
+  - Nothing is ever shown dying (§5.3b, §18): on gone 'hunted' the plan's `goneClip` (curl, a soft fold-down as if at
+    rest) plays once while the creature fades in a puff of spores; 'left' fades as it walks on; 'died' fades in place.
+    Timings in content/plans/index.json `vanish`, read with `vanishFor(plan, why)`.
+  - The slug cannot run: its flee is `shrink` (it draws in). The luna moth rests with its wings spread flat, as real
+    luna moths do.
 - 2026-12-16 [visuals]: Azia approved the cursor set as is (CLAUDE.md §3, assets §18.1b): a leaning lavender mushroom pointer with a
   sparkle at its tip (default; glowing for hover; with a speech bubble for talk), a mitten hand for grab and a
   firefly in a ring of spores for busy. Normal size is 64 px (big 96, huge 128; 32 px also made), with the
