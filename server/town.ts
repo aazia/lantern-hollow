@@ -91,8 +91,14 @@ export class Town extends DurableObject<Env> {
     if (url.pathname !== '/ws' || req.headers.get('Upgrade') !== 'websocket')
       return new Response('not found', { status: 404 });
 
-    if (this.core.isBanned(id.email))
-      return new Response('this settler has left the hollow', { status: 403 });
+    // A banned settler (specs/trials.md §2): the socket opens and closes at once with 4003, so the browser can read
+    // why (a refused upgrade only shows as a failed connection) and stops reconnecting.
+    if (this.core.isBanned(id.email)) {
+      const gone = new WebSocketPair();
+      gone[1].accept();
+      gone[1].close(4003, 'this settler has left the hollow');
+      return new Response(null, { status: 101, webSocket: gone[0] });
+    }
     const { playerId, pose } = this.core.connect(id.email, id.name);
     const pair = new WebSocketPair();
     const [client, server] = [pair[0], pair[1]];
