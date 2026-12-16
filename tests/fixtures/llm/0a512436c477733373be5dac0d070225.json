@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 2, \"recognition\": 1, \"continuity\": 1, \"warmth\": 1}, \"flags\": [], \"reason\": \"They skipped past the idea itself to ask about a finish date, which is a little impatient but not dismissive, so it lands thinly.\", \"topics\": [\"pinhole camera\", \"river reflection\", \"making the camera\"], \"quote_used\": null, \"reply\": \"Done? Ha. The idea's done, the box isn't. I still need a dark box, a pinhole in tin foil, and a wall that holds still long enough. Want to help me find a tin and punch the hole? Hold it steady, though, my hands shake when I'm excited.\"}",
+  "usage": {
+    "input_tokens": 144,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2193,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 221,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

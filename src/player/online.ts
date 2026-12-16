@@ -6,6 +6,7 @@ import { NetClient } from '../net/client.ts';
 import { ServerMessage } from '../../shared/messages.ts';
 import { addAlert, setAlerts, setSeenUrl } from '../ui/alerts.ts';
 import { addBubble, inBubbleRange } from '../ui/bubbles.ts';
+import { headOf, removeSettler, setSettlers, upsertSettler } from './others.ts';
 import { chatLine, setChatSender } from '../ui/chat.ts';
 import { setInventory } from '../ui/inventory.ts';
 import { devIdentity } from './identity.ts';
@@ -24,11 +25,21 @@ export function route(m: ServerMessage): void {
   switch (m.type) {
     case 'welcome':
       myId = m.playerId;
+      setSettlers(m.players, myId);
+      break;
+    case 'snap':
+      setSettlers(m.players, myId);
+      break;
+    case 'joined':
+      upsertSettler(m.player, myId);
+      break;
+    case 'left':
+      removeSettler(m.playerId);
       break;
     case 'chat': {
       const who = m.fromId === myId ? 'You' : m.fromName;
       chatLine(`${who}: ${m.text}`);
-      if (inBubbleRange(m.x, m.z)) addBubble(who, m.text, m.x, m.z);
+      if (inBubbleRange(m.x, m.z)) addBubble(who, m.text, m.x, m.z, () => headOf(m.fromId));
       break;
     }
     case 'inventory':
