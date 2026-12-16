@@ -29,6 +29,7 @@
     "tools/sim",
     "tools/petitions",
     "tools/docs-bundle",
+    "tools/decisions",
     "tests/unit",
     "vitest.config.ts",
     "vite.config.ts",
