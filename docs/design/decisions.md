@@ -465,6 +465,14 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   `build` goes on each plan's `buildMorph`; quirks are an object `{ missing, damaged, oddEye }` (odd eye added
   from Azia's list, ±60°); a species may forbid quirks. `expressGenes(genome, dna)` turns an individual into its
   look (survival.md §16.4).
+- 2026-12-15 [visuals]: People (settler, goblins, warden fairies, then the cast) are presets of one biped body plan on the asset
+  framework (assets §18.5), merged to 6–12 draw calls each. People take at most 4 ms of the frame, with LOD1–3
+  still to build. Contact sheet sent; nothing goes into the game until Azia approves.
+- 2026-12-15 [visuals]: Azia on the people sheet: one shared face for everyone; warden fairies more elegant (smaller head, longer neck
+  and limbs); goblin colours kept; warden wings get a gentle idle flutter and glow at night; better hair now
+  (hands later); people budget confirmed (at most 4 ms of the frame, 28 people on screen); expressions need much
+  more in the eyes, lids and animated brows; fix the creature eyes with a before/after for her OK. Biped approved
+  with these changes; then Bagel and Simone.
 - 2026-12-16 [backend]: CI is trimmed for a small GitHub Actions budget (about $20/month, Azia): it runs on pull requests and pushes to
   main only (no second run for every branch push), a newer push cancels the older run, the browser suites run only
   when their inputs change and only after the fast checks pass, and every job has a timeout. A typical PR push
@@ -483,3 +491,9 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   firefly in a ring of spores for busy. Normal size is 64 px (big 96, huge 128; 32 px also made), with the
   current hover glow. Painted by tools/paint/cursors.py into assets/src/ui/cursors/, hotspots and fallbacks in
   cursors.json.
+- 2026-12-16 [visuals]: Faces, after Azia's feedback (lids and brows not moving enough, mouths "terrible", lids standing off the face):
+  mouths are painted shapes the runtime swaps per expression (src/assembly/mouths.js), not skin pushed by bones;
+  eyes are big balls set deep in the head so only a cap shows, following the face surface through the morphs;
+  lids rest across the top of the iris with arched edges and a lash line, and lids and brows move a lot. Ten
+  expressions (surprised and angry added). Hair is painted strands only (sculpted locks removed, Azia).
+  Azia approved round 3 (relayed by the PM, 2026-12-16).
