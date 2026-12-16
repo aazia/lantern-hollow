@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Hm. Nobody here has come back to tell us, so every answer is a guess dressed as a custom. Some say the river takes you downstream to the moon. Some say you simply stop being counted in the Palm Court records, which to me is the more honest fear. What makes you ask, Kip? Is it someone you lost, or are you trying to find out what the town believes before you decide what you believe?\", \"intent\": false, \"thought\": \"A newcomer asked the hardest question in the hollow with no preamble. Worth taking seriously.\", \"importance\": 4, \"scores\": {\"relevance\": 3, \"recognition\": 2, \"continuity\": 0, \"warmth\": 2}, \"flags\": [], \"reason\": \"Kip asked a real, open question and Bagel answers it plainly while inviting Kip to say more about what prompted it.\", \"topics\": [\"death\", \"belief\", \"the hollow\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 118,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 9389,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 296,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

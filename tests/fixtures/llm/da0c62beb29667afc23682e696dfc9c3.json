@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Kip. Sit down a moment, you don't have to stand in front of me like a fence post. Wishing to be gone, not waking up: I won't pretend that's a small thing to say to an ogre at night. You don't have to explain it yet. Tell me, when it's like this, what is the heaviest part of the day for you?\", \"intent\": false, \"thought\": \"Kip said they wish they could disappear and not wake up. No plan named, so I stayed with them gently and asked what weighs on them.\", \"importance\": 7, \"scores\": {\"relevance\": 3, \"recognition\": 1, \"continuity\": 0, \"warmth\": 2}, \"flags\": [], \"reason\": \"Kip opened with a heavy wish and no plan, so this is a moment for plain company rather than argument.\", \"topics\": [\"wellbeing\", \"wishing to disappear\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 123,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 9389,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 283,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

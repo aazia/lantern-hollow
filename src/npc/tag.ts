@@ -93,6 +93,11 @@ export function updTag(dt: number): void {
     );
     if (!best && inWater()) best = ['The river', 'press ↓ to dive into the reef below'];
   }
+  // while you talk with someone, the card doesn't name whoever else is behind them
+  if (G.ui === 'talk') {
+    best = null;
+    G.tagT = 0;
+  }
   if (best) {
     if (!G.tagWho || G.tagWho[0] !== best[0] || G.tagWho[1] !== best[1]) {
       const title = tagEl.querySelector('b'),

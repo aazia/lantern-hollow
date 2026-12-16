@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\":\"Nothing hard about it once you know where to look. Start by the river, where the ferns grow thick. Look for tracks in the mud at dusk, that's where things come down to drink. Don't eat anything you haven't checked first, and if you're not sure, ask. Tallowslug slime keeps food from going bad too, so keep that in mind when you've got something to save. What did you have to eat today?\",\"intent\":false,\"thought\":\"A newcomer who doesn't know how to feed himself yet. Better he asks than goes hungry.\",\"importance\":4,\"scores\":{\"relevance\":3,\"recognition\":2,\"continuity\":2,\"warmth\":2},\"flags\":[],\"reason\":\"Kip asked a plain practical question and was answered plainly, though there's not yet much sign Hank sees him as more than a newcomer.\",\"topics\":[\"foraging\",\"newcomers\",\"food safety\",\"river\"],\"quote_used\":null}",
+  "usage": {
+    "input_tokens": 1259,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 10451,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 296,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}
