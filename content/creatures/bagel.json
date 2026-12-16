@@ -1,0 +1,61 @@
+{
+  "id": "bagel",
+  "name": "Bagel",
+  "plan": "biped",
+  "size": 1.7,
+  "about": "Hegel as an ogre: keeper of the Town Hall (docs/design/character-sheets/bagel.md)",
+  "morphs": {
+    "head": -0.4,
+    "girth": 1.0,
+    "belly": 1.0,
+    "shoulders": 0.9,
+    "arm_length": 0.7,
+    "hand_size": 0.9,
+    "leg_length": -0.4,
+    "stoop": 0.4,
+    "brow": 1.0,
+    "jowls": 0.6,
+    "nose_length": 0.5,
+    "forehead": 0.8,
+    "age": 0
+  },
+  "palette": {
+    "back": "#8c9a72",
+    "belly": "#a3ad86",
+    "pattern": "#5d6b55",
+    "accent": "#c98670",
+    "glow": "#ffb35c",
+    "eye": "#4a5d7a",
+    "metal": "#c99a4a"
+  },
+  "cloth": {
+    "outer": "#3e3358",
+    "mid": "#2f4f57",
+    "lower": "#3a3530",
+    "feet": "#4a3428",
+    "neck": "#efe4cf",
+    "lining": "#7a4f6e"
+  },
+  "clothes": [
+    { "type": "coat.long", "colour": "outer" },
+    { "type": "waistcoat", "colour": "mid" },
+    { "type": "neckcloth", "colour": "neck" },
+    { "type": "trousers", "colour": "lower" },
+    { "type": "boots", "colour": "feet" },
+    { "type": "cap.velvet", "colour": "#2a2433" }
+  ],
+  "hair": { "type": "combed_forward", "colour": "#cfc6b6" },
+  "parts": [
+    { "type": "eye.almond", "socket": "eye", "scale": 1 },
+    { "type": "brow.soft", "socket": "brow", "scale": 1.2, "colour": "#cfc6b6" },
+    { "type": "ear.ogre", "socket": "ear", "scale": 0.9 },
+    { "type": "tusk.small", "socket": "jaw", "scale": 0.9 },
+    { "type": "keys.ring", "socket": "hipR", "scale": 1.0, "mirror": false },
+    { "type": "book.huge", "socket": "arm_tuckL", "scale": 1.6, "mirror": false, "colour": "#7b2f2a" },
+    { "type": "lantern.candle", "socket": "handR", "scale": 1.0, "mirror": false }
+  ],
+  "keepsakes": [],
+  "pattern": { "type": "none", "scale": 3, "contrast": 0.3 },
+  "glow": { "strength": 0.6 },
+  "anim": { "speed": 0.7, "default": "idle" }
+}

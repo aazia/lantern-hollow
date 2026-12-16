@@ -418,7 +418,7 @@ export const PLANS = {
     "coats": [],
     "layers": [],
     "clothes": ["apron", "boots", "cap.velvet", "cloak", "coat.long", "dress.wrap", "hood", "neckcloth", "trousers", "tunic", "waistcoat"],
-    "hair": ["bun", "long", "short"],
+    "hair": ["bun", "combed_forward", "long", "short"],
     "parts": ["book.huge", "brow.soft", "cap.glow", "claw.hook", "ear.fae", "ear.goblin", "ear.ogre", "ear.round", "eye.almond", "eye.glow", "eye.round", "eye.stalk", "feeler.feather", "feeler.whip", "hat.flower", "keepsake.feather", "keepsake.flower", "keepsake.medal", "keepsake.quill", "keepsake.stone", "keys.ring", "knife", "lantern.candle", "lantern.goblin", "pouch.seeds", "staff.warden", "tusk.small", "wings.fae"],
     "sockets": ["eye", "lid", "lidlo", "brow", "ear", "jaw", "hand", "hip", "pocket", "arm_tuck", "wing", "keepsake_wrist", "head_top", "scalp", "neck", "back", "lapel", "neck_pin", "belt", "ground"],
     "clips": ["idle", "walk", "run", "talk", "carry", "sit", "crouch", "dance", "think", "plant", "hover", "wave", "expr_neutral", "expr_interested", "expr_surprised", "expr_sceptical", "expr_pleased", "expr_delighted", "expr_hurt", "expr_tender", "expr_angry", "expr_asleep"],

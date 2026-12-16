@@ -6,7 +6,7 @@ Builds assets/src/models/creatures/kit-biped.glb. Built by lh.plan (see tools/bl
 - morphs: head, girth, belly, shoulders, arm_length, hand_size, leg_length, stoop, slender,
   brow, jowls, nose_length, forehead, age
 - clothes (skinned layers, tinted from the cloth palette): tunic, trousers, boots, coat.long,
-  waistcoat, neckcloth, cloak, dress.wrap, apron, hood, cap.velvet; hair: short, bun, long
+  waistcoat, neckcloth, cloak, dress.wrap, apron, hood, cap.velvet; hair: short, bun, long, combed_forward
 - parts: eye.almond (lids on their own bones), ears (round, goblin, ogre, fae), tusk.small,
   wings.fae, hat.flower, props (lanterns, staff, seed pouch, knife, book, keys) and
   keepsakes (quill, medal, flower, feather, stone) + common parts
@@ -456,10 +456,11 @@ def layers():
         G(lo, 'cloth:tunic', lambda c, n: torso(c) and (ax(c) < .135 or sleeves_short(c)), .008, hem=hem(.2, .47), seed=1),
         G(lo, 'cloth:trousers', lambda c, n: .06 < c.z < .27 and ax(c) < .13, .007, hem=hem(.06, .27), seed=2),
         G(lo, 'cloth:boots', lambda c, n: c.z < .085, .011, hem=hem(-.1, .085), seed=3),
-        G(lo, 'cloth:waistcoat', lambda c, n: .26 < c.z < .46 and ax(c) < .118, .016, hem=hem(.26, .46), seed=4),
+        G(lo, 'cloth:waistcoat', lambda c, n: .29 < c.z < .46 and ax(c) < .118, .016, tris=3000, hem=hem(.29, .46), seed=4),
         G(lo, 'cloth:neckcloth', lambda c, n: .44 < c.z < .53 and math.hypot(c.x, c.y) < .095, .02, tris=500, seed=5),
-        G(lo, 'cloth:coat.long', lambda c, n: torso(c) and (ax(c) < .14 or sleeves_long(c)), .022,
-          extra=[L.skirt('coat_skirt', .3, .07, (.125, .11), flare=1.3)], tris=2200, hem=hem(.07, .47), seed=6),
+        # open down the chest (waistcoat and neckcloth show), closed in the skirt; thick enough to clear a waistcoat
+        G(lo, 'cloth:coat.long', lambda c, n: .29 < c.z < .47 and (ax(c) < .14 or (sleeves_long(c) and c.z > .315)) and not (c.y < -.04 and ax(c) < .045 and c.z > .33), .032,
+          extra=[L.skirt('coat_skirt', .32, .1, (.14, .125), flare=1.3), L.skirt('coat_waist', .345, .285, (.152, .137), flare=1.04)], tris=6000, hem=hem(.07, .47), seed=6),
         G(lo, 'cloth:cloak', lambda c, n: .25 < c.z < .5 and c.y > -.03 and ax(c) < .2, .026,
           extra=[L.skirt('cloak_skirt', .44, .08, (.15, .11), flare=1.25, back_only=True)], tris=1800, seed=7),
         G(lo, 'cloth:dress.wrap', lambda c, n: .24 < c.z < .46 and ax(c) < .13, .012,
@@ -472,6 +473,16 @@ def layers():
     top = lambda c, n: (c.z > .79 or (c.z > .64 and c.y > -.06)) and not (c.z < .7 and abs(c.x) > .18 and c.y < .04)
     bun = L.blob_mesh('bun', [((0, .2, .86), .09)], voxel=.012, smooth=4)
     long_fall = L.skirt('hair_fall', .74, .44, (.2, .18), flare=.95, back_only=True)
+    def combed(c, n):
+        side = abs(c.x) > .15 and .64 < c.z < .8 and c.y > -.1  # temples and above the ears
+        back = c.y > .08 and .62 + .025 * math.sin(c.x * 60) < c.z < .8  # a low band round the back, ragged below
+        return side or back
+
+    def combed_strands(co, n):  # fine strands brushed forward, a little thin and see-through in value
+        a = math.atan2(co.z - .72, co.y)
+        k = math.sin(a * 14 + 2 * noise.noise(co * 6))
+        return .62 + .26 * max(0, k) ** .6 + .06 * n.z
+
     def strands(co, n):  # painted locks flowing from the crown
         a = math.atan2(co.x, co.y + .02)
         return .8 + .07 * math.sin(a * 14 + 2 * noise.noise(co * 5)) + .1 * n.z
@@ -479,6 +490,9 @@ def layers():
         G(lo, 'hair:short', top, .014, tris=1500, seed=12, value=strands),
         G(lo, 'hair:bun', top, .012, extra=[bun], tris=1800, seed=13, value=strands),
         G(lo, 'hair:long', lambda c, n: (c.z > .62 and c.y > -.16 and not (c.y < -.1 and c.z < .74)), .016, extra=[long_fall], tris=2000, seed=14, value=strands),
+        # thin hair round the sides and back, combed forward at the temples; the high domed
+        # forehead and crown stay bare (Bagel: the velvet cap sits on skin)
+        G(lo, 'hair:combed_forward', combed, .01, tris=1800, seed=15, value=combed_strands),
     ]
     return out
 
