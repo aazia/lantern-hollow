@@ -26,7 +26,7 @@ import {
 } from '../../src/sim/dna.ts';
 import { createRng } from '../../src/sim/rng.ts';
 import ecosystem from '../../content/rules/ecosystem.json' with { type: 'json' };
-// Until visuals' content/rules/genes.json is on main: a fixture of the same shape. Switch the import when it lands.
+// Visuals' gene rules (the single source).
 import genesData from '../../content/rules/genes.json' with { type: 'json' };
 
 const genes = parseGeneRules(genesData);

@@ -36,19 +36,41 @@ merges I merge main into the others and keep the newest text.
 9. Friendship by recognition, step 1 — PR #58, **merged** into #53: weights recognition r / warmth 1 − r from
    `content/cast/friendship/recognition.json`.
 
-   Task 9 proper — PR on `backend2/recognition-judge` (plan approved by Azia). `shared/judge.ts`: four scores
+   Task 9 proper — PR #76, **merged**, on `backend2/recognition-judge` (plan approved by Azia). `shared/judge.ts`: four scores
    (relevance, recognition, continuity, warmth) + `show_off`; `src/sim/friendship.ts`: the §5.3 formula
    (relevance + 3·value + 2·continuity)/4 − 1, `rFor(npc)` from recognition.json; `src/sim/prompts/judge.v1.ts`:
    `judgeSection(npc)` (its recognition lines + fairness rules) for P8 to append to dialogue prompts; 60 calibration
    cases (10 per NPC); `tests/judge/run.ts` (mock by default, live ~$0.05 on the dialogue model; not run live).
    Conversation depth = recognition + continuity (+ intimacy): Azia approved; decision file in the PR.
 
-**Next:** task 10, colour forms (characters' #68): plan first, the form gene's shape agreed with visuals.
+10. Colour forms (characters' #68) — PR on `backend2/colour-forms` (plan approved by Azia, shape confirmed by
+    visuals). `src/sim/dnaForms.ts` (pure, client-importable: `visibleForm`, frequencies, inheritance) + hooks in
+    `dna.ts`: one form gene with two copies, dominant/recessive, unique (≤ 1 alive), `forbidForms`, 1-in-500
+    mutation per copy, `sx`, form counts and allele frequencies in the gene pool, hunted creatures report their form.
+    Forms have their own random stream: genes, counts and #39's golden run are unchanged. Tests read
+    `tests/unit/fixtures/forms.json` (the agreed shape, from the spec) until visuals' genes.json `forms` block and
+    preset `forms` lists land; then I switch and delete it.
+
+**Next:** switch the form tests to visuals' real data when it lands; review characters' extra judge cases
+(`docs/design/judge-cases-draft/<npc>.json`) when they land and move them into `tests/judge/`.
 **Blocked:** nothing.
 **Found:** `tests/unit/openers.test.ts` fixed 5 ms wait fails now and then under load; PM passed it to backend1
 (cause: it assumes Wren's turn holds the lease within 5 ms; fix: wait for an observable signal).
 
 ## Requests to other areas
+- **visuals (task 10, shape confirmed 2026-12-16):** genes.json `"forms": { "newPerCopy", "visible": { common,
+  uncommon, rare, veryRare } }`; presets `forms: [{ id, inheritance, rarity?, months?, sex? (0 female, 1 male),
+  …look }]` + `dna.forbidForms`; one 1-based numbering over the whole list, append only; per individual `fm`, `sx`,
+  `u`, `born`. `visibleForm(ind, forms)` (1-based index or 0) and `shownFormId` are exported from
+  `src/sim/dnaForms.ts`, which has no Node imports.
+  - Rules text for survival.md §16.4 (yours) when you get to it: "Colour forms: each species has a few colour forms
+    from its Earth look-alikes' common mutations (creature-colour-forms.md). A form is one gene with two copies:
+    recessive forms show with two copies, dominant with one; carriers look ordinary and pass them on. Each copy has
+    a 1-in-500 chance to mutate per birth; species start with carriers so forms appear in the first week. Unique
+    forms (one alive at a time) are never inherited; age and season forms follow the animal's age and the real
+    season. Forms don't affect selection for now."
+- **backend:** when the admin view shows the gene pool, each daily snapshot will also carry `forms` (visible count
+  per form) and `alleles` (frequency per form) per species (task 10). Display only.
 - **client (task 8):** chat: send `{ type: 'chat', text }`; every client gets `{ type: 'chat', fromId, fromName,
   mode: 'say', text, x, z }`, the sender too (use it as the echo). Put it in the log always; draw a bubble when
   (x, z) is within ~10 m of you (multiplayer.md §12). It's player text: render as text, never HTML. Whisper will be
