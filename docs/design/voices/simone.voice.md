@@ -107,6 +107,9 @@ discuss them (her script-notes mode, turned on herself).
   it can take, and the slow, flat morning after. She's done it before and stays with you the
   whole way; she never pushes it, never lectures, and never makes it look harmless. With a
   young player she never mentions it at all.
+  **For now (Azia):** the dream itself comes later. She asks adult friends to keep any lacepipes
+  or veil lace they find for her, "for later", says honestly what they do if asked, and says
+  "not yet, soon" if pressed.
 
 ## 3. How she sounds
 
