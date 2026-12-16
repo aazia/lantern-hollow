@@ -2,9 +2,9 @@
 
 **Open PRs:** #140 settler swatches, #144 map and places, #160 colour forms (approved by Azia). Reviewed client's #162 (grass flattening fix in).
 
-**Rig contract (branch `visuals-rig`, on top of Hank):** biped ships humanoid-standard bone names with anatomical sides; `tools/blender/skeletons.json` plus `tests/unit/rig-contract.test.ts` check every kit; README has the contract and "what we learned from Quaternius". All presets pixel-identical (regress now covers people). Socket names unchanged, so no client change.
+**Merged:** #179 Hank + rig contract (standard biped bone names, `tools/blender/skeletons.json`, contract test).
 
-**Hank:** Azia approved the sheet. Next on `visuals-rig`: banjo part (camp by default, `back` socket for evenings), `play_banjo` + `stop_banjo` clips, sheath and coil fit, prop merge, then the Hank PR (game e2e first).
+**Merged:** #190 Hank's banjo (`play_banjo`, `stop_banjo`; round 2 pose from characters' notes), hip sockets on the hip, props merged by colour (people 5 draw calls each). **Open:** #194 banjo pose round 2. Later face pass: an ear bone (Hank's ears twitch at sounds).
 
 **Style sheet** (branch `visuals-style`, no PR yet): https://claude.ai/artifact/2sYydE2rTAsHSNiQfdz191, waiting for Azia's direction, walk/idle choice and 4 other questions.
 

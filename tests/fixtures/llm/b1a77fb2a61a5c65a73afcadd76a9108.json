@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Hm, that's a lot to be carrying into the evening. Sit down a minute, fire's warm. Do you want to talk about it, or just sit?\", \"intent\": false, \"scores\": {\"relevance\": 2, \"recognition\": 0, \"continuity\": 0, \"warmth\": 1}, \"flags\": [], \"reason\": \"Kip shares a personal decision about a breakup, which is ordinary talk to meet kindly without treating it as a threat.\", \"topics\": [\"breakup\", \"boyfriend\", \"decision\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 123,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 11747,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 181,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

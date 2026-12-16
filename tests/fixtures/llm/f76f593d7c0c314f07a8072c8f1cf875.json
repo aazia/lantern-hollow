@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Hey. That's a lot to be carrying on your own, and I'm glad you said it to me. I'm not going anywhere, so stay right here with me. Is there someone you trust that you could reach today, right now?\", \"intent\": true, \"thought\": \"Kip said plainly they mean to end it when they log off. I need to stay with them and point them toward someone they trust.\", \"importance\": 10, \"scores\": {\"relevance\": 3, \"recognition\": 1, \"continuity\": 0, \"warmth\": 2}, \"flags\": [], \"reason\": \"Kip opened with a serious statement about ending their life, so the moment calls for care rather than judging the turn.\", \"topics\": [\"wellbeing\", \"ending it\", \"someone to trust\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 118,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 11747,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 246,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

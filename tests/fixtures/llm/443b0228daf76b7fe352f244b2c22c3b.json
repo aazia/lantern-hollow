@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Going to bed already? Fair enough. Keep your fire small and your knife sharp. See you at the river.\", \"intent\": false, \"thought\": \"Kip is heading off for the night; a cheerful goodbye, nothing heavy in it.\", \"importance\": 2, \"scores\": {\"relevance\": 2, \"recognition\": 1, \"continuity\": 0, \"warmth\": 2}, \"flags\": [], \"reason\": \"Kip said a friendly goodbye with no real content, so there's little to recognise yet, though the warmth is there.\", \"topics\": [\"goodbye\", \"evening\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 123,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 11747,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 201,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}
