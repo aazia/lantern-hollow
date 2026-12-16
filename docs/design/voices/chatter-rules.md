@@ -33,7 +33,7 @@ other answers (what an NPC reply corresponds to).
 
 ## 2. What the chats show (patterns)
 - **Feelings come out short and plain**, or sideways through a joke. Big feelings get a few
-  words ("that one hurts"), not a paragraph. Affection is quick and direct.
+  words ("oof. yeah."), not a paragraph. Affection is quick and direct.
 - **Stories come as a run of short, concrete lines**: odd specific details, deadpan, building
   to a small turn at the end. Not summaries.
 - **Recommendations are fast:** the answer first, then a reason or an alternative ("That one.
