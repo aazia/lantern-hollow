@@ -4,10 +4,18 @@
 // from the built world (tools/world/colliders.mjs); tests/e2e/layout.spec.mjs fails if the game and the file differ.
 import { CORRIDOR, Z_MAX, clamp, riverX } from './terrain.ts';
 
+/**
+ * A height band (optional): the collider stops only bodies whose feet are from y0 to y1, so a bridge's rails keep you
+ * on the deck but not out of the river beneath it. Without one, or for a body with no height, it stops everything.
+ */
+export interface Band {
+  y0?: number;
+  y1?: number;
+}
 export type Collider =
-  | { kind: 'circle'; x: number; z: number; r: number }
+  | ({ kind: 'circle'; x: number; z: number; r: number } & Band)
   /** A box: centre, half-width (x) and half-depth (z) before turning by rotY. None in the world yet. */
-  | { kind: 'box'; x: number; z: number; hw: number; hd: number; rotY: number };
+  | ({ kind: 'box'; x: number; z: number; hw: number; hd: number; rotY: number } & Band);
 export interface XZ {
   x: number;
   z: number;
@@ -20,9 +28,17 @@ export function keepInWorld(o: XZ): void {
   o.z = clamp(o.z, -Z_MAX, Z_MAX);
 }
 
-/** Push o (a body of radius r) out of every collider it overlaps, then keep it in the world. Mutates o. */
-export function pushOut(o: XZ, r: number, all: readonly Collider[]): void {
+/** Whether a body with its feet at y passes above or below the collider's band. */
+export const outOfBand = (c: Band, y: number | undefined): boolean =>
+  y !== undefined && ((c.y0 !== undefined && y < c.y0) || (c.y1 !== undefined && y > c.y1));
+
+/**
+ * Push o (a body of radius r) out of every collider it overlaps, then keep it in the world. Mutates o. A body that
+ * gives its feet's height (`y`) passes colliders whose band it's outside.
+ */
+export function pushOut(o: XZ & { y?: number }, r: number, all: readonly Collider[]): void {
   for (const c of all) {
+    if (outOfBand(c, o.y)) continue;
     if (c.kind === 'circle') {
       const dx = o.x - c.x,
         dz = o.z - c.z,
@@ -133,6 +149,8 @@ export function nearestOpen(
   return null;
 }
 
-/** The game's colliders as [x, z, r] circles (src/render/materials.ts), as data. */
-export const fromCircles = (list: readonly (readonly [number, number, number])[]): Collider[] =>
-  list.map(([x, z, r]) => ({ kind: 'circle', x, z, r }));
+/** The game's colliders as [x, z, r] circles, or [x, z, r, y0, y1] with a height band (src/render/materials.ts). */
+export const fromCircles = (
+  list: readonly (readonly [number, number, number] | readonly [number, number, number, number, number])[],
+): Collider[] =>
+  list.map(([x, z, r, y0, y1]) => (y0 === undefined ? { kind: 'circle', x, z, r } : { kind: 'circle', x, z, r, y0, y1 }));
