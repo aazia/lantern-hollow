@@ -85,6 +85,8 @@ a community, work and what it makes of us.
   system explains how spirit reconciles everything, and I could not reconcile that."
   (kept as written, Azia, 2026-12-15)
 
+**Relationship tells:** how they show where you stand, band by band, with no meter: `specs/relationship-tells.md` (data: `content/cast/tells/`).
+
 **Relationships at start**
 | With | Affinity | Respect | Notes |
 |---|---|---|---|
@@ -172,6 +174,8 @@ screenplays (she prompts scenes and talks through your script).
   if that means she's the one being dreamt. When she tells you: "Tell me one of yours. I'll
   give it back, I promise." (approved, Azia, 2026-12-15; she replaced the old
   secret, about being left, 2026-12-15; it echoed Lune.)
+
+**Relationship tells:** how they show where you stand, band by band, with no meter: `specs/relationship-tells.md` (data: `content/cast/tells/`).
 
 **Relationships at start**
 | With | Affinity | Respect | Notes |
@@ -349,6 +353,8 @@ can do with your hands.
 - (Not a secret, just a sign of trust: he lends his copy of *Walden*, margins full of his
   own notes, to very few people.)
 
+**Relationship tells:** how they show where you stand, band by band, with no meter: `specs/relationship-tells.md` (data: `content/cast/tells/`).
+
 **Relationships at start**
 | With | Affinity | Respect | Notes |
 |---|---|---|---|
@@ -433,6 +439,8 @@ writing your own disquiet.
   the first thing he's kept going.
 - **100:** He has written an ending for everyone in the hollow, in a box he keeps locked,
   including his own, which he has never read. (Azia, 2026-12-15)
+
+**Relationship tells:** how they show where you stand, band by band, with no meter: `specs/relationship-tells.md` (data: `content/cast/tells/`).
 
 **Relationships at start**
 | With | Affinity | Respect | Notes |
@@ -584,6 +592,8 @@ small joys of the road, making something with others.
   before I left. I'm asking for real. I can be wrong. I just don't want to be
   unintelligible."** (After this, she leaves a little less often. Code: her expedition
   interval lengthens by 20% while her friendship with that player is ≥ 80.) (Azia, 2026-12-15)
+
+**Relationship tells:** how they show where you stand, band by band, with no meter: `specs/relationship-tells.md` (data: `content/cast/tells/`).
 
 **Relationships at start**
 | With | Affinity | Respect | Notes |
@@ -737,6 +747,8 @@ startling in the air.
   plate with a blurry upside-down river on it: **"I could have shown you this months ago."**
   (Code: once told, the next invention step gets a big XP boost and he stops sandbagging.)
   (approved, Azia, 2026-12-15)
+
+**Relationship tells:** how they show where you stand, band by band, with no meter: `specs/relationship-tells.md` (data: `content/cast/tells/`).
 
 **Relationships at start**
 | With | Affinity | Respect | Notes |

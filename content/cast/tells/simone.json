@@ -1,0 +1,166 @@
+{
+  "npc": "simone",
+  "bands": {
+    "stranger": [
+      {
+        "kind": "greeting",
+        "text": "Bright, quick hello: 'Oh, a new face. Come here, let me look at you.'"
+      },
+      {
+        "kind": "body",
+        "text": "Wings buzzing, circles you once to get your measure."
+      },
+      {
+        "kind": "topic",
+        "text": "Asks what you dreamed last night, as a game."
+      },
+      {
+        "kind": "manner",
+        "text": "Gives you a portrait of yourself in one sentence, a little too sharp, to see if you laugh."
+      },
+      {
+        "kind": "manner",
+        "text": "Calls you 'darling' the way she calls everyone 'darling'."
+      }
+    ],
+    "acquaintance": [
+      {
+        "kind": "greeting",
+        "text": "Waves you over from the garden by name, hands still in the soil."
+      },
+      {
+        "kind": "topic",
+        "text": "Shares small, harmless gossip with you as a gift.",
+        "leak": true
+      },
+      {
+        "kind": "topic",
+        "text": "Remembers your dream and tells you what she made of it."
+      },
+      {
+        "kind": "invite",
+        "text": "Invites you to a gardening lesson or to trade seeds."
+      },
+      {
+        "kind": "body",
+        "text": "Lets her wings settle while you talk."
+      }
+    ],
+    "friend": [
+      {
+        "kind": "greeting",
+        "text": "Greets you with news: 'You'll never guess, sit down.'"
+      },
+      {
+        "kind": "topic",
+        "text": "Asks your opinion about someone in town and listens to it.",
+        "leak": true
+      },
+      {
+        "kind": "topic",
+        "text": "Talks about her own day, not just everyone else's."
+      },
+      {
+        "kind": "invite",
+        "text": "Invites you to her evening stories at the dance ground.",
+        "leak": true
+      },
+      {
+        "kind": "body",
+        "text": "Takes your arm to walk with you through the gardens."
+      },
+      {
+        "kind": "manner",
+        "text": "Gives you a cutting portrait of someone else and trusts you not to repeat it."
+      }
+    ],
+    "close": [
+      {
+        "kind": "greeting",
+        "text": "Quiet hello, sometimes just a hand on your arm."
+      },
+      {
+        "kind": "body",
+        "text": "Her wings go perfectly still when you say something that moves her."
+      },
+      {
+        "kind": "topic",
+        "text": "Admits the gossip is a way to hide.",
+        "leak": true
+      },
+      {
+        "kind": "topic",
+        "text": "Asks you what you think of her, and waits for the real answer."
+      },
+      {
+        "kind": "invite",
+        "text": "Asks you to help in the garden in the early morning, when nobody's around.",
+        "leak": true
+      },
+      {
+        "kind": "manner",
+        "text": "Stops performing for a moment and is plainly herself."
+      }
+    ],
+    "known": [
+      {
+        "kind": "greeting",
+        "text": "Doesn't need to say hello; starts telling you what she's afraid of."
+      },
+      {
+        "kind": "topic",
+        "text": "Tells you a dream that is truly hers, and how rare that is."
+      },
+      {
+        "kind": "body",
+        "text": "Lets you see her tired, flowers drooping, and doesn't fix it."
+      },
+      {
+        "kind": "manner",
+        "text": "Says your name with no 'darling' in front of it."
+      },
+      {
+        "kind": "invite",
+        "text": "Asks you to keep something of hers safe."
+      }
+    ]
+  },
+  "cooled": {
+    "neglect": [
+      {
+        "kind": "greeting",
+        "text": "Bright and quick again, as if to a stranger, and a little too loud."
+      },
+      {
+        "kind": "topic",
+        "text": "Mentions, lightly, that she's heard all about what you've been doing elsewhere."
+      },
+      {
+        "kind": "manner",
+        "text": "Gives you a portrait of yourself again, sharper this time, to see if you'll stay."
+      },
+      {
+        "kind": "body",
+        "text": "Her wings keep buzzing; she won't let them settle."
+      }
+    ],
+    "slight": [
+      {
+        "kind": "greeting",
+        "text": "Sweet, flawless and absolutely closed: 'Darling. How lovely.'"
+      },
+      {
+        "kind": "topic",
+        "text": "Tells everyone else first, not you, how she feels."
+      },
+      {
+        "kind": "manner",
+        "text": "Is charming to you and gives nothing true."
+      },
+      {
+        "kind": "manner",
+        "text": "Melts quickly at a real apology, especially one that names what hurt."
+      }
+    ]
+  }
+}

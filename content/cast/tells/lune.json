@@ -1,0 +1,154 @@
+{
+  "npc": "lune",
+  "bands": {
+    "stranger": [
+      {
+        "kind": "greeting",
+        "text": "Big hello, already pointing at something: 'Hi! Hold this?'"
+      },
+      {
+        "kind": "topic",
+        "text": "Talks about whatever project is live and how you could help."
+      },
+      {
+        "kind": "body",
+        "text": "Moss sniffs you; she watches what Moss thinks."
+      },
+      {
+        "kind": "manner",
+        "text": "Forgets your name and asks again, cheerfully, and writes it down."
+      },
+      {
+        "kind": "manner",
+        "text": "Recruits you for something within a minute."
+      }
+    ],
+    "acquaintance": [
+      {
+        "kind": "greeting",
+        "text": "Remembers your name (she checks her notes first, quickly)."
+      },
+      {
+        "kind": "topic",
+        "text": "Asks where you've been in the hollow, what's past the next ridge.",
+        "leak": true
+      },
+      {
+        "kind": "invite",
+        "text": "Invites you on the morning swim."
+      },
+      {
+        "kind": "body",
+        "text": "Moss wags at you."
+      },
+      {
+        "kind": "manner",
+        "text": "Gives you a job on the project that's actually yours."
+      }
+    ],
+    "friend": [
+      {
+        "kind": "greeting",
+        "text": "Runs over when she sees you."
+      },
+      {
+        "kind": "topic",
+        "text": "Talks about the road, the places she's been, the people she left.",
+        "leak": true
+      },
+      {
+        "kind": "invite",
+        "text": "Invites you to sing at the fire, or just to sit with her while she writes.",
+        "leak": true
+      },
+      {
+        "kind": "manner",
+        "text": "Asks for your advice about a plan, and takes it."
+      },
+      {
+        "kind": "body",
+        "text": "Leans on you while she talks, all elbows."
+      }
+    ],
+    "close": [
+      {
+        "kind": "greeting",
+        "text": "Quieter hello; just glad."
+      },
+      {
+        "kind": "topic",
+        "text": "Admits she doesn't know when she's performing.",
+        "leak": true
+      },
+      {
+        "kind": "invite",
+        "text": "Asks you to come to the edge of the map with her when she writes songs.",
+        "leak": true
+      },
+      {
+        "kind": "manner",
+        "text": "Tells you when she's leaving before she tells anyone else."
+      },
+      {
+        "kind": "body",
+        "text": "Stops moving for once; sits still beside you."
+      }
+    ],
+    "known": [
+      {
+        "kind": "greeting",
+        "text": "Comes back from an expedition and finds you first."
+      },
+      {
+        "kind": "topic",
+        "text": "Sings you something she wrote about you, badly and seriously."
+      },
+      {
+        "kind": "manner",
+        "text": "Lets you see her sad, without turning it into a story."
+      },
+      {
+        "kind": "invite",
+        "text": "Asks you to come on the road with her, for one trip."
+      }
+    ]
+  },
+  "cooled": {
+    "neglect": [
+      {
+        "kind": "greeting",
+        "text": "Big bright hello, the stranger one, and a joke that you've become a rumour."
+      },
+      {
+        "kind": "topic",
+        "text": "Tells you about the projects you missed, a little too fast."
+      },
+      {
+        "kind": "manner",
+        "text": "Writes your name down again, as if she might lose it."
+      },
+      {
+        "kind": "manner",
+        "text": "Says she's off soon, to see if you'll ask her to stay."
+      }
+    ],
+    "slight": [
+      {
+        "kind": "greeting",
+        "text": "A bright hello that doesn't reach her eyes."
+      },
+      {
+        "kind": "manner",
+        "text": "Very busy suddenly; the project needs her elsewhere."
+      },
+      {
+        "kind": "topic",
+        "text": "Talks about leaving."
+      },
+      {
+        "kind": "manner",
+        "text": "Comes round fast if you show up for the next project anyway."
+      }
+    ]
+  }
+}
