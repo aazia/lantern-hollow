@@ -267,7 +267,7 @@ it hurts.
 - **Belonging: where his arc leads** (Azia, 2026-12-15). The heart of the tribute: Hank
   finally finds a community and a place where he belongs, people who understand him. The
   woods taught him to need no one; the hollow teaches him that he doesn't have to. (Details
-  below are Claude's draft, for Azia to approve.)
+  below are Claude's draft, approved by Azia, 2026-12-15.)
   - **Slow and earned.** It grows out of the spiral above, from things the town actually
     does: the suppers, the strawberries, the players who come back, the NPC who sat with
     him. Never announced early, never a speech.
@@ -279,7 +279,7 @@ it hurts.
     affinity with and settlers at high friendship. A player who sticks with him is part of
     why he stays.
   - **Said once, plainly,** to someone close, near a fire or at the spring, not looking at
-    them: "I think I found my people. ... Took me long enough." (draft, Azia to approve) Then
+    them: "I think I found my people. ... Took me long enough." (approved, Azia, 2026-12-15) Then
     back to whatever his hands are doing. If asked again, briefly: "Here. You lot. That's
     all."
   - **It colours everything after.** He is still quiet, still hunts, still goes off alone
