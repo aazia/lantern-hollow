@@ -16,7 +16,7 @@ const C = CREATURES;
 export type Mode = 'idle' | 'wander' | 'graze' | 'flee' | 'stalk' | 'sleep' | 'alert';
 export type ActiveTime = 'day' | 'night' | 'any';
 
-/** Walking from (x, z) at t0 to (tx, tz) by t1 (server ms); alt is height above the ground (negative: depth). */
+/** Walking from (x, z) at t0 to (tx, tz) by t1 (server ms); alt is height above the ground (negative: depth below the water surface; content/world/spawns.json). */
 export interface Motion {
   x: number;
   z: number;
