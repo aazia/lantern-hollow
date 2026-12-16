@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simone and Augie, the fairy-folk: design sheet</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1c26;--deep:#06121a;--card:#10283a;--ink:#e9f1f4;--dim:#a9bcc6;--sal:#ff9a7a;--lav:#b9a6ff;--teal:#7fe8e0;--line:#1f3d50;--ok:#9fe0a0;--warn:#ffcf7a}
+:root[data-theme=light]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2",system-ui,sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(36px,6vw,56px);font-weight:800}
+h2{font-size:clamp(28px,4vw,40px);font-weight:800;margin-bottom:6px}
+h3{font-size:28px;font-weight:800}
+p{margin:0}
+img{max-width:100%;display:block}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:radial-gradient(120% 90% at 60% 30%,#123a52 0%,var(--deep) 70%)}
+header .lead{font-size:18px;margin-top:14px;max-width:70ch}
+header p+p{color:var(--dim);margin-top:10px;max-width:70ch}
+.hero{margin-top:24px;border-radius:16px;overflow:hidden;background:var(--deep)}
+.hero img{width:100%}
+.cap{color:var(--dim);font-size:14px;margin-top:8px}
+.jump{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.jump a{color:var(--deep);background:var(--teal);text-decoration:none;font-weight:700;padding:10px 16px;border-radius:999px;min-height:44px;display:inline-flex;align-items:center}
+.jump a:nth-child(2n){background:var(--lav)}
+.sec p.sub{color:var(--dim);max-width:72ch;margin-bottom:22px}
+.people{display:grid;gap:26px}
+.card{background:var(--card);border-radius:18px;overflow:hidden}
+.card img{width:100%;background:var(--deep)}
+.card img+img{border-top:2px solid var(--deep)}
+.body{padding:18px 20px 22px;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:14px 28px}
+.top{grid-column:1/-1;display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.size{font-weight:700;color:var(--deep);background:var(--sal);border-radius:999px;padding:2px 12px;font-size:14px}
+.warden .size{background:var(--lav)}
+.settler .size{background:var(--teal)}
+dl{display:grid;grid-template-columns:7em minmax(0,1fr);gap:6px 12px;margin:0}
+dt{color:var(--dim)}
+dd{margin:0}
+.perf{background:var(--deep);border-radius:12px;padding:12px 14px;font-size:15px}
+.perf b{color:var(--teal);font-size:20px;font-family:"Baloo 2",system-ui,sans-serif}
+.perf div{display:flex;justify-content:space-between;gap:10px;padding:3px 0}
+.perf span{color:var(--dim)}
+.poses{color:var(--dim);font-size:14px;padding:6px 20px 0}
+.expr{display:grid;gap:14px}
+.expr figure{margin:0;background:var(--card);border-radius:14px;overflow:hidden}
+.expr figcaption{padding:10px 16px;color:var(--dim);font-size:14px}
+.labels{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));text-align:center;font-size:13px;color:var(--dim);padding:6px 4px 0}
+.budget{display:grid;gap:22px;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr))}
+.panel{background:var(--card);border-radius:18px;padding:20px}
+.panel h3{font-size:24px;margin-bottom:12px}
+.bars{display:grid;gap:10px}
+.brow{display:grid;grid-template-columns:10.5em minmax(0,1fr) 4.2em;gap:10px;align-items:center;font-size:15px}
+.track{height:16px;border-radius:8px;background:#0a1a24;position:relative;overflow:hidden}
+.track i{position:absolute;inset:0 auto 0 0;border-radius:8px}
+.track i.w{background:#3a5a70}
+.track i.p{background:var(--teal)}
+.track i.p.over{background:var(--sal)}
+.track::after{content:"";position:absolute;top:0;bottom:0;left:calc(var(--line-at) * 1%);border-left:2px dashed var(--ink);opacity:.6}
+.brow span:last-child{text-align:right;color:var(--dim)}
+.key{display:flex;gap:16px;flex-wrap:wrap;color:var(--dim);font-size:14px;margin-top:12px}
+.key i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:6px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line)}
+th{color:var(--dim);font-weight:700}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+.lod{display:grid;gap:8px;margin-top:4px}
+.lod div{display:grid;grid-template-columns:4.5em minmax(0,1fr);gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.lod b{color:var(--teal)}
+.lod em{font-style:normal;color:var(--warn)}
+.note{color:var(--dim);font-size:14px;margin-top:12px}
+.loops{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));margin-bottom:22px}
+.loops figure,.pair{margin:0;background:var(--card);border-radius:14px;overflow:hidden}
+.pair+.pair{margin-top:14px}
+.loops figcaption,.pair figcaption{padding:10px 14px;color:var(--dim);font-size:14px}
+.loops img{width:100%;aspect-ratio:1;object-fit:cover}
+.r3{font-size:22px;margin:18px 0 10px}
+.changes{display:grid;gap:10px;max-width:80ch;padding-left:1.2em;margin:0}
+.qs{display:grid;gap:12px;max-width:80ch;padding-left:1.2em;margin:0}
+.qs li::marker{color:var(--sal);font-weight:700}
+footer{color:var(--dim);font-size:14px}
+.scroll{overflow-x:auto}
+@media(max-width:760px){.body{grid-template-columns:minmax(0,1fr)}.brow{grid-template-columns:7.5em minmax(0,1fr) 3.6em}.labels{font-size:11px}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<h1>Simone and Augie, the fairy-folk</h1>
+<p class="lead">A design sheet before modelling. Simone de Bouquet (gardener, gossip, dream reader) and Augie Obscura
+(the Director) are the same people: settler-sized fairies with two pairs of long, glassy, dragonfly-like wings.
+They are friends of the same kind, never a couple. They are drawn as opposites in one shape: she is upright, crowned
+with flowers, her wings loose and never still; he is stooped and bare-headed, his wings shut tight down his back like
+a closed umbrella, with a long red scarf dragging behind him.</p>
+<p>Everything here is rendered live on the game's shared body, with the new dragonfly wings, Simone's flowers and
+Augie's scarf roughed in. The rest of their props, their own clips and the faces' fine-tuning come after your OK.</p>
+<nav class="jump"><a href="#turn">Turnarounds</a><a href="#wings">Wings</a><a href="#size">Next to the others</a><a href="#props">Heads and props</a><a href="#night">Night</a><a href="#refs">Drawn from</a><a href="#qs">Questions</a></nav>
+</div></header>
+
+<section class="band sec" id="turn"><div class="wrap">
+<h2>Turnarounds</h2>
+<p class="sub">Front, three-quarter, side and back, each standing the way they usually hold their wings.</p>
+<figure class="pair"><img src="img/turn-simone.webp" alt="Simone from four sides"><figcaption>Simone: dusky-rose wrap dress, marigold ribbon, coral-auburn bun with flowers stuck in at odd angles, barefoot. Wings half open and loose.</figcaption></figure>
+<figure class="pair"><img src="img/turn-augie.webp" alt="Augie from four sides"><figcaption>Augie: cream shirt too big for him, dark waistcoat and trousers, near-black hair, the red scarf wound at his neck and hanging to the ground behind him, a pencil in his hand, barefoot. Wings folded flat into one dark spike.</figcaption></figure>
+</div></section>
+
+<section class="band sec" id="wings"><div class="wrap">
+<h2>Wings</h2>
+<p class="sub">Four long narrow blades, two a side, like a dragonfly's: a fine net of veins and a dark spot near each
+tip (real dragonflies have one: the pterostigma). Simone's are clear glass, teal at the root and lilac at the tips.
+Augie's are smoked glass: dark toward the tips, amber at the root, which is where the fire shines through them at a
+show. Left to right: folded, half open, open, and in flight.</p>
+<figure class="pair"><img src="img/wings-simone.webp" alt="Simone's wings in four positions"><figcaption>Simone: folded, half open (how she stands), open, flying.</figcaption></figure>
+<figure class="pair"><img src="img/wings-augie.webp" alt="Augie's wings in four positions"><figcaption>Augie: folded (how he stands), half open, open, flying.</figcaption></figure>
+<div class="loops" style="margin-top:14px">
+<figure><img src="img/fly-simone.webp" alt="Simone hovering, wings beating"><figcaption>Simone hovering: the wings beat fast, the body bobs.</figcaption></figure>
+<figure><img src="img/fly-augie.webp" alt="Augie hovering, wings beating"><figcaption>Augie hovering. His own version will be lower and glide more (his character sheet).</figcaption></figure>
+</div>
+<h3 class="r3">The wing group: simple and portable</h3>
+<ul class="changes">
+<li><b>Bones:</b> one wing bone a side, which every person in the game already has. Both blades of a side ride on it, so
+any body made from the shared plan can wear these wings (the Upper Years' moth wings use the same bones).</li>
+<li><b>The wings are one part,</b> <code>wings.dragonfly</code>: two flat painted blades a side, cut out by a painted
+mask (the veins, the tip spot). Each wearer tints them with two colours, root and tip.</li>
+<li><b>Poses are small wing-only clips</b> (fold, half, open, buzz) that play on top of whatever the body is doing:
+walking with wings folded, talking with them buzzing. Each character says how they hold them at rest (Simone: half;
+Augie: folded). Any engine with bones and clips can play them.</li>
+<li><b>Cost:</b> Simone is 7 draw calls (wings and flowers), Augie 7 (wings and scarf); a settler is 5.</li>
+</ul>
+</div></section>
+
+<section class="band sec" id="size"><div class="wrap">
+<h2>Next to the others</h2>
+<p class="sub">At true size: a settler (1.0), Simone (1.0), Augie (1.0), Hank (1.3), Bagel (1.7) and one of the Upper
+Years (2.0). The wardens tower over them, which is part of Simone's story.</p>
+<figure class="pair"><img src="img/lineup.webp" alt="Lineup from the front"><figcaption>From the front.</figcaption></figure>
+<figure class="pair"><img src="img/lineup-back.webp" alt="Lineup from behind"><figcaption>From behind: the wardens' round painted moth wings against the fairy-folk's glassy blades.</figcaption></figure>
+<p class="note">Still off: Augie should stand at about 0.92 with his stoop, but the stoop barely shows yet. It needs a stronger setting when he's modelled.</p>
+</div></section>
+
+<section class="band sec" id="props"><div class="wrap">
+<h2>Heads and props</h2>
+<div class="budget">
+<div class="panel"><h3>Simone</h3><img src="img/head-simone.webp" alt="Simone's head with flowers in her hair">
+<p class="note"><b>Roughed in:</b> flowers stuck into her hair at odd angles in her colours (coral, violet, cream,
+salmon, never blue). In the game they'd be re-rolled each morning so they're never the same two days running. For now
+they sit too high, on the crown; they should be tucked into the bun and down the sides.</p>
+<p class="note"><b>To model after your OK:</b> trowel on her belt, seed pouch (exists), small diary, watering can, a
+seedling in a cup, canvas gardening gloves a size too big, leaf patches on the dress, the violet night shawl.</p></div>
+<div class="panel"><h3>Augie</h3><img src="img/head-augie.webp" alt="Augie from behind, scarf hanging">
+<p class="note"><b>Roughed in:</b> the long red scarf, hanging from his neck and dragging on the ground behind him. It is
+stiff here; the game version gets a short bone chain so it swings as he walks and trails when he glides.</p>
+<p class="note"><b>To model after your OK:</b> dog-eared script pages, the pencil behind his ear (exists; in his hand for
+now), shadow puppets for the fire, the dark plate (hidden until he shows you), a mussed tuft of hair, ink on his
+fingers, and the mended tear in one hind wing, sewn with red thread from the scarf.</p></div>
+</div>
+</div></section>
+
+<section class="band sec" id="night"><div class="wrap">
+<h2>Night</h2>
+<figure class="pair"><img src="img/night.webp" alt="Simone and Augie at night, from behind"><figcaption>At night, from behind. The small glows at their feet are the viewer's stand-in lights. At the fire, light from behind turns Augie's wings amber; that comes with the glass material after your OK.</figcaption></figure>
+</div></section>
+
+<section class="band sec" id="refs"><div class="wrap">
+<h2>What this is drawn from</h2>
+<p class="sub">Inspiration only; nothing is copied. On the game side, they use the game's own shared body and the same
+painted-wing method as the luna moth, the lampwing and the Upper Years, so they can't resemble another game's fairy
+(their character sheets rule out the Tinker Bell look: no tutu, no wand, no sparkle trail). On the real side: how
+damselflies and dragonflies hold their wings.</p>
+<div class="loops">
+<figure><img src="ref/damselfly-rest.webp" alt="A damselfly perched with its wings folded along its body"><figcaption>Folded: a damselfly at rest, wings closed along its back; the vein net and the dark tip spot. Sanskritidubey, CC BY 4.0, via Wikimedia Commons.</figcaption></figure>
+<figure><img src="ref/jewelwing.webp" alt="An ebony jewelwing with dark wings shut together"><figcaption>Augie's wings: an ebony jewelwing, dark smoky wings shut into one spike. Jay, CC BY 2.0, via Wikimedia Commons.</figcaption></figure>
+<figure><img src="ref/dragonfly-flight.webp" alt="A dragonfly in flight, wings blurred"><figcaption>Flight: a dragonfly's four wings blur as it flies. Tony Hisgett, CC BY 2.0, via Wikimedia Commons.</figcaption></figure>
+</div>
+</div></section>
+
+<section class="band sec" id="qs"><div class="wrap">
+<h2>Questions for Azia</h2>
+<ol class="qs">
+<li><b>The wings:</b> four long glassy dragonfly blades, folded down to about the knees. Right length and shape?</li>
+<li><b>How they hold them:</b> Simone's loose and half open, Augie's shut tight. Right?</li>
+<li><b>Colours:</b> Simone's clear teal to lilac; Augie's smoked glass, dark at the tips with an amber root. Right?</li>
+<li><b>Simone's flowers:</b> scattered and untidy. More, fewer, bigger?</li>
+<li><b>Augie's scarf:</b> long enough to drag on the ground. Right?</li>
+</ol>
+<p class="note">Rendered with tools/sheet/fairysheet.mjs from content/creatures/simone.json and augie.json (drafts) on the shared biped kit. Reference photos are credited above; they live only on this sheet.</p>
+</div></section>
+</body>
+</html>

@@ -994,6 +994,35 @@ def parts(P):
         cg.append(solid(T('fc', [c, c + V(0, 0, .01)], [.008, .006], seg=6), 'glow'))
     P += [join(fl, 'part:hat.flower'), join(cg, 'part:hat.flower:glow')]
 
+    # Simone's flowers (scalp): small flowers stuck into the hair at odd angles, untidy, never a crown; coral, violet,
+    # cream and salmon from her palette and cloth slots (DRAFT for the design sheet: one fixed scatter)
+    import random
+    rnd = random.Random(7)
+    fl, cg = [], []
+    for k, slot in enumerate(['accent', 'outer', 'belly', 'glow2', 'accent', 'outer', 'lining']):
+        th, ph = rnd.uniform(.55, 1.45), 2 * math.pi * k / 7 + rnd.uniform(-.4, .4)
+        nrm = V(math.sin(th) * math.cos(ph), math.sin(th) * math.sin(ph), math.cos(th))
+        nrm = (nrm + V(rnd.uniform(-.4, .4), rnd.uniform(-.4, .4), rnd.uniform(-.2, .3))).normalized()  # at odd angles
+        c = V(0, 0, -.2) + V(math.sin(th) * math.cos(ph), math.sin(th) * math.sin(ph), math.cos(th)) * .25
+        size = rnd.uniform(.8, 1.3) * .042
+        t1 = nrm.orthogonal().normalized(); t2 = nrm.cross(t1)
+        for j in range(5):
+            b_ = 2 * math.pi * j / 5 + rnd.uniform(0, 1)
+            d = (t1 * math.cos(b_) + t2 * math.sin(b_) + nrm * .35).normalized()
+            fl.append(solid(T('petal', [c, c + d * size * 1.5], [size * .55, size * .2], seg=6), slot))
+        cg.append(solid(T('fc', [c, c + nrm * size * .3], [size * .22, size * .18], seg=6), 'glow2'))
+    P += [join(fl, 'part:flowers.scatter'), join(cg, 'part:flowers.scatter:glow')]
+
+    # Augie's scarf (back): the long red end hanging from the neck down his back and trailing on the ground behind
+    # him (DRAFT for the design sheet: rigid; the game version gets a short bone chain so it swings and drags)
+    sp = [V(0, -.1, .03), V(.01, -.02, .06), V(0, .15, .09), V(-.01, .32, .13), V(0, .43, .2), V(.01, .45, .34)]  # socket +Y is down
+    scarf = T('scarf', sp, [.032, .034, .034, .033, .032, .03], seg=8)
+    for v in scarf.data.vertices:  # flatten the tube into a strip: keep its width (x), squash its thickness
+        c = min(sp, key=lambda q: (q - v.co).length)
+        off = v.co - c
+        v.co = c + V(off.x, off.y * .22, off.z * .22)
+    P.append(join([solid(scarf, 'accent')], 'part:scarf.long'))
+
     # props held in the hand (socket +Z points down along the fingers)
     def lantern(name, s, glow_slot='glow'):
         bail = solid(T('bail', L.curve_pts((-.025 * s, 0, 0), (.025 * s, 0, 0), (0, 0, -.03 * s), 6), [.004 * s] * 6, seg=5, cap=False), 'metal')

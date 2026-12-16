@@ -39,13 +39,22 @@ const statsOf = (obj) => { let calls = 0, tris = 0; const mats = new Set();
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 const g = SPECIES || GENOME || VARIANT || RANDOM || LINEUP ? null : await loader.loadAsync(FILE);
 const root = new THREE.Group(); scene.add(root);
+// &bones=leftWing:x:y:z,rightWing:x:y:z: extra local turns (radians, XYZ) on top of the clip, for posing design
+// sheets; in a lineup each entry may carry its own: lineup=simone|leftWing:-1.4:.4:0,hank
+function addBones(c, spec) {
+  for (const e of (spec || '').split(',').filter(Boolean)) {
+    const [n, x, y, z] = e.split(':'), dq = new THREE.Quaternion().setFromEuler(new THREE.Euler(+x, +y, +z));
+    c.object.traverse((o) => { if (o.isBone && o.name === n) o.quaternion.multiply(dq); });
+  }
+}
 if (LINEUP) {
   // several presets side by side at their true sizes (settler = 1.0), feet on one ground line
   const { buildCreature } = await import('../../src/creatures/assemble.js');
   let x = 0; window.__stats = {};
-  for (const id of LINEUP.split(',')) {
+  for (const entry of LINEUP.split(';').flatMap((e) => (e.includes('|') ? [e] : e.split(',')))) {
+    const [id, bones] = entry.split('|');
     const c = await buildCreature(await (await fetch(`../../content/creatures/${id}.json`)).json(), loader, { base: '../../assets/src/models/creatures/' });
-    c.play(q.get('anim') || c.genome.anim.default); if (q.get('expr')) c.expression(q.get('expr')); c.mixer.update(+(q.get('t') || 0) * 2);
+    c.play(q.get('anim') || c.genome.anim.default); if (q.get('expr')) c.expression(q.get('expr')); c.mixer.update(+(q.get('t') || 0) * 2); addBones(c, bones);
     for (const t of (q.get('show') || '').split(',').filter(Boolean)) c.showPart?.(t, true);
     c.object.updateMatrixWorld(true);
     const bb = new THREE.Box3().setFromObject(c.object), w = Math.max(.35, bb.max.x - bb.min.x);
@@ -112,7 +121,8 @@ else if (SPECIES || GENOME || VARIANT || RANDOM) {
     };
     window.__poseExt = pose; pose(0);
   }
-  window.__poseAtT = () => { if (ext) window.__poseExt(ext.getClip().duration * +(q.get('t') || 0)); else if (a) c.mixer.update(a.getClip().duration / a.timeScale * +(q.get('t') || 0)); root.updateMatrixWorld(true) };
+  const addExtra = () => addBones(c, q.get('bones'));
+  window.__poseAtT = () => { if (ext) window.__poseExt(ext.getClip().duration * +(q.get('t') || 0)); else if (a) c.mixer.update(a.getClip().duration / a.timeScale * +(q.get('t') || 0)); addExtra(); root.updateMatrixWorld(true) };
   window.__creature = c; window.__stats = { [c.genome.id]: statsOf(c.object) };
   if (NIGHT) for (const m of c.glowMeshes.slice(0, 1)) m.add(new THREE.PointLight('#ffb060', 3, 1.6 * c.genome.size, 1.5));
   root.updateMatrixWorld(true);
