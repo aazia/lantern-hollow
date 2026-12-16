@@ -219,3 +219,35 @@ test('the talk box has Make a deal; Promises in the journal, with Settle only ne
   await expect(page.locator('#journal .promises li[data-deal="d2"] button')).toBeDisabled();
   expect(errors).toEqual([]);
 });
+
+test('a card left open past midnight asks again, and Agree sends the terms the NPC echoed', async ({ page }) => {
+  const { errors, step } = await openGame(page);
+  await step(1);
+  const me = await setup(page, step);
+  await openCard(page, step);
+  await page.locator('#deal .deal-tabs [data-kind="lend"]').click();
+  await page.getByRole('button', { name: 'One more Outgrown cap' }).click();
+  await page.waitForTimeout(1200);
+  const t1 = (await deal(page)).terms;
+  expect((await sent(page)).at(-1)).toEqual({ type: 'offer', terms: t1 });
+  await page.evaluate((m) => __h.net(m), cardMsg('deal2', t1, true, 'Bring it back, mind.'));
+  await step(1);
+  expect((await deal(page)).canAgree).toBe(true);
+  // the server's clock is now a day on: "tomorrow" is a new dueAt, so the card asks again by itself
+  await page.evaluate(
+    ({ npcs, DAY }) =>
+      __h.net({ type: 'welcome', v: 1, seq: 1, playerId: 'p_me', serverTime: Date.now() + DAY, tick: 0, resumed: true, players: [], npcs }),
+    { npcs: [npc('hank', 'Hank Walden', me.x, me.z - 2)], DAY },
+  );
+  await step(31);
+  await page.waitForTimeout(1200);
+  const t2 = (await deal(page)).terms;
+  expect(t2.dueAt).toBeGreaterThan(t1.dueAt);
+  expect((await sent(page)).at(-1)).toEqual({ type: 'offer', terms: t2 });
+  expect((await deal(page)).canAgree).toBe(false);
+  await page.evaluate((m) => __h.net(m), cardMsg('deal3', t2, true, 'Still fine.'));
+  await step(1);
+  await page.locator('#deal button.agree').click();
+  expect((await sent(page)).at(-1)).toEqual({ type: 'agree', terms: t2 });
+  expect(errors).toEqual([]);
+});
