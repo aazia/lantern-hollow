@@ -10,6 +10,7 @@ import { COLLIDERS } from '../../shared/colliders.ts';
 import { PLACES } from '../../shared/places.ts';
 import { inClearing, isWater, riverW, riverX } from '../../src/core/terrain.ts';
 import { isOpen } from '../../src/core/collide.ts';
+import { planRoutes } from '../../src/sim/paths.ts';
 import { bedPose, doorPose, tentColliders } from '../../src/core/tents.ts';
 import { heightAt } from '../../src/core/terrain.ts';
 
@@ -203,12 +204,26 @@ describe('sleeping', () => {
     t.settle('Kip', n.x + 1, n.z); // back: you wake at your tent's door (solid tents), then walk over to Hank
     const woke = t.core.snapshot().players.find((p) => p.id === kip);
     expect(Math.hypot((woke?.x ?? 0) - n.x, (woke?.z ?? 0) - n.z)).toBeGreaterThan(5);
-    // Walk over to Hank, a running step at a time (the server caps speed).
-    for (let i = 0; i < 400; i++) {
+    // Walk over to Hank round the stems (a gap narrower than you is a wall), a running step at a time (the server
+    // caps speed).
+    const via =
+      planRoutes(
+        [
+          { x: woke?.x ?? 0, z: woke?.z ?? 0 },
+          { x: n.x + 1, z: n.z },
+        ],
+        COLLIDERS,
+        0.35,
+      ).legs[0] ?? [];
+    for (let i = 0; i < 600; i++) {
       const me = t.core.snapshot().players.find((p) => p.id === kip);
       const h = t.core.npcPose();
-      const d = Math.hypot(h.x + 1 - (me?.x ?? 0), h.z - (me?.z ?? 0));
-      if (d < 0.5) break;
+      const to = via[0] ?? { x: h.x + 1, z: h.z };
+      const d = Math.hypot(to.x - (me?.x ?? 0), to.z - (me?.z ?? 0));
+      if (d < 0.5) {
+        if (!via.shift()) break;
+        continue;
+      }
       const step = Math.min(1, d);
       t.clock.advance(200);
       t.core.move(kip, {
@@ -218,8 +233,8 @@ describe('sleeping', () => {
         seqAck: 0,
         rotY: 0,
         y: 0,
-        x: (me?.x ?? 0) + ((h.x + 1 - (me?.x ?? 0)) / d) * step,
-        z: (me?.z ?? 0) + ((h.z - (me?.z ?? 0)) / d) * step,
+        x: (me?.x ?? 0) + ((to.x - (me?.x ?? 0)) / d) * step,
+        z: (me?.z ?? 0) + ((to.z - (me?.z ?? 0)) / d) * step,
       });
     }
     await t.talk(kip, 'Hello Hank');
