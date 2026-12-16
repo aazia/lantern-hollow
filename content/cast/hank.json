@@ -186,5 +186,15 @@
     "wildness",
     "simplicity",
     "what you can do with your hands"
-  ]
+  ],
+  "caring": 0.8,
+  "bedside": {
+    "lines": [
+      "There you are.",
+      "You were burning up for days. I kept the fire going.",
+      "Easy. Don't get up yet.",
+      "Thought we'd lost you. Glad we didn't."
+    ],
+    "leave": "Stew's by the bed. Eat all of it."
+  }
 }
