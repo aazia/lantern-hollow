@@ -685,7 +685,7 @@
     "friends",
     "online"
    ],
-   "answer": "Press M for the map. It shows the whole hollow from the start: the places, you, your tent, the townsfolk, and whoever else is awake right now. Press M again to put it away. Ribbit. Maps are for people who leave their tents."
+   "answer": "Press M for the map. It shows the whole hollow from the start: the places, you, your tent, the townsfolk, and whoever else is awake right now. M again, Esc or a click outside puts it away. Ribbit. Maps are for people who leave their tents."
   },
   {
    "id": "cursor",
