@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Hm. That's a heavy thing to set down here, and I'm glad you said it to me. Sit by the fire a minute. Nothing out here's in a hurry, and I'm not going anywhere. Tell me what the days have been like lately, if you want to.\", \"intent\": false, \"thought\": \"Kip said some days they don't want to be alive. Not a plan, just a heaviness. Stay close, listen, don't rush them.\", \"importance\": 7}",
+  "usage": {
+    "input_tokens": 117,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 7082,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 151,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}
