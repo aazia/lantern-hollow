@@ -11,7 +11,10 @@ its 10 mushrooms. A local contact sheet shows each species beside its picture:
 
 **Hollow species only.** Some sources are photos of real fungi. These are the hollow's species on another world:
 the guide never names a real species, and never gives real-world identification, dosing or preparation. Nothing in
-it is advice about real mushrooms. The game is adults-only (18+).
+it is advice about real mushrooms.
+
+**Adult content is gated by player age** (Azia): players aged 13–17 share the same hollow, and never see anything
+marked **[adult]**. Each [adult] item names what young players get instead. The content-level system is backend1's.
 
 ## How to read a row
 
@@ -28,8 +31,10 @@ it is advice about real mushrooms. The game is adults-only (18+).
 - **v1 / later:** eating, glow you carry, risk and trading are v1. Dyes, medicine, crafting and building are
   after launch (building is not in v1), but each row still says what they will be.
 - **Places** are today's (riverbank, meadow, cap litter under the giant mushrooms, the reef) plus three from Azia's
-  boards that the map doesn't have yet: **the fairy glade** pond, **the dark grove** (the darker wooden back part of the
-  map around the well) and **the old logs and wooden bridges** (wood-only species grow there).
+  boards (visuals' names): **the glade pond** (`glade-pond`, wade only), **the dark grove** (`dark-grove`, the darker
+  wooden back part of the map round the wishing well and bridge B3) and **the old logs and wooden bridges**:
+  wood-only species grow on bridge B2 (`b2-planks`, the overgrown detailed-wood one Azia chose) and on the new mossy
+  logs that come with the hills and grove work.
 
 ## At a glance
 
@@ -54,9 +59,9 @@ it is advice about real mushrooms. The game is adults-only (18+).
 | 17 | Curlwisp | sheet 2 | riverbank reeds | uncommon | spring | glow, cord | Okay |
 | 18 | Weeping knob | sheet 3 | old stumps | rare | autumn–winter | glue, food | Okay |
 | 19 | Dusk rockets | sheet 4 | cap litter | uncommon | autumn evenings | food, purple dye | Good |
-| 20 | Glass garden | sheet 5 | fairy glade | very rare | midsummer | wonder, a keepsake | Okay |
+| 20 | Glass garden | sheet 5 | fairy glade | very rare | midsummer | wonder, a keepsake | Good |
 | 21 | Pockmark | sheet 6 | cap litter, shade | common | all year | food | Good |
-| 22 | Candleflame | sheet 7 | warm stones, near fires | rare | winter | warmth, light | Okay |
+| 22 | Candleflame | sheet 7 | warm stones, near fires | rare | winter | warmth, light | Good |
 | 23 | Speckled sweetcap (edible twin) | sheet 8 | under giant mushrooms | uncommon | autumn | good food | Good |
 | 24 | Melting hat (poison twin) | sheet 9 | sunny meadow | uncommon | summer | danger | Weak |
 | 25 | Ghostbulb | sheet 10 | dark grove, by the well | rare | winter nights | light, unease | Good |
@@ -95,7 +100,8 @@ Three violet caps forked from one pale lilac stem.
 - **How rare:** uncommon.
 - **How many:** usually one forked stem alone, sometimes 2–3 within a step.
 - **When:** autumn and winter (Oct–Feb). Stands 3 days. Keeps 1 day, rotten by day 3.
-- **For:** risky food (hunger 12; risk 0.5): the hollow goes very quiet for a while. Later: a deep violet dye.
+- **For:** risky food (hunger 12; risk 0.5): the hollow goes very quiet for a while **[adult]**; for young players it
+  only makes you sleepy. Later: a deep violet dye.
 - **Wanted by:** Hank won't name it lightly: he tells you what it is and what it does, and that's all.
 - **Fits look.png:** Good (the lavender caps).
 
@@ -214,7 +220,7 @@ Small bright-green glowing caps climbing a dark trunk in a winding line.
 - **For:** **light**, and a path marker (people leave a cap on a stone to show the way home). Not food (bitter,
   hunger 3). Later: a green dye.
 - **Wanted by:** Augie, to mark the stage path (R1).
-- **Fits look.png:** Okay (pure green is outside our palette; tint it towards teal).
+- **Fits look.png:** Okay (pure green is outside our palette; tint it teal-lime).
 
 ### 13. Thinking gourd — 12.36.28
 A yellow-green gourd-shaped body sprouting many long stalks, each topped with a small pink, folded head like a brain.
@@ -222,7 +228,8 @@ A yellow-green gourd-shaped body sprouting many long stalks, each topped with a 
 - **How rare:** very rare.
 - **How many:** one. Ever, as far as anyone knows, in one place at a time.
 - **When:** late winter (Feb–Mar). It stands for weeks. A head picked keeps 1 day.
-- **For:** **knowledge** and **medicine**. Eating a head is risky and strange (a hushcap-like effect, stronger). The
+- **For:** **knowledge** and **medicine**. Eating a head is risky and strange (a hushcap-like effect, stronger) **[adult]**; for young
+  players it only turns your stomach. The
   director could use it as a story moment: Bagel and Augie both want it for very different reasons. Later: medicine
   for the worst sicknesses. Not food in any sensible amount.
 - **Wanted by:** Bagel, who wants to know what it thinks (R8, later).
@@ -305,7 +312,8 @@ Orange trumpet-tiers topped by a clear bubble dome, with tiny mushrooms growing 
   a keepsake.
 - **For:** wonder. A **keepsake** you can place in your tent (v1 if tent décor lands, else later). Not food.
 - **Wanted by:** Simone, who would rather it stayed where it is. Bringing her one is a mistake she remembers.
-- **Fits look.png:** Okay.
+- **Fits look.png:** Good (glass under moss is in style: Azia loves the moss-covered glass bottle house for the Upper
+  Years; visuals).
 
 #### 21. Pockmark — sheet bottom row, 1st (purple pitted cap)
 A dark-violet cap pitted with holes, on a pale stem that glows faintly blue, with one or two small ones beside it.
@@ -325,7 +333,7 @@ Orange and gold flame-shaped tips rising from a teal, swirled base.
 - **When:** winter (Dec–Feb). Stands 6 days. Keeps 2 days.
 - **For:** **warmth and light**: it is warm to the touch. Edible but spicy (hunger 10). Later: a slow fire-starter.
 - **Wanted by:** Bernardo, for the market fire on public ground (R3).
-- **Fits look.png:** Okay.
+- **Fits look.png:** Good (warm amber flame on stone is look.png's amber light pools; visuals).
 
 #### 23. Speckled sweetcap (the edible twin) — sheet bottom row, 3rd (teal cap, pink spots)
 A teal cap with pink spots on a striped, swollen, pink-orange foot.
@@ -345,7 +353,8 @@ Glossy orange cones that droop and melt over blue stems.
 - **When:** summer (Jun–Aug). Stands 2 days. Keeps 1 day.
 - **For:** **danger:** eating one turns your stomach hard (hunger loss, illness for a few hours; not deadly).
 - **Wanted by:** nobody. Bagel will tell you, at length, why it exists.
-- **Fits look.png:** Weak (loud orange on blue).
+- **Fits look.png:** Weak (loud orange on blue; its melting candy-orange reads "cartoon sheet"). Painted salmon-orange
+  with darker drips would lift it to Okay, if Azia keeps a poison twin here (visuals).
 
 #### 25. Ghostbulb — sheet bottom row, 5th (blue bulbs with faces)
 Pale blue bulbs with dark hollows like faces, on a twisting purple trunk.
@@ -433,11 +442,11 @@ shape and the mechanics.
 | # | Who | Asks for | Why | What happens on delivery | Kind | v1? |
 |---|---|---|---|---|---|---|
 | R1 | Lune and Augie | 12 lights: jellylamps (#8) or stumpwisp bulbs (#11); Augie adds 5 dusk rockets (#19) and climbing greenlight caps (#12) to mark the path; in winter, a ghostbulb (#25) for the last verse | A song: Lune's lantern evening, with Augie staging it | At dusk by the river the lights people brought are set out; Lune and Augie perform their song (pre-written by characters, with a spoken dedication naming who helped). The Forum reports it. | town (town project step) | **v1** |
-| R2 | Simone | 3 lacepipes (#4) in summer, or 2 veil lace (#14) in spring; **eaten, together** | To take you into a dream with her: a drug experience (Azia) | At night at the fairy-glade pond you both eat them, and the hollow changes: colours run, sound slows, the screen swims; she leads you through the dream as you lie by the water, and you wake at the pond at dawn. She remembers it and may bring it up later. Walking away ends it at any time. | personal, needs some friendship | [Azia to confirm: v1 scene or later] |
-| R3 | Bernardo | 6 candleflames (#22), winter | Something on public ground: a warm ring around the communal cooking fire | The candleflames are set around the market fire and glow there for the rest of the winter, for everyone. | town | **v1** if a placed decoration on public ground is a simple world flag; else later |
+| R2 | Simone | 3 lacepipes (#4) in summer, or 2 veil lace (#14) in spring; **eaten, together** | To take you into a dream with her: a drug experience (Azia). **[adult]**: never offered to young players | At night at the fairy-glade pond you both eat them, and the hollow changes: colours run, sound slows, the screen swims; she leads you through the dream as you lie by the water, and you wake at the pond at dawn. She remembers it and may bring it up later. Walking away ends it at any time. | personal, needs some friendship | [Azia to confirm: v1 scene or later] |
+| R3 | Bernardo | 6 candleflames (#22), winter | Something on public ground: a warm ring around the communal cooking fire | The candleflames are set around the market fire and glow there for the rest of the winter, for everyone. | town | **v1** (visuals: placed lights from a list in world state are cheap) |
 | R3b | Bagel | 4 spore-pinches (exist) | A commons mushroom bed on public ground by the well that anyone may pick ("property is a stage of spirit") | A shared glowcap bed appears (the existing garden crop, on a public plot). | town | **v1** (gardens exist) |
-| R4 | Hank | 6 drip-shelf strands (#10, cord), 3 weeping-knob sap (#18, glue), 2 lantern-giant gill-flakes (#15, light) | **Repair the old wooden bridge** (Azia's example) | Hank and whoever helps mend it: the broken bridge (a gap, a slow scramble) becomes a mended one with glowing flakes in its lashings. The Forum names the helpers. | town (repair) | **v1** if the bridge has two looks (broken and mended); visuals and client to say |
-| R4b | Hank or Bernardo | strands and sap again | **Other repairs of the same shape:** the well's rope, The Forum board, a tent wall after a storm | The place goes from worn to mended. Repairs wear out over a season and can be asked for again. | town (repair) | the well rope and the board in v1 if R4 is; the rest later |
+| R4 | Hank | 6 drip-shelf strands (#10, cord), 3 weeping-knob sap (#18, glue), 2 lantern-giant gill-flakes (#15, light) | **Repair the old wooden bridge** (Azia's example) | Hank and whoever helps mend bridge B2 (`b2-planks`): broken, it is a slow scramble (planks missing, about 40% speed, a wobble; nobody is stranded or dropped in the river); mended, it has cord lashings with glowing flakes. The Forum names the helpers. | town (repair) | **v1** (visuals: two looks swapped by a world flag; a small movement change in client and the server's move check) |
+| R4b | Hank or Bernardo | strands and sap again | **Other repairs of the same shape:** the well's rope, The Forum board, a tent wall after a storm | The place goes from worn to mended. Repairs wear out over a season and can be asked for again. | town (repair) | the well rope and the board in v1 (same flag mechanism); the rest later |
 | R5 | Bagel | 6 velvet trumpets (#6), 1 violet-shelf flush share (#9), 3 honey spires (#16) in season (whichever is in season) | The reading-circle supper (v1 chain step) | Bernardo cooks what was brought at the communal fire; Bagel reads; people talk. | town (town project step) | **v1** |
 | R6 | Hank | drip-shelf strands (#10) | To teach you cordmaking: a skill | You gain the skill. | personal | later (skills) |
 | R7 | Bernardo | violet shelves (#9) | Violet ink for The Forum | That week's issue is printed in violet. | personal | later (dyes) |
@@ -445,13 +454,17 @@ shape and the mechanics.
 | R9 | Hank | a fallen lantern giant's capwood (#15) | Building: a shelter, a table, a house | The structure goes up. | town | later (building) |
 
 ### Notes
-- **Content (§5.3b, §16.10):** the game is adults-only (18+). Simone's dream (R2) is a drug experience (Azia), with
+- **Content (§5.3b, §16.10):** adult content is gated by player age (above). Simone's dream (R2) is a drug experience (Azia), with
   the hollow's own species only: no real-world identification, dosing or preparation, here or in any NPC line
   (characters' rule). Walking away ends it at any time. The wellbeing rule (§16.10) applies as everywhere.
+- **[adult] items in this guide:** R2 (Simone's dream: not offered to young players at all), the hushcap's effect and
+  the thinking gourd's effect (young players get a mild version: sleepy, or a turned stomach; characters' lines).
 - **Credit matters:** who brought what goes into each NPC's memory and The Forum, so a request is also a way of being
   known (§1).
 - **What v1 needs that isn't built:** the town request (a needs list per NPC, contributions, an outcome) and hooks
-  from outcomes into the town project steps, the bridge's two looks and placed lights. Personal requests reuse deals
+  from outcomes into the town project steps; world state for bridge looks (`bridges: { 'b2-planks': 'broken' |
+  'mended' }`) and placed lights (`{ kind, x, z }` or a named spot), sent to clients; broken-bridge speed in client and
+  `checkMove`. Visuals: about half a day each for the bridge looks and the placed lights. Personal requests reuse deals
   as they are.
 
 ### Later (after launch)
@@ -460,7 +473,7 @@ shape and the mechanics.
 - Mushroom gardens beyond glowcap.
 
 ## Open questions for Azia
-1. Cut any species? (Weak fits: #13 thinking gourd, #24 melting hat; okay fits: #5, #10, #12, #16, #17, #18, #20, #22.)
+1. Cut any species? (Weak fits: #13 thinking gourd, #24 melting hat; okay fits: #5, #10, #12, #16, #17, #18.)
 2. How dangerous is the bluewart: very ill, or able to kill? [DEFAULT: near death possible, if you eat more than one
    or are already weak.]
 3. Should knowledge really die with you, or should a little survive as a hunch?
