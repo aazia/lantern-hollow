@@ -684,6 +684,35 @@
     "motion"
    ],
    "answer": "Click the ⚙ in the top corner. Cursor size: normal, big or huge. The sparkles that follow it can be switched off there too, and they stay off if your computer asks for less motion. Ribbit. From down here, every cursor is huge."
+  },
+  {
+   "id": "appearance",
+   "menu": "The basics",
+   "feature": "settler.creation",
+   "source": "settler-creation.md; client PR #126",
+   "questions": [
+    "how do I change how I look",
+    "can I change my appearance",
+    "how do I make my character",
+    "can I change my name"
+   ],
+   "keywords": [
+    "look",
+    "looks",
+    "appearance",
+    "face",
+    "hair",
+    "clothes",
+    "kin",
+    "name",
+    "change",
+    "character",
+    "settler",
+    "body",
+    "colour",
+    "color"
+   ],
+   "answer": "You choose how you look when you first arrive: your kin, your face, your colours, your clothes, one small thing from home, and your tent. After that you are who you are. Only if this life ends do you choose again. Ribbit. I liked you the first time."
   }
  ]
 }

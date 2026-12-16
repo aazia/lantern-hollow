@@ -80,10 +80,29 @@ merges I merge main into the others and keep the newest text.
     50 → 100 (typical founder ±33, extremes reachable); the meat test follows the size range, and the neutral-drift
     limit scales with the spread. Size range 0.1 → 0.15 is visuals' `genes.json` edit (tier-0 cap).
 
-18. Judge prompt v2 (PM: fairness to short and shy players first) — PR on `backend2/judge-prompt-fix`: one flag per
+18. Judge prompt v2 (PM: fairness to short and shy players first) — PR #116, **merged**, on `backend2/judge-prompt-fix`: one flag per
     fault, shallow is never low_effort/off_topic, a lecture is not also a name-drop; characters' falls-flat ranges.
     132/150 in range (was 107). Re-records this week under the standing OK: $0.0049 + $0.0050 + $0.0303 + $0.0051 +
     $0.0297 = $0.075 of $0.25.
+
+16. Creatures out near players (Hank slice's hunt; shape agreed with backend1, PM's order) — PR on
+    `backend2/creatures-out`: `src/sim/creatures.ts` `spawnNear` (who's out near each player, from living
+    individuals, in visuals' spawn zones; retires `left`/`died`), `stepCreatures` (wander in zone, graze, flee a close
+    player, sleep outside the role's active time), `creatureState` (backend1's snapshot entry), `parseCreatureId`.
+    Numbers: `CREATURES` in `src/sim/config.ts` [DEFAULT]. Spawn zones: visuals' `content/world/spawns.json`
+    (`{ species: [{ x, z, r, time?, alt? }] }`), a test fixture until then.
+
+20. Judge prompt v3 (characters' lines; PM OK) — PR on `backend2/judge-followup`, stacked on #116: 134/150.
+    Week's re-records: $0.105 of $0.25.
+
+19. Gate defaults (PM) — PR on `backend2/gate-defaults`: `GATES` in `src/sim/config.ts` [DEFAULT] with pure
+    helpers in `src/sim/gates.ts`: conversation depth (deep 3 turns guidance off; journal 4 + friendship 40), the
+    Forum's start (involvement 60), hostility (wronged 25, danger 60 held 48 h, wronged visitor 30%);
+    `FRIENDSHIP.dailyGainCap` 10 with `capDailyGain`. SURVIVAL's [DEFAULT] markers dropped (Azia kept them).
+    Colour-forms paths now point at `docs/design/specs/`. Requests below for npcs.md and arcs.md.
+
+21. Task 13, Well-keeper section lookup (Azia's plan approval) — PR on `backend2/wellkeeper-lookup`: CLAUDE.md +
+    index, `read` ids, one round, `DOC_LOOKUP` [DEFAULT]; bundle adds specs/ and hall/. Live check 0.67¢.
 
 **Next:** switch the colour-form tests to visuals' forms data when it lands (then delete
 `tests/unit/fixtures/forms.json`).
@@ -170,3 +189,9 @@ merges I merge main into the others and keep the newest text.
   from CastFile; for now the newt fixture uses `{ recognition, warmth }` so it still validates.
 - **characters:** quote schema done (strict: ask before adding fields). npcs.md §5.3 says the judge weights live in
   `src/config.js`; they are in `src/sim/friendship.ts` (#36). Your §14.8a path and §16.11 requests are done.
+
+## Requests to characters (npcs.md, arcs.md)
+- npcs.md §5.3a and arcs.md §6.1: the "deep" and journal thresholds are `GATES.depth` (deep 3, journal 4 on a 0–7
+  scale: recognition + continuity averaged over the last 5 judged turns, +1 for something personal). npcs.md §5.7:
+  the paper starts at `GATES.forum.start` (60; conversations + 3 × gossip + 0.1 × Σ friendship). A one-line pointer
+  in each would keep the docs honest.

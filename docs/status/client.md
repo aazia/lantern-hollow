@@ -8,11 +8,14 @@
 
 **Done (other settlers, branch `client-others`, stacked on #89):** other players drawn from welcome/snap/joined/left as visuals' biped settler (src/player/biped.ts → buildCreature), walking or idling, with a placeholder while the kit loads. They ease toward each snapshot, have a name over the head (text only, within 25 m) and hide underwater. Chat bubbles sit over the speaker's head and follow them. Tests: `tests/e2e/settlers.spec.mjs` (3), live check in `tests/game-e2e/chat.spec.ts` (each game sees the other, never itself).
 
-**Next (PM's order, Azia's design review #95):** settler creation (against backend's shared/settler.ts, #94) → the Hank-slice actions (tent pitch and sleep, eat, hunt) → Report a player (right-click → wishing well) → the busy-evening scene budget doc with visuals. Interactables: hover glow + cursor change only.
+**Done (settler creation, branch `client-creation`, stacked on #92):** the ten-step flow (src/ui/creation/) on shared/settler.ts: kin and its parts, body, face, colours (stand-in swatches + clamped picker), hair, clothes, accessory, tent, name/drifted/leaving behind, look at yourself; Surprise me, Skip, 1–9 and Enter, cursor size on screen 1, live biped preview (daylight/dusk, no turntable under reduced motion). `?create` opens it; the result waits in memory for accounts. Tests: `tests/unit/creation.test.ts` (7; 1000 surprises all accepted by parseSettler), `tests/e2e/creation.spec.mjs` (7). Frog: new `appearance` answer.
+
+**Next (PM's order, Azia's design review #95):** the Hank-slice actions (tent pitch and sleep, eat, hunt) → Report a player (right-click → wishing well) → the busy-evening scene budget doc with visuals. Interactables: hover glow + cursor change only.
 
 **Blocked:** nothing (#87 merged).
 
 **Requests to other areas:**
+- Visuals: the curated swatch sets for settler creation (skin, flush, eyes, hair, glow, cloth; named, from look.png). src/ui/creation/swatches.ts is a stand-in from §6 to replace.
 - Backend: send `inventory` on welcome and on change, when the server keeps bags.
 - Characters: please check my edit to the frog's `chat` answer (content/cast/frog/help.json).
 

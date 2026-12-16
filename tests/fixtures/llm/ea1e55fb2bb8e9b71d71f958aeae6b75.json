@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 2, \"recognition\": 2, \"continuity\": 0, \"warmth\": 3}, \"flags\": [], \"reason\": \"The settler lit the stove and sat quietly beside me, which answers my forgetting without making me explain it, and that kind of company lands warmly.\", \"topics\": [\"the cold stove\", \"forgetting\", \"quiet company\"], \"quote_used\": null, \"reply\": \"*watches the first thin smoke curl up from the grate* You didn't have to do that. Thank you. I'd have sat here shivering and called myself a fool for an hour. *pulls my knees up and leans toward the warmth* Sitting with me is enough, for now. I'm bagel, by the way. Don't think I've said that properly yet.\"}",
+  "usage": {
+    "input_tokens": 144,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2603,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 246,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

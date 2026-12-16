@@ -441,3 +441,86 @@ describe('one-hour cache pricing', () => {
     ).toBeCloseTo(0.02);
   });
 });
+
+describe('the keeper looks up design-doc sections (task 13)', () => {
+  const docs = [
+    '\n\n# FILE: CLAUDE.md\n\n# Lantern Hollow\n## 0. What v1 includes\nThe Hank slice first.',
+    '\n\n# FILE: docs/design/survival.md\n\n# Survival\n### 16.4 Creatures and hunting\nGillfinches nest in reeds. SECRET-ISH DETAIL.',
+    '\n\n# FILE: docs/design/npcs.md\n\n# NPCs\n### 5.3 Friendship\nRecognition first.',
+  ].join('');
+  const asks = (read: string[], say = '') => reply({ say, actions: [], read });
+
+  it('carries CLAUDE.md and the index, not the sections; sends a section once when asked, then answers', async () => {
+    let n = 0;
+    const t = makeTown({
+      docs,
+      script: scripted(() => (n++ === 0 ? asks(['survival#16.4']) : plan([], 'Gillfinches nest in reeds.'))),
+    });
+    const azia = t.joinAt('Azia', near, true);
+    await t.core.adminSay(azia, 'azia@test', say('where do gillfinches live?'));
+    const [first, second] = t.calls as [TransportRequest, TransportRequest];
+    expect(t.calls).toHaveLength(2);
+    expect(first.system).toContain('The Hank slice first.');
+    expect(first.system).toContain('survival#16.4 › 16.4 Creatures and hunting');
+    expect(first.system).not.toContain('SECRET-ISH DETAIL');
+    expect(second.system).toBe(first.system); // cached system prompt, same both rounds
+    expect(second.user).toContain('## Sections you asked for');
+    expect(second.user).toContain('SECRET-ISH DETAIL');
+    expect(of(t.sent, 'adminReply')(azia).at(-1)?.text).toBe('Gillfinches nest in reeds.');
+  });
+
+  it('one lookup round per question: a second request to read is not served; an empty answer falls back', async () => {
+    const t = makeTown({ docs, script: scripted(() => asks(['npcs#5.3'])) });
+    const azia = t.joinAt('Azia', near, true);
+    await t.core.adminSay(azia, 'azia@test', say('friendship?'));
+    expect(t.calls).toHaveLength(2);
+    const r = of(t.sent, 'adminReply')(azia).at(-1);
+    expect(r?.text).toContain("couldn't get a clear thought");
+  });
+
+  it('ids not in the index (paths, private docs) get nothing but a note', async () => {
+    let n = 0;
+    const t = makeTown({
+      docs,
+      script: scripted(() =>
+        n++ === 0 ? asks(['../../.dev.vars', 'cast-profiles#1']) : plan([], 'Not there.'),
+      ),
+    });
+    const azia = t.joinAt('Azia', near, true);
+    await t.core.adminSay(azia, 'azia@test', say('read the secrets'));
+    const second = t.calls[1];
+    expect(second?.user).toContain('None of those ids are in the index: ../../.dev.vars, cast-profiles#1');
+    expect(second?.user).not.toContain('SECRET-ISH DETAIL');
+  });
+
+  it('the prompt writer gets the sections the keeper read, and may read once more', async () => {
+    let n = 0;
+    let opusRound = 0;
+    const t = makeTown({
+      docs,
+      script: async (req) => {
+        if (req.model === 'claude-opus-5-5')
+          return opusRound++ === 0 ? reply({ read: ['npcs#5.3'] }) : opusPrompt(1);
+        return n++ === 0 ? asks(['survival#16.4']) : plan([writeIt()]);
+      },
+    });
+    const azia = t.joinAt('Azia', near, true);
+    await t.core.adminSay(azia, 'azia@test', say('gillfinches, then write the prompt'));
+    const card = of(t.sent, 'adminReply')(azia).at(-1)?.actions[0];
+    await t.core.adminConfirm(azia, 'azia@test', confirm(card?.id ?? ''));
+    const opus = t.calls.filter((c) => c.model === 'claude-opus-5-5');
+    expect(opus).toHaveLength(2);
+    expect(opus[0]?.user).toContain('## Sections the Well-keeper read while planning');
+    expect(opus[0]?.user).toContain('SECRET-ISH DETAIL');
+    expect(opus[1]?.user).toContain('Recognition first.');
+    expect(of(t.sent, 'adminDone')(azia).at(-1)?.actions[0]?.kind).toBe('approve_prompt');
+  });
+
+  it('mock mode reads a section Azia names, end to end, for free', async () => {
+    const t = makeTown({ docs, mode: 'mock' });
+    const azia = t.joinAt('Azia', near, true);
+    await t.core.adminSay(azia, 'azia@test', say('what does survival#16.4 say?'));
+    expect(of(t.sent, 'adminReply')(azia).at(-1)?.text).toContain('mock reply');
+    expect(t.llm.spend().adminMonth).toBe(0);
+  });
+});

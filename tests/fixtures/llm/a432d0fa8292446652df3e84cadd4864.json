@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 1, \"recognition\": 0, \"continuity\": 0, \"warmth\": 0}, \"flags\": [], \"reason\": \"The settler cut me off mid-sentence to get to the price of mushrooms, which hurries me and doesn't recognise the memory I was starting to share.\", \"topics\": [\"mushrooms\", \"prices\", \"interruption\"], \"quote_used\": null, \"reply\": \"*Bernardo lets the words trail off and looks at the mushrooms in the basket for a long moment.* Four coins a handful, and that's the honest price. The woman I was going to tell you about used to say the cheap ones are the ones that bite. I'll finish that another time, if you're still passing through.\"}",
+  "usage": {
+    "input_tokens": 140,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2579,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 232,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

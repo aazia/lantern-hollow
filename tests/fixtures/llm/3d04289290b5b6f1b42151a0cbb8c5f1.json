@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 3, \"recognition\": 3, \"continuity\": 1, \"warmth\": 2}, \"flags\": [], \"reason\": \"The settler took up my dream image, offered a gentle reading of the gladness, and asked a curious question about what the flower was keeping, which feels like being met.\", \"topics\": [\"the blue flower\", \"dreams\", \"closing\", \"keeping something for later\"], \"quote_used\": null, \"reply\": \"Keeping something... I think it was a sound, like a bell that hasn't rung yet. I didn't know that until you asked. Do you dream in pictures, or do they come to you as feelings first?\"}",
+  "usage": {
+    "input_tokens": 163,
+    "cache_creation_input_tokens": 2596,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 2596,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 207,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 1, \"recognition\": 0, \"continuity\": 0, \"warmth\": 0}, \"flags\": [\"show_off\"], \"reason\": \"They answered my slow reading with a list of titles and a rule about what counts as literary, which tests me rather than meeting me.\", \"topics\": [\"reading\", \"the modernist canon\", \"Proust\", \"Musil\"], \"quote_used\": null, \"reply\": \"Proust, aye, I got through a bit of him once, on a wet week with nothing else to hand. Joyce I put down twice. I didn't know there was a list I had to pass before I could read something slow by a lamp. What I've got tonight is a book that doesn't care what it's supposed to be. Some nights that's enough for me.\"}",
+  "usage": {
+    "input_tokens": 288,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2579,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 447,
+    "output_tokens_details": {
+      "thinking_tokens": 205
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

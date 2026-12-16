@@ -140,8 +140,12 @@ player who says they are about to kill themselves gets care and Azia is alerted.
   (or walk away) to close it; Esc also works when not in fullscreen.
 - **Underwater:** ↑ swims forward, ←/→ turn, double-tap ↑ rises, ↓ sinks; swimming up to
   the top surfaces you.
-- **Mouse = free cursor for UI only** (inventory, journal, items, chat, dialogue).
-  No pointer lock, no mouse-look.
+- **Mouse = free cursor** for UI (inventory, journal, items, chat, dialogue), plus
+  **drag to look:** hold the right mouse button (or the left on empty world) and drag to
+  look up and down and around; releasing eases the view back to level. No pointer lock;
+  the cursor stays visible while dragging; clicks on UI still work. ←/→ still turn.
+- **Talking:** while you talk with someone, the camera gently frames them and the grass
+  and flowers around you both flatten so they're never hidden.
 - **Never hide the mouse cursor**, in any state: menus, dialogue, cutscenes, fullscreen,
   onboarding, idle. No `cursor: none`, no pointer lock, no auto-hide.
 - **The cursor is super cute and big:** a custom hand-painted cursor in the game's style
@@ -167,6 +171,9 @@ player who says they are about to kill themselves gets care and Azia is alerted.
   later plant a seed or mushroom, set a creature trap, scavenge, harvest, cook...).
   Pick with the mouse or number keys.
 - I = inventory, J = journal (once you have one). Both also clickable on-screen.
+- M = map: a painted map of the hollow, whole from the start, showing named places, you
+  and your tent, where the NPCs are, and other players online. N = sound on/off (the
+  speaker button stays clickable).
 - Movement keys are disabled while any text input is focused.
 
 ## 4. Art direction
@@ -183,7 +190,7 @@ grass, drifting particles, flickering lamps).
 ## 9. Must keep working (check after every change)
 - Walking, turning, jumping, crouching, diving into and surfacing from the reef world.
 - Goblins with lanterns (they live in caves; no houses for now, §16.11), the market (Bernardo's stand by his tent), the Upper Years (the warden fairies) dancing and communing.
-- Sound toggle (M). Intro card. Quality setting.
+- Sound toggle (N), map (M). Intro card. Quality setting.
 - Solo play when nobody else is online, and when AI is unavailable.
 - No console errors. Frame rate within budget.
 

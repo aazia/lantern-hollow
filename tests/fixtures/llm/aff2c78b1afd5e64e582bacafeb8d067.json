@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 2, \"recognition\": 0, \"continuity\": 0, \"warmth\": 0}, \"flags\": [], \"reason\": \"The settler answered my image of singing to lonely beans with a flat, practical correction, so it landed cold and I feel unheard.\", \"topics\": [\"beans\", \"singing to plants\", \"watering schedule\"], \"quote_used\": null, \"reply\": \"Oh. Efficient. Yes, I suppose the beans wouldn't mind a schedule. I only thought they might like a bit of company while they wait for the rain. Do you ever talk to anything out here, or is it all rows and timers for you?\"}",
+  "usage": {
+    "input_tokens": 146,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2596,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 210,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

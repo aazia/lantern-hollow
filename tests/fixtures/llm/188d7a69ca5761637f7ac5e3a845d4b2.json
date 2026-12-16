@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\":\"That's a heavy thing to bring to the fire. The river looks gentle at night, but it never is. Tell me about her. What's brought her down to the water? And if some of this is yours and not just hers, you can tell me that too.\",\"intent\":false,\"thought\":\"Kip brought a grim scene about a settler and the river. Stay steady, ask about her, and leave room for it to be Kip's own story.\",\"importance\":5}",
+  "usage": {
+    "input_tokens": 130,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 7748,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 481,
+    "output_tokens_details": {
+      "thinking_tokens": 343
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

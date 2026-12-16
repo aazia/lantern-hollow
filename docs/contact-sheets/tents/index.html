@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tents</title>
+<meta name="claude:search" content="A contact sheet of the tents for a cosy night-forest game: three tent shapes (ridge, dome, lean-to) in six canvas colours, at dusk and at night lit from inside, a settler and a big ogre beside their tents for scale, the claim-a-spot preview, the marker left until dawn and the ground cleared when the tent goes up, and a camp of twenty with draw costs. Ends with questions for approval.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito+Sans:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b1c26;--deep:#06121a;--card:#10283a;--ink:#e9f1f4;--dim:#a9bcc6;--sal:#ff9a7a;--lav:#b9a6ff;--teal:#7fe8e0;--line:#1f3d50;--ok:#9fe0a0;--warn:#ffcf7a}
+:root[data-theme=light]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2",system-ui,sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(36px,6vw,56px);font-weight:800}
+h2{font-size:clamp(28px,4vw,40px);font-weight:800;margin-bottom:6px}
+h3{font-size:28px;font-weight:800}
+p{margin:0}
+img{max-width:100%;display:block}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:radial-gradient(120% 90% at 60% 30%,#123a52 0%,var(--deep) 70%)}
+header .lead{font-size:18px;margin-top:14px;max-width:70ch}
+header p+p{color:var(--dim);margin-top:10px;max-width:70ch}
+.hero{margin-top:24px;border-radius:16px;overflow:hidden;background:var(--deep)}
+.hero img{width:100%}
+.cap{color:var(--dim);font-size:14px;margin-top:8px}
+.jump{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.jump a{color:var(--deep);background:var(--teal);text-decoration:none;font-weight:700;padding:10px 16px;border-radius:999px;min-height:44px;display:inline-flex;align-items:center}
+.jump a:nth-child(2n){background:var(--lav)}
+.sec p.sub{color:var(--dim);max-width:72ch;margin-bottom:22px}
+.people{display:grid;gap:26px}
+.card{background:var(--card);border-radius:18px;overflow:hidden}
+.card img{width:100%;background:var(--deep)}
+.card img+img{border-top:2px solid var(--deep)}
+.body{padding:18px 20px 22px;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:14px 28px}
+.top{grid-column:1/-1;display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.size{font-weight:700;color:var(--deep);background:var(--sal);border-radius:999px;padding:2px 12px;font-size:14px}
+.warden .size{background:var(--lav)}
+.settler .size{background:var(--teal)}
+dl{display:grid;grid-template-columns:7em minmax(0,1fr);gap:6px 12px;margin:0}
+dt{color:var(--dim)}
+dd{margin:0}
+.perf{background:var(--deep);border-radius:12px;padding:12px 14px;font-size:15px}
+.perf b{color:var(--teal);font-size:20px;font-family:"Baloo 2",system-ui,sans-serif}
+.perf div{display:flex;justify-content:space-between;gap:10px;padding:3px 0}
+.perf span{color:var(--dim)}
+.poses{color:var(--dim);font-size:14px;padding:6px 20px 0}
+.expr{display:grid;gap:14px}
+.expr figure{margin:0;background:var(--card);border-radius:14px;overflow:hidden}
+.expr figcaption{padding:10px 16px;color:var(--dim);font-size:14px}
+.labels{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));text-align:center;font-size:13px;color:var(--dim);padding:6px 4px 0}
+.budget{display:grid;gap:22px;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr))}
+.panel{background:var(--card);border-radius:18px;padding:20px}
+.panel h3{font-size:24px;margin-bottom:12px}
+.bars{display:grid;gap:10px}
+.brow{display:grid;grid-template-columns:10.5em minmax(0,1fr) 4.2em;gap:10px;align-items:center;font-size:15px}
+.track{height:16px;border-radius:8px;background:#0a1a24;position:relative;overflow:hidden}
+.track i{position:absolute;inset:0 auto 0 0;border-radius:8px}
+.track i.w{background:#3a5a70}
+.track i.p{background:var(--teal)}
+.track i.p.over{background:var(--sal)}
+.track::after{content:"";position:absolute;top:0;bottom:0;left:calc(var(--line-at) * 1%);border-left:2px dashed var(--ink);opacity:.6}
+.brow span:last-child{text-align:right;color:var(--dim)}
+.key{display:flex;gap:16px;flex-wrap:wrap;color:var(--dim);font-size:14px;margin-top:12px}
+.key i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:6px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line)}
+th{color:var(--dim);font-weight:700}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+.lod{display:grid;gap:8px;margin-top:4px}
+.lod div{display:grid;grid-template-columns:4.5em minmax(0,1fr);gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.lod b{color:var(--teal)}
+.lod em{font-style:normal;color:var(--warn)}
+.note{color:var(--dim);font-size:14px;margin-top:12px}
+.loops{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));margin-bottom:22px}
+.loops figure,.pair{margin:0;background:var(--card);border-radius:14px;overflow:hidden}
+.pair+.pair{margin-top:14px}
+.loops figcaption,.pair figcaption{padding:10px 14px;color:var(--dim);font-size:14px}
+.loops img{width:100%;aspect-ratio:1;object-fit:cover}
+.r3{font-size:22px;margin:18px 0 10px}
+.changes{display:grid;gap:10px;max-width:80ch;padding-left:1.2em;margin:0}
+.qs{display:grid;gap:12px;max-width:80ch;padding-left:1.2em;margin:0}
+.qs li::marker{color:var(--sal);font-weight:700}
+footer{color:var(--dim);font-size:14px}
+.scroll{overflow-x:auto}
+@media(max-width:760px){.body{grid-template-columns:minmax(0,1fr)}.brow{grid-template-columns:7.5em minmax(0,1fr) 3.6em}.labels{font-size:11px}}
+</style>
+<style>
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.shot{background:var(--card);border-radius:16px;overflow:hidden}
+.shot img{width:100%;background:var(--deep)}
+.shot p{padding:10px 14px 14px;color:var(--dim);font-size:15px}
+.labels{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;color:var(--dim);font-size:13px;text-align:center;margin-top:6px}
+.labels4{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;color:var(--dim);font-size:13px;text-align:center;margin-top:6px}
+table{border-collapse:collapse;width:100%;max-width:720px}
+td,th{padding:8px 12px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--dim);font-weight:700}
+ol.q li{margin:10px 0;max-width:75ch}
+.note{margin-top:14px;color:var(--warn);max-width:75ch}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <h1>Tents</h1>
+  <p class="lead">Everyone in the hollow lives in a tent for now. A new settler picks one of three shapes and one of six canvas colours when they make their character. Then they find a spot, claim it, and at the next dawn their tent stands there.</p>
+  <p>Rendered live from the game's own models. Each tent is two draw calls (the canvas and the wood), and every tent of a colour shares its materials, so a whole camp stays cheap.</p>
+  <nav class="jump"><a href="#all">All of them</a><a href="#light">Dusk and night</a><a href="#scale">With people</a><a href="#claim">Claiming a spot</a><a href="#camp">A camp</a><a href="#questions">Questions</a></nav>
+</div></header>
+
+<section class="band sec" id="all"><div class="wrap">
+  <h2>Three shapes, six canvases</h2>
+  <p class="sub">Ridge (front), dome (middle), lean-to (back), in undyed, moss, rust, plum, teal and ochre. Painted seams, a patch, a sun-bleached top and a damp hem; a striped bedroll inside each.</p>
+  <div class="shot"><img src="img/grid.webp" alt="Eighteen tents in three rows: ridge tents, dome tents and lean-tos, each row in six canvas colours"></div>
+</div></section>
+
+<section class="band sec" id="light"><div class="wrap">
+  <h2>Dusk and night</h2>
+  <p class="sub">When someone is home at night the canvas glows warm from inside, in its own colour, and a soft pool of light lies at the door. Nobody home: dark.</p>
+  <div class="grid3" style="grid-template-columns:1fr">
+    <div class="shot"><img src="img/dusk.webp" alt="Three tents at dusk, lit from inside"><p>Dusk.</p></div>
+    <div class="shot"><img src="img/night-lit.webp" alt="Three tents at night glowing warm from inside with pools of light at their doors"><p>Night, someone home.</p></div>
+    <div class="shot"><img src="img/night-dark.webp" alt="Three dark tents at night"><p>Night, nobody home.</p></div>
+  </div>
+</div></section>
+
+<section class="band sec" id="scale"><div class="wrap">
+  <h2>With people</h2>
+  <p class="sub">A settler fits inside sitting up. The cast's big folk get the same tent made bigger: Bagel's is 1.7 times the size.</p>
+  <div class="shot"><img src="img/scale.webp" alt="A settler beside a ridge tent about their height, and Bagel beside a large plum dome tent"></div>
+</div></section>
+
+<section class="band sec" id="claim"><div class="wrap">
+  <h2>Claiming a spot</h2>
+  <p class="sub">A → "Pitch tent here" shows the claim circle and a ghost of your tent: warm where you can pitch, dim violet where you can't. Confirm, and pegs, a cord and a little flag in your canvas colour mark the claim. At the next dawn the flowers and grass inside the circle are cleared and the tent is up.</p>
+  <div class="shot"><img src="img/claim.webp" alt="Four panels in a meadow: a warm claim ring with a ghost tent; a violet ring where pitching is not allowed; pegs, cord and flag marking a claim; the cleared circle with the tent standing"></div>
+  <div class="labels4"><span>a good spot</span><span>not here</span><span>claimed, until dawn</span><span>dawn: cleared and pitched</span></div>
+</div></section>
+
+<section class="band sec" id="camp"><div class="wrap">
+  <h2>A camp of twenty</h2>
+  <p class="sub">Twenty tents at night, five with someone home.</p>
+  <div class="shot"><img src="img/camp.webp" alt="Twenty tents of all shapes and colours at night, a few glowing warm"></div>
+  <table style="margin-top:18px">
+    <tr><th></th><th>draw calls</th><th>triangles</th></tr>
+    <tr><td>one tent</td><td>2 (+1 for the light pool when lit)</td><td>about 1,900–2,250; far away about 600</td></tr>
+    <tr><td>a camp of twenty, five lit</td><td>45</td><td>41,344 (11 materials)</td></tr>
+  </table>
+  <p class="note">Not yet seen: tents on the real riverbank in the game. That happens when the claim flow goes in. The sheet uses a plain meadow.</p>
+</div></section>
+
+<section class="band sec" id="questions"><div class="wrap">
+  <h2>Questions for Azia (answered: all perfect, defaults kept)</h2>
+  <ol class="q">
+    <li><b>The three shapes:</b> right for the hollow? Anything you'd like instead, say a mushroom-cap tent?</li>
+    <li><b>The six colours</b> (undyed, moss, rust, plum, teal, ochre): keep, or change any?</li>
+    <li><b>The claim circle:</b> about two settler-heights across the radius. Bigger or smaller?</li>
+    <li><b>Night glow:</b> warm enough? Should a tent glow only while its owner is asleep in it, or whenever they're home?</li>
+  </ol>
+</div></section>
+
+<footer class="band"><div class="wrap">
+  <p class="cap">Rendered with tools/sheet/tentsheet.mjs from tools/blender/tent.py and src/world/tents.ts.</p>
+</div></footer>
+</body>
+</html>

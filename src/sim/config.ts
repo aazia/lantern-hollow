@@ -112,13 +112,16 @@ export const SIM_CONFIG = {
     move: { capacity: 30, perSec: 15 },
     talk: { capacity: 3, perSec: 0.2 },
     chat: { capacity: 5, perSec: 1 },
+    typing: { capacity: 3, perSec: 0.5 },
     hello: { capacity: 3, perSec: 0.1 },
     ping: { capacity: 5, perSec: 1 },
     adminSay: { capacity: 3, perSec: 0.1 },
     adminConfirm: { capacity: 10, perSec: 1 },
   },
 
-  npc: { conversationLeaseMs: 60_000 },
+  /** The lease outlasts the idle goodbye (src/sim/conversation.ts idleMs), so a crash can't hold an NPC for long but
+   *  a quiet player still gets a goodbye rather than a silent ending. */
+  npc: { conversationLeaseMs: 200_000 },
 
   /** §16.10 alerts for Azia: how many earlier lines go with one, and how long its text is kept after she has seen it. */
   wellbeing: {
@@ -126,6 +129,21 @@ export const SIM_CONFIG = {
     /** Azia confirmed, 2026-12-16. */
     alertKeepDays: 30,
   },
+} as const;
+
+/**
+ * The Well-keeper's doc lookup (living-npcs.md §14.12a, server/core/doc-sections.ts): it carries CLAUDE.md and an
+ * index, and asks for sections by id. One lookup round per question. [DEFAULT, Azia to confirm]
+ */
+export const DOC_LOOKUP = {
+  /** Sections per lookup: the Well-keeper (Haiku) and the prompt writer (Opus). */
+  maxSections: 8,
+  writerMaxSections: 10,
+  /** Characters of section text per lookup; the longest are dropped first, with a note. */
+  maxChars: 40_000,
+  /** A section longer than this is split into parts at paragraph breaks. */
+  sectionMaxChars: 12_000,
+  summaryChars: 100,
 } as const;
 
 /** Job priorities (§20.6): live dialogue > overhearing > NPC–NPC near players > Chronicle > reflections > background. */
@@ -139,8 +157,40 @@ export const PRIORITY = {
 } as const;
 
 /**
- * Survival basics (survival.md §16.2–16.5, living-npcs.md §14.5e), all in code, no AI.
- * [DEFAULT, Azia to confirm] every number below (approved plan, 2026-12-16).
+ * Gates that open on how people get on (src/sim/gates.ts). [DEFAULT, Azia to confirm] every number below
+ * (2026-12-16); there is deliberately no target time to friendship 100.
+ */
+export const GATES = {
+  /**
+   * Conversation depth (arcs.md §6.1, npcs.md §5.3a): recognition + continuity (each 0–3) averaged over the last
+   * `window` judged player turns, plus `intimacyBonus` when the player shared something personal and genuine in them.
+   * Scale 0–7. No depth before `minTurns` judged turns.
+   */
+  depth: {
+    window: 5,
+    minTurns: 3,
+    intimacyBonus: 1,
+    /** Guidance off for the rest of the conversation (§5.3a): e.g. recognition 2 + continuity 1, or recognition 3. */
+    deep: 3,
+    /** The journal is offered (§6.1) at this depth and friendship ≥ UNLOCKS.story (40) with that NPC. */
+    journal: 4,
+  },
+  /**
+   * Bernardo starts the paper (npcs.md §5.7) when town-wide involvement with him reaches `start`:
+   * conversations with him + gossip shared with him · gossipWeight + Σ players' friendship with him · friendshipWeight.
+   * E.g. 30 conversations, 5 pieces of gossip and five players at 30.
+   */
+  forum: { start: 60, conversationWeight: 1, gossipWeight: 3, friendshipWeight: 0.1 },
+  /**
+   * NPC hostility towards a player, 0–100 (survival.md §16.8). Past `wronged`: a grievance (can be the bedside's
+   * wronged visitor, §16.2). At `danger` for `dangerSustainH` hours: code may allow an attack (other checks apply).
+   */
+  hostility: { wronged: 25, danger: 60, dangerSustainH: 48, wrongedVisitorChance: 0.3 },
+} as const;
+
+/**
+ * Survival basics (survival.md §16.2–16.5, living-npcs.md §14.5e), all in code, no AI. Azia kept these defaults
+ * (2026-12-16), to be tuned in the alpha.
  */
 export const SURVIVAL = {
   /** Slots in a new settler's bag and in the tent pantry (inventions may raise them later). */
@@ -218,5 +268,32 @@ export const SURVIVAL = {
     /** The tool action a knife has (shared/items.ts). */
     action: 'butcher',
     xp: 20,
+  },
+} as const;
+
+/** Creatures out in the world near players (positions are ephemeral; individuals live in population/DNA state). */
+export const CREATURES = {
+  /** Creatures kept out within each player's interest radius. */
+  outPerPlayer: 10,
+  interestRadiusM: 60,
+  /** All players together. */
+  maxOutTotal: 60,
+  /** A player closer than this makes a creature flee, this far, at this speed. */
+  fleeRadiusM: 6,
+  fleeDistM: 12,
+  fleeSpeedMps: 4,
+  wanderSpeedMps: 0.8,
+  /** A wander leg goes at most this far inside the creature's zone. */
+  wanderLegM: 8,
+  /** Seconds between paths when idle or grazing (seeded within the range). */
+  repathEveryS: [4, 10],
+  /** When each role is out and about (a spawn zone's `time` overrides it); otherwise asleep. */
+  activeByRole: {
+    grazer: 'day',
+    predator: 'any',
+    scavenger: 'day',
+    pollinator: 'night',
+    decomposer: 'any',
+    symbiont: 'day',
   },
 } as const;

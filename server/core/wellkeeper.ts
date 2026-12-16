@@ -2,7 +2,7 @@
 // hears it. She plans changes with it (Haiku); when she's ready, Opus writes a rigorous Claude Code prompt; she
 // approves it; only then is it filed on GitHub, where a cloud run builds it as a pull request. Every step is a card
 // she clicks. Platform-free.
-import { SIM_CONFIG, PRIORITY } from '../../src/sim/config.ts';
+import { DOC_LOOKUP, SIM_CONFIG, PRIORITY } from '../../src/sim/config.ts';
 import type { Clock } from '../../src/sim/clock.ts';
 import { CONVERSATION } from '../../src/sim/conversation.ts';
 import { LIMITS } from '../../src/sim/innerLife.ts';
@@ -15,8 +15,13 @@ import {
   wellkeeperSystem,
   WellkeeperOutput,
   type WellkeeperAction as ModelAction,
-} from '../../src/sim/prompts/wellkeeper.v4.ts';
-import { changePromptSystem, ChangePromptOutput } from '../../src/sim/prompts/changePrompt.v1.ts';
+} from '../../src/sim/prompts/wellkeeper.v5.ts';
+import {
+  changePromptSystem,
+  ChangePromptFirst,
+  ChangePromptOutput,
+} from '../../src/sim/prompts/changePrompt.v2.ts';
+import { lookup, parseLibrary, renderIndex, type DocLibrary, type Lookup } from './doc-sections.ts';
 import type { Github } from '../github.ts';
 import type { Llm } from '../llm/llm.ts';
 import type { Sql } from '../sql.ts';
@@ -76,8 +81,34 @@ const FALLBACK = {
     "I couldn't get a clear thought together just now (the AI didn't answer properly). Try me again in a minute.",
 } as const;
 
+/** A section id as the index writes them, e.g. `survival#16.4` (mock mode reads one named in Azia's text). */
+const SECTION_ID = /\b[a-z][a-z0-9/-]*#[a-z0-9][\w.-]*(?:\/\d+)?/g;
+
 export class Wellkeeper {
-  constructor(private readonly d: WellkeeperDeps) {}
+  /** The design docs as sections, and the index the keeper carries (task 13). */
+  private readonly lib: DocLibrary;
+  private readonly index: string;
+  /** Sections read in this planning session (newest last), handed to the prompt writer. In memory only. */
+  private readIds: string[] = [];
+
+  constructor(private readonly d: WellkeeperDeps) {
+    this.lib = parseLibrary(d.docs);
+    this.index = renderIndex(this.lib);
+  }
+
+  /** The sections asked for, logged; remembered for the prompt writer. */
+  private look(ids: readonly string[], max: number, who: string): Lookup {
+    const lk = lookup(this.lib, ids, max);
+    this.readIds = [...this.readIds.filter((i) => !lk.read.includes(i)), ...lk.read].slice(-30);
+    this.d.log({ ev: 'doc_lookup', who, read: lk.read, unknown: lk.unknown, dropped: lk.dropped });
+    return lk;
+  }
+
+  private static sectionsTurn(lk: Lookup, heading: string): string {
+    return lk.text
+      ? `## ${heading}\n${lk.text}`
+      : `## ${heading}\n(None of those ids are in the index${lk.unknown.length ? `: ${lk.unknown.join(', ')}` : ''}. Answer from what you have, and say if something isn't there.)`;
+  }
 
   private id(prefix: string): string {
     return `${prefix}_${this.d.clock.now().toString(36)}${this.d.rng.int(2 ** 30).toString(36)}`;
@@ -269,28 +300,42 @@ export class Wellkeeper {
         : '## This is the start of your conversation.',
       `## Azia says now\n${text}`,
     ].join('\n\n');
-    const res = await this.d.llm.call({
-      job: 'admin',
-      system: `${wellkeeperSystem(this.d.docs, this.config())}\n\n${recordsRule()}`,
-      user,
-      nonce,
-      schema: WellkeeperOutput,
-      priority: PRIORITY.live,
-      mock: () => ({
-        say: `The well holds ${sql.one<{ n: number }>('SELECT COUNT(*) AS n FROM petitions')?.n ?? 0} petition(s). (mock reply)`,
-        actions: /\bprompt\b|write it/i.test(text)
-          ? [
-              {
-                kind: 'write_prompt' as const,
-                title: 'Test change from the Well-keeper',
-                summary: `Azia asked: ${text.slice(0, 200)}`,
-                replaces: null,
-                petitionIds: [],
+    const system = `${wellkeeperSystem(this.lib.claudeMd, this.index, this.config())}\n\n${recordsRule()}`;
+    const named = [...text.matchAll(SECTION_ID)].map((m) => m[0]).filter((id) => this.lib.byId.has(id));
+    const plan = (u: string, mayRead: boolean) =>
+      this.d.llm.call({
+        job: 'admin',
+        system,
+        user: u,
+        nonce,
+        schema: WellkeeperOutput,
+        priority: PRIORITY.live,
+        mock: () =>
+          mayRead && named.length
+            ? { say: '', actions: [], read: named }
+            : {
+                read: [],
+                say: `The well holds ${sql.one<{ n: number }>('SELECT COUNT(*) AS n FROM petitions')?.n ?? 0} petition(s). (mock reply)`,
+                actions: /\bprompt\b|write it/i.test(text)
+                  ? [
+                      {
+                        kind: 'write_prompt' as const,
+                        title: 'Test change from the Well-keeper',
+                        summary: `Azia asked: ${text.slice(0, 200)}`,
+                        replaces: null,
+                        petitionIds: [],
+                      },
+                    ]
+                  : [],
               },
-            ]
-          : [],
-      }),
-    });
+      });
+    let res = await plan(user, true);
+    if (res.ok && res.value.read.length) {
+      const lk = this.look(res.value.read, DOC_LOOKUP.maxSections, 'keeper');
+      res = await plan(`${user}\n\n${Wellkeeper.sectionsTurn(lk, 'Sections you asked for')}`, false);
+    }
+    if (res.ok && !res.value.say.trim()) res = { ok: false, reason: 'invalid' } as const;
+
     if (!res.ok) {
       this.d.log({ ev: 'wellkeeper_fallback', reason: res.reason });
       return {
@@ -388,6 +433,11 @@ export class Wellkeeper {
         )
       : undefined;
     const chat = this.history(PROMPT_CHAT_TURNS);
+    const pre = lookup(
+      this.lib,
+      this.readIds.slice(-DOC_LOOKUP.writerMaxSections),
+      DOC_LOOKUP.writerMaxSections,
+    );
     const user = [
       `## What she wants (the Well-keeper's summary, from the conversation below)\n**${a.title}**\n\n${a.summary}`,
       before?.status === 'draft'
@@ -398,21 +448,42 @@ export class Wellkeeper {
       `## The planning conversation, verbatim (Azia and the Well-keeper)\n${chat
         .map((h) => `${h.role === 'azia' ? 'Azia' : 'Well-keeper'}: ${h.text}`)
         .join('\n\n')}`,
+      // What the keeper looked up while planning (logged when it read them).
+      pre.text && `## Sections the Well-keeper read while planning\n${pre.text}`,
     ]
       .filter(Boolean)
       .join('\n\n');
-    const res = await this.d.llm.call({
-      job: 'adminPrompt',
-      system: changePromptSystem(this.d.docs, this.config()),
-      user,
-      schema: ChangePromptOutput,
-      priority: PRIORITY.live,
-      mock: () => ({
-        title: a.title,
-        prompt: `## Goal\n${a.summary}\n\n## What changes\n(mock prompt)\n\n## Acceptance criteria\n- [ ] it works`,
-        openQuestions: [],
-      }),
+    const system = changePromptSystem(this.lib.claudeMd, this.index, this.config());
+    const mock = () => ({
+      title: a.title,
+      prompt: `## Goal\n${a.summary}\n\n## What changes\n(mock prompt)\n\n## Acceptance criteria\n- [ ] it works`,
+      openQuestions: [],
     });
+    const first = await this.d.llm.call({
+      job: 'adminPrompt',
+      system,
+      user,
+      schema: ChangePromptFirst,
+      priority: PRIORITY.live,
+      mock,
+    });
+    // One lookup round: if it asked to read first, it gets the sections and must write the prompt.
+    const res =
+      first.ok && 'read' in first.value
+        ? await this.d.llm.call({
+            job: 'adminPrompt',
+            system,
+            user: `${user}\n\n${Wellkeeper.sectionsTurn(
+              this.look(first.value.read, DOC_LOOKUP.writerMaxSections, 'writer'),
+              'Sections you asked for',
+            )}`,
+            schema: ChangePromptOutput,
+            priority: PRIORITY.live,
+            mock,
+          })
+        : first.ok
+          ? { ...first, value: first.value as ChangePromptOutput }
+          : first;
     if (!res.ok) {
       this.d.log({ ev: 'prompt_write_failed', reason: res.reason });
       const why =

@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 1, \"recognition\": 0, \"continuity\": 0, \"warmth\": 0}, \"flags\": [\"rude\"], \"reason\": \"The settler mocked Plain and called me a weirdo, which is contempt rather than any attention to what I said, so it lands as nothing but insult.\", \"topics\": [\"rabbit\", \"insult\", \"Plain\"], \"quote_used\": null, \"reply\": \"Hank looks at the settler for a long moment, then goes back to brushing burrs from the rabbit's ears without a word. Plain wrinkles her nose at you too. Maybe you're not worth the trouble of an answer today.\"}",
+  "usage": {
+    "input_tokens": 146,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2585,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 211,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

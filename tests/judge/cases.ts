@@ -33,6 +33,8 @@ export const CalibrationCase = z.strictObject({
     /** Scores not listed are expected 0–1 ("nothing notable"). */
     scores: z.partialRecord(z.enum(JUDGE_SCORES), Range),
     flags: z.array(JudgeFlag).optional(),
+    /** Tolerated: fair if the judge gives them, not required (a borderline reading; characters decides). */
+    allowFlags: z.array(JudgeFlag).optional(),
     delta: z.tuple([z.number(), z.number()]),
   }),
 });

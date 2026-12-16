@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 2, \"recognition\": 0, \"continuity\": 1, \"warmth\": 0}, \"flags\": [], \"reason\": \"The settler keeps pinning Lune down on when she will leave, which is exactly the pressure she does not want, so the turn lands flat.\", \"topics\": [\"staying\", \"moon\", \"leaving\"], \"quote_used\": null, \"reply\": \"*Lune tips her head and looks at you, not unkindly.* I already gave you the moon. It's a plain enough promise, isn't it? You keep asking when, like the answer will sit still long enough for you to hold it. I'd rather you asked what the nights have been like out here while I'm around.\"}",
+  "usage": {
+    "input_tokens": 128,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2573,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 222,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

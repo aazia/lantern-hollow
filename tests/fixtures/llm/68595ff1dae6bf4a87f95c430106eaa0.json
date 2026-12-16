@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\":{\"relevance\":2,\"recognition\":2,\"continuity\":1,\"warmth\":2},\"flags\":[],\"reason\":\"The settler picked up my word and turned it on me, which is more attentive than most, though it leans a little into reading my heart when I'd rather be left to my own sense of things.\",\"topics\":[\"usefulness\",\"being loved\",\"Hank's habits\"],\"quote_used\":null,\"reply\":\"Hm. Maybe. I've been told I talk like a man who'd rather be needed than known. Could be you're right. Could be I just like a job with clear edges. Either way, you're the first to call it out, and I'll give you that much.\"}",
+  "usage": {
+    "input_tokens": 127,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2585,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 208,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}
