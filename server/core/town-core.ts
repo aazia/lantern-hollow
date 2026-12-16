@@ -21,7 +21,8 @@ import { giftDue, giftFallback, giftLine } from '../../src/sim/gifts.ts';
 import { SurvivalStore } from './survival-store.ts';
 import { CampStore } from './camps.ts';
 import { Wildlife } from './wildlife.ts';
-import { CreatureFile, standInZones } from '../../src/sim/species.ts';
+import { CreatureFile, zonesFromSpawns } from '../../src/sim/species.ts';
+import SPAWNS_JSON from '../../content/world/spawns.json' with { type: 'json' };
 import { parseGeneRules } from '../../src/sim/dna.ts';
 import GENES_JSON from '../../content/rules/genes.json' with { type: 'json' };
 import { CREATURE_FILES } from '../creature-names.ts';
@@ -159,7 +160,7 @@ export class TownCore {
       creatures,
       new Set(survivalContent().hunt.keys()),
       parseGeneRules(GENES_JSON),
-      standInZones(creatures), // placeholder until visuals' content/world/spawns.json
+      zonesFromSpawns(SPAWNS_JSON, creatures),
       this.log,
     );
     this.camps = new CampStore(d.sql, d.clock);

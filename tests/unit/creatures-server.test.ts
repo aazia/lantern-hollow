@@ -8,11 +8,11 @@ import {
   CreatureFile,
   REEF_BIOMES,
   speciesFromCreature,
-  standInZones,
   zonesFromSpawns,
   roleOf,
 } from '../../src/sim/species.ts';
 import { CREATURE_FILES } from '../../server/creature-names.ts';
+import SPAWNS from '../../content/world/spawns.json' with { type: 'json' };
 import { HUNT_REACH_M } from '../../server/core/wildlife.ts';
 
 type Of<T extends ServerMessage['type']> = Extract<ServerMessage, { type: T }>;
@@ -61,8 +61,8 @@ describe('species from the creature files', () => {
     expect(() => roleOf('dragon')).toThrow();
   });
 
-  it('placeholder zones for every land species, none for the reef; spawns.json maps by biome', () => {
-    const z = standInZones(FILES);
+  it("visuals' spawns.json gives every land species zones, none for the reef; it maps by biome", () => {
+    const z = zonesFromSpawns(SPAWNS, FILES);
     for (const f of FILES) expect(Boolean(z[f.id]?.length)).toBe(!REEF_BIOMES.has(f.ecology.biome));
     const real = zonesFromSpawns(
       {

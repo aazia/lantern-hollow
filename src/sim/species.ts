@@ -1,11 +1,10 @@
 // The hollow's creature species, from their genomes (content/creatures/<id>.json, survival.md §16.4), as the
-// population rules want them (backend2's SpeciesDef, src/sim/population.ts), plus where each lives on land until
-// visuals' content/world/spawns.json exists. Pure.
+// population rules want them (backend2's SpeciesDef, src/sim/population.ts), and where each lives on land
+// (visuals' content/world/spawns.json). Pure.
 import { z } from 'zod';
 import type { PlantState, Role, SpeciesDef } from './population.ts';
 import type { SpawnZones } from './creatures.ts';
 import type { FormDef } from './dna.ts';
-import { riverW, riverX } from '../core/terrain.ts';
 
 /** The creature-file roles that aren't population roles, and what they count as. */
 const ROLE_ALIASES: Readonly<Record<string, Role>> = {
@@ -71,31 +70,6 @@ export function speciesFromCreature(f: CreatureFile, huntable: boolean): Species
       ),
     },
   };
-}
-
-/**
- * PLACEHOLDER spawn zones until visuals' content/world/spawns.json: circles along the river by biome, every 40 m
- * from one end of the hollow to the other. Fliers sit a little above the ground. [DEFAULT, placeholder]
- */
-export function standInZones(creatures: readonly CreatureFile[]): SpawnZones {
-  const zones: SpawnZones = {};
-  for (const c of creatures) {
-    const biome = c.ecology.biome;
-    if (REEF_BIOMES.has(biome)) continue;
-    const list: SpawnZones[string] = [];
-    for (let z = -120, k = 0; z <= 120; z += 40, k++) {
-      const side = k % 2 === 0 ? 1 : -1;
-      const bank = riverW(z) + 3;
-      if (biome === 'river') list.push({ x: riverX(z), z, r: 3, alt: -0.5 });
-      else if (biome === 'riverbank') list.push({ x: riverX(z) + side * bank, z, r: 5 });
-      else {
-        const air = /canopy/.test(biome) ? 4 : /gills/.test(biome) ? 2 : c.ecology.role === 'flier' ? 1.5 : 0;
-        list.push({ x: riverX(z) + side * (bank + 14), z: z + 10, r: 10, ...(air && { alt: air }) });
-      }
-    }
-    zones[c.id] = list;
-  }
-  return zones;
 }
 
 /** visuals' content/world/spawns.json (#220): circles by biome. */
