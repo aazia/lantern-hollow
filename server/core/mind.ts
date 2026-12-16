@@ -1,5 +1,6 @@
 // An NPC's inner life on the server (living-npcs.md §14.1–14.2): goals, memories, today's plan, and the morning
 // plan / evening reflection jobs. Rules live in src/sim/innerLife.ts; this file stores and retrieves.
+import { rate, rateAll } from '../../src/sim/rating.ts';
 import { hollowTime, type Clock, type HollowTime } from '../../src/sim/clock.ts';
 import {
   acceptableSelfNote,
@@ -60,12 +61,13 @@ export class Mind {
     if (n === 0)
       seedGoals(npc).forEach((g, i) =>
         sql.run(
-          'INSERT INTO npc_goals (id, npc_id, text, why, taint, created_at) VALUES (?, ?, ?, ?, 0, ?)',
+          'INSERT INTO npc_goals (id, npc_id, text, why, taint, created_at, rating) VALUES (?, ?, ?, ?, 0, ?, ?)',
           `${npcId}:g${i + 1}`,
           npcId,
           g.text,
           g.why,
           clock.now(),
+          rateAll(g.text, g.why),
         ),
       );
   }
@@ -109,7 +111,7 @@ export class Mind {
   ): void {
     const now = this.clock.now();
     this.sql.run(
-      'INSERT INTO npc_memories (id, npc_id, kind, text, importance, about_player, taint, at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+      'INSERT INTO npc_memories (id, npc_id, kind, text, importance, about_player, taint, at, rating) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
       `m_${now.toString(36)}${this.rng.int(2 ** 30).toString(36)}`,
       this.npc.id,
       kind,
@@ -118,6 +120,7 @@ export class Mind {
       aboutPlayer,
       taint ? 1 : 0,
       now,
+      rate(text.slice(0, 300)),
     );
   }
 
@@ -213,12 +216,13 @@ export class Mind {
 
   private savePlan(dayKey: string, blocks: PlanBlock[], fallback: boolean): void {
     this.sql.run(
-      'INSERT OR IGNORE INTO npc_plan (npc_id, day_key, blocks, fallback, at) VALUES (?, ?, ?, ?, ?)',
+      'INSERT OR IGNORE INTO npc_plan (npc_id, day_key, blocks, fallback, at, rating) VALUES (?, ?, ?, ?, ?, ?)',
       this.npc.id,
       dayKey,
       JSON.stringify(blocks),
       fallback ? 1 : 0,
       this.clock.now(),
+      rate(JSON.stringify(blocks)),
     );
   }
 
@@ -307,12 +311,13 @@ export class Mind {
     for (const g of r.addGoals) {
       if (this.goals().length >= LIMITS.activeGoals || !acceptableSelfNote(`${g.text} ${g.why}`)) continue;
       this.sql.run(
-        'INSERT INTO npc_goals (id, npc_id, text, why, taint, created_at) VALUES (?, ?, ?, ?, 1, ?)',
+        'INSERT INTO npc_goals (id, npc_id, text, why, taint, created_at, rating) VALUES (?, ?, ?, ?, 1, ?, ?)',
         `g_${now.toString(36)}${this.rng.int(2 ** 30).toString(36)}`,
         this.npc.id,
         g.text,
         g.why,
         now,
+        rateAll(g.text, g.why),
       );
       goalsAdded++;
     }

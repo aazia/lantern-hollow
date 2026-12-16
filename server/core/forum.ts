@@ -4,6 +4,8 @@
 // asks Bernardo to write it (src/sim/prompts/forum.v3.ts), and prints only items that pass code's checks
 // (src/sim/forum.ts). Nothing to write about, or the AI can't: a quiet-day line, so the board never looks dead.
 // Players get the last 7 days after `welcome`.
+import type { ContentLevel } from '../../src/sim/content-level.ts';
+import { rateAll, ratingSql } from '../../src/sim/rating.ts';
 import type { ForumItem } from '../../shared/forum.ts';
 import { loadCast, type Npc } from '../../src/sim/cast.ts';
 import { hollowTime, type Clock } from '../../src/sim/clock.ts';
@@ -205,7 +207,7 @@ export class ForumDesk {
     const { items, cut } = edition(w.out, new Map(w.sources), FOUNDERS, this.d.playerNames(), WRITER, rng);
     items.forEach((it: PrintItem, i) =>
       this.d.sql.run(
-        'INSERT INTO forum_items (id, date, kind, headline, body, ps, byline, names, sources, ord, at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+        'INSERT INTO forum_items (id, date, kind, headline, body, ps, byline, names, sources, ord, at, rating) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
         `forum-${dayKey}-${i + 1}`,
         dayKey,
         it.kind,
@@ -217,6 +219,7 @@ export class ForumDesk {
         JSON.stringify(it.sources),
         i,
         now,
+        rateAll(it.headline, it.body, it.ps),
       ),
     );
     const printed = new Set(items.flatMap((it) => it.sources));
@@ -231,7 +234,11 @@ export class ForumDesk {
   }
 
   /** The last 7 days for one player, and when they last saw it (then marks it seen). */
-  forPlayer(playerId: string): {
+  /** The Forum for one reader: a young reader gets only the items rated 'all' (content levels). */
+  forPlayer(
+    playerId: string,
+    level: ContentLevel = 'young',
+  ): {
     masthead: string;
     tagline: string;
     lastVisit: number | null;
@@ -256,7 +263,8 @@ export class ForumDesk {
         byline: string;
         at: number;
       }>(
-        'SELECT id, date, kind, headline, body, ps, byline, at FROM forum_items WHERE at >= ? ORDER BY date DESC, ord',
+        `SELECT id, date, kind, headline, body, ps, byline, at FROM forum_items WHERE at >= ? AND ${ratingSql(level)}
+         ORDER BY date DESC, ord`,
         now - KEEP_MS,
       )
       .map((r) => ({

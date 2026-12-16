@@ -31,6 +31,7 @@ import { giftDue, giftFallback, giftLine } from '../../src/sim/gifts.ts';
 import { SurvivalStore } from './survival-store.ts';
 import { CampStore } from './camps.ts';
 import { Wildlife } from './wildlife.ts';
+import { rateBackfill } from './ratings.ts';
 import { LevelStore } from './levels.ts';
 import { ReportStore } from './reports.ts';
 import { BedsideStore } from './bedside.ts';
@@ -182,6 +183,7 @@ export class TownCore {
     this.clock = d.clock;
     this.log = d.log ?? (() => {});
     migrate(d.sql);
+    rateBackfill(d.sql); // content ratings for rows from before migration 27 (src/sim/rating.ts)
     const saved = getMeta(d.sql, 'rng');
     this.rng = createRng(saved ? (JSON.parse(saved) as RngState) : `${d.worldName}:${d.clock.now()}`);
     this.outbox = new Outbox(d.sql, d.tx);
@@ -242,6 +244,7 @@ export class TownCore {
       log: this.log,
     });
     this.talks = new NpcTalks({
+      levelOf: (playerId) => this.levels.of(playerId),
       sql: d.sql,
       clock: d.clock,
       outbox: this.outbox,
@@ -416,7 +419,10 @@ export class TownCore {
         pending: this.keeper.pending(),
         alerts: unseenAlerts(this.sql),
       });
-    this.outbox.unsequenced(playerId, { type: 'forum', ...this.forum.forPlayer(playerId) });
+    this.outbox.unsequenced(playerId, {
+      type: 'forum',
+      ...this.forum.forPlayer(playerId, this.levels.of(playerId)),
+    });
     this.arrive(playerId, firstSocket);
     this.sendAgreements(playerId);
     if (firstSocket) {
@@ -568,6 +574,7 @@ export class TownCore {
       conv: r.conv,
       poseOf: (id) => this.live.get(id),
       busyWith: () => this.busyWith(r.npc.id),
+      levelOf: (playerId) => this.levels.of(playerId),
       life: (playerId) => {
         const player = this.playerPerson(playerId);
         return {

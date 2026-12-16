@@ -1,5 +1,8 @@
 // One live dialogue turn with a cast NPC (§20.3 interleaving rules, §15, §16.10). Live dialogue does not
 // queue behind background jobs: it calls the AI client directly, at the highest priority.
+import { keepAll, lifeFor } from '../../src/sim/rating.ts';
+import type { ContentLevel } from '../../src/sim/content-level.ts';
+import { rate } from '../../src/sim/rating.ts';
 import { DealProposal } from '../../shared/deals.ts';
 import {
   dropBanned,
@@ -48,6 +51,9 @@ export interface TalkDeps {
   busyWith(): string | undefined;
   /** The NPC's own life for a conversation with this player (time, activity, goals, memories, conduct). */
   life(playerId: string): LifeContext | undefined;
+  /** The player's content level: a young player's turn carries nothing adult-rated (src/sim/rating.ts). Without it,
+   *  everyone is treated as young (the safe direction). */
+  levelOf?(playerId: string): ContentLevel;
   /** Keep a private thought from a conversation (never on the wellbeing path). */
   remember(playerId: string, thought: string, importance: number): void;
   /** This turn's quote-bank lines and guidance, for what's being said (trusted text; ids of the lines offered). */
@@ -177,18 +183,24 @@ export async function talk(d: TalkDeps, t: TalkIntent): Promise<void> {
 
   // This conversation's care exchange, if any, is part of what the NPC has in mind right now (memory only).
   const cared = d.care.get(t.playerId) ?? [];
-  const history = [...recentLines(sql, t.npcId, t.playerId, said.id), ...cared];
+  const level = d.levelOf?.(t.playerId) ?? 'young';
+  const history = young(level, [...recentLines(sql, t.npcId, t.playerId, said.id), ...cared]);
   const alreadySaid = npcLinesThisConversation(sql, t.npcId, t.playerId, now);
   // This turn's quotes and guidance (npcs.md §5.2, §5.3a), chosen in code from what's being said.
   const about = [...history.slice(-3).map((l) => l.text), t.text].join(' ');
   const extra = d.turnExtras?.(t.playerId, about) ?? { quoteIds: [] };
   const base = d.life(t.playerId);
-  const life = base && {
-    ...base,
-    ...(extra.quotes && { quotes: extra.quotes }),
-    ...(extra.guidance && { guidance: extra.guidance }),
-    ...(extra.deals?.text && { deals: extra.deals.text }),
-  };
+  const life =
+    base &&
+    lifeFor(
+      {
+        ...base,
+        ...(extra.quotes && { quotes: extra.quotes }),
+        ...(extra.guidance && { guidance: extra.guidance }),
+        ...(extra.deals?.text && { deals: extra.deals.text }),
+      },
+      level,
+    );
   const wronged = life ? (extra.deals?.wronged ?? []) : [];
   const ask = (repeated: boolean) => {
     const req = buildDialogue(d.npc, history, said, d.rng, d.busyWith(), life, alreadySaid, repeated);
@@ -335,10 +347,14 @@ function say(d: TalkDeps, t: TalkIntent, out: Stored): void {
   );
 }
 
+/** A young player's turn: earlier lines that rate adult stay out of what the NPC sees. */
+const young = <T extends { text: string }>(level: ContentLevel, lines: T[]): T[] =>
+  level === 'adult' ? lines : keepAll(lines);
+
 export function insertLine(sql: Sql, npcId: string, playerId: string, r: TextRecord, at: number): void {
   sql.run(
-    `INSERT OR IGNORE INTO lines (id, npc_id, player_id, source, speaker_id, speaker_name, kind, taint, flagged, text, at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    `INSERT OR IGNORE INTO lines (id, npc_id, player_id, source, speaker_id, speaker_name, kind, taint, flagged, text, at, rating)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     r.id,
     npcId,
     playerId,
@@ -350,6 +366,7 @@ export function insertLine(sql: Sql, npcId: string, playerId: string, r: TextRec
     r.flagged ? 1 : 0,
     r.text,
     at,
+    rate(r.text),
   );
 }
 
@@ -441,8 +458,10 @@ export async function open(d: TalkDeps, o: OpenerIntent, stillNear: () => boolea
   const lease = sql.tx(() => d.conv.take(o.playerId, now));
   if (lease === 'busy') return false;
 
-  const history = recentLines(sql, d.npc.id, o.playerId, '');
-  const life = d.life(o.playerId);
+  const level = d.levelOf?.(o.playerId) ?? 'young';
+  const history = young(level, recentLines(sql, d.npc.id, o.playerId, ''));
+  const base = d.life(o.playerId);
+  const life = base && lifeFor(base, level);
   const req = buildOpener(
     d.npc,
     history,
@@ -543,8 +562,18 @@ export async function writeFarewell(
   d: TalkDeps,
   f: FarewellPayload,
 ): Promise<{ text: string; fallback: boolean }> {
-  const history = recentLines(d.sql, d.npc.id, f.playerId, '');
-  const req = buildFarewell(d.npc, history, f.playerName, f.reason, d.busyWith(), d.rng, d.life(f.playerId));
+  const level = d.levelOf?.(f.playerId) ?? 'young';
+  const history = young(level, recentLines(d.sql, d.npc.id, f.playerId, ''));
+  const base = d.life(f.playerId);
+  const req = buildFarewell(
+    d.npc,
+    history,
+    f.playerName,
+    f.reason,
+    d.busyWith(),
+    d.rng,
+    base && lifeFor(base, level),
+  );
   const res = await d.llm.call({
     job: 'dialogue',
     system: req.system,

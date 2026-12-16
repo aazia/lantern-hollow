@@ -4,6 +4,8 @@
 // private thought each), their bond moves, a gossip may pick up a rumour, and the talk is listed for The Forum.
 // When the AI can't (budget, outage, a talk that fails the checks), the ambient bank plays instead, which changes
 // nothing. v1: no settler content goes in, and a talk that names one is dropped.
+import { heardLine, type Rating, rate, rateAll } from '../../src/sim/rating.ts';
+import type { ContentLevel } from '../../src/sim/content-level.ts';
 import { AMBIENT, DIRECTOR, NPC_TALK, PRIORITY } from '../../src/sim/config.ts';
 import { pickAmbient } from '../../src/sim/ambient.ts';
 import type { Npc } from '../../src/sim/cast.ts';
@@ -27,6 +29,9 @@ export interface NpcTalkDeps {
   /** Seeds the choice of exchange (its own stream per talk). */
   seed: string;
   log: (e: Record<string, unknown>) => void;
+  /** A listener's content level: a young player never hears an adult-rated line (src/sim/rating.ts). Without it,
+   *  everyone is treated as young (the safe direction). */
+  levelOf?: (playerId: string) => ContentLevel;
   /** For AI talk (7b-2). Without them only the ambient bank plays. */
   ai?: {
     llm: Llm;
@@ -80,20 +85,23 @@ export class NpcTalks {
     who: readonly string[],
     ambient: boolean,
   ) {
-    for (const playerId of who)
+    for (const playerId of who) {
+      const level = this.d.levelOf?.(playerId) ?? 'young';
       lines.forEach((l, i) =>
         this.d.outbox.unsequenced(playerId, {
           type: 'npcLine',
           talkId,
           npcId: l.by,
           toNpcId: l.by === pick.a ? pick.b : pick.a,
-          text: l.text,
+          // Content levels: a young listener hears that something was said, never what (no adult line, ever).
+          text: heardLine(level, l.text),
           i,
           n: lines.length,
           gapMs: AMBIENT.gapMs,
           ambient,
         }),
       );
+    }
   }
 
   private listTalk(
@@ -104,9 +112,10 @@ export class NpcTalks {
     ambient: boolean,
     heardBy: number,
     notable: number,
+    rating: Rating,
   ) {
     this.d.sql.run(
-      'INSERT INTO npc_talks (id, a, b, reason, at, episode_id, ambient, confidence, heard_by, notable) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+      'INSERT INTO npc_talks (id, a, b, reason, at, episode_id, ambient, confidence, heard_by, notable, rating) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
       id,
       pick.a,
       pick.b,
@@ -117,6 +126,7 @@ export class NpcTalks {
       pick.reason === 'confidence' ? 1 : 0,
       heardBy,
       notable,
+      rating,
     );
   }
 
@@ -154,7 +164,7 @@ export class NpcTalks {
         ex.id,
         now,
       );
-    this.listTalk(talkId, pick, now, null, true, who.length, 0);
+    this.listTalk(talkId, pick, now, null, true, who.length, 0, rateAll(...ex.lines.map((l) => l.text)));
     this.d.log({ ev: 'npc_talk_ambient', a: pick.a, b: pick.b, exchange: ex.id, listeners: who.length });
     return { talkId, exchangeId: ex.id, listeners: who };
   }
@@ -314,18 +324,28 @@ export class NpcTalks {
     const gossip = [a, b].find((n) => n.cast.gossip.disposition === 'gossip');
     if (talk.rumour && gossip)
       this.d.sql.run(
-        'INSERT INTO gossip (id, by_npc, about, text, talk_id, taint, at) VALUES (?, ?, ?, ?, ?, 0, ?)',
+        'INSERT INTO gossip (id, by_npc, about, text, talk_id, taint, at, rating) VALUES (?, ?, ?, ?, ?, 0, ?, ?)',
         this.id('gos', now),
         gossip.id,
         JSON.stringify([a.id, b.id]),
         talk.rumour,
         talkId,
         now,
+        rate(talk.rumour),
       );
     const p = this.positions(pick);
     const who = p.a && p.b ? listeners(p.a, p.b, p.players, pick.reason === 'confidence') : [];
     this.send(talkId, pick, talk.lines, who, false);
-    this.listTalk(talkId, pick, now, episodeId, false, who.length, talk.notable);
+    this.listTalk(
+      talkId,
+      pick,
+      now,
+      episodeId,
+      false,
+      who.length,
+      talk.notable,
+      rateAll(talk.summary, ...talk.lines.map((l) => l.text)),
+    );
     this.d.log({
       ev: 'npc_talk',
       a: a.id,
