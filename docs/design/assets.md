@@ -163,8 +163,15 @@ instead of starting a new pipeline:
   lantern by night) stay out of the merge and are switched with `showPart(type, on)`.
   The cast: Bagel is the first (`content/creatures/bagel.json`, sheet in
   `docs/contact-sheets/bagel/`, approved by Azia as is, 2026-12-16).
-  Budget (Azia, confirmed): people take at most 4 ms of the 16.7 ms frame with 28 on screen;
-  LOD1–3 to build.
+  Budget (Azia, confirmed): people take at most 4 ms of the 16.7 ms frame with 28 on screen.
+  Levels of detail (`src/assembly/lod.js`, settings in `content/plans/index.json` `lod`): each
+  person's merged meshes hold levels 0–2 in one index buffer (simplified with meshoptimizer over
+  the same vertices); small pieces drop beyond 7 m, glows and eyes never do (without eyes people
+  read blank at 16 m); level 3 (past 40 m) is not drawn or animated, and people outside the
+  camera's view are not drawn. Callers use `person.update(dt, camera)` instead of
+  `mixer.update(dt)`; positions are theirs and always update. Measured with
+  `tools/sheet/crowd.html?lod=1` (28 in view; `peopleMs` against the same frames without them):
+  about 3.2 ms on High and 2.8 ms on Low (2026-12-16). Not yet for wild creatures.
   Contact sheet: `docs/contact-sheets/biped/`; crowd test: `tools/sheet/crowd.html`.
 - How-tos (add a creature, a part, a body plan) are in `tools/blender/README.md` and
   `content/README.md`.

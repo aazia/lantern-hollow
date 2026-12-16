@@ -87,6 +87,19 @@ function whiteCopy(m) {
   return w;
 }
 
+/** Merge triangle-soup pieces into one welded, indexed geometry. Each piece's triangles stay in order, and
+ *  geometry.userData.sources records them ({type, tris, r}: what it was, how many triangles, its size) so the
+ *  level-of-detail builder (lod.js) can drop small pieces in the distance. */
+function welded(geos, types) {
+  const sources = geos.map((g, i) => {
+    g.computeBoundingSphere();
+    return { type: types[i] || '', tris: g.attributes.position.count / 3, r: g.boundingSphere?.radius ?? 0 };
+  });
+  const geo = mergeVertices(mergeGeometries(geos));
+  geo.userData.sources = sources;
+  return geo;
+}
+
 /**
  * root: the assembled armature node; body: its body SkinnedMesh; worn: {meshName: colour} for
  * clothes and hair; wornMaterial(srcMesh) -> one shared Material for all worn layers (white:
@@ -106,7 +119,7 @@ export function mergeCharacter(root, body, worn, wornMaterial) {
       g.applyMatrix4(new THREE.Matrix4().multiplyMatrices(toBind, o.matrixWorld));  // same bind space as the body
       return g;
     }));
-    const merged = new THREE.SkinnedMesh(mergeVertices(mergeGeometries(geos)), wornMaterial(wornMeshes[0]));
+    const merged = new THREE.SkinnedMesh(welded(geos, wornMeshes.map((o) => (o.parent === root ? o : o.parent).name)), wornMaterial(wornMeshes[0]));
     merged.name = 'worn'; merged.frustumCulled = false;
     root.add(merged); merged.bind(skeleton, body.bindMatrix);
     for (const o of wornMeshes) (o.parent === root ? o : o.parent).removeFromParent();
@@ -129,7 +142,7 @@ export function mergeCharacter(root, body, worn, wornMaterial) {
     const plain = typeof key === 'string', mat0 = list[0][0].material;
     const geos = keepCommon(list.map(([o, bi]) => { const g = rigidToSkinned(o, bi, toBind); if (plain) tintVertices(g, o.material); return g; }));
     const mat = plain ? whiteCopy(mat0) : mat0;
-    const merged = new THREE.SkinnedMesh(mergeVertices(mergeGeometries(geos)), mat);
+    const merged = new THREE.SkinnedMesh(welded(geos, list.map(([o]) => o.userData.part?.type ?? o.name)), mat);
     merged.name = 'parts'; merged.frustumCulled = false;
     root.add(merged); merged.bind(skeleton, body.bindMatrix);
     if (mat.isMeshBasicMaterial) glow.push(merged);
