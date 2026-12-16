@@ -106,6 +106,7 @@ export const SIM_CONFIG = {
     // Token buckets per player per message type (§20.3): capacity, refill per second.
     move: { capacity: 30, perSec: 15 },
     talk: { capacity: 3, perSec: 0.2 },
+    chat: { capacity: 5, perSec: 1 },
     hello: { capacity: 3, perSec: 0.1 },
     ping: { capacity: 5, perSec: 1 },
     adminSay: { capacity: 3, perSec: 0.1 },
