@@ -29,6 +29,8 @@ export function makeTown(
     temperament?: Temperament;
     busy?: BusyWith;
     github?: import('../../server/github.ts').Github;
+    /** A docs bundle for the Well-keeper (`# FILE:` markers), as server/docs-bundle.ts makes. */
+    docs?: string;
   } = {},
 ) {
   const sql = opts.sql ?? nodeSql();
@@ -58,6 +60,7 @@ export function makeTown(
     ...(opts.temperament && { temperament: opts.temperament }),
     ...(opts.busy && { busy: opts.busy }),
     ...(opts.github && { github: opts.github }),
+    ...(opts.docs !== undefined && { docs: opts.docs }),
     tx: { deliver: (to, m) => sent.push({ to, m }), connected: () => [...online] },
   });
   /** Join a player standing right next to the first NPC. */

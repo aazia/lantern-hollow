@@ -3,9 +3,11 @@
 // no code edit. The output is generated (gitignored) and made before typecheck, lint, tests, the dev server and
 // deploys (package.json). `--check` exits 1 if the file on disk is missing or stale.
 // Never bundled: private writing and character material (docs/design/voices/, docs/design/character-sheets/,
-// docs/design/cast-profiles.md, settler-creation.md, library.md). Only top-level files of docs/design/ are read, so subfolders never come in.
-// Also left out: decisions.md (append-only and growing; its decisions are already written into the design files,
-// and the cloud build reads the repo), so the bundle stays under ~80k tokens until section retrieval.
+// docs/design/cast-profiles.md, settler-creation.md, library.md). Folders come in only from an explicit list
+// (BUNDLED_DESIGN_FOLDERS), so a new private folder is never picked up by accident; drafts/ stays out (undecided).
+// Also left out: decisions.md and decisions/ (a dated log; its decisions are already in the design files). The
+// Well-keeper carries only CLAUDE.md and an index and looks sections up (server/core/doc-sections.ts, task 13), so
+// the bundle's size no longer limits its prompt (one-off OK from the PM for backend2, 2026-12-16).
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
@@ -15,18 +17,33 @@ export const EXCLUDED_DESIGN_DOCS: readonly string[] = [
   'library.md',
   'decisions.md',
 ];
-export const EXCLUDED_DESIGN_FOLDERS: readonly string[] = ['voices/', 'character-sheets/'];
+export const EXCLUDED_DESIGN_FOLDERS: readonly string[] = ['voices/', 'character-sheets/', 'drafts/', 'decisions/'];
+/** Subfolders of docs/design/ that are bundled (top-level files always are). */
+export const BUNDLED_DESIGN_FOLDERS: readonly string[] = ['specs/', 'hall/'];
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 export const OUT = 'server/docs-bundle.ts';
 
-/** Repo-relative paths, in bundle order: CLAUDE.md, docs/design/*.md (sorted, minus exclusions), LAUNCH-PLAN. */
+const mdIn = (dir: string): string[] =>
+  existsSync(`${root}${dir}`)
+    ? readdirSync(`${root}${dir}`, { withFileTypes: true })
+        .filter((e) => e.isFile() && e.name.endsWith('.md') && !EXCLUDED_DESIGN_DOCS.includes(e.name))
+        .map((e) => `${dir}${e.name}`)
+        .sort()
+    : [];
+
+/**
+ * Repo-relative paths, in bundle order: CLAUDE.md, docs/design/*.md (sorted, minus exclusions), then each bundled
+ * subfolder's *.md, then LAUNCH-PLAN.
+ */
 export function bundleFiles(): string[] {
-  const design = readdirSync(`${root}docs/design`, { withFileTypes: true })
-    .filter((e) => e.isFile() && e.name.endsWith('.md') && !EXCLUDED_DESIGN_DOCS.includes(e.name))
-    .map((e) => `docs/design/${e.name}`)
-    .sort();
-  return ['CLAUDE.md', ...design, 'docs/LAUNCH-PLAN.md'];
+  const folders = BUNDLED_DESIGN_FOLDERS.filter((f) => !EXCLUDED_DESIGN_FOLDERS.includes(f));
+  return [
+    'CLAUDE.md',
+    ...mdIn('docs/design/'),
+    ...folders.flatMap((f) => mdIn(`docs/design/${f}`)),
+    'docs/LAUNCH-PLAN.md',
+  ];
 }
 
 export function render(files: readonly string[]): string {

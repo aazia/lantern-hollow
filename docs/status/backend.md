@@ -19,6 +19,8 @@ dna? {seed, g, q?, born, fm?, sx?, u?} on first sight}]` within ~60 m; reliable 
 content/world/spawns.json `{species: [{x, z, r, time?, alt?}]}` (visuals, later; stub in tests); backend2's
 src/sim/creatures.ts spawnNear/stepCreatures + CREATURES config (10/player, 60 m); modeClips per plan (visuals); count per player is
 backend2's default, in config; visuals gates its spawners on `G.serverCreatures`.
+**Tents (after bags):** the server reads claimRadius and the shape footprints from visuals' content/rules/tents.json
+(visuals' file, on visuals-tent until Azia OKs it); I validate it with a zod schema, and nothing is copied into config.
 **Queued after 3b:** server-side bags (PM approved the split): backend2 writes the item rules as pure src/sim code; I store the
 bags and send `inventory` on welcome and every change (client's #89 reads it). Seam agreed: backend2's src/sim/survival.ts
 (branch backend2/survival-sim): pure apply/tick/returnFromAway/validatePlayer on PlayerSurvival + WorldSurvival JSON;
