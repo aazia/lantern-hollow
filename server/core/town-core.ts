@@ -97,6 +97,8 @@ import {
   type ErrandState,
 } from '../../src/sim/errand.ts';
 import { ErrandStore } from './errands.ts';
+import { ChessTable } from './chess.ts';
+import { chessBusyLine } from './chess-lines.ts';
 
 /** Visuals' tent shapes and claim radius (content/rules/tents.json), validated once. */
 const TENT_RULES = TentsFile.parse(TENTS_JSON);
@@ -194,6 +196,8 @@ export class TownCore {
   readonly bedside: BedsideStore;
   /** NPC errands (chess): walking to a seat, sitting, walking home. */
   readonly errands: ErrandStore;
+  /** The one shared chess game on the two linked boards (docs/design/chess.md). */
+  readonly chessTable: ChessTable;
   /** The last errand state each NPC was sent in (a change sends a fresh snap). Memory only. */
   private readonly errandSeen = new Map<string, ErrandState>();
   readonly ghosts: GhostStore;
@@ -248,6 +252,22 @@ export class TownCore {
     this.reports = new ReportStore(d.sql, d.clock);
     this.bedside = new BedsideStore(d.sql, d.clock);
     this.errands = new ErrandStore(d.sql);
+    this.chessTable = new ChessTable({
+      sql: d.sql,
+      clock: d.clock,
+      rng: this.rng,
+      player: (id) => {
+        const p = this.live.get(id);
+        return p && !this.notAlive(id) ? { x: p.x, z: p.z, name: p.name } : undefined;
+      },
+      nearestFreeNpc: (at, skip) => this.nearestFreeNpc(at, skip),
+      sendNpc: (id, seat, face) => this.sendNpc(id, seat, face),
+      errandOf: (id) => this.errandOf(id),
+      releaseNpc: (id) => this.releaseNpc(id),
+      all: (m) => void this.outbox.reliable(null, m, this.clock.now()),
+      one: (id, m) => this.outbox.unsequenced(id, m),
+      log: (e) => this.log(e),
+    });
     this.ghosts = new GhostStore(d.sql, d.clock);
     const creatures = CREATURE_FILES.map((f) => CreatureFile.parse(f));
     this.wildlife = new Wildlife(
@@ -469,6 +489,7 @@ export class TownCore {
         alerts: unseenAlerts(this.sql),
       });
     this.outbox.unsequenced(playerId, { type: 'forum', ...this.forum.forPlayer(playerId) });
+    this.chessTable.back(playerId); // the game on the boards, and your seat in it if you had one
     this.arrive(playerId, firstSocket);
     this.sendAgreements(playerId);
     if (firstSocket) {
@@ -1476,6 +1497,36 @@ export class TownCore {
    * face only: an NPC who has walked off (or a player across the map) is out of range. A retried msgId resends the
    * player's agreements and nothing else.
    */
+  /**
+   * A chess action (docs/design/chess.md). A retried msgId does nothing (a move is never played twice); a refusal is
+   * `error chess_refused` with the reason.
+   */
+  chess(playerId: string, msg: Extract<ClientMessage, { type: 'chess' }>): void {
+    const now = this.clock.now();
+    const fresh = this.sql.tx(() => {
+      if (
+        this.sql.one('SELECT 1 AS x FROM idempotency WHERE player_id = ? AND msg_id = ?', playerId, msg.msgId)
+      )
+        return false;
+      this.sql.run(
+        "INSERT INTO idempotency (player_id, msg_id, status, at) VALUES (?, ?, 'done', ?)",
+        playerId,
+        msg.msgId,
+        now,
+      );
+      return true;
+    });
+    if (!fresh) return;
+    const r = this.chessTable.act(playerId, msg.action);
+    if (!r.ok)
+      this.outbox.unsequenced(playerId, {
+        type: 'error',
+        code: 'chess_refused',
+        replyTo: msg.msgId,
+        reason: r.reason,
+      });
+  }
+
   deal(playerId: string, msg: Extract<ClientMessage, { type: 'deal' }>): void {
     this.dealAt.set(playerId, this.clock.now());
     const me = this.live.get(playerId);
@@ -1934,6 +1985,23 @@ export class TownCore {
       this.outbox.unsequenced(playerId, { type: 'error', code: 'ghost', replyTo: msg.msgId });
       return Promise.resolve();
     }
+    // Playing chess, or walking over to (chess.md): a banked line, never AI, and the game goes on.
+    if (this.chessTable.npcBusy(msg.npcId)) {
+      this.outbox.reliable(
+        playerId,
+        {
+          type: 'npcSay',
+          npcId: msg.npcId,
+          toPlayerId: playerId,
+          replyTo: msg.msgId,
+          text: chessBusyLine(msg.npcId, this.rng.next()),
+          fallback: true,
+          care: false,
+        },
+        this.clock.now(),
+      );
+      return Promise.resolve();
+    }
     return talk(this.talkDeps(r), {
       playerId,
       playerName: name,
@@ -2007,6 +2075,7 @@ export class TownCore {
     this.savePoses([playerId]);
     if (this.ghosts.isGhost(playerId)) this.ghosts.left(playerId);
     else if (!this.dead(playerId)) this.putToBed(playerId); // a ghost has no body to put to bed
+    this.chessTable.away(playerId); // a seat or game is held for a while (chess.md)
     this.live.delete(playerId);
     this.encounters.forget(`${playerId}:`);
     this.admins.delete(playerId);
@@ -2078,6 +2147,7 @@ export class TownCore {
       this.stepErrands(now);
       this.hungerTick(now);
       this.dealTick();
+      this.chessTable.tick();
       this.wildlife.ecology();
       this.reports.noteTogether(this.creaturePlayers());
       if (now - Number(getMeta(this.sql, 'last_daily_purge') ?? 0) >= 86_400_000) {

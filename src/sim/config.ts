@@ -107,6 +107,22 @@ export const SIM_CONFIG = {
 
   jobs: { leaseMs: 90_000, maxAttempts: 4, backoffBaseMs: 5_000 },
 
+  /** The shared chess game (docs/design/chess.md, Azia's rules). [DEFAULT] where not hers. */
+  chess: {
+    /** On your turn, this long without a move lets the opponent end it (`claim`, 'timeout'). */
+    claimMs: 5 * 60_000,
+    /** A game with an NPC left idle this long is abandoned. */
+    npcIdleMs: 10 * 60_000,
+    /** A disconnected player's seat (game, waiting or choosing) is held this long. */
+    graceMs: 2 * 60_000,
+    /** An NPC walking over must arrive within this, else the game is called off ('npc_left'). */
+    arriveMs: 3 * 60_000,
+    /** An ended game stays on the boards this long (the result), then `chess.game` is null. */
+    lingerMs: 2 * 60_000,
+    /** The "waiting to play" announcement: at most once per player in this long. [DEFAULT] */
+    announceEveryMs: 10 * 60_000,
+  },
+
   rate: {
     // Token buckets per player per message type (§20.3): capacity, refill per second.
     move: { capacity: 30, perSec: 15 },
@@ -115,6 +131,8 @@ export const SIM_CONFIG = {
     typing: { capacity: 3, perSec: 0.5 },
     act: { capacity: 5, perSec: 1 },
     deal: { capacity: 5, perSec: 1 },
+    /** Chess (docs/design/chess.md): a move a second is plenty for a person, with room for a quick NPC reply. */
+    chess: { capacity: 6, perSec: 1 },
     report: { capacity: 2, perSec: 0.02 },
     /** Between lives: a few tries at a new settler (a taken name), not a flood. */
     rebirth: { capacity: 5, perSec: 0.1 },
