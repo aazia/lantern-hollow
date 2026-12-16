@@ -30,6 +30,7 @@
     "tools/petitions",
     "tools/docs-bundle",
     "tests/unit",
+    "tests/voice",
     "vitest.config.ts",
     "vite.config.ts",
     "server/core",
