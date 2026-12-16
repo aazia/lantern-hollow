@@ -343,4 +343,6 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   triggers: Azia alerted in the admin view, in-character care reply, exchange kept out of
   scoring, gossip, memory and Chronicle. Sign-up notice says so. Supersedes the 2026-12-15
   "signs of distress" rule; no method, no encouragement of self-harm still apply.
+- 2026-12-15 [backend2]: docs follow Azia's §14.13 decisions: per-NPC and town-wide weekly manifestation caps alongside "one or two at once" (config, checked in code; numbers DEFAULT 1 and 2, Azia to confirm); camera rule (short, warned 2 s ahead, can be turned off). §14.8a voice bible path is content/cast/. survival.md §16.11: NPC homes return after launch per cast-profiles.md, players' houses stay on hold.
 - 2026-12-15 [backend2]: population.ts reads variant tier caps (perWeek, chancePerDay, hybrid) from content/rules/ecosystem.json under hard ceilings equal to visuals' CEILINGS (tested); the caller passes the tier from tierFor(townAwakening(...)), no time gate; hybrids draw extra randomness only where hybrid > 0, so tier 0 replays the pre-tier sim exactly (golden test); variants store parent, seed, tier, mate.
+- 2026-12-15 [backend2]: Azia confirmed the §14.13 weekly manifestation caps: 1 per NPC per real week, 2 town-wide (supersedes "DEFAULT, Azia to confirm" in my entry above).
