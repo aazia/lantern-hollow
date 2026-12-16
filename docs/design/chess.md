@@ -14,6 +14,10 @@ they differ from the lore she pasted.
   with a fiddlehead crown; queen, a moonbloom with preserved moth wings; bishop, a gillfinch skull with a feather;
   knight, a thistlehound skull on a fern neck; rook, mossback shell plates; pawns, red embercaps against turquoise
   mushrooms. A captured piece decomposes into glowing spores; a promotion visibly grows the pawn into its new piece.
+- **Two heights, on purpose (Azia, 2026-12-16):** the Heartwood is a table Hank grew, its surface 0.42 m up, with
+  two seats (0.09 m squares). The Bone Garden grows from the ground: a 14.4 m court (1.8 m squares) at ground level,
+  pieces 1.1–2.2 m tall, no seats; settlers walk among the pieces, and chess starts only on a deliberate A. Astra's
+  delivery (approved by Azia) fixes the numbers.
 - Later, or if cheap: moss creeps over the Heartwood board when it's unused for days and retreats when someone sits.
 - Places: visuals chooses with Azia after Astra's renders; dev-only placeholder spots until then. Models: Astra;
   placeholders first.
