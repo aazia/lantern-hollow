@@ -82,7 +82,7 @@ describe('the spots you see', () => {
     const kip = t.join('Kip');
     const f = t.last('fungi', kip)!;
     expect(f.spots).toEqual([
-      { id: spot, species: 'hushcap', at, label: 'a violet mushroom with three caps' },
+      { id: spot, species: 'hushcap', at, label: 'a violet mushroom with three caps', caps: 3 },
     ]);
   });
 
@@ -108,6 +108,7 @@ describe('picking', () => {
   it('within reach only; then the bag shows the label, not the name, and a stripped spot is gone until it regrows', () => {
     const t = town();
     const kip = t.join('Kip');
+    const mo = t.join('Mo');
     const me = t.core.npcPose();
     const near = place('hushcap', { x: me.x + 1 + 1, z: me.z });
     const far = place('pockmark', { x: me.x + 1 + FUNGI.pickM + 2, z: me.z });
@@ -120,8 +121,9 @@ describe('picking', () => {
     expect(inv.items.some((s) => s.item === 'hushcap')).toBe(true);
     expect(inv.labels).toEqual({ hushcap: { label: 'a violet mushroom with three caps' } });
     expect(JSON.stringify(inv)).not.toMatch(/Hushcap/);
-    // Caps left: still there. Picked bare (hushcap holds 3): gone until it regrows.
-    expect(t.last('fungi', kip)!.spots.map((s) => s.id)).toContain(near);
+    // Caps left: still there, one fewer, for everyone. Picked bare (hushcap holds 3): gone until it regrows.
+    expect(t.last('fungi', kip)!.spots.find((s) => s.id === near)?.caps).toBe(2);
+    expect(t.last('fungi', mo)!.spots.find((s) => s.id === near)?.caps).toBe(2);
     t.act(kip, { type: 'pick', spotId: near });
     t.act(kip, { type: 'pick', spotId: near });
     expect(t.last('fungi', kip)!.spots.map((s) => s.id)).not.toContain(near);
