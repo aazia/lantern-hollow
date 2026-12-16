@@ -4,6 +4,7 @@ import { SIM_CONFIG } from '../src/sim/config.ts';
 import { townAllowanceLeft } from '../src/sim/budget.ts';
 import { setPetitionStatus } from './core/petitions.ts';
 import { allAlerts, markSeen, unseenAlerts } from './core/alerts.ts';
+import { relationshipsView } from './core/relationships.ts';
 import type { TownCore } from './core/town-core.ts';
 import type { Identity } from './identity.ts';
 import type { Llm } from './llm/llm.ts';
@@ -48,6 +49,42 @@ export async function handleAdmin(req: Request, url: URL, who: Identity, c: Admi
         };
       }),
     });
+  }
+  // One NPC's relationships (P8 step 3b): friendship with each player, the last judgements (scores, flags, reason,
+  // delta) and the conversations it remembers. Azia's debug view; never shown to players.
+  const npcPage = /^\/admin\/npc\/([a-z0-9_-]{1,32})$/.exec(url.pathname);
+  if (req.method === 'GET' && npcPage?.[1]) {
+    const id = npcPage[1];
+    if (!c.core.residents.has(id)) return new Response('unknown npc', { status: 404 });
+    return json({
+      id,
+      bonds: sql.all(
+        `SELECT b.other_kind, b.other_id, p.name, b.value, b.updated_at FROM bonds b
+         LEFT JOIN players p ON b.other_kind = 'player' AND p.id = b.other_id
+         WHERE b.npc_id = ? ORDER BY b.value DESC`,
+        id,
+      ),
+      judgements: sql.all(
+        'SELECT other_kind, other_id, delta, value, reason, at FROM bond_events WHERE npc_id = ? ORDER BY at DESC, rowid DESC LIMIT 10',
+        id,
+      ),
+      episodes: sql.all(
+        `SELECT e.id, e.ended_at, e.place, e.summary, e.notable, e.fallback FROM episodes e
+         JOIN episode_people x ON x.episode_id = e.id AND x.kind = 'npc' AND x.who = ?
+         ORDER BY e.ended_at DESC LIMIT 10`,
+        id,
+      ),
+    });
+  }
+  // Every player × NPC's real friendship and its recent changes with reasons (decision #161). Never sent to players.
+  if (req.method === 'GET' && url.pathname === '/admin/relationships') {
+    return json(
+      relationshipsView(
+        sql,
+        [...c.core.residents.values()].map((r) => r.npc),
+        clock.now(),
+      ),
+    );
   }
   if (req.method === 'GET' && url.pathname === '/admin/fixtures') {
     return json(sql.all('SELECT key, body FROM llm_fixtures ORDER BY key'));

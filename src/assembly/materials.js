@@ -10,7 +10,7 @@ import * as THREE from 'three';
 import { painted } from '../art/painted.js';
 import { mouthAtlas, mouthCell } from './mouths.js';
 
-const PATTERNS = { none: 0, stripes: 1, spots: 2, rosettes: 3, bands: 4, freckles: 5, plates: 6 };
+const PATTERNS = { none: 0, stripes: 1, spots: 2, rosettes: 3, bands: 4, freckles: 5, plates: 6, marble: 7, patches: 8 };
 
 const GLSL_NOISE = /* glsl */`
   vec3 h33(vec3 p){ p = fract(p * vec3(.1031, .1030, .0973)); p += dot(p, p.yxz + 33.33); return fract((p.xxy + p.yxx) * p.zyx); }
@@ -31,7 +31,13 @@ const GLSL_NOISE = /* glsl */`
     if (kind == 4) return smoothstep(.4, .6, .5 + .5 * sin(q.x * 6.2831 + w * 3.));              // bands along the body
     if (kind == 5) return smoothstep(.78, .86, vn(q * 4.) + w * .2);                              // freckles
     if (kind == 6) { vec2 v = vor(q * 1.2); return 1. - smoothstep(0., .08, v.y - v.x); }         // plate seams
+    if (kind == 7) { float m = vn(q * .9 + vec3(vn(q * 1.3) * 2.5, vn(q.yzx * 1.3) * 2.5, 0.));   // marble: warped veins
+      return 1. - smoothstep(.04, .14, abs(fract(m * 3.) - .5) * 2. * .5); }
+    if (kind == 8) { vec2 v = vor(q * .55 + w * .4); return smoothstep(.62, .5, h33(floor(q * .55 + w * .4 + .5)).y + v.x * .35); } // patches: big soft blotches
     return 0.; }`;
+
+/** Where an individual's pattern sits (its spots, patches and marble differ from its siblings'). */
+export function patternOffset(seed = 0) { const k = (Math.abs(seed | 0) % 9973) / 9973; return [k * 37.1, ((k * 7.3) % 1) * 23.7, ((k * 13.9) % 1) * 17.3]; }
 
 /** The body's material: palette + pattern over the baked detail map, in the painted look.
  *  mouth: people only: show a painted mouth (src/assembly/mouths.js) through the body's
@@ -41,6 +47,9 @@ export function bodyMaterial(src, g, { mouth = false } = {}) {
   const P = g.palette, u = {
     uBack: { value: new THREE.Color(P.back) }, uBelly: { value: new THREE.Color(P.belly) }, uPat: { value: new THREE.Color(P.pattern) },
     uPatKind: { value: PATTERNS[g.pattern.type] ?? 0 }, uPatScale: { value: g.pattern.scale }, uPatAmt: { value: g.pattern.contrast },
+    // per individual (colour forms): where its spots and patches sit, a veilwing's belly marks, a halved moth's other side
+    uPatOff: { value: new THREE.Vector3(...patternOffset(g.seed)) }, uMarks: { value: g.bellyMarks ? 1 : 0 },
+    uSplit: { value: new THREE.Vector4(...(g.split ? [...new THREE.Color(g.split.back).toArray(), 1] : [0, 0, 0, 0])) },
   };
   if (mouth) {
     u.uMouth = { value: mouthAtlas() }; u.uMouthCell = { value: new THREE.Vector2(...mouthCell('rest')) };
@@ -51,14 +60,17 @@ export function bodyMaterial(src, g, { mouth = false } = {}) {
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vRest;' + (mouth ? '\nattribute vec2 mouthUv; varying vec2 vMouth;' : ''))
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvRest = position;' + (mouth ? '\nvMouth = mouthUv;' : ''));
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-        varying vec3 vRest; uniform vec3 uBack, uBelly, uPat; uniform int uPatKind; uniform float uPatScale, uPatAmt;
+        varying vec3 vRest; uniform vec3 uBack, uBelly, uPat, uPatOff; uniform int uPatKind; uniform float uPatScale, uPatAmt, uMarks; uniform vec4 uSplit;
         ${mouth ? 'varying vec2 vMouth; uniform sampler2D uMouth; uniform vec2 uMouthCell;' : ''}
         ${GLSL_NOISE}`)
       .replace('#include <map_fragment>', `
         vec4 det = texture2D(map, vMapUv);  // R ao, G edge light, B belly
-        vec3 base = mix(uBack, uBelly, smoothstep(.15, .7, det.b));
-        float pat = patternAt(uPatKind, vRest, uPatScale) * uPatAmt * (1. - .8 * smoothstep(.2, .7, det.b));
-        base = mix(base, uPat, pat);${mouth ? `
+        vec3 back = uSplit.w > .5 && vRest.x < 0. ? uSplit.rgb : uBack;  // a halved animal: the other side's colour
+        vec3 base = mix(back, uBelly, smoothstep(.15, .7, det.b));
+        vec3 pp = vRest + uPatOff;
+        float pat = patternAt(uPatKind, pp, uPatScale) * uPatAmt * (1. - .8 * smoothstep(.2, .7, det.b));
+        base = mix(base, uPat, pat);
+        if (uMarks > .5) base = mix(base, uBack, patternAt(5, pp, 9.) * smoothstep(.3, .7, det.b) * .85);  // freckled belly marks, its own${mouth ? `
         if (all(greaterThan(vMouth, vec2(.01))) && all(lessThan(vMouth, vec2(.99)))) {  // the painted mouth
           vec4 ink = texture2D(uMouth, uMouthCell + vMouth * vec2(.25, 1. / 3.));
           base = mix(base, ink.rgb, ink.a);
@@ -72,19 +84,27 @@ export function bodyMaterial(src, g, { mouth = false } = {}) {
 }
 
 /** Coats and layers: density and length set here from the per-vertex attributes. */
-export function layerMaterial(src, colour, { density = 1, length = 1, regionMin = -1, under = null } = {}) {
+export function layerMaterial(src, colour, { density = 1, length = 1, regionMin = -1, under = null, patches = null } = {}) {
   const m = new THREE.MeshLambertMaterial({ map: src.map || null, color: new THREE.Color(colour), vertexColors: true, alphaTest: src.map ? .5 : 0, side: THREE.DoubleSide });
-  const u = { uDensity: { value: density }, uLen: { value: length }, uRegionMin: { value: regionMin }, uUnder: { value: new THREE.Color(under || colour) }, uCoat: { value: new THREE.Color(colour) } };
+  const u = { uDensity: { value: density }, uLen: { value: length }, uRegionMin: { value: regionMin }, uUnder: { value: new THREE.Color(under || colour) }, uCoat: { value: new THREE.Color(colour) },
+    // a colour form's patches (pied, broken) show through the coat: strands take the patch colour by their root
+    uPatch: { value: new THREE.Color(patches?.colour || colour) }, uPatchAmt: { value: patches ? patches.contrast : 0 }, uPatchScale: { value: patches?.scale ?? 3 },
+    uPatchOff: { value: new THREE.Vector3(...patternOffset(patches?.seed ?? 0)) } };
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, u);
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 _root; attribute float _rand; attribute float _region; uniform float uDensity, uLen, uRegionMin; varying float vRegion;')
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 _root; attribute float _rand; attribute float _region; uniform float uDensity, uLen, uRegionMin; varying float vRegion; varying vec3 vRoot;')
       .replace('#include <begin_vertex>', `#include <begin_vertex>
         transformed = _root + (position - _root) * uLen;
         if (_rand > uDensity || _region < uRegionMin) transformed = _root;  // strand switched off: collapse it
-        vRegion = _region;`);
+        vRegion = _region; vRoot = _root;`);
     // strands on the underside take the belly colour (pale breast feathers, belly fur)
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vRegion; uniform vec3 uUnder, uCoat;')
-      .replace('#include <color_fragment>', '#include <color_fragment>\n diffuseColor.rgb *= mix(uUnder, uCoat, smoothstep(-.55, .15, vRegion)) / max(uCoat, vec3(.001));');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
+      varying float vRegion; varying vec3 vRoot; uniform vec3 uUnder, uCoat, uPatch, uPatchOff; uniform float uPatchAmt, uPatchScale;
+      ${GLSL_NOISE}`)
+      .replace('#include <color_fragment>', `#include <color_fragment>
+        vec3 cc = mix(uUnder, uCoat, smoothstep(-.55, .15, vRegion));
+        if (uPatchAmt > 0.) cc = mix(cc, uPatch, patternAt(8, vRoot + uPatchOff, uPatchScale) * uPatchAmt);
+        diffuseColor.rgb *= cc / max(uCoat, vec3(.001));`);
   };
   m.customProgramCacheKey = () => 'creatureLayer';
   return painted(m, { top: .3, selfLit: .4, rim: .35, shade: '#2a2350' });

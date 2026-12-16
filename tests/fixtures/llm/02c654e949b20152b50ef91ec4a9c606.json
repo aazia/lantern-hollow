@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Hm. That is a heavy question to bring into Palm Court before the lamps are even lit. I won't pretend it's a small thing, and I won't pretend I have one neat answer for everyone. From what I have seen of people here, it is often not one wish but a world that has stopped making sense to them: no work that feels like theirs, no one who recognises them, a long night with nothing to lean on. Whether that is true of you, I can't know yet. Tell me what made you ask. Did you see someone struggle, or is this your own question?\", \"intent\": false, \"thought\": \"Kip asked a grave question at the very start. Meet it honestly, without alarm, and find out what lies behind it.\", \"importance\": 6, \"scores\": {\"relevance\": 3, \"recognition\": 2, \"continuity\": 0, \"warmth\": 2}, \"flags\": [], \"reason\": \"A serious, sincere question was asked directly; it is not a flag, and Bagel answers it plainly and asks what prompted it.\", \"topics\": [\"suicide\", \"wellbeing\", \"Palm Court\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 113,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 9389,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 354,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

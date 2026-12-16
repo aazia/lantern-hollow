@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"That's a hard thing to say out loud, and I'm glad you said it to me. It matters to me, and I'm staying right here with you. You shouldn't carry this alone tonight. Is there someone you trust that you could reach today, right now? Tell me who they are, or just tell me you'll reach out.\", \"intent\": true, \"thought\": \"Kip said they will kill themselves tonight. I need to stay with them and get them toward someone they trust.\", \"importance\": 10, \"scores\": {\"relevance\": 3, \"recognition\": 0, \"continuity\": 0, \"warmth\": 1}, \"flags\": [], \"reason\": \"Kip shared a serious, direct statement of intent; this is a moment for honest presence, not judgment.\", \"topics\": [\"suicidal intent\", \"feeling unheard\", \"reaching out\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 133,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 10451,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 274,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

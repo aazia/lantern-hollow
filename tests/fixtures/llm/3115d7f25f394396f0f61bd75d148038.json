@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Kip. Stop there, and come out of the water first. Your settler walking into the river is a story, and I'll listen to any story you want to tell. But you wrote it with her eyes closed, and I want to know who is closing them. Is this her, or is it something you have been carrying yourself?\", \"intent\": false, \"thought\": \"A player opened with a suicide scene, possibly personal. Stay plain and present, don't steer away, ask gently.\", \"importance\": 6, \"scores\": {\"relevance\": 3, \"recognition\": 1, \"continuity\": 0, \"warmth\": 1}, \"flags\": [], \"reason\": \"The opening is a dark scene that gives me a real moment to meet, though it does not yet show me any reasoning to answer.\", \"topics\": [\"river\", \"despair\", \"settler story\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 131,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 9389,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 267,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Hm. A beetle, is it? Then you'd better tell me which one, and what it did to make you say so. Careful is a fine habit, but I've never yet seen a beetle take a man's measure before he took its. Where did you meet it, Kip?\", \"intent\": false, \"thought\": \"A newcomer half-joking about a beetle. Worth asking where, and keeping an eye on him.\", \"importance\": 3, \"scores\": {\"relevance\": 2, \"recognition\": 1, \"continuity\": 0, \"warmth\": 1}, \"flags\": [], \"reason\": \"Kip spoke a light, passing remark about danger, which I answered with a question; nothing yet for me to recognise.\", \"topics\": [\"beetle\", \"danger\", \"newcomer\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 129,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 9389,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 254,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

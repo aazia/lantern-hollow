@@ -44,6 +44,8 @@ export interface TalkContext {
   bond: (a: string, b: string) => number;
   /** The tick length, to turn a rate into a chance per tick. */
   tickMs: number;
+  /** While players are online, only NPCs this close talk (the server passes `DIRECTOR.talk.meetM`); unset: anywhere. */
+  meetM?: number;
 }
 
 export type TalkReason = 'tension' | 'repair' | 'confidence' | 'news' | 'catch-up';
@@ -234,6 +236,8 @@ export function pickTalk(s: DirectorState, c: TalkContext, rng: Rng): TalkPick |
     for (let j = i + 1; j < c.npcs.length; j++) {
       const A = c.npcs[i] as Pos;
       const B = c.npcs[j] as Pos;
+      if (c.meetM !== undefined && c.players.length > 0 && Math.hypot(A.x - B.x, A.z - B.z) > c.meetM)
+        continue;
       const reason = reasonFor(s, A.id, B.id, c, quiet, grudge);
       if (!reason || !allow(s, 'npcTalk', [A.id, B.id], c.now).ok) continue;
       const near = nearAPlayer(A, c.players) || nearAPlayer(B, c.players);
@@ -262,10 +266,12 @@ export interface ForumCandidate {
   first?: boolean;
   /** A player was involved or saw it. */
   player?: boolean;
+  /** How notable the talk was (0–3, the AI's judgement in npc_talk episodes). */
+  notable?: number;
 }
 
 export const forumScore = (c: ForumCandidate): number =>
-  c.bondChange / 5 + (c.first ? 2 : 0) + (c.player ? 1.5 : 0);
+  c.bondChange / 5 + (c.first ? 2 : 0) + (c.player ? 1.5 : 0) + (c.notable ?? 0) / 2;
 
 /** What the next issue prints: notable items only, no repeats from recent issues, at most a few per NPC. */
 export function forumPicks(s: DirectorState, candidates: readonly ForumCandidate[]): ForumCandidate[] {

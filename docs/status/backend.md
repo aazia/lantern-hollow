@@ -1,6 +1,7 @@
 # Backend status
 
-**Now: P8, the NPC conversation core** (plan approved by Azia; Hank first). One PR per step:
+**2026-12-16:** 3b A (#146) merged; **B+C (#153) in the merge queue** (judge, friendship, closeness, quotes, guidance, banned phrases; Hank re-recorded). **Relationship values never shown (#161): PR open** (tells in the turn, ramps, cooled states, never-sent test, /admin/relationships, migration 14). Next: bags + eat + knife gift.
+**P8, the NPC conversation core** (plan approved by Azia; Hank first). One PR per step:
 (1) cast schemas #54 merged; (2) memory #56 merged; **(3a) NPC registry, Hank replaces the Lamplighter: PR open,
 needs-human** (prompt npc v1 built from his cast + voice files; wellbeing re-recorded on it: 12/12, 0/50 false
 alarms); (3b) judge + friendship + episodes/notes into the turn, quotes, guidance, banned phrases, openers flake;

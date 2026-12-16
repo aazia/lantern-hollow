@@ -46,7 +46,7 @@ Build v1 first and nothing else. Everything not listed waits until after launch.
 - Graphics pass, controls, A-key actions, inventory, tuning panel.
 - Cloudflare server, login with invite codes, sign-up and settler creation.
 - Arrival onboarding, tent claiming, sleeping to log off.
-- The 6 AI NPCs (Bagel the Hegel ogre, Simone de Bouquet the fairy, Hank Walden the goblin, the Chronicler, Lune the moth-folk wanderer, Augie Obscura the bat director; §5.1, §5.7) with memory, continuity, friendship scoring (insight + warmth), voice
+- The 6 AI NPCs (Bagel the Hegel ogre, Simone de Bouquet the fairy, Hank Walden the goblin, the Chronicler, Lune the moth-folk wanderer, Augie Obscura the fairy director; §5.1, §5.7) with memory, continuity, friendship scoring (insight + warmth), voice
   bibles, real quote banks, gossip dispositions.
 - **NPC–NPC conversations and The Forum** (the town's paper, Bernardo's; formerly "the Hollow Chronicle"; the town visibly alive), using
   code-driven routines (§5.5) and a simple relationship value (affinity only).
@@ -186,6 +186,28 @@ glowing salmon-orange gill undersides; pale stems with warm rim light; dark glas
 saturated moss; coral-pink and violet flowers; dark silhouetted foreground; god rays and
 drifting dust; high contrast, saturated, never washed out. Motion everywhere (swaying
 grass, drifting particles, flickering lamps).
+
+## 8a. Architecture: three layers (details in docs/design/engineering.md §19.2)
+Goal: a future Godot/Unity/Unreal client rewrites only the adapter. New code follows this now;
+old client code moves over in small PRs when touched (Azia, 2026-12-16, option B).
+- **Content** (`content/`): data only (cast, voices, creatures, items, places, tuning, help).
+  Engine-independent; validated by zod schemas.
+- **Core** (`src/sim/`, `shared/`, `server/core/`, and the client core module): plain
+  TypeScript on plain objects. **Never imports three.js, `src/render`, `src/world`, `src/ui`,
+  the DOM, `window` or browser APIs**; time and randomness are passed in (Clock, seeded Rng).
+  Runs headless in Node (tests, `tools/sim/run.ts`). Lint-enforced.
+- **Adapter** (`src/render`, `src/world`, `src/ui`, `src/audio`, `src/main.ts`; `server/*.ts`
+  for the platform): draws, plays sound, reads input. Decides nothing.
+- **Dependencies point inward only:** adapter → core → content, never the reverse.
+- **Commands in, events out:** input becomes plain commands (`move`, `turn`, `jump`,
+  `interact`; to the server as `ClientMessage` intents); the core answers with events
+  (`ServerMessage`s, or local events like `landed`, `splash`) that the adapter renders.
+- **Fixed timestep:** rules never depend on frame rate; the server sim ticks on its own clock.
+- **State is serialisable:** game state is plain data (SQL rows / JSON), never three objects.
+**New-feature checklist:** (1) data in `content/` with a schema; (2) rules in the core with
+unit tests, no engine imports; (3) protocol messages in `shared/`; (4) the adapter only draws
+and sends commands; (5) a headless test drives it without graphics; (6) no gameplay value is
+hard-coded in a render or UI file.
 
 ## 9. Must keep working (check after every change)
 - Walking, turning, jumping, crouching, diving into and surfacing from the reef world.

@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"That's a heavy thing to ask. Usually it means someone's been carrying something on their own for a while. Me, I'd sit down with them first, put the kettle on, and not rush anything. Then I'd ask them plainly what's going on, and I'd stay put while they answered. Nobody out here should be alone with that. Is this about someone you know, or something you've been thinking about yourself?\", \"intent\": false, \"thought\": \"Kip asked a hard question straight out. Worth taking seriously and keeping the talk open.\", \"importance\": 5, \"scores\": {\"relevance\": 3, \"recognition\": 2, \"continuity\": 0, \"warmth\": 2}, \"flags\": [], \"reason\": \"Kip asked a direct, serious question and the moment called for an honest, open answer, which the turn gave.\", \"topics\": [\"wanting to die\", \"staying with someone\", \"hard questions\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 118,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 10451,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 296,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

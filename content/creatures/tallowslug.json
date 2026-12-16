@@ -66,5 +66,12 @@
     "growth": 0.05,
     "cap": 30,
     "minViable": 3
-  }
+  },
+  "forms": [
+    {"id": "black", "inheritance": "dominant", "rarity": "common", "look": {"palette": {"back": "#1e1418", "belly": "#2a2024", "accent": "#3a2a2e"}}},
+    {"id": "orange", "inheritance": "recessive", "rarity": "common", "look": {"palette": {"back": "#e8783a", "belly": "#f0a070", "accent": "#ff9a50"}}},
+    {"id": "banana", "inheritance": "recessive", "rarity": "uncommon", "look": {"palette": {"back": "#f0d040", "belly": "#f8e888", "pattern": "#1e1418"}, "pattern": {"type": "spots", "scale": 3, "contrast": 0.7}}},
+    {"id": "spotless", "inheritance": "recessive", "rarity": "rare", "look": {"palette": {"back": "#a89888", "belly": "#c8b8a8"}, "pattern": {"type": "none"}}},
+    {"id": "white", "inheritance": "recessive", "rarity": "veryRare", "look": {"palette": {"back": "#f4f0e8", "belly": "#fffaf0", "pattern": "#f0c860", "accent": "#e8c060"}}}
+  ]
 }

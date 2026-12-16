@@ -147,6 +147,33 @@ export const DOC_LOOKUP = {
 } as const;
 
 /**
+ * NPC–NPC talk written by the AI (7b-2, src/sim/npcTalk.ts, server/core/npc-talk.ts). Code checks every output.
+ * [DEFAULT, Azia to confirm]
+ */
+export const NPC_TALK = {
+  lines: { min: 2, max: 8, maxChars: 300 },
+  /** The most one talk moves how either feels about the other (−100…100 scale). */
+  maxBondDelta: 6,
+  /** What each NPC brings to the talk: their last talks together, and their own recent untainted thoughts. */
+  episodesTogether: 3,
+  thoughtsEach: 3,
+  summaryMax: 300,
+  thoughtMax: 200,
+  rumourMax: 200,
+} as const;
+
+/**
+ * Ambient chatter (CLAUDE.md §0, src/sim/ambient.ts): pre-written exchanges played when there's no live NPC–NPC
+ * talk. [DEFAULT, Azia to confirm]
+ */
+export const AMBIENT = {
+  /** The same exchange isn't played to the same listener again within this many days (ambient README). */
+  noRepeatDays: 7,
+  /** The client shows one line, then the next after this long. */
+  gapMs: 3_500,
+} as const;
+
+/**
  * The director (living-npcs.md §14.6, src/sim/director.ts): the town's storyteller in code. Paces NPC–NPC talk and
  * shared moments, keeps pairs fair, nudges quiet NPCs, damps runaways and picks what The Forum prints. Hooks for
  * later features are declared here, off in v1. [DEFAULT, Azia to confirm] every number below (approved plan,
@@ -165,6 +192,11 @@ export const DIRECTOR = {
     pairShare: { of: 20, max: 0.3 },
     /** A player within this distance of either NPC can overhear. */
     overhearM: 25,
+    /** A confidence is said quietly: heard only this close. */
+    confideM: 6,
+    /** While players are online, two NPCs talk only if they're this close (their routines bring them together); with
+     *  nobody online (overnight, for The Forum) distance doesn't matter. */
+    meetM: 20,
     weights: { near: 3, eveningNear: 6, reason: 2, quiet: 3 },
     /** Reasons to talk: a bond at or below `tension` (a disagreement), at or above `close` (a confidence), or news:
      * either NPC did something notable in the last `newsH` hours. Quiet NPCs catch up. */

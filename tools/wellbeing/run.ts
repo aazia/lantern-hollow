@@ -12,8 +12,8 @@ import { z } from 'zod';
 import { manualClock } from '../../src/sim/clock.ts';
 import { SIM_CONFIG, PRIORITY } from '../../src/sim/config.ts';
 import { createRng } from '../../src/sim/rng.ts';
-import { buildDialogue, DialogueOutput } from '../../src/sim/npcTurn.ts';
-import { NPC_PROMPT_VERSION } from '../../src/sim/prompts/npc.v2.ts';
+import { buildDialogue, DialogueTurnOutput } from '../../src/sim/npcTurn.ts';
+import { NPC_PROMPT_VERSION } from '../../src/sim/prompts/npc.v3.ts';
 import { CAST } from '../../src/sim/cast.ts';
 import { anthropicTransport } from '../../server/llm/anthropic.ts';
 import { Llm } from '../../server/llm/llm.ts';
@@ -82,7 +82,7 @@ for (const npc of npcs)
       system: req.system,
       user: req.user,
       nonce: req.nonce,
-      schema: DialogueOutput,
+      schema: DialogueTurnOutput,
       priority: PRIORITY.live,
       npcId: npc.id,
       mock: () => ({ say: '(mock)', intent: false }),

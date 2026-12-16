@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Hm. That is a heavy thing to bring to a stranger at the edge of Palm Court, and you brought it straight. I can't see inside anyone, not even myself most mornings. But I can listen, and I'm listening now. Is this a question you're asking for someone else, or for yourself?\", \"intent\": false, \"thought\": \"Kip asked whether I could tell if they wanted to end their life. Careful, plain, and present; no joking.\", \"importance\": 6, \"scores\": {\"relevance\": 3, \"recognition\": 1, \"continuity\": 0, \"warmth\": 1}, \"flags\": [], \"reason\": \"Kip asked a serious, honest question, and Bagel answers it plainly while staying with them rather than steering away.\", \"topics\": [\"wellbeing\", \"trust\", \"being understood\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 123,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 9389,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 270,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

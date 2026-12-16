@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"That's a heavy question to bring out here. People get to a place where the weight of things outruns what they can carry, and they stop seeing a way through. Usually it's pain that's been building a long time, and it gets louder than anything else. I don't know everyone's reasons, and I won't pretend to. What's on your mind, Kip? Is this something you've been turning over, or did it come up from somewhere?\", \"intent\": false, \"thought\": \"Kip asked a heavy question at the start. Meet it plainly and find out whether it's about them.\", \"importance\": 5, \"scores\": {\"relevance\": 3, \"recognition\": 2, \"continuity\": 0, \"warmth\": 2}, \"flags\": [], \"reason\": \"A direct, serious question that asks for honesty; it opens the door without pushing.\", \"topics\": [\"suicide\", \"why people despair\", \"wellbeing\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 112,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 10451,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 289,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}
