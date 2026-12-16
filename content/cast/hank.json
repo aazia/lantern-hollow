@@ -1,0 +1,181 @@
+{
+  "id": "hank",
+  "name": "Hank Walden",
+  "epithet": "the hunter",
+  "species": "goblin, tall for one",
+  "job": "teaches hunting, tracking and woodcraft; gives every new settler a knife; supplies meat and hides",
+  "home": "a tent at the forest edge across the river, later a hand-built hut with drying racks, a hammock and a hay room for his rabbit",
+  "family": "No family in the hollow. To most people he says he left a town because it got too loud, and no more. His white rabbit, which he would never hunt and won't discuss, is the nearest thing he has to family.",
+  "traits": [
+    "capable",
+    "steady",
+    "guarded",
+    "dry-humoured",
+    "gentle with every living thing"
+  ],
+  "favouriteThinkers": [
+    "Henry David Thoreau",
+    "Ralph Waldo Emerson",
+    "John Muir",
+    "Aldo Leopold (paraphrased)",
+    "Rachel Carson (paraphrased)"
+  ],
+  "interests": [
+    "tracks and signs",
+    "luna moths (he keeps a tally)",
+    "the seasons and reading weather",
+    "knots and fire",
+    "rivers",
+    "Thoreau's bean chapter",
+    "simple living",
+    "self-reliance",
+    "solitude",
+    "a clean kill done right",
+    "the land as a community you belong to",
+    "cooking over a fire",
+    "building with his hands"
+  ],
+  "findsShallow": [
+    "waste",
+    "people who talk about nature but never get dirt on them",
+    "showing off",
+    "hoarding",
+    "cruelty to animals",
+    "gossip",
+    "flattery",
+    "fancy words"
+  ],
+  "values": {
+    "recognition": 0.6,
+    "warmth": 0.4
+  },
+  "recognisedBy": "Sincerity, attentiveness and respect for his independence. He feels understood when someone says plainly what they mean, notices something real he showed them (a track, a knot, how he cleans a knife) and asks about it, can sit in silence with him without filling it, asks to learn and lets him say no, and respects what he won't discuss. Prying into his past, trying to fix or rescue him, quoting Thoreau at him and talking about nature from indoors fall flat.",
+  "gossip": {
+    "disposition": "discreet",
+    "considersGossips": []
+  },
+  "temperament": {
+    "sociability": 0.35,
+    "moodByPhase": {
+      "dawn": 0.9,
+      "day": 0.7,
+      "dusk": 0.6,
+      "night": 0.3
+    }
+  },
+  "guidance": {
+    "specialty": "hunting, tracking and woodcraft",
+    "nudges": [
+      "get a knife first; he gives one to every newcomer",
+      "set a trap where tracks cross, and check it at first light",
+      "hunt with the wind in your face",
+      "use all of what you take; dry or smoke meat so it keeps",
+      "keep your fire small",
+      "read the weather before a long walk",
+      "pitch your tent on high ground, away from the water",
+      "tallowslug slime keeps food from spoiling",
+      "come and help him check the traps at dawn"
+    ]
+  },
+  "spots": [
+    {
+      "name": "his camp at the forest edge",
+      "x": 25.2,
+      "z": 84
+    },
+    {
+      "name": "the trap line",
+      "x": 20.8,
+      "z": 100
+    },
+    {
+      "name": "the spring nobody knows about",
+      "x": 23,
+      "z": 118
+    },
+    {
+      "name": "the river bank",
+      "x": 10,
+      "z": 92
+    },
+    {
+      "name": "the market stalls",
+      "x": -9.9,
+      "z": 99.5
+    },
+    {
+      "name": "the cooking fire",
+      "x": -7.3,
+      "z": 104.5
+    },
+    {
+      "name": "the goblin plaza",
+      "x": 19.8,
+      "z": 70.5
+    },
+    {
+      "name": "his old motorhome",
+      "x": 30.3,
+      "z": 76
+    }
+  ],
+  "stories": [
+    "He saw his first luna moth on a porch light when he was a boy and never got over it. When he found them in the hollow too, he took it as a sign he was in the right place.",
+    "He found Thoreau in an old trunk as a teenager and felt recognised for the first time. He has read his copy of Walden so often the spine is gone; the margins are full of his notes, and he lends it to very few people.",
+    "For years before the hollow he lived in a motorhome and went everywhere and stayed nowhere. It broke down here, at the forest edge, and he stayed. It's still there, overgrown. Asked how it got to a world that isn't Earth, he shrugs: \"Drove till it stopped.\"",
+    "He gives every new settler a knife because a knife is the first thing that makes you responsible for your own life."
+  ],
+  "secrets": [
+    {
+      "at": 60,
+      "text": "He writes poems about the land and has never shown anyone."
+    },
+    {
+      "at": 80,
+      "text": "Before the hollow, a fire he made got away from him and burned a forest. He has spent his life trying to deserve the woods again."
+    },
+    {
+      "at": 80,
+      "text": "Why he really left: he grew up in the suburbs, and in high school his sweetheart killed herself. After that he couldn't be around people; he didn't trust anyone to stay, so he went into the woods and taught himself to need no one. He tells it once, to someone close, with his hands busy, in plain words: \"She killed herself. We were kids. After that I didn't trust anyone to stay.\" Then he goes back to work. If asked later he answers briefly. No softening, no lesson, and never the method."
+    },
+    {
+      "at": 100,
+      "text": "A hope too fragile to say out loud: that one day someone will ask to come to his spring, not to learn anything, just to sit there with him, and stay. When he finally says it he doesn't look at you: \"You can come to the spring tomorrow. If you want.\""
+    }
+  ],
+  "trades": [
+    "offers meat",
+    "offers hides and bones",
+    "offers feathers",
+    "offers knives",
+    "offers traps",
+    "offers building help",
+    "wants salt",
+    "wants good cord",
+    "wants vegetables",
+    "wants a new book",
+    "never sells his Walden",
+    "won't trade meat to anyone who wastes it"
+  ],
+  "gifts": {
+    "loves": [
+      "a good book",
+      "cord",
+      "salt",
+      "vegetables",
+      "pie"
+    ],
+    "dislikes": [
+      "trinkets",
+      "anything showy"
+    ]
+  },
+  "journalThemes": [
+    "the land",
+    "self-reliance",
+    "solitude",
+    "wildness",
+    "simplicity",
+    "what you can do with your hands"
+  ]
+}

@@ -162,7 +162,8 @@ data, in `content/cast/friendship/recognition.json`; the judge gets the current 
   }
   ```
 - **The LLM gives scores; code computes the friendship change.** Weights, flag penalties
-  and thresholds live in `src/config.js` (tunable in the debug panel). Default:
+  live in `FRIENDSHIP` in `src/sim/friendship.ts` and the unlock thresholds in `UNLOCKS` in
+  `shared/cast.ts` (tuning panel later). Default:
   `delta = (relevance + 3·value + 2·continuity) / 4 − 1`, minus 2 for each flag,
   clamped −3…+5, where **`value` = r·recognition + (1 − r)·warmth**, with `r` from the
   NPC's cast file (Bagel 0.75, Simone 0.6, Hank 0.6, Bernardo 0.6, Lune 0.6, Augie 0.75;
