@@ -32,11 +32,44 @@ export function keepInWorld(o: XZ): void {
 export const outOfBand = (c: Band, y: number | undefined): boolean =>
   y !== undefined && ((c.y0 !== undefined && y < c.y0) || (c.y1 !== undefined && y > c.y1));
 
+const inWorld = (x: number, z: number): boolean =>
+  Math.abs(z) <= Z_MAX && Math.abs(x - riverX(z)) <= CORRIDOR;
+
 /**
- * Push o (a body of radius r) out of every collider it overlaps, then keep it in the world. Mutates o. A body that
- * gives its feet's height (`y`) passes colliders whose band it's outside.
+ * Where a body leaves a circle: straight out from the centre, or, exactly on the centre, toward the river (the
+ * corridor's middle). If that point is outside the world (a big stem at the corridor's edge), the nearest way out
+ * round the circle that is inside, so keeping in the world can't put you back in the stem.
  */
-export function pushOut(o: XZ & { y?: number }, r: number, all: readonly Collider[]): void {
+function outOfCircle(o: XZ, cx: number, cz: number, rr: number, dx: number, dz: number, d: number): void {
+  const a = d > 1e-3 ? Math.atan2(dz, dx) : riverX(cz) >= cx ? 0 : Math.PI;
+  for (let k = 0; k <= 12; k++) {
+    for (const t of k ? [a + (k * Math.PI) / 12, a - (k * Math.PI) / 12] : [a]) {
+      const x = cx + Math.cos(t) * rr,
+        z = cz + Math.sin(t) * rr;
+      if (k === 0 && d > 1e-3) {
+        // the old arithmetic, exactly (the movement golden)
+        const ex = cx + (dx / d) * rr,
+          ez = cz + (dz / d) * rr;
+        // kept as it was unless keeping in the world would put it back in this circle
+        const back = { x: ex, z: ez };
+        keepInWorld(back);
+        if (inWorld(ex, ez) || Math.hypot(back.x - cx, back.z - cz) >= rr - 1e-6) {
+          o.x = ex;
+          o.z = ez;
+          return;
+        }
+      } else if (inWorld(x, z)) {
+        o.x = x;
+        o.z = z;
+        return;
+      }
+    }
+  }
+  o.x = cx + Math.cos(a) * rr;
+  o.z = cz + Math.sin(a) * rr;
+}
+
+function pushOnce(o: XZ & { y?: number }, r: number, all: readonly Collider[]): void {
   for (const c of all) {
     if (outOfBand(c, o.y)) continue;
     if (c.kind === 'circle') {
@@ -44,12 +77,7 @@ export function pushOut(o: XZ & { y?: number }, r: number, all: readonly Collide
         dz = o.z - c.z,
         rr = c.r + r,
         d2 = dx * dx + dz * dz;
-      if (d2 < rr * rr) {
-        // exactly on the centre there is no way out to follow: take +x, the same on game and server
-        const d = Math.sqrt(d2);
-        o.x = d > 1e-3 ? c.x + (dx / d) * rr : c.x + rr;
-        o.z = d > 1e-3 ? c.z + (dz / d) * rr : c.z;
-      }
+      if (d2 < rr * rr) outOfCircle(o, c.x, c.z, rr, dx, dz, Math.sqrt(d2));
     } else {
       // into the box's own frame, push out through the nearest side, and back
       const s = Math.sin(c.rotY),
@@ -71,6 +99,42 @@ export function pushOut(o: XZ & { y?: number }, r: number, all: readonly Collide
     }
   }
   keepInWorld(o);
+}
+
+/** Whether o (radius r) is still inside any collider it doesn't pass (a hair of overlap allowed). */
+function stillInside(o: XZ & { y?: number }, r: number, all: readonly Collider[]): boolean {
+  return all.some((c) => {
+    if (outOfBand(c, o.y)) return false;
+    if (c.kind === 'circle') return Math.hypot(o.x - c.x, o.z - c.z) < c.r + r - 1e-6;
+    const s = Math.sin(c.rotY),
+      k = Math.cos(c.rotY);
+    const wx = o.x - c.x,
+      wz = o.z - c.z;
+    return Math.abs(wx * k - wz * s) < c.hw + r - 1e-6 && Math.abs(wx * s + wz * k) < c.hd + r - 1e-6;
+  });
+}
+
+/**
+ * Push o (a body of radius r) out of every collider it overlaps, then keep it in the world. Mutates o. A body that
+ * gives its feet's height (`y`) passes colliders whose band it's outside. One pass, as the game always did; more (up
+ * to 4) while a cluster of neighbours has pushed it back into one it already left, then the nearest place it fits.
+ */
+const PASSES = 4;
+export function pushOut(o: XZ & { y?: number }, r: number, all: readonly Collider[]): void {
+  pushOnce(o, r, all);
+  for (let i = 1; i < PASSES && stillInside(o, r, all); i++) pushOnce(o, r, all);
+  if (!stillInside(o, r, all)) return;
+  // wedged between neighbours that keep trading it back: the nearest place it fits
+  const p = nearestOpen(
+    o.x,
+    o.z,
+    r,
+    all.filter((c) => !outOfBand(c, o.y)),
+  );
+  if (p) {
+    o.x = p.x;
+    o.z = p.z;
+  }
 }
 
 /** Where a body of radius r moving from `from` toward `to` ends up: at `to`, pushed out of colliders and kept in the

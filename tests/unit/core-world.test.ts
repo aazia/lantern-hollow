@@ -94,7 +94,11 @@ describe('colliders', () => {
         b = { x, z };
       old(a, 0.3, tuples);
       pushOut(b, 0.3, all);
-      expect(b).toEqual(a); // bit for bit
+      // where the old way left you inside something (backend1), it was wrong: only those may differ
+      const wrong = all.some(
+        (c) => c.kind === 'circle' && Math.hypot(a.x - c.x, a.z - c.z) < c.r + 0.3 - 1e-6,
+      );
+      if (!wrong) expect(b).toEqual(a); // bit for bit
     }
   });
 
@@ -134,7 +138,7 @@ describe('colliders', () => {
     expect(t.z).toBeCloseTo(0.5, 9);
     expect(blocked({ x: -5, z: 0 }, { x: 5, z: 0 }, 0.3, box)).toBe(true);
   });
-  it('exactly on a centre you are still pushed out (along +x), circle or box', () => {
+  it('exactly on a centre you are still pushed out (toward the river), circle or box', () => {
     for (const at of [
       { x: 3, z: 4 },
       { x: 3 + 1e-5, z: 4 },
@@ -142,12 +146,36 @@ describe('colliders', () => {
       const o = { ...at };
       pushOut(o, 0.3, [{ kind: 'circle', x: 3, z: 4, r: 1 }]);
       expect(Math.hypot(o.x - 3, o.z - 4)).toBeCloseTo(1.3, 6);
-      expect(o.x).toBeGreaterThan(3);
     }
     const b = { x: 0, z: 0 };
     pushOut(b, 0.3, [{ kind: 'box', x: 0, z: 0, hw: 1, hd: 2, rotY: 0 }]);
     expect(b.x).toBeCloseTo(1.3, 9);
     expect(b.z).toBeCloseTo(0, 9);
+  });
+});
+
+describe('nobody is left inside a world collider (backend1: corridor edges and clusters)', () => {
+  const world = all;
+  const inside = (o: { x: number; z: number }) =>
+    world.filter(
+      (c) => c.kind === 'circle' && c.y0 === undefined && Math.hypot(o.x - c.x, o.z - c.z) < c.r + 0.3 - 1e-4,
+    );
+  it('from the centre of every plain circle, and from points around it', () => {
+    const bad: string[] = [];
+    for (const c of world) {
+      if (c.kind !== 'circle' || c.y0 !== undefined) continue;
+      for (const [fx, fz] of [
+        [0, 0],
+        [0.5, 0],
+        [-0.5, 0.2],
+        [0, -0.7],
+      ] as const) {
+        const o = { x: c.x + fx * c.r, z: c.z + fz * c.r };
+        pushOut(o, 0.3, world);
+        if (inside(o).length) bad.push(`${c.x},${c.z} r${c.r} +${fx},${fz}`);
+      }
+    }
+    expect(bad).toEqual([]);
   });
 });
 
