@@ -6,8 +6,10 @@ import {
   type Collider,
   blocked,
   collidersNear,
+  fromCircles,
   isOpen,
   nearestOpen,
+  outOfBand,
   pushOut,
   slide,
 } from '../../src/core/collide.ts';
@@ -127,6 +129,33 @@ describe('colliders', () => {
     expect(t.x).toBeCloseTo(1.3, 9);
     expect(t.z).toBeCloseTo(0.5, 9);
     expect(blocked({ x: -5, z: 0 }, { x: 5, z: 0 }, 0.3, box)).toBe(true);
+  });
+});
+
+describe('height bands (a bridge rail stops you on the deck, not in the river under it)', () => {
+  const rail: Collider[] = [{ kind: 'circle', x: 0, z: 0, r: 0.5, y0: 1.2, y1: 3.5 }];
+  it('a body inside the band is pushed out; above or below it passes; a body with no height is always pushed', () => {
+    const on = { x: 0.2, z: 0, y: 1.5 };
+    pushOut(on, 0.3, rail);
+    expect(on.x).toBeCloseTo(0.8);
+    for (const y of [0.2, 4]) {
+      const by = { x: 0.2, z: 0, y };
+      pushOut(by, 0.3, rail);
+      expect(by.x).toBe(0.2);
+    }
+    const flat = { x: 0.2, z: 0 };
+    pushOut(flat, 0.3, rail);
+    expect(flat.x).toBeCloseTo(0.8);
+  });
+  it('fromCircles keeps a band when one is given, and makes plain circles as before', () => {
+    expect(fromCircles([[1, 2, 3]])).toEqual([{ kind: 'circle', x: 1, z: 2, r: 3 }]);
+    expect(fromCircles([[1, 2, 3, 0.5, 2]])).toEqual([{ kind: 'circle', x: 1, z: 2, r: 3, y0: 0.5, y1: 2 }]);
+  });
+  it('outOfBand: open-ended bands, and no band at all', () => {
+    expect(outOfBand({}, 5)).toBe(false);
+    expect(outOfBand({ y0: 1 }, 0.5)).toBe(true);
+    expect(outOfBand({ y1: 1 }, 0.5)).toBe(false);
+    expect(outOfBand({ y0: 1, y1: 2 }, undefined)).toBe(false);
   });
 });
 

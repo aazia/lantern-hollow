@@ -903,6 +903,22 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
 - 2026-12-16 [client]: ---
   date: 2026-12-16
   session: client
+  topic: Colliders with a height band (bridge rails, the canopy walk)
+  files: [src/core/collide.ts, shared/colliders.ts]
+  ---
+  - **A collider may carry a height band** (`y0`, `y1`, either end open). It stops only bodies whose feet are inside
+    the band. A bridge's rails keep you on the deck, but someone swimming in the river beneath passes under them.
+    Later, the canopy walkway's edge rails won't put invisible walls on the forest floor below.
+  - **`pushOut` takes the body's feet height when it has one.** The game's movement passes it. A body with no height
+    (and every check that doesn't give one: tent spots, NPC routes) still treats every collider as a wall, as before.
+  - **Unbanded colliders behave exactly as before**, in the same float order, so the movement golden is unchanged.
+  - **The server's movement check must pass the player's y before any banded collider reaches the world**, or it
+    would push swimmers back under every bridge (the PM). Backend1 does that next, and visuals' bridges wait for it.
+  - In data: `content/world/colliders.json` entries may add `y0`/`y1` (shared/colliders.ts validates them). The game's
+    own list takes `[x, z, r, y0, y1]` as well as `[x, z, r]`.
+- 2026-12-16 [client]: ---
+  date: 2026-12-16
+  session: client
   topic: The player's movement as a pure fixed step (architecture step 3)
   files: [src/core/move.ts, src/player/move.ts, src/player/dive.ts, src/main.ts]
   ---
@@ -1016,6 +1032,23 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   - **Wordings are characters'** (notes, hints, Promises lines) [DEFAULT, Azia to confirm].
   - **NetClient.deal**: agree and settle are resent after a reconnect with the same msgId (they bind; the server
     applies each once); offer and wares are not.
+- 2026-12-16 [client]: ---
+  date: 2026-12-16
+  session: client
+  topic: A deal an NPC suggests in talk
+  files: [src/ui/talk.ts, src/ui/deal.ts, src/player/online.ts]
+  ---
+  - **A button, never a card that opens by itself** (the PM): when the server's `dealSuggest` arrives (backend2's
+    #264), the talk box with that NPC shows "Look at the deal". Clicking it asks the NPC what it has (`wares`), as
+    "Make a deal" does, and the card opens filled in with the suggested terms and the NPC's line.
+  - **Only while you're talking with that NPC:** a suggestion that arrives while the talk box is closed, open with
+    someone else, or while a deal card is open is dropped. A newer one replaces the button, and closing the talk box
+    drops it. The 5 m rule applies at the click.
+  - **Agree still binds only what the NPC said yes to:** the suggestion's `ok` counts only if the card shows exactly
+    its terms. The card leaves out what it can't show: things to give that aren't in your bag (on a trade), and things
+    to get that aren't on the NPC's shelf. A due day that isn't one of the card's choices moves to the next one. In
+    those cases the card asks the NPC about the terms it shows, and Agree waits for that answer. The server re-checks
+    on Agree either way.
 - 2026-12-16 [client]: ---
   date: 2026-12-16
   session: client
@@ -1357,6 +1390,26 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   - Collider: a 0.55 m circle at the place, small enough to stand and read within the menu's 3 m. The collider and
     lamp light are there even when the model can't load.
   - Contact sheet docs/contact-sheets/forum-board/ with three questions for Azia (roof, lamp, papers that change).
+- 2026-12-16 [visuals]: ---
+  date: 2026-12-16
+  session: visuals
+  topic: How being a ghost looks (moonlit, breath on glass, shimmer at the edges)
+  files: [src/render/ghost-post.ts, src/render/ghost-frame.ts, src/render/post.ts, src/ui/ghost-look.ts, src/ui/ghost.ts, src/ui/style.css, tools/paint/fx_tex.py, content/cast/frog/help.json]
+  ---
+  - Being a ghost (survival.md §16.6) keeps the hollow's saturation and contrast; nothing is greyed out or washed out
+    (CLAUDE.md §4). Client's placeholder veil (tint + desaturate) is replaced. Sheet:
+    docs/contact-sheets/ghost-look/. Azia chose all three effects:
+    - **Moonlit:** hues turn cooler with saturation kept; warm lamp light drains to a pale moon colour and dims.
+    - **Breath on glass:** a painted frost mask in saturated cool colours (teal, lavender, moon blue, dark detail, not
+      milky white) creeps in from the frame; it never lifts the black levels.
+    - **Shimmer at the edges:** a slow heat-haze waver and colour split, none in the middle of the view.
+  - Finding your way back shows without a number: the frost draws back toward the frame, the lamps warm again, and a
+    cool edge glow brightens (Azia: both the frost retreating and the glow brightening).
+  - Other ghosts keep client's faint pulsing fade (Azia), not rim-lit glass.
+  - Strength: one `strength` value; soft 0.6 / middle 1.0 / strong 1.4. **Azia chose strong (1.4).**
+  - It is drawn inside the existing final composite (no extra pass); when alive it is off and the picture is
+    pixel-identical (the riverbank golden checks it). Cost while a ghost, measured in paired 6-frame blocks at
+    1280×720, device pixel ratio 2: about 0.3 ms at High, 0.15 ms at Low. Reduced motion stills the waver and the creeping frost. Every value is in src/ui/ghost-look.ts.
 - 2026-12-16 [visuals]: ---
   date: 2026-12-16
   session: visuals

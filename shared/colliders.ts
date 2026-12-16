@@ -5,8 +5,10 @@ import COLLIDERS_JSON from '../content/world/colliders.json' with { type: 'json'
 import type { Collider } from '../src/core/collide.ts';
 
 const finite = z.number().finite();
+/** A height band (src/core/collide.ts Band): the collider stops only feet from y0 to y1. */
+const band = { y0: finite.optional(), y1: finite.optional() };
 const ColliderSchema = z.discriminatedUnion('kind', [
-  z.object({ kind: z.literal('circle'), x: finite, z: finite, r: z.number().positive() }),
+  z.object({ kind: z.literal('circle'), x: finite, z: finite, r: z.number().positive(), ...band }),
   z.object({
     kind: z.literal('box'),
     x: finite,
@@ -14,6 +16,7 @@ const ColliderSchema = z.discriminatedUnion('kind', [
     hw: z.number().positive(),
     hd: z.number().positive(),
     rotY: finite,
+    ...band,
   }),
 ]);
 
