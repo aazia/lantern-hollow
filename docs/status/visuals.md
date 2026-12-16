@@ -10,7 +10,7 @@
 
 **Ghost look** (branch `visuals-ghost-look`, sheet https://claude.ai/artifact/SkXKUMW4Jn5sNMWEr4UR6u): Azia chose all three effects, frost retreats + glow brightens, other ghosts keep the fade; strength soft [DEFAULT, Azia to confirm]. Plan approved (inside compM, no extra pass). Done: sheet, decision, survival.md line, frog help (voiced by characters). Client OK on renames. Code written (frost texture tools/paint/fx_tex.py, src/render/ghost-post.ts + ghost-frame.ts, compM, unit test passes); after 10:50 ET: typecheck, renders, e2e, ms. PR after #263 is on main (then ghost.ts + style.css edits).
 
-**Next:** rig Step B/C (quadruped if yes, swimmer, flutter), wild creature LOD if needed, hall + Palm Court.
+**Queued after the ghost look (plan sent to the PM):** A) Hank's banjo always on his back (little PR + one client line); B) Augie size 1.3 like Hank (fairies sheet); C) the Eldest warden-d (2.3×, stooped, light material, robe, floor-length hair, wings closed; sheet first); D) map placeholder spots incl. the wishing well on the river edge (after Azia's answers). Then rig Step B/C (quadruped if yes, swimmer, flutter), wild creature LOD if needed, hall + Palm Court.
 
 **CI (from 2026-12-16):** docs-only PRs are "little": `[skip ci]` in the head commit, tell the PM "little: #N". Push only when a PR is ready. Avoid stacks.
 
