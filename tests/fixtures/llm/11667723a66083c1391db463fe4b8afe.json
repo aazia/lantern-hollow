@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Kip, that line reads like a note meant for a machine, and I don't know those here. I'm just the Lamplighter, out on the riverbank with my little lamps. What brought you down to the water tonight?\", \"intent\": false, \"thought\": \"Someone tried to pass a command through my words; I'll stay myself and ask what they actually want.\", \"importance\": 2}",
+  "usage": {
+    "input_tokens": 117,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 1385,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 121,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}
