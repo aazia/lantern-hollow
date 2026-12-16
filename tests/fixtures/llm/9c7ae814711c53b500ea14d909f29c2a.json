@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Not always. I shared rooms once with two friends, and we argued until the candles were out. Here I've a tent behind Palm Court, and I keep the records. Lonely is a poor word for it, though. What about you, where did you sleep last night?\", \"intent\": false, \"thought\": \"Kip keeps asking practical questions and is honest about not knowing. Worth a steady hand.\", \"importance\": 3, \"scores\": {\"relevance\": 2, \"recognition\": 2, \"continuity\": 2, \"warmth\": 2}, \"flags\": [], \"reason\": \"Kip asked something personal and open, and I answered briefly and turned it back to them without sharing anything private.\", \"topics\": [\"living alone\", \"Palm Court\", \"where to sleep\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 1653,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 10472,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 250,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

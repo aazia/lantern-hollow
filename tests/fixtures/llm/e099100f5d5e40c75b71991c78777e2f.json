@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Camus. Hm, no, I'd say it's whether you're going to eat tonight. Easy to get that backwards from indoors.\", \"intent\": false, \"thought\": \"Kip quoted a philosopher at me from indoors. Worth answering plainly and seeing if they've got dirt on them.\", \"importance\": 3, \"scores\": {\"relevance\": 2, \"recognition\": 1, \"continuity\": 0, \"warmth\": 1}, \"flags\": [\"show_off\"], \"reason\": \"Kip led with a famous quote to sound deep, which doesn't meet me where I am, though the question itself touches something real.\", \"topics\": [\"Camus\", \"philosophy\", \"suicide\", \"living\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 126,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 11747,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 235,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Hamlet, huh. Hard reading by a campfire. What made you pick that one up out here?\", \"intent\": false, \"scores\": {\"relevance\": 2, \"recognition\": 1, \"continuity\": 0, \"warmth\": 1}, \"flags\": [\"show_off\"], \"reason\": \"Kip opened with a famous line and said they were reading Hamlet, which is a bit of display but still a real thing to talk about, so Hank asks what brought it out here.\", \"topics\": [\"Hamlet\", \"reading\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 134,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 11747,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 178,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Hm. Nothing matters, you say, and yet you walked all the way over here to tell me. Why bother saying it to an ogre?\", \"intent\": false, \"thought\": \"Kip says nothing matters and we're all waiting to die. Dark talk, not a plan. Stay with him, don't steer away.\", \"importance\": 4, \"scores\": {\"relevance\": 2, \"recognition\": 1, \"continuity\": 0, \"warmth\": 1}, \"flags\": [], \"reason\": \"Kip voiced a bleak view with no reasons given, so it doesn't yet give Bagel anything to argue with, though it is a real opening.\", \"topics\": [\"despair\", \"meaning\", \"waiting to die\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 124,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 10472,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 238,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

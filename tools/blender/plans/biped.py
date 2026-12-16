@@ -614,10 +614,10 @@ def play_banjo(pb, t):
     strum = math.sin(2 * math.pi * t * 8) * .5 + .5
     shift = .06 * math.sin(2 * math.pi * t * 2)
     pb['spine'].rotation_euler = (.12, 0, 0)
-    pb['head'].rotation_euler = (.38, 0, .06)
-    pb['armR'].rotation_euler = (-.6, 0, .85)              # fretting arm out to his left and forward
-    pb['foreR'].rotation_euler = (-1.1 + shift, 0, .3)
-    pb['handR'].rotation_euler = (0, 0, -.4)
+    pb['head'].rotation_euler = (.6, 0, .1)                # eyes on the strings: playing, not performing
+    pb['armR'].rotation_euler = (-.8, 0, 1.3)              # fretting arm out to his left: the neck rises ~40 degrees
+    pb['foreR'].rotation_euler = (-.9 + shift, 0, 0)
+    pb['handR'].rotation_euler = (-.5, .4, 0)
     pb['armL'].rotation_euler = (-.55, 0, -.05)            # strumming arm over the pot in his lap
     pb['foreL'].rotation_euler = (-1.0 - .12 * strum, 0, -.6)
     pb['handL'].rotation_euler = (.25 * strum, 0, 0)
@@ -631,9 +631,9 @@ def stop_banjo(pb, t):
     k = ramp(t, .2, .6)
     play_banjo(pb, .02 * (1 - k))
     pb['foreL'].rotation_euler = (-1.0 + .5 * k, 0, -.6 * (1 - k))
-    pb['armR'].rotation_euler = (-.75 + .4 * k, 0, .5 - .2 * k)
-    pb['foreR'].rotation_euler = (-1.35 + .55 * k, 0, .25)
-    pb['head'].rotation_euler = (.38 - .45 * ramp(t, .55, .4), 0, .06)
+    pb['armR'].rotation_euler = (-.8 + .4 * k, 0, 1.3 - .7 * k)  # the neck comes down across his lap
+    pb['foreR'].rotation_euler = (-.9 - .3 * k, 0, 0)
+    pb['head'].rotation_euler = (.6 - .65 * ramp(t, .55, .4), .0, .1)  # and he looks up
 
 
 def bow_hold(pb, draw):

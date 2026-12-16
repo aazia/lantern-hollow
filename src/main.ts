@@ -50,6 +50,7 @@ import { setHud } from './ui/hud.ts';
 import { updActions } from './ui/actions.ts';
 import { initReport, reportDone, reportRefused, reportState } from './ui/report.ts';
 import { notesShown } from './ui/notes.ts';
+import { initSurvival, survivalState } from './ui/survival.ts';
 import { initInventory, setInventory, setJournal, showBar } from './ui/inventory.ts';
 import { initFullscreen } from './ui/fullscreen.ts';
 import { initSettings } from './ui/settings.ts';
@@ -278,6 +279,8 @@ function initMain2() {
       reportRefused,
       /** The short notes on screen (src/ui/notes.ts). */
       notes: notesShown,
+      /** The stomach, its cue strength and the notes on screen (src/ui/survival.ts). */
+      survival: survivalState,
       /** Overheard NPC–NPC lines still waiting for their moment (src/npc/overheard.ts). */
       overheard: overheardQueue,
       talk: talkState,
@@ -344,6 +347,7 @@ function build() {
   initTuning();
   initInventory();
   initReport();
+  initSurvival();
   initFullscreen();
   initCursorFx();
   initSettings();

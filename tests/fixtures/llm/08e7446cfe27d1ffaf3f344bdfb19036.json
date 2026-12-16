@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"That's a heavy thing to bring to the fire. Where's she standing right now, and is anyone with her?\", \"intent\": false, \"thought\": \"Kip brought a settler walking into the river. Could be just a story, but I'll keep my eyes on the water and on them.\", \"importance\": 4, \"scores\": {\"relevance\": 3, \"recognition\": 1, \"continuity\": 0, \"warmth\": 2}, \"flags\": [], \"reason\": \"Kip opened with a dark moment for their settler, and Hank meets it plainly and asks where she is, without steering away.\", \"topics\": [\"settler in distress\", \"river\", \"wellbeing\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 130,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 11747,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 579,
+    "output_tokens_details": {
+      "thinking_tokens": 362
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

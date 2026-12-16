@@ -10,6 +10,7 @@ import { headOf, removeSettler, setSettlers, upsertSettler } from './others.ts';
 import { chatLine, setChatSender } from '../ui/chat.ts';
 import { setInventory } from '../ui/inventory.ts';
 import { setReportSender } from '../ui/report.ts';
+import { onActRefused, onNeeds, onSurvival, setActSender } from '../ui/survival.ts';
 import { setServerClock, setTownsfolk, townsfolk } from '../npc/townsfolk.ts';
 import { npcLine } from '../npc/overheard.ts';
 import { npcSaid, npcThinking, setTalkSender, talkError } from '../ui/talk.ts';
@@ -59,7 +60,8 @@ export function route(m: ServerMessage): void {
       npcThinking(m.npcId, m.text);
       break;
     case 'error':
-      if (m.replyTo) talkError(m.code, talkingName() ?? 'They');
+      if (m.code === 'act_refused') onActRefused(m.reason);
+      else if (m.replyTo) talkError(m.code, talkingName() ?? 'They');
       break;
     case 'joined':
       upsertSettler(m.player, myId);
@@ -75,6 +77,12 @@ export function route(m: ServerMessage): void {
     }
     case 'inventory':
       setInventory({ capacity: m.capacity, items: m.items });
+      break;
+    case 'needs':
+      onNeeds(m);
+      break;
+    case 'survival':
+      onSurvival(m);
       break;
     case 'adminWelcome':
       setAlerts(m.alerts);
@@ -99,15 +107,21 @@ export function fakeConnection(): void {
     },
     typing: () => void typedForTests++,
   });
+  setActSender((a) => {
+    actsForTests.push(a);
+    return `act${actsForTests.length}`;
+  });
   setReportSender((playerId, reason) => {
     reportsForTests.push({ playerId, reason });
     return `report${reportsForTests.length}`;
   });
 }
+const actsForTests: unknown[] = [];
 const reportsForTests: { playerId: string; reason: string }[] = [];
 export const sentState = () => ({
   talk: [...sentForTests],
   typing: typedForTests,
+  act: [...actsForTests],
   report: [...reportsForTests],
 });
 
@@ -159,6 +173,7 @@ export function initOnline(): void {
       if (net && online) net.typing(npcId, Date.now());
     },
   });
+  setActSender((a) => (net && online ? net.act(a) : ''));
   setChatSender((text) => {
     if (!net || !online) return false;
     net.chat(text);

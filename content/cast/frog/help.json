@@ -269,6 +269,28 @@
    "answer": "Talk well. Be curious, be kind, say something real, remember what they told you last time. Flattery doesn't work. I've tried it on flies."
   },
   {
+   "id": "overhear-npcs",
+   "menu": "Talking to people",
+   "feature": "npc.overheard",
+   "source": "npcs.md §5.5, multiplayer.md §12; client PR #187",
+   "questions": [
+    "do the npcs talk to each other",
+    "what are those speech bubbles",
+    "how do I hear the town folk talk"
+   ],
+   "keywords": [
+    "overhear",
+    "overheard",
+    "bubbles",
+    "npcs talking",
+    "each other",
+    "listen",
+    "gossip",
+    "town folk"
+   ],
+   "answer": "They talk among themselves, now and then. Walk close and you'll overhear it in bubbles over their heads. Stay quiet and listen. Ribbit. That's how I learn everything."
+  },
+  {
    "id": "deals",
    "menu": "Talking to people",
    "feature": "npc.deals",
@@ -346,6 +368,29 @@
     "gossip"
    ],
    "answer": "Not yet. The town folk can't hear settlers' chat, so your words are safe from them for now. One day they'll listen in, and some will gossip. I'll warn you. Probably."
+  },
+  {
+   "id": "report",
+   "menu": "Multiplayer and chat",
+   "feature": "multiplayer.report",
+   "source": "specs/trials.md §1–2; client PR #191",
+   "questions": [
+    "how do I report someone",
+    "someone is being horrible",
+    "how do I tell Azia about a player"
+   ],
+   "keywords": [
+    "report",
+    "wishing well",
+    "well",
+    "mean",
+    "harass",
+    "abuse",
+    "bad player",
+    "rude",
+    "block"
+   ],
+   "answer": "Right-click them and choose Report to the wishing well. Say what happened and drop it in. Only Azia reads it, and they're never told. I'm sorry it came to that."
   },
   {
    "id": "actions",
@@ -459,7 +504,7 @@
    "id": "hunger",
    "menu": "Survival and food",
    "feature": "survival.hunger",
-   "source": "survival.md §16.3; backend1 #184",
+   "source": "survival.md §16.3; backend1 #184; client PR #193",
    "questions": [
     "how do I eat",
     "I'm hungry",
@@ -481,7 +526,7 @@
     "stomach",
     "food"
    ],
-   "answer": "Your stomach tells you: fed, peckish, hungry, starving. You get hungrier as you play. Press I and click something to eat it, or cook it first. Your food is whatever's in your bag; the rest is out there. Ribbit. Starving slows you down and blurs the edges. Don't wait for that."
+   "answer": "Your stomach tells you: fed, peckish, hungry, starving. You get hungrier as you play. Press A and Eat: I'll pick what's going stale first. Or press I and click what you want. Ribbit. Starving slows you down and blurs the edges. Don't wait for that."
   },
   {
    "id": "food-find",

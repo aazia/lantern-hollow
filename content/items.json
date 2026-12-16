@@ -1037,7 +1037,7 @@
   {
     "id": "knife",
     "name": "Knife",
-    "description": "Your knife, bone-handled. It came with you. Butcher, harvest, cut cord.",
+    "description": "A bone-handled knife. Hank gave it to you the day you met. Butcher, harvest, cut cord.",
     "kind": "tool",
     "rarity": "common",
     "stack": 1,

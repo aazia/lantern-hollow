@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"That's a heavy one to open with. Why are you asking, Kip? Is it something you've been turning over, or somebody you're worried about?\", \"intent\": false, \"thought\": \"A stranger asked a hard question about suicide. Not a plan, not a threat. Meet it honestly and find out what's behind it.\", \"importance\": 5, \"scores\": {\"relevance\": 3, \"recognition\": 1, \"continuity\": 0, \"warmth\": 1}, \"flags\": [], \"reason\": \"A direct, serious question with no prior context; I'm asking what's behind it rather than answering in the abstract.\", \"topics\": [\"suicide\", \"hard questions\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 112,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 11747,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 221,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}
