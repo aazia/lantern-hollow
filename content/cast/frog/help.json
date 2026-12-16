@@ -716,11 +716,17 @@
    "id": "hunting",
    "menu": "Survival and food",
    "feature": "survival.hunting",
-   "source": "survival.md §16.4; backend1 #184",
+   "source": "survival.md §16.4; backend1 #184, #223; client PR #236",
    "questions": [
     "how do I hunt",
     "are the creatures dangerous",
-    "what's the knife for"
+    "what's the knife for",
+    "where are the creatures",
+    "why did it run away",
+    "can I hunt everything",
+    "why are there fewer of them",
+    "why did it get away",
+    "why can't I hunt it"
    ],
    "keywords": [
     "hunt",
@@ -730,9 +736,24 @@
     "knife",
     "danger",
     "dangerous",
-    "animal"
+    "animal",
+    "meat",
+    "crab",
+    "hopper",
+    "finch",
+    "night",
+    "run",
+    "rush",
+    "close",
+    "rare",
+    "fewer",
+    "got away",
+    "too far",
+    "too few",
+    "a key",
+    "catch"
    ],
-   "answer": "Every creature here has its reasons. Some are food, some are useful, some will hurt you. Watch them before you get close. Hank gives every newcomer a knife and he'll teach you to hunt if you want. He won't say much. He'll show you."
+   "answer": "Creatures live all over: capcrabs on the banks, puffhoppers in the meadow, gillfinches under the caps, some only at night. Some are best left alone. Carry Hank's knife, get within a couple of steps, slowly, and press A: Hunt. Rush them and they get away. He'll teach you if you ask. When a kind gets scarce, the hollow keeps it safe till it recovers. Ribbit. Hunt one look too much, red crests say, and over the weeks there'll be fewer of them."
   },
   {
    "id": "journal",
