@@ -709,7 +709,7 @@ the same tiers and caps, so the town's hunting leaves a visible mark on the holl
 #### The world visibly breaking
 As manifestations accumulate and the town awakens, the art style starts to come apart,
 gradually and beautifully: hand-painted textures slip into flat colour or wireframe
-shimmer at the edges of manifested things; photoreal objects (like the Palm Court
+shimmer at the edges of manifested things; photoreal objects (like Palm Court
 statues, §18.1a) leak into the painted world; the sky shows seams; sounds loop or
 detune; shadows lag. It's concentrated around awakened NPCs and their manifestations.
 - **Photosensitivity safety (non-negotiable):** no rapid flashing (never more than 3

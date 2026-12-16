@@ -10,7 +10,7 @@ shape. How each kind of book is used:
   favourite ideas, what they recommend, journal themes, school lessons and duel trivia
   (facts, not passages). In game, NPCs **talk about, paraphrase and recommend** them, but
   don't recite them. These files are never loaded into the game or its prompts.
-- Hegel's own texts go through the **Hegel engine** (§5.6) as before.
+- Hegel's own texts: the Hegel engine, after launch (specs/hegel-engine.md); v1 has none (npcs.md §5.6).
 
 PD status below is a best guess for the US (works published before 1931, and the
 specific translation matters). Claude Code checks each before adding it to a bank.

@@ -52,6 +52,7 @@ import { initFullscreen } from './ui/fullscreen.ts';
 import { initSettings } from './ui/settings.ts';
 import { cursorFxState, initCursorFx } from './ui/cursorFx.ts';
 import { feed, initOnline, updOnline } from './player/online.ts';
+import { bubbleTexts, updBubbles } from './ui/bubbles.ts';
 import { initAudio1 } from './audio/audio.ts';
 import { initQuality1, setQuality } from './render/quality.ts';
 import { initIntro1 } from './ui/intro.ts';
@@ -79,6 +80,7 @@ function step(dt: number, draw = true): void {
   uT.value += dt;
   const t = uT.value;
   G.frame++;
+  updBubbles(dt); // every mode: underwater they hide instead of hanging on screen
   if (G.mode === 'uw') {
     swim(dt, t);
     camera.rotation.set(G.pitch, G.yaw, Math.sin(t * 0.5) * 0.02);
@@ -246,6 +248,7 @@ function initMain2() {
       fx: cursorFxState,
       /** Feed a server message to the game, as if it had arrived (tests run without a server). */
       net: feed,
+      bubbles: bubbleTexts,
       /** Show the intro card again, so a test can press the real start button (a user gesture). */
       intro: () => {
         G.started = false;

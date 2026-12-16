@@ -33,6 +33,12 @@ export const CONFIG = {
     /** After this long without moving (ms), the soft idle bob shows under the cursor. */
     idleMs: 2500,
   },
+  chat: {
+    /** Other settlers' chat shows as a bubble over where they stood within this many metres (multiplayer.md §12); farther lines go to the log only. */
+    bubbleRange: 10,
+    /** Seconds a bubble stays before it fades. */
+    bubbleSec: 6,
+  },
   jump: {
     /** Upward speed at take-off (m/s) and gravity (m/s²): together they set jump height and time. */
     speed: 3.6,
