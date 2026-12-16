@@ -208,6 +208,18 @@ describe('bad mushroom data is caught', () => {
     its.find((i) => i.id === 'lacepipe')!.tradable = true;
     expect(load(fungiFile, its).errors.join('\n')).toMatch(/adult, but "lacepipe" is tradable/);
   });
+  it('a spot position that isn’t a number, or has extra fields', () => {
+    expect(mutate((f) => (f.spots[0]!.at = { x: 'near', z: 1 }))).toMatch(/at/);
+    expect(mutate((f) => (f.spots[0]!.at = { x: 1, z: 2, w: 3 }))).toMatch(/at/);
+  });
+  it('accepts a spot position, with or without y', () => {
+    expect(
+      mutate((f) => {
+        f.spots[0]!.at = { x: -13.5, z: 112.5 };
+        f.spots[1]!.at = { x: 4, z: 8, y: 1.2 };
+      }),
+    ).toBe('');
+  });
   it('a mushroom spot id that clashes with a gather node (they share refill timers)', () => {
     expect(mutate((f) => (f.spots[0]!.id = 'glowcap-patch-1'))).toMatch(/"glowcap-patch-1" is used twice/);
   });

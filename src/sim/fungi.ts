@@ -90,6 +90,15 @@ export const FungusSpot = z.strictObject({
   id: slug,
   species: slug,
   place: z.enum(FUNGUS_PLACES),
+  /** Where it is in the world (visuals). `y` only for spots up a trunk or on a stump; else the ground. A spot without
+   *  `at` isn't sent to clients and can't be picked. */
+  at: z
+    .strictObject({
+      x: z.number().finite().min(-2000).max(2000),
+      z: z.number().finite().min(-2000).max(2000),
+      y: z.number().finite().min(-50).max(200).optional(),
+    })
+    .optional(),
 });
 export type FungusSpot = z.infer<typeof FungusSpot>;
 
