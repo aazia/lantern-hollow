@@ -835,7 +835,29 @@
     "starve",
     "poison"
    ],
-   "answer": "Hunger, poison, dangerous creatures and dangerous places can kill you. You'll get warnings first. And the first time, you don't really die. You become a ghost. Ribbit. Don't make a habit of it."
+   "answer": "Hunger, poison, dangerous creatures and dangerous places can kill you. You'll get warnings first. If you fall and someone sits with you till you wake, it costs you nothing. If nobody does, you lose one of your three lives and become a ghost. Ribbit. Don't make a habit of it."
+  },
+  {
+   "id": "lives",
+   "menu": "Death and ghosts",
+   "feature": "death.lives",
+   "source": "survival.md §16.6; backend1 lives",
+   "questions": [
+    "how many lives do I have",
+    "what happens when I run out of lives",
+    "do lives come back",
+    "what does the bedside do"
+   ],
+   "keywords": [
+    "lives",
+    "life",
+    "last life",
+    "three",
+    "bedside",
+    "saved",
+    "rescue"
+   ],
+   "answer": "You get three lives. If you fall and someone sits with you till you wake, that one's free. If nobody comes, it costs a life and you walk as a ghost until you find your way back. The third one is the last. Lives don't come back; only a new person starts with three again. Ribbit. I keep count. You don't have to."
   },
   {
    "id": "ghost",
@@ -856,7 +878,7 @@
     "revive",
     "see through"
    ],
-   "answer": "As a ghost you can walk and look but not hold things. Practise anyway: your hand goes through things at first, then it nudges them, then holds, then uses. Get all the way back within five days and you're alive again, weaker but you. Most folk can't see you. Your friends can."
+   "answer": "As a ghost you can walk and look but not hold things. Practise anyway: your hand goes through things at first, then it nudges them, then holds, then uses. Get all the way back within five days and you're alive again, weaker but you. Miss the five days and that life is over. Most folk can't see you. Your friends can."
   },
   {
    "id": "ghost-look",
@@ -909,7 +931,7 @@
     "begin again",
     "start over"
    ],
-   "answer": "If you don't come back in time, or you die again soon after, that life is over. Press Begin again and you make someone new: a new name, a new body, an empty bag, no tent, waking by the river like the first time. Everyone here will remember the one you were, but they won't know it's you. A tree grows where you fell, shaped like you and bearing your old name; it's on your map (M). Ribbit. It's a very nice tree. I'd visit."
+   "answer": "Lose your third life, or stay a ghost five days without finding your way back, and that life is over. Press Begin again and you make someone new: a new name, a new body, an empty bag, no tent, waking by the river like the first time. Everyone here will remember the one you were, but they won't know it's you. A tree grows where you fell, shaped like you and bearing your old name; it's on your map (M). Ribbit. It's a very nice tree. I'd visit."
   },
   {
    "id": "settings",
