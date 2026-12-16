@@ -155,6 +155,17 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
     variety that the town names, through the same weekly caps and awakening tiers as any variant.
   - The gene pool of each species is kept over time (daily, then weekly) for the admin view. All the
     numbers live in `DNA` in `src/sim/dna.ts` (defaults accepted by Azia 2026-12-15, tunable).
+  - **How an individual looks** (`expressGenes(genome, dna)` in `src/creatures/schema.js`): genes are
+    ints −100…100, so ±100 is the gene's full range: hue ±12° and lightness ±0.08 on every colour but
+    the eyes, pattern contrast ±0.15, size ±10%, build ±0.12 on the morph each plan names (`buildMorph`
+    in `content/plans/<plan>.json`: round, plump or girth), pattern scale ±15%, part scale ±10%. A
+    variety's drift adds to the genes; the result is clamped to the genome limits, so it always
+    renders. An odd eye turns the eye colour by up to ±60° on one side. A missing or damaged part is
+    one of a pair where there is one (which side comes from the individual's seed). The same genome
+    and DNA always look the same.
+  - **Drawing them** [plan for Azia, not built]: individuals of a species share one model; colour,
+    size and part scale are per-instance values on the GPU, and a missing or nicked part is a
+    per-instance mask, so a herd of individuals costs no more draw calls than one.
 - **Fireflies (glowmotes)** fill the hollow at dusk and night, warm amber pools of
   moving light (they are a big part of the "warm light" in the look, §4):
   - Most of the time they just drift, rise from the grass at dusk and gather around

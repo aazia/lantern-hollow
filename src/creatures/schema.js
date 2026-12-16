@@ -8,6 +8,8 @@
 // built kits, never typed by hand: see tools/assets/kits.mjs and content/plans/.
 import { PLANS } from './plans.gen.js';
 export { PLANS };
+import GENES from '../../content/rules/genes.json' with { type: 'json' };
+export { GENES };
 
 export const LIMITS = {
   size: [0.05, 5],          // body length, game units
@@ -80,5 +82,88 @@ export function sanitizeGenome(g = {}) {
     tier: clamp(g.tier, [0, 9], 0) | 0,  // the variant tier it was made at (§16.4), for the admin view
     ...(typeof g.mate === 'string' ? { mate: g.mate.slice(0, 64) } : {}),
     ...(P.clothes?.length ? dressed(g, P) : {}),
+    ...(Array.isArray(g.dna?.forbid) ? { dna: { forbid: g.dna.forbid.filter((q) => QUIRKS.includes(q)) } } : {}),
   };
+}
+
+// ---------- creature DNA (survival.md §16.4): one individual on top of its species genome ----------
+// Genes and quirks are data in content/rules/genes.json, shared with the sim (src/sim/dna.ts).
+
+/** Quirk kinds an individual can carry; a species may forbid some (genome.dna.forbid). */
+export const QUIRKS = ['missing', 'damaged', 'oddEye'];
+const GENE_MAX = 100;
+const NO_SHIFT = ['eye', 'eyeGlow'];  // eyes keep the species colour (oddEye is a quirk of its own)
+
+function hexToHsl(hex) {
+  const n = parseInt(hex.slice(1), 16), r = (n >> 16) / 255, g = ((n >> 8) & 255) / 255, b = (n & 255) / 255;
+  const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn;
+  if (!d) return [0, 0, l];
+  const s = d / (1 - Math.abs(2 * l - 1));
+  const h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return [(h * 60 + 360) % 360, s, l];
+}
+function hslToHex(h, s, l) {
+  const c = (1 - Math.abs(2 * l - 1)) * s, x = c * (1 - Math.abs(((h / 60) % 2) - 1)), m = l - c / 2;
+  const [r, g, b] = h < 60 ? [c, x, 0] : h < 120 ? [x, c, 0] : h < 180 ? [0, c, x] : h < 240 ? [0, x, c] : h < 300 ? [x, 0, c] : [c, 0, x];
+  return '#' + [r, g, b].map((v) => Math.round(Math.min(1, Math.max(0, v + m)) * 255).toString(16).padStart(2, '0')).join('');
+}
+/** A colour turned by dh degrees and lightened by dl (0..1 lightness). */
+export function shiftColour(hex, dh = 0, dl = 0) {
+  if (!dh && !dl) return hex;  // no round trip through HSL: the species colour exactly
+  const [h, s, l] = hexToHsl(hex);
+  return hslToHex((h + dh + 360) % 360, s, Math.min(0.95, Math.max(0.03, l + dl)));
+}
+
+/** Gene values as −1…1 per gene id: an individual's genes (dna.g, in genes.json order) plus a
+ *  variety's drift means (dna.drift, by id). Missing genes are 0 (the species exactly). */
+export function geneValues(dna = {}) {
+  const v = {};
+  GENES.genes.forEach((gene, i) => {
+    const own = Number.isFinite(+dna.g?.[i]) ? +dna.g[i] : 0, drift = Number.isFinite(+dna.drift?.[gene.id]) ? +dna.drift[gene.id] : 0;
+    v[gene.id] = Math.min(2, Math.max(-2, (own + drift) / GENE_MAX));
+  });
+  return v;
+}
+
+/**
+ * How one individual looks: applies its genes (and a variety's drift) to a species genome and
+ * re-clamps to LIMITS. Deterministic: the same genome and dna always give the same result.
+ *   dna: { seed?, g?: int[−100…100] in genes.json order, q?: { missing?, damaged?, oddEye? }, drift?: { geneId: mean } }
+ * Returns { genome, instance }. instance is what the renderer needs per individual without new
+ * draw calls: tint (hue and lightness shift), scale, the hidden and damaged part (index into
+ * genome.parts, and which side of a mirrored pair), and an odd eye colour.
+ */
+export function expressGenes(genome, dna = {}) {
+  const g = sanitizeGenome(genome);
+  const v = geneValues(dna), R = Object.fromEntries(GENES.genes.map((x) => [x.id, x.range]));
+  const at = (id) => (v[id] ?? 0) * (R[id] ?? 0);
+  const dh = at('hue'), dl = at('light');
+  const palette = Object.fromEntries(Object.entries(g.palette).map(([k, c]) => [k, c && !NO_SHIFT.includes(k) ? shiftColour(c, dh, dl) : c]));
+  const bm = PLANS[g.plan].buildMorph ?? PLANS[g.plan].morphs[0];
+  const morphs = { ...g.morphs, ...(bm !== undefined ? { [bm]: g.morphs[bm] + at('build') } : {}) };
+  const out = sanitizeGenome({
+    ...g, palette, morphs,
+    size: g.size * (1 + at('size')),
+    pattern: { ...g.pattern, scale: g.pattern.scale * (1 + at('patternScale')), contrast: g.pattern.contrast + at('contrast') },
+    parts: g.parts.map((p) => ({ ...p, scale: p.scale * (1 + at('partScale')) })),
+  });
+
+  // quirks: only on non-eye parts, only if genes.json and the species allow them
+  const allowed = (k) => GENES.defaultAllowedQuirks.includes(k) && !(g.dna?.forbid ?? []).includes(k);
+  const body = (n) => (Number.isInteger(n) && n >= 1 && n <= out.parts.length && !out.parts[n - 1].type.startsWith('eye.') ? n - 1 : -1);
+  const seed = Number.isFinite(+dna.seed) ? Math.abs(Math.trunc(+dna.seed)) : 0;
+  const side = (k, bit) => (out.parts[k]?.mirror ? ((seed >> bit) & 1 ? 'R' : 'L') : null);  // which of a pair (seeded)
+  const q = dna.q || {};
+  const missing = allowed('missing') ? body(q.missing) : -1;
+  const damaged = allowed('damaged') ? body(q.damaged) : -1;
+  const odd = allowed('oddEye') && Number.isFinite(+q.oddEye) && +q.oddEye ? Math.max(-1, Math.min(1, +q.oddEye / GENE_MAX)) : 0;
+  const eye = out.palette.eye || '#6a4a2a';
+  const instance = {
+    seed,
+    hue: dh, light: dl, scale: out.size / Math.max(1e-6, g.size),
+    missing: missing >= 0 ? { part: missing, side: side(missing, 0) } : null,
+    damaged: damaged >= 0 && damaged !== missing ? { part: damaged, side: side(damaged, 1), nick: (seed % 997) / 997 } : null,
+    oddEye: odd ? { colour: shiftColour(eye, odd * (GENES.quirks.oddEye.hue ?? 60)), side: (seed >> 2) & 1 ? 'R' : 'L' } : null,
+  };
+  return { genome: out, instance };
 }

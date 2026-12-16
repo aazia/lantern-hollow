@@ -8,6 +8,18 @@
 // parsed by parseGeneRules; src/creatures/schema.js expressGenes() turns an individual into its look.
 import { z } from 'zod';
 import { createRng, type Rng, type RngState } from './rng.ts';
+import {
+  FormRules,
+  alleleFreqs,
+  foundAlleles,
+  heritableForms,
+  inheritAlleles,
+  shownFormId,
+  uniqueForms,
+  type FormDef,
+} from './dnaForms.ts';
+
+export { visibleForm, shownFormId, type FormDef } from './dnaForms.ts';
 
 // ---- Rules (content/rules/genes.json) ----
 
@@ -26,6 +38,8 @@ export const GeneRules = z.object({
     .max(16),
   quirks: z.object({ missing: QuirkRule, damaged: QuirkRule, oddEye: QuirkRule }).loose(),
   defaultAllowedQuirks: z.array(z.enum(['missing', 'damaged', 'oddEye'])),
+  /** Colour forms (creature-colour-forms.md): absent → no forms anywhere. */
+  forms: FormRules.optional(),
 });
 export type GeneRules = z.infer<typeof GeneRules>;
 export const parseGeneRules = (data: unknown): GeneRules => GeneRules.parse(data);
@@ -84,12 +98,21 @@ export interface Individual {
   /** Genes in rules order, −100…100. */
   g: number[];
   q?: Quirks;
+  /** Colour form: its two copies of the form gene (1-based into the species' forms list; 0 wild). See dnaForms.ts. */
+  fm?: [number, number];
+  /** 0 female, 1 male (age forms that affect one sex; the halved luna moth). */
+  sx?: 0 | 1;
+  /** A unique form it was born with (1-based into the forms list): at most one alive per form. */
+  u?: number;
 }
 export interface PoolSnapshot {
   day: number;
   n: number;
   mean: number[];
   sd: number[];
+  /** Species with colour forms: how many show each form, and each heritable form's allele frequency. */
+  forms?: Record<string, number>;
+  alleles?: Record<string, number>;
 }
 export interface DnaState {
   rng: RngState;
@@ -99,11 +122,22 @@ export interface DnaState {
   pool: Record<string, PoolSnapshot[]>;
   /** Fractional deaths carried between steps, per species: predation and ordinary turnover. */
   acc: Record<string, { pred: number; turn: number }>;
+  /** The colour forms' own random stream, so adding forms never changes the genes' draws. */
+  frng?: RngState;
 }
-/** What the sim knows about a species' body, for quirks: part types in genome order; what it forbids. */
+/** What the sim knows about a species' body, for quirks: part types in genome order; what it forbids; its forms. */
 export interface SpeciesDna {
   parts?: string[];
   forbid?: string[];
+  /** The preset's forms list (id, inheritance, rarity), in order: numbering is 1-based into it. */
+  forms?: FormDef[];
+  forbidForms?: string[];
+}
+
+/** Colour-form context for one sync, or null when the rules have no forms. */
+interface FormCtx {
+  r: Rng;
+  rules: FormRules;
 }
 
 const DAY = 86_400_000;
@@ -228,11 +262,36 @@ function syncSpecies(
   predated: number,
   days: number,
   r: Rng,
+  fx: FormCtx | null,
 ): void {
   const list = (d.individuals[id] ??= []);
   const want = Math.max(0, Math.floor(count + 1e-9));
+  const forms = fx && sp.forms?.length ? { ...fx, forms: sp.forms, forbid: sp.forbidForms ?? [] } : null;
+  const freqs = forms && alleleFreqs(forms.forms, forms.rules, forms.forbid);
+  const allowedForms = forms ? heritableForms(forms.forms, forms.forbid) : [];
+  /** A founder or migrant: alleles at the species' frequencies. Also seeds individuals from before forms. */
+  const seedForms = (ind: Individual) => {
+    if (!forms || !freqs) return;
+    ind.fm ??= foundAlleles(forms.r, freqs);
+    ind.sx ??= forms.r.next() < 0.5 ? 0 : 1;
+  };
+  const bornForms = (child: Individual, a: Individual, b: Individual) => {
+    if (!forms) return;
+    child.fm = inheritAlleles(forms.r, a.fm, b.fm, allowedForms, forms.rules.newPerCopy);
+    child.sx = forms.r.next() < 0.5 ? 0 : 1;
+    for (const k of uniqueForms(forms.forms, forms.forbid))
+      if (!list.some((i) => i.u === k) && forms.r.next() < forms.rules.newPerCopy) {
+        child.u = k;
+        break;
+      }
+  };
+  list.forEach(seedForms);
   if (list.length === 0) {
-    for (let i = 0; i < want; i++) list.push(founder(d, rules, sp, r, d.lastDay));
+    for (let i = 0; i < want; i++) {
+      const f = founder(d, rules, sp, r, d.lastDay);
+      seedForms(f);
+      list.push(f);
+    }
     return;
   }
   const acc = (d.acc[id] ??= { pred: 0, turn: 0 });
@@ -248,12 +307,16 @@ function syncSpecies(
   while (list.length < want) {
     // A crashed population would otherwise descend from a handful of animals; migrants keep it varied.
     if (list.length < Math.max(4, sp.minViable) && r.next() < DNA.migrantShare) {
-      list.push(founder(d, rules, sp, r, d.lastDay));
+      const m = founder(d, rules, sp, r, d.lastDay);
+      seedForms(m);
+      list.push(m);
       continue;
     }
     const a = r.pick(list);
     const b = list.length > 1 ? r.pick(list) : a;
-    list.push({ id: d.nextId++, born: d.lastDay, ...breed(rules, sp, r, a, b) });
+    const child: Individual = { id: d.nextId++, born: d.lastDay, ...breed(rules, sp, r, a, b) };
+    bornForms(child, a, b);
+    list.push(child);
   }
 }
 
@@ -274,10 +337,33 @@ export function poolOf(list: Individual[], genes: number): PoolSnapshot {
   };
 }
 
-function snapshot(d: DnaState, rules: GeneRules, day: number): void {
+/** How many show each form, and each heritable form's allele frequency. */
+export function formPool(
+  list: readonly Individual[],
+  forms: readonly FormDef[],
+): { forms: Record<string, number>; alleles: Record<string, number> } {
+  const shown: Record<string, number> = {};
+  const copies: Record<string, number> = {};
+  for (const ind of list) {
+    const f = shownFormId(ind, forms);
+    if (f) shown[f] = (shown[f] ?? 0) + 1;
+    for (const k of ind.fm ?? []) {
+      const id = forms[k - 1]?.id;
+      if (id) copies[id] = (copies[id] ?? 0) + 1;
+    }
+  }
+  const n = list.length * 2;
+  const alleles = Object.fromEntries(
+    Object.entries(copies).map(([id, c]) => [id, n ? Math.round((c / n) * 1000) / 1000 : 0]),
+  );
+  return { forms: shown, alleles };
+}
+
+function snapshot(d: DnaState, rules: GeneRules, day: number, formsOf: Record<string, FormDef[]>): void {
   for (const [id, list] of Object.entries(d.individuals)) {
     const hist = (d.pool[id] ??= []);
-    hist.push({ ...poolOf(list, rules.genes.length), day });
+    const forms = rules.forms && formsOf[id]?.length ? formPool(list, formsOf[id] ?? []) : undefined;
+    hist.push({ ...poolOf(list, rules.genes.length), day, ...forms });
     // Keep daily entries for dailyKeep days; older ones thin to one a week, capped.
     const old = hist.filter((h) => h.day <= day - DNA.dailyKeep && h.day % 7 === 0).slice(-DNA.weeklyMax);
     d.pool[id] = [...old, ...hist.filter((h) => h.day > day - DNA.dailyKeep)];
@@ -297,6 +383,9 @@ export function syncDna(
   dtMs: number,
 ): void {
   const r = createRng(d.rng);
+  const fx: FormCtx | null = rules.forms
+    ? { r: createRng(d.frng ?? `forms:${d.rng.join(',')}`), rules: rules.forms }
+    : null;
   for (const id of Object.keys(species).sort()) {
     const s = species[id];
     if (s)
@@ -309,6 +398,7 @@ export function syncDna(
         predated[id] ?? 0,
         dtMs / DAY,
         r,
+        fx,
       );
   }
   // Species gone from the sim lose their individuals (their pool history stays, for the admin view).
@@ -317,8 +407,10 @@ export function syncDna(
   d.individuals = alive(d.individuals);
   d.acc = alive(d.acc);
   const day = Math.floor(now / DAY);
-  while (d.lastDay < day) snapshot(d, rules, ++d.lastDay);
+  const formsOf = Object.fromEntries(Object.entries(species).map(([id, s]) => [id, s.def.dna?.forms ?? []]));
+  while (d.lastDay < day) snapshot(d, rules, ++d.lastDay, formsOf);
   d.rng = r.state();
+  if (fx) d.frng = fx.r.state();
 }
 
 // ---- Hunting ----
@@ -328,7 +420,20 @@ export interface Taken {
   meat: number;
   g: number[];
   q?: Quirks;
+  /** The colour form it showed (e.g. "leucistic"), for rare-form drops later. */
+  form?: string;
 }
+
+const taken = (ind: Individual, rules: GeneRules, sp: SpeciesDna): Taken => {
+  const form = sp.forms ? shownFormId(ind, sp.forms) : null;
+  return {
+    id: ind.id,
+    meat: meatFactor(ind, rules),
+    g: ind.g,
+    ...(ind.q && { q: ind.q }),
+    ...(form && { form }),
+  };
+};
 
 /** Hunters take n creatures, finding the visible and the big ones first. A missed strike can damage another. */
 export function huntIndividuals(
@@ -345,7 +450,7 @@ export function huntIndividuals(
   for (let k = 0; k < n && list.length; k++) {
     const ind = removeWeighted(list, (i) => hunterWeight(i, rules), r);
     if (!ind) break;
-    out.push({ id: ind.id, meat: meatFactor(ind, rules), g: ind.g, ...(ind.q && { q: ind.q }) });
+    out.push(taken(ind, rules, sp));
     if (list.length && r.next() < DNA.missDamage) damage(rules, sp, r, r.pick(list));
   }
   d.rng = r.state();
@@ -358,12 +463,13 @@ export function huntOne(
   rules: GeneRules,
   speciesId: string,
   individualId: number,
+  sp: SpeciesDna = {},
 ): Taken | undefined {
   const list = d.individuals[speciesId];
   const k = list?.findIndex((i) => i.id === individualId) ?? -1;
   if (!list || k < 0) return undefined;
   const [ind] = list.splice(k, 1);
-  return ind && { id: ind.id, meat: meatFactor(ind, rules), g: ind.g, ...(ind.q && { q: ind.q }) };
+  return ind && taken(ind, rules, sp);
 }
 
 // ---- Drift → named variety ----

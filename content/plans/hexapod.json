@@ -1,6 +1,7 @@
 {
   "about": "six-legged walkers (mossback, thistlehound, capcrab)",
   "size": [0.8,2],
+  "buildMorph": "girth",
   "startClips": ["idle", "walk"],
   "coatChance": 0.45,
   "partRecipes": [

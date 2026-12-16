@@ -1,5 +1,6 @@
 {
   "about": "people: settlers, goblins, warden fairies and the cast (npcs.md §5.8); designed presets, never random wild species",
+  "buildMorph": "girth",
   "wild": false,
   "size": [0.8,2.0],
   "startClips": ["idle", "walk"],

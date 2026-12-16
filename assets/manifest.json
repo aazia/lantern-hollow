@@ -9,6 +9,8 @@
       "inputs": ["tools/paint/mushroom_tex.py", "tools/paint/brush.py"] },
     { "id": "tex-creatures", "kind": "textures", "run": [".venv/bin/python", "tools/paint/creature_tex.py", "assets/src/textures/creatures"],
       "inputs": ["tools/paint/creature_tex.py", "tools/paint/brush.py"] },
+    { "id": "ui-cursors", "kind": "textures", "run": [".venv/bin/python", "tools/paint/cursors.py", "assets/src/ui/cursors"],
+      "inputs": ["tools/paint/cursors.py"] },
 
     { "id": "mushrooms", "kind": "model", "blender": "tools/blender/mushroom.py", "args": ["assets/src/textures", "assets/src/models"],
       "inputs": ["tools/blender/mushroom.py"], "after": ["tex-mushroom"] },

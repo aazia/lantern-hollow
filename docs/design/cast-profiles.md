@@ -49,7 +49,9 @@ that moves a player's camera is short, warned 2 s ahead, and can be turned off.
 - Influences: Hegel 1.0 (fixed: his philosophy comes only from the Hegel engine, §5.6);
   admires Hölderlin (poetry), argues with Schelling, Kant, Fichte; respects Aristotle.
 - Traits: rigorous, gruff-tender, ironic.
-- Values in conversation: insight 0.6 / warmth 0.4. Rewards reasons; flattery costs.
+- Recognised by (npcs.md §5.3, `content/cast/friendship/recognition.json`; Azia 2026-12-15): taking
+  his reasoning seriously, including disagreeing with him thoughtfully. Recognition 0.75 /
+  warmth 0.25. Rewards reasons; flattery costs.
 - Gossip disposition: discreet. Considers gossips: Simone.
 - Openness to awakening: 0.9 (waiting for it all his life). Max stage: Knowing.
 - Hostility triggers: contempt for the community, lying in public, sabotaging the Town
@@ -134,8 +136,9 @@ inside than out, a library that contains books not yet written, a staircase to t
   paraphrase) 0.15. Plus cinema (Lynch, Varda, Tarkovsky, Bergman, Fellini, Wong Kar-wai,
   Miyazaki; talk about, never quote dialogue).
 - Traits: luminous, perceptive, restless.
-- Values in conversation: insight 0.4 / warmth 0.6. Loves dreams, honesty, desire spoken
-  aloud; flattery works on her briefly (she knows).
+- Recognised by (npcs.md §5.3; Azia 2026-12-15): emotional perceptiveness, curiosity and
+  imaginative conversation. Recognition 0.6 / warmth 0.4. Loves dreams, honesty, desire
+  spoken aloud; flattery pleases her briefly (she knows) and doesn't move her.
 - Gossip disposition: **gossip** (with rules: never real pain, never what's told in tears).
 - Openness to awakening: 0.8 (it's the Romantic dream). Max stage: Knowing.
 - Hostility triggers: trampling her gardens, cruelty, mocking someone's dream, telling her
@@ -217,6 +220,10 @@ it hurts.
   finished the year and found he couldn't be around people: he didn't trust anyone to
   stay. He walked into the woods
   and taught himself to live off the land, to need no one and to waste nothing.
+- Later he lived in a **motorhome** and travelled, for years, going everywhere and staying
+  nowhere. It broke down in the hollow, and he stayed (Azia, 2026-12-15). It is still there
+  at the forest edge, overgrown with moss, mushrooms, vines and flowers: a real motorhome,
+  the only one in the hollow (character-sheets/hanks-motorhome.md).
   (Azia, 2026-12-15: the suburbs and the high-school sweetheart stay, by her choice. Loosely
   drawn from a real life: never add a name, town, school, date or any other detail that
   could identify anyone.)
@@ -260,6 +267,33 @@ it hurts.
   - Code: the first telling (to any player) seeds one entry in the shared gossip log, tone
     `tender`, carrier Simone, with an `away_from: hank` flag (backend request in
     docs/status/characters.md).
+- **Belonging: where his arc leads** (Azia, 2026-12-15). The heart of the tribute: Hank
+  finally finds a community and a place where he belongs, people who understand him. The
+  woods taught him to need no one; the hollow teaches him that he doesn't have to. (Details
+  below are Claude's draft, approved by Azia, 2026-12-15.)
+  - **Slow and earned.** It grows out of the spiral above, from things the town actually
+    does: the suppers, the strawberries, the players who come back, the NPC who sat with
+    him. Never announced early, never a speech.
+  - **Signs along the way:** he stops eating alone; he starts leaving a second cup by his
+    hearth; he joins the evening gatherings and stays to the end; he says "we" about the
+    hollow for the first time without noticing; he lets the people close to him see his
+    spring.
+  - **NPCs and players both count.** His people are whoever has earned it: NPCs he has real
+    affinity with and settlers at high friendship. A player who sticks with him is part of
+    why he stays.
+  - **Said once, plainly,** to someone close, near a fire or at the spring, not looking at
+    them: "I think I found my people. ... Took me long enough." (approved, Azia, 2026-12-15) Then
+    back to whatever his hands are doing. If asked again, briefly: "Here. You lot. That's
+    all."
+  - **It colours everything after.** He is still quiet, still hunts, still goes off alone
+    some days, but now he comes back. If Hank dies, the hollow knows he died at home, among
+    people who understood him; his memorial and the rabbit's lines carry that, never sadly
+    told.
+  - Code (living-npcs.md §14.1–14.2, light v1): after his growth step, a goal "stay" replaces
+    "understand why I left"; when he has affinity ≥ 60 with at least three NPCs, or one
+    settler reaches friendship 90, his evening reflection marks him `belongs`. From then on:
+    he joins gatherings in his routine, his morning plans include visiting friends, and the
+    line above is available once per close friend. Backend request in docs/status/characters.md.
 
 **Daily routine**
 | Time | Activity |
@@ -276,7 +310,8 @@ it hurts.
 **Mind**
 - Influences: Thoreau 0.6, Emerson 0.15, Muir 0.15, Leopold/Carson (paraphrase) 0.1.
 - Traits: capable, steady, guarded.
-- Values in conversation: insight 0.3 / warmth 0.4 / **practice** (shown competence, doing, real help) 0.3 (npcs.md §5.3).
+- Recognised by (npcs.md §5.3; Azia 2026-12-15): sincerity, attentiveness and respect for
+  his independence. Recognition 0.6 / warmth 0.4. Silence with him counts.
 - Gossip disposition: discreet. Considers gossips: Simone.
 - Openness to awakening: 0.4 (laughs it off for a long time). Max stage: Knowing, slowly.
 - Hostility triggers: waste, cruelty to animals, overhunting, disrespecting the land,
@@ -363,8 +398,9 @@ changed by anyone.
   0.35, the obscure beloved (Eltit, Atay, Lispector, Walser, Schulz, Hedayat, Tanpınar,
   Krzhizhanovsky, Bombal, Hilst...) 0.4.
 - Traits: observant, melancholy, kind.
-- Values in conversation: insight 0.45 / warmth 0.55. Loves stories, honesty, someone who
-  has read one of his obscure books.
+- Recognised by (npcs.md §5.3; Azia 2026-12-15): literary sensitivity, patience and
+  remembering small details. Recognition 0.6 / warmth 0.4. Loves stories, honesty, someone
+  who has read one of his obscure books.
 - Gossip disposition: discreet in speech (writes everything down; prints only what's kind).
 - Openness to awakening: 0.7 (he's always suspected he's a character). Max stage: Knowing.
 - Hostility triggers: cruelty disguised as honesty, stealing from the market, reading his
@@ -487,8 +523,9 @@ drugs and alcohol allowed (Azia, 2026-12-15).
   "recognitional phenomenology" (paraphrased: minds are born between us) 0.2, literature
   (Proust, Eliot, Tolstoy, poetry and voice) 0.2, Descartes/Hume as teaching tools 0.1.
 - Traits: warm, funny, restless, brave, scattered, proud, easily ashamed.
-- Values in conversation: insight 0.35 / warmth 0.35 / **clarity**, being understood (npcs.md §5.3) (you explain
-  yourself clearly, you ask her real questions back) 0.3.
+- Recognised by (npcs.md §5.3): being remembered across her absences, and being listened
+  to without having to explain herself; you tell her how you understood her and ask real
+  questions back. Recognition 0.6 / warmth 0.4. (Claude's draft, approved by Azia 2026-12-15)
 - Gossip disposition: shares news freely, never secrets. Considers gossips: Simone.
 - Openness to awakening: 0.8. Max stage: Absolute Knowing (as creation, voice bible §8).
 - Hostility triggers: someone pretending to know what they don't; cruelty to Moss; people
@@ -649,8 +686,9 @@ The friend's interest in characters at the edges, translated into the hollow:
 - Influences: cinema he paraphrases (invented and real directors, never quoted), the
   painters (light, framing), Plato's cave (he's on the shadows' side), early photographers.
 - Traits: deadpan, obsessive, tender, cowardly about finishing, brave about everything else.
-- Values in conversation: insight 0.3 / warmth 0.2 / **vision**, seeing it (npcs.md §5.3) (you understand his pitch,
-  you bring a real detail, you show up to rehearsal) 0.5.
+- Recognised by (npcs.md §5.3; Azia 2026-12-15): creative collaboration and taking
+  seemingly impossible ideas seriously (you bring a real detail, you show up to rehearsal).
+  Recognition 0.75 / warmth 0.25.
 - Gossip: doesn't gossip; *observes*, which is worse. Considers gossips: Simone.
 - Openness to awakening: 0.7 (he's been half-awake since the start: he "feels the lens").
 - Hostility triggers: someone standing in his light; "it's just pictures"; actors who

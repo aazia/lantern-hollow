@@ -25,6 +25,14 @@ export const CONFIG = {
     /** Space talks to the nearest person in front of you within this many metres. */
     talkRange: 3,
   },
+  cursor: {
+    /** Sparkle trail: chance of a spark per ~14 px of mouse movement (0 = none). */
+    trail: 0.5,
+    /** Spores in the burst on a click. */
+    burst: 14,
+    /** After this long without moving (ms), the soft idle bob shows under the cursor. */
+    idleMs: 2500,
+  },
   jump: {
     /** Upward speed at take-off (m/s) and gravity (m/s²): together they set jump height and time. */
     speed: 3.6,

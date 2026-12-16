@@ -89,6 +89,13 @@ export class NetClient {
     return msgId;
   }
 
+  /** Chat to other players (multiplayer.md §12). Not retried: a lost line is re-typed, never sent twice. */
+  chat(text: string): string {
+    const msgId = crypto.randomUUID();
+    this.raw({ type: 'chat', text }, msgId);
+    return msgId;
+  }
+
   /** Admin only (the Well-keeper). Not retried: each one is a paid AI call. */
   adminSay(text: string): string {
     const msgId = crypto.randomUUID();

@@ -18,8 +18,8 @@ merges I merge main into the others and keep the newest text.
 
 7. Creature DNA — PR #44, **merged** (tuning defaults accepted by Azia) on `backend2/creature-dna` (shape confirmed by visuals). `src/sim/dna.ts` + hooks in
    `population.ts`; DNA is off unless the state has it and the caller passes the gene rules, so counts and #39's
-   golden run are unchanged. Tests read `tests/unit/fixtures/genes.json` (same shape as visuals' file) until
-   `content/rules/genes.json` is on main: then I switch the import and delete the fixture.
+   golden run are unchanged. Tests read visuals' `content/rules/genes.json` (#55); the fixture is gone (#72,
+   **merged**).
    After a year of daily hunting (4 seeds): size −13…−31 and visibility −8…−27 vs ≈0 unhunted; hue ±4.
 
 8. Items + chat (client's request) — PR #49, **merged**, on `backend2/items-chat`. `shared/items.ts`: ItemDef (kind, rarity, stack,
@@ -28,18 +28,56 @@ merges I merge main into the others and keep the newest text.
    `chat` + `inventory` server messages in `shared/messages.ts` (additive: protocol stays 1). The Town relays chat
    to everyone (reliable, a retried msgId once, rate-limited 5 burst / 1 per s, never logged).
 
-6. Voice attribution → test:voice — PR #52 on `backend2/voice-attribution`. `src/sim/voiceEval.ts` (set check, judge
+6. Voice attribution → test:voice — PR #52, **merged**, on `backend2/voice-attribution`. `src/sim/voiceEval.ts` (set check, judge
    prompt without the key, scoring: per-NPC accuracy, who blurs into whom, a skipped line fails) and the runner
    `tests/voice/run.ts` (mock by default; `--llm live --check` for the real run, ~$0.10). New `eval` job kind:
    `claude-sonnet-5-5` [DEFAULT]. Not run live yet (no API key in this worktree, and a live run is Azia's call).
 
-**Next:** task 9 (friendship by recognition), plan mode, **waiting for the PM to say characters' §5.3 rewrite is
-on main**. Switch the DNA tests to the real genes.json when it lands.
+9. Friendship by recognition, step 1 — PR #58, **merged** into #53: weights recognition r / warmth 1 − r from
+   `content/cast/friendship/recognition.json`.
+
+   Task 9 proper — PR #76, **merged**, on `backend2/recognition-judge` (plan approved by Azia). `shared/judge.ts`: four scores
+   (relevance, recognition, continuity, warmth) + `show_off`; `src/sim/friendship.ts`: the §5.3 formula
+   (relevance + 3·value + 2·continuity)/4 − 1, `rFor(npc)` from recognition.json; `src/sim/prompts/judge.v1.ts`:
+   `judgeSection(npc)` (its recognition lines + fairness rules) for P8 to append to dialogue prompts; 60 calibration
+   cases (10 per NPC); `tests/judge/run.ts` (mock by default, live ~$0.05 on the dialogue model; not run live).
+   Conversation depth = recognition + continuity (+ intimacy): Azia approved; decision file in the PR.
+
+10. Colour forms (characters' #68) — PR #83, **merged**, on `backend2/colour-forms` (plan approved by Azia, shape confirmed by
+    visuals). `src/sim/dnaForms.ts` (pure, client-importable: `visibleForm`, frequencies, inheritance) + hooks in
+    `dna.ts`: one form gene with two copies, dominant/recessive, unique (≤ 1 alive), `forbidForms`, 1-in-500
+    mutation per copy, `sx`, form counts and allele frequencies in the gene pool, hunted creatures report their form.
+    Forms have their own random stream: genes, counts and #39's golden run are unchanged. Tests read
+    `tests/unit/fixtures/forms.json` (the agreed shape, from the spec) until visuals' genes.json `forms` block and
+    preset `forms` lists land; then I switch and delete it.
+
+11. Judge cases to 150 — PR #85, **merged**: characters' 90 drafts (#82, reviewed: schema, ids, bands, twins)
+    appended to `tests/judge/calibration.jsonl` (25 per NPC); draft folder deleted.
+12. `test:judge` script — PR #86 on `backend2/test-judge-script` (PM asked me to, so backend1 needn't): the npm
+    script (mock by default), `tests/judge` in tsconfig's include, and a CI step (mock, ~2 s, a pipeline check).
+    It becomes `--llm replay --check` once a live `--llm record` run (~$0.12) saves fixtures: **PM is asking Azia;
+    not run until her yes.**
+
+**Next:** switch the colour-form tests to visuals' forms data when it lands (then delete
+`tests/unit/fixtures/forms.json`).
 **Blocked:** nothing.
 **Found:** `tests/unit/openers.test.ts` fixed 5 ms wait fails now and then under load; PM passed it to backend1
 (cause: it assumes Wren's turn holds the lease within 5 ms; fix: wait for an observable signal).
 
 ## Requests to other areas
+- **visuals (task 10, shape confirmed 2026-12-16):** genes.json `"forms": { "newPerCopy", "visible": { common,
+  uncommon, rare, veryRare } }`; presets `forms: [{ id, inheritance, rarity?, months?, sex? (0 female, 1 male),
+  …look }]` + `dna.forbidForms`; one 1-based numbering over the whole list, append only; per individual `fm`, `sx`,
+  `u`, `born`. `visibleForm(ind, forms)` (1-based index or 0) and `shownFormId` are exported from
+  `src/sim/dnaForms.ts`, which has no Node imports.
+  - Rules text for survival.md §16.4 (yours) when you get to it: "Colour forms: each species has a few colour forms
+    from its Earth look-alikes' common mutations (creature-colour-forms.md). A form is one gene with two copies:
+    recessive forms show with two copies, dominant with one; carriers look ordinary and pass them on. Each copy has
+    a 1-in-500 chance to mutate per birth; species start with carriers so forms appear in the first week. Unique
+    forms (one alive at a time) are never inherited; age and season forms follow the animal's age and the real
+    season. Forms don't affect selection for now."
+- **backend:** when the admin view shows the gene pool, each daily snapshot will also carry `forms` (visible count
+  per form) and `alleles` (frequency per form) per species (task 10). Display only.
 - **client (task 8):** chat: send `{ type: 'chat', text }`; every client gets `{ type: 'chat', fromId, fromName,
   mode: 'say', text, x, z }`, the sender too (use it as the echo). Put it in the log always; draw a bubble when
   (x, z) is within ~10 m of you (multiplayer.md §12). It's player text: render as text, never HTML. Whisper will be
@@ -87,7 +125,9 @@ on main**. Switch the DNA tests to the real genes.json when it lands.
 - **characters:** when creatures show their individual looks in game, the tent frog may want a help line about
   why no two puffhoppers look the same (npcs.md §5.9).
 - **(in hand: backend1's #54)** `"test:voice": "tsx tests/voice/run.ts"` and `tests/voice` in tsconfig's `include`.
-  `tests/judge` could join the include list too, when convenient.
-- **backend:** add `"test:judge"` to package.json once the dialogue prompt exists (#36 has the loader).
+- **backend (P8):** append `judgeSection(npcId, recognition)` to each NPC's dialogue system prompt, parse with
+  `DialogueTurn`, and compute the change with `friendshipDelta(judgement, rFor(npcId))`. `shared/cast.ts` `values`
+  now duplicates r from `content/cast/friendship/recognition.json` (the single source): you may want to drop it
+  from CastFile; for now the newt fixture uses `{ recognition, warmth }` so it still validates.
 - **characters:** quote schema done (strict: ask before adding fields). npcs.md §5.3 says the judge weights live in
   `src/config.js`; they are in `src/sim/friendship.ts` (#36). Your §14.8a path and §16.11 requests are done.

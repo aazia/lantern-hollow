@@ -80,8 +80,14 @@ export function closeTalk(clicked: Node | null = null): void {
   G.ui = 'none';
 }
 
-/** Each frame: walking away ends the conversation. */
+let talkCheck = 0;
+/** Each frame: walking away ends the conversation; every few frames, the talk cursor shows when someone is in reach. */
 export function updDialogue(): void {
+  if (++talkCheck % 6 === 0)
+    document.body.classList.toggle(
+      'can-talk',
+      G.ui === 'none' && G.mode === 'land' && nearestInFront() !== null,
+    );
   if (G.ui === 'talk' && (!with_ || G.mode !== 'land' || dist(with_.pos) > CONFIG.controls.talkRange + 1))
     closeTalk();
 }

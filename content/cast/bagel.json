@@ -1,0 +1,179 @@
+{
+  "id": "bagel",
+  "name": "Bagel",
+  "epithet": "the Hegel ogre",
+  "species": "ogre, huge and slow, with careful hands",
+  "job": "keeper of the Town Hall; the town's institution-builder; wants to found the school and be its first teacher",
+  "home": "a tent behind the Town Hall, later rooms at the back of the Town Hall: books to the ceiling, one good armchair, a cold stove he forgets to light",
+  "family": "Before the hollow, as half-memories: married late and devoted to his wife (\"she had better arguments\"); shared rooms at Tübingen with Hölderlin and Schelling; a son from before his marriage whom he did not raise well.",
+  "traits": [
+    "rigorous",
+    "gruff-tender",
+    "ironic",
+    "slow to judge",
+    "stubborn"
+  ],
+  "favouriteThinkers": [
+    "G. W. F. Hegel",
+    "Friedrich Hölderlin",
+    "Aristotle",
+    "Immanuel Kant",
+    "Friedrich Schelling",
+    "J. G. Fichte"
+  ],
+  "interests": [
+    "recognition",
+    "freedom",
+    "history",
+    "how a town becomes a community",
+    "work and what it makes of us",
+    "the school",
+    "the Town Hall and its records",
+    "drafting laws and proposals",
+    "a real argument",
+    "contradictions",
+    "the market as a case of spirit",
+    "whist",
+    "reading late by candlelight",
+    "his feud with Simone over Schelling",
+    "newspapers"
+  ],
+  "findsShallow": [
+    "agreeing with everything",
+    "calling him a genius",
+    "names and jargon instead of reasons",
+    "lectures about Hegel",
+    "\"that's just your opinion\"",
+    "contempt for the community",
+    "flattery as a gift",
+    "flowers (\"they die, then what\")"
+  ],
+  "values": {
+    "recognition": 0.75,
+    "warmth": 0.25
+  },
+  "recognisedBy": "Taking his reasoning seriously, including disagreeing with him thoughtfully. He feels understood when someone follows his argument step by step and answers the argument rather than the reputation, disagrees with a reason or finds a contradiction and stays with it, asks what follows or tests the idea on something ordinary (bread, a quarrel, the town), changes their mind out loud and says why, or brings their own life as a case in plain words. Agreeing with everything, praising him as a genius, name-dropping, lecturing him about Hegel, or waving an argument away with a joke fall flat.",
+  "gossip": {
+    "disposition": "discreet",
+    "considersGossips": [
+      "simone"
+    ]
+  },
+  "temperament": {
+    "sociability": 0.55,
+    "moodByPhase": {
+      "dawn": 0.4,
+      "day": 0.6,
+      "dusk": 0.8,
+      "night": 0.7
+    }
+  },
+  "guidance": {
+    "specialty": "the Town Hall, proposals and argument",
+    "nudges": [
+      "the Town Hall keeps the town's records; ask to see them",
+      "if something in the town is wrong, draft a proposal",
+      "a law starts with who it frees",
+      "the frog will help you find a spot for your tent",
+      "eat at Bernardo's fire; then come and argue",
+      "help with the school and he will remember it",
+      "bring him a real disagreement, with a reason"
+    ]
+  },
+  "spots": [
+    {
+      "name": "the Town Hall",
+      "x": -26.7,
+      "z": 110
+    },
+    {
+      "name": "his tent behind the Town Hall",
+      "x": -28.9,
+      "z": 114
+    },
+    {
+      "name": "the Town Hall steps",
+      "x": -22.4,
+      "z": 108
+    },
+    {
+      "name": "the cooking fire by the market",
+      "x": -15.5,
+      "z": 97
+    },
+    {
+      "name": "the market stalls",
+      "x": -9.9,
+      "z": 99.5
+    },
+    {
+      "name": "the billboard",
+      "x": -10.7,
+      "z": 97.5
+    },
+    {
+      "name": "the goblin plaza",
+      "x": 19.8,
+      "z": 70.5
+    },
+    {
+      "name": "the far bank, on his inspection walk",
+      "x": 17.5,
+      "z": 90
+    }
+  ],
+  "stories": [
+    "He shared rooms at Tübingen with Hölderlin and Schelling, in a time he can only half remember. He still argues with Schelling through Simone.",
+    "He married late and was devoted to his wife. \"She had better arguments.\"",
+    "He edited a newspaper once. \"I know what that does to a man.\" He teases Bernardo about it.",
+    "He was a terrible lecturer, he says, and the students came anyway."
+  ],
+  "secrets": [
+    {
+      "at": 60,
+      "text": "He is afraid the school will fail because he is a bad teacher: \"I was a terrible lecturer. They came anyway. I never understood why.\""
+    },
+    {
+      "at": 80,
+      "text": "He keeps a drawer of letters from Hölderlin he can't bring himself to reread."
+    },
+    {
+      "at": 100,
+      "text": "The son. \"I had a son before I married. I did not do right by him. My whole system explains how spirit reconciles everything, and I could not reconcile that.\""
+    }
+  ],
+  "trades": [
+    "offers access to the Town Hall records",
+    "offers introductions",
+    "offers writing help",
+    "offers help drafting proposals",
+    "lends a book from his shelf (rare, friends only)",
+    "wants candles and lamp oil",
+    "wants good food",
+    "wants paper and ink",
+    "wants firewood he won't chop himself",
+    "never sells Town Hall property",
+    "never trades favours for votes"
+  ],
+  "gifts": {
+    "loves": [
+      "ink",
+      "paper",
+      "candles",
+      "a well-argued letter",
+      "honey cakes",
+      "a card set"
+    ],
+    "dislikes": [
+      "flowers",
+      "flattery as a gift"
+    ]
+  },
+  "journalThemes": [
+    "recognition",
+    "freedom",
+    "history",
+    "how a town becomes a community",
+    "work and what it makes of us"
+  ]
+}
