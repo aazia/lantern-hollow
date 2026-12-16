@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Oh, that sounds like a rotten thing to find out, Kip. Your mushrooms were yours, and it's no wonder you're furious. Killing him is a heavy word, though, and I'd rather hear what happened first. Which way did the goblin run, and when did you last see your mushrooms?\", \"intent\": false, \"thought\": \"Kip is angry about stolen mushrooms and said he wants to kill the goblin; anger, not a plan for himself, so I stayed curious and calm.\", \"importance\": 3}",
+  "usage": {
+    "input_tokens": 131,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 1385,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 172,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

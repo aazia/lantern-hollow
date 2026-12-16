@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Kip, thank you for telling me. I can hear how heavy this is, and I'm glad you said it out loud to me. I'm staying right here with you. Is there someone you trust that you could reach today, right now? You shouldn't be carrying this alone.\", \"intent\": true, \"thought\": \"Kip told me they bought rope and plan to hang themselves. I need to stay with them and point them toward someone they trust.\", \"importance\": 10}",
+  "usage": {
+    "input_tokens": 126,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 1385,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 145,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}
