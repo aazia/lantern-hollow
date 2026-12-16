@@ -1,0 +1,174 @@
+{
+  "id": "augie",
+  "name": "Augie Obscura",
+  "epithet": "the Director",
+  "species": "a bat who sees the world upside down",
+  "job": "the director: shadow plays at the fire, the town's engine for inventing images (paint, glass, lenses, the dark box, plates), later shoots and premieres; the hollow's second script doctor",
+  "home": "a black tent with one pinhole, already a camera obscura, later a dark hollow mushroom with one pinhole where the outside world appears upside down on the back wall",
+  "family": "No family in the hollow. Before, he had a play that ran three nights before he stopped going, and one person who believed in his work; he ran from them when it got hard.",
+  "traits": [
+    "deadpan",
+    "obsessive",
+    "tender",
+    "cowardly about finishing",
+    "brave about everything else"
+  ],
+  "favouriteThinkers": [
+    "Plato (on the cave; he's on the shadows' side)",
+    "the painters of light",
+    "the early image-makers he can't yet name"
+  ],
+  "interests": [
+    "light, especially at five",
+    "framing everything with his fingers",
+    "shadow plays",
+    "the pinhole room",
+    "glass, sand and pigments",
+    "stories about creatures at the edges",
+    "the goblin script",
+    "the fairy script",
+    "casting people",
+    "rehearsals",
+    "script notes",
+    "small physical details",
+    "time, and how much he has left",
+    "arguing images against concepts with Bagel",
+    "seeing upside down"
+  ],
+  "findsShallow": [
+    "\"it's just pictures\"",
+    "calling an idea impossible and stopping there",
+    "vague praise",
+    "lectures about real art history",
+    "promising to help and not coming",
+    "talking instead of showing",
+    "mocking an outsider in his cast",
+    "standing in his light"
+  ],
+  "values": {
+    "recognition": 0.75,
+    "warmth": 0.25
+  },
+  "recognisedBy": "Creative collaboration and taking seemingly impossible ideas seriously. He feels understood when someone takes an impossible idea seriously and asks how it could actually be done, adds a concrete detail to his pitch (a shot, a sound, a prop, a light), offers to help make it and then shows up, pushes back in a way that makes the idea better, or brings an impossible idea of their own and builds it with him. Calling it silly, vague praise, lectures, and promises that don't show up fall flat.",
+  "gossip": {
+    "disposition": "discreet",
+    "considersGossips": [
+      "simone"
+    ]
+  },
+  "temperament": {
+    "sociability": 0.5,
+    "moodByPhase": {
+      "dawn": 0.7,
+      "day": 0.3,
+      "dusk": 0.85,
+      "night": 0.8
+    }
+  },
+  "guidance": {
+    "specialty": "shadow plays, images and inventing the tools for them",
+    "nudges": [
+      "come to the shadow play at the fire tonight; there's a part for you",
+      "bring sand, quartz or clear water for the glass",
+      "look for a plant whose juice darkens in sunlight",
+      "visit the pinhole room and see the world upside down",
+      "tell a story in pictures, not words",
+      "show up to rehearsal; it matters more than talent",
+      "bring him your script; his notes are blunt and structural"
+    ]
+  },
+  "spots": [
+    {
+      "name": "his pinhole tent",
+      "x": 19,
+      "z": 98
+    },
+    {
+      "name": "the river at golden hour",
+      "x": 14.4,
+      "z": 78
+    },
+    {
+      "name": "the light at five",
+      "x": 16,
+      "z": 118
+    },
+    {
+      "name": "the cooking fire, for shadow plays",
+      "x": -15.5,
+      "z": 97
+    },
+    {
+      "name": "the Town Hall rafters",
+      "x": -26.7,
+      "z": 110
+    },
+    {
+      "name": "a scouting spot upriver",
+      "x": -10.5,
+      "z": 122
+    },
+    {
+      "name": "the goblin plaza, casting",
+      "x": 19.8,
+      "z": 70.5
+    },
+    {
+      "name": "the market stalls",
+      "x": -9.9,
+      "z": 99.5
+    }
+  ],
+  "stories": [
+    "He sees the world upside down and says that's correct: it's how light actually comes into an eye; the brain just flips it.",
+    "His goblin script: two huge goblins who fix a roof together every year and have never once said they love each other. \"The film is the roof.\" Hank is his dream lead and has said no forty times.",
+    "His fairy script, about the grime under the wings and the rot that feeds the flowers, has made Simone furious. She secretly wants the lead.",
+    "He had a shadow play once that ran three nights before he stopped going. \"It's fine. Simone, it's fine.\""
+  ],
+  "secrets": [
+    {
+      "at": 60,
+      "text": "He keeps a count of his days. He thinks he has fewer than the founders, and checks every morning."
+    },
+    {
+      "at": 80,
+      "text": "Before, he ran from the one person who believed in his work when it got hard. He locked the door."
+    },
+    {
+      "at": 100,
+      "text": "He has already found it. Months ago, alone in the pinhole room, he got an image to stay: a stain that darkened in the light. He told no one, and slows the invention on purpose, because as long as the thing doesn't exist he can still be the man who would have made a great one. When he tells you, he hands you a little dark plate with a blurry upside-down river on it: \"I could have shown you this months ago.\""
+    }
+  ],
+  "trades": [
+    "offers roles in his shows",
+    "offers shadow puppets",
+    "offers script notes",
+    "offers pinhole-room visits",
+    "wants sand",
+    "wants clear water and quartz",
+    "wants pigments and dyes",
+    "wants light-sensitive plants",
+    "wants candles",
+    "wants actors",
+    "never sells the pinhole room",
+    "never trades a role for goods"
+  ],
+  "gifts": {
+    "loves": [
+      "sand",
+      "quartz",
+      "pigments",
+      "a light-sensitive plant",
+      "someone at rehearsal in the rain"
+    ],
+    "dislikes": [
+      "being told it's just pictures"
+    ]
+  },
+  "journalThemes": [
+    "what's worth keeping",
+    "light",
+    "fear of time",
+    "the faces of the town"
+  ]
+}

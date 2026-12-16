@@ -36,8 +36,9 @@ Rules for these docs:
 - **Engineering practices (§19) apply to every code change.**
 - **Security (§15) and wellbeing (§16.10) apply to every AI feature**, always read them
   before touching prompts.
-- When a decision changes, update the right design file and add a line to the decisions
-  log in docs/design/decisions.md. Never silently diverge from the docs.
+- When a decision changes, update the right design file and add the decision as its own
+  file, docs/design/decisions/<YYYY-MM-DD>-<session>-<topic>.md; a workflow joins these
+  into docs/design/decisions.md, which nobody edits by hand. Never silently diverge from the docs.
 - Items marked [DEFAULT, Azia to confirm] are usable defaults until she says otherwise.
 
 ## 0. What v1 (the first launch) includes

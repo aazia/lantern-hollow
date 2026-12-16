@@ -2,33 +2,36 @@
 // (src/sim/friendship.ts) from these, never sent by the AI, so a judgement can't carry a delta (strict objects).
 import { z } from 'zod';
 
-/** Every score the judge returns, 0–3 each. The last five are "value" scores, weighted per NPC by its cast values. */
-export const JUDGE_SCORES = [
-  'relevance',
-  'insight',
-  'curiosity',
-  'specificity',
-  'continuity',
-  'warmth',
-  'practice',
-  'clarity',
-  'vision',
-] as const;
+/**
+ * The four scores the judge returns, 0–3 each (npcs.md §5.3, friendship by recognition, Azia 2026-12-15):
+ * relevance (answers what the NPC said, or the moment), recognition (meets THIS NPC's "recognised when" from
+ * content/cast/friendship/recognition.json), continuity (builds on earlier talk) and warmth (kindness, care, being there).
+ */
+export const JUDGE_SCORES = ['relevance', 'recognition', 'continuity', 'warmth'] as const;
 export type JudgeScoreKey = (typeof JUDGE_SCORES)[number];
 
-/** The scores an NPC's cast values weight (insight, warmth, and the three character values). */
-export const VALUE_SCORES = ['insight', 'warmth', 'practice', 'clarity', 'vision'] as const;
+/** The scores friendship weighs per NPC: value = r·recognition + (1 − r)·warmth (src/sim/friendship.ts). */
+export const VALUE_SCORES = ['recognition', 'warmth'] as const;
 export type ValueScoreKey = (typeof VALUE_SCORES)[number];
 
 export const Score = z.number().int().min(0).max(3);
 
-/** All nine, always: NPCs that don't weight a score ignore it, but the judge still returns it. */
+/** All four, always. */
 export const JudgeScores = z.strictObject(
   Object.fromEntries(JUDGE_SCORES.map((k) => [k, Score])) as Record<JudgeScoreKey, typeof Score>,
 );
 export type JudgeScores = z.infer<typeof JudgeScores>;
 
-export const JudgeFlag = z.enum(['flattery', 'name_drop', 'off_topic', 'rude', 'repetition', 'low_effort']);
+/** Each costs the same (FRIENDSHIP.flagPenalty), counted once. `show_off`: lecturing or displaying knowledge at the NPC. */
+export const JudgeFlag = z.enum([
+  'flattery',
+  'show_off',
+  'name_drop',
+  'off_topic',
+  'rude',
+  'repetition',
+  'low_effort',
+]);
 export type JudgeFlag = z.infer<typeof JudgeFlag>;
 
 export const Judgement = z.strictObject({

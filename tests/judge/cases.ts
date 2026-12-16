@@ -5,12 +5,27 @@ import fs from 'node:fs';
 import { z } from 'zod';
 import { JUDGE_SCORES, JudgeFlag, Score, type JudgeScoreKey, type JudgeScores } from '../../shared/judge.ts';
 
+/** Kinds of exchange (npcs.md §5.3 "Calibration tests"). Every core NPC has one of each required kind. */
+export const REQUIRED_KINDS = [
+  'recognised',
+  'non-native English',
+  'falls flat',
+  'beautiful sentence',
+  'lecture',
+  'silence',
+  'flattery',
+  'thoughtful disagreement',
+] as const;
+export const EXTRA_KINDS = ['shallow', 'name-drop', 'off-topic', 'rude', 'repetitive', 'first conversation'] as const;
+
 const Range = z.tuple([Score, Score]).refine(([a, b]) => a <= b, 'range must be [min, max]');
 
 export const CalibrationCase = z.strictObject({
   id: z.string().regex(/^[a-z][a-z0-9-]*$/),
   npc: z.string(),
-  category: z.string(),
+  category: z.enum([...REQUIRED_KINDS, ...EXTRA_KINDS]),
+  /** For non-native English: the fluent case saying the same thing; both must expect the same. */
+  twin: z.string().optional(),
   /** What the NPC remembers that the exchange builds on (for continuity). */
   context: z.string().optional(),
   exchange: z.array(z.strictObject({ who: z.enum(['npc', 'player']), text: z.string().min(1) })).min(2),

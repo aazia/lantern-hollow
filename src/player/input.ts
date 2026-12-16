@@ -1,9 +1,12 @@
 // Keyboard input (CLAUDE.md §3). Movement keys go to the controls state machine (./controls.ts via ./keys.ts);
-// Space, Enter, A, 1–9 and Esc go to the UI. The mouse is a free cursor for the UI only: no pointer lock, no mouse-look,
+// Space, Enter, A, I, J, F, 1–9 and Esc go to the UI. The mouse is a free cursor for the UI only: no pointer lock, no mouse-look,
 // never hidden. Touch has no controls (desktop only, tech.md §8): phones get a "best on desktop" note.
 import { toggleSound } from '../audio/audio.ts';
 import { closeActions, pick, toggleActions } from '../ui/actions.ts';
 import { closeChat, openChat } from '../ui/chat.ts';
+import { toggleFullscreen } from '../ui/fullscreen.ts';
+import { closePanels, toggleBag, toggleJournal } from '../ui/inventory.ts';
+import { closeSettings } from '../ui/settings.ts';
 import { closeTalk, toggleTalk } from '../ui/dialogue.ts';
 import { typingIn } from '../ui/tuning.ts';
 import { MOVE_KEYS } from './controls.ts';
@@ -24,6 +27,9 @@ export function initInput1(): void {
     if (e.code === 'ArrowDown' && G.mode === 'land' && inWater() && G.diveCool <= 0) dive();
     else if (e.code === 'Space') toggleTalk();
     else if (e.code === 'KeyA') toggleActions();
+    else if (e.code === 'KeyI') toggleBag();
+    else if (e.code === 'KeyJ') toggleJournal();
+    else if (e.code === 'KeyF') toggleFullscreen();
     else if (G.ui === 'actions' && /^(Digit|Numpad)[1-9]$/.test(e.code)) pick(Number(e.code.slice(-1)) - 1);
     else if (e.code === 'Enter') {
       e.preventDefault();
@@ -31,6 +37,8 @@ export function initInput1(): void {
     } else if (e.code === 'Escape') {
       closeTalk();
       closeActions();
+      closePanels();
+      closeSettings();
     }
   });
   // releases always count, even inside a field, so no key stays stuck down
@@ -46,5 +54,13 @@ export function initInput1(): void {
     if (G.ui === 'talk') closeTalk(t);
     if (G.ui === 'chat') closeChat(t);
     if (G.ui === 'actions') closeActions(t);
+    closePanels(t);
+    closeSettings(t);
+  });
+  // a mouse click leaves no focus on a button or option, so Space (talk), Enter (chat) and the arrows (walking)
+  // never also press or change it
+  document.addEventListener('click', (e) => {
+    if (e.detail > 0 && e.target instanceof HTMLElement)
+      (e.target.closest('button, input[type=radio], input[type=checkbox]') as HTMLElement | null)?.blur();
   });
 }

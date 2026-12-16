@@ -17,6 +17,7 @@ export const PLANS = {
     "swims": false,
     "about": "six-legged walkers (mossback, thistlehound, capcrab)",
     "size": [0.8, 2],
+    "buildMorph": "girth",
     "startClips": ["idle", "walk"],
     "coatChance": 0.45,
     "partRecipes": [
@@ -115,6 +116,7 @@ export const PLANS = {
     "swims": false,
     "about": "round hoppers on big hind feet (puffhopper)",
     "size": [0.5, 1.1],
+    "buildMorph": "round",
     "startClips": ["idle", "hop"],
     "coatChance": 0.45,
     "partRecipes": [
@@ -181,6 +183,7 @@ export const PLANS = {
     "swims": false,
     "about": "moths and lamp-bearers (lunamoth, lampwing, veilwing)",
     "size": [0.35, 0.8],
+    "buildMorph": "plump",
     "startClips": ["rest", "fly"],
     "coatChance": 1,
     "partRecipes": [
@@ -234,6 +237,7 @@ export const PLANS = {
     "swims": false,
     "about": "little perching birds (gillfinch, whistlewhorl)",
     "size": [0.5, 1],
+    "buildMorph": "plump",
     "startClips": ["idle", "hop"],
     "coatChance": 1,
     "partRecipes": [
@@ -294,6 +298,7 @@ export const PLANS = {
     "swims": true,
     "about": "river swimmers (petalfish, burrowling)",
     "size": [0.4, 1.4],
+    "buildMorph": "round",
     "startClips": ["swim", "idle"],
     "coatChance": 0.45,
     "partRecipes": [
@@ -381,6 +386,7 @@ export const PLANS = {
     "swims": false,
     "about": "soft crawlers (tallowslug)",
     "size": [0.5, 1.1],
+    "buildMorph": "plump",
     "startClips": ["crawl", "idle"],
     "coatChance": 0.45,
     "partRecipes": [
@@ -428,6 +434,7 @@ export const PLANS = {
     "swims": false,
     "faceBones": ["browL", "browR", "lidL", "lidR", "lidloL", "lidloR", "mouthL", "mouthR", "jaw"],
     "about": "people: settlers, goblins, warden fairies and the cast (npcs.md §5.8); designed presets, never random wild species",
+    "buildMorph": "girth",
     "wild": false,
     "size": [0.8, 2],
     "startClips": ["idle", "walk"],

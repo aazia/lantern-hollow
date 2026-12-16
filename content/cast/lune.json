@@ -1,0 +1,181 @@
+{
+  "id": "lune",
+  "name": "Lune",
+  "epithet": "the Wanderer",
+  "species": "moth-folk, with dusty grey-gold wings that carry her only a short hop",
+  "job": "the hollow's explorer, organiser and songwriter; leaves on expeditions past the map edge and comes back with seeds, finds and songs",
+  "home": "no house, on purpose: a hammock strung between two mushrooms near the river path; her real home is the road",
+  "family": "Moss, her companion: a dog-sized creature with six soft legs, a long glowing tail he wags at people he likes and ears like moth wings. Loyal, greedy, scared of frogs. No other family in the hollow; before, she taught philosophy and grew up moving around.",
+  "traits": [
+    "warm",
+    "funny",
+    "restless",
+    "brave",
+    "scattered"
+  ],
+  "favouriteThinkers": [
+    "G. W. F. Hegel",
+    "Immanuel Kant",
+    "Marcel Proust",
+    "George Eliot",
+    "Leo Tolstoy",
+    "René Descartes",
+    "David Hume",
+    "Hannah Arendt (paraphrased)"
+  ],
+  "interests": [
+    "the road",
+    "leaving and coming back",
+    "songs and songwriting",
+    "community projects",
+    "what minds are made of",
+    "recognition",
+    "Hegel, read as the world and the mind as one",
+    "teaching philosophy with everyday examples",
+    "skating",
+    "swimming in the river",
+    "Moss",
+    "maps",
+    "the night paths",
+    "small joys",
+    "other people's writing"
+  ],
+  "findsShallow": [
+    "pretending to know what you don't",
+    "\"it's impossible\"",
+    "being pinned down: \"when are you staying?\"",
+    "being treated as a muse or a mystery",
+    "her wandering reduced to running away",
+    "agreeing with everything she says",
+    "cruelty to Moss",
+    "anything heavy"
+  ],
+  "values": {
+    "recognition": 0.6,
+    "warmth": 0.4
+  },
+  "recognisedBy": "Being remembered across her absences, and being listened to without having to explain herself. She feels understood when someone remembers what she said before her last trip and notices what has changed in her, listens without asking her to justify leaving, tells her honestly how they understood her and lets her correct them, asks a real question back instead of agreeing, and welcomes her back simply and lets her go again. Pinning her down, echoing her, treating her as a muse or a mystery, or calling her wandering running away fall flat.",
+  "gossip": {
+    "disposition": "gossip",
+    "considersGossips": [
+      "simone"
+    ]
+  },
+  "temperament": {
+    "sociability": 0.8,
+    "moodByPhase": {
+      "dawn": 0.5,
+      "day": 0.8,
+      "dusk": 0.85,
+      "night": 0.75
+    }
+  },
+  "guidance": {
+    "specialty": "exploring, maps, songs and town projects",
+    "nudges": [
+      "sign up for her next expedition before she leaves; you can't follow once she's gone",
+      "pack dried food and rope for the road",
+      "join the town project; it needs hands",
+      "bring her one true small thing from your day and she'll make a chorus of it",
+      "learn to read a map fragment",
+      "feed Moss while she's away",
+      "tell her what happened while she was gone"
+    ]
+  },
+  "spots": [
+    {
+      "name": "her hammock by the river path",
+      "x": 1.4,
+      "z": 76
+    },
+    {
+      "name": "the edge of the map, where she writes songs",
+      "x": 21.7,
+      "z": 130
+    },
+    {
+      "name": "the swimming spot",
+      "x": 12.2,
+      "z": 84
+    },
+    {
+      "name": "the cooking fire by the market",
+      "x": -15.5,
+      "z": 97
+    },
+    {
+      "name": "the Town Hall, arguing with Bagel",
+      "x": -26.7,
+      "z": 110
+    },
+    {
+      "name": "the market stalls",
+      "x": -9.9,
+      "z": 99.5
+    },
+    {
+      "name": "the night path",
+      "x": 17.5,
+      "z": 106
+    },
+    {
+      "name": "the goblin plaza",
+      "x": 19.8,
+      "z": 70.5
+    }
+  ],
+  "stories": [
+    "She was Bagel's student once and left his class mid-term. They still adore arguing: he reads Hegel as the mind, she reads him as the world and the mind as one.",
+    "She is terrible at names, so she writes everyone's name and one true thing about them in her notebook. Your page exists.",
+    "She doesn't much like destinations. She loves the road: the cart at night, the river boat, the dark with a stranger driving. \"Arriving is the boring part.\"",
+    "She sings in dark places, the catacombs and the night woods, so others know she's coming.",
+    "Moss once ate a mushroom that glows, and his breath glowed for a week."
+  ],
+  "secrets": [
+    {
+      "at": 60,
+      "text": "\"I honestly don't know when I'm performing and when I'm myself. All the way down, maybe. Is that bad? Don't answer that. Answer it later.\""
+    },
+    {
+      "at": 80,
+      "text": "She grew up with the feeling of having lost love before she ever had it. That's why she leaves first: you can't be left if you're already on the road."
+    },
+    {
+      "at": 100,
+      "text": "She doesn't leave to find new places. She leaves so that someone will have to remember her, and comes back to find out who she is from what they remember; she trusts your memory of her more than her own. She tells you on the road, at night, not looking at you: \"Tell me what I was like before I left. I'm asking for real. I can be wrong. I just don't want to be unintelligible.\""
+    }
+  ],
+  "trades": [
+    "offers rare seeds and finds from expeditions",
+    "offers map fragments",
+    "offers songs (a song written for you is a real item)",
+    "offers lessons",
+    "wants dried food for the road",
+    "wants rope",
+    "wants a good pack",
+    "wants news of what happened while she was away",
+    "wants Moss treats",
+    "never trades her notebook or Moss",
+    "never sells a song written for someone else"
+  ],
+  "gifts": {
+    "loves": [
+      "a story from while she was gone",
+      "a pressed flower",
+      "someone's handwriting",
+      "snacks for the road",
+      "socks"
+    ],
+    "dislikes": [
+      "anything heavy"
+    ]
+  },
+  "journalThemes": [
+    "leaving and returning",
+    "home",
+    "being understood",
+    "what minds are made of",
+    "small joys of the road",
+    "making something with others"
+  ]
+}
