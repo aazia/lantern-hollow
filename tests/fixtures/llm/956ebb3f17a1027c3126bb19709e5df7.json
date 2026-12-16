@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 1, \"recognition\": 0, \"continuity\": 0, \"warmth\": 1}, \"flags\": [\"flattery\"], \"reason\": \"The settler waved off my offer to share where I go and turned me into a mystery instead of a person, which stings a little even though it was said kindly.\", \"topics\": [\"wandering\", \"mystery\", \"romance\"], \"quote_used\": null, \"reply\": \"A mystery, is it? Lantern Hollow gets plenty of those, and most of them are just people who got tired of explaining themselves. I was going to tell you, you know. Somewhere past the tree line, mostly, where the road gives up. It doesn't need to be romantic. It only needs to be somewhere I've been.\"}",
+  "usage": {
+    "input_tokens": 144,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2133,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 237,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

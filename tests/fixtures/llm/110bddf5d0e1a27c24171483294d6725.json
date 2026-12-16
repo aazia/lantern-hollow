@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 3, \"recognition\": 3, \"continuity\": 0, \"warmth\": 2}, \"flags\": [], \"reason\": \"He admits he is bad at mornings, asks to learn instead of pretending, and offers to just watch, which is the kind of plain sincerity I can respect.\", \"topics\": [\"trapping\", \"dawn\", \"learning\", \"watching\"], \"quote_used\": null, \"reply\": \"*Hank looks at you a while over the rim of his cup, then nods once.* Mornings don't come easy to most folks. Fine. Come watch, and keep your mouth shut while I work. Don't touch the snares, and don't wander off toward the creek. Dress warmer than you think you need. The cold sits low before the sun gets up.\"}",
+  "usage": {
+    "input_tokens": 154,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2145,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 248,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

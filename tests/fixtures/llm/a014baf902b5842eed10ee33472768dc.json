@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 3, \"recognition\": 3, \"continuity\": 3, \"warmth\": 2}, \"flags\": [], \"reason\": \"He pushed back on my own rule with my own line, and remembered the lamps, which is exactly the sort of close reading that makes me feel seen.\", \"topics\": [\"tired lamps\", \"sentence craft\", \"drawing attention\", \"my writing\"], \"quote_used\": null, \"reply\": \"Hah. So you caught me contradicting myself, and in the very line I'd rather you forgot. Fair enough. Maybe a sentence may draw attention once, if it earns it and then gets out of the way. The lamps were tired, and I was tired of them too, I suppose. Tell me which part of it made you stop.\"}",
+  "usage": {
+    "input_tokens": 156,
+    "cache_creation_input_tokens": 2158,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 2158,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 245,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

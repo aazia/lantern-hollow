@@ -117,7 +117,7 @@ Browser ──HTTPS──▶ Worker (edge router)
 - **Quiet mode** when no players are online: slower tick rate, fewer jobs.
 
 ## 20.6 The durable job queue (all AI and slow work)
-- AI work (NPC–NPC conversations, reflections, plans, petitions, Chronicle writing,
+- AI work (NPC–NPC conversations, reflections, plans, petitions, Forum writing,
   overhearing decisions, judge for journal entries, backups, digests) is a **job row** in
   SQLite: `id, kind, payload, priority, due_at, attempts, status, lease_until, cost_estimate`.
 - An alarm-driven runner takes due jobs in priority order with a **concurrency limit**
@@ -127,7 +127,7 @@ Browser ──HTTPS──▶ Worker (edge router)
   failed, the fallback is applied (e.g. a pre-written line, or the event is skipped) and an
   error note goes to the well (§14.12).
 - **Priorities:** live dialogue with a player > overhearing near players > NPC–NPC near
-  players > Chronicle > reflections/plans > background. When budget or the API is tight,
+  players > Forum > reflections/plans > background. When budget or the API is tight,
   low priorities wait or are dropped.
 - **Live dialogue is not queued behind background work:** it uses the same AI client but
   its own fast lane with the highest priority and streaming to the player.
@@ -142,7 +142,7 @@ Browser ──HTTPS──▶ Worker (edge router)
   atomic ledger write after it (tokens, cost, job, NPC, player). Over budget → degrade by
   priority (§20.6), never a surprise bill.
 - **Output validation:** parse against the job's zod schema; one repair retry with the
-  error; then fallback. Quote verification for Bagel (§5.6) and quote banks.
+  error; then fallback. Quote verification for the quote banks (Bagel has none in v1, npcs.md §5.6).
 - **Prompt assembly** always follows §15 (trusted/untrusted separation, nonce tags) and
   §16.10 (wellbeing checks first).
 - **Model per job from config**, prompt caching for stable prefixes, and a hard cap on
@@ -180,12 +180,12 @@ Browser ──HTTPS──▶ Worker (edge router)
 - **Player data rights:** "export my data" and "delete my account" work end to end.
 - **What happens when a player deletes their account (decided):** the town keeps the
   shape of what they did, not who they were.
-  - Offered first: an export of their journal, conversations and Chronicle pieces.
+  - Offered first: an export of their journal, conversations and Forum pieces.
   - **NPC memories of them are kept in anonymised form:** "a drifter who once argued that
     the river dreams" instead of their name. Their words survive only as **paraphrase**
     (no verbatim text), and identifying details (settler name, appearance, camp location,
     unique phrases, anything about their real life) are stripped.
-  - Chronicle articles they co-wrote keep the text with the byline "a drifter".
+  - Forum articles they co-wrote keep the text with the byline "a drifter".
     Relationship values and friendship scores with them are deleted. Gossip about them is
     anonymised the same way.
   - **Deleted outright:** their account, settler, inventory and storage, private journal

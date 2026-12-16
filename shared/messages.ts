@@ -75,7 +75,12 @@ export const EntityState = z.object({ id: z.string(), name: z.string(), ...pos }
 export type EntityState = z.infer<typeof EntityState>;
 
 /** NPCs also send their route clock, so clients can predict where they walk (and see them stop to talk). */
-export const NpcState = EntityState.extend({ routeOffsetMs: z.number(), pausedAt: z.number().nullable() });
+export const NpcState = EntityState.extend({
+  routeOffsetMs: z.number(),
+  pausedAt: z.number().nullable(),
+  /** The spots its routine walks between, so clients can predict where it is between snapshots (src/sim/routine.ts). */
+  spots: z.array(z.object({ x: z.number(), z: z.number() })),
+});
 export type NpcState = z.infer<typeof NpcState>;
 
 /** Reliable server messages carry `seq` (> 0) and are replayed on resume; movement snapshots use seq 0. */

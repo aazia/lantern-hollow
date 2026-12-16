@@ -10,12 +10,12 @@ import { inert, PETITION_LIMITS } from '../../src/sim/petitions.ts';
 import { makeNonce, recordsRule, renderRecords, type TextRecord } from '../../src/sim/records.ts';
 import type { Rng } from '../../src/sim/rng.ts';
 import { OPENER } from '../../src/sim/openers.ts';
-import { TEST_NPC_TEMPERAMENT } from '../../src/sim/testNpc.ts';
+import { CAST } from '../../src/sim/cast.ts';
 import {
   wellkeeperSystem,
   WellkeeperOutput,
   type WellkeeperAction as ModelAction,
-} from '../../src/sim/prompts/wellkeeper.v3.ts';
+} from '../../src/sim/prompts/wellkeeper.v4.ts';
 import { changePromptSystem, ChangePromptOutput } from '../../src/sim/prompts/changePrompt.v1.ts';
 import type { Github } from '../github.ts';
 import type { Llm } from '../llm/llm.ts';
@@ -23,7 +23,7 @@ import type { Sql } from '../sql.ts';
 import type { Mind } from './mind.ts';
 import { setPetitionStatus } from './petitions.ts';
 
-/** Where the well and its keeper stand (placeholder spot near the arrival area, like the Lamplighter's route). */
+/** Where the well and its keeper stand (placeholder spot near the arrival area). */
 export const WELL = { x: 12, z: -14 } as const;
 export const KEEPER = {
   id: 'wellkeeper',
@@ -58,7 +58,8 @@ export interface WellkeeperDeps {
   clock: Clock;
   rng: Rng;
   llm: Llm;
-  mind: Mind;
+  /** Every cast NPC's inner life (the registry). */
+  minds: () => readonly Mind[];
   /** The design docs, bundled at build time (empty in Node tests unless given). */
   docs: string;
   /** GitHub (Issues only); absent when no token is set, and approved prompts wait until it is. */
@@ -87,7 +88,7 @@ export class Wellkeeper {
       {
         budget: SIM_CONFIG.budget,
         models: SIM_CONFIG.models,
-        lamplighterTemperament: TEST_NPC_TEMPERAMENT,
+        temperaments: Object.fromEntries(CAST.map((n) => [n.id, n.cast.temperament])),
         openers: OPENER,
         conversation: CONVERSATION,
         innerLifeLimits: LIMITS,
@@ -112,6 +113,7 @@ export class Wellkeeper {
     });
     const petitions = sql.all<{
       id: string;
+      npc_id: string;
       type: string;
       status: string;
       count: number;
@@ -119,12 +121,10 @@ export class Wellkeeper {
       issue_url: string | null;
       updated_at: number;
     }>(
-      "SELECT id, type, status, count, summary, issue_url, updated_at FROM petitions ORDER BY status = 'new' DESC, updated_at DESC LIMIT 30",
+      "SELECT id, npc_id, type, status, count, summary, issue_url, updated_at FROM petitions ORDER BY status = 'new' DESC, updated_at DESC LIMIT 30",
     );
-    const now = this.d.mind.current();
-    const memories = sql.all<{ id: string; kind: string; text: string; at: number }>(
-      "SELECT id, kind, text, at FROM npc_memories WHERE kind IN ('reflection', 'conduct') ORDER BY at DESC LIMIT 12",
-    );
+    const minds = this.d.minds();
+    const nameOf = (id: string): string => minds.find((m) => m.npc.id === id)?.npc.name ?? id;
     const lines = [
       `Records for this turn use nonce "${nonce}".`,
       `## The wishing well (${petitions.length} petition(s); ids and fields are trusted, the summaries are NPC words derived from players)`,
@@ -132,26 +132,36 @@ export class Wellkeeper {
         ? petitions
             .map(
               (p) =>
-                `- ${p.id} · ${p.type} · ${p.status} · heard ${p.count}× · last ${new Date(p.updated_at).toISOString().slice(0, 16)}${p.issue_url ? ` · ${p.issue_url}` : ''}\n${renderRecords([rec(p.id, 'the Lamplighter', p.summary)], nonce)}`,
+                `- ${p.id} · ${p.type} · ${p.status} · heard ${p.count}× · last ${new Date(p.updated_at).toISOString().slice(0, 16)}${p.issue_url ? ` · ${p.issue_url}` : ''}\n${renderRecords([rec(p.id, nameOf(p.npc_id), p.summary)], nonce)}`,
             )
             .join('\n')
         : '(empty)',
-      `## The Lamplighter right now`,
-      `${now.t.dayKey} ${String(now.t.hour).padStart(2, '0')}:${String(now.t.minute).padStart(2, '0')} (${now.t.phase}): ${now.block.activity}${now.busy ? `, busy: ${now.busy}` : ''}.`,
-      `Goals:\n${renderRecords(
-        this.d.mind.goals().map((g) => rec(g.id, 'the Lamplighter', `${g.text} (${g.why})`)),
-        nonce,
-      )}`,
-      `Today's plan: ${this.d.mind
-        .plan(now.t.dayKey)
-        .blocks.map((b) => `${b.from} ${b.activity}`)
-        .join(', ')}`,
-      memories.length
-        ? `Recent reflections and conduct notes:\n${renderRecords(
-            memories.map((m) => rec(m.id, 'the Lamplighter', `${m.kind}: ${m.text}`)),
+      ...minds.map((mind) => {
+        const who = mind.npc.name;
+        const now = mind.current();
+        const memories = sql.all<{ id: string; kind: string; text: string }>(
+          "SELECT id, kind, text FROM npc_memories WHERE npc_id = ? AND kind IN ('reflection', 'conduct') ORDER BY at DESC LIMIT 8",
+          mind.npc.id,
+        );
+        return [
+          `## ${who} right now`,
+          `${now.t.dayKey} ${String(now.t.hour).padStart(2, '0')}:${String(now.t.minute).padStart(2, '0')} (${now.t.phase}): ${now.block.activity}${now.busy ? `, busy: ${now.busy}` : ''}.`,
+          `Goals:\n${renderRecords(
+            mind.goals().map((g) => rec(g.id, who, `${g.text} (${g.why})`)),
             nonce,
-          )}`
-        : 'No reflections yet.',
+          )}`,
+          `Today's plan: ${mind
+            .plan(now.t.dayKey)
+            .blocks.map((b) => `${b.from} ${b.activity}`)
+            .join(', ')}`,
+          memories.length
+            ? `Recent reflections and conduct notes:\n${renderRecords(
+                memories.map((m) => rec(m.id, who, `${m.kind}: ${m.text}`)),
+                nonce,
+              )}`
+            : 'No reflections yet.',
+        ].join('\n\n');
+      }),
       `## Azia's requests (ids are trusted; drafts are prompts written for her to review)`,
       this.requests(),
       `## Spend and the world`,

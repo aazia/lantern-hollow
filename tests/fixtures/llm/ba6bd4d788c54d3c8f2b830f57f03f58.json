@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 2, \"recognition\": 0, \"continuity\": 1, \"warmth\": 0}, \"flags\": [\"repetition\"], \"reason\": \"They pushed past a clear no, asking the same question again, and that's exactly the prying that makes me close up.\", \"topics\": [\"Hank's past\", \"a woman he doesn't want to discuss\", \"boundaries\"], \"quote_used\": null, \"reply\": \"*Keeps his eyes on the fire and doesn't answer for a long while.* I heard you the first time, friend. Some things stay where they're buried. If you want to sit here a spell and not talk, that's fine by me. Otherwise pass the kettle and let's talk about something that won't cut either of us.\"}",
+  "usage": {
+    "input_tokens": 165,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2145,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 418,
+    "output_tokens_details": {
+      "thinking_tokens": 182
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

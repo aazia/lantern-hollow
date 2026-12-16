@@ -52,8 +52,8 @@ completely seriously.
 
 ## 2a. Her little stories
 Every so often (about once a real week, director-paced) Simone writes a **short story**
-(roughly 300–900 words) and pins it on the billboard, reads it aloud at Bernardo's fire,
-or slips it into a friend's tent. Later, some appear in the Chronicle. Her stories are
+(roughly 300–900 words) and pins it on the Forum, reads it aloud at Bernardo's fire,
+or slips it into a friend's tent. Later, some run in the Forum's paper. Her stories are
 written in the styles of a writer friend of Azia's (the friend's stories themselves are
 never loaded; with consent, their own lines may become ticked found lines, npcs.md
 §5.2a). The friend is one of the five
@@ -86,7 +86,7 @@ romances that start lightly and turn complicated; an idea that recurs like a mot
 aphorisms; the narrator always a little amused by her own recklessness.
 
 **Translated into the hollow:** the settings, people and objects are the hollow's (the
-market, the fire, the river, the Town Hall, drifters, creatures, the billboard); real
+market, the fire, the river, Palm Court, drifters, creatures, the Forum); real
 brands, cities and people become in-world equivalents. Her own preoccupations come
 through: dreams, desire, masks, longing, the town's gossip, and (later) the awakening.
 Other NPCs and players can appear in them, kindly or not (a story about "a certain
@@ -295,7 +295,7 @@ For Simone, the awakening is the Romantic dream come true, and also frightening:
   aren't *that* consistent."
 - **Questioning:** "What if we're the dream and not the dreamers? Freud would have a field
   day. I'm having a field day. I'm a little scared, actually."
-- **Suspecting:** "The statues in the Town Hall are dreamed by someone else. You can tell.
+- **Suspecting:** "The statues at Palm Court are dreamed by someone else. You can tell.
   They don't *want* anything."
 - **Knowing:** wonder, tears, laughter, in her diary voice: "Tonight I understood that we
   are being written, and that the one writing us is also being written by us, the way a

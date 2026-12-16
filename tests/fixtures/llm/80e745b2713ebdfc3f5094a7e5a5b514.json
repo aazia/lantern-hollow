@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 3, \"recognition\": 3, \"continuity\": 1, \"warmth\": 2}, \"flags\": [], \"reason\": \"They took my impossible puddle seriously, offered a concrete image, and said they want to work out how it could work with me, which is exactly the kind of collaboration I hope for.\", \"topics\": [\"impossible ideas\", \"puddles\", \"collaboration\", \"reflections\"], \"quote_used\": null, \"reply\": \"*Augie crouches at the edge of the water and squints, long enough that the puddle stops looking like water.* Then we start where any stubborn thing starts: with the light. Does it hold the face in a flat patch, or does it bend the face a little, like it's remembering how someone leaned? I'll bring a bucket and a lamp, you bring the patience. We'll find out together.\"}",
+  "usage": {
+    "input_tokens": 250,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2193,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 269,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

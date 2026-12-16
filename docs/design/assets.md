@@ -29,7 +29,7 @@ airy, resonant, gentle.
   Cookie Run fairy, the Dota character, Animal Crossing villagers).
 - Downloaded models (§18.2) are only for generic building blocks (rocks, logs, simple
   props, textures) when making them would take too long, restyled to fit.
-- **One deliberate exception: Bagel's Town Hall statues and antiques** are photoreal CC0
+- **One deliberate exception: Bagel's Palm Court statues and antiques** are photoreal CC0
   scans (e.g. Poly Haven busts, statues, clock, mirror, screen) used *as is*, not
   restyled: they're meant to look like they come from a different universe, and the
   awakening arc uses them (living-npcs.md §14.4).
@@ -115,7 +115,7 @@ Azia (2026-12-15): "make structures that help us work with the game and build on
 the future". So there is **one way** to make each kind of asset, and new things extend it
 instead of starting a new pipeline:
 - **Characters and creatures share one kit system.** A *body plan* (hexapod, hopper,
-  flutter, bird, swimmer, slug; next a biped for goblins, warden fairies and settlers) is a
+  flutter, bird, swimmer, slug; next a biped for goblins, the Upper Years and settlers) is a
   short declaration in `tools/blender/plans/<plan>.py`: skeleton, morphs, body, bones,
   clips, layers, sockets, parts. `tools/blender/lh/plan.py` builds every plan by the same
   steps into `kit-<plan>.glb`. Shared building blocks (meshes, painting, bakes, rigs,
@@ -138,7 +138,7 @@ instead of starting a new pipeline:
 - **Safety net.** `node tools/sheet/regress.mjs` renders every creature preset and compares
   it with the approved images in `tests/visual/creatures/`; a refactor must not change
   them. After an approved look change, `--update` stores the new images.
-- **People are the same framework (the biped plan).** Settlers, goblins, warden fairies and
+- **People are the same framework (the biped plan).** Settlers, goblins, the Upper Years and
   the cast are presets of `tools/blender/plans/biped.py` (plan data marked `"wild": false`,
   so random species never roll a person). On top of a creature genome a person has a cloth
   palette, `clothes` and `hair` (skinned layers that follow the body's morphs), up to 3

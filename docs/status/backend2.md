@@ -66,11 +66,15 @@ merges I merge main into the others and keep the newest text.
     `newPlayer`, `newWorld`, `validatePlayer`, `SURVIVAL_VERSION`. 30-day fast-forward with 4 settlers in
     `tests/unit/survival-ff.test.ts`. Numbers: `SURVIVAL` in `src/sim/config.ts`.
 
-14. Survival content — PR on `backend2/survival-content` (PM: I own the numbers, tables and ids; characters the
+14. Survival content — PR #96, **merged**, on `backend2/survival-content` (PM: I own the numbers, tables and ids; characters the
     words). `content/items.json` = characters' 66 items (#93, `docs/design/drafts/items-draft.md`), copied as is;
     `content/rules/scavenging.json` (4 drop tables by spot kind, 24 placeholder spots, 12 gather nodes) and
     `content/rules/harvests.json` (6 crops, 8 hunted species). `parseSurvivalContent` in `src/sim/survival.ts` loads
     and cross-checks them (backend1 calls it at load). Survival tests now run on the real items, crops and yields.
+
+15. Live judge run (Azia's yes via the PM) — PR #101 on `backend2/judge-fixtures`: 150 recorded answers in
+    `tests/fixtures/llm/` (cost $0.0277), CI now `test:judge -- --llm replay --check` against
+    `tests/judge/baseline.json` (the 43 current misses), so only new misses fail. Misses reported to the PM. Bernardo re-recorded after the Forum rename ($0.0049; one new miss, `bernardo-repetitive`); 27 stale recordings removed. Standing rule: decision file `2026-12-16-backend2-judge-rerecording.md` (≤ $0.25 a week).
 
 16. Creatures out near players (Hank slice's hunt; shape agreed with backend1, PM's order) — PR on
     `backend2/creatures-out`: `src/sim/creatures.ts` `spawnNear` (who's out near each player, from living
@@ -92,7 +96,7 @@ merges I merge main into the others and keep the newest text.
   `u`, `born`. `visibleForm(ind, forms)` (1-based index or 0) and `shownFormId` are exported from
   `src/sim/dnaForms.ts`, which has no Node imports.
   - Rules text for survival.md §16.4 (yours) when you get to it: "Colour forms: each species has a few colour forms
-    from its Earth look-alikes' common mutations (creature-colour-forms.md). A form is one gene with two copies:
+    from its Earth look-alikes' common mutations (docs/design/specs/creature-colour-forms.md). A form is one gene with two copies:
     recessive forms show with two copies, dominant with one; carriers look ordinary and pass them on. Each copy has
     a 1-in-500 chance to mutate per birth; species start with carriers so forms appear in the first week. Unique
     forms (one alive at a time) are never inherited; age and season forms follow the animal's age and the real

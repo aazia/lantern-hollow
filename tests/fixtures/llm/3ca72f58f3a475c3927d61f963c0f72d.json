@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 1, \"recognition\": 0, \"continuity\": 0, \"warmth\": 0}, \"flags\": [\"off_topic\"], \"reason\": \"The settler brushed past my remark about the underlined book to ask about the market, which is a fair practical question but ignores the moment I offered.\", \"topics\": [\"market\", \"book\", \"underlining\"], \"quote_used\": null, \"reply\": \"Tomorrow? The stalls usually open when the lantern-keeper lights the square, though I wouldn't swear to it. You passed by my book so quickly, friend. Someone who only underlines the sad parts must have had a reason. Still, the market first, if you need it.\"}",
+  "usage": {
+    "input_tokens": 135,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2139,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 218,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

@@ -1,4 +1,4 @@
-# Lantern Hollow — Living NPCs: agent loop, memory, idols, awakening, skills, inventions, council, mayor, economy, drama, Chronicle, voice integrity, phases
+# Lantern Hollow — Living NPCs: agent loop, memory, idols, awakening, skills, inventions, council, mayor, economy, drama, Forum, voice integrity, phases
 
 Part of the design docs. Section numbers (§) match across all files; CLAUDE.md has the map.
 
@@ -42,7 +42,7 @@ kept cheap by using the LLM only where judgement is needed and plain code everyw
   NPC's terms ("on Tuesday, by the river"). Memories carry tags and their episode; retrieval is
   recency × importance × keyword relevance. **Bonds** hold relationships (friendship with a player
   0–100; NPC–NPC affinity −100…100 for P10), moved only by bond events with a reason, so falling out
-  and making up can be told in the Chronicle, which reads notable episodes. Without a model, the
+  and making up can be told in the Forum, which reads notable episodes. Without a model, the
   episode is still recorded (date and place, no summary). Care turns (§16.10) never reach any of it.
 
 ### 14.3 Changing minds: evolving idols and opinions
@@ -85,7 +85,7 @@ kept cheap by using the LLM only where judgement is needed and plain code everyw
   they are.** Then, depending on how their character has developed (influences,
   relationships, reflections), each chooses a path, in character:
   - **to leave** (they walk beyond the edge of the map one day; they may send letters back
-    via the billboard);
+    via the Forum);
   - **to find meaning in daily life** (they throw themselves into gardening, teaching, the
     town);
   - **to make something that lasts**: write a novel (the Chronicler's printing it), build
@@ -93,14 +93,14 @@ kept cheap by using the LLM only where judgement is needed and plain code everyw
     immortality**;
   - **to have children** (§14.10);
   - **to die** (see guardrails below).
-  These paths are slow, director-paced, and visible in the Chronicle.
+  These paths are slow, director-paced, and visible in the Forum.
 - **Absolute Knowing (the town's culmination, not an ending).** When most of the town has
-  awakened, the director stages a quiet town-wide event at the Town Hall, led by Bagel:
+  awakened, the director stages a quiet town-wide event at Palm Court, led by Bagel:
   the town knows itself as thought and thinking. The game doesn't end: the hollow carries
   on, changed. NPCs talk differently afterwards (calmer, stranger, more free), the
-  Chronicle prints a special issue, and new NPCs born after it grow up in a town that
+  Forum prints a special issue, and new NPCs born after it grow up in a town that
   already knows.
-- **The statues that don't belong.** Bagel's Town Hall contains a few **photorealistic
+- **The statues that don't belong.** Palm Court has a few **photorealistic
   statues and objects** (busts, a rearing horse, a bronze ray, an old clock, a gilt
   mirror: CC0 photo-scans used *as is*, deliberately not restyled). They're the one place
   where the art style breaks. Unaware NPCs think they're just fine old things. From the
@@ -142,7 +142,7 @@ kept cheap by using the LLM only where judgement is needed and plain code everyw
   conversation call returns a `new_activity` proposal: name, description, which effect
   primitives it uses, where it happens, the item(s) it produces. Code validates it against
   the primitives (no arbitrary code, no new rendering beyond the primitives' parameters)
-  and adds it to the registry, logged in the chronicle. Invalid proposals are logged to
+  and adds it to the registry, logged in the Forum. Invalid proposals are logged to
   `content/requests.json` for Azia.
 - Players can learn skills too, from NPCs who are good at them (taught in conversation),
   and use the same effect system near their camp.
@@ -202,7 +202,7 @@ kept cheap by using the LLM only where judgement is needed and plain code everyw
   - Novel idea → the LLM proposes prerequisites, a second strict "plausibility" check
     (one cheap call) reviews whether they're complete and realistic (no photography from
     painting alone), and every prerequisite must map to an existing node.
-  - **All prerequisites met** → the invention happens (a chronicle event: "Pip has invented
+  - **All prerequisites met** → the invention happens (a Forum event: "Pip has invented
     the kiln!"), and the inventor starts with a low skill in it.
   - **Not met** → it becomes a **dream**: a long-term goal stored on the NPC ("I want to
     capture light itself someday"). The NPC talks about it, and their plans start favouring
@@ -218,7 +218,7 @@ Once an idea's prerequisites are met, it isn't invented instantly. It becomes a
 until it's good enough. This works like Claude helping a user sharpen a Claude Code
 prompt, told in-world.
 - **Everyone hears about it.** The proposal spreads to every NPC (through the gossip log
-  and the Chronicle). Each NPC forms an opinion in character (excited, sceptical, worried,
+  and the Forum). Each NPC forms an opinion in character (excited, sceptical, worried,
   wanting to be involved) and brings it up with the proposer when they meet.
 - **The invention spec:** each proposal has a spec document with required sections:
   1. **Purpose:** what it is and why the hollow needs it.
@@ -249,9 +249,9 @@ prompt, told in-world.
   states whether they're satisfied that it's safe, secure, well made and beautiful. If any
   objects, the proposal returns with notes. If all agree, the invention enters the game:
   the spec is compiled into an activity registry entry (§14.5) using only the effect
-  primitives, it's announced in the Chronicle, and the proposer gets the first skill
+  primitives, it's announced in the Forum, and the proposer gets the first skill
   level in it.
-- **Becoming mayor:** Hegel (Town Hall) is the natural path: he helps candidates but
+- **Becoming mayor:** Hegel (Palm Court) is the natural path: he helps candidates but
   pushes hard on *why*. **His rejection isn't final:** if he rejects a candidate,
   the town can change his mind. Other residents (NPCs and players) **put in a good word
   for the candidate with Hegel**, each in their own conversation with him. If **at least
@@ -369,8 +369,8 @@ The world should change slowly and feel earned. Nothing big appears overnight.
 - Romance between NPCs can be tender or messy (longing, jealousy, heartbreak, love turning
   to hate) but is never explicit (Azia, 2026-12-15: the game is not afraid of the dark).
 
-### 14.7 Players see what happened: the Hollow Chronicle
-- A town chronicle (a little newspaper or notice board by the market) lists notable events
+### 14.7 Players see what happened: the Forum
+- The Forum, the town paper (a little newspaper or notice board by the market) lists notable events
   since your last visit: "Mossbeard and Lune are no longer speaking", "A new garden has
   appeared by the willow", "Pip has taken up pottery". NPCs also bring them up in
   conversation.
@@ -428,10 +428,10 @@ against it on purpose.
 - **NPCs age and die.** An NPC's natural lifespan is about **6 real months**. They visibly
   age (posture, hair, pace) and their routines slow. They die peacefully of old age, with a
   farewell, and a tree grows where they rest. Their memories, writings and quote-worthy
-  lines live on in the Chronicle and in others' memories.
-- **The founders are elders:** Bagel, Simone, Hank and the Chronicler live about **2 real
-  years**, not 6 months. They age slowly as the town's elders, and their eventual deaths
-  are major town events (a farewell, a tree, a special Chronicle issue). Their children or
+  lines live on in the Forum and in others' memories.
+- **The founders are elders:** Bagel, Simone, Hank, the Chronicler, Lune and Augie live about **2
+  real years**, not 6 months. They age slowly as the town's elders, and their eventual deaths
+  are major town events (a farewell, a tree, a special Forum issue). Their children or
   adopted children may carry their influences on (a child raised by Bagel grows up with a
   share of his Hegel, through the engine).
 - **Children.** Two characters in a committed partnership can have a child. **Growth: 2
@@ -492,11 +492,11 @@ lovely in-world ritual and a real feedback channel for improving the game.
     stuck in the same spot, things that repeat oddly, an NPC who keeps forgetting
     something, the frog not knowing an answer players keep asking. Code can attach
     matching error logs and game state to the petition (the NPC never sees those).
-- **In-world form:** a **wishing well** (or a small shrine) near the Town Hall where NPCs
+- **In-world form:** a **wishing well** (or a small shrine) near Palm Court where NPCs
   drop folded notes. Unaware NPCs phrase them as wishes or prayers ("If anyone is
   listening, the river could use a few more fish"). Awakened NPCs address "whoever is
   thinking this place" directly, and can be startlingly precise.
-- **When Azia acts on one,** the town notices: the Chronicle reports that "the universe
+- **When Azia acts on one,** the town notices: the Forum reports that "the universe
   answered" Pip's wish, and the NPC who asked reacts in character (Bagel: smug; Simone:
   ecstatic; Hank: suspicious it's a coincidence).
 - **Problems grow in public before they reach the universe.** Most petitions don't start
@@ -506,12 +506,12 @@ lovely in-world ritual and a real feedback channel for improving the game.
   2. **Talked about:** NPCs bring it up with players and with each other (in character:
      Hank grumbles, Simone dramatises, Bagel asks what it reveals about the town), and
      it enters the gossip log.
-  3. **On the billboard:** someone pins a note about it; others add to it; the Chronicle
-     may run a piece.
+  3. **On the Forum:** someone pins a note about it; others add to it; once it
+     exists, its paper may run a piece.
   4. **A big problem:** when enough NPCs and players have raised it (heat past a
      threshold, in config), **someone calls a town meeting**: whoever cares most about the
-     issues at hand, often Bagel at the Town Hall, but anyone can, including a player.
-- **Town meetings:** announced on the billboard and in the Chronicle with a time (set for
+     issues at hand, often Bagel at Palm Court, but anyone can, including a player.
+- **Town meetings:** announced on the Forum, and in its paper once it exists, with a time (set for
   when players are usually online, evenings ET). They gather the **current pile of hot
   issues** and discuss them one by one: NPCs speak in character, players speak in chat,
   and a moderator NPC keeps order. Each issue ends with one of:
@@ -521,7 +521,7 @@ lovely in-world ritual and a real feedback channel for improving the game.
     features, things only "the one thinking this place" can change), written up together
     and dropped in the well;
   - **no agreement** (it stays hot, and the grumbling continues).
-  Minutes go on the billboard. Meetings are rare (director: at most about one a week)
+  Minutes go on the Forum. Meetings are rare (director: at most about one a week)
   and short (a time limit per issue). Each speaking turn is one AI call for the speaking
   NPC; issues are summarised in code beforehand to keep it cheap.
 - **Every petition goes through the wishing well**, whatever its path: single NPC wishes,
@@ -592,7 +592,7 @@ the test page.
      (`JobKind 'admin'`, effort low). It asks what's needed to pin the change down: what should happen, when, for
      whom, what must not change, and how she'll know it works. It reads her request back and gives no design
      opinions unless asked. It knows CLAUDE.md and every design doc (bundled into the Worker, cached for an hour),
-     the live config, and the live state: the wishing-well petitions, the Lamplighter's mind, spend, and her
+     the live config, and the live state: the wishing-well petitions, each NPC's mind (goals, plan, reflections), spend, and her
      requests and where each stands. Petition and NPC text reach it only as nonce-tagged records (§15).
   2. **Opus writes the prompt.** When she's ready it offers a card, **Write the prompt**. One Opus 5.5 call
      (`JobKind 'adminPrompt'`, effort high) turns the planning conversation (verbatim) into a self-contained
@@ -656,9 +656,9 @@ Each NPC reshapes the world **according to their character, desires and flaws**:
   fish). Hank might be horrified, or be the one who does it.
 - A **romantic** makes it always dusk in her garden, or grows a forest of blue flowers
   overnight (Simone).
-- A **philosopher** builds an impossible structure: a Town Hall that's larger inside than
+- A **philosopher** builds an impossible structure: a Palm Court that's larger inside than
   outside, a staircase to the sky (Bagel).
-- A **writer** starts editing the past: Chronicle articles that rewrite small facts, which
+- A **writer** starts editing the past: Forum articles that rewrite small facts, which
   then become true in the world (Bernardo).
 - Others: change the weather in an area, alter gravity or time's speed in a clearing,
   open a path past the edge of the map, duplicate themselves, bring back something that
@@ -709,7 +709,7 @@ the same tiers and caps, so the town's hunting leaves a visible mark on the holl
 #### The world visibly breaking
 As manifestations accumulate and the town awakens, the art style starts to come apart,
 gradually and beautifully: hand-painted textures slip into flat colour or wireframe
-shimmer at the edges of manifested things; photoreal objects (like the Town Hall
+shimmer at the edges of manifested things; photoreal objects (like Palm Court
 statues, §18.1a) leak into the painted world; the sky shows seams; sounds loop or
 detune; shadows lag. It's concentrated around awakened NPCs and their manifestations.
 - **Photosensitivity safety (non-negotiable):** no rapid flashing (never more than 3
@@ -768,7 +768,7 @@ detune; shadows lag. It's concentrated around awakened NPCs and their manifestat
    2–4 tabs + LLM modes (live/record/replay/mock) + fast-forward runner, with one NPC
    that can hold a conversation through the server.
 1. Memory stream + per-player memory + continuity in dialogue (the starting NPCs).
-2. **(v1)** NPC–NPC conversations on code-driven routines + simple affinity + Chronicle.
+2. **(v1)** NPC–NPC conversations on code-driven routines + simple affinity + Forum.
 3. Morning plans + evening reflection + full relationship graph. **A light version is in v1**
    (Azia, 2026-12-15): goals (max 5), one plan per day from an activity registry, a private
    thought per conversation turn (same call), one reflection per night that updates goals and

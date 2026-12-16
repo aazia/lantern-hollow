@@ -4,14 +4,17 @@
 import { z } from 'zod';
 import { looksLikeInjection } from './records.ts';
 
-/** What an NPC can do (§14.5 activity registry, Lamplighter-sized). `still` = it stays where it is. */
+/**
+ * What an NPC can do (§14.5 activity registry, v1 size): the same verbs for every NPC; "work" means its own work
+ * (the cast file's guidance specialty). `still` = it stays where it is; `busy` = it would rather not chat long.
+ */
 export const ACTIVITIES = {
-  tend_lamps: { label: 'tending the lamps along the bank', still: false, busy: 'tending the lamps' },
-  walk_bank: { label: 'walking the riverbank', still: false, busy: null },
-  gather_wicks: { label: 'gathering reeds for new wicks', still: false, busy: 'gathering reeds for wicks' },
-  watch_river: { label: 'sitting and watching the river', still: true, busy: null },
-  rest: { label: 'resting', still: true, busy: null },
-  write_note: { label: 'writing the evening note', still: true, busy: 'writing the evening note' },
+  rest: { label: 'resting at home', still: true, busy: null },
+  work: { label: 'at your work', still: false, busy: 'busy with your work' },
+  rounds: { label: 'making your usual rounds', still: false, busy: null },
+  sit: { label: 'sitting quietly, taking in the hollow', still: true, busy: null },
+  visit: { label: 'wandering about to see who is around', still: false, busy: null },
+  write: { label: 'writing in your journal', still: true, busy: 'writing in your journal' },
 } as const;
 export type Activity = keyof typeof ACTIVITIES;
 const ACTIVITY_IDS = Object.keys(ACTIVITIES) as [Activity, ...Activity[]];
@@ -43,14 +46,14 @@ export const LIMITS = { activeGoals: 5, conductNotes: 5, memoriesInPrompt: 6 } a
 
 /** Used until the first plan of the day is written, and whenever a plan is missing or invalid. */
 export const DEFAULT_PLAN: readonly PlanBlock[] = [
-  { from: '00:00', activity: 'rest', why: 'the night is long and the lamps are lit' },
-  { from: '06:00', activity: 'watch_river', why: 'to see which gills wake first' },
-  { from: '08:00', activity: 'walk_bank', why: 'to check the lamps after the night' },
-  { from: '12:00', activity: 'gather_wicks', why: 'the wicks are getting short' },
-  { from: '14:00', activity: 'walk_bank', why: 'to meet whoever is about' },
-  { from: '17:30', activity: 'tend_lamps', why: 'the bank goes dark fast' },
-  { from: '19:30', activity: 'walk_bank', why: 'to keep an eye on the lamps' },
-  { from: '22:00', activity: 'write_note', why: 'to remember the day' },
+  { from: '00:00', activity: 'rest', why: 'the night is long' },
+  { from: '06:00', activity: 'sit', why: 'to see the morning come' },
+  { from: '08:00', activity: 'work', why: 'there is work to do' },
+  { from: '12:00', activity: 'rounds', why: 'to see how things stand' },
+  { from: '14:00', activity: 'visit', why: 'to meet whoever is about' },
+  { from: '16:00', activity: 'work', why: 'to finish what I started' },
+  { from: '19:30', activity: 'visit', why: 'evenings are for company' },
+  { from: '22:00', activity: 'write', why: 'to remember the day' },
   { from: '23:00', activity: 'rest', why: 'to rest before tomorrow' },
 ];
 

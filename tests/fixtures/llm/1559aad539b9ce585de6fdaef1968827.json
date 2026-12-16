@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 2, \"recognition\": 0, \"continuity\": 0, \"warmth\": 1}, \"flags\": [\"off_topic\"], \"reason\": \"They treated my writing as gossip to be milked for drama, and didn't ask about the bridge meeting itself or what I was trying to say.\", \"topics\": [\"bridge meeting\", \"Hank\", \"Simone\", \"Bagel\", \"gossip\"], \"quote_used\": null, \"reply\": \"Juicy, is it. I write down what was said at the bridge, friend, not what would make a good tavern tale. Hank left in a temper and Simone said a hard thing about Bagel, and both of those belong in the record as they happened. If you want them sweetened, go ask someone who sells ale. What did you make of it, standing there?\"}",
+  "usage": {
+    "input_tokens": 165,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2139,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 256,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}
