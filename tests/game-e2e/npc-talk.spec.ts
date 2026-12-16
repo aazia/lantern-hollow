@@ -35,7 +35,7 @@ test('walk up to Hank, press Space, say something, and he answers', async ({ bro
   // so each step looks for a spot near him that the game doesn't push you out of (probing moves only this page's
   // copy of you; the server hears only the walk), walks toward it at walking pace (the server checks the speed),
   // and waits while there is none. Game frames run only in the probe, so nothing pushes you off the walk.
-  // Until characters move his spots (tests/e2e/routes.spec.mjs lists them), he can be out of reach for minutes on
+  // Until characters move his spots (tests/e2e/routes.spec.ts lists them), he can be out of reach for minutes on
   // end; past 90 s of that the test is skipped, saying so, rather than waiting it out.
   test.setTimeout(300_000);
   let unreachableSince = 0;
@@ -84,7 +84,7 @@ test('walk up to Hank, press Space, say something, and he answers', async ({ bro
       else if (Date.now() - unreachableSince > 90_000) {
         test.skip(
           true,
-          "Hank's route is inside solid ground right now (routes.spec.mjs KNOWN); nobody can reach him",
+          "Hank's route is inside solid ground right now (routes.spec.ts KNOWN); nobody can reach him",
         );
       }
       await page.waitForTimeout(d === 98 ? 5000 : 100);
