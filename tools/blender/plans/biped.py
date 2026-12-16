@@ -17,8 +17,8 @@ Builds assets/src/models/creatures/kit-biped.glb. Built by lh.plan (see tools/bl
 
 Run: blender -b -P tools/blender/plans/biped.py -- <out_dir> <texture_dir>
 """
-import math, os, sys
-from mathutils import Matrix, noise
+import json, math, os, sys
+from mathutils import Matrix, Quaternion, noise
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 import lh as L
 from lh import V, sst, paint, join, ease, wave
@@ -752,6 +752,41 @@ def face_loop(u=0, lo=0, b=0, tilt=0, jaw=0, life=0, blink=True, side=None):
     return fn
 
 
+# ---------- clips baked from Quaternius' Universal Animation Library (CC0; tools/blender/retarget.py) ----------
+UAL = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'clips', 'ual-biped.json')))
+WORKING = {v: k for k, v in BONE_NAMES.items()}  # standard bone name -> the name the build works with
+# lean damping: the library's people lean and swing their whole torso; on our big-headed little bodies that reads
+# as flailing, so the spine, chest and neck keep this share of their turn (1 = all of it)
+LEAN = {'spine': .7, 'chest': .7, 'neck': .8}
+
+
+def ual_clip(name, lean=LEAN):
+    """A baked clip as an ordinary clip function, at its own length (fn.frames at 24 fps). Each bone's world turn
+    from rest D (retarget.py) becomes a local rotation against this rig's rest Q: B = Q⁻¹ · (D_parent⁻¹ · D) · Q."""
+    fr = UAL['clips'][name]['frames']
+    n = len(fr)
+    q = lambda c: Quaternion((c[3], c[0], c[1], c[2]))
+
+    def fn(pb, t):
+        f = fr[min(n - 1, int(round(t * (n - 1))))]
+        D = {WORKING.get(b, b): q(c) for b, c in f['D'].items()}
+        for wn, d in D.items():
+            b = pb[wn]
+            par = b.parent.name if b.parent else None
+            rel = (D[par].inverted() @ d) if par in D else d
+            if wn in lean:
+                rel = Quaternion().slerp(rel, lean[wn])
+            Q = b.bone.matrix_local.to_quaternion()
+            b.rotation_euler = (Q.inverted() @ rel @ Q).to_euler('XYZ')
+            if wn == 'hips':
+                b.location = Q.inverted() @ V(f['hips'])
+    fn.frames = n
+    return fn
+
+
+UAL_CLIPS = {k: ual_clip(k) for k in ('sit_enter', 'sit_exit', 'sit_talk', 'interact', 'pick_up', 'kneel_fix', 'swim',
+                                       'swim_idle', 'torch_idle', 'crouch_walk')}
+
 CLIPS = {'idle': idle, 'walk': walk, 'run': run, 'talk': talk, 'carry': carry, 'sit': sit, 'crouch': crouch, 'dance': dance,
          'think': think, 'plant': plant, 'hover': hover, 'wave': wave_hello,
          # shared, then Bagel's (character-sheets/bagel.md §6); any biped can play them
@@ -760,7 +795,8 @@ CLIPS = {'idle': idle, 'walk': walk, 'run': run, 'talk': talk, 'carry': carry, '
          'stomp_off': stomp_off, 'recognise': recognise, 'lecture': lecture, 'lean_down': lean_down,
          # Hank's (character-sheets/hank.md §6)
          'give_knife': give_knife, 'track': track, 'whittle': whittle, 'play_banjo': play_banjo, 'stop_banjo': stop_banjo, 'bow_draw': bow_draw, 'bow_loose': bow_loose,
-         'read': read, 'count_moth': count_moth, 'slip_away': slip_away, 'butcher': butcher}
+         'read': read, 'count_moth': count_moth, 'slip_away': slip_away, 'butcher': butcher,
+         **UAL_CLIPS}
 
 
 def with_wings(fn, amp=.12):
@@ -770,6 +806,7 @@ def with_wings(fn, amp=.12):
         a = 2 * math.pi * t
         for sx, s in SIDES:
             pb['wing' + s].rotation_euler = (0, sx * (.18 + amp * math.sin(a)), .05 * math.cos(a))
+    clip.frames = getattr(fn, 'frames', 25)
     return clip
 
 

@@ -8,7 +8,7 @@
 
 **Style sheet** (branch `visuals-style`, no PR yet): https://claude.ai/artifact/2sYydE2rTAsHSNiQfdz191, waiting for Azia's direction, walk/idle choice and 4 other questions.
 
-**Rig plan (PM approved):** 1b offline UAL retarget tool, 1c long-tail clips (sit, talk, interact, kneel, crouch, swim) → quadruped from Ultimate Animated Animals (gait/state names with backend2 first) → swimmer from Animated Fish → flutter. Quaternius downloads sit in the scratch folder until 1b is baked, then deleted; credits go in CREDITS.md when anything ships.
+**Rig plan (PM approved):** 1b+1c done (retarget.py, ten library clips; UAL download deleted) → spawns.json for backend1 → quadruped from Ultimate Animated Animals (gait/state names with backend2 first) → swimmer from Animated Fish → flutter. Remaining Quaternius downloads (animals, fish, monsters) stay in scratch until those are baked.
 
 **Later:** Simone + Augie together (fairy-folk bipeds with the wing group), modeClips, `content/world/spawns.json`, `G.serverCreatures` skip, scene budget, people LOD1–3, crowd re-timing, hall + Palm Court.
 
