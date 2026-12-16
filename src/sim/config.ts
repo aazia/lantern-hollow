@@ -147,6 +147,22 @@ export const DOC_LOOKUP = {
 } as const;
 
 /**
+ * NPC–NPC talk written by the AI (7b-2, src/sim/npcTalk.ts, server/core/npc-talk.ts). Code checks every output.
+ * [DEFAULT, Azia to confirm]
+ */
+export const NPC_TALK = {
+  lines: { min: 2, max: 8, maxChars: 300 },
+  /** The most one talk moves how either feels about the other (−100…100 scale). */
+  maxBondDelta: 6,
+  /** What each NPC brings to the talk: their last talks together, and their own recent untainted thoughts. */
+  episodesTogether: 3,
+  thoughtsEach: 3,
+  summaryMax: 300,
+  thoughtMax: 200,
+  rumourMax: 200,
+} as const;
+
+/**
  * Ambient chatter (CLAUDE.md §0, src/sim/ambient.ts): pre-written exchanges played when there's no live NPC–NPC
  * talk. [DEFAULT, Azia to confirm]
  */
