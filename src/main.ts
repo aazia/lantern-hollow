@@ -51,6 +51,8 @@ import { updActions } from './ui/actions.ts';
 import { initReport, reportDone, reportRefused, reportState } from './ui/report.ts';
 import { notesShown } from './ui/notes.ts';
 import { initSurvival, survivalState } from './ui/survival.ts';
+import { campsState } from './player/camps.ts';
+import { pitchState, spotProblem, updPitch } from './ui/pitch.ts';
 import { initInventory, setInventory, setJournal, showBar } from './ui/inventory.ts';
 import { initFullscreen } from './ui/fullscreen.ts';
 import { initSettings } from './ui/settings.ts';
@@ -94,6 +96,7 @@ function step(dt: number, draw = true): void {
   updOthers(dt);
   updTownsfolk(dt);
   updOverheard(dt);
+  updPitch();
   updMap(dt);
   updBubbles(dt); // every mode: underwater they hide instead of hanging on screen
   if (G.mode === 'uw') {
@@ -272,6 +275,10 @@ function initMain2() {
       townsfolk: townsfolkState,
       /** Pretend it is this hour in New York (null: the real clock), for NPCs' evening habits. */
       townHour: setTownHour,
+      /** Camps drawn from the server, and choosing a tent spot (src/player/camps.ts, src/ui/pitch.ts). */
+      camps: campsState,
+      tentPitch: pitchState,
+      spotProblem,
       /** The report menu and box (src/ui/report.ts); what the server would answer, until it can. */
       report: reportState,
       reportDone,

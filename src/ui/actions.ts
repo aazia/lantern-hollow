@@ -7,6 +7,7 @@ import { P, inWater } from '../player/player.ts';
 import { G } from '../state.ts';
 import { ITEMS, freshness } from './items.ts';
 import { bagNow } from './inventory.ts';
+import { canPitch, canSleep, sleep, startPitch } from './pitch.ts';
 import { act, canAct } from './survival.ts';
 
 /**
@@ -61,6 +62,20 @@ export const ACTIONS: Action[] = [
     hint: 'Swim back up to the hollow',
     when: (c) => c.mode === 'uw' && !c.busy,
     run: () => surface(),
+  },
+  {
+    id: 'pitch',
+    label: 'Pitch your tent here',
+    hint: 'Choose a spot for your camp',
+    when: (c) => c.mode === 'land' && !c.busy && canPitch(),
+    run: () => void startPitch(),
+  },
+  {
+    id: 'sleep',
+    label: 'Sleep in your tent',
+    hint: 'Rest here and leave the hollow for now',
+    when: (c) => c.mode === 'land' && !c.busy && canSleep(),
+    run: () => sleep(),
   },
   {
     id: 'eat',
