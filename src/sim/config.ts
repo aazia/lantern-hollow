@@ -379,6 +379,13 @@ export const CREATURES = {
   fleeRadiusM: 6,
   fleeDistM: 12,
   fleeSpeedMps: 4,
+  /** Flee as dash, freeze, scan (how small animals move, "intermittent locomotion"; agreed with visuals): dashes of
+   *  fleeDistM / fleeDashes, each followed by an `alert` freeze facing the threat; it dashes on while a player is
+   *  still inside fleeRadiusM, else grazes again. */
+  fleeDashes: 3,
+  freezeMs: [400, 1200],
+  /** Share of the in-place pauses that are a watchful `alert` (a head turn) instead of graze. */
+  alertShare: 0.25,
   wanderSpeedMps: 0.8,
   /** A wander leg goes at most this far inside the creature's zone. */
   wanderLegM: 8,

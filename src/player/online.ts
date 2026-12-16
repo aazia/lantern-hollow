@@ -8,6 +8,7 @@ import { addAlert, setAlerts, setSeenUrl } from '../ui/alerts.ts';
 import { addBubble, inBubbleRange } from '../ui/bubbles.ts';
 import { headOf, removeSettler, setSettlers, upsertSettler } from './others.ts';
 import { chatLine, setChatSender } from '../ui/chat.ts';
+import { setForum } from '../ui/forum.ts';
 import { enableRelationships, setRelationshipsUrl } from '../ui/admin-relationships.ts';
 import { setCamps } from './camps.ts';
 import { setSleepCloser, slept } from '../ui/pitch.ts';
@@ -80,6 +81,9 @@ export function route(m: ServerMessage): void {
     }
     case 'inventory':
       setInventory({ capacity: m.capacity, items: m.items });
+      break;
+    case 'forum':
+      setForum(m);
       break;
     case 'camps':
       setCamps(m.camps, myId);
