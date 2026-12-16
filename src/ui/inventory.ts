@@ -83,6 +83,9 @@ function renderJournal(el: HTMLElement): void {
   el.replaceChildren(title, p);
 }
 
+/** What you carry now (the server's last word), for the A menu. */
+export const bagNow = (): Inventory => inv;
+
 /** Show what you carry (the server's `inventory` message, later); re-renders an open bag. */
 export function setInventory(s: Inventory): void {
   inv = s;
