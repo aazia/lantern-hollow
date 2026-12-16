@@ -874,11 +874,10 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   - **Moving:** walked along the server's `motion` on the server's clock. `alt` is height above the ground; in water a
     negative alt is depth below the surface, never through the bed (as spawns.json
     defines it; confirmed by backend1).
-  - **Clips:** visuals' mode → clip table (their `clipForMode` replaces the local copy when it lands); a clip the kits
-    don't have yet falls back to the plan's moving or resting clip. Alert turns the head to watch you.
-  - **Gone:** visuals' vanish timings (hunted 0.9 s with a spore puff and the curl, left 1.5 s walking on, died 2.5 s),
-    fading each creature's own copies of its materials, then removed. Until the kits have `curl`, a hunted one folds
-    down by scale over 0.6 s.
+  - **Clips:** visuals' `clipForMode` (content/plans modeClips); a clip a kit lacks plays idle. Alert turns the head
+    to watch you.
+  - **Gone:** visuals' `vanishFor` (hunted 0.9 s with a spore puff and the curl, left 1.5 s walking on, died 2.5 s),
+    fading each creature's own copies of its materials, then removed.
   - **A → "Hunt the <creature>"** (e.g. "Hunt the thistlehound"): offered on land with the knife in your bag and a
     creature within 2.5 m (the server's reach). The server decides; its refusal reads as a plain note ("It got away.").
     A hunt shows "You caught the <creature>.", what you found, and on a level-up "Your hands are surer at hunting now."
