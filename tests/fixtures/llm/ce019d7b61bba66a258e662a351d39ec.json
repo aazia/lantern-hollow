@@ -1,0 +1,20 @@
+{
+  "text": "{\"lines\": [{\"by\": \"simone\", \"text\": \"You've been at the river again, haven't you. Your boots are full of it.\"}, {\"by\": \"hank\", \"text\": \"Checking the traps. Didn't ask for your opinion on my boots.\"}, {\"by\": \"simone\", \"text\": \"Listen. Bagel says the moths are drawn to the lamps, and you say they follow the scent. Who's right?\"}, {\"by\": \"hank\", \"text\": \"Me. Go look at the ferns instead, you'll see it.\"}], \"summary\": \"Hank and Simone bicker over whether the luna moths are drawn to light or to scent, and Hank insists she look for herself.\", \"topics\": [\"luna moths\", \"river\", \"Bagel\"], \"notable\": 1, \"bond\": {\"aToB\": -1, \"bToA\": -1}, \"thoughts\": {\"a\": \"She talks about the moths like she's read them, not seen them. Still, she'll look if I make her.\", \"b\": \"He's cross about the river again, and he won't say why. I'll find out, eventually.\"}, \"rumour\": \"Hank came back from the river with boots full of mud and a face like a closed door.\"}",
+  "usage": {
+    "input_tokens": 302,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 17443,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 369,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

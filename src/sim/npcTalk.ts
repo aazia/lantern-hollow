@@ -2,6 +2,8 @@
 // code that checks it before anything is said or stored (§15 layer 4: words can't change what matters; code does).
 // v1 keeps players out entirely: none of their records go in, and a talk that names a settler is dropped (the
 // ambient bank plays instead). Pure.
+import { sentences } from './forum.ts';
+import { earthAnimal } from './fauna.ts';
 import { z } from 'zod';
 import { TOWN_BANNED } from '../../shared/cast.ts';
 import type { Npc } from './cast.ts';
@@ -66,9 +68,75 @@ export interface CheckedTalk {
   thoughts: { a: string; b: string };
   /** Kept only when a gossip-disposition NPC took part (npcs.md §5.4). */
   rumour: string | null;
+  /** Lines cut to two sentences, and lines dropped because they couldn't be cut cleanly (logged). */
+  trims: { trimmed: number; dropped: number };
 }
 
 export type Check = { ok: true; talk: CheckedTalk } | { ok: false; why: string };
+
+export const wordCount = (t: string): number => t.split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
+
+export const median = (xs: readonly number[]): number => {
+  const s = [...xs].sort((a, b) => a - b);
+  const m = Math.floor(s.length / 2);
+  return s.length % 2 ? (s[m] ?? 0) : ((s[m - 1] ?? 0) + (s[m] ?? 0)) / 2;
+};
+
+/** The first `n` sentences of `t` (as `sentences` counts them). */
+export const firstSentences = (t: string, n: number): string =>
+  t
+    .split(/(?<=[.!?…])\s+/)
+    .slice(0, n)
+    .join(' ');
+
+const CONNECTIVE = /^(but|and|so|or|because|though|yet|which|then)\b/i;
+
+/**
+ * One line cut to `n` sentences (chatter-rules §4), or null when the cut wouldn't stand alone: the kept part ends on a
+ * question its speaker went on to answer, or on a dangling connective, or the dropped part leans on it ("But…").
+ * Then the line is dropped, not the talk (PM, 2026-12-16).
+ */
+export function trimLine(t: string, n: number): { text: string; trimmed: boolean } | null {
+  const parts = t.split(/(?<=[.!?…])\s+/).filter((s) => /\w/.test(s));
+  if (parts.length <= n) return { text: t, trimmed: false };
+  const kept = parts.slice(0, n).join(' ');
+  const rest = parts[n] ?? '';
+  if (kept.endsWith('?') || CONNECTIVE.test(rest) || /\b(but|and|so|because|or)[.…]*$/i.test(kept))
+    return null;
+  return { text: kept, trimmed: true };
+}
+
+/** Reactions to content ("Yeah.", "Ha.", "Oh no.") aren't fillers (chatter-rules §6). */
+export const FILLER = /^(h+m+|m+h*m+|ah+|okay|ok|listen|well)\b[,.!…]*/i;
+export const isHm = (t: string): boolean => /^h+m+\b/i.test(t.trim());
+
+/** Therapist and customer-service phrases (chatter-rules §3.8): never, from anyone. */
+export const THERAPIST = [
+  'that sounds hard',
+  'i hear you',
+  "it's okay to feel",
+  'it is okay to feel',
+  'that must be',
+  "i'm here for you",
+  'i am here for you',
+  'thank you for sharing',
+  "it's valid",
+] as const;
+
+/** The chatter rules for one talk (§4, §6): length, fillers, therapist talk. */
+export function chatterCheck(lines: readonly { by: string; text: string }[]): string | null {
+  const C = L.chatter;
+  const words = lines.map((l) => wordCount(l.text));
+  if (words.some((w) => w > C.maxWords)) return `a line over ${C.maxWords} words`;
+  if (lines.some((l) => sentences(l.text) > C.maxSentences))
+    return `a line of more than ${C.maxSentences} sentences`;
+  if (median(words) > C.medianWords + C.slack) return 'lines too long (median)';
+  if (lines.filter((l) => FILLER.test(l.text.trim())).length > C.fillers) return 'too many filler openers';
+  if (lines.some((l) => l.by === 'hank' && isHm(l.text))) return 'Hank never says "Hm"';
+  const low = lines.map((l) => l.text.toLowerCase().replaceAll('’', "'"));
+  if (THERAPIST.some((p) => low.some((t) => t.includes(p)))) return 'therapist talk';
+  return null;
+}
 
 const clampDelta = (d: number): number =>
   Math.max(-L.maxBondDelta, Math.min(L.maxBondDelta, Math.round(Number.isFinite(d) ? d : 0)));
@@ -96,10 +164,19 @@ export function checkTalk(out: NpcTalkOutput, a: Npc, b: Npc, playerNames: reado
     [b.id, b],
   ]);
   const lines: CheckedTalk['lines'] = [];
+  const trims = { trimmed: 0, dropped: 0 };
   for (const l of out.lines) {
     const npc = by.get(l.by);
     if (!npc) return { ok: false, why: `line by ${l.by.slice(0, 20)}, not ${a.id} or ${b.id}` };
-    const text = cleanText(l.text, L.lines.maxChars);
+    // Two quick fragments are one chat turn, never more (chatter-rules §4): a third is trimmed, not the talk refused;
+    // a line that can't be cut cleanly is dropped.
+    const cut = trimLine(cleanText(l.text, L.lines.maxChars), L.chatter.maxSentences);
+    if (!cut) {
+      trims.dropped++;
+      continue;
+    }
+    if (cut.trimmed) trims.trimmed++;
+    const text = cut.text;
     if (!text) return { ok: false, why: 'empty line' };
     const banned = [...npc.voice.banned, ...TOWN_BANNED].find((w) =>
       text.toLowerCase().includes(w.toLowerCase()),
@@ -107,14 +184,19 @@ export function checkTalk(out: NpcTalkOutput, a: Npc, b: Npc, playerNames: reado
     if (banned) return { ok: false, why: `${npc.id} used a banned phrase` };
     lines.push({ by: npc.id, text });
   }
+  if (lines.length < L.lines.min) return { ok: false, why: 'too few lines left after trimming' };
   if (!lines.some((l) => l.by === a.id) || !lines.some((l) => l.by === b.id))
     return { ok: false, why: 'only one of them spoke' };
+  const chatter = chatterCheck(lines);
+  if (chatter) return { ok: false, why: chatter };
   const thoughts = { a: cleanText(out.thoughts.a, L.thoughtMax), b: cleanText(out.thoughts.b, L.thoughtMax) };
   const gossip = [a, b].some((n) => n.cast.gossip.disposition === 'gossip');
   const rumour = gossip && out.rumour ? cleanText(out.rumour, L.rumourMax) || null : null;
   const summary = cleanText(out.summary, L.summaryMax);
   const all = [...lines.map((l) => l.text), summary, thoughts.a, thoughts.b, rumour ?? '', ...out.topics];
   if (all.some(looksLikeInjection)) return { ok: false, why: 'strange words (injection filter)' };
+  const earth = all.map(earthAnimal).find(Boolean);
+  if (earth) return { ok: false, why: `an Earth animal (${earth})` };
   const named = all.map((t) => namesAny(t, playerNames)).find(Boolean);
   if (named) return { ok: false, why: 'named a settler' };
   return {
@@ -127,6 +209,7 @@ export function checkTalk(out: NpcTalkOutput, a: Npc, b: Npc, playerNames: reado
       bond: { aToB: clampDelta(out.bond.aToB), bToA: clampDelta(out.bond.bToA) },
       thoughts,
       rumour,
+      trims,
     },
   };
 }

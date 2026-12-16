@@ -1,0 +1,20 @@
+{
+  "text": "{\"lines\": [{\"by\": \"simone\", \"text\": \"Lune. You're back early. Your wings are dragging in the mud again.\"}, {\"by\": \"lune\", \"text\": \"They're not dragging, they're resting. Hush. Moss ate a glowing mushroom again.\"}, {\"by\": \"simone\", \"text\": \"Listen. Is he glowing?\"}, {\"by\": \"lune\", \"text\": \"Only his breath. It's fine. We're monitoring it.\"}, {\"by\": \"simone\", \"text\": \"Sit down before you fall in the river. You look like a lantern with no oil.\"}, {\"by\": \"lune\", \"text\": \"Thanks. I'm tired of the road, honestly. Just tonight.\"}],\"summary\": \"Lune came back early from the road, tired and mud-stained, and Simone fussed over her and asked after Moss's glowing breath.\",\"topics\": [\"the road\", \"Moss\", \"tiredness\"],\"notable\": 1,\"bond\": {\"aToB\": 3,\"bToA\": 2},\"thoughts\": {\"a\": \"Simone sees through me without trying, and I like being fussed over for once.\",\"b\": \"Lune is trying to look fine. I'll let her sit by the fire before I ask about the road.\"},\"rumour\": \"Lune came back from the road looking like a lantern with no oil, and she didn't even argue about it.\"}",
+  "usage": {
+    "input_tokens": 108,
+    "cache_creation_input_tokens": 16303,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 16303,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 427,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

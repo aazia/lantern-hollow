@@ -1,0 +1,20 @@
+{
+  "text": "{\"lines\": [{\"by\": \"simone\", \"text\": \"Bagel, you've been in the garden again. There's a bootprint in my thyme.\"}, {\"by\": \"bagel\", \"text\": \"The thyme was in my way. It's a lot of thyme.\"}, {\"by\": \"simone\", \"text\": \"It's a lot of dreaming thyme. Don't tread on it.\"}, {\"by\": \"bagel\", \"text\": \"Fine. Next time I'll go around the Schelling.\"}], \"summary\": \"Simone scolded Bagel for trampling thyme in her garden, and he joked back that he'd go around her Schelling instead.\", \"topics\": [\"garden\", \"thyme\", \"Schelling\"], \"notable\": 1, \"bond\": {\"aToB\": 1, \"bToA\": 1}, \"thoughts\": {\"a\": \"He trampled the thyme, the lovely great lump. Still, he apologised in his own way, which is nearly the same.\", \"b\": \"She guards that garden like a dream guards a sleeper. I'll keep my boots to the path.\"}}",
+  "usage": {
+    "input_tokens": 218,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 17142,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 334,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}
