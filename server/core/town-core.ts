@@ -19,7 +19,7 @@ import { conversationStart } from './dialogue.ts';
 import { ARRIVAL } from '../../shared/places.ts';
 import { KEEPER, KEEPER_RANGE_M, WELL, Wellkeeper } from './wellkeeper.ts';
 import { TownDirector } from './director.ts';
-import { NpcTalks } from './npc-talk.ts';
+import { NpcTalks, type TalkJob } from './npc-talk.ts';
 import { purgeSeenAlerts, recordAlert, unseenAlerts } from './alerts.ts';
 import type { TextRecord } from '../../src/sim/records.ts';
 import type { Github } from '../github.ts';
@@ -129,6 +129,21 @@ export class TownCore {
       outbox: this.outbox,
       seed: d.worldName,
       log: this.log,
+      ai: {
+        llm: d.llm,
+        memory: bonds,
+        cast: () => [...this.residents.values()].map((r) => r.npc),
+        mind: (id) => this.residents.get(id)?.mind,
+        where: () => ({
+          npcs: [...this.residents.keys()].map((id) => ({
+            id,
+            x: this.npcPose(id).x,
+            z: this.npcPose(id).z,
+          })),
+          players: this.snapshot().players.map((p) => ({ id: p.id, x: p.x, z: p.z })),
+        }),
+        playerNames: () => this.sql.all<{ name: string }>('SELECT name FROM players').map((p) => p.name),
+      },
     });
     this.keeper = new Wellkeeper({
       sql: d.sql,
@@ -148,6 +163,7 @@ export class TownCore {
     this.jobs = new JobQueue(d.sql, d.clock, this.rng, {
       plan: this.perNpc((r) => r.mind.planHandler(d.llm)) as JobHandler<never, never>,
       reflect: this.perNpc((r) => r.mind.reflectHandler(d.llm)) as JobHandler<never, never>,
+      npcTalk: this.talks.handler() as JobHandler<never, never>,
       farewell: this.farewellHandler() as JobHandler<never, never>,
       summarise: this.memory.summariseHandler(d.llm) as JobHandler<never, never>,
     });
@@ -558,8 +574,8 @@ export class TownCore {
   }
 
   /**
-   * The director's turn (living-npcs.md §14.6): maybe pick an NPC–NPC talk among NPCs not busy with a player. Until
-   * AI talk exists (7b-2) a pick plays a pre-written ambient exchange to the players who can overhear it.
+   * The director's turn (living-npcs.md §14.6): maybe pick an NPC–NPC talk among NPCs not busy with a player. A pick
+   * becomes an npcTalk job (server/core/npc-talk.ts): the AI writes the talk, or the ambient bank stands in.
    */
   private directorTick(now: number): void {
     const last = Number(getMeta(this.sql, 'director_at') ?? now - SIM_CONFIG.tickMs);
@@ -574,11 +590,11 @@ export class TownCore {
       Math.max(1_000, Math.min(300_000, now - last)),
     );
     setMeta(this.sql, 'director_at', String(now));
-    if (!pick) return;
-    const at = (id: string) => free.find((n) => n.id === id);
-    const a = at(pick.a);
-    const b = at(pick.b);
-    if (a && b) this.talks.playAmbient(pick, a, b, players);
+    if (pick)
+      this.jobs.enqueue('npcTalk', { ...pick, at: now } satisfies TalkJob, {
+        priority: NpcTalks.priority(pick),
+        dedupeKey: `talk:${pick.a}|${pick.b}:${now}`,
+      });
   }
 
   /** The NPC ends conversations itself (npcs.md §5.5g): lease expired, walked away, a lull, or busy. */
