@@ -1,6 +1,5 @@
 // Every WebSocket message, both directions, as zod schemas (§19.1). Types derive from these.
 import { z } from 'zod';
-import { Deal, DealEvent, DealItem, DealTerms, REFUSALS } from './deals.ts';
 import { ForumItem } from './forum.ts';
 import { MAX_CHAT_CHARS, MAX_NAME_CHARS, MAX_SAY_CHARS } from './protocol.ts';
 import { Inventory, MAX_SLOTS, MAX_STACK } from './items.ts';
@@ -63,21 +62,6 @@ export const ClientMessage = z.discriminatedUnion('type', [
     type: z.literal('chat'),
     ...clientEnvelope,
     text: z.string().trim().min(1).max(MAX_CHAT_CHARS),
-  }),
-  /** A deal with an NPC from the deal card (agreements.md §21.3, §21.7), never from text (security.md §15). offer: what
-   *  would the NPC say (answered with `dealCard`); agree: the player's click, the only thing that binds (re-checked
-   *  now; answered with `dealDone` or a refusing `dealCard`); settle: hand over what's owed (`dealDone`). Within
-   *  talking distance of the NPC. Retries are safe (msgId). */
-  z.object({
-    type: z.literal('deal'),
-    ...clientEnvelope,
-    action: z.discriminatedUnion('type', [
-      z.object({ type: z.literal('offer'), terms: DealTerms }),
-      z.object({ type: z.literal('agree'), terms: DealTerms }),
-      z.object({ type: z.literal('settle'), dealId: z.string().max(64) }),
-      /** What the NPC has to offer, before building a card: answered with `dealWares`. */
-      z.object({ type: z.literal('wares'), npcId: z.string().max(48) }),
-    ]),
   }),
   /** Report a player to the wishing well (specs/trials.md §2): only Azia reads it, and they are never told. The answer
    *  is `reportDone` or `error report_refused` with a reason. */
@@ -302,44 +286,6 @@ export const ServerMessage = z.discriminatedUnion('type', [
     weak: z
       .object({ recovery: z.number().min(0).max(1), speed: z.number().min(0).max(1), endsAt: finite })
       .optional(),
-  }),
-  /** The deal card's answer: would the NPC agree to these terms, and what it says (in voice when characters' bank has
-   *  it, else plain). A refusal is a code (shared/deals.ts REFUSALS); the client never decides. */
-  z.object({
-    type: z.literal('dealCard'),
-    ...serverEnvelope,
-    replyTo: z.string(),
-    terms: DealTerms,
-    ok: z.boolean(),
-    why: z.enum(REFUSALS).optional(),
-    line: z.string().max(200),
-  }),
-  /** What an NPC has on the shelf now (whole items) and which of them it lends. No prices: the NPC's line on a card is
-   *  the feedback. */
-  z.object({
-    type: z.literal('dealWares'),
-    ...serverEnvelope,
-    replyTo: z.string(),
-    npcId: z.string(),
-    stock: z.array(DealItem).max(32),
-    lends: z.array(z.string()).max(8),
-  }),
-  /** A deal agreed or settled: the deal as stored now; `outcome` on a settle. The bag follows as `inventory`. */
-  z.object({
-    type: z.literal('dealDone'),
-    ...serverEnvelope,
-    replyTo: z.string(),
-    deal: Deal,
-    outcome: z.enum(['kept', 'late', 'mended']).optional(),
-    line: z.string().max(200),
-  }),
-  /** The player's open, late and broken deals, for the journal's "Promises" and the frog (no AI). Sent on arrival,
-   *  after every change, and with `events` when a due date comes near or passes. Trust is never in it (#161). */
-  z.object({
-    type: z.literal('agreements'),
-    ...serverEnvelope,
-    deals: z.array(Deal).max(32),
-    events: z.array(DealEvent).optional(),
   }),
   /** What a survival action or a gift did (ate, found, full, xp…), for messages and sounds. `from`: an NPC's gift. */
   z.object({

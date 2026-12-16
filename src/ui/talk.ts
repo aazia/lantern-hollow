@@ -9,6 +9,7 @@ import { npcHead, townsfolk } from '../npc/townsfolk.ts';
 import { frameOn } from '../player/look.ts';
 import { P } from '../player/player.ts';
 import { setFlatten } from '../render/materials.ts';
+import { unheard } from './ghost.ts';
 
 export interface TalkSender {
   talk(npcId: string, text: string): boolean;
@@ -164,6 +165,7 @@ export function talkError(code: string, name: string): void {
     too_far: `${name} is too far away. Walk closer.`,
     npc_busy: `${name} is talking with someone else. Try again in a moment.`,
     rate_limited: 'Slow down a little: one thing at a time.',
+    ghost: unheard(name), // most people can't see or hear a ghost (survival.md §16.6)
   };
   line(say[code] ?? `(${code.replace(/_/g, ' ')})`, 'sys');
 }

@@ -15,6 +15,7 @@ import { setSleepCloser, slept } from '../ui/pitch.ts';
 import { setInventory } from '../ui/inventory.ts';
 import { reportDone, reportRefused, setReportSender } from '../ui/report.ts';
 import { note } from '../ui/notes.ts';
+import { onGhost } from '../ui/ghost.ts';
 import { onActRefused, onNeeds, onSurvival, setActSender } from '../ui/survival.ts';
 import { setServerClock, setTownsfolk, townsfolk } from '../npc/townsfolk.ts';
 import { creaturesGone, setCreatures } from '../npc/wild.ts';
@@ -83,6 +84,7 @@ export function route(m: ServerMessage): void {
     case 'error':
       if (m.code === 'act_refused') onActRefused(m.reason);
       else if (m.code === 'report_refused') reportRefused(m.reason);
+      else if (m.code === 'ghost') talkError('ghost', talkingName() ?? 'They');
       else if (m.replyTo) talkError(m.code, talkingName() ?? 'They');
       break;
     case 'joined':
@@ -111,6 +113,9 @@ export function route(m: ServerMessage): void {
       break;
     case 'needs':
       onNeeds(m);
+      break;
+    case 'ghost':
+      onGhost(m);
       break;
     case 'survival':
       onSurvival(m);

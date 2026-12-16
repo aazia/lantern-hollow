@@ -1,8 +1,7 @@
 // The Town: authoritative state and rules for one world (§13.1, §20). Platform-free; the Durable Object in
 // server/town.ts feeds it sockets and alarms, and tools/sim/run.ts feeds it a fake clock.
 import type { ClientMessage, EntityState, NpcState, ServerPayload } from '../../shared/messages.ts';
-import { CREATURES, DEALS, PRIORITY, SIM_CONFIG } from '../../src/sim/config.ts';
-import type { DealTerms, Refusal } from '../../shared/deals.ts';
+import { CREATURES, PRIORITY, SIM_CONFIG } from '../../src/sim/config.ts';
 import { hollowTime, startOfHollowDay, type Clock } from '../../src/sim/clock.ts';
 import { checkMove, distance2d, type Pose } from '../../src/sim/movement.ts';
 import { CONVERSATION, shouldWrapUp, type BusyWith } from '../../src/sim/conversation.ts';
@@ -52,8 +51,7 @@ import { planRoutes } from '../../src/sim/paths.ts';
 
 /** Visuals' tent shapes and claim radius (content/rules/tents.json), validated once. */
 const TENT_RULES = TentsFile.parse(TENTS_JSON);
-import { DealStore } from './deals-store.ts';
-import { dealBanks, dealRules, survivalContent } from './survival-content.ts';
+import { survivalContent } from './survival-content.ts';
 
 /** How often online players' hunger is brought up to date (survival.md §16.3); the band is sent when it changes. */
 const SURVIVAL_TICK_MS = 10_000;
@@ -136,7 +134,6 @@ export class TownCore {
   readonly memory: MemoryStore;
   readonly survival: SurvivalStore;
   readonly camps: CampStore;
-  readonly deals: DealStore;
   readonly wildlife: Wildlife;
   readonly reports: ReportStore;
   readonly bedside: BedsideStore;
@@ -201,15 +198,6 @@ export class TownCore {
       this.log,
     );
     this.camps = new CampStore(d.sql, d.clock);
-    this.deals = new DealStore(
-      d.sql,
-      d.clock,
-      survivalContent().defs,
-      dealRules(),
-      this.memory,
-      dealBanks(),
-      this.log,
-    );
     const bonds = this.memory;
     this.director = new TownDirector({
       sql: d.sql,
@@ -375,7 +363,6 @@ export class TownCore {
       });
     this.outbox.unsequenced(playerId, { type: 'forum', ...this.forum.forPlayer(playerId) });
     this.arrive(playerId, firstSocket);
-    this.sendAgreements(playerId);
     if (firstSocket) {
       const me = snap.players.find((p) => p.id === playerId);
       if (me) this.outbox.reliable(null, { type: 'joined', player: me }, now, playerId);
@@ -855,127 +842,6 @@ export class TownCore {
     this.outbox.unsequenced(playerId, { type: 'survival', replyTo: msg.msgId, events: r.events });
   }
 
-  /**
-   * A deal from the deal card (agreements.md §21.3, §21.7): rules in src/sim/deals.ts, storage in DealStore. Face to
-   * face only: an NPC who has walked off (or a player across the map) is out of range. A retried msgId resends the
-   * player's agreements and nothing else.
-   */
-  deal(playerId: string, msg: Extract<ClientMessage, { type: 'deal' }>): void {
-    const me = this.live.get(playerId);
-    if (!me) return;
-    const now = this.clock.now();
-    const a = msg.action;
-    // agree and settle bind, so a retry (same msgId after a reconnect) is answered from what's stored and never applied
-    // twice; if the first try changed nothing, it runs. offer and wares only ask: no record needed.
-    if (a.type === 'agree' || a.type === 'settle') {
-      const seen = this.sql.tx(() => {
-        if (
-          this.sql.one(
-            'SELECT 1 AS x FROM idempotency WHERE player_id = ? AND msg_id = ?',
-            playerId,
-            msg.msgId,
-          )
-        )
-          return true;
-        this.sql.run(
-          "INSERT INTO idempotency (player_id, msg_id, status, at) VALUES (?, ?, 'done', ?)",
-          playerId,
-          msg.msgId,
-          now,
-        );
-        return false;
-      });
-      const again = seen
-        ? this.deals.replay(playerId, a.type === 'agree' ? { type: 'agree', msgId: msg.msgId } : a)
-        : null;
-      if (again) {
-        this.outbox.unsequenced(playerId, {
-          type: 'dealDone',
-          replyTo: msg.msgId,
-          deal: again.deal,
-          ...(again.outcome && { outcome: again.outcome }),
-          line: again.line,
-        });
-        return this.sendAgreements(playerId);
-      }
-    }
-    const npcId =
-      a.type === 'settle'
-        ? (this.deals.deal(a.dealId)?.npcId ?? '')
-        : a.type === 'wares'
-          ? a.npcId
-          : a.terms.npcId;
-    const card = (terms: DealTerms, why: Refusal | null, line: string) =>
-      this.outbox.unsequenced(playerId, {
-        type: 'dealCard',
-        replyTo: msg.msgId,
-        terms,
-        ok: !why,
-        ...(why && { why }),
-        line,
-      });
-    const near = this.residents.has(npcId) && distance2d(me, this.npcPose(npcId)) <= DEALS.rangeM;
-    if (a.type === 'wares') {
-      if (!this.deals.deals(npcId) || !near)
-        return this.refuse(playerId, msg.msgId, this.deals.line(npcId, near ? 'bad_terms' : 'out_of_range'));
-      return this.outbox.unsequenced(playerId, {
-        type: 'dealWares',
-        replyTo: msg.msgId,
-        npcId,
-        ...this.deals.shelf(npcId),
-      });
-    }
-    if (a.type !== 'settle') {
-      if (!this.deals.deals(npcId)) return card(a.terms, 'bad_terms', this.deals.line(npcId, 'bad_terms'));
-      if (!near) return card(a.terms, 'out_of_range', this.deals.line(npcId, 'out_of_range'));
-      if (a.type === 'offer') {
-        const why = this.deals.check(playerId, a.terms, this.survival.bagCounts(playerId));
-        return card(a.terms, why, this.deals.line(npcId, why ?? 'accept'));
-      }
-      const r = this.deals.agree(playerId, msg.msgId, a.terms, this.survival);
-      if ('why' in r) return card(a.terms, r.why, r.line);
-      this.sendBody(playerId, r.player);
-      this.outbox.unsequenced(playerId, { type: 'dealDone', replyTo: msg.msgId, deal: r.deal, line: r.line });
-      return this.sendAgreements(playerId);
-    }
-    if (!near) return this.refuse(playerId, msg.msgId, this.deals.line(npcId, 'out_of_range'));
-    const r = this.deals.settle(playerId, a.dealId, this.survival);
-    if ('why' in r) return this.refuse(playerId, msg.msgId, r.line);
-    this.sendBody(playerId, r.player);
-    this.outbox.unsequenced(playerId, {
-      type: 'dealDone',
-      replyTo: msg.msgId,
-      deal: r.deal,
-      outcome: r.outcome,
-      line: r.line,
-    });
-    this.sendAgreements(playerId);
-  }
-
-  /** The player's open, late and broken deals ("Promises", the frog); `events` when a due date came near or passed. */
-  private sendAgreements(
-    playerId: string,
-    events?: { dealId: string; kind: 'remind' | 'late' | 'broken' }[],
-  ): void {
-    this.outbox.unsequenced(playerId, {
-      type: 'agreements',
-      deals: this.deals.agreements(playerId).slice(-32),
-      ...(events?.length && { events }),
-    });
-  }
-
-  /** Due dates on the tick: online players hear about theirs now; the rest see them in "Promises" on arrival. */
-  private dealTick(): void {
-    const events = this.deals.tick();
-    const online = new Set(this.d.tx.connected());
-    const by = new Map<string, { dealId: string; kind: 'remind' | 'late' | 'broken' }[]>();
-    for (const e of events) {
-      if (!online.has(e.playerId)) continue;
-      by.set(e.playerId, [...(by.get(e.playerId) ?? []), { dealId: e.dealId, kind: e.kind }]);
-    }
-    for (const [playerId, evs] of by) this.sendAgreements(playerId, evs);
-  }
-
   /** Inside the claim circle of your own standing tent. */
   private atOwnTent(playerId: string): boolean {
     const tent = this.camps.of(playerId)?.tent;
@@ -1364,7 +1230,6 @@ export class TownCore {
       }
       this.directorTick(now);
       this.hungerTick(now);
-      this.dealTick();
       this.wildlife.ecology();
       this.reports.noteTogether(this.creaturePlayers());
       if (now - Number(getMeta(this.sql, 'last_daily_purge') ?? 0) >= 86_400_000) {

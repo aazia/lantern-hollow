@@ -114,7 +114,6 @@ export const SIM_CONFIG = {
     chat: { capacity: 5, perSec: 1 },
     typing: { capacity: 3, perSec: 0.5 },
     act: { capacity: 5, perSec: 1 },
-    deal: { capacity: 5, perSec: 1 },
     report: { capacity: 2, perSec: 0.02 },
     hello: { capacity: 3, perSec: 0.1 },
     ping: { capacity: 5, perSec: 1 },
@@ -451,8 +450,6 @@ export const DEALS = {
   maxOpenPerNpc: 2,
   /** Items per side. */
   maxStacks: 4,
-  /** Deals happen face to face: within this many metres of the NPC (talking is ~3 m; a little slack for the card). */
-  rangeM: 5,
   /** A reminder this long before the due date; broken this long after it. */
   remindBeforeH: 24,
   graceH: 24,

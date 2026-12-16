@@ -3,11 +3,9 @@
 // trust. The AI never decides any of this (security.md §15: words can't change what matters; code does). The NPC's
 // words for yes, no, reminders and broken promises come from characters' line bank, keyed by the codes here.
 import { z } from 'zod';
-import type { Deal, DealItem, DealLineCode, DealLines, DealTerms, Refusal } from '../../shared/deals.ts';
+import type { Deal, DealItem, DealTerms, Refusal } from '../../shared/deals.ts';
 import { RARITIES, type ItemDef } from '../../shared/items.ts';
-import { startOfHollowDay } from './clock.ts';
 import { DEALS } from './config.ts';
-import { nextDawn } from './tents.ts';
 import type { Defs } from './inventory.ts';
 
 const DAY = 86_400_000;
@@ -92,26 +90,6 @@ export function maxTermDays(kind: 'lend' | 'promise', npc: NpcDealRules, trust: 
 }
 
 /**
- * The end of the New York day `days` from now (0 = tonight): what a card's "by Friday" means. Due dates are whole days,
- * so the card offers days and sends this. (+2 h keeps a clock-change day from landing on the wrong side of midnight.)
- */
-export const dueBy = (now: number, days: number): number =>
-  startOfHollowDay(startOfHollowDay(now) + (Math.max(0, Math.floor(days)) + 1) * DAY + 2 * HOUR) - 1;
-
-/**
- * "Tonight" on a card: until the next dawn (05:30 New York, the tent rule): the next morning in the evening, this
- * morning before 05:30. Always within a one-day term, so no NPC finds it too long.
- */
-export const dueTonight = (now: number): number => nextDawn(now);
-
-/** What an NPC has on the shelf to offer now: whole items only. */
-export const wares = (stock: Stock): DealItem[] =>
-  Object.entries(stock)
-    .map(([item, n]) => ({ item, qty: Math.min(99, Math.floor(n)) }))
-    .filter((i) => i.qty > 0)
-    .sort((a, b) => a.item.localeCompare(b.item));
-
-/**
  * Trust as this NPC sees it: its own, plus a share of what it heard from other NPCs when gossip about deals is on
  * (DEALS.gossip, off until Azia decides; until then only the NPC who was wronged gets stricter).
  */
@@ -193,7 +171,7 @@ export function evaluate(o: Offer): Verdict {
 
   if (t.dueAt !== undefined && t.kind !== 'trade') {
     if (t.dueAt <= o.now) return no('bad_terms');
-    if (t.dueAt > dueBy(o.now, maxTermDays(t.kind, npc, o.trust))) return no('too_long');
+    if (t.dueAt - o.now > maxTermDays(t.kind, npc, o.trust) * DAY) return no('too_long');
   }
   if (t.kind !== 'lend' && t.get.length > 0) {
     const back = worth(t.give, defs, rules, npc);
@@ -229,13 +207,6 @@ export const keptTrust = (d: Deal, defs: Defs, rules: DealRules): number =>
   DEALS.trust.kept * Math.min(1, worth(owed(d), defs, rules) / DEALS.trust.keptFullValue);
 
 export type Outcome = 'kept' | 'late' | 'mended';
-
-/** How a settled deal ended, from what's stored (to answer a retried settle); null if it isn't settled. */
-export function outcomeOf(d: Deal): Outcome | null {
-  if (d.status === 'mended') return 'mended';
-  if (d.status !== 'kept' || d.kind === 'trade' || d.settledAt === undefined) return null;
-  return d.dueAt !== undefined && d.settledAt > d.dueAt ? 'late' : 'kept';
-}
 
 /** The player hands over what they owe, at the NPC. Before the due date it's kept; after it, late; after broken, mended. */
 export function settle(
@@ -321,39 +292,4 @@ export function brokenFact(
       ? `didn't return what ${npcName} lent them`
       : `didn't bring ${npcName} what they promised`;
   return { text: `${who} ${verb} (${what}).`, taint: true };
-}
-
-/** Plain lines when characters' bank has none for this NPC or code. */
-export const PLAIN_LINES: Record<DealLineCode, string> = {
-  accept: 'All right. Agreed?',
-  bad_terms: "I don't follow. Put it to me plainly.",
-  unknown_item: "I don't know what that is.",
-  untradable: "That's not something to trade.",
-  not_in_stock: "I haven't got that to spare.",
-  not_lendable: "That's not something I lend.",
-  player_lacks: "You haven't got that with you.",
-  bag_full: "You've no room to carry it.",
-  too_little: "That's not enough for what you're asking.",
-  too_long: 'Not for that long.',
-  too_many_open: "Let's settle what's between us first.",
-  no_lends: "I won't lend to you. Not now.",
-  no_deals: 'No. Not with you.',
-  out_of_range: 'Come closer if you want to deal.',
-  remind: '{items}, by {due}. Remember.',
-  late: 'You owe me {items}. It was due.',
-  kept: 'Good. We are square.',
-  broken: 'You never brought {items}.',
-  mended: 'Late. But you came.',
-};
-
-/** A line for this code, from the bank (picked by `pick`, 0..1) or plain, with {items} and {due} filled in. */
-export function dealLine(
-  code: DealLineCode,
-  bank: DealLines | undefined,
-  fill: { items?: string; due?: string },
-  pick = 0,
-): string {
-  const lines = bank?.[code];
-  const raw = lines?.length ? (lines[Math.floor(pick * lines.length)] ?? lines[0] ?? '') : PLAIN_LINES[code];
-  return raw.replace('{items}', fill.items ?? 'it').replace('{due}', fill.due ?? 'the day we said');
 }

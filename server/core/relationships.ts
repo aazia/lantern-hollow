@@ -29,8 +29,6 @@ export interface RelationshipsView {
       highest: number;
       band: string;
       cooled: 'slight' | 'neglect' | null;
-      /** Deal trust, −100..100, from kept and broken deals (agreements.md §21.3). Never sent to players. */
-      trust: number;
       recent: RelationshipChange[];
     }[];
   }[];
@@ -108,12 +106,6 @@ export function relationshipsView(sql: Sql, npcs: readonly Npc[], now: number): 
               name: '',
             }),
             recent,
-            trust:
-              sql.one<{ trust: number }>(
-                'SELECT trust FROM deal_trust WHERE npc_id = ? AND player_id = ?',
-                npc.id,
-                b.other_id,
-              )?.trust ?? 0,
           };
         }),
     })),

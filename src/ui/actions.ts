@@ -9,6 +9,7 @@ import { G } from '../state.ts';
 import { ITEMS, freshness } from './items.ts';
 import { bagNow } from './inventory.ts';
 import { canReadForum, openForum } from './forum.ts';
+import { isGhost } from './ghost.ts';
 import { canPitch, canSleep, sleep, startPitch } from './pitch.ts';
 import { act, canAct } from './survival.ts';
 
@@ -59,6 +60,13 @@ export interface Action {
 }
 
 export const ACTIONS: Action[] = [
+  {
+    id: 'reach',
+    label: 'Reach for it',
+    hint: 'Try to touch the world again',
+    when: (c) => c.mode === 'land' && !c.busy && canAct() && isGhost(),
+    run: () => act({ type: 'reach' }),
+  },
   {
     id: 'dive',
     label: 'Dive here',
@@ -127,6 +135,8 @@ export function context(): ActionContext {
 
 /** The actions that apply in this context, in registry order. */
 export function available(ctx: ActionContext, list: readonly Action[] = ACTIONS): Action[] {
+  // a ghost's hand passes through everything: the only thing to do is practise reaching (survival.md §16.6)
+  if (isGhost()) return list.filter((a) => a.id === 'reach' && a.when(ctx));
   return list.filter((a) => a.when(ctx));
 }
 

@@ -134,10 +134,6 @@ merges I merge main into the others and keep the newest text.
 npcTalk v2 + forum v3 recorded (#218), hunting floor (#221), never-romance test (#222), creature alert mode (#225),
 plants + ecology retune (#231), main's alert-enum fix (#233), embodiment + loseSkills (#234).
 
-**Next:** simple deals. A1 rules (#237) and A2 server (#245, draft until migrations 0018 and 0019 are on main) are
-up; client builds the deal card (A3, PM-approved). Waiting: the #238 re-record ($0.004 approved) for Azia's moth
-answer, done together with backend1. Earlier today: #176, #213, #186, #218, #221, #222, #225, #231, #233, #234.
-
 **Blocked:** nothing.
 **Found:** `tests/unit/openers.test.ts` fixed 5 ms wait fails now and then under load; PM passed it to backend1
 (cause: it assumes Wren's turn holds the lease within 5 ms; fix: wait for an observable signal).
