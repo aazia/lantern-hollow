@@ -1,0 +1,84 @@
+// Settings (the gear in the corner): cursor size (normal / big / huge, CLAUDE.md §3) and the cursor sparkles. Both
+// are remembered on this device. The size picks which of the hand-painted cursor images the CSS uses (cursors.ts,
+// --cur-* in style.css) and scales the sparkles.
+import { applyCursorSet } from './cursors.ts';
+import { setCursorFx, setCursorFxScale } from './cursorFx.ts';
+import { makePanel } from './panel.ts';
+
+export const CURSOR_SIZES = { normal: 1, big: 1.5, huge: 2 } as const;
+export type CursorSize = keyof typeof CURSOR_SIZES;
+
+const read = (k: string): string | null => {
+  try {
+    return localStorage.getItem(k);
+  } catch {
+    return null;
+  }
+};
+const write = (k: string, v: string): void => {
+  try {
+    localStorage.setItem(k, v);
+  } catch {}
+};
+const isSize = (s: string | null): s is CursorSize => s !== null && s in CURSOR_SIZES;
+
+export function setCursorSize(s: CursorSize): void {
+  document.documentElement.dataset.cursorSize = s;
+  applyCursorSet(s);
+  setCursorFxScale(CURSOR_SIZES[s]);
+  write('lh_cursor_size', s);
+}
+
+function render(el: HTMLElement): void {
+  const title = document.createElement('h2');
+  title.textContent = 'Settings';
+  const size = document.createElement('fieldset');
+  const legend = document.createElement('legend');
+  legend.textContent = 'Cursor size';
+  size.append(legend);
+  const now = document.documentElement.dataset.cursorSize;
+  for (const s of Object.keys(CURSOR_SIZES) as CursorSize[]) {
+    const label = document.createElement('label');
+    const r = document.createElement('input');
+    r.type = 'radio';
+    r.name = 'cursor-size';
+    r.value = s;
+    r.checked = s === now;
+    r.addEventListener('change', () => setCursorSize(s));
+    label.append(r, ' ' + s[0]?.toUpperCase() + s.slice(1));
+    size.append(label);
+  }
+  const fx = document.createElement('label');
+  fx.className = 'toggle';
+  const c = document.createElement('input');
+  c.type = 'checkbox';
+  c.name = 'cursor-fx';
+  c.checked = read('lh_cursor_fx') !== '0';
+  c.addEventListener('change', () => {
+    write('lh_cursor_fx', c.checked ? '1' : '0');
+    setCursorFx(c.checked);
+  });
+  fx.append(c, ' Cursor sparkles (always off when your computer asks for reduced motion)');
+  el.replaceChildren(title, size, fx);
+}
+
+let toggle: () => void = () => {};
+let close: (t?: Node | null) => void = () => {};
+export const toggleSettings = (): void => toggle();
+export const closeSettings = (t: Node | null = null): void => close(t);
+
+export function initSettings(): void {
+  const btn = document.createElement('button');
+  btn.id = 'setBtn';
+  btn.type = 'button';
+  btn.textContent = '⚙';
+  btn.title = 'Settings';
+  btn.setAttribute('aria-label', 'Settings');
+  document.body.append(btn);
+  const p = makePanel('settings', 'settings', 'Settings', render, btn);
+  toggle = p.toggle;
+  close = p.close;
+  const s = read('lh_cursor_size');
+  setCursorSize(isSize(s) ? s : 'normal');
+  setCursorFx(read('lh_cursor_fx') !== '0');
+}

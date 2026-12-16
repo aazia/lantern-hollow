@@ -48,6 +48,9 @@ import { initInput1 } from './player/input.ts';
 import { setHud } from './ui/hud.ts';
 import { updActions } from './ui/actions.ts';
 import { initInventory, setInventory, setJournal, showBar } from './ui/inventory.ts';
+import { initFullscreen } from './ui/fullscreen.ts';
+import { initSettings } from './ui/settings.ts';
+import { cursorFxState, initCursorFx } from './ui/cursorFx.ts';
 import { initAudio1 } from './audio/audio.ts';
 import { initQuality1, setQuality } from './render/quality.ts';
 import { initIntro1 } from './ui/intro.ts';
@@ -238,6 +241,12 @@ function initMain2() {
       ui: () => G.ui,
       setInventory,
       setJournal,
+      fx: cursorFxState,
+      /** Show the intro card again, so a test can press the real start button (a user gesture). */
+      intro: () => {
+        G.started = false;
+        intro.classList.remove('off');
+      },
       ctl: () => ({ ...ctl.state }),
       people: () => people().map((w) => ({ x: w.pos.x, z: w.pos.z, kind: w.kind, name: w.name })),
       yaw: () => G.yaw,
@@ -289,6 +298,9 @@ function build() {
   initQuality1();
   initTuning();
   initInventory();
+  initFullscreen();
+  initCursorFx();
+  initSettings();
   initIntro1();
   initAnim1();
   initReef1();
