@@ -31,25 +31,46 @@ test('walk up to Hank, press Space, say something, and he answers', async ({ bro
     .poll(() => h(page)(() => (window as unknown as { __h: H }).__h.townsfolk().map((t) => t.id)))
     .toContain('hank');
 
-  // Walk at walking pace (the server checks the speed) in straight 0.7 m steps toward where Hank is heading. No game
-  // frames run during the walk, so nothing in the way can push you off the line (his route depends on the real
-  // clock, so whatever stands between you differs from run to run).
+  // Parts of Hank's route are inside solid things (the forest edge), where nobody can stand within talking range,
+  // so each step looks for a spot near him that the game doesn't push you out of (probing moves only this page's
+  // copy of you; the server hears only the walk), walks toward it at walking pace (the server checks the speed),
+  // and waits while there is none. Game frames run only in the probe, so nothing pushes you off the walk.
+  test.setTimeout(420_000);
+  const deadline = Date.now() + 300_000;
   let d = 99;
-  for (let i = 0; i < 600; i++) {
+  while (Date.now() < deadline) {
     d = await page.evaluate(() => {
       const H = (window as unknown as { __h: H }).__h;
       const hank = H.townsfolk().find((t) => t.id === 'hank');
       if (!hank) return 99;
-      const dx = hank.tx - H.P.x,
-        dz = hank.tz - H.P.z,
+      const me = { x: H.P.x, z: H.P.z };
+      let spot: { x: number; z: number } | null = null;
+      let best = Infinity;
+      for (const r of [1.3, 1.8, 2.3])
+        for (let k = 0; k < 12; k++) {
+          const x = hank.tx + Math.cos((k / 12) * Math.PI * 2) * r,
+            z = hank.tz + Math.sin((k / 12) * Math.PI * 2) * r;
+          H.set(x, z, 0, 0);
+          H.step(1 / 60, false);
+          const pushed = Math.hypot(H.P.x - x, H.P.z - z);
+          const far = Math.hypot(x - me.x, z - me.z);
+          if (pushed < 0.05 && far < best) {
+            best = far;
+            spot = { x, z };
+          }
+        }
+      H.set(me.x, me.z, 0, 0);
+      if (!spot) return 98; // nowhere to stand near him right now
+      const dx = spot.x - me.x,
+        dz = spot.z - me.z,
         d = Math.hypot(dx, dz);
-      const s = Math.min(Math.max(d - 1.4, 0), 0.7);
-      H.set(H.P.x + (dx / d) * s, H.P.z + (dz / d) * s, Math.atan2(-dx, -dz), 0);
+      const s = Math.min(d, 0.7);
+      if (d > 0.01) H.set(me.x + (dx / d) * s, me.z + (dz / d) * s, 0, 0);
       H.pushMove();
       return d;
     });
-    if (d < 1.6) break;
-    await page.waitForTimeout(100);
+    if (d < 0.05) break;
+    await page.waitForTimeout(d === 98 ? 5000 : 100);
   }
   // let his drawn body catch up, standing still, then face him (yaw so that forward, (-sin, -cos), points at him)
   d = await page.evaluate(() => {
@@ -67,7 +88,7 @@ test('walk up to Hank, press Space, say something, and he answers', async ({ bro
     const H = (window as unknown as { __h: H & { ui(): string; mode?(): string } }).__h;
     return { d: 0, ui: H.ui(), P: [H.P.x, H.P.z], hank: H.townsfolk().find((t) => t.id === 'hank') };
   });
-  expect(d, `walked up to Hank: ${JSON.stringify({ ...where, d })}`).toBeLessThan(2.5);
+  expect(d, `walked up to Hank: ${JSON.stringify({ ...where, d })}`).toBeLessThan(2.9);
   await page.keyboard.press('Space');
   await expect(page.locator('#npcTalk'), JSON.stringify(where)).toBeVisible();
   await expect(page.locator('#npcTalk > b')).toHaveText('Hank Walden');
