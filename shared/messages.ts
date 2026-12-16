@@ -222,6 +222,22 @@ export const NpcState = EntityState.extend({
   /** legs[i]: the waypoints around trees between spots[i] and the next spot (src/sim/paths.ts). Pass both to
    *  routinePose(spots, ms, legs) to walk the server's own path. */
   legs: z.array(z.array(z.object({ x: z.number(), z: z.number() }))).optional(),
+  /**
+   * On an errand (chess, src/sim/errand.ts), the route waits. Walk `path` (straight segments) at `speedMps` from
+   * `startedAt` (server time); then, with `seat`, sit there with that rotY (the NPC convention, as routinePose) until
+   * `errand` is gone. Without `seat` it's the walk home; when it's gone the route walks on from `routeOffsetMs`.
+   */
+  errand: z
+    .object({
+      path: z
+        .array(z.object({ x: z.number(), z: z.number() }))
+        .min(2)
+        .max(500),
+      startedAt: z.number(),
+      speedMps: z.number().positive(),
+      seat: z.object({ x: z.number(), z: z.number(), rotY: z.number() }).optional(),
+    })
+    .optional(),
 });
 export type NpcState = z.infer<typeof NpcState>;
 
