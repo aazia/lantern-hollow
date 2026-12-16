@@ -1,9 +1,11 @@
 # Lantern Hollow — Chess: two linked boards
 
-Part of the design docs. Azia's design (2026-12-16); the PM approved the plan. Her rules are authoritative where they
-differ from the lore she pasted.
+## Chess
 
-## The two boards
+Two linked boards, one real-time game. Azia's design (2026-12-16), the plan approved by the PM; her rules win where
+they differ from the lore she pasted.
+
+**The two boards**
 - **The Heartwood board:** on the riverbank, beneath a giant lavender mushroom, two moss seats grown from one tree.
   Hank grew it. Pale sapwood against deep purple heartwood. Pieces: king, branches round a glowing amber seed; queen,
   a wooden flower; bishop, a leaf bud; knight, a carved thistlehound; rook, a mossy stump; pawn, a sprouting acorn.
@@ -16,7 +18,7 @@ differ from the lore she pasted.
 - Places: visuals chooses with Azia after Astra's renders; dev-only placeholder spots until then. Models: Astra;
   placeholders first.
 
-## Rules (Azia)
+**Rules (Azia)**
 - **One linked game:** every move shows on both boards at once.
 - **Real time only,** never a game over days. No chess clock; on your turn, five minutes without a move lets the
   opponent end it ("timeout"). An NPC game left idle for ten minutes is abandoned.
@@ -39,7 +41,7 @@ differ from the lore she pasted.
 - An NPC playing is busy: Space on them gets a banked line ("Mid-game. After."). NPC lines during play (greeting,
   captures, check, mate, resigning) are characters' banked lines in their voice, never live AI per move.
 
-## How it moves
+**How it moves**
 - The mover leans and reaches (one short clip or a procedural arm lift, no full hand IK); the piece lifts, glides
   along an arc to its square and settles (about 0.4–0.6 s); a capture is removed (in the Bone Garden it decomposes
   into spores). On the far board the mirrored piece moves by itself, with no hand. NPCs reach too. Reduced motion:
@@ -47,7 +49,7 @@ differ from the lore she pasted.
 - **Views:** seated 3D (default), and from above, straight down, the board filling the view. **B** or a button
   switches; clicking to move works in both (the mouse is for UI, CLAUDE.md §3).
 
-## Who does what
+**Who does what**
 - **Engine (client, src/core/chess/):** chess.js 1.4.0 vendored (BSD-2-Clause, its licence in the file) and Azia's
   own engine from her chess-trainer, ported to TypeScript with credit. Easy and Medium are her levels 1 and 6;
   Hard adds a transposition table, killer moves, deeper quiescence and a time-boxed (2 s) iterative deepening.
@@ -60,7 +62,7 @@ differ from the lore she pasted.
   announcement, the frog's help.
 - **Characters:** the lines and the lore. **Visuals:** placement and Astra's briefs.
 
-## Calibration (dev only)
+**Calibration (dev only)**
 `tools/chess/calibrate.ts` plays the levels against anchors and reports Elo with a rough 95% range. Stockfish's
 UCI_Elo only goes down to 1320, so Hard is placed against Stockfish at UCI_Elo 1320/1500/1700; Medium against
 Stockfish at Skill Level 0 with 10 ms a move and against Hard; Easy against a random mover and Medium. Never in CI.

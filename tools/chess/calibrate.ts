@@ -24,7 +24,7 @@ type Player = { name: string; move(fen: string): Promise<string | null>; close?(
 
 const ours = (d: Difficulty): Player => ({
   name: d,
-  move: async (fen) => botMove(fen, DIFFICULTY[d]),
+  move: async (fen) => botMove(fen, DIFFICULTY[d], Math.random),
 });
 const randomMover: Player = {
   name: 'random',

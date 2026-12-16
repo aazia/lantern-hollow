@@ -263,11 +263,11 @@ export const DIFFICULTY: Record<Difficulty, BotConfig> = {
   hard: { depth: 8, timeMs: 2000, noise: 0, giftRate: 0, strong: true },
 };
 
-/** The bot's move (UCI) for this position, or null when the game is over. `rnd` and `now` are passed in. */
+/** The bot's move (UCI) for this position, or null when the game is over. The dice (`rnd`) and clock are passed in. */
 export function botMove(
   fen: string,
   cfg: BotConfig,
-  rnd: () => number = Math.random,
+  rnd: () => number,
   now: () => number = () => performance.now(),
 ): string | null {
   const scored = scoreMoves(fen, cfg.depth, cfg.timeMs, now, cfg.strong);
