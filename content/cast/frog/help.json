@@ -182,7 +182,7 @@
     "corner",
     "esc"
    ],
-   "answer": "Press F, or the ⤢ button in the top corner. Esc gets you out. The hollow remembers, so next time you step in, it's big again. Bigger hollow, same frog."
+   "answer": "Press F, or the ⤢ button in the top corner. Esc gets you out. The hollow remembers: next time it goes big the moment you click or press a key. Bigger hollow, same frog."
   },
   {
    "id": "close",
@@ -681,8 +681,6 @@
     "sparkles",
     "sparkle",
     "glitter",
-    "gear",
-    "settings",
     "motion"
    ],
    "answer": "Click the ⚙ in the top corner. Cursor size: normal, big or huge. The sparkles that follow it can be switched off there too, and they stay off if your computer asks for less motion. Ribbit. From down here, every cursor is huge."

@@ -2,7 +2,6 @@
 import { toggleSound } from '../audio/audio.ts';
 import { go, intro, qual, snd } from './dom.ts';
 import { setHud } from './hud.ts';
-import { restoreFullscreen } from './fullscreen.ts';
 import { showBar } from './inventory.ts';
 import { G } from '../state.ts';
 
@@ -14,7 +13,6 @@ function start() {
   snd.hidden = false;
   qual.hidden = false;
   showBar();
-  restoreFullscreen(); // the start click is the user gesture browsers require
   setHud();
   toggleSound();
 }

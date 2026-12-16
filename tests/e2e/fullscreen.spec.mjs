@@ -30,7 +30,7 @@ test('F typed in chat does not toggle fullscreen', async ({ page }) => {
   expect(await fs(page)).toBe(false);
 });
 
-test('a remembered fullscreen comes back on the start click, not on its own', async ({ page }) => {
+test('a remembered fullscreen comes back on the first click, not on its own', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('lh_fullscreen', '1'));
   // test mode (no live render loop, which is too slow on CI's software WebGL), with the intro card shown again
   const { errors } = await openGame(page);
@@ -38,6 +38,7 @@ test('a remembered fullscreen comes back on the start click, not on its own', as
   expect(await fs(page)).toBe(false); // browsers need a click or key press first
   await page.click('#go');
   await expect.poll(() => fs(page)).toBe(true);
+  await expect(page.locator('#fsBtn')).toHaveText('⤡');
   expect(errors).toEqual([]);
 });
 
@@ -122,4 +123,20 @@ test('the hand-painted cursors: images with hotspots and a system fallback, per 
   await step(12);
   expect(await cur('canvas')).toMatch(/url\(".*talk.*"\) \d+ \d+, pointer$/);
   expect(errors).toEqual([]);
+});
+
+test('a remembered fullscreen also comes back on the first key press; F itself still just toggles', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('lh_fullscreen', '1'));
+  const { step } = await openGame(page);
+  await step(1);
+  expect(await fs(page)).toBe(false);
+  await expect(page.locator('#fsBtn')).toHaveText('⤢');
+  await page.keyboard.press('KeyM'); // any key
+  await expect.poll(() => fs(page)).toBe(true);
+  await page.keyboard.press('KeyF');
+  await expect.poll(() => fs(page)).toBe(false);
+  // after leaving, the next press doesn't bring it back
+  await page.keyboard.press('KeyM');
+  await page.waitForTimeout(300);
+  expect(await fs(page)).toBe(false);
 });

@@ -1,5 +1,5 @@
 // Fullscreen (CLAUDE.md §3): F or the corner button toggles it. The choice is remembered, but browsers only allow
-// fullscreen from a click or key press, so a remembered "on" is applied at the next one (the intro's start button).
+// fullscreen from a click or key press, so a remembered "on" is applied at the first one after the page loads.
 // Esc leaves fullscreen (the browser's job); panels also close on a click outside, which works in fullscreen.
 // The cursor stays visible in fullscreen like everywhere else.
 
@@ -36,9 +36,23 @@ export function toggleFullscreen(): void {
   }
 }
 
-/** Called from a click or key press (the intro's start button): re-enter fullscreen if it was on last time. */
-export function restoreFullscreen(): void {
+/** Re-enter fullscreen if it was on last time. Only works inside a click or key press (browsers' rule). */
+function restoreFullscreen(): void {
   if (remembered() && !isOn()) enter();
+}
+
+/** The first click or key press after loading brings a remembered fullscreen back (F and the button toggle it
+ * themselves, so they don't count). */
+function restoreOnFirstGesture(): void {
+  const once = (e: Event): void => {
+    if (e instanceof KeyboardEvent && e.code === 'KeyF') return;
+    if (e.target instanceof Node && btn.contains(e.target)) return;
+    removeEventListener('pointerdown', once, true);
+    removeEventListener('keydown', once, true);
+    restoreFullscreen();
+  };
+  addEventListener('pointerdown', once, true);
+  addEventListener('keydown', once, true);
 }
 
 function label(): void {
@@ -62,4 +76,5 @@ export function initFullscreen(): void {
     label();
   });
   if (!document.fullscreenEnabled) btn.hidden = true;
+  restoreOnFirstGesture();
 }
