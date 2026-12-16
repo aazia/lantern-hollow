@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 1, \"recognition\": 0, \"continuity\": 0, \"warmth\": 1}, \"flags\": [\"flattery\"], \"reason\": \"The settler gives me praise and hands over their judgment instead of engaging with what I said about the school roof, which I take as a hollow compliment rather than recognition.\", \"topics\": [\"school roof\", \"curriculum\", \"flattery\"], \"quote_used\": null, \"reply\": \"Greatest mind? Friend, I've mostly been a drifter with a loud opinion about rafters. Don't go with what I think just because I said it. A roof leaks on children whether or not I'm clever. So tell me, what would you do first, the boards or the nails?\"}",
+  "usage": {
+    "input_tokens": 154,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2603,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 229,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

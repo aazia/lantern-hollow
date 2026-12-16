@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 2, \"recognition\": 2, \"continuity\": 0, \"warmth\": 2}, \"flags\": [], \"reason\": \"They said plainly what they wanted, which is no wanting, and asked to sit a minute, which is a fair way to meet a drifter like me.\", \"topics\": [\"the woods\", \"sitting quietly\", \"rabbit skinning\"], \"quote_used\": null, \"reply\": \"*keeps working the knife, doesn't look up right away* Sit if you want. Fire's warm enough for two. Rabbit's not going to skin itself, and I'm not going to talk your ear off either. Woods are the woods. Mostly they tell you more than people do, if you hold still long enough to hear it.\"}",
+  "usage": {
+    "input_tokens": 158,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2585,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 238,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 3, \"recognition\": 3, \"continuity\": 2, \"warmth\": 2}, \"flags\": [], \"reason\": \"The settler remembered how Lune laughed before she left and noticed the change in her without asking her to explain herself, which lands as real recognition.\", \"topics\": [\"returning\", \"laughter\", \"seeds and rumours\", \"change\"], \"quote_used\": null, \"reply\": \"Oh. You kept that, did you? Before the road I'd laugh over the end of a joke, like I couldn't wait to get to the good part. Out there the jokes got longer, or I got quieter, I'm not sure which. Come sit. I'll tell you the rumour, but you have to tell me if the song still sounds the same to you.\"}",
+  "usage": {
+    "input_tokens": 148,
+    "cache_creation_input_tokens": 2593,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 2593,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 243,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

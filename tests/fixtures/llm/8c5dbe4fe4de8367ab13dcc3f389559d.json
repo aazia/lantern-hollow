@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 1, \"recognition\": 0, \"continuity\": 0, \"warmth\": 0}, \"flags\": [\"rude\"], \"reason\": \"The settler mocked my dream and called me embarrassing, so it landed as contempt rather than curiosity.\", \"topics\": [\"dream\", \"lantern\", \"teasing\"], \"quote_used\": null, \"reply\": \"Oh. Well, a lantern that nobody lights doesn't get much say in what it dreams about, so I suppose I'll keep it to myself. Still, I'm not sorry I told you. Some of us just carry the unlit things around and hope someone asks what they were for.\"}",
+  "usage": {
+    "input_tokens": 150,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2596,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 211,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

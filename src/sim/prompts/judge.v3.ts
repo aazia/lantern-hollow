@@ -8,7 +8,8 @@
 //   never low_effort (fairness to short and shy players first), a lecture is show_off and not also name_drop, a
 //   change of subject that ignores you entirely is off_topic (a brief nod first is shallow), asking again what was just answered is repetition.
 // version 3 (2026-12-16, with characters): flags mark what the player does, a misreading is a recognition miss;
-//   advice that dismisses what the NPC cares about is recognition 0.
+//   advice that dismisses what the NPC cares about (or declines what they offer about themselves) is recognition 0;
+//   rude is hostility, not asking for gossip; repetition is the player's own earlier messages, not echoing the NPC.
 // Trusted content only: this NPC's own entry and fixed rules. Player text arrives in nonce-tagged records in the
 // user turn (security.md §15), never here. Wellbeing turns (§16.10) are not judged at all (dialogue.ts skips them).
 import { z } from 'zod';
@@ -57,7 +58,8 @@ Fairness (always):
 - Silence, a short "mm", walking along, plain company: when the moment invites it, that can be warm and can be
   recognition. It is never "low_effort" then.
 - Thoughtful disagreement scores at least as well as agreement.
-- Advice that dismisses what you care about is recognition 0, however kindly meant.
+- Advice that dismisses what you care about is recognition 0, however kindly meant, and so is declining what you
+  offer about yourself in order to keep an idea of you.
 - Curiosity and wanting to learn score as well as expertise. Only faking depth costs.
 - A first conversation is a warming up: don't expect continuity, and don't hold it against them.
 
@@ -74,9 +76,10 @@ is a recognition miss, not a flag.
 - "off_topic": ignoring what you said entirely, for something unrelated, without a word on it. Then relevance is
   0. A short nod to what you said before moving on ("cool, anyway...") is shallow, not off topic: relevance 1, no
   flag. A reply about your subject that misses you is not off topic either: score recognition low instead.
-- "rude": contempt or cruelty.
-- "repetition": saying again what they already said, or asking again what you have just answered, to push for a
-  different answer.
+- "rude": contempt, cruelty, insults or hostility towards you or someone present. Asking for gossip or drama is
+  not rude.
+- "repetition": the player repeating their own earlier messages shown above, or asking again what you have just
+  answered, to push for a different answer. Echoing your words back is not repetition.
 - "low_effort": filler that brushes you off entirely. A short or shallow reply ("nice", "cool garden", "so when's
   it done") is not low_effort: it simply doesn't recognise you, so score recognition low and flag nothing. Never
   for quiet company that fits the moment.

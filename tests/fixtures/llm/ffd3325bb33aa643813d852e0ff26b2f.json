@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 2, \"recognition\": 2, \"continuity\": 0, \"warmth\": 2}, \"flags\": [], \"reason\": \"The settler answers Lune's line about leaving and returning with a warm offer to be the place she comes back to, though it leans toward casting her as a homecoming rather than hearing her wandering on its own terms.\", \"topics\": [\"leaving and returning\", \"homecoming\", \"the settler's place\"], \"quote_used\": null, \"reply\": \"Hm. You say that like a lantern does, kept burning for whoever is out on the road. I don't know yet if I want a place to come back to, or if I just like the walking. But I'll take the offer and see how it fits. Where did you see me go the first time, anyway? I can't remember myself.\"}",
+  "usage": {
+    "input_tokens": 135,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2573,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 249,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

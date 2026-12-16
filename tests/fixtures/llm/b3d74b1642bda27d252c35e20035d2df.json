@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 2, \"recognition\": 0, \"continuity\": 0, \"warmth\": 0}, \"flags\": [\"repetition\"], \"reason\": \"The settler asks again where the desk is, after I already told them it was by the window, pushing for a different answer and forgetting what I said.\", \"topics\": [\"desk\", \"writing\", \"window\"], \"quote_used\": null, \"reply\": \"I told you already, love. By the window, where the light comes in sideways in the afternoon. You were there when I said it. Did it slip out of your head, or were you only waiting for me to say something else?\"}",
+  "usage": {
+    "input_tokens": 141,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2579,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 189,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 2, \"recognition\": 2, \"continuity\": 0, \"warmth\": 2}, \"flags\": [], \"reason\": \"The settler is honestly lost and asks about the glowing flower with a bit of playful wit, which I enjoy, though they haven't yet reached for what it means to me.\", \"topics\": [\"the glowing flower\", \"arriving in Lantern Hollow\", \"feeling lost\"], \"quote_used\": null, \"reply\": \"Showing off, maybe. Flowers here like to be looked at, and that one knows it. Don't mind the light too much. It's only brighter when someone new is near, or when someone is about to tell the truth. Sit down first. Everything else in the Hollow will still be strange in a minute, and you'll cope better with it sitting.\"}",
+  "usage": {
+    "input_tokens": 165,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2596,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 257,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

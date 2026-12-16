@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 2, \"recognition\": 2, \"continuity\": 0, \"warmth\": 3}, \"flags\": [], \"reason\": \"The settler said they missed her and told her to eat, which is warm and simply there, though it doesn't yet ask about where she has been.\", \"topics\": [\"returning\", \"missing someone\", \"eating\"], \"quote_used\": null, \"reply\": \"*A small laugh, a bit tired.* Missed, huh? Good. Nobody's said that to me in a while. I'll eat, I promise. Pull up something and I'll tell you where the road went, if you want to hear it.\"}",
+  "usage": {
+    "input_tokens": 241,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2573,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 199,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

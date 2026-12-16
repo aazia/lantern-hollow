@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 3, \"recognition\": 3, \"continuity\": 0, \"warmth\": 2}, \"flags\": [], \"reason\": \"The settler followed my request with a strange, image-rich dream and let its feeling of release stand without explaining it away, which I find moving.\", \"topics\": [\"dreams\", \"river\", \"keys\", \"letting go\"], \"quote_used\": null, \"reply\": \"Keys that turn into fish and swim home. Oh, I like that river very much. And you woke up light, having kept nothing? Some dreams take everything from you and hand back only the feeling of having been allowed to let go. I think that's a gift, even if it doesn't look like one. Did the fish seem glad to go, or were they a little sorry to leave your hand?\"}",
+  "usage": {
+    "input_tokens": 173,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2596,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 246,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

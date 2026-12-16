@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 2, \"recognition\": 1, \"continuity\": 0, \"warmth\": 1}, \"flags\": [], \"reason\": \"The settler gave a noncommittal 'maybe, idk' without engaging the beetle-shell camera idea, so it lands flat but isn't rude or dismissive.\", \"topics\": [\"beetle shell camera\", \"building help\"], \"quote_used\": null, \"reply\": \"Maybe is a fair answer to a strange offer. I've been turning it over since I found the shell by the creek. It's hard, it's domed, and the light sits on it like it knows something. If you're the type who needs a reason first, I can give you one: a pinhole needs a dark box, and that shell has a dark hollow. Think about it while you decide.\"}",
+  "usage": {
+    "input_tokens": 124,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2633,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 250,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

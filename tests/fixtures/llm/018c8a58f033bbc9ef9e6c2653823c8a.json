@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 1, \"recognition\": 0, \"continuity\": 0, \"warmth\": 1}, \"flags\": [\"flattery\"], \"reason\": \"The settler heaps praise on Bernardo's writing instead of engaging with the Chronicle he is working on, so it lands as flattery rather than recognition.\", \"topics\": [\"the Chronicle\", \"writing\", \"praise\"], \"quote_used\": null, \"reply\": \"Genius? Hah. Nobody's a genius over a half-finished page by lamplight, friend. I've got three lines I like and a fourth that's been fighting me since noon. If you want to be useful, tell me one thing in the Hollow that deserves to be written down, and I'll try not to make it sound grander than it is.\"}",
+  "usage": {
+    "input_tokens": 140,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2579,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 362,
+    "output_tokens_details": {
+      "thinking_tokens": 116
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}
