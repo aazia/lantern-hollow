@@ -9,7 +9,7 @@ import { G } from '../state.ts';
 import { ITEMS, freshness } from './items.ts';
 import { bagNow } from './inventory.ts';
 import { canReadForum, openForum } from './forum.ts';
-import { canPitch, canSleep, sleep, startPitch } from './pitch.ts';
+import { canPitch, canSleep, sleep, startPitch, underStars } from './pitch.ts';
 import { act, canAct } from './survival.ts';
 
 /**
@@ -89,7 +89,9 @@ export const ACTIONS: Action[] = [
   },
   {
     id: 'sleep',
-    label: 'Sleep in your tent',
+    get label() {
+      return underStars() ? 'Sleep under the stars' : 'Sleep in your tent';
+    },
     hint: 'Rest here and leave the hollow for now',
     when: (c) => c.mode === 'land' && !c.busy && canSleep(),
     run: () => sleep(),
