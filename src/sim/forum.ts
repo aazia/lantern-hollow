@@ -70,12 +70,13 @@ export function checkItem(
   if (kind === 'notice') return { ok: false, why: 'no notices in v1 (no town events yet)' };
   const headline = cleanText(raw.headline, 200);
   const body = cleanText(raw.body, 2000);
-  const ps = raw.ps ? cleanText(raw.ps, 500) : '';
+  const ps0 = raw.ps ? cleanText(raw.ps, 500) : '';
+  // A P.S. is an aside: one that runs long is dropped, not the item with it.
+  const ps = ps0.length > f.item.psMax || sentences(ps0) > 1 ? '' : ps0;
   if (!headline || headline.length > f.item.headlineMax) return { ok: false, why: 'headline length' };
   const [minS, maxS] = f.item.bodySentences;
   if (!body || body.length > f.item.bodyMax || sentences(body) < minS || sentences(body) > maxS)
     return { ok: false, why: 'body length' };
-  if (ps.length > f.item.psMax || (ps && sentences(ps) > 1)) return { ok: false, why: 'ps length' };
   if (!f.bylines.includes(raw.byline)) return { ok: false, why: 'byline' };
   const srcs = raw.sources.map((id) => sources.get(id));
   if (srcs.some((s) => !s)) return { ok: false, why: 'unknown source' };

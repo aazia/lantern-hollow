@@ -84,7 +84,12 @@ describe('checking an item', () => {
     expect(check({ body: 'Hank spoke. Simone spoke. Hank left. Simone stayed. The river ran.' })).toBe(
       'body length',
     );
-    expect(check({ ps: 'One. Two.' })).toBe('ps length');
+    // A long P.S. is dropped, the item kept.
+    for (const ps of ['One. Two.', 'x'.repeat(FORMAT.item.psMax + 1)]) {
+      const r = checkItem(item({ ps }), SOURCES, FOUNDERS, ['Kip'], bernardo);
+      expect(r.ok && r.item.ps).toBeFalsy();
+      expect(r.ok).toBe(true);
+    }
     expect(check({ byline: 'Anonymous' })).toBe('byline');
     expect(check({ kind: 'gossip' })).toMatch(/^kind/);
     expect(check({ kind: 'notice' })).toMatch(/no notices/);
