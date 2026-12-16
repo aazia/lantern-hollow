@@ -22,6 +22,8 @@ import { giftDue, giftFallback, giftLine } from '../../src/sim/gifts.ts';
 import { SurvivalStore } from './survival-store.ts';
 import { CampStore } from './camps.ts';
 import { Wildlife } from './wildlife.ts';
+import { ReportStore } from './reports.ts';
+import { REPORTS } from '../../src/sim/reports.ts';
 import { CreatureFile, zonesFromSpawns } from '../../src/sim/species.ts';
 import SPAWNS_JSON from '../../content/world/spawns.json' with { type: 'json' };
 import { parseGeneRules } from '../../src/sim/dna.ts';
@@ -37,7 +39,7 @@ import { planRoutes } from '../../src/sim/paths.ts';
 /** Visuals' tent shapes and claim radius (content/rules/tents.json), validated once. */
 const TENT_RULES = TentsFile.parse(TENTS_JSON);
 import { DealStore } from './deals-store.ts';
-import { dealRules, survivalContent } from './survival-content.ts';
+import { dealBanks, dealRules, survivalContent } from './survival-content.ts';
 
 /** How often online players' hunger is brought up to date (survival.md §16.3); the band is sent when it changes. */
 const SURVIVAL_TICK_MS = 10_000;
@@ -111,6 +113,7 @@ export class TownCore {
   readonly camps: CampStore;
   readonly deals: DealStore;
   readonly wildlife: Wildlife;
+  readonly reports: ReportStore;
   /** Paces NPC–NPC talk and the rest (living-npcs.md §14.6). */
   readonly director: TownDirector;
   /** NPC–NPC talk, overheard by players near (7b). */
@@ -157,6 +160,7 @@ export class TownCore {
     );
     this.memory = new MemoryStore(d.sql, d.clock, this.rng);
     this.survival = new SurvivalStore(d.sql, d.clock, survivalContent(), this.log);
+    this.reports = new ReportStore(d.sql, d.clock);
     const creatures = CREATURE_FILES.map((f) => CreatureFile.parse(f));
     this.wildlife = new Wildlife(
       d.sql,
@@ -174,7 +178,7 @@ export class TownCore {
       survivalContent().defs,
       dealRules(),
       this.memory,
-      {},
+      dealBanks(),
       this.log,
     );
     const bonds = this.memory;
@@ -328,6 +332,9 @@ export class TownCore {
     // The creatures out near you (survival.md §16.4), in your own snapshot.
     this.creatureStep(true);
     this.outbox.unsequenced(playerId, this.snapFor(playerId, now));
+    // Azia's warnings, once, on arrival (specs/trials.md §2).
+    for (const n of this.reports.takeNotices(playerId))
+      this.outbox.reliable(playerId, { type: 'notice', from: n.from, text: n.text }, now);
     if (this.admins.has(playerId)) this.keeper.checkSoon();
     if (this.admins.has(playerId))
       this.outbox.unsequenced(playerId, {
@@ -849,6 +856,60 @@ export class TownCore {
     });
   }
 
+  /**
+   * A report to the wishing well (specs/trials.md §2). Private: only the reporter hears back, and nothing in the
+   * world changes. A retry of the same message gets the same answer.
+   */
+  report(playerId: string, msg: Extract<ClientMessage, { type: 'report' }>): void {
+    const me = this.live.get(playerId);
+    if (!me) return;
+    const now = this.clock.now();
+    const done = () => this.outbox.unsequenced(playerId, { type: 'reportDone', replyTo: msg.msgId });
+    const seen = this.sql.one<{ status: string }>(
+      'SELECT status FROM idempotency WHERE player_id = ? AND msg_id = ?',
+      playerId,
+      msg.msgId,
+    );
+    if (seen) return done();
+    const them = this.live.get(msg.playerId);
+    const where = [
+      { playerId, x: me.x, z: me.z },
+      ...(them ? [{ playerId: msg.playerId, x: them.x, z: them.z }] : []),
+    ];
+    const camps = this.sql
+      .all<{ player_id: string; x: number; z: number; claimed_at: number }>(
+        'SELECT player_id, x, z, claimed_at FROM camps WHERE player_id IN (?, ?) AND claimed_at >= ?',
+        playerId,
+        msg.playerId,
+        now - REPORTS.snapshotMs,
+      )
+      .map((c) => ({ playerId: c.player_id, x: c.x, z: c.z, at: c.claimed_at }));
+    const r = this.reports.report(playerId, msg.playerId, msg.reason, where, camps);
+    if ('error' in r) {
+      this.outbox.unsequenced(playerId, {
+        type: 'error',
+        code: 'report_refused',
+        replyTo: msg.msgId,
+        reason: r.error,
+      });
+      return;
+    }
+    this.sql.run(
+      "INSERT INTO idempotency (player_id, msg_id, status, at) VALUES (?, ?, 'done', ?)",
+      playerId,
+      msg.msgId,
+      now,
+    );
+    this.log({ ev: 'report', id: r.id }); // ids only: no names, no reason (§15)
+    done();
+  }
+
+  /** A banned settler can't come back (specs/trials.md §2: Azia's ban). */
+  isBanned(email: string): boolean {
+    const p = this.sql.one<{ id: string }>('SELECT id FROM players WHERE email = ?', email);
+    return !!p && this.reports.banned(p.id);
+  }
+
   chat(playerId: string, msg: Extract<ClientMessage, { type: 'chat' }>): void {
     const me = this.live.get(playerId);
     if (!me) return;
@@ -867,6 +928,7 @@ export class TownCore {
       return true;
     });
     if (!fresh) return;
+    this.reports.logChat(playerId, me.x, me.z, msg.text); // kept 7 days for report snapshots, never logged
     this.outbox.reliable(
       null,
       { type: 'chat', fromId: playerId, fromName: me.name, mode: 'say', text: msg.text, x: me.x, z: me.z },
@@ -1021,6 +1083,11 @@ export class TownCore {
       this.hungerTick(now);
       this.dealTick();
       this.wildlife.ecology();
+      this.reports.noteTogether(this.creaturePlayers());
+      if (now - Number(getMeta(this.sql, 'last_daily_purge') ?? 0) >= 86_400_000) {
+        this.reports.purge();
+        setMeta(this.sql, 'last_daily_purge', String(now));
+      }
       if (this.camps.dawn()) this.outbox.unsequenced(null, { type: 'camps', camps: this.camps.all() });
       this.outbox.trim();
       this.sql.run('DELETE FROM idempotency WHERE at < ?', now - 86_400_000);

@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import type { DealTerms } from '../../shared/deals.ts';
 import type { ClientMessage, ServerMessage } from '../../shared/messages.ts';
 import { relationshipsView } from '../../server/core/relationships.ts';
+import { DEAL_BANK_FILES, dealBanks } from '../../server/core/survival-content.ts';
 import { DEALS } from '../../src/sim/config.ts';
 import { makeTown, reply } from './harness.ts';
 
@@ -191,5 +192,16 @@ describe('the shelf', () => {
     t.standBy(t.kip, 'hank', DEALS.rangeM + 3);
     t.deal(t.kip, { type: 'wares', npcId: 'hank' });
     expect(t.to(t.kip, 'dealWares')).toHaveLength(1);
+  });
+});
+
+describe("characters' line banks", () => {
+  it('every bank parses, and Hank answers in his own words', () => {
+    expect(Object.keys(dealBanks()).sort()).toEqual(Object.keys(DEAL_BANK_FILES).sort());
+    const t = town();
+    t.deal(t.kip, { type: 'offer', terms: { ...trade, get: [{ item: 'tallow', qty: 99 }] } });
+    const line = t.to(t.kip, 'dealCard').at(-1)?.line ?? '';
+    expect(dealBanks().hank?.not_in_stock).toContain(line);
+    expect(line).not.toMatch(/[{}]/);
   });
 });

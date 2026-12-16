@@ -50,7 +50,6 @@ export function initPlayer1(): void {
   G.mode = 'land';
   G.fading = false;
   G.UW = null;
-  G.diveCool = 0;
   U = { x: 0, y: 9, z: 62, vx: 0, vy: 0, vz: 0 };
   inWater = () => H(P.x, P.z) < WY - 0.12;
 }

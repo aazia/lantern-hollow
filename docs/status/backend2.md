@@ -127,7 +127,12 @@ merges I merge main into the others and keep the newest text.
 - backend1 (their ledger): about $0.15 this week (#177 batch $0.082).
 - backend2: earlier $0.2452; npcTalk v2 against final voices: $0.0159 + $0.0152 + $0.0154 (prompt tuned twice: median,
   then the two-sentence rule), catch-up $0.0007, Forum v3 editions $0.0026. backend2 total $0.2950.
-**Total about $0.45 of $1 (cap raised by Azia, 2026-12-16).**
+- Simone wellbeing 0.0208 + talk 0.0046 (#176). backend2 total $0.3204.
+- **Total about $0.47 of $1 (cap raised by Azia, 2026-12-16).**
+
+**Next:** whatever the PM queues. Done today: Simone joins (#176), map feed contract (#213), fauna rule (#186),
+npcTalk v2 + forum v3 recorded (#218), hunting floor (#221), never-romance test (#222), creature alert mode (#225),
+plants + ecology retune (#231), main's alert-enum fix (#233), embodiment + loseSkills (#234).
 
 **Next:** simple deals. A1 rules (#237) and A2 server (#245, draft until migrations 0018 and 0019 are on main) are
 up; client builds the deal card (A3, PM-approved). Waiting: the #238 re-record ($0.004 approved) for Azia's moth

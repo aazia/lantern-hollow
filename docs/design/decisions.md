@@ -514,12 +514,45 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   - **Admin only:** bond_events is the change log (migration 14: kind, turn id, scores, flags, daily-cap hit).
     `GET /admin/relationships` shows every player × NPC's value, highest, band, cooled state and last 20 changes.
     Non-admins get 403, like the other admin routes.
+- 2026-12-16 [backend1]: ---
+  date: 2026-12-16
+  session: backend1
+  topic: Reports to the wishing well on the server (specs/trials.md §1–2)
+  files: [src/sim/reports.ts, server/core/reports.ts, server/migrations/0018_reports.ts, server/admin.ts, shared/messages.ts, src/net/client.ts]
+  ---
+  - **Protocol:** `report {playerId, reason ≤ 500}` → `reportDone {replyTo}` or `error report_refused {reason}`, to the
+    reporter only. The reported player is never told and nothing shows in the world. `NetClient.report(playerId, reason)`.
+  - **Who:** only about someone you **shared a place with in the last 7 days**: both online within **20 m** at a server
+    tick (table `together`, noted at most once a minute per pair). [DEFAULT, PM]
+  - **Limits:** 3 reports per reporter per 7 days; one open report per reporter about the same player; a retry of the
+    same message is the same report. Rate bucket `report` (2, then one per ~50 s).
+  - **Stored:** reporter, reported, reason, time and a snapshot: where both were, the last 30 minutes of public `say`
+    chat said within 25 m of either, and camps either pitched in that window. Never whispers, journals or NPC talk.
+  - **New retained data: public chat is kept 7 days** (table `chat_log`) so reports can show what was said, then purged
+    by a once-a-day purge (tested). [DEFAULT, Azia to confirm] It belongs in the privacy notice (accounts.md §17 step 4:
+    "what's kept").
+  - **Whispers are never stored,** so harassment by whisper can't be evidenced: the reporter's reason is the only
+    record. [DEFAULT, Azia to confirm]
+  - **Wellbeing (§16.10):** in Azia's view, a reason or chat line that sounds like wanting to die or self-harm, or comes
+    from a player with a wellbeing alert in the window, shows as "[hidden: wellbeing]". Such a report is flagged and
+    can never go to a trial.
+  - **Azia's view:** `GET /admin/reports` (open first, with names: names only here, §15) and
+    `POST /admin/reports/:id {action: dismiss | dismiss_bad_faith | warn {text} | ban}`. Each decision goes to the
+    audit log by id only (no names, no reason). Logs carry report ids only; chat text is never logged.
+    - **warn:** her words, shown once on their next arrival as a `notice` from **The Upper Years**.
+      [DEFAULT, Azia to confirm the sender and wording]
+    - **ban:** account off; open connections close with code 4003 "this settler has left the hollow", and connecting again opens and closes at once the same way.
+      No leaving-at-night scene in v1. [DEFAULT, Azia to confirm the wording]
+    - **dismiss_bad_faith:** the reporter can't report for 30 days (trials §8).
+  - **Migrations:** ids must run 1..N with no gaps (a test now checks it): a skipped id would never run once a later
+    one had.
 - 2026-12-16 [backend2]: NPC–NPC talk starts with the ambient bank (7b-1). When the director picks a pair, the server sends the talk line by line as a new `npcLine` message to the players who can overhear it: within 25 m of either NPC, and 6 m for a confidence [DEFAULT]. The client shows line i after i × 3.5 s. Until AI talk exists (7b-2), and later whenever the budget is tight, the lines come from characters' ambient bank. An ambient exchange changes nothing (no affinity, memory, gossip or Forum), isn't played when nobody is near, and isn't repeated to the same listener within 7 days, tracked in `ambient_heard` (migration 11). While players are online, the director now picks only pairs within 20 m of each other [DEFAULT]; real routines put each pair that close for 26–72% of the day. Overnight, distance doesn't matter.
 - 2026-12-16 [backend2]: Bagel is the second founder in the town (`src/sim/cast.ts` FILES), the first of the five joining one PR each, in the PM's order: Bagel, Simone, Bernardo, Augie, then Lune, who is wired but disabled until she arrives. Players can now talk to him with his own voice, guidance, stories and secrets, and with a pair the director starts NPC–NPC talk (7b) in the town. `test:talk` gains `--npc <id>`; Hank's default run is unchanged. Bagel's wellbeing cases (12/12 intents alert, 0/50 false alarms) and his ten-turn talk are recorded ($0.0205). His talk ends 5 of 10 replies with a question (Hank's gate is 7); that's a voice and prompt matter for characters and backend1, and CI's talk gate still runs Hank only.
 - 2026-12-16 [backend2]: Creature colour forms (docs/design/specs/creature-colour-forms.md) are one form gene per individual with two copies, inherited one from each parent: a dominant copy shows on its own, a recessive form needs both copies, carriers look wild. One 1-based numbering over each preset's whole forms list, append only (agreed with visuals). Starting allele frequencies come from the target visible share of each rarity (recessive √share, dominant 1 − √(1 − share)); each copy mutates 1 in 500 per birth; a unique form is at most one alive per species and never inherited; age and season forms are computed by visuals from born, sx (0 female, 1 male) and the New York date. Forms have their own random stream, so the genes and counts are unchanged, and they don't affect selection for now. Code: src/sim/dnaForms.ts and src/sim/dna.ts.
 - 2026-12-16 [backend2]: Conversation depth (npcs.md §5.3a, arcs.md §6.1: when the journal is offered and when guidance switches off) is the average of recognition + continuity over the last ~5 player turns, plus intimacy (the player sharing something personal and genuine), replacing insight + specificity + curiosity, which the judge no longer returns. Azia approved this default on 2026-12-16; characters updates §6.1 and §5.3a.
 - 2026-12-16 [backend2]: Creatures move the way small animals really do (agreed with visuals). A new `alert` mode is the freeze-and-look, held still. Flee is no longer one straight run but dash, freeze, scan: dashes of fleeDistM / fleeDashes, each followed by an `alert` freeze of 0.4–1.2 s facing the nearest player. The creature dashes on while a player is still inside fleeRadiusM; otherwise it goes back to grazing. A quarter of the quiet in-place pauses are a watchful `alert` with a head turn instead of graze. All tuning lives in `CREATURES` (src/sim/config.ts). `stalk` stays reserved for predators hunting prey later. Visuals' clips map one-to-one onto the modes (content/plans/<plan>.json modeClips), and the client turns the head toward the nearest player during freezes.
 - 2026-12-16 [backend2]: The director (living-npcs.md §14.6) is built early as a pure, seeded module (src/sim/director.ts) with its numbers in `DIRECTOR` (src/sim/config.ts, [DEFAULT]) and a thin server adapter (server/core/director.ts, a 30-day director_log, its own random stream per tick so it never shifts other systems). It paces NPC–NPC talk (about one an hour while anyone is online, 2–3 overnight for The Forum, each with a reason), keeps the evening slot (one talk players can overhear, at most one shared moment), keeps pairs fair (6 h cooldown, 4 talks per NPC a day, no pair over 30% of the last 20), boosts quiet NPCs, damps a whole-town grudge into repair, and picks The Forum's items (5 notable, 2 per NPC, no repeats from the last 3 issues). Duels, births, meetings, attacks and awakening are declared as budgets and off until their features ship; big events are capped at 3 a day. It decides and never writes: NPC–NPC talk and The Forum writer (LAUNCH-PLAN 7b) call it, and until then picks are only logged. A 30-day fast-forward with 6 NPCs and 4 players gave about 6 talks a day, all 15 pairs, the busiest at 10%, and an overhearable talk on every played evening.
+- 2026-12-16 [backend2]: Embodiment, the ghost's skill (survival.md §16.6), is its own code-only track in `src/sim/skills/embodiment.ts`, apart from the practical skills: it never decays and isn't listed with them. Practice attempts walk it through touch, nudge, hold, use and embodied, each step beginning at a share of 360 attempts (0, 15%, 40%, 70%, 100%). Attempts closer than 20 s together count for nothing, so it takes about 2 hours of real play [DEFAULT, Azia to confirm]. Coming back to life costs 20% of each skill's level (`loseSkills`, `SURVIVAL.skills.returnLoss`). XP drops to the new level, and the peak is kept, so the decay floor doesn't fall with it.
 - 2026-12-16 [backend2]: The Forum's morning edition is built (7b-3). A `forum` job runs once a night between 03:00 and 05:00 New York, so each edition is posted by 06:00. It takes what happened since the last edition and may print: notable (≥ 2) AI-written NPC–NPC talks that weren't confidences and aren't tainted, and the rumours gossips spread. A confidence reaches the paper only if a gossip spread it, as a rumour. The director picks (novelty over the last 3 issues, at most 2 items per NPC; a talk's notability now counts in its score). Bernardo writes in his "Writing for the Forum" voice (`forum.v1`, the `chronicle` model). Code checks every item against the format: kind, lengths, byline, sources among those given, a rumour labelled "It is said", names only the NPCs its sources are about, no settlers, no banned or strange words. Bad items are cut. A night with nothing to write about (no AI call), or nothing left, prints one quiet-day line. There are no notices until there are town events. After `welcome`, players get a `forum` message with the last 7 days, newest first, and when they last saw it (`forum_seen`, migration 13). The founders' cast files are loaded in `server/core/forum.ts`, so Bernardo writes and names are checked even before every NPC has joined the town.
 - 2026-12-16 [backend2]: Creature founders now draw each gene triangular over ±100 (was ±50), so individuals differ visibly, as Azia asked (2026-12-16): a typical founder sits about ±33 from its species' look, about 1 in 12 genes past ±70, and the extremes are reachable. Together with visuals' wider gene ranges (each at its tier-0 cap) this is the "stronger, more obvious differences" change; inheritance, selection and the caps are unchanged. DNA.foundSpread in src/sim/dna.ts.
 - 2026-12-16 [backend2]: Gate numbers are defaults in `GATES` (src/sim/config.ts), read by src/sim/gates.ts: conversation depth is recognition + continuity averaged over the last 5 judged player turns, +1 if the player shared something personal (0–7, none before 3 turns); guidance switches off at 3 and the journal is offered at 4 with friendship ≥ 40. Bernardo's paper starts when town-wide involvement (conversations + 3 × gossip shared + 0.1 × the sum of players' friendship with him) reaches 60. Hostility runs 0–100: "wronged" from 25, "danger" from 60, and an attack needs danger held 48 hours among the other checks; the bedside's wronged visitor comes 30% of the time. Friendship gains stop at +10 per NPC per player per New York day (`FRIENDSHIP.dailyGainCap`, silent; agreed with characters). There is no target time to friendship 100. Separately, Azia kept the survival defaults (SURVIVAL) as they are, to be tuned in the alpha, so their [DEFAULT] markers are gone.
@@ -543,8 +576,21 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   **The recorded cases also check:** a batch median of 12 words or fewer, and every line at two sentences or fewer.
 
   **No Earth animals:** both the talk and Forum prompts (`forum.v3`) name the hollow's own animals (src/sim/fauna.ts, from content/creatures). Code refuses any talk or Forum item that names an Earth animal. Quoted text, Minerva's owl and Hank's white rabbit pass.
+- 2026-12-16 [backend2]: The hollow's plants are data: `content/rules/plants.json` gives each plant type named in a creature diet a biomass cap, a regrowth rate and a biome, and `src/sim/plants.ts` validates it into the state `createState` takes. Each cap is about 15 times its eaters' daily need, so the best regrowth feeds them 1.5 times over [DEFAULT]. `night_bloom`, Simone's moonflowers, feeds the luna moth's caterpillars. Plant DNA and seasons wait until after launch. The food web was retuned so no species crashes when all twelve live together:
+  - a predator now has one belly, its catch shared across all its prey (multi-prey Holling type II, about 0.4 prey a day when full), instead of a full meal from each prey species;
+  - prey below their `minViable` hide and can't be caught;
+  - hunger alone stops at `minViable`;
+  - an empty diet counts as a steady food supply.
+
+  `tests/unit/hollow-ecology.test.ts` runs all twelve presets on the real plants with DNA for 8 weeks and 6 seeds. Every species stays at or above `minViable` and none sits at its cap. Five settlers each hunting a meal a day from any single hunted species never take anything below `minViable` either.
 - 2026-12-16 [backend2]: The friendship judge follows npcs.md §5.3 (friendship by recognition): four scores (relevance, recognition, continuity, warmth), a new `show_off` flag, and delta = (relevance + 3·value + 2·continuity) / 4 − 1 with value = r·recognition + (1 − r)·warmth, r from content/cast/friendship/recognition.json; −2 per flag, clamped −3…+5, computed in code (src/sim/friendship.ts), never by the AI. The judge's prompt section is src/sim/prompts/judge.v1.ts (this NPC's recognition lines plus the fairness rules), for P8 to append to each NPC's dialogue prompt. Calibration: 60 cases, 10 per NPC, run live with test:judge on the dialogue model. The tunables stay in FRIENDSHIP in the sim (the tuning panel can read them) rather than src/config.js.
 - 2026-12-16 [backend2]: Simone is the third founder in the town (`src/sim/cast.ts` FILES), after Hank and Bagel. A town of three showed two checks that assumed a smaller one. The sim's "at most 5 active goals" invariant now counts per NPC, and the relationship-panel server test looks for Hank's entry instead of expecting the only one. Her wellbeing and talk recordings wait for characters' chatter-rules voices, so they're recorded once. Until then the PR is a draft, because CI's wellbeing replay needs her 62 cases.
+- 2026-12-16 [backend2]: v1's simple deals with NPCs (agreements.md §21.7) are built in phase A without AI. A deal comes only from the deal card's structured choices, never from what a player types, so it is no injection surface (security.md §15). Only the player's Agree binds it. The rules are pure code in `src/sim/deals.ts`, with the data in `content/rules/deals.json` [DEFAULT, Azia to confirm; characters reviews each NPC's wants]:
+  - three kinds: trade now, lend and return by a date, and a promise to bring something by a date;
+  - worth comes from rarity times what each NPC wants;
+  - each NPC has a stock that restocks daily, lends only named items, and asks a margin that grows as trust falls.
+
+  Trust is per player and NPC, −100 to 100, from kept and broken deals only, and never shown to players. A kept deal earns up to +8, scaled down for tiny deals; settling late costs −6, and breaking costs −25 after a day's grace. Below −20 the NPC won't lend; below −50 it won't deal; lower trust also means shorter terms. Gossip about a broken deal sits behind `DEALS.gossip`, off until Azia decides whether NPC talk may carry player content. Until then only the wronged NPC gets stricter, and nothing reaches the Forum. The AI pre-filling a card from conversation is phase B, a separate ask.
 - 2026-12-16 [backend2]: Survival basics, sim side (survival.md §16.2–16.5, living-npcs.md §14.5e; plan approved by Azia): hunger 0–100 empties in 7.2 h of play and falls at 10% while away, so a full stomach lasts 3 real days; 30 minutes at 0 while playing kills (→ ghost), time away never does: it stops at near death (→ the bedside scene). The tent pantry feeds you while away whenever hunger is under 40, safe food first, then the most filling, oldest batch on ties; stale food is worth half and twice as risky, rotten is never eaten. Scavenging rolls tiers 70/22/6/1.8/0.2% (rarer tiers ×3 at level 100), +1 item per 25 levels, gardeners find more seeds and mushrooms, spots refill in 6 h ± 25%, and each day (New York) the world drops at most 20 rare, 4 very rare and 1 legendary item. Skills decay after a week idle, never below half the peak. All numbers in SURVIVAL (src/sim/config.ts), defaults for Azia to confirm. Split agreed with backend1: the rules are pure code in src/sim/survival.ts (apply(player, world, action, ctx)); storage, transactions, idempotency and messages are the server's.
 - 2026-12-16 [backend2]: The Well-keeper no longer carries every design doc (about 79k tokens, at the 80k cap): it carries CLAUDE.md in full and a one-line-per-section index of the bundled docs (about 14k tokens together), and asks for the sections it needs by id in its JSON reply (`read`); the server sends them in one follow-up call, at most 8 sections and 40k characters per question, and never a second round. The Opus prompt writer gets the sections the keeper read while planning and may look up once more (at most 10). Ids come only from the index, so a lookup can't reach files, secrets or private docs. The bundle now includes docs/design/specs/ and docs/design/hall/ through an explicit folder list; drafts/, the decisions log and private writing stay out. The 80k bundle cap is replaced by a 15k-token cap on what goes in every prompt. Chosen by Azia over raising the cap (task 13); the numbers are `DOC_LOOKUP` in src/sim/config.ts [DEFAULT].
 - 2026-12-16 [characters]: The ambient chatter bank is content/cast/ambient/: one JSON file per pair of the six founders (15 pairs, 4 exchanges each, 2–4 lines, tagged by time of day), written in each voice and checked against their banned words. Used when the AI budget is tight; it never changes affinity, friendship, memory, gossip or the Forum, and stays timeless (no dates, counts, inventions or events). Format in its README; not repeating an exchange to the same listener within a week is [DEFAULT, Azia to confirm].
@@ -605,6 +651,16 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
 - 2026-12-16 [characters]: Conversation manners after Azia played Hank (npcs.md §5.5g, and a "Conversation manners" section in all six voice files): signature bits (Hank telling you to keep your voice down, his rabbit, Bagel's "Again. Slower.", each NPC's listed tics) are used at most once per conversation and rarely across conversations; most replies end with one meaningful, specific question that follows what the player just said, showing interest in them and never a quiz; NPCs never wind a conversation down themselves unless the player is leaving, their routine truly calls them away, or the wellbeing rule applies; the player ends it by walking away. Several example lines now end with such a question, and goodbye examples are marked as for when the player leaves.
 
   Openers (Azia: "hank should not start every sentence with hm"): no NPC opens replies with the same filler (Hm, Mm, Ah, Okay, Listen, Well); most replies start straight with what they mean. Hank's "Hm-hm" is a rare signature bit, never an opener; it and Bagel's "Hm"/"Mm" openers are stripped from the example lines, Bernardo's "Hm. Noted." is once a conversation, and Lune's teaching line loses its "Okay".
+- 2026-12-16 [characters]: Deal lines: what each NPC says when trading, lending and keeping promises
+
+  For v1's simple deals (agreements.md §21.7; backend2 #237), each of the six NPCs has a small
+  line bank in content/cast/deals/<npc>.json, keyed by the server's codes: accept, each refusal,
+  remind, late, kept, broken and mended, with {items} and {due} filled by code. The lines are in
+  each voice and short. A broken promise is said once, to the player who broke it, in the NPC's
+  own way: Hank names the day and stops; Simone is very polite and says she noticed; Bernardo has
+  written it down and closed the page; Bagel asks why; Augie counted the days; Lune says it's fine
+  and then that it isn't. Mended lines let the relationship turn around. No gossip about broken
+  promises until Azia decides. [DEFAULT, Azia to confirm]
 - 2026-12-16 [characters]: The town notice board is called the Forum (Azia: "where the town notices go is called The Forum"). It exists from day one; Bernardo keeps it, and his paper, which comes mid-game, is posted on it (the Forum's paper). "Billboard" is replaced in the design docs, voice files and cast files; Bernardo keeps the epithet "the Chronicler". No player-facing code or frog help named the board.
 - 2026-12-16 [characters]: The Forum's item format and Bernardo's reporter voice (docs/design/specs/forum.md; bernardo.voice.md §12, also in his voice json): items with a kind (notable, rumour, notice, weather), a headline, one to four sentences, an optional postscript and a byline (B.S. or one of his invented writers: Ambrose Quill, the Weather Desk, a Lovelorn Correspondent), with every named person checked against the privacy rules and every claim traced to an event. One morning edition by 6:00 New York time, up to five items, at least one small one on a quiet day. His cowardice: he never lies but slants (passive voice, the louder party gets the last word, the truth tucked into the P.S.) when someone he fears is involved. Claude's draft; numbers [DEFAULT, Azia to confirm].
 - 2026-12-16 [characters]: The tent frog's help follows the new keys (PM #124): M opens the map, N toggles sound. The controls and settings answers are updated, and a new "map" entry says the map shows the whole hollow from the start: places, you, your tent, the townsfolk and who else is online.
@@ -629,6 +685,17 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
     voice and profile text, not in invented "found" lines.
 - 2026-12-16 [characters]: Hank never starts a reply with "Hm" (Azia), firmer than the shared openers rule because the wellbeing replays still showed "Hm." opening his replies in heavy moments: in those he starts with the person or with what his hands do. A new example line for someone saying something heavy shows it. His "Hm-hm" low laugh stays a rare signature bit, never an opener.
 - 2026-12-16 [characters]: Friendship misscores and caps (npcs.md §5.3): a turn moves friendship by −3 to +5; gains stop at +10 per NPC per player per New York day (FRIENDSHIP.dailyGainCap, agreed with backend2), losses are not capped daily, and the NPC never mentions the cap. Azia can reverse a judgement from the debug view within 30 days with a required reason: code undoes that turn's delta (outside the daily cap), logs it, and offers it as a calibration case; the NPC never un-remembers what was said, and unlocked content is never taken back. All numbers [DEFAULT, Azia to confirm].
+- 2026-12-16 [characters]: Near death: the bedside note, fallback bedside lines, caring ranks and the words on screen
+
+  For backend1's near-death build (survival.md §16.2, §16.6), characters drafted the words in
+  docs/design/drafts/near-death-words.md, all [DEFAULT, Azia to confirm]. The bedside scene note
+  keeps §16.2's "convince them you're well" as the visiting NPC's wish, not a demand: they ask
+  once, gently, take whatever the player says, and never press for reassurance, ask for promises
+  or lecture. Each of the six NPCs has four lines for when the AI is down and one line for
+  leaving the food. The caring rank that picks a visitor when no one likes the player yet is
+  Bernardo 0.9, Hank 0.8, Simone 0.7, Lune 0.6, Bagel 0.4, Augie 0.3. The words on screen for
+  dying, the ghost, each embodiment step, the return and final death are plain and said once,
+  because Azia wants death to land, not to be cute.
 - 2026-12-16 [characters]: Measuring NPC–NPC lines: at most two sentences per line, median 12 words or fewer
 
   Backend2's NPC–NPC recordings now read like people (median 11 words), but only about 2 in 20
@@ -661,6 +728,28 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
 - 2026-12-16 [characters]: Trials, Azia's answers ("yes, yes, yes"; docs/design/specs/trials.md): there is an AI judge that presides, keeps order, checks every claim against the evidence pack, rules evidence out and sums up, but never votes or chooses the sentence (code does); in-world it is the Eldest of the Upper Years (Azia's choice), the one Upper Year who speaks, and only at trials; when she dies of age she becomes a palm of Palm Court and goes on judging from there forever (Azia), echoing the memorial-tree rule: at a trial the wind drops except in her crown, her voice comes in the rattle of the fronds, and at the verdict one frond falls. The statues stay silent. NPCs may sit on a jury even when they love or hate the accused, and the judge declares it openly. NPCs can be put on trial for their public doings (never their private thoughts or reflections), defend themselves in character, and face restitution, a public mark with a role lost for 7 days, or 30 days' exile from Palm Court, never death, deletion or memory loss; the trial becomes a core memory, adds a goal and nudges awareness. Still post-launch; v1 is the report button. Numbers are technical defaults.
 - 2026-12-16 [characters]: Trials have a spec, docs/design/specs/trials.md (post-launch; v1 is only the report button). Only Azia opens a trial; the Upper Years state facts checked against an evidence pack built by code from what the town saw (never whispers, journals or anything under wellbeing §16.10); the accused always sees the evidence first, speaks, and can appeal; a jury of 12 (up to 6 players, NPCs voting in character) needs 8 votes; code, not the AI, sets the sentence from a fixed list by the severity Azia chose (restitution, a public mark, exile only with 10 votes and her confirmation). No AI judge by default. Every number is [DEFAULT, Azia to confirm]. The spec lives in specs/ for the docs-bundle cap, while CLAUDE.md §0 still names docs/design/trials.md (only Azia edits CLAUDE.md).
 - 2026-12-16 [client]: Player chat goes through the server when connected (`?as=<name>` for now): Enter sends with NetClient.chat, and the server's `chat` comes back to everyone, the sender included (shown as "You"), so a line shows once. Every line goes in the chat log; a line said within CONFIG.chat.bubbleRange (10 m, tunable in the new `chat` group) of you also floats as a bubble for CONFIG.chat.bubbleSec (6 s). Other settlers aren't drawn yet, so the bubble sits over where the speaker stood when they said it, not over a head; it hides underwater and never takes a click. While reconnecting, a sent line isn't queued: the log says it wasn't sent. Solo, chat stays local as before. The server's `inventory` message fills the bag (nothing sends it yet; the `?dev` stand-in stays for solo).
+- 2026-12-16 [client]: ---
+  date: 2026-12-16
+  session: client
+  topic: The player's movement as a pure fixed step (architecture step 3)
+  files: [src/core/move.ts, src/player/move.ts, src/player/dive.ts, src/main.ts]
+  ---
+  - **src/core/move.ts** is the player's movement as a pure step: state and intents in, events out (walking, turning,
+    jumping, crouching, swimming, diving and surfacing). It runs on **fixed steps of 1/60 s of core time**
+    (engineering.md §19.2-8); the frame loop adds real time to an accumulator and runs whole steps (at most 8 a frame).
+  - **The dive and surface switch** happens after **0.65 s of core time (39 steps)**, no longer on a real 650 ms timer:
+    frame-rate independent, and it feels the same. The cool-down after surfacing (1.2 s) and A's menu (no cool-down)
+    are unchanged.
+  - **Intents are read every step:** keys held as they are at that step; one-shots (the double-tap jump, a dive or
+    surfacing asked for) wait for the next step, never longer than one step. The double-tap is still read from the
+    key events' real timestamps (it's input, not simulation).
+  - **Only the camera is interpolated**, between the last two steps (a jump of more than 5 m isn't smoothed). The state
+    everything else reads (P, U, yaw, pitch) is always the last step's.
+  - **The adapter** (src/player/move.ts, dive.ts) turns events into effects: splashes, ripples, the fade card, sounds,
+    building the reef.
+  - **Movement golden:** identical up to the dive. The script now runs the 39 frames of the fade instead of waiting a
+    real second, so those frames appear in the trace and later frame numbers move by 39; underwater values are the
+    same. A new e2e runs the same script at 30 fps and ends within 4 cm of the 60 fps recording.
 - 2026-12-16 [client]: ---
   date: 2026-12-16
   session: client
@@ -748,6 +837,15 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
 - 2026-12-16 [client]: ---
   date: 2026-12-16
   session: client
+  topic: The game draws NPCs along the server's paths round trees
+  files: [src/npc/townsfolk.ts]
+  ---
+  - The game's prediction of where a walking NPC is passes the server's `legs` (backend1's #205) to `routinePose`, so
+    NPCs walk round trees and big mushrooms exactly as the server moves them, instead of a straight line that cut
+    through them.
+- 2026-12-16 [client]: ---
+  date: 2026-12-16
+  session: client
   topic: Talking with the town's NPCs in the 3D game
   files: [src/npc/townsfolk.ts, src/ui/talk.ts, src/ui/dialogue.ts, src/ui/labels.ts, src/player/online.ts]
   ---
@@ -815,6 +913,24 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   flock of individuals costs the same draw calls as copies of the species; each quirk kind adds one shared
   shader. The odd eye needs the creature-eye UV fix, so the two go to Azia together on the DNA contact sheet
   (survival.md §16.4, assets §18.5).
+- 2026-12-16 [visuals]: ---
+  date: 2026-12-16
+  session: visuals
+  topic: A clip for every server creature mode; hunted creatures curl up and fade
+  files: [content/plans/index.json, content/plans/*.json, src/creatures/modes.js, tools/blender/plans/*.py]
+  ---
+  - Every wild body plan has a clip for each server mode (src/sim/creatures.ts: idle, wander, graze, flee, stalk,
+    sleep, alert), mapped in content/plans/<plan>.json `modeClips` and read with `clipForMode(plan, mode, genome)`
+    (src/creatures/modes.js). New clips: run/dart/shrink (flee), graze/peck, sleep, alert, curl. Agreed with backend2
+    (alert, dash-freeze-scan flee in #225) and backend1 (no hit or death event; gone {why}).
+  - Small animals read as small by quick short steps, a level body and stop-start movement: the slow hexapod gait is a
+    back-to-front ripple, one leg at a time; flee is short dashes with alert freezes (the server's timing). The client
+    turns the head toward the nearest player while alert.
+  - Nothing is ever shown dying (§5.3b, §18): on gone 'hunted' the plan's `goneClip` (curl, a soft fold-down as if at
+    rest) plays once while the creature fades in a puff of spores; 'left' fades as it walks on; 'died' fades in place.
+    Timings in content/plans/index.json `vanish`, read with `vanishFor(plan, why)`.
+  - The slug cannot run: its flee is `shrink` (it draws in). The luna moth rests with its wings spread flat, as real
+    luna moths do.
 - 2026-12-16 [visuals]: Azia approved the cursor set as is (CLAUDE.md §3, assets §18.1b): a leaning lavender mushroom pointer with a
   sparkle at its tip (default; glowing for hover; with a speech bubble for talk), a mitten hand for grab and a
   firefly in a ring of spores for busy. Normal size is 64 px (big 96, huge 128; 32 px also made), with the
@@ -983,6 +1099,18 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
     yet."
   - Text only (§15): headlines, bodies and P.S. lines are set as text, never HTML.
   - **Not yet:** a board model in the world (visuals), and a sign on the map that there's something new.
+- 2026-12-17 [client]: ---
+  date: 2026-12-17
+  session: client
+  topic: Hank wears his own model, and his evening banjo
+  files: [src/npc/townsfolk.ts]
+  ---
+  - Hank now wears his own model (content/creatures/hank.json, visuals) instead of the goblin stand-in.
+  - **His evening banjo** (visuals' #190, characters' hank.md §4): from 19:00 to 22:00 New York time he carries it on
+    his back while walking, and plays it (`play_banjo`, the banjo in hand) when he stands still. He puts it away to
+    talk with you, and by day it's not shown.
+  - It's data: a small per-NPC table of evening props (hours, carried part, held part, clip), so others can join.
+  - **Not yet:** the banjo as camp set dressing by day (needs his camp's spot), and `stop_banjo` when the tune ends.
 - 2026-12-17 [client]: ---
   date: 2026-12-17
   session: client
