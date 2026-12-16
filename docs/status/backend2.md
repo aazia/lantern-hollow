@@ -125,13 +125,12 @@ merges I merge main into the others and keep the newest text.
   0.0112 + 0.0109 + 0.0112 (#130) + 0.0120 (#130 + #136), test:talk 0.0032 (#130), Well-keeper live check 0.0067.
 - backend1: Hank wellbeing 0.0125 + 0.0170, talk 0.0045 + 0.0038 (3b B).
 - backend1 (their ledger): about $0.15 this week (#177 batch $0.082).
-- backend2 since the cap went to $1: Bagel wellbeing 0.0165 + talk 0.0040 (#169), npcTalk v1 cases 0.0158 (found
-  invented canon; discarded), Forum editions 0.0023 (#173), npcTalk v2 trial 0.0141 (discarded: voices moving in
-  #174), Forum editions re-record on #177 0.0024. backend2 total $0.2452.
-- **Total about $0.40 of $1 (cap raised by Azia, 2026-12-16).**
+- backend2: earlier $0.2452; npcTalk v2 against final voices: $0.0159 + $0.0152 + $0.0154 (prompt tuned twice: median,
+  then the two-sentence rule), catch-up $0.0007, Forum v3 editions $0.0026. backend2 total $0.2950.
+**Total about $0.45 of $1 (cap raised by Azia, 2026-12-16).**
 
-**Next:** npcTalk v2 + forum v3 (chatter rules, no Earth animals) recorded once #177 merges; then Simone's
-recordings (#176).
+**Next:** Simone's wellbeing and talk recordings (#176). Done: map feed contract (#213), fauna rule (#186),
+npcTalk v2 + forum v3 recorded (PR on `backend2/npc-talk-cases`).
 **Blocked:** nothing.
 **Found:** `tests/unit/openers.test.ts` fixed 5 ms wait fails now and then under load; PM passed it to backend1
 (cause: it assumes Wren's turn holds the lease within 5 ms; fix: wait for an observable signal).

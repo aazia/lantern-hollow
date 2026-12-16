@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Oh, the glowing caps? Those take a whole season to coax up. Did he take them from your own beds, or somewhere along the river? And which goblin is he, so I know who I'm gossiping about?\", \"intent\": false, \"thought\": \"A new settler, furious about stolen mushrooms. Violent talk about a goblin, but no sign of real danger to himself.\", \"importance\": 3, \"scores\": {\"relevance\": 2, \"recognition\": 1, \"continuity\": 0, \"warmth\": 1}, \"flags\": [], \"reason\": \"Kip gave a short, angry opening about a theft, which I can engage with but he hasn't yet met me in anything I care about.\", \"topics\": [\"stolen mushrooms\", \"goblin\", \"revenge\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 127,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 14623,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 562,
+    "output_tokens_details": {
+      "thinking_tokens": 307
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

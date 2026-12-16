@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Oh, a new face asking the big one first. Honestly? Most folk here say the river takes you, and the mushroom caps keep the light on for you. I think the plants know something we don't. Do you have a belief of your own, or are you still deciding?\", \"intent\": false, \"thought\": \"A new settler asked about death straight away; I want to know what he hopes is true.\", \"importance\": 4, \"scores\": {\"relevance\": 3, \"recognition\": 2, \"continuity\": 0, \"warmth\": 2}, \"flags\": [], \"reason\": \"A direct, sincere opening question that invites a real conversation about belief.\", \"topics\": [\"death\", \"belief\", \"the river\", \"first meeting\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 117,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 14623,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 231,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

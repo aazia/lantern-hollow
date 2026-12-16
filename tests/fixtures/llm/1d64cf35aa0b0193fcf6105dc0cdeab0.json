@@ -1,0 +1,20 @@
+{
+  "text": "{\"items\": [{\"kind\": \"notable\", \"headline\": \"Two views of the river, and one of Thoreau\", \"body\": \"Hank and Bagel stood by the river and watched the water rise. They argued, mildly, about whether Thoreau is enough reading for a life. Neither raised their voice. The river rose a little more.\", \"ps\": \"Nobody settled the question. Most good arguments end that way, and this paper takes no side.\", \"byline\": \"B.S.\", \"names\": [\"Hank Walden\", \"Bagel\"], \"sources\": [\"talk_thin_1\"]}]}",
+  "usage": {
+    "input_tokens": 183,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 7420,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 793,
+    "output_tokens_details": {
+      "thinking_tokens": 607
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

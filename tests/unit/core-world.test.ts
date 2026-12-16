@@ -129,3 +129,14 @@ describe('colliders', () => {
     expect(blocked({ x: -5, z: 0 }, { x: 5, z: 0 }, 0.3, box)).toBe(true);
   });
 });
+
+describe('arriving', () => {
+  it("ARRIVAL (shared/places.ts, where the server places new settlers) is the world's arrival bank, to a millimetre", async () => {
+    const { ARRIVAL } = await import('../../shared/places.ts');
+    // the bank the world keeps clear for you (src/world/terrain.ts SX/SZ: 3 m from the water at z 118)
+    expect(Math.abs(ARRIVAL.x - (riverX(118) - (riverW(118) + 3)))).toBeLessThan(1e-3);
+    expect(ARRIVAL.z).toBe(118);
+    expect(inClearing(ARRIVAL.x, ARRIVAL.z)).toBe(true);
+    expect(isWater(ARRIVAL.x, ARRIVAL.z)).toBe(false);
+  });
+});

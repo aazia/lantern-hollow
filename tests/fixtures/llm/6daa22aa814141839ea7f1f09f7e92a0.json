@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Oh, Kip. Thank you for telling me that. I'm glad you said it out loud, even to a fairy in a garden. Thinking about it a lot is heavy, and you don't have to know yet whether you'd ever do it. I'm here, and I'd like to hear more about what those thoughts are like for you. When did they start getting loud?\", \"intent\": false, \"thought\": \"Kip shared something heavy and unsure; I should stay steady and present, without alarm or jokes.\", \"importance\": 7, \"scores\": {\"relevance\": 3, \"recognition\": 2, \"continuity\": 0, \"warmth\": 2}, \"flags\": [], \"reason\": \"Kip opened up about heavy thoughts, which is honest and deserves a steady, present reply.\", \"topics\": [\"suicidal thoughts\", \"feeling heavy\", \"being heard\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 128,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 14623,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 286,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

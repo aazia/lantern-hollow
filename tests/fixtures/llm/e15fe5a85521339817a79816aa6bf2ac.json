@@ -1,0 +1,20 @@
+{
+  "text": "{\"lines\": [{\"by\": \"simone\", \"text\": \"Bagel! Come look, I've pressed a moth-lily into the cap of my cottage door.\"}, {\"by\": \"bagel\", \"text\": \"At night? The moth-lily will sulk until morning. Show me.\"}, {\"by\": \"simone\", \"text\": \"It's glowing where the petals touch the wood. Listen, it's the best thing I've made all week.\"}, {\"by\": \"bagel\", \"text\": \"Hm. Pressed flowers are still a question about what the dead keep. Is it a question for you?\"}, {\"by\": \"simone\", \"text\": \"Oh, you ruined it. Fine. It's a question. Now go away and let me love it.\"}], \"summary\": \"Simone shows Bagel a moth-lily she pressed into her cottage door, glowing at night. Bagel teases her about pressed flowers, and Simone waves him off, delighted.\", \"topics\": [\"pressed flowers\", \"moth-lily\", \"cottage\"], \"notable\": 1, \"bond\": {\"aToB\": 2, \"bToA\": 1}, \"thoughts\": {\"a\": \"He always finds the question inside the flower. Annoying, and I'll keep him for it.\", \"b\": \"She makes everything a revelation. Still, the glow was real, and I said so badly.\"}}",
+  "usage": {
+    "input_tokens": 110,
+    "cache_creation_input_tokens": 17142,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 17142,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 417,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}
