@@ -128,6 +128,13 @@ export class NetClient {
     return msgId;
   }
 
+  /** "What is this?": show Hank a mushroom you carry (by item id). Answered by his `npcSay` (replyTo), or an error. */
+  ask(itemId: string): string {
+    const msgId = crypto.randomUUID();
+    this.raw({ type: 'ask', npcId: 'hank', itemId }, msgId);
+    return msgId;
+  }
+
   /** Report a player to the wishing well (specs/trials.md §2). Answered by `reportDone` or `error report_refused`;
    *  retried with the same msgId after a reconnect. */
   report(playerId: string, reason: string): string {

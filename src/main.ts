@@ -61,6 +61,7 @@ import { pitchState, spotProblem, updPitch } from './ui/pitch.ts';
 import { forumState, initForum, updForum } from './ui/forum.ts';
 import { dealState, updDeal } from './ui/deal.ts';
 import { ghostState } from './ui/ghost.ts';
+import { fungiState } from './player/fungi.ts';
 import { livesState } from './ui/lives.ts';
 import { finalState } from './ui/final.ts';
 import { relationshipsState } from './ui/admin-relationships.ts';
@@ -341,6 +342,7 @@ function initMain2() {
       deal: dealState,
       /** Being a ghost (src/ui/ghost.ts). */
       ghost: ghostState,
+      fungi: fungiState,
       lives: livesState,
       /** Final death and beginning again (src/ui/final.ts). */
       final: finalState,
