@@ -91,6 +91,14 @@ export const ClientMessage = z.discriminatedUnion('type', [
           .max(20),
         colour: z.string().regex(/^#[0-9a-fA-F]{6}$/),
       }),
+      /** Hunt a creature that's out near you (survival.md §16.4), by its id from `creatures` (`species:individual`). */
+      z.object({
+        type: z.literal('hunt'),
+        creatureId: z
+          .string()
+          .regex(/^[a-z][a-z0-9-]*:\d+$/)
+          .max(60),
+      }),
       /** Sleep in your tent: the safe way to log off. The server answers `slept`; then the client closes. */
       z.object({ type: z.literal('sleep') }),
       z.object({
@@ -116,11 +124,51 @@ export const EntityState = z.object({ id: z.string(), name: z.string(), ...pos }
 export type EntityState = z.infer<typeof EntityState>;
 
 /** NPCs also send their route clock, so clients can predict where they walk (and see them stop to talk). */
+/** A creature out near you (src/sim/creatures.ts creatureState). `motion`: from (x, z) at t0 to (tx, tz) by t1,
+ *  server ms; alt is height above the ground. `dna` only the first time you see it (src/sim/dna.ts Individual). */
+export const CreatureState = z.object({
+  id: z.string(),
+  species: z.string(),
+  motion: z.object({
+    x: finite,
+    z: finite,
+    alt: finite,
+    rotY: finite,
+    tx: finite,
+    tz: finite,
+    t0: z.number(),
+    t1: z.number(),
+  }),
+  mode: z.enum(['idle', 'wander', 'graze', 'flee', 'stalk', 'sleep']),
+  dna: z
+    .object({
+      seed: z.number(),
+      born: z.number(),
+      g: z.array(z.number()),
+      /** Quirks: a missing or damaged part (index + 1), an odd eye (−100…100). */
+      q: z
+        .object({
+          missing: z.number().optional(),
+          damaged: z.number().optional(),
+          oddEye: z.number().optional(),
+        })
+        .optional(),
+      fm: z.tuple([z.number(), z.number()]).optional(),
+      sx: z.union([z.literal(0), z.literal(1)]).optional(),
+      u: z.number().optional(),
+    })
+    .optional(),
+});
+export type CreatureState = z.infer<typeof CreatureState>;
+
 export const NpcState = EntityState.extend({
   routeOffsetMs: z.number(),
   pausedAt: z.number().nullable(),
   /** The spots its routine walks between, so clients can predict where it is between snapshots (src/sim/routine.ts). */
   spots: z.array(z.object({ x: z.number(), z: z.number() })),
+  /** legs[i]: the waypoints around trees between spots[i] and the next spot (src/sim/paths.ts). Pass both to
+   *  routinePose(spots, ms, legs) to walk the server's own path. */
+  legs: z.array(z.array(z.object({ x: z.number(), z: z.number() }))).optional(),
 });
 export type NpcState = z.infer<typeof NpcState>;
 
@@ -144,6 +192,10 @@ export const ServerMessage = z.discriminatedUnion('type', [
     tick: z.number().int(),
     players: z.array(EntityState),
     npcs: z.array(NpcState),
+    /** Server ms when this was taken, for walking creatures along their `motion`. */
+    serverTime: z.number().optional(),
+    /** Every creature out within ~60 m of you (survival.md §16.4). */
+    creatures: z.array(CreatureState).optional(),
   }),
   z.object({ type: z.literal('joined'), ...serverEnvelope, player: EntityState }),
   z.object({ type: z.literal('left'), ...serverEnvelope, playerId: z.string() }),
@@ -220,6 +272,20 @@ export const ServerMessage = z.discriminatedUnion('type', [
     events: z.array(z.looseObject({ kind: z.string() })),
     /** Time away just caught up on arrival (ms), when there was any. */
     awayMs: z.number().optional(),
+  }),
+  /** Creatures out near you (survival.md §16.4; agreed 2026-12-16): only the ones whose path changed, between
+   *  snapshots. Walk each along `motion` by `serverTime`; `dna` comes the first time you see one. */
+  z.object({
+    type: z.literal('creatures'),
+    ...serverEnvelope,
+    serverTime: z.number(),
+    creatures: z.array(CreatureState),
+  }),
+  /** Creatures no longer out: hunted (by anyone), left (nobody near) or died. Reliable. */
+  z.object({
+    type: z.literal('gone'),
+    ...serverEnvelope,
+    gone: z.array(z.object({ id: z.string(), why: z.enum(['hunted', 'left', 'died']) })),
   }),
   /** Every camp in the town (survival.md §16.2), on join and whenever one changes: the standing tent and/or a claim
    *  marker that goes up at `standsAt` (the next dawn). */
