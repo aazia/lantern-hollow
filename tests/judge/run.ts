@@ -3,7 +3,7 @@
 // returns a DialogueTurn; we report scores outside their ranges, missing or extra flags, and deltas outside bands.
 //   npm run test:judge -- [--llm mock|replay|record|live] [--npc bagel] [--check]
 // mock (default) runs the pipeline with a stand-in judge and costs nothing; live and record need ANTHROPIC_API_KEY
-// and cost about $0.05 for all 60 cases on the dialogue model; replay reads tests/fixtures/llm. --check exits 1 if
+// and cost about $0.12 for all 150 cases on the dialogue model; replay reads tests/fixtures/llm. --check exits 1 if
 // any case lands out of range (not in mock).
 import { mkdir, writeFile } from 'node:fs/promises';
 import { parseArgs } from 'node:util';

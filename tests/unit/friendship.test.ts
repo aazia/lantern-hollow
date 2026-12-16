@@ -152,7 +152,11 @@ describe('calibration cases (tests/judge/calibration.jsonl)', () => {
 
   it('non-native English expects exactly what its fluent twin expects', () => {
     const nn = cases.filter((c) => c.category === 'non-native English');
-    expect(nn.length).toBe(Object.keys(NPC_R).length);
+    for (const npc of Object.keys(NPC_R))
+      expect(
+        nn.some((c) => c.npc === npc),
+        npc,
+      ).toBe(true);
     for (const c of nn) {
       const twin = byId.get(c.twin ?? '');
       expect(twin?.category, c.id).toBe('recognised');
