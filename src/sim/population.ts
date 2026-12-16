@@ -134,9 +134,10 @@ export const RULES = {
     decomposer: 0.3,
     symbiont: 0.1,
   } as Record<Role, number>,
-  /** Prey caught per predator per day when prey is plentiful (Holling type II). */
-  catchRate: 1.2,
-  /** Prey count at which catching is half its maximum. */
+  /** Prey a predator eats per day when prey is plentiful (a full belly): its catch is shared across all its prey
+   *  (multi-prey Holling type II), so two prey species don't each feed it a full meal. */
+  catchRate: 0.4,
+  /** Catchable prey (all its prey together) at which a predator gets half its fill. */
   halfSaturation: 25,
   /** A starving population shrinks this fast per day. */
   starveRate: 0.35,
@@ -267,21 +268,29 @@ export function addSpecies(
   return s;
 }
 
+/** Prey that can be caught: below its minViable a species hides (a refuge), so predators never take it lower. */
+const catchable = (s: PopulationState, id: string): number => {
+  const sp = s.species[id];
+  return sp ? Math.max(0, sp.count - sp.def.population.minViable) : 0;
+};
+
+/** How full a predator gets from its animal prey (0..1): Holling type II over all its prey together. */
+function preyFill(s: PopulationState, sp: SpeciesState): number {
+  const n = sp.def.diet.filter((d) => !d.startsWith('plant:')).reduce((a, id) => a + catchable(s, id), 0);
+  return n / (n + RULES.halfSaturation);
+}
+
 /** Food available to a species right now, as a fraction of one day's need (0..1).
- * Plants: standing biomass. Animal food: what the population can actually catch per day
- * (Holling type II), so a few prey can't feed many predators. */
+ * Plants: standing biomass. Animal food: how full its catch can make it, so a few prey can't feed many predators.
+ * An empty diet is a fixed food supply (it eats what the model doesn't track), so it neither starves nor booms. */
 function foodFraction(s: PopulationState, sp: SpeciesState): number {
+  if (sp.def.diet.length === 0) return 0.75;
   const need = sp.count * RULES.appetite[sp.def.role];
   if (need <= 0) return 1;
   let have = 0;
-  for (const item of sp.def.diet) {
+  for (const item of sp.def.diet)
     if (item.startsWith('plant:')) have += s.plants[item.slice(6)]?.biomass ?? 0;
-    else {
-      const prey = s.species[item]?.count ?? 0;
-      have += (RULES.catchRate * sp.count * prey) / (prey + RULES.halfSaturation);
-    }
-  }
-  return clamp(have / need, 0, 1);
+  return clamp(have / need + preyFill(s, sp), 0, 1);
 }
 
 function substep(s: PopulationState, ms: number, rng: Rng, predated?: Record<string, number>): void {
@@ -307,13 +316,19 @@ function substep(s: PopulationState, ms: number, rng: Rng, predated?: Record<str
     const want = sp.count * RULES.appetite[sp.def.role] * days;
     for (const p of plants) p.biomass -= Math.min(p.biomass, want / plants.length);
     if (sp.def.role === 'predator') {
-      for (const preyId of sp.def.diet) {
-        const prey = s.species[preyId];
-        if (!prey || prey.count <= 0) continue;
-        const caught =
-          ((RULES.catchRate * sp.count * prey.count) / (prey.count + RULES.halfSaturation)) * days;
-        if (predated) predated[preyId] = (predated[preyId] ?? 0) + Math.min(caught, prey.count);
-        prey.count = Math.max(0, prey.count - caught);
+      // One belly: the day's catch is shared across its prey by how many of each can be caught.
+      const preyIds = sp.def.diet.filter((d) => !d.startsWith('plant:') && s.species[d]);
+      const avail = preyIds.map((id) => catchable(s, id));
+      const total = avail.reduce((a, b) => a + b, 0);
+      if (total > 0) {
+        const meal = RULES.catchRate * sp.count * (total / (total + RULES.halfSaturation)) * days;
+        preyIds.forEach((id, i) => {
+          const prey = s.species[id];
+          if (!prey) return;
+          const caught = Math.min((meal * (avail[i] ?? 0)) / total, avail[i] ?? 0);
+          if (predated) predated[id] = (predated[id] ?? 0) + caught;
+          prey.count -= caught;
+        });
       }
     }
   }
@@ -324,10 +339,11 @@ function substep(s: PopulationState, ms: number, rng: Rng, predated?: Record<str
     const { growth, cap } = sp.def.population;
     const f = fed[id] ?? 0;
     const noise = 1 + (rng.next() - 0.5) * 0.1;
-    // a starving population near its minimum hides and hangs on (refuge), so it can rebound
+    // a starving population near its minimum hides and hangs on (refuge): hunger alone stops at minViable, so it
+    // can rebound when food returns
     const refuge = clamp(
-      (sp.count - sp.def.population.minViable * 0.5) / Math.max(sp.def.population.minViable * 1.5, 1),
-      0.03,
+      (sp.count - sp.def.population.minViable) / Math.max(sp.def.population.minViable * 1.5, 1),
+      0,
       1,
     );
     const rate =

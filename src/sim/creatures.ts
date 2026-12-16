@@ -13,7 +13,8 @@ const C = CREATURES;
 
 /** `alert` is the freeze-and-look, held still; `stalk` is reserved for predators hunting prey (nothing sets it in v1).
  *  Visuals' clips map one-to-one (content/plans/<plan>.json modeClips). */
-export type Mode = 'idle' | 'wander' | 'graze' | 'flee' | 'stalk' | 'sleep' | 'alert';
+export const MODES = ['idle', 'wander', 'graze', 'flee', 'stalk', 'sleep', 'alert'] as const;
+export type Mode = (typeof MODES)[number];
 export type ActiveTime = 'day' | 'night' | 'any';
 
 /** Walking from (x, z) at t0 to (tx, tz) by t1 (server ms); alt is height above the ground (negative: depth below the water surface; content/world/spawns.json). */
