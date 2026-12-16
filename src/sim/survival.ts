@@ -2,7 +2,14 @@
 // the Town DO stores the states, runs `apply` inside a transaction, saves what comes back and sends the events. It
 // never decides a rule itself. Pass an rng seeded per action (e.g. `${playerId}:${msgId}`) so a retried message
 // gives the same result.
-import { checkInventory, type Inventory, type ItemDef, type ItemStack } from '../../shared/items.ts';
+import { z } from 'zod';
+import {
+  checkInventory,
+  checkItems,
+  type Inventory,
+  type ItemDef,
+  type ItemStack,
+} from '../../shared/items.ts';
 import { SURVIVAL } from './config.ts';
 import type { GeneRules } from './dna.ts';
 import { addItems, removeAt, type Defs } from './inventory.ts';
@@ -18,10 +25,12 @@ import {
 } from './needs.ts';
 import type { PopulationState } from './population.ts';
 import type { Rng } from './rng.ts';
-import { harvest, plant, water, type CropDef, type Plot } from './skills/gardening.ts';
-import { gather, type GatherNode } from './skills/gathering.ts';
-import { hunt, type HuntYield } from './skills/hunting.ts';
+import { CropDef, harvest, plant, water, type Plot } from './skills/gardening.ts';
+import { gather, GatherNode } from './skills/gathering.ts';
+import { hunt, HuntYield } from './skills/hunting.ts';
 import {
+  DropTable,
+  Spot,
   search,
   newWorldDrops,
   type Rarity,
@@ -109,6 +118,101 @@ export type ApplyResult =
       population?: PopulationState;
     }
   | { error: string };
+
+/** content/rules/scavenging.json: drop tables, search spots and gather nodes. */
+export const ScavengingFile = z.strictObject({
+  $comment: z.string().optional(),
+  tables: z.array(DropTable).max(64),
+  spots: z.array(Spot).max(500),
+  nodes: z.array(GatherNode).max(500).default([]),
+});
+/** content/rules/harvests.json: what gardens grow and what hunted creatures give. */
+export const HarvestsFile = z.strictObject({
+  $comment: z.string().optional(),
+  crops: z.array(CropDef).max(100),
+  hunt: z.array(HuntYield).max(50),
+});
+
+/**
+ * Loads and cross-checks survival content (content/items.json, content/rules/scavenging.json,
+ * content/rules/harvests.json): every file parses, ids are unique, every item named exists, crops grow from seeds,
+ * hunted meat is food, and every table has a common entry. Run at load and in CI; refuse to start on errors.
+ */
+export function parseSurvivalContent(
+  items: unknown,
+  scavenging: unknown,
+  harvests: unknown,
+  townTier = 0,
+): { content?: SurvivalContent; errors: string[] } {
+  const errors: string[] = [];
+  const it = Array.isArray(items) ? checkItems(items) : { items: [], errors: ['items: not a list'] };
+  errors.push(...it.errors);
+  const sc = ScavengingFile.safeParse(scavenging);
+  const hv = HarvestsFile.safeParse(harvests);
+  const issues = (name: string, e: z.ZodError) =>
+    e.issues.map((x) => `${name}: ${x.path.join('.') || '(file)'}: ${x.message}`);
+  if (!sc.success) errors.push(...issues('scavenging', sc.error));
+  if (!hv.success) errors.push(...issues('harvests', hv.error));
+  if (!sc.success || !hv.success) return { errors };
+  const defs: Defs = new Map(it.items.map((d) => [d.id, d]));
+  const need = (where: string, id: string, check?: (d: ItemDef) => string | null) => {
+    const d = defs.get(id);
+    if (!d) errors.push(`${where}: no item "${id}"`);
+    else if (check) {
+      const bad = check(d);
+      if (bad) errors.push(`${where}: "${id}" ${bad}`);
+    }
+  };
+  const unique = (what: string, ids: string[]) => {
+    const seen = new Set<string>();
+    for (const id of ids) {
+      if (seen.has(id)) errors.push(`${what}: "${id}" is used twice`);
+      seen.add(id);
+    }
+  };
+  const { tables, spots, nodes } = sc.data;
+  unique(
+    'tables',
+    tables.map((t) => t.id),
+  );
+  unique('spots and nodes', [...spots.map((x) => x.id), ...nodes.map((x) => x.id)]);
+  unique(
+    'crops',
+    hv.data.crops.map((c) => c.seed),
+  );
+  unique(
+    'hunt',
+    hv.data.hunt.map((h) => h.species),
+  );
+  const tableIds = new Set(tables.map((t) => t.id));
+  for (const t of tables) {
+    if (!t.entries.some((e) => e.tier === 'common' && e.minTownTier === 0))
+      errors.push(`table ${t.id}: no common entry (a search must always be able to find something)`);
+    for (const e of t.entries) need(`table ${t.id}`, e.item);
+  }
+  for (const x of spots) if (!tableIds.has(x.table)) errors.push(`spot ${x.id}: no table "${x.table}"`);
+  for (const n of nodes) need(`node ${n.id}`, n.item);
+  for (const c of hv.data.crops) {
+    need(`crop ${c.seed}`, c.seed, (d) => (d.kind === 'seed' ? null : 'is not a seed'));
+    need(`crop ${c.seed}`, c.crop);
+  }
+  for (const h of hv.data.hunt) {
+    need(`hunt ${h.species}`, h.meat, (d) => (d.food ? null : 'is not food'));
+    for (const d of h.drops) need(`hunt ${h.species}`, d.item);
+  }
+  if (errors.length) return { errors };
+  return {
+    content: {
+      defs,
+      scavenging: { tables, spots },
+      nodes,
+      crops: new Map(hv.data.crops.map((c) => [c.seed, c])),
+      hunt: new Map(hv.data.hunt.map((h) => [h.species, h])),
+      townTier,
+    },
+    errors,
+  };
+}
 
 export const newPlayer = (): PlayerSurvival => ({
   version: SURVIVAL_VERSION,
