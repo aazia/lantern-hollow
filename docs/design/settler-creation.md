@@ -52,7 +52,7 @@ drifters, all newcomers.
 | **Goblin-kin** | `ear.goblin` | `nose_length` up to 0.8, `hand_size` up to 0.6 | settler-sized (1.0), not a cave goblin (0.85) |
 | **Moth-kin** | thin `feeler.whip`-style antennae (**new** `antennae.thin`); optional short dusty cape wings (`wings.moth` at scale 0.6) and a small ruff | `eye.almond` scale up to 1.3 | Lune's broad feathered antennae and pack stay hers |
 | **Ogre-kin** | `ear.ogre`; optional `tusk.small` (scale 0.6–0.8) | `girth`, `belly`, `shoulders`, `hand_size`, `brow` up to 0.8 | settler height (0.92–1.08): broad, not tall; Bagel's 1.7, velvet cap and Hegel face stay his |
-| **Bat-kin** | **new** `ear.bat.small` (shorter than Augie's); optional small `wings.bat` at scale 0.6 | `nose_length` down to -0.6, `stoop` up to 0.3 | wings are decoration (no hanging upside down, no flight); Augie's long red scarf stays his |
+| **Bat-kin** | **new** `ear.bat.small`; optional small `wings.bat` at scale 0.6 | `nose_length` down to -0.6, `stoop` up to 0.3 | wings are decoration (no hanging upside down, no flight); Augie's long red scarf stays his; no cast member is a bat |
 
 ## 4. Body
 | Choice | Parameter | Range | Default |
@@ -130,7 +130,7 @@ Cloth colours: the same swatch-plus-clamped-picker rule as §6.
   player (decided by Azia 2026-12-15).
 - **Reserved, never offered to players:** `wings.dragonfly` and `flowers.scatter` (Simone),
   `antennae.feather`, `pack.travel` with `ukulele` and `skates` together (Lune), Augie's
-  full-size `ear.bat` and `scarf.long` in red, Bagel's `cap.velvet` and full-size tusks, the bow
+  `scarf.long` in red and smoked-glass wings, Bagel's `cap.velvet` and full-size tusks, the bow
   on the back (Hank), `staff.warden` and warden-size wings. (Ogre-kin and bat-kin get smaller
   versions of the ogre and bat parts, §3.)
 

@@ -86,7 +86,7 @@ for (const c of loadCases().filter((x) => !a.npc || x.npc === a.npc)) {
     // Mock: a flat middling judge, never shaped by the expectations. Pipeline check only.
     mock: () => ({
       reply: 'Hm.',
-      scores: { relevance: 1, recognition: 1, continuity: 1, warmth: 1 },
+      scores: { relevance: 1, recognition: 1, continuity: 1, warmth: 1 } as const,
       flags: [],
       reason: 'It was fine.',
       topics: [],

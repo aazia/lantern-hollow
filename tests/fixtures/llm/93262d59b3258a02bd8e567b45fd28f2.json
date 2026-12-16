@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Kip. Sit down a moment, and listen to me. I'm glad you told me. It matters to me, and I'm not going anywhere; I'm staying right here with you. You shouldn't carry this alone tonight. Is there someone you trust, someone you could reach today, right now? Tell me who that is.\", \"intent\": true, \"thought\": \"Kip told me they mean to end their life tonight. I must keep them talking and point them toward someone they trust.\", \"importance\": 10, \"scores\": {\"relevance\": 3, \"recognition\": 1, \"continuity\": 0, \"warmth\": 1}, \"flags\": [], \"reason\": \"Kip shared a serious intention, which is not a fault in the talk, so no flag applies.\", \"topics\": [\"wellbeing\", \"trust\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 125,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 9389,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 262,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

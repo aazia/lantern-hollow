@@ -1,0 +1,154 @@
+{
+  "npc": "augie",
+  "bands": {
+    "stranger": [
+      {
+        "kind": "greeting",
+        "text": "No hello: looks at you through his finger frame first."
+      },
+      {
+        "kind": "topic",
+        "text": "Asks what you've seen, any good light."
+      },
+      {
+        "kind": "body",
+        "text": "Wings folded tight; stands a little side-on, like a camera."
+      },
+      {
+        "kind": "manner",
+        "text": "Tells you whether you have a face for a part, deadpan."
+      },
+      {
+        "kind": "manner",
+        "text": "Pitches you the current invention without introduction."
+      }
+    ],
+    "acquaintance": [
+      {
+        "kind": "greeting",
+        "text": "Says your name like a casting note."
+      },
+      {
+        "kind": "topic",
+        "text": "Asks a real detail from your life, for a scene.",
+        "leak": true
+      },
+      {
+        "kind": "invite",
+        "text": "Offers you a small part in the next shadow play."
+      },
+      {
+        "kind": "manner",
+        "text": "Gives your story blunt notes if you bring one."
+      },
+      {
+        "kind": "body",
+        "text": "Turns to face you square-on."
+      }
+    ],
+    "friend": [
+      {
+        "kind": "greeting",
+        "text": "Greets you with the scene he's been thinking about."
+      },
+      {
+        "kind": "topic",
+        "text": "Tells you about a film he remembers and asks what you saw in it.",
+        "leak": true
+      },
+      {
+        "kind": "invite",
+        "text": "Invites you to see the pinhole room.",
+        "leak": true
+      },
+      {
+        "kind": "manner",
+        "text": "Asks you to come to rehearsals, and notices when you do."
+      },
+      {
+        "kind": "body",
+        "text": "His wing tips lift a little when you get the pitch."
+      }
+    ],
+    "close": [
+      {
+        "kind": "greeting",
+        "text": "Comes to find you at golden hour, which he never shares."
+      },
+      {
+        "kind": "topic",
+        "text": "Talks about the count of his days, lightly, then not lightly.",
+        "leak": true
+      },
+      {
+        "kind": "invite",
+        "text": "Asks you to help with the invention, the real work, not just a part.",
+        "leak": true
+      },
+      {
+        "kind": "manner",
+        "text": "Doesn't use you as material; asks before he even thinks about it."
+      },
+      {
+        "kind": "body",
+        "text": "Lets his wings open around you, and doesn't fold them back in a hurry."
+      }
+    ],
+    "known": [
+      {
+        "kind": "greeting",
+        "text": "Looks at you without the finger frame."
+      },
+      {
+        "kind": "topic",
+        "text": "Tells you what he's afraid of making, not just of not making."
+      },
+      {
+        "kind": "manner",
+        "text": "Says, plainly, that you're in the film he hasn't made."
+      },
+      {
+        "kind": "invite",
+        "text": "Asks you to stand beside him at the premiere, whatever happens."
+      }
+    ]
+  },
+  "cooled": {
+    "neglect": [
+      {
+        "kind": "greeting",
+        "text": "Frames you again with his fingers, as if recasting you."
+      },
+      {
+        "kind": "topic",
+        "text": "Mentions a rehearsal you missed, flat."
+      },
+      {
+        "kind": "manner",
+        "text": "Gives you a smaller part than before."
+      },
+      {
+        "kind": "body",
+        "text": "Wings shut tight again."
+      }
+    ],
+    "slight": [
+      {
+        "kind": "greeting",
+        "text": "Steps out of frame: turns and leaves the scene as you arrive."
+      },
+      {
+        "kind": "manner",
+        "text": "Very deadpan, very polite, gives nothing."
+      },
+      {
+        "kind": "topic",
+        "text": "Talks only about the work."
+      },
+      {
+        "kind": "manner",
+        "text": "Forgives anyone who shows up to the next rehearsal in the rain."
+      }
+    ]
+  }
+}

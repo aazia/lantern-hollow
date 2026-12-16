@@ -1,5 +1,6 @@
 // Every WebSocket message, both directions, as zod schemas (§19.1). Types derive from these.
 import { z } from 'zod';
+import { ForumItem } from './forum.ts';
 import { MAX_CHAT_CHARS, MAX_NAME_CHARS, MAX_SAY_CHARS } from './protocol.ts';
 import { Inventory } from './items.ts';
 
@@ -182,6 +183,36 @@ export const ServerMessage = z.discriminatedUnion('type', [
     text: z.string(),
     /** New cards this click produced (a written prompt to review). */
     actions: z.array(ActionCard),
+  }),
+  /**
+   * One line of an NPC–NPC talk, to each player close enough to overhear it (living-npcs.md §14.6, npcs.md §5.5).
+   * A talk's lines arrive together; the client shows line `i` of `n` after `i × gapMs`. `ambient`: a pre-written
+   * exchange stood in (no AI; it changes nothing).
+   */
+  z.object({
+    type: z.literal('npcLine'),
+    ...serverEnvelope,
+    talkId: z.string(),
+    npcId: z.string(),
+    toNpcId: z.string(),
+    text: z.string(),
+    i: z.number().int().nonnegative(),
+    n: z.number().int().positive(),
+    gapMs: z.number().int().nonnegative(),
+    ambient: z.boolean(),
+  }),
+  /**
+   * The Forum (living-npcs.md §14.7), after `welcome`: the last 7 days of items, newest edition first.
+   * `lastVisit`: when this player last got the Forum (null the first time); items posted after it go under
+   * "Since you were last here".
+   */
+  z.object({
+    type: z.literal('forum'),
+    ...serverEnvelope,
+    masthead: z.string(),
+    tagline: z.string(),
+    lastVisit: z.number().nullable(),
+    items: z.array(ForumItem),
   }),
   /** News about her approved changes (e.g. the pull request is up). */
   z.object({ type: z.literal('adminNews'), ...serverEnvelope, text: z.string() }),

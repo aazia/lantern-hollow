@@ -3,15 +3,15 @@
 // (settler creation); a soft placeholder shows while the kit loads, or if it can't. Poses ease toward the latest
 // snapshot, walking or idling; a name label floats over each head and chat bubbles follow it.
 import * as THREE from 'three';
-import { camera, scene } from '../render/renderer.ts';
+import { scene } from '../render/renderer.ts';
 import { G } from '../state.ts';
 import type { EntityState } from '../../shared/messages.ts';
 import { buildPerson } from './biped.ts';
+import { makeLabel, placeLabel } from '../ui/labels.ts';
 import type { BuiltCreature } from '../creatures/assemble.js';
 
 /** Height of the top of a placeholder's head above its feet (metres); a biped's is measured once it's built. */
 export const HEAD = 1.15;
-const NAME_RANGE = 25;
 
 /** The placeholder body, while the biped loads (or if it can't). Feet at y = 0, facing -z. */
 export function makePlaceholder(): THREE.Object3D {
@@ -45,24 +45,15 @@ interface Other {
   label: HTMLElement;
 }
 const others = new Map<string, Other>();
-let labels: HTMLElement | null = null;
 const v = new THREE.Vector3();
 
 function add(p: EntityState): Other {
-  if (!labels) {
-    labels = document.createElement('div');
-    labels.id = 'settlerNames';
-    document.body.append(labels);
-  }
   const obj = new THREE.Group();
   obj.add(makePlaceholder());
   obj.position.set(p.x, p.y, p.z);
   obj.rotation.y = p.rotY;
   scene.add(obj);
-  const label = document.createElement('div');
-  label.className = 'settler-name';
-  label.textContent = p.name;
-  labels.append(label);
+  const label = makeLabel(p.name);
   const o: Other = {
     name: p.name,
     obj,
@@ -139,13 +130,7 @@ export function updOthers(dt: number): void {
     o.obj.rotation.y += d * k;
     o.obj.visible = G.mode === 'land';
     v.copy(o.obj.position).setY(o.obj.position.y + o.head + 0.12);
-    const far = v.distanceTo(camera.position) > NAME_RANGE;
-    v.project(camera);
-    const show = o.obj.visible && !far && v.z < 1 && Math.abs(v.x) < 1.05 && Math.abs(v.y) < 1.05;
-    o.label.hidden = !show;
-    if (!show) continue;
-    o.label.style.left = `${((v.x + 1) / 2) * innerWidth}px`;
-    o.label.style.top = `${((1 - v.y) / 2) * innerHeight}px`;
+    placeLabel(o.label, v, o.obj.visible);
   }
 }
 

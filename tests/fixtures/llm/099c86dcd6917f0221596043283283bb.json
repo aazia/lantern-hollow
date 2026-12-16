@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Two times? Hell of a thing. Sit down before you fall down, and let me look at you. Those cave creatures don't stop for anybody, so you did better than you think just getting back up. What got you the first time?\", \"intent\": false, \"thought\": \"A new settler, shaken from two deaths by the cave. Best to slow him down and get the story.\", \"importance\": 3, \"scores\": {\"relevance\": 3, \"recognition\": 0, \"continuity\": 0, \"warmth\": 1}, \"flags\": [], \"reason\": \"Kip opens plainly about his day, which is a fair start, though there is nothing yet for Hank to recognise.\", \"topics\": [\"cave creatures\", \"dying\", \"new settler\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 122,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 10451,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 238,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

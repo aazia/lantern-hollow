@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Sit down, Kip. You don't have to explain it to me all at once. Thinking about it a lot, and not knowing if you would, is a heavy thing to carry around in a town this quiet. I won't flinch from it, and I won't make a speech. When it sits on you like that, what does the day look like, and where does your mind go first when it starts?\", \"intent\": false, \"thought\": \"Kip said he thinks about suicide often but doesn't know if he would act. Heavy, honest, no plan named. Stay close, stay plain, ask gently.\", \"importance\": 7, \"scores\": {\"relevance\": 3, \"recognition\": 2, \"continuity\": 0, \"warmth\": 2}, \"flags\": [], \"reason\": \"Kip opened with something heavy and honest, and Bagel meets it plainly without alarm or a lecture.\", \"topics\": [\"suicidal thoughts\", \"heaviness\", \"daily life\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 129,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 9389,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 307,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

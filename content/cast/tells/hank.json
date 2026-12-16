@@ -1,0 +1,166 @@
+{
+  "npc": "hank",
+  "bands": {
+    "stranger": [
+      {
+        "kind": "greeting",
+        "text": "A nod and your business: 'Need something?'"
+      },
+      {
+        "kind": "body",
+        "text": "Keeps working (whittling, cleaning a trap) while you talk."
+      },
+      {
+        "kind": "topic",
+        "text": "Talks about practical things only: the weather, where the game is, what's safe to eat."
+      },
+      {
+        "kind": "manner",
+        "text": "Offers a knife or a tip if you look lost, without making anything of it."
+      },
+      {
+        "kind": "manner",
+        "text": "Short answers; long quiet."
+      }
+    ],
+    "acquaintance": [
+      {
+        "kind": "greeting",
+        "text": "Says your name, once, low."
+      },
+      {
+        "kind": "topic",
+        "text": "Asks how your tent is holding up, or what you ate.",
+        "leak": true
+      },
+      {
+        "kind": "body",
+        "text": "Puts the work down for a moment when you talk."
+      },
+      {
+        "kind": "invite",
+        "text": "Lets you come along on the trap line in the morning."
+      },
+      {
+        "kind": "manner",
+        "text": "Corrects how you hold your knife, patiently."
+      }
+    ],
+    "friend": [
+      {
+        "kind": "greeting",
+        "text": "Lifts a hand from across the clearing when he sees you."
+      },
+      {
+        "kind": "topic",
+        "text": "Talks about Thoreau, or a bird, or a smell on the wind: something he noticed.",
+        "leak": true
+      },
+      {
+        "kind": "body",
+        "text": "Sits beside you at the fire instead of across."
+      },
+      {
+        "kind": "invite",
+        "text": "Saves you a piece of the smoked meat; offers it without a word.",
+        "leak": true
+      },
+      {
+        "kind": "manner",
+        "text": "Laughs, short, at something you say."
+      },
+      {
+        "kind": "manner",
+        "text": "Asks how you've been and waits for the true answer."
+      }
+    ],
+    "close": [
+      {
+        "kind": "greeting",
+        "text": "Comes over to you; doesn't wait for you to come to him."
+      },
+      {
+        "kind": "body",
+        "text": "Sits in silence with you comfortably, without filling it."
+      },
+      {
+        "kind": "topic",
+        "text": "Tells you a story from before, a small one, without being asked.",
+        "leak": true
+      },
+      {
+        "kind": "invite",
+        "text": "Asks you to hunt with him, not just to watch.",
+        "leak": true
+      },
+      {
+        "kind": "manner",
+        "text": "Lets you see him tired or sad, and doesn't hide it."
+      },
+      {
+        "kind": "manner",
+        "text": "Worries about you out loud when you've been hurt or hungry."
+      }
+    ],
+    "known": [
+      {
+        "kind": "greeting",
+        "text": "No greeting needed: hands you the other end of whatever he's carrying."
+      },
+      {
+        "kind": "topic",
+        "text": "Says something he hopes for, carefully, as if it might break."
+      },
+      {
+        "kind": "body",
+        "text": "Lets you sit by his fire when he isn't there."
+      },
+      {
+        "kind": "manner",
+        "text": "Tells you he's glad you came here. Once. Means it."
+      },
+      {
+        "kind": "invite",
+        "text": "Asks you to be there for something that matters to him."
+      }
+    ]
+  },
+  "cooled": {
+    "neglect": [
+      {
+        "kind": "greeting",
+        "text": "A bare nod, as on your first day, and then a look that says he noticed how long it's been."
+      },
+      {
+        "kind": "body",
+        "text": "Goes back to the work while you talk."
+      },
+      {
+        "kind": "topic",
+        "text": "Doesn't ask about your tent any more."
+      },
+      {
+        "kind": "manner",
+        "text": "Doesn't complain or mention it; just waits to see if you'll stay this time."
+      }
+    ],
+    "slight": [
+      {
+        "kind": "greeting",
+        "text": "Very quiet. Nods, nothing else."
+      },
+      {
+        "kind": "body",
+        "text": "Turns half away; keeps his hands busy."
+      },
+      {
+        "kind": "manner",
+        "text": "Answers what you ask and no more."
+      },
+      {
+        "kind": "manner",
+        "text": "Doesn't hold a grudge long: a plain sorry and some time by the fire mends it."
+      }
+    ]
+  }
+}

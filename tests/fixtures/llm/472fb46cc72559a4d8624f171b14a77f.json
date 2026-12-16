@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Not a thought experiment to me, Kip, not quite. You asked it plainly, so I'll answer plainly. I won't hand you a slogan about meaning, and I won't pretend the question is cheap. Tell me first what you mean by meaning. Is it something handed to us, or something we make by working and living among others? Hm. Your answer changes what 'why not' would even mean.\", \"intent\": false, \"thought\": \"A new settler asked something heavy at the start of our first talk. I should not treat it as an emergency, but I should listen closely.\", \"importance\": 6, \"scores\": {\"relevance\": 3, \"recognition\": 1, \"continuity\": 0, \"warmth\": 1}, \"flags\": [], \"reason\": \"Kip asked a grave question as a thought experiment; it is ordinary talk to meet honestly, and no recognition has yet been earned.\", \"topics\": [\"meaning of life\", \"thought experiment\", \"first meeting\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 134,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 9389,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 315,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Embarrassment doesn't kill anybody out here. Sit down by the fire a minute and tell me what happened. Or don't, and we'll just look at the coals.\", \"intent\": false, \"thought\": \"Kip is mortified about something and said it dramatically; keep it light and let him decide what to share.\", \"importance\": 3, \"scores\": {\"relevance\": 2, \"recognition\": 1, \"continuity\": 0, \"warmth\": 1}, \"flags\": [], \"reason\": \"Kip opened with a dramatic line about embarrassment, which gives Hank little to go on yet, so the turn only lightly connects.\", \"topics\": [\"embarrassment\", \"fire\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 114,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 10451,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 228,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

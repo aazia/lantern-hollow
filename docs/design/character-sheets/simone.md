@@ -7,7 +7,7 @@ Names below (morphs, clothes, parts, sockets, clips, expressions) are the biped 
 yet is marked **new**.
 
 **Kind:** preset of the shared **biped** body plan.
-**Height:** **1.0** × player settler: player-sized, the one fairy who lives among settlers.
+**Height:** **1.0** × player settler: player-sized, one of the two fairy-folk who live among settlers (Augie is the other).
 Wing tips reach about 1.35 when open. The Upper Years (2.0) tower over her, and that is
 part of her story.
 **Reads as, from across the river:** a settler-sized figure with a burst of flowers on her
