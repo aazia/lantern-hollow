@@ -214,7 +214,7 @@ WING = {s: V(.05 * sx, .1, .44) for sx, s in SIDES}
 def extra_bones():
     out = [('jaw', V(0, -.04, .64), V(0, -.17, .585), 'head')]
     for sx, s in SIDES:
-        out += [('brow' + s, V(.08 * sx, -.2, .79), V(.08 * sx, -.26, .79), 'head'),
+        out += [('brow' + s, V(.08 * sx, -.2, .775), V(.08 * sx, -.26, .775), 'head'),
                 ('lid' + s, EYE[s], EYE[s] + V(0, -.06, 0), 'head'),
                 ('lidlo' + s, EYE[s], EYE[s] + V(0, -.06, 0), 'head'),
                 ('mouth' + s, V(.05 * sx, -.2, .625), V(.05 * sx, -.25, .625), 'head'),
@@ -225,7 +225,7 @@ def extra_bones():
 def after_rig():
     specs = []
     for sx, s in SIDES:
-        specs += [('brow' + s, (.08 * sx, -.21, .795), .06, .9)]
+        specs += [('brow' + s, (.08 * sx, -.21, .78), .06, .9)]
     # no jaw on the skin: the painted mouth does the opening (a moving chin smears it)
     L.face_weights(lo, specs, clear=['jaw', 'lidL', 'lidR', 'lidloL', 'lidloR', 'mouthL', 'mouthR', 'wingL', 'wingR'])
 
@@ -399,12 +399,12 @@ def wave_hello(pb, t):
 #   shape itself is painted and swapped by the runtime: src/assembly/mouths.js)
 FACE_POSES = {  # big, readable shapes: a face is read from across the room
     'neutral':    dict(u=.12, lo=.05, b=0, tilt=0, jaw=0, life=.006),
-    'interested': dict(u=-.2, lo=0, b=.032, tilt=.12, jaw=0, life=.01),
-    'surprised':  dict(u=-.5, lo=-.25, b=.065, tilt=.12, jaw=.22, life=.006),
+    'interested': dict(u=-.2, lo=0, b=.024, tilt=.12, jaw=0, life=.01),
+    'surprised':  dict(u=-.5, lo=-.25, b=.042, tilt=.12, jaw=.22, life=.006),
     'sceptical':  dict(u=.15, lo=.1, b=0, tilt=0, jaw=0, life=.006,
-                       side=dict(L=dict(u=.58, lo=.38, b=-.035, tilt=-.4), R=dict(u=-.12, b=.055, tilt=.15))),
+                       side=dict(L=dict(u=.58, lo=.38, b=-.035, tilt=-.4), R=dict(u=-.12, b=.036, tilt=.15))),
     'pleased':    dict(u=.2, lo=.75, b=.024, tilt=.12, jaw=0, life=.006),
-    'delighted':  dict(u=.55, lo=1.3, b=.05, tilt=.22, jaw=0, life=.012, blink=False),  # closed along an arch: ^ ^
+    'delighted':  dict(u=.55, lo=1.3, b=.032, tilt=.22, jaw=0, life=.012, blink=False),  # closed along an arch: ^ ^
     'hurt':       dict(u=.45, lo=.12, b=-.012, tilt=.65, jaw=0, life=.008),
     'tender':     dict(u=.38, lo=.55, b=.018, tilt=.35, jaw=0, life=.006),
     'angry':      dict(u=.38, lo=.35, b=-.04, tilt=-.7, jaw=0, life=.006),
@@ -490,7 +490,7 @@ def sockets(S):
         S.add('eye' + s, EYE[s], (.3 * sx, -1, .05), 'head', fwd=(0, 0, -1), at=EYE_FRONT[s])
         S.add('lid' + s, EYE[s], (.3 * sx, -1, .05), 'lid' + s, fwd=(0, 0, -1), at=EYE_FRONT[s])
         S.add('lidlo' + s, EYE[s], (.3 * sx, -1, .05), 'lidlo' + s, fwd=(0, 0, -1), at=EYE_FRONT[s])
-        S.surface('brow' + s, V(.085 * sx, -.1, .772), (.2 * sx, -1, 0), bone='brow' + s, fwd=(0, 0, -1))
+        S.surface('brow' + s, V(.085 * sx, -.1, .758), (.2 * sx, -1, 0), bone='brow' + s, fwd=(0, 0, -1))
         S.surface('ear' + s, SK['head'] + V(0, .01, 0), (sx, .05, .1), bone='head', fwd=(0, -1, 0))
         S.add('jaw' + s, V(.035 * sx, -.2, .6), (0, 0, 1), 'jaw', fwd=(0, -1, 0))
         S.add('hand' + s, SK['hand' + s] + V(0, 0, -.02), (0, 0, -1), 'hand' + s, fwd=(0, -1, 0))  # +Z down along the fingers
