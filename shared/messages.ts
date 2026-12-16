@@ -147,6 +147,7 @@ export const CreatureState = z.object({
     t0: z.number(),
     t1: z.number(),
   }),
+  // The same list as src/sim/creatures.ts Mode (a test keeps them equal).
   mode: z.enum(['idle', 'wander', 'graze', 'flee', 'stalk', 'sleep', 'alert']),
   dna: z
     .object({
