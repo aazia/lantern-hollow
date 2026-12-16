@@ -100,6 +100,8 @@ export interface LifeContext {
   /** A broken deal to raise once, and what it heard of this settler's deals (server DealStore.notes). Trusted: made
    *  by code from stored deals, never the settler's name. Normal talk turns only. */
   deals?: string;
+  /** Mushrooms they carry and can't name (src/sim/fungi.ts UNNAMED_LINE): code-made, no names or ids. Hank only. */
+  mushrooms?: string;
 }
 
 const lifeLines = (life: LifeContext | undefined, nonce: string): string[] =>
@@ -112,6 +114,7 @@ const lifeLines = (life: LifeContext | undefined, nonce: string): string[] =>
         life.standing ?? '',
         life.gift ?? '',
         life.deals ?? '',
+        life.mushrooms ?? '',
         life.guidance ?? '',
         life.quotes ?? '',
         life.onMind

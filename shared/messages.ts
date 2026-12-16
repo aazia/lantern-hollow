@@ -7,6 +7,14 @@ import { Inventory, MAX_SLOTS, MAX_STACK } from './items.ts';
 
 const finite = z.number().finite();
 
+/** Why a settler became a ghost (survival.md §16.6): the ghost card and characters' `deathBy` words. */
+export const GHOST_CAUSES = ['starved', 'poisoned'] as const;
+export type GhostCause = (typeof GHOST_CAUSES)[number];
+const itemId = z
+  .string()
+  .regex(/^[a-z][a-z0-9-]*$/)
+  .max(48);
+
 /**
  * A wellbeing alert (admin only, survival.md §16.10): a player said they are going to kill themselves. `source` is
  * 'model' when the dialogue model decided it, 'keyword' when there was no model (AI down, mock) and only the
@@ -58,6 +66,9 @@ export const ClientMessage = z.discriminatedUnion('type', [
   /** "Still here, typing to this NPC" (Azia's playtest): at most every 3 s while the talk box is in use. No text; never
    *  stored or retried. It only keeps the conversation open (src/sim/conversation.ts). */
   z.object({ type: z.literal('typing'), ...clientEnvelope, npcId: z.string().max(32) }),
+  /** "What is this?" (docs/design/drafts/mushrooms.md): show Hank a mushroom you carry, by item id (slots shift). He
+   *  answers with an `npcSay`; if he names it, `inventory` and `fungi` follow with the name. */
+  z.object({ type: z.literal('ask'), ...clientEnvelope, npcId: z.literal('hank'), itemId }),
   /** Player chat to other players (multiplayer.md §12). Whisper comes later as another mode. */
   z.object({
     type: z.literal('chat'),
@@ -129,6 +140,8 @@ export const ClientMessage = z.discriminatedUnion('type', [
           .regex(/^[a-z][a-z0-9-]*:\d+$/)
           .max(60),
       }),
+      /** Pick at a mushroom spot from `fungi` (within ~3 m of its `at`). */
+      z.object({ type: z.literal('pick'), spotId: itemId }),
       /** Sleep in your tent: the safe way to log off. The server answers `slept`; then the client closes. */
       z.object({ type: z.literal('sleep') }),
       /** A ghost reaches for something to practise embodiment (survival.md §16.6); answered by `ghost`. */
@@ -304,7 +317,35 @@ export const ServerMessage = z.discriminatedUnion('type', [
     z: finite,
   }),
   /** The player's own inventory, whole (sent on join and after any change). Item definitions are content. */
-  z.object({ type: z.literal('inventory'), ...serverEnvelope, ...Inventory.shape }),
+  z.object({
+    type: z.literal('inventory'),
+    ...serverEnvelope,
+    ...Inventory.shape,
+    /** Mushrooms Hank hasn't named for you: show `label` (and the hunch), never the item's name from items.json. */
+    labels: z
+      .record(itemId, z.object({ label: z.string().max(80), hunch: z.enum(['safe', 'unsafe']).optional() }))
+      .optional(),
+  }),
+  /**
+   * The mushroom spots showing now for you (docs/design/drafts/mushrooms.md): on join, after a pick or a naming, and
+   * when the hour turns. `label`: the name once Hank has named it for you, else what it looks like. Adult-only species
+   * are never sent to young players.
+   */
+  z.object({
+    type: z.literal('fungi'),
+    ...serverEnvelope,
+    spots: z
+      .array(
+        z.object({
+          id: itemId,
+          species: itemId,
+          at: z.object({ x: finite, y: finite.optional(), z: finite }),
+          label: z.string().max(80),
+          hunch: z.enum(['safe', 'unsafe']).optional(),
+        }),
+      )
+      .max(1000),
+  }),
   /**
    * The player's own body (survival.md §16.3): sent on join and whenever the band changes. The UI shows the band and
    * body cues (slower, blurred edges when low), never the number; `hunger` (0–100) is for the client to map cues.
@@ -411,7 +452,7 @@ export const ServerMessage = z.discriminatedUnion('type', [
     /** final: the life that ended (text only), and where its tree stands. */
     name: z.string().optional(),
     at: z.object({ x: finite, z: finite }).optional(),
-    cause: z.enum(['starved']).optional(),
+    cause: z.enum(GHOST_CAUSES).optional(),
     diedAt: finite.optional(),
     msLeft: finite.optional(),
     lastDay: z.boolean().optional(),

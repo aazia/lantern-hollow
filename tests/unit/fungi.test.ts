@@ -5,13 +5,20 @@ import { describe, expect, it } from 'vitest';
 import items from '../../content/items.json' with { type: 'json' };
 import deals from '../../content/rules/deals.json' with { type: 'json' };
 import fungiFile from '../../content/rules/fungi.json' with { type: 'json' };
+import hankFile from '../../content/cast/mushrooms/hank.json' with { type: 'json' };
 import harvests from '../../content/rules/harvests.json' with { type: 'json' };
 import scavenging from '../../content/rules/scavenging.json' with { type: 'json' };
 import type { ItemStack } from '../../shared/items.ts';
 import { parseDealRules } from '../../src/sim/deals.ts';
 import {
   afterEating,
+  checkHankLines,
   finalDeath,
+  HankFungiLines,
+  hankLine,
+  inventoryLabels,
+  spotsFor,
+  unnamedItems,
   hankNames,
   labelFor,
   monthNY,
@@ -401,5 +408,64 @@ describe('what a settler knows', () => {
       hunch: { pockmark: 'safe', bluewart: 'unsafe', lacepipe: 'unsafe' },
     });
     expect(finalDeath(undefined, F.species, C.defs)).toEqual(noKnowledge());
+  });
+});
+
+describe('what the server sends', () => {
+  const placedAt = (species: string, at: Record<string, unknown>) => {
+    const f = clone(fungiFile) as { species: unknown[]; spots: Record<string, unknown>[] };
+    f.spots = f.spots.filter((s) => s.species === species).slice(0, 1);
+    f.spots[0]!.at = at;
+    return load(f).content!.fungi!;
+  };
+
+  it('reef spots wait (the server doesn’t know who is underwater yet); land spots show', () => {
+    const now = Date.UTC(2026, 6, 10, 16, 0);
+    expect(
+      spotsFor(placedAt('beadtuft', { world: 'reef', x: 1, z: 1 }), now, { adult: true }, C.defs, () => true),
+    ).toEqual([]);
+    expect(
+      spotsFor(placedAt('beadtuft', { x: 1, z: 1 }), now, { adult: true }, C.defs, () => true),
+    ).toHaveLength(1);
+  });
+
+  it('a picked-bare spot isn’t shown; a named species shows its name and no hunch', () => {
+    const fg = placedAt('pockmark', { x: 1, z: 1 });
+    expect(spotsFor(fg, DEC_DAY, { adult: false }, C.defs, () => false)).toEqual([]);
+    const k = { known: ['pockmark'], hunch: { pockmark: 'safe' as const } };
+    expect(spotsFor(fg, DEC_DAY, { adult: false, knowledge: k }, C.defs, () => true)[0]).toMatchObject({
+      label: 'Pockmark',
+    });
+    expect(
+      spotsFor(fg, DEC_DAY, { adult: false, knowledge: k }, C.defs, () => true)[0]?.hunch,
+    ).toBeUndefined();
+  });
+
+  it('labels and unnamed items cover only mushrooms Hank hasn’t named', () => {
+    const bag = [{ item: 'bluewart' }, { item: 'pockmark' }, { item: 'knife' }];
+    const k = { known: ['pockmark'], hunch: { bluewart: 'unsafe' as const } };
+    expect([...unnamedItems(bag, k, F)]).toEqual(['bluewart']);
+    expect(inventoryLabels(bag, k, F)).toEqual({
+      bluewart: { label: 'a teal mushroom with white warts', hunch: 'unsafe' },
+    });
+  });
+
+  it('Hank’s lines must cover every species and no others', () => {
+    const lines = HankFungiLines.parse(hankFile);
+    expect(checkHankLines(lines, F)).toEqual([]);
+    const rest = Object.fromEntries(Object.entries(lines.named).filter(([k]) => k !== 'pockmark'));
+    expect(checkHankLines({ ...lines, named: { ...rest, nobody: { adult: 'x' } } }, F)).toEqual([
+      'hank: no line for "pockmark"',
+      'hank: no species "nobody"',
+    ]);
+  });
+
+  it('a young player hears the young line where there is one', () => {
+    const lines = HankFungiLines.parse(hankFile);
+    expect(hankLine(lines, { kind: 'named', species: 'hushcap' }, true, 0)).toBe(lines.named.hushcap!.young);
+    expect(hankLine(lines, { kind: 'named', species: 'pockmark' }, true, 0)).toBe(
+      lines.named.pockmark!.adult,
+    );
+    expect(hankLine(lines, { kind: 'notYet', species: 'thinking-gourd' }, false, 0)).toBe(lines.notYetGourd);
   });
 });

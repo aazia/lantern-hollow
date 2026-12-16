@@ -23,6 +23,7 @@ import {
 } from '../../src/sim/survival.ts';
 import type { Clock } from '../../src/sim/clock.ts';
 import type { Sql } from '../sql.ts';
+import type { FungusKnowledge } from '../../src/sim/fungi.ts';
 
 export type ActResult = { player: PlayerSurvival; events: SurvivalEvent[] } | { error: string };
 
@@ -97,6 +98,8 @@ export class SurvivalStore {
     action: SurvivalAction,
     /** For a hunt: the creature population, and where to save it (same transaction). */
     hunt?: { population: PopulationState; genes: GeneRules; save(p: PopulationState): void },
+    /** `adult`: from the content level (default false: adult-only species can't be picked). */
+    who: { adult?: boolean } = {},
   ): ActResult {
     const now = this.clock.now();
     return this.sql.tx(() => {
@@ -108,6 +111,7 @@ export class SurvivalStore {
         rng: createRng(`${playerId}:${msgId}`),
         content: this.content,
         ...(hunt && { population: hunt.population, genes: hunt.genes }),
+        adult: who.adult === true,
       });
       if ('error' in r) return { error: r.error };
       if (r.population) hunt?.save(r.population);
@@ -202,6 +206,24 @@ export class SurvivalStore {
       playerId,
       item,
     );
+  }
+
+  /** Whether a spot or node is full again (not picked bare): for what the player is shown. */
+  ready(id: string): boolean {
+    const now = this.clock.now();
+    return (this.world(now).refills[id] ?? 0) <= now;
+  }
+
+  /** Changes what the player knows about mushrooms (Hank named one), in one transaction. */
+  learn(playerId: string, f: (k: FungusKnowledge | undefined) => FungusKnowledge): PlayerSurvival {
+    const now = this.clock.now();
+    return this.sql.tx(() => {
+      const had = this.read(playerId);
+      const p = had ? tick(had.p, Math.max(0, now - had.at), now).player : newPlayer();
+      const player = { ...p, fungi: f(p.fungi) };
+      this.save(playerId, player, now);
+      return player;
+    });
   }
 
   private world(now: number): WorldSurvival {
