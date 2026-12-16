@@ -2,7 +2,7 @@
 // menu lists the ones that apply where you stand. Pick with the mouse or 1–9; A again, Esc (outside fullscreen) or a
 // click outside closes it. Later prompts add entries (pitch tent P6, plant, scavenge, trap, harvest, cook); once the
 // server is in, `run` sends an intent through src/net/ and the server decides (§19.2), it never changes state itself.
-import { dive, surface } from '../player/dive.ts';
+import { askDive, askSurface } from '../player/move.ts';
 import { P, inWater } from '../player/player.ts';
 import { G } from '../state.ts';
 import { ITEMS, freshness } from './items.ts';
@@ -55,14 +55,14 @@ export const ACTIONS: Action[] = [
     label: 'Dive here',
     hint: 'Go under, to the reef below the river',
     when: (c) => c.mode === 'land' && c.inWater && !c.busy,
-    run: () => dive(),
+    run: () => askDive('menu'),
   },
   {
     id: 'surface',
     label: 'Surface',
     hint: 'Swim back up to the hollow',
     when: (c) => c.mode === 'uw' && !c.busy,
-    run: () => surface(),
+    run: () => askSurface(),
   },
   {
     id: 'forum',

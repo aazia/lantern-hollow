@@ -42,7 +42,7 @@ import { initFauna1, updSmall } from './world/fauna.ts';
 import { initLights1, pool, poolA, assignLights } from './render/lights.ts';
 import { initPost1, brightM, blurM, rayM, compM, pass } from './render/post.ts';
 import { collidersData, initPlayer1, P, U } from './player/player.ts';
-import { stepLand } from './player/move.ts';
+import { advanceMove, moveState, placeLandCamera, resetMoveView, viewAt } from './player/move.ts';
 import { ctl } from './player/keys.ts';
 import { initTuning } from './ui/tuning.ts';
 import { CONFIG } from './config.ts';
@@ -78,7 +78,7 @@ import { updGoblins } from './npc/goblinUpdate.ts';
 import { updFae } from './npc/faeUpdate.ts';
 import { updTag } from './npc/tag.ts';
 import { people, updDialogue } from './ui/dialogue.ts';
-import { reef, swim } from './player/dive.ts';
+import { reef } from './player/dive.ts';
 import { G } from './state.ts';
 
 window.THREE = THREE_;
@@ -103,10 +103,14 @@ function step(dt: number, draw = true): void {
   updForum();
   updMap(dt);
   updBubbles(dt); // every mode: underwater they hide instead of hanging on screen
+  // the player moves in fixed steps of core time (src/core/move.ts); the camera is drawn between the last two
+  const moving = G.mode === 'uw' || G.started;
+  const view = moving ? viewAt(advanceMove(dt)) : null;
   if (G.mode === 'uw') {
-    swim(dt, t);
+    const v = view ?? viewAt(1);
+    camera.position.set(v.x, v.y + Math.sin(t * 0.8) * 0.08, v.z);
     resetLook();
-    camera.rotation.set(G.pitch, G.yaw, Math.sin(t * 0.5) * 0.02);
+    camera.rotation.set(v.pitch, v.yaw, Math.sin(t * 0.5) * 0.02);
     camera.updateMatrixWorld();
     const uw = G.UW;
     if (!uw) throw new Error('underwater before the reef world was built');
@@ -119,13 +123,12 @@ function step(dt: number, draw = true): void {
     }
     compM.uniforms.uUW.value = 1;
   } else {
-    G.diveCool -= dt;
-    if (G.started) stepLand(dt);
+    if (view) placeLandCamera(view);
     else {
       camera.position.set(P.x + Math.sin(t * 0.15) * 0.4, P.y + CONFIG.camera.eye + 0.1, P.z);
-      G.yaw += Math.sin(t * 0.2) * 0.0006;
+      G.yaw += Math.sin(t * 0.2) * 0.0006 * (dt * 60); // the intro's slow drift, the same at any frame rate
     }
-    applyLook(dt);
+    applyLook(dt, view ?? undefined);
     updFlatten(dt, reduced());
     camera.updateMatrixWorld();
     G.dk = 0;
@@ -240,6 +243,7 @@ function initMain2() {
         P.y = H(x, z);
         G.yaw = yw;
         G.pitch = pt;
+        resetMoveView();
       },
       dive: () => {
         reef();
@@ -249,6 +253,7 @@ function initMain2() {
         U.z = 62;
         G.yaw = 0;
         G.pitch = -0.12;
+        resetMoveView();
       },
       uwSet: (x: number, y: number, z: number, yw: number, pt: number) => {
         U.x = x;
@@ -256,6 +261,7 @@ function initMain2() {
         U.z = z;
         G.yaw = yw;
         G.pitch = pt;
+        resetMoveView();
       },
       pts: { DANCE, COMM, STALLS, PLAZA, SX },
       rx,
@@ -310,6 +316,8 @@ function initMain2() {
       ctl: () => ({ ...ctl.state }),
       people: () => people().map((w) => ({ x: w.pos.x, z: w.pos.z, kind: w.kind, name: w.name })),
       yaw: () => G.yaw,
+      /** The movement core's own state (src/core/move.ts): turning speed, dive cool-down, a dive in progress. */
+      move: moveState,
       pitch: () => G.pitch,
       scene,
       camera,
