@@ -81,7 +81,7 @@ lantern pool.
 | **Satchel** (**new** `satchel`) | `hipL` (strap across the chest) | journals, paper, a book to lend |
 | **Ladle** (**new** `ladle`) | `handR` | at the cooking fire |
 | **Market scales** (set dressing) | stall | not carried |
-| **Lantern** (`lantern.candle`) | `ground` | beside him when he writes at night on the Town Hall steps |
+| **Lantern** (`lantern.candle`) | `ground` | beside him when he writes at night on the stair of the ancient hall |
 
 ## 5. Three signature poses
 1. **"Hm. Noted."** Journal open on one forearm, pencil mid-word, head tilted, eyes over the
@@ -100,7 +100,7 @@ lantern pool.
 | run | awkward; holds his spectacles on |
 | talk | small, precise hand movements; the pencil used as a pointer |
 | carry | the pot, a crate of mushrooms, books, held close |
-| sit | on the Town Hall steps or a stool by the fire, knees together, journal on them |
+| sit | on the stair of the ancient hall or a stool by the fire, knees together, journal on them |
 | crouch | sorting mushrooms at the stall |
 | dance | stiff, embarrassed, then (if someone's read one of his books) surprisingly good |
 | think | pencil on his lower lip, looking at nothing |

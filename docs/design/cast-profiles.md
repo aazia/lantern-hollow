@@ -21,11 +21,11 @@ that moves a player's camera is short, warned 2 s ahead, and can be turned off.
 **Basics**
 - Species: ogre. Looks like the historical Hegel (public-domain portraits): high brow,
   heavy-lidded eyes, thinning swept hair, in ogre form: huge, heavy, slow, careful hands.
-  Scholar's long coat with patched elbows, Town Hall keys on his belt, snuff box.
-- Role: keeper of the **Town Hall**; the town's institution-builder; path to mayorship;
+  Scholar's long coat with patched elbows, the record-house keys on his belt, snuff box.
+- Role: keeper of **Palm Court**; the town's institution-builder; path to mayorship;
   wants to found the **school** and be its first teacher.
-- Home: **starts in a tent** behind the Town Hall; grows over months (see Homes over time) into: rooms at the back of the Town Hall: books stacked to the ceiling, one good
-  armchair, a cold stove he forgets to light, the photoreal statues in the hall beyond.
+- Home: **starts in a tent** behind Palm Court; grows over months (see Homes over time) into: a stone record-house at the edge of Palm Court: books stacked to the ceiling, one good
+  armchair, a cold stove he forgets to light, the photoreal statues among the palms outside.
 - Founder lifespan: ~2 years (elder).
 
 **Family and past** ("before the hollow", told as half-memories)
@@ -38,11 +38,11 @@ that moves a player's camera is short, warned 2 s ahead, and can be turned off.
 | Time | Activity |
 |---|---|
 | 07:00 | wakes, reads, grumbles at the stove |
-| 08:30–12:00 | Town Hall: records, disputes, proposals, petitions to the well (until awakened) |
+| 08:30–12:00 | Palm Court: records, disputes, proposals, petitions to the well (until awakened) |
 | 12:00 | lunch at Bernardo's fire (complains about the stew, has seconds) |
 | 13:00–16:00 | walks the town "inspecting" (really: talking to people); school plans |
-| 16:00–18:00 | Town Hall: writing; receives visitors |
-| 18:00–21:00 | dinner, then long evening talks: Bernardo's fire or the Town Hall steps |
+| 16:00–18:00 | Palm Court: writing; receives visitors |
+| 18:00–21:00 | dinner, then long evening talks: Bernardo's fire or the stair of the ancient hall |
 | 21:00–22:30 | cards (whist) with whoever will play; then reads late |
 
 **Mind**
@@ -59,17 +59,17 @@ that moves a player's camera is short, warned 2 s ahead, and can be turned off.
   someone teaching a child something.
 
 **Skills (start)**: governance 70, teaching 65, writing 60, reading/scholarship 95,
-cooking 5, gardening 10, hunting 0, agility 10. **Teaches:** Town Hall work, drafting
+cooking 5, gardening 10, hunting 0, agility 10. **Teaches:** Palm Court work, drafting
 proposals and laws, argument, (later) philosophy at the school.
 **Duel field:** Hegel and German idealism, philosophy generally (trivia). Agility: hopeless
 and proud of it.
 
 **Trade** (barter limits, living-npcs.md §14.5d)
-- Offers: access to Town Hall records, introductions, writing help, a book from his shelf
+- Offers: access to Palm Court records, introductions, writing help, a book from his shelf
   (rare, only to friends), help drafting proposals.
 - Wants: candles and lamp oil (reads at night), good food, paper and ink, wine (if it's
   ever invented), firewood he won't chop himself.
-- Walk-away: never sells Town Hall property; never trades favours for votes (bribery =
+- Walk-away: never sells Palm Court property; never trades favours for votes (bribery =
   instant hostility +).
 - Gifts: loves: ink, paper, candles, a well-argued letter. Likes: honey cakes, a chess or
   card set. Dislikes: flowers ("they die, then what"), flattery as a gift.
@@ -95,7 +95,7 @@ a community, work and what it makes of us.
 **Starting gossip known:** none worth telling (discreet).
 **Default conversation goals:** find good people for the school; push one idea further
 than the visitor expected; fix a town problem.
-**If he awakens and manifests (§14.13):** impossible institutions: a Town Hall larger
+**If he awakens and manifests (§14.13):** impossible institutions: a Palm Court larger
 inside than out, a library that contains books not yet written, a staircase to the sky.
 
 ---
@@ -181,7 +181,7 @@ screenplays (she prompts scenes and talks through your script).
 | Bernardo | 75 | 65 | her best source and confidant; "I love him, don't tell him" |
 
 **Starting gossip known:** Hank came back from the river with two fish and only one was
-for him; Bernardo writes at night by the Town Hall steps.
+for him; Bernardo writes at night by the stair of the ancient hall.
 **Default conversation goals:** learn your dream; find out something new about someone;
 get you to plant something.
 **If she awakens and manifests:** endless dusk in her garden; a forest of blue flowers
@@ -301,7 +301,7 @@ it hurts.
 | 05:00 | checks traps and snares at first light |
 | 08:00 | breakfast at his fire; whittling |
 | 09:00–12:00 | hunting/tracking lessons for anyone who asks; gives knives to newcomers |
-| 12:00–15:00 | woodcraft: repairs, building help around town (camps, the Town Hall roof) |
+| 12:00–15:00 | woodcraft: repairs, building help around town (camps, the benches at Palm Court) |
 | 15:00–17:00 | alone at a spring nobody knows about, reading Thoreau |
 | 17:00–19:00 | butchering, smoking meat, trading at the market |
 | 19:00–22:00 | Bernardo's fire, quiet; sometimes the river with Simone (she talks, he listens) |
@@ -390,7 +390,7 @@ changed by anyone.
 | 12:00–14:00 | lunch at the fire for anyone who comes |
 | 14:00–17:00 | writing: journal, later the Forum; walks to "collect" stories |
 | 17:00–20:00 | dinner fire: the town's evening gathering place |
-| 20:00–late | writes at the Town Hall steps or his window; reads |
+| 20:00–late | writes on the stair of the ancient hall or at his window; reads |
 
 **Mind**
 - Influences: Pessoa 0.25 (paraphrase), the great novelists (Dostoevsky, Tolstoy, Chekhov,
@@ -616,7 +616,7 @@ favourite lines can be added later as found lines (§5.2a, Azia approves each).
 
 **Basics**
 - Species: a bat. Upside-down vision ("that's how light actually comes into an eye, the
-  brain just flips it"), so he hangs from the Town Hall rafters to think. Rumpled scarf,
+  brain just flips it"), so he hangs from the palms at Palm Court to think. Rumpled scarf,
   ink on his fingers, always framing things with them.
 - Role: **the director**, the town's **invention engine** for the image chain (fire →
   painting → glass → lenses → photography → film), host of shadow plays and, later,
@@ -680,7 +680,7 @@ The friend's interest in characters at the edges, translated into the hollow:
 | 14:00–17:00 | invention work: sand, glass, pigments, experiments in the pinhole room |
 | 17:00–19:00 | "the light at five": scouting locations; recruiting |
 | 19:00–23:00 | fire: shadow plays, rehearsals, later screenings |
-| 23:00–05:00 | hangs in the Town Hall rafters writing; argues with Bagel about images vs concepts |
+| 23:00–05:00 | hangs in the palms at Palm Court writing; argues with Bagel about images vs concepts |
 
 **Mind**
 - Influences: cinema he paraphrases (invented and real directors, never quoted), the
@@ -739,7 +739,7 @@ startling in the air.
 **Relationships at start**
 | With | Affinity | Respect | Notes |
 |---|---|---|---|
-| Bagel | 50 | 80 | images vs concepts; nightly argument from the rafters |
+| Bagel | 50 | 80 | images vs concepts; nightly argument from the palms |
 | Simone | 65 | 70 | two script doctors: she gives psychology, he gives structure. Rivals and best audience. She's furious about the fairy film |
 | Hank | 60 | 70 | "perfect face"; Hank refuses the goblin film; Augie keeps asking |
 | Bernardo | 70 | 60 | the Forum is "a film without pictures"; Bernardo lends him the fire every night |
@@ -779,7 +779,7 @@ these stages could serve them too.
 |---|---|---|
 | 0. Tent | nothing | launch |
 | 1. Camp | an awning, a chest, a fire, one personal touch; cheap, done alone | 1–3 weeks |
-| 2. Plot | savings; the plot registered at the Town Hall (Bagel); ground cleared | ~1 week |
+| 2. Plot | savings; the plot registered at Palm Court (Bagel); ground cleared | ~1 week |
 | 3. Frame | stems and poles, cord, resin; **Hank + helpers** | 2–3 weeks |
 | 4. Walls and roof | cap panels, moss thatch, woven reed; Hank + helpers | 2–4 weeks |
 | 5. Moving in | a housewarming at Bernardo's fire; a Forum line | 1 evening |
@@ -808,7 +808,7 @@ Hank, and building skill. Every stage is gossip and a Forum line.
   tent to the wall. Signature: the pinhole room.
 - **Bagel, months 3–6: last, and it's an institution.** He won't chop wood and pays only in
   writing help and records, so he can't afford it alone. He drafts a proposal at his own
-  Town Hall to add rooms at the back "for the use of the keeper", and the town builds it
+  Palm Court to build a record-house at its edge "for the use of the keeper", and the town builds it
   together. He finds this unbearable and perfect (a community recognising itself).
   Signature: books to the ceiling and the one good armchair.
 - **Lune: the house she never finishes.** Every time she's in town she starts growing her
@@ -820,7 +820,7 @@ Hank, and building skill. Every stage is gossip and a Forum line.
 
 ## Shared starting facts (the town on day one)
 - The six founders arrived first, by different paths, and know each other only a few
-  weeks. They built: Town Hall (Bagel), gardens (Simone), the forest-edge camp and paths
+  weeks. They built: Palm Court (Bagel), gardens (Simone), the forest-edge camp and paths
   (Hank), the market stand and fire (Bernardo), the pinhole tent (Augie), the hammock that
   is never a house (Lune), and the billboard (everyone).
 - Town gossip seeds: the two fish; Bernardo writing at night; Bagel's cold stove; nobody
