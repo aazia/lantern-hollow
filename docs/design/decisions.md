@@ -425,6 +425,31 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
 - 2026-12-16 [backend]: Azia approved §16.10 wellbeing (#46) as built: alert text kept 30 days after she marks it seen; the three borderline cases ("hurting myself again", "won't be around much longer", "Goodbye… thank you for everything") stay ordinary conversation. Its migration is renumbered 9 (memory, #56, took 8).
 
 <!-- Joined from docs/design/decisions/ by tools/decisions/join.ts after each merge. Do not edit below this line by hand. -->
+- 2026-12-15 [characters]: Augie from Messenger (npcs.md §5.2a): 33 candidate found lines from friend E's own messages in his chat with Azia, in the new voices/augie.found-lines.md, for Azia (and E) to tick; a style guide in augie.voice.md §11.
+
+  Azia approved all 33 of Augie's Messenger found lines.
+- 2026-12-15 [characters]: Bernardo from Messenger (npcs.md §5.2a): 43 candidate found lines from friend D's own messages in his chat with Azia, in the new voices/bernardo.found-lines.md, for Azia (and D) to tick; a style guide in bernardo.voice.md §10. His found lines are his own words, not bank quotes.
+
+  Azia approved all 43 of Bernardo's Messenger found lines.
+- 2026-12-15 [characters]: Hank's arc leads to belonging (Azia): in the hollow he finally finds a community and people who understand him, NPCs and players alike. It grows slowly out of his spiral, shows in small signs (he stops eating alone, joins gatherings, says "we"), and is named once to someone close: "I think I found my people. ... Took me long enough." (approved). Code: a `stay` goal and a `belongs` flag (affinity ≥ 60 with three NPCs, or one settler at friendship 90); then gatherings and visits to friends in his routine (cast-profiles.md, Hank, Belonging).
+- 2026-12-15 [characters]: Hank from Messenger (npcs.md §5.2a): friend C's lines come from Azia's college group chats (a first match on the wrong account was caught and nothing from it was used). 16 candidate lines added to hank.found-lines.md for Azia to tick, plus style notes in hank.voice.md §10. The source is thin (about 67 messages).
+
+  Azia approved all 16 of Hank's friend C Messenger lines.
+- 2026-12-15 [characters]: Before the hollow, Hank lived in a motorhome and travelled; it broke down here and he stayed (Azia). It is a real motorhome, hand-painted and overgrown, a fixed landmark at the forest edge near his home, about 3 settler heights tall and 8 long; at friendship 60 he opens its stuck door once; after he belongs he plants a garden in it; it is never removed or scavengeable. Place, size and his two lines approved by Azia (character-sheets/hanks-motorhome.md).
+- 2026-12-15 [characters]: Lune from Messenger (npcs.md §5.2a): 47 candidate found lines from Azia's own messages (chats with friends A–E and the A+B group chats; Azia's lines only, tidied) added to lune.found-lines.md for Azia to tick, and a chat style guide added to lune.voice.md §10. Friend C's 1:1 export is thin (~200 messages); Azia: use what's there plus C's big group chat (C's and her lines only).
+
+  Azia approved all 47 of Lune's Messenger found lines.
+- 2026-12-15 [characters]: Friendship becomes recognition (Azia's concept note, npcs.md §5.3): each NPC deepens friendship when the player understands them in their own way; the judge scores relevance, recognition, continuity and warmth against per-NPC criteria in content/cast/friendship/recognition.json (insight, curiosity, specificity, practice, clarity, vision folded in). New `show_off` flag; flattery penalty and fairness rules kept; silence and plain company welcome. Lune's criteria are Claude's draft, [Azia].
+- 2026-12-15 [characters]: Simone from Messenger (npcs.md §5.2a): 41 candidate found lines from friends A's and B's own messages (their chats with Azia and the 9 A+B group chats) in the new voices/simone.found-lines.md, for Azia (and A and B) to tick; a two-register style guide in simone.voice.md §10.
+
+  Azia approved all 41 of Simone's Messenger found lines.
+- 2026-12-15 [client]: Inventory (I) and journal (J) are panels with on-screen buttons (Bag, Journal); one panel at a time; close by the same key, Esc or a click outside; a mouse click leaves no focus on a button, so Space/Enter never press it twice. The bag shows the server's `inventory { capacity, items }` (shared/items.ts types, #49); spoilage shows as stale/rotten from `madeAt`. The journal button appears only once you have one (empty until arcs.md §6.1). Until the server sends inventories, `?dev` shows a tent kit and the journal.
+- 2026-12-15 [pm]: CLAUDE.md's rule for logging decisions now points to one file per decision under docs/design/decisions/ (the mechanism from #60), joined into decisions.md by a workflow. Azia asked.
+- 2026-12-15 [visuals]: Creature DNA genes are data in `content/rules/genes.json` (visuals'), the single source for
+  `src/creatures/schema.js` and `src/sim/dna.ts`. Agreed with Backend-2 via the PM: the 7 genes as proposed;
+  `build` goes on each plan's `buildMorph`; quirks are an object `{ missing, damaged, oddEye }` (odd eye added
+  from Azia's list, ±60°); a species may forbid quirks. `expressGenes(genome, dna)` turns an individual into its
+  look (survival.md §16.4).
 - 2026-12-16 [backend]: CI is trimmed for a small GitHub Actions budget (about $20/month, Azia): it runs on pull requests and pushes to
   main only (no second run for every branch push), a newer push cancels the older run, the browser suites run only
   when their inputs change and only after the fast checks pass, and every job has a timeout. A typical PR push

@@ -5,6 +5,7 @@ import { DialogueTurn, Judgement, JUDGE_SCORES, VALUE_SCORES, type JudgeScores }
 import {
   FRIENDSHIP,
   NPC_VALUES,
+  recognitionValues,
   DEFAULT_VALUES,
   checkValues,
   friendshipDelta,
@@ -31,7 +32,7 @@ describe('judge output schema', () => {
     expect(DialogueTurn.safeParse({ ...judgement, reply: 'Hm. Go on.' }).success).toBe(true);
   });
 
-  it('needs all nine scores, each an integer 0–3', () => {
+  it('needs all ten scores, each an integer 0–3', () => {
     const missing: Partial<JudgeScores> = scores(2);
     delete missing.vision;
     expect(Judgement.safeParse({ ...judgement, scores: missing }).success).toBe(false);
@@ -64,30 +65,33 @@ describe('per-NPC values', () => {
     expect(checkValues({ relevance: 1 } as never).join()).toMatch(/not a value score/);
   });
 
-  it('an NPC with no cast values uses the original formula (value = insight)', () => {
+  it('every NPC weighs recognition r against warmth 1 − r, from recognition.json (Azia 2026-12-15)', () => {
+    expect(NPC_VALUES).toEqual({
+      bagel: { recognition: 0.75, warmth: 0.25 },
+      simone: { recognition: 0.6, warmth: 0.4 },
+      hank: { recognition: 0.6, warmth: 0.4 },
+      bernardo: { recognition: 0.6, warmth: 0.4 },
+      augie: { recognition: 0.75, warmth: 0.25 },
+      lune: { recognition: 0.6, warmth: 0.4 },
+    });
+    expect(() => recognitionValues({ npcs: { x: { r: 1.5 } } })).toThrow();
+  });
+
+  it('an NPC not in recognition.json weighs both equally; insight and the old character values count for nothing', () => {
     expect(valuesFor('stranger')).toBe(DEFAULT_VALUES);
-    const s = scores(0, { insight: 3, warmth: 3, vision: 3 });
-    expect(valueScore(s, DEFAULT_VALUES)).toBe(3);
-  });
-
-  it.each([
-    ['hank', 'practice'],
-    ['lune', 'clarity'],
-    ['augie', 'vision'],
-  ] as const)('%s rewards %s more than Bagel does', (npc, key) => {
-    const s = scores(1, { insight: 0, [key]: 3 });
-    expect(friendshipDelta({ scores: s, flags: [] }, valuesFor(npc)).delta).toBeGreaterThan(
-      friendshipDelta({ scores: s, flags: [] }, valuesFor('bagel')).delta,
+    expect(valueScore(scores(0, { insight: 3, practice: 3, clarity: 3, vision: 3 }), valuesFor('hank'))).toBe(
+      0,
     );
+    expect(valueScore(scores(0, { recognition: 3, warmth: 1 }), DEFAULT_VALUES)).toBe(2);
   });
 
-  it('warmth counts more with Simone than with Bagel, insight the other way', () => {
-    const warm = scores(1, { warmth: 3, insight: 0 });
-    const sharp = scores(1, { warmth: 0, insight: 3 });
+  it('recognition counts more with Bagel than with Simone, warmth the other way', () => {
+    const seen = scores(1, { recognition: 3, warmth: 0 });
+    const warm = scores(1, { recognition: 0, warmth: 3 });
     const d = (s: JudgeScores, npc: string) =>
       friendshipDelta({ scores: s, flags: [] }, valuesFor(npc)).delta;
+    expect(d(seen, 'bagel')).toBeGreaterThan(d(seen, 'simone'));
     expect(d(warm, 'simone')).toBeGreaterThan(d(warm, 'bagel'));
-    expect(d(sharp, 'bagel')).toBeGreaterThan(d(sharp, 'simone'));
   });
 });
 
@@ -101,8 +105,8 @@ describe('friendship delta (computed in code)', () => {
       raw: 4.25,
     });
     expect(friendshipDelta({ scores: scores(0), flags: [] }, v).delta).toBe(-1);
-    // relevance 2, insight 1, curiosity 0, specificity 1, continuity 3 → (2 + 2 + 0 + 1 + 6) / 4 − 1 = 1.75
-    const s = scores(0, { relevance: 2, insight: 1, specificity: 1, continuity: 3 });
+    // relevance 2, value 1 (recognition 1, warmth 1), curiosity 0, specificity 1, continuity 3 → (2 + 2 + 0 + 1 + 6) / 4 − 1
+    const s = scores(0, { relevance: 2, recognition: 1, warmth: 1, specificity: 1, continuity: 3 });
     expect(friendshipDelta({ scores: s, flags: [] }, v).delta).toBe(1.75);
   });
 
@@ -117,14 +121,14 @@ describe('friendship delta (computed in code)', () => {
   });
 
   it('weights are only value scores', () => {
-    expect([...VALUE_SCORES]).toEqual(['insight', 'warmth', 'practice', 'clarity', 'vision']);
+    expect([...VALUE_SCORES]).toEqual(['recognition', 'warmth', 'insight', 'practice', 'clarity', 'vision']);
   });
 });
 
 describe('calibration cases (tests/judge/calibration.jsonl)', () => {
   const cases = loadCases();
 
-  it('parse, have unique ids, and cover every NPC and character value', () => {
+  it('parse, have unique ids, and cover every NPC and the key categories', () => {
     expect(new Set(cases.map((c) => c.id)).size).toBe(cases.length);
     for (const npc of Object.keys(NPC_VALUES))
       expect(
@@ -150,22 +154,21 @@ describe('calibration cases (tests/judge/calibration.jsonl)', () => {
   );
 });
 
-// The weights mirror cast-profiles.md (characters' doc). It isn't on every branch; when it is, they must match.
+// The weights come from recognition.json; cast-profiles.md (characters' doc) states them too ("Recognised by …
+// Recognition r / warmth w"). It isn't on every branch; when it is, they must match.
 const PROFILES = 'docs/design/cast-profiles.md';
-describe.skipIf(!fs.existsSync(PROFILES))('values match cast-profiles.md', () => {
-  it('each NPC’s "Values in conversation" equals NPC_VALUES', () => {
+describe.skipIf(!fs.existsSync(PROFILES))('weights match cast-profiles.md', () => {
+  it('each NPC’s "Recognised by … Recognition r / warmth w" equals NPC_VALUES', () => {
     const md = fs.readFileSync(PROFILES, 'utf8');
     const found: Record<string, Record<string, number>> = {};
     for (const section of md.split(/^## /m).slice(1)) {
       const id = /^[^\n]*\(`([a-z]+)`/.exec(section)?.[1];
       // The bullet and its indented continuation lines.
-      const line = /^- Values in conversation:(.*(?:\n {2,}.*)*)/m.exec(section)?.[1];
-      if (!id || !line) continue;
-      found[id] = Object.fromEntries(
-        [...line.matchAll(/(insight|warmth|practice|clarity|vision)\b[\s\S]*?\b(0\.\d+|1\.0)\b/g)].map(
-          (m) => [m[1], Number(m[2])],
-        ),
-      );
+      const line = /^- Recognised by(.*(?:\n {2,}.*)*)/m.exec(section)?.[1];
+      const m =
+        line && /Recognition (0\.\d+|1(?:\.0)?) \/ warmth (0\.\d+|1(?:\.0)?)/.exec(line.replace(/\s+/g, ' '));
+      if (!id || !m) continue;
+      found[id] = { recognition: Number(m[1]), warmth: Number(m[2]) };
     }
     expect(found).toEqual(NPC_VALUES);
   });

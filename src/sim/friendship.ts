@@ -1,7 +1,9 @@
 // Friendship change from one judged player turn (npcs.md §5.3). Pure: the judge (an AI) gives scores and flags;
 // this code, not the AI, turns them into a delta. Anti-grinding (diminishing returns, daily cap), decay and the
 // first-conversation baseline come later and wrap this.
+import { z } from 'zod';
 import { VALUE_SCORES, type JudgeScores, type Judgement, type ValueScoreKey } from '../../shared/judge.ts';
+import recognitionJson from '../../content/cast/friendship/recognition.json' with { type: 'json' };
 
 /** Tunables (move to the tuning panel with P2). delta = (Σ weight·score) / divisor + offset − flagPenalty·flags. */
 export const FRIENDSHIP = {
@@ -15,21 +17,27 @@ export const FRIENDSHIP = {
 
 export type ValueWeights = Partial<Record<ValueScoreKey, number>>;
 
-/** An NPC with no cast values gets the original formula: value = insight. */
-export const DEFAULT_VALUES: ValueWeights = { insight: 1 };
+/** An NPC not in recognition.json: recognition and warmth count equally. */
+export const DEFAULT_VALUES: ValueWeights = { recognition: 0.5, warmth: 0.5 };
 
-/**
- * What each NPC values in conversation, from cast-profiles.md ("Values in conversation"); weights sum to 1.
- * A unit test checks these against that doc when it is on the branch.
- */
-export const NPC_VALUES: Record<string, ValueWeights> = {
-  bagel: { insight: 0.6, warmth: 0.4 },
-  simone: { insight: 0.4, warmth: 0.6 },
-  hank: { insight: 0.3, warmth: 0.4, practice: 0.3 },
-  bernardo: { insight: 0.45, warmth: 0.55 },
-  lune: { insight: 0.35, warmth: 0.35, clarity: 0.3 },
-  augie: { insight: 0.3, warmth: 0.2, vision: 0.5 },
-};
+/** The part of content/cast/friendship/recognition.json (characters') the formula reads: each NPC's `r`. */
+export const RecognitionFile = z.object({
+  npcs: z.record(z.string(), z.object({ r: z.number().min(0).max(1) }).loose()),
+});
+
+/** Friendship by recognition (npcs.md §5.3, Azia 2026-12-15): value = r·recognition + (1 − r)·warmth. */
+export function recognitionValues(file: unknown): Record<string, ValueWeights> {
+  const { npcs } = RecognitionFile.parse(file);
+  return Object.fromEntries(
+    Object.entries(npcs).map(([id, { r }]) => [
+      id,
+      { recognition: r, warmth: Math.round((1 - r) * 1e9) / 1e9 },
+    ]),
+  );
+}
+
+/** Each NPC's weights, from recognition.json. A unit test checks cast-profiles.md says the same. */
+export const NPC_VALUES: Record<string, ValueWeights> = recognitionValues(recognitionJson);
 
 export const valuesFor = (npcId: string): ValueWeights => NPC_VALUES[npcId] ?? DEFAULT_VALUES;
 

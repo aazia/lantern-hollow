@@ -1,6 +1,7 @@
 {
   "about": "soft crawlers (tallowslug)",
   "size": [0.5,1.1],
+  "buildMorph": "plump",
   "startClips": ["crawl", "idle"],
   "coatChance": 0.45,
   "partRecipes": [
