@@ -406,3 +406,4 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   size preference, variety threshold 25 for 14 days) accepted as defaults. Client P4
   defaults accepted: touch controls removed (phones see "best on a computer"); underwater
   rise = double-tap ↑ and hold.
+- 2026-12-16 [backend]: P8 plan approved by Azia: Hank is the first real NPC end to end, and the Lamplighter retires once Hank works. Memory is built for P10: conversations become episodes (neutral summaries, notable 0–3), each NPC keeps per-player notes with dated facts, and bonds with reasoned bond events carry both player friendship and, later, NPC–NPC affinity. Cast files get zod schemas in shared/cast.ts (content/cast/<id>.json + <id>.voice.json; the voice file keeps the bible's prose sections verbatim). The Well-keeper section-retrieval plan is parked (Azia, if resumed: Haiku picks sections from a contents list; Opus keeps all the docs).

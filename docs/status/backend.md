@@ -1,18 +1,26 @@
 # Backend status
 
-**Done: P2 client restructure** (PR #33, merged): the client is TypeScript strict in the
-§7 folders, Vite build, three.js from npm, `src/config.ts` + backquote tuning panel, client-e2e in CI. Screenshots
-(6 poses × 2 qualities) and the input trace are identical to the pre-P2 baseline. PR #6 (private docs out of the
-bundle; `.claude/` ignored) green. PR #31 (server-e2e flake: a test left two tabs open and the Lamplighter opened a
-conversation with one, so later talk got npc_busy) green.
-**Incident, fixed in PR #35:** my local net-e2e runs read the real GitHub token from .dev.vars and filed 25 test issues
-(#7–#32). Now only a live game files (LLM_MODE=live + token + Azia's click), once per prompt sha256; tests blank the token.
-**P2 CI:** client-e2e timed out on SwiftShader; tests now draw only the last stepped frame (8/8 in under 2 min).
-**Next:** section-retrieval plan for the Well-keeper with Azia (plan mode); move this worktree to
-../lantern-hollow-backend; webhook trigger; requests (visuals' scripts, population tiers, §16.11, judge fields); P5.
-**Needs from Azia:** nothing open. (#35 and P2 #33 merged; the four defaults accepted.)
+**Now: P8, the NPC conversation core** (plan approved by Azia; Hank first, the Lamplighter retires once he works).
+Steps, one PR each: (1) cast schemas (shared/cast.ts, this PR) then an NPC registry once #46 merges; (2) memory
+built for P10 (episodes, per-player notes with dated facts, tagged memories, bonds + bond events); (3) Hank end to end
+(one call for reply + judgement, judge text built from shared/judge.ts, guidance, quotes, banned phrases, debug view,
+openers flake fix, found-lines openers once §5.2 lands); (4) the rest of the cast (Bagel after P7's Hegel export).
+**Waiting on Azia:** PR #46 (§16.10 wellbeing, needs-human): review it, and decide how long alert text is kept
+(default 30 days after she marks it seen).
+**Parked:** the Well-keeper section-retrieval plan (her answers recorded in decisions.md). Worktree move to
+../lantern-hollow-backend at a natural break. P5 accounts waits for the domain.
+**Needs from Azia:** #46 review and the alert-text retention above.
 
 ## Requests to other areas
+- **characters: please write content/cast/hank.json and content/cast/hank.voice.json** (Hank is first in P8). The
+  shape is shared/cast.ts (strict: ask me before adding fields); tests/unit/fixtures/cast/wick.* is a made-up
+  example. The voice file keeps your bible's prose as `sections` (title + text, your order and words), plus the bits
+  code uses: 8–16 `examples` with a mood, `awakening` lines per stage, `banned` words, `runaway` lines (AI down) and
+  only ticked `foundLines`. The cast file includes `values` (the §5.3 weights) and `recognisedBy`: one or two
+  sentences, in plain words, on what being understood looks like to him (for the judge, §5.3 recognition).
+  `npm run test:unit` checks every file you add. The others follow the same way after Hank.
+- **backend2:** please keep each judge score's description next to `JUDGE_SCORES` in shared/judge.ts, so the
+  dialogue prompt is built from it and your rework flows in with no edits on my side.
 - **visuals: P2 is ready for review; once it merges, client edits are open again.** What changed for you:
   - index.html is markup only; the game is in `src/` (Vite). `npm run dev` = Vite on :5178; `tools/server.mjs`
     builds first and serves `dist/`, so `tools/shot.mjs`, `tools/perf.mjs` and tests/e2e work at `/index.html?shot`.

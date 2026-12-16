@@ -1,0 +1,23 @@
+{
+  "id": "wick",
+  "name": "Wick",
+  "epithet": "the newt",
+  "species": "newt",
+  "job": "keeps the ferry rope",
+  "home": "a hollow log by the ford",
+  "traits": ["patient", "nosy", "proud of small things"],
+  "favouriteThinkers": ["Gilbert White"],
+  "interests": ["weather", "knots", "who crossed the river today"],
+  "findsShallow": ["people who never look at the water"],
+  "values": { "insight": 0.5, "warmth": 0.5 },
+  "recognisedBy": "Someone noticing the river the way he does, and asking about the rope.",
+  "gossip": { "disposition": "gossip", "considersGossips": [] },
+  "temperament": { "sociability": 0.7, "moodByPhase": { "dawn": 1, "day": 0.8, "dusk": 0.6, "night": 0.3 } },
+  "guidance": { "specialty": "crossing the river", "nudges": ["where the ford is shallow"] },
+  "spots": [{ "name": "the ford", "x": 3, "z": -8 }],
+  "stories": ["The winter the rope froze and he held the ferry with his teeth."],
+  "secrets": [{ "at": 60, "text": "He can't swim." }],
+  "trades": ["rope"],
+  "gifts": { "loves": ["smooth stones"], "dislikes": ["salt"] },
+  "journalThemes": ["crossings"]
+}
