@@ -6,9 +6,9 @@
 
 **Done (PR B, chat + bag over the wire, branch `client-net-chat`, stacked on #88):** Enter sends through the server when connected; every line in the log (yours as "You"), a bubble over where the speaker stood within 10 m for 6 s (`chat` tuning group); "not sent" note while reconnecting; solo unchanged. The server's `inventory` fills the bag (nothing sends it yet). Tent frog chat answer corrected (log for everyone, bubble nearby; NPC overhearing removed until it exists). Tests: `tests/e2e/chat-net.spec.mjs` (4), live `tests/game-e2e/chat.spec.ts` (two game tabs).
 
-**Done (other settlers, branch `client-others`, stacked on #89):** other players drawn from welcome/snap/joined/left as a soft placeholder (lavender capsule, head, glowing lantern) behind `makeSettler()` in src/player/others.ts, the one function to swap for visuals' biped. They ease toward each snapshot, have a name over the head (text only, within 25 m) and hide underwater. Chat bubbles sit over the speaker's head and follow them. Tests: `tests/e2e/settlers.spec.mjs` (3), live check in `tests/game-e2e/chat.spec.ts` (each game sees the other, never itself).
+**Done (other settlers, branch `client-others`, stacked on #89):** other players drawn from welcome/snap/joined/left as visuals' biped settler (src/player/biped.ts → buildCreature), walking or idling, with a placeholder while the kit loads. They ease toward each snapshot, have a name over the head (text only, within 25 m) and hide underwater. Chat bubbles sit over the speaker's head and follow them. Tests: `tests/e2e/settlers.spec.mjs` (3), live check in `tests/game-e2e/chat.spec.ts` (each game sees the other, never itself).
 
-**Next:** settler-creation UI (docs/design/settler-creation.md), with the preview behind an interface until the biped lands.
+**Next (PM's order, Azia's design review #95):** settler creation (against backend's shared/settler.ts, #94) → the Hank-slice actions (tent pitch and sleep, eat, hunt) → Report a player (right-click → wishing well) → the busy-evening scene budget doc with visuals. Interactables: hover glow + cursor change only.
 
 **Blocked:** nothing (#87 merged).
 

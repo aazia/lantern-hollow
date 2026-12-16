@@ -82,3 +82,15 @@ test('settlers and their names hide underwater', async ({ page }) => {
   await step(2);
   await expect(page.locator('.settler-name')).toBeHidden();
 });
+
+test("each settler's body becomes visuals' biped settler once the kit loads", async ({ page }) => {
+  const { errors, step, me } = await setup(page);
+  await page.evaluate((m) => __h.net(m), {
+    type: 'welcome', v: 1, seq: 1, playerId: 'p_me', serverTime: 0, tick: 0, resumed: false, npcs: [],
+    players: [ent('p_kip', 'Kip', me.x, me.z - 3, me.y)],
+  });
+  await expect.poll(() => page.evaluate(() => __h.settlers()[0]?.biped), { timeout: 60000 }).toBe(true);
+  await step(2);
+  await expect(page.locator('.settler-name')).toBeVisible();
+  expect(errors).toEqual([]);
+});
