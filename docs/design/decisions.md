@@ -590,6 +590,7 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   Openers (Azia: "hank should not start every sentence with hm"): no NPC opens replies with the same filler (Hm, Mm, Ah, Okay, Listen, Well); most replies start straight with what they mean. Hank's "Hm-hm" is a rare signature bit, never an opener; it and Bagel's "Hm"/"Mm" openers are stripped from the example lines, Bernardo's "Hm. Noted." is once a conversation, and Lune's teaching line loses its "Okay".
 - 2026-12-16 [characters]: The town notice board is called the Forum (Azia: "where the town notices go is called The Forum"). It exists from day one; Bernardo keeps it, and his paper, which comes mid-game, is posted on it (the Forum's paper). "Billboard" is replaced in the design docs, voice files and cast files; Bernardo keeps the epithet "the Chronicler". No player-facing code or frog help named the board.
 - 2026-12-16 [characters]: The Forum's item format and Bernardo's reporter voice (docs/design/specs/forum.md; bernardo.voice.md §12, also in his voice json): items with a kind (notable, rumour, notice, weather), a headline, one to four sentences, an optional postscript and a byline (B.S. or one of his invented writers: Ambrose Quill, the Weather Desk, a Lovelorn Correspondent), with every named person checked against the privacy rules and every claim traced to an event. One morning edition by 6:00 New York time, up to five items, at least one small one on a quiet day. His cowardice: he never lies but slants (passive voice, the louder party gets the last word, the truth tucked into the P.S.) when someone he fears is involved. Claude's draft; numbers [DEFAULT, Azia to confirm].
+- 2026-12-16 [characters]: The tent frog's help follows the new keys (PM #124): M opens the map, N toggles sound. The controls and settings answers are updated, and a new "map" entry says the map shows the whole hollow from the start: places, you, your tent, the townsfolk and who else is online.
 - 2026-12-16 [characters]: # Hank plays the banjo and makes music with Lune (characters)
 
   Azia (2026-12-16, through the PM): Hank "should like to play and sing music with lune, so he
@@ -707,6 +708,20 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
 - 2026-12-16 [client]: ---
   date: 2026-12-16
   session: client
+  topic: The pink river dolphins are gone
+  files: [src/world/riverLife.ts, src/world/reef.ts, src/npc/tag.ts, src/main.ts, index.html]
+  ---
+  - Azia removed the pink river dolphins (boto) from the game, via the PM. This replaces the 2026-12-15 note that they
+    stay until a redesign.
+  - Removed: the river dolphins (mesh, surfacing, splashes, the look-at card), the reef's dolphins (and their click
+    sounds), and the intro card's mentions. The reef's Earth fish stay for now.
+  - **Nothing else moved.** The river dolphins drew five numbers from the world's seeded stream at build time. The code
+    still draws them, so fauna, lights and everything after are placed exactly as before. The layout golden changed
+    only in the land meshes (24 hidden dolphin meshes fewer). With hidden things set aside, the visible meshes hash
+    identically before and after.
+- 2026-12-16 [client]: ---
+  date: 2026-12-16
+  session: client
   topic: Talking with the town's NPCs in the 3D game
   files: [src/npc/townsfolk.ts, src/ui/talk.ts, src/ui/dialogue.ts, src/ui/labels.ts, src/player/online.ts]
   ---
@@ -807,6 +822,27 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
     transaction as the line that says so. When the AI is down, a plain fallback line says it. [DEFAULT]
   - **Wellbeing guard (PM, must have):** never in a conversation with a care exchange, never within 24 h of a wellbeing
     alert for that player, and never in a care reply (an opener has no player text, so it can't be one).
+- 2026-12-17 [backend1]: # Tents and sleep on the server (backend1, 2026-12-17)
+
+  survival.md §16.2, approved by the PM. [DEFAULT, Azia to confirm] where marked.
+  - **Tent kit:** a new settler finds one in the bag on arrival (recorded once, as a gift from `arrival`). The onboarding welcomer hands it over when §16.7 lands. [DEFAULT]
+  - **Pitching:** `act {pitch {x, z, shape, colour}}` where you stand. Refused: no kit, not a shape in content/rules/tents.json, within **6 units** of another camp [DEFAULT], or within 4 of a named place (water places aside). Water and clearings come with client's shared world module (#197).
+  - **One camp per player.** Pitching elsewhere moves the claim; the old tent stays until that dawn, then the new one stands. [DEFAULT]
+  - **Dawn:** a claim stands at the next 05:30 New York (the clock's dawn; an hour off on clock-change days). The first night is tentless, as Azia accepted. Everyone gets `camps` on join and on every change.
+  - **Sleep:** `act {sleep}` only inside your own standing tent's claim circle: saved, put on the bedroll, `slept` sent, the client closes. Near death and the ghost (§16.6) don't exist yet; sleep will refuse or defer there (TODO).
+  - **Closing the browser elsewhere:** conversations end first (their write-up is queued, no turn lost), then you are put to bed in your tent if one stands; otherwise you stay where you were.
+  - **Pantry:** only inside your standing tent's claim circle.
+  - Migration 16: `camps`, `players.asleep_at`.
+- 2026-12-17 [client]: ---
+  date: 2026-12-17
+  session: client
+  topic: A → Eat
+  files: [src/ui/actions.ts, src/ui/inventory.ts]
+  ---
+  - The A menu offers **Eat the {food}** when you're connected and carry food (survival.md §16.2, "A → Eat"). It
+    picks for you: what's going stale first, then the biggest fresh meal.
+  - Rotten food is never offered there; it stays in the bag, where you can still choose to eat it.
+  - The bag's own Eat stays for choosing something else. The server decides what eating does.
 - 2026-12-17 [client]: ---
   date: 2026-12-17
   session: client
@@ -826,6 +862,38 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
     drawing them from the seeded stream, and the file stops being generated.
   - **No behaviour change:** the movement golden and the layout fingerprint are unchanged.
   - **Paths:** the world has none yet (the village ground is only tinted). The clearings are where nobody may camp.
+- 2026-12-17 [client]: ---
+  date: 2026-12-17
+  session: client
+  topic: The report button (v1, specs/trials.md §1–2)
+  files: [src/ui/report.ts, src/ui/notes.ts, src/player/others.ts, src/player/input.ts]
+  ---
+  - **Opening:** a right-click on a settler (one that stays put; a right-drag is looking around) opens a small menu
+    with their name and **Report to the wishing well**.
+  - **The box:** "Say what happened. Only Azia reads this; the other player is never told." A required reason, at
+    most 500 characters; "Drop it in the well" / "Never mind". Esc and a click outside close it.
+  - **Replies:** the only one is a quiet note to you: "Your note is in the well. Only Azia reads it.", or the well's
+    reason for refusing. Nothing shows in the world.
+  - **Who:** solo there is nobody to send it to, so no menu. The server decides who may report whom and how often.
+  - **Server side:** proposed to backend1: `report {playerId, reason}` → `reportDone` or
+    `error report_refused {reason}`. The client's real connection is wired once that lands. Until then the UI is
+    tested through the fake connection.
+  - **Notes:** short notes at the bottom of the screen are now their own module (src/ui/notes.ts), shared with the
+    survival notes.
+- 2026-12-17 [client]: ---
+  date: 2026-12-17
+  session: client
+  topic: Architecture step 1(c), the riverbank screenshot test
+  files: [tests/e2e/riverbank.spec.mjs, .github/workflows/ci.yml]
+  ---
+  - The fixed riverbank camera (CLAUDE.md §10) is now a test: the world after 90 stepped frames from spawn must match a
+    stored picture to within 0.1% of pixels. HUD, buttons and panels are hidden for the capture: they have their own
+    tests. A 2% change in eye height fails it.
+  - One baseline per platform and window size, since GPUs differ: `-darwin` from a Mac (1280×720, and 480×270 for
+    `CI=1` runs), `-linux` from CI's software renderer (480×270).
+  - When the client tests fail, CI keeps Playwright's results (screenshots, diffs) as a run artifact for 7 days; a
+    new platform's baseline is taken from there.
+  - Regenerate a baseline only on purpose (`--update-snapshots`), and say why in the PR.
 - 2026-12-17 [client]: ---
   date: 2026-12-17
   session: client

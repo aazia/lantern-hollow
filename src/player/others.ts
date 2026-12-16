@@ -134,6 +134,42 @@ export function updOthers(dt: number): void {
   }
 }
 
+const feet = new THREE.Vector3(),
+  top = new THREE.Vector3();
+/**
+ * The settler under a point on the screen (client coordinates), or null: the nearest one whose body, from feet to
+ * head as drawn, passes within a few pixels of it. Only settlers you can see, within label range.
+ */
+export function settlerAt(
+  cx: number,
+  cy: number,
+  camera: THREE.Camera,
+  rect: DOMRect,
+): { id: string; name: string } | null {
+  let best: { id: string; name: string } | null = null,
+    bestD = Infinity;
+  for (const [id, o] of others) {
+    if (!o.obj.visible || o.label.hidden) continue;
+    feet.copy(o.obj.position).project(camera);
+    top
+      .copy(o.obj.position)
+      .setY(o.obj.position.y + o.head + 0.1)
+      .project(camera);
+    if (feet.z > 1 || top.z > 1) continue; // behind you
+    const sx = (p: THREE.Vector3): number => rect.left + ((p.x + 1) / 2) * rect.width;
+    const sy = (p: THREE.Vector3): number => rect.top + ((1 - p.y) / 2) * rect.height;
+    const fy = sy(feet),
+      ty = sy(top);
+    const halfW = Math.max(14, (fy - ty) * 0.3); // a body is roughly a third as wide as it is tall
+    if (cy < ty - 6 || cy > fy + 6) continue;
+    const dx = Math.abs(cx - (sx(feet) + sx(top)) / 2);
+    if (dx > halfW || dx >= bestD) continue;
+    bestD = dx;
+    best = { id, name: o.name };
+  }
+  return best;
+}
+
 /** For tests. */
 export function settlersState(): {
   id: string;
