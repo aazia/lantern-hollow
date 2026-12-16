@@ -12,12 +12,14 @@ import {
   buildFarewell,
   buildOpener,
   DialogueOutput,
+  judgementOf,
   linesFor,
   type LifeContext,
 } from '../../src/sim/npcTurn.ts';
 import type { Npc } from '../../src/sim/cast.ts';
 import { CONVERSATION, type WrapUp } from '../../src/sim/conversation.ts';
 import { mayStateIntent } from '../../src/sim/wellbeing.ts';
+import type { Judgement } from '../../shared/judge.ts';
 import type { Llm } from '../llm/llm.ts';
 import type { Sql } from '../sql.ts';
 import type { Conversation } from './conversation.ts';
@@ -39,6 +41,8 @@ export interface TalkDeps {
   life(playerId: string): LifeContext | undefined;
   /** Keep a private thought from a conversation (never on the wellbeing path). */
   remember(playerId: string, thought: string, importance: number): void;
+  /** The NPC judged the player's turn (npcs.md §5.3): code turns it into friendship. Never for care turns. */
+  judged?(playerId: string, j: Judgement, lineId: string): void;
   /**
    * §16.10: a player said they are going to kill themselves. Azia is told at once (admin view); the text is kept
    * only in the admin-only alerts table. `source` says whether the model decided it or, with the AI down, only the
@@ -240,6 +244,8 @@ export async function talk(d: TalkDeps, t: TalkIntent): Promise<void> {
       };
       insertLine(sql, t.npcId, t.playerId, reply, after);
       if (res.ok && res.value.thought) d.remember(t.playerId, res.value.thought, res.value.importance ?? 3);
+      const j = res.ok ? judgementOf(res.value) : null;
+      if (j) d.judged?.(t.playerId, j, said.id);
     }
     if (out.care) {
       // Kept out of the game (§16.10): no line, no thought, so no gossip or Chronicle (they read lines and memories).

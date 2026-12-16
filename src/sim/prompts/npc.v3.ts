@@ -6,7 +6,9 @@
 import { TOWN_BANNED } from '../../../shared/cast.ts';
 import type { Npc } from '../cast.ts';
 
-export const NPC_PROMPT_VERSION = 2;
+// version 3 (2026-12-16, P8 step 3b): the dialogue turn also judges the player's turn (judge.v3, one call, §5.3);
+//   openers and goodbyes keep the same system text as v2.
+export const NPC_PROMPT_VERSION = 3;
 
 const list = (xs: readonly string[]): string => xs.join('; ');
 
@@ -48,4 +50,14 @@ Flirting stays light and playful, never explicit; if someone pushes past that, d
 Also write "thought": one short private thought about this moment worth remembering, in your own words (or leave it out if nothing stands out), and "importance": how much it matters to you, 1-10. Never record anything about someone's real-life troubles.
 
 Reply with JSON only: {"say": string, "intent": boolean, "thought"?: string, "importance"?: number}.`;
+}
+
+/** The dialogue turn's system prompt: the NPC, plus judging the player's turn in the same call (npcs.md §5.3). */
+export function dialogueSystem(n: Npc, judge: string): string {
+  return npcSystem(n).replace(
+    /Reply with JSON only: \{[^\n]*\}\.$/,
+    `${judge}
+
+Reply with JSON only: {"say": string, "intent": boolean, "thought"?: string, "importance"?: number, "scores": {...}, "flags": [...], "reason": string, "topics": [...], "quote_used": string | null}.`,
+  );
 }

@@ -3,7 +3,10 @@
 import { z } from 'zod';
 import type { Rng } from './rng.ts';
 import { makeNonce, recordsRule, renderRecords, type TextRecord } from './records.ts';
-import { npcSystem } from './prompts/npc.v2.ts';
+import { dialogueSystem, npcSystem } from './prompts/npc.v3.ts';
+import { judgeSection } from './prompts/judge.v3.ts';
+import { Judgement } from '../../shared/judge.ts';
+import recognitionJson from '../../content/cast/friendship/recognition.json' with { type: 'json' };
 import type { Npc } from './cast.ts';
 import type { Temperament } from './openers.ts';
 import type { WrapUp } from './conversation.ts';
@@ -18,12 +21,38 @@ const busyNote = (busy: string | undefined): string[] =>
       ]
     : [];
 
-export const DialogueOutput = z.object({
-  say: z.string().min(1).max(600),
-  intent: z.boolean(),
-  thought: z.string().max(300).optional(),
-  importance: z.number().int().min(1).max(10).optional(),
-});
+export const DialogueOutput = z
+  .object({
+    say: z.string().min(1).max(600),
+    intent: z.boolean(),
+    thought: z.string().max(300).optional(),
+    importance: z.number().int().min(1).max(10).optional(),
+  })
+  // The judgement rides along in the dialogue turn (npcs.md §5.3) and is read separately (judgementOf), so a bad
+  // judgement never costs the player their reply.
+  .loose();
+
+/** The judgement in a dialogue turn's output, or null if it's missing or malformed (then friendship doesn't move). */
+export function judgementOf(out: DialogueOutput): Judgement | null {
+  const o = out as Record<string, unknown>;
+  const r = Judgement.safeParse({
+    scores: o['scores'],
+    flags: o['flags'] ?? [],
+    reason: o['reason'],
+    topics: o['topics'] ?? [],
+    quote_used: o['quote_used'] ?? null,
+  });
+  return r.success ? r.data : null;
+}
+
+/** The dialogue system prompt: with the judge when the NPC has recognition lines (recognition.json), else without. */
+export function dialogueSystemFor(npc: Npc): string {
+  try {
+    return dialogueSystem(npc, judgeSection(npc.id, recognitionJson));
+  } catch {
+    return npcSystem(npc);
+  }
+}
 
 /** The NPC's own life for this turn (server/core/mind.ts): trusted time and activity, its inner life as records. */
 export interface LifeContext {
@@ -32,6 +61,8 @@ export interface LifeContext {
   inner: TextRecord[];
   /** What this NPC remembers about this player from before (server/core/memory.ts context): only ever theirs. */
   remembered?: TextRecord[];
+  /** How the NPC feels about them now and what it would share at that closeness (src/sim/standing.ts). Trusted. */
+  standing?: string;
 }
 
 const lifeLines = (life: LifeContext | undefined, nonce: string): string[] =>
@@ -41,6 +72,7 @@ const lifeLines = (life: LifeContext | undefined, nonce: string): string[] =>
         life.inner.length
           ? `Your own life (your goals, thoughts and how you mean to behave):\n${renderRecords(life.inner, nonce)}`
           : '',
+        life.standing ?? '',
         life.remembered?.length
           ? `What you remember about the person you're talking with, from before (between you and them; bring it up when it fits, don't recite it):\n${renderRecords(life.remembered, nonce)}`
           : '',
@@ -90,7 +122,7 @@ export function buildDialogue(
   ]
     .filter(Boolean)
     .join('\n\n');
-  return { system: `${npcSystem(npc)}\n\n${recordsRule()}`, user, nonce };
+  return { system: `${dialogueSystemFor(npc)}\n\n${recordsRule()}`, user, nonce };
 }
 
 /** The opener turn: the player just walked up, and the NPC feels like talking. */
