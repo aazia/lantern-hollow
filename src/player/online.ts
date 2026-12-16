@@ -24,6 +24,7 @@ import {
   setDealSender,
 } from '../ui/deal.ts';
 import { onGhost } from '../ui/ghost.ts';
+import { livesOnGhost, livesOnWelcome } from '../ui/lives.ts';
 import { onFinal, onReborn, onRebirthRefused, onWelcome, setRebirthSender } from '../ui/final.ts';
 import { setMemorials } from './memorials.ts';
 import { onActRefused, onNeeds, onSurvival, setActSender } from '../ui/survival.ts';
@@ -67,6 +68,7 @@ export function route(m: ServerMessage): void {
   switch (m.type) {
     case 'welcome':
       onWelcome(m);
+      livesOnWelcome(m);
       myId = m.playerId;
       placeMe(m.players, true);
       setServerClock(m.serverTime);
@@ -147,6 +149,7 @@ export function route(m: ServerMessage): void {
       onNeeds(m);
       break;
     case 'ghost':
+      livesOnGhost(m);
       if (m.state === 'final') onFinal();
       else onGhost(m);
       break;
