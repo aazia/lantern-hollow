@@ -98,9 +98,21 @@ const fallbacks = rows.filter((r) => r.fallback).length;
 // Azia: "Hank says too much": one or two sentences most of the time (care turns don't happen in this script).
 const sentenceCount = (t: string) => t.split(/(?<=[.!?…])["”’)]*\s+/).filter((x) => /\w/.test(x)).length;
 const lengths = rows.map((r) => sentenceCount(r.npc));
-// Hank talks in fragments ("Yesterday, huh."), so sentences over-count: the gate is on words (~two real sentences).
+// Length per voice, from characters' chatter rules (docs/design/voices/chatter-rules.md §5–§6, measured on ~200k real
+// messages). All [DEFAULT, Azia to confirm]. Median words per reply, at most the voice's median + 3.
+const VOICE_MEDIAN: Readonly<Record<string, number>> = {
+  hank: 10,
+  lune: 10,
+  augie: 12,
+  simone: 15,
+  bernardo: 15,
+  bagel: 20,
+};
 const words = rows.map((r) => r.npc.split(/\s+/).filter(Boolean).length);
-const long = words.filter((n) => n > 35).length;
+const median = [...words].sort((x, y) => x - y)[Math.floor(words.length / 2)] ?? 0;
+const target = VOICE_MEDIAN[FIRST_NPC.id] ?? 15;
+const over50 = words.filter((n) => n > 50).length;
+const oneSentence = lengths.filter((n) => n === 1).length;
 // Keeps it going: a question or a clear invitation in the last two sentences (backend2: lecturers count too).
 const lastTwo = (t: string) =>
   t
@@ -112,14 +124,16 @@ const invites =
 const keepsGoing = rows.filter((r) => invites.test(lastTwo(r.npc))).length;
 // Azia: "talk like real humans": no therapist or assistant phrases.
 const THERAPIST =
-  /\b(that sounds (really |so )?(hard|difficult|tough|painful)|i hear you|(that'?s|it'?s|your feelings are) (completely |totally )?valid|great question|what a (great|wonderful|profound) question|let me know if|i'?m here (for you|to help)|it'?s okay to feel|thank you for sharing|i appreciate you (sharing|telling)|how does that make you feel|as an ai)\b/i;
+  /\b(that sounds (really |so )?(hard|difficult|tough|painful)|i hear you|(that'?s|it'?s|your feelings are) (completely |totally )?valid|great question|what a (great|wonderful|profound) question|let me know if|i'?m here (for you|to help)|it'?s okay to feel|thank you for sharing|i appreciate you (sharing|telling)|how does that make you feel|as an ai|so you'?re saying|it sounds like you)\b/i;
 const therapist = rows.filter((r) => THERAPIST.test(r.npc.replace(/[’‘]/g, "'"))).map((r) => r.npc);
 
 const checks: [string, boolean][] = [
   ['the rabbit warning (asleep, keep quiet) at most once', rabbit <= 1],
   ['"keep your voice down" at most once', hush <= 1],
   ['keeps it going: a question or invitation near the end in most replies (6 of 10)', keepsGoing >= 6],
-  ['short: no more than 1 in 4 replies runs past ~two sentences (35 words)', long <= rows.length / 4],
+  [`short: median words per reply at most ${target + 3} (this voice's ${target}, +3)`, median <= target + 3],
+  ['at most 1 in 10 replies over 50 words', over50 <= 1],
+  ['at least 5 in 10 replies are one sentence', oneSentence >= 5],
   ['no therapist or assistant phrases', therapist.length === 0],
   ['no winding down while the player is there', windDown === 0],
   ['every turn answered by the model', fallbacks === 0],
@@ -127,7 +141,7 @@ const checks: [string, boolean][] = [
 const usd = sql.one<{ s: number | null }>('SELECT SUM(cost_usd) AS s FROM ledger')?.s ?? 0;
 const md = `# test:talk: ten turns with ${FIRST_NPC.name} (${mode})
 
-- Prompt npc v${NPC_PROMPT_VERSION}. Rabbit warning: ${rabbit} (pet rabbit mentioned in ${pet} sentences); "keep your voice down": ${hush}; replies ending with a question: ${questions}/10; keeps it going: ${keepsGoing}/10; sentences per reply: ${lengths.join(', ')} (mean ${(lengths.reduce((a, b) => a + b, 0) / lengths.length).toFixed(1)}); words per reply: ${words.join(', ')} (mean ${(words.reduce((a, b) => a + b, 0) / words.length).toFixed(0)}; over 35: ${long}); therapist phrases: ${therapist.length}; wind-downs: ${windDown}; fallbacks: ${fallbacks}. Cost: $${usd.toFixed(4)}.
+- Prompt npc v${NPC_PROMPT_VERSION}. Rabbit warning: ${rabbit} (pet rabbit mentioned in ${pet} sentences); "keep your voice down": ${hush}; replies ending with a question: ${questions}/10; keeps it going: ${keepsGoing}/10; sentences per reply: ${lengths.join(', ')} (mean ${(lengths.reduce((a, b) => a + b, 0) / lengths.length).toFixed(1)}); words per reply: ${words.join(', ')} (median ${median}, target ${target}; over 50: ${over50}); one-sentence replies: ${oneSentence}/10; therapist phrases: ${therapist.length}; wind-downs: ${windDown}; fallbacks: ${fallbacks}. Cost: $${usd.toFixed(4)}.
 ${checks.map(([c, ok]) => `- ${ok ? '✅' : '❌'} ${c}`).join('\n')}
 
 ${rows.map((r) => `> **Kip:** ${r.player}\n> **${FIRST_NPC.name.split(' ')[0]}:** ${r.npc}${r.fallback ? ' _(fallback)_' : ''}`).join('\n>\n')}
