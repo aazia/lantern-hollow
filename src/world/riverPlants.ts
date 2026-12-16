@@ -1,6 +1,7 @@
 // On the river: lily pads, lotus and reeds.
 // (Split from the single-file client in P2; behaviour unchanged.)
 import { glowPts, inst, sph } from '../render/materials.ts';
+import { keeps } from './foliage.ts';
 import { C, H, R, T, WY, inClear, lerp, pick, rand, rw, rx } from './terrain.ts';
 
 /** A lily pad: where it floats and its radius. */
@@ -74,9 +75,13 @@ export function initRiverPlants1(): void {
       const h = rand(2, 4.5),
         rxx = rand(-0.12, 0.12),
         rzz = rand(-0.12, 0.12);
-      st.push({ x, y, z, sx: 1, sy: h, rx: rxx, rz: rzz, c: C(pick(['#4a7a3a', '#5a8a3a', '#3a6a3a'])) });
+      // thinned by position (content/world/foliage.json): the random draws below still happen, so nothing else moves
+      const keep = keeps(x, z, 'reeds');
+      const col = C(pick(['#4a7a3a', '#5a8a3a', '#3a6a3a']));
+      if (keep) st.push({ x, y, z, sx: 1, sy: h, rx: rxx, rz: rzz, c: col });
       if (R() < 0.6) {
         const glow = R() < 0.18;
+        if (!keep) continue;
         hd.push({
           x: x - Math.sin(rzz) * h,
           y: y + h * 0.93,

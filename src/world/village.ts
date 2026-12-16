@@ -77,6 +77,14 @@ export function initVillage1(): void {
     const lan = mesh(sph, glowB(3.5, 1.8, 0.6), [0.9, 1.25, 1.2], [0.06, 0.08, 0.06]);
     g.add(lan);
     g.updateMatrixWorld(true);
+    // the fence posts and the lantern post are solid too (only ghosts pass through things)
+    for (let i = 0; i < 6; i++) {
+      const a = 0.9 + i * 0.26,
+        p = g.localToWorld(V(Math.sin(a) * 1.5, 0, Math.cos(a) * 1.5));
+      colliders.push([p.x, p.z, 0.05]);
+    }
+    const lpost = g.localToWorld(V(0.9, 0, 1.2));
+    colliders.push([lpost.x, lpost.z, 0.06]);
     const lp = lan.getWorldPosition(V());
     glowPts.push([lp.x, lp.y, lp.z, 1.2, 0.6, 0.2, 1.2]);
     anchors.push({ p: lp, r: 5, i: 1.6, c: C('#ffb070') });
@@ -130,9 +138,13 @@ export function initVillage1(): void {
           [0, 0, Math.PI / 2],
         ),
       );
+    // the woodpile: logs about 1.2 long across x, three circles along it
+    for (const dx of [-0.4, 0, 0.4]) colliders.push([wx + dx, wz, 0.22]);
     const A = side(1, 72.6, 4.2),
       B = side(1, 76, 5.8);
     [A, B].forEach(([px, pz]) => scene.add(mesh(cyl, wood2, [px, H(px, pz) + 0.7, pz], [0.03, 1.4, 0.03])));
+    // the washing line's two posts (the line itself is overhead: walk under it)
+    [A, B].forEach(([px, pz]) => colliders.push([px, pz, 0.08]));
     const ya = H(...A) + 1.35,
       yb = H(...B) + 1.35;
     scene.add(new T.Mesh(limb(V(A[0], ya, A[1]), V(B[0], yb, B[1]), 0.008, 0.008, 4, 1), wood2));

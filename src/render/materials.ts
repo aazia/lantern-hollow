@@ -149,6 +149,16 @@ export function limb(
   g.translate(a.x, a.y, a.z);
   return g;
 }
+/** Far enough from every path that offPaths leaves a plant as it is (no drop, no shortening). */
+export const clearOfPaths = (x: number, z: number): boolean => pathDistance(x, z) - PATHS.width / 2 >= 1.5;
+/**
+ * A material for plants big enough to be solid (they have colliders): the dawn clearing must not hide them, or a
+ * claimed camp would hold an invisible wall. Tents can't be pitched on them anyway (their spot avoids colliders).
+ */
+export function solidMat<M extends THREE.Material>(mat: M): M {
+  mat.userData.solid = true;
+  return mat;
+}
 /** Plants on a path go; plants within a metre and a bit of its edge are shorter (a trail reads from a distance). */
 function offPaths(items: InstItem[]): InstItem[] {
   const half = PATHS.width / 2;
@@ -171,7 +181,7 @@ export function inst(
   sc: THREE.Object3D = scene,
 ): THREE.InstancedMesh {
   // land plants (not the reef's own scene) vanish inside claimed tent circles at dawn (§16.2)
-  if (sc === scene && !mat.userData.clearable) {
+  if (sc === scene && !mat.userData.clearable && !mat.userData.solid) {
     clearable(mat);
     mat.userData.clearable = true;
   }
