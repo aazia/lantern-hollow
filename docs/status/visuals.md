@@ -1,20 +1,18 @@
-# Visuals status (2026-12-16, late morning)
+# Visuals status (2026-12-16, afternoon)
 
-**Merged:** #265 people levels of detail (welded meshes, LOD 0–3; client adds `body.update(dt, camera)`). Open: #271 Hank always carries his banjo.
+**Merged:** #272 the ghost look (strong, frost + glow inside compM), #265 people LOD. Open: #271 Hank always carries his banjo.
 
-**Merged today:** #204 runtime tents.glb, #216 the Forum board, #219 library clips (retarget.py), #220 spawn zones, #235 a clip for every creature mode + gentle curl when hunted, #239 luna moths eat Simone's moonflowers.
+**Paths PR 1** (branch `visuals-paths`, local, not pushed). Done: paths.json, core onPath/deckAt/deckTop (data copied in by tools/world/paths.mjs), decks in the movement step (client's lines), plants off the trails, trails in the ground shader, glow mushrooms, PLACEHOLDER bridge decks (one mesh; models wait on the Astra test), map, well + Forum board moved (Palm Court), frog help, decision, goldens (movetrace now starts at z 121, clear of B1). Arrival ms: High 18.5 → 18.3–18.8, Low 13.5 → 13.1–14.9 (noise). Still to do: banded rails after client's #274. Merge order: #274 → backend1's checkMove-y → paths.
 
-**Waiting for Azia (no PR until then):**
-- Simone + Augie design sheet https://claude.ai/artifact/QKwsV9Nn6SMc7qVxwp91gF (branch `visuals-fairies`): 5 questions (wings, how held, colours, flowers, scarf).
-- The board's 3 questions; the clips' 2 (ours or library sit/talk/crouch; lean); style sheet (`visuals-style`) and walk/idle; a four-legged species in v1 (rig Step B).
+**Astra style test** (local build only): moonbell (main), embercaps (keep red), waylight, foxglove-wagon, honey-stump, sedge/anemones, lovers-gate as the Palm Court entrance. A = our lighting, B = their shading adapted. Sheet for Azia. Modelling paused until it answers.
 
-**Ghost look** (branch `visuals-ghost-look`, sheet https://claude.ai/artifact/SkXKUMW4Jn5sNMWEr4UR6u): Azia chose all three effects, frost retreats + glow brightens, other ghosts keep the fade; strength soft [DEFAULT, Azia to confirm]. Plan approved (inside compM, no extra pass). Done: sheet, decision, survival.md line, frog help (voiced by characters). Client OK on renames. Code written (frost texture tools/paint/fx_tex.py, src/render/ghost-post.ts + ghost-frame.ts, compM, unit test passes); after 10:50 ET: typecheck, renders, e2e, ms. PR after #263 is on main (then ghost.ts + style.css edits).
+**Queued:** paths PR 2 (ladder + canopy walk; plan first); animations PR (sit/talk/crouch → library clips, lean 70%); the Eldest warden-d (after Astra).
 
-**Queued after the ghost look (plan sent to the PM):** A) Hank's banjo always on his back (little PR + one client line); B) Augie size 1.3 like Hank (fairies sheet); C) the Eldest warden-d (2.3×, stooped, light material, robe, floor-length hair, wings closed; sheet first); D) map placeholder spots incl. the wishing well on the river edge (after Azia's answers). Then rig Step B/C (quadruped if yes, swimmer, flutter), wild creature LOD if needed, hall + Palm Court.
+**Waiting for Azia:** fairies' other 4 answers; the board's papers follow the Forum after launch (noted).
 
-**CI (from 2026-12-16):** docs-only PRs are "little": `[skip ci]` in the head commit, tell the PM "little: #N". Push only when a PR is ready. Avoid stacks.
+**CI:** full local checks, `[skip ci]` on the head commit, then "ready: #N @sha" to the PM. Heavy work (renders, Blender, e2e) one at a time.
 
 **For visuals:**
-- After moving or adding anything solid, run `node tools/world/colliders.mjs` and regenerate the layout golden.
-- Measure people with `tools/sheet/crowd.html?lod=1` (`peopleMs`); people meshes are welded and indexed, so count triangles, not positions.
-- Remaining Quaternius downloads (animals, fish, monsters) stay in scratch until baked or Azia says no.
+- After moving or adding anything solid: `node tools/world/colliders.mjs`, then regenerate the layout golden.
+- After editing paths.json: `node tools/world/paths.mjs` (a unit test catches it if stale).
+- Measure people with `tools/sheet/crowd.html?lod=1`. Frame ms: 6-frame blocks (the reflection cadence).
