@@ -1,0 +1,72 @@
+{
+  "pair": [
+    "bagel",
+    "bernardo"
+  ],
+  "exchanges": [
+    {
+      "id": "bagel-bernardo-1",
+      "when": "day",
+      "lines": [
+        {
+          "by": "bernardo",
+          "text": "Would you say the meeting went well?"
+        },
+        {
+          "by": "bagel",
+          "text": "Write what happened. Not what you'd say."
+        },
+        {
+          "by": "bernardo",
+          "text": "Those are rarely the same thing."
+        }
+      ]
+    },
+    {
+      "id": "bagel-bernardo-2",
+      "when": "evening",
+      "lines": [
+        {
+          "by": "bagel",
+          "text": "What are you reading?"
+        },
+        {
+          "by": "bernardo",
+          "text": "A man who wrote as four different people."
+        },
+        {
+          "by": "bagel",
+          "text": "Only four? Ambitious of him to stop."
+        }
+      ]
+    },
+    {
+      "id": "bagel-bernardo-3",
+      "when": "any",
+      "lines": [
+        {
+          "by": "bernardo",
+          "text": "Your stew. You've stopped eating it."
+        },
+        {
+          "by": "bagel",
+          "text": "I've stopped tasting it. Different problem."
+        }
+      ]
+    },
+    {
+      "id": "bagel-bernardo-4",
+      "when": "night",
+      "lines": [
+        {
+          "by": "bagel",
+          "text": "You write a great deal at night."
+        },
+        {
+          "by": "bernardo",
+          "text": "Things are truer at night. Less is watching."
+        }
+      ]
+    }
+  ]
+}

@@ -178,6 +178,9 @@ data, in `content/cast/friendship/recognition.json`; the judge gets the current 
 - **Anti-grinding:** diminishing returns within one conversation (the 6th turn counts less
   than the 1st), a daily cap per NPC, and repetition detected in code (text similarity to
   your own earlier messages) as well as by the model.
+- **Caps (agreed with backend2, [DEFAULT]):** one turn moves friendship by −3 to +5. Gains
+  stop at **+10 per NPC per player per New York day** (`FRIENDSHIP.dailyGainCap`); losses
+  have no daily cap. At the cap the NPC talks and remembers as usual and never mentions it.
 - **Fairness rules for the judge prompt:** judge substance, not polish. Spelling, grammar,
   length and fluency don't count. A short line can score full recognition. Thoughtful
   disagreement scores at least as well as agreement (for Bagel, often better). Non-native
@@ -204,6 +207,12 @@ data, in `content/cast/friendship/recognition.json`; the judge gets the current 
   ones are out of range.
 - **Debug view:** in the debug panel, show the last 10 judgements per NPC (scores, flags,
   reason, delta) so Azia can audit whether the scoring feels fair.
+- **Misscores:** Azia can **reverse a judgement** there (within 30 days) with a reason
+  (required). Code undoes that turn's delta (outside the daily cap) and logs who, when and
+  why; each reversal is a candidate calibration case for `tests/judge/`. **The NPC never
+  un-remembers:** memories, gossip and their reaction in the moment stand; only the number
+  changes. Content already unlocked stays unlocked if the score drops back under a
+  threshold; it isn't taken back. Players never see scores or reversals.
 - Friendship decays slowly if you ignore someone for many in-game days.
 - Thresholds unlock content: 20 gossip (if they're a gossip, §5.4), 40 personal story
   and journal eligibility (§6.1), 60 secret #1 + gift, 80 home invitation + secret #2,
@@ -310,7 +319,7 @@ Forum).
   map fragments as journal items, a rumour). **After launch** (with the economy, world
   changes and inventions, CLAUDE.md §0): area unlocks, and community projects that build
   things. Until then her "projects" are social events that need no building (a lantern
-  evening, a reading circle, a river swim).
+  evening, a reading circle, a river swim; specs/town-project-v1.md).
 
 ### 5.5e Augie's pitches, shows and premieres
 - **Pitches adapt to the world:** every Augie prompt includes `world.inventions`; banned-word

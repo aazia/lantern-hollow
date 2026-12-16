@@ -1,0 +1,76 @@
+{
+  "pair": [
+    "bernardo",
+    "simone"
+  ],
+  "exchanges": [
+    {
+      "id": "bernardo-simone-1",
+      "when": "any",
+      "lines": [
+        {
+          "by": "simone",
+          "text": "Did you write down what I said yesterday?"
+        },
+        {
+          "by": "bernardo",
+          "text": "Some of it."
+        },
+        {
+          "by": "simone",
+          "text": "Which part?"
+        },
+        {
+          "by": "bernardo",
+          "text": "The kinder part."
+        }
+      ]
+    },
+    {
+      "id": "bernardo-simone-2",
+      "when": "evening",
+      "lines": [
+        {
+          "by": "bernardo",
+          "text": "Your story on the Forum. People have been reading it."
+        },
+        {
+          "by": "simone",
+          "text": "Of course they have. Which bit did they hate?"
+        }
+      ]
+    },
+    {
+      "id": "bernardo-simone-3",
+      "when": "day",
+      "lines": [
+        {
+          "by": "simone",
+          "text": "Tell me who you saw at the market."
+        },
+        {
+          "by": "bernardo",
+          "text": "I'd rather not."
+        },
+        {
+          "by": "simone",
+          "text": "That means someone interesting."
+        }
+      ]
+    },
+    {
+      "id": "bernardo-simone-4",
+      "when": "night",
+      "lines": [
+        {
+          "by": "bernardo",
+          "text": "You're up late."
+        },
+        {
+          "by": "simone",
+          "text": "So are you. Shall we pretend we aren't?"
+        }
+      ]
+    }
+  ]
+}
