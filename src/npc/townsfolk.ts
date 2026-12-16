@@ -3,7 +3,7 @@
 // held where the server says while they talk. Bodies are visuals' biped presets; until an NPC has its own, it wears
 // the nearest one (Hank: a goblin). Only while connected: solo, the world is exactly as before (CLAUDE.md §9).
 import * as THREE from 'three';
-import { scene } from '../render/renderer.ts';
+import { camera, scene } from '../render/renderer.ts';
 import { G } from '../state.ts';
 import { H } from '../world/terrain.ts';
 import { routinePose } from '../sim/routine.ts';
@@ -192,7 +192,7 @@ export function updTownsfolk(dt: number): void {
         t.body.showPart?.(ev.carry, evening && !playing);
         t.body.showPart?.(ev.held, playing);
       }
-      t.body.mixer.update(dt);
+      t.body.update(dt, camera);
     }
     v.copy(t.obj.position).setY(t.obj.position.y + t.head + 0.12);
     placeLabel(t.label, v, t.obj.visible);
