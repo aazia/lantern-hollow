@@ -767,6 +767,15 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
 - 2026-12-16 [client]: ---
   date: 2026-12-16
   session: client
+  topic: The game draws NPCs along the server's paths round trees
+  files: [src/npc/townsfolk.ts]
+  ---
+  - The game's prediction of where a walking NPC is passes the server's `legs` (backend1's #205) to `routinePose`, so
+    NPCs walk round trees and big mushrooms exactly as the server moves them, instead of a straight line that cut
+    through them.
+- 2026-12-16 [client]: ---
+  date: 2026-12-16
+  session: client
   topic: Talking with the town's NPCs in the 3D game
   files: [src/npc/townsfolk.ts, src/ui/talk.ts, src/ui/dialogue.ts, src/ui/labels.ts, src/player/online.ts]
   ---
