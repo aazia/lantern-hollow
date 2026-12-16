@@ -1498,3 +1498,54 @@ body.looking canvas {
   padding: 0 6px;
   line-height: 1.5;
 }
+/* Being a ghost (src/ui/ghost.ts): the look itself is drawn by src/render/ghost-post.ts; these are its words. */
+#ghostLine[hidden],
+#ghostCard[hidden] {
+  display: none;
+}
+#ghostLine {
+  position: fixed;
+  top: 54px;
+  left: 16px;
+  z-index: 4;
+  color: #e6eef8;
+  font-size: 14px;
+  font-style: italic;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
+}
+#ghostCard {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 24px;
+  text-align: center;
+  background: rgba(10, 14, 22, 0.82);
+  color: #eef2f8;
+  font-family: Georgia, 'Times New Roman', serif;
+  animation: ghost-card-in 2.4s ease both;
+}
+#ghostCard h2 {
+  margin: 0 0 8px;
+  font-size: 30px;
+  font-weight: normal;
+}
+#ghostCard p {
+  max-width: 34em;
+  margin: 0;
+  line-height: 1.5;
+}
+@keyframes ghost-card-in {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #ghostCard {
+    animation: none;
+  }
+}

@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Being a ghost: how the hollow looks</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1c26;--deep:#06121a;--card:#10283a;--ink:#e9f1f4;--dim:#a9bcc6;--sal:#ff9a7a;--lav:#b9a6ff;--teal:#7fe8e0;--ice:#cfe3ff;--line:#1f3d50;--warn:#ffcf7a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2",system-ui,sans-serif;line-height:1.08;margin:0}
+h1{font-size:clamp(34px,6vw,54px);font-weight:800}
+h2{font-size:clamp(26px,4vw,38px);font-weight:800;margin-bottom:6px}
+h3{font-size:22px;font-weight:800;margin-bottom:6px}
+p{margin:0}
+img{max-width:100%;display:block}
+a{color:var(--teal)}
+.band{padding-block:clamp(28px,4vw,52px);padding-inline:max(4vw,16px)}
+.band+.band{border-top:1px solid var(--line)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:radial-gradient(120% 90% at 60% 30%,#16324e 0%,var(--deep) 70%)}
+.lead{font-size:18px;margin-top:14px;max-width:72ch}
+header p+p{color:var(--dim);margin-top:10px;max-width:72ch}
+.sub{color:var(--dim);max-width:74ch;margin-bottom:22px}
+.grid2{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,480px),1fr))}
+.grid3{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+figure{margin:0;background:var(--card);border-radius:16px;overflow:hidden}
+figure img{width:100%;aspect-ratio:16/9;object-fit:cover;background:var(--deep)}
+figure.ref img{aspect-ratio:4/3}
+figcaption{padding:12px 16px 16px;color:var(--dim);font-size:15px}
+figcaption b{color:var(--ink);display:block;font-size:17px;margin-bottom:2px}
+.tag{display:inline-block;font-weight:700;font-size:13px;color:var(--deep);background:var(--ice);border-radius:999px;padding:1px 10px;margin-bottom:6px}
+.tag.no{background:var(--sal)}
+.tag.dial{background:var(--lav)}
+.cards{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
+.card{background:var(--card);border-radius:16px;padding:18px 20px}
+.card p{color:var(--dim)}
+.card p b{color:var(--ink)}
+.take{margin-top:8px;color:var(--ink)!important}
+.take::before{content:"Take: ";color:var(--teal);font-weight:700}
+.leave{margin-top:4px}
+.leave::before{content:"Leave: ";color:var(--sal);font-weight:700}
+ol.q{margin:0;padding-left:1.3em;display:grid;gap:14px;max-width:80ch}
+ol.q li::marker{color:var(--teal);font-weight:800}
+ol.q span{color:var(--dim);display:block}
+ul.notes{margin:0;padding-left:1.2em;display:grid;gap:8px;max-width:80ch;color:var(--dim)}
+ul.notes b{color:var(--warn)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--dim)}
+.credits{font-size:13px;color:var(--dim);margin-top:18px}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="wrap">
+    <h1>Being a ghost: how the hollow looks</h1>
+    <p class="lead">When you "die" the first time, you stay in the hollow as a ghost until you find your way back into your body (survival.md §16.6). This sheet proposes how that looks. It's the same hollow in its full colours, but a little cooler. Warm lamps lose their glow. The edges of your view are like breath on cold glass and they waver like heat haze. It should feel quiet and strange, never like a horror game.</p>
+    <p>These stills are mock-ups: a riverbank screenshot changed with an image script, not the game. In the game it would be one shader that runs only while you're a ghost, with motion: the frost creeps and the haze moves. Every value lives in client's <code>src/ui/ghost-look.ts</code>, so tuning changes numbers, not code.</p>
+    <div class="grid2" style="margin-top:24px">
+      <figure><img src="img/0-today.jpg" alt="The riverbank at night as it looks today: saturated pink and orange mushrooms, amber lamps, glowing lily pads"><figcaption><b>Alive</b>The riverbank today.</figcaption></figure>
+      <figure><img src="img/6-together.jpg" alt="The same riverbank with cooler colours, pale lamps and a frosted, wavering edge"><figcaption><b>A ghost: the proposal</b>The three ingredients below together: cooler colours, lamps gone pale, and a frosted edge that wavers.</figcaption></figure>
+    </div>
+  </div>
+</header>
+
+<section class="band">
+  <div class="wrap">
+    <h2>In the game: strong, as Azia chose</h2>
+    <p class="sub">Real game renders from the fixed riverbank camera at strong (1.4), next to the target look. Azia's answers: all three effects; the frost draws back and the edge glow brightens as you come back; other ghosts keep the faint pulsing fade. Cost while you're a ghost: about 0.3 ms per frame at High and 0.15 ms at Low. Nothing at all while you're alive: the riverbank test checks the alive picture is unchanged.</p>
+    <div class="grid2">
+      <figure><img src="img/game-look-ref.jpg" alt="The target look reference: teal haze, amber light pools, glowing mushrooms"><figcaption><b>The target look</b>docs/reference/look.png</figcaption></figure>
+      <figure><img src="img/game-alive.jpg" alt="The riverbank in the game, alive"><figcaption><b>Alive</b>Unchanged.</figcaption></figure>
+      <figure><img src="img/game-ghost-0.jpg" alt="The riverbank as a ghost just after dying: frost in teal and lavender around the edges, cooler colours, pale lamps"><figcaption><span class="tag dial">progress 0</span><b>Just became a ghost</b>Frost about a third of the way in, saturated teal and lavender with dark gaps between the needles; the middle stays sharp and in full colour.</figcaption></figure>
+      <figure><img src="img/game-ghost-0.5.jpg" alt="Halfway back: the frost has drawn back to a band"><figcaption><span class="tag dial">progress 0.5</span><b>Halfway back</b>The frost has drawn back; the lamps start to warm again.</figcaption></figure>
+      <figure><img src="img/game-ghost-1.jpg" alt="Nearly back: a thin frosted rim with a cool glow"><figcaption><span class="tag dial">progress 1</span><b>Nearly back</b>A thin frosted rim with a cool glow; it goes when you're alive again.</figcaption></figure>
+    </div>
+    <ul class="notes" style="margin-top:18px">
+      <li><b>Still off:</b> up close the frost reads more like a fine crystal web than ice ferns; the far amber lamps go pale-peach, not fully moon-white; the haze at progress 0 softens the frost's band a lot, which reads as dreamy but blurs the foreground grass at the corners.</li>
+      <li><b>In motion</b> (not in a still): the edges waver slowly, the colours split slightly there, and the frost creeps in over 2.5 s. With "reduce motion" both hold still.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Where we start</h2>
+    <p class="sub">Client's placeholder (in #263) lays a pale blue veil over the screen and drains 55% of the colour. It works as a signal, but it greys the hollow out. The art direction says the hollow should be "high contrast, saturated, never washed out", and the PM's note says to show the in-between in other ways. So the proposal keeps the colour and changes its <em>temperature</em> and the <em>edges</em> instead.</p>
+    <div class="grid2">
+      <figure><img src="img/0-today.jpg" alt="The riverbank alive"><figcaption><b>Alive</b></figcaption></figure>
+      <figure><img src="img/1-placeholder.jpg" alt="The riverbank with a pale grey-blue veil: washed out and low contrast"><figcaption><span class="tag no">what to avoid</span><b>Placeholder: veil and desaturate</b>The same values as ghost-look.ts (tint 0.28, desaturate 0.55). Flat and grey: the mushrooms lose their pink and the lamps their warmth, and the shot loses its contrast.</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Three ingredients</h2>
+    <p class="sub">Each one can be used alone or together, and each has a strength dial. None of them makes the picture greyer or darker overall.</p>
+    <div class="grid3">
+      <figure><img src="img/2-moonlit.jpg" alt="Cooler riverbank: orange mushrooms turned rose-coral, amber lamps turned pale moon-white, greens leaning teal"><figcaption><span class="tag">1</span><b>Moonlit: cooler, not greyer</b>Hues turn, but saturation stays: oranges lean to rose, yellow-greens lean to teal, and shadows get a touch bluer. Amber lamps lose their warmth to a pale moon colour and dim a little. You can see the light, but it doesn't warm you.</figcaption></figure>
+      <figure><img src="img/3-frost-new.jpg" alt="The riverbank with a soft frosted border creeping a third of the way in"><figcaption><span class="tag">2</span><b>Breath on glass</b>Frost and a soft haze creep in from the edges of the view, as if you're looking through a cold window. The middle stays sharp and in full colour.</figcaption></figure>
+      <figure><img src="img/5-shimmer.jpg" alt="The riverbank with a faint colour-split waver near the frame and a cool rim of light"><figcaption><span class="tag">3</span><b>Shimmer at the edges</b>Near the frame the world wavers like heat haze, with a slight split of the colours and a faint cool rim of light. In motion it moves slowly, about one breath every few seconds.</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Finding your way back</h2>
+    <p class="sub">As embodiment grows (touch → nudge → hold → use, §16.6) the frost draws back toward the edges and warmth seeps back into the lamps, so you can <em>see</em> yourself returning without a number on screen. The placeholder did this with an edge glow that brightens. The proposal does it by letting the frost retreat.</p>
+    <div class="grid2">
+      <figure><img src="img/3-frost-new.jpg" alt="Wide frost border, just died"><figcaption><span class="tag dial">progress 0</span><b>Just became a ghost</b>The frost reaches about a third of the way in.</figcaption></figure>
+      <figure><img src="img/4-frost-later.jpg" alt="Thin frost border, nearly back"><figcaption><span class="tag dial">progress ~0.8</span><b>Nearly back</b>Only a thin rim is left. (In the game the lamps would also be warming again. This still doesn't show that.)</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Other ghosts</h2>
+    <p class="sub">Other players see a ghost as "a faint shimmer" (§16.6). Not mocked here, because it needs the game running. The proposal: the ghost's own colours are kept but they're see-through like glass, with a cool rim of light around the outline that's brightest where the body turns away from you, and the same slow waver as the edges. Client already fades ghosts with cloned see-through materials. This would add the rim and waver to that. It also works at every distance, because the far versions of people use the same materials.</p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Game references</h2>
+    <p class="sub">Described in words rather than screenshots, because their images are others' copyright.</p>
+    <div class="cards">
+      <div class="card"><h3>Journey</h3><p>Glowing cloth, and the snowy climb where cold light and wind take over the screen without draining its colour.</p><p class="take">cold as a colour, not as grey; glow that still reads in the cold.</p><p class="leave">the cold as suffering: the ghost isn't in pain.</p></div>
+      <div class="card"><h3>Hollow Knight</h3><p>The dream realm: whites and pale blues, motes drifting <em>upward</em>, a soft bright border, and the same places made strange.</p><p class="take">the same place, made strange; upward-drifting motes.</p><p class="leave">the dark grimness of its world.</p></div>
+      <div class="card"><h3>Spiritfarer</h3><p>A game entirely about death that stays saturated and gentle. Spirits are soft, glowing and still themselves.</p><p class="take">the tone: death without dread; ghosts still have their colours.</p><p class="leave">nothing; it's the closest in spirit.</p></div>
+      <div class="card"><h3>Death Stranding</h3><p>The quiet, uncanny calm of its "beach" between life and death, and the sense of a thin veil you can almost touch.</p><p class="take">the calm, the strangeness, the thin veil.</p><p class="leave">all of its tar, horror and body imagery.</p></div>
+      <div class="card"><h3>Ori</h3><p>Spirit light: saturated blues and teals with soft bloom and rim light that make figures glow from the edges.</p><p class="take">rim light for other ghosts; blue that stays rich.</p><p class="leave">the busy particle storms.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Real-life references</h2>
+    <div class="grid3">
+      <figure class="ref"><img src="ref/frost-from-the-edge.jpg" alt="Blue frost crystals growing in from the edge of a window pane"><figcaption><b>Frost from the edge</b>Frost grows in from the frame with a feathery front. That's the shape for ingredient 2.</figcaption></figure>
+      <figure class="ref"><img src="ref/breath-on-glass.jpg" alt="Condensation droplets on a window with a blurred city behind"><figcaption><b>Breath on glass</b>The world behind stays coloured; only the glass is between you and it.</figcaption></figure>
+      <figure class="ref"><img src="ref/heat-haze.jpg" alt="A freight train seen through heat haze rising from the tracks"><figcaption><b>Heat haze</b>The waver for ingredient 3: things stay sharp but won't hold still.</figcaption></figure>
+      <figure class="ref"><img src="ref/light-through-mist.jpg" alt="Sun rays through misty pine forest"><figcaption><b>Light through mist</b>Light you can see but can't feel. The hollow's god rays already do this, and as a ghost they'd go cooler.</figcaption></figure>
+      <figure class="ref"><img src="ref/dawn-fog-frost.jpg" alt="Frosty field with low dawn fog in a valley"><figcaption><b>Dawn fog and frost</b>Cold and pale, yet the hills keep their colour and the contrast holds.</figcaption></figure>
+    </div>
+    <p class="credits">Photos via Wikimedia Commons: <a href="https://commons.wikimedia.org/wiki/File:Blue_Ice_-_Flickr_-_Stiller_Beobachter.jpg">Blue Ice</a> by Stiller Beobachter, CC BY 2.0 · <a href="https://commons.wikimedia.org/wiki/File:8_a.m._8_degrees._-_Flickr_-_vincentspix.jpg">8 a.m. 8 degrees.</a> by Jeff Vincent, CC BY 2.0 · <a href="https://commons.wikimedia.org/wiki/File:20140323_67_CSX,_LaGrange_Park,_Illinois-2_(15250517186).jpg">CSX, LaGrange Park</a> by David Wilson, CC BY 2.0 · <a href="https://commons.wikimedia.org/wiki/File:Camper%27s_morning_(Unsplash).jpg">Camper's morning</a> by Michael Mroczek, CC0 · <a href="https://commons.wikimedia.org/wiki/File:2014_Mg%C5%82y_nad_Woliborzem.jpg">Mgły nad Woliborzem</a> by Jacek Halicki, CC BY 3.0. Resized for this sheet; reference only, not used in the game.</p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Questions for Azia</h2>
+    <ol class="q">
+      <li>Which ingredients: 1 moonlit, 2 breath on glass, 3 shimmer, or all three together (the top right picture)?<span>All three is my pick: each is mild alone, and together they say "in between" without greying anything.</span></li>
+      <li>Should the frost draw back as you find your way back (proposal), or should the edge glow brighten (placeholder)?<span>Or both: frost retreats and a warmer glow comes in for the last step.</span></li>
+      <li>How strong? The top-right picture is about the middle of the range.<span>Tell me "stronger", "softer" or "just the edges".</span></li>
+      <li>Other ghosts: glass with a cool rim of light (proposal), or the placeholder's faint pulsing fade?</li>
+    </ol>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Honest notes</h2>
+    <ul class="notes">
+      <li><b>Not the game:</b> these are an image script run over one riverbank screenshot. The real shader will differ, mostly for the better: it moves, and it knows which pixels are lamps, so it doesn't have to guess from colour.</li>
+      <li><b>The frost is made from noise</b> and looks soft and cloudy. In the game it would use a painted frost texture with a feathery front, like the photo above.</li>
+      <li><b>The lamps are still a little peach</b> in the moonlit still. In the shader they'd go fully pale.</li>
+      <li><b>Cost:</b> one extra full-screen pass while you're a ghost (nothing when alive). Estimated under 0.5 ms at High; to be measured with the crowd tool before it lands.</li>
+      <li><b>Nothing here is in the game yet.</b> After your answers I'll send the PM a plan, then build it.</li>
+    </ul>
+  </div>
+</section>
+</body>
+</html>
