@@ -109,3 +109,44 @@ client's plan names them; one line is picked at random. **[DEFAULT, Azia to conf
 - **resign:** "Retiring from the field? Wise. Possibly." / "Very well. I'll record it as a
   gentleman's agreement."
 - **draw:** "A draw. Honour on both sides. A fine headline." / "Nobody lost. My favourite result."
+
+## The two boards (Azia, 2026-12-16)
+- **The Heartwood board**, on the riverbank under a lavender giant: Hank grew it from a living tree
+  over years; the squares are the grain, the pieces are knots he let grow.
+- **The Bone Garden**, in the dark grove beyond the well: it grew there on its own, ringed by the
+  ribs of a creature long dead. The pieces are made of things that died, with things growing from
+  them (the queen is a luna moth's wing with lichen on it).
+- A move on one board appears on the other. Games are real time; the mystery stays in the lore, not
+  the rules. What the link is lives in character-sheets/chess-boards.md.
+- **Mechanics stay plain:** a waiting player gets an NPC who walks over, or another player. The
+  link is flavour only, never a move nobody made.
+
+### When a player waits (announcement, one line)
+- "Someone is waiting at the Heartwood board for a game of chess."
+- "Someone is waiting at the Bone Garden for a game of chess."
+
+### An NPC walks over to the far board to play
+- **Hank:** "Someone's sat at the bones. I'll go." / "Heartwood's got a player. Back in a bit."
+- **Bagel:** "The other board is asking. I'll answer it." / "Someone sits at the bones. Hm. I know
+  the way."
+- **Simone:** "Someone's at the Bone Garden. I'll go, darling. I don't mind the dark there." /
+  "The Heartwood wants a player. Hank won't mind if I borrow it."
+- **Augie:** "Someone's at the other board. Cut to: me, hurrying." / "A player at the bones. Great
+  location. I'll go."
+- **Lune:** "Someone's waiting at the bones. I know a path." / "The Heartwood's got someone. I'll
+  skate over."
+- **Bernardo:** "Someone at the Bone Garden? I'll go. Probably. Yes. I'll go." / "A game at the
+  Heartwood. I'd better cover it."
+
+### Remarks about the link (when asked, or idle by a board)
+- **Hank:** "I only grew one." / "Moves come across from the bones. Don't ask me how. I just grew it."
+- **Bagel:** "The other board? We're old acquaintances. It plays like something that remembers." /
+  "Two boards, one game. Don't ask which is the copy. Neither."
+- **Simone:** "The bones? Oh, it's just a garden, darling." (She knows more than she says.) /
+  "Some things grow where something died. That's not sad. That's how gardens work."
+- **Augie:** "Two boards, one game. It's a cross-cut. I just can't find the editor." / "I filmed
+  both boards at once. Same move, same instant. No cut. I can't explain it."
+- **Lune:** "The paths under the grove are bright under the bones. I think the boards talk through
+  the ground." / "I don't go to the bones alone. Not because I'm scared. Mostly."
+- **Bernardo:** "I've written about the two boards three times and torn it up each time." / "The
+  bones? I'd rather not, if it's all the same to you."

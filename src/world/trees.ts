@@ -59,23 +59,14 @@ function tree(x: number, z: number, s: number): void {
     B.y = H(B.x, B.z) - 0.4;
     const M = A.clone().lerp(B, 0.45);
     M.y = lerp(A.y, B.y, 0.25) + r * 0.25;
-    woodGeos.push(
-      colorize(
-        taperTube(
-          new T.CatmullRomCurve3([
-            A,
-            M,
-            B,
-            B.clone().add(V(Math.cos(a) * r * 0.6, -1.2, Math.sin(a) * r * 0.6)),
-          ]),
-          20,
-          14,
-          r * 0.46,
-          r * 0.06,
-        ),
-        barkCol,
-      ),
-    );
+    const rc = new T.CatmullRomCurve3([
+      A,
+      M,
+      B,
+      B.clone().add(V(Math.cos(a) * r * 0.6, -1.2, Math.sin(a) * r * 0.6)),
+    ]);
+    roots.push({ curve: rc, r0: r * 0.46, r1: r * 0.06 });
+    woodGeos.push(colorize(taperTube(rc, 20, 14, r * 0.46, r * 0.06), barkCol));
   }
   const tr: Tree = {
     x,
@@ -229,4 +220,12 @@ export function initTrees1(): void {
     rock(x, z, rand(0.7, 3.5), rand(0.5, 0.9));
   }
 }
-export { btc, woodGeos, trees, curves, glowGeos };
+/** The big surface roots at the trees' feet (wood lying along the ground: fungi spots use them as logs for now). */
+export interface Root {
+  curve: THREE.CatmullRomCurve3;
+  /** The root's radius at its start (by the trunk) and its end, tapering linearly. */
+  r0: number;
+  r1: number;
+}
+const roots: Root[] = [];
+export { btc, woodGeos, trees, curves, glowGeos, roots };

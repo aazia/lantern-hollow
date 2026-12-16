@@ -26,11 +26,12 @@ import { layoutPrint } from './debug/layout.ts';
 import { initGround1 } from './world/ground.ts';
 import { initWater1, texM, water } from './world/water.ts';
 import { initTextures1 } from './render/textures.ts';
-import { initMushrooms1 } from './world/mushrooms.ts';
-import { initTrees1 } from './world/trees.ts';
+import { initMushrooms1, shroomTops } from './world/mushrooms.ts';
+import { initTrees1, trees, roots } from './world/trees.ts';
 import { initPlants1 } from './world/plants.ts';
 import { initFlowers1 } from './world/flowers.ts';
 import { initRiverPlants1 } from './world/riverPlants.ts';
+import { initFungiSpots1 } from './world/fungi.ts';
 import { initGlade1 } from './world/glade.ts';
 import { initBoard1 } from './world/board.ts';
 import { initPathGlow1 } from './world/pathGlow.ts';
@@ -81,7 +82,7 @@ import { initAudio1 } from './audio/audio.ts';
 import { initQuality1, setQuality } from './render/quality.ts';
 import { initIntro1 } from './ui/intro.ts';
 import { initAnim1, tmpV } from './npc/anim.ts';
-import { initReef1 } from './world/reef.ts';
+import { initReef1, uwH } from './world/reef.ts';
 import { updGoblins } from './npc/goblinUpdate.ts';
 import { updFae } from './npc/faeUpdate.ts';
 import { updTag } from './npc/tag.ts';
@@ -292,6 +293,37 @@ function initMain2() {
       layout: layoutPrint,
       /** The world's colliders as data (content/world/colliders.json is generated from this). */
       colliders: collidersData,
+      /** Where things grow, for tools/world/fungi-spots.ts: giant caps, tree trunks and their surface roots
+       * (sampled along each root), and the reef floor's height at given points. Read-only. */
+      fungiWorld: (
+        reefAt: [number, number][] = [],
+        rays: [number, number, number, number, number][] = [],
+      ) => ({
+        /** Where each level ray [x, y, z, dx, dz] first meets a solid, unmerged-by-instancing mesh (bark, stems):
+         * [x, y, z] or null. Grass, flowers and the like are instanced, so they are skipped. */
+        hits: rays.map(([x, y, z, dx, dz]) => {
+          const rc = new THREE_.Raycaster(
+            new THREE_.Vector3(x, y, z),
+            new THREE_.Vector3(dx, 0, dz).normalize(),
+            0,
+            12,
+          );
+          const h = rc
+            .intersectObject(scene, true)
+            .find(
+              (i) => !(i.object as THREE_.InstancedMesh).isInstancedMesh && (i.object as THREE_.Mesh).isMesh,
+            );
+          return h ? [h.point.x, h.point.y, h.point.z] : null;
+        }),
+        caps: shroomTops.map((t) => ({ x: t.p.x, y: t.p.y, z: t.p.z, r: t.r })),
+        trees: trees.map((t) => ({ x: t.x, z: t.z, y: t.y, r: t.r })),
+        roots: roots.map((r) => ({
+          pts: r.curve.getSpacedPoints(16).map((v) => [v.x, v.y, v.z]),
+          r0: r.r0,
+          r1: r.r1,
+        })),
+        reef: reefAt.map(([x, z]) => [x, z, uwH(x, z)]),
+      }),
       /** Feed a server message to the game, as if it had arrived (tests run without a server). */
       net: feed,
       fakeOnline: fakeConnection,
@@ -378,6 +410,7 @@ function build() {
   initPlants1();
   initFlowers1();
   initRiverPlants1();
+  initFungiSpots1();
   initGlade1();
   initVillage1();
   initParticles1();
