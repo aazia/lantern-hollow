@@ -1,6 +1,6 @@
 // NPC errands on the server (chess; backend1's matching calls these): the nearest free NPC, the walk to a seat in
 // the snapshot, arriving, release and the walk home with the route picking up again, restarts, no openers mid-errand,
-// and the bedside winning over a chess game.
+// and the bedside winning over a chess game. Whole towns (two for the restart): the longer timeout, as director-town.
 import { describe, expect, it } from 'vitest';
 import type { ServerMessage } from '../../shared/messages.ts';
 import { CAST, FIRST_NPC } from '../../src/sim/cast.ts';
@@ -33,7 +33,7 @@ const seatNear = (p: { x: number; z: number }) => ({
   board: { x: p.x + 13, z: p.z },
 });
 
-describe('finding an NPC', () => {
+describe('finding an NPC', { timeout: 30_000 }, () => {
   it('the nearest free one, with an ETA; skips the caller’s leases, NPCs in a talk, and NPCs on an errand', async () => {
     const t = town();
     const h = t.core.npcPose('hank');
@@ -53,7 +53,7 @@ describe('finding an NPC', () => {
   });
 });
 
-describe('the walk to a board', () => {
+describe('the walk to a board', { timeout: 30_000 }, () => {
   it('pauses the route, walks there in the snapshot, sits facing the board, and is told by a fresh snap', () => {
     const t = town();
     t.join('Kip'); // someone online, so snaps go out
@@ -127,7 +127,7 @@ describe('the walk to a board', () => {
   });
 });
 
-describe('bedside wins over chess (PM)', () => {
+describe('bedside wins over chess (PM)', { timeout: 30_000 }, () => {
   it('a settler near death is visited even if every NPC is at a board; the visitor’s errand ends, the rest go on', () => {
     const t = town();
     const kip = t.joinAt('Kip', { x: 30, z: 20 });
