@@ -4,7 +4,9 @@ import { ServerMessage, type ClientMessage } from '../../shared/messages.ts';
 import { MOVE_SEND_HZ, PROTOCOL_VERSION } from '../../shared/protocol.ts';
 import { TypingThrottle } from './typing.ts';
 
-type Status = 'connecting' | 'online' | 'reconnecting' | 'refresh';
+type Status = 'connecting' | 'online' | 'reconnecting' | 'refresh' | 'left';
+/** The server's close code for a settler who has been banned (backend1's #226): never reconnect. */
+export const CLOSE_LEFT = 4003;
 type Outgoing = ClientMessage extends infer M
   ? M extends ClientMessage
     ? Omit<M, 'v' | 'msgId' | 'seqAck'>
@@ -73,9 +75,15 @@ export class NetClient {
       }
       this.h.message(m);
     };
-    ws.onclose = () => {
+    ws.onclose = (e) => {
       clearInterval(this.heartbeat);
       if (this.stopped) return;
+      if (e.code === CLOSE_LEFT) {
+        // banned: "this settler has left the hollow", on every connection after too, so stop trying
+        this.stopped = true;
+        this.h.status('left');
+        return;
+      }
       // Exponential backoff with full jitter, capped at 15 s.
       const delay = Math.random() * Math.min(15_000, 500 * 2 ** this.attempt++);
       this.h.status('reconnecting');

@@ -22,7 +22,7 @@
 
 **Done (2026-12-16/17 night):** the map (#166, merged); architecture step 1 safety tests: layout fingerprint and movement golden trace (#178), riverbank screenshot with CI artifact upload (#188); no dolphins (#180, stacked on #178); creation uses visuals' swatches.json (#182); overheard NPC–NPC lines (#187); report-a-player UI (#191, server wiring when backend1's report lands); survival on screen: stomach in words, body cues, notes, Eat/Drop, items from content (#192); A → Eat (#193, stacked on #192).
 
-**Done (2026-12-17):** step 2, the pure world module in src/core (#197); the reef built from its own seed (#206); live talk flake (#207); dolphins and A → Eat re-landed (#203, #202); tents: A → Pitch, camps drawn, A → Sleep (#208, merged); Hank's own model and evening banjo (#209); fix main's reef golden after #206 × #203 (#210); you arrive at shared/places.ts ARRIVAL (#211); the Forum at its board, A → Read the Forum (#212).
+**Done (2026-12-16, night):** step 2, the pure world module in src/core (#197); the reef built from its own seed (#206); live talk flake (#207); dolphins and A → Eat re-landed (#203, #202); tents: A → Pitch, camps drawn, A → Sleep (#208, merged); Hank's own model and evening banjo (#209); fix main's reef golden after #206 × #203 (#210); you arrive at shared/places.ts ARRIVAL (#211); the Forum at its board, A → Read the Forum (#212).
 
 **Found (listed, not fixed):** dive/surface switch worlds on a real 650 ms timer (step 3); the knife's description says "It came with you" but Hank gives it (characters).
 

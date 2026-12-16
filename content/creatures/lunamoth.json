@@ -13,7 +13,7 @@
   "layers": [],
   "glow": { "strength": 0.4 },
   "anim": { "speed": 1.0, "default": "rest" },
-  "ecology": { "role": "flier", "biome": "glade", "diet": [], "danger": 0, "drops": ["wing scale"], "liveUses": ["Hank Walden's obsession"], "season": "lives about a week" },
+  "ecology": { "role": "flier", "biome": "glade", "diet": ["plant:night_bloom"], "danger": 0, "drops": ["wing scale"], "liveUses": ["Hank Walden's obsession"], "season": "lives about a week" },
   "population": { "start": 8, "growth": 0.02, "cap": 16, "minViable": 2 },
   "forms": [
     {"id": "yellow", "inheritance": "recessive", "rarity": "uncommon", "look": {"palette": {"back": "#f0e070", "belly": "#f0c040", "accent": "#d8a830", "pattern": "#d8a830"}}},

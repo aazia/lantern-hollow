@@ -325,6 +325,16 @@ export const SURVIVAL = {
     decayPerDay: 0.5,
     /** ...and never below this fraction of the peak level (§14.5c). */
     decayFloor: 0.5,
+    /** Coming back from the ghost state costs this share of each skill's level (survival.md §16.6). */
+    returnLoss: 0.2,
+  },
+  /** Embodiment, the ghost's one skill (survival.md §16.6, living-npcs.md §14.5e): practice attempts walk it through
+   *  touch → nudge → hold → use → embodied. [DEFAULT, Azia to confirm] about 2 hours of play at one attempt per
+   *  ~20 s: 360 attempts; each step begins at this share of the way. It never decays (a ghost has 5 days). */
+  embodiment: {
+    attempts: 360,
+    attemptEveryS: 20,
+    steps: { touch: 0, nudge: 0.15, hold: 0.4, use: 0.7, embodied: 1 },
   },
   scavenging: {
     /** Base chance of each tier for a level-0 scavenger (sums to 1). */
@@ -375,8 +385,18 @@ export const CREATURES = {
   interestRadiusM: 60,
   /** All players together. */
   maxOutTotal: 60,
-  /** A player closer than this makes a creature flee, this far, at this speed. */
+  /** A player closer than this makes a creature flee, this far, at this speed. fleeRadiusM is for a running player
+   *  (or one whose speed isn't known); slower players get closer first (fleeBands). */
   fleeRadiusM: 6,
+  /** Stalking (PM decision 2026-12-16, [DEFAULT, Azia to confirm]): the flee radius by the player's speed as the server
+   *  measures it, first band that fits. Crouch-walking is ~1.2 m/s, walking 2.6, running 6 (src/config.ts), so a
+   *  crouching hunter can get inside the 2.5 m reach; a walker scares them at 3 m, a runner at 6. */
+  fleeBands: [
+    { belowMps: 1.9, radiusM: 1.5 },
+    { belowMps: 4.3, radiusM: 3 },
+  ],
+  /** A player whose last move is older than this is standing still (speed 0). */
+  stillAfterMs: 500,
   fleeDistM: 12,
   fleeSpeedMps: 4,
   /** Flee as dash, freeze, scan (how small animals move, "intermittent locomotion"; agreed with visuals): dashes of
@@ -400,4 +420,45 @@ export const CREATURES = {
     decomposer: 'any',
     symbiont: 'day',
   },
+} as const;
+
+/** Simple deals with NPCs (agreements.md §21.3, §21.7), the rules code applies. [DEFAULT, Azia to confirm] */
+export const DEALS = {
+  /** Trust per player–NPC, −100..100, from kept and broken deals only. Never shown to players (#161). */
+  trust: {
+    min: -100,
+    max: 100,
+    /** A kept deal earns up to this, in full once the deal is worth keptFullValue (tiny promises earn little). */
+    kept: 8,
+    keptFullValue: 6,
+    /** Settled after the due date but within the grace. */
+    late: -6,
+    broken: -25,
+    /** Settling a broken deal after all earns back a share of `kept`. */
+    mendedShare: 0.5,
+  },
+  /** Below this trust the NPC won't lend; below noDeals it won't deal at all. */
+  noLends: -20,
+  noDeals: -50,
+  /** Low trust adds to the NPC's margin: +strictness per 100 points below 0. */
+  strictness: 1,
+  /** Lend and promise terms shrink with trust: at trust ≤ −20 the longest term is this share of the NPC's maximum. */
+  shortestTermShare: 0.34,
+  /** Longest promise, in days. */
+  maxPromiseDays: 7,
+  /** At most this many open (unsettled) deals per player with one NPC. */
+  maxOpenPerNpc: 2,
+  /** Items per side. */
+  maxStacks: 4,
+  /** A reminder this long before the due date; broken this long after it. */
+  remindBeforeH: 24,
+  graceH: 24,
+  /** Friendship nudges (affinity) on kept / broken, clamped by the bond code. */
+  bond: { kept: 1, broken: -3 },
+  /**
+   * Off until Azia decides whether NPC talk and the Forum may carry player content: when on, a broken deal makes a
+   * neutral gossip fact and other NPCs who hear it get stricter by heardShare of the trust change.
+   */
+  gossip: false,
+  heardShare: 0.5,
 } as const;

@@ -58,10 +58,13 @@ test('right-click a settler, say why, and the note goes to the well', async ({ p
     { playerId: 'p2', reason: 'They kept pulling up my garden. <i>Every</i> night.' },
   ]);
   expect(await page.evaluate(() => __h.report())).toEqual({ menu: null, box: null, ui: 'none' });
-  await page.evaluate(() => __h.reportDone('report1'));
+  // the server's answers (backend1's #226), as they arrive
+  await page.evaluate(() => __h.net({ type: 'reportDone', v: 1, seq: 9, replyTo: 'report1' }));
   expect(await page.evaluate(() => __h.notes())).toEqual(['Your note is in the well. Only Azia reads it.']);
-  await page.evaluate(() => __h.reportRefused('3 reports a week'));
-  expect((await page.evaluate(() => __h.notes())).at(-1)).toBe("The well won't take it: 3 reports a week.");
+  await page.evaluate(() =>
+    __h.net({ type: 'error', v: 1, seq: 10, code: 'report_refused', replyTo: 'report2', reason: "you haven't been near them lately" }),
+  );
+  expect((await page.evaluate(() => __h.notes())).at(-1)).toBe("The well won't take it: you haven't been near them lately.");
   expect(errors).toEqual([]);
 });
 
@@ -98,5 +101,16 @@ test('Esc, Never mind and a click outside all close it; a right-drag only looks 
   await page.getByRole('button', { name: 'Never mind' }).click();
   expect(await page.evaluate(() => __h.report())).toEqual({ menu: null, box: null, ui: 'none' });
   expect((await page.evaluate(() => __h.sent())).report).toEqual([]);
+  expect(errors).toEqual([]);
+});
+
+test("a notice from The Upper Years shows as a quiet note, as text", async ({ page }) => {
+  const { errors, step } = await openGame(page);
+  await step(1);
+  await page.evaluate(() =>
+    __h.net({ type: 'notice', v: 1, seq: 3, from: 'The Upper Years', text: 'Be <b>gentler</b> with the others.' }),
+  );
+  expect(await page.evaluate(() => __h.notes())).toEqual(['The Upper Years: Be <b>gentler</b> with the others.']);
+  await expect(page.locator('#notes b')).toHaveCount(0);
   expect(errors).toEqual([]);
 });

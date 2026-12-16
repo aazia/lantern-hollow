@@ -466,7 +466,7 @@
    "id": "report",
    "menu": "Multiplayer and chat",
    "feature": "multiplayer.report",
-   "source": "specs/trials.md §1–2; client PR #191; limits from client",
+   "source": "specs/trials.md §1–2; client PR #191; backend1 #226",
    "questions": [
     "how do I report someone",
     "someone is being horrible",
@@ -486,7 +486,7 @@
     "limit",
     "can't report"
    ],
-   "answer": "Right-click them and choose Report to the wishing well. Say what happened and drop it in. Only Azia reads it, and they're never told. You can only report someone you've been near lately, once each, and three a week. I'm sorry it came to that."
+   "answer": "Right-click them and choose Report to the wishing well. Say what happened and drop it in. Only Azia reads it, and they're never told. You can only report someone you've been near this week, and only a few notes a week. I'm sorry it came to that."
   },
   {
    "id": "actions",
@@ -716,11 +716,17 @@
    "id": "hunting",
    "menu": "Survival and food",
    "feature": "survival.hunting",
-   "source": "survival.md §16.4; backend1 #184",
+   "source": "survival.md §16.4; backend1 #184, #223; client PR #236",
    "questions": [
     "how do I hunt",
     "are the creatures dangerous",
-    "what's the knife for"
+    "what's the knife for",
+    "where are the creatures",
+    "why did it run away",
+    "can I hunt everything",
+    "why are there fewer of them",
+    "why did it get away",
+    "why can't I hunt it"
    ],
    "keywords": [
     "hunt",
@@ -730,9 +736,27 @@
     "knife",
     "danger",
     "dangerous",
-    "animal"
+    "animal",
+    "meat",
+    "crab",
+    "hopper",
+    "finch",
+    "night",
+    "run",
+    "rush",
+    "close",
+    "rare",
+    "fewer",
+    "got away",
+    "too far",
+    "too few",
+    "a key",
+    "catch",
+    "crouch",
+    "sneak",
+    "creep"
    ],
-   "answer": "Every creature here has its reasons. Some are food, some are useful, some will hurt you. Watch them before you get close. Hank gives every newcomer a knife and he'll teach you to hunt if you want. He won't say much. He'll show you."
+   "answer": "Creatures live all over: capcrabs on the banks, puffhoppers in the meadow, gillfinches under the caps, some only at night. Some are best left alone. Carry Hank's knife, creep up, crouching (↓) if you can, and press A: Hunt. Run at them and they scatter. He'll teach you if you ask. When a kind gets scarce, the hollow keeps it safe till it recovers. Ribbit. Hunt one look too much, red crests say, and over the weeks there'll be fewer of them."
   },
   {
    "id": "journal",

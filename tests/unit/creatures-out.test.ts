@@ -1,9 +1,12 @@
 // Creatures out near players (src/sim/creatures.ts): who's out, where, wandering, fleeing, sleeping, retiring.
+import { CreatureState } from '../../shared/messages.ts';
 import { describe, it, expect } from 'vitest';
 import { CREATURES } from '../../src/sim/config.ts';
 import {
   creatureId,
   creatureState,
+  fleeRadiusFor,
+  MODES,
   parseCreatureId,
   posAt,
   SpawnZones,
@@ -241,5 +244,59 @@ describe('ids and the snapshot entry', () => {
     expect(Object.keys(withDna.dna ?? {})).toEqual(expect.arrayContaining(['seed', 'born', 'g']));
     expect('id' in (withDna.dna ?? {})).toBe(false);
     expect('dna' in creatureState(pop, id, c, false)).toBe(false);
+  });
+});
+
+describe('the wire and the sim agree on creature modes', () => {
+  it('shared/messages.ts CreatureState.mode is exactly src/sim/creatures.ts MODES', () => {
+    expect([...CreatureState.shape.mode.options].sort()).toEqual([...MODES].sort());
+  });
+});
+
+describe('stalking: how fast you come decides how close you get (PM decision, [DEFAULT])', () => {
+  /** A hunter walks straight at one creature at `speed` m/s from 8 m, re-aiming each 100 ms, until inside the 2.5 m
+   *  reach or 20 s pass. Returns whether it got there with the creature unalarmed, and how far away it first ran. */
+  function approach(speed: number) {
+    const pop = world();
+    const first = spawnNear(pop, zones, [here], {}, NOON, createRng('stalk'));
+    const [id, c0] = Object.entries(first.out)[0] ?? [];
+    if (!id || !c0) throw new Error('nothing out');
+    let out = { [id]: c0 };
+    const start = posAt(c0.motion, NOON);
+    const me: PlayerPos = { id: 'kip', x: start.x + 8, z: start.z, speed };
+    const rng = createRng('stalk-step');
+    let ranAt: number | null = null;
+    for (let t = NOON + 100; t < NOON + 20_000; t += 100) {
+      const c = out[id];
+      if (!c) break;
+      const pos = posAt(c.motion, t);
+      const d = Math.hypot(pos.x - me.x, pos.z - me.z);
+      if (d <= 2.5) return { reached: ranAt === null, ranAt };
+      const stepM = Math.min(d, speed * 0.1);
+      me.x += ((pos.x - me.x) / d) * stepM;
+      me.z += ((pos.z - me.z) / d) * stepM;
+      out = stepCreatures(pop, out, [me], zones, t, rng).out;
+      if (ranAt === null && out[id]?.mode === 'flee') ranAt = d;
+    }
+    return { reached: false, ranAt };
+  }
+
+  it('a crouching hunter (~1.2 m/s) gets within reach without it running', () => {
+    expect(approach(1.2)).toMatchObject({ reached: true, ranAt: null });
+  });
+  it('a walker scares it at about 3 m, a runner at about 6', () => {
+    const walk = approach(2.6);
+    expect(walk.reached).toBe(false);
+    expect(walk.ranAt).toBeGreaterThan(2.5);
+    expect(walk.ranAt).toBeLessThanOrEqual(3.3);
+    const run = approach(6);
+    expect(run.reached).toBe(false);
+    expect(run.ranAt).toBeGreaterThan(5);
+  });
+  it('the bands: unknown speed is treated as running', () => {
+    expect(fleeRadiusFor(0)).toBe(1.5);
+    expect(fleeRadiusFor(2.6)).toBe(3);
+    expect(fleeRadiusFor(6)).toBe(CREATURES.fleeRadiusM);
+    expect(fleeRadiusFor(undefined)).toBe(CREATURES.fleeRadiusM);
   });
 });

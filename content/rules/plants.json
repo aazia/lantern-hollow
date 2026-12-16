@@ -1,0 +1,90 @@
+{
+  "$comment": "The hollow's plants as food (survival.md §16.4): standing biomass per plant type named in a creature diet (\"plant:<type>\"). cap: carrying capacity in units of one grazer's daily meal; regrow: logistic regrowth per real day; start: biomass at the start (default cap). [DEFAULT] values (backend2, 2026-12-16): each cap is about 15 x its eaters' daily need at their caps, so its best regrowth (regrow x cap / 4) feeds them 1.5 times over. Plant DNA and seasons come after launch. Read by src/sim/plants.ts; a test checks every diet's plant is here. night_bloom is Simone's moonflowers, eaten by luna moth caterpillars (adult luna moths don't eat; visuals, 2026-12-16).",
+  "plants": {
+    "algae": {
+      "biome": "reef",
+      "cap": 850,
+      "regrow": 0.4
+    },
+    "cap_spores": {
+      "biome": "cap canopy",
+      "cap": 90,
+      "regrow": 0.4
+    },
+    "fern": {
+      "biome": "riverbank",
+      "cap": 150,
+      "regrow": 0.4
+    },
+    "fern_spores": {
+      "biome": "cap gills",
+      "cap": 250,
+      "regrow": 0.4
+    },
+    "flower": {
+      "biome": "meadow",
+      "cap": 450,
+      "regrow": 0.4
+    },
+    "flower_seed": {
+      "biome": "cap gills",
+      "cap": 250,
+      "regrow": 0.4
+    },
+    "grass": {
+      "biome": "riverbank",
+      "cap": 150,
+      "regrow": 0.4
+    },
+    "grass_seed": {
+      "biome": "cap gills",
+      "cap": 250,
+      "regrow": 0.4
+    },
+    "kelp": {
+      "biome": "reef",
+      "cap": 800,
+      "regrow": 0.4
+    },
+    "night_bloom": {
+      "biome": "garden",
+      "cap": 40,
+      "regrow": 0.4
+    },
+    "plankton": {
+      "biome": "reef",
+      "cap": 150,
+      "regrow": 0.4
+    },
+    "reed": {
+      "biome": "riverbank",
+      "cap": 110,
+      "regrow": 0.4
+    },
+    "river_weed": {
+      "biome": "riverbank",
+      "cap": 110,
+      "regrow": 0.4
+    },
+    "seagrass": {
+      "biome": "reef",
+      "cap": 800,
+      "regrow": 0.4
+    },
+    "seedling": {
+      "biome": "meadow",
+      "cap": 450,
+      "regrow": 0.4
+    },
+    "small_mushroom": {
+      "biome": "forest floor",
+      "cap": 140,
+      "regrow": 0.4
+    },
+    "young_cap": {
+      "biome": "riverbank",
+      "cap": 150,
+      "regrow": 0.4
+    }
+  }
+}

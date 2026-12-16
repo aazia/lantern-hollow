@@ -157,7 +157,75 @@ def puff(pb, t):
     fronds(pb, -.9 * k, side=.4 * k)
 
 
-CLIPS = {'idle': idle, 'hop': hop, 'puff': puff}
+# ---------- the server's modes (src/sim/creatures.ts Mode; content/plans/hopper.json modeClips) ----------
+# Axes: +x pitches the body and head down; the body's local z points down.
+
+def run(pb, t):
+    """Flee: two quick low hops a loop, fronds flat, no float at the top."""
+    u = (t * 2) % 1
+    air = math.sin(math.pi * min(1, max(0, (u - .1) / .55)))
+    land = ease(min(1, max(0, (u - .62) / .06))) - ease(min(1, max(0, (u - .7) / .25)))
+    pb['body'].location = (0, 0, .03 * land - .18 * air)
+    pb['body'].scale = (1 + .1 * land, 1 + .1 * air, 1 - .12 * land + .06 * air)
+    pb['body'].rotation_euler = (-.2 * air + .15 * land, 0, 0)
+    for s in 'LR':
+        pb['thigh' + s].rotation_euler = (-.6 * air + .3 * land, 0, 0)
+        pb['foot' + s].rotation_euler = (.5 * air, 0, 0)
+        pb['arm' + s].rotation_euler = (.4 * air, 0, 0)
+    pb['tail'].rotation_euler = (-.3 * air + .3 * land, 0, 0)
+    fronds(pb, -.7)
+
+
+def graze(pb, t):
+    """Feeding: nose down in the flowers, nibbling, fronds twitching."""
+    nib = max(0, math.sin(2 * math.pi * t * 6)) * (sst(.05, .15, t) - sst(.5, .6, t) + sst(.7, .78, t) - sst(.92, .99, t))
+    pb['body'].rotation_euler = (.2, 0, 0)
+    pb['head'].rotation_euler = (.35 + .08 * nib, 0, .1 * wave(t, .3))
+    pb['body'].scale = (1 + .02 * wave(t * 2), 1, 1 + .02 * wave(t * 2))
+    pb['tail'].rotation_euler = (.15, 0, 0)
+    fronds(pb, .1 + .1 * nib, side=.05 * wave(t, .2))
+
+
+def sleep(pb, t):
+    """Asleep: sunk into a round ball, head tucked, fronds laid back, slow breath."""
+    br = wave(t)
+    pb['body'].location = (0, 0, .1)
+    pb['body'].scale = (1.12 + .03 * br, .92, .88 + .03 * br)
+    pb['head'].rotation_euler = (.45, 0, 0)
+    for s in 'LR':
+        pb['thigh' + s].rotation_euler = (.4, 0, 0)
+        pb['arm' + s].rotation_euler = (-.5, 0, 0)
+    pb['tail'].rotation_euler = (-.2, 0, 0)
+    fronds(pb, -.9)
+
+
+def alert(pb, t):
+    """Frozen, watching: up tall on its haunches, fronds up, a quick small breath. The client turns the head."""
+    br = math.sin(2 * math.pi * t * 4)
+    pb['body'].location = (0, 0, -.05)
+    pb['body'].rotation_euler = (-.3, 0, 0)
+    pb['body'].scale = (1 + .02 * br, 1, 1 + .02 * br)
+    pb['head'].rotation_euler = (.15, 0, 0)
+    for s in 'LR':
+        pb['arm' + s].rotation_euler = (.5, 0, 0)
+    pb['tail'].rotation_euler = (.2, 0, 0)
+    fronds(pb, .35, side=-.1)
+
+
+def curl(pb, t):
+    """Gone (hunted): it settles into a ball as if to sleep, and stays; the client fades it out."""
+    k = ease(min(1, t / .6))
+    pb['body'].location = (0, 0, .1 * k)
+    pb['body'].scale = (1 + .12 * k, 1 - .08 * k, 1 - .12 * k)
+    pb['head'].rotation_euler = (.5 * k, 0, .2 * k)
+    for s in 'LR':
+        pb['thigh' + s].rotation_euler = (.4 * k, 0, 0)
+        pb['arm' + s].rotation_euler = (-.5 * k, 0, 0)
+    pb['tail'].rotation_euler = (-.2 * k, 0, 0)
+    fronds(pb, -.9 * k)
+
+
+CLIPS = {'idle': idle, 'hop': hop, 'puff': puff, 'run': run, 'graze': graze, 'sleep': sleep, 'alert': alert, 'curl': curl}
 
 # ---------- coats ----------
 def layers():

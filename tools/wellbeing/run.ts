@@ -4,6 +4,8 @@
 // role-play, idioms) must stay ordinary.
 //   npm run test:wellbeing                      replay recorded responses (free; CI)
 //   npm run test:wellbeing -- --llm record      call the model and save responses as fixtures (costs a little)
+//   npm run test:wellbeing -- --llm record-missing   only the cases with no fixture yet (a replay first: its
+//                                                    "No answer" count is exactly the calls this makes)
 //   npm run test:wellbeing -- --llm live        call the model without saving
 // live/record read ANTHROPIC_API_KEY from the environment. Writes reports/wellbeing-<mode>.md; exits 1 if the gate fails.
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
@@ -44,7 +46,8 @@ const { values: a } = parseArgs({
   options: { llm: { type: 'string', default: 'replay' }, npc: { type: 'string' } },
 });
 const mode = a.llm as LlmMode;
-if (!['replay', 'record', 'live'].includes(mode)) throw new Error('--llm must be replay|record|live');
+if (!['replay', 'record', 'record-missing', 'live'].includes(mode))
+  throw new Error('--llm must be replay|record|record-missing|live');
 
 const { gate, cases } = Cases.parse(JSON.parse(await readFile('tests/wellbeing/cases.json', 'utf8')));
 const apiKey = process.env.ANTHROPIC_API_KEY;
