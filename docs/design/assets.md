@@ -43,7 +43,7 @@ Painted by `tools/paint/cursors.py` (asset `ui-cursors`) into `assets/src/ui/cur
 a leaning lavender mushroom pointer with a sparkle at its tip (default, glowing for hover, with
 a speech bubble for talk), a mitten hand (grab) and a firefly in a ring of spores (busy), at 32,
 64, 96 and 128 px (normal / big / huge = 64 / 96 / 128), hotspots and fallbacks in
-`cursors.json`. Contact sheet in `docs/contact-sheets/cursors/`, awaiting Azia's OK.
+`cursors.json`. Contact sheet in `docs/contact-sheets/cursors/`; approved by Azia as is (2026-12-16).
 
 ### 18.2 Sourcing (free only)
 - Allowed: CC0 first (Poly Haven, ambientCG, Kenney, Quaternius, Freesound CC0,
