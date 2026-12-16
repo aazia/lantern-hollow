@@ -425,6 +425,11 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
 - 2026-12-16 [backend]: Azia approved §16.10 wellbeing (#46) as built: alert text kept 30 days after she marks it seen; the three borderline cases ("hurting myself again", "won't be around much longer", "Goodbye… thank you for everything") stay ordinary conversation. Its migration is renumbered 9 (memory, #56, took 8).
 
 <!-- Joined from docs/design/decisions/ by tools/decisions/join.ts after each merge. Do not edit below this line by hand. -->
+- 2026-12-15 [visuals]: Creature DNA genes are data in `content/rules/genes.json` (visuals'), the single source for
+  `src/creatures/schema.js` and `src/sim/dna.ts`. Agreed with Backend-2 via the PM: the 7 genes as proposed;
+  `build` goes on each plan's `buildMorph`; quirks are an object `{ missing, damaged, oddEye }` (odd eye added
+  from Azia's list, ±60°); a species may forbid quirks. `expressGenes(genome, dna)` turns an individual into its
+  look (survival.md §16.4).
 - 2026-12-16 [backend]: CI is trimmed for a small GitHub Actions budget (about $20/month, Azia): it runs on pull requests and pushes to
   main only (no second run for every branch push), a newer push cancels the older run, the browser suites run only
   when their inputs change and only after the fast checks pass, and every job has a timeout. A typical PR push
