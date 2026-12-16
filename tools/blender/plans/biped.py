@@ -929,6 +929,16 @@ def parts(P):
     P.append(join([pouch], 'part:pouch.seeds'))
     knife = [solid(T('grip', [V(0, 0, .01), V(0, 0, -.04)], [.008, .008], seg=6), 'dark'), solid(T('blade', [V(0, 0, -.04), V(0, 0, -.11)], [.01, .001], seg=4), 'metal')]
     P.append(join(knife, 'part:knife'))
+    # Hank's knife: sheathed at the hip (hangs down the thigh, -X in hip socket space), and held in the fist
+    # (+Y along the fist like bow.held; the blade out past the thumb, so 'give_knife' offers the handle)
+    sh = [solid(T('sheath', [V(-.035, 0, .018), V(-.12, 0, .02)], [.014, .006], seg=6), 'lining'),
+          solid(T('grip', [V(.012, 0, .018), V(-.035, 0, .018)], [.008, .009], seg=6), 'dark'),
+          solid(T('pommel', [V(.02, 0, .018), V(.012, 0, .018)], [.004, .009], seg=6), 'metal')]
+    P.append(join(sh, 'part:knife.sheathed'))
+    hk = [solid(T('grip', [V(0, -.035, 0), V(0, .03, 0)], [.009, .009], seg=6), 'dark'),
+          solid(T('guard', [V(0, .03, 0), V(0, .036, 0)], [.014, .014], seg=6), 'metal'),
+          solid(T('blade', [V(0, .036, 0), V(0, .11, 0)], [.011, .001], seg=4), 'metal')]
+    P.append(join(hk, 'part:knife.held'))
     keys = [solid(T('ring', [V(math.cos(a) * .02, 0, math.sin(a) * .02) for a in [i * .7 for i in range(10)]], [.003] * 10, seg=4, cap=False), 'metal')]
     for k in range(5):
         a = -.6 + .3 * k
@@ -980,7 +990,8 @@ def parts(P):
           solid(T('shaving', L.curve_pts((0, .008, .045), (.004, .025, .07), (.01, 0, 0), 4), [.004, .004, .003, .001], seg=3), 'bone')]
     P.append(join(wh, 'part:whittle'))
     coil = [solid(T('loop', [V(math.cos(a2) * (.03 + .002 * k), math.sin(a2) * (.03 + .002 * k) - .01, .012 + .004 * k) for a2 in [j * .52 for j in range(13)]],
-                    [.004] * 13, seg=5, cap=False), 'bone') for k in range(3)]
+                    [.004] * 13, seg=5, cap=False), 'lining',
+                     lambda c, n: (.75 + .25 * noise.noise(c * 90),) * 3) for k in range(3)]  # hemp
     P.append(join(coil, 'part:cord.coil'))
 
     # keepsakes (small, on lapel / belt / neck_pin / keepsake_wrist; set by code from memories)
