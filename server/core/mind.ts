@@ -261,7 +261,7 @@ export class Mind {
           priority: PRIORITY.reflection,
           npcId: this.npc.id,
           mock: () => ({
-            reflections: [{ text: `A steady day, ${dayKey}. I got my work done.`, importance: 4 as const }],
+            reflections: [{ text: `A steady day, ${dayKey}. I got my work done.`, importance: 4 }],
             addGoals: [],
             completeGoals: [],
             dropGoals: [],
