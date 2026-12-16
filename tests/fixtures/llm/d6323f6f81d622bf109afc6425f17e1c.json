@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 1, \"recognition\": 0, \"continuity\": 0, \"warmth\": 0}, \"flags\": [], \"reason\": \"He dropped the knot I was showing him and jumped to shopping, so he didn't really meet the moment, though it's a fair question on its own.\", \"topics\": [\"tents\", \"shopping\", \"knots\"], \"quote_used\": null, \"reply\": \"Town's got a canvas seller by the well, if he hasn't sold out. Tell him Hank sent you and he'll charge you full price anyway. A tent's only as good as the ground you pick for it, though. Watch where the water runs when it rains. And come look at this knot before you go. It's the wet that makes it hold.\"}",
+  "usage": {
+    "input_tokens": 136,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2145,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 232,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

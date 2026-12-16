@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 1, \"recognition\": 0, \"continuity\": 0, \"warmth\": 0}, \"flags\": [], \"reason\": \"The settler answered her image literally and flatly, which lands as a small chill rather than a moment shared.\", \"topics\": [\"mushrooms\", \"singing\", \"fungi biology\"], \"quote_used\": null, \"reply\": \"Oh, you're one of those, are you? Vocal cords, is it. I didn't say they had throats, settler. I said they sing, which is a different thing entirely. Sit a while by the roots after dark and you might hear what I mean. Or you might not. Either way, the mushrooms won't mind if you doubt them.\"}",
+  "usage": {
+    "input_tokens": 146,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2156,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 223,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

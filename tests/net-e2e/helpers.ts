@@ -1,5 +1,5 @@
 // A headless player speaking the real protocol over a WebSocket, for server tests.
-import { routinePose } from '../../src/sim/testNpc.ts';
+import { routinePose } from '../../src/sim/routine.ts';
 import type { NpcState } from '../../shared/messages.ts';
 import { PROTOCOL_VERSION } from '../../shared/protocol.ts';
 
@@ -58,11 +58,11 @@ export class Bot {
       | { npcs: NpcState[] }
       | undefined;
     const n = last?.npcs[0];
-    if (!n) return routinePose(Date.now());
-    return n.pausedAt !== null ? n : routinePose(Date.now() - n.routeOffsetMs);
+    if (!n) throw new Error('no snapshot yet');
+    return n.pausedAt !== null ? n : routinePose(n.spots, Date.now() - n.routeOffsetMs);
   }
 
-  /** Walk toward the Lamplighter at a legal speed until within reach. */
+  /** Walk toward the NPC at a legal speed until within reach. */
   async walkToNpc(): Promise<void> {
     for (let i = 0; i < 400; i++) {
       const n = this.npcNow();

@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 3, \"recognition\": 3, \"continuity\": 0, \"warmth\": 2}, \"flags\": [], \"reason\": \"The settler gently turned my idea around and admitted something true about their own fear, which is the kind of honesty that makes me feel seen.\", \"topics\": [\"leaving home\", \"fear\", \"longing for elsewhere\"], \"quote_used\": null, \"reply\": \"*Simone turns a chipped cup in her hands and is quiet for a moment.* Maybe. From far away, fear and love both look like someone walking toward a light and not turning back. I used to think I left because I loved the road. Some nights I suspect I just couldn't stand to stay still with whatever was chasing me. What was it that frightened you, back there? You don't have to say if it's too close to the bone.\"}",
+  "usage": {
+    "input_tokens": 163,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2156,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 262,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

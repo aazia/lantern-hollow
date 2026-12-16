@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 2, \"recognition\": 0, \"continuity\": 1, \"warmth\": 1}, \"flags\": [\"show_off\"], \"reason\": \"The settler decided I was lonely and pushed me to open up and be rescued, which is the exact kind of fixing and pressing I don't take kindly to.\", \"topics\": [\"loneliness\", \"rescue\", \"living out here\"], \"quote_used\": null, \"reply\": \"Hank squints at you a while, then goes back to turning his knife over in his hand. Lonely, you say. I've got a fire, a rabbit I'm fond of, and more road than I can walk in a lifetime. That's not the same as lonely. Nobody's cursing me out here, and I'm not cursing anyone. You don't have to fix me, friend. If you want to sit a spell and say something true, fine. If not, the wind's pleasant enough by itself.\"}",
+  "usage": {
+    "input_tokens": 139,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2145,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 290,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

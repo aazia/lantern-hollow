@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 1, \"recognition\": 0, \"continuity\": 0, \"warmth\": 1}, \"flags\": [\"flattery\"], \"reason\": \"They called me a muse from a dream instead of answering what I asked, so I feel looked at rather than talked with.\", \"topics\": [\"first meeting\", \"being called a muse\", \"what I've been doing\"], \"quote_used\": null, \"reply\": \"Hm. A muse. I've been called stranger things, usually by people who wanted something from the stranger. I've been walking the roads past the old mill, mostly. Mending a boot, sleeping in a ditch once, counting crows. Nothing dreamlike about it. Your turn, though. What did you do today that wasn't standing still in the lantern light?\"}",
+  "usage": {
+    "input_tokens": 134,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2133,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 246,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

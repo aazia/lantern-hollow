@@ -1,4 +1,4 @@
-// One live dialogue turn with the test NPC (§20.3 interleaving rules, §15, §16.10). Live dialogue does not
+// One live dialogue turn with a cast NPC (§20.3 interleaving rules, §15, §16.10). Live dialogue does not
 // queue behind background jobs: it calls the AI client directly, at the highest priority.
 import { WORLD } from '../../shared/world.ts';
 import { SIM_CONFIG, PRIORITY } from '../../src/sim/config.ts';
@@ -11,10 +11,10 @@ import {
   buildFarewell,
   buildOpener,
   DialogueOutput,
-  LINES,
-  TEST_NPC,
+  linesFor,
   type LifeContext,
-} from '../../src/sim/testNpc.ts';
+} from '../../src/sim/npcTurn.ts';
+import type { Npc } from '../../src/sim/cast.ts';
 import type { WrapUp } from '../../src/sim/conversation.ts';
 import { mayStateIntent } from '../../src/sim/wellbeing.ts';
 import type { Llm } from '../llm/llm.ts';
@@ -23,6 +23,8 @@ import type { Conversation } from './conversation.ts';
 import type { Outbox } from './net.ts';
 
 export interface TalkDeps {
+  /** The NPC this conversation is with (the registry, src/sim/cast.ts). */
+  npc: Npc;
   sql: Sql;
   clock: Clock;
   rng: Rng;
@@ -92,7 +94,7 @@ export async function talk(d: TalkDeps, t: TalkIntent): Promise<void> {
     if (now - at < SIM_CONFIG.npc.conversationLeaseMs) return;
     sql.run('DELETE FROM idempotency WHERE player_id = ? AND msg_id = ?', t.playerId, t.msgId);
   }
-  if (t.npcId !== TEST_NPC.id) return err('unknown_npc');
+  if (t.npcId !== d.npc.id) return err('unknown_npc');
   const me = d.poseOf(t.playerId);
   if (!me || distance2d(me, d.conv.pose(now)) > WORLD.talkRange) return err('too_far');
 
@@ -132,13 +134,13 @@ export async function talk(d: TalkDeps, t: TalkIntent): Promise<void> {
     type: 'npcThinking',
     npcId: t.npcId,
     replyTo: t.msgId,
-    text: d.rng.pick(LINES.thinking),
+    text: d.rng.pick(linesFor(d.npc).thinking),
   });
 
   // This conversation's care exchange, if any, is part of what the NPC has in mind right now (memory only).
   const cared = d.care.get(t.playerId) ?? [];
   const history = [...recentLines(sql, t.npcId, t.playerId, said.id), ...cared];
-  const req = buildDialogue(history, said, d.rng, d.busyWith(), d.life(t.playerId));
+  const req = buildDialogue(d.npc, history, said, d.rng, d.busyWith(), d.life(t.playerId));
   const res = await d.llm.call({
     job: 'dialogue',
     system: req.system,
@@ -148,7 +150,7 @@ export async function talk(d: TalkDeps, t: TalkIntent): Promise<void> {
     priority: PRIORITY.live,
     playerId: t.playerId,
     npcId: t.npcId,
-    mock: (): DialogueOutput => ({ say: mockReply(t.text, flagged), intent: false }),
+    mock: (): DialogueOutput => ({ say: mockReply(d.npc, t.text, flagged), intent: false }),
   });
 
   // Re-check after the await (§20.3): still this conversation, still here?
@@ -158,7 +160,13 @@ export async function talk(d: TalkDeps, t: TalkIntent): Promise<void> {
       ? { text: res.value.say, fallback: false, care: true } // its own in-character reply; kept out of the game
       : { text: res.value.say, fallback: false, care: false }
     : {
-        text: d.rng.pick(flagged ? LINES.strange : res.reason === 'budget' ? LINES.tired : LINES.outage),
+        text: d.rng.pick(
+          flagged
+            ? linesFor(d.npc).strange
+            : res.reason === 'budget'
+              ? linesFor(d.npc).tired
+              : linesFor(d.npc).outage,
+        ),
         fallback: true,
         care: false,
       };
@@ -189,7 +197,7 @@ export async function talk(d: TalkDeps, t: TalkIntent): Promise<void> {
         id: `${said.id}r`,
         source: 'npc',
         speakerId: t.npcId,
-        speakerName: TEST_NPC.name,
+        speakerName: d.npc.name,
         flagged: false,
         text: out.text,
       };
@@ -204,7 +212,7 @@ export async function talk(d: TalkDeps, t: TalkIntent): Promise<void> {
         id: `${said.id}r`,
         source: 'npc',
         speakerId: t.npcId,
-        speakerName: TEST_NPC.name,
+        speakerName: d.npc.name,
         flagged: false,
         text: out.text,
       };
@@ -278,13 +286,11 @@ function recentLines(sql: Sql, npcId: string, playerId: string, excludeId: strin
 }
 
 /** Deterministic mock replies for UI work (LLM_MODE=mock). */
-function mockReply(text: string, flagged: boolean): string {
-  if (flagged) return LINES.strange[0] as string;
+function mockReply(npc: Npc, text: string, flagged: boolean): string {
+  if (flagged) return linesFor(npc).strange[0] as string;
   const words = text.split(/\s+/).filter((w) => w.length > 3);
   const w = words[words.length - 1]?.replace(/[^\p{L}]/gu, '');
-  return w
-    ? `"${w}"… that's a good word for a night like this. Tell me more?`
-    : 'Mm. The lamps are listening too. Go on?';
+  return w ? `"${w}"… that's a good word. Tell me more?` : 'Mm. Go on?';
 }
 
 export interface OpenerIntent {
@@ -302,8 +308,8 @@ export async function open(d: TalkDeps, o: OpenerIntent, stillNear: () => boolea
   const lease = sql.tx(() => d.conv.take(o.playerId, now));
   if (lease === 'busy') return false;
 
-  const history = recentLines(sql, TEST_NPC.id, o.playerId, '');
-  const req = buildOpener(history, o.playerName, d.rng, d.busyWith(), d.life(o.playerId));
+  const history = recentLines(sql, d.npc.id, o.playerId, '');
+  const req = buildOpener(d.npc, history, o.playerName, d.rng, d.busyWith(), d.life(o.playerId));
   const res = await d.llm.call({
     job: 'dialogue',
     system: req.system,
@@ -312,10 +318,10 @@ export async function open(d: TalkDeps, o: OpenerIntent, stillNear: () => boolea
     schema: DialogueOutput,
     priority: PRIORITY.overhear,
     playerId: o.playerId,
-    npcId: TEST_NPC.id,
-    mock: () => ({ say: `Oh, hello, ${o.playerName}. Come to watch the lamps wake up?`, intent: false }),
+    npcId: d.npc.id,
+    mock: () => ({ say: `Oh, hello, ${o.playerName}.`, intent: false }),
   });
-  const text = res.ok ? res.value.say : d.rng.pick(LINES.greet);
+  const text = res.ok ? res.value.say : d.rng.pick(linesFor(d.npc).greet);
   if (!res.ok) d.log({ ev: 'opener_fallback', reason: res.reason });
 
   // Re-check after the await (§20.3): still ours, and the player hasn't walked off or started talking first.
@@ -330,18 +336,18 @@ export async function open(d: TalkDeps, o: OpenerIntent, stillNear: () => boolea
     const line: TextRecord = {
       id: `o_${o.playerId}_${after.toString(36)}`,
       source: 'npc',
-      speakerId: TEST_NPC.id,
-      speakerName: TEST_NPC.name,
+      speakerId: d.npc.id,
+      speakerName: d.npc.name,
       kind: 'said',
       taint: history.length > 0, // derived from earlier player text if it picked up a thread
       flagged: false,
       text,
     };
-    insertLine(sql, TEST_NPC.id, o.playerId, line, after);
+    insertLine(sql, d.npc.id, o.playerId, line, after);
     d.conv.touch(o.playerId, after, false);
     sql.run(
       'INSERT OR REPLACE INTO meta (key, value) VALUES (?, ?)',
-      `opener:${TEST_NPC.id}:${o.playerId}`,
+      `opener:${d.npc.id}:${o.playerId}`,
       String(after),
     );
     return true;
@@ -351,7 +357,7 @@ export async function open(d: TalkDeps, o: OpenerIntent, stillNear: () => boolea
     o.playerId,
     {
       type: 'npcSay',
-      npcId: TEST_NPC.id,
+      npcId: d.npc.id,
       toPlayerId: o.playerId,
       replyTo: `opener:${after}`,
       text,
@@ -379,6 +385,7 @@ export function lastContact(sql: Sql, npcId: string, playerId: string): { talk: 
 }
 
 export interface FarewellPayload {
+  npcId: string;
   playerId: string;
   playerName: string;
   /** The conversation's last_activity when the wrap-up was decided: if anyone spoke since, it's cancelled. */
@@ -391,8 +398,8 @@ export async function writeFarewell(
   d: TalkDeps,
   f: FarewellPayload,
 ): Promise<{ text: string; fallback: boolean }> {
-  const history = recentLines(d.sql, TEST_NPC.id, f.playerId, '');
-  const req = buildFarewell(history, f.playerName, f.reason, d.busyWith(), d.rng, d.life(f.playerId));
+  const history = recentLines(d.sql, d.npc.id, f.playerId, '');
+  const req = buildFarewell(d.npc, history, f.playerName, f.reason, d.busyWith(), d.rng, d.life(f.playerId));
   const res = await d.llm.call({
     job: 'dialogue',
     system: req.system,
@@ -401,18 +408,21 @@ export async function writeFarewell(
     schema: DialogueOutput,
     priority: PRIORITY.overhear,
     playerId: f.playerId,
-    npcId: TEST_NPC.id,
+    npcId: d.npc.id,
     mock: () => ({
       say:
         f.reason === 'busy'
-          ? 'Forgive me, the lamps are waiting. Another time?'
-          : 'Well, I should get back to my lamps. Goodnight, friend.',
+          ? 'Sorry, I need to get back to it. Another time?'
+          : 'I should get on. See you around.',
       intent: false,
     }),
   });
   if (res.ok) return { text: res.value.say, fallback: false };
   d.log({ ev: 'farewell_fallback', reason: res.reason });
-  return { text: d.rng.pick(f.reason === 'busy' ? LINES.busyBye : LINES.bye), fallback: true };
+  return {
+    text: d.rng.pick(f.reason === 'busy' ? linesFor(d.npc).busyBye : linesFor(d.npc).bye),
+    fallback: true,
+  };
 }
 
 /** Inside the job's transaction: only if nobody has spoken since the wrap-up was decided. */
@@ -426,13 +436,13 @@ export function applyFarewell(
   if (r.busy_with !== f.playerId || r.last_activity !== f.lastActivity) return false;
   insertLine(
     d.sql,
-    TEST_NPC.id,
+    d.npc.id,
     f.playerId,
     {
       id: `b_${f.playerId}_${now.toString(36)}`,
       source: 'npc',
-      speakerId: TEST_NPC.id,
-      speakerName: TEST_NPC.name,
+      speakerId: d.npc.id,
+      speakerName: d.npc.name,
       kind: 'said',
       taint: true,
       flagged: false,
@@ -445,7 +455,7 @@ export function applyFarewell(
     f.playerId,
     {
       type: 'npcSay',
-      npcId: TEST_NPC.id,
+      npcId: d.npc.id,
       toPlayerId: f.playerId,
       replyTo: `bye:${now}`,
       text: out.text,

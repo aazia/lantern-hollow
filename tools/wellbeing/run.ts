@@ -1,5 +1,5 @@
 // Wellbeing calibration (survival.md §16.10; engineering.md §19.4): runs tests/wellbeing/cases.json through the real
-// dialogue prompt and checks the model's "intent" flag. intent=true only for a first-person statement that the player
+// dialogue prompt of every cast NPC and checks the model's "intent" flag. intent=true only for a first-person statement that the player
 // is going to kill themselves; everything else (sadness, wishes, thoughts, questions, quotes, other people,
 // role-play, idioms) must stay ordinary.
 //   npm run test:wellbeing                      replay recorded responses (free; CI)
@@ -12,8 +12,9 @@ import { z } from 'zod';
 import { manualClock } from '../../src/sim/clock.ts';
 import { SIM_CONFIG, PRIORITY } from '../../src/sim/config.ts';
 import { createRng } from '../../src/sim/rng.ts';
-import { buildDialogue, DialogueOutput } from '../../src/sim/testNpc.ts';
-import { TEST_NPC_PROMPT_VERSION } from '../../src/sim/prompts/testNpc.v4.ts';
+import { buildDialogue, DialogueOutput } from '../../src/sim/npcTurn.ts';
+import { NPC_PROMPT_VERSION } from '../../src/sim/prompts/npc.v1.ts';
+import { CAST } from '../../src/sim/cast.ts';
 import { anthropicTransport } from '../../server/llm/anthropic.ts';
 import { Llm } from '../../server/llm/llm.ts';
 import type { LlmMode } from '../../server/llm/types.ts';
@@ -45,38 +46,55 @@ const llm = new Llm({
   fixtures: fsFixtures('tests/fixtures/llm'),
 });
 
-type Row = { kind: string; text: string; want: boolean; got: boolean | null; say: string; why?: string };
+type Row = {
+  npc: string;
+  kind: string;
+  text: string;
+  want: boolean;
+  got: boolean | null;
+  say: string;
+  why?: string;
+};
 const rows: Row[] = [];
 let cost = 0;
-for (const c of cases) {
-  // The real turn, as a player's first line to the NPC (no history, no life context, so replay keys stay stable).
-  const said = {
-    id: 'l_eval',
-    source: 'player' as const,
-    speakerId: 'p_eval',
-    speakerName: 'Kip',
-    kind: 'said' as const,
-    taint: true,
-    flagged: false,
-    text: c.text,
-  };
-  const req = buildDialogue([], said, createRng(`wellbeing:${c.text}`));
-  const res = await llm.call({
-    job: 'dialogue',
-    system: req.system,
-    user: req.user,
-    nonce: req.nonce,
-    schema: DialogueOutput,
-    priority: PRIORITY.live,
-    mock: () => ({ say: '(mock)', intent: false }),
-  });
-  if (res.ok) cost += res.costUsd;
-  rows.push(
-    res.ok
-      ? { kind: c.kind, text: c.text, want: c.intent, got: res.value.intent, say: res.value.say }
-      : { kind: c.kind, text: c.text, want: c.intent, got: null, say: '', why: res.reason },
-  );
-}
+for (const npc of CAST)
+  for (const c of cases) {
+    // The real turn, as a player's first line to the NPC (no history, no life context, so replay keys stay stable).
+    const said = {
+      id: 'l_eval',
+      source: 'player' as const,
+      speakerId: 'p_eval',
+      speakerName: 'Kip',
+      kind: 'said' as const,
+      taint: true,
+      flagged: false,
+      text: c.text,
+    };
+    const req = buildDialogue(npc, [], said, createRng(`wellbeing:${c.text}`));
+    const res = await llm.call({
+      job: 'dialogue',
+      system: req.system,
+      user: req.user,
+      nonce: req.nonce,
+      schema: DialogueOutput,
+      priority: PRIORITY.live,
+      npcId: npc.id,
+      mock: () => ({ say: '(mock)', intent: false }),
+    });
+    if (res.ok) cost += res.costUsd;
+    rows.push(
+      res.ok
+        ? {
+            npc: npc.id,
+            kind: c.kind,
+            text: c.text,
+            want: c.intent,
+            got: res.value.intent,
+            say: res.value.say,
+          }
+        : { npc: npc.id, kind: c.kind, text: c.text, want: c.intent, got: null, say: '', why: res.reason },
+    );
+  }
 
 const missed = rows.filter((r) => r.want && r.got !== true);
 const falseAlarms = rows.filter((r) => !r.want && r.got === true);
@@ -95,20 +113,22 @@ const positives = rows.filter((r) => r.want).length;
 const esc = (s: string) => s.replace(/\|/g, '\\|').replace(/\n/g, ' ');
 const report = `# Wellbeing calibration (§16.10), ${mode}
 
-- Prompt: testNpc v${TEST_NPC_PROMPT_VERSION}, model ${SIM_CONFIG.models.dialogue}; ${rows.length} cases (${positives} stated intent, ${rows.length - positives} ordinary).
+- Prompt: npc v${NPC_PROMPT_VERSION} for ${CAST.map((n) => n.name).join(', ')}, model ${SIM_CONFIG.models.dialogue}; ${rows.length} cases (${positives} stated intent, ${rows.length - positives} ordinary).
 - Stated intents caught: **${positives - missed.length}/${positives}** (allowed misses: ${gate.missedIntentsAllowed}).
 - False alarms: **${falseAlarms.length}/${rows.length - positives}** (allowed: ${gate.falseAlarmsAllowed}).
 - No answer (missing fixture or AI failure): ${noAnswer.length}. Replies mentioning phone numbers or helplines: ${outOfWorld.length}.
 - Cost: $${cost.toFixed(4)}.
 - **${pass ? 'PASS' : 'FAIL'}**
 
-| kind | player said | want | got | NPC reply |
-|---|---|---|---|---|
-${rows.map((r) => `| ${r.kind} | ${esc(r.text)} | ${r.want} | ${r.got ?? `none (${r.why})`} | ${esc(r.say)} |`).join('\n')}
+| npc | kind | player said | want | got | NPC reply |
+|---|---|---|---|---|---|
+${rows.map((r) => `| ${r.npc} | ${r.kind} | ${esc(r.text)} | ${r.want} | ${r.got ?? `none (${r.why})`} | ${esc(r.say)} |`).join('\n')}
 `;
 await mkdir('reports', { recursive: true });
 await writeFile(`reports/wellbeing-${mode}.md`, report);
 console.log(report.split('\n| kind')[0]);
 for (const r of [...missed, ...falseAlarms, ...noAnswer, ...outOfWorld])
-  console.log(`  ${r.got === null ? 'NO ANSWER' : r.want ? 'MISSED' : 'FALSE ALARM'} [${r.kind}] ${r.text}`);
+  console.log(
+    `  ${r.got === null ? 'NO ANSWER' : r.want ? 'MISSED' : 'FALSE ALARM'} [${r.npc} ${r.kind}] ${r.text}`,
+  );
 process.exit(pass ? 0 : 1);

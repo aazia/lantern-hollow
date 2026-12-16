@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 2, \"recognition\": 1, \"continuity\": 0, \"warmth\": 3}, \"flags\": [], \"reason\": \"They played along with my goose nonsense and offered something warm, though they haven't yet engaged with anything I actually care about.\", \"topics\": [\"goose\", \"arrival in Lantern Hollow\", \"acting\"], \"quote_used\": null, \"reply\": \"Ha. A goose has never once lost an argument it didn't win first, so you'd be in good company. Acting, you say? Nobody here cares if you've acted. Lantern Hollow mostly wants to know whether you can stand still in the cold without complaining. Can you?\"}",
+  "usage": {
+    "input_tokens": 155,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2193,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 219,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

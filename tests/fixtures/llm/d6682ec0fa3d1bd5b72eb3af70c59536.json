@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 3, \"recognition\": 3, \"continuity\": 0, \"warmth\": 2}, \"flags\": [], \"reason\": \"The settler took my idea about the market and tested it on bread, following it step by step to where a private hunger becomes a public price, which is exactly the kind of answer I wanted to hear.\", \"topics\": [\"bread\", \"market\", \"hunger\", \"price\"], \"quote_used\": null, \"reply\": \"Hah, you went straight to the loaf, and I like that. Yes, your hunger goes into the oven and comes out as a number everyone else can read. Tell me, though: when the price rises, whose hunger is it saying something about? Yours, or the people who have to pay it?\"}",
+  "usage": {
+    "input_tokens": 165,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2163,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 231,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

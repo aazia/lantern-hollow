@@ -371,11 +371,11 @@ changed by anyone.
 - Species: human-like drifter (slight, small, ink-stained), on the chibi base. Spectacles,
   a satchel, a battered journal, a pencil behind his ear, a cardigan with too many
   pockets.
-- Role: **runs the market stall and the communal cooking fire**; keeps the **billboard**;
+- Role: **runs the market stall and the communal cooking fire**; keeps the **Forum**;
   later founds the **Forum** (§5.7); knows which mushrooms will kill you;
   default bedside visitor; recommends books.
 - Home: **starts in a tent** behind the market stall; grows over months (see Homes over time) into: a narrow two-storey hut by the market, mostly shelves; a desk by the window
-  facing the billboard; his journals in labelled boxes.
+  facing the Forum; his journals in labelled boxes.
 - Founder lifespan: ~2 years (elder).
 
 **Family and past**
@@ -385,7 +385,7 @@ changed by anyone.
 **Daily routine**
 | Time | Activity |
 |---|---|
-| 07:00 | lights the cooking fire; coffee-equivalent; reads the billboard |
+| 07:00 | lights the cooking fire; coffee-equivalent; reads the Forum |
 | 08:00–12:00 | market stall: trades, prices, mushrooms ("that one is dinner") |
 | 12:00–14:00 | lunch at the fire for anyone who comes |
 | 14:00–17:00 | writing: journal, later the Forum; walks to "collect" stories |
@@ -410,7 +410,7 @@ changed by anyone.
 **Skills (start)**: writing 85, trading 75, cooking 60, mushroom knowledge 80, reading 95,
 fishing 5, gardening 25, hunting 0, agility 20.
 **Teaches:** trading and the market, cooking, which mushrooms are safe, writing for the
-billboard and later the Forum.
+Forum, and later its paper.
 **Duel field:** literature (especially the obscure). Agility: falls off the first rope,
 writes about it beautifully.
 
@@ -625,6 +625,8 @@ favourite lines can be added later as found lines (§5.2a, Azia approves each).
   one); later (see Homes over time) a dark hollow mushroom with **one pinhole** in the wall (a camera obscura: the
   outside world appears upside down on the back wall; players can visit; it's his secret
   favourite place). A founder (Azia, 2026-12-16).
+- **Film is his deepest interest** (Azia): he remembers real films shot by shot without knowing
+  why, describes a scene and asks what you saw in it (voices/augie.voice.md §12–13).
 - Lifespan: **a founder, about 2 years**, and he knows it. His fear is
   mechanical, not just mood: there's a visible count he mentions.
 
@@ -822,6 +824,6 @@ Hank, and building skill. Every stage is gossip and a Forum line.
 - The six founders arrived first, by different paths, and know each other only a few
   weeks. They built: Palm Court (Bagel), gardens (Simone), the forest-edge camp and paths
   (Hank), the market stand and fire (Bernardo), the pinhole tent (Augie), the hammock that
-  is never a house (Lune), and the billboard (everyone).
+  is never a house (Lune), and the Forum (everyone).
 - Town gossip seeds: the two fish; Bernardo writing at night; Bagel's cold stove; nobody
   knows where Simone goes after 22:00.

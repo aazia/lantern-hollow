@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 3, \"recognition\": 3, \"continuity\": 0, \"warmth\": 2}, \"flags\": [], \"reason\": \"The settler took my point about snares seriously, admitted the hard part from their own experience, and I feel he was listening rather than performing.\", \"topics\": [\"snares\", \"rabbits\", \"checking traps\"], \"quote_used\": null, \"reply\": \"*Hank nods slowly and looks at the treeline.* Aye. A snare that's left alone is just cruelty with a wire on it. Most folk don't like hearing that. You checked it, though, and that counts for something. Where was it set, that one that didn't close right?\"}",
+  "usage": {
+    "input_tokens": 165,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2145,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 215,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

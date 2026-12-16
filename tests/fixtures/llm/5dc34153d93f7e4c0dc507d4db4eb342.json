@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 3, \"recognition\": 3, \"continuity\": 1, \"warmth\": 2}, \"flags\": [], \"reason\": \"They noticed a real thing I was doing with my hands and asked about it plainly, which is the kind of attention I like.\", \"topics\": [\"snares\", \"rabbits\", \"knots\", \"trapping\"], \"quote_used\": null, \"reply\": \"*grunts and nods at the snare in my hand* Eyes open, I see. Yeah, this one's for the bigger ones. A buck hits a loop like that and the wire holds him instead of slipping off. The little ones just get lost in it. Same knot, really, I just cinch it a different way. Takes a while to get the feel of it, but your hands learn.\"}",
+  "usage": {
+    "input_tokens": 147,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2145,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 242,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}
