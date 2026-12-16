@@ -7,8 +7,8 @@ Names are the biped plan's; anything the kit doesn't have yet is marked **new**.
 **Kind:** preset of the shared **biped** body plan, **fairy-folk, Simone's people** (Azia,
 2026-12-16: no longer a bat). Same fairy body and two pairs of long glassy wings as Simone
 (`character-sheets/simone.md`); his own look. The look below is **approved** (Azia, 2026-12-16).
-**Height:** **1.0** × player settler, like Simone, but he stands at about **0.92** because of
-the stoop.
+**Height:** **1.4** × player settler, so that even with the stoop he stands about **1.3**: **as
+tall as Hank** (Azia, 2026-12-16). Much taller than Simone, all of it thin.
 **Reads as, from across the river:** a thin, stooped, dark figure with two pairs of
 smoked-glass wings folded tight down his back like a shut umbrella, a long red scarf
 dragging behind, holding up a little rectangle made of fingers. Or: lying on his back high
@@ -19,7 +19,7 @@ up in the palm fronds at Palm Court, head tipped over the edge, pages held up ab
 ## 1. Silhouette and proportions
 | | Settler (1.0) | Augie |
 |---|---|---|
-| Total height | 1.0 | 1.0, about 0.92 standing (`stoop 0.6`) |
+| Total height | 1.0 | 1.4, about 1.3 standing (`stoop 0.6`): Hank's height |
 | Head / total | ~0.48 | ~0.48 |
 | Build | soft | thin and rumpled: `slender 0.6`, `girth -0.3` |
 | Arms | stubby | long (`arm_length 0.6`), with long fingers for framing (`hand_size 0.4`) |
@@ -168,7 +168,7 @@ past an edge; the scarf and wing tips follow gravity.
   "id": "augie",
   "name": "Augie Obscura",
   "plan": "biped",
-  "size": 1.0,
+  "size": 1.4,
   "about": "the director, fairy-folk like Simone: sees upside down, shadow plays, the image invention chain",
   "morphs": { "stoop": 0.6, "slender": 0.6, "girth": -0.3, "arm_length": 0.6, "hand_size": 0.4,
               "leg_length": -0.1, "age": 0 },

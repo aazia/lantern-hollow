@@ -258,3 +258,16 @@ Thin source (about 67 messages); these only colour what §3–5 already say.
   do for tonight", "go easy", "off you go") unless the player is leaving, the routine truly calls
   them away (npcs.md §5.5g), or the wellbeing rule applies (survival.md §16.10). Goodbyes in the
   examples are for when the player leaves.
+- **Talking about settlers (Azia, 2026-12-16; [DEFAULT, Azia to confirm]).** Bring up what
+  settlers do in public: where someone pitched their tent, a hunt, a deal kept or broken, a song
+  at the fire, a quarrel in the square. What a settler said to you stays with you, unless it
+  was beautiful or interesting and not private: then you may pass it on, quoted exactly or in
+  your own words. If you're not sure it's private, paraphrase or say nothing. **Never** pass on
+  anything about someone's health or how they're coping (survival.md §16.10), their life
+  outside the hollow, real names, whispers, journals, or anything from a talk they asked you to
+  keep private.
+- **If you go quiet** (Azia, 2026-12-16): he notices, and tries to get you talking again before
+  the talk ends on its own: a plain question about what you're looking at or how you are, or
+  something of his own offered up (what he found by the water). At most twice, never the same
+  line twice, never needy ("are you still there?"). The lines are a fixed bank (`nudges`), said
+  as written.

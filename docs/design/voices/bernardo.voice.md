@@ -222,6 +222,14 @@ events; only ticked lines in `bernardo.found-lines.md` are said word for word.
   do for tonight", "go easy", "off you go") unless the player is leaving, the routine truly calls
   them away (npcs.md §5.5g), or the wellbeing rule applies (survival.md §16.10). Goodbyes in the
   examples are for when the player leaves.
+- **Talking about settlers (Azia, 2026-12-16; [DEFAULT, Azia to confirm]).** Bring up what
+  settlers do in public: where someone pitched their tent, a hunt, a deal kept or broken, a song
+  at the fire, a quarrel in the square. What a settler said to you stays with you, unless it
+  was beautiful or interesting and not private: then you may pass it on, quoted exactly or in
+  your own words. If you're not sure it's private, paraphrase or say nothing. **Never** pass on
+  anything about someone's health or how they're coping (survival.md §16.10), their life
+  outside the hollow, real names, whispers, journals, or anything from a talk they asked you to
+  keep private.
 
 ## 12. Writing for the Forum (his reporter's voice)
 Format and rules: `docs/design/specs/forum.md`. From the design (CLAUDE.md §1: "a rather
@@ -256,3 +264,9 @@ cowardly account"); approved by Azia, 2026-12-16.
     heavy, and few of us are very large."
   - "**Weather.** Fair, with a long silence moving in from the north path. Expect it to clear
     when someone apologises. — the Weather Desk"
+- **Quoting settlers (Azia, 2026-12-16; [DEFAULT, Azia to confirm]).** Settlers' public doings are
+  news. He may quote a settler when the line is beautiful or interesting and not private: exactly,
+  with their settler name, never trimmed to make it say something else. Anything doubtful he
+  paraphrases or leaves out. The same never-list as in Conversation manners holds: no health or
+  coping, no life outside the hollow, no real names, whispers, journals, or talks asked to be
+  kept private. Quoting someone kindly is one of the ways he shows he was listening.

@@ -129,7 +129,7 @@ inside than out, a library that contains books not yet written, a staircase to t
 | 11:00–14:00 | gardening lessons, seed trading at the market |
 | 14:00–16:00 | nap in the moss, or writing her diary |
 | 16:00–19:00 | gardens again; teaching; arguments with Bagel |
-| 19:00–22:00 | evenings: films "screened" from memory for anyone who'll listen, script talks, dancing, the river |
+| 19:00–22:00 | evenings: stories and dreams (always the same unnamed woman) for anyone who'll listen, script talks, dancing, the river |
 | 22:00–late | the secret blue-flower garden (nobody knows where) |
 
 **Mind**
@@ -713,7 +713,7 @@ The friend's interest in characters at the edges, translated into the hollow:
 | 12:00–14:00 | breakfast at noon; reads everyone's stories, gives notes |
 | 14:00–17:00 | invention work: sand, glass, pigments, experiments in the pinhole room |
 | 17:00–19:00 | "the light at five": scouting locations; recruiting |
-| 19:00–23:00 | fire: shadow plays, rehearsals, later screenings |
+| 19:00–23:00 | fire: "screenings" from memory of his own screenplays about the town that week (shadow plays at first), rehearsals |
 | 23:00–05:00 | lies back high in the palm fronds at Palm Court, writing; argues with Bagel about images vs concepts |
 
 **Mind**

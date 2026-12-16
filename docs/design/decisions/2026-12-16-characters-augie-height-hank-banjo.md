@@ -1,0 +1,1 @@
+Augie is as tall as Hank (Azia): his size is 1.4, about 1.3 standing with his stoop, Hank's height. Hank's banjo is always on him or within reach (Azia): slung across his back under the bow when he walks, set down beside him when he stops or sits. Hank's sheet (height, ears, face) is approved. Visuals builds the models.
