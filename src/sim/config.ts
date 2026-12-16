@@ -114,6 +114,7 @@ export const SIM_CONFIG = {
     chat: { capacity: 5, perSec: 1 },
     typing: { capacity: 3, perSec: 0.5 },
     act: { capacity: 5, perSec: 1 },
+    deal: { capacity: 5, perSec: 1 },
     report: { capacity: 2, perSec: 0.02 },
     hello: { capacity: 3, perSec: 0.1 },
     ping: { capacity: 5, perSec: 1 },
@@ -257,6 +258,19 @@ export const PRIORITY = {
  * Gates that open on how people get on (src/sim/gates.ts). [DEFAULT, Azia to confirm] every number below
  * (2026-12-16); there is deliberately no target time to friendship 100.
  */
+/**
+ * What's on an NPC's mind and the town news it passes on (src/sim/mind.ts, src/sim/gossip.ts) go into the dialogue
+ * turn only once the v5 prompt is recorded: any change to the turn's text makes every recorded talk stale. The v5
+ * prompt PR turns this on and re-records once (Azia, 2026-12-16).
+ */
+export const TURN_EXTRAS: { enabled: boolean; readonly news: number; readonly newsMaxAgeMs: number } = {
+  enabled: false,
+  /** At most this many pieces of town news a turn, newest first. */
+  news: 3,
+  /** News older than this isn't news any more. */
+  newsMaxAgeMs: 3 * 86_400_000,
+};
+
 export const GATES = {
   /**
    * Conversation depth (arcs.md §6.1, npcs.md §5.3a): recognition + continuity (each 0–3) averaged over the last
@@ -385,8 +399,18 @@ export const CREATURES = {
   interestRadiusM: 60,
   /** All players together. */
   maxOutTotal: 60,
-  /** A player closer than this makes a creature flee, this far, at this speed. */
+  /** A player closer than this makes a creature flee, this far, at this speed. fleeRadiusM is for a running player
+   *  (or one whose speed isn't known); slower players get closer first (fleeBands). */
   fleeRadiusM: 6,
+  /** Stalking (PM decision 2026-12-16, [DEFAULT, Azia to confirm]): the flee radius by the player's speed as the server
+   *  measures it, first band that fits. Crouch-walking is ~1.2 m/s, walking 2.6, running 6 (src/config.ts), so a
+   *  crouching hunter can get inside the 2.5 m reach; a walker scares them at 3 m, a runner at 6. */
+  fleeBands: [
+    { belowMps: 1.9, radiusM: 1.5 },
+    { belowMps: 4.3, radiusM: 3 },
+  ],
+  /** A player whose last move is older than this is standing still (speed 0). */
+  stillAfterMs: 500,
   fleeDistM: 12,
   fleeSpeedMps: 4,
   /** Flee as dash, freeze, scan (how small animals move, "intermittent locomotion"; agreed with visuals): dashes of
@@ -440,6 +464,8 @@ export const DEALS = {
   maxOpenPerNpc: 2,
   /** Items per side. */
   maxStacks: 4,
+  /** Deals happen face to face: within this many metres of the NPC (talking is ~3 m; a little slack for the card). */
+  rangeM: 5,
   /** A reminder this long before the due date; broken this long after it. */
   remindBeforeH: 24,
   graceH: 24,

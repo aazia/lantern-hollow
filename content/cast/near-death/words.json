@@ -16,9 +16,11 @@
   },
   "returnedWarning": "Be careful for a while. If you die again soon, it will be the last time.",
   "lastDay": "One day left.",
+  "daysLeft": "{days} days to find your way back.",
+  "unheard": "{name} looks right through you.",
   "final": {
     "title": "This life is over.",
-    "text": "No one here will remember you. Where you fell, a tree will begin to grow.",
+    "text": "Everyone here will remember you. Where you fell, a tree will begin to grow.",
     "button": "Begin again"
   }
 }

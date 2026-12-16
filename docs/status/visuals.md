@@ -1,19 +1,20 @@
-# Visuals status (2026-12-16, overnight)
+# Visuals status (2026-12-16, late morning)
 
-**Open PRs:** #204 runtime tents.glb (for client's tents UI); the Forum board (sheet https://claude.ai/artifact/L5EtSHGTwv8FuNs86PWAQw). Reviewed client's #197, #206, #211 (OK).
+**Merged:** #265 people levels of detail (welded meshes, LOD 0–3; client adds `body.update(dt, camera)`). Open: #271 Hank always carries his banjo.
 
-**Merged:** #179 Hank + rig contract (standard biped bone names, `tools/blender/skeletons.json`, contract test).
+**Merged today:** #204 runtime tents.glb, #216 the Forum board, #219 library clips (retarget.py), #220 spawn zones, #235 a clip for every creature mode + gentle curl when hunted, #239 luna moths eat Simone's moonflowers.
 
-**Merged:** #190 and #194 Hank's banjo (`play_banjo`, `stop_banjo`), hip sockets on the hip, props merged by colour (people 5 draw calls each). Later face pass: an ear bone (Hank's ears twitch at sounds).
+**Waiting for Azia (no PR until then):**
+- Simone + Augie design sheet https://claude.ai/artifact/QKwsV9Nn6SMc7qVxwp91gF (branch `visuals-fairies`): 5 questions (wings, how held, colours, flowers, scarf).
+- The board's 3 questions; the clips' 2 (ours or library sit/talk/crouch; lean); style sheet (`visuals-style`) and walk/idle; a four-legged species in v1 (rig Step B).
 
-**Style sheet** (branch `visuals-style`, no PR yet): https://claude.ai/artifact/2sYydE2rTAsHSNiQfdz191, waiting for Azia's direction, walk/idle choice and 4 other questions.
+**Ghost look** (branch `visuals-ghost-look`, sheet https://claude.ai/artifact/SkXKUMW4Jn5sNMWEr4UR6u): Azia chose all three effects, frost retreats + glow brightens, other ghosts keep the fade; strength soft [DEFAULT, Azia to confirm]. Plan approved (inside compM, no extra pass). Done: sheet, decision, survival.md line, frog help (voiced by characters). Client OK on renames. Code written (frost texture tools/paint/fx_tex.py, src/render/ghost-post.ts + ghost-frame.ts, compM, unit test passes); after 10:50 ET: typecheck, renders, e2e, ms. PR after #263 is on main (then ghost.ts + style.css edits).
 
-**Rig plan (PM approved):** 1b+1c done (retarget.py, ten library clips; UAL download deleted) → spawns.json for backend1 → quadruped from Ultimate Animated Animals (gait/state names with backend2 first) → swimmer from Animated Fish → flutter. Remaining Quaternius downloads (animals, fish, monsters) stay in scratch until those are baked.
+**Queued after the ghost look (plan sent to the PM):** A) Hank's banjo always on his back (little PR + one client line); B) Augie size 1.3 like Hank (fairies sheet); C) the Eldest warden-d (2.3×, stooped, light material, robe, floor-length hair, wings closed; sheet first); D) map placeholder spots incl. the wishing well on the river edge (after Azia's answers). Then rig Step B/C (quadruped if yes, swimmer, flutter), wild creature LOD if needed, hall + Palm Court.
 
-**Later:** Simone + Augie together (fairy-folk bipeds with the wing group), modeClips, `content/world/spawns.json`, `G.serverCreatures` skip, scene budget, people LOD1–3, crowd re-timing, hall + Palm Court.
+**CI (from 2026-12-16):** docs-only PRs are "little": `[skip ci]` in the head commit, tell the PM "little: #N". Push only when a PR is ready. Avoid stacks.
 
-**Requests to other areas:** characters: socket names stay as in `content/plans/biped.json`. backend2: quadruped gait and state names (coming).
-
-**Needs from Azia:** style sheet questions; walk/idle (ours vs library); the board's 3 questions (roof, lamp, papers).
-
-**For visuals:** after moving or adding anything solid, run `node tools/world/colliders.mjs` and regenerate the layout golden.
+**For visuals:**
+- After moving or adding anything solid, run `node tools/world/colliders.mjs` and regenerate the layout golden.
+- Measure people with `tools/sheet/crowd.html?lod=1` (`peopleMs`); people meshes are welded and indexed, so count triangles, not positions.
+- Remaining Quaternius downloads (animals, fish, monsters) stay in scratch until baked or Azia says no.

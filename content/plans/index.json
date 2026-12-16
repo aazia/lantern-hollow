@@ -7,5 +7,15 @@
     "hunted": {"clip": true, "fadeMs": 900, "spores": 24},
     "left": {"clip": false, "fadeMs": 1500, "spores": 0},
     "died": {"clip": false, "fadeMs": 2500, "spores": 6}
+  },
+  "lod": {
+    "about": "People's levels of detail (src/assembly/lod.js, src/creatures/lod.js). Level 0 is the full person; 1 and 2 keep a share of each piece's triangles (keep; clothes and hair keepWorn, as layers simplified hard show the one beneath) and drop pieces smaller than a share of the body's size (dropBelow), glowing pieces never drop; eyes drop at a level only where eyes is false (kept: without them people read as blank faces at 16 m, checked 2026-12-16); level 3 is not drawn and not animated (its position still updates). A person moves to level k beyond distances[k-1] metres and back within distances[k-1] - hysteresis. [DEFAULT, visuals 2026-12-16]",
+    "distances": [7, 16, 40],
+    "hysteresis": 1.5,
+    "keep": [1, 0.35, 0.2],
+    "keepWorn": [1, 0.35, 0.35],
+    "error": [0, 0.01, 0.02],
+    "dropBelow": [0, 0.06, 0.15],
+    "eyes": [true, true, true]
   }
 }

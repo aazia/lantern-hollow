@@ -19,6 +19,9 @@ import m0016 from './0016_camps.ts';
 import m0017 from './0017_population.ts';
 import m0018 from './0018_reports.ts';
 import m0019 from './0019_bedside.ts';
+import m0020 from './0020_deals.ts';
+import m0021 from './0021_ghost.ts';
+import m0022 from './0022_nudges_mind.ts';
 
 export const MIGRATIONS = [
   m0001,
@@ -40,6 +43,9 @@ export const MIGRATIONS = [
   m0017,
   m0018,
   m0019,
+  m0020,
+  m0021,
+  m0022,
 ] as const;
 export const SCHEMA_VERSION = MIGRATIONS[MIGRATIONS.length - 1]?.id ?? 0;
 

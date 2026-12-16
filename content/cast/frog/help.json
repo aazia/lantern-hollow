@@ -575,19 +575,21 @@
     "wet",
     "in the way"
    ],
-   "answer": "Your tent kit's in your bag. Press A and choose Pitch your tent here: a ghost of it appears, and you walk it round until it's right. Enter or A to settle it, Esc to change your mind. If a spot won't do, it tells you why: too wet, a clearing everyone shares, something in the way, or too near another camp. The tent stands at dawn, so your first night is under the caps. One camp each. Ribbit. I come with it. Lucky you."
+   "answer": "Your tent kit's in your bag. Press A and choose Pitch your tent here: a ghost of it appears, and you walk it round until it's right. Enter or A to settle it, Esc to change your mind. If a spot won't do, it tells you why: too wet, a clearing everyone shares, something in the way, or too near another camp. The tent stands at dawn, so the first night you Sleep under the stars at your claim. One camp each. Ribbit. I come with it. Lucky you."
   },
   {
    "id": "sleep",
    "menu": "Your tent",
    "feature": "tent.sleep",
-   "source": "survival.md §16.2; backend1 #198; client PR #208",
+   "source": "survival.md §16.2; backend1 #198; client PR #208; backend1 (sleep under the stars)",
    "questions": [
     "how do I log off",
     "how do I sleep",
     "how do I save",
     "how do I quit",
-    "how do I wake up"
+    "how do I wake up",
+    "where do I sleep the first night",
+    "my tent isn't up yet"
    ],
    "keywords": [
     "sleep",
@@ -600,9 +602,13 @@
     "leave the game",
     "wake",
     "reload",
-    "come back"
+    "come back",
+    "stars",
+    "first night",
+    "claim",
+    "under the stars"
    ],
-   "answer": "At your tent, press A and choose Sleep. That's the proper way to leave. To wake, reload the page. If you just close the window, you'll be put to bed in your tent anyway, but it's rude to the frog."
+   "answer": "At your tent, press A and choose Sleep. That's the proper way to leave. The first night, before your tent stands, choose Sleep under the stars at your claim; you'll wake there. To wake, reload the page. Close the window anywhere and you'll be put to bed anyway, but it's rude to the frog."
   },
   {
    "id": "pantry",
@@ -627,7 +633,7 @@
     "take food",
     "stock"
    ],
-   "answer": "The pantry's in your tent: put food in and take it out there. While you're away you get hungry much more slowly, and you eat from it, best first. Going away for a few days? Stock it. Ribbit. Being away can't kill you, but you'll come back very weak."
+   "answer": "The pantry's in your tent, once it stands: put food in and take it out there. While you're away you get hungry much more slowly, and you eat from it, best first. Going away for a few days? Stock it. Ribbit. Being away can't kill you, but you'll come back very weak."
   },
   {
    "id": "hunger",
@@ -756,9 +762,12 @@
     "too far",
     "too few",
     "a key",
-    "catch"
+    "catch",
+    "crouch",
+    "sneak",
+    "creep"
    ],
-   "answer": "Creatures live all over: capcrabs on the banks, puffhoppers in the meadow, gillfinches under the caps, some only at night. Some are best left alone. Carry Hank's knife, get within a couple of steps, slowly, and press A: Hunt. Rush them and they get away. He'll teach you if you ask. When a kind gets scarce, the hollow keeps it safe till it recovers. Ribbit. Hunt one look too much, red crests say, and over the weeks there'll be fewer of them."
+   "answer": "Creatures live all over: capcrabs on the banks, puffhoppers in the meadow, gillfinches under the caps, some only at night. Some are best left alone. Carry Hank's knife, creep up, crouching (↓) if you can, and press A: Hunt. Run at them and they scatter. He'll teach you if you ask. When a kind gets scarce, the hollow keeps it safe till it recovers. Ribbit. Hunt one look too much, red crests say, and over the weeks there'll be fewer of them."
   },
   {
    "id": "journal",
@@ -843,6 +852,34 @@
    "answer": "As a ghost you can walk and look but not hold things. Practise anyway: your hand goes through things at first, then it nudges them, then holds, then uses. Get all the way back within five days and you're alive again, weaker but you. Most folk can't see you. Your friends can."
   },
   {
+   "id": "ghost-look",
+   "menu": "Death and ghosts",
+   "feature": "death.ghost-look",
+   "source": "survival.md §16.6; visuals ghost look",
+   "questions": [
+    "why is everything cold and frosty",
+    "why does the screen look strange",
+    "why are the lamps pale",
+    "is the frost getting smaller",
+    "who are the faint flickering people"
+   ],
+   "keywords": [
+    "frost",
+    "frosty",
+    "cold",
+    "pale",
+    "edges",
+    "blurry",
+    "wavy",
+    "shimmer",
+    "glow",
+    "lamps",
+    "faint",
+    "breath"
+   ],
+   "answer": "That's the cold of being a ghost. The lamps still shine, they just don't warm you. Each time you practise, the frost draws back and the edges glow a little brighter. Other ghosts look faint and pulse slowly. Ribbit. I keep a blanket for when you're back."
+  },
+  {
    "id": "final-death",
    "menu": "Death and ghosts",
    "feature": "death.final",
@@ -861,7 +898,7 @@
     "new person",
     "reborn"
    ],
-   "answer": "If you don't come back in time, or you die again soon after, that life is over. You start as someone new, and nobody here remembers you. A tree grows where you fell, shaped like you. Ribbit. It's a very nice tree. I'd visit."
+   "answer": "If you don't come back in time, or you die again soon after, that life is over. You start as someone new. Everyone here will remember the one you were, but they won't know it's you. A tree grows where you fell, shaped like you. Ribbit. It's a very nice tree. I'd visit."
   },
   {
    "id": "settings",

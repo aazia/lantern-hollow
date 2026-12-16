@@ -28,14 +28,14 @@ const pieces = (b: Record<string, THREE.Object3D>) => {
 };
 
 describe('creature individuals', () => {
-  it('every piece is tagged with its part and side', () => {
+  it('every piece is tagged with its part, type and side', () => {
     const b = bones();
     attachParts(kit(), b, {}, parts);
     expect(pieces(b)).toEqual(
       expect.arrayContaining([
-        { index: 0, side: 'L', glow: false },
-        { index: 0, side: 'R', glow: false },
-        { index: 1, side: null, glow: false },
+        { index: 0, type: 'feeler.thin', side: 'L', glow: false },
+        { index: 0, type: 'feeler.thin', side: 'R', glow: false },
+        { index: 1, type: 'crest.tuft', side: null, glow: false },
       ]),
     );
     expect(pieces(b)).toHaveLength(3);
@@ -46,7 +46,7 @@ describe('creature individuals', () => {
     attachParts(kit(), b, {}, parts, (i, s) => i === 0 && s.endsWith('L'));
     expect(pieces(b)).toHaveLength(3);
     const lost = pieces(b).filter((p) => (p as { stub?: boolean }).stub);
-    expect(lost).toEqual([{ index: 0, side: 'L', glow: false, stub: true }]);
+    expect(lost).toEqual([{ index: 0, type: 'feeler.thin', side: 'L', glow: false, stub: true }]);
     let stubScale = 1;
     b.head.traverse((o) => {
       if ((o as THREE.Mesh).isMesh && o.userData.part.stub) stubScale = o.scale.y;

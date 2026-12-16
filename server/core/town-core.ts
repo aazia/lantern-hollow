@@ -1,10 +1,20 @@
 // The Town: authoritative state and rules for one world (§13.1, §20). Platform-free; the Durable Object in
 // server/town.ts feeds it sockets and alarms, and tools/sim/run.ts feeds it a fake clock.
 import type { ClientMessage, EntityState, NpcState, ServerPayload } from '../../shared/messages.ts';
-import { PRIORITY, SIM_CONFIG } from '../../src/sim/config.ts';
+import { CREATURES, DEALS, PRIORITY, SIM_CONFIG, TURN_EXTRAS } from '../../src/sim/config.ts';
+import type { DealProposal, DealTerms, Refusal } from '../../shared/deals.ts';
 import { hollowTime, startOfHollowDay, type Clock } from '../../src/sim/clock.ts';
 import { checkMove, distance2d, type Pose } from '../../src/sim/movement.ts';
-import { CONVERSATION, shouldWrapUp, type BusyWith } from '../../src/sim/conversation.ts';
+import {
+  CONVERSATION,
+  nudgeLine,
+  shouldNudge,
+  shouldWrapUp,
+  type BusyWith,
+} from '../../src/sim/conversation.ts';
+import { coin } from '../../src/sim/guidance.ts';
+import { onMindToday } from '../../src/sim/mind.ts';
+import { sharesGossip } from '../../src/sim/gossip.ts';
 import { decideOpener, Encounters, OPENER, type Temperament } from '../../src/sim/openers.ts';
 import { createRng, type Rng, type RngState } from '../../src/sim/rng.ts';
 import { temperamentOf } from '../../src/sim/npcTurn.ts';
@@ -23,6 +33,9 @@ import { CampStore } from './camps.ts';
 import { Wildlife } from './wildlife.ts';
 import { ReportStore } from './reports.ts';
 import { BedsideStore } from './bedside.ts';
+import { GhostStore } from './ghosts.ts';
+import { GHOST, GHOST_REFUSAL, onLastDay } from '../../src/sim/ghost.ts';
+import { loseSkills } from '../../src/sim/skills/skills.ts';
 import {
   BEDSIDE,
   BEDSIDE_PLACEHOLDER,
@@ -48,7 +61,8 @@ import { planRoutes } from '../../src/sim/paths.ts';
 
 /** Visuals' tent shapes and claim radius (content/rules/tents.json), validated once. */
 const TENT_RULES = TentsFile.parse(TENTS_JSON);
-import { survivalContent } from './survival-content.ts';
+import { DealStore } from './deals-store.ts';
+import { dealBanks, dealRules, survivalContent } from './survival-content.ts';
 
 /** How often online players' hunger is brought up to date (survival.md §16.3); the band is sent when it changes. */
 const SURVIVAL_TICK_MS = 10_000;
@@ -59,7 +73,8 @@ import { BANK_LINES } from './quote-bank.ts';
 import { capDailyGain, friendshipDelta, rFor } from '../../src/sim/friendship.ts';
 import type { Judgement } from '../../shared/judge.ts';
 import { MemoryStore, type Person, type SummariseJob } from './memory.ts';
-import { conversationStart } from './dialogue.ts';
+import { conversationStart, insertLine } from './dialogue.ts';
+import type { LifeContext } from '../../src/sim/npcTurn.ts';
 import { ARRIVAL } from '../../shared/places.ts';
 import { KEEPER, KEEPER_RANGE_M, WELL, Wellkeeper } from './wellkeeper.ts';
 import { TownDirector } from './director.ts';
@@ -97,9 +112,20 @@ export interface TownDeps {
   log?: (e: Record<string, unknown>) => void;
 }
 
-type Live = Pose & { atMs: number; name: string; dirty: boolean };
+/** `speed`: metres per second from accepted moves, smoothed (creatures flee sooner from a fast player). */
+type Live = Pose & { atMs: number; name: string; dirty: boolean; speed?: number };
 
 const POSE_SAVE_MS = 60_000;
+
+/** Speed from the last accepted pose to this one, smoothed over moves (their timing jitters). Very close moves keep
+ *  the last value. After standing still for a while (CREATURES.stillAfterMs) it starts from zero. */
+function measuredSpeed(prev: Live, next: Pose, now: number): number {
+  const dt = (now - prev.atMs) / 1000;
+  const before = now - prev.atMs > CREATURES.stillAfterMs ? 0 : (prev.speed ?? 0);
+  if (dt < 0.03) return before;
+  const inst = Math.hypot(next.x - prev.x, next.z - prev.z) / dt;
+  return before * 0.5 + inst * 0.5;
+}
 
 /** One cast NPC living in the town: who it is, its conversation state, its inner life. */
 export interface Resident {
@@ -120,9 +146,11 @@ export class TownCore {
   readonly memory: MemoryStore;
   readonly survival: SurvivalStore;
   readonly camps: CampStore;
+  readonly deals: DealStore;
   readonly wildlife: Wildlife;
   readonly reports: ReportStore;
   readonly bedside: BedsideStore;
+  readonly ghosts: GhostStore;
   /** Paces NPC–NPC talk and the rest (living-npcs.md §14.6). */
   readonly director: TownDirector;
   /** NPC–NPC talk, overheard by players near (7b). */
@@ -131,6 +159,8 @@ export class TownCore {
   readonly forum: ForumDesk;
   /** §16.10 care exchanges, per player, for the current conversation only. Memory, never SQL. */
   private readonly care = new Map<string, TextRecord[]>();
+  /** When each player last used a deal (an act or a suggested card): a card may be open, so no silence nudge. */
+  private readonly dealAt = new Map<string, number>();
   private readonly depth = new Map<string, number[]>();
   /** Players whose identity is the admin (Azia). Only they see and hear the Well-keeper. */
   private readonly admins = new Set<string>();
@@ -171,6 +201,7 @@ export class TownCore {
     this.survival = new SurvivalStore(d.sql, d.clock, survivalContent(), this.log);
     this.reports = new ReportStore(d.sql, d.clock);
     this.bedside = new BedsideStore(d.sql, d.clock);
+    this.ghosts = new GhostStore(d.sql, d.clock);
     const creatures = CREATURE_FILES.map((f) => CreatureFile.parse(f));
     this.wildlife = new Wildlife(
       d.sql,
@@ -182,6 +213,15 @@ export class TownCore {
       this.log,
     );
     this.camps = new CampStore(d.sql, d.clock);
+    this.deals = new DealStore(
+      d.sql,
+      d.clock,
+      survivalContent().defs,
+      dealRules(),
+      this.memory,
+      dealBanks(),
+      this.log,
+    );
     const bonds = this.memory;
     this.director = new TownDirector({
       sql: d.sql,
@@ -347,6 +387,7 @@ export class TownCore {
       });
     this.outbox.unsequenced(playerId, { type: 'forum', ...this.forum.forPlayer(playerId) });
     this.arrive(playerId, firstSocket);
+    this.sendAgreements(playerId);
     if (firstSocket) {
       const me = snap.players.find((p) => p.id === playerId);
       if (me) this.outbox.reliable(null, { type: 'joined', player: me }, now, playerId);
@@ -367,9 +408,15 @@ export class TownCore {
     const v = checkMove(cur, m, now, {
       colliders: COLLIDERS,
       radius: PLAYER_RADIUS,
-      maxSpeed: weakMaxSpeed(this.bedside.weakSince(playerId), now), // weak after the bedside scene
+      maxSpeed: weakMaxSpeed(this.weakSince(playerId), now), // weak after the bedside scene or coming back
     });
-    this.live.set(playerId, { ...v.pose, name: cur.name, atMs: now, dirty: true });
+    this.live.set(playerId, {
+      ...v.pose,
+      name: cur.name,
+      atMs: now,
+      dirty: true,
+      speed: measuredSpeed(cur, v.pose, now),
+    });
     if (v.corrected)
       this.outbox.unsequenced(playerId, { type: 'snap', tick: this.tickNo(now), ...this.snapshot() });
     this.creatureStep(false);
@@ -402,6 +449,7 @@ export class TownCore {
 
   /** Any NPC the player just walked up to may start a conversation. Settles true if one did. */
   private maybeOpen(playerId: string, name: string, pose: Pose, now: number): Promise<boolean> | undefined {
+    if (this.ghosts.isGhost(playerId)) return undefined; // nobody greets a ghost
     const started = [...this.residents.values()]
       .map((r) => this.maybeOpenWith(r, playerId, name, pose, now))
       .filter((p): p is Promise<boolean> => p !== undefined);
@@ -504,6 +552,7 @@ export class TownCore {
             TELLS.get(r.npc.id),
           ),
           remembered: this.memory.context(this.npcPerson(r.npc), player),
+          ...(TURN_EXTRAS.enabled ? this.turnExtrasFor(r.npc, playerId, player) : {}),
         };
       },
       judged: (playerId, j, lineId) => this.befriend(r.npc, playerId, j, lineId),
@@ -514,6 +563,8 @@ export class TownCore {
         const lines = r.npc.cast.bedside?.lines ?? BEDSIDE_PLACEHOLDER.lines;
         return lines[Math.min(v.said + 1, lines.length - 1)];
       },
+      proposed: (playerId, p) => this.suggestDeal(playerId, r.npc.id, p),
+      mindRaised: (playerId) => this.mindHeard(r.npc, playerId),
       turnDone: (playerId, j: Judgement | null) => {
         const v = this.bedside.open(playerId);
         if (!v || v.npc_id !== r.npc.id) return;
@@ -579,6 +630,12 @@ export class TownCore {
     if (firstSocket) this.sql.run('UPDATE players SET asleep_at = NULL WHERE id = ?', playerId);
     if (awayMs > 0) this.outbox.unsequenced(playerId, { type: 'survival', events: [], awayMs });
     // Near death while away: you wake in bed and someone is sitting with you (survival.md §16.2).
+    if (firstSocket && this.ghosts.isGhost(playerId)) {
+      // Still a ghost (survival.md §16.6): the clock and the practice so far.
+      this.ghosts.arrived(playerId);
+      this.sendGhost(playerId);
+      return;
+    }
     if (firstSocket && player.needs.nearDeath && !this.bedside.open(playerId)) this.wakeAtBedside(playerId);
   }
 
@@ -635,6 +692,83 @@ export class TownCore {
     this.log({ ev: 'bedside_fed', player: playerId, from, at: now });
   }
 
+  /** Weak after the bedside scene or after coming back from being a ghost: since when, while it lasts. */
+  private weakSince(playerId: string): number | null {
+    const now = this.clock.now();
+    const back = GHOST.weakAfterReturn ? this.ghosts.lastReturn(playerId) : null;
+    const fromGhost = back !== null && now - back < BEDSIDE.weakMs ? back : null;
+    const fromBed = this.bedside.weakSince(playerId);
+    return fromGhost === null ? fromBed : fromBed === null ? fromGhost : Math.max(fromGhost, fromBed);
+  }
+
+  /** Dying while you play (survival.md §16.6): a ghost where you fell. Talks end; your things stay yours. */
+  private becomeGhost(playerId: string, cause: 'starved'): void {
+    const me = this.live.get(playerId);
+    if (!me || this.ghosts.isGhost(playerId)) return;
+    const now = this.clock.now();
+    for (const r of this.residents.values()) this.finish(r, playerId, now);
+    this.ghosts.die(playerId, cause, me);
+    this.log({ ev: 'died', player: playerId, cause }); // ids only; Azia sees names in /admin/deaths
+    this.sendGhost(playerId);
+    me.dirty = true; // the shimmer goes out with the next snap
+  }
+
+  private sendGhost(
+    playerId: string,
+    practice?: { step: string; stepUp: boolean; progress: number },
+    replyTo?: string,
+  ): void {
+    const g = this.ghosts.of(playerId);
+    if (!g) return;
+    const now = this.clock.now();
+    const clock = { diedAt: g.died_at, spentMs: g.spent_ms, onlineSince: g.online_since };
+    this.outbox.unsequenced(playerId, {
+      type: 'ghost',
+      state: 'ghost',
+      cause: g.cause,
+      diedAt: g.died_at,
+      msLeft: this.ghosts.timeLeft(g),
+      lastDay: onLastDay(clock, now),
+      ...(practice && {
+        step: practice.step as 'touch' | 'nudge' | 'hold' | 'use' | 'embodied',
+        stepUp: practice.stepUp,
+        progress: practice.progress,
+      }),
+      ...(replyTo && { replyTo }),
+    });
+  }
+
+  /** A ghost reaches for something: embodiment practice (rate-limited in the rule). Embodied: back to life. */
+  private reach(playerId: string, msgId: string): void {
+    const r = this.ghosts.practise(playerId);
+    if (!r) return this.refuse(playerId, msgId, 'nothing to practise');
+    if (r.step === 'embodied') return this.returnToLife(playerId, msgId);
+    this.sendGhost(playerId, r, msgId);
+  }
+
+  /** Back in your body (survival.md §16.6): where you stand, weak and hungry, each skill down a fifth. */
+  private returnToLife(playerId: string, msgId: string): void {
+    const now = this.clock.now();
+    this.sql.tx(() => {
+      const p = this.survival.get(playerId);
+      this.survival.save(
+        playerId,
+        {
+          ...p,
+          needs: { hunger: GHOST.returnHunger },
+          skills: loseSkills(p.skills, now, GHOST.skillLoss),
+        },
+        now,
+      );
+      this.ghosts.returned(playerId);
+    });
+    this.log({ ev: 'returned', player: playerId });
+    const me = this.live.get(playerId);
+    if (me) me.dirty = true;
+    this.outbox.unsequenced(playerId, { type: 'ghost', state: 'returned', replyTo: msgId });
+    this.sendBody(playerId, this.survival.get(playerId));
+  }
+
   /** The scene's talk closed (or never started): unfed, they leave the food by your bed with a word. */
   private endBedside(r: Resident, playerId: string): void {
     const visit = this.bedside.open(playerId);
@@ -669,7 +803,7 @@ export class TownCore {
   private sendBody(playerId: string, p: PlayerSurvival): void {
     this.outbox.unsequenced(playerId, { type: 'inventory', ...p.bag });
     const now = this.clock.now();
-    const weakSince = this.bedside.weakSince(playerId);
+    const weakSince = this.weakSince(playerId);
     this.outbox.unsequenced(playerId, {
       type: 'needs',
       hunger: p.needs.hunger,
@@ -689,12 +823,11 @@ export class TownCore {
     if (now - Number(getMeta(this.sql, 'hunger_at') ?? 0) < SURVIVAL_TICK_MS) return;
     setMeta(this.sql, 'hunger_at', String(now));
     for (const playerId of new Set(this.d.tx.connected())) {
-      if (!this.live.has(playerId)) continue;
+      if (!this.live.has(playerId) || this.ghosts.isGhost(playerId)) continue; // a ghost doesn't hunger
       const r = this.survival.tick(playerId);
       if (r.changed)
         this.outbox.unsequenced(playerId, { type: 'needs', hunger: r.player.needs.hunger, stomach: r.band });
-      // Starving to death waits for the ghost system (survival.md §16.6): logged only, nobody dies yet. [DEFAULT]
-      if (r.died) this.log({ ev: 'starved', player: playerId });
+      if (r.died) this.becomeGhost(playerId, 'starved'); // survival.md §16.6: not dead, a ghost
     }
   }
 
@@ -722,6 +855,9 @@ export class TownCore {
       return;
     }
     const a = msg.action;
+    // A ghost can't hold or use anything (survival.md §16.6); reaching for things is how they practise.
+    if (a.type === 'reach') return this.reach(playerId, msg.msgId);
+    if (this.ghosts.isGhost(playerId)) return this.refuse(playerId, msg.msgId, GHOST_REFUSAL);
     if (a.type === 'pitch') return this.pitch(playerId, msg.msgId, a);
     if (a.type === 'sleep') return this.sleep(playerId, msg.msgId);
     if (a.type === 'hunt') return this.hunt(playerId, msg.msgId, a.creatureId);
@@ -732,6 +868,148 @@ export class TownCore {
     if ('error' in r) return this.refuse(playerId, msg.msgId, r.error);
     this.sendBody(playerId, r.player);
     this.outbox.unsequenced(playerId, { type: 'survival', replyTo: msg.msgId, events: r.events });
+  }
+
+  /**
+   * A deal from the deal card (agreements.md §21.3, §21.7): rules in src/sim/deals.ts, storage in DealStore. Face to
+   * face only: an NPC who has walked off (or a player across the map) is out of range. A retried msgId resends the
+   * player's agreements and nothing else.
+   */
+  deal(playerId: string, msg: Extract<ClientMessage, { type: 'deal' }>): void {
+    this.dealAt.set(playerId, this.clock.now());
+    const me = this.live.get(playerId);
+    if (!me) return;
+    const now = this.clock.now();
+    const a = msg.action;
+    // agree and settle bind, so a retry (same msgId after a reconnect) is answered from what's stored and never applied
+    // twice; if the first try changed nothing, it runs. offer and wares only ask: no record needed.
+    if (a.type === 'agree' || a.type === 'settle') {
+      const seen = this.sql.tx(() => {
+        if (
+          this.sql.one(
+            'SELECT 1 AS x FROM idempotency WHERE player_id = ? AND msg_id = ?',
+            playerId,
+            msg.msgId,
+          )
+        )
+          return true;
+        this.sql.run(
+          "INSERT INTO idempotency (player_id, msg_id, status, at) VALUES (?, ?, 'done', ?)",
+          playerId,
+          msg.msgId,
+          now,
+        );
+        return false;
+      });
+      const again = seen
+        ? this.deals.replay(playerId, a.type === 'agree' ? { type: 'agree', msgId: msg.msgId } : a)
+        : null;
+      if (again) {
+        this.outbox.unsequenced(playerId, {
+          type: 'dealDone',
+          replyTo: msg.msgId,
+          deal: again.deal,
+          ...(again.outcome && { outcome: again.outcome }),
+          line: again.line,
+        });
+        return this.sendAgreements(playerId);
+      }
+    }
+    const npcId =
+      a.type === 'settle'
+        ? (this.deals.deal(a.dealId)?.npcId ?? '')
+        : a.type === 'wares'
+          ? a.npcId
+          : a.terms.npcId;
+    const card = (terms: DealTerms, why: Refusal | null, line: string) =>
+      this.outbox.unsequenced(playerId, {
+        type: 'dealCard',
+        replyTo: msg.msgId,
+        terms,
+        ok: !why,
+        ...(why && { why }),
+        line,
+      });
+    const near = this.residents.has(npcId) && distance2d(me, this.npcPose(npcId)) <= DEALS.rangeM;
+    if (a.type === 'wares') {
+      if (!this.deals.deals(npcId) || !near)
+        return this.refuse(playerId, msg.msgId, this.deals.line(npcId, near ? 'bad_terms' : 'out_of_range'));
+      return this.outbox.unsequenced(playerId, {
+        type: 'dealWares',
+        replyTo: msg.msgId,
+        npcId,
+        ...this.deals.shelf(npcId),
+      });
+    }
+    if (a.type !== 'settle') {
+      if (!this.deals.deals(npcId)) return card(a.terms, 'bad_terms', this.deals.line(npcId, 'bad_terms'));
+      if (!near) return card(a.terms, 'out_of_range', this.deals.line(npcId, 'out_of_range'));
+      if (a.type === 'offer') {
+        const why = this.deals.check(playerId, a.terms, this.survival.bagCounts(playerId));
+        return card(a.terms, why, this.deals.line(npcId, why ?? 'accept'));
+      }
+      const r = this.deals.agree(playerId, msg.msgId, a.terms, this.survival);
+      if ('why' in r) return card(a.terms, r.why, r.line);
+      this.sendBody(playerId, r.player);
+      this.outbox.unsequenced(playerId, { type: 'dealDone', replyTo: msg.msgId, deal: r.deal, line: r.line });
+      return this.sendAgreements(playerId);
+    }
+    if (!near) return this.refuse(playerId, msg.msgId, this.deals.line(npcId, 'out_of_range'));
+    const r = this.deals.settle(playerId, a.dealId, this.survival);
+    if ('why' in r) return this.refuse(playerId, msg.msgId, r.line);
+    this.sendBody(playerId, r.player);
+    this.outbox.unsequenced(playerId, {
+      type: 'dealDone',
+      replyTo: msg.msgId,
+      deal: r.deal,
+      outcome: r.outcome,
+      line: r.line,
+    });
+    this.sendAgreements(playerId);
+  }
+
+  /** A deal suggested in the talk (phase B): checked in code, then the card opens pre-filled; nothing binds. */
+  private suggestDeal(playerId: string, npcId: string, p: DealProposal): void {
+    this.dealAt.set(playerId, this.clock.now());
+    // Never while someone lies near death with a visitor feeding them (bedside, survival.md §16.6; §16.10 in tone).
+    if (this.bedside.open(playerId))
+      return this.log({ ev: 'deal_suggestion_bedside', npc: npcId, player: playerId });
+    const s = this.deals.deals(npcId)
+      ? this.deals.suggest(playerId, npcId, p, this.survival.bagCounts(playerId))
+      : null;
+    if (!s) return this.log({ ev: 'deal_suggestion_dropped', npc: npcId, player: playerId });
+    this.outbox.unsequenced(playerId, {
+      type: 'dealSuggest',
+      npcId,
+      terms: s.terms,
+      ok: !s.why,
+      ...(s.why && { why: s.why }),
+      line: s.line,
+    });
+  }
+
+  /** The player's open, late and broken deals ("Promises", the frog); `events` when a due date came near or passed. */
+  private sendAgreements(
+    playerId: string,
+    events?: { dealId: string; kind: 'remind' | 'late' | 'broken' }[],
+  ): void {
+    this.outbox.unsequenced(playerId, {
+      type: 'agreements',
+      deals: this.deals.agreements(playerId).slice(-32),
+      ...(events?.length && { events }),
+    });
+  }
+
+  /** Due dates on the tick: online players hear about theirs now; the rest see them in "Promises" on arrival. */
+  private dealTick(): void {
+    const events = this.deals.tick();
+    const online = new Set(this.d.tx.connected());
+    const by = new Map<string, { dealId: string; kind: 'remind' | 'late' | 'broken' }[]>();
+    for (const e of events) {
+      if (!online.has(e.playerId)) continue;
+      by.set(e.playerId, [...(by.get(e.playerId) ?? []), { dealId: e.dealId, kind: e.kind }]);
+    }
+    for (const [playerId, evs] of by) this.sendAgreements(playerId, evs);
   }
 
   /** Inside the claim circle of your own standing tent. */
@@ -772,23 +1050,46 @@ export class TownCore {
 
   /**
    * Sleep in your tent (survival.md §16.2): the safe way to log off. Everything is saved, you're put to bed inside, and
-   * you wake there next time. Near death and the ghost state (§16.6) don't exist yet: TODO refuse or defer then.
+   * you wake there next time. A ghost can't (refused in act()).
    */
   private sleep(playerId: string, msgId: string): void {
-    if (!this.atOwnTent(playerId)) return this.refuse(playerId, msgId, 'sleep in your own tent');
+    // Before your tent stands (it goes up at dawn), you sleep under the stars at your claim: the same log-off and
+    // save, without the tent's comforts (pantry). [DEFAULT, Azia to confirm]
+    const underStars = !this.atOwnTent(playerId) && this.atOwnClaim(playerId);
+    if (!this.atOwnTent(playerId) && !underStars)
+      return this.refuse(playerId, msgId, 'sleep in your own tent');
     this.survival.tick(playerId);
     this.putToBed(playerId);
-    this.outbox.unsequenced(playerId, { type: 'slept', replyTo: msgId });
+    this.outbox.unsequenced(playerId, {
+      type: 'slept',
+      replyTo: msgId,
+      ...(underStars && { underStars: true }),
+    });
+  }
+
+  /** Inside the circle of your own claim that hasn't stood yet. */
+  private atOwnClaim(playerId: string): boolean {
+    const claim = this.camps.of(playerId)?.claim;
+    const me = this.live.get(playerId);
+    return !!claim && !!me && atCamp(claim, me, TENT_RULES);
   }
 
   /** Into the tent and asleep: the pose moves to the bedroll, and asleep_at marks it. No tent standing: nothing. */
   private putToBed(playerId: string): boolean {
-    const tent = this.camps.of(playerId)?.tent;
-    if (!tent) return false;
-    const spot = TENT_RULES.shapes[tent.shape]?.sleep ?? { x: 0, z: 0, heading: 0 };
-    const now = this.clock.now();
-    const pose = { x: tent.x + spot.x, y: 0, z: tent.z + spot.z, rotY: (spot.heading * Math.PI) / 180 };
+    const camp = this.camps.of(playerId);
+    const tent = camp?.tent;
     const cur = this.live.get(playerId);
+    // No tent yet: on the ground at the middle of your claim (under the stars).
+    const pose = tent
+      ? (() => {
+          const spot = TENT_RULES.shapes[tent.shape]?.sleep ?? { x: 0, z: 0, heading: 0 };
+          return { x: tent.x + spot.x, y: 0, z: tent.z + spot.z, rotY: (spot.heading * Math.PI) / 180 };
+        })()
+      : camp?.claim
+        ? { x: camp.claim.x, y: 0, z: camp.claim.z, rotY: cur?.rotY ?? 0 }
+        : null;
+    if (!pose) return false;
+    const now = this.clock.now();
     if (cur) this.live.set(playerId, { ...cur, ...pose, atMs: now, dirty: true });
     this.sql.run(
       'UPDATE players SET x = ?, y = ?, z = ?, rot_y = ?, asleep_at = ?, last_seen = ? WHERE id = ?',
@@ -817,9 +1118,15 @@ export class TownCore {
   /** Online players where they stand, for the creatures. */
   private creaturePlayers(): PlayerPos[] {
     const online = new Set(this.d.tx.connected());
+    const now = this.clock.now();
     return [...this.live.entries()]
-      .filter(([id]) => online.has(id))
-      .map(([id, p]) => ({ id, x: p.x, z: p.z }));
+      .filter(([id]) => online.has(id) && !this.ghosts.isGhost(id)) // creatures don't notice ghosts
+      .map(([id, p]) => ({
+        id,
+        x: p.x,
+        z: p.z,
+        speed: now - p.atMs > CREATURES.stillAfterMs ? 0 : (p.speed ?? 0),
+      }));
   }
 
   /**
@@ -970,6 +1277,11 @@ export class TownCore {
       this.outbox.unsequenced(playerId, { type: 'error', code: 'unknown_npc', replyTo: msg.msgId });
       return Promise.resolve();
     }
+    // Most NPCs can't see or hear a ghost (survival.md §16.6; those far along the awakening arc can, after launch).
+    if (this.ghosts.isGhost(playerId)) {
+      this.outbox.unsequenced(playerId, { type: 'error', code: 'ghost', replyTo: msg.msgId });
+      return Promise.resolve();
+    }
     return talk(this.talkDeps(r), {
       playerId,
       playerName: name,
@@ -1041,7 +1353,8 @@ export class TownCore {
     // Conversations end first (episodes written down, nothing lost), then: closed elsewhere = put to bed at your tent.
     for (const r of this.residents.values()) this.finish(r, playerId, now);
     this.savePoses([playerId]);
-    this.putToBed(playerId);
+    if (this.ghosts.isGhost(playerId)) this.ghosts.left(playerId);
+    else this.putToBed(playerId); // a ghost has no body to put to bed
     this.live.delete(playerId);
     this.encounters.forget(`${playerId}:`);
     this.admins.delete(playerId);
@@ -1053,7 +1366,15 @@ export class TownCore {
     const online = new Set(this.d.tx.connected());
     const players = [...this.live.entries()]
       .filter(([id]) => online.has(id))
-      .map(([id, p]) => ({ id, name: p.name, x: p.x, y: p.y, z: p.z, rotY: p.rotY }));
+      .map(([id, p]) => ({
+        id,
+        name: p.name,
+        x: p.x,
+        y: p.y,
+        z: p.z,
+        rotY: p.rotY,
+        ...(this.ghosts.isGhost(id) && { ghost: true as const }),
+      }));
     return {
       players,
       npcs: [...this.residents.values()].map((r) => {
@@ -1102,6 +1423,7 @@ export class TownCore {
       }
       this.directorTick(now);
       this.hungerTick(now);
+      this.dealTick();
       this.wildlife.ecology();
       this.reports.noteTogether(this.creaturePlayers());
       if (now - Number(getMeta(this.sql, 'last_daily_purge') ?? 0) >= 86_400_000) {
@@ -1185,6 +1507,21 @@ export class TownCore {
       "SELECT 1 AS x FROM idempotency WHERE player_id = ? AND status = 'pending'",
       r.busy_with,
     );
+    const bedside = this.bedside.open(r.busy_with);
+    if (
+      shouldNudge({
+        now,
+        lastActivity: r.last_activity,
+        turnInFlight,
+        nudges: r.nudges,
+        lastNudgeAt: r.last_nudge,
+        quiet:
+          (this.care.get(r.busy_with)?.length ?? 0) > 0 || // §16.10: they said something hard; no prodding
+          (!!bedside && bedside.npc_id === npc.id) ||
+          now - (this.dealAt.get(r.busy_with) ?? 0) < CONVERSATION.idleMs,
+      })
+    )
+      return this.nudge(res, r.busy_with, now);
     const wrap = shouldWrapUp({
       now,
       lastActivity: r.last_activity,
@@ -1202,6 +1539,108 @@ export class TownCore {
       priority: PRIORITY.overhear,
       dedupeKey: `bye:${npc.id}:${r.busy_with}:${r.last_activity}`,
     });
+  }
+
+  /** A quiet settler (Azia, 2026-12-16): a line from the NPC's `nudges` bank, first beat then second, as written. */
+  private nudge(res: Resident, playerId: string, now: number): void {
+    const { conv, npc } = res;
+    const bank = npc.cast.nudges;
+    const r = conv.row();
+    const text = bank
+      ? nudgeLine(bank, r.nudges, coin(`nudge:${npc.id}:${playerId}:${r.version}:${r.nudges}`))
+      : null;
+    if (text === null) return;
+    this.sql.tx(() => {
+      conv.nudged(playerId, now);
+      insertLine(
+        this.sql,
+        npc.id,
+        playerId,
+        {
+          id: `n_${playerId}_${now.toString(36)}`,
+          source: 'npc',
+          speakerId: npc.id,
+          speakerName: npc.name,
+          kind: 'said',
+          taint: false, // the NPC's own bank line
+          flagged: false,
+          text,
+        },
+        now,
+      );
+      this.outbox.reliable(
+        playerId,
+        {
+          type: 'npcSay',
+          npcId: npc.id,
+          toPlayerId: playerId,
+          replyTo: `nudge:${now}`,
+          text,
+          fallback: false,
+          care: false,
+        },
+        now,
+      );
+    });
+    this.log({ ev: 'nudge', npc: npc.id, player: playerId });
+  }
+
+  /** What's on the NPC's mind today for this settler, and the town news it would pass on to them (TURN_EXTRAS). */
+  private turnExtrasFor(npc: Npc, playerId: string, player: Person): Pick<LifeContext, 'onMind' | 'news'> {
+    const now = this.clock.now();
+    const mind = onMindToday(npc.cast, hollowTime(now).dayKey, this.heardMind(npc.id, playerId));
+    const friendship = this.memory.bond(npc.id, player);
+    const news = this.sql
+      .all<{ id: string; about: string; text: string }>(
+        'SELECT id, about, text FROM gossip WHERE taint = 0 AND at > ? ORDER BY at DESC LIMIT 20',
+        now - TURN_EXTRAS.newsMaxAgeMs,
+      )
+      .filter((g) => {
+        const about: unknown = JSON.parse(g.about);
+        const ids = Array.isArray(about) ? about.filter((x): x is string => typeof x === 'string') : [];
+        return ids.every((id) => sharesGossip(npc.cast, { kind: 'npc', id }, friendship));
+      })
+      .slice(0, TURN_EXTRAS.news)
+      .map((g): TextRecord => ({
+        id: g.id,
+        source: 'system',
+        speakerId: 'town',
+        speakerName: 'town talk',
+        kind: 'reflection',
+        taint: false,
+        flagged: false,
+        text: g.text,
+      }));
+    return {
+      ...(mind && { onMind: { text: mind.text, why: mind.why } }),
+      ...(news.length && { news }),
+    };
+  }
+
+  private heardMind(npcId: string, playerId: string): Set<string> {
+    return new Set(
+      this.sql
+        .all<{ item_key: string }>(
+          'SELECT item_key FROM npc_mind_heard WHERE npc_id = ? AND player_id = ?',
+          npcId,
+          playerId,
+        )
+        .map((r) => r.item_key),
+    );
+  }
+
+  /** It told this settler what's on its mind today: not offered to them again. */
+  private mindHeard(npc: Npc, playerId: string): void {
+    const now = this.clock.now();
+    const item = onMindToday(npc.cast, hollowTime(now).dayKey, this.heardMind(npc.id, playerId));
+    if (item)
+      this.sql.run(
+        'INSERT OR IGNORE INTO npc_mind_heard (npc_id, player_id, item_key, at) VALUES (?, ?, ?, ?)',
+        npc.id,
+        playerId,
+        item.key,
+        now,
+      );
   }
 
   /**

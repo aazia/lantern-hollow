@@ -130,9 +130,17 @@ merges I merge main into the others and keep the newest text.
 - Simone wellbeing 0.0208 + talk 0.0046 (#176). backend2 total $0.3204.
 - **Total about $0.47 of $1 (cap raised by Azia, 2026-12-16).**
 
-**Next:** whatever the PM queues. Done today: Simone joins (#176), map feed contract (#213), fauna rule (#186),
-npcTalk v2 + forum v3 recorded (#218), hunting floor (#221), never-romance test (#222), creature alert mode (#225),
-plants + ecology retune (#231), main's alert-enum fix (#233), embodiment + loseSkills (#234).
+**Next:** deals B2 (npc v5 proposal rule + context lines, agreed with backend1) in the one re-record batch with #238
+and the length answer; cost to the PM first. Up: #264 (deals B1 + injection corpus + CI junit on failure). Merged
+today: deals A1 #237, A2 #245, stalking #252, plants #231, embodiment #234, alert fix #233.
+
+**Unreproduced flake (2026-12-16):** one test:unit failure in ~41 runs on the deals branches, output not kept. 35 reruns
+(20 serial, 15 under 3x load) all passed; no real clock, unseeded randomness or near-timeout test found. CI now
+uploads a JUnit report on failure (#264): if it recurs, the artifact names the test.
+
+**Next:** simple deals. A1 rules (#237) and A2 server (#245, draft until migrations 0018 and 0019 are on main) are
+up; client builds the deal card (A3, PM-approved). Waiting: the #238 re-record ($0.004 approved) for Azia's moth
+answer, done together with backend1. Earlier today: #176, #213, #186, #218, #221, #222, #225, #231, #233, #234.
 
 **Blocked:** nothing.
 **Found:** `tests/unit/openers.test.ts` fixed 5 ms wait fails now and then under load; PM passed it to backend1
