@@ -44,6 +44,8 @@ export interface GameState {
     | 'asleep'
     /** Between lives: the final card (src/ui/final.ts). */
     | 'final'
+    /** At a chess board (src/ui/chess/board.ts). */
+    | 'chess'
     /** The 18+ question before a new account (src/ui/adults.ts). */
     | 'adults'
     | 'forum'

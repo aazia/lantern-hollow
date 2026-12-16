@@ -41,6 +41,7 @@ import {
   talkError,
 } from '../ui/talk.ts';
 import { setFungi } from './fungi.ts';
+import { onChess, onChessRefused, onChessWaiting, setChessSender, type ChessOp } from '../ui/chess/play.ts';
 import { setItemLabels } from '../ui/items.ts';
 import { devIdentity } from './identity.ts';
 import { askAdult, saidAdult } from '../ui/adults.ts';
@@ -129,9 +130,16 @@ export function route(m: ServerMessage): void {
         if (m.replyTo && asks.delete(m.replyTo)) askRefused(m.reason);
         else if (!onDealRefused(m.replyTo, m.reason)) onActRefused(m.reason);
       } else if (m.code === 'report_refused') reportRefused(m.reason);
+      else if (m.code === 'chess_refused') onChessRefused(m.reason ?? '');
       else if (m.code === 'ghost') talkError('ghost', talkingName() ?? 'They');
       else if (m.code === 'rebirth_refused') onRebirthRefused(m.replyTo, m.reason);
       else if (m.replyTo) talkError(m.code, talkingName() ?? 'They');
+      break;
+    case 'chess':
+      onChess(m);
+      break;
+    case 'chessWaiting':
+      onChessWaiting(m);
       break;
     case 'joined':
       upsertSettler(m.player, myId);
@@ -241,7 +249,15 @@ export function fakeConnection(): void {
     rebirthsForTests.push(settler);
     return `rebirth${rebirthsForTests.length}`;
   });
+  setChessSender(
+    (op) => {
+      chessForTests.push(op);
+      return `chess${chessForTests.length}`;
+    },
+    () => 'p_me',
+  );
 }
+const chessForTests: ChessOp[] = [];
 const rebirthsForTests: unknown[] = [];
 const asksForTests: string[] = [];
 const dealsForTests: unknown[] = [];
@@ -255,6 +271,7 @@ export const sentState = () => ({
   deal: [...dealsForTests],
   rebirth: [...rebirthsForTests],
   ask: [...asksForTests],
+  chess: [...chessForTests],
 });
 
 /** For tests: feed a message as if it came from the server (parsed the same way the client parses). */
@@ -328,6 +345,10 @@ export function initOnline(): void {
   });
   setActSender((a) => (net && online ? net.act(a) : ''));
   setDealSender((a) => (net && online ? net.deal(a) : ''));
+  setChessSender(
+    (a) => (net && online ? net.chess(a) : ''),
+    () => myId,
+  );
   // a report waiting while you reconnect is resent with the same msgId (NetClient), so it's sent even then
   setReportSender((playerId, reason) => (net ? net.report(playerId, reason) : ''));
   setRebirthSender((settler) => (net && online ? net.rebirth(settler) : ''));

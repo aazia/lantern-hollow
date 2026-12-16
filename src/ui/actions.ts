@@ -4,6 +4,7 @@
 // server is in, `run` sends an intent through src/net/ and the server decides (§19.2), it never changes state itself.
 import { nearestWild, speciesName } from '../npc/wild.ts';
 import { nearestFungus } from '../player/fungi.ts';
+import { chessAction } from './chess/play.ts';
 import { askDive, askSurface } from '../player/move.ts';
 import { P, inWater } from '../player/player.ts';
 import { G } from '../state.ts';
@@ -118,6 +119,15 @@ export const ACTIONS: Action[] = [
       const w = huntable();
       if (w) act({ type: 'hunt', creatureId: w.id });
     },
+  },
+  {
+    id: 'chess',
+    get label() {
+      return chessAction()?.label ?? 'Play chess';
+    },
+    hint: 'At the board',
+    when: (c) => c.mode === 'land' && !c.busy && !isGhost() && chessAction() !== null,
+    run: () => chessAction()?.run(),
   },
   {
     id: 'pick',
