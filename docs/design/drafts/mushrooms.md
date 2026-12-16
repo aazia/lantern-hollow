@@ -249,7 +249,7 @@ Bent pale stalks, fringed with fine hairs, each topped by a cap that is only an 
 - **Fits look.png:** Good.
 
 ### 15. Lantern giant (a giant variety) — 12.33.12
-A giant mushroom with a broad dull-red cap, glowing teal veins in its gills, and a twisted, root-footed trunk.
+A giant mushroom, 9–12 m tall, with a broad brown cap, glowing teal veins in its gills, and a twisted, root-footed trunk.
 Shape cue only: the source is another studio's game art, so we design our own.
 - **Where:** among the existing giant mushrooms. One of the giants, not a pickable.
 - **How rare:** rare as a new giant; a district has one or two.
