@@ -1,9 +1,11 @@
 // Creatures out near players (src/sim/creatures.ts): who's out, where, wandering, fleeing, sleeping, retiring.
+import { CreatureState } from '../../shared/messages.ts';
 import { describe, it, expect } from 'vitest';
 import { CREATURES } from '../../src/sim/config.ts';
 import {
   creatureId,
   creatureState,
+  MODES,
   parseCreatureId,
   posAt,
   SpawnZones,
@@ -241,5 +243,11 @@ describe('ids and the snapshot entry', () => {
     expect(Object.keys(withDna.dna ?? {})).toEqual(expect.arrayContaining(['seed', 'born', 'g']));
     expect('id' in (withDna.dna ?? {})).toBe(false);
     expect('dna' in creatureState(pop, id, c, false)).toBe(false);
+  });
+});
+
+describe('the wire and the sim agree on creature modes', () => {
+  it('shared/messages.ts CreatureState.mode is exactly src/sim/creatures.ts MODES', () => {
+    expect([...CreatureState.shape.mode.options].sort()).toEqual([...MODES].sort());
   });
 });
