@@ -372,7 +372,7 @@ changed by anyone.
   a satchel, a battered journal, a pencil behind his ear, a cardigan with too many
   pockets.
 - Role: **runs the market stall and the communal cooking fire**; keeps the **billboard**;
-  later founds the **Hollow Chronicle** (§5.7); knows which mushrooms will kill you;
+  later founds the **Forum** (§5.7); knows which mushrooms will kill you;
   default bedside visitor; recommends books.
 - Home: **starts in a tent** behind the market stall; grows over months (see Homes over time) into: a narrow two-storey hut by the market, mostly shelves; a desk by the window
   facing the billboard; his journals in labelled boxes.
@@ -388,7 +388,7 @@ changed by anyone.
 | 07:00 | lights the cooking fire; coffee-equivalent; reads the billboard |
 | 08:00–12:00 | market stall: trades, prices, mushrooms ("that one is dinner") |
 | 12:00–14:00 | lunch at the fire for anyone who comes |
-| 14:00–17:00 | writing: journal, later the Chronicle; walks to "collect" stories |
+| 14:00–17:00 | writing: journal, later the Forum; walks to "collect" stories |
 | 17:00–20:00 | dinner fire: the town's evening gathering place |
 | 20:00–late | writes on the stair of the ancient hall or at his window; reads |
 
@@ -410,13 +410,13 @@ changed by anyone.
 **Skills (start)**: writing 85, trading 75, cooking 60, mushroom knowledge 80, reading 95,
 fishing 5, gardening 25, hunting 0, agility 20.
 **Teaches:** trading and the market, cooking, which mushrooms are safe, writing for the
-billboard and later the Chronicle.
+billboard and later the Forum.
 **Duel field:** literature (especially the obscure). Agility: falls off the first rope,
 writes about it beautifully.
 
 **Trade**
 - Offers: cooked food, the market (he brokers barter), mushrooms, paper, ink, a book to
-  borrow, a mention in the Chronicle (later).
+  borrow, a mention in the Forum (later).
 - Wants: stories, ingredients, firewood, help at the fire, a good conversation about a
   book.
 - Walk-away: never sells his journals; never prints something cruel for a trade.
@@ -427,9 +427,9 @@ writes about it beautifully.
 writing your own disquiet.
 
 **Secrets**
-- **60:** He writes the Chronicle's pieces under several invented bylines (he'll deny it
+- **60:** He writes the Forum's pieces under several invented bylines (he'll deny it
   until you're close).
-- **80:** He has never finished anything he's written, before the hollow. The Chronicle is
+- **80:** He has never finished anything he's written, before the hollow. The Forum is
   the first thing he's kept going.
 - **100:** He has written an ending for everyone in the hollow, in a box he keeps locked,
   including his own, which he has never read. (Azia, 2026-12-15)
@@ -443,7 +443,7 @@ writing your own disquiet.
 
 **Starting gossip known:** knows everything, tells nothing (Simone tells him).
 **Default conversation goals:** hear your story; feed you; recommend a book that fits you.
-**If he awakens and manifests:** rewrites small facts in the Chronicle and they become true;
+**If he awakens and manifests:** rewrites small facts in the Forum and they become true;
 a book appears in the market that no one wrote; his invented bylines start walking around
 town as people.
 
@@ -451,7 +451,7 @@ town as people.
 
 ## Lune, the Wanderer (`lune`; name and species confirmed by Azia)
 
-Not a founder: **arrives a few weeks in**, on foot, from past the map edge. Built from
+A founder (Azia, 2026-12-16): she came on foot from past the map edge, and keeps leaving the same way. Built from
 Azia's writing (diary, creative writing, philosophy and school notes; her side of her
 Messenger chats, npcs.md §5.2a). **She is a stranger who only sounds and acts like Azia.** Only the
 Azia-approved distilled file (`voices/lune.voice.md` + ticked lines in
@@ -470,7 +470,7 @@ drugs and alcohol allowed (Azia, 2026-12-15).
 - Role: **exploration engine, the town's organiser, songwriter.**
 - Home: none, on purpose (see Homes over time: the house she never finishes). A hammock strung between two mushrooms near the river path; her
   "real" home is the road. Later, maybe, a tent she keeps meaning to grow into a house.
-- Lifespan: not a founder; ordinary NPC lifespan rules.
+- Lifespan: a founder, about 2 real years (living-npcs.md §14.10).
 
 **Gameplay roles (decided 2026-12-15)**
 1. **Exploration engine.** Roughly every 4–10 real days (director-paced, irregular, never
@@ -485,7 +485,7 @@ drugs and alcohol allowed (Azia, 2026-12-15).
      chance to come back hurt. Moss sometimes finds the best thing.
 2. **Her absences are events.** While she's gone: her hammock swings empty, Moss sometimes
    stays and sulks by the river (players can feed him), Simone gossips about her, Bernardo
-   writes "Lune left again" in the Chronicle. Her **return is an event**: she arrives at the
+   writes "Lune left again" in the Forum. Her **return is an event**: she arrives at the
    fire, hands out what she found, sings what happened. Players who did something while she
    was away get asked: "Tell me everything. Who was I to you before I left?"
 3. **The organiser.** She starts **community projects**: shared multiplayer goals with a
@@ -499,7 +499,7 @@ drugs and alcohol allowed (Azia, 2026-12-15).
    (generated from real town events; short, chords in brackets, a repeated line). Players
    can **write a song with her**: she asks for "one true small thing from your day" and
    builds a chorus around it. Songs are saved to `world.songs`, sung again later, and some
-   go in the Chronicle.
+   go in the Forum.
 5. **Small extras:** she reads and champions players' journal writing ("can I sing this?"
    asks consent first); gives journal prompts on the road; teaches philosophy the way she
    used to teach it (big question, everyday example, a question about your own life); sings
@@ -624,8 +624,8 @@ favourite lines can be added later as found lines (§5.2a, Azia approves each).
 - Home: **starts in a black tent with one pinhole** (already a camera obscura, from day
   one); later (see Homes over time) a dark hollow mushroom with **one pinhole** in the wall (a camera obscura: the
   outside world appears upside down on the back wall; players can visit; it's his secret
-  favourite place). Arrives early, with the founders or soon after.
-- Lifespan: **treated as a founder-length life (~2 years)**, and he knows it. His fear is
+  favourite place). A founder (Azia, 2026-12-16).
+- Lifespan: **a founder, about 2 years**, and he knows it. His fear is
   mechanical, not just mood: there's a visible count he mentions.
 
 **Core design: he sees the future of images**
@@ -723,7 +723,7 @@ startling in the air.
 **Secrets**
 - **20:** He sees everything upside down and has never told anyone it's not a metaphor.
 - **40:** He "remembers" films that don't exist yet. He's afraid it means he's mad.
-- **60:** He keeps a count of his days. He thinks he has fewer than the founders, and
+- **60:** He keeps a count of his days. He is sure he has fewer days than the others, and
   checks every morning.
 - **80:** "Before", he ran from the one person who believed in his work when it got hard. He
   locked the door. (the friend's coward's sting, translated: no violence, just the door.)
@@ -742,7 +742,7 @@ startling in the air.
 | Bagel | 50 | 80 | images vs concepts; nightly argument from the palms |
 | Simone | 65 | 70 | two script doctors: she gives psychology, he gives structure. Rivals and best audience. She's furious about the fairy film |
 | Hank | 60 | 70 | "perfect face"; Hank refuses the goblin film; Augie keeps asking |
-| Bernardo | 70 | 60 | the Chronicle is "a film without pictures"; Bernardo lends him the fire every night |
+| Bernardo | 70 | 60 | the Forum is "a film without pictures"; Bernardo lends him the fire every night |
 | Lune | 70 | 60 | she believes in him completely; he wants her songs for the score; he wants to cast her and she's scared to be seen |
 | Tent frogs (each tent's own) | 55 | 30 | every one of them would be a great actor; each refuses to be anyone but itself |
 
@@ -782,7 +782,7 @@ these stages could serve them too.
 | 2. Plot | savings; the plot registered at Palm Court (Bagel); ground cleared | ~1 week |
 | 3. Frame | stems and poles, cord, resin; **Hank + helpers** | 2–3 weeks |
 | 4. Walls and roof | cap panels, moss thatch, woven reed; Hank + helpers | 2–4 weeks |
-| 5. Moving in | a housewarming at Bernardo's fire; a Chronicle line | 1 evening |
+| 5. Moving in | a housewarming at Bernardo's fire; a Forum line | 1 evening |
 | 6. The signature room | months later: the thing that makes it theirs | open-ended |
 
 **Hank is the bottleneck, on purpose.** He can run **one build at a time** (two once a player
@@ -790,11 +790,11 @@ has become his apprentice through the building skill). Who gets Hank next is tow
 he chooses by who asks well, who helped, and who doesn't waste materials, not by who pays
 most. He takes payment from his wants list (salt, cord, vegetables, a book), never coins
 for their own sake. Players who work on a build earn friendship with both the owner and
-Hank, and building skill. Every stage is gossip and a Chronicle line.
+Hank, and building skill. Every stage is gossip and a Forum line.
 
 **Rough calendar (months after the economy goes live)**
 - **Hank, months 0–1: the first house.** He builds his own hut alone, needs no one, and it
-  becomes the town's show house ("the first wall", in the Chronicle). Signature room: the
+  becomes the town's show house ("the first wall", in the Forum). Signature room: the
   hay room for his rabbit.
 - **Bernardo, months 1–3.** The richest, thanks to the market. His stall grows backwards
   into the narrow hut; the **second storey** (shelves, the desk at the window) is its own
@@ -816,11 +816,12 @@ Hank, and building skill. Every stage is gossip and a Chronicle line.
   while she's away; coming back to a finished house is her best return in the game (and
   she'll still sleep in the hammock "for now").
 - **Generic goblins** extend their caves (shelves, doors in the rock, more lanterns), never
-  houses. **Warden fairies** stay wild.
+  houses. **The Upper Years** stay wild.
 
 ## Shared starting facts (the town on day one)
-- The four founders arrived first, by different paths, and know each other only a few
+- The six founders arrived first, by different paths, and know each other only a few
   weeks. They built: Palm Court (Bagel), gardens (Simone), the forest-edge camp and paths
-  (Hank), the market and fire (Bernardo), and the billboard (everyone).
+  (Hank), the market stand and fire (Bernardo), the pinhole tent (Augie), the hammock that
+  is never a house (Lune), and the billboard (everyone).
 - Town gossip seeds: the two fish; Bernardo writing at night; Bagel's cold stove; nobody
   knows where Simone goes after 22:00.

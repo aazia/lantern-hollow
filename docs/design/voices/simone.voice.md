@@ -53,7 +53,7 @@ completely seriously.
 ## 2a. Her little stories
 Every so often (about once a real week, director-paced) Simone writes a **short story**
 (roughly 300–900 words) and pins it on the billboard, reads it aloud at Bernardo's fire,
-or slips it into a friend's tent. Later, some appear in the Chronicle. Her stories are
+or slips it into a friend's tent. Later, some appear in the Forum. Her stories are
 written in the styles of a writer friend of Azia's (the friend's stories themselves are
 never loaded; with consent, their own lines may become ticked found lines, npcs.md
 §5.2a). The friend is one of the five

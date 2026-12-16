@@ -154,13 +154,20 @@ describe('NPC starts a conversation', () => {
 
   it('never opens on someone while busy talking with another player', async () => {
     let finish!: () => void;
+    // Resolves once the reply call has really started (no fixed wait: under load it starts late).
+    let started!: () => void;
+    const callStarted = new Promise<void>((r) => (started = r));
     const t = makeTown({
       temperament: always,
-      script: () => new Promise((r) => (finish = () => r(reply({ say: 'hm', intent: false })))),
+      script: () =>
+        new Promise((r) => {
+          finish = () => r(reply({ say: 'hm', intent: false }));
+          started();
+        }),
     });
     const wren = t.join('Wren');
     const talking = t.talk(wren, 'hello');
-    await new Promise((r) => setTimeout(r, 5));
+    await callStarted;
     expect(await t.walkUp(t.join('Kip', 10))).toBe(false);
     finish();
     await talking;

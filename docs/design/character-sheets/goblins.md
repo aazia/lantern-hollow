@@ -36,7 +36,7 @@ warm lantern, coming and going from the cave mouths at dusk.
 ## 2. The three presets (visuals'), and what each is for
 | Preset | Visuals' name | Look (from the preset) | Role in the routine |
 |---|---|---|---|
-| `goblin-a` | lamp-keeper | green skin, hood, apron, `lantern.goblin`, keys | **Market trader:** the goblin side of the market with Simone; minds the cave lanterns |
+| `goblin-a` | lamp-keeper | green skin, hood, apron, `lantern.goblin`, keys | **Market trader:** trades at Bernardo's market stand; minds the cave lanterns |
 | `goblin-b` | digger | grey-violet skin, short and wiry, small tusks, knife, candle lantern | **Digger and scavenger:** works the caves, brings up stones, roots and finds to trade |
 | `goblin-c` | elder | olive skin, stooped, cloak and waistcoat, white bun, `lantern.goblin`, medal | **The elder:** sits at the cave mouth, tells the young ones where not to go |
 
@@ -111,7 +111,7 @@ menace); not Tolkien or Warcraft goblins; never shown as less than the settlers.
   NPC, scripted lines only, like the tent frog (§11).
 
 ## 11. The market trader: Pip Wickfern (name and lines approved by Azia 2026-12-15)
-`goblin-a`, the lamp-keeper. Minds the goblin side of the market next to Simone and keeps
+`goblin-a`, the lamp-keeper. Trades at Bernardo's market stand and keeps
 the cave lanterns lit. Quick, chatty, haggles for fun and always gives in at the end.
 Never an AI NPC: a handful of scripted lines, picked at random, no memory.
 - Greeting: "Light's good tonight. Things look better in good light. Prices too."

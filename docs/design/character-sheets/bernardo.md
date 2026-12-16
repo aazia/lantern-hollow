@@ -64,11 +64,11 @@ lantern pool.
 - **Cardigan:** **new** `cardigan` (long, knee length, soft knit, pockets stretched by
   notebooks). If the kit would rather, `coat.long` in a knit texture with a looser hem.
 - **Shirt:** `tunic` with a collar, off-white; cuffs ink-stained.
-- **Waistcoat:** `waistcoat`, evenings and Chronicle days, slightly too big.
+- **Waistcoat:** `waistcoat`, evenings and Forum days, slightly too big.
 - **Trousers** `trousers`, **boots** `boots`.
 - **Hair:** `short`, unruly at the back, falling into his eyes when he writes.
 - **Ink-stained fingers:** a painted texture layer on the hands (**new** `hands.ink`, an
-  overlay that can be stronger on Chronicle days).
+  overlay that can be stronger on Forum days).
 - Materials: matte; the only shine is on the spectacle lenses (a small fire reflection) and
   the satchel buckle.
 
@@ -176,7 +176,7 @@ the `hands.ink` overlay. **New clips:** `write`, `spectacles_push`, `journal_clo
 - **Keepsakes** (1–3, small and tucked away): a pressed flower inside the journal cover, a
   bookmark someone made him (sticks out of the journal), a ribbon from Lune tied to the
   satchel strap. He wears keepsakes *inside* things: they show when the journal opens.
-- **The Chronicle:** once he founds it (§5.7), a **press badge**-like detail appears (a
+- **The Forum:** once he founds it (§5.7), a **press badge**-like detail appears (a
   small folded page pinned to the cardigan, `lapel`, `keepsake` slot reserved), and ink
   spreads further up his fingers on issue days.
 - **The journal count:** the satchel gets fuller and heavier-looking over months; a second
