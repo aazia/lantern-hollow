@@ -125,8 +125,9 @@ declare module '*/src/assembly/materials.js' {
   import type * as THREE from 'three';
   export function addNick<M extends THREE.Material>(
     m: M,
-    centre: THREE.Vector3,
-    radius: number,
+    edge: THREE.Vector3,
+    inward: THREE.Vector3,
+    depth: number,
     seed?: number,
   ): M;
   export function addIris<M extends THREE.Material>(m: M, colour: string): M;

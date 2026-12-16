@@ -72,11 +72,16 @@ function applyInstance(object, inst) {
     const t = o.isMesh && o.userData.part; if (!t || t.glow) return;
     const dam = inst.damaged;
     if (dam && t.index === dam.part && (!dam.side || t.side === dam.side)) {
-      // a bite out of the part's outer edge, placed by the individual's seed
+      // a tear into the part from a real point on its outline (the vertex furthest along a seeded
+      // direction), deep enough to change the silhouette at play distance (Azia: "can't even see it")
       o.geometry.computeBoundingBox(); BOX.copy(o.geometry.boundingBox);
-      const size = BOX.getSize(V).clone(), a = dam.nick * Math.PI * 2;
-      const centre = BOX.getCenter(new THREE.Vector3()).add(new THREE.Vector3(Math.cos(a) * size.x * .5, Math.sin(a) * size.y * .5, 0));
-      o.material = addNick(own(o.material), centre, Math.max(size.x, size.y) * .16, dam.nick);
+      const size = BOX.getSize(V).clone(), mid = BOX.getCenter(new THREE.Vector3()), a = dam.nick * Math.PI * 2;
+      const dir = new THREE.Vector3(Math.cos(a) * size.x, Math.sin(a) * size.y, .3 * size.z).normalize();
+      const pos = o.geometry.attributes.position, p = new THREE.Vector3(), edge = new THREE.Vector3();
+      let best = -Infinity;
+      for (let i = 0; i < pos.count; i++) { p.fromBufferAttribute(pos, i); const s = p.clone().sub(mid).dot(dir); if (s > best) { best = s; edge.copy(p); } }
+      const inward = mid.clone().sub(edge);
+      o.material = addNick(own(o.material), edge, inward, Math.max(.35 * Math.max(size.x, size.y, size.z), .6 * inward.length()), dam.nick);
     }
     const odd = inst.oddEye;
     if (odd && t.side === odd.side && o.material.userData.slot === 'eye' && o.material.map) {

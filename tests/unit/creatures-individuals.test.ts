@@ -41,12 +41,17 @@ describe('creature individuals', () => {
     expect(pieces(b)).toHaveLength(3);
   });
 
-  it('a missing part is left off: one piece (one draw call) fewer, the other side kept', () => {
+  it('a missing part leaves a short stub (Azia: yes), the other side whole', () => {
     const b = bones();
     attachParts(kit(), b, {}, parts, (i, s) => i === 0 && s.endsWith('L'));
-    expect(pieces(b)).toHaveLength(2);
-    expect(pieces(b).map((p) => p.side)).toContain('R');
-    expect(pieces(b).map((p) => p.side)).not.toContain('L');
+    expect(pieces(b)).toHaveLength(3);
+    const lost = pieces(b).filter((p) => (p as { stub?: boolean }).stub);
+    expect(lost).toEqual([{ index: 0, side: 'L', glow: false, stub: true }]);
+    let stubScale = 1;
+    b.head.traverse((o) => {
+      if ((o as THREE.Mesh).isMesh && o.userData.part.stub) stubScale = o.scale.y;
+    });
+    expect(stubScale).toBeLessThan(0.3);
   });
 
   it('nicks and odd eyes share one program per kind, with per-individual uniforms', () => {
@@ -55,8 +60,8 @@ describe('creature individuals', () => {
       m.customProgramCacheKey = () => 'creaturePart';
       return m;
     };
-    const a = addNick(base(), new THREE.Vector3(1, 0, 0), 0.2, 0.1),
-      b = addNick(base(), new THREE.Vector3(0, 1, 0), 0.3, 0.7);
+    const a = addNick(base(), new THREE.Vector3(1, 0, 0), new THREE.Vector3(-1, 0, 0), 0.2, 0.1),
+      b = addNick(base(), new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, -1, 0), 0.3, 0.7);
     expect(a.customProgramCacheKey()).toBe('creaturePart|nick');
     expect(b.customProgramCacheKey()).toBe(a.customProgramCacheKey());
     const e1 = addIris(base(), '#e06aa0'),

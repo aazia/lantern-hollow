@@ -145,23 +145,27 @@ export function partMaterial(src, g, own) {
 }
 
 /**
- * A nick or tear in one part (creature DNA: a damaged wing, a chipped shell). Adds a ragged bite
- * around `centre` (the part's local space) of `radius`, discarded in the shader. All nicked
+ * A nick or tear in one part (creature DNA: a damaged wing, a chipped shell). Cuts a ragged V from
+ * `edge` (a point on the part's outline, local space) `depth` deep along `inward`, discarded in
+ * the shader, so the silhouette itself is torn. All nicked
  * materials of a kind share one program; the bite's place and shape are uniforms.
  */
-export function addNick(m, centre, radius, seed = 0) {
+export function addNick(m, edge, inward, depth, seed = 0) {
   const before = m.onBeforeCompile, key = m.customProgramCacheKey;
-  const u = { uNick: { value: new THREE.Vector4(centre.x, centre.y, centre.z, radius) }, uNickSeed: { value: seed * 6.2831 } };
+  const n = inward.clone().normalize();
+  const u = { uNick: { value: new THREE.Vector4(edge.x, edge.y, edge.z, depth) }, uNickDir: { value: n }, uNickSeed: { value: seed * 6.2831 } };
   m.onBeforeCompile = (sh, r) => {
     if (before) before.call(m, sh, r);
     Object.assign(sh.uniforms, u);
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vNickPos;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvNickPos = position;');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vNickPos; uniform vec4 uNick; uniform float uNickSeed;')
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vNickPos; uniform vec4 uNick; uniform vec3 uNickDir; uniform float uNickSeed;')
       .replace(/void main\(\)\s*\{/, `void main() {
-        { vec3 d = vNickPos - uNick.xyz; float a = atan(d.y, d.x);
-          float ragged = 1. + .22 * sin(a * 7. + uNickSeed) + .12 * sin(a * 13. + 2. * uNickSeed);
-          if (length(d) < uNick.w * ragged) discard; }`);
+        { // a V-shaped tear from the edge point inward: wide at the edge, closing to a point
+          vec3 d = vNickPos - uNick.xyz; float along = dot(d, uNickDir);
+          float side = length(d - uNickDir * along), k = along / uNick.w;
+          float ragged = 1. + .25 * sin(along / uNick.w * 23. + uNickSeed) + .15 * sin(side / uNick.w * 31. + 2. * uNickSeed);
+          if (k > -.3 && k < 1. && side < uNick.w * .55 * (1. - k) * ragged) discard; }`);
   };
   m.customProgramCacheKey = () => (key ? key.call(m) : '') + '|nick';
   m.needsUpdate = true;
@@ -183,11 +187,12 @@ export function addIris(m, colour) {
       .replace('#include <map_fragment>', `#include <map_fragment>
         #ifdef USE_MAP
         { float rr = min(vMapUv.y, 1. - vMapUv.y) * 2.;
-          // the whole iris disc in the odd colour, fibred, with a dark limbal ring and a small pupil
-          float fib = .82 + .18 * sin(vMapUv.x * 238.76 + sin(vMapUv.x * 43.98) * 2.);
-          vec3 c = uIris * fib * mix(1.15, .8, smoothstep(.15, .5, rr)) * (1. - .5 * exp(-pow((rr - .5) / .04, 2.)));
-          c = mix(c, vec3(.03, .025, .045), smoothstep(.13, .1, rr));
-          diffuseColor.rgb = mix(diffuseColor.rgb, c, smoothstep(.55, .51, rr)); }
+          // a big iris disc in the odd colour (most of the visible eye), fibred, with a dark limbal
+          // ring and a small pupil: obvious at a glance next to the species' own eye
+          float fib = .85 + .15 * sin(vMapUv.x * 238.76 + sin(vMapUv.x * 43.98) * 2.);
+          vec3 c = uIris * fib * mix(1.2, .85, smoothstep(.15, .7, rr)) * (1. - .6 * exp(-pow((rr - .74) / .05, 2.)));
+          c = mix(c, vec3(.03, .025, .045), smoothstep(.15, .12, rr));
+          diffuseColor.rgb = mix(diffuseColor.rgb, c, smoothstep(.8, .76, rr)); }
         #endif`);
   };
   m.customProgramCacheKey = () => (key ? key.call(m) : '') + '|iris';

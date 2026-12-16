@@ -92,7 +92,8 @@ export function sanitizeGenome(g = {}) {
 /** Quirk kinds an individual can carry; a species may forbid some (genome.dna.forbid). */
 export const QUIRKS = ['missing', 'damaged', 'oddEye'];
 const GENE_MAX = 100;
-const NO_SHIFT = ['eye', 'eyeGlow'];  // eyes keep the species colour (oddEye is a quirk of its own)
+const NO_SHIFT = ['eye', 'eyeGlow'];
+const ODD_EYES = ['#7fd0ff', '#ffa424', '#8fe05a'];  // ice blue, amber, leaf green  // eyes keep the species colour (oddEye is a quirk of its own)
 
 function hexToHsl(hex) {
   const n = parseInt(hex.slice(1), 16), r = (n >> 16) / 255, g = ((n >> 8) & 255) / 255, b = (n & 255) / 255;
@@ -157,10 +158,14 @@ export function expressGenes(genome, dna = {}) {
   const missing = allowed('missing') ? body(q.missing) : -1;
   const damaged = allowed('damaged') ? body(q.damaged) : -1;
   const odd = allowed('oddEye') && Number.isFinite(+q.oddEye) && +q.oddEye ? Math.max(-1, Math.min(1, +q.oddEye / GENE_MAX)) : 0;
-  // the odd eye's iris: the species' own eye colour if it has one, else its accent, turned by the
-  // quirk and made clear and light so it reads against the painted iris (most eyes are white × a map)
-  const eyeBase = (() => { const [, s] = hexToHsl(out.palette.eye || '#ffffff'); return s > .2 ? out.palette.eye : out.palette.accent || '#6a4a2a'; })();
-  const oddColour = (turn) => { const [h, s, l] = hexToHsl(shiftColour(eyeBase, turn)); return hslToHex(h, Math.max(.55, s), Math.min(.72, Math.max(.55, l))); };
+  // the odd eye must be obvious at a glance (Azia: "pale blue against amber"): a big, clear iris in
+  // whichever of ice blue, amber or leaf green sits furthest in hue from the body, nudged by the quirk
+  const oddColour = (turn) => {
+    const [bh] = hexToHsl(out.palette.back || '#808080');
+    const far = (h) => Math.min(Math.abs(h - bh), 360 - Math.abs(h - bh));
+    const pick = ODD_EYES.reduce((a, c) => (far(hexToHsl(c)[0]) > far(hexToHsl(a)[0]) ? c : a));
+    return shiftColour(pick, turn);
+  };
   const instance = {
     seed,
     hue: dh, light: dl, scale: out.size / Math.max(1e-6, g.size),
