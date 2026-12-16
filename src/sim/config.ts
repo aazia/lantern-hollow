@@ -20,7 +20,7 @@ export const SIM_CONFIG = {
     alertFractions: [0.5, 0.8],
     /** Below this fraction of today's allowance left, only high-priority jobs run (§20.6). */
     degradeBelow: 0.2,
-    /** Azia's Well-keeper conversations: their own monthly line, inside monthUsd. [DEFAULT, Azia to confirm] */
+    /** Azia's Well-keeper conversations: their own monthly line, inside monthUsd (Azia confirmed, 2026-12-15). */
     adminMonthUsd: 15,
   },
 
@@ -119,6 +119,13 @@ export const SIM_CONFIG = {
   },
 
   npc: { conversationLeaseMs: 60_000 },
+
+  /** §16.10 alerts for Azia: how many earlier lines go with one, and how long its text is kept after she has seen it. */
+  wellbeing: {
+    alertContextLines: 4,
+    /** Azia confirmed, 2026-12-16. */
+    alertKeepDays: 30,
+  },
 } as const;
 
 /** Job priorities (§20.6): live dialogue > overhearing > NPC–NPC near players > Chronicle > reflections > background. */

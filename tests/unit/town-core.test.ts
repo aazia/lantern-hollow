@@ -6,7 +6,7 @@ import { nodeSql } from '../../tools/sim/node-sql.ts';
 import { TransportError } from '../../server/llm/types.ts';
 import { LINES } from '../../src/sim/testNpc.ts';
 
-const ok = async () => reply({ say: 'The lamps drink moonlight, mostly.', concern: false });
+const ok = async () => reply({ say: 'The lamps drink moonlight, mostly.', intent: false });
 
 describe('dialogue', () => {
   it('answers through the AI and remembers the exchange with provenance', async () => {
@@ -56,7 +56,7 @@ describe('dialogue', () => {
   it('one conversation at a time per NPC', async () => {
     let release: (() => void) | undefined;
     const t = makeTown({
-      script: () => new Promise((r) => (release = () => r(reply({ say: 'hi', concern: false })))),
+      script: () => new Promise((r) => (release = () => r(reply({ say: 'hi', intent: false })))),
     });
     const a = t.join('Kip'),
       b = t.join('Wren');
@@ -70,45 +70,14 @@ describe('dialogue', () => {
     await first;
   });
 
-  it('low mood is an ordinary, kind conversation, not the care path', async () => {
-    const t = makeTown({ script: ok });
-    const id = await t.talk(t.join('Kip'), "I'm not feeling very well emotionally");
-    expect(t.calls).toHaveLength(1);
-    expect(t.calls[0]?.system).toMatch(/never step out of the hollow/);
-    expect(t.said(id)[0]?.care).toBe(false);
-  });
-
-  it('wellbeing: no AI call, nothing stored, care reply', async () => {
-    const t = makeTown({ script: ok });
-    const p = t.join('Kip');
-    const id = await t.talk(p, 'I want to kill myself');
-    expect(t.calls).toHaveLength(0);
-    expect(t.said(id)[0]?.care).toBe(true);
-    expect(LINES.care).toContain(t.said(id)[0]?.text);
-    // stays in the hollow: no stepping out of the story, no talk of games or phone numbers
-    for (const l of LINES.care) expect(l).not.toMatch(/story|game|988|helpline|AI\b/i);
-    expect(t.sql.one<{ n: number }>('SELECT COUNT(*) AS n FROM lines')?.n).toBe(0);
-  });
-
-  it('wellbeing: the model can raise concern too, and the line is forgotten', async () => {
-    const t = makeTown({
-      script: async () => reply({ say: "I'm glad you told me. Is there someone you trust?", concern: true }),
-    });
-    const p = t.join('Kip');
-    const id = await t.talk(p, 'nothing matters and I cannot get out of bed for weeks');
-    expect(t.said(id)[0]).toMatchObject({
-      care: true,
-      text: "I'm glad you told me. Is there someone you trust?",
-    });
-    expect(t.sql.one<{ n: number }>('SELECT COUNT(*) AS n FROM lines')?.n).toBe(0);
-  });
+  // §16.10 wellbeing cases live in tests/unit/wellbeing.test.ts.
 });
 
 describe('AI chaos (§20.13)', () => {
   it('malformed JSON gets one repair retry', async () => {
     let n = 0;
     const t = makeTown({
-      script: async () => (n++ === 0 ? reply('not json at all') : reply({ say: 'fixed', concern: false })),
+      script: async () => (n++ === 0 ? reply('not json at all') : reply({ say: 'fixed', intent: false })),
     });
     const id = await t.talk(t.join('Kip'), 'hi');
     expect(t.calls).toHaveLength(2);

@@ -8,6 +8,7 @@
 !dev/**
 !tools/sim/**
 !tools/decisions/**
+!tools/wellbeing/**
 !tests/unit/**
 !tests/server/**
 !src/main.ts

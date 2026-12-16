@@ -30,6 +30,7 @@
     "tools/petitions",
     "tools/docs-bundle",
     "tools/decisions",
+    "tools/wellbeing",
     "tests/unit",
     "vitest.config.ts",
     "vite.config.ts",

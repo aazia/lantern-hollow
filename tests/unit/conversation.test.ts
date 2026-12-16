@@ -7,7 +7,7 @@ import { TransportError } from '../../server/llm/types.ts';
 import { makeTown, reply } from './harness.ts';
 
 const notBusy = {};
-const ok = async () => reply({ say: 'The lamps drink moonlight, mostly.', concern: false });
+const ok = async () => reply({ say: 'The lamps drink moonlight, mostly.', intent: false });
 const byes = (sent: { m: ServerMessage }[]) =>
   sent
     .map((s) => s.m)
@@ -67,8 +67,8 @@ describe('the NPC holds a conversation', () => {
       busy: notBusy,
       script: async (req) =>
         req.user.includes('gone quiet')
-          ? reply({ say: 'Well, the river calls. Goodnight, Kip.', concern: false })
-          : reply({ say: 'Mm, yes.', concern: false }),
+          ? reply({ say: 'Well, the river calls. Goodnight, Kip.', intent: false })
+          : reply({ say: 'Mm, yes.', intent: false }),
     });
     const kip = t.join('Kip');
     await t.talk(kip, 'Nice night');
@@ -112,7 +112,7 @@ describe('the NPC holds a conversation', () => {
     const t = makeTown({
       busy: notBusy,
       script: async () => {
-        if (n++ === 0) return reply({ say: 'Mm.', concern: false });
+        if (n++ === 0) return reply({ say: 'Mm.', intent: false });
         throw new TransportError('down', 'server');
       },
     });

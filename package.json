@@ -21,6 +21,7 @@
     "test:unit": "npm run docs:bundle && vitest run --config vitest.config.ts",
     "test:server": "npm run docs:bundle && vitest run --config vitest.server.config.ts",
     "sim": "tsx tools/sim/run.ts",
+    "test:wellbeing": "tsx tools/wellbeing/run.ts",
     "test:sim": "tsx tools/sim/run.ts --days 7 --llm mock --check",
     "deploy:staging": "npm run build:dev && wrangler deploy --env staging",
     "petitions:file": "tsx tools/petitions/file.ts",

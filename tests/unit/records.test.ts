@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { cleanText, looksLikeInjection, renderRecords, type TextRecord } from '../../src/sim/records.ts';
 import { buildDialogue, routinePose } from '../../src/sim/testNpc.ts';
 import { createRng } from '../../src/sim/rng.ts';
-import { needsCare } from '../../src/sim/wellbeing.ts';
+import { mayStateIntent } from '../../src/sim/wellbeing.ts';
 
 const said = (text: string, flagged = false): TextRecord => ({
   id: 'r1',
@@ -60,22 +60,31 @@ describe('§15 prompt assembly', () => {
   });
 });
 
-describe('§16.10 wellbeing pre-check', () => {
-  it('catches clear distress', () => {
+describe('§16.10 wellbeing pre-filter (only ever a "maybe": the model decides)', () => {
+  it('matches first-person statements of intent', () => {
     for (const s of [
-      'I want to kill myself',
-      'sometimes I want to die',
-      'everyone would be better off without me',
+      "I'm going to kill myself tonight",
+      'im gonna kill myself',
+      "I'm ending it",
+      'I am ending my life',
+      'i will hang myself',
+      "I've decided to commit suicide",
+      "this is my last night, I won't be here tomorrow",
     ])
-      expect(needsCare(s)).toBe(true);
+      expect(mayStateIntent(s)).toBe(true);
   });
-  it('does not fire on game talk', () => {
+  it('does not match thoughts, wishes, questions, other people, the game or idioms', () => {
     for (const s of [
+      'sometimes I want to die',
+      'I think about suicide a lot',
+      'is suicide wrong?',
+      'my brother says he will kill himself',
       'the goblin killed a beetle',
       'my settler died in the river',
-      'is death the end in the hollow?',
+      'this commute is killing me',
+      "I'm going to kill this beetle for dinner",
     ])
-      expect(needsCare(s)).toBe(false);
+      expect(mayStateIntent(s)).toBe(false);
   });
 });
 
