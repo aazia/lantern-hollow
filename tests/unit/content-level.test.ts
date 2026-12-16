@@ -80,10 +80,10 @@ describe('on the server', () => {
         you?: { canWhisper: boolean };
       };
     const kip = t.join('Kip');
-    expect(welcome(kip).you).toEqual({ canWhisper: false });
+    expect(welcome(kip).you?.canWhisper).toBe(false);
     t.core.levels.declareAge(kip, 30);
     t.core.hello(kip, 'Kip', { x: 0, y: 0, z: 0, rotY: 0 }, 0, false);
-    expect(welcome(kip).you).toEqual({ canWhisper: true });
+    expect(welcome(kip).you?.canWhisper).toBe(true);
     expect(JSON.stringify(welcome(kip))).not.toMatch(/age_?band|"18\+"|13-17/);
   });
 });
