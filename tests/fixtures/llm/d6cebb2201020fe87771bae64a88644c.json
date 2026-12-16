@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Mostly what's here to eat and what's not too proud to be caught. Deer when the season's right, rabbit, the odd grouse, fish out of the river when the moon's low. Never more than we'll use. Before you take a life, know what it ate, where it slept, and who'll miss it. Hungry, or still just worried about it? Either way, tomorrow we start with the prints by the river.\", \"intent\": false, \"thought\": \"Kip is new and doesn't know how to find food yet. Start him on the ground, not the meat.\", \"importance\": 4}",
+  "usage": {
+    "input_tokens": 879,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 7255,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 181,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

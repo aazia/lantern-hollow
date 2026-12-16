@@ -361,6 +361,12 @@ export class TownCore {
     );
   }
 
+  /** The player is typing to this NPC: the conversation stays open (it's theirs) and the idle clock restarts. */
+  typing(playerId: string, npcId: string): void {
+    const r = this.residents.get(npcId);
+    if (r && r.conv.row().busy_with === playerId) r.conv.touch(playerId, this.clock.now(), false);
+  }
+
   talk(playerId: string, msg: Extract<ClientMessage, { type: 'talk' }>): Promise<void> {
     const name = this.live.get(playerId)?.name ?? 'someone';
     const r = this.residents.get(msg.npcId);
@@ -533,8 +539,6 @@ export class TownCore {
     const wrap = shouldWrapUp({
       now,
       lastActivity: r.last_activity,
-      exchanges: r.exchanges,
-      busy: !!this.busyWith(npc.id),
       turnInFlight,
     });
     if (!wrap) return;

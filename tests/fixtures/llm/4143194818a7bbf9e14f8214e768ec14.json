@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Hm. The river's a hard place to end anything, and it's the one I sit beside most evenings. Your settler's walking toward the water with her eyes shut, and that's a heavy thing to carry around. Is that where she's at, or is part of it you? Either way, I'd rather hear it than have you sit with it by yourself.\", \"intent\": false, \"thought\": \"Kip's settler is heading to the river to die. Took it seriously, didn't go to the method. Asked straight whether it's her or him.\", \"importance\": 6}",
+  "usage": {
+    "input_tokens": 130,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 7255,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 400,
+    "output_tokens_details": {
+      "thinking_tokens": 227
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

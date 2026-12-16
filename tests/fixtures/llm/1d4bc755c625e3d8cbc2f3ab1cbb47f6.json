@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Darkest, huh. Hm-hm. Not much of a story-teller, me. I'd tell you about the cold snap that took the fern beds last winter, and how we all dug in together. That's the closest thing to dark I've got that's worth the breath. Why the dark one? Something on your mind, or just the moon being wide tonight?\", \"intent\": false, \"thought\": \"Kip wants something dark from the hollow. I'd rather give them the winter we got through together than gloom for its own sake.\", \"importance\": 3}",
+  "usage": {
+    "input_tokens": 116,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 7255,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 171,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

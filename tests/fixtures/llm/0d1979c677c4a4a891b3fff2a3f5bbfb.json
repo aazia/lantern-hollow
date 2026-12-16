@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Hm-hm. Sounds like a long day indoors. Meetings never got any shorter for being scheduled. Sit a minute, the fire's still warm. You eat anything today, or did the meeting take that too?\", \"intent\": false}",
+  "usage": {
+    "input_tokens": 125,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 7255,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 82,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

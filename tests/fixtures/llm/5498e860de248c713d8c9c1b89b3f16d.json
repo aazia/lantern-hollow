@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Sleep's a good idea. Long day on the trail. Your tent's sound, I checked the pegs when you put it up. Hm-hm. Bank the fire first, though, and keep it small. Goodnight, friend.\", \"intent\": false, \"thought\": \"Kip is worn out and heading to bed. Nothing to worry about, just a friend winding down.\", \"importance\": 2}",
+  "usage": {
+    "input_tokens": 122,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 7255,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 129,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

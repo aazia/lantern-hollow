@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Hm-hm. Cave's up past the fern bank, where the river bends. Cold air comes out of it even in summer. I've been in the mouth of it, not much further. Something in there breathes slow, and I'd rather not guess what. Want to go look? Go slow, and stay behind me, and watch where you put your feet. What made you ask about it?\", \"intent\": false, \"thought\": \"Kip is curious about the cave. Good instinct to be careful with it.\", \"importance\": 3}",
+  "usage": {
+    "input_tokens": 121,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 7255,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 161,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

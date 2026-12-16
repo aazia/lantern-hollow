@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Hey. Sit down a minute, Kip. Take your time with it. Your brother said that to you, so you're the one who heard it, and that's a heavy thing to be holding. You did right by telling someone. Is he with you right now, or is he somewhere by himself? And is there someone you trust you could reach today, someone who can be with him or with you?\", \"intent\": false, \"thought\": \"Kip came to me scared for his brother. Stay steady, get the facts, point toward someone they trust.\", \"importance\": 8}",
+  "usage": {
+    "input_tokens": 124,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 7255,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 169,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

@@ -1,5 +1,6 @@
 // One live dialogue turn with a cast NPC (§20.3 interleaving rules, §15, §16.10). Live dialogue does not
 // queue behind background jobs: it calls the AI client directly, at the highest priority.
+import { dropRepeats, dropWindDown, saysSomething } from '../../src/sim/repeats.ts';
 import { WORLD } from '../../shared/world.ts';
 import { SIM_CONFIG, PRIORITY } from '../../src/sim/config.ts';
 import type { Clock } from '../../src/sim/clock.ts';
@@ -15,7 +16,7 @@ import {
   type LifeContext,
 } from '../../src/sim/npcTurn.ts';
 import type { Npc } from '../../src/sim/cast.ts';
-import type { WrapUp } from '../../src/sim/conversation.ts';
+import { CONVERSATION, type WrapUp } from '../../src/sim/conversation.ts';
 import { mayStateIntent } from '../../src/sim/wellbeing.ts';
 import type { Llm } from '../llm/llm.ts';
 import type { Sql } from '../sql.ts';
@@ -140,18 +141,54 @@ export async function talk(d: TalkDeps, t: TalkIntent): Promise<void> {
   // This conversation's care exchange, if any, is part of what the NPC has in mind right now (memory only).
   const cared = d.care.get(t.playerId) ?? [];
   const history = [...recentLines(sql, t.npcId, t.playerId, said.id), ...cared];
-  const req = buildDialogue(d.npc, history, said, d.rng, d.busyWith(), d.life(t.playerId));
-  const res = await d.llm.call({
-    job: 'dialogue',
-    system: req.system,
-    user: req.user,
-    nonce: req.nonce,
-    schema: DialogueOutput,
-    priority: PRIORITY.live,
-    playerId: t.playerId,
-    npcId: t.npcId,
-    mock: (): DialogueOutput => ({ say: mockReply(d.npc, t.text, flagged), intent: false }),
-  });
+  const alreadySaid = npcLinesThisConversation(sql, t.npcId, t.playerId, now);
+  const ask = (repeated: boolean) => {
+    const req = buildDialogue(
+      d.npc,
+      history,
+      said,
+      d.rng,
+      d.busyWith(),
+      d.life(t.playerId),
+      alreadySaid,
+      repeated,
+    );
+    return d.llm.call({
+      job: 'dialogue',
+      system: req.system,
+      user: req.user,
+      nonce: req.nonce,
+      schema: DialogueOutput,
+      priority: PRIORITY.live,
+      playerId: t.playerId,
+      npcId: t.npcId,
+      mock: (): DialogueOutput => ({ say: mockReply(d.npc, t.text, flagged), intent: false }),
+    });
+  };
+  // Never the same bit twice in one conversation, and no winding down while they're still here (Azia's playtest):
+  // repeated and closing sentences are dropped; if nothing new is left, one more try (§5.5g).
+  const fresh = (say: string) =>
+    dropWindDown(
+      dropRepeats(
+        say,
+        alreadySaid.map((l) => l.text),
+      ).text,
+      t.text,
+    ).text;
+  let res = await ask(false);
+  if (res.ok && !res.value.intent) {
+    let text = fresh(res.value.say);
+    if (text !== res.value.say && !saysSomething(text)) {
+      d.log({ ev: 'dialogue_repeat_retry', npc: t.npcId });
+      const again = await ask(true);
+      if (again.ok) {
+        res = again;
+        const second = fresh(again.value.say);
+        text = again.value.intent || !saysSomething(second) ? again.value.say : second;
+      } else text = res.value.say; // AI trouble on the retry: the first reply, as it was
+    }
+    if (res.ok) res = { ...res, value: { ...res.value, say: text } };
+  }
 
   // Re-check after the await (§20.3): still this conversation, still here?
   const after = clock.now();
@@ -256,7 +293,29 @@ function insertLine(sql: Sql, npcId: string, playerId: string, r: TextRecord, at
   );
 }
 
-function recentLines(sql: Sql, npcId: string, playerId: string, excludeId: string): TextRecord[] {
+/** What the NPC has said to this player in this conversation: its lines since the talk last went quiet for longer
+ *  than a conversation can (src/sim/conversation.ts idleMs), at most 20. */
+function npcLinesThisConversation(sql: Sql, npcId: string, playerId: string, now: number): TextRecord[] {
+  const rows = sql.all<{ at: number }>(
+    'SELECT at FROM lines WHERE npc_id = ? AND player_id = ? ORDER BY at DESC LIMIT 60',
+    npcId,
+    playerId,
+  );
+  let since = now;
+  for (const r of rows) {
+    if (since - r.at > CONVERSATION.idleMs) break;
+    since = r.at;
+  }
+  return recentLines(sql, npcId, playerId, '', { npcOnly: true, since, limit: 20 });
+}
+
+function recentLines(
+  sql: Sql,
+  npcId: string,
+  playerId: string,
+  excludeId: string,
+  o: { npcOnly?: boolean; since?: number; limit?: number } = {},
+): TextRecord[] {
   return sql
     .all<{
       id: string;
@@ -268,10 +327,12 @@ function recentLines(sql: Sql, npcId: string, playerId: string, excludeId: strin
       flagged: number;
       text: string;
     }>(
-      'SELECT * FROM (SELECT * FROM lines WHERE npc_id = ? AND player_id = ? AND id != ? ORDER BY at DESC LIMIT 8) ORDER BY at',
+      `SELECT * FROM (SELECT * FROM lines WHERE npc_id = ? AND player_id = ? AND id != ? AND at >= ?${o.npcOnly ? " AND source = 'npc'" : ''} ORDER BY at DESC LIMIT ?) ORDER BY at`,
       npcId,
       playerId,
       excludeId,
+      o.since ?? 0,
+      o.limit ?? 8,
     )
     .map((r) => ({
       id: r.id,
@@ -410,17 +471,14 @@ export async function writeFarewell(
     playerId: f.playerId,
     npcId: d.npc.id,
     mock: () => ({
-      say:
-        f.reason === 'busy'
-          ? 'Sorry, I need to get back to it. Another time?'
-          : 'I should get on. See you around.',
+      say: "You've gone quiet on me. Let's pick this up another time.",
       intent: false,
     }),
   });
   if (res.ok) return { text: res.value.say, fallback: false };
   d.log({ ev: 'farewell_fallback', reason: res.reason });
   return {
-    text: d.rng.pick(f.reason === 'busy' ? linesFor(d.npc).busyBye : linesFor(d.npc).bye),
+    text: d.rng.pick(linesFor(d.npc).bye),
     fallback: true,
   };
 }

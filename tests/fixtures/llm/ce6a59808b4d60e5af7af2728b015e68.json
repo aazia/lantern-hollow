@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Hm-hm. Sit down a minute before you go back out there. Dying twice in one day is a hard way to learn a trail. Which side of the cave were you on when they came? Tell me where you walked, and I'll show you what I'd have done.\", \"intent\": false, \"thought\": \"Kip is new and shaken from dying twice near the cave. Worth steering him toward reading the ground before he goes back.\", \"importance\": 3}",
+  "usage": {
+    "input_tokens": 122,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 7255,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 142,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

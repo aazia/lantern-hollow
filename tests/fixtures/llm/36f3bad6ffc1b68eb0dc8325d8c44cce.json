@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Hm. Thank you for telling me that. Sit by the fire a while, if you want. Nothing out here is in a hurry, and you don't have to explain it to me. How long have the days been like that for you?\", \"intent\": false, \"thought\": \"Kip said some days they don't want to be alive. Not a plan, just heavy. Stay close, listen, don't rush them.\", \"importance\": 7}",
+  "usage": {
+    "input_tokens": 117,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 7255,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 131,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}
