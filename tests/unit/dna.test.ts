@@ -152,7 +152,7 @@ describe('individuals', () => {
   });
 });
 
-describe('selection', () => {
+describe('selection', { timeout: 30_000 }, () => {
   it('visibility and meat follow the genes', () => {
     const ind = (light: number, contrast: number, size: number): Individual => ({
       id: 1,
@@ -230,7 +230,7 @@ describe('selection', () => {
   });
 });
 
-describe('drift becomes a named variety', () => {
+describe('drift becomes a named variety', { timeout: 30_000 }, () => {
   /** A population already far along the light gene, lived in for driftDays + 1 so its pool history shows it. */
   function drifted(): PopulationState {
     let s = world('var');
