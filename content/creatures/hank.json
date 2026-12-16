@@ -1,0 +1,60 @@
+{
+  "id": "hank",
+  "name": "Hank Walden",
+  "plan": "biped",
+  "size": 1.3,
+  "about": "the tall goblin: hunting, tracking, woodcraft; gives every settler a knife (docs/design/character-sheets/hank.md)",
+  "morphs": {
+    "head": -0.2,
+    "slender": 0.5,
+    "shoulders": 0.4,
+    "arm_length": 0.5,
+    "hand_size": 0.5,
+    "leg_length": 0.6,
+    "nose_length": 0.3,
+    "brow": 0.3,
+    "age": 0
+  },
+  "palette": {
+    "back": "#7f8f5a",
+    "belly": "#a3ae78",
+    "pattern": "#566440",
+    "accent": "#b87a5a",
+    "glow": "#ffd080",
+    "glow2": "#b8f0c8",
+    "eye": "#e0a040",
+    "metal": "#b8b8b0"
+  },
+  "cloth": {
+    "outer": "#7a4a2e",
+    "mid": "#c8b48a",
+    "lower": "#4a4a3a",
+    "feet": "#3a2a20",
+    "neck": "#5a7a6a",
+    "lining": "#5a3a24"
+  },
+  "clothes": [
+    { "type": "tunic", "colour": "mid" },
+    { "type": "waistcoat", "colour": "outer" },
+    { "type": "trousers", "colour": "lower" },
+    { "type": "boots", "colour": "feet" }
+  ],
+  "hair": { "type": "short", "colour": "#3a2c24" },
+  "parts": [
+    { "type": "eye.almond", "socket": "eye", "scale": 1 },
+    { "type": "brow.soft", "socket": "brow", "scale": 1.1, "colour": "#3a2c24" },
+    { "type": "ear.goblin", "socket": "ear", "scale": 1.35 },
+    { "type": "knife", "socket": "hipR", "scale": 1.0, "mirror": false },
+    { "type": "bow", "socket": "back", "scale": 1.0, "mirror": false, "colour": "#8a5a34" },
+    { "type": "quiver", "socket": "back", "scale": 0.9, "mirror": false },
+    { "type": "cord.coil", "socket": "hipL", "scale": 1.0, "mirror": false },
+    { "type": "book.huge", "socket": "pocketL", "scale": 0.45, "mirror": false, "colour": "#6a5a40" },
+    { "type": "knife", "socket": "handR", "scale": 1.2, "mirror": false, "hidden": true },
+    { "type": "whittle", "socket": "handL", "scale": 1.0, "mirror": false, "hidden": true },
+    { "type": "bow.held", "socket": "handL", "scale": 1.0, "mirror": false, "hidden": true, "colour": "#8a5a34" }
+  ],
+  "keepsakes": [],
+  "pattern": { "type": "none", "scale": 3, "contrast": 0.3 },
+  "glow": { "strength": 0.4 },
+  "anim": { "speed": 1.0, "default": "idle" }
+}
