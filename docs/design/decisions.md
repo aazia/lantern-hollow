@@ -421,7 +421,5 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   understood in its own way (npcs.md §5.3 to be rewritten by characters; judge reworked by
   backend2); silence, ordinary companionship and imperfect language welcome; one beautiful
   sentence can earn more than a lecture. (4) At most 50 accounts, on purpose. Six AI NPCs stay.
-- 2026-12-15 [characters]: Lune from Messenger (npcs.md §5.2a): 47 candidate found lines from Azia's own messages (chats with friends A–E and the A+B group chats; Azia's lines only, tidied) added to lune.found-lines.md for Azia to tick, and a chat style guide added to lune.voice.md §10. Friend C's 1:1 export is thin (~200 messages); Azia: use what's there plus C's big group chat (C's and her lines only).
-- 2026-12-15 [characters]: Azia approved all 47 of Lune's Messenger found lines.
 - 2026-12-16 [backend]: P8 step 2, memory that lasts (living-npcs.md §14.2): conversations become episodes with a neutral summary and a notable score; NPCs keep notes and dated facts per player; bonds with reasoned bond events hold friendship now and NPC–NPC affinity in P10. Not yet wired into the town (step 3). Migration 8 here; #46 also uses 8, so whichever merges second renumbers to 9.
 - 2026-12-16 [backend]: Azia approved §16.10 wellbeing (#46) as built: alert text kept 30 days after she marks it seen; the three borderline cases ("hurting myself again", "won't be around much longer", "Goodbye… thank you for everything") stay ordinary conversation. Its migration is renumbered 9 (memory, #56, took 8).
