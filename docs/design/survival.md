@@ -97,6 +97,8 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   in a day, or one while you're already weak (the tent pantry never eats one). **Adult content is
   gated by age:** young players can't pick the dream mushrooms (lacepipe, veil lace), which can't
   be traded, and get a gentle version of the hushcap and thinking gourd. Rules: `src/sim/fungi.ts`.
+  On the server you pick within 3 m of a spot, and you ask Hank "what is this?" by showing him one;
+  until he names it, the bag and the world show only what it looks like, and no NPC (or model) names it.
 - Needs run in code, tuned to be pressure, not a chore: a well-fed player should be able
   to spend most of a session talking and exploring.
 

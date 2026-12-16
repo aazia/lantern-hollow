@@ -22,7 +22,7 @@ export const GHOST = {
   weakAfterReturn: true,
 } as const;
 
-export type DeathCause = 'starved';
+export type DeathCause = 'starved' | 'poisoned';
 
 export interface GhostClock {
   diedAt: number;

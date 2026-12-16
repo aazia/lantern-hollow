@@ -46,6 +46,8 @@ export const REFUSALS = [
   'bad_terms',
   'unknown_item',
   'untradable',
+  /** A mushroom the player can't name yet (Hank names them): no one deals in it, so its name never reaches a deal. */
+  'unnamed',
   'not_in_stock',
   'not_lendable',
   'player_lacks',

@@ -62,6 +62,8 @@ export class DealStore {
     private readonly memory: Pick<MemoryStore, 'nudgeBond'>,
     private readonly banks: Readonly<Record<string, DealBank>> = {},
     private readonly log: (e: Record<string, unknown>) => void = () => {},
+    /** Mushrooms this player can't name yet (refused as `unnamed`). */
+    private readonly unnamedFor: (playerId: string) => ReadonlySet<string> = () => new Set(),
   ) {}
 
   /** The NPC's shelf for the card: whole items in stock now, and what it lends. */
@@ -242,6 +244,7 @@ export class DealStore {
       playerHas: bag,
       openWithNpc: this.openWith(terms.npcId, playerId),
       now,
+      unnamed: this.unnamedFor(playerId),
     });
     return v.ok ? null : v.why;
   }

@@ -191,6 +191,9 @@ export class Town extends DurableObject<Env> {
     } else if (m.type === 'act') {
       ws.serializeAttachment(a);
       this.core.act(a.playerId, m);
+    } else if (m.type === 'ask') {
+      ws.serializeAttachment(a);
+      this.core.ask(a.playerId, m);
     } else if (m.type === 'deal') {
       ws.serializeAttachment(a);
       this.core.deal(a.playerId, m);

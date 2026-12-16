@@ -260,3 +260,126 @@ export function finalDeath(
   }
   return { known: [], hunch };
 }
+
+// ---- What the server sends, and what Hank says ------------------------------------------------------------------
+
+/** Items in this bag that are mushrooms the player can't name (deals refuse them; labels replace their names). */
+export function unnamedItems(
+  items: readonly { item: string }[],
+  k: FungusKnowledge | undefined,
+  fungi: Fungi,
+): Set<string> {
+  const out = new Set<string>();
+  for (const s of items) {
+    const f = fungi.byItem.get(s.item);
+    if (f && !k?.known.includes(f.id)) out.add(s.item);
+  }
+  return out;
+}
+
+/** The `inventory` message's labels: for each unnamed mushroom in the bag, what it looks like and any hunch. */
+export function inventoryLabels(
+  items: readonly { item: string }[],
+  k: FungusKnowledge | undefined,
+  fungi: Fungi,
+): Record<string, { label: string; hunch?: Hunch }> {
+  const out: Record<string, { label: string; hunch?: Hunch }> = {};
+  for (const item of unnamedItems(items, k, fungi)) {
+    const f = fungi.byItem.get(item);
+    if (!f) continue;
+    const hunch = k?.hunch[f.id];
+    out[item] = { label: f.unknown, ...(hunch && { hunch }) };
+  }
+  return out;
+}
+
+export interface SpotView {
+  id: string;
+  species: string;
+  at: { x: number; y?: number; z: number };
+  label: string;
+  hunch?: Hunch;
+}
+
+/**
+ * The spots this player sees now: placed on land (reef spots wait until the server knows who is underwater), showing
+ * now, not picked bare (`ready`), and never an adult species for a player who isn't an adult.
+ */
+export function spotsFor(
+  fungi: Fungi,
+  now: number,
+  who: { adult: boolean; knowledge?: FungusKnowledge },
+  defs: ReadonlyMap<string, ItemDef>,
+  ready: (spotId: string) => boolean,
+  cond: Conditions = {},
+): SpotView[] {
+  const out: SpotView[] = [];
+  for (const s of fungi.spots) {
+    const f = fungi.species.get(s.species);
+    if (!f || !s.at || s.at.world !== 'land') continue;
+    if (f.adult && !who.adult) continue;
+    if (!showing(f, now, cond) || !ready(s.id)) continue;
+    const hunch = who.knowledge?.known.includes(f.id) ? undefined : who.knowledge?.hunch[f.id];
+    out.push({
+      id: s.id,
+      species: f.id,
+      at: { x: s.at.x, z: s.at.z, ...(s.at.y !== undefined && { y: s.at.y }) },
+      label: labelFor(f, who.knowledge, defs),
+      ...(hunch && { hunch }),
+    });
+  }
+  return out;
+}
+
+/** Hank's mushroom lines (content/cast/mushrooms/hank.json, characters). */
+const line = z.string().trim().min(1).max(300);
+export const HankFungiLines = z.strictObject({
+  $comment: z.string().optional(),
+  named: z.record(z.string(), z.strictObject({ adult: line, young: line.optional() })),
+  bittercapBad: line,
+  notYet: z.array(line).min(1).max(10),
+  notYetGourd: line,
+  sack: z.array(line).min(1).max(10),
+  notMushroom: line,
+});
+export type HankFungiLines = z.infer<typeof HankFungiLines>;
+
+/** Problems with Hank's lines against the species ([] when every species has a line and every line a species). */
+export function checkHankLines(lines: HankFungiLines, fungi: Fungi): string[] {
+  const errors: string[] = [];
+  for (const id of fungi.species.keys()) if (!lines.named[id]) errors.push(`hank: no line for "${id}"`);
+  for (const id of Object.keys(lines.named))
+    if (!fungi.species.has(id)) errors.push(`hank: no species "${id}"`);
+  return errors;
+}
+
+export type AskOutcome =
+  | { kind: 'named'; species: string }
+  | { kind: 'notYet'; species: string }
+  | { kind: 'sack' }
+  | { kind: 'notMushroom' };
+
+/** What Hank says for an ask. `pick` (0–1) chooses among alternatives, seeded by the caller. */
+export function hankLine(lines: HankFungiLines, o: AskOutcome, young: boolean, pick: number): string {
+  const one = (xs: readonly string[]) =>
+    xs[Math.min(xs.length - 1, Math.floor(pick * xs.length))] ?? xs[0] ?? '';
+  switch (o.kind) {
+    case 'named': {
+      const l = lines.named[o.species];
+      return (young ? l?.young : undefined) ?? l?.adult ?? lines.notMushroom;
+    }
+    case 'notYet':
+      return o.species === 'thinking-gourd' ? lines.notYetGourd : one(lines.notYet);
+    case 'sack':
+      return one(lines.sack);
+    case 'notMushroom':
+      return lines.notMushroom;
+  }
+}
+
+/**
+ * The one trusted, code-made line for Hank's turn (§15) when the settler carries mushrooms they can't name: no names,
+ * no ids. Absent otherwise, so ordinary turns don't change.
+ */
+export const UNNAMED_LINE =
+  "They're carrying mushrooms they can't name yet. Don't name them in talk; if they want to know, they'll show you one.";
