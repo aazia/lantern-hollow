@@ -768,7 +768,8 @@
    "questions": [
     "how do I get a journal",
     "what's the journal",
-    "how do I write"
+    "how do I write",
+    "why does J only show promises"
    ],
    "keywords": [
     "journal",
@@ -777,9 +778,10 @@
     "j key",
     "diary",
     "buddy",
-    "prompt"
+    "prompt",
+    "j key"
    ],
-   "answer": "You don't get one from me. Talk properly with someone, really talk, and when the moment's right they'll give you a journal. They become your writing buddy, with a new prompt every day. Press J to write. Ribbit. I've never been given one. I'm not bitter."
+   "answer": "You don't get one from me. Talk properly with someone, really talk, and when the moment's right they'll give you a journal. They become your writing buddy, with a new prompt every day. Press J to write. Until then, J just shows your Promises. Ribbit. I've never been given one. I'm not bitter."
   },
   {
    "id": "journal-share",
