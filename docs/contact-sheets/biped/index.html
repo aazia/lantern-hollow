@@ -75,6 +75,12 @@ td.n{text-align:right;font-variant-numeric:tabular-nums}
 .lod b{color:var(--teal)}
 .lod em{font-style:normal;color:var(--warn)}
 .note{color:var(--dim);font-size:14px;margin-top:12px}
+.loops{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));margin-bottom:22px}
+.loops figure,.pair{margin:0;background:var(--card);border-radius:14px;overflow:hidden}
+.pair+.pair{margin-top:14px}
+.loops figcaption,.pair figcaption{padding:10px 14px;color:var(--dim);font-size:14px}
+.loops img{width:100%;aspect-ratio:1;object-fit:cover}
+.changes{display:grid;gap:10px;max-width:80ch;padding-left:1.2em;margin:0}
 .qs{display:grid;gap:12px;max-width:80ch;padding-left:1.2em;margin:0}
 .qs li::marker{color:var(--sal);font-weight:700}
 footer{color:var(--dim);font-size:14px}
@@ -86,13 +92,39 @@ footer{color:var(--dim);font-size:14px}
 <header class="band">
  <div class="wrap">
   <h1>People of the hollow</h1>
-  <p class="lead">The first people built from the one shared body: the player settler, three cave goblins and three warden fairies, all at true size next to the player.</p>
+  <p class="lead"><b>Round 2, with your changes.</b> The first people built from the one shared body: the player settler, three cave goblins and three warden fairies, all at true size next to the player.</p>
   <p>Every person is the same rigged body with different proportions, clothes, hair, ears and things they carry, so new characters (Bagel, Simone and the cast next) are data, not new models. Each one can wear any expression over any movement. None of this is in the game yet: tell me what to keep or change first.</p>
   <figure class="hero"><img src="img/lineup.webp" alt="Lineup at true size: the settler at 1.0, three small goblins at about 0.85, and three warden fairies at 2.0 with wings and staffs"></figure>
   <p class="cap">Left to right: settler 1.0 (the player), goblins 0.85, 0.80 and 0.82, warden fairies 2.0.</p>
-  <nav class="jump" aria-label="Sections"><a href="#people">The seven</a><a href="#faces">Faces</a><a href="#night">At night</a><a href="#cost">Performance</a><a href="#questions">Questions</a></nav>
+  <nav class="jump" aria-label="Sections"><a href="#changes">What changed</a><a href="#eyes">Creature eyes</a><a href="#people">The seven</a><a href="#faces">Faces</a><a href="#night">At night</a><a href="#cost">Performance</a><a href="#questions">Questions</a></nav>
  </div>
 </header>
+<section class="band sec" id="changes">
+ <div class="wrap">
+  <h2>What changed since round 1</h2>
+  <p class="sub">Your answers: one shared face for everyone, more elegant wardens, goblin colours kept, wings that flutter and glow at night, better hair now (hands later), the 4 ms budget for 28 people, more feeling in the eyes and lids, and brows that move with the expression.</p>
+  <div class="loops">
+   <figure><img src="img/loop-settler-delighted.webp" alt="Animated: the settler delighted, lower lids pushed up into happy eyes, brows lifting and settling, a blink"><figcaption><b>Delighted.</b> Lower lids push up into smiling eyes, the brows lift and settle, the mouth opens a little.</figcaption></figure>
+   <figure><img src="img/loop-goblin-sceptical.webp" alt="Animated: a goblin sceptical, one eye narrowed with that brow pulled down, the other brow raised"><figcaption><b>Sceptical.</b> One eye narrows under a lowered brow, the other brow goes up, the mouth tilts.</figcaption></figure>
+   <figure><img src="img/loop-warden-hurt.webp" alt="Animated: a warden hurt, inner brow ends raised in worry, heavy lids, mouth corners down"><figcaption><b>Hurt.</b> The inner ends of the brows rise, lids get heavy, mouth corners fall.</figcaption></figure>
+   <figure><img src="img/loop-warden-wings.webp" alt="Animated: a warden from behind at night, wings fluttering gently with four glowing eyespots"><figcaption><b>Wings at night.</b> A slow idle flutter on every clip, and eyespots that glow after dark.</figcaption></figure>
+  </div>
+  <ul class="changes">
+   <li><b>Faces.</b> Every expression is now a gentle loop of about four seconds instead of a frozen pose: brows rise, fall and tilt (worried or cross), upper and lower lids move, the mouth corners curve, and there is one blink each loop. New lower lids make the happy-eye shape. Same face for everyone, as you chose.</li>
+   <li><b>Wardens.</b> Smaller head, a new longer-neck shape, and longer arms and legs.</li>
+   <li><b>Hair.</b> Chunky sculpted locks and a fringe on top of the hair shape, instead of painted strands only. Hands are unchanged for now, as you said.</li>
+   <li><b>Cost.</b> Hair adds about 2,400 triangles a person; the wing glow is one more draw call per warden. Measured side by side against round 1 on the same machine: no difference in frame time within the noise (the machine was busy, so the 28-person timings below are still round 1's quiet-machine numbers; I'll re-time when it's quiet).</li>
+  </ul>
+ </div>
+</section>
+<section class="band sec" id="eyes">
+ <div class="wrap">
+  <h2>Creature eyes: before and after</h2>
+  <p class="sub">The old bug from round 1: the creature eyes never showed their painted irises and read as black balls. The fix gives the eyeballs their texture coordinates; nothing else changes. Six of the twelve creatures have painted eyes (the crab, slug and others use glowing stalk eyes, unchanged). <b>This needs your OK</b> before it goes in, because it changes creatures you already approved.</p>
+  <figure class="pair"><img src="img/eyes-before.webp" alt="Before: twelve approved creatures, their eyes black balls with a white highlight" loading="lazy"><figcaption>Before (in the game now)</figcaption></figure>
+  <figure class="pair"><img src="img/eyes-after.webp" alt="After: the same twelve creatures, eyes now show painted amber, white and dark irises with pupils" loading="lazy"><figcaption>After: painted irises show (burrowling, gillfinch, moths, petalfish, puffhopper, whistlewhorl)</figcaption></figure>
+ </div>
+</section>
 
 <section class="band sec" id="people">
  <div class="wrap">
@@ -105,7 +137,7 @@ footer{color:var(--dim);font-size:14px}
 <section class="band sec" id="faces">
  <div class="wrap">
   <h2>Faces</h2>
-  <p class="sub">Eight expressions, played on the face only, so a person can be pleased while walking or sceptical while sitting. Brows, upper lids and mouth corners move; the eyes have painted irises with a catch-light, coloured per person.</p>
+  <p class="sub">Eight expressions, played on the face only, so a person can be pleased while walking or sceptical while sitting. Each is a slow loop: brows lift and tilt, upper and lower lids move, mouth corners curve, with a blink; one frame of each is shown here. The eyes have painted irises with a catch-light, coloured per person.</p>
   <div class="expr" id="expr"></div>
  </div>
 </section>
@@ -143,7 +175,7 @@ footer{color:var(--dim);font-size:14px}
   <div class="panel" style="margin-top:22px">
    <h3>Per person (closest level, LOD0)</h3>
    <div class="scroll"><table><thead><tr><th>Person</th><th>Size</th><th class="n">Triangles</th><th class="n">Draw calls</th><th class="n">Materials</th><th>LOD levels</th></tr></thead><tbody id="perfRows"></tbody></table></div>
-   <p class="note">Draw calls and materials are the same number because each merged mesh has one material. One shared kit file serves everyone: 25,600 triangles, 4.4 MB before compression.</p>
+   <p class="note">Draw calls and materials are the same number because each merged mesh has one material. One shared kit file serves everyone: 31,400 triangles, 5.8 MB before compression.</p>
   </div>
  </div>
 </section>
@@ -151,14 +183,11 @@ footer{color:var(--dim);font-size:14px}
 <section class="band sec" id="questions">
  <div class="wrap">
   <h2>Questions for you</h2>
+  <p class="sub">You said to carry on without another stop, so I'm going ahead. Only the first answer blocks anything.</p>
   <ol class="qs">
-   <li><b>The face.</b> Almond eyes with painted irises and upper lids, soft brows, a painted mouth and blush, a small nose. Is this the face for everyone, or should goblins and wardens differ more (bigger eyes, no blush, a different nose)?</li>
-   <li><b>Proportions.</b> The settler's head is about half its height. The wardens are slimmer with longer legs and a smaller head, but still chibi. Should the wardens be more elegant (smaller head, longer neck), or stay this cute?</li>
-   <li><b>Goblins.</b> Moss-green, lilac and ochre skin, long ears, lanterns, hoods and aprons. Keep, or another direction (greys, cave blues)?</li>
-   <li><b>Wardens.</b> Pale moth-style wings, staffs with a glowing tip, a flower crown, seed pouches. Should the wings move and glow more?</li>
-   <li><b>Hands and hair.</b> Hands are simple mittens and hair is a sculpted cap with painted locks. Fine for now, or should both get more shape before the cast?</li>
-   <li><b>Budget.</b> Is "people at most 4 ms of the frame" right, and is 28 people on screen the busiest case to plan for?</li>
-   <li><b>Creature eyes (an old bug).</b> While building these I found the creature eyes never had their painted irises: they show one flat colour. The fix is one line, but it changes how all twelve approved creatures look, so I've left it off. Turn it on?</li>
+   <li><b>Creature eyes.</b> OK to put the fix in (the "after" picture)? Until you say so the creatures stay as they are.</li>
+   <li><b>Faces.</b> Do the eyes and lids now carry the feeling, especially delighted and pleased? Anything too strong or too weak?</li>
+   <li><b>Wardens and hair.</b> Elegant enough, and is the hair the right direction before the cast?</li>
   </ol>
  </div>
 </section>
@@ -169,19 +198,19 @@ footer{color:var(--dim);font-size:14px}
 {
 const P=[
  {id:'settler',kind:'settler',name:'Settler (the player)',size:'1.0',tag:'The base every person is measured against: what a new player looks like before they change anything.',
-  wears:'Tunic, trousers, boots; short hair.',carries:'Nothing yet.',ears:'Round.',poses:'walk, sit, think, wave',calls:6,tris:11081},
+  wears:'Tunic, trousers, boots; short hair.',carries:'Nothing yet.',ears:'Round.',poses:'walk, sit, think, wave',calls:6,tris:13485},
  {id:'goblin-a',kind:'goblin',name:'Cave goblin: lamp-keeper',size:'0.85',tag:'Keeps the cave lanterns lit. Moss-green skin, a big hooded head and a long nose.',
-  wears:'Hood, apron over a tunic, trousers.',carries:'A goblin lantern; a key ring at the hip.',ears:'Long goblin ears.',poses:'walk, talk, carry, crouch',calls:8,tris:11716},
+  wears:'Hood, apron over a tunic, trousers.',carries:'A goblin lantern; a key ring at the hip.',ears:'Long goblin ears.',poses:'walk, talk, carry, crouch',calls:8,tris:11996},
  {id:'goblin-b',kind:'goblin',name:'Cave goblin: digger',size:'0.80',tag:'Short and wiry, with heavy brows and two small tusks.',
-  wears:'Tunic, trousers, boots, a neckcloth; short dark hair.',carries:'A candle lantern; a knife at the hip.',ears:'Long goblin ears, larger.',poses:'walk, talk, carry, crouch',calls:10,tris:11579},
+  wears:'Tunic, trousers, boots, a neckcloth; short dark hair.',carries:'A candle lantern; a knife at the hip.',ears:'Long goblin ears, larger.',poses:'walk, talk, carry, crouch',calls:10,tris:13983},
  {id:'goblin-c',kind:'goblin',name:'Cave goblin: elder',size:'0.82',tag:'Stooped and old, with jowls, a long nose and a white bun.',
-  wears:'Cloak, waistcoat, tunic, boots.',carries:'A goblin lantern; a medal on the lapel (a keepsake).',ears:'Long goblin ears.',poses:'walk, talk, carry, crouch',calls:9,tris:12898},
+  wears:'Cloak, waistcoat, tunic, boots.',carries:'A goblin lantern; a medal on the lapel (a keepsake).',ears:'Long goblin ears.',poses:'walk, talk, carry, crouch',calls:9,tris:14778},
  {id:'warden-a',kind:'warden',name:'Warden fairy: moth-lantern',size:'2.0',tag:'Twice the player\'s height, slender, with long silver hair and a glowing flower crown.',
-  wears:'Wrap dress, cloak.',carries:'A warden staff with a glowing tip; a seed pouch; a feather pin (a keepsake).',ears:'Fae ears.',poses:'plant, hover, dance, walk',calls:11,tris:14489},
+  wears:'Wrap dress, cloak.',carries:'A warden staff with a glowing tip; a seed pouch; a feather pin (a keepsake).',ears:'Fae ears.',poses:'plant, hover, dance, walk',calls:12,tris:16749},
  {id:'warden-b',kind:'warden',name:'Warden fairy: ring-planter',size:'2.0',tag:'Plants the ghost-mushroom rings. Copper bun, rose dress.',
-  wears:'Wrap dress, neckcloth.',carries:'A candle lantern; a large seed pouch.',ears:'Fae ears.',poses:'plant, hover, dance, walk',calls:11,tris:12404},
+  wears:'Wrap dress, neckcloth.',carries:'A candle lantern; a large seed pouch.',ears:'Fae ears.',poses:'plant, hover, dance, walk',calls:12,tris:14396},
  {id:'warden-c',kind:'warden',name:'Warden fairy: pathfinder',size:'2.0',tag:'Walks the paths at night. Dusk-blue skin, white hair, ranger clothes.',
-  wears:'Tunic, trousers, boots, cloak.',carries:'A warden staff; a knife at the hip.',ears:'Fae ears, larger.',poses:'plant, hover, dance, walk',calls:12,tris:13843}];
+  wears:'Tunic, trousers, boots, cloak.',carries:'A warden staff; a knife at the hip.',ears:'Fae ears, larger.',poses:'plant, hover, dance, walk',calls:13,tris:16359}];
 const EX=['neutral','interested','sceptical','pleased','delighted','hurt','tender','asleep'];
 const FACES=[['settler','Settler'],['goblin-b','Goblin digger'],['warden-b','Warden ring-planter']];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
