@@ -167,18 +167,22 @@
    "id": "fullscreen",
    "menu": "Controls",
    "feature": "controls.fullscreen",
-   "source": "CLAUDE.md §3",
+   "source": "CLAUDE.md §3; client P4 PR 4",
    "questions": [
     "how do I go fullscreen",
-    "fullscreen"
+    "fullscreen",
+    "how do I leave fullscreen",
+    "why did it go fullscreen"
    ],
    "keywords": [
     "fullscreen",
     "full",
     "screen",
-    "f key"
+    "f key",
+    "corner",
+    "esc"
    ],
-   "answer": "Press F, or the button in the corner. Esc gets you out. Bigger hollow, same frog."
+   "answer": "Press F, or the ⤢ button in the top corner. Esc gets you out. The hollow remembers, so next time you step in, it's big again. Bigger hollow, same frog."
   },
   {
    "id": "close",
@@ -635,7 +639,7 @@
    "id": "settings",
    "menu": "Settings",
    "feature": "settings.basics",
-   "source": "CLAUDE.md §3; client PR #43",
+   "source": "CLAUDE.md §3; client PR #43, P4 PR 4",
    "questions": [
     "how do I turn off the sound",
     "how do I change the quality",
@@ -650,9 +654,38 @@
     "slow",
     "lag",
     "high",
-    "low"
+    "low",
+    "gear",
+    "⚙"
    ],
-   "answer": "M turns the sound on or off. The Quality button (bottom right) switches High and Low. Ribbit. I recommend the sound on. My croak is excellent."
+   "answer": "M turns the sound on or off. The Quality button (bottom right) switches High and Low. The ⚙ in the top corner has the cursor size and the sparkles. Ribbit. I recommend the sound on. My croak is excellent."
+  },
+  {
+   "id": "cursor",
+   "menu": "Settings",
+   "feature": "settings.cursor",
+   "source": "CLAUDE.md §3; client P4 PR 4",
+   "questions": [
+    "how do I make the cursor bigger",
+    "the cursor is too small",
+    "how do I turn off the sparkles",
+    "what are the sparkles"
+   ],
+   "keywords": [
+    "cursor",
+    "pointer",
+    "size",
+    "bigger",
+    "big",
+    "huge",
+    "sparkles",
+    "sparkle",
+    "glitter",
+    "gear",
+    "settings",
+    "motion"
+   ],
+   "answer": "Click the ⚙ in the top corner. Cursor size: normal, big or huge. The sparkles that follow it can be switched off there too, and they stay off if your computer asks for less motion. Ribbit. From down here, every cursor is huge."
   }
  ]
 }
