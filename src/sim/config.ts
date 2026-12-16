@@ -385,8 +385,18 @@ export const CREATURES = {
   interestRadiusM: 60,
   /** All players together. */
   maxOutTotal: 60,
-  /** A player closer than this makes a creature flee, this far, at this speed. */
+  /** A player closer than this makes a creature flee, this far, at this speed. fleeRadiusM is for a running player
+   *  (or one whose speed isn't known); slower players get closer first (fleeBands). */
   fleeRadiusM: 6,
+  /** Stalking (PM decision 2026-12-16, [DEFAULT, Azia to confirm]): the flee radius by the player's speed as the server
+   *  measures it, first band that fits. Crouch-walking is ~1.2 m/s, walking 2.6, running 6 (src/config.ts), so a
+   *  crouching hunter can get inside the 2.5 m reach; a walker scares them at 3 m, a runner at 6. */
+  fleeBands: [
+    { belowMps: 1.9, radiusM: 1.5 },
+    { belowMps: 4.3, radiusM: 3 },
+  ],
+  /** A player whose last move is older than this is standing still (speed 0). */
+  stillAfterMs: 500,
   fleeDistM: 12,
   fleeSpeedMps: 4,
   /** Flee as dash, freeze, scan (how small animals move, "intermittent locomotion"; agreed with visuals): dashes of
