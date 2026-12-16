@@ -325,28 +325,86 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   never-seen species approved.
 - 2026-12-15 [visuals]: variant tiers open on town awakening alone (no time gate), per Azia;
   awakening weights NPCs 1, players 0.35 confirmed; thresholds stay tunable defaults.
+- 2026-12-15 [characters]: Simone's look: four dragonfly-blade wings, coral-auburn hair, and
+  a tiny blue flower behind her ear seen only by players she has shown the blue-flower garden
+  (per-player visual) (character-sheets/simone.md).
+- 2026-12-15 [characters]: cast-profiles.md and the Lune and Augie voice bibles now follow
+  Azia's §14.13 decisions (milestone road as the gate, both caps, her disruption rule, the
+  camera rule); "only at Knowing" and "never undoes" wording removed.
+- 2026-12-15 [characters]: quote banks live in content/cast/quotes/<id>.jsonl (exact,
+  script-verified public-domain quotes with full source and locator) plus
+  <id>.paraphrase.jsonl (copyrighted writers: ideas only, never quoted); Hank's (Thoreau,
+  Walden) is the format sample. Supersedes src/content/quotes/ in npcs.md §5.2.
+- 2026-12-15 [characters]: Hank's rabbit is a real white rabbit. After Hank dies it wanders
+  the hollow; where it poops a rare or new plant very rarely appears (code roll, capped,
+  via the rare-plant table and the ecosystem variant rules); talking to it shows a random
+  line from Hank's ticked found lines (no AI). Hank's fireflies settling on him when still:
+  yes.
+- 2026-12-15 [characters]: Azia's answers on the sheets: Hank's scar yes; Hank's rabbit
+  speaks only after Hank dies; warden-b recoloured (sea-green hair, moss dress), 3 wardens
+  for now, and they watch the awakening silently; each tent frog has its own colours; Moss is
+  orange; Augie red scarf and tiny fangs; Lune burnt-orange coat, coral-pink skate wheels;
+  Bernardo ink-blue cardigan, round wire spectacles.
+- 2026-12-15 [characters]: settler creation: cosmetic only; six kin (drifter, fae-touched,
+  goblin-kin, moth-kin, ogre-kin, bat-kin; cast signature parts stay reserved); height
+  0.92–1.08; curated swatches plus a clamped picker; players wear gifts as keepsakes; a new
+  life after final death may look the same as the old one.
+- 2026-12-15 [characters]: quote banks may hold short, verified quotes from copyrighted works
+  as well as public-domain ones (limits in npcs.md §5.2 [DEFAULT, Azia to confirm]; each
+  marked "rights" so config can switch copyrighted quotes off). Specific bans stay (Nin, real
+  film dialogue, friends' texts, copyrighted Hegel translations).
+- 2026-12-15 [characters]: Hank's rabbit answers each player once per real day; after that it
+  won't reply that day. The limits for copyrighted quotes in npcs.md §5.2 are confirmed.
 - 2026-12-15 [backend]: the Well-keeper's docs bundle (server/docs-bundle.ts) is generated from the folders by tools/docs-bundle/gen.ts (gitignored, made before typecheck/lint/tests/dev/deploy), so new design docs are picked up with no code edit; same exclusions (voices/, character-sheets/, cast-profiles.md); the ~80k cap test stays; the generator is a protected path.
+- 2026-12-15 [characters]: Azia's limits for copyrighted quotes (npcs.md §5.2, replacing the
+  earlier draft limits): each under two sentences, verified word for word against her copy,
+  with author, work, year and locator; at most 5 per copyrighted author (public-domain
+  authors unlimited); marked "rights": "copyrighted" so config can switch them off; on at
+  launch. PROMPTS.md P9 and LAUNCH-PLAN.md §4 updated to match (Azia asked).
+- 2026-12-15 [characters]: the tent frog's scripted content lives in content/cast/frog/
+  (help.json, personality.json, awakening.json); each help answer names the feature it
+  describes, so it's changed in the same commit as that feature (CLAUDE.md §10).
 - 2026-12-15 [backend]: client folder ownership after P2 (PM + Azia): visuals owns src/world/, src/render/, src/art/ (+ src/creatures/, src/assembly/); the client session (P4 on) owns src/player/, src/ui/, src/npc/, src/audio/, src/main.ts, src/config.ts; backend owns src/net/, src/sim/, shared/, build/CI config (tech.md §7).
 - 2026-12-15 [backend]: P2 done. The client is TypeScript strict (no any) in the tech.md §7 folders (37 modules under src/), built with Vite, three.js 0.187.0 from npm. Feel/look values are in src/config.ts with the backquote tuning panel; game keys are ignored while a text field or panel control has focus. Behaviour unchanged: screenshots in six poses at both qualities and a recorded input trace are identical to the pre-P2 baseline. Found and left for P4 (design changes, not restructuring): pointer lock and mouse-look (CLAUDE.md §3 says never), WASD/Space jump instead of arrows and double-tap, goblin houses (§16.11), the Earth river dolphins, the touch joystick, and the canvas catching clicks meant for the Quality button.
 - 2026-12-15 [backend2]: quote banks have a zod schema (shared/quotes.ts) checked by a unit test over every bank file: strict fields (a typo fails), rights flag required, copyrighted lines need source.copy + locator.pdf_page + pd null and are under two sentences (a stop followed by a non-lowercase word or the end counts; colons, semicolons and verse breaks don't), max 5 copyrighted quotes per author across all banks, paraphrase ideas hold no quotation marks.
+- 2026-12-15 [backend2]: friendship judge output schema in shared/judge.ts (all nine scores incl. warmth, practice, clarity, vision; strict, no delta from the AI); delta computed in src/sim/friendship.ts by the §5.3 formula with per-NPC value weights (NPC_VALUES, mirrored from cast-profiles.md and checked by a test); calibration cases in tests/judge/ ("positive" band = delta ≥ +0.25; unlisted scores expected 0–1).
 - 2026-12-15 [backend]: the Well-keeper files to GitHub only when LLM_MODE=live AND GITHUB_ISSUES_TOKEN is set AND Azia approved the change with her own click (approved_by recorded); mock, replay and record never call GitHub, and the server tests and e2e run with the token blanked. The same prompt (sha256) is never filed twice (filed_prompts table, migration 7). Cause: local net-e2e runs read the real token from .dev.vars and filed 25 test issues (#7–#32) from the mock Well-keeper reply.
 - 2026-12-15 [backend]: docs/design/settler-creation.md and library.md are kept out of the Well-keeper's docs bundle, like cast-profiles.md (character and personal material; PM + Azia); keeps the bundle under the ~80k cap until section retrieval is planned.
+- 2026-12-15 [characters]: Azia approved all of Lune's found lines (docs/design/voices/lune.found-lines.md); none are deleted before launch. They go into lune.voice.json when backend builds it.
+- 2026-12-15 [characters]: Azia's answers on the cast-profiles [Azia] items: Bagel's 60 and 100 secrets kept; Simone's past kept, her 100 secret replaced (Claude's draft about borrowed dreams, Azia to check); a little crush from Simone on Hank; Hank's 60, 80 and 100 secrets kept; Bernardo's past and 100 secret kept; Lune's 100 secret and its expedition effect kept; Augie's 100 secret approved; names Lune, Moss and Augie confirmed.
+- 2026-12-15 [characters]: Hank's past (Azia): the woman he loved killed herself, and he went to live off the land because he couldn't trust people to stay. Told plainly, loss named, no softening, never the method (cast-profiles.md). Loosely drawn from a real life, with the place, age and telling changed; no name or identifying details in the repo.
+- 2026-12-15 [characters]: Settler tent at creation is shape and canvas colour only; trim, pennant, lantern glow and doorstep come later as decorations. Settler age fixed at young adult (Azia).
+- 2026-12-15 [characters]: Goblin-b's tusks at most 0.8 of Bagel's; the market trader (goblin-a) becomes a named scripted background character later, not AI (name and lines drafted in goblins.md §11, Azia to check) (Azia).
+- 2026-12-15 [characters]: Azia asks backend to remove the player-wellbeing care path (survival.md §16.10) and the rule that dark themes stay philosophical; request in docs/status/characters.md.
 - 2026-12-15 [pm, Azia asked]: the game is not afraid of the dark. No rule softens dark
   themes: awakening, existential crisis, love and hate, grudges, grief and death land with
   real weight; NPC–NPC romance can be messy, never explicit. Limits unchanged: content
   safety (nothing sexual or gory, player–NPC flirting only) and wellbeing §16.10 for real
   players. Edited CLAUDE.md §1, survival.md §16.10, npcs.md §5.3b, living-npcs.md §14.6.
   Backstories marked "[Azia: keep, soften or replace]" default to keep.
+- 2026-12-15 [characters]: The request to backend to remove the player-safety care path (survival.md §16.10) is on hold until Azia confirms it with the PM; PR #37 already set the tone (dark themes welcome, real players protected).
+- 2026-12-15 [characters]: Hank's past keeps the suburbs and the high-school sweetheart (Azia, overriding the PM's suggestion to change place and age). Still no name, town, school or date in the repo; the telling is invented.
+- 2026-12-15 [characters]: Once Hank tells anyone about his sweetheart, the town gossips about it behind his back out of empathy (Azia): Simone first, softly, never to him or in his earshot, never the method; they treat him more gently and he notices. Hank's reaction line is Claude's default, Azia to check.
 - 2026-12-15 [pm, Azia asked]: wellbeing §16.10 narrowed to stated intent only. Sadness,
   despair, crisis and thoughts of suicide get normal in-character conversation with normal
   scoring and memory. Only a first-person statement of intent ("I'm going to kill myself")
   triggers: Azia alerted in the admin view, in-character care reply, exchange kept out of
   scoring, gossip, memory and Chronicle. Sign-up notice says so. Supersedes the 2026-12-15
   "signs of distress" rule; no method, no encouragement of self-harm still apply.
+- 2026-12-15 [characters]: The held request to remove the player-safety rule is dropped; settled by PR #38 (survival.md §16.10, stated intent only).
+- 2026-12-15 [characters]: Azia approved Simone's new 100 secret (borrowed dreams), Hank's "They know" line, and the market trader Pip Wickfern with his five lines (content/cast/goblins/pip.json). Being seen sends Hank into a psychoanalytic spiral (via Simone) that ends in growth: he lets people closer (cast-profiles.md; steps are Claude's draft).
 - 2026-12-15 [backend2]: docs follow Azia's §14.13 decisions: per-NPC and town-wide weekly manifestation caps alongside "one or two at once" (config, checked in code; numbers DEFAULT 1 and 2, Azia to confirm); camera rule (short, warned 2 s ahead, can be turned off). §14.8a voice bible path is content/cast/. survival.md §16.11: NPC homes return after launch per cast-profiles.md, players' houses stay on hold.
 - 2026-12-15 [backend2]: population.ts reads variant tier caps (perWeek, chancePerDay, hybrid) from content/rules/ecosystem.json under hard ceilings equal to visuals' CEILINGS (tested); the caller passes the tier from tierFor(townAwakening(...)), no time gate; hybrids draw extra randomness only where hybrid > 0, so tier 0 replays the pre-tier sim exactly (golden test); variants store parent, seed, tier, mate.
 - 2026-12-15 [backend]: Azia accepted the four defaults: Well-keeper budget $15/month (budget.adminMonthUsd), opener sociability 0.6, busy NPCs wrap up after 2 exchanges, and the petition caps as configured. They stay in config, tunable.
 - 2026-12-15 [backend]: decisions.md is no longer in the Well-keeper's docs bundle (PM decision): it is append-only and growing, its decisions are already written into the design files, and the cloud build reads the repo. The bundle drops from ~79k to ~70k tokens, headroom until section retrieval.
 - 2026-12-15 [backend2]: Azia confirmed the §14.13 weekly manifestation caps: 1 per NPC per real week, 2 town-wide (supersedes "DEFAULT, Azia to confirm" in my entry above).
+- 2026-12-15 [backend2]: creature DNA in v1 (Azia, 19:25; creatures only): individuals with 7 genes (ints −100…100, ranges in visuals' content/rules/genes.json, all within tier 0) and quirks {missing, damaged, oddEye}, synced to the population counts on their own seeded stream (counts and the #39 golden run unchanged); babies blend or pick per gene with mutation; daily turnover gives generations; migrants below minViable keep diversity; predators and hunters pick the visible, hunters also the big; a gene mean held ≥25 from the norm for 14 days becomes a named variety via proposeVariant/addVariant under the tier caps. Tuning DEFAULT, Azia to confirm.
+- 2026-12-15 [backend2]: creature DNA tuning accepted by Azia as defaults (visibility weights light 0.8 / contrast 0.6, hunters prefer big ×(1 + 1.5·size), variety after a gene mean ≥25 from the norm for 14 days); still tunable.
 - 2026-12-15 [client]: P4 controls (CLAUDE.md §3): arrow keys only (no WASD, no strafe, no walking backwards), ←/→ turn at CONFIG.controls.turnSpeed, ↓ crouches on dry land and dives in the river, double-tap ↑ = a second fresh press within 250 ms after a release (key repeat and slow taps never count; a triple tap is one jump). Pointer lock, mouse-look and touch controls removed; phones get a "best on a computer" note [DEFAULT, Azia to confirm]. Underwater rise = double-tap ↑ and keep holding [DEFAULT, Azia to confirm]. index.html and src/state.ts belong to the client session (PM).
 - 2026-12-15 [client]: A-key actions are a data registry (src/ui/actions.ts: id, label, hint, when(ctx), run(ctx)); the menu lists only what applies where you stand, follows you while open, and is picked with the mouse or 1–9. P4 entries: Dive here, Surface (the touch-only Dive/Surface button is gone). Later prompts add pitch tent, plant, scavenge, trap, harvest, cook; with the server, run() sends an intent (§19.2).
+- 2026-12-15 [client]: Azia accepted both P4 controls defaults: touch controls removed (phones see "best on a computer"), and underwater rise = double-tap ↑ and hold (supersedes the [DEFAULT, Azia to confirm] marks in my P4 controls entry above).
+- 2026-12-15 [pm, Azia asked]: creature DNA is in v1 (CLAUDE.md §0): creatures only, small
+  individual quirks from day one, light selection; DNA tuning (visibility weights, hunter
+  size preference, variety threshold 25 for 14 days) accepted as defaults. Client P4
+  defaults accepted: touch controls removed (phones see "best on a computer"); underwater
+  rise = double-tap ↑ and hold.

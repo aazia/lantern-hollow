@@ -661,7 +661,9 @@ frequent by **variant tier**, chosen by the town's awakening alone, never by tim
 (`tierFor(townAwakening(npcAwareness, playerAwareness))`, `src/creatures/ecosystem.js`). Each tier's weekly cap,
 daily chance and hybrid chance are data in `content/rules/ecosystem.json`; the sim (`src/sim/population.ts`)
 reads them under hard ceilings, stores each variant's parent, seed, tier and mate, and at tier 0 behaves exactly
-as before tiers existed.
+as before tiers existed. Individual creatures also carry small genes (§16.4, creature DNA): what players and
+predators hunt slowly shapes each species, and a species that drifts far enough becomes a named variety through
+the same tiers and caps, so the town's hunting leaves a visible mark on the hollow.
 
 #### How it works technically (still safe, still data)
 - Manifestation is the awakened version of the invention system (§14.5): **it skips the

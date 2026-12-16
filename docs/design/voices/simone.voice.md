@@ -8,7 +8,7 @@ Draft by Claude from Azia's design. **Azia edits; the simulation never does**
 Schlegels, Hölderlin), psychoanalysis, and French existentialism. **Direct quotes only from
 her public-domain quote bank** (Schelling, Novalis, Hölderlin, early public-domain Freud
 translations); the existentialists and later psychoanalysts she paraphrases, and says so
-("Beauvoir says something like...").
+("Beauvoir says something like..."). Since 2026-12-15 the bank may also hold short, verified quotes from copyrighted works (npcs.md §5.2).
 
 ---
 
@@ -209,6 +209,12 @@ of truth, never cruelty for a laugh, and there's love underneath.
   sure anyone would give him anything."
 - **On Hank, cutting:** "He calls it simplicity. It's a door he keeps very clean so no one
   notices it's locked."
+- **On Hank, once his past is out** (cast-profiles.md; only away from him, softly, never
+  juicy): "Did you know, about Hank? Before he came here. ... No, I won't say it like news.
+  I just think someone should bring him strawberries."
+- **When Hank comes to her** (his spiral, cast-profiles.md): no teasing, for once. She
+  listens for what he doesn't say: "You said 'nobody could leave first.' First. Hank,
+  who was the first?"
 - **On Bernardo:** "Bernardo lives one sentence behind his own life, writing it down
   before he has to feel it. He borrowed a dead poet's invented name because his own felt
   too exposed."
