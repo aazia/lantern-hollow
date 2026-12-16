@@ -109,7 +109,50 @@ def idle(pb, t):
     fins(pb, .25 * math.sin(2 * math.pi * t * 2))
 
 
-CLIPS = {'swim': swim, 'idle': idle}
+# ---------- the server's modes (src/sim/creatures.ts Mode; content/plans/swimmer.json modeClips) ----------
+# Axes: +x pitches the body and head down (the other way round on this body: +x pitches it up).
+
+def dart(pb, t):
+    """Flee: a fast, wide tail beat, fins tucked."""
+    tailwave(pb, t, .45, 4)
+    pb['head'].rotation_euler = (0, 0, -.08 * math.sin(2 * math.pi * (t * 4 + .1)))
+    fins(pb, -.5)
+
+
+def graze(pb, t):
+    """Feeding: nose down, nibbling at weed, fins sculling to hold still."""
+    tailwave(pb, t, .08, 1)
+    nib = max(0, math.sin(2 * math.pi * t * 5))
+    pb['body'].rotation_euler = (-.35, 0, 0)
+    pb['head'].rotation_euler = (-.1 - .06 * nib, 0, 0)
+    fins(pb, .3 * math.sin(2 * math.pi * t * 3))
+
+
+def sleep(pb, t):
+    """Resting: hanging almost still, the tail barely moving, fins slow."""
+    tailwave(pb, t, .04, 1)
+    pb['body'].location = (0, 0, .01 * wave(t))
+    fins(pb, .12 * math.sin(2 * math.pi * t))
+
+
+def alert(pb, t):
+    """Holding still, watching: fins fanning fast and small, the tail braced. The client turns the head."""
+    tailwave(pb, t, .03, 2)
+    fins(pb, .15 * math.sin(2 * math.pi * t * 6))
+    pb['body'].scale = (1, 1, 1 + .01 * math.sin(2 * math.pi * t * 4))
+
+
+def curl(pb, t):
+    """Gone (hunted): it curves into a soft crescent, fins folded, and drifts; the client fades it out. Never belly up."""
+    k = min(1, t / .6)
+    k = k * k * (3 - 2 * k)
+    for i, b in enumerate(('tail1', 'tail2', 'tail3')):
+        pb[b].rotation_euler = (0, 0, .35 * k * (.6 + .3 * i))
+    pb['head'].rotation_euler = (0, 0, .25 * k)
+    fins(pb, -.4 * k)
+
+
+CLIPS = {'swim': swim, 'idle': idle, 'dart': dart, 'graze': graze, 'sleep': sleep, 'alert': alert, 'curl': curl}
 
 # ---------- sockets ----------
 def sockets(S):

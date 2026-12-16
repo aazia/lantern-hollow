@@ -1,0 +1,6 @@
+v1's simple deals with NPCs (agreements.md §21.7) are built in phase A without AI. A deal comes only from the deal card's structured choices, never from what a player types, so it is no injection surface (security.md §15). Only the player's Agree binds it. The rules are pure code in `src/sim/deals.ts`, with the data in `content/rules/deals.json` [DEFAULT, Azia to confirm; characters reviews each NPC's wants]:
+- three kinds: trade now, lend and return by a date, and a promise to bring something by a date;
+- worth comes from rarity times what each NPC wants;
+- each NPC has a stock that restocks daily, lends only named items, and asks a margin that grows as trust falls.
+
+Trust is per player and NPC, −100 to 100, from kept and broken deals only, and never shown to players. A kept deal earns up to +8, scaled down for tiny deals; settling late costs −6, and breaking costs −25 after a day's grace. Below −20 the NPC won't lend; below −50 it won't deal; lower trust also means shorter terms. Gossip about a broken deal sits behind `DEALS.gossip`, off until Azia decides whether NPC talk may carry player content. Until then only the wronged NPC gets stricter, and nothing reaches the Forum. The AI pre-filling a card from conversation is phase B, a separate ask.
