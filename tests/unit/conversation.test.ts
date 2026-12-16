@@ -56,9 +56,10 @@ describe('the NPC holds a conversation', () => {
 
     await wait(t, CONVERSATION.idleMs + 10_000); // minutes of silence: goodbye, then walking again
     expect(t.core.snapshot().npcs[0]?.pausedAt).toBeNull();
-    // resumed from the same spot, not teleported ahead along the route
+    // resumed from the same spot, not teleported ahead along the route (a few seconds' walk; a leg round trees is
+    // longer, so a little quicker, src/sim/paths.ts)
     const after = t.core.npcPose();
-    expect(Math.hypot(after.x - stopped.x, after.z - stopped.z)).toBeLessThan(6);
+    expect(Math.hypot(after.x - stopped.x, after.z - stopped.z)).toBeLessThan(10);
   });
 
   const IDLE = CONVERSATION.idleMs;

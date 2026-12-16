@@ -41,6 +41,7 @@ export interface GameState {
     | 'report'
     | 'pitch'
     | 'asleep'
+    | 'forum'
     | 'relationships';
   mode: 'land' | 'uw';
   fading: boolean;
