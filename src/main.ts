@@ -62,6 +62,8 @@ import { forumState, initForum, updForum } from './ui/forum.ts';
 import { dealState, updDeal } from './ui/deal.ts';
 import { ghostState } from './ui/ghost.ts';
 import { fungiState } from './player/fungi.ts';
+import { chessState, updChess } from './ui/chess/play.ts';
+import { boardState } from './ui/chess/board.ts';
 import { livesState } from './ui/lives.ts';
 import { adultsState } from './ui/adults.ts';
 import { finalState } from './ui/final.ts';
@@ -231,6 +233,7 @@ function loop(now: number): void {
   if (G.ui === 'creation') return; // the world waits behind settler creation (it has its own small preview)
   step(dt);
   updOnline(now);
+  updChess();
 }
 function initMain2() {
   // loop
@@ -344,6 +347,8 @@ function initMain2() {
       /** Being a ghost (src/ui/ghost.ts). */
       ghost: ghostState,
       fungi: fungiState,
+      chess: chessState,
+      board: boardState,
       lives: livesState,
       adults: adultsState,
       /** Final death and beginning again (src/ui/final.ts). */

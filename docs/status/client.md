@@ -33,3 +33,5 @@
 at the riverbank camera (visuals).
 
 **Next:** visuals' ghost look replaces the placeholder veil (their PR, agreed); characters' wordings into the deal card; whatever the PM queues next.
+
+**Done (2026-12-16, afternoon):** solid tents and your own pose from the server (#305); lanterns for lives (#312); mushrooms, A → Pick, ask Hank what it is (#321); the 18+ step (#323); ghost spec follows deathBy (#324); chess PR A: chess.js vendored, Azia's engine in TypeScript, boards as shared data with seatPose (#325, merged); chess.md shorter for the Well-keeper cap with #328 (#330, little). **Draft (chess PR C, branch `client-chess-play`):** the 2D board, A → Play chess / Play <name> / Watch the game, the NPC thinking in a Web Worker, hidden in the world behind `?chess` (Azia: no placeholder boards); e2e 6, live 1; waiting on backend1's PR B (`chess` in shared/messages.ts). **Next:** NPC errands drawn from backend2's #329; PR D (3D seated view, B); /w whisper UI; collide pushOut centre fix. **Running:** the engine's Stockfish calibration (numbers to the PM).

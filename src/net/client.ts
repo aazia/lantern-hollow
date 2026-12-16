@@ -31,7 +31,7 @@ export class NetClient {
   private lastMoveAt = 0;
   private readonly typingThrottle = new TypingThrottle();
   /** Talk and survival actions not yet answered: resent with the same msgId after a reconnect (applied once). */
-  private pending = new Map<string, Outgoing & { type: 'talk' | 'act' | 'report' | 'deal' }>();
+  private pending = new Map<string, Outgoing & { type: 'talk' | 'act' | 'report' | 'deal' | 'chess' }>();
   private heartbeat: ReturnType<typeof setInterval> | undefined;
   private stopped = false;
 
@@ -84,6 +84,17 @@ export class NetClient {
         (m.type === 'error' && m.replyTo)
       )
         this.pending.delete(m.replyTo ?? '');
+      // the server's chess state goes to everyone without replyTo: a chess op is done only when the state shows it
+      // (a move: the game is past its ply; anything: the game is over or gone)
+      if (m.type === 'chess')
+        for (const [id, p] of this.pending) {
+          if (p.type !== 'chess') continue;
+          const g = m.game,
+            a = p.action;
+          const over = !g || g.status !== 'playing';
+          if (over || ((a.op === 'move' || a.op === 'npcMove') && g.moves.length > a.ply))
+            this.pending.delete(id);
+        }
       if (m.type === 'refresh') {
         this.stopped = true;
         this.h.status('refresh');
@@ -174,6 +185,16 @@ export class NetClient {
     const msgId = crypto.randomUUID();
     const m = { type: 'deal' as const, action };
     if (action.type === 'agree' || action.type === 'settle') this.pending.set(msgId, m);
+    this.raw(m, msgId);
+    return msgId;
+  }
+
+  /** Chess (docs/design/chess.md). A move binds, so it's retried with the same msgId after a reconnect (the server
+   *  applies it once; `ply` makes a stale one refused, not misapplied); the rest only ask. */
+  chess(action: Extract<ClientMessage, { type: 'chess' }>['action']): string {
+    const msgId = crypto.randomUUID();
+    const m = { type: 'chess' as const, action };
+    if (action.op === 'move' || action.op === 'npcMove' || action.op === 'resign') this.pending.set(msgId, m);
     this.raw(m, msgId);
     return msgId;
   }

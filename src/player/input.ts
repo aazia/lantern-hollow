@@ -1,6 +1,7 @@
 // Keyboard input (CLAUDE.md §3). Movement keys go to the controls state machine (./controls.ts via ./keys.ts);
 // Space, Enter, A, I, J, F, 1–9 and Esc go to the UI. The mouse is a free cursor for the UI only: no pointer lock, no mouse-look,
 // never hidden. Touch has no controls (desktop only, tech.md §8): phones get a "best on desktop" note.
+import { closeChess } from '../ui/chess/play.ts';
 import { toggleSound } from '../audio/audio.ts';
 import { closeActions, pick, toggleActions } from '../ui/actions.ts';
 import { closeChat, openChat } from '../ui/chat.ts';
@@ -32,6 +33,10 @@ export function initInput1(): void {
       return;
     }
     if (!G.started || G.ui === 'asleep' || G.ui === 'final' || G.ui === 'adults') return;
+    if (G.ui === 'chess') {
+      if (e.code === 'Escape') closeChess(); // at the board you don't walk; Esc leaves it (§3)
+      return;
+    }
     // choosing a tent spot: walk to choose; Enter or A pitches, Esc puts the kit away
     if (G.ui === 'pitch' && !e.repeat) {
       if (e.code === 'Enter' || e.code === 'KeyA') {

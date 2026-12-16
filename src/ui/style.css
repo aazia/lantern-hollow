@@ -1771,3 +1771,153 @@ body.looking canvas {
   background: rgba(110, 70, 40, 0.75);
   box-shadow: 0 0 12px rgba(255, 180, 90, 0.45);
 }
+/* Chess, seen from above (src/ui/chess/board.ts): the board fills the panel; placeholder glyphs in each board's colours. */
+#chessBoard {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 21;
+  width: min(92vmin, 640px);
+  padding: 12px 14px 14px;
+  border-radius: 16px;
+  background: rgba(16, 14, 26, 0.92);
+  color: #f2e8d8;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+  font-size: 14px;
+}
+#chessBoard[hidden],
+#chessBoard .chess-promo[hidden],
+#chessBoard button[hidden] {
+  display: none;
+}
+#chessBoard .chess-head,
+#chessBoard .chess-foot {
+  margin: 4px 2px 8px;
+  text-align: center;
+}
+#chessBoard .chess-grid {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  aspect-ratio: 1;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 2px solid rgba(255, 220, 170, 0.35);
+}
+#chessBoard .sq {
+  position: relative;
+  border: 0;
+  padding: 0;
+  font-size: min(8vmin, 54px);
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+/* Heartwood: pale sapwood and deep purple heartwood */
+#chessBoard[data-board='heartwood'] .sq.light {
+  background: #e9d9b8;
+}
+#chessBoard[data-board='heartwood'] .sq.dark {
+  background: #5b3a6b;
+}
+/* Bone Garden: pale lichen and dark moss */
+#chessBoard[data-board='bone'] .sq.light {
+  background: #cfd6bf;
+}
+#chessBoard[data-board='bone'] .sq.dark {
+  background: #2f4a33;
+}
+#chessBoard .pc.w {
+  color: #fff6e4;
+  text-shadow:
+    0 0 2px #3a2a20,
+    0 1px 3px rgba(0, 0, 0, 0.7);
+}
+#chessBoard .pc.b {
+  color: #2a1a2e;
+  text-shadow:
+    0 0 2px #f3e3c8,
+    0 0 6px rgba(255, 190, 120, 0.4);
+}
+#chessBoard[data-board='bone'] .pc.w {
+  color: #ff7a5c; /* red embercaps */
+}
+#chessBoard[data-board='bone'] .pc.b {
+  color: #4fe0d0; /* turquoise mushrooms */
+  text-shadow: 0 0 2px #10221a;
+}
+#chessBoard .sq.last {
+  box-shadow: inset 0 0 0 999px rgba(255, 200, 90, 0.28);
+}
+#chessBoard .sq.picked {
+  box-shadow: inset 0 0 0 3px #ffd27a;
+}
+#chessBoard .sq.check {
+  box-shadow: inset 0 0 18px 4px rgba(255, 80, 60, 0.75);
+}
+#chessBoard .sq.to::after {
+  content: '';
+  width: 26%;
+  height: 26%;
+  border-radius: 50%;
+  background: rgba(255, 210, 120, 0.65);
+  position: absolute;
+}
+#chessBoard .sq.take {
+  box-shadow: inset 0 0 0 4px rgba(255, 210, 120, 0.8);
+}
+#chessBoard .chess-promo,
+#chessBoard .chess-buttons {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  margin-top: 8px;
+}
+#chessBoard .chess-promo button,
+#chessBoard .chess-buttons button {
+  font: inherit;
+  color: inherit;
+  padding: 4px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 210, 150, 0.45);
+  background: rgba(70, 48, 36, 0.6);
+}
+/* Chess: play an NPC at a difficulty, or wait for another player (src/ui/chess/play.ts) */
+#chessChoice {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 21;
+  min-width: 300px;
+  padding: 16px 20px;
+  border-radius: 16px;
+  background: rgba(16, 14, 26, 0.94);
+  color: #f2e8d8;
+  text-align: center;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+}
+#chessChoice[hidden] {
+  display: none;
+}
+#chessChoice h2 {
+  margin: 0 0 8px;
+  font-size: 20px;
+  font-weight: normal;
+}
+#chessChoice .levels,
+#chessChoice .foot {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  margin: 8px 0;
+}
+#chessChoice button {
+  font: inherit;
+  color: inherit;
+  padding: 5px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 210, 150, 0.45);
+  background: rgba(70, 48, 36, 0.6);
+}
