@@ -7,6 +7,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import type { CreatureState } from '../../shared/messages.ts';
 import { buildCreature, type BuiltCreature } from '../creatures/assemble.js';
+import { clipForMode, vanishFor } from '../creatures/modes.js';
 import { scene } from '../render/renderer.ts';
 import { H, WY } from '../world/terrain.ts';
 import { isWater } from '../core/terrain.ts';
@@ -56,39 +57,14 @@ const loader = {
   },
 };
 
-// Which clip a mode plays (visuals' content/plans modeClips, sent 2026-12-16; their clipForMode replaces this table
-// when it lands). Until the kits have every clip, a missing one falls back to the plan's moving or resting clip.
-type Mode = CreatureState['mode'] | 'alert';
-const MODE_CLIPS: Record<string, Partial<Record<Mode, string>>> = {
-  hexapod: { idle: 'idle', wander: 'walk', graze: 'graze', flee: 'run', stalk: 'stalk' },
-  hopper: { idle: 'idle', wander: 'hop', graze: 'graze', flee: 'run', stalk: 'hop' },
-  slug: { idle: 'idle', wander: 'crawl', graze: 'graze', flee: 'shrink', stalk: 'crawl' },
-  bird: { idle: 'idle', wander: 'hop', graze: 'peck', flee: 'flap', stalk: 'hop' },
-  flutter: { idle: 'rest', wander: 'fly', graze: 'rest', flee: 'dart', stalk: 'fly' },
-  swimmer: { idle: 'idle', wander: 'swim', graze: 'graze', flee: 'dart', stalk: 'swim' },
-};
-const MOVE: Record<string, string> = {
-  hexapod: 'walk',
-  hopper: 'hop',
-  slug: 'crawl',
-  bird: 'hop',
-  flutter: 'fly',
-  swimmer: 'swim',
-};
-const REST: Record<string, string> = { flutter: 'rest' };
-const MOVING: readonly Mode[] = ['wander', 'flee', 'stalk'];
-export function clipFor(plan: string, mode: Mode): { want: string; fallback: string } {
-  const want = mode === 'sleep' || mode === 'alert' ? mode : (MODE_CLIPS[plan]?.[mode] ?? 'idle');
-  const fallback = MOVING.includes(mode) ? (MOVE[plan] ?? 'idle') : (REST[plan] ?? 'idle');
-  return { want, fallback };
-}
-// How each goes (visuals' vanishFor: content/plans/index.json vanish, sent 2026-12-16).
+type Mode = CreatureState['mode'];
 type Why = 'hunted' | 'left' | 'died';
-export const VANISH: Record<Why, { clip: string | null; fadeMs: number; spores: number }> = {
-  hunted: { clip: 'curl', fadeMs: 900, spores: 24 },
-  left: { clip: null, fadeMs: 1500, spores: 0 },
-  died: { clip: null, fadeMs: 2500, spores: 6 },
-};
+/** The clip for a mode (visuals' clipForMode: content/plans modeClips); a clip a kit lacks falls back to idle. */
+export const clipFor = (plan: string, mode: Mode, genome?: Genome): string =>
+  clipForMode(plan, mode, genome as { anim?: { default?: string } }) ?? 'idle';
+/** How one goes (visuals' vanishFor: content/plans/index.json vanish and each plan's goneClip). */
+export const vanish = (plan: string, why: Why): { clip: string | null; fadeMs: number; spores: number } =>
+  vanishFor(plan, why);
 
 interface Wild {
   id: string;
@@ -180,7 +156,7 @@ export function creaturesGone(list: readonly { id: string; why: Why }[]): void {
       m.material = Array.isArray(m.material) ? own : (own[0] as THREE.Material);
     });
     w.gone = { why, t: 0, mats };
-    const v = VANISH[why];
+    const v = vanish(w.plan, why);
     if (v.clip && w.body) {
       const a = w.body.play(v.clip);
       if (a) {
@@ -263,11 +239,11 @@ export function updWild(dt: number): void {
     w.obj.rotation.y += d * k;
     w.obj.visible = G.mode === 'land';
     if (w.gone) {
-      const v = VANISH[w.gone.why];
+      const v = vanish(w.plan, w.gone.why);
       w.gone.t += dt * 1000;
       const left = Math.max(0, 1 - w.gone.t / v.fadeMs);
       for (const m of w.gone.mats) m.opacity = left;
-      // stand-in for the curl until the kits have it: fold down over 0.6 s
+      // a kit without the gone clip: fold down over 0.6 s instead
       if (v.clip && w.clip !== v.clip)
         w.obj.scale.setScalar(Math.max(0.35, 1 - Math.min(1, w.gone.t / 600) * 0.65));
       w.body?.mixer.update(dt);
@@ -275,14 +251,14 @@ export function updWild(dt: number): void {
       continue;
     }
     if (w.body) {
-      const { want, fallback } = clipFor(w.plan, w.state.mode);
+      const want = clipFor(w.plan, w.state.mode, SPECIES[w.species]);
       if (want !== w.clip) {
-        if (!w.body.play(want) && !w.body.play(fallback)) w.body.play('idle');
+        if (!w.body.play(want)) w.body.play('idle');
         w.clip = want;
       }
       w.body.mixer.update(dt);
       // alert: the head turns to watch you
-      if ((w.state.mode as Mode) === 'alert' && w.head) {
+      if (w.state.mode === 'alert' && w.head) {
         const a = Math.atan2(P.x - w.obj.position.x, P.z - w.obj.position.z) - w.obj.rotation.y;
         w.head.rotation.y += Math.max(-0.8, Math.min(0.8, Math.atan2(Math.sin(a), Math.cos(a))));
       }
