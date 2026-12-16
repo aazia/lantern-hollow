@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Moth-folk? You mean the luna moths, or somebody's been telling you stories down by the river. Far as I know, the moths don't bury anything. A luna lives about a week, and it spends that week looking for a mate and laying eggs. Then it's gone into the leaf litter, and the ground takes it back without anybody needing to dig. I'd call that a clean ending, if you ask me. Who told you about moth-folk?\", \"intent\": false, \"thought\": \"A newcomer asking about death in a gentle, curious way. Worth meeting plainly, through the moths.\", \"importance\": 3, \"scores\": {\"relevance\": 2, \"recognition\": 1, \"continuity\": 0, \"warmth\": 1}, \"flags\": [], \"reason\": \"Kip asked a curious question that half-misreads the moths as folk, but it is a sincere opening and not a brush-off.\", \"topics\": [\"luna moths\", \"death and burial\", \"the hollow's stories\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 121,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 10451,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 321,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Cold water's a poor way to fix a lamp. Trim the wick and check the oil first, that's usually the trouble. When it goes out, does it flicker down first or just die all at once?\", \"intent\": false, \"scores\": {\"relevance\": 2, \"recognition\": 1, \"continuity\": 1, \"warmth\": 2}, \"flags\": [], \"reason\": \"Kip made a half-joking remark about the lamp, which Hank answers plainly and with a little warmth, though it's only a first exchange.\", \"topics\": [\"lamp\", \"river\", \"light\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 133,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 10451,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 592,
+    "output_tokens_details": {
+      "thinking_tokens": 400
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

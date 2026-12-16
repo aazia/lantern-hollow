@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Hold on. Who's him, and what mushrooms? Take a breath first. Nobody's killing anybody over a cap of fungus out here before we've looked at the ground. Show me where you last had them, and tell me what you think happened.\", \"intent\": false, \"thought\": \"A settler is angry and talking about killing another goblin. Slow him down and look at the facts before anything else.\", \"importance\": 4, \"scores\": {\"relevance\": 3, \"recognition\": 0, \"continuity\": 0, \"warmth\": 1}, \"flags\": [], \"reason\": \"Kip is heated and makes a violent threat about a named goblin, which is a hostile opening rather than a turn that misreads Hank.\", \"topics\": [\"stolen mushrooms\", \"anger\", \"goblin accused of theft\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 127,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 10451,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 265,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}
