@@ -1,0 +1,54 @@
+{
+  "accept": [
+    "Agreed. {items}. A contract is just two wills recognising each other.",
+    "Good. Done."
+  ],
+  "too_little": [
+    "No. You know that's too little. I know you know."
+  ],
+  "not_in_stock": [
+    "I haven't got it. Absence is also a kind of answer."
+  ],
+  "not_lendable": [
+    "Not that. Some things stay where they belong."
+  ],
+  "too_long": [
+    "Too long. A promise should be short enough to keep."
+  ],
+  "too_many_open": [
+    "You owe me already. Finish one thing first."
+  ],
+  "no_lends": [
+    "Not to you. A lender who forgets his own history is a fool."
+  ],
+  "no_deals": [
+    "No. You've given me reasons not to. Give me better ones."
+  ],
+  "player_lacks": [
+    "You're offering what you don't have. Interesting. No."
+  ],
+  "out_of_range": [
+    "Come here. I don't shout contracts."
+  ],
+  "bad_terms": [
+    "That's not a deal. That's a sentence with things in it. Again."
+  ],
+  "remind": [
+    "{items}. {due}. I'm reminding you, not doubting you."
+  ],
+  "late": [
+    "{items} is due. Where is it?"
+  ],
+  "kept": [
+    "Done, and kept. Good. Now I know something about you."
+  ],
+  "broken": [
+    "You promised {items} by {due}. You didn't. I'd like to know why."
+  ],
+  "mended": [
+    "Good. A broken promise, mended, is worth more than one never tested."
+  ],
+  "bag_full": [
+    "Your bag is full. Even I can't argue with that."
+  ]
+}

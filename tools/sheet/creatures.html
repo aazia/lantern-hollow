@@ -62,7 +62,9 @@ else if (SPECIES || GENOME || VARIANT || RANDOM) {
   const fetchG = async (id) => (await fetch(`../../content/creatures/${id}.json`)).json();
   const genome = GENOME ? JSON.parse(atob(GENOME)) : RANDOM ? V.randomGenome(RANDOM)
     : VARIANT ? await (async ([id, seed, t, mate]) => V.variant(await fetchG(id), seed, +(t || 0), { mate: mate ? await fetchG(mate) : null }))(VARIANT.split(':')) : await fetchG(SPECIES);
-  const c = await buildCreature(genome, loader, { base: '../../assets/src/models/creatures/', merge: !q.has('nomerge') });
+  // &eyes=0: people's far level without eyes (to compare); &lod=<0..3>: show one level of detail
+  const LODS = (await import('../../src/creatures/lod.js')).LOD;
+  const c = await buildCreature(genome, loader, { base: '../../assets/src/models/creatures/', merge: !q.has('nomerge'), lodCfg: q.get('eyes') === '0' ? { ...LODS, eyes: [true, true, false] } : LODS });
   root.add(c.object);
   const a = c.play(q.get('anim') || c.genome.anim.default); if (q.get('expr')) c.expression(q.get('expr')); c.mixer.update(0);
   for (const t of (q.get('show') || '').split(',').filter(Boolean)) c.showPart?.(t, true);  // &show=snuffbox,cards: props a clip needs
@@ -137,9 +139,11 @@ const box = new THREE.Box3().setFromObject(root), c = box.getCenter(new THREE.Ve
 if (!WATER) { const gd = new THREE.Mesh(new THREE.CircleGeometry(Math.max(sz.x, sz.z) * .75, 48).rotateX(-Math.PI / 2), painted(new THREE.MeshLambertMaterial({ color: '#1c3a30' }), { selfLit: .2 })); gd.position.y = box.min.y - .002; scene.add(gd) }
 const R = Math.max(sz.x, sz.y, sz.z) * .95 / +(q.get('zoom') || 1);
 window.__poseAtT?.();
+if (q.get('lod')) window.__creature?.setLod?.(+q.get('lod'));
 if (q.get('at')) c.fromArray(q.get('at').split(',').map(Number));
-const camera = new THREE.PerspectiveCamera(30, W / H, .01, 100);
-camera.position.set(c.x + Math.sin(yaw) * Math.cos(pitch) * R * 2.1, c.y + Math.sin(pitch) * R * 2.1, c.z + Math.cos(yaw) * Math.cos(pitch) * R * 2.1); camera.lookAt(c);
+// &dist=<m>&fov=<deg>: a game-like view (the game's camera: 72 degrees) at a true distance in world units
+const camera = new THREE.PerspectiveCamera(+(q.get('fov') || 30), W / H, .01, 100), D = q.get('dist') ? +q.get('dist') : R * 2.1;
+camera.position.set(c.x + Math.sin(yaw) * Math.cos(pitch) * D, c.y + Math.sin(pitch) * D, c.z + Math.cos(yaw) * Math.cos(pitch) * D); camera.lookAt(c);
 const composer = new EffectComposer(renderer); composer.addPass(new RenderPass(scene, camera));
 composer.addPass(new UnrealBloomPass(new THREE.Vector2(W, H), .5, .4, .85)); composer.addPass(new OutputPass()); composer.render();
 window.__ready = 1;

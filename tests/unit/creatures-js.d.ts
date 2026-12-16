@@ -67,6 +67,10 @@ interface BodyPlan {
   clothes: string[];
   hair: string[];
   faceBones?: string[];
+  /** The clip for each server creature mode (content/plans/<plan>.json). */
+  modeClips?: Record<string, string>;
+  /** Played once while a hunted creature fades out. */
+  goneClip?: string;
 }
 interface VariantTier {
   tier: number;
@@ -177,4 +181,47 @@ declare module '*/src/assembly/merge.js' {
     worn: Record<string, string>,
     wornMaterial: (m: THREE.Mesh) => THREE.Material,
   ): THREE.Mesh[];
+}
+
+declare module '*/creatures/modes.js' {
+  /** The server's creature modes (content/plans/index.json). */
+  export const MODES: string[];
+  /** How a creature leaves, by the server's gone why (content/plans/index.json vanish). */
+  export const VANISH: Record<string, unknown>;
+  /** The clip for a server creature mode (content/plans/<plan>.json modeClips). */
+  export function clipForMode(
+    plan: string,
+    mode: string,
+    genome?: { anim?: { default?: string } },
+  ): string | undefined;
+  /** Leaving: play clip once and hold (null: keep the current one), fade over fadeMs, puff spores. */
+  export function vanishFor(
+    plan: string,
+    why: string,
+  ): { clip: string | null; fadeMs: number; spores: number };
+}
+
+declare module '*/creatures/lod.js' {
+  export const LOD: {
+    distances: number[];
+    hysteresis: number;
+    keep: number[];
+    keepWorn?: number[];
+    error: number[];
+    dropBelow: number[];
+    eyes: boolean[];
+  };
+  export function lodFor(distance: number, current?: number, cfg?: typeof LOD): number;
+}
+
+declare module '*/assembly/lod.js' {
+  import type { Object3D } from 'three';
+  export function keepsPiece(
+    src: { type: string; tris: number; r: number },
+    level: number,
+    cfg: { dropBelow: number[]; eyes: boolean[] },
+    bodyR: number,
+  ): boolean;
+  export function buildLods(root: Object3D, cfg: unknown): Promise<void>;
+  export function setLod(root: Object3D, level: number, shown?: boolean): void;
 }

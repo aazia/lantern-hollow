@@ -13,16 +13,27 @@ import { enableRelationships, setRelationshipsUrl } from '../ui/admin-relationsh
 import { setCamps } from './camps.ts';
 import { setSleepCloser, slept } from '../ui/pitch.ts';
 import { setInventory } from '../ui/inventory.ts';
-import { setReportSender } from '../ui/report.ts';
+import { reportDone, reportRefused, setReportSender } from '../ui/report.ts';
+import { note } from '../ui/notes.ts';
+import {
+  onAgreements,
+  onDealCard,
+  onDealDone,
+  onDealRefused,
+  onDealWares,
+  setDealSender,
+} from '../ui/deal.ts';
+import { onGhost } from '../ui/ghost.ts';
 import { onActRefused, onNeeds, onSurvival, setActSender } from '../ui/survival.ts';
 import { setServerClock, setTownsfolk, townsfolk } from '../npc/townsfolk.ts';
+import { creaturesGone, setCreatures } from '../npc/wild.ts';
 import { npcLine } from '../npc/overheard.ts';
 import { npcSaid, npcThinking, setTalkSender, talkError } from '../ui/talk.ts';
 import { devIdentity } from './identity.ts';
 import { P } from './player.ts';
 import { G } from '../state.ts';
 
-type Status = 'connecting' | 'online' | 'reconnecting' | 'refresh';
+type Status = 'connecting' | 'online' | 'reconnecting' | 'refresh' | 'left';
 let net: NetClient | null = null;
 let chip: HTMLElement | null = null;
 /** Your player id, from the server's welcome: your own chat comes back as "You". */
@@ -44,6 +55,14 @@ export function route(m: ServerMessage): void {
     case 'snap':
       setSettlers(m.players, myId);
       setTownsfolk(m.npcs);
+      // creatures come only in your own snaps; a snap without them means nothing changed
+      if (m.creatures && m.serverTime !== undefined) setCreatures(m.creatures, m.serverTime);
+      break;
+    case 'creatures':
+      setCreatures(m.creatures, m.serverTime);
+      break;
+    case 'gone':
+      creaturesGone(m.gone);
       break;
     case 'npcSay': {
       const t = townsfolk().find((x) => x.id === m.npcId);
@@ -60,11 +79,21 @@ export function route(m: ServerMessage): void {
     case 'npcLine':
       npcLine(m);
       break;
+    case 'reportDone':
+      reportDone(m.replyTo);
+      break;
+    case 'notice':
+      // Azia's word to you, sent once on arrival (from "The Upper Years"): a quiet note, as text
+      note(`${m.from}: ${m.text}`, true);
+      break;
     case 'npcThinking':
       npcThinking(m.npcId, m.text);
       break;
     case 'error':
-      if (m.code === 'act_refused') onActRefused(m.reason);
+      if (m.code === 'act_refused') {
+        if (!onDealRefused(m.replyTo, m.reason)) onActRefused(m.reason);
+      } else if (m.code === 'report_refused') reportRefused(m.reason);
+      else if (m.code === 'ghost') talkError('ghost', talkingName() ?? 'They');
       else if (m.replyTo) talkError(m.code, talkingName() ?? 'They');
       break;
     case 'joined':
@@ -89,10 +118,13 @@ export function route(m: ServerMessage): void {
       setCamps(m.camps, myId);
       break;
     case 'slept':
-      slept();
+      slept(m.underStars === true);
       break;
     case 'needs':
       onNeeds(m);
+      break;
+    case 'ghost':
+      onGhost(m);
       break;
     case 'survival':
       onSurvival(m);
@@ -103,6 +135,18 @@ export function route(m: ServerMessage): void {
       break;
     case 'adminAlert':
       addAlert(m.alert);
+      break;
+    case 'dealWares':
+      onDealWares(m);
+      break;
+    case 'dealCard':
+      onDealCard(m);
+      break;
+    case 'dealDone':
+      onDealDone(m);
+      break;
+    case 'agreements':
+      onAgreements(m);
       break;
     default:
       break;
@@ -129,7 +173,12 @@ export function fakeConnection(): void {
     reportsForTests.push({ playerId, reason });
     return `report${reportsForTests.length}`;
   });
+  setDealSender((a) => {
+    dealsForTests.push(a);
+    return `deal${dealsForTests.length}`;
+  });
 }
+const dealsForTests: unknown[] = [];
 const actsForTests: unknown[] = [];
 const reportsForTests: { playerId: string; reason: string }[] = [];
 export const sentState = () => ({
@@ -137,6 +186,7 @@ export const sentState = () => ({
   typing: typedForTests,
   act: [...actsForTests],
   report: [...reportsForTests],
+  deal: [...dealsForTests],
 });
 
 /** For tests: feed a message as if it came from the server (parsed the same way the client parses). */
@@ -155,6 +205,7 @@ function status(s: Status): void {
     online: 'Online',
     reconnecting: 'Reconnecting…',
     refresh: 'The hollow has changed.',
+    left: 'This settler has left the hollow.',
   }[s];
   chip.append(t);
   if (s === 'refresh') {
@@ -189,6 +240,9 @@ export function initOnline(): void {
     },
   });
   setActSender((a) => (net && online ? net.act(a) : ''));
+  setDealSender((a) => (net && online ? net.deal(a) : ''));
+  // a report waiting while you reconnect is resent with the same msgId (NetClient), so it's sent even then
+  setReportSender((playerId, reason) => (net ? net.report(playerId, reason) : ''));
   setSleepCloser(() => net?.close());
   setChatSender((text) => {
     if (!net || !online) return false;

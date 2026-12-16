@@ -5,6 +5,8 @@ import { loadKit, san, assemble } from '../assembly/index.js';
 import * as THREE from 'three';
 import { bodyMaterial, layerMaterial, partMaterial, addNick, addIris } from '../assembly/materials.js';
 import { sanitizeGenome, expressGenes } from './schema.js';
+import { buildLods, setLod } from '../assembly/lod.js';
+import { LOD, lodFor } from './lod.js';
 
 export { loadKit };
 
@@ -52,7 +54,8 @@ export function creatureSpec(g, inst = null) {
 /** Build a creature (or a person: plan biped) from a genome. opts.dna: one individual (creature
  *  DNA, survival.md §16.4): its genes shape colour, size and parts through expressGenes; a missing
  *  part is simply not attached, a damaged one gets a ragged nick, an odd eye its own colour.
- *  Returns { object, mixer, clips, play(name), expression(name), showPart(type, on), genome, instance, glowMeshes }. */
+ *  Returns { object, mixer, clips, play(name), expression(name), showPart(type, on), genome, instance, glowMeshes,
+ *  update(dt, cameraPosition), setLod(level), lod }. opts.lod === false: no levels of detail (sheets, tests). */
 export async function buildCreature(genomeIn, loader, opts = {}) {
   let g = sanitizeGenome(genomeIn), instance = null;
   if (opts.dna) ({ genome: g, instance } = expressGenes(g, opts.dna, opts.now ? { now: opts.now } : {}));
@@ -64,8 +67,33 @@ export async function buildCreature(genomeIn, loader, opts = {}) {
   const a = assemble(kit, spec);
   if (instance) applyInstance(a.object, instance);
   if (g.expression) a.expression(g.expression);
-  return { object: a.object, mixer: a.mixer, clips: a.clips, play: a.play, expression: a.expression, showPart: a.showPart, genome: g, instance, glowMeshes: a.glowMeshes };
+  // people: levels of detail (src/assembly/lod.js); creatures have none yet, so their lod stays 0
+  const hasLod = !!spec.merge && opts.lod !== false;
+  if (hasLod) await buildLods(a.object, opts.lodCfg ?? LOD);
+  let lod = 0, shown = true;
+  const show = (level, on) => { if (level !== lod || on !== shown) { lod = level; shown = on; setLod(a.object, level, on); } };
+  /** Once a frame instead of mixer.update(dt). camera: the camera (or just its position): picks the level for
+   *  its distance, hides people outside its view (their merged meshes have no culling of their own) and
+   *  animates unless beyond the last level. Never moves the object: positions are the caller's, and keep
+   *  updating at every level. */
+  const update = (dt, camera) => {
+    if (camera && hasLod) {
+      const at = a.object.getWorldPosition(WP), eye = camera.isCamera ? camera.getWorldPosition(EYE) : camera;
+      const level = lodFor(at.distanceTo(eye), lod);
+      let on = true;
+      if (camera.isCamera && level < 3) {
+        FR.setFromProjectionMatrix(PM.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+        SPHERE.center.copy(at).y += .6 * g.size; SPHERE.radius = 1.2 * g.size;  // wings, staffs and hats included
+        on = FR.intersectsSphere(SPHERE);
+      }
+      show(level, on);
+    }
+    if (lod < 3) a.mixer.update(dt);
+  };
+  return { object: a.object, mixer: a.mixer, clips: a.clips, play: a.play, expression: a.expression, showPart: a.showPart, genome: g, instance, glowMeshes: a.glowMeshes,
+    update, setLod: (level) => show(level, shown), get lod() { return lod; } };
 }
+const WP = new THREE.Vector3(), EYE = new THREE.Vector3(), PM = new THREE.Matrix4(), FR = new THREE.Frustum(), SPHERE = new THREE.Sphere();
 
 const BOX = new THREE.Box3(), V = new THREE.Vector3();
 /** This mesh's own copy of a material, keeping its shader hooks (clone() drops functions). */

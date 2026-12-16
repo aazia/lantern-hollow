@@ -11,11 +11,12 @@ import { closeTalk, toggleTalk } from '../ui/dialogue.ts';
 import { closeMap, toggleMap } from '../ui/map.ts';
 import { typingIn } from '../ui/tuning.ts';
 import { MOVE_KEYS } from './controls.ts';
-import { dive } from './dive.ts';
+import { askDive } from './move.ts';
 import { ctl } from './keys.ts';
 import { inWater } from './player.ts';
 import { cancelPitch, confirmPitch } from '../ui/pitch.ts';
 import { closeForum } from '../ui/forum.ts';
+import { closeDeal } from '../ui/deal.ts';
 import { closeRelationships } from '../ui/admin-relationships.ts';
 import { closeReport } from '../ui/report.ts';
 import { G } from '../state.ts';
@@ -42,7 +43,8 @@ export function initInput1(): void {
     if (MOVE_KEYS.has(e.code) || e.code === 'Space') e.preventDefault(); // no page scrolling
     ctl.key(e.code, true, e.repeat, e.timeStamp);
     if (e.repeat) return;
-    if (e.code === 'ArrowDown' && G.mode === 'land' && inWater() && G.diveCool <= 0) dive();
+    if (e.code === 'ArrowDown' && G.mode === 'land' && inWater())
+      askDive('key'); // the core waits out the cool-down
     else if (e.code === 'Space') toggleTalk();
     else if (e.code === 'KeyA') toggleActions();
     else if (e.code === 'KeyI') toggleBag();
@@ -56,6 +58,7 @@ export function initInput1(): void {
     } else if (e.code === 'Escape') {
       closeMap();
       closeForum();
+      closeDeal();
       closeRelationships();
       closeReport();
       closeTalk();
@@ -84,6 +87,7 @@ export function initInput1(): void {
     if (G.ui === 'map') closeMap(t);
     if (G.ui === 'report') closeReport(t);
     if (G.ui === 'forum') closeForum(t);
+    if (G.ui === 'deal') closeDeal(t);
     if (G.ui === 'relationships') closeRelationships(t);
     if (G.ui === 'talk') closeTalk(t);
     if (G.ui === 'chat') closeChat(t);

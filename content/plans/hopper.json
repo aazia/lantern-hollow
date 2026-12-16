@@ -13,5 +13,7 @@
     {"chance": 0.2, "types": ["cap.glow"], "socket": "back", "scale": [0.8,1.2], "mirror": false},
     {"chance": 0.3, "types": ["feeler.whip", "feeler.feather"], "socket": "head_top", "scale": [0.5,1]}
   ],
-  "layerRecipes": []
+  "layerRecipes": [],
+  "modeClips": {"idle": "idle", "wander": "hop", "graze": "graze", "flee": "run", "stalk": "hop", "sleep": "sleep", "alert": "alert"},
+  "goneClip": "curl"
 }

@@ -127,10 +127,21 @@ merges I merge main into the others and keep the newest text.
 - backend1 (their ledger): about $0.15 this week (#177 batch $0.082).
 - backend2: earlier $0.2452; npcTalk v2 against final voices: $0.0159 + $0.0152 + $0.0154 (prompt tuned twice: median,
   then the two-sentence rule), catch-up $0.0007, Forum v3 editions $0.0026. backend2 total $0.2950.
-**Total about $0.45 of $1 (cap raised by Azia, 2026-12-16).**
+- Simone wellbeing 0.0208 + talk 0.0046 (#176). backend2 total $0.3204.
+- **Total about $0.47 of $1 (cap raised by Azia, 2026-12-16).**
 
-**Next:** Simone's wellbeing and talk recordings (#176). Done: map feed contract (#213), fauna rule (#186),
-npcTalk v2 + forum v3 recorded (PR on `backend2/npc-talk-cases`).
+**Next:** deals B2 (npc v5 proposal rule + context lines, agreed with backend1) in the one re-record batch with #238
+and the length answer; cost to the PM first. Up: #264 (deals B1 + injection corpus + CI junit on failure). Merged
+today: deals A1 #237, A2 #245, stalking #252, plants #231, embodiment #234, alert fix #233.
+
+**Unreproduced flake (2026-12-16):** one test:unit failure in ~41 runs on the deals branches, output not kept. 35 reruns
+(20 serial, 15 under 3x load) all passed; no real clock, unseeded randomness or near-timeout test found. CI now
+uploads a JUnit report on failure (#264): if it recurs, the artifact names the test.
+
+**Next:** simple deals. A1 rules (#237) and A2 server (#245, draft until migrations 0018 and 0019 are on main) are
+up; client builds the deal card (A3, PM-approved). Waiting: the #238 re-record ($0.004 approved) for Azia's moth
+answer, done together with backend1. Earlier today: #176, #213, #186, #218, #221, #222, #225, #231, #233, #234.
+
 **Blocked:** nothing.
 **Found:** `tests/unit/openers.test.ts` fixed 5 ms wait fails now and then under load; PM passed it to backend1
 (cause: it assumes Wren's turn holds the lease within 5 ms; fix: wait for an observable signal).

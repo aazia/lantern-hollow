@@ -4,7 +4,9 @@ import { ServerMessage, type ClientMessage } from '../../shared/messages.ts';
 import { MOVE_SEND_HZ, PROTOCOL_VERSION } from '../../shared/protocol.ts';
 import { TypingThrottle } from './typing.ts';
 
-type Status = 'connecting' | 'online' | 'reconnecting' | 'refresh';
+type Status = 'connecting' | 'online' | 'reconnecting' | 'refresh' | 'left';
+/** The server's close code for a settler who has been banned (backend1's #226): never reconnect. */
+export const CLOSE_LEFT = 4003;
 type Outgoing = ClientMessage extends infer M
   ? M extends ClientMessage
     ? Omit<M, 'v' | 'msgId' | 'seqAck'>
@@ -25,7 +27,7 @@ export class NetClient {
   private lastMoveAt = 0;
   private readonly typingThrottle = new TypingThrottle();
   /** Talk and survival actions not yet answered: resent with the same msgId after a reconnect (applied once). */
-  private pending = new Map<string, Outgoing & { type: 'talk' | 'act' }>();
+  private pending = new Map<string, Outgoing & { type: 'talk' | 'act' | 'report' | 'deal' }>();
   private heartbeat: ReturnType<typeof setInterval> | undefined;
   private stopped = false;
 
@@ -60,7 +62,15 @@ export class NetClient {
         this.seqAck = m.seq;
       }
       if (m.type === 'welcome') this.h.status('online');
-      if (m.type === 'npcSay' || m.type === 'survival' || (m.type === 'error' && m.replyTo))
+      if (
+        m.type === 'npcSay' ||
+        m.type === 'survival' ||
+        m.type === 'reportDone' ||
+        m.type === 'dealDone' ||
+        m.type === 'dealCard' ||
+        m.type === 'dealWares' ||
+        (m.type === 'error' && m.replyTo)
+      )
         this.pending.delete(m.replyTo ?? '');
       if (m.type === 'refresh') {
         this.stopped = true;
@@ -68,9 +78,15 @@ export class NetClient {
       }
       this.h.message(m);
     };
-    ws.onclose = () => {
+    ws.onclose = (e) => {
       clearInterval(this.heartbeat);
       if (this.stopped) return;
+      if (e.code === CLOSE_LEFT) {
+        // banned: "this settler has left the hollow", on every connection after too, so stop trying
+        this.stopped = true;
+        this.h.status('left');
+        return;
+      }
       // Exponential backoff with full jitter, capped at 15 s.
       const delay = Math.random() * Math.min(15_000, 500 * 2 ** this.attempt++);
       this.h.status('reconnecting');
@@ -98,6 +114,26 @@ export class NetClient {
     const msgId = crypto.randomUUID();
     const m = { type: 'act' as const, action };
     this.pending.set(msgId, m);
+    this.raw(m, msgId);
+    return msgId;
+  }
+
+  /** Report a player to the wishing well (specs/trials.md §2). Answered by `reportDone` or `error report_refused`;
+   *  retried with the same msgId after a reconnect. */
+  report(playerId: string, reason: string): string {
+    const msgId = crypto.randomUUID();
+    const m = { type: 'report' as const, playerId, reason };
+    this.pending.set(msgId, m);
+    this.raw(m, msgId);
+    return msgId;
+  }
+
+  /** The deal card (#245). agree and settle bind, so they're retried with the same msgId after a reconnect (applied
+   *  once); offer and wares only ask, so a lost one is simply asked again. */
+  deal(action: Extract<ClientMessage, { type: 'deal' }>['action']): string {
+    const msgId = crypto.randomUUID();
+    const m = { type: 'deal' as const, action };
+    if (action.type === 'agree' || action.type === 'settle') this.pending.set(msgId, m);
     this.raw(m, msgId);
     return msgId;
   }

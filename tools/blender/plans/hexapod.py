@@ -208,7 +208,93 @@ def lunge(pb, t):
     tail(pb, t, .1 + .2 * strike, .2)
 
 
-CLIPS = {'idle': idle, 'walk': walk, 'stalk': stalk, 'lunge': lunge}
+# ---------- the server's modes (src/sim/creatures.ts Mode; content/plans/hexapod.json modeClips) ----------
+# Small animals read as small by quick short steps, a level body and stop-start: flee is short dashes with alert
+# freezes between (the server times them). Axes here: +x pitches a spine bone down and swings a thigh back; the hips'
+# local z points down; +x lifts the tail.
+def ripple(pb, t, stride, lift):
+    """Slow insect gait: one leg at a time, back to front on one side, then the other (a metachronal wave)."""
+    for j, (k, s) in enumerate(((2, 'L'), (1, 'L'), (0, 'L'), (2, 'R'), (1, 'R'), (0, 'R'))):
+        q = (t - j / 6) % 1
+        if q < 1 / 6:
+            u = q * 6; sw = stride - 2 * stride * ease(u); up = math.sin(math.pi * u)
+        else:
+            u = (q - 1 / 6) / (5 / 6); sw = -stride + 2 * stride * u; up = 0
+        pb[f'thigh{k}{s}'].rotation_euler = (sw, 0, 0)
+        pb[f'shin{k}{s}'].rotation_euler = (-lift * up, 0, 0)
+
+
+def run(pb, t):
+    """Flee: the tripod at four steps a loop, short and quick, the body low and level, the tail streaming."""
+    legs(pb, t, .42, .9, speed=4)
+    pb['hips'].location = (0, 0, .03 + .012 * wave(t * 8))
+    pb['chest'].rotation_euler = (.04, 0, .03 * wave(t * 4, .2))
+    pb['neck'].rotation_euler = (-.1, 0, 0)
+    pb['head'].rotation_euler = (.12 + .04 * wave(t * 8, -.15), 0, 0)
+    for i, b in enumerate(('tail1', 'tail2', 'tail3')):
+        pb[b].rotation_euler = (-.05 * i, 0, .06 * (1 + i) * wave(t * 4, -.12 * i))
+
+
+def graze(pb, t):
+    """Feeding: a slow shuffle, head down at the ground, nibbling in quick bursts."""
+    ripple(pb, t, .1, .5)
+    pb['hips'].location = (0, 0, .02)
+    pb['neck'].rotation_euler = (.38, 0, .12 * wave(t, .3))
+    nib = max(0, math.sin(2 * math.pi * t * 5)) * (sst(.1, .2, t) - sst(.45, .55, t) + sst(.65, .72, t) - sst(.9, .97, t))
+    pb['head'].rotation_euler = (.3 + .1 * nib, 0, -.06 * wave(t, .3))
+    pb['jaw'].rotation_euler = (.04 + .22 * nib, 0, 0)
+    tail(pb, t, .08, .2)
+
+
+def fold(pb, k):
+    """Settle down: legs folded under, the body lowered onto them, k from 0 (standing) to 1."""
+    pb['hips'].location = (0, 0, .13 * k)
+    for i in range(3):
+        for s in 'LR':
+            pb[f'thigh{i}{s}'].rotation_euler = ((-.25, 0, .3)[i] * k, 0, 0)
+            pb[f'shin{i}{s}'].rotation_euler = (-1.25 * k, 0, 0)
+
+
+def sleep(pb, t):
+    """Asleep: folded down, the head resting forward, the tail curled round, slow deep breaths."""
+    fold(pb, 1)
+    br = wave(t)
+    pb['chest'].scale = (1 + .05 * br, 1, 1 + .05 * br)
+    pb['neck'].rotation_euler = (.3, 0, .25)
+    pb['head'].rotation_euler = (.25 + .03 * br, 0, .15)
+    pb['jaw'].rotation_euler = (.02, 0, 0)
+    for i, b in enumerate(('tail1', 'tail2', 'tail3')):
+        pb[b].rotation_euler = (-.1, 0, .45 + .02 * br)
+
+
+def alert(pb, t):
+    """Frozen, watching: up on its legs, neck raised, tail stiff; only a fast small breath moves. The client turns
+    the head toward whoever it watches."""
+    pb['hips'].location = (0, 0, -.035)
+    pb['chest'].rotation_euler = (-.06, 0, 0)
+    pb['neck'].rotation_euler = (-.3, 0, 0)
+    pb['head'].rotation_euler = (.15, 0, 0)
+    br = math.sin(2 * math.pi * t * 4)
+    pb['chest'].scale = (1 + .02 * br, 1, 1 + .02 * br)
+    for i, b in enumerate(('tail1', 'tail2', 'tail3')):
+        pb[b].rotation_euler = (.25 - .05 * i, 0, 0)
+    for s in 'LR':
+        pb[f'thigh0{s}'].rotation_euler = (-.12, 0, 0)
+
+
+def curl(pb, t):
+    """Gone (hunted): a soft fold-down and curl, as if at rest, then held, while the client fades it out. Never a
+    death: no twitching, nothing limp."""
+    k = ease(min(1, t / .6))
+    fold(pb, k)
+    pb['neck'].rotation_euler = (.35 * k, 0, .45 * k)
+    pb['head'].rotation_euler = (.3 * k, 0, .35 * k)
+    for i, b in enumerate(('tail1', 'tail2', 'tail3')):
+        pb[b].rotation_euler = (-.1 * k, 0, .55 * k)
+
+
+CLIPS = {'idle': idle, 'walk': walk, 'stalk': stalk, 'lunge': lunge,
+         'run': run, 'graze': graze, 'sleep': sleep, 'alert': alert, 'curl': curl}
 
 
 # ---------- layers (skinned, morphing): fur, moss, spines, teeth ----------

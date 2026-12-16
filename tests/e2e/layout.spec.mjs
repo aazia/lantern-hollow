@@ -33,7 +33,7 @@ test("content/world/colliders.json is exactly the game's colliders (the server's
 });
 
 // The reef is built on your first dive, from its own seeded stream: the same whenever you dive (decision
-// 2026-12-17-client-reef-seed). Before, it drew from the world's running stream and differed every session.
+// 2026-12-16-client-reef-seed). Before, it drew from the world's running stream and differed every session.
 const REEF_GOLDEN = new URL('./golden/reef.json', import.meta.url);
 for (const [what, before] of [
   ['straight away', 0],

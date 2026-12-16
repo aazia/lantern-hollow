@@ -181,5 +181,15 @@
     "the strange and obscure",
     "the town as a story",
     "writing your own disquiet"
-  ]
+  ],
+  "caring": 0.9,
+  "bedside": {
+    "lines": [
+      "You're awake. I'd started writing something about you. I'll throw it away.",
+      "I sat here most nights. It's quiet. I didn't mind.",
+      "Don't talk if you don't want to. I'm used to silence.",
+      "The town asked about you every day. I told them the truth: not yet."
+    ],
+    "leave": "I've left you something warm. I'll come back for the bowl."
+  }
 }

@@ -13,7 +13,17 @@ interface AdminCtx {
   core: TownCore;
   llm: Llm;
   sockets: number;
+  /** Close a settler's open connections (a ban). */
+  kick?: (playerId: string) => void;
 }
+
+/** Azia's decision on a report (specs/trials.md §2). The warning is her own words, shown from the Upper Years. */
+const ReportDecision = z.discriminatedUnion('action', [
+  z.object({ action: z.literal('dismiss') }),
+  z.object({ action: z.literal('dismiss_bad_faith') }),
+  z.object({ action: z.literal('warn'), text: z.string().trim().min(1).max(300) }),
+  z.object({ action: z.literal('ban') }),
+]);
 
 export async function handleAdmin(req: Request, url: URL, who: Identity, c: AdminCtx): Promise<Response> {
   const { sql, clock } = c.core;
@@ -117,6 +127,31 @@ export async function handleAdmin(req: Request, url: URL, who: Identity, c: Admi
     return markSeen(sql, clock, am[1] as string, who.email)
       ? json({ ok: true })
       : new Response('not found', { status: 404 });
+  }
+  // Deaths (survival.md §16.6): who, when, why and where; names only here (§15).
+  if (req.method === 'GET' && url.pathname === '/admin/deaths')
+    return json(
+      c.core.ghosts.all().map((g) => ({
+        id: g.id,
+        player: { id: g.player_id, name: g.name ?? 'someone' },
+        diedAt: g.died_at,
+        cause: g.cause,
+        at: { x: g.x, z: g.z },
+        state: g.ended ?? 'ghost',
+        endedAt: g.ended_at,
+        embodiment: g.attempts,
+      })),
+    );
+  // Reports to the wishing well: names only here, for Azia (§15); wellbeing parts hidden (§16.10).
+  if (req.method === 'GET' && url.pathname === '/admin/reports') return json(c.core.reports.list());
+  const rm = /^\/admin\/reports\/(r_[a-z0-9_]+)$/.exec(url.pathname);
+  if (req.method === 'POST' && rm) {
+    const body = ReportDecision.safeParse(await req.json().catch(() => null));
+    if (!body.success) return new Response('bad request', { status: 400 });
+    const r = c.core.reports.decide(rm[1] as string, body.data, who.email);
+    if ('error' in r) return new Response(r.error, { status: r.error === 'no such report' ? 404 : 409 });
+    if (r.ban) c.kick?.(r.ban);
+    return json({ ok: true });
   }
   if (req.method === 'GET' && url.pathname === '/admin/petitions') {
     return json(

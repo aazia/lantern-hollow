@@ -17,7 +17,7 @@ export const MODES = ['idle', 'wander', 'graze', 'flee', 'stalk', 'sleep', 'aler
 export type Mode = (typeof MODES)[number];
 export type ActiveTime = 'day' | 'night' | 'any';
 
-/** Walking from (x, z) at t0 to (tx, tz) by t1 (server ms); alt is height above the ground (negative: depth). */
+/** Walking from (x, z) at t0 to (tx, tz) by t1 (server ms); alt is height above the ground (negative: depth below the water surface; content/world/spawns.json). */
 export interface Motion {
   x: number;
   z: number;
@@ -66,6 +66,15 @@ export interface PlayerPos {
   id: string;
   x: number;
   z: number;
+  /** Metres per second, as the server measured it from accepted moves (never the client's word). Unknown = running. */
+  speed?: number;
+}
+
+/** How close a player can get before a creature runs: closer the slower they move (CREATURES.fleeBands). */
+export function fleeRadiusFor(speed: number | undefined): number {
+  if (speed === undefined) return C.fleeRadiusM;
+  for (const b of C.fleeBands) if (speed < b.belowMps) return b.radiusM;
+  return C.fleeRadiusM;
 }
 
 export const creatureId = (species: string, ind: number): string => `${species}:${ind}`;
@@ -216,7 +225,7 @@ export function stepCreatures(
     const alt = c.motion.alt;
     const threat = players
       .map((p) => ({ p, d: dist(p, pos) }))
-      .filter(({ d }) => d < C.fleeRadiusM)
+      .filter(({ p, d }) => d < fleeRadiusFor(p.speed))
       .sort((a, b) => a.d - b.d)[0];
     const dashing = c.mode === 'flee' && now < c.motion.t1;
     const freezing = c.mode === 'alert' && c.wary === true && now < c.next;

@@ -1,5 +1,6 @@
 // One live dialogue turn with a cast NPC (§20.3 interleaving rules, §15, §16.10). Live dialogue does not
 // queue behind background jobs: it calls the AI client directly, at the highest priority.
+import { DealProposal } from '../../shared/deals.ts';
 import {
   dropBanned,
   dropFillerOpener,
@@ -51,6 +52,15 @@ export interface TalkDeps {
   remember(playerId: string, thought: string, importance: number): void;
   /** This turn's quote-bank lines and guidance, for what's being said (trusted text; ids of the lines offered). */
   turnExtras?(playerId: string, about: string): { quotes?: string; guidance?: string; quoteIds: string[] };
+  /** A scene's own line when the AI can't answer (the bedside scene, survival.md §16.2), instead of the outage pool. */
+  fallbackLine?(playerId: string): string | undefined;
+  /** Where the NPC is, when something other than its route decides (sitting by a bed, survival.md §16.2). */
+  npcAt?(): { x: number; z: number };
+  /** After each answered player turn (once per message), with the judgement if there was one (none for care turns
+   *  or AI-down replies). The bedside scene counts its turns here. */
+  turnDone?(playerId: string, j: Judgement | null): void;
+  /** The turn suggested a deal (phase B): a pre-fill for the card, checked in code before anything is shown. */
+  proposed?(playerId: string, p: DealProposal): void;
   /** The NPC judged the player's turn (npcs.md §5.3): code turns it into friendship. Never for care turns. */
   judged?(playerId: string, j: Judgement, lineId: string): void;
   /**
@@ -111,7 +121,7 @@ export async function talk(d: TalkDeps, t: TalkIntent): Promise<void> {
   }
   if (t.npcId !== d.npc.id) return err('unknown_npc');
   const me = d.poseOf(t.playerId);
-  if (!me || distance2d(me, d.conv.pose(now)) > WORLD.talkRange) return err('too_far');
+  if (!me || distance2d(me, d.npcAt?.() ?? d.conv.pose(now)) > WORLD.talkRange) return err('too_far');
 
   // A new conversation starts without any earlier care exchange (§16.10: it is kept for one conversation only).
   if (d.conv.with(now) !== t.playerId) d.care.delete(t.playerId);
@@ -211,13 +221,15 @@ export async function talk(d: TalkDeps, t: TalkIntent): Promise<void> {
       ? { text: res.value.say, fallback: false, care: true } // its own in-character reply; kept out of the game
       : { text: res.value.say, fallback: false, care: false }
     : {
-        text: d.rng.pick(
-          flagged
-            ? linesFor(d.npc).strange
-            : res.reason === 'budget'
-              ? linesFor(d.npc).tired
-              : linesFor(d.npc).outage,
-        ),
+        text:
+          (!flagged && d.fallbackLine?.(t.playerId)) ||
+          d.rng.pick(
+            flagged
+              ? linesFor(d.npc).strange
+              : res.reason === 'budget'
+                ? linesFor(d.npc).tired
+                : linesFor(d.npc).outage,
+          ),
         fallback: true,
         care: false,
       };
@@ -239,7 +251,9 @@ export async function talk(d: TalkDeps, t: TalkIntent): Promise<void> {
     d.log({ ev: 'wellbeing_alert', player: t.playerId, source: alertSource }); // never the text
   }
 
-  sql.tx(() => {
+  let judged: Judgement | null = null;
+  let proposal: DealProposal | undefined;
+  const answered = sql.tx(() => {
     const npc = d.conv.row();
     const stillOurs = npc.busy_with === t.playerId && npc.version === lease;
     if (stillOurs && !out.care && !out.fallback) {
@@ -259,6 +273,9 @@ export async function talk(d: TalkDeps, t: TalkIntent): Promise<void> {
       if (typeof used === 'string' && !extra.quoteIds.includes(used))
         d.log({ ev: 'quote_unoffered', npc: t.npcId, id: used.slice(0, 80) }); // never trusted as used
       if (j) d.judged?.(t.playerId, j, said.id);
+      judged = j;
+      const pp = res.ok ? DealProposal.safeParse((res.value as { proposal?: unknown }).proposal) : null;
+      proposal = pp?.success ? pp.data : undefined;
     }
     if (out.care) {
       // Kept out of the game (§16.10): no line, no thought, so no gossip or Chronicle (they read lines and memories).
@@ -281,9 +298,12 @@ export async function talk(d: TalkDeps, t: TalkIntent): Promise<void> {
       t.playerId,
       t.msgId,
     );
+    return stillOurs;
   });
   // Reliable: if they dropped mid-turn, they get it on resume from the outbox.
   say(d, t, out);
+  if (answered) d.turnDone?.(t.playerId, judged);
+  if (answered && proposal) d.proposed?.(t.playerId, proposal);
 }
 
 function say(d: TalkDeps, t: TalkIntent, out: Stored): void {
@@ -386,6 +406,8 @@ export interface OpenerIntent {
   playerName: string;
   /** A welcome gift handed over with this opener (src/sim/gifts.ts): the turn is told, and `give` runs when it's sent. */
   gift?: { line: string; fallback: string; give: () => void };
+  /** A fixed opening line (the bedside scene's first line): said as written, no AI call. */
+  line?: string;
 }
 
 /**
@@ -408,17 +430,19 @@ export async function open(d: TalkDeps, o: OpenerIntent, stillNear: () => boolea
     d.busyWith(),
     life && o.gift ? { ...life, gift: o.gift.line } : life,
   );
-  const res = await d.llm.call({
-    job: 'dialogue',
-    system: req.system,
-    user: req.user,
-    nonce: req.nonce,
-    schema: DialogueOutput,
-    priority: PRIORITY.overhear,
-    playerId: o.playerId,
-    npcId: d.npc.id,
-    mock: () => ({ say: `Oh, hello, ${o.playerName}.`, intent: false }),
-  });
+  const res = o.line
+    ? ({ ok: true, value: { say: o.line, intent: false }, costUsd: 0 } as const)
+    : await d.llm.call({
+        job: 'dialogue',
+        system: req.system,
+        user: req.user,
+        nonce: req.nonce,
+        schema: DialogueOutput,
+        priority: PRIORITY.overhear,
+        playerId: o.playerId,
+        npcId: d.npc.id,
+        mock: () => ({ say: `Oh, hello, ${o.playerName}.`, intent: false }),
+      });
   const greet = res.ok ? res.value.say : d.rng.pick(linesFor(d.npc).greet);
   const text = !res.ok && o.gift ? `${greet} ${o.gift.fallback}` : greet;
   if (!res.ok) d.log({ ev: 'opener_fallback', reason: res.reason });
