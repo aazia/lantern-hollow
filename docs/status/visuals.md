@@ -6,10 +6,11 @@
 
 **Waiting for Azia (no PR until then):**
 - Simone + Augie design sheet https://claude.ai/artifact/QKwsV9Nn6SMc7qVxwp91gF (branch `visuals-fairies`): 5 questions (wings, how held, colours, flowers, scarf).
-- Ghost look sheet https://claude.ai/artifact/SkXKUMW4Jn5sNMWEr4UR6u (branch `visuals-ghost-look`): 4 questions (which of moonlit / breath on glass / shimmer, frost retreats or glow brightens, strength, other ghosts as rim-lit glass). Keeps saturation; placeholder shown as what to avoid.
 - The board's 3 questions; the clips' 2 (ours or library sit/talk/crouch; lean); style sheet (`visuals-style`) and walk/idle; a four-legged species in v1 (rig Step B).
 
-**Next:** after Azia answers, a ghost-look plan to the PM (one full-screen pass only while a ghost; values in client's `src/ui/ghost-look.ts`). Then rig Step B/C (quadruped if yes, swimmer, flutter), wild creature LOD if needed, hall + Palm Court.
+**Ghost look** (branch `visuals-ghost-look`, sheet https://claude.ai/artifact/SkXKUMW4Jn5sNMWEr4UR6u): Azia chose all three effects, frost retreats + glow brightens, other ghosts keep the fade; strength soft [DEFAULT, Azia to confirm]. Plan sent to the PM (inside compM, no extra pass); waiting for OK. PR after client's #263 is on main.
+
+**Next:** rig Step B/C (quadruped if yes, swimmer, flutter), wild creature LOD if needed, hall + Palm Court.
 
 **CI (from 2026-12-16):** docs-only PRs are "little": `[skip ci]` in the head commit, tell the PM "little: #N". Push only when a PR is ready. Avoid stacks.
 
