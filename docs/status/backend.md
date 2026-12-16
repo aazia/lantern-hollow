@@ -2,7 +2,7 @@
 
 **Now: P8, the NPC conversation core** (plan approved by Azia; Hank first, the Lamplighter retires once he works).
 Steps, one PR each: (1) cast schemas (shared/cast.ts, this PR) then an NPC registry once #46 merges; (2) memory
-built for P10 (episodes, per-player notes with dated facts, tagged memories, bonds + bond events); (3) Hank end to end
+built for P10 (episodes, per-player notes with dated facts, tagged memories, bonds + bond events: PR #56, not wired yet); (3) Hank end to end
 (one call for reply + judgement, judge text built from shared/judge.ts, guidance, quotes, banned phrases, debug view,
 openers flake fix, found-lines openers once §5.2 lands); (4) the rest of the cast (Bagel after P7's Hegel export).
 **Waiting on Azia:** PR #46 (§16.10 wellbeing, needs-human): review it, and decide how long alert text is kept
