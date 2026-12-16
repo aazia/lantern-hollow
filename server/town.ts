@@ -178,6 +178,13 @@ export class Town extends DurableObject<Env> {
     } else if (m.type === 'chat') {
       ws.serializeAttachment(a);
       this.core.chat(a.playerId, m);
+    } else if (m.type === 'rebirth') {
+      ws.serializeAttachment(a);
+      // A new life is made: this socket belongs to the one who died, so close it and let the client come back as
+      // the new person (survival.md §16.6).
+      if (this.core.rebirth(a.playerId, m)) {
+        for (const w of this.ctx.getWebSockets(a.playerId)) w.close(4004, 'a new life');
+      }
     } else if (m.type === 'report') {
       ws.serializeAttachment(a);
       this.core.report(a.playerId, m);

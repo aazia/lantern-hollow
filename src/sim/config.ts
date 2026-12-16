@@ -116,6 +116,8 @@ export const SIM_CONFIG = {
     act: { capacity: 5, perSec: 1 },
     deal: { capacity: 5, perSec: 1 },
     report: { capacity: 2, perSec: 0.02 },
+    /** Between lives: a few tries at a new settler (a taken name), not a flood. */
+    rebirth: { capacity: 5, perSec: 0.1 },
     hello: { capacity: 3, perSec: 0.1 },
     ping: { capacity: 5, perSec: 1 },
     adminSay: { capacity: 3, perSec: 0.1 },

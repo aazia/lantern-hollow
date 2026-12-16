@@ -34,7 +34,8 @@ import { Wildlife } from './wildlife.ts';
 import { ReportStore } from './reports.ts';
 import { BedsideStore } from './bedside.ts';
 import { GhostStore } from './ghosts.ts';
-import { GHOST, GHOST_REFUSAL, onLastDay } from '../../src/sim/ghost.ts';
+import { GHOST, GHOST_REFUSAL, deathIsFinal, onLastDay, plainName } from '../../src/sim/ghost.ts';
+import { memorialGrowth } from '../../src/sim/memorial.ts';
 import { loseSkills } from '../../src/sim/skills/skills.ts';
 import {
   BEDSIDE,
@@ -76,6 +77,7 @@ import { MemoryStore, type Person, type SummariseJob } from './memory.ts';
 import { conversationStart, insertLine } from './dialogue.ts';
 import type { LifeContext } from '../../src/sim/npcTurn.ts';
 import { ARRIVAL } from '../../shared/places.ts';
+import { parseSettler } from '../../shared/settler.ts';
 import { KEEPER, KEEPER_RANGE_M, WELL, Wellkeeper } from './wellkeeper.ts';
 import { TownDirector } from './director.ts';
 import { NpcTalks, type TalkJob } from './npc-talk.ts';
@@ -321,7 +323,13 @@ export class TownCore {
         email,
       );
       if (p) {
-        this.sql.run('UPDATE players SET name = ?, last_seen = ? WHERE id = ?', name, now, p.id);
+        // A settler made in creation keeps their own name; older rows follow the account's.
+        this.sql.run(
+          'UPDATE players SET name = CASE WHEN settler IS NULL THEN ? ELSE name END, last_seen = ? WHERE id = ?',
+          name,
+          now,
+          p.id,
+        );
         return { playerId: p.id, pose: { x: p.x, y: p.y, z: p.z, rotY: p.rot_y } };
       }
       const id = `p_${now.toString(36)}${this.rng.int(2 ** 30).toString(36)}`;
@@ -377,6 +385,7 @@ export class TownCore {
       tick: this.tickNo(now),
       ...snap,
       resumed: missed !== null,
+      ...(this.dead(playerId) && { between: true as const }),
     });
     for (const m of missed ?? []) this.d.tx.deliver(playerId, m);
     // The creatures out near you (survival.md §16.4), in your own snapshot.
@@ -458,7 +467,7 @@ export class TownCore {
 
   /** Any NPC the player just walked up to may start a conversation. Settles true if one did. */
   private maybeOpen(playerId: string, name: string, pose: Pose, now: number): Promise<boolean> | undefined {
-    if (this.ghosts.isGhost(playerId)) return undefined; // nobody greets a ghost
+    if (this.notAlive(playerId)) return undefined; // nobody greets a ghost, or the dead
     const started = [...this.residents.values()]
       .map((r) => this.maybeOpenWith(r, playerId, name, pose, now))
       .filter((p): p is Promise<boolean> => p !== undefined);
@@ -634,6 +643,15 @@ export class TownCore {
    */
   /** Coming in: survival state created or caught up over the time away, then the bag and the body sent. */
   private arrive(playerId: string, firstSocket: boolean): void {
+    this.outbox.unsequenced(playerId, { type: 'memorials', memorials: this.memorials() });
+    // The ghost's window ran out while they were away: this life is over (survival.md §16.6).
+    if (
+      firstSocket &&
+      this.ghosts.isGhost(playerId) &&
+      this.ghosts.expired().some((g) => g.player_id === playerId)
+    )
+      this.finalDeath(playerId);
+    if (this.dead(playerId)) return this.sendFinal(playerId);
     const { awayMs, player } = firstSocket
       ? this.survival.arrive(playerId)
       : { awayMs: 0, player: this.survival.get(playerId) };
@@ -722,10 +740,167 @@ export class TownCore {
     if (!me || this.ghosts.isGhost(playerId)) return;
     const now = this.clock.now();
     for (const r of this.residents.values()) this.finish(r, playerId, now);
+    const lastReturn = this.ghosts.lastReturn(playerId);
     this.ghosts.die(playerId, cause, me);
     this.log({ ev: 'died', player: playerId, cause }); // ids only; Azia sees names in /admin/deaths
+    // Dying again soon after coming back is final (Azia: within 7 days).
+    if (deathIsFinal(lastReturn, now)) return this.finalDeath(playerId);
     this.sendGhost(playerId);
     me.dirty = true; // the shimmer goes out with the next snap
+  }
+
+  /** Died for good (survival.md §16.6). */
+  private dead(playerId: string): boolean {
+    return !!this.sql.one<{ d: number | null }>('SELECT died_at AS d FROM players WHERE id = ?', playerId)?.d;
+  }
+
+  private notAlive(playerId: string): boolean {
+    return this.ghosts.isGhost(playerId) || this.dead(playerId);
+  }
+
+  /**
+   * This life is over (survival.md §16.6; Azia, 2026-12-16). The settler stays as a row, so everything the NPCs know of
+   * them stays: they remember someone who died. Tent, things and skills go; open promises lapse; a memorial tree starts
+   * where they fell. The player begins again as a new person (beginAgain).
+   */
+  private finalDeath(playerId: string): void {
+    if (this.dead(playerId)) return;
+    const now = this.clock.now();
+    const g = this.ghosts.of(playerId);
+    const at = g ?? this.live.get(playerId);
+    const name =
+      this.sql.one<{ name: string }>('SELECT name FROM players WHERE id = ?', playerId)?.name ?? 'someone';
+    const place = at ? nearestPlace(at) : null;
+    // Who knew them: a bond, or a talk together.
+    const knew = new Set(
+      this.sql
+        .all<{ npc: string }>(
+          `SELECT npc_id AS npc FROM bonds WHERE other_kind = 'player' AND other_id = ?
+           UNION SELECT p2.who AS npc FROM episode_people p1 JOIN episode_people p2
+             ON p2.episode_id = p1.episode_id AND p2.kind = 'npc' WHERE p1.kind = 'player' AND p1.who = ?`,
+          playerId,
+          playerId,
+        )
+        .map((r) => r.npc),
+    );
+    this.sql.tx(() => {
+      this.ghosts.final(playerId);
+      this.sql.run('UPDATE players SET died_at = ? WHERE id = ?', now, playerId);
+      this.sql.run('DELETE FROM camps WHERE player_id = ?', playerId);
+      this.sql.run('DELETE FROM survival_players WHERE player_id = ?', playerId);
+      this.sql.run("DELETE FROM deals WHERE player_id = ? AND status IN ('open', 'late')", playerId);
+      if (at)
+        this.sql.run(
+          'INSERT INTO memorials (id, player_id, name, x, z, died_at) VALUES (?, ?, ?, ?, ?, ?)',
+          `tree_${playerId}`,
+          playerId,
+          name,
+          at.x,
+          at.z,
+          now,
+        );
+      // They remember (Azia): a lasting memory for everyone who knew them, about nobody in particular so it can come
+      // up anywhere (grief, stories). A name that isn't plainly a name is passed as an untrusted record (§15).
+      for (const r of this.residents.values())
+        if (knew.has(r.npc.id))
+          r.mind.remember(
+            'thought',
+            `${name} died${place ? ` near ${place}` : ''}. A tree is growing where they fell.`,
+            9,
+            null,
+            !plainName(name),
+          );
+    });
+    this.log({ ev: 'final_death', player: playerId });
+    const me = this.live.get(playerId);
+    if (me) me.dirty = true; // gone from everyone's view
+    this.sendFinal(playerId);
+    this.outbox.unsequenced(null, { type: 'camps', camps: this.camps.all() });
+    this.outbox.unsequenced(null, { type: 'memorials', memorials: this.memorials() });
+  }
+
+  /**
+   * Between lives, the new person (survival.md §16.6; shared/settler.ts): a new row with a new id for this account, so
+   * nothing of the old life carries over, and the old settler stays as the one who died, remembered. True if made: the
+   * platform then closes the socket (4004) and the client comes back as the new person.
+   */
+  rebirth(playerId: string, msg: Extract<ClientMessage, { type: 'rebirth' }>): boolean {
+    const refuse = (reason: 'not_between' | 'bad_settler' | 'name_taken') => {
+      this.outbox.unsequenced(playerId, {
+        type: 'error',
+        code: 'rebirth_refused',
+        replyTo: msg.msgId,
+        reason,
+      });
+      return false;
+    };
+    const old = this.sql.one<{ email: string; name: string; died_at: number | null }>(
+      'SELECT email, name, died_at FROM players WHERE id = ?',
+      playerId,
+    );
+    if (!old?.died_at) return refuse('not_between');
+    const p = parseSettler(msg.settler);
+    if (!p.ok) return refuse('bad_settler');
+    const name = p.settler.name.replace(/\s+/g, ' ').trim();
+    const taken =
+      name.toLowerCase() === old.name.toLowerCase() ||
+      !!this.sql.one(
+        'SELECT 1 AS x FROM players WHERE died_at IS NULL AND lower(name) = lower(?) AND id != ?',
+        name,
+        playerId,
+      );
+    if (taken) return refuse('name_taken');
+    const now = this.clock.now();
+    const id = `p_${now.toString(36)}${this.rng.int(2 ** 30).toString(36)}`;
+    this.sql.tx(() => {
+      this.sql.run(
+        "UPDATE players SET archived_email = email, email = 'laid-to-rest:' || id WHERE id = ?",
+        playerId,
+      );
+      this.sql.run(
+        'INSERT INTO players (id, email, name, x, y, z, rot_y, created_at, last_seen, settler) VALUES (?, ?, ?, ?, 0, ?, 0, ?, ?, ?)',
+        id,
+        old.email,
+        name,
+        ARRIVAL.x - 1 + this.rng.next() * 2,
+        ARRIVAL.z - 1 + this.rng.next() * 2,
+        now,
+        now,
+        JSON.stringify(p.settler),
+      );
+    });
+    this.log({ ev: 'reborn', player: playerId, as: id });
+    this.outbox.unsequenced(playerId, { type: 'reborn', replyTo: msg.msgId, playerId: id });
+    return true;
+  }
+
+  /** The final card's facts: the life that ended and where its tree stands. */
+  private sendFinal(playerId: string): void {
+    const tree = this.sql.one<{ name: string; x: number; z: number; died_at: number }>(
+      'SELECT name, x, z, died_at FROM memorials WHERE player_id = ?',
+      playerId,
+    );
+    this.outbox.unsequenced(playerId, {
+      type: 'ghost',
+      state: 'final',
+      ...(tree && { name: tree.name, diedAt: tree.died_at, at: { x: tree.x, z: tree.z } }),
+    });
+  }
+
+  private memorials(): { id: string; name: string; x: number; z: number; diedAt: number; growth: number }[] {
+    const now = this.clock.now();
+    return this.sql
+      .all<{ id: string; name: string; x: number; z: number; died_at: number }>(
+        'SELECT id, name, x, z, died_at FROM memorials ORDER BY died_at',
+      )
+      .map((m) => ({
+        id: m.id,
+        name: m.name,
+        x: m.x,
+        z: m.z,
+        diedAt: m.died_at,
+        growth: memorialGrowth(m.died_at, now),
+      }));
   }
 
   private sendGhost(
@@ -837,8 +1012,10 @@ export class TownCore {
   private hungerTick(now: number): void {
     if (now - Number(getMeta(this.sql, 'hunger_at') ?? 0) < SURVIVAL_TICK_MS) return;
     setMeta(this.sql, 'hunger_at', String(now));
+    // Ghosts whose window ran out, online or away: this life is over (survival.md §16.6).
+    for (const g of this.ghosts.expired()) this.finalDeath(g.player_id);
     for (const playerId of new Set(this.d.tx.connected())) {
-      if (!this.live.has(playerId) || this.ghosts.isGhost(playerId)) continue; // a ghost doesn't hunger
+      if (!this.live.has(playerId) || this.notAlive(playerId)) continue; // a ghost doesn't hunger
       const r = this.survival.tick(playerId);
       if (r.changed)
         this.outbox.unsequenced(playerId, { type: 'needs', hunger: r.player.needs.hunger, stomach: r.band });
@@ -871,6 +1048,7 @@ export class TownCore {
     }
     const a = msg.action;
     // A ghost can't hold or use anything (survival.md §16.6); reaching for things is how they practise.
+    if (this.dead(playerId)) return this.refuse(playerId, msg.msgId, 'this life is over');
     if (a.type === 'reach') return this.reach(playerId, msg.msgId);
     if (this.ghosts.isGhost(playerId)) return this.refuse(playerId, msg.msgId, GHOST_REFUSAL);
     if (a.type === 'pitch') return this.pitch(playerId, msg.msgId, a);
@@ -1135,7 +1313,7 @@ export class TownCore {
     const online = new Set(this.d.tx.connected());
     const now = this.clock.now();
     return [...this.live.entries()]
-      .filter(([id]) => online.has(id) && !this.ghosts.isGhost(id)) // creatures don't notice ghosts
+      .filter(([id]) => online.has(id) && !this.notAlive(id)) // creatures don't notice ghosts or the dead
       .map(([id, p]) => ({
         id,
         x: p.x,
@@ -1293,7 +1471,7 @@ export class TownCore {
       return Promise.resolve();
     }
     // Most NPCs can't see or hear a ghost (survival.md §16.6; those far along the awakening arc can, after launch).
-    if (this.ghosts.isGhost(playerId)) {
+    if (this.notAlive(playerId)) {
       this.outbox.unsequenced(playerId, { type: 'error', code: 'ghost', replyTo: msg.msgId });
       return Promise.resolve();
     }
@@ -1369,7 +1547,7 @@ export class TownCore {
     for (const r of this.residents.values()) this.finish(r, playerId, now);
     this.savePoses([playerId]);
     if (this.ghosts.isGhost(playerId)) this.ghosts.left(playerId);
-    else this.putToBed(playerId); // a ghost has no body to put to bed
+    else if (!this.dead(playerId)) this.putToBed(playerId); // a ghost has no body to put to bed
     this.live.delete(playerId);
     this.encounters.forget(`${playerId}:`);
     this.admins.delete(playerId);
@@ -1380,7 +1558,7 @@ export class TownCore {
   snapshot(): { players: EntityState[]; npcs: NpcState[] } {
     const online = new Set(this.d.tx.connected());
     const players = [...this.live.entries()]
-      .filter(([id]) => online.has(id))
+      .filter(([id]) => online.has(id) && !this.dead(id))
       .map(([id, p]) => ({
         id,
         name: p.name,
@@ -1815,4 +1993,14 @@ export class TownCore {
         );
     }
   }
+}
+
+/** The named place nearest a spot (content/world/places.json), for how NPCs remember where something happened. */
+function nearestPlace(at: { x: number; z: number }): string | null {
+  let best: { name: string; d: number } | null = null;
+  for (const p of PLACES) {
+    const d = Math.hypot(p.x - at.x, p.z - at.z);
+    if (!best || d < best.d) best = { name: p.name, d };
+  }
+  return best?.name ?? null;
 }

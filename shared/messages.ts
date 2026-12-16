@@ -81,6 +81,12 @@ export const ClientMessage = z.discriminatedUnion('type', [
   }),
   /** Report a player to the wishing well (specs/trials.md §2): only Azia reads it, and they are never told. The answer
    *  is `reportDone` or `error report_refused` with a reason. */
+  /**
+   * Between lives (survival.md §16.6): the new person from settler creation (shared/settler.ts SettlerDraft). Answered
+   * by `reborn` and then the socket closing with 4004, so the client reconnects as the new person (a fresh `welcome`),
+   * or `error rebirth_refused` with a reason: `not_between`, `bad_settler` or `name_taken`.
+   */
+  z.object({ type: z.literal('rebirth'), ...clientEnvelope, settler: z.unknown() }),
   z.object({
     type: z.literal('report'),
     ...clientEnvelope,
@@ -218,6 +224,8 @@ export const ServerMessage = z.discriminatedUnion('type', [
     players: z.array(EntityState),
     npcs: z.array(NpcState),
     resumed: z.boolean(),
+    /** Between lives: this life is over and no new one is made yet (the final card, then settler creation). */
+    between: z.literal(true).optional(),
   }),
   z.object({
     type: z.literal('snap'),
@@ -264,6 +272,7 @@ export const ServerMessage = z.discriminatedUnion('type', [
       'act_refused',
       'report_refused',
       'ghost',
+      'rebirth_refused',
     ]),
     replyTo: z.string().optional(),
     /** `ghost`: an NPC can't hear a ghost (talk). act_refused / report_refused: why, short and plain ("nothing to eat there", "not at your tent"). */
@@ -387,7 +396,12 @@ export const ServerMessage = z.discriminatedUnion('type', [
   z.object({
     type: z.literal('ghost'),
     ...serverEnvelope,
-    state: z.enum(['ghost', 'returned']),
+    /** `final`: this life is over (the words' `final` card, then Begin again → settler creation → `rebirth`). Sent
+     *  until a new life is made, so a reload lands back on the card. */
+    state: z.enum(['ghost', 'returned', 'final']),
+    /** final: the life that ended (text only), and where its tree stands. */
+    name: z.string().optional(),
+    at: z.object({ x: finite, z: finite }).optional(),
     cause: z.enum(['starved']).optional(),
     diedAt: finite.optional(),
     msLeft: finite.optional(),
@@ -399,10 +413,30 @@ export const ServerMessage = z.discriminatedUnion('type', [
   }),
   /** Your report is in the well. Nothing else happens anywhere. */
   z.object({ type: z.literal('reportDone'), ...serverEnvelope, replyTo: z.string() }),
+  /** The new life is made (`playerId`: the new person's); the socket closes with 4004 next, so reconnect. */
+  z.object({ type: z.literal('reborn'), ...serverEnvelope, replyTo: z.string(), playerId: z.string() }),
   /** A note to you from the town's keepers (Azia's warning, specs/trials.md §2), once, on arrival. */
   z.object({ type: z.literal('notice'), ...serverEnvelope, from: z.string(), text: z.string() }),
   /** Every camp in the town (survival.md §16.2), on join and whenever one changes: the standing tent and/or a claim
    *  marker that goes up at `standsAt` (the next dawn). */
+  /**
+   * Memorial trees (survival.md §16.6): where settlers died for good. `growth` sapling..1 over four weeks; they never go.
+   * Sent on arrival and to everyone when one appears.
+   */
+  z.object({
+    type: z.literal('memorials'),
+    ...serverEnvelope,
+    memorials: z.array(
+      z.object({
+        id: z.string(),
+        name: z.string(),
+        x: finite,
+        z: finite,
+        diedAt: finite,
+        growth: z.number(),
+      }),
+    ),
+  }),
   z.object({
     type: z.literal('camps'),
     ...serverEnvelope,
