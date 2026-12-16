@@ -1,0 +1,1 @@
+Every NPC has something on their mind, interesting or deep, that they bring up in conversation (Azia): at most two per NPC, each with the reason it matters to them (`onMind`, {text, why}), alongside their goals (living-npcs.md §14.1). Written by characters, wired by backend1.

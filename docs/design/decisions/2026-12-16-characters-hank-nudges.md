@@ -1,0 +1,1 @@
+If a settler goes quiet with Hank, he tries to get them talking again before the talk ends on its own (Azia): a plain question about what they're looking at or how they are, or something of his own offered up. At most two nudges per talk, after 75 seconds of silence, never the same line twice in a talk, said as written from a fixed bank (`nudges`); the three-minute end stays.

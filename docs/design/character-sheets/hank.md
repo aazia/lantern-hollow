@@ -84,7 +84,7 @@ leather and the amber eyes do the work.
 | **Whittling stick** (**new** `whittle`) | `handL` | a small piece of wood he works while talking |
 | ***Walden*** (`book`, small, battered, no spine) | `pocketL` | only taken out at the spring, or lent |
 | **Snare cord** (**new** `cord.coil`) | `hipL` | |
-| **Banjo** (**new** `banjo`) | set dressing at his camp by default (approved, Azia 2026-12-16); `back` when he carries it to the fire | old, open-backed, wood worn pale where his arm rests, **one string missing**. A `play_banjo` clip: sitting, head down, playing for himself, not an audience. Unrelated to the motorhome sheet's props |
+| **Banjo** (**new** `banjo`) | **always on him or within reach** (Azia, 2026-12-16): slung on a cord across his back, under the bow, when he walks; set down beside him whenever he stops or sits | old, open-backed, wood worn pale where his arm rests, **one string missing**. A `play_banjo` clip: sitting, head down, playing for himself, not an audience. Unrelated to the motorhome sheet's props |
 | **Fresh catch** (carry) | `handR` | for the `carry` clip on the way back from his traps |
 
 ## 5. Three signature poses
@@ -168,6 +168,7 @@ leather and the amber eyes do the work.
     { "type": "knife", "socket": "hipR", "scale": 1.0, "mirror": false },
     { "type": "bow", "socket": "back", "scale": 1.0, "mirror": false },
     { "type": "quiver", "socket": "back", "scale": 0.9, "mirror": false },
+    { "type": "banjo", "socket": "back", "scale": 1.0, "mirror": false },
     { "type": "cord.coil", "socket": "hipL", "scale": 1.0, "mirror": false }
   ],
   "keepsakes": [],
