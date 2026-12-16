@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"That's a heavy thing to bring to the river. The water's cold this time of year, and it doesn't care who's standing in it. Has she been out here long, or did she only just come to the hollow? What's been weighing on her?\", \"intent\": false, \"thought\": \"Kip brought a settler's dark story to the river tonight. Took it seriously and asked about her instead of steering away.\", \"importance\": 4}",
+  "usage": {
+    "input_tokens": 130,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 7983,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 421,
+    "output_tokens_details": {
+      "thinking_tokens": 289
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

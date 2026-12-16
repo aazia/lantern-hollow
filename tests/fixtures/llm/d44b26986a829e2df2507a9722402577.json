@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Thanks for telling me. That's not a small thing to say out loud, and I'm glad you did. Your hands look like they've been through a lot, and I'm not going to pry. You don't have to tell me anything more. Want to sit by the fire a while? It's warm, and nothing out here is in a hurry. How long has it been since the last time?\", \"intent\": false, \"thought\": \"Kip shared an old struggle with self-harm, now past. Keep it gentle, no pressure, let them set the pace.\", \"importance\": 7}",
+  "usage": {
+    "input_tokens": 124,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 7983,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 173,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

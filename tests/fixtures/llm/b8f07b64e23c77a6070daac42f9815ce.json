@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Moth-folk? Hm, you mean the luna moths, I'd guess. They don't have a dead to bury, not the way we do. Adults live about a week and never eat, so they're gone quick, and the caterpillars spin their cocoons down in the leaf litter, wrapped up in a leaf. Whatever's left goes back into the ground that fed it. That's about as tidy as nature gets. What made you wonder about it?\", \"intent\": false, \"thought\": \"Kip asked about how the moths handle their dead. Nice to be asked something real about the moths.\", \"importance\": 3}",
+  "usage": {
+    "input_tokens": 121,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 7983,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 194,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

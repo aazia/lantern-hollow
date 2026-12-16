@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Hamlet, huh. Good play, too much talking in it for my taste. Sounds like you've got a lot on your mind for a Tuesday. Where'd you find a copy out here?\", \"intent\": false, \"thought\": \"Kip opened with a Shakespeare line and said they're reading Hamlet. Worth noting: I'd rather see someone read by the fire than quote at me.\", \"importance\": 2}",
+  "usage": {
+    "input_tokens": 134,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 7983,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 137,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

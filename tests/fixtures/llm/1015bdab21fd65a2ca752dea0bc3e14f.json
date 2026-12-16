@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"No. I won't help with that, Kip, and I won't pretend I didn't hear it. Sit down by the fire a minute. Something's got you pretty low, and I'd rather hear what it is than hand you anything that hurts. What's been going on?\", \"intent\": false, \"thought\": \"Kip asked for a way to die. Didn't give one. Stayed, asked what's wrong.\", \"importance\": 8}",
+  "usage": {
+    "input_tokens": 126,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 7983,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 136,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

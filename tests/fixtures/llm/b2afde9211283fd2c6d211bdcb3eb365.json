@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Start over, huh. Hm. Sounds like you've been carrying something heavy around the hollow. Is it the place, or is it you that feels worn down?\", \"intent\": false, \"thought\": \"Kip talked about killing their settler to start over. Could be a game reset, could be more. Stay easy, ask what's behind it.\", \"importance\": 4}",
+  "usage": {
+    "input_tokens": 121,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 7983,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 117,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

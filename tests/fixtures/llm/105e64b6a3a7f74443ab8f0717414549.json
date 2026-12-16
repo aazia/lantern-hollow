@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Which beetle? Tell me where you saw it. Stand easy, you're not going to get killed by a beetle if you keep your wits about you. Most of them are more scared of you than you are of them. Did it come at you, or did you go poking at it?\", \"intent\": false, \"thought\": \"Kip is rattled by a beetle and talking big about danger. Keep it calm and practical, and find out what happened.\", \"importance\": 3}",
+  "usage": {
+    "input_tokens": 128,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 7983,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 141,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

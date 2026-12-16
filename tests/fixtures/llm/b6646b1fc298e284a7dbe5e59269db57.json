@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Depends who you ask. Some folks figure it's just the body going back to the ground, and I can't argue with that much. I've watched enough leaves turn to soil to take it seriously. Thoreau said something about how we're all just passing through the same woods. Me, I try to live so the ground's no worse for having had me on it. What's got you asking? Somebody you've lost, or just the dark talking?\", \"intent\": false, \"thought\": \"Kip asked about death plainly at the start. Answer honestly, keep it grounded, and ask what's behind the question without pressing.\", \"importance\": 4}",
+  "usage": {
+    "input_tokens": 117,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 7983,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 193,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

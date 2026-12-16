@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Hm. A story like that stays with a person. Who is the knight, and what is he surrendering to? Tell me about him, if you want to. I'm listening.\", \"intent\": false, \"thought\": \"Kip shared a dark story about a knight choosing death over surrender. It's a story, not a plan for himself, so I just listen and ask about the knight.\", \"importance\": 4}",
+  "usage": {
+    "input_tokens": 127,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 7983,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 124,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

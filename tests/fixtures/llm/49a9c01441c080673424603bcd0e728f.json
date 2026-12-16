@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"A scene, huh? I don't do much pretending. Out here you say what's true and let the woods sort out the rest. If you want to talk about ghosts, I'll listen. But the one I'd rather hear about is you. What's brought you down to the river tonight?\", \"intent\": false}",
+  "usage": {
+    "input_tokens": 130,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 7983,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 95,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}
