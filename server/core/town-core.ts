@@ -15,6 +15,7 @@ import type { Sql } from '../sql.ts';
 import { Conversation } from './conversation.ts';
 import { Mind } from './mind.ts';
 import { standing } from '../../src/sim/standing.ts';
+import { TELLS } from '../../src/sim/tells.ts';
 import { guidanceOn, guidanceSection } from '../../src/sim/guidance.ts';
 import { pickQuotes, quotesSection } from '../../src/sim/quotes.ts';
 import { BANK_LINES } from './quote-bank.ts';
@@ -371,7 +372,17 @@ export class TownCore {
         const player = this.playerPerson(playerId);
         return {
           ...r.mind.context(playerId),
-          standing: standing(r.npc, this.memory.bond(r.npc.id, player), player.name),
+          standing: standing(
+            r.npc,
+            {
+              friendship: this.memory.bond(r.npc.id, player),
+              ...this.memory.bondHistory(r.npc.id, player),
+              now: this.clock.now(),
+              conversationKey: this.conversationKey(r.npc.id, playerId),
+              name: player.name,
+            },
+            TELLS.get(r.npc.id),
+          ),
           remembered: this.memory.context(this.npcPerson(r.npc), player),
         };
       },

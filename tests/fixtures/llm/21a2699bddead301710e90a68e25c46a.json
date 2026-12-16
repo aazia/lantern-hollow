@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Walden. Thoreau's the one I'd put in your hands first, and read the first chapter slow, not for the plot. Easy to get lost in it and then come up out of it feeling like you've been somewhere. Mind the spine, it's been broken in. What kind of thing do you usually lean toward when you read, Kip? Stories, or something that tells you how to do a thing?\", \"intent\": false, \"thought\": \"Kip wants something to read. Good sign he wants to fill his evenings with something real.\", \"importance\": 4, \"scores\": {\"relevance\": 3, \"recognition\": 2, \"continuity\": 2, \"warmth\": 2}, \"flags\": [], \"reason\": \"Kip asked a simple, sincere question that fits the evenings talk, and it lands warmly without any performance.\", \"topics\": [\"reading\", \"Walden\", \"evenings\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 2733,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 10451,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 286,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

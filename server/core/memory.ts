@@ -226,6 +226,21 @@ export class MemoryStore {
   }
 
   /** Move a bond, with a reason (the Chronicle and the debug view read the events). Returns the new value. */
+  /** The closest this pair has ever been, and when the NPC last lost warmth through a judged turn (cooled states). */
+  bondHistory(
+    npcId: string,
+    other: Pick<Person, 'kind' | 'id'>,
+  ): { highest: number; lastLossAt: number | null } {
+    const r = this.sql.one<{ hi: number | null; loss: number | null }>(
+      `SELECT MAX(value) AS hi, MAX(CASE WHEN delta < 0 AND kind = 'judge' THEN at END) AS loss
+       FROM bond_events WHERE npc_id = ? AND other_kind = ? AND other_id = ?`,
+      npcId,
+      other.kind,
+      other.id,
+    );
+    return { highest: Math.max(r?.hi ?? 0, this.bond(npcId, other)), lastLossAt: r?.loss ?? null };
+  }
+
   nudgeBond(
     npcId: string,
     other: Pick<Person, 'kind' | 'id'>,
