@@ -1,0 +1,328 @@
+// Tents (survival.md §16.2, §16.11): every settler and NPC lives in one. Built from the settler
+// record's `tent: { shape, canvas }` (shared/settler.ts), two draw calls each:
+//   the canvas (greyscale painted detail × the canvas colour) and the gear (poles, pegs, cords,
+//   bedroll). Models: assets/models/tents.glb (tools/blender/tent.py), with a LOD1 of each.
+// Also the claim flow's visuals: the preview ring while choosing a spot, the marker that stands
+// on a claim until dawn, and clearing the plants inside claimed circles (clearClaims).
+// The client decides when; the server decides whether a spot is valid.
+import * as THREE from 'three';
+import { painted } from '../art/painted.js';
+import { TENT_CANVAS, TENT_SHAPES } from '../../shared/settler.ts';
+import RULES from '../../content/rules/tents.json' with { type: 'json' };
+
+export type TentShape = (typeof TENT_SHAPES)[number];
+export interface TentLook {
+  shape: string;
+  canvas: string;
+}
+/** Mesh geometries from tents.glb, by name (tent_<shape>_canvas, tent_<shape>_gear, *_lod1, claim_*). */
+export type TentKit = Record<string, THREE.BufferGeometry>;
+export const TENT_RULES = RULES;
+
+/** Read the tents model into geometries by mesh name (call once; pass a GLTFLoader). */
+export async function loadTents(
+  loader: { loadAsync(url: string): Promise<{ scene: THREE.Object3D }> },
+  url = 'assets/models/tents.glb',
+): Promise<TentKit> {
+  const g = await loader.loadAsync(url);
+  const kit: TentKit = {};
+  g.scene.updateMatrixWorld(true);
+  g.scene.traverse((o) => {
+    const m = o as THREE.Mesh;
+    if (!m.isMesh) return;
+    const geo = m.geometry.clone();
+    geo.applyMatrix4(m.matrixWorld);
+    if (m.name.startsWith('tent_')) geo.rotateY(Math.PI); // authored door +Y in Blender = −Z here; turn it to +Z
+    kit[m.name.replace(/_\d+$/, '')] = geo;
+  });
+  return kit;
+}
+
+/** The settler's shape, or ridge if it is unknown. */
+export const tentShape = (s: string): TentShape =>
+  (TENT_SHAPES as readonly string[]).includes(s) ? (s as TentShape) : 'ridge';
+
+/** The nearest of the curated canvas swatches (a bad or old record still draws in the hollow's colours). */
+export function tentCanvas(hex: string): string {
+  const want = /^#[0-9a-f]{6}$/i.test(hex) ? new THREE.Color(hex) : null;
+  if (!want) return TENT_CANVAS[0].hex;
+  let best: string = TENT_CANVAS[0].hex,
+    d = Infinity;
+  for (const c of TENT_CANVAS) {
+    const x = new THREE.Color(c.hex);
+    const e = (x.r - want.r) ** 2 + (x.g - want.g) ** 2 + (x.b - want.b) ** 2;
+    if (e < d) {
+      d = e;
+      best = c.hex;
+    }
+  }
+  return best;
+}
+
+const WARM = new THREE.Color('#ffa65a');
+const mats = new Map<string, THREE.Material>();
+/** One material per canvas colour and lit state, shared by every tent: a camp stays a few programs. */
+function canvasMaterial(hex: string, lit: boolean): THREE.Material {
+  const key = `${hex}|${lit ? 1 : 0}`;
+  let m = mats.get(key);
+  if (!m) {
+    const l = new THREE.MeshLambertMaterial({ vertexColors: true, color: hex, side: THREE.DoubleSide });
+    // someone home at night: the canvas glows from inside, warm through the cloth
+    if (lit) {
+      l.emissive = new THREE.Color(hex).lerp(WARM, 0.35); // keeps the canvas's own colour, warmed
+      l.emissiveIntensity = 0.28;
+    }
+    m = painted(l, { top: 0.35, selfLit: 0.35, rim: 0.25 });
+    mats.set(key, m);
+  }
+  return m;
+}
+let gearMat: THREE.Material | null = null;
+const gearMaterial = (): THREE.Material =>
+  (gearMat ??= painted(new THREE.MeshLambertMaterial({ vertexColors: true }), {
+    top: 0.35,
+    selfLit: 0.4,
+    rim: 0.2,
+  }));
+
+let poolGeo: THREE.CircleGeometry | null = null,
+  poolMat: THREE.MeshBasicMaterial | null = null;
+/** A warm pool of light on the ground at the door: the look of a lamp inside, without a real light. */
+function lightPool(): THREE.Mesh {
+  if (!poolMat) {
+    const c = typeof document === 'undefined' ? null : document.createElement('canvas');
+    if (c) c.width = c.height = 64;
+    const x = c?.getContext('2d');
+    if (x) {
+      const gr = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+      gr.addColorStop(0, 'rgba(255,150,70,0.38)');
+      gr.addColorStop(1, 'rgba(255,140,60,0)');
+      x.fillStyle = gr;
+      x.fillRect(0, 0, 64, 64);
+    }
+    poolMat = new THREE.MeshBasicMaterial({
+      map: c ? new THREE.CanvasTexture(c) : null,
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+    });
+    poolGeo = new THREE.CircleGeometry(0.7, 20).rotateX(-Math.PI / 2);
+  }
+  const m = new THREE.Mesh(poolGeo ?? undefined, poolMat);
+  m.name = 'tentPool';
+  m.position.set(0, 0.02, 0.55);
+  m.renderOrder = 2;
+  return m;
+}
+
+/**
+ * A tent from a settler's record. lod 1 for far tents (about a third of the triangles).
+ * The door faces +Z; turn the group to face it. Ground it with group.position.y = H(x, z).
+ */
+export function buildTent(
+  kit: TentKit,
+  look: TentLook,
+  opts: { lod?: 0 | 1; lit?: boolean; scale?: number } = {},
+): THREE.Group {
+  const shape = tentShape(look.shape),
+    hex = tentCanvas(look.canvas),
+    sfx = opts.lod ? '_lod1' : '';
+  const canvasGeo = kit[`tent_${shape}_canvas${sfx}`],
+    gearGeo = kit[`tent_${shape}_gear${sfx}`];
+  const g = new THREE.Group();
+  g.name = `tent:${shape}`;
+  g.userData.tent = { shape, canvas: hex, lit: false };
+  g.scale.setScalar(Math.min(2.2, Math.max(0.8, opts.scale ?? 1))); // the cast's big folk (Bagel) get a bigger tent
+  if (canvasGeo) {
+    const c = new THREE.Mesh(canvasGeo, canvasMaterial(hex, false));
+    c.name = 'canvas';
+    g.add(c);
+  }
+  if (gearGeo) {
+    const m = new THREE.Mesh(gearGeo, gearMaterial());
+    m.name = 'gear';
+    g.add(m);
+  }
+  if (opts.lit) setTentLit(g, true);
+  return g;
+}
+
+/** Someone is home (or asleep) at night: the canvas glows and a warm pool lies at the door. */
+export function setTentLit(tent: THREE.Group, on: boolean): void {
+  const t = tent.userData.tent as { canvas: string; lit: boolean } | undefined;
+  if (!t || t.lit === on) return;
+  t.lit = on;
+  const c = tent.getObjectByName('canvas') as THREE.Mesh | undefined;
+  if (c) c.material = canvasMaterial(t.canvas, on);
+  const pool = tent.getObjectByName('tentPool');
+  if (on && !pool) tent.add(lightPool());
+  if (!on && pool) pool.removeFromParent();
+}
+
+let cordMat: THREE.Material | null = null;
+type Ground = (x: number, z: number) => number;
+const flat: Ground = () => 0;
+
+/** A ring of n points round (x, z) at radius r, lifted onto the ground. */
+function ring(x: number, z: number, r: number, n: number, ground: Ground, lift: number): THREE.Vector3[] {
+  const out: THREE.Vector3[] = [];
+  for (let i = 0; i <= n; i++) {
+    const a = (i / n) * Math.PI * 2,
+      px = x + Math.cos(a) * r,
+      pz = z + Math.sin(a) * r;
+    out.push(new THREE.Vector3(Math.cos(a) * r, ground(px, pz) - ground(x, z) + lift, Math.sin(a) * r));
+  }
+  return out;
+}
+
+/**
+ * While the player chooses a spot (A → "Pitch tent here"): a soft ring showing the claim radius
+ * that hugs the ground, with a ghost of their tent in the middle. setValid turns it warm (a good
+ * spot) or dim violet (not here). moveTo re-fits it to the ground at a new spot.
+ */
+export function claimPreview(
+  kit: TentKit,
+  look: TentLook,
+  radius = RULES.claimRadius,
+  ground: Ground = flat,
+) {
+  const object = new THREE.Group();
+  object.name = 'claimPreview';
+  const ringMat = new THREE.MeshBasicMaterial({
+    color: '#ffc27a',
+    transparent: true,
+    opacity: 0.85,
+    depthWrite: false,
+  });
+  const ghostMat = new THREE.MeshBasicMaterial({
+    color: '#ffd9a8',
+    transparent: true,
+    opacity: 0.28,
+    depthWrite: false,
+  });
+  let band: THREE.Mesh | null = null;
+  const ghost = buildTent(kit, look, { lod: 1 });
+  ghost.traverse((o) => {
+    if ((o as THREE.Mesh).isMesh) (o as THREE.Mesh).material = ghostMat;
+  });
+  object.add(ghost);
+  const fit = (x: number, z: number) => {
+    if (band) {
+      band.geometry.dispose();
+      band.removeFromParent();
+    }
+    const pts = ring(x, z, radius, 64, ground, 0.03);
+    band = new THREE.Mesh(
+      new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, true), 96, 0.025, 5, true),
+      ringMat,
+    );
+    band.renderOrder = 3;
+    object.add(band);
+    object.position.set(x, ground(x, z), z);
+  };
+  fit(0, 0);
+  return {
+    object,
+    moveTo: fit,
+    setValid(ok: boolean) {
+      ringMat.color.set(ok ? '#ffc27a' : '#8a5a9a');
+      ghostMat.color.set(ok ? '#ffd9a8' : '#6a4a7a');
+      ghostMat.opacity = ok ? 0.28 : 0.16;
+    },
+    dispose() {
+      band?.geometry.dispose();
+      ringMat.dispose();
+      ghostMat.dispose();
+    },
+  };
+}
+
+/**
+ * The marker standing on a claim until dawn (§16.2): pegs round the claim circle with a cord
+ * between them, and a small flag in the settler's canvas colour at the middle.
+ */
+export function claimMarker(
+  kit: TentKit,
+  look: TentLook,
+  x: number,
+  z: number,
+  radius = RULES.claimRadius,
+  ground: Ground = flat,
+): THREE.Group {
+  const g = new THREE.Group();
+  g.name = 'claimMarker';
+  g.position.set(x, ground(x, z), z);
+  const pegGeo = kit.claim_peg;
+  const posts = ring(x, z, radius, 8, ground, 0).slice(0, 8);
+  if (pegGeo) {
+    const pegs = new THREE.InstancedMesh(pegGeo, gearMaterial(), posts.length);
+    posts.forEach((p, i) => pegs.setMatrixAt(i, new THREE.Matrix4().makeTranslation(p.x, p.y, p.z)));
+    g.add(pegs);
+  }
+  const cordPts = posts.map((p) => p.clone().add(new THREE.Vector3(0, 0.13, 0)));
+  const cord = new THREE.Mesh(
+    new THREE.TubeGeometry(new THREE.CatmullRomCurve3(cordPts, true, 'catmullrom', 0.2), 64, 0.008, 4, true),
+    (cordMat ??= painted(new THREE.MeshLambertMaterial({ color: '#e8d6aa' }), { selfLit: 0.5, rim: 0.2 })),
+  );
+  g.add(cord);
+  const flag = new THREE.Group(); // a flag on a stick at the middle, big enough to spot from the path
+  if (kit.claim_stick) flag.add(new THREE.Mesh(kit.claim_stick, gearMaterial()));
+  if (kit.claim_flag)
+    flag.add(new THREE.Mesh(kit.claim_flag, canvasMaterial(tentCanvas(look.canvas), false)));
+  flag.scale.setScalar(1.6);
+  g.add(flag);
+  return g;
+}
+
+// ---------- clearing claimed ground (§16.2: at dawn the claimed area is cleared) ----------
+/** Up to this many claimed circles clear the plants under them (50 accounts and the cast fit). */
+export const MAX_CLEARINGS = 64;
+/** Shared by every plant material that opts in: xz centre and radius per circle, count in .w of the last. */
+export const clearings = {
+  uClear: { value: Array.from({ length: MAX_CLEARINGS }, () => new THREE.Vector3(0, 0, 0)) },
+  uClearN: { value: 0 },
+};
+/** Set the claimed circles ({x, z, r}); extras past MAX_CLEARINGS are ignored. */
+export function clearClaims(circles: { x: number; z: number; r: number }[]): number {
+  const n = Math.min(circles.length, MAX_CLEARINGS);
+  for (let i = 0; i < n; i++) {
+    const c = circles[i];
+    if (c) clearings.uClear.value[i]?.set(c.x, c.z, c.r);
+  }
+  clearings.uClearN.value = n;
+  return n;
+}
+/**
+ * Make a plant material skip whatever stands inside a claimed circle: an instance (by its root)
+ * or a vertex there collapses to a point, so nothing is drawn and no geometry is rebuilt.
+ */
+export function clearable<M extends THREE.Material>(mat: M): M {
+  const prev = mat.onBeforeCompile.bind(mat),
+    prevKey = mat.customProgramCacheKey.bind(mat);
+  mat.customProgramCacheKey = () => prevKey() + '|clear';
+  mat.onBeforeCompile = (s, r) => {
+    prev(s, r);
+    s.uniforms.uClear = clearings.uClear;
+    s.uniforms.uClearN = clearings.uClearN;
+    s.vertexShader = s.vertexShader
+      .replace(
+        '#include <common>',
+        `#include <common>\nuniform vec3 uClear[${MAX_CLEARINGS}]; uniform int uClearN;`,
+      )
+      .replace(
+        '#include <project_vertex>',
+        `{
+        #ifdef USE_INSTANCING
+          vec3 root = (modelMatrix * instanceMatrix * vec4(0., 0., 0., 1.)).xyz;
+        #else
+          vec3 root = (modelMatrix * vec4(transformed, 1.)).xyz;
+        #endif
+          bool gone = false;
+          for (int i = 0; i < ${MAX_CLEARINGS}; i++) { if (i >= uClearN) break;
+            if (distance(root.xz, uClear[i].xy) < uClear[i].z) gone = true; }
+          if (gone) transformed = vec3(0.); }  // every vertex at one point: the triangle is not drawn
+        #include <project_vertex>`,
+      );
+  };
+  return mat;
+}
