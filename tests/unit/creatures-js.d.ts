@@ -116,6 +116,7 @@ declare module '*/src/assembly/sockets.js' {
       socket: string;
       scale?: number;
       mirror?: boolean;
+      hidden?: boolean;
       material: (m: THREE.Material, glow: boolean) => THREE.Material;
     }[],
     skip?: ((partIndex: number, socket: string) => boolean) | null,
@@ -131,4 +132,14 @@ declare module '*/src/assembly/materials.js' {
     seed?: number,
   ): M;
   export function addIris<M extends THREE.Material>(m: M, colour: string): M;
+}
+
+declare module '*/src/assembly/merge.js' {
+  import type * as THREE from 'three';
+  export function mergeCharacter(
+    root: THREE.Object3D,
+    body: THREE.SkinnedMesh,
+    worn: Record<string, string>,
+    wornMaterial: (m: THREE.Mesh) => THREE.Material,
+  ): THREE.Mesh[];
 }

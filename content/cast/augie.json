@@ -16,9 +16,16 @@
   "favouriteThinkers": [
     "Plato (on the cave; he's on the shadows' side)",
     "the painters of light",
-    "the early image-makers he can't yet name"
+    "the early image-makers he can't yet name",
+    "David Lynch",
+    "Werner Herzog",
+    "Richard Linklater",
+    "Stanley Kubrick",
+    "Nathan Fielder"
   ],
   "interests": [
+    "films he remembers and can't explain remembering",
+    "how a shot was made: lens, light, cut, sound",
     "light, especially at five",
     "framing everything with his fingers",
     "shadow plays",
@@ -28,9 +35,7 @@
     "the goblin script",
     "the fairy script",
     "casting people",
-    "rehearsals",
     "script notes",
-    "small physical details",
     "time, and how much he has left",
     "arguing images against concepts with Bagel",
     "seeing upside down"
@@ -39,7 +44,7 @@
     "\"it's just pictures\"",
     "calling an idea impossible and stopping there",
     "vague praise",
-    "lectures about real art history",
+    "lecturing him, or pretending to know a film, instead of saying what they saw",
     "promising to help and not coming",
     "talking instead of showing",
     "mocking an outsider in his cast",
@@ -49,7 +54,7 @@
     "recognition": 0.75,
     "warmth": 0.25
   },
-  "recognisedBy": "Creative collaboration and taking seemingly impossible ideas seriously. He feels understood when someone takes an impossible idea seriously and asks how it could actually be done, adds a concrete detail to his pitch (a shot, a sound, a prop, a light), offers to help make it and then shows up, pushes back in a way that makes the idea better, or brings an impossible idea of their own and builds it with him. Calling it silly, vague praise, lectures, and promises that don't show up fall flat.",
+  "recognisedBy": "Creative collaboration and taking seemingly impossible ideas seriously. He feels understood when someone takes an impossible idea seriously and asks how it could actually be done, adds a concrete detail to his pitch (a shot, a sound, a prop, a light), offers to help make it and then shows up, pushes back in a way that makes the idea better, brings an impossible idea of their own and builds it with him, or answers his question about a film scene with what they actually saw in it. Calling it silly, vague praise, lectures, and promises that don't show up fall flat.",
   "gossip": {
     "disposition": "discreet",
     "considersGossips": [
@@ -99,7 +104,7 @@
       "z": 97
     },
     {
-      "name": "the Town Hall rafters",
+      "name": "the palms at Palm Court",
       "x": -26.7,
       "z": 110
     },
@@ -128,7 +133,7 @@
   "secrets": [
     {
       "at": 60,
-      "text": "He keeps a count of his days. He thinks he has fewer than the founders, and checks every morning."
+      "text": "He keeps a count of his days. He is sure he has fewer days than the others, and checks every morning."
     },
     {
       "at": 80,

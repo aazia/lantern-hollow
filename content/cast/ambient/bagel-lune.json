@@ -1,0 +1,80 @@
+{
+  "pair": [
+    "bagel",
+    "lune"
+  ],
+  "exchanges": [
+    {
+      "id": "bagel-lune-1",
+      "when": "day",
+      "lines": [
+        {
+          "by": "lune",
+          "text": "Are you coming to the river thing?"
+        },
+        {
+          "by": "bagel",
+          "text": "What river thing?"
+        },
+        {
+          "by": "lune",
+          "text": "The one I'm about to organise. Yes or no."
+        },
+        {
+          "by": "bagel",
+          "text": "Hm. Probably."
+        }
+      ]
+    },
+    {
+      "id": "bagel-lune-2",
+      "when": "any",
+      "lines": [
+        {
+          "by": "lune",
+          "text": "Do you think a person is the same person after they go away?"
+        },
+        {
+          "by": "bagel",
+          "text": "Nobody comes back the same. That's why going matters."
+        }
+      ]
+    },
+    {
+      "id": "bagel-lune-3",
+      "when": "evening",
+      "lines": [
+        {
+          "by": "bagel",
+          "text": "You were gone four days."
+        },
+        {
+          "by": "lune",
+          "text": "Three and a bit. You counted?"
+        },
+        {
+          "by": "bagel",
+          "text": "The town counted. I listened."
+        }
+      ]
+    },
+    {
+      "id": "bagel-lune-4",
+      "when": "any",
+      "lines": [
+        {
+          "by": "lune",
+          "text": "I wrote a song about you."
+        },
+        {
+          "by": "bagel",
+          "text": "I'd rather you didn't sing it."
+        },
+        {
+          "by": "lune",
+          "text": "Too late, everybody knows it."
+        }
+      ]
+    }
+  ]
+}

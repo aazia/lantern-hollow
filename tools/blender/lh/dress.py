@@ -76,6 +76,8 @@ def garment(lo, name, where, thick=.01, extra=(), tris=1400, seed=0, hem=None, v
         v.co += v.normal * thick
     relax_edges(bm)
     bm.to_mesh(ob.data); bm.free()
+    for e in extra:  # added pieces (skirts, buns) morph with the skeleton lattice, not the skin under them
+        g = e.vertex_groups.new(name='_extra'); g.add(range(len(e.data.vertices)), 1.0, 'REPLACE')
     obs = [ob] + list(extra)
     ob = join(obs, name) if len(obs) > 1 else ob
     L.decimate(ob, tris)

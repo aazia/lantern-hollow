@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 3, \"recognition\": 3, \"continuity\": 3, \"warmth\": 3}, \"flags\": [], \"reason\": \"She brought back the growth from my seed and told me about the stairs dream reaching the top, which is exactly the kind of image I hold onto, so it landed warmly.\", \"topics\": [\"seed\", \"stairs dream\", \"growing\", \"reaching the top\"], \"quote_used\": null, \"reply\": \"Ah, so it grew, and you have stood at the top of the stairs at last. Hold still a moment. Dreams that climb are shy about ending, and yours chose to finish. What was up there, and did you want to stay, or did you turn round to see the path you took?\"}",
+  "usage": {
+    "input_tokens": 147,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2177,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 229,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

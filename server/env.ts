@@ -25,4 +25,9 @@ export interface Env {
   /** Secret, optional: fine-grained GitHub token (Issues read/write on aazia/lantern-hollow only). When set, the
    * Well-keeper files agreed changes as issues right away; otherwise they wait for `npm run petitions:file`. */
   GITHUB_ISSUES_TOKEN?: string;
+  /** Secret, staging preview only: the shared password of the gate (server/gate.ts) until Access exists (P5). */
+  STAGING_PASSWORD?: string;
+  /** Staging preview only: a hard cap on all AI spend per New York day, USD (all jobs, the Well-keeper included).
+   *  Past it every call is refused, so NPCs use their fallback lines and wellbeing falls back to the keyword check. */
+  HARD_DAILY_USD?: string;
 }

@@ -44,6 +44,15 @@ wrangler.toml
 ```
 
 ### 13.3 Security and access
+- **Address: `lantern.aziiia.com`** (Azia, 2026-12-16), a subdomain of aziiia.com, which is already on her
+  Cloudflare account (zone active), so there's nothing to buy. Staging and Azia's tests are served there behind
+  Access; production deploys only on her click.
+- **Private preview (until Access, P5):** `https://lantern-hollow-staging.aziiia.workers.dev`, the
+  `[env.staging]` Worker (its own Durable Objects and data, never production's). A shared password page
+  (`server/gate.ts`, the `STAGING_PASSWORD` secret) covers every request, the game's files included; behind it the
+  dev identity (`?as=Name`, `?as=admin` for Azia's view) is used. AI is live with a hard cap of $1 per New York day
+  on all spend (`HARD_DAILY_USD`); past it NPCs use their fallback lines and wellbeing falls back to the keyword
+  check. No GitHub token, so nothing is filed from it. Deploy: `npm run deploy:staging`.
 - **Cloudflare Access** in front of everything: only invited emails can load the game or
   open a WebSocket. Identity comes from the Access JWT, verified in the Worker.
 - **Admin role:** Azia's email only (env var). Admin endpoints and the admin view check it

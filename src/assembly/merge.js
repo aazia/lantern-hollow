@@ -89,15 +89,15 @@ export function mergeCharacter(root, body, worn, wornMaterial) {
   }
 
   // rigid parts -> one skinned mesh per material
-  const byMat = new Map();
+  const byMat = new Map(), glow = [];
   for (const o of meshes) {
     if (o.isSkinnedMesh) continue;
-    let b = o.parent; while (b && !b.isBone) b = b.parent;
+    let b = o.parent, hidden = false; while (b && !b.isBone) { hidden ||= !!b.userData.hiddenPart; b = b.parent; }
+    if (hidden) { if (o.material.isMeshBasicMaterial) glow.push(o); continue; }  // props shown only when needed stay their own (invisible, so free) meshes
     const bi = b ? skeleton.bones.indexOf(b) : -1; if (bi < 0) continue;
     if (!byMat.has(o.material)) byMat.set(o.material, []);
     byMat.get(o.material).push([o, bi]);
   }
-  const glow = [];
   for (const [mat, list] of byMat) {
     const geos = keepCommon(list.map(([o, bi]) => rigidToSkinned(o, bi, toBind)));
     const merged = new THREE.SkinnedMesh(mergeGeometries(geos), mat);

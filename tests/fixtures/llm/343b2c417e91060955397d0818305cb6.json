@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 1, \"recognition\": 0, \"continuity\": 0, \"warmth\": 0}, \"flags\": [\"name_drop\", \"low_effort\"], \"reason\": \"The settler tossed out jargon about the bridge argument without reasoning about it, so it landed as a name-drop rather than a thought I could take up.\", \"topics\": [\"the bridge\", \"town arguments\", \"dialectics\"], \"quote_used\": null, \"reply\": \"*squints at you over a cold mug* Thesis, antithesis, synthesis. Sounds like a recipe for a loaf nobody can slice. I didn't ask for the sums, settler. The bridge: who gets to cross it first, or who gets stuck on the wrong side? Tell me what you've actually heard down at the well.\"}",
+  "usage": {
+    "input_tokens": 147,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2163,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 255,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 3, \"recognition\": 3, \"continuity\": 0, \"warmth\": 2}, \"flags\": [], \"reason\": \"They sat down, read the fire and fed it only when it needed it, which is company I can sit with without being asked for anything.\", \"topics\": [\"campfire\", \"silence\", \"company\"], \"quote_used\": null, \"reply\": \"*nods once, slides the cup of tea an inch toward them and keeps watching the flames* Fire's been wanting that stick for a while now. Takes a settler who can tell when, most don't.\"}",
+  "usage": {
+    "input_tokens": 135,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2145,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 182,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

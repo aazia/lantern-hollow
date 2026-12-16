@@ -6,7 +6,7 @@ Builds assets/src/models/creatures/kit-biped.glb. Built by lh.plan (see tools/bl
 - morphs: head, girth, belly, shoulders, arm_length, hand_size, leg_length, stoop, slender,
   brow, jowls, nose_length, forehead, age
 - clothes (skinned layers, tinted from the cloth palette): tunic, trousers, boots, coat.long,
-  waistcoat, neckcloth, cloak, dress.wrap, apron, hood, cap.velvet; hair: short, bun, long
+  waistcoat, neckcloth, cloak, dress.wrap, apron, hood, cap.velvet; hair: short, bun, long, combed_forward
 - parts: eye.almond (lids on their own bones), ears (round, goblin, ogre, fae), tusk.small,
   wings.fae, hat.flower, props (lanterns, staff, seed pouch, knife, book, keys) and
   keepsakes (quill, medal, flower, feather, stone) + common parts
@@ -391,6 +391,171 @@ def wave_hello(pb, t):
     pb['armL'].rotation_euler = (0, 0, -.1)
 
 
+def ramp(t, t0, d):
+    """0 before t0, eased to 1 over d."""
+    return ease(min(1, max(0, (t - t0) / d)))
+
+
+def hold(t, t0, t1, d=.12):
+    """Up from t0, down again at t1: a pose held between them."""
+    return ramp(t, t0, d) - ramp(t, t1, d)
+
+
+def breathe(pb, t, k=1.0):
+    pb['chest'].scale = (1, 1 + .015 * k * wave(t * 2), 1)
+
+
+def book_hold(pb, k=1.0):
+    """Left forearm out flat in front, the book open on it."""
+    pb['armL'].rotation_euler = (-.55 * k, 0, -.1 * k)
+    pb['foreL'].rotation_euler = (-1.25 * k, 0, -.35 * k)
+
+
+def write(pb, t):
+    """Big hand, tiny pencil: paper or book on the left forearm, small scribbles, head down."""
+    book_hold(pb)
+    a = 2 * math.pi * t * 6
+    pb['armR'].rotation_euler = (-.6, 0, .2)
+    pb['foreR'].rotation_euler = (-1.35 + .05 * math.sin(a), .1 * math.sin(a * .5), .25)
+    pb['head'].rotation_euler = (.28, 0, -.05)
+    pb['jaw'].rotation_euler = (.03, 0, 0)  # tongue at the corner of the mouth, concentrating
+    breathe(pb, t)
+
+
+def book_open(pb, t):
+    book_hold(pb, ramp(t, 0, .3))
+    lift = hold(t, .25, .75)
+    pb['armR'].rotation_euler = (-.6 * lift, 0, .15 * lift)
+    pb['foreR'].rotation_euler = (-1.2 * lift, .9 * ramp(t, .45, .2) * lift, 0)
+    pb['head'].rotation_euler = (.22 * ramp(t, .1, .3), 0, 0)
+    breathe(pb, t)
+
+
+def book_page_turn(pb, t):
+    book_hold(pb)
+    turn = math.sin(math.pi * min(1, max(0, (t - .3) / .4)))
+    pb['armR'].rotation_euler = (-.6, 0, .15)
+    pb['foreR'].rotation_euler = (-1.2, .5 + .9 * turn, -.3 * turn)
+    pb['head'].rotation_euler = (.22, 0, .06 * turn)
+    breathe(pb, t)
+
+
+def book_close(pb, t):
+    book_hold(pb, 1 - ramp(t, .55, .35))
+    clap = hold(t, .1, .5)
+    pb['armR'].rotation_euler = (-.6 * clap, 0, .15 * clap)
+    pb['foreR'].rotation_euler = (-1.2 * clap, .9 * (1 - ramp(t, .25, .15)) * clap, 0)
+    pb['head'].rotation_euler = (.22 * (1 - ramp(t, .4, .3)), 0, 0)
+    breathe(pb, t)
+
+
+def snuff(pb, t):
+    """Pinch from the pocket, sniff, a small satisfied blink."""
+    reach = hold(t, .05, .3, .1)   # to the waistcoat pocket
+    nose = hold(t, .3, .7, .12)    # to the nose
+    pb['armR'].rotation_euler = (-.25 * reach - .9 * nose, 0, -.2 * reach + .3 * nose)
+    pb['foreR'].rotation_euler = (-1.0 * reach - 2.0 * nose, 0, .3 * nose)
+    sniff = math.sin(math.pi * min(1, max(0, (t - .5) / .12)))
+    pb['head'].rotation_euler = (-.12 * sniff, 0, 0)
+    pb['chest'].scale = (1, 1 + .04 * sniff, 1)
+    pb['armL'].rotation_euler = (0, 0, -.1)
+
+
+def stove_grumble(pb, t):
+    """Crouches at the cold stove, pokes it twice, gives up with a shake of the head."""
+    down = hold(t, 0, .8, .18)
+    pb['hips'].location = (0, -.08 * down, 0)
+    pb['spine'].rotation_euler = (.4 * down, 0, 0)
+    for s, sg in (('L', -1), ('R', 1)):
+        pb['thigh' + s].rotation_euler = (-1.0 * down, 0, sg * -.15 * down)
+        pb['shin' + s].rotation_euler = (1.5 * down, 0, 0)
+        pb['foot' + s].rotation_euler = (-.45 * down, 0, 0)
+    poke = max(0, math.sin(2 * math.pi * min(1, max(0, (t - .2) / .4)) * 2))
+    pb['armR'].rotation_euler = (-.9 * down, 0, .1)
+    pb['foreR'].rotation_euler = (-.3 * down - .4 * poke * down, 0, 0)
+    pb['armL'].rotation_euler = (-.4 * down, 0, -.1)
+    pb['foreL'].rotation_euler = (-.6 * down, 0, 0)
+    shake = math.sin(2 * math.pi * min(1, max(0, (t - .62) / .2)) * 2) * hold(t, .6, .82, .04)
+    pb['head'].rotation_euler = (-.2 * down, 0, .25 * shake)
+
+
+def keys_unlock(pb, t):
+    """Picks the right key on the second try."""
+    up = hold(t, .05, .85)
+    pb['armR'].rotation_euler = (-.8 * up, 0, .15 * up)
+    pb['foreR'].rotation_euler = (-.7 * up, 0, 0)
+    try1 = math.sin(math.pi * min(1, max(0, (t - .2) / .15)))     # wrong key: a twist that stops
+    try2 = ramp(t, .5, .15) * (1 - ramp(t, .8, .1))               # right key: turns all the way
+    pb['handR'].rotation_euler = (0, .5 * try1 + 1.3 * try2, 0)
+    pb['head'].rotation_euler = (.15 * up, 0, -.12 * (try1 > .1) * up)
+    pb['armL'].rotation_euler = (0, 0, -.1)
+    breathe(pb, t)
+
+
+def cards_deal(pb, t):
+    """Whist at the fire: the left hand holds the deck, the right flicks a card out four times."""
+    pb['armL'].rotation_euler = (-.6, 0, .05)
+    pb['foreL'].rotation_euler = (-1.1, 0, .3)
+    a = 2 * math.pi * t * 4
+    flick = max(0, math.sin(a)) ** 2
+    pb['armR'].rotation_euler = (-.6, 0, .15 + .35 * flick)
+    pb['foreR'].rotation_euler = (-1.1 + .5 * flick, 0, -.2)
+    pb['head'].rotation_euler = (.18, 0, .15 * math.sin(a / 4))
+    breathe(pb, t)
+
+
+def stomp_off(pb, t):
+    """The run-away exit: heavy, purposeful, coat swinging, head forward."""
+    a = 2 * math.pi * t
+    legs(pb, a, lift=.06, k=1.25)
+    arms_swing(pb, a, k=1.4, out=.15)
+    pb['hips'].location = (0, .02 * abs(math.cos(a)), 0)
+    pb['spine'].rotation_euler = (.14, .14 * math.sin(a), 0)
+    pb['head'].rotation_euler = (.1, -.08 * math.sin(a), 0)
+
+
+def recognise(pb, t):
+    """When he likes you: straightens, looks at you directly, one small nod. Short, and the most
+    important beat he has."""
+    up = hold(t, .05, .9, .2)
+    nod = math.sin(math.pi * min(1, max(0, (t - .45) / .2)))
+    pb['spine'].rotation_euler = (-.06 * up, 0, 0)
+    pb['head'].rotation_euler = (-.08 * up + .2 * nod, 0, 0)
+    for s, sg in (('L', -1), ('R', 1)):
+        pb['arm' + s].rotation_euler = (.05 * up, 0, sg * .1)
+        pb['fore' + s].rotation_euler = (-.15, 0, 0)
+    breathe(pb, t, .6)
+
+
+def lecture(pb, t):
+    """"Again. Slower.": weight back on the heels, one hand up with the index finger raised, the
+    other behind his back, head down, eyes up from under the brow."""
+    br = wave(t * 2)
+    pb['hips'].location = (0, 0, .015)
+    pb['spine'].rotation_euler = (-.08, 0, 0)
+    pb['armR'].rotation_euler = (-1.25, 0, .2)
+    pb['foreR'].rotation_euler = (-1.1, .2 + .08 * math.sin(2 * math.pi * t * 2), 0)
+    pb['armL'].rotation_euler = (.45, 0, -.15)   # behind his back
+    pb['foreL'].rotation_euler = (-1.0, 0, .5)
+    pb['head'].rotation_euler = (.16, 0, .05 * br)
+    breathe(pb, t)
+
+
+def lean_down(pb, t):
+    """The ogre joke: leans down toward a tiny settler, hands on his knees, looking up at them."""
+    br = wave(t * 2)
+    pb['spine'].rotation_euler = (.5, 0, 0)
+    pb['chest'].rotation_euler = (.15, 0, 0)
+    pb['hips'].location = (0, -.015, .02)
+    for s, sg in (('L', -1), ('R', 1)):
+        pb['thigh' + s].rotation_euler = (-.25, 0, sg * -.08)
+        pb['shin' + s].rotation_euler = (.35, 0, 0)
+        pb['arm' + s].rotation_euler = (-.45, 0, sg * .15)
+        pb['fore' + s].rotation_euler = (-.25, 0, 0)
+    pb['head'].rotation_euler = (-.45 + .03 * br, .08, 0)
+    pb['chest'].scale = (1, 1 + .015 * br, 1)
+
+
 # Expressions: face-only loops (the runtime plays them over any body clip, at a quarter speed:
 # about four seconds a loop). Each has a pose for the brows, both eyelids and the mouth, a
 # little life (brows lift and settle) and a blink, so a face never freezes.
@@ -427,7 +592,11 @@ def face_loop(u=0, lo=0, b=0, tilt=0, jaw=0, life=0, blink=True, side=None):
 
 
 CLIPS = {'idle': idle, 'walk': walk, 'run': run, 'talk': talk, 'carry': carry, 'sit': sit, 'crouch': crouch, 'dance': dance,
-         'think': think, 'plant': plant, 'hover': hover, 'wave': wave_hello}
+         'think': think, 'plant': plant, 'hover': hover, 'wave': wave_hello,
+         # shared, then Bagel's (character-sheets/bagel.md §6); any biped can play them
+         'write': write, 'book_open': book_open, 'book_page_turn': book_page_turn, 'book_close': book_close,
+         'snuff': snuff, 'stove_grumble': stove_grumble, 'keys_unlock': keys_unlock, 'cards_deal': cards_deal,
+         'stomp_off': stomp_off, 'recognise': recognise, 'lecture': lecture, 'lean_down': lean_down}
 
 
 def with_wings(fn, amp=.12):
@@ -456,10 +625,11 @@ def layers():
         G(lo, 'cloth:tunic', lambda c, n: torso(c) and (ax(c) < .135 or sleeves_short(c)), .008, hem=hem(.2, .47), seed=1),
         G(lo, 'cloth:trousers', lambda c, n: .06 < c.z < .27 and ax(c) < .13, .007, hem=hem(.06, .27), seed=2),
         G(lo, 'cloth:boots', lambda c, n: c.z < .085, .011, hem=hem(-.1, .085), seed=3),
-        G(lo, 'cloth:waistcoat', lambda c, n: .26 < c.z < .46 and ax(c) < .118, .016, hem=hem(.26, .46), seed=4),
+        G(lo, 'cloth:waistcoat', lambda c, n: .29 < c.z < .46 and ax(c) < .118, .016, tris=3000, hem=hem(.29, .46), seed=4),
         G(lo, 'cloth:neckcloth', lambda c, n: .44 < c.z < .53 and math.hypot(c.x, c.y) < .095, .02, tris=500, seed=5),
-        G(lo, 'cloth:coat.long', lambda c, n: torso(c) and (ax(c) < .14 or sleeves_long(c)), .022,
-          extra=[L.skirt('coat_skirt', .3, .07, (.125, .11), flare=1.3)], tris=2200, hem=hem(.07, .47), seed=6),
+        # open down the chest (waistcoat and neckcloth show), closed in the skirt; thick enough to clear a waistcoat
+        G(lo, 'cloth:coat.long', lambda c, n: .29 < c.z < .47 and (ax(c) < .14 or (sleeves_long(c) and c.z > .315)) and not (c.y < -.04 and ax(c) < .045 and c.z > .33), .032,
+          extra=[L.skirt('coat_skirt', .32, .1, (.14, .125), flare=1.3), L.skirt('coat_waist', .345, .285, (.152, .137), flare=1.04)], tris=6000, hem=hem(.07, .47), seed=6),
         G(lo, 'cloth:cloak', lambda c, n: .25 < c.z < .5 and c.y > -.03 and ax(c) < .2, .026,
           extra=[L.skirt('cloak_skirt', .44, .08, (.15, .11), flare=1.25, back_only=True)], tris=1800, seed=7),
         G(lo, 'cloth:dress.wrap', lambda c, n: .24 < c.z < .46 and ax(c) < .13, .012,
@@ -472,6 +642,16 @@ def layers():
     top = lambda c, n: (c.z > .79 or (c.z > .64 and c.y > -.06)) and not (c.z < .7 and abs(c.x) > .18 and c.y < .04)
     bun = L.blob_mesh('bun', [((0, .2, .86), .09)], voxel=.012, smooth=4)
     long_fall = L.skirt('hair_fall', .74, .44, (.2, .18), flare=.95, back_only=True)
+    def combed(c, n):
+        side = abs(c.x) > .15 and .64 < c.z < .8 and c.y > -.1  # temples and above the ears
+        back = c.y > .08 and .62 + .025 * math.sin(c.x * 60) < c.z < .8  # a low band round the back, ragged below
+        return side or back
+
+    def combed_strands(co, n):  # fine strands brushed forward, a little thin and see-through in value
+        a = math.atan2(co.z - .72, co.y)
+        k = math.sin(a * 14 + 2 * noise.noise(co * 6))
+        return .62 + .26 * max(0, k) ** .6 + .06 * n.z
+
     def strands(co, n):  # painted locks flowing from the crown
         a = math.atan2(co.x, co.y + .02)
         return .8 + .07 * math.sin(a * 14 + 2 * noise.noise(co * 5)) + .1 * n.z
@@ -479,12 +659,16 @@ def layers():
         G(lo, 'hair:short', top, .014, tris=1500, seed=12, value=strands),
         G(lo, 'hair:bun', top, .012, extra=[bun], tris=1800, seed=13, value=strands),
         G(lo, 'hair:long', lambda c, n: (c.z > .62 and c.y > -.16 and not (c.y < -.1 and c.z < .74)), .016, extra=[long_fall], tris=2000, seed=14, value=strands),
+        # thin hair round the sides and back, combed forward at the temples; the high domed
+        # forehead and crown stay bare (Bagel: the velvet cap sits on skin)
+        G(lo, 'hair:combed_forward', combed, .01, tris=1800, seed=15, value=combed_strands),
     ]
     return out
 
 
 # ---------- sockets ----------
 def sockets(S):
+    S.skin = True  # hip, pocket, belt, lapel... stay on the skin however wide the morphs make the body
     for sx, s in SIDES:
         # the eye rides the face surface (sampled at its front), not its deep centre
         S.add('eye' + s, EYE[s], (.3 * sx, -1, .05), 'head', fwd=(0, 0, -1), at=EYE_FRONT[s])
@@ -492,7 +676,8 @@ def sockets(S):
         S.add('lidlo' + s, EYE[s], (.3 * sx, -1, .05), 'lidlo' + s, fwd=(0, 0, -1), at=EYE_FRONT[s])
         S.surface('brow' + s, V(.085 * sx, -.1, .758), (.2 * sx, -1, 0), bone='brow' + s, fwd=(0, 0, -1))
         S.surface('ear' + s, SK['head'] + V(0, .01, 0), (sx, .05, .1), bone='head', fwd=(0, -1, 0))
-        S.add('jaw' + s, V(.035 * sx, -.2, .6), (0, 0, 1), 'jaw', fwd=(0, -1, 0))
+        jp, _ = L.surface_point(lo, V(.04 * sx, -.1, .598), (0, -1, 0))  # on the face at the mouth corner, pointing up
+        S.add('jaw' + s, jp + V(0, .003, 0), (0, 0, 1), 'jaw', fwd=(0, -1, 0))
         S.add('hand' + s, SK['hand' + s] + V(0, 0, -.02), (0, 0, -1), 'hand' + s, fwd=(0, -1, 0))  # +Z down along the fingers
         S.surface('hip' + s, SK['pelvis'] + V(0, 0, .01), (sx, 0, 0), bone='hips', fwd=(0, -1, 0))
         S.surface('pocket' + s, SK['belly'] + V(.06 * sx, 0, -.02), (0, -1, 0), bone='spine', fwd=(0, 0, 1))
@@ -567,7 +752,7 @@ def parts(P):
         return solid(e, 'back')
     P += [join([ear(.06, .032, .0, .01)], 'part:ear.round'), join([ear(.2, .05, .06, .07)], 'part:ear.goblin'),
           join([ear(.075, .04, -.015, .015)], 'part:ear.ogre'), join([ear(.13, .032, .07, .04)], 'part:ear.fae')]
-    tusk = T('tusk', L.curve_pts((0, 0, -.005), (0, -.004, .025), (0, -.006, 0), 4), [.008, .007, .005, .002], seg=8)
+    tusk = T('tusk', L.curve_pts((0, 0, -.006), (0, -.006, .034), (0, -.008, 0), 4), [.01, .009, .006, .002], seg=8)
     P.append(join([solid(tusk, 'bone')], 'part:tusk.small'))
 
     # warden wings: two painted wing planes on the wing bone (tinted like moth wings)
@@ -608,8 +793,9 @@ def parts(P):
     orb = solid(T('orb', [V(.0, 0, -.645), V(0, 0, -.685)], [.022, .022], seg=12), 'glow')
     P += [join([staff, curl], 'part:staff.warden'), join([orb], 'part:staff.warden:glow')]
     book = solid(T('book', [V(0, -.09, 0), V(0, .09, 0)], [.07, .07], seg=4), 'accent')
-    for v in book.data.vertices:
-        v.co.x *= .35
+    for v in book.data.vertices:  # flat against the side under the arm (+Z is out of the body)
+        v.co.z = v.co.z * .35 + .03
+        v.co.x *= 1.25
     P.append(join([book], 'part:book.huge'))
     # at the hip and belt (+Z out of the body)
     pouch = solid(T('pouch', L.curve_pts((0, 0, .0), (0, 0, -.06), (0, 0, .0), 5), [.02, .032, .035, .03, .015], seg=10), 'lining')
@@ -623,6 +809,27 @@ def parts(P):
         a = -.6 + .3 * k
         keys.append(solid(T('key', [V(math.sin(a) * .02, 0, -.02), V(math.sin(a) * .06, 0, -.02 - math.cos(a) * .05)], [.004, .003], seg=4), 'metal'))
     P.append(join(keys, 'part:keys.ring'))
+    # small things for hands and pockets (Bagel first; Bernardo and Simone share the pencil)
+    snuff = solid(T('snuff', [V(0, 0, .0), V(0, 0, .014)], [.022, .022], seg=12), 'metal')
+    for v in snuff.data.vertices:
+        v.co.y *= .7
+    P.append(join([snuff], 'part:snuffbox'))
+    pencil = [solid(T('pencil', [V(0, 0, 0), V(0, 0, .07)], [.005, .005], seg=6), 'accent'),
+              solid(T('lead', [V(0, 0, .07), V(0, 0, .085)], [.005, .0008], seg=6), 'dark')]
+    P.append(join(pencil, 'part:pencil'))
+    stick = [solid(T('stick', L.curve_pts((0, 0, .06), (0, 0, -.5), (.01, 0, 0), 8), [.011, .011, .01, .01, .01, .01, .011, .012], seg=7), 'lining',
+                   lambda c, n: (.55 + .3 * max(0, n.x) + .12 * noise.noise(c * 50),) * 3),
+             solid(T('knob', [V(0, 0, .06), V(0, 0, .085)], [.018, .014], seg=8), 'metal')]
+    P.append(join(stick, 'part:stick'))
+    # a fan of playing cards, for whist
+    cards = []
+    for k in range(5):
+        a = -.5 + .25 * k
+        c = solid(T('card', [V(0, 0, 0), V(math.sin(a) * .05, 0, math.cos(a) * .05)], [.016, .016], seg=4), 'bone')
+        for v in c.data.vertices:
+            v.co.y = v.co.y * .08 + .001 * k
+        cards.append(c)
+    P.append(join(cards, 'part:cards'))
 
     # keepsakes (small, on lapel / belt / neck_pin / keepsake_wrist; set by code from memories)
     P.append(join([solid(T('quill', L.curve_pts((0, 0, 0), (0, .01, .09), (.01, 0, 0), 5), [.002, .008, .01, .008, .002], seg=6), 'white')], 'part:keepsake.quill'))

@@ -48,7 +48,7 @@ export function creatureSpec(g) {
 /** Build a creature (or a person: plan biped) from a genome. opts.dna: one individual (creature
  *  DNA, survival.md §16.4): its genes shape colour, size and parts through expressGenes; a missing
  *  part is simply not attached, a damaged one gets a ragged nick, an odd eye its own colour.
- *  Returns { object, mixer, clips, play(name), expression(name), genome, instance, glowMeshes }. */
+ *  Returns { object, mixer, clips, play(name), expression(name), showPart(type, on), genome, instance, glowMeshes }. */
 export async function buildCreature(genomeIn, loader, opts = {}) {
   let g = sanitizeGenome(genomeIn), instance = null;
   if (opts.dna) ({ genome: g, instance } = expressGenes(g, opts.dna));
@@ -60,7 +60,7 @@ export async function buildCreature(genomeIn, loader, opts = {}) {
   const a = assemble(kit, spec);
   if (instance) applyInstance(a.object, instance);
   if (g.expression) a.expression(g.expression);
-  return { object: a.object, mixer: a.mixer, clips: a.clips, play: a.play, expression: a.expression, genome: g, instance, glowMeshes: a.glowMeshes };
+  return { object: a.object, mixer: a.mixer, clips: a.clips, play: a.play, expression: a.expression, showPart: a.showPart, genome: g, instance, glowMeshes: a.glowMeshes };
 }
 
 const BOX = new THREE.Box3(), V = new THREE.Vector3();

@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 1, \"recognition\": 0, \"continuity\": 0, \"warmth\": 1}, \"flags\": [\"flattery\"], \"reason\": \"He agreed with everything I said without taking any of it up, so there was nothing for me to get hold of, though the eagerness is friendly enough.\", \"topics\": [\"freedom\", \"agreement\"], \"quote_used\": null, \"reply\": \"Everything? Even the bits I said while half asleep by the lantern?好, keep your yes for now. Tell me one thing I said that you think is wrong, or at least that you would have said differently. Knowing why you do a thing is harder than it sounds, and I would like to hear whether you think you know why you're standing in this hollow.\"}",
+  "usage": {
+    "input_tokens": 138,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2163,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 236,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

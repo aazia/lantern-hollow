@@ -18,7 +18,7 @@ export function expandSocket(info, sock) {
   return info.sockets[sock] ? [sock] : Object.keys(info.sockets).filter((s) => s.startsWith(sock) && /^(?:[LR]|\d[LR])$/.test(s.slice(sock.length)));
 }
 
-/** Attach parts: [{ type, socket, scale, mirror, material(srcMaterial, isGlow) }].
+/** Attach parts: [{ type, socket, scale, mirror, hidden, material(srcMaterial, isGlow) }].
  *  skip(partIndex, socketName): that piece is lost (an individual missing an antenna): only a short
  *  stub stays (squashed along the socket's outward axis), and its glowing tip is gone.
  *  Every piece is tagged userData { part, side: 'L' | 'R' | null, glow }.
@@ -46,6 +46,7 @@ export function attachParts(kit, bones, weights, parts, skip = null) {
       inst.position.set(0, 0, 0); inst.quaternion.identity();
       const k = p.scale ?? 1; inst.scale.set(sname.endsWith('L') && p.mirror !== false ? -k : k, k, k);
       if (stub) inst.scale.multiply(new THREE.Vector3(.75, .2, .75));  // +Y is out of the surface
+      if (p.hidden) { holder.visible = false; holder.userData.hiddenPart = p.type; }  // shown by showPart while a clip needs it
       holder.add(inst); bone.add(holder);
     }
   });

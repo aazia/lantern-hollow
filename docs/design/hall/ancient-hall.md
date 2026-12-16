@@ -18,6 +18,10 @@ each one holds one piece and gives it only to someone who has come to know them 
 - Huge, pink marble, older than anything else in the hollow, set apart from the town at the edge
   of the map. Columns, a wide stair, one great door with no handle and no keyhole that anyone
   can find. Above the door, a carved line too worn to read.
+- **Palm Court lies at its foot** (Azia, 2026-12-16): an outdoor clearing ringed with palms,
+  where Bagel holds the town's business and trials are held. The town's civic heart sits beside
+  the mystery; Bernardo writes at night on the hall's stair. The photoreal statues stand among
+  the palms (living-npcs.md §14.4). Palm Court is not part of the hall and doesn't open it.
 - Nothing grows on it or against it: no moss, no vines, no tracks. Creatures go round it. At
   dusk the marble holds the light longer than anything else, pink going violet.
 - Everyone has a name for it, and they don't agree: *the hall* (Bernardo), *the Concept*
@@ -25,7 +29,7 @@ each one holds one piece and gives it only to someone who has come to know them 
   location* (Augie). The game calls it **the ancient hall**.
 
 ## 2. The one rule: nobody ever explains where it came from
-- No NPC, the Chronicle, the tent frog, the director or any prompt ever states who built it,
+- No NPC, the Forum, the tent frog, the director or any prompt ever states who built it,
   when, why, or what it is for. **There is no answer in the data.** NPCs may only
   speculate, remember partly, or refuse to talk about it, and their theories contradict each
   other.
@@ -35,7 +39,7 @@ each one holds one piece and gives it only to someone who has come to know them 
   check as banned phrases; backend).
 - **Opening it does not answer it.** The inside deepens the mystery; it never explains it.
 - **There is a truth (§2a), and it is for us only.** It lives in this document and nowhere
-  else: never in an NPC or player-facing prompt, a cast or voice file, a Chronicle entry, the frog's answers or any
+  else: never in an NPC or player-facing prompt, a cast or voice file, a Forum entry, the frog's answers or any
   generated line. NPCs circle it (§5); they never arrive at it.
 - It is never named after, compared to or described as any real building or place, in the docs,
   prompts or lines.
@@ -79,7 +83,7 @@ Azia chose: **awakening plus being known.**
    when the town reaches 40 gives it at their next real conversation.
 3. **The pieces belong to the town.** A piece given to any player counts. The town doesn't need
    one player to collect all six: it needs six NPCs each to have been known by someone.
-   Each player who receives a piece keeps it in their journal; the Chronicle notes that "a piece
+   Each player who receives a piece keeps it in their journal; the Forum notes that "a piece
    of the hall has been given" (never what it is). (Azia, 2026-12-15)
 4. **The first player trusted with the last piece opens it for everyone.** When the sixth NPC
    gives their piece, that player gets the A action "open the hall" at the door. The pieces
@@ -88,7 +92,7 @@ Azia chose: **awakening plus being known.**
    at once; NPCs walk there (Hank last); online players get a soft prompt; it opens at the next
    dusk with everyone who came standing on the stair. If the opener isn't online at dusk, it
    waits for the next dusk they are. (Azia, 2026-12-15)
-6. **The Chronicle tells it** the next morning: who was there, who opened it, and that each
+6. **The Forum tells it** the next morning: who was there, who opened it, and that each
    piece came from someone being known. It names the six NPCs and the players they trusted.
 
 ## 4. The pieces (post-launch)
@@ -150,6 +154,6 @@ line per conversation; never as an explanation.
 - **Visuals (v1):** the sealed exterior (§1): pink marble, columns, stair, the door with no
   handle, the worn carved line; nothing growing on it; dusk holding the light.
 - **Backend (post-launch):** the piece state (town-wide), the awakening gate, the open-the-hall
-  action and gathering, the origin check on generated lines, the Chronicle entry.
+  action and gathering, the origin check on generated lines, the Forum entry.
 - **Characters (me, when it ships):** the tent frog's answer about the pink building ("Nobody
   knows. It's sealed. Hank won't go near it, which tells you something.").

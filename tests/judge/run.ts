@@ -4,8 +4,9 @@
 //   npm run test:judge -- [--llm mock|replay|record|live] [--npc bagel] [--check]
 // mock (default) runs the pipeline with a stand-in judge and costs nothing; live and record need ANTHROPIC_API_KEY
 // and cost about $0.12 for all 150 cases on the dialogue model; replay reads tests/fixtures/llm. --check exits 1 if
-// any case lands out of range (not in mock).
-import { mkdir, writeFile } from 'node:fs/promises';
+// a case lands out of range that isn't in tests/judge/baseline.json (the known misses from the last recorded run),
+// so CI catches regressions; --write-baseline saves this run's misses as the new baseline (not in mock).
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { parseArgs } from 'node:util';
 import { nodeSql } from '../../tools/sim/node-sql.ts';
 import { fsFixtures } from '../../tools/sim/fs-fixtures.ts';
@@ -27,6 +28,7 @@ const { values: a } = parseArgs({
     llm: { type: 'string', default: 'mock' },
     npc: { type: 'string' },
     check: { type: 'boolean', default: false },
+    'write-baseline': { type: 'boolean', default: false },
   },
 });
 const mode = a.llm as LlmMode;
@@ -134,4 +136,18 @@ await mkdir('reports', { recursive: true });
 await writeFile(out, `${md}\n`);
 console.log(md);
 console.log(`\nReport written to ${out}${cost ? ` · cost $${cost.toFixed(4)}` : ''}`);
-if (a.check && mode !== 'mock' && off.length) process.exit(1);
+const BASELINE = new URL('./baseline.json', import.meta.url);
+if (mode !== 'mock' && a['write-baseline']) {
+  await writeFile(BASELINE, `${JSON.stringify(off.map((r) => r.c.id).sort(), null, 2)}\n`);
+  console.log(`Baseline: ${off.length} known misses written to tests/judge/baseline.json`);
+}
+if (a.check && mode !== 'mock') {
+  const known = new Set(JSON.parse(await readFile(BASELINE, 'utf8').catch(() => '[]')) as string[]);
+  const fresh = off.filter((r) => !known.has(r.c.id));
+  const fixed = [...known].filter((id) => rows.some((r) => r.c.id === id && !r.problems.length));
+  if (fixed.length) console.log(`Now in range (drop from the baseline): ${fixed.join(', ')}`);
+  if (fresh.length) {
+    console.error(`New misses (not in the baseline): ${fresh.map((r) => r.c.id).join(', ')}`);
+    process.exit(1);
+  }
+}

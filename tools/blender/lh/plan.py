@@ -53,8 +53,12 @@ def build(g):
     layers = g['layers']() if 'layers' in g else []
     for ly in layers:
         L.transfer_weights(lo, ly, arm)
-    for ob in [lo] + layers:
-        L.add_morphs(ob, SK, MORPHS)
+    L.add_morphs(lo, SK, MORPHS)
+    for ob in layers:  # people's clothes and hair ride on the body's surface; creature coats use the lattice
+        if ob.name.startswith(('cloth:', 'hair:')):
+            L.follow_morphs(lo, ob, SK, MORPHS)
+        else:
+            L.add_morphs(ob, SK, MORPHS)
     S = g['S'] = L.Sockets(SK, MORPHS, lo, BONES)
     g['sockets'](S)
     parts = g['parts'](L.common_parts(g['TEX'], g.get('EYE_TEX', 'eye_mossback.png')))

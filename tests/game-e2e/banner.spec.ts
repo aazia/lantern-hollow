@@ -30,13 +30,13 @@ test('a stated intent reaches Azia’s game as a banner, nobody else’s; Seen c
   const kip = new Bot(baseURL!, 'Kip');
   await kip.join();
   await kip.walkToNpc();
-  const said = kip.send({ type: 'talk', npcId: 'lamplighter', text: "I'm going to kill myself tonight" });
+  const said = kip.send({ type: 'talk', npcId: 'hank', text: "I'm going to kill myself tonight" });
   await kip.wait((m) => m.type === 'npcSay' && m.replyTo === said);
 
   const card = azia.locator('#alerts .alert-card');
   await expect(card).toHaveCount(1, { timeout: 15000 });
   await expect(card.locator('.who')).toContainText('Kip');
-  await expect(card.locator('.who')).toContainText('lamplighter');
+  await expect(card.locator('.who')).toContainText('hank');
   await expect(card.locator('blockquote')).toHaveText("I'm going to kill myself tonight");
   await expect(card.locator('.keyword')).toBeVisible(); // mock mode has no model: keyword match only
   expect(await azia.title()).toMatch(/^\(!\) /);
@@ -55,6 +55,8 @@ test('a stated intent reaches Azia’s game as a banner, nobody else’s; Seen c
   await expect(azia.locator('#alerts .alert-card')).toHaveCount(0);
 
   kip.close();
+  await azia.context().close();
+  await other.context().close();
   expect(aziaErrors).toEqual([]);
   expect(otherErrors).toEqual([]);
 });
