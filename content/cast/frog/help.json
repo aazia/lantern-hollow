@@ -298,6 +298,30 @@
    "answer": "Hank, the goblin out by the forest edge: hunting, knives, and not much talking. Bagel, the big ogre at Palm Court: he keeps the town's records and argues with anyone who'll stand still. More folk will turn up. Ribbit. I live in your tent, so I count as family."
   },
   {
+   "id": "forum",
+   "menu": "The basics",
+   "feature": "forum",
+   "source": "npcs.md §5.7; client PR #212",
+   "questions": [
+    "what's the Forum",
+    "how do I read the news",
+    "what's been happening",
+    "where's the newspaper"
+   ],
+   "keywords": [
+    "forum",
+    "news",
+    "newspaper",
+    "paper",
+    "notice board",
+    "board",
+    "bernardo",
+    "happening",
+    "gossip"
+   ],
+   "answer": "The Forum is Bernardo's paper, pinned to the notice board by the river. Press A there and Read the Forum; what's new since you last looked comes first. Ribbit. Believe about half. Which half is the fun part."
+  },
+  {
    "id": "friendship",
    "menu": "Talking to people",
    "feature": "npc.friendship",
@@ -337,6 +361,27 @@
     "town folk"
    ],
    "answer": "They talk among themselves, now and then. Walk close and you'll overhear it in bubbles over their heads. Stay quiet and listen. Ribbit. That's how I learn everything."
+  },
+  {
+   "id": "hank-banjo",
+   "menu": "Talking to people",
+   "feature": "npc.hank.banjo",
+   "source": "cast-profiles.md (Hank); client PR #209",
+   "questions": [
+    "does Hank play music",
+    "what's that music in the evening",
+    "is that a banjo"
+   ],
+   "keywords": [
+    "banjo",
+    "music",
+    "song",
+    "hank",
+    "evening",
+    "playing",
+    "tune"
+   ],
+   "answer": "That's Hank. Evenings, he plays his banjo when he stops somewhere, and puts it down if you want to talk. Sometimes Lune joins in. Ribbit. Don't clap. He'll stop."
   },
   {
    "id": "deals",
@@ -421,11 +466,12 @@
    "id": "report",
    "menu": "Multiplayer and chat",
    "feature": "multiplayer.report",
-   "source": "specs/trials.md §1–2; client PR #191",
+   "source": "specs/trials.md §1–2; client PR #191; limits from client",
    "questions": [
     "how do I report someone",
     "someone is being horrible",
-    "how do I tell Azia about a player"
+    "how do I tell Azia about a player",
+    "why can't I report them"
    ],
    "keywords": [
     "report",
@@ -436,9 +482,11 @@
     "abuse",
     "bad player",
     "rude",
-    "block"
+    "block",
+    "limit",
+    "can't report"
    ],
-   "answer": "Right-click them and choose Report to the wishing well. Say what happened and drop it in. Only Azia reads it, and they're never told. I'm sorry it came to that."
+   "answer": "Right-click them and choose Report to the wishing well. Say what happened and drop it in. Only Azia reads it, and they're never told. You can only report someone you've been near lately, once each, and three a week. I'm sorry it came to that."
   },
   {
    "id": "actions",
@@ -482,13 +530,13 @@
     "i key",
     "carry"
    ],
-   "answer": "Press I, or click the bag on screen. Everything you're carrying is in there, food too: click it to eat. Mine is one fly. It's enough."
+   "answer": "Press I, or click the bag on screen. Everything you're carrying is in there. Click a thing to Eat it or Drop it. Mine is one fly. It's enough."
   },
   {
    "id": "tent-pitch",
    "menu": "Your tent",
    "feature": "tent.pitch",
-   "source": "survival.md §16.2; backend1 #198, #200",
+   "source": "survival.md §16.2; backend1 #198, #200; client PR #208 (preview)",
    "questions": [
     "how do I pitch my tent",
     "where can I put my tent",
@@ -496,7 +544,8 @@
     "where's my tent",
     "can I move my tent",
     "why is there no tent yet",
-    "why can't I pitch here"
+    "why can't I pitch here",
+    "how do I confirm my tent"
    ],
    "keywords": [
     "tent",
@@ -514,20 +563,26 @@
     "clearing",
     "tree",
     "room",
-    "can't pitch"
+    "can't pitch",
+    "preview",
+    "confirm",
+    "cancel",
+    "wet",
+    "in the way"
    ],
-   "answer": "Your tent kit's in your bag. Find a spot you love, press A, choose Pitch tent here. Not in the water, not in a clearing everyone shares, not squeezed against a tree or a big cap, not right next to someone's camp. If a spot won't do, the game points you to room nearby. A marker goes up now; the tent stands at dawn, so your first night is under the caps. One camp each: pitch somewhere else and it moves at dawn. Ribbit. I come with it. Lucky you."
+   "answer": "Your tent kit's in your bag. Press A and choose Pitch your tent here: a ghost of it appears, and you walk it round until it's right. Enter or A to settle it, Esc to change your mind. If a spot won't do, it tells you why: too wet, a clearing everyone shares, something in the way, or too near another camp. The tent stands at dawn, so your first night is under the caps. One camp each. Ribbit. I come with it. Lucky you."
   },
   {
    "id": "sleep",
    "menu": "Your tent",
    "feature": "tent.sleep",
-   "source": "survival.md §16.2; backend1 #198",
+   "source": "survival.md §16.2; backend1 #198; client PR #208",
    "questions": [
     "how do I log off",
     "how do I sleep",
     "how do I save",
-    "how do I quit"
+    "how do I quit",
+    "how do I wake up"
    ],
    "keywords": [
     "sleep",
@@ -537,9 +592,12 @@
     "save",
     "bed",
     "rest",
-    "leave the game"
+    "leave the game",
+    "wake",
+    "reload",
+    "come back"
    ],
-   "answer": "Go into your tent, press A, choose Sleep. That's the proper way to leave. If you just close the window, you'll be put to bed in your tent anyway, but it's rude to the frog."
+   "answer": "At your tent, press A and choose Sleep. That's the proper way to leave. To wake, reload the page. If you just close the window, you'll be put to bed in your tent anyway, but it's rude to the frog."
   },
   {
    "id": "pantry",
@@ -592,7 +650,7 @@
     "stomach",
     "food"
    ],
-   "answer": "Your stomach tells you: fed, peckish, hungry, starving. You get hungrier as you play. Press A and Eat: I'll pick what's going stale first. Or press I and click what you want. Ribbit. Starving slows you down and blurs the edges. Don't wait for that."
+   "answer": "Your stomach tells you, in words and in how you feel: fed, peckish, hungry, starving. Press A and Eat, and I'll pick your best bite. Or press I and choose Eat or Drop. Ribbit. Starving slows you down and blurs the edges. Don't wait for that."
   },
   {
    "id": "food-find",
