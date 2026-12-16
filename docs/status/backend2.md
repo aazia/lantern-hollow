@@ -136,7 +136,8 @@ calibration set (tests/deals, 21–42 calls) is held on `backend2/deal-calibrati
 (deals B1 + injection corpus + CI junit), deals A1 #237, A2 #245, stalking #252, plants #231, embodiment #234.
 
 **Mushroom field guide (PM, Azia's board):** draft `docs/design/drafts/mushrooms.md` (25 species, picking loop, requests;
-Hank identifies) for Azia; local contact sheet on her Desktop. Data (`content/rules/fungi.json`) after her approval.
+Hank identifies) for Azia; local contact sheet on her Desktop. #290 merged; follow-up: age gating ([adult] items), visuals' fits, R1/R3/R4 v1. Data
+(`content/rules/fungi.json`) after her approval; characters' names and lines pending.
 
 **Unreproduced flake (2026-12-16):** one test:unit failure in ~41 runs on the deals branches, output not kept. 35 reruns
 (20 serial, 15 under 3x load) all passed; no real clock, unseeded randomness or near-timeout test found. CI now
