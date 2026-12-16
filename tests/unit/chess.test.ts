@@ -110,6 +110,15 @@ describe('chess: moves', () => {
     expect(t.act(black, { op: 'npcMove', uci: 'e7e5', ply: 1 })).toBe('not_your_turn'); // no NPC in this game
   });
 
+  it('an op naming another game (one that ended while you were away) is never applied to this one', () => {
+    const { t, white } = pvp();
+    const id = t.shown()!.game!.id;
+    expect(t.act(white, { op: 'move', uci: 'e2e4', ply: 0, game: 'cg_older' })).toBe('stale');
+    expect(t.act(white, { op: 'resign', game: 'cg_older' })).toBe('stale');
+    expect(t.shown()!.game).toMatchObject({ status: 'playing', moves: [] });
+    expect(t.act(white, { op: 'move', uci: 'e2e4', ply: 0, game: id })).toBe('ok');
+  });
+
   it("fool's mate ends it: black wins by mate, and the result stays on the boards a while", () => {
     const { t, white, black } = pvp();
     const line: [string, string][] = [

@@ -197,6 +197,8 @@ export class ChessTable {
     const me = this.d.player(playerId);
     if (!me) return no('not_seated');
     const g = this.playing();
+    // An op for a game that isn't the one playing now (it ended while you were away): never applied to another.
+    if ('game' in op && op.game !== undefined && op.game !== g?.id) return no(g ? 'stale' : 'no_game');
     switch (op.op) {
       case 'sit': {
         if (boardAt(me.x, me.z) !== op.board) return no('too_far');
