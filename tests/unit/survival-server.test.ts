@@ -37,10 +37,10 @@ const glowcaps = (t: ReturnType<typeof town>, playerId: string, qty: number) => 
 };
 
 describe('survival state on the server', () => {
-  it('a new settler gets an empty bag and a full stomach, sent on arrival', () => {
+  it('a new settler gets a tent kit and a full stomach, sent on arrival', () => {
     const t = town();
     const kip = t.arrive('Kip');
-    expect(t.to(kip, 'inventory').at(-1)?.items).toEqual([]);
+    expect(t.to(kip, 'inventory').at(-1)?.items).toEqual([{ item: 'tent-kit', qty: 1 }]);
     expect(t.to(kip, 'needs').at(-1)).toMatchObject({ stomach: 'fed' });
   });
 

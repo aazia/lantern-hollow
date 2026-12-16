@@ -36,7 +36,7 @@ import { initParticles1, dynN, DA } from './world/particles.ts';
 import { initGoblins1 } from './npc/goblins.ts';
 import { initFairies1, updFairies } from './npc/fairies.ts';
 import { initFae1 } from './npc/fae.ts';
-import { initRiverLife1, botos, updBotos, updSplash } from './world/riverLife.ts';
+import { initRiverLife1, updSplash } from './world/riverLife.ts';
 import { initFauna1, updSmall } from './world/fauna.ts';
 import { initLights1, pool, poolA, assignLights } from './render/lights.ts';
 import { initPost1, brightM, blurM, rayM, compM, pass } from './render/post.ts';
@@ -68,12 +68,12 @@ import { initAudio1 } from './audio/audio.ts';
 import { initQuality1, setQuality } from './render/quality.ts';
 import { initIntro1 } from './ui/intro.ts';
 import { initAnim1, tmpV } from './npc/anim.ts';
-import { initReef1, buildUW } from './world/reef.ts';
+import { initReef1 } from './world/reef.ts';
 import { updGoblins } from './npc/goblinUpdate.ts';
 import { updFae } from './npc/faeUpdate.ts';
 import { updTag } from './npc/tag.ts';
 import { people, updDialogue } from './ui/dialogue.ts';
-import { swim } from './player/dive.ts';
+import { reef, swim } from './player/dive.ts';
 import { G } from './state.ts';
 
 window.THREE = THREE_;
@@ -125,7 +125,6 @@ function step(dt: number, draw = true): void {
     updGoblins(dt, t);
     updFairies(dt, t);
     updFae(dt, t);
-    updBotos(dt, t);
     updSplash(dt);
     updSmall(dt, t);
     for (let i = G.dk; i < dynN; i++) DA.aS.setX(i, 0);
@@ -236,7 +235,7 @@ function initMain2() {
         G.pitch = pt;
       },
       dive: () => {
-        if (!G.UW) G.UW = buildUW();
+        reef();
         G.mode = 'uw';
         U.x = 0;
         U.y = 9;
@@ -255,10 +254,6 @@ function initMain2() {
       rx,
       rw,
       H,
-      botoShow: () => {
-        const b = botos[0];
-        if (b) b.t = 0;
-      },
       mode: () => G.mode,
       ui: () => G.ui,
       setInventory,

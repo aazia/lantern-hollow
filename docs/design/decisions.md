@@ -708,6 +708,20 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
 - 2026-12-16 [client]: ---
   date: 2026-12-16
   session: client
+  topic: The pink river dolphins are gone
+  files: [src/world/riverLife.ts, src/world/reef.ts, src/npc/tag.ts, src/main.ts, index.html]
+  ---
+  - Azia removed the pink river dolphins (boto) from the game, via the PM. This replaces the 2026-12-15 note that they
+    stay until a redesign.
+  - Removed: the river dolphins (mesh, surfacing, splashes, the look-at card), the reef's dolphins (and their click
+    sounds), and the intro card's mentions. The reef's Earth fish stay for now.
+  - **Nothing else moved.** The river dolphins drew five numbers from the world's seeded stream at build time. The code
+    still draws them, so fauna, lights and everything after are placed exactly as before. The layout golden changed
+    only in the land meshes (24 hidden dolphin meshes fewer). With hidden things set aside, the visible meshes hash
+    identically before and after.
+- 2026-12-16 [client]: ---
+  date: 2026-12-16
+  session: client
   topic: Talking with the town's NPCs in the 3D game
   files: [src/npc/townsfolk.ts, src/ui/talk.ts, src/ui/dialogue.ts, src/ui/labels.ts, src/player/online.ts]
   ---
@@ -808,6 +822,27 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
     transaction as the line that says so. When the AI is down, a plain fallback line says it. [DEFAULT]
   - **Wellbeing guard (PM, must have):** never in a conversation with a care exchange, never within 24 h of a wellbeing
     alert for that player, and never in a care reply (an opener has no player text, so it can't be one).
+- 2026-12-17 [backend1]: # Tents and sleep on the server (backend1, 2026-12-17)
+
+  survival.md §16.2, approved by the PM. [DEFAULT, Azia to confirm] where marked.
+  - **Tent kit:** a new settler finds one in the bag on arrival (recorded once, as a gift from `arrival`). The onboarding welcomer hands it over when §16.7 lands. [DEFAULT]
+  - **Pitching:** `act {pitch {x, z, shape, colour}}` where you stand. Refused: no kit, not a shape in content/rules/tents.json, within **6 units** of another camp [DEFAULT], or within 4 of a named place (water places aside). Water and clearings come with client's shared world module (#197).
+  - **One camp per player.** Pitching elsewhere moves the claim; the old tent stays until that dawn, then the new one stands. [DEFAULT]
+  - **Dawn:** a claim stands at the next 05:30 New York (the clock's dawn; an hour off on clock-change days). The first night is tentless, as Azia accepted. Everyone gets `camps` on join and on every change.
+  - **Sleep:** `act {sleep}` only inside your own standing tent's claim circle: saved, put on the bedroll, `slept` sent, the client closes. Near death and the ghost (§16.6) don't exist yet; sleep will refuse or defer there (TODO).
+  - **Closing the browser elsewhere:** conversations end first (their write-up is queued, no turn lost), then you are put to bed in your tent if one stands; otherwise you stay where you were.
+  - **Pantry:** only inside your standing tent's claim circle.
+  - Migration 16: `camps`, `players.asleep_at`.
+- 2026-12-17 [client]: ---
+  date: 2026-12-17
+  session: client
+  topic: A → Eat
+  files: [src/ui/actions.ts, src/ui/inventory.ts]
+  ---
+  - The A menu offers **Eat the {food}** when you're connected and carry food (survival.md §16.2, "A → Eat"). It
+    picks for you: what's going stale first, then the biggest fresh meal.
+  - Rotten food is never offered there; it stays in the bag, where you can still choose to eat it.
+  - The bag's own Eat stays for choosing something else. The server decides what eating does.
 - 2026-12-17 [client]: ---
   date: 2026-12-17
   session: client
@@ -827,6 +862,20 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
     drawing them from the seeded stream, and the file stops being generated.
   - **No behaviour change:** the movement golden and the layout fingerprint are unchanged.
   - **Paths:** the world has none yet (the village ground is only tinted). The clearings are where nobody may camp.
+- 2026-12-17 [client]: ---
+  date: 2026-12-17
+  session: client
+  topic: The reef is built from its own seeded stream
+  files: [src/player/dive.ts, src/world/terrain.ts]
+  ---
+  - The reef is built on your first dive. It used to draw from the world's running random stream, so its layout
+    depended on everything that had happened before you dived and differed every session (found in architecture
+    step 1).
+  - It now builds from its own seed (`REEF_SEED`, src/player/dive.ts) via `withSeed` in src/world/terrain.ts, which
+    runs a build on its own seed and puts the world's stream back. The reef is now the same reef for everyone, every
+    time, and building it no longer shifts what the land draws next.
+  - The reef's layout is now pinned by a golden (tests/e2e/golden/reef.json), taken as built, before the fish start
+    swimming. The land is unchanged.
 - 2026-12-17 [client]: ---
   date: 2026-12-17
   session: client
