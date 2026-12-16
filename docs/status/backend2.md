@@ -43,39 +43,12 @@ merges I merge main into the others and keep the newest text.
    cases (10 per NPC); `tests/judge/run.ts` (mock by default, live ~$0.05 on the dialogue model; not run live).
    Conversation depth = recognition + continuity (+ intimacy): Azia approved; decision file in the PR.
 
-10. Colour forms (characters' #68) — plan **approved by Azia**; branch `backend2/colour-forms`. **Waiting for
-    visuals to confirm the data shape below** before building (as with task 7).
-
-**Next:** build task 10 once visuals confirms; review characters' extra judge cases
-(`docs/design/judge-cases-draft/<npc>.json`) when they land and move them into `tests/judge/`.
+**Next:** task 10, colour forms (characters' #68): plan first, the form gene's shape agreed with visuals.
 **Blocked:** nothing.
 **Found:** `tests/unit/openers.test.ts` fixed 5 ms wait fails now and then under load; PM passed it to backend1
 (cause: it assumes Wren's turn holds the lease within 5 ms; fix: wait for an observable signal).
 
 ## Requests to other areas
-- **visuals — please confirm the colour-form data shape (task 10, creature-colour-forms.md §3):**
-  - `content/rules/genes.json`, a new block: `"forms": { "newPerCopy": 0.002, "visible": { "common": 0.1,
-    "uncommon": 0.0333, "rare": 0.01, "veryRare": 0.0025 } }`. The sim derives allele frequencies from these:
-    recessive p = √share (= the spec's .32/.18/.10/.05), dominant p = 1 − √(1 − share).
-  - Each preset `content/creatures/<id>.json`: `"forms": [{ "id": "leucistic", "inheritance": "recessive" |
-    "dominant" | "age" | "season" | "unique", "rarity": "common" | "uncommon" | "rare" | "veryRare" (heritable
-    only), "months"?: [4, 5] (season), "sex"?: "male" (age), …your look overrides }]` and
-    `"dna": { "forbidForms": [...] }`. The sim reads only id, inheritance, rarity and forbidForms.
-  - Per individual (what `expressGenes` gets in `dna`): `fm: [a, b]` (two allele copies of ONE form locus: 0 wild,
-    k = the k-th heritable form in the preset's list), `sx: 0 | 1`, `u?: k` (a unique form, at most one alive per
-    species), and `born` (day number) for age forms. At most one form shows: a dominant copy wins, else two equal
-    recessive copies, else wild. I export `visibleForm(ind, forms)` from `src/sim/dna.ts` so client and server
-    agree; age and season forms are yours to compute from `born`, `sx` and the New York date.
-  - Asks: (1) confirm or change this; (2) the preset `forms` list order is the allele numbering, so please only
-    append to it once forms ship (reordering would change animals' looks).
-  - Rules text for survival.md §16.4 (yours) when you get to it: "Colour forms: each species has a few colour forms
-    from its Earth look-alikes' common mutations (creature-colour-forms.md). A form is one gene with two copies:
-    recessive forms show with two copies, dominant with one; carriers look ordinary and pass them on. Each copy has
-    a 1-in-500 chance to mutate per birth; species start with carriers so forms appear in the first week. Unique
-    forms (one alive at a time) are never inherited; age and season forms follow the animal's age and the real
-    season. Forms don't affect selection for now."
-- **backend:** when the admin view shows the gene pool, each daily snapshot will also carry `forms` (visible count
-  per form) and `alleles` (frequency per form) per species (task 10). Display only.
 - **client (task 8):** chat: send `{ type: 'chat', text }`; every client gets `{ type: 'chat', fromId, fromName,
   mode: 'say', text, x, z }`, the sender too (use it as the echo). Put it in the log always; draw a bubble when
   (x, z) is within ~10 m of you (multiplayer.md §12). It's player text: render as text, never HTML. Whisper will be
