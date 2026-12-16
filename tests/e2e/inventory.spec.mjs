@@ -43,7 +43,7 @@ test('the Bag button toggles it; a click outside and Esc close it; a click insid
   expect(await page.evaluate(() => __h.ui())).toBe('chat');
 });
 
-test('items show with a name and description on hover; counts and staleness show; updates re-render an open bag', async ({ page }) => {
+test('items show with a name and description on hover; counts show; unknown ids are text; updates re-render an open bag', async ({ page }) => {
   const { errors, step } = await openGame(page, '&dev');
   await step(2);
   await page.keyboard.press('KeyI');
@@ -53,16 +53,18 @@ test('items show with a name and description on hover; counts and staleness show
   await expect(bag(page).locator('.detail b')).toHaveText('Tent kit');
   await expect(bag(page).locator('.detail p')).toContainText('Canvas, pegs');
   await page.evaluate(() => {
-    const slots = Array.from({ length: 16 }, () => null);
-    slots[0] = { item: 'tent-kit', count: 1 };
-    slots[3] = { item: 'mystery-<b>x</b>', count: 4, freshness: 'stale' };
-    __h.setInventory({ size: 16, slots, journal: true });
+    __h.setInventory({ capacity: 16, items: [
+      { item: 'tent-kit', qty: 1 },
+      { item: 'tent-kit', qty: 1 },
+      { item: 'tent-kit', qty: 1 },
+      { item: 'mystery-<b>x</b>', qty: 4 },
+    ] });
   });
   const odd = bag(page).locator('.slot').nth(3);
   await expect(odd.locator('small')).toHaveText('4');
-  await expect(odd).toHaveClass(/stale/);
   await odd.hover();
-  await expect(bag(page).locator('.detail b')).toHaveText('mystery-<b>x</b> (stale)'); // text, never HTML
+  await expect(bag(page).locator('.detail b')).toHaveText('mystery-<b>x</b>'); // unknown id: shown as text, never HTML
+  await expect(bag(page).locator('.slot[data-item]')).toHaveCount(4);
   expect(errors).toEqual([]);
 });
 
@@ -72,7 +74,7 @@ test('J does nothing without a journal; with one (?dev) J and its button open it
   await page.keyboard.press('KeyJ');
   await expect(book(page)).toBeHidden();
   expect(await page.evaluate(() => __h.ui())).toBe('none');
-  await page.evaluate(() => __h.setInventory({ size: 16, slots: Array(16).fill(null), journal: true }));
+  await page.evaluate(() => __h.setJournal(true));
   await expect(page.locator('#bookBtn')).toBeVisible();
   await page.keyboard.press('KeyJ');
   await expect(book(page)).toBeVisible();

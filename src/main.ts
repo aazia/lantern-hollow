@@ -47,7 +47,7 @@ import { CONFIG } from './config.ts';
 import { initInput1 } from './player/input.ts';
 import { setHud } from './ui/hud.ts';
 import { updActions } from './ui/actions.ts';
-import { initInventory, setInventory, showBar } from './ui/inventory.ts';
+import { initInventory, setInventory, setJournal, showBar } from './ui/inventory.ts';
 import { initAudio1 } from './audio/audio.ts';
 import { initQuality1, setQuality } from './render/quality.ts';
 import { initIntro1 } from './ui/intro.ts';
@@ -237,6 +237,7 @@ function initMain2() {
       mode: () => G.mode,
       ui: () => G.ui,
       setInventory,
+      setJournal,
       ctl: () => ({ ...ctl.state }),
       people: () => people().map((w) => ({ x: w.pos.x, z: w.pos.z, kind: w.kind, name: w.name })),
       yaw: () => G.yaw,
