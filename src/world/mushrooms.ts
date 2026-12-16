@@ -11,6 +11,7 @@ import type { Models } from './models.ts';
 import type { Pt } from './terrain.ts';
 import PLACES from '../../content/world/places.json' with { type: 'json' };
 import { PATHS, onPath } from '../core/paths.ts';
+import FUNGI from '../../content/rules/fungi.json' with { type: 'json' };
 import augie from '../../content/cast/augie.json' with { type: 'json' };
 import bagel from '../../content/cast/bagel.json' with { type: 'json' };
 import bernardo from '../../content/cast/bernardo.json' with { type: 'json' };
@@ -59,7 +60,7 @@ function capStd(
     }),
   );
 }
-/** Solid circles that would reach a trail (0.3 m margin), an NPC's route leg (0.5 m), within 2 m of a bridge's end or 3 m of a place: shrunk
+/** Solid circles that would reach a trail (0.3 m margin), an NPC's route leg (0.5 m), a ground fungi spot (0.6 m), within 2 m of a bridge's end or 3 m of a place: shrunk
  * until they don't, but never below `rMin` (today's stem circle). Batch 1 giants are wider at the foot than the old
  * models; this keeps their new solids off the routes. Each shrink is kept for the review (__h.giantShrinks). */
 export const giantShrinks: { x: number; z: number; from: number; to: number }[] = [];
@@ -75,6 +76,13 @@ const LEGS: [number, number, number, number][] = [augie, bagel, bernardo, hank, 
         return [a.x, a.z, b.x, b.z];
       });
 });
+/** Fungi spots on the ground (content/rules/fungi.json; trunk growers sit on their stem by design): solids keep
+ * 0.6 m clear, so each stays out of solids and reachable. */
+const TRUNK = new Set(FUNGI.species.filter((f) => f.substrate === 'trunk').map((f) => f.id));
+const FSPOTS = FUNGI.spots.flatMap((f) => {
+  const a = f.at as { world?: string; x: number; z: number } | undefined;
+  return a && (a.world ?? 'land') === 'land' && !TRUNK.has(f.species) ? [a] : [];
+});
 function legDist(x: number, z: number, [ax, az, bx, bz]: [number, number, number, number]): number {
   const dx = bx - ax,
     dz = bz - az,
@@ -84,6 +92,7 @@ function legDist(x: number, z: number, [ax, az, bx, bz]: [number, number, number
 }
 function clear(x: number, z: number, r: number): boolean {
   if (LEGS.some((l) => legDist(x, z, l) < r + 0.5)) return false;
+  if (FSPOTS.some((f) => Math.hypot(f.x - x, f.z - z) < r + 0.6)) return false;
   for (let k = 0; k < 16; k++) {
     const a = (k / 16) * 6.283,
       px = x + Math.cos(a) * r,
