@@ -1,4 +1,4 @@
-// NPC–NPC talk written by the AI, 7b-2 (src/sim/npcTalk.ts, src/sim/prompts/npcTalk.v1.ts, server/core/npc-talk.ts):
+// NPC–NPC talk written by the AI, 7b-2 (src/sim/npcTalk.ts, src/sim/prompts/npcTalk.v2.ts, server/core/npc-talk.ts):
 // code checks every talk; a good one is said to whoever can overhear it, both NPCs remember it, their bond moves, a
 // gossip may pick up a rumour; anything else (budget, outage, a talk that fails the checks) plays the ambient bank
 // instead and changes nothing. v1: no settler content goes in or comes out (§15, §16.10).
@@ -10,7 +10,16 @@ import { loadCast, type Npc } from '../../src/sim/cast.ts';
 import { manualClock } from '../../src/sim/clock.ts';
 import { DIRECTOR, NPC_TALK } from '../../src/sim/config.ts';
 import type { Pos, TalkReason } from '../../src/sim/director.ts';
-import { checkTalk, mockTalk, namesAny, NpcTalkOutput } from '../../src/sim/npcTalk.ts';
+import {
+  chatterCheck,
+  firstSentences,
+  checkTalk,
+  median,
+  mockTalk,
+  namesAny,
+  NpcTalkOutput,
+  wordCount,
+} from '../../src/sim/npcTalk.ts';
 import { createRng } from '../../src/sim/rng.ts';
 import { JobQueue } from '../../server/core/jobs.ts';
 import { MemoryStore } from '../../server/core/memory.ts';
@@ -127,6 +136,10 @@ const good = (over: Partial<NpcTalkOutput> = {}): NpcTalkOutput => ({
 describe('checking a talk', () => {
   it('accepts a good one', () => {
     expect(checkTalk(good(), hank, simone, ['Kip']).ok).toBe(true);
+    expect(checkTalk(good({ summary: 'Hank brought rabbit stew.' }), hank, simone, [])).toMatchObject({
+      ok: false,
+      why: 'an Earth animal (rabbit)',
+    });
   });
 
   it('refuses outsiders, a monologue, banned words and strange words', () => {
@@ -199,6 +212,43 @@ describe('checking a talk', () => {
       [],
     );
     expect(both.ok && both.talk.rumour).toBeNull();
+  });
+});
+
+describe('the chatter rules (docs/design/voices/chatter-rules.md §4, §6)', () => {
+  const two = (x: string, y = 'Yeah.') => [
+    { by: 'hank', text: x },
+    { by: 'simone', text: y },
+  ];
+  it('short lines pass; a speech, long lines, fillers, Hank\'s "Hm" and therapist talk do not', () => {
+    expect(chatterCheck(two('Rain by dark.'))).toBeNull();
+    expect(chatterCheck(two(Array(51).fill('word').join(' ')))).toMatch(/over 50 words/);
+    expect(chatterCheck(two(Array(20).fill('word').join(' '), Array(20).fill('word').join(' ')))).toMatch(
+      /median/,
+    );
+    expect(
+      chatterCheck([
+        { by: 'simone', text: 'Well, darling.' },
+        { by: 'hank', text: 'Okay.' },
+      ]),
+    ).toMatch(/filler/);
+    expect(chatterCheck(two('Hm. Rain.'))).toMatch(/Hank never/);
+    expect(chatterCheck(two('Rain. Dark. Cold.'))).toMatch(/more than 2 sentences/);
+    expect(chatterCheck(two('Rain by dark. Took the long way round.'))).toBeNull();
+    expect(firstSentences('Upside down. Like my stew. Show me the wall.', 2)).toBe(
+      'Upside down. Like my stew.',
+    );
+    expect(chatterCheck(two('Fish.', 'Oh Hank, that must be lonely.'))).toMatch(/therapist/);
+    expect(chatterCheck(two('Fish.', 'Ha. Oh no.'))).toBeNull(); // reactions aren't fillers
+  });
+  it('word count and median', () => {
+    expect(wordCount("Rain by dark — you'll see.")).toBe(5);
+    expect(median([1, 9, 3])).toBe(3);
+    expect(median([2, 4])).toBe(3);
+  });
+  it('more than four lines is refused', () => {
+    const lines = Array.from({ length: 5 }, (_, i) => ({ by: i % 2 ? 'simone' : 'hank', text: 'Yes.' }));
+    expect(NpcTalkOutput.safeParse({ ...good(), lines }).success).toBe(false);
   });
 });
 

@@ -1,4 +1,4 @@
-// The Forum, 7b-3 (src/sim/forum.ts, src/sim/prompts/forum.v2.ts, server/core/forum.ts; docs/design/specs/forum.md):
+// The Forum, 7b-3 (src/sim/forum.ts, src/sim/prompts/forum.v3.ts, server/core/forum.ts; docs/design/specs/forum.md):
 // Bernardo writes the morning edition from notable public talks and gossips' rumours; code checks every item (kind,
 // length, byline, sources, names, no settlers) and the edition's order and caps; a quiet day still gets a line.
 import { describe, expect, it } from 'vitest';
@@ -91,6 +91,7 @@ describe('checking an item', () => {
       expect(r.ok).toBe(true);
     }
     expect(check({ byline: 'Anonymous' })).toBe('byline');
+    expect(check({ body: 'Hank saw a deer by the river. Simone did not.' })).toBe('an Earth animal (deer)');
     expect(check({ kind: 'gossip' })).toMatch(/^kind/);
     expect(check({ kind: 'notice' })).toMatch(/no notices/);
     expect(sentences('Fair. Cooler than expected… Bring a lamp!')).toBe(3);

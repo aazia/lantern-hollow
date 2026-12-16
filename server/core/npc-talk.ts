@@ -1,5 +1,5 @@
 // NPC–NPC talk on the server (living-npcs.md §14.6, LAUNCH-PLAN 7b). When the director picks a pair, an npcTalk job
-// asks the AI for the whole talk in one call (src/sim/prompts/npcTalk.v1.ts), code checks it (src/sim/npcTalk.ts), and
+// asks the AI for the whole talk in one call (src/sim/prompts/npcTalk.v2.ts), code checks it (src/sim/npcTalk.ts), and
 // in one transaction: the lines go to the players close enough to overhear, both NPCs remember it (an episode, a
 // private thought each), their bond moves, a gossip may pick up a rumour, and the talk is listed for The Forum.
 // When the AI can't (budget, outage, a talk that fails the checks), the ambient bank plays instead, which changes
@@ -10,7 +10,7 @@ import type { Npc } from '../../src/sim/cast.ts';
 import { hollowTime, type Clock } from '../../src/sim/clock.ts';
 import type { Pos, TalkPick } from '../../src/sim/director.ts';
 import { checkTalk, mockTalk, NpcTalkOutput, type CheckedTalk } from '../../src/sim/npcTalk.ts';
-import { npcTalkSystem } from '../../src/sim/prompts/npcTalk.v1.ts';
+import { npcTalkSystem } from '../../src/sim/prompts/npcTalk.v2.ts';
 import { makeNonce, recordsRule, renderRecords, type TextRecord } from '../../src/sim/records.ts';
 import { createRng } from '../../src/sim/rng.ts';
 import type { Llm } from '../llm/llm.ts';
@@ -58,7 +58,7 @@ export function listeners(a: Pos, b: Pos, players: readonly Pos[], confidence = 
     .map((p) => p.id);
 }
 
-type TalkResult = { kind: 'ai'; talk: CheckedTalk } | { kind: 'ambient'; why: string };
+export type TalkResult = { kind: 'ai'; talk: CheckedTalk } | { kind: 'ambient'; why: string };
 
 const firstName = (n: Npc): string => n.name.split(' ')[0] ?? n.name;
 

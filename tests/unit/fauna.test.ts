@@ -1,6 +1,10 @@
 // The hollow's animals are its own (src/sim/fauna.ts): prompts name them, code refuses Earth ones.
 import { describe, expect, it } from 'vitest';
 import { earthAnimal, FAUNA_RULE, HOLLOW_ANIMALS } from '../../src/sim/fauna.ts';
+import { forumSystem } from '../../src/sim/prompts/forum.v3.ts';
+import { npcTalkSystem } from '../../src/sim/prompts/npcTalk.v2.ts';
+import { CAST } from '../../src/sim/cast.ts';
+import { FORMAT } from '../../src/sim/forum.ts';
 
 describe('Earth animals', () => {
   it('are caught as whole words, plurals too', () => {
@@ -26,11 +30,16 @@ describe('Earth animals', () => {
     ])
       expect(earthAnimal(t)).toBeNull();
   });
+  it("the talk and Forum prompts carry the rule and name the hollow's own animals", () => {
+    const [a, b] = CAST;
+    expect(npcTalkSystem(a!, b!, 'news', CAST)).toContain(FAUNA_RULE);
+    expect(forumSystem(CAST[0]!, CAST, FORMAT)).toContain(FAUNA_RULE);
+    expect(FAUNA_RULE).toContain(HOLLOW_ANIMALS[0]);
+  });
   it("the hollow's animals come from content/creatures, in plural", () => {
     expect(HOLLOW_ANIMALS).toEqual(
       expect.arrayContaining(['puffhoppers', 'veilwings', 'luna moths', 'gillfinches', 'petalfish']),
     );
     expect(HOLLOW_ANIMALS).not.toContain('settlers');
-    expect(FAUNA_RULE).toContain('puffhoppers');
   });
 });

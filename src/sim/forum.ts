@@ -1,6 +1,7 @@
 // The Forum's morning edition (docs/design/specs/forum.md, content/cast/forum/format.json): what Bernardo's writer
 // returns, and the code that checks every item before it's printed (§3 of the spec: every claim traces to a source,
 // names are checked, never a settler in v1). Pure.
+import { earthAnimal } from './fauna.ts';
 import { z } from 'zod';
 import { TOWN_BANNED } from '../../shared/cast.ts';
 import { FORUM_KINDS, ForumFormat, type ForumKind } from '../../shared/forum.ts';
@@ -86,6 +87,8 @@ export function checkItem(
   if (kind === 'notable' && srcs.some((s) => s?.kind !== 'talk'))
     return { ok: false, why: 'notable from a rumour' };
   const text = [headline, body, ps].join(' ');
+  const earth = earthAnimal(text);
+  if (earth) return { ok: false, why: `an Earth animal (${earth})` };
   if (looksLikeInjection(text)) return { ok: false, why: 'strange words' };
   if (namesAny(text, playerNames)) return { ok: false, why: 'named a settler' };
   const banned = [...writer.voice.banned, ...TOWN_BANNED].find((w) =>
