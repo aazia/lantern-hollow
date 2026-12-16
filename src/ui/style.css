@@ -376,10 +376,13 @@ button:focus-visible {
 }
 #inventory,
 #journal {
+  /* above the Bag/Journal buttons (#bar), never over them, so they always toggle the panel even on a short window */
   position: fixed;
   left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
+  bottom: 116px;
+  transform: translateX(-50%);
+  max-height: calc(100% - 128px);
+  overflow: auto;
   z-index: 3;
   width: min(440px, calc(100% - 32px));
   padding: 16px 18px;
