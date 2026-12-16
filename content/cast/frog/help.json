@@ -393,7 +393,9 @@
     "can I borrow something",
     "how do promises work",
     "how do I make a deal",
-    "what do I owe"
+    "what do I owe",
+    "what happens if I break a promise",
+    "what does Look at the deal do"
    ],
    "keywords": [
     "trade",
@@ -405,9 +407,13 @@
     "owe",
     "agree",
     "swap",
-    "promises page"
+    "promises page",
+    "break",
+    "broken",
+    "look at the deal",
+    "suggest"
    ],
-   "answer": "Talk to someone and press Make a deal, or press A near them. Trade, Borrow or Promise: choose what you'd give and what you'd like, and Agree once they've said yes. What you owe is on your Promises page (J). Ribbit. Keep your word. People notice. So do I."
+   "answer": "Talk to someone and press Make a deal, or press A near them. If they suggest one while you're talking, press Look at the deal: the card opens filled in, and it goes if you close the talk or walk off. Trade, Borrow or Promise: choose what you'd give and what you'd like, change anything, and nothing's agreed till you press Agree. What you owe is on your Promises page (J). Break a promise and they'll remember, and word gets around. Ribbit. Keep your word. People notice. So do I."
   },
   {
    "id": "chat",
