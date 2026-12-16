@@ -1,14 +1,24 @@
 {
-  "death": { "title": "[placeholder] You died", "text": "[placeholder] Your body is gone. You are still here." },
-  "ghost": "[placeholder] You have {days} days to find your way back into your body.",
-  "steps": {
-    "touch": "[placeholder] Your fingers brush it.",
-    "nudge": "[placeholder] It moves, a little.",
-    "hold": "[placeholder] You can hold it.",
-    "use": "[placeholder] You can use it."
+  "death": {
+    "title": "You died here.",
+    "text": "Your body is gone. You are still here."
   },
-  "returned": { "title": "[placeholder] You're back", "text": "[placeholder] Weak and hungry, but here." },
-  "returnedWarning": "[placeholder] Be careful for a while.",
-  "lastDay": "[placeholder] This is your last day to come back.",
-  "final": { "title": "[placeholder] That life is over", "text": "[placeholder] A tree will grow where you fell.", "button": "[placeholder] Begin again" }
+  "ghost": "Your hands pass through everything. Most people can't see you. You have {days} days to find your way back into the world.",
+  "steps": {
+    "touch": "Something pushed back against your hand. Only a little.",
+    "nudge": "It moved. You moved it.",
+    "hold": "You're holding it. It's heavy. It's real.",
+    "use": "You did something in the world again."
+  },
+  "returned": {
+    "title": "You're back in your body.",
+    "text": "It aches. It's yours. Some of what you knew has slipped away; it will come back with use."
+  },
+  "returnedWarning": "Be careful for a while. If you die again soon, it will be the last time.",
+  "lastDay": "One day left.",
+  "final": {
+    "title": "This life is over.",
+    "text": "No one here will remember you. Where you fell, a tree will begin to grow.",
+    "button": "Begin again"
+  }
 }

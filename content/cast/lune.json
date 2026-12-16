@@ -192,5 +192,15 @@
     "what minds are made of",
     "small joys of the road",
     "making something with others"
-  ]
+  ],
+  "caring": 0.6,
+  "bedside": {
+    "lines": [
+      "Hi. You're back.",
+      "I'm usually the one who goes away. I didn't like it from this side.",
+      "I played to you a bit. Badly. You didn't complain, which was worrying.",
+      "Don't apologise. Just stay a while, all right?"
+    ],
+    "leave": "Food's by the bed. I'll be back tonight. I mean it this time."
+  }
 }
