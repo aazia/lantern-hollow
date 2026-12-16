@@ -83,18 +83,23 @@
   "spots": [
     {
       "name": "his camp at the forest edge",
-      "x": 25.2,
-      "z": 84
+      "x": 23.8,
+      "z": 78.7
+    },
+    {
+      "name": "the path down to the trap line",
+      "x": 14.7,
+      "z": 83.9
     },
     {
       "name": "the trap line",
-      "x": 20.8,
-      "z": 100
+      "x": 13.1,
+      "z": 102.1
     },
     {
       "name": "the spring nobody knows about",
-      "x": 23,
-      "z": 118
+      "x": 19.1,
+      "z": 121.9
     },
     {
       "name": "the river bank",
@@ -119,7 +124,7 @@
     {
       "name": "his old motorhome",
       "x": 30.3,
-      "z": 76
+      "z": 79
     }
   ],
   "stories": [
