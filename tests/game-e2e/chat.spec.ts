@@ -14,20 +14,29 @@ async function openAs(page: Page, name: string): Promise<string[]> {
   return errors;
 }
 
-test('a chat line typed in one game reaches the other, through the server', async ({ browser }) => {
+test('two games see each other, and a chat line typed in one reaches the other, through the server', async ({ browser }) => {
   const kip = await (await browser.newContext()).newPage();
   const wren = await (await browser.newContext()).newPage();
-  const kipErrors = await openAs(kip, 'Kip');
-  const wrenErrors = await openAs(wren, 'Wren');
+  const kipErrors = await openAs(kip, 'Juniper');
+  const wrenErrors = await openAs(wren, 'Bramble');
+
+  // each game draws the other settler (and never itself)
+  const names = (p: Page) =>
+    p.evaluate(() => (window as unknown as { __h: { settlers(): { name: string }[] } }).__h.settlers().map((s) => s.name));
+  await expect.poll(() => names(kip)).toContain('Bramble');
+  await expect.poll(() => names(wren)).toContain('Juniper');
 
   await kip.keyboard.press('Enter');
   await kip.keyboard.type('the moths are out <b>tonight</b>');
   await kip.keyboard.press('Enter');
 
   await expect(kip.locator('#chat-log p').last()).toHaveText('You: the moths are out <b>tonight</b>');
-  await expect(wren.locator('#chat-log p').last()).toHaveText('Kip: the moths are out <b>tonight</b>');
+  await expect(wren.locator('#chat-log p').last()).toHaveText('Juniper: the moths are out <b>tonight</b>');
   await expect(kip.locator('#chat-log p', { hasText: 'the moths' })).toHaveCount(1); // once, not echoed twice
 
+  expect(await names(kip)).not.toContain('Juniper'); // never yourself
+  await kip.context().close();
+  await wren.context().close();
   expect(kipErrors).toEqual([]);
   expect(wrenErrors).toEqual([]);
 });
