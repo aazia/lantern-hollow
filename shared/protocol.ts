@@ -7,6 +7,8 @@ export const MIN_PROTOCOL_VERSION = 1;
 export const MAX_MESSAGE_BYTES = 4096;
 export const MAX_SAY_CHARS = 500;
 export const MAX_NAME_CHARS = 32;
+/** Player chat (multiplayer.md §12): one line, like a speech bubble. */
+export const MAX_CHAT_CHARS = 300;
 
 /** How often clients send movement, and how often the server relays it (§13.1: ~10×/s). */
 export const MOVE_SEND_HZ = 10;

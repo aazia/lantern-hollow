@@ -229,10 +229,10 @@ test('the mouse never turns the view or locks the pointer, and the cursor is nev
   expect(await page.evaluate(() => [__h.yaw(), __h.pitch()])).toEqual(before);
   expect(await page.evaluate(() => document.pointerLockElement)).toBeNull();
   const cursors = () => page.evaluate(() =>
-    ['body', 'canvas', '#qual', '#snd', '#talk', '#chat input'].map((s) => {
+    ['body', 'canvas', '#qual', '#snd', '#talk', '#chat input', '#actions'].map((s) => {
       const e = document.querySelector(s);
       return e ? getComputedStyle(e).cursor : 'missing:' + s;
-    }).filter((c) => c === 'none' || c.startsWith('missing:') && !/talk|chat/.test(c)));
+    }).filter((c) => c === 'none' || c.startsWith('missing:') && !/talk|chat|actions/.test(c)));
   expect(await cursors()).toEqual([]);
   await faceGoblin(page, step);
   await page.keyboard.press('Space');
@@ -247,5 +247,6 @@ test('the intro lists the arrow-key controls', async ({ page }) => {
   await openGame(page);
   const keys = await page.locator('#keys').textContent();
   expect(keys).toContain('double-tap ↑ to jump');
+  expect(keys).toContain('A for things to do here');
   expect(keys).not.toMatch(/WASD|mouse to look/);
 });

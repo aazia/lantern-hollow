@@ -281,6 +281,36 @@ export class TownCore {
     return true;
   }
 
+  /**
+   * A player says something to other players (multiplayer.md §12): to everyone, for the chat log, with where they
+   * stood so clients can draw a bubble within ~10 m. Reliable, so it survives a reconnect; a retried msgId is sent
+   * once. Not stored beyond the outbox's resume window, and never logged (player text).
+   */
+  chat(playerId: string, msg: Extract<ClientMessage, { type: 'chat' }>): void {
+    const me = this.live.get(playerId);
+    if (!me) return;
+    const now = this.clock.now();
+    const fresh = this.sql.tx(() => {
+      if (
+        this.sql.one('SELECT 1 AS x FROM idempotency WHERE player_id = ? AND msg_id = ?', playerId, msg.msgId)
+      )
+        return false;
+      this.sql.run(
+        "INSERT INTO idempotency (player_id, msg_id, status, at) VALUES (?, ?, 'done', ?)",
+        playerId,
+        msg.msgId,
+        now,
+      );
+      return true;
+    });
+    if (!fresh) return;
+    this.outbox.reliable(
+      null,
+      { type: 'chat', fromId: playerId, fromName: me.name, mode: 'say', text: msg.text, x: me.x, z: me.z },
+      now,
+    );
+  }
+
   talk(playerId: string, msg: Extract<ClientMessage, { type: 'talk' }>): Promise<void> {
     const name = this.live.get(playerId)?.name ?? 'someone';
     return talk(this.talkDeps(), {

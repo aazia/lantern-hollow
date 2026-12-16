@@ -35,6 +35,15 @@ kept cheap by using the LLM only where judgement is needed and plain code everyw
   summarised weekly into a compact "life so far".
 - Per-player memory (what this NPC knows about each player) is a separate summary,
   updated after each conversation, and always included in dialogue with that player.
+- **Built (P8 step 2, server/core/memory.ts, src/sim/memory.ts):** every conversation becomes an
+  **episode** (who, when, where, a neutral summary, topics, `notable` 0–3), written by one Haiku job
+  after it ends, which also rewrites the NPC's **notes** on the player and keeps up to 12 **facts**
+  they told it, each dated. Dialogue gets the notes, the facts and the last 3 episodes, dated in the
+  NPC's terms ("on Tuesday, by the river"). Memories carry tags and their episode; retrieval is
+  recency × importance × keyword relevance. **Bonds** hold relationships (friendship with a player
+  0–100; NPC–NPC affinity −100…100 for P10), moved only by bond events with a reason, so falling out
+  and making up can be told in the Chronicle, which reads notable episodes. Without a model, the
+  episode is still recorded (date and place, no summary). Care turns (§16.10) never reach any of it.
 
 ### 14.3 Changing minds: evolving idols and opinions
 - Each NPC has an **influences** map: thinker → weight (e.g. Schelling 0.8, Böhme 0.2).
@@ -403,6 +412,9 @@ against it on purpose.
     other NPCs, tic frequency, banned-phrase rate. Compared against their week-one baseline;
     a drift alarm in the admin view when they move too far.
   - Run on every fast-forward week (§13.6) and after any prompt or model change.
+  - Built (task 6): `tests/voice/run.ts` with the hand-written baseline set in `content/cast/eval/` (60 lines,
+    10 per NPC); the judge is the `eval` model, and any line it skips fails the run. Sim lines plug in with `--set`.
+    Style metrics come later.
 - **Model changes** are treated like prompt changes: rerun voice, judge and injection tests
   before switching.
 
@@ -661,7 +673,9 @@ frequent by **variant tier**, chosen by the town's awakening alone, never by tim
 (`tierFor(townAwakening(npcAwareness, playerAwareness))`, `src/creatures/ecosystem.js`). Each tier's weekly cap,
 daily chance and hybrid chance are data in `content/rules/ecosystem.json`; the sim (`src/sim/population.ts`)
 reads them under hard ceilings, stores each variant's parent, seed, tier and mate, and at tier 0 behaves exactly
-as before tiers existed.
+as before tiers existed. Individual creatures also carry small genes (§16.4, creature DNA): what players and
+predators hunt slowly shapes each species, and a species that drifts far enough becomes a named variety through
+the same tiers and caps, so the town's hunting leaves a visible mark on the hollow.
 
 #### How it works technically (still safe, still data)
 - Manifestation is the awakened version of the invention system (§14.5): **it skips the

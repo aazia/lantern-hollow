@@ -137,6 +137,24 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
     numbers are in `content/rules/ecosystem.json` (the sim's weekly cap follows the tier once
     backend wires it). [DEFAULT, Azia to confirm: thresholds (tunable),
     sizes and rates]
+- **Creature DNA: every creature is an individual** (Azia, 2026-12-15; v1, creatures only, plants later).
+  On top of its species genome each animal carries seven small genes (hue, lightness, pattern contrast,
+  size, build, pattern scale, part scale) and may have quirks: a missing part or an odd eye (born with
+  it, sometimes passed on) or a damaged part (from surviving an attack, never passed on). Eyes never go
+  missing. Gene ids, ranges and quirk rates are data in `content/rules/genes.json`; a species may forbid
+  quirks (`"dna": { "forbid": [...] }` in its preset). Every individual stays within the tier-0 limits.
+  - **Babies** take each gene from one parent or a blend of both, with a small chance of mutation.
+    Populations turn over a little every day, so there are generations even when numbers are steady.
+    A crashed population gets migrants with fresh genes, so it doesn't descend from a handful of animals.
+  - **Light selection:** predators and hunters spot lighter, high-contrast creatures more easily, and
+    hunters go for the big ones (more meat, about ±30% between the smallest and biggest). Bigger
+    creatures also starve first, so they stay rarer. Under steady hunting a species gets darker,
+    plainer and smaller over months; genes nobody selects on just wander a little.
+  - **Drift becomes a named variety:** when a species' gene pool has sat far from its norm for two
+    weeks, the next ecosystem variant may be that drift: the most-drifted animals split off as a new
+    variety that the town names, through the same weekly caps and awakening tiers as any variant.
+  - The gene pool of each species is kept over time (daily, then weekly) for the admin view. All the
+    numbers live in `DNA` in `src/sim/dna.ts` (defaults accepted by Azia 2026-12-15, tunable).
 - **Fireflies (glowmotes)** fill the hollow at dusk and night, warm amber pools of
   moving light (they are a big part of the "warm light" in the look, §4):
   - Most of the time they just drift, rise from the grass at dusk and gather around
@@ -345,7 +363,7 @@ and memory go on as normal.
   Azia, marked "keyword", and the NPC's line stays ordinary. The care exchange is held in
   memory for the rest of that conversation only. Alerts live in `wellbeing_alerts`
   (admin-only, never in a prompt); their text is cleared 30 days after she marks them seen
-  [DEFAULT, Azia to confirm].
+  (Azia confirmed, 2026-12-16, with the three borderline cases in tests/wellbeing staying ordinary).
 - Sign-up notice (accounts.md §17): one line saying that if you tell an NPC you are about
   to kill yourself, the game alerts Azia so a real person knows.
 - Dark themes in the world are welcome and are not softened: the awakening, existential

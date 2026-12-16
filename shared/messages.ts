@@ -1,6 +1,7 @@
 // Every WebSocket message, both directions, as zod schemas (§19.1). Types derive from these.
 import { z } from 'zod';
-import { MAX_NAME_CHARS, MAX_SAY_CHARS } from './protocol.ts';
+import { MAX_CHAT_CHARS, MAX_NAME_CHARS, MAX_SAY_CHARS } from './protocol.ts';
+import { Inventory } from './items.ts';
 
 const finite = z.number().finite();
 
@@ -52,6 +53,12 @@ export const ClientMessage = z.discriminatedUnion('type', [
     text: z.string().trim().min(1).max(MAX_SAY_CHARS),
   }),
   z.object({ type: z.literal('ping'), ...clientEnvelope }),
+  /** Player chat to other players (multiplayer.md §12). Whisper comes later as another mode. */
+  z.object({
+    type: z.literal('chat'),
+    ...clientEnvelope,
+    text: z.string().trim().min(1).max(MAX_CHAT_CHARS),
+  }),
   // Admin only (the Well-keeper, §14.12a). The server drops these from anyone else.
   z.object({ type: z.literal('adminSay'), ...clientEnvelope, text: z.string().trim().min(1).max(2000) }),
   z.object({
@@ -120,6 +127,23 @@ export const ServerMessage = z.discriminatedUnion('type', [
     replyTo: z.string().optional(),
   }),
   z.object({ type: z.literal('refresh'), ...serverEnvelope, reason: z.string() }),
+  /**
+   * A player said something (multiplayer.md §12). Everyone gets it for the chat log (the global channel); clients
+   * show a speech bubble when the speaker is within ~10 m of them (x, z: where they stood when they said it).
+   * Player text: render as text, never HTML.
+   */
+  z.object({
+    type: z.literal('chat'),
+    ...serverEnvelope,
+    fromId: z.string(),
+    fromName: z.string(),
+    mode: z.enum(['say']),
+    text: z.string(),
+    x: finite,
+    z: finite,
+  }),
+  /** The player's own inventory, whole (sent on join and after any change). Item definitions are content. */
+  z.object({ type: z.literal('inventory'), ...serverEnvelope, ...Inventory.shape }),
   z.object({ type: z.literal('pong'), ...serverEnvelope, serverTime: z.number() }),
   // Admin only: sent to Azia's sockets alone.
   z.object({

@@ -1,8 +1,8 @@
-// Migration 8: wellbeing alerts (survival.md §16.10). When a player says they are going to kill themselves, Azia is
+// Migration 9: wellbeing alerts (survival.md §16.10). When a player says they are going to kill themselves, Azia is
 // told in the admin view. This table is the only place that message is kept: admin-only, never in any prompt,
 // and its text is cleared SIM_CONFIG.wellbeing.alertKeepDays after she marks it seen.
 export default {
-  id: 8,
+  id: 9,
   name: 'wellbeing_alerts',
   sql: `
 CREATE TABLE wellbeing_alerts (

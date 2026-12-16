@@ -1,19 +1,26 @@
 # Backend status
 
-**Now: §16.10 wellbeing** (branch backend/wellbeing-intent, needs-human PR for Azia): care path only on a stated
-intent to kill oneself (model flag, prompt v4), admin alert for Azia, exchange kept out of the game.
-`test:wellbeing` in CI: 12/12 intents caught, 0/50 false alarms.
-**Done today:** P2 (#33), filing guard (#35), docs bundle without decisions.md (#42, 69.9k tokens), e2e flake (#31).
-**Next:** section-retrieval plan for the Well-keeper with Azia (plan mode); move this worktree to
-../lantern-hollow-backend (after checking no session points at it); webhook trigger; requests (visuals' scripts,
-population tiers, §16.11, judge fields); P5.
-**Needs from Azia:** review the wellbeing PR. [Azia] alert text kept 30 days after she marks it seen.
+**Now: P8, the NPC conversation core** (plan approved by Azia; Hank first, the Lamplighter retires once he works).
+Steps, one PR each: (1) cast schemas (#54) then an NPC registry once #46 merges; (2) memory
+built for P10 (episodes, per-player notes with dated facts, tagged memories, bonds + bond events: PR #56, not wired yet); (3) Hank end to end
+(one call for reply + judgement, judge text built from shared/judge.ts, guidance, quotes, banned phrases, debug view,
+openers flake fix, found-lines openers once §5.2 lands); (4) the rest of the cast (Bagel after P7's Hegel export).
+**Done:** §16.10 wellbeing (#46, approved by Azia: 30-day alert retention, borderline cases stay ordinary);
+memory (#56, merged).
+**Parked:** the Well-keeper section-retrieval plan (her answers recorded in decisions.md). Worktree move to
+../lantern-hollow-backend at a natural break. P5 accounts waits for the domain.
+**Needs from Azia:** nothing open.
 
 ## Requests to other areas
-- **whoever wires the friendship judge (src/sim/friendship.ts, from #36):** §16.10 care turns (`npcSay.care: true`) must
-  never be judged or scored. They are not in `lines`, so judging from `lines` keeps them out; please add a test.
-- **client session:** the game's admin view needs the §16.10 alert banner (`adminAlert`, `adminWelcome.alerts`, POST
-  `/admin/alerts/:id/seen`); dev/net.ts has a reference version. Top of the screen, Azia only, never hidden by menus.
+- **characters: please write content/cast/hank.json and content/cast/hank.voice.json** (Hank is first in P8). The
+  shape is shared/cast.ts (strict: ask me before adding fields); tests/unit/fixtures/cast/wick.* is a made-up
+  example. The voice file keeps your bible's prose as `sections` (title + text, your order and words), plus the bits
+  code uses: 8–16 `examples` with a mood, `awakening` lines per stage, `banned` words, `runaway` lines (AI down) and
+  only ticked `foundLines`. The cast file includes `values` (the §5.3 weights) and `recognisedBy`: one or two
+  sentences, in plain words, on what being understood looks like to him (for the judge, §5.3 recognition).
+  `npm run test:unit` checks every file you add. The others follow the same way after Hank.
+- **backend2:** please keep each judge score's description next to `JUDGE_SCORES` in shared/judge.ts, so the
+  dialogue prompt is built from it and your rework flows in with no edits on my side.
 - **visuals: P2 is ready for review; once it merges, client edits are open again.** What changed for you:
   - index.html is markup only; the game is in `src/` (Vite). `npm run dev` = Vite on :5178; `tools/server.mjs`
     builds first and serves `dist/`, so `tools/shot.mjs`, `tools/perf.mjs` and tests/e2e work at `/index.html?shot`.

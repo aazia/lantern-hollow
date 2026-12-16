@@ -13,11 +13,28 @@
 // tier. The caller picks the tier with tierFor(townAwakening(npcAwareness, playerAwareness)).tier
 // (src/creatures/ecosystem.js): the town's awakening alone, never the passing of time. Tier 0 is the default.
 //
+// Creature DNA (src/sim/dna.ts): when the state has `dna` and the caller passes the gene rules (`{ genes }`), every
+// animal is also an individual with genes; without them, nothing here changes (same draws, same output).
+//
 // Written with erasable TypeScript only (types, no enums or namespaces), so Node runs it
 // directly today and the strict tsconfig on the server branch accepts it unchanged.
 
 import { z } from 'zod';
 import ecosystem from '../../content/rules/ecosystem.json' with { type: 'json' };
+import {
+  createDna,
+  driftedSpecies,
+  huntIndividuals,
+  huntOne,
+  poolOf,
+  splitVariety,
+  syncDna,
+  type DnaState,
+  type Drift,
+  type GeneRules,
+  type SpeciesDna,
+  type Taken,
+} from './dna.ts';
 
 export interface Rng {
   next(): number; // [0, 1)
@@ -50,6 +67,10 @@ export interface SpeciesDef {
   seed?: number;
   tier?: number;
   mate?: string;
+  /** For creature DNA: its parts in genome order (for quirks) and quirks it forbids. */
+  dna?: SpeciesDna;
+  /** A variety made by drift: the gene means its look bakes in (expressGenes in src/creatures/schema.js). */
+  drift?: Drift;
 }
 
 export interface SpeciesState {
@@ -83,6 +104,13 @@ export interface PopulationState {
   /** ms timestamps of variants created, for the weekly cap. */
   variantTimes: number[];
   log: LogEntry[];
+  /** Individuals and gene pools (src/sim/dna.ts); absent until enableDna. */
+  dna?: DnaState;
+}
+
+/** Gene rules from content/rules/genes.json (parseGeneRules in src/sim/dna.ts). */
+export interface DnaOpts {
+  genes?: GeneRules;
 }
 
 /** Every cap and constant of the model (data, not caller code). */
@@ -188,6 +216,12 @@ export function sanitize(def: SpeciesDef): SpeciesDef {
     ...def,
     id: String(def.id).slice(0, 64),
     diet: def.diet.slice(0, 12).map(String),
+    ...(def.dna && {
+      dna: {
+        ...(def.dna.parts && { parts: def.dna.parts.slice(0, 12).map(String) }),
+        ...(def.dna.forbid && { forbid: def.dna.forbid.slice(0, 8).map(String) }),
+      },
+    }),
     ...(def.tier !== undefined && { tier: variantTier(def.tier).tier }),
     ...(def.mate !== undefined && { mate: String(def.mate).slice(0, 64) }),
     population: {
@@ -247,7 +281,7 @@ function foodFraction(s: PopulationState, sp: SpeciesState): number {
   return clamp(have / need, 0, 1);
 }
 
-function substep(s: PopulationState, ms: number, rng: Rng): void {
+function substep(s: PopulationState, ms: number, rng: Rng, predated?: Record<string, number>): void {
   const days = ms / RULES.dayMs;
   const ids = Object.keys(s.species).sort(); // stable order: deterministic
   // 1. plants regrow (logistic toward cap)
@@ -275,6 +309,7 @@ function substep(s: PopulationState, ms: number, rng: Rng): void {
         if (!prey || prey.count <= 0) continue;
         const caught =
           ((RULES.catchRate * sp.count * prey.count) / (prey.count + RULES.halfSaturation)) * days;
+        if (predated) predated[preyId] = (predated[preyId] ?? 0) + Math.min(caught, prey.count);
         prey.count = Math.max(0, prey.count - caught);
       }
     }
@@ -325,16 +360,29 @@ function substep(s: PopulationState, ms: number, rng: Rng): void {
 
 /** Advance the world by dtMs. Integrates in sub-steps of at most RULES.maxStepMs, so a
  * week in one call and a week in 10,000 calls agree closely. */
-export function step(state: PopulationState, dtMs: number, rng: Rng): PopulationState {
+export function step(state: PopulationState, dtMs: number, rng: Rng, opts: DnaOpts = {}): PopulationState {
   const s = clone(state);
+  const dna = opts.genes && s.dna ? { d: s.dna, genes: opts.genes } : null;
   let left = Math.max(0, dtMs);
   while (left > 0) {
     const ms = Math.min(left, RULES.maxStepMs);
-    substep(s, ms, rng);
+    const predated: Record<string, number> = {};
+    substep(s, ms, rng, dna ? predated : undefined);
+    if (dna) syncDna(dna.d, dna.genes, s.species, predated, s.now, ms);
     left -= ms;
   }
   return s;
 }
+
+/** Turn on creature DNA: from the next step, every animal is an individual (founders drawn around the species). */
+export function enableDna(state: PopulationState, seed: string): PopulationState {
+  const s = clone(state);
+  s.dna ??= createDna(seed, s.now);
+  return s;
+}
+
+/** A species' gene pool over time (daily, then weekly), for the admin view. */
+export const genePool = (state: PopulationState, id: string) => state.dna?.pool[id] ?? [];
 
 const dayOfYear = (now: number): number => Math.floor(now / RULES.dayMs) % 365;
 const inSeason = (season: NonNullable<SpeciesDef['season']>, day: number): boolean =>
@@ -350,27 +398,63 @@ export function take(
   id: string,
   n: number,
   now: number = state.now,
-): { state: PopulationState; taken: number; reason?: string } {
+  opts: DnaOpts = {},
+): { state: PopulationState; taken: number; reason?: string; individuals?: Taken[] } {
   const s = clone(state);
   const sp = s.species[id];
   if (!sp) return { state: s, taken: 0, reason: 'unknown species' };
+  const { allowed, reason } = allowedTake(sp, n, now);
+  if (reason) return { state: s, taken: 0, reason };
+  sp.count -= allowed;
+  sp.takenThisSeason += allowed;
+  if (allowed > 0) pushLog(s, { at: now, kind: 'taken', id, note: String(allowed) });
+  // With DNA, the hunters find the visible and the big ones first; each comes with its meat.
+  if (opts.genes && s.dna && allowed > 0)
+    return {
+      state: s,
+      taken: allowed,
+      individuals: huntIndividuals(s.dna, opts.genes, id, sp.def.dna ?? {}, allowed),
+    };
+  return { state: s, taken: allowed };
+}
+
+/** A player hunts one creature they picked (DNA on): same seasons, caps and food floors as take(). */
+export function takeIndividual(
+  state: PopulationState,
+  id: string,
+  individualId: number,
+  now: number,
+  genes: GeneRules,
+): { state: PopulationState; taken?: Taken; reason?: string } {
+  const s = clone(state);
+  const sp = s.species[id];
+  if (!sp || !s.dna) return { state: s, reason: 'unknown species' };
+  const { allowed, reason } = allowedTake(sp, 1, now);
+  if (reason || allowed < 1) return { state: s, reason: reason ?? 'protected' };
+  const taken = huntOne(s.dna, genes, id, individualId);
+  if (!taken) return { state: s, reason: 'not here' };
+  sp.count -= 1;
+  sp.takenThisSeason += 1;
+  pushLog(s, { at: now, kind: 'taken', id, note: '1' });
+  return { state: s, taken };
+}
+
+/** How many of n may be taken now (seasons, the town's season cap, food floors). Resets the season tally. */
+function allowedTake(sp: SpeciesState, n: number, now: number): { allowed: number; reason?: string } {
   let allowed = Math.max(0, Math.floor(Math.min(n, sp.count)));
   if (sp.def.season) {
     const day = dayOfYear(now);
-    if (!inSeason(sp.def.season, day)) return { state: s, taken: 0, reason: 'out of season' };
+    if (!inSeason(sp.def.season, day)) return { allowed: 0, reason: 'out of season' };
     const key = Math.floor(now / (RULES.dayMs * 365));
     if (sp.seasonKey !== key) {
       sp.seasonKey = key;
       sp.takenThisSeason = 0;
     }
     allowed = Math.min(allowed, sp.def.season.townCap - sp.takenThisSeason);
-    if (allowed <= 0) return { state: s, taken: 0, reason: 'season cap reached' };
+    if (allowed <= 0) return { allowed: 0, reason: 'season cap reached' };
   }
   if (sp.def.foodSource) allowed = Math.min(allowed, Math.max(0, Math.floor(sp.count - 1)));
-  sp.count -= allowed;
-  sp.takenThisSeason += allowed;
-  if (allowed > 0) pushLog(s, { at: now, kind: 'taken', id, note: String(allowed) });
-  return { state: s, taken: allowed };
+  return { allowed };
 }
 
 export interface VariantProposal {
@@ -379,6 +463,8 @@ export interface VariantProposal {
   tier: number;
   /** A second parent, for hybrids (only tiers with hybrid > 0). */
   mate?: string;
+  /** DNA on: the parent has drifted; its gene means now (the variety's own, set by addVariant, may differ). */
+  drift?: Drift;
 }
 
 /** The ecosystem's own variants (§16.4). Call once per sim day with the town's current tier: it may propose a
@@ -388,7 +474,7 @@ export function proposeVariant(
   state: PopulationState,
   rng: Rng,
   now: number = state.now,
-  opts: { tier?: number } = {},
+  opts: { tier?: number } & DnaOpts = {},
 ): VariantProposal | null {
   const t = variantTier(opts.tier);
   if (variantsThisWeek(state, now) >= t.perWeek) return null;
@@ -400,7 +486,19 @@ export function proposeVariant(
       return sp !== undefined && sp.count >= Math.max(10, sp.def.population.minViable * 2);
     });
   if (!parents.length) return null;
-  const out: VariantProposal = { parent: rng.pick(parents), seed: rng.int(2 ** 31), tier: t.tier };
+  // DNA on: a species that has drifted far enough goes first (no extra draw), so drift becomes a named variety
+  // through the same caps. With no drifted species the draws are exactly as before.
+  const drifted =
+    opts.genes && state.dna ? driftedSpecies(state.dna).find((x) => parents.includes(x.id)) : undefined;
+  const out: VariantProposal = {
+    parent: drifted ? drifted.id : rng.pick(parents),
+    seed: rng.int(2 ** 31),
+    tier: t.tier,
+  };
+  if (drifted && opts.genes && state.dna) {
+    const mean = poolOf(state.dna.individuals[drifted.id] ?? [], opts.genes.genes.length).mean;
+    out.drift = Object.fromEntries(opts.genes.genes.map((g, i) => [g.id, Math.round(mean[i] ?? 0)]));
+  }
   // Extra draws only where hybrids are allowed, so lower tiers keep their exact random sequence.
   if (t.hybrid > 0 && rng.next() < t.hybrid) {
     const others = parents.filter((id) => id !== out.parent);
@@ -415,7 +513,7 @@ export function addVariant(
   parentId: string,
   variantId: string,
   now: number = state.now,
-  opts: { tier?: number; seed?: number; mate?: string } = {},
+  opts: { tier?: number; seed?: number; mate?: string; drift?: boolean } & DnaOpts = {},
 ): PopulationState {
   const parent = state.species[parentId];
   if (!parent) return state;
@@ -444,6 +542,9 @@ export function addVariant(
   if (added?.def.parent === parentId && added.addedAt === now && parentNow) {
     parentNow.count -= share;
     s.variantTimes = s.variantTimes.filter((t) => now - t < 7 * RULES.dayMs).concat(now);
+    // A drift variety takes the most-drifted individuals with it and carries their gene means as its look.
+    if (opts.drift && opts.genes && s.dna)
+      added.def.drift = splitVariety(s.dna, opts.genes, parentId, variantId, share);
   }
   return s;
 }
