@@ -220,8 +220,10 @@ const FLAT_GLSL = `
  float fl0=uFlatK.x*(1.-smoothstep(uFlatR*.55,uFlatR,distance(ip.xz,uFlat.xy)));
  float fl1=uFlatK.y*(1.-smoothstep(uFlatR*.55,uFlatR,distance(ip.xz,uFlat.zw)));
  float fl=max(fl0,fl1);
- if(fl>.001){vec2 aw=fl0>=fl1?ip.xz-uFlat.xy:ip.xz-uFlat.zw;aw=aw/max(length(aw),.001);
-  transformed.xz+=aw*hh*.7*fl;transformed.y*=1.-.85*fl;}`;
+ if(fl>.001){vec2 aw=fl0>=fl1?ip.xz-uFlat.xy:ip.xz-uFlat.zw;
+  vec3 lw=transpose(mat3(instanceMatrix))*vec3(aw.x,0.,aw.y); // world -> instance space (scale cancels below)
+  lw.xz/=max(length(lw.xz),.001);
+  transformed.xz+=lw.xz*hh*.7*fl;transformed.y*=1.-.85*fl;}`;
 
 export function sway<M extends THREE.Material>(mat: M, key: string, amp: number, down?: boolean): M {
   mat.customProgramCacheKey = () => key;
