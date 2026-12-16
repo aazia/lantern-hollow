@@ -89,6 +89,14 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
 - Food comes from gathering, gardening, scavenging, hunting, cooking and trade. Cooked
   food is better than raw; some foods are risky (alien biology: a mushroom can feed you or
   poison you, and players learn which).
+- **Mushrooms** (Azia, 2026-12-16; the guide is `docs/design/drafts/mushrooms.md`) are data:
+  `content/rules/fungi.json` plus their items, so a new species needs no code. Each grows in its
+  places, in its New York months and time of day. **Hank is the one who names them**, once you're
+  friends enough; eating one and living gives only a hunch. When you die for good, your next
+  settler keeps a faint hunch of what you knew, never the names. The **bluewart can kill**: three
+  in a day, or one while you're already weak (the tent pantry never eats one). **Adult content is
+  gated by age:** young players can't pick the dream mushrooms (lacepipe, veil lace), which can't
+  be traded, and get a gentle version of the hushcap and thinking gourd. Rules: `src/sim/fungi.ts`.
 - Needs run in code, tuned to be pressure, not a chore: a well-fed player should be able
   to spend most of a session talking and exploring.
 
@@ -228,9 +236,12 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   nudge → hold → use → embodied.
 - **When embodiment is complete, you return to life as yourself**, weak and hungry, with
   some skill loss (−20% on each skill).
-- **Final death:** if you don't re-embody within a time limit
-  (5 real days), or you die again within a short time after returning, the death
-  is final.
+- **Three lives** (Azia, 2026-12-16): each death nobody saves you from at the bedside costs
+  one life and makes you a ghost; the **third is final death**, with no ghost. Lives never come
+  back; a new person after final death starts with three. Only you see yours (three small
+  lanterns on the HUD). This replaced "dying again within 7 days of returning is final".
+- **Final death:** losing your third life, or not re-embodying within the time limit (5 real
+  days, the clock running while you're away), whatever lives are left.
 
 #### Final death and rebirth
 - **When you finally die, that life is over.** You start again as a **new person**: new name, new

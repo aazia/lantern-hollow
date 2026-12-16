@@ -116,7 +116,8 @@ export function pickBestFood(inv: Inventory, defs: Defs, now: number): number {
   inv.items.forEach((s, i) => {
     const def = defs.get(s.item);
     const v = def && foodValue(def, s, now);
-    if (!v || v.hunger <= 0) return;
+    // Never lethal food (the pantry eats for you while you're away; time away never kills).
+    if (!v || v.hunger <= 0 || def.food?.lethal) return;
     const k: [number, number, number] = [v.risk > 0 ? 0 : 1, v.hunger, -(s.madeAt ?? 0)];
     if (
       best < 0 ||

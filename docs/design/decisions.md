@@ -523,6 +523,21 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   - **Data:** cast files may carry `caring` (0–1) and `bedside {lines[3–5], leave}`; the words around death live in
     content/cast/near-death/words.json (schema `NearDeathWords`), placeholders until characters' land.
   - **Wellbeing replay:** cases can carry `scene: "bedside"`; bedside cases are added once recorded.
+- 2026-12-16 [backend1]: ---
+  date: 2026-12-16
+  session: backend1
+  topic: Content levels, PR 1 (adults and young players in one hollow): the level from the stated age
+  files: [server/migrations/0025_content_level.ts, src/sim/content-level.ts, server/core/levels.ts, server/admin.ts]
+  ---
+  - **Each player is 'adult' or 'young' (13–17), from the age they give at sign-up only** (Azia). Kept as a band,
+    '13-17' or '18+', never a birth date. **Under 13:** a kind "not yet", no account, nothing stored (US COPPA).
+  - **Fail safe:** no age given, or anything unknown, is young. Everyone is young until they give an adult age; nothing
+    changes for anyone until the filters (PR 2 on) land.
+  - **Azia can only make someone stricter:** `POST /admin/players/:id/level` with 'young' holds a player to the young
+    rules; 'adult' lifts her hold, and their stated age still decides. Nothing makes a 13–17 band adult. Audited.
+  - **A new life after final death is the same person:** the band and any hold carry over.
+  - **The welcome says only `you.canWhisper`** (adults), never the age or band, and nothing about anyone else.
+  - **Not yet:** client's sign-up age step calls `levels.declareAge`; the level reaches prompts and filters from PR 2.
 - 2026-12-16 [backend1]: # Creatures and hunting on the server (backend1, 2026-12-16)
 
   survival.md §16.4, approved by the PM. backend2's rules (population.ts, dna.ts, creatures.ts, survival hunt) are used
@@ -539,7 +554,7 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   date: 2026-12-16
   session: backend1
   topic: Final death on the server (survival.md §16.6), PR C of near death, with Azia's answers
-  files: [src/sim/ghost.ts, src/sim/memorial.ts, server/core/ghosts.ts, server/core/town-core.ts, server/migrations/0023_final_death.ts, shared/messages.ts]
+  files: [src/sim/ghost.ts, src/sim/memorial.ts, server/core/ghosts.ts, server/core/town-core.ts, server/migrations/0024_final_death.ts, shared/messages.ts]
   ---
   - **When:** a ghost not back in their body within 5 days (the clock runs while they're away; Azia), or a settler who
     dies again **within 7 days of coming back** (Azia). The town's tick sweeps expired ghosts whether or not they're
@@ -678,6 +693,22 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
     the tent: the same log-off and save, and you wake on the ground at the middle of your claim. `slept` carries
     `underStars: true` so the client can say so. The tent's comforts (the pantry) wait until it stands. Closing the tab
     at night also puts you to bed at your claim now.
+- 2026-12-16 [backend1]: ---
+  date: 2026-12-16
+  session: backend1
+  topic: Solid tents on the server (the movement check, waking at the door, NPC routes)
+  files: [server/core/town-core.ts, server/core/conversation.ts, src/sim/tents.ts]
+  ---
+  - **The server's movement check includes every standing tent's box** (src/core/tents.ts, shared with the game),
+    for everyone, the owner included; a ghost gets no colliders at all (Azia). Claims waiting for dawn aren't solid.
+    The boxes are rebuilt when tents change: at dawn, and when a final death takes a tent down.
+  - **Waking at the door (Azia, the PM):** coming back after sleeping in your tent puts you just outside its doorway,
+    facing out, so the walls don't hold you in. Sleeping still puts you on the bedroll inside, now turned with the tent
+    (`bedPose`; before, the sleep spot wasn't turned to the tent's facing). Feet are set on the ground, inside the
+    box's height band.
+  - **NPC routes go round tents:** when the boxes change, each resident's route is replanned with them (same timing,
+    new paths), and clients get the new routes in the next snapshot.
+  - `content/rules/tents.json`'s `collide.half` is now read and validated by the rules schema (src/sim/tents.ts).
 - 2026-12-16 [backend1]: # Survival on the server; Hank's welcome knife (backend1, 2026-12-16)
 
   PM-approved plan; backend2's rules (src/sim/survival.ts) are called as written.
@@ -707,6 +738,21 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   - **Closing the browser elsewhere:** conversations end first (their write-up is queued, no turn lost), then you are put to bed in your tent if one stands; otherwise you stay where you were.
   - **Pantry:** only inside your standing tent's claim circle.
   - Migration 16: `camps`, `players.asleep_at`.
+- 2026-12-16 [backend1]: ---
+  date: 2026-12-16
+  session: backend1
+  topic: Three lives before final death (survival.md §16.6)
+  files: [src/sim/ghost.ts, server/core/town-core.ts, server/migrations/0026_lives.ts, shared/messages.ts]
+  ---
+  - **Each settler has three lives** (Azia). A death nobody saves you from at the bedside costs one and makes you a
+    ghost, as before; losing the third is final death at once, with no ghost, and the memorial tree.
+  - **The 5-day ghost clock stays:** a ghost not back in time dies for good, whatever lives are left.
+  - **The 7-day re-death rule is gone** (it guarded against cheap deaths; three lives does that now).
+  - **Lives never come back.** A new person after final death starts with three.
+  - **Protocol:** `welcome.you.lives {left, of}`; `ghost.livesLeft`. Only the player sees theirs (client: three
+    lanterns on the HUD). Migration 26 (`players.lives_left`, default 3).
+  - **Mushroom knowledge** goes only at final death, leaving a hunch (backend2's `finalDeath` in src/sim/fungi.ts),
+    never on a death that leaves lives.
 - 2026-12-16 [backend2]: NPC–NPC talk starts with the ambient bank (7b-1). When the director picks a pair, the server sends the talk line by line as a new `npcLine` message to the players who can overhear it: within 25 m of either NPC, and 6 m for a confidence [DEFAULT]. The client shows line i after i × 3.5 s. Until AI talk exists (7b-2), and later whenever the budget is tight, the lines come from characters' ambient bank. An ambient exchange changes nothing (no affinity, memory, gossip or Forum), isn't played when nobody is near, and isn't repeated to the same listener within 7 days, tracked in `ambient_heard` (migration 11). While players are online, the director now picks only pairs within 20 m of each other [DEFAULT]; real routines put each pair that close for 26–72% of the day. Overnight, distance doesn't matter.
 - 2026-12-16 [backend2]: Bagel is the second founder in the town (`src/sim/cast.ts` FILES), the first of the five joining one PR each, in the PM's order: Bagel, Simone, Bernardo, Augie, then Lune, who is wired but disabled until she arrives. Players can now talk to him with his own voice, guidance, stories and secrets, and with a pair the director starts NPC–NPC talk (7b) in the town. `test:talk` gains `--npc <id>`; Hank's default run is unchanged. Bagel's wellbeing cases (12/12 intents alert, 0/50 false alarms) and his ten-turn talk are recorded ($0.0205). His talk ends 5 of 10 replies with a question (Hank's gate is 7); that's a voice and prompt matter for characters and backend1, and CI's talk gate still runs Hank only.
 - 2026-12-16 [backend2]: Creature colour forms (docs/design/specs/creature-colour-forms.md) are one form gene per individual with two copies, inherited one from each parent: a dominant copy shows on its own, a recessive form needs both copies, carriers look wild. One 1-based numbering over each preset's whole forms list, append only (agreed with visuals). Starting allele frequencies come from the target visible share of each rarity (recessive √share, dominant 1 − √(1 − share)); each copy mutates 1 in 500 per birth; a unique form is at most one alive per species and never inherited; age and season forms are computed by visuals from born, sx (0 female, 1 male) and the New York date. Forms have their own random stream, so the genes and counts are unchanged, and they don't affect selection for now. Code: src/sim/dnaForms.ts and src/sim/dna.ts.
@@ -718,6 +764,7 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
 - 2026-12-16 [backend2]: Embodiment, the ghost's skill (survival.md §16.6), is its own code-only track in `src/sim/skills/embodiment.ts`, apart from the practical skills: it never decays and isn't listed with them. Practice attempts walk it through touch, nudge, hold, use and embodied, each step beginning at a share of 360 attempts (0, 15%, 40%, 70%, 100%). Attempts closer than 20 s together count for nothing, so it takes about 2 hours of real play [DEFAULT, Azia to confirm]. Coming back to life costs 20% of each skill's level (`loseSkills`, `SURVIVAL.skills.returnLoss`). XP drops to the new level, and the peak is kept, so the decay floor doesn't fall with it.
 - 2026-12-16 [backend2]: The Forum's morning edition is built (7b-3). A `forum` job runs once a night between 03:00 and 05:00 New York, so each edition is posted by 06:00. It takes what happened since the last edition and may print: notable (≥ 2) AI-written NPC–NPC talks that weren't confidences and aren't tainted, and the rumours gossips spread. A confidence reaches the paper only if a gossip spread it, as a rumour. The director picks (novelty over the last 3 issues, at most 2 items per NPC; a talk's notability now counts in its score). Bernardo writes in his "Writing for the Forum" voice (`forum.v1`, the `chronicle` model). Code checks every item against the format: kind, lengths, byline, sources among those given, a rumour labelled "It is said", names only the NPCs its sources are about, no settlers, no banned or strange words. Bad items are cut. A night with nothing to write about (no AI call), or nothing left, prints one quiet-day line. There are no notices until there are town events. After `welcome`, players get a `forum` message with the last 7 days, newest first, and when they last saw it (`forum_seen`, migration 13). The founders' cast files are loaded in `server/core/forum.ts`, so Bernardo writes and names are checked even before every NPC has joined the town.
 - 2026-12-16 [backend2]: Creature founders now draw each gene triangular over ±100 (was ±50), so individuals differ visibly, as Azia asked (2026-12-16): a typical founder sits about ±33 from its species' look, about 1 in 12 genes past ±70, and the extremes are reachable. Together with visuals' wider gene ranges (each at its tier-0 cap) this is the "stronger, more obvious differences" change; inheritance, selection and the caps are unchanged. DNA.foundSpread in src/sim/dna.ts.
+- 2026-12-16 [backend2]: Mushrooms are data (Azia, 2026-12-16; guide in docs/design/drafts/mushrooms.md): each species is a row in content/rules/fungi.json (places, substrate, rarity, cluster, New York months, time of day, how long it stands and regrows, knife, lookalike, Hank's friendship gate, adult flag, effect with a young version) plus its item in content/items.json, checked at load with the rest of the survival content, so adding a species needs no code. A new `pick` action takes a mushroom from a mushroom spot when it is showing. Only Hank names a species (friendship 0 for commons, 15 for rares, 40 for the thinking gourd [DEFAULT]); eating one and living gives only a safe/unsafe hunch; dying for good (`finalDeath`, fired when backend1's lives say so) leaves the new settler a hunch for each species the old one knew, never the names. The bluewart kills at 3 eaten within 24 hours or 1 eaten while near death or starving, and the tent pantry never eats lethal food. Adult content is gated by age: `ctx.adult` defaults to false, so nobody picks the dream mushrooms (lacepipe, veil lace) until backend1's content level says the player is an adult, and those items can't be traded so they never reach a young player. The melting hat was cut. Rain flushes, the server wiring (A-key, asking Hank, eat and death hooks), spot positions and the frog's help come in later PRs.
 - 2026-12-16 [backend2]: Gate numbers are defaults in `GATES` (src/sim/config.ts), read by src/sim/gates.ts: conversation depth is recognition + continuity averaged over the last 5 judged player turns, +1 if the player shared something personal (0–7, none before 3 turns); guidance switches off at 3 and the journal is offered at 4 with friendship ≥ 40. Bernardo's paper starts when town-wide involvement (conversations + 3 × gossip shared + 0.1 × the sum of players' friendship with him) reaches 60. Hostility runs 0–100: "wronged" from 25, "danger" from 60, and an attack needs danger held 48 hours among the other checks; the bedside's wronged visitor comes 30% of the time. Friendship gains stop at +10 per NPC per player per New York day (`FRIENDSHIP.dailyGainCap`, silent; agreed with characters). There is no target time to friendship 100. Separately, Azia kept the survival defaults (SURVIVAL) as they are, to be tuned in the alpha, so their [DEFAULT] markers are gone.
 - 2026-12-16 [backend2]: Hunting alone never pushes a food source into the fragile zone: `take` stops at the species' `population.minViable` and says "too few left to hunt" (src/sim/population.ts). The PM asked that hunting never wipe out a species near the camps, and the population is one number for the whole hollow. Before this, a food source could be hunted down to its last animal and then sat at 1–4 until migrants refilled it. Predators, hunger and winters can still take a species below minViable. Then the recovery floor (migrants up to `foodFloor`) applies as before. Which species count as food sources is backend1's mapping: every species with a `hunt` entry in harvests.json.
 - 2026-12-16 [backend2]: Judge calibration answers are recorded once and replayed free in CI (tests/judge/baseline.json lists the known misses; only a new miss or a stale fixture fails). Azia's standing OK (2026-12-16, via the PM): after a cast or judge-prompt change, backend2 re-records only the affected NPC's cases (about $0.005 an NPC) or, after a prompt change, the full set (about $0.03), up to $0.25 a week in total, reports each run's cost and new misses to the PM, removes the stale recordings and updates the baseline. Anything beyond the weekly cap goes back to Azia.
@@ -1284,6 +1331,20 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
 - 2026-12-16 [client]: ---
   date: 2026-12-16
   session: client
+  topic: The game takes your position from the server when they disagree
+  files: [src/player/online.ts, src/player/move.ts, src/player/camps.ts]
+  ---
+  - **Until now the game never took its own position from the server.** Every load started you at the arrival bank,
+    wherever the server had you (asleep in your tent, say), and the server's corrections to your position were
+    ignored. With solid tents, waking happens at your tent's door (the server's `doorPose`), so this matters.
+  - **Now:** when the server has you more than 2 m from where the game does, the game moves you there. On arrival
+    (`welcome`) it also takes your facing; on a correction snapshot it doesn't. A newcomer is already where the game
+    put them, so nothing changes for them; ordinary lag is a few tenths of a metre and is left alone. Only on land.
+  - **Standing tents are solid in the game's movement too** (src/core/tents.ts, from the `camps` the game already
+    has), for everyone including the owner; claims aren't, and a ghost has no colliders at all.
+- 2026-12-16 [client]: ---
+  date: 2026-12-16
+  session: client
   topic: The reef is built from its own seeded stream
   files: [src/player/dive.ts, src/world/terrain.ts]
   ---
@@ -1365,6 +1426,22 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
     circle; with a tent it stays "Sleep in your tent". Same `sleep` act (backend1's #258, the PM's default,
     [DEFAULT, Azia to confirm]).
   - `slept {underStars}` says "Goodnight. You sleep under the stars at your spot; reload the page to wake."
+- 2026-12-16 [client]: ---
+  date: 2026-12-16
+  session: client
+  topic: Solid tents, shared by the game and the server
+  files: [src/core/tents.ts, src/player/camps.ts]
+  ---
+  - **A standing tent is solid for everyone, its owner included; only ghosts pass** (Azia, the PM). Claims waiting for
+    dawn aren't solid.
+  - **One box per tent, over the back 80% of its depth** (visuals' suggestion, the PM). The front strip, the doorway,
+    stays open. Sizes come from visuals' content/rules/tents.json (`collide.half`, door at +z) times the tent's
+    scale. The box is turned by `doorToRiver`, as the game draws it, and runs from the ground to the roof.
+  - **Shared, pure, in src/core/tents.ts:** `tentColliders`, `doorPose` (where you wake: just outside the box's front,
+    facing out) and `bedPose` (the sleep spot, turned with the tent). The server uses the same functions (backend1),
+    so the two always agree. `doorToRiver` moved here from src/player/camps.ts, which re-exports it.
+  - **Order:** this PR (on GitHub CI, the server shares it), then backend1's server PR (waking at the door, tents in
+    the movement check, NPC routes round tents), then the game's movement (the boxes from `camps`, none for a ghost).
 - 2026-12-16 [client]: ---
   date: 2026-12-16
   session: client
@@ -1485,6 +1562,15 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   - It is drawn inside the existing final composite (no extra pass); when alive it is off and the picture is
     pixel-identical (the riverbank golden checks it). Cost while a ghost, measured in paired 6-frame blocks at
     1280×720, device pixel ratio 2: about 0.3 ms at High, 0.15 ms at Low. Reduced motion stills the waver and the creeping frost. Every value is in src/ui/ghost-look.ts.
+- 2026-12-16 [visuals]: Hills and dells (landscape PR 1; Azia: more ups and downs, slopes walkable; the shapes are the visuals session's call).
+
+  The ground now has 15 hand-placed hills and dells (content/world/terrain.json): smooth bumps from −1.5 m to +3.6 m (a settler is 1 m), 7–12 m across. Each one adds h·(1 − t²)² to the ground, in core heightAt (src/core/terrain.ts `lift`, its data generated into src/core/terrain-data.ts by tools/world/terrain.mjs), so the server and the client share one ground. They sit on the walkable valley floor, about 20 m from the river line, not on the valley's sides, which already rise steeply.
+
+  What stays as it was: the river and its banks (the lift is 0 within 3 m of the water and full by 9 m), so the bridges, deck ends and swimming don't change; every place in places.json (0 within 6 m, full by 12 m), so the village, market, glade, Palm Court, the well and the arrival stay flat. A unit test pins both promises to 1e-9 (tests/unit/hills.test.ts). Slopes stay under about 0.55 (29°), so every hill is walkable; no new water anywhere. Tents: pitchProblem already refuses steep spots when pitching.
+
+  Why hills like this (references, as Azia asked): A Short Hike (gentle, walkable rises that reward climbing with a view), The Legend of Zelda: Breath of the Wild (its "triangle rule": rises that hide what's behind them until you top them), and Journey (soft rolling dunes that you crest to see the next place). From the hilltops you look out over the river and the caps.
+
+  The pond (landscape PR 3) stays wade-only; diving from the pond into a new world is post-launch (Azia).
 - 2026-12-16 [visuals]: ---
   date: 2026-12-16
   session: visuals

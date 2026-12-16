@@ -46,16 +46,35 @@ let talkingTo = '';
 const talkingName = (): string | undefined => townsfolk().find((t) => t.id === talkingTo)?.name;
 
 /** Everything the server sends, in one place. */
+/** Further than this from where the server has you, you're moved there (a snapshot lags a few tenths of a metre). */
+const CORRECTED_M = 2;
+/**
+ * Where the server has you, when that's further than CORRECTED_M from here: on arriving (waking at your tent's door,
+ * the server's doorPose, facing out) and when it pulled you back (out of a wall the game didn't know about yet). A
+ * newcomer arrives where the game already put them, so nothing moves. Only on land.
+ */
+function placeMe(
+  players: readonly { id: string; x: number; z: number; rotY: number }[],
+  arriving: boolean,
+): void {
+  const me = players.find((p) => p.id === myId);
+  if (!me || G.mode !== 'land' || Math.hypot(me.x - P.x, me.z - P.z) <= CORRECTED_M) return;
+  Object.assign(P, { x: me.x, z: me.z, vx: 0, vy: 0, vz: 0 });
+  if (arriving) G.yaw = me.rotY;
+}
+
 export function route(m: ServerMessage): void {
   switch (m.type) {
     case 'welcome':
       onWelcome(m);
       myId = m.playerId;
+      placeMe(m.players, true);
       setServerClock(m.serverTime);
       setSettlers(m.players, myId);
       setTownsfolk(m.npcs);
       break;
     case 'snap':
+      placeMe(m.players, false);
       setSettlers(m.players, myId);
       setTownsfolk(m.npcs);
       // creatures come only in your own snaps; a snap without them means nothing changed

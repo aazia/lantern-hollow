@@ -14,6 +14,10 @@ export const TentsFile = z
         .object({
           footprint: z.tuple([z.number().positive(), z.number().positive()]),
           sleep: z.object({ x: z.number(), z: z.number(), heading: z.number() }),
+          /** The solid box's half extents (x, y, z) before the doorway is cut out (src/core/tents.ts). */
+          collide: z.object({
+            half: z.tuple([z.number().positive(), z.number().positive(), z.number().positive()]),
+          }),
         })
         .loose(),
     ),

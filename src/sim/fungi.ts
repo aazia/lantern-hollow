@@ -1,0 +1,262 @@
+// Mushrooms as data (docs/design/drafts/mushrooms.md, Azia's answers 2026-12-16). Every species is a row in
+// content/rules/fungi.json plus its item in content/items.json: adding one needs no code (a test proves it).
+// Pure: time, weather and the player's age band are passed in.
+//
+// - Where and when: places, months (New York), time of day, rain flushes.
+// - Who may pick: `adult` species only when the caller says the player is an adult (ctx.adult, default false).
+// - What you know: only Hank names a mushroom (by friendship); eating one and living gives a hunch, never the
+//   name; when you die for good, the new settler keeps a faint hunch of what the old one knew.
+import { z } from 'zod';
+import type { ItemDef } from '../../shared/items.ts';
+import { RARITIES } from '../../shared/items.ts';
+import { hollowTime, type DayPhase } from './clock.ts';
+
+const slug = z
+  .string()
+  .regex(/^[a-z][a-z0-9-]*$/)
+  .max(48);
+
+/** Places mushrooms grow (visuals' names for the new ones: glade-pond, dark-grove, b2-planks). */
+export const FUNGUS_PLACES = [
+  'riverbank',
+  'reef',
+  'meadow',
+  'cap-litter',
+  'giants',
+  'logs',
+  'b2-planks',
+  'glade-pond',
+  'dark-grove',
+  'market',
+] as const;
+export const SUBSTRATES = ['ground', 'moss', 'wood', 'stump', 'trunk', 'stone', 'wet-stone'] as const;
+/** `any` or one of the clock's phases. */
+export const FUNGUS_TIMES = ['any', 'dawn', 'day', 'dusk', 'night'] as const;
+
+export const FungusDef = z
+  .strictObject({
+    id: slug,
+    /** The item a pick gives. */
+    item: slug,
+    /** By-products a pick also gives (e.g. the weeping knob's sap). */
+    also: z
+      .array(z.strictObject({ item: slug, qty: z.number().int().min(1).max(20) }))
+      .max(4)
+      .default([]),
+    /** Shown before Hank names it, lower case with the article (characters). */
+    unknown: z.string().trim().min(3).max(80),
+    places: z.array(z.enum(FUNGUS_PLACES)).min(1).max(6),
+    substrate: z.enum(SUBSTRATES),
+    rarity: z.enum(RARITIES),
+    /** How many grow in one place, and how far apart (metres). */
+    cluster: z.strictObject({
+      min: z.number().int().min(1).max(100),
+      max: z.number().int().min(1).max(100),
+      spacingM: z.number().positive().max(10),
+    }),
+    /** New York months it shows (1–12). */
+    months: z.array(z.number().int().min(1).max(12)).min(1).max(12),
+    time: z.enum(FUNGUS_TIMES).default('any'),
+    /** Only after rain (wood species flush). */
+    rainFlush: z.boolean().default(false),
+    /** How many items one pick gives. */
+    pick: z.number().int().min(1).max(20).default(1),
+    /** How long it stands in the ground (hours), and how long a picked spot takes to come back. */
+    standsH: z
+      .number()
+      .positive()
+      .max(24 * 120),
+    regrowH: z
+      .number()
+      .positive()
+      .max(24 * 120),
+    /** `required`: no knife, no pick. `or-sting`: you can pick bare-handed, and it stings. */
+    knife: z.enum(['required', 'or-sting']).optional(),
+    /** The species it's easily mistaken for. */
+    lookalike: slug.optional(),
+    /** Hank names it once your friendship with him is at least this (0–100). */
+    hank: z.strictObject({ minFriendship: z.number().min(0).max(100) }),
+    /** Adults only: young players can't pick it, and its item can't change hands. */
+    adult: z.boolean().default(false),
+    /** What eating it does beyond hunger (the client and dialogue show it later). Young players get `young`. */
+    effect: z.strictObject({ adult: slug.max(24), young: slug.max(24) }).optional(),
+  })
+  .refine((d) => d.cluster.max >= d.cluster.min, 'cluster.max is below cluster.min')
+  .refine((d) => new Set(d.months).size === d.months.length, 'a month is listed twice');
+export type FungusDef = z.infer<typeof FungusDef>;
+
+/** A place a species grows. Positions come from the world later (`at`, like scavenging spots). */
+export const FungusSpot = z.strictObject({
+  id: slug,
+  species: slug,
+  place: z.enum(FUNGUS_PLACES),
+  /** Where it is (visuals). `world`: land, or the reef world's own frame. `y` only for spots up a trunk or on a stump
+   *  (else the ground, heightAt). A spot without `at` isn't sent to clients and can't be picked; reef spots wait until
+   *  the server knows who is underwater. */
+  at: z
+    .strictObject({
+      world: z.enum(['land', 'reef']).default('land'),
+      x: z.number().finite().min(-2000).max(2000),
+      z: z.number().finite().min(-2000).max(2000),
+      y: z.number().finite().min(-50).max(200).optional(),
+    })
+    .optional(),
+});
+export type FungusSpot = z.infer<typeof FungusSpot>;
+
+export const FungiFile = z.strictObject({
+  $comment: z.string().optional(),
+  species: z.array(FungusDef).max(200),
+  spots: z.array(FungusSpot).max(1000).default([]),
+});
+
+export interface Fungi {
+  species: ReadonlyMap<string, FungusDef>;
+  /** Species by the item a pick gives (to know what was eaten). */
+  byItem: ReadonlyMap<string, FungusDef>;
+  spots: readonly FungusSpot[];
+}
+
+export const noFungi = (): Fungi => ({ species: new Map(), byItem: new Map(), spots: [] });
+
+/**
+ * content/rules/fungi.json, cross-checked against the items: every item exists; a species' main item is food, or
+ * a non-food it's fine to carry; lookalikes and spot species exist; spots grow where their species does; an adult
+ * species' items can't change hands (so they never reach a young player).
+ */
+export function parseFungi(
+  raw: unknown,
+  defs: ReadonlyMap<string, ItemDef>,
+): { fungi?: Fungi; errors: string[] } {
+  const r = FungiFile.safeParse(raw);
+  if (!r.success)
+    return { errors: r.error.issues.map((x) => `fungi: ${x.path.join('.') || '(file)'}: ${x.message}`) };
+  const errors: string[] = [];
+  const species = new Map<string, FungusDef>();
+  const byItem = new Map<string, FungusDef>();
+  for (const f of r.data.species) {
+    if (species.has(f.id)) errors.push(`fungus ${f.id}: id used twice`);
+    species.set(f.id, f);
+    if (byItem.has(f.item))
+      errors.push(`fungus ${f.id}: item "${f.item}" is already ${byItem.get(f.item)?.id}'s`);
+    byItem.set(f.item, f);
+    for (const id of [f.item, ...f.also.map((a) => a.item)]) {
+      const d = defs.get(id);
+      if (!d) errors.push(`fungus ${f.id}: no item "${id}"`);
+      else if (f.adult && d.tradable) errors.push(`fungus ${f.id}: adult, but "${id}" is tradable`);
+    }
+  }
+  for (const f of species.values()) {
+    if (f.lookalike && !species.has(f.lookalike))
+      errors.push(`fungus ${f.id}: no lookalike "${f.lookalike}"`);
+    if (f.lookalike === f.id) errors.push(`fungus ${f.id}: its own lookalike`);
+  }
+  const spotIds = new Set<string>();
+  for (const s of r.data.spots) {
+    if (spotIds.has(s.id)) errors.push(`fungus spot ${s.id}: id used twice`);
+    spotIds.add(s.id);
+    const f = species.get(s.species);
+    if (!f) errors.push(`fungus spot ${s.id}: no species "${s.species}"`);
+    else if (!f.places.includes(s.place))
+      errors.push(`fungus spot ${s.id}: ${f.id} doesn't grow in ${s.place}`);
+  }
+  if (errors.length) return { errors };
+  return { fungi: { species, byItem, spots: r.data.spots }, errors };
+}
+
+/** Month 1–12 in New York. */
+export function monthNY(ms: number): number {
+  return Number(hollowTime(ms).dayKey.slice(5, 7));
+}
+
+export interface Conditions {
+  /** It rained recently (the server's weather; omitted = dry). */
+  rain?: boolean;
+}
+
+/** Whether this species shows now: in its months, at its time of day, and after rain if it needs it. */
+export function showing(f: FungusDef, now: number, cond: Conditions = {}): boolean {
+  if (!f.months.includes(monthNY(now))) return false;
+  if (f.time !== 'any' && hollowTime(now).phase !== (f.time as DayPhase)) return false;
+  return !f.rainFlush || cond.rain === true;
+}
+
+/** Why this player can't pick here now, or null. */
+export function cannotPick(
+  f: FungusDef,
+  now: number,
+  who: { adult?: boolean; hasKnife: boolean },
+  cond: Conditions = {},
+): 'not showing' | 'adults only' | 'needs a knife' | null {
+  if (f.adult && who.adult !== true) return 'adults only';
+  if (!showing(f, now, cond)) return 'not showing';
+  if (f.knife === 'required' && !who.hasKnife) return 'needs a knife';
+  return null;
+}
+
+// ---- What a settler knows -------------------------------------------------------------------------------------
+
+export type Hunch = 'safe' | 'unsafe';
+
+/** Per settler (PlayerSurvival.fungi). Optional in storage: a missing one is "knows nothing". */
+export interface FungusKnowledge {
+  /** Species Hank has named for you. */
+  known: string[];
+  /** A feeling about a species you can't name: from eating one and living, or from a past life. */
+  hunch: Record<string, Hunch>;
+}
+
+export const noKnowledge = (): FungusKnowledge => ({ known: [], hunch: {} });
+
+/** Is it safe to eat? Not food, risky or lethal food are all "unsafe" for a hunch. */
+export function safeToEat(d: ItemDef | undefined): boolean {
+  return !!d?.food && d.food.risk === 0 && !d.food.lethal;
+}
+
+/** What the player sees it called: the item's name once Hank has named it, else the unknown description. */
+export function labelFor(
+  f: FungusDef,
+  k: FungusKnowledge | undefined,
+  defs: ReadonlyMap<string, ItemDef>,
+): string {
+  if (k?.known.includes(f.id)) return defs.get(f.item)?.name ?? f.unknown;
+  return f.unknown;
+}
+
+/** Hank names a species for you, if your friendship with him is high enough. */
+export function hankNames(
+  k: FungusKnowledge | undefined,
+  f: FungusDef,
+  friendship: number,
+):
+  { knowledge: FungusKnowledge; named: true } | { knowledge: FungusKnowledge; named: false; why: 'not yet' } {
+  const cur = k ?? noKnowledge();
+  if (friendship < f.hank.minFriendship) return { knowledge: cur, named: false, why: 'not yet' };
+  if (cur.known.includes(f.id)) return { knowledge: cur, named: true };
+  const hunch = Object.fromEntries(Object.entries(cur.hunch).filter(([id]) => id !== f.id));
+  return { knowledge: { known: [...cur.known, f.id], hunch }, named: true };
+}
+
+/** After eating one and living: a hunch (never the name) from how it went. Known species don't change. */
+export function afterEating(k: FungusKnowledge | undefined, f: FungusDef, ill: boolean): FungusKnowledge {
+  const cur = k ?? noKnowledge();
+  if (cur.known.includes(f.id)) return cur;
+  return { ...cur, hunch: { ...cur.hunch, [f.id]: ill ? 'unsafe' : 'safe' } };
+}
+
+/**
+ * Dying for good (§16.6; backend1 decides when): the new settler keeps a faint hunch, safe or not, for each
+ * species the old one knew by name. No names, and old hunches don't carry over.
+ */
+export function finalDeath(
+  k: FungusKnowledge | undefined,
+  species: ReadonlyMap<string, FungusDef>,
+  defs: ReadonlyMap<string, ItemDef>,
+): FungusKnowledge {
+  const hunch: Record<string, Hunch> = {};
+  for (const id of k?.known ?? []) {
+    const f = species.get(id);
+    if (f) hunch[id] = safeToEat(defs.get(f.item)) ? 'safe' : 'unsafe';
+  }
+  return { known: [], hunch };
+}

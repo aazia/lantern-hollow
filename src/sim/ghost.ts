@@ -12,8 +12,6 @@ export const GHOST = {
    * (`paused`: someone who dies, then goes on holiday). [DEFAULT runs, Azia to confirm]
    */
   clockWhileAway: 'runs' as 'runs' | 'paused',
-  /** Dying again within this long of coming back is final (Azia, 2026-12-16: 7 days). */
-  redeathMs: 7 * 86_400_000,
   /** Hunger on return: weak and hungry, above the starving band so the starve timer doesn't start at once. [DEFAULT] */
   returnHunger: 15,
   /** Each skill drops by this share on return (§16.6: −20%). [Azia to confirm] */
@@ -50,9 +48,18 @@ export const onLastDay = (c: GhostClock, now: number, mode = GHOST.clockWhileAwa
 /** What a ghost can't do, in the refusal's words. Talking to NPCs is refused separately (they can't hear you). */
 export const GHOST_REFUSAL = 'your hand passes through it';
 
-/** Dying now, having come back to life at `lastReturn` (or never): straight to final death? */
-export const deathIsFinal = (lastReturn: number | null, now: number): boolean =>
-  lastReturn !== null && now - lastReturn < GHOST.redeathMs;
+/**
+ * Three lives (Azia, 2026-12-16): each death nobody saves you from costs one; losing the last is final death. Lives
+ * never come back; a new person after final death starts with all three. (This replaced "dying again within 7 days
+ * of coming back is final".)
+ */
+export const LIVES = 3;
+
+/** Dying with `livesLeft`: what's left after, and whether this was the last. */
+export function loseLife(livesLeft: number): { livesLeft: number; final: boolean } {
+  const left = Math.max(0, Math.min(LIVES, Math.floor(livesLeft)) - 1);
+  return { livesLeft: left, final: left === 0 };
+}
 
 /** A settler's name is only trusted in NPCs' memories when it's plainly a name (§15): letters, spaces, ' and -. */
 export const plainName = (name: string): boolean => /^\p{L}[\p{L} '’-]{0,23}$/u.test(name);

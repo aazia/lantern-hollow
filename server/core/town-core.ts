@@ -31,10 +31,11 @@ import { giftDue, giftFallback, giftLine } from '../../src/sim/gifts.ts';
 import { SurvivalStore } from './survival-store.ts';
 import { CampStore } from './camps.ts';
 import { Wildlife } from './wildlife.ts';
+import { LevelStore } from './levels.ts';
 import { ReportStore } from './reports.ts';
 import { BedsideStore } from './bedside.ts';
 import { GhostStore } from './ghosts.ts';
-import { GHOST, GHOST_REFUSAL, deathIsFinal, onLastDay, plainName } from '../../src/sim/ghost.ts';
+import { GHOST, GHOST_REFUSAL, LIVES, loseLife, onLastDay, plainName } from '../../src/sim/ghost.ts';
 import { memorialGrowth } from '../../src/sim/memorial.ts';
 import { loseSkills } from '../../src/sim/skills/skills.ts';
 import {
@@ -46,7 +47,9 @@ import {
   sitSpot,
   weakMaxSpeed,
 } from '../../src/sim/bedside.ts';
-import { nearestOpen } from '../../src/core/collide.ts';
+import { type Collider, nearestOpen } from '../../src/core/collide.ts';
+import { bedPose, doorPose, tentColliders } from '../../src/core/tents.ts';
+import { heightAt } from '../../src/core/terrain.ts';
 import { REPORTS } from '../../src/sim/reports.ts';
 import { CreatureFile, zonesFromSpawns } from '../../src/sim/species.ts';
 import SPAWNS_JSON from '../../content/world/spawns.json' with { type: 'json' };
@@ -148,9 +151,13 @@ export class TownCore {
   readonly memory: MemoryStore;
   readonly survival: SurvivalStore;
   readonly camps: CampStore;
+  /** What stops a living body: the world's colliders and every standing tent (back 80%; src/core/tents.ts). */
+  private solid: readonly Collider[] = COLLIDERS;
   readonly deals: DealStore;
   readonly wildlife: Wildlife;
   readonly reports: ReportStore;
+  /** Each player's content level (adult or young), Azia's invites and stated ages (src/sim/content-level.ts). */
+  readonly levels: LevelStore;
   readonly bedside: BedsideStore;
   readonly ghosts: GhostStore;
   /** Paces NPC–NPC talk and the rest (living-npcs.md §14.6). */
@@ -202,6 +209,7 @@ export class TownCore {
     this.memory = new MemoryStore(d.sql, d.clock, this.rng);
     this.survival = new SurvivalStore(d.sql, d.clock, survivalContent(), this.log);
     this.reports = new ReportStore(d.sql, d.clock);
+    this.levels = new LevelStore(d.sql, d.clock);
     this.bedside = new BedsideStore(d.sql, d.clock);
     this.ghosts = new GhostStore(d.sql, d.clock);
     const creatures = CREATURE_FILES.map((f) => CreatureFile.parse(f));
@@ -215,6 +223,7 @@ export class TownCore {
       this.log,
     );
     this.camps = new CampStore(d.sql, d.clock);
+    this.refreshTents(false);
     this.deals = new DealStore(
       d.sql,
       d.clock,
@@ -386,6 +395,10 @@ export class TownCore {
       ...snap,
       resumed: missed !== null,
       ...(this.dead(playerId) && { between: true as const }),
+      you: {
+        canWhisper: this.levels.of(playerId) === 'adult',
+        lives: { left: this.livesLeft(playerId), of: LIVES },
+      },
     });
     for (const m of missed ?? []) this.d.tx.deliver(playerId, m);
     // The creatures out near you (survival.md §16.4), in your own snapshot.
@@ -425,7 +438,7 @@ export class TownCore {
     const now = this.clock.now();
     const v = checkMove(cur, m, now, {
       // Nothing solid stops a ghost (Azia, 2026-12-16): no colliders, but the world's edge and the speed cap still hold.
-      colliders: this.ghosts.isGhost(playerId) ? [] : COLLIDERS,
+      colliders: this.ghosts.isGhost(playerId) ? [] : this.solid,
       radius: PLAYER_RADIUS,
       maxSpeed: weakMaxSpeed(this.weakSince(playerId), now), // weak after the bedside scene or coming back
     });
@@ -661,7 +674,10 @@ export class TownCore {
       this.survival.give('arrival', playerId, 'tent-kit');
     this.sendBody(playerId, this.survival.get(playerId));
     this.outbox.unsequenced(playerId, { type: 'camps', camps: this.camps.all() });
-    if (firstSocket) this.sql.run('UPDATE players SET asleep_at = NULL WHERE id = ?', playerId);
+    if (firstSocket) {
+      this.wakeAtDoor(playerId);
+      this.sql.run('UPDATE players SET asleep_at = NULL WHERE id = ?', playerId);
+    }
     if (awayMs > 0) this.outbox.unsequenced(playerId, { type: 'survival', events: [], awayMs });
     // Near death while away: you wake in bed and someone is sitting with you (survival.md §16.2).
     if (firstSocket && this.ghosts.isGhost(playerId)) {
@@ -741,13 +757,23 @@ export class TownCore {
     if (!me || this.ghosts.isGhost(playerId)) return;
     const now = this.clock.now();
     for (const r of this.residents.values()) this.finish(r, playerId, now);
-    const lastReturn = this.ghosts.lastReturn(playerId);
-    this.ghosts.die(playerId, cause, me);
-    this.log({ ev: 'died', player: playerId, cause }); // ids only; Azia sees names in /admin/deaths
-    // Dying again soon after coming back is final (Azia: within 7 days).
-    if (deathIsFinal(lastReturn, now)) return this.finalDeath(playerId);
+    // Three lives (Azia): this death costs one; the last one is final, with no ghost.
+    const life = loseLife(this.livesLeft(playerId));
+    this.sql.tx(() => {
+      this.ghosts.die(playerId, cause, me);
+      this.sql.run('UPDATE players SET lives_left = ? WHERE id = ?', life.livesLeft, playerId);
+    });
+    this.log({ ev: 'died', player: playerId, cause, livesLeft: life.livesLeft }); // ids only; names in /admin/deaths
+    if (life.final) return this.finalDeath(playerId);
     this.sendGhost(playerId);
     me.dirty = true; // the shimmer goes out with the next snap
+  }
+
+  /** Lives left (three to start; survival.md §16.6). */
+  livesLeft(playerId: string): number {
+    return (
+      this.sql.one<{ n: number }>('SELECT lives_left AS n FROM players WHERE id = ?', playerId)?.n ?? LIVES
+    );
   }
 
   /** Died for good (survival.md §16.6). */
@@ -812,6 +838,7 @@ export class TownCore {
             !plainName(name),
           );
     });
+    this.refreshTents();
     this.log({ ev: 'final_death', player: playerId });
     const me = this.live.get(playerId);
     if (me) me.dirty = true; // gone from everyone's view
@@ -869,6 +896,7 @@ export class TownCore {
         now,
         JSON.stringify(p.settler),
       );
+      this.levels.carryOver(playerId, id); // the same person: their content level and age band come with them
     });
     this.log({ ev: 'reborn', player: playerId, as: id });
     this.outbox.unsequenced(playerId, { type: 'reborn', replyTo: msg.msgId, playerId: id });
@@ -920,6 +948,7 @@ export class TownCore {
       diedAt: g.died_at,
       msLeft: this.ghosts.timeLeft(g),
       lastDay: onLastDay(clock, now),
+      livesLeft: this.livesLeft(playerId),
       ...(practice && {
         step: practice.step as 'touch' | 'nudge' | 'hold' | 'use' | 'embodied',
         stepUp: practice.stepUp,
@@ -1268,6 +1297,38 @@ export class TownCore {
     return !!claim && !!me && atCamp(claim, me, TENT_RULES);
   }
 
+  /**
+   * Tents are solid to everyone but ghosts, their owner included (Azia): rebuild the boxes when tents go up or come
+   * down, and send the residents round them. Routes keep their timing; only the paths change.
+   */
+  private refreshTents(notify = true): void {
+    const tents = this.camps.all().flatMap((c) => (c.tent ? [c.tent] : []));
+    this.solid = tents.length ? [...COLLIDERS, ...tentColliders(tents, TENT_RULES.shapes)] : COLLIDERS;
+    for (const r of this.residents.values()) r.conv.reroute(planRoutes(r.npc.cast.spots, this.solid), notify);
+  }
+
+  /** Waking in your tent: you step out of the door, facing out, so the walls don't hold you in. */
+  private wakeAtDoor(playerId: string): void {
+    const asleep = this.sql.one<{ asleep_at: number | null }>(
+      'SELECT asleep_at FROM players WHERE id = ?',
+      playerId,
+    );
+    const tent = this.camps.of(playerId)?.tent;
+    const cur = this.live.get(playerId);
+    if (!asleep?.asleep_at || !tent || !cur || this.ghosts.isGhost(playerId)) return;
+    const door = doorPose(tent, TENT_RULES.shapes, PLAYER_RADIUS);
+    const y = heightAt(door.x, door.z); // feet on the ground, inside the tent's height band
+    this.live.set(playerId, { ...cur, ...door, y, atMs: this.clock.now(), dirty: true });
+    this.sql.run(
+      'UPDATE players SET x = ?, y = ?, z = ?, rot_y = ? WHERE id = ?',
+      door.x,
+      y,
+      door.z,
+      door.rotY,
+      playerId,
+    );
+  }
+
   /** Into the tent and asleep: the pose moves to the bedroll, and asleep_at marks it. No tent standing: nothing. */
   private putToBed(playerId: string): boolean {
     const camp = this.camps.of(playerId);
@@ -1276,8 +1337,9 @@ export class TownCore {
     // No tent yet: on the ground at the middle of your claim (under the stars).
     const pose = tent
       ? (() => {
-          const spot = TENT_RULES.shapes[tent.shape]?.sleep ?? { x: 0, z: 0, heading: 0 };
-          return { x: tent.x + spot.x, y: 0, z: tent.z + spot.z, rotY: (spot.heading * Math.PI) / 180 };
+          // On the bedroll, turned the way the tent faces (src/core/tents.ts, as the game draws it).
+          const bed = bedPose(tent, TENT_RULES.shapes);
+          return { ...bed, y: heightAt(bed.x, bed.z) };
         })()
       : camp?.claim
         ? { x: camp.claim.x, y: 0, z: camp.claim.z, rotY: cur?.rotY ?? 0 }
@@ -1624,7 +1686,10 @@ export class TownCore {
         this.reports.purge();
         setMeta(this.sql, 'last_daily_purge', String(now));
       }
-      if (this.camps.dawn()) this.outbox.unsequenced(null, { type: 'camps', camps: this.camps.all() });
+      if (this.camps.dawn()) {
+        this.refreshTents();
+        this.outbox.unsequenced(null, { type: 'camps', camps: this.camps.all() });
+      }
       this.outbox.trim();
       this.sql.run('DELETE FROM idempotency WHERE at < ?', now - 86_400_000);
       setMeta(this.sql, 'last_tick', String(n));

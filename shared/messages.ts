@@ -226,6 +226,15 @@ export const ServerMessage = z.discriminatedUnion('type', [
     resumed: z.boolean(),
     /** Between lives: this life is over and no new one is made yet (the final card, then settler creation). */
     between: z.literal(true).optional(),
+    /** What this player may do (content levels): `canWhisper` only for adults. Never their age or band, and nothing
+     *  about anyone else. The client hides `/w` and the whisper toggle when false. */
+    you: z
+      .object({
+        canWhisper: z.boolean(),
+        /** Three lives (survival.md §16.6): how many are left. Shown only to this player (the lanterns). */
+        lives: z.object({ left: z.number().int().min(0), of: z.number().int().positive() }).optional(),
+      })
+      .optional(),
   }),
   z.object({
     type: z.literal('snap'),
@@ -406,6 +415,8 @@ export const ServerMessage = z.discriminatedUnion('type', [
     diedAt: finite.optional(),
     msLeft: finite.optional(),
     lastDay: z.boolean().optional(),
+    /** ghost: lives left after this death (1 or 2; the last one is final, with no ghost). */
+    livesLeft: z.number().int().min(0).optional(),
     step: z.enum(['touch', 'nudge', 'hold', 'use', 'embodied']).optional(),
     stepUp: z.boolean().optional(),
     progress: z.number().min(0).max(1).optional(),

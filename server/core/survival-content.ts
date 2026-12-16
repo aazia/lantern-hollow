@@ -3,6 +3,7 @@
 import items from '../../content/items.json' with { type: 'json' };
 import scavenging from '../../content/rules/scavenging.json' with { type: 'json' };
 import harvests from '../../content/rules/harvests.json' with { type: 'json' };
+import fungi from '../../content/rules/fungi.json' with { type: 'json' };
 import deals from '../../content/rules/deals.json' with { type: 'json' };
 import augieDeals from '../../content/cast/deals/augie.json' with { type: 'json' };
 import bagelDeals from '../../content/cast/deals/bagel.json' with { type: 'json' };
@@ -18,7 +19,7 @@ let cached: SurvivalContent | undefined;
 
 export function survivalContent(): SurvivalContent {
   if (cached) return cached;
-  const r = parseSurvivalContent(items, scavenging, harvests);
+  const r = parseSurvivalContent(items, scavenging, harvests, fungi);
   if (!r.content) throw new Error(`survival content: ${r.errors.slice(0, 5).join('; ')}`);
   cached = r.content;
   return cached;
