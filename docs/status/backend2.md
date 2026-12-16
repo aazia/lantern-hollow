@@ -72,9 +72,13 @@ merges I merge main into the others and keep the newest text.
     `content/rules/harvests.json` (6 crops, 8 hunted species). `parseSurvivalContent` in `src/sim/survival.ts` loads
     and cross-checks them (backend1 calls it at load). Survival tests now run on the real items, crops and yields.
 
-15. Live judge run (Azia's yes via the PM) — PR #101 on `backend2/judge-fixtures`: 150 recorded answers in
+15. Live judge run (Azia's yes via the PM) — PR #101, **merged**, on `backend2/judge-fixtures`: 150 recorded answers in
     `tests/fixtures/llm/` (cost $0.0277), CI now `test:judge -- --llm replay --check` against
     `tests/judge/baseline.json` (the 43 current misses), so only new misses fail. Misses reported to the PM. Bernardo re-recorded after the Forum rename ($0.0049; one new miss, `bernardo-repetitive`); 27 stale recordings removed. Standing rule: decision file `2026-12-16-backend2-judge-rerecording.md` (≤ $0.25 a week).
+
+17. Founder spread (PM, for Azia's "more obvious differences") — PR on `backend2/founder-spread`: `DNA.foundSpread`
+    50 → 100 (typical founder ±33, extremes reachable); the meat test follows the size range, and the neutral-drift
+    limit scales with the spread. Size range 0.1 → 0.15 is visuals' `genes.json` edit (tier-0 cap).
 
 19. Gate defaults (PM) — PR on `backend2/gate-defaults`: `GATES` in `src/sim/config.ts` [DEFAULT] with pure
     helpers in `src/sim/gates.ts`: conversation depth (deep 3 turns guidance off; journal 4 + friendship 40), the
