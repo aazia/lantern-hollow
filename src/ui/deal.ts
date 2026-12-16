@@ -98,7 +98,9 @@ interface Open {
   /** Extra things you'd bring on a promise that aren't in your bag. */
   extra: string[];
   /** The NPC's last word on exactly these terms. */
-  card: { key: string; ok: boolean } | null;
+  card: { key: string; ok: boolean; terms: DealTerms } | null;
+  /** The terms last asked about: when they drift on their own (dueAt at midnight or dawn), ask again. */
+  asked: string | null;
   line: string;
   offerId: string | null;
   agreeId: string | null;
@@ -207,6 +209,7 @@ function check(): void {
   const t = terms(cur);
   if (shaped(t)) return;
   lastOfferAt = performance.now();
+  cur.asked = keyOf(t);
   cur.offerId = send({ type: 'offer', terms: t });
 }
 
@@ -372,7 +375,9 @@ const canAgree = (): boolean =>
 
 function agreeNow(): void {
   if (!cur || !send || !canAgree()) return;
-  cur.agreeId = send({ type: 'agree', terms: terms(cur) });
+  const echoed = cur.card?.terms;
+  if (!echoed) return;
+  cur.agreeId = send({ type: 'agree', terms: echoed }); // exactly what the NPC said yes to, as it echoed them
   render();
 }
 
@@ -408,6 +413,7 @@ export function onDealWares(m: Wares): void {
     line: '',
     offerId: null,
     agreeId: null,
+    asked: null,
   };
   if (w.suggest) fill(cur, w.suggest);
   el().hidden = false;
@@ -460,7 +466,7 @@ export function onDealCard(m: Card): void {
   if (!forAgree && m.replyTo !== cur.offerId) return;
   if (forAgree) cur.agreeId = null;
   cur.line = m.line;
-  cur.card = { key: keyOf(m.terms), ok: m.ok && !forAgree };
+  cur.card = { key: keyOf(m.terms), ok: m.ok && !forAgree, terms: m.terms };
   render();
 }
 
@@ -578,8 +584,14 @@ export function onAgreements(m: Agreements): void {
 }
 
 /** Each frame: walking away closes the card; the Promises page follows who is in reach. */
+let driftCheck = 0;
 export function updDeal(): void {
   if (G.ui === 'deal' && cur && (G.mode !== 'land' || distTo(cur.npcId) > DEAL_RANGE_M)) closeDeal();
+  // a card left open across midnight or dawn: the due day now means a new dueAt, so ask again (Agree never greys
+  // out silently); the day labels are redrawn too
+  if (G.ui === 'deal' && cur && cur.asked && !cur.agreeId && ++driftCheck % 30 === 0) {
+    if (keyOf(terms(cur)) !== cur.asked) changed();
+  }
   if (G.ui === 'journal' && deals.length) {
     const r = deals
       .filter((d) => owing(d) && distTo(d.npcId) <= DEAL_RANGE_M)
