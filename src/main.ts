@@ -49,6 +49,8 @@ import { initInput1 } from './player/input.ts';
 import { setHud } from './ui/hud.ts';
 import { updActions } from './ui/actions.ts';
 import { initSurvival, survivalState } from './ui/survival.ts';
+import { campsState } from './player/camps.ts';
+import { pitchState, spotProblem, updPitch } from './ui/pitch.ts';
 import { initInventory, setInventory, setJournal, showBar } from './ui/inventory.ts';
 import { initFullscreen } from './ui/fullscreen.ts';
 import { initSettings } from './ui/settings.ts';
@@ -92,6 +94,7 @@ function step(dt: number, draw = true): void {
   updOthers(dt);
   updTownsfolk(dt);
   updOverheard(dt);
+  updPitch();
   updMap(dt);
   updBubbles(dt); // every mode: underwater they hide instead of hanging on screen
   if (G.mode === 'uw') {
@@ -273,6 +276,10 @@ function initMain2() {
       pushMove: () => updOnline(performance.now()),
       sent: sentState,
       townsfolk: townsfolkState,
+      /** Camps drawn from the server, and choosing a tent spot (src/player/camps.ts, src/ui/pitch.ts). */
+      camps: campsState,
+      tentPitch: pitchState,
+      spotProblem,
       /** The stomach, its cue strength and the notes on screen (src/ui/survival.ts). */
       survival: survivalState,
       /** Overheard NPC–NPC lines still waiting for their moment (src/npc/overheard.ts). */

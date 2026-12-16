@@ -10,7 +10,7 @@ import { inClearing, isWater } from '../core/terrain.ts';
 import { allCamps, myCamp, tentKit } from '../player/camps.ts';
 import { P, collidersData } from '../player/player.ts';
 import { scene } from '../render/renderer.ts';
-import { atCamp, pitchProblem } from '../sim/tents.ts';
+import { TentsFile, atCamp, pitchProblem } from '../sim/tents.ts';
 import { G } from '../state.ts';
 import { claimPreview, TENT_RULES } from '../world/tents.ts';
 import { H } from '../world/terrain.ts';
@@ -25,6 +25,8 @@ import { act, canAct } from './survival.ts';
 /** How far ahead of you the spot sits (the server wants you within 2 claim radii of it). */
 const AHEAD = 2.8;
 type Preview = ReturnType<typeof claimPreview>;
+/** Visuals' tent rules, read with backend1's schema (the same check the server makes). */
+const RULES = TentsFile.parse(TENT_RULES);
 let preview: Preview | null = null;
 let hint: HTMLElement | null = null;
 let spot = { x: 0, z: 0 },
@@ -32,7 +34,7 @@ let spot = { x: 0, z: 0 },
 
 /** Your tent as you made it in settler creation (until accounts keep it), else the first canvas and a ridge. */
 function myLook(): { shape: string; colour: string } {
-  const t = creationResult()?.tent;
+  const t = creationResult()?.look.tent;
   return { shape: t?.shape ?? 'ridge', colour: t?.canvas ?? TENT_CANVAS[0].hex };
 }
 
@@ -47,7 +49,7 @@ export function spotProblem(x: number, z: number, shape: string): string | null 
       return at ? [{ playerId: c.playerId, x: at.x, z: at.z, shape: at.shape }] : [];
     }),
     places: PLACES,
-    rules: TENT_RULES as Parameters<typeof pitchProblem>[0]['rules'],
+    rules: RULES,
     blocked: (bx, bz, r) =>
       isWater(bx, bz)
         ? 'too wet here'
@@ -63,7 +65,7 @@ export const hasKit = (): boolean => bagNow().items.some((s) => s.item === 'tent
 export const canPitch = (): boolean => canAct() && hasKit() && G.mode === 'land';
 export const canSleep = (): boolean => {
   const t = myCamp()?.tent;
-  return canAct() && G.mode === 'land' && !!t && atCamp(t, P, TENT_RULES as Parameters<typeof atCamp>[2]);
+  return canAct() && G.mode === 'land' && !!t && atCamp(t, P, RULES);
 };
 
 function setHint(): void {

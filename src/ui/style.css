@@ -1169,3 +1169,22 @@ body.looking canvas {
   color: #f4ead8;
   font-size: 15px;
 }
+/* choosing a tent spot (src/ui/pitch.ts) */
+#pitchHint {
+  position: fixed;
+  left: 50%;
+  top: 18px;
+  transform: translateX(-50%);
+  padding: 6px 14px;
+  border-radius: 12px;
+  background: rgba(20, 16, 30, 0.8);
+  color: #ffd9a8;
+  font-size: 15px;
+  pointer-events: none;
+}
+#pitchHint[data-ok='no'] {
+  color: #c8b8f0;
+}
+#pitchHint[hidden] {
+  display: none;
+}
