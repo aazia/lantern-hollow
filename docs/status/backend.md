@@ -1,6 +1,6 @@
 # Backend status
 
-**Done: P2 client restructure** (branch backend/p2-restructure, PR for Azia): the client is TypeScript strict in the
+**Done: P2 client restructure** (PR #33, merged): the client is TypeScript strict in the
 §7 folders, Vite build, three.js from npm, `src/config.ts` + backquote tuning panel, client-e2e in CI. Screenshots
 (6 poses × 2 qualities) and the input trace are identical to the pre-P2 baseline. PR #6 (private docs out of the
 bundle; `.claude/` ignored) green. PR #31 (server-e2e flake: a test left two tabs open and the Lamplighter opened a
@@ -10,8 +10,7 @@ conversation with one, so later talk got npc_busy) green.
 **P2 CI:** client-e2e timed out on SwiftShader; tests now draw only the last stepped frame (8/8 in under 2 min).
 **Next:** section-retrieval plan for the Well-keeper with Azia (plan mode); move this worktree to
 ../lantern-hollow-backend; webhook trigger; requests (visuals' scripts, population tiers, §16.11, judge fields); P5.
-**Needs from Azia:** merge PR #35 first, then P2 (#33). [Azia] Well-keeper $15/mo; sociability 0.6; busy wrap-up after 2
-exchanges; petition caps.
+**Needs from Azia:** nothing open. (#35 and P2 #33 merged; the four defaults accepted.)
 
 ## Requests to other areas
 - **visuals: P2 is ready for review; once it merges, client edits are open again.** What changed for you:

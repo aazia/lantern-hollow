@@ -2,7 +2,8 @@
 // Azia's choice: keep sending all the docs, under an ~80k-token cap; when this fails, switch to sending only
 // relevant sections (plan that then). Private writing never goes into a prompt: voices/, character-sheets/ and
 // cast-profiles.md, settler-creation.md and library.md (character content and personal material; PM + Azia,
-// 2026-12-15).
+// 2026-12-15). decisions.md is left out for size (PM, 2026-12-15): append-only and growing, its decisions are already
+// in the design files.
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { estimateTokens } from '../../src/sim/budget.ts';
@@ -10,6 +11,8 @@ import { bundleFiles, EXCLUDED_DESIGN_DOCS, OUT, render } from '../../tools/docs
 
 // Listed here on purpose, not read from the generator: these must never reach a prompt.
 const PRIVATE_DOCS = ['cast-profiles.md', 'settler-creation.md', 'library.md'];
+// Left out for size, not privacy.
+const SIZE_EXCLUDED = ['decisions.md'];
 
 const root = new URL('../../', import.meta.url);
 // The list is generated from the folders (tools/docs-bundle/gen.ts), so a new design doc needs no code edit.
@@ -21,9 +24,9 @@ describe('the design docs bundle', () => {
     expect(estimateTokens(chars)).toBeLessThan(80_000);
   });
 
-  it('holds every docs/design/*.md except the private ones, and nothing from voices/ or character-sheets/', () => {
+  it('holds every docs/design/*.md except the private ones and decisions.md, and nothing from voices/ or character-sheets/', () => {
     const design = readdirSync(new URL('docs/design/', root))
-      .filter((f) => f.endsWith('.md') && !PRIVATE_DOCS.includes(f))
+      .filter((f) => f.endsWith('.md') && !PRIVATE_DOCS.includes(f) && !SIZE_EXCLUDED.includes(f))
       .map((f) => `docs/design/${f}`)
       .sort();
     expect(bundled.filter((f) => f.startsWith('docs/design/')).sort()).toEqual(design);

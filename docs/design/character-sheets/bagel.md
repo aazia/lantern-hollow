@@ -145,69 +145,74 @@ few special clips he needs.
 - `age`: not a clip, a morph driven over his ~2-year life (§1).
 
 ## 7. Notes for the body-plan builder
-**Biped-standard (no special parts):** head, torso, arms, hands, legs, feet, face rig, eyes,
-mouth, ears (ogre ears are a small `ear` shape on the standard ear socket), hair shell,
-clothing layers, all shared clips.
+Names are the biped plan's (`content/plans/biped.json`, `tools/blender/plans/biped.py`);
+anything the kit doesn't have yet is marked **new**.
 
-**Driven by morphs (proposed names; the builder's names win):**
-`height 1.7`, `head 0.38` (head-to-body ratio), `girth +1.0`, `belly +1.0`, `shoulders +0.9`,
-`arm_length +0.7`, `hand_size +0.9`, `leg_length -0.4`, `stoop +0.4`, `brow +1.0`,
-`jowls +0.6`, `nose_length +0.5`, `forehead +0.8`, `age 0 → 1` (over his life).
+**Biped-standard:** body, face rig, `eye.almond`, `ear.ogre`, `tusk.small`, clothes
+`coat.long`, `waistcoat`, `neckcloth`, `trousers`, `boots`, `cap.velvet`, props `keys.ring`,
+`book`, `lantern.candle`, keepsake sockets, the shared clips and expressions.
 
-**Parts on sockets (proposed):**
+**Morphs:** `head -0.4` (a smaller head than a settler's, relative to his body), `girth 1.0`,
+`belly 1.0`, `shoulders 0.9`, `arm_length 0.7`, `hand_size 0.9`, `leg_length -0.4`,
+`stoop 0.4`, `brow 1.0`, `jowls 0.6`, `nose_length 0.5`, `forehead 0.8`, `age 0` (rises over
+his life). Size 1.7.
+
+**Parts and sockets**
 | Part | Socket | Notes |
 |---|---|---|
-| `ear.ogre` | `ear_l`, `ear_r` | small, low, slightly pointed |
-| `tusk.small` | `jaw_l`, `jaw_r` | worn, shown on talk/smile |
-| `hair.combed_forward` | `scalp` | shell, thin |
-| `coat.long` | `body_outer` | cloth layer with a bone chain or simple cloth sim for the hem |
-| `waistcoat` | `body_mid` | |
-| `neckcloth` | `neck` | |
-| `keys.ring` | `hip_r` | jingle sound hook |
-| `snuffbox` | `pocket_l` | hidden until `snuff` |
-| `book.huge` | `hand_l` / `arm_l_tuck` | two carry positions |
-| `lantern.candle` | `hand_r` or `ground` | the only `glow` part |
-| `pencil` | `ear_r` / `hand_r` | shared with Bernardo |
-| `cap.velvet` | `head_top` | always worn |
-| `keepsake.*` (0–3) | `lapel`, `belt`, `neck_pin` | visible memories, set by code (§9); every biped needs a few keepsake sockets |
-| `stick` (elder) | `hand_l` | walking stick, elder stage |
+| `ear.ogre` | `ear` | small, low, slightly pointed |
+| `tusk.small` | `jaw` | two, worn; shown on talk and smile |
+| `keys.ring` | `hipR` | jingle sound hook |
+| `book` (large variant, scale ~1.6) | `arm_tuckL` / `handL` | two carry positions |
+| `lantern.candle` | `handR` or `ground` | his only glow |
+| **new** `snuffbox` | `pocketL` | hidden until `snuff` |
+| **new** `pencil` | `ear` (one side) / `handR` | shared with Bernardo |
+| **new** `stick` (elder) | `handL` | walking stick, elder stage |
+| keepsakes (0–3) | `lapel`, `belt`, `neck_pin` | visible memories, set by code (§9) |
+| hair `short`, combed forward | `scalp` | **new** variant `combed_forward` if `short` can't do it |
+
+**New clips:** `book_open`, `book_page_turn`, `book_close`, `snuff`, `stove_grumble`,
+`keys_unlock`, `cards_deal`, `stomp_off`, `recognise`, plus the shared `write` (not in the kit
+yet; Simone and Bernardo need it too).
 
 **Anything that needs more than a preset:** nothing. The heavy weight is morphs plus clip speed
 and amplitude. If the shared rig can't stretch to 1.7 with these proportions without the
 clips breaking, scale the whole rig and keep the morph values, rather than making him his own
 skeleton.
 
-**Preset sketch** (same shape as the creature genome, for the builder to turn into the real
-file):
+**Preset sketch** (in the biped preset format):
 ```json
 {
   "id": "bagel",
+  "name": "Bagel",
   "plan": "biped",
   "size": 1.7,
-  "morphs": { "head": 0.38, "girth": 1.0, "belly": 1.0, "shoulders": 0.9,
-              "arm_length": 0.7, "hand_size": 0.9, "leg_length": -0.4, "stoop": 0.4,
-              "brow": 1.0, "jowls": 0.6, "nose_length": 0.5, "forehead": 0.8, "age": 0 },
-  "palette": { "back": "#8c9a72", "belly": "#a3ad86", "pattern": "#5d6b55",
-               "accent": "#c98670", "glow": "#ffb35c", "eye": "#4a5d7a" },
-  "cloth": { "outer": "#3e3358", "lining": "#7a4f6e", "mid": "#2f4f57",
-             "neck": "#efe4cf", "lower": "#3a3530", "feet": "#4a3428", "metal": "#c99a4a" },
+  "about": "Hegel as an ogre: keeper of the Town Hall",
+  "morphs": { "head": -0.4, "girth": 1.0, "belly": 1.0, "shoulders": 0.9, "arm_length": 0.7,
+              "hand_size": 0.9, "leg_length": -0.4, "stoop": 0.4, "brow": 1.0, "jowls": 0.6,
+              "nose_length": 0.5, "forehead": 0.8, "age": 0 },
+  "palette": { "back": "#8c9a72", "belly": "#a3ad86", "pattern": "#5d6b55", "accent": "#c98670",
+               "glow": "#ffb35c", "eye": "#4a5d7a", "metal": "#c99a4a" },
+  "cloth": { "outer": "#3e3358", "mid": "#2f4f57", "lower": "#3a3530", "feet": "#4a3428",
+             "neck": "#efe4cf", "lining": "#7a4f6e" },
+  "clothes": [ { "type": "coat.long", "colour": "outer" }, { "type": "waistcoat", "colour": "mid" },
+               { "type": "neckcloth", "colour": "neck" }, { "type": "trousers", "colour": "lower" },
+               { "type": "boots", "colour": "feet" }, { "type": "cap.velvet", "colour": "#2a2433" } ],
+  "hair": { "type": "short", "colour": "#cfc6b6" },
   "parts": [
-    { "type": "ear.ogre", "socket": "ear_l" }, { "type": "ear.ogre", "socket": "ear_r" },
-    { "type": "tusk.small", "socket": "jaw_l" }, { "type": "tusk.small", "socket": "jaw_r" },
-    { "type": "hair.combed_forward", "socket": "scalp" },
-    { "type": "coat.long", "socket": "body_outer" },
-    { "type": "waistcoat", "socket": "body_mid" },
-    { "type": "neckcloth", "socket": "neck" },
-    { "type": "cap.velvet", "socket": "head_top" },
-    { "type": "keys.ring", "socket": "hip_r" },
-    { "type": "book.huge", "socket": "arm_l_tuck" },
-    { "type": "lantern.candle", "socket": "hand_r" }
+    { "type": "eye.almond", "socket": "eye", "scale": 0.85 },
+    { "type": "ear.ogre", "socket": "ear", "scale": 0.9 },
+    { "type": "tusk.small", "socket": "jaw", "scale": 0.9 },
+    { "type": "keys.ring", "socket": "hipR", "scale": 1.0, "mirror": false },
+    { "type": "book", "socket": "arm_tuck", "scale": 1.6, "mirror": false },
+    { "type": "lantern.candle", "socket": "handR", "scale": 1.0, "mirror": false }
   ],
+  "keepsakes": [],
+  "pattern": { "type": "none", "scale": 3, "contrast": 0.3 },
   "glow": { "strength": 0.6 },
-  "keepsakes": { "sockets": ["lapel", "belt", "neck_pin"], "max": 3 },
   "anim": { "speed": 0.7, "default": "idle",
-            "special": ["book_open", "book_page_turn", "book_close", "snuff",
-                        "stove_grumble", "keys_unlock", "cards_deal", "stomp_off", "recognise"] }
+            "special": ["book_open", "book_page_turn", "book_close", "snuff", "stove_grumble",
+                        "keys_unlock", "cards_deal", "stomp_off", "recognise"] }
 }
 ```
 

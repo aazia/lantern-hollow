@@ -54,14 +54,16 @@ describe('dialogue', () => {
   });
 
   it('one conversation at a time per NPC', async () => {
-    let release!: () => void;
+    let release: (() => void) | undefined;
     const t = makeTown({
       script: () => new Promise((r) => (release = () => r(reply({ say: 'hi', concern: false })))),
     });
     const a = t.join('Kip'),
       b = t.join('Wren');
     const first = t.talk(a, 'hello');
-    await new Promise((r) => setTimeout(r, 5));
+    // wait until the first reply is really in flight (a fixed few ms was flaky on slow CI runners)
+    for (let i = 0; i < 400 && !release; i++) await new Promise((r) => setTimeout(r, 5));
+    if (!release) throw new Error('the first reply never started');
     await t.talk(b, 'me too');
     expect(t.sent.some((s) => s.m.type === 'error' && s.m.code === 'npc_busy')).toBe(true);
     release();
