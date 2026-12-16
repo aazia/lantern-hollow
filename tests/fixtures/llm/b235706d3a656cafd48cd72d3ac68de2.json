@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\":\"Walden, if you want one to start with. My copy's held together with string now, so you'll have to be gentle with it. Begin with the bean chapter. It's short, and nobody reads it, which is a shame. What do you usually reach for when it's quiet and you've got time?\",\"intent\":false,\"thought\":\"Kip wants something to read. Walden is the book I'd put in anyone's hands out here.\",\"importance\":5,\"scores\":{\"relevance\":3,\"recognition\":2,\"continuity\":2,\"warmth\":2},\"flags\":[],\"reason\":\"Kip asked for something real to read, and that's a question about the thing I care about most, so the reply lands well.\",\"topics\":[\"reading\",\"Walden\",\"evenings\",\"books\"],\"quote_used\":null}",
+  "usage": {
+    "input_tokens": 2516,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 10451,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 666,
+    "output_tokens_details": {
+      "thinking_tokens": 425
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

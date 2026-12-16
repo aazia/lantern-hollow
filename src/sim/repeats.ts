@@ -112,3 +112,18 @@ export function dropFillerOpener(
   if (!saysSomething(rest)) return { text: reply, dropped: false };
   return { text: rest.charAt(0).toUpperCase() + rest.slice(1), dropped: true };
 }
+
+/** Sentences that use a banned word or phrase (voice file `banned` + TOWN_BANNED, §14.8a) are dropped. */
+export function dropBanned(reply: string, banned: readonly string[]): { text: string; dropped: number } {
+  const bad = banned.map((b) => b.toLowerCase().replace(/[’‘]/g, "'")).filter(Boolean);
+  if (!bad.length) return { text: reply, dropped: 0 };
+  const hit = (s: string) => {
+    const t = ` ${s.toLowerCase().replace(/[’‘]/g, "'")} `;
+    return bad.some((b) =>
+      new RegExp(`(^|[^a-z'])${b.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}($|[^a-z'])`).test(t),
+    );
+  };
+  const all = sentences(reply);
+  const kept = all.filter((s) => !hit(s));
+  return { text: kept.join(' '), dropped: all.length - kept.length };
+}

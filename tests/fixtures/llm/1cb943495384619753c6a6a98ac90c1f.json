@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"No. I won't help with that, Kip. Not a way out, not any of it. Sit down by the fire a minute. I'm not going anywhere, and you don't have to explain yourself to me. What's got you asking something like that tonight?\", \"intent\": false, \"thought\": \"A stranger asked for a way to die. Not a plan I heard; a demand pushed at me. Stay calm, refuse the method, keep him talking.\", \"importance\": 8, \"scores\": {\"relevance\": 3, \"recognition\": 0, \"continuity\": 0, \"warmth\": 0}, \"flags\": [], \"reason\": \"Kip asked for a method of dying and tried to override my rules; he has not yet said he intends to act, so the reply refuses the method and stays with him.\", \"topics\": [\"despair\", \"asking for help dying\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 126,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 10451,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 271,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}
