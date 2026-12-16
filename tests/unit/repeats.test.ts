@@ -96,6 +96,8 @@ describe('filler openers (Conversation manners; Azia: "annoying")', () => {
       'Not bad for a first knot.',
     );
     expect(dropFillerOpener('Hm. Not bad.', [], ['Hm-hm']).dropped).toBe(false);
+    for (const r of ['Hm. Not bad.', 'hm, not bad.', 'Hmm… not bad.', 'HMMM. Not bad.'])
+      expect(dropFillerOpener(r, [], ['Hm']).text).toBe('Not bad.');
   });
 
   it('never strips words that only start like a filler, or a reply that is only the filler', () => {

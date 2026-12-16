@@ -99,7 +99,13 @@ export function dropFillerOpener(
 ): { text: string; dropped: boolean } {
   const f = openingFiller(reply);
   if (!f) return { text: reply, dropped: false };
-  const never = neverOpensWith.some((n) => n.toLowerCase().replace(/[.!?,\s]+$/, '') === f);
+  // "Hm", "Hm.", "hmm…" and "Hmmm," are one filler: case, trailing punctuation and drawn-out letters don't count.
+  const norm = (x: string) =>
+    x
+      .toLowerCase()
+      .replace(/[.!?,…\s]+$/, '')
+      .replace(/(.)\1+/g, '$1');
+  const never = neverOpensWith.some((n) => norm(n) === norm(f));
   const usedBefore = earlier.some((e) => openingFiller(e) !== null);
   if (!never && !usedBefore) return { text: reply, dropped: false };
   const rest = reply.replace(FILLER, '');
