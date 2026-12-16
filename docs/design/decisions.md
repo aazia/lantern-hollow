@@ -428,6 +428,7 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
 - 2026-12-15 [characters]: Augie from Messenger (npcs.md §5.2a): 33 candidate found lines from friend E's own messages in his chat with Azia, in the new voices/augie.found-lines.md, for Azia (and E) to tick; a style guide in augie.voice.md §11.
 
   Azia approved all 33 of Augie's Messenger found lines.
+- 2026-12-15 [characters]: Bernardo's cast files for P8 (content/cast/bernardo.json and bernardo.voice.json, against shared/cast.ts): values recognition 0.6 / warmth 0.4; gossip disposition discreet, sending gossip-seekers to Simone; secrets at 60 (the invented bylines), 80 (never finished anything before the hollow) and 100 (the locked box of endings); spots around the market and the cooking fire from the terrain's coordinates (placeholders; the Town Hall steps wait for the Town Hall's real position); voice sections from his bible in order, and only Azia-ticked found lines (43). The thinkers and trades lists are trimmed to the schema's limits (8 and 12); the full lists stay in cast-profiles.md.
 - 2026-12-15 [characters]: Bernardo from Messenger (npcs.md §5.2a): 43 candidate found lines from friend D's own messages in his chat with Azia, in the new voices/bernardo.found-lines.md, for Azia (and D) to tick; a style guide in bernardo.voice.md §10. His found lines are his own words, not bank quotes.
 
   Azia approved all 43 of Bernardo's Messenger found lines.
