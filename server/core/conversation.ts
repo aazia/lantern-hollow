@@ -28,10 +28,20 @@ export class Conversation {
     readonly npcId: string,
     /** The spots its routine walks between (cast file, nudged onto open ground) and the ways round trees between them
      *  (src/sim/paths.ts). */
-    readonly routes: { spots: readonly Spot[]; legs: readonly (readonly Spot[])[] },
+    private _routes: { spots: readonly Spot[]; legs: readonly (readonly Spot[])[] },
     /** Called when the NPC stops or starts walking, so clients can be told straight away. */
     private readonly onRouteChange: () => void = () => {},
   ) {}
+
+  get routes(): { spots: readonly Spot[]; legs: readonly (readonly Spot[])[] } {
+    return this._routes;
+  }
+
+  /** New ways round (a tent went up or came down): the routine keeps its timing, only the paths change. */
+  reroute(routes: { spots: readonly Spot[]; legs: readonly (readonly Spot[])[] }, notify = true): void {
+    this._routes = routes;
+    if (notify) this.onRouteChange();
+  }
 
   row(): NpcRow {
     this.cache ??= this.sql.one<NpcRow>(
@@ -143,7 +153,7 @@ export class Conversation {
   /** Where the NPC is now; while talking it stands still and faces the player. */
   pose(now: number, partner?: { x: number; z: number }): Pose {
     const route = this.route();
-    const p = routinePose(this.routes.spots, routeTime(now, route), this.routes.legs);
+    const p = routinePose(this._routes.spots, routeTime(now, route), this._routes.legs);
     return route.pausedAt !== null && partner ? { ...p, rotY: facing(p, partner) } : p;
   }
 }

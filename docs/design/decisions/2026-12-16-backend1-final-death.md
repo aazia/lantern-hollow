@@ -2,7 +2,7 @@
 date: 2026-12-16
 session: backend1
 topic: Final death on the server (survival.md §16.6), PR C of near death, with Azia's answers
-files: [src/sim/ghost.ts, src/sim/memorial.ts, server/core/ghosts.ts, server/core/town-core.ts, server/migrations/0023_final_death.ts, shared/messages.ts]
+files: [src/sim/ghost.ts, src/sim/memorial.ts, server/core/ghosts.ts, server/core/town-core.ts, server/migrations/0024_final_death.ts, shared/messages.ts]
 ---
 - **When:** a ghost not back in their body within 5 days (the clock runs while they're away; Azia), or a settler who
   dies again **within 7 days of coming back** (Azia). The town's tick sweeps expired ghosts whether or not they're
