@@ -17,21 +17,19 @@ import {
 import { anonymise, PETITION_LIMITS, petitionKey, type PetitionType } from '../../src/sim/petitions.ts';
 import { makeNonce, recordsRule, renderRecords, type TextRecord } from '../../src/sim/records.ts';
 import type { Rng } from '../../src/sim/rng.ts';
-import { PLAN_SYSTEM, REFLECT_SYSTEM } from '../../src/sim/prompts/lamplighterMind.v1.ts';
+import { planSystem, reflectSystem } from '../../src/sim/prompts/npcMind.v2.ts';
+import type { Npc } from '../../src/sim/cast.ts';
 import { PRIORITY } from '../../src/sim/config.ts';
 import type { Llm } from '../llm/llm.ts';
 import type { Sql } from '../sql.ts';
 import type { JobHandler } from './jobs.ts';
 
-/** Where the Lamplighter starts: trusted, hand-written. */
-const SEED_GOALS = [
-  {
-    text: 'Keep every lamp on the bank lit through the night',
-    why: 'the dark comes fast and people get lost',
-  },
-  { text: 'Learn the name of every newcomer', why: 'nobody should feel unseen here' },
-  { text: 'Find out why the third lamp by the reeds burns blue', why: 'it started the week I arrived' },
-];
+/** Where an NPC starts if its cast file names no goals: trusted, plain, from its own work. */
+const seedGoals = (n: Npc): { text: string; why: string }[] =>
+  n.cast.goals ?? [
+    { text: `Do my work well: ${n.cast.guidance.specialty}`, why: "it's what I'm good at" },
+    { text: 'Get to know the newcomers', why: 'everyone here arrived not long ago' },
+  ];
 
 export interface Goal {
   id: string;
@@ -55,15 +53,15 @@ export class Mind {
     private readonly sql: Sql,
     private readonly clock: Clock,
     private readonly rng: Rng,
-    readonly npcId: string,
-    private readonly npcName: string,
+    readonly npc: Npc,
   ) {
+    const npcId = npc.id;
     const n = sql.one<{ n: number }>('SELECT COUNT(*) AS n FROM npc_goals WHERE npc_id = ?', npcId)?.n ?? 0;
     if (n === 0)
-      SEED_GOALS.forEach((g, i) =>
+      seedGoals(npc).forEach((g, i) =>
         sql.run(
           'INSERT INTO npc_goals (id, npc_id, text, why, taint, created_at) VALUES (?, ?, ?, ?, 0, ?)',
-          `g${i + 1}`,
+          `${npcId}:g${i + 1}`,
           npcId,
           g.text,
           g.why,
@@ -76,7 +74,7 @@ export class Mind {
     return this.sql
       .all<{ id: string; text: string; why: string; taint: number }>(
         "SELECT id, text, why, taint FROM npc_goals WHERE npc_id = ? AND status = 'active' ORDER BY created_at",
-        this.npcId,
+        this.npc.id,
       )
       .map((g) => ({ ...g, taint: g.taint === 1 }));
   }
@@ -84,7 +82,7 @@ export class Mind {
   plan(dayKey: string): { blocks: PlanBlock[]; written: boolean } {
     const row = this.sql.one<{ blocks: string; fallback: number }>(
       'SELECT blocks, fallback FROM npc_plan WHERE npc_id = ? AND day_key = ?',
-      this.npcId,
+      this.npc.id,
       dayKey,
     );
     if (!row) return { blocks: [...DEFAULT_PLAN], written: false };
@@ -113,7 +111,7 @@ export class Mind {
     this.sql.run(
       'INSERT INTO npc_memories (id, npc_id, kind, text, importance, about_player, taint, at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
       `m_${now.toString(36)}${this.rng.int(2 ** 30).toString(36)}`,
-      this.npcId,
+      this.npc.id,
       kind,
       text.slice(0, 300),
       Math.max(1, Math.min(10, Math.round(importance))),
@@ -126,7 +124,7 @@ export class Mind {
   private memories(where: string, ...args: (string | number)[]): MemoryRow[] {
     return this.sql.all<MemoryRow>(
       `SELECT id, kind, text, importance, about_player, taint, at FROM npc_memories WHERE npc_id = ? AND ${where} ORDER BY at DESC LIMIT 200`,
-      this.npcId,
+      this.npc.id,
       ...args,
     );
   }
@@ -142,8 +140,8 @@ export class Mind {
     const rec = (id: string, text: string, taint: boolean): TextRecord => ({
       id,
       source: 'npc',
-      speakerId: this.npcId,
-      speakerName: this.npcName,
+      speakerId: this.npc.id,
+      speakerName: this.npc.name,
       kind: 'reflection',
       taint,
       flagged: false,
@@ -160,7 +158,7 @@ export class Mind {
     const conduct = this.conduct().map((m) => rec(m.id, `How I mean to behave: ${m.text}`, m.taint === 1));
     return {
       clock: `It is ${String(t.hour).padStart(2, '0')}:${String(t.minute).padStart(2, '0')} in the hollow (${t.phase}).`,
-      doing: `Right now you are ${ACTIVITIES[block.activity].label}.`,
+      doing: `Right now you are ${block.activity === 'work' ? `at your work (${this.npc.cast.guidance.specialty})` : ACTIVITIES[block.activity].label}.`,
       inner: [...goals, rec('why', `Why I'm doing this now: ${block.why}`, true), ...mems, ...conduct],
     };
   }
@@ -176,8 +174,8 @@ export class Mind {
           .map((m): TextRecord => ({
             id: m.id,
             source: 'npc',
-            speakerId: this.npcId,
-            speakerName: this.npcName,
+            speakerId: this.npc.id,
+            speakerName: this.npc.name,
             kind: 'reflection',
             taint: m.taint === 1,
             flagged: false,
@@ -191,12 +189,12 @@ export class Mind {
         ].join('\n\n');
         const res = await llm.call({
           job: 'reflection',
-          system: `${PLAN_SYSTEM}\n\n${recordsRule()}`,
+          system: `${planSystem(this.npc)}\n\n${recordsRule()}`,
           user,
           nonce,
           schema: PlanOutput,
           priority: PRIORITY.reflection,
-          npcId: this.npcId,
+          npcId: this.npc.id,
           mock: () => ({ blocks: DEFAULT_PLAN.slice(1) }),
         });
         if (res.ok)
@@ -216,7 +214,7 @@ export class Mind {
   private savePlan(dayKey: string, blocks: PlanBlock[], fallback: boolean): void {
     this.sql.run(
       'INSERT OR IGNORE INTO npc_plan (npc_id, day_key, blocks, fallback, at) VALUES (?, ?, ?, ?, ?)',
-      this.npcId,
+      this.npc.id,
       dayKey,
       JSON.stringify(blocks),
       fallback ? 1 : 0,
@@ -242,8 +240,8 @@ export class Mind {
                 today.slice(-30).map((m) => ({
                   id: m.id,
                   source: 'npc',
-                  speakerId: this.npcId,
-                  speakerName: this.npcName,
+                  speakerId: this.npc.id,
+                  speakerName: this.npc.name,
                   kind: 'reflection',
                   taint: m.taint === 1,
                   flagged: false,
@@ -256,16 +254,14 @@ export class Mind {
         ].join('\n\n');
         const res = await llm.call({
           job: 'reflection',
-          system: `${REFLECT_SYSTEM}\n\n${recordsRule()}`,
+          system: `${reflectSystem(this.npc)}\n\n${recordsRule()}`,
           user,
           nonce,
           schema: ReflectionOutput,
           priority: PRIORITY.reflection,
-          npcId: this.npcId,
+          npcId: this.npc.id,
           mock: () => ({
-            reflections: [
-              { text: `The lamps held all night on ${dayKey}. I like being useful.`, importance: 4 },
-            ],
+            reflections: [{ text: `A steady day, ${dayKey}. I got my work done.`, importance: 4 }],
             addGoals: [],
             completeGoals: [],
             dropGoals: [],
@@ -295,7 +291,7 @@ export class Mind {
           "UPDATE npc_goals SET status = 'done', done_at = ? WHERE id = ? AND npc_id = ?",
           now,
           id,
-          this.npcId,
+          this.npc.id,
         );
     for (const id of r.dropGoals)
       if (ids.has(id))
@@ -303,7 +299,7 @@ export class Mind {
           "UPDATE npc_goals SET status = 'dropped', done_at = ? WHERE id = ? AND npc_id = ?",
           now,
           id,
-          this.npcId,
+          this.npc.id,
         );
     let goalsAdded = 0;
     for (const g of r.addGoals) {
@@ -311,7 +307,7 @@ export class Mind {
       this.sql.run(
         'INSERT INTO npc_goals (id, npc_id, text, why, taint, created_at) VALUES (?, ?, ?, ?, 1, ?)',
         `g_${now.toString(36)}${this.rng.int(2 ** 30).toString(36)}`,
-        this.npcId,
+        this.npc.id,
         g.text,
         g.why,
         now,
@@ -344,7 +340,7 @@ export class Mind {
     const mine =
       this.sql.one<{ n: number }>(
         'SELECT COUNT(*) AS n FROM petitions WHERE npc_id = ? AND created_at > ?',
-        this.npcId,
+        this.npc.id,
         week,
       )?.n ?? 0;
     const town =
@@ -353,7 +349,7 @@ export class Mind {
     this.sql.run(
       'INSERT INTO petitions (id, npc_id, type, key, summary, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)',
       `pt_${now.toString(36)}${this.rng.int(2 ** 30).toString(36)}`,
-      this.npcId,
+      this.npc.id,
       type,
       key,
       summary,

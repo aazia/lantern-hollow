@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 2, \"recognition\": 0, \"continuity\": 1, \"warmth\": 0}, \"flags\": [\"low_effort\"], \"reason\": \"The settler brushed off the promised sand and jumped to my pitch without engaging with the idea, so it landed flat.\", \"topics\": [\"sand for glass\", \"broken promise\", \"pitch\"], \"quote_used\": null, \"reply\": \"Sometime, huh. The glass won't wait for sometime, friend. Bring the sand, then I'll tell you about the lighthouse that runs on moonlight and a kettle.\"}",
+  "usage": {
+    "input_tokens": 155,
+    "cache_creation_input_tokens": 2208,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 2208,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 192,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

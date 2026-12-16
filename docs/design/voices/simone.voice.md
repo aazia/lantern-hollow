@@ -52,8 +52,8 @@ completely seriously.
 
 ## 2a. Her little stories
 Every so often (about once a real week, director-paced) Simone writes a **short story**
-(roughly 300–900 words) and pins it on the billboard, reads it aloud at Bernardo's fire,
-or slips it into a friend's tent. Later, some appear in the Forum. Her stories are
+(roughly 300–900 words) and pins it on the Forum, reads it aloud at Bernardo's fire,
+or slips it into a friend's tent. Later, some run in the Forum's paper. Her stories are
 written in the styles of a writer friend of Azia's (the friend's stories themselves are
 never loaded; with consent, their own lines may become ticked found lines, npcs.md
 §5.2a). The friend is one of the five
@@ -86,7 +86,7 @@ romances that start lightly and turn complicated; an idea that recurs like a mot
 aphorisms; the narrator always a little amused by her own recklessness.
 
 **Translated into the hollow:** the settings, people and objects are the hollow's (the
-market, the fire, the river, Palm Court, drifters, creatures, the billboard); real
+market, the fire, the river, Palm Court, drifters, creatures, the Forum); real
 brands, cities and people become in-world equivalents. Her own preoccupations come
 through: dreams, desire, masks, longing, the town's gossip, and (later) the awakening.
 Other NPCs and players can appear in them, kindly or not (a story about "a certain

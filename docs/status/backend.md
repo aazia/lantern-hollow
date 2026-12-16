@@ -1,18 +1,36 @@
 # Backend status
 
-**Now: P8, the NPC conversation core** (plan approved by Azia; Hank first, the Lamplighter retires once he works).
-Steps, one PR each: (1) cast schemas (#54) then an NPC registry once #46 merges; (2) memory
-built for P10 (episodes, per-player notes with dated facts, tagged memories, bonds + bond events: PR #56, not wired yet); (3) Hank end to end
-(one call for reply + judgement, judge text built from shared/judge.ts, guidance, quotes, banned phrases, debug view,
-openers flake fix, found-lines openers once §5.2 lands); (4) the rest of the cast (Bagel after P7's Hegel export).
-**Done:** §16.10 wellbeing (#46, approved by Azia: 30-day alert retention, borderline cases stay ordinary);
-memory (#56, merged).
-**Parked:** the Well-keeper section-retrieval plan (her answers recorded in decisions.md). Worktree move to
-../lantern-hollow-backend at a natural break. P5 accounts waits for the domain.
-**Needs from Azia:** nothing open.
+**Now: P8, the NPC conversation core** (plan approved by Azia; Hank first). One PR per step:
+(1) cast schemas #54 merged; (2) memory #56 merged; **(3a) NPC registry, Hank replaces the Lamplighter: PR open,
+needs-human** (prompt npc v1 built from his cast + voice files; wellbeing re-recorded on it: 12/12, 0/50 false
+alarms); (3b) judge + friendship + episodes/notes into the turn, quotes, guidance, banned phrases, openers flake;
+(3c) /admin/npc/:id, test:judge / test:injection runners, continuity test; (4) the rest of the cast as their files
+land (Simone next; Bagel's light dialectic is prompt lines only, no Hegel engine in v1: Azia).
+**Step 4 notes from characters:** Bagel, Bernardo, Lune and Augie's Town Hall spots are a placeholder at (-26.7, 110)
+until the hall is placed. Lune's gossip disposition 'gossip' shares news, never secrets. Augie's not-yet-invented
+words (camera, film…) are a voice section, not banned words: enforce them against world.inventions.
+**First milestone (Azia): the Hank slice** (arrival, tent, knife, one hunt, one meal, one deep talk). After 3b, in
+order: bags/eat/knife → tents/sleep → creatures on the server + hunt; then the rest of the cast. After the slice:
+wishing-well player reports (server side) and an admin odd-behaviour panel.
+**Creature snapshot (agreed by all):** `snap` gets `serverTime` and `creatures:
+[{id: species:indId, species, motion {x, z, alt, rotY, tx, tz, t0, t1}, mode idle|wander|graze|flee|stalk|sleep,
+dna? {seed, g, q?, born, fm?, sx?, u?} on first sight}]` within ~60 m; reliable `gone [{id, why: hunted|left|died}]` and
+`species {id, base, genome, drift}`; client `hunt {creatureId}`. Genomes content/creatures/*.json; spawns
+content/world/spawns.json `{species: [{x, z, r, time?, alt?}]}` (visuals, later; stub in tests); backend2's
+src/sim/creatures.ts spawnNear/stepCreatures + CREATURES config (10/player, 60 m); modeClips per plan (visuals); count per player is
+backend2's default, in config; visuals gates its spawners on `G.serverCreatures`.
+**Queued after 3b:** server-side bags (PM approved the split): backend2 writes the item rules as pure src/sim code; I store the
+bags and send `inventory` on welcome and every change (client's #89 reads it). Seam agreed: backend2's src/sim/survival.ts
+(branch backend2/survival-sim): pure apply/tick/returnFromAway/validatePlayer on PlayerSurvival + WorldSurvival JSON;
+rng seeded `${playerId}:${msgId}`; I store applied msgIds + results for idempotency; `inventory` gets `which`.
+**Parked:** Well-keeper section retrieval. Worktree move to ../lantern-hollow-backend at a natural break.
+P5 accounts is unblocked: host at lantern.aziiia.com (Azia, via PM, 2026-12-16; zone aziiia.com is active on her
+account). Plan P5/staging around it; no production deploy without her click.
+**Needs from Azia:** review of 3a's prompt (npc v1) and the sample transcript in the PR.
 
 ## Requests to other areas
-- **characters: please write content/cast/hank.json and content/cast/hank.voice.json** (Hank is first in P8). The
+- **characters: thank you for Hank (#69).** For the next NPCs, the same files. Optional now: `goals` (up to 5,
+  `{text, why}`) in a cast file gives an NPC its own starting goals. Earlier note, still true: The
   shape is shared/cast.ts (strict: ask me before adding fields); tests/unit/fixtures/cast/wick.* is a made-up
   example. The voice file keeps your bible's prose as `sections` (title + text, your order and words), plus the bits
   code uses: 8–16 `examples` with a mood, `awakening` lines per stage, `banned` words, `runaway` lines (AI down) and

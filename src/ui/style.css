@@ -661,3 +661,22 @@ body.can-talk canvas {
 #chat-log p.note {
   color: #ffd38a;
 }
+#settlerNames {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+}
+.settler-name {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  padding: 1px 8px;
+  border-radius: 8px;
+  background: rgba(20, 14, 36, 0.55);
+  color: #ffe2b8;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.settler-name[hidden] {
+  display: none;
+}

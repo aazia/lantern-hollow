@@ -114,7 +114,7 @@ lantern pool.
 - `stir` / `serve`: ladle at the fire; serving a bowl to someone.
 - `sort_mushrooms`: picking up, sniffing, sorting into three piles ("dinner", "grandmother",
   "death").
-- `pin_notice`: pinning a page to the billboard.
+- `pin_notice`: pinning a page to the Forum.
 - `hurry_off`: the run-away exit ("The stew is achieving consciousness").
 
 **Expressions** (shared `expr_*`, tuned)
@@ -145,7 +145,7 @@ the `hands.ink` overlay. **New clips:** `write`, `spectacles_push`, `journal_clo
   "name": "Bernardo Soares",
   "plan": "biped",
   "size": 1.1,
-  "about": "the Chronicler: market stall, cooking fire, billboard, journal",
+  "about": "the Chronicler: market stall, cooking fire, Forum, journal",
   "morphs": { "slender": 0.6, "shoulders": -0.4, "stoop": 0.35, "hand_size": 0.1, "leg_length": 0.2,
               "head": -0.1, "nose_length": 0.2, "age": 0 },
   "palette": { "back": "#e2c4a8", "belly": "#efd6be", "pattern": "#b8967a", "accent": "#d08a78",

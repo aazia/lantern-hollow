@@ -2,7 +2,7 @@
 // spoke. Every write to npc_state's conversation columns goes through here, so the cached row stays true.
 import { facing, resumed, routeTime, type RouteClock } from '../../src/sim/conversation.ts';
 import type { Pose } from '../../src/sim/movement.ts';
-import { routinePose } from '../../src/sim/testNpc.ts';
+import { routinePose, type Spot } from '../../src/sim/routine.ts';
 import { SIM_CONFIG } from '../../src/sim/config.ts';
 import type { Sql } from '../sql.ts';
 
@@ -23,6 +23,8 @@ export class Conversation {
   constructor(
     private readonly sql: Sql,
     readonly npcId: string,
+    /** The spots its routine walks between (cast file). */
+    private readonly spots: readonly Spot[],
     /** Called when the NPC stops or starts walking, so clients can be told straight away. */
     private readonly onRouteChange: () => void = () => {},
   ) {}
@@ -129,7 +131,7 @@ export class Conversation {
   /** Where the NPC is now; while talking it stands still and faces the player. */
   pose(now: number, partner?: { x: number; z: number }): Pose {
     const route = this.route();
-    const p = routinePose(routeTime(now, route));
+    const p = routinePose(this.spots, routeTime(now, route));
     return route.pausedAt !== null && partner ? { ...p, rotY: facing(p, partner) } : p;
   }
 }

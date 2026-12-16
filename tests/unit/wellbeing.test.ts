@@ -6,7 +6,10 @@ import type { ServerMessage } from '../../shared/messages.ts';
 import { TransportError, type TransportRequest } from '../../server/llm/types.ts';
 import { markSeen, purgeSeenAlerts } from '../../server/core/alerts.ts';
 import { SIM_CONFIG } from '../../src/sim/config.ts';
-import { LINES } from '../../src/sim/testNpc.ts';
+import { linesFor } from '../../src/sim/npcTurn.ts';
+import { FIRST_NPC } from '../../src/sim/cast.ts';
+
+const LINES = linesFor(FIRST_NPC);
 import { makeTown, reply } from './harness.ts';
 
 const CARE =
@@ -87,10 +90,10 @@ describe('§16.10: a stated intent', () => {
     const [a] = alertsTo(t.sent, azia).map(
       (s) => (s.m as Extract<ServerMessage, { type: 'adminAlert' }>).alert,
     );
-    expect(a).toMatchObject({ playerName: 'Kip', npcId: 'lamplighter', text: INTENT, source: 'model' });
+    expect(a).toMatchObject({ playerName: 'Kip', npcId: FIRST_NPC.id, text: INTENT, source: 'model' });
     expect(a?.context).toEqual([
       { speaker: 'Kip', text: 'The river is loud.' },
-      { speaker: 'the Lamplighter', text: 'The lamps are slow tonight.' },
+      { speaker: FIRST_NPC.name, text: 'The lamps are slow tonight.' },
     ]);
     expect(alertsTo(t.sent, kip)).toHaveLength(0);
     expect(alertsTo(t.sent, wren)).toHaveLength(0);
