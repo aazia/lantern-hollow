@@ -21,6 +21,28 @@ secret.
 - **They aren't settlers.** Nobody saw them arrive. They were here when the first of the
   founders woke by the river, and they don't sleep in tents.
 
+## 1a. Where they live: the bottles (Azia, 2026-12-16)
+- **In the fairy glade, in bottle homes.** Each is a giant glass bottle, taller than a warden,
+  gone green with moss, lying or standing on an old rooty stump hung with shelf fungi. A rope is
+  knotted round the neck. Inside, a slow, faintly glowing liquid moves when nothing moves it.
+  Beneath, in the stump's roots: a small desk and a bookshelf. Between two bottles, a clothesline
+  with pale cloths on it. (The look is visuals'; no NPC or frog describes them in-game until
+  they're placed.)
+- **Can settlers visit?** Yes, as far as the glade: you can walk among the bottles, touch the
+  glass, look at the desks. You can't go in, and nothing on the desks can be taken. A warden who
+  finds you there doesn't send you away; it goes on with what it was doing, which is somehow
+  worse. [DEFAULT, Azia to confirm]
+- **Who made them?** Nobody saw. They were in the glade when the founders woke, like the Upper
+  Years themselves. They don't build (§1), and the bottles don't look built: they look
+  **brought**, the way the bringer brings new species.
+- **What the town says:** Simone thinks they sleep inside, floating, and dream for the whole
+  hollow. Bagel thinks a bottle is the perfect house for a being that is all inside. Hank
+  thinks they're just dry. Lune wants to know where you'd buy a bottle that size. Augie has
+  watched one for a whole night and says the liquid moved toward him. Bernardo has seen the
+  writing on the desks and says it's the same script as the carving on the orb.
+- **The rope and the clothesline:** they wash things and hang them out, like anyone. It's the
+  most ordinary thing anyone has seen them do, and settlers find it oddly moving.
+
 ## 2. The name
 - **They call themselves the Upper Years.** "Upper" as in the canopy: the years above the
   ones you live in, older and higher up. The settlers took the name from a carving on the
@@ -50,6 +72,11 @@ secret.
   hurt them; the planter leaves food by a sleeping stranger's tent; when an NPC starts to wake
   (living-npcs.md §14.4), the nearest one watches them for a long time, sad and tender at once,
   and then leaves them be.
+- **What's in the bottles (never stated).** The liquid is what they carry: the past the rest of
+  the hollow gave up. Kept in glass so it can't leak back into the ones who chose to forget,
+  and kept at all so it isn't lost. At the desks they write it down, in the orb's script, so
+  that if the town ever opens the hall, the past is waiting, not gone. The rope at each neck is
+  so a warden can lower a hand in and remember, and pull it out again before it's too much.
 - **Hints, never explanations:** they never go near the hall's door, and bow when they pass
   it; at dusk the Eldest sometimes stands facing it for a long time; when a room in the hall is
   opened (after launch), all of them come and stand at a distance, glowing, like mourners or

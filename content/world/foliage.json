@@ -1,0 +1,12 @@
+{
+  "about": "How much of each ground-cover layer the world keeps (0 to 1), after the seeded stream has placed it. A plant stays or goes by a hash of its own position (src/core/thin.ts), so changing a rate moves nothing else. Thinned a little so a 1 m settler can see (decisions 2026-12-16-visuals-thin-solids). solidFrom: mushrooms and puffballs at least this tall (metres; a settler is 1) are solid, with a collider about their stem or body; smaller ones are walk-through. Only those clear of the trails (they stay full size there).",
+  "keep": {
+    "grass": 0.7,
+    "arrivalGrass": 0.8,
+    "ferns": 0.75,
+    "spikes": 0.75,
+    "vines": 0.8,
+    "reeds": 0.8
+  },
+  "solidFrom": 1.5
+}
