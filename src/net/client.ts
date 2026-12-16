@@ -4,9 +4,11 @@ import { ServerMessage, type ClientMessage } from '../../shared/messages.ts';
 import { MOVE_SEND_HZ, PROTOCOL_VERSION } from '../../shared/protocol.ts';
 import { TypingThrottle } from './typing.ts';
 
-type Status = 'connecting' | 'online' | 'reconnecting' | 'refresh' | 'left';
+type Status = 'connecting' | 'online' | 'reconnecting' | 'refresh' | 'left' | 'adults';
 /** The server's close code for a settler who has been banned (backend1's #226): never reconnect. */
 export const CLOSE_LEFT = 4003;
+/** A new account without `adult=1` (accounts.md §17: adults only): nothing was stored; ask, then connect again. */
+export const CLOSE_ADULTS_ONLY = 4005;
 /** The server made your new life (`reborn`) and closes the old one's socket: reconnect now, as the new person. */
 export const CLOSE_REBORN = 4004;
 type Outgoing = ClientMessage extends infer M
@@ -34,10 +36,18 @@ export class NetClient {
   private stopped = false;
 
   constructor(
-    private readonly url: string,
+    private url: string,
     private readonly name: string,
     private readonly h: NetHandlers,
   ) {}
+
+  /** Connect again at another address (after the 18+ question, with `adult=1`), from a fresh start. */
+  reconnectTo(url: string): void {
+    this.url = url;
+    this.stopped = false;
+    this.attempt = 0;
+    this.connect();
+  }
 
   connect(): void {
     this.h.status(this.attempt === 0 ? 'connecting' : 'reconnecting');
@@ -87,6 +97,11 @@ export class NetClient {
         // banned: "this settler has left the hollow", on every connection after too, so stop trying
         this.stopped = true;
         this.h.status('left');
+        return;
+      }
+      if (e.code === CLOSE_ADULTS_ONLY) {
+        this.stopped = true;
+        this.h.status('adults');
         return;
       }
       if (e.code === CLOSE_REBORN) {

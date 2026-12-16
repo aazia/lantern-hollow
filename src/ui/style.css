@@ -1723,3 +1723,51 @@ body.looking canvas {
     transition: none;
   }
 }
+
+/* Adults only (src/ui/adults.ts): the 18+ question before a new account, and the kind "not yet". */
+#adultsCard {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 24px;
+  text-align: center;
+  background: rgba(8, 10, 16, 0.92);
+  color: #eef2f8;
+  font-family: Georgia, 'Times New Roman', serif;
+}
+#adultsCard[hidden] {
+  display: none;
+}
+#adultsCard h2 {
+  margin: 0 0 4px;
+  font-size: 30px;
+  font-weight: normal;
+}
+#adultsCard p {
+  max-width: 32em;
+  margin: 0;
+  line-height: 1.5;
+}
+#adultsCard .choices {
+  display: flex;
+  gap: 12px;
+  margin-top: 8px;
+}
+#adultsCard button {
+  padding: 8px 18px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 210, 150, 0.6);
+  background: rgba(60, 40, 30, 0.6);
+  color: #ffe2b8;
+  font: inherit;
+}
+#adultsCard button:hover,
+#adultsCard button:focus-visible {
+  background: rgba(110, 70, 40, 0.75);
+  box-shadow: 0 0 12px rgba(255, 180, 90, 0.45);
+}
