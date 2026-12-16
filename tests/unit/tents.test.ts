@@ -158,4 +158,10 @@ describe('tents', () => {
     setTentLit(t, false);
     expect(canvases()).toEqual(dark);
   });
+  it('a tents file without LOD2 (?props=old) draws LOD1 far away instead of nothing', () => {
+    const old: TentKit = Object.fromEntries(Object.entries(kit).filter(([k]) => !k.endsWith('_lod2')));
+    const t = buildTent(old, { shape: 'dome', canvas: '#a85a3a' }, { lod: 2 });
+    expect(calls(t)).toBe(2);
+    expect((t.getObjectByName('canvas') as THREE.Mesh).geometry).toBe(old.tent_dome_canvas_lod1);
+  });
 });

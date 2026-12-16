@@ -165,7 +165,9 @@ export function buildTent(
 ): THREE.Group {
   const shape = tentShape(look.shape),
     hex = tentCanvas(look.canvas),
-    sfx = opts.lod ? `_lod${opts.lod}` : '';
+    // the finest level the file has at or below the one asked for (the pre-repaint ?props=old file stops at LOD1)
+    sfx =
+      ['_lod2', '_lod1', ''].slice(2 - (opts.lod ?? 0)).find((x) => kit[`tent_${shape}_canvas${x}`]) ?? '';
   const canvasGeo = kit[`tent_${shape}_canvas${sfx}`],
     gearGeo = kit[`tent_${shape}_gear${sfx}`];
   const g = new THREE.Group();
