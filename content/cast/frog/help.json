@@ -38,12 +38,13 @@
    "id": "look-around",
    "menu": "Controls",
    "feature": "controls.drag-look",
-   "source": "CLAUDE.md §3; PM #133 (drag to look)",
+   "source": "CLAUDE.md §3; PM #133; client PR #162 (drag to look)",
    "questions": [
     "how do I look around",
     "how do I look up",
     "can I use the mouse to look",
-    "how do I look down"
+    "how do I look down",
+    "why does the view spring back"
    ],
    "keywords": [
     "look",
@@ -56,13 +57,13 @@
     "view",
     "sky"
    ],
-   "answer": "Hold the right mouse button and drag to look around, up at the caps or down at your feet. The arrows still turn you. Ribbit. Look up sometimes. Most people forget."
+   "answer": "Drag with the right mouse button to look around, up at the caps or down at your feet; the left button works too on open ground. Let go and the view eases back. The arrows still turn you. Ribbit. Look up sometimes. Most people forget."
   },
   {
    "id": "talk-camera",
    "menu": "Talking to people",
    "feature": "npc.talk-framing",
-   "source": "PM #133 (talk framing)",
+   "source": "PM #133; client PR #162 (talk framing)",
    "questions": [
     "why did the camera move",
     "why does the view change when I talk",
@@ -78,7 +79,7 @@
     "talk",
     "grass"
    ],
-   "answer": "When you talk to someone, the view turns to frame them, and the grass lies down so you can see their face. Walk away and it's yours again. Ribbit. Faces matter. Mine especially."
+   "answer": "When you talk to someone, the view turns to their face, and the grass and flowers lie down so they're not hidden. Walk away and it all springs back. Ribbit. Faces matter. Mine especially."
   },
   {
    "id": "move",
