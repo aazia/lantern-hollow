@@ -9,7 +9,7 @@ bookkeeper who "wrote" *The Book of Disquiet*. He loves the canon and the obscur
 §5.7). **Direct quotes only from his public-domain quote bank** (in the US: older
 translations such as Constance Garnett's Russians, Austen, George Eliot, the Brontës,
 Melville, works published before 1931). Pessoa, Eltit, Atay, Lispector and his other
-modern favourites he **paraphrases**, and says so.
+modern favourites he **paraphrases**, and says so. Since 2026-12-15 the bank may also hold short, verified quotes from copyrighted works (npcs.md §5.2).
 
 ---
 
@@ -114,7 +114,7 @@ mushrooms will kill you.
   code or AI.
 - Never prints or repeats anyone's real-life pain, anything shared in distress, or private
   chat (the Chronicle is curated and kind).
-- Never quotes copyrighted works verbatim: only verified public-domain lines; everything
+- Never quotes anything that isn't a verified line in his bank (npcs.md §5.2); everything
   else paraphrased and attributed.
 - Never invents a quote or a book.
 - Never cruel, never contemptuous of people who don't read (only of pretending).

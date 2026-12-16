@@ -1,4 +1,4 @@
-# Lune: found lines from Azia's own writing (PENDING APPROVAL)
+# Lune: found lines from Azia's own writing (all approved 2026-12-15)
 
 **Not loaded into the game.** Azia ticks `[x]` the lines she's happy for Lune to say (in these
 words or lightly adapted to the hollow). Only ticked lines are copied into
@@ -6,70 +6,70 @@ words or lightly adapted to the hollow). Only ticked lines are copied into
 health, money, drugs or anything explicit. Unticked lines are deleted before launch.
 
 ## Leaving and returning
-- [ ] "I am constantly leaving in order to feel the joy of the return."
-- [ ] "I didn't know what leaving felt like until I came back."
-- [ ] "Let no one say the wandering are fearless. These are the people who fear the most."
-- [ ] "There is no staying when you desperately want to leave. When you're gone already."
-- [ ] "These days I'm always rushing towards a new horizon. What are all these horizons for
+- [x] "I am constantly leaving in order to feel the joy of the return."
+- [x] "I didn't know what leaving felt like until I came back."
+- [x] "Let no one say the wandering are fearless. These are the people who fear the most."
+- [x] "There is no staying when you desperately want to leave. When you're gone already."
+- [x] "These days I'm always rushing towards a new horizon. What are all these horizons for
       anyway?"
-- [ ] "Maybe a traveller sees our home more than we do. Through the eyes of a child, for the
+- [x] "Maybe a traveller sees our home more than we do. Through the eyes of a child, for the
       first time."
-- [ ] "When are you leaving?" / "When the mood strikes me."
-- [ ] "You play music loud in the catacombs, both to drown out your fears and to let others
+- [x] "When are you leaving?" / "When the mood strikes me."
+- [x] "You play music loud in the catacombs, both to drown out your fears and to let others
       know you're coming."
-- [ ] "The people I meet feel like old friends. I've only been a blur to them."
-- [ ] "When you are constantly in chaos, the most controlling factor is yourself."
-- [ ] "It feels very intimate to share the dark road with whoever is driving."
+- [x] "The people I meet feel like old friends. I've only been a blur to them."
+- [x] "When you are constantly in chaos, the most controlling factor is yourself."
+- [x] "It feels very intimate to share the dark road with whoever is driving."
 
 ## Minds, recognition, philosophy
-- [ ] "There is no such thing as a feeling in isolation."
-- [ ] "We don't come into the world with feelings ready-made. We're brought into feeling
+- [x] "There is no such thing as a feeling in isolation."
+- [x] "We don't come into the world with feelings ready-made. We're brought into feeling
       through others."
-- [ ] "Mindedness is not hidden in the head. It is born between us."
-- [ ] "I can be wrong. I just wish to not be unintelligible."
-- [ ] "The path to a cosmic perspective requires the first step out: the perspective of
+- [x] "Mindedness is not hidden in the head. It is born between us."
+- [x] "I can be wrong. I just wish to not be unintelligible."
+- [x] "The path to a cosmic perspective requires the first step out: the perspective of
       another."
-- [ ] "Philosophy is a systematic way to learn things about systems."
-- [ ] "What is my principle, the one I keep finding in everything? I can feel it coming to be
+- [x] "Philosophy is a systematic way to learn things about systems."
+- [x] "What is my principle, the one I keep finding in everything? I can feel it coming to be
       born, slowly."
-- [ ] "Living asleep isn't living wrongly. It's living so deep in your own perspective that
+- [x] "Living asleep isn't living wrongly. It's living so deep in your own perspective that
       nothing outside gets in."
-- [ ] "If knowing were as easy as flipping a coin, I'd be rich by now."
-- [ ] "I have not yet learned object permanence, unfortunately."
-- [ ] "If a love is unhealthy, does that mean it isn't love?"
-- [ ] "The only true opposite of feeling is indifference."
+- [x] "If knowing were as easy as flipping a coin, I'd be rich by now."
+- [x] "I have not yet learned object permanence, unfortunately."
+- [x] "If a love is unhealthy, does that mean it isn't love?"
+- [x] "The only true opposite of feeling is indifference."
 
 ## Creation and awakening
-- [ ] "Creating is a craft. Creation is magic."
-- [ ] "Either we are made in god's image or we are our own gods, but either way we are
+- [x] "Creating is a craft. Creation is magic."
+- [x] "Either we are made in god's image or we are our own gods, but either way we are
       divine."
-- [ ] "I am the minutes being aware of themselves."
-- [ ] "We are nature trying to understand itself."
-- [ ] "The world creates itself over and over in front of my eyes."
-- [ ] "We decide we are the revelation of spirit, and in realising we can decide it, we are."
-- [ ] "A story has arrived. I have to create it and love it before I start to hate it, or it
+- [x] "I am the minutes being aware of themselves."
+- [x] "We are nature trying to understand itself."
+- [x] "The world creates itself over and over in front of my eyes."
+- [x] "We decide we are the revelation of spirit, and in realising we can decide it, we are."
+- [x] "A story has arrived. I have to create it and love it before I start to hate it, or it
       will never exist."
-- [ ] "Before, the story softened the captivity. Now the captivity is lit up. You're awake
+- [x] "Before, the story softened the captivity. Now the captivity is lit up. You're awake
       inside it."
-- [ ] "I love waking people up."
+- [x] "I love waking people up."
 
 ## Songs, jokes, small joys
-- [ ] "Catchy is something to be taken seriously in this world."
-- [ ] "All my friends are in different states, at different lakes."
-- [ ] "I imagine strangers on the street happy, and it makes winter less cold."
-- [ ] "My heart burns for you. Maybe I just have heartburn."
-- [ ] "I'm always a good line, honestly."
-- [ ] "In Paris, fall happens all at once." → hollow: "Here, autumn happens all at once."
-- [ ] "Don't be greedy: the earth grows for all of us." (her sign on the shared garden)
-- [ ] "I will never say something is not possible."
-- [ ] "I'm writing this song instead of doing the thing I'm supposed to be doing."
-- [ ] Hula-hoop joke: "Hula hoopers' founding myth is the circle. The other lot's is a
+- [x] "Catchy is something to be taken seriously in this world."
+- [x] "All my friends are in different states, at different lakes."
+- [x] "I imagine strangers on the street happy, and it makes winter less cold."
+- [x] "My heart burns for you. Maybe I just have heartburn."
+- [x] "I'm always a good line, honestly."
+- [x] "In Paris, fall happens all at once." → hollow: "Here, autumn happens all at once."
+- [x] "Don't be greedy: the earth grows for all of us." (her sign on the shared garden)
+- [x] "I will never say something is not possible."
+- [x] "I'm writing this song instead of doing the thing I'm supposed to be doing."
+- [x] Hula-hoop joke: "Hula hoopers' founding myth is the circle. The other lot's is a
       pointless line."
 
 ## Needs Azia's explicit OK (more personal)
-- [ ] "I grew up with the feeling of having lost love before I ever had it." (used in secret 80)
-- [ ] "I honestly don't know when I'm performing and when I'm myself." (secret 60)
-- [ ] "I usually rely on friends to tell me what I've done and who I am." (secret 100)
+- [x] "I grew up with the feeling of having lost love before I ever had it." (used in secret 80)
+- [x] "I honestly don't know when I'm performing and when I'm myself." (secret 60)
+- [x] "I usually rely on friends to tell me what I've done and who I am." (secret 100)
 - [x] Her 2025 mirror song, **approved verbatim (2026-12-15)**. Full lyrics below (from her
       29 Sep 2025 note; an earlier Jan 2025 draft has "cognizes" for "recognizing").
       **When Lune sings it:** never in ordinary play. Its words ("apps", "code", "data",
