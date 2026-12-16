@@ -60,7 +60,7 @@ def common_parts(tex, eye_tex='eye_mossback.png'):
     """Parts every plan can use: eye.round, eye.glow, cap.glow, claw.hook, feeler.whip,
     feeler.feather. Built in socket space (+Z out of the surface, -Y forward)."""
     P = []
-    eparts, hl = L.eye('eye', V((0, 0, 0)), .05, V((0, 0, 1)), os.path.join(tex, eye_tex), lid_col=(1, 1, 1), lid=.35)
+    eparts, hl = L.eye('eye', V((0, 0, 0)), .05, V((0, 0, 1)), os.path.join(tex, eye_tex), lid_col=(1, 1, 1), lid=.35, uvs=True)
     for o in eparts:
         if o.data.materials:
             o.data.materials[0].name = 'slot:eye'
