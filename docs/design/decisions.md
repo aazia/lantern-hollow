@@ -406,3 +406,8 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   size preference, variety threshold 25 for 14 days) accepted as defaults. Client P4
   defaults accepted: touch controls removed (phones see "best on a computer"); underwater
   rise = double-tap ↑ and hold.
+- 2026-12-15 [visuals]: Creature DNA genes are data in `content/rules/genes.json` (visuals'),
+  the single source for `src/creatures/schema.js` and `src/sim/dna.ts`. Agreed with Backend-2
+  via PM: 7 genes as proposed; `build` goes on each plan's `buildMorph`; quirks are an object
+  `{ missing, damaged, oddEye }` (odd eye added from Azia's list, ±60°); species may forbid
+  quirks. `expressGenes(genome, dna)` turns an individual into its look (survival.md §16.4).
