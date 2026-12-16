@@ -18,9 +18,10 @@ const { values: a } = parseArgs({
 const CASES = a.case ? TALK_CASES.filter((c) => c.id === a.case) : TALK_CASES;
 if (CASES.length === 0) throw new Error(`no case ${a.case}`);
 const mode = a.llm as LlmMode;
-if (!['replay', 'record'].includes(mode)) throw new Error('--llm must be replay|record');
+if (!['replay', 'record', 'record-missing'].includes(mode))
+  throw new Error('--llm must be replay|record|record-missing');
 const apiKey = process.env.ANTHROPIC_API_KEY;
-if (mode === 'record' && !apiKey) throw new Error('--llm record needs ANTHROPIC_API_KEY');
+if (mode !== 'replay' && !apiKey) throw new Error('--llm record needs ANTHROPIC_API_KEY');
 
 const name = (id: string) => FOUNDER_CAST.find((n) => n.id === id)?.name.split(' ')[0] ?? id;
 const parts: string[] = [];
@@ -32,7 +33,7 @@ for (const c of CASES) {
     sql,
     clock: manualClock(CASES_AT),
     mode,
-    ...(apiKey && mode === 'record' && { transport: anthropicTransport(apiKey) }),
+    ...(apiKey && mode !== 'replay' && { transport: anthropicTransport(apiKey) }),
     fixtures: fsFixtures('tests/fixtures/llm'),
   });
   const r = await runCase(c, llm, sql);
