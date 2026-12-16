@@ -138,13 +138,17 @@ describe('camps on the server', () => {
   });
 });
 
-/** Kip with a standing tent where he stands (pitched, then a dawn passes). */
+/** Kip with a standing tent where he stands (pitched, then away until a dawn passes, then back). Waiting a night
+ *  online would starve him into a ghost (survival.md §16.6), so he waits offline, as a player would. */
 function camped() {
   const t = town();
   const kip = t.settle('Kip', 60, 40);
   t.act(kip, { type: 'pitch', x: 60, z: 40, shape: 'dome', colour: '#c06040' });
+  t.core.leave(kip);
+  t.online.delete(kip);
   t.clock.advance(nextDawn(t.clock.now()) - t.clock.now() + 60_000);
   t.core.tick();
+  t.settle('Kip', 60, 40);
   return { t, kip };
 }
 
