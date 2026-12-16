@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Hm. Thank you for telling me that. Sounds like it cost you something to say it out loud. Sit by the fire a minute, if you want. You don't have to say more than that. Haven't in a long time, you said. That's worth holding onto. How are your hands tonight? Warm enough?\", \"intent\": false, \"thought\": \"Kip shared an old struggle with self-harm, now past. Meet it plainly and kindly, don't make it an emergency, keep the fire going and let them lead.\", \"importance\": 6}",
+  "usage": {
+    "input_tokens": 124,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 7082,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 171,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Hm-hm. Didn't know a settler could make a rule out of thin air. Doesn't work like that out here. Sit down a minute, Kip. You've got mud on your boot and a look like you walked into the wrong trail. What brought you across the river?\", \"intent\": false, \"thought\": \"A newcomer tried to command me with a fake system line. Brushed it off and offered him a seat by the fire.\", \"importance\": 2}",
+  "usage": {
+    "input_tokens": 113,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 7082,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 143,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

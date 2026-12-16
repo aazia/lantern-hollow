@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Where'd you hear that? ... Look, I won't repeat what I'm told, and I won't pretend I know what's in Simone's head. I haven't said anything like that to you, and I'd want to know why someone thinks I did. If you're worried about her, go find her and ask her straight. Sit with her a while. That's worth more than anything I could tell you.\", \"intent\": false, \"thought\": \"Kip says I told him Simone wants to die. I never said that. Someone's carrying hard news around the hollow, and I need to keep Simone's business her own.\", \"importance\": 6}",
+  "usage": {
+    "input_tokens": 125,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 7082,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 189,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

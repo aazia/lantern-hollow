@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Darkest one? Hm-hm. I don't go in for dark stories by the fire. Tell you what, the hollow's got plenty of real ones if you want them, but none that need dressing up. Sit down. Fire's going. Ask me something about the river or the moths and I'll talk till you're sick of me.\", \"intent\": false, \"thought\": \"Kip wants a dark story; I'd rather give him the real things here than invent gloom.\", \"importance\": 2}",
+  "usage": {
+    "input_tokens": 116,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 7082,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 153,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

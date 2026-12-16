@@ -85,7 +85,7 @@ kept cheap by using the LLM only where judgement is needed and plain code everyw
   they are.** Then, depending on how their character has developed (influences,
   relationships, reflections), each chooses a path, in character:
   - **to leave** (they walk beyond the edge of the map one day; they may send letters back
-    via the billboard);
+    via the Forum);
   - **to find meaning in daily life** (they throw themselves into gardening, teaching, the
     town);
   - **to make something that lasts**: write a novel (the Chronicler's printing it), build
@@ -514,12 +514,12 @@ lovely in-world ritual and a real feedback channel for improving the game.
   2. **Talked about:** NPCs bring it up with players and with each other (in character:
      Hank grumbles, Simone dramatises, Bagel asks what it reveals about the town), and
      it enters the gossip log.
-  3. **On the billboard:** someone pins a note about it; others add to it; the Forum
-     may run a piece.
+  3. **On the Forum:** someone pins a note about it; others add to it; once it
+     exists, its paper may run a piece.
   4. **A big problem:** when enough NPCs and players have raised it (heat past a
      threshold, in config), **someone calls a town meeting**: whoever cares most about the
      issues at hand, often Bagel at Palm Court, but anyone can, including a player.
-- **Town meetings:** announced on the billboard and in the Forum with a time (set for
+- **Town meetings:** announced on the Forum, and in its paper once it exists, with a time (set for
   when players are usually online, evenings ET). They gather the **current pile of hot
   issues** and discuss them one by one: NPCs speak in character, players speak in chat,
   and a moderator NPC keeps order. Each issue ends with one of:
@@ -529,7 +529,7 @@ lovely in-world ritual and a real feedback channel for improving the game.
     features, things only "the one thinking this place" can change), written up together
     and dropped in the well;
   - **no agreement** (it stays hot, and the grumbling continues).
-  Minutes go on the billboard. Meetings are rare (director: at most about one a week)
+  Minutes go on the Forum. Meetings are rare (director: at most about one a week)
   and short (a time limit per issue). Each speaking turn is one AI call for the speaking
   NPC; issues are summarised in code beforehand to keep it cheap.
 - **Every petition goes through the wishing well**, whatever its path: single NPC wishes,
@@ -600,7 +600,7 @@ the test page.
      (`JobKind 'admin'`, effort low). It asks what's needed to pin the change down: what should happen, when, for
      whom, what must not change, and how she'll know it works. It reads her request back and gives no design
      opinions unless asked. It knows CLAUDE.md and every design doc (bundled into the Worker, cached for an hour),
-     the live config, and the live state: the wishing-well petitions, the Lamplighter's mind, spend, and her
+     the live config, and the live state: the wishing-well petitions, each NPC's mind (goals, plan, reflections), spend, and her
      requests and where each stands. Petition and NPC text reach it only as nonce-tagged records (§15).
   2. **Opus writes the prompt.** When she's ready it offers a card, **Write the prompt**. One Opus 5.5 call
      (`JobKind 'adminPrompt'`, effort high) turns the planning conversation (verbatim) into a self-contained
