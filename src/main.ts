@@ -33,6 +33,7 @@ import { initRiverPlants1 } from './world/riverPlants.ts';
 import { initGlade1 } from './world/glade.ts';
 import { initBoard1 } from './world/board.ts';
 import { initPathGlow1 } from './world/pathGlow.ts';
+import { initBridges1 } from './world/bridges.ts';
 import { initVillage1 } from './world/village.ts';
 import { initParticles1, dynN, DA } from './world/particles.ts';
 import { initGoblins1 } from './npc/goblins.ts';
@@ -375,6 +376,7 @@ function build() {
   initFauna1();
   initBoard1();
   initPathGlow1();
+  initBridges1();
   initLights1();
   initPost1();
   initPlayer1();
