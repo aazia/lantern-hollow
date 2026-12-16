@@ -32,6 +32,7 @@
     "tools/decisions",
     "tools/wellbeing",
     "tests/unit",
+    "tests/voice",
     "vitest.config.ts",
     "vite.config.ts",
     "server/core",
