@@ -339,3 +339,4 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   triggers: Azia alerted in the admin view, in-character care reply, exchange kept out of
   scoring, gossip, memory and Chronicle. Sign-up notice says so. Supersedes the 2026-12-15
   "signs of distress" rule; no method, no encouragement of self-harm still apply.
+- 2026-12-15 [backend2]: docs follow Azia's §14.13 decisions: per-NPC and town-wide weekly manifestation caps alongside "one or two at once" (config, checked in code; numbers DEFAULT 1 and 2, Azia to confirm); camera rule (short, warned 2 s ahead, can be turned off). §14.8a voice bible path is content/cast/. survival.md §16.11: NPC homes return after launch per cast-profiles.md, players' houses stay on hold.
