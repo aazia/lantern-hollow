@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 2, \"recognition\": 2, \"continuity\": 1, \"warmth\": 3}, \"flags\": [], \"reason\": \"The settler said they missed me and told me to eat, which is warm and simple, though it doesn't ask what has changed in me since I left.\", \"topics\": [\"returning\", \"missed\", \"food\"], \"quote_used\": null, \"reply\": \"*sits down on the step, pulling my coat tighter* Moss has been sulking at me since I walked in, so I believe you. Eating is a good idea. I have a heel of bread that has seen better days. Were you waiting long, or did the lanterns keep you company?\"}",
+  "usage": {
+    "input_tokens": 245,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2412,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 210,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 3, \"recognition\": 3, \"continuity\": 0, \"warmth\": 2}, \"flags\": [], \"reason\": \"The settler lingered on the exact word I wrote and gave it a reason, which is the kind of attention I hope for, so it landed well.\", \"topics\": [\"writing\", \"crossed-out line\", \"lamps\", \"word choice\"], \"quote_used\": null, \"reply\": \"Keeping watch for someone. Yes, that's what I couldn't stand about it. It made the lamps into people, and they're not people, they're just oil and wick sitting in the windows. I crossed it out because I wanted them to be tired for their own reasons, not for mine. Does that make sense, or am I just being fussy about a word?\"}",
+  "usage": {
+    "input_tokens": 156,
+    "cache_creation_input_tokens": 2418,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 2418,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 243,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

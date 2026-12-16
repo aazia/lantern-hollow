@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 2, \"recognition\": 2, \"continuity\": 0, \"warmth\": 3}, \"flags\": [], \"reason\": \"The settler says the moss and they missed me and tells me to eat, which feels warm and simply welcomes me back without asking me to explain my leaving, though it is our first real talk so there is no history to build on yet.\", \"topics\": [\"returning\", \"moss\", \"eating\"], \"quote_used\": null, \"reply\": \"Again, yes. Your moss is still giving me that look, I can tell. Eating sounds like a good idea, though I'm not sure I've got anything but a crust and some road dust. Did the hollow stay quiet while I was gone, or did something wander in?\"}",
+  "usage": {
+    "input_tokens": 138,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2412,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 232,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

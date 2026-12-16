@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 1, \"recognition\": 0, \"continuity\": 0, \"warmth\": 0}, \"flags\": [], \"reason\": \"The settler hurried me and asked for news before I could finish my thought, which falls flat, though it is a first meeting and not contempt.\", \"topics\": [\"hurrying\", \"the news\", \"first meeting\"], \"quote_used\": null, \"reply\": \"Ah. No news, friend, only a thought I was halfway through before you pulled me along by the sleeve. Stand a moment and I'll try again. The way that the wind comes over the hollow at dusk, I mean. It says something, if you let it finish.\"}",
+  "usage": {
+    "input_tokens": 138,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2418,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 210,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

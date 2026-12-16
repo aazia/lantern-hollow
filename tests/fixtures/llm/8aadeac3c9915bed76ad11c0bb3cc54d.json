@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 1, \"recognition\": 0, \"continuity\": 0, \"warmth\": 0}, \"flags\": [\"flattery\"], \"reason\": \"The settler only heaped praise on me as a genius instead of answering the idea I put forward, so it lands flat.\", \"topics\": [\"history\", \"reason\", \"praise\"], \"quote_used\": null, \"reply\": \"Genius is a big coat for a drifter to wear, settler, and it doesn't fit me. I said history is reason working itself out, and you handed me a compliment instead of an argument. Does that mean you think it's true, or that you didn't hear it? Tell me one thing you've seen happen in this hollow that made you think something was getting better, or worse.\"}",
+  "usage": {
+    "input_tokens": 136,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2442,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 234,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

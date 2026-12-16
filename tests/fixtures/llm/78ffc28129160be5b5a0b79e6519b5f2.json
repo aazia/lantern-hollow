@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 2, \"recognition\": 0, \"continuity\": 0, \"warmth\": 0}, \"flags\": [], \"reason\": \"The settler waved off my impossible idea and the pictures I care about as if they were nothing, which doesn't recognise me at all.\", \"topics\": [\"plant juice\", \"sunlight\", \"pictures\", \"impossible ideas\"], \"quote_used\": null, \"reply\": \"Impossible is just a word people use before they've tried. Still, you don't have to care about the pictures. I'll keep turning the plant over in my head anyway, the way you'd keep a stone you liked the weight of.\"}",
+  "usage": {
+    "input_tokens": 141,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2472,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 205,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

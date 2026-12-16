@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 3, \"recognition\": 3, \"continuity\": 1, \"warmth\": 2}, \"flags\": [], \"reason\": \"The settler answered my question honestly about a quiet fear of going unnoticed, and that touched me, so the turn landed well.\", \"topics\": [\"being noticed\", \"fear of absence\", \"loneliness\"], \"quote_used\": null, \"reply\": \"*I turn the cup in my hands for a while before answering.* Noticing is a smaller thing than missing, and maybe that's why it's harder to ask for. Missing is what you do after someone's gone. Noticing happens while they're still here, a glance at the empty stool. I used to think nobody noticed me on the road either, until a woman in the last town set out a second bowl without asking. Do you have people here who'd see the gap if you stopped coming by?\"}",
+  "usage": {
+    "input_tokens": 150,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2435,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 275,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 2, \"recognition\": 0, \"continuity\": 0, \"warmth\": 1}, \"flags\": [\"repetition\"], \"reason\": \"They keep asking me the same question about Hank after I've already said I know nothing about him, which pushes for a different answer rather than meeting me.\", \"topics\": [\"Hank\", \"not knowing\"], \"quote_used\": null, \"reply\": \"*Simone shrugs and pulls her coat tighter.* I heard you the first time, and the second time the answer didn't change. I don't know Hank. Nobody's told me anything about him that I could pass along. If you want to talk about something I do know, like the road out past the mill or why the lanterns go dim at dusk, I'm happy to. Otherwise, what's bothering you about him?\"}",
+  "usage": {
+    "input_tokens": 178,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2435,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 409,
+    "output_tokens_details": {
+      "thinking_tokens": 153
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}
