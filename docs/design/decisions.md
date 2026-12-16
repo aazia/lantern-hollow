@@ -787,6 +787,7 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
 - 2026-12-16 [backend2]: Judge calibration answers are recorded once and replayed free in CI (tests/judge/baseline.json lists the known misses; only a new miss or a stale fixture fails). Azia's standing OK (2026-12-16, via the PM): after a cast or judge-prompt change, backend2 re-records only the affected NPC's cases (about $0.005 an NPC) or, after a prompt change, the full set (about $0.03), up to $0.25 a week in total, reports each run's cost and new misses to the PM, removes the stale recordings and updates the baseline. Anything beyond the weekly cap goes back to Azia.
 - 2026-12-16 [backend2]: The friendship judge prompt is now judge.v2 (src/sim/prompts/judge.v2.ts), after the first recorded run: each fault gets one flag (each flag costs the player 2, so stacking punished short turns twice), falling flat is not a fault in itself, a short or shallow reply is never low_effort or off_topic (a brief nod before moving on scores relevance 1 with no flag), a lecture is show_off and not also name_drop, and asking again what was just answered is repetition. Fairness to short and shy players comes first: where the wording had to choose, it leans lenient, so a bare change of subject now sometimes escapes the off_topic flag (3 calibration cases). Calibration falls-flat ranges follow characters (relevance 0–2, recognition 0, warmth 0–1, delta −3…0.5). 132 of 150 cases in range, up from 107.
 - 2026-12-16 [backend2]: Judge prompt v3 (with characters): flags mark what the player is doing (flattering to win favour, showing off, changing the subject), and a turn that simply misreads the NPC is a recognition miss, not a flag; advice that dismisses what the NPC cares about is recognition 0, however kindly meant. Also (v3b, characters, Azia 2026-12-16): rude means hostility towards the NPC or someone present, not asking for gossip; repetition means the player repeating their own earlier messages, not echoing the NPC; declining what the NPC offers about themselves to keep an idea of them is recognition 0. Calibration cases can now mark a flag as tolerated (`allowFlags`: fair if given, not required) for borderline readings characters judges; bagel-agrees-all, lune-keeps-mystery and lune-echoes tolerate flattery, lune-running-away tolerates show_off and lune-guilt-return tolerates rude. A case counts as a real miss only when it is red on two runs in a row. 135 of 150 in range on the full re-record with characters' conversation manners (#122), $0.0296.
+- 2026-12-16 [backend2]: Mycelium v1 is built as the PM approved (`docs/design/drafts/mycelium.md`). A mushroom patch now holds its species' `cluster.max` caps, and a pick takes one, where before every pick emptied it. Caps grow back one at a time over `regrowH`. A patch picked bare waits its stressed regrow time and stresses itself (level 1) and its links within 2 hops (0.5, then 0.25). Stress stacks to 3 for 48 hours; at full stress regrowth is twice as slow and a patch holds half its caps. Flushes spread one link every 12 hours for up to 4 hops, adding 2 caps and refilling four times as fast. They start at a species' season opening (the first 3 days, once a season, from a seeded patch) or at a hunt within 15 m of an in-season patch, limited to one per species and four in the hollow at a time, with a 72-hour cooldown per species, and never from a stressed patch. Hank remarks on stripping in his banked answer once a day ("last", or "again" from the third patch stripped in a day), and his talk turn gets one code-made note once a day. Natural creature deaths have no place yet, so they don't start flushes. In a 30-day fast-forward a greedy picker took 253 caps from an 8-patch grove and a picker who always leaves one took 728. Every number is a [DEFAULT] in `fungi.json`.
 - 2026-12-16 [backend2]: The hollow's mushrooms are linked by a mycelium network (Azia, via the PM; draft `docs/design/drafts/mycelium.md`). Links join nearby spots of the same species and are generated from positions, with hand overrides in `fungi.json`. **v1** has two parts. (1) Over-picking warnings: a patch picked bare tells its linked patches, which fruit less and regrow more slowly for about two days, less with each hop and stacking to a limit; Hank tells the settler, in banked lines. (3, small) Flushes: a fruiting wave starts at one patch when a species' season opens, or where a creature died nearby, and spreads one hop about every half day. **Later** come (2) memory (events change glow patterns that travel the network; Hank and Lune read them; memorial tree roots join), (4) fungal DNA (per-patch inherited traits mixing where networks meet; after launch with plants), and the rest of (3) (rain, feasts, moonlight, cross-species flushes). No AI in v1. Every number is a [DEFAULT] in `fungi.json`.
 - 2026-12-16 [backend2]: What the AI writes about the town becomes canon: it's stored in NPCs' memories and printed in The Forum. So the NPC–NPC talk and Forum prompts now forbid inventing facts that would change who someone is or what the hollow has. That means no family members, deaths, accidents, disasters, new buildings, institutions, shops, trades, or events between others that aren't in the cast files or the records. Small everyday colour (the weather, the stew, an opinion) stays allowed. The first recorded NPC–NPC talks had given Hank a son and the town a drowned raft, a new bridge and a school charter. `forum.v2` ships now with two recorded editions. `npcTalk.v2` ships with characters' chatter rules, and its cases are recorded once, after those land.
 - 2026-12-16 [backend2]: NPC–NPC talk is written by the AI (7b-2): one call per talk (`npcTalk.v1`, Haiku, at most about $0.002) writes the lines in both NPCs' voices, plus a summary, how notable it was (0–3), how each one's feeling for the other moved, a private thought each, and, if a gossip took part, a rumour in their own words. Code checks everything before anything is said or stored. Only the two NPCs speak, and both must. No banned or injection-like words. The bond change is clamped to ±6 [DEFAULT]. A talk that names any settler is dropped: **v1 keeps settlers out of NPC–NPC talk entirely**. None of their records go in, so §16.10 behaviour can't change. Whether NPCs may discuss settlers' public deeds (§5.4 allows it) is on Azia's list. A good talk is sent to whoever can overhear it (a confidence only within 6 m) and remembered by both: an episode, a thought each, the bond moved both ways, any rumour stored with provenance in `gossip`, and the talk listed in `npc_talks` (migration 12) for The Forum. Overnight talks happen with nobody listening. If the budget refuses the call, the AI fails, or the talk fails a check, the ambient bank plays instead and nothing changes.
@@ -986,6 +987,20 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   - **What it shows:** per NPC, each player's value, highest, band and cooled state; each row expands to the recent
     changes (time, delta → value, kind, scores, flags, capped, reason). Text only (§15).
   - Closes with the button, Esc or a click outside.
+- 2026-12-16 [client]: ---
+  date: 2026-12-16
+  session: client
+  topic: The 18+ question, asked only when a new account is made
+  files: [src/ui/adults.ts, src/player/online.ts, src/net/client.ts]
+  ---
+  - **Asked only when needed:** the game connects as usual; a returning player is never asked. When the server
+    closes with 4005 `adults_only` (a new account without `adult=1`; nothing was stored, backend1's #314), a card asks
+    "Are you 18 or older?".
+  - **Yes** is remembered on this device (`localStorage`), and the game connects again with `adult=1`; later visits
+    send it from the start. **No** shows a kind "not yet" card; the game doesn't connect again and keeps nothing.
+  - The card blocks movement keys while it's up. Its words are the client's for now; characters review them.
+  - This stands in for accounts.md §17 step 4's "18+ only" notice until the sign-up screens (invite code, notices)
+    are built.
 - 2026-12-16 [client]: ---
   date: 2026-12-16
   session: client
@@ -1302,6 +1317,24 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   - **Until the server's town-wide feed (mapOpen / mapFeed) exists,** NPCs and settlers come from the nearby
     snapshots, so distant ones don't show yet.
   - **The world's name labels hide while the map is open.**
+- 2026-12-16 [client]: ---
+  date: 2026-12-16
+  session: client
+  topic: Mushrooms in the game, and names you haven't earned
+  files: [src/player/fungi.ts, src/ui/items.ts, src/ui/talk.ts, src/ui/actions.ts, src/player/online.ts]
+  ---
+  - **Spots** from the server's `fungi` (backend2's #306) are drawn as small glowing placeholders, a colour per
+    species, until visuals' meshes exist. Within 3 m, A offers "Pick <label>", where the label is what it looks like
+    ("Pick a teal mushroom with white warts") or, once Hank has named it for you, "Pick the glowcap". A hunch from
+    eating one shows as the action's hint.
+  - **One way to name an item:** the bag, the A menu, notes and the deal card all go through `itemName`/`theItem`
+    (src/ui/items.ts), which prefer the server's `inventory.labels`. An unnamed mushroom never shows its name or its
+    description, only what you can tell ("You don't know what this is. Hank might."). Labels are applied before the bag.
+  - **"Ask what this is"** appears in Hank's talk box while you carry a mushroom; it lists them (by item id) and sends
+    `ask`. His answer is an ordinary line; a refusal shows in the box.
+  - **Stings** ("It stings!") are a note. **Poisoned:** the ghost card uses characters' `deathBy.poisoned` words
+    when present, else the plain death words.
+  - The frog's four mushroom entries (characters') ship with this.
 - 2026-12-16 [client]: ---
   date: 2026-12-16
   session: client
