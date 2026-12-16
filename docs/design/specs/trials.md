@@ -80,19 +80,32 @@ path (only Azia edits CLAUDE.md).
   and never chooses the sentence** (code does, §7).
 - **Order:** it can warn a disruptive watcher once, then mute them for the rest of the trial
   (code action). It can't remove the accused, and the accused always gets their turn.
-- **Who it is, proposed to Azia: the Old Clock.** One of the photoreal statues among the palms
-  (living-npcs.md §14.4), a tall case clock that doesn't belong to the hollow's style. It is
-  silent all year and **speaks only at trials**; the rest of the time, Space next to it gets a
-  tick. Nobody knows why it speaks, and it never says (the hall's truth stays unstated). It
-  fits the job: time, impartiality, and something not quite of this place.
-  - **Voice:** formal, short, impartial. A tick between items. Counts things ("Third item.").
-    Names everyone by settler name. Never jokes, never cruel, never warm. "That was said in
-    private. The clock did not hear it." / "Not in the evidence." / "The time is yours." (to
-    the jury, when it hands over). After the verdict: silence, and the ticking.
-  - Unaware NPCs find it a fine old thing that happens to talk at trials; from *Uncanny* on,
-    it unsettles them (good material for awakening).
-  - **Alternative**, if Azia prefers: the **Eldest of the Upper Years**, a fairy so old she's
-    mostly light, who chairs the wardens.
+- **Who it is (Azia, 2026-12-16): the Eldest of the Upper Years.** A fairy so old she's
+  mostly light, the one who chairs the wardens. The Upper Years are scripted, not AI (npcs.md
+  §5.8); she's the one exception, and **only at trials**: the rest of the year she drifts with
+  the others and says nothing. She stands at the foot of the hall's stair, staff planted.
+  - **Voice:** slow, formal, impartial, very old. Few words, each set down like a stone. Names
+    everyone by settler name; never "little one", never jokes, never cruel, never warm. "Not
+    in the evidence." / "That was said in private. It is not ours to hear." / "The time is
+    yours." (to the jury, when she hands over). After the verdict she turns away first.
+- **When she dies, she becomes a palm of Palm Court, and goes on judging** (Azia). It echoes
+  the rule that the dead become trees (survival.md §16.6), with one difference: hers is not
+  shaped like her. She becomes the court's own kind of tree, which is the point.
+  - **How she dies:** of age, when her time comes (director, rare; never before the town has
+    held a trial with her, and never as a result of one). She goes to Palm Court at dusk and
+    stands among the palms; by morning there is one palm more than there was, and the Upper
+    Years don't dance for a week. The Forum prints it without a slant.
+  - **How a palm judges (eerie, not cute):** at a trial the wind drops across the whole court,
+    except in her crown. Her fronds move against the air that isn't moving. Her voice comes in
+    the dry rattle of the leaves, slower than before, from higher up and further away, as if
+    each word had to travel. She says even less: "Not in the evidence." comes as a single
+    rustle and a held silence. When she hands over to the jury, every other palm goes still.
+    At the verdict, one frond falls. Nobody sees her move outside a trial; Space beside her the
+    rest of the year gets only the sound of leaves, and sometimes a settler's name.
+  - She keeps her memory of every trial (a core memory, §14.2). NPCs from *Uncanny* on find her
+    unbearable to stand near between trials; Bagel goes there to think.
+  - **Code:** the same judge role and checks; only the voice, the place (her palm) and the
+    effects change. The palm is permanent and can't be cleared, like any memorial tree.
 - **Cost:** about 4–6 calls (opening, rulings, summing up), each checked against the pack.
 
 ## 6. The jury
@@ -182,7 +195,7 @@ punishment.
   on canned lines.
 
 ## 10. Decided (Azia, 2026-12-16: "yes, yes, yes")
-- There is an AI judge (§5a); who it is in-world (the Old Clock, or the Eldest) is proposed to
-  her.
+- There is an AI judge (§5a): the Eldest of the Upper Years, who after her death judges on as
+  a palm of Palm Court.
 - NPCs sit on juries even with strong feelings about the accused; the judge declares it (§6).
 - NPCs can be put on trial (§7a).
