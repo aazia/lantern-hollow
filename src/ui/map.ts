@@ -1,5 +1,7 @@
 // The map (M, CLAUDE.md §3): visuals' painted map of the hollow, whole from the start (no fog of war), with the named
-// places (dots; each name shows when you hover its dot), you (where you are and which way you face), your tent, the town's NPCs and the other settlers online.
+// places (dots; each name shows when you hover its dot), you (where you are and which way you face), your tent (from
+// `camps`), the town's NPCs and the other settlers online. Snapshots carry every NPC and online settler with no
+// distance filter (backend2's contract test, #213), so the map is town-wide from what the game already has.
 // Solo or offline it shows only you and the places. The cursor stays visible; it closes on M, on Esc (outside
 // fullscreen) or on a click outside it. Text only, never HTML (§15).
 import MAP from '../../content/world/map.json';
@@ -8,6 +10,7 @@ import { PLACES } from '../../shared/places.ts';
 import { P } from '../player/player.ts';
 import { G } from '../state.ts';
 import { townsfolk } from '../npc/townsfolk.ts';
+import { myCamp } from '../player/camps.ts';
 import { settlersState } from '../player/others.ts';
 
 const ICONS = PLACES_FILE.icons;
@@ -15,7 +18,6 @@ let box: HTMLElement | null = null;
 let sheet: HTMLElement;
 let marks: HTMLElement;
 let you: HTMLImageElement;
-let tent: { x: number; z: number } | null = null;
 
 /** World x, z to a position on the map, in percent of its width and height (x right, z up the image). */
 export function toMap(x: number, z: number): { left: number; top: number } {
@@ -75,11 +77,6 @@ function el(): HTMLElement {
   return box;
 }
 
-/** Where your tent is, once you have one (the Hank-slice tent claiming sets it). */
-export function setMapTent(at: { x: number; z: number } | null): void {
-  tent = at;
-}
-
 function label(text: string): HTMLElement {
   const n = document.createElement('span');
   n.className = 'lbl';
@@ -135,6 +132,9 @@ function layoutLabels(): void {
 /** Redraw everyone's marks (they're few: six NPCs, at most fifty settlers). */
 function draw(): void {
   const list: HTMLElement[] = [];
+  // your own tent only (CLAUDE.md §3 "you and your tent"): standing, or claimed and going up at dawn
+  const mine = myCamp();
+  const tent = mine?.tent ?? mine?.claim;
   if (tent) list.push(mark('tent', 'Your tent', tent.x, tent.z));
   for (const t of townsfolk()) list.push(mark('npc', t.name, t.obj.position.x, t.obj.position.z));
   for (const s of settlersState()) list.push(mark('player', s.name, s.x, s.z));
