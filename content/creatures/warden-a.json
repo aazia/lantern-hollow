@@ -5,13 +5,14 @@
   "size": 2.0,
   "about": "a warden fairy, twice player height: wrap dress, cloak, flower crown, staff, seed pouch",
   "morphs": {
-    "head": -0.6,
+    "head": -1.0,
     "slender": 1.0,
-    "leg_length": 0.9,
-    "arm_length": 0.6,
+    "leg_length": 1.0,
+    "arm_length": 0.7,
     "girth": -0.2,
     "forehead": 0.3,
-    "nose_length": -0.2
+    "nose_length": -0.2,
+    "neck_length": 0.9
   },
   "palette": {
     "back": "#d8c8e8",

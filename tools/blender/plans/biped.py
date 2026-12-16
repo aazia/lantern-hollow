@@ -28,7 +28,7 @@ OUT = TEX = rnd = SK = MORPHS = lo = arm = S = None
 PLAN = 'biped'
 SEED = 41
 FEET = ['toeL', 'toeR']
-FACE = ['browL', 'browR', 'lidL', 'lidR', 'mouthL', 'mouthR']
+FACE = ['browL', 'browR', 'lidL', 'lidR', 'lidloL', 'lidloR', 'mouthL', 'mouthR', 'jaw']
 EXTRA = dict(neutralLength=1.0, legs=2, faceBones=FACE)
 MORPH_EXTRA_BONES = True  # face and wing bones follow head and body morphs
 SIDES = ((-1, 'L'), (1, 'R'))
@@ -139,9 +139,14 @@ def m_age(t):  # toward elder: a little stoop, the belly drops, a narrower chest
     L.scale_rad(t, ['chest'], .92)
 
 
+def m_neck_length(t):  # a longer, slimmer neck (elegant wardens)
+    L.shift(t, HEAD, (0, 0, .075)); L.shift(t, ['neck'], (0, 0, .04)); L.scale_rad(t, ['neck'], .8)
+
+
 MORPH_FNS = [('head', m_head), ('girth', m_girth), ('belly', m_belly), ('shoulders', m_shoulders), ('arm_length', m_arm_length),
              ('hand_size', m_hand_size), ('leg_length', m_leg_length), ('stoop', m_stoop), ('slender', m_slender),
-             ('brow', m_brow), ('jowls', m_jowls), ('nose_length', m_nose_length), ('forehead', m_forehead), ('age', m_age)]
+             ('brow', m_brow), ('jowls', m_jowls), ('nose_length', m_nose_length), ('forehead', m_forehead), ('age', m_age),
+             ('neck_length', m_neck_length)]
 
 
 # ---------- body ----------
@@ -195,6 +200,7 @@ def extra_bones():
     for sx, s in SIDES:
         out += [('brow' + s, V(.08 * sx, -.2, .79), V(.08 * sx, -.26, .79), 'head'),
                 ('lid' + s, EYE[s], EYE[s] + V(0, -.06, 0), 'head'),
+                ('lidlo' + s, EYE[s], EYE[s] + V(0, -.06, 0), 'head'),
                 ('mouth' + s, V(.05 * sx, -.2, .625), V(.05 * sx, -.25, .625), 'head'),
                 ('wing' + s, WING[s], WING[s] + V(.12 * sx, .06, .1), 'chest')]
     return out
@@ -203,9 +209,9 @@ def extra_bones():
 def after_rig():
     specs = []
     for sx, s in SIDES:
-        specs += [('brow' + s, (.08 * sx, -.21, .795), .055, .9), ('mouth' + s, (.05 * sx, -.21, .625), .035, .85)]
+        specs += [('brow' + s, (.08 * sx, -.21, .795), .055, .9), ('mouth' + s, (.055 * sx, -.21, .625), .064, .9)]
     specs.append(('jaw', (0, -.16, .575), .09, .8))
-    L.face_weights(lo, specs, clear=['lidL', 'lidR', 'wingL', 'wingR'])
+    L.face_weights(lo, specs, clear=['lidL', 'lidR', 'lidloL', 'lidloR', 'wingL', 'wingR'])
 
 
 # ---------- clips (one loop each; t in 0..1) ----------
@@ -369,30 +375,56 @@ def wave_hello(pb, t):
     pb['armL'].rotation_euler = (0, 0, -.1)
 
 
-def expr(**pose):
-    """A face pose held for the whole loop (played over the body clip by the runtime)."""
+# Expressions: face-only loops (the runtime plays them over any body clip, at a quarter speed:
+# about four seconds a loop). Each has a pose for the brows, both eyelids and the mouth, a
+# little life (brows lift and settle) and a blink, so a face never freezes.
+#   u: upper lid closing (0 open .. 1 shut), lo: lower lid rising (happy eyes), b: brow height,
+#   tilt: brow tilt (+ inner ends up: worry; - inner ends down: frown), m: mouth corners, jaw: open
+FACE_POSES = {
+    'neutral':    dict(u=.08, lo=0, b=0, tilt=0, m=0, jaw=0, life=.003),
+    'interested': dict(u=-.12, lo=0, b=.02, tilt=.12, m=.003, jaw=.03, life=.006),
+    'sceptical':  dict(u=.1, lo=.1, b=0, tilt=0, m=0, jaw=0, life=.004,
+                       side=dict(L=dict(u=.48, lo=.3, b=-.012, tilt=-.3, m=-.006), R=dict(b=.024, tilt=.1, m=.006))),
+    'pleased':    dict(u=.32, lo=.38, b=.008, tilt=.05, m=.016, jaw=0, life=.004),
+    'delighted':  dict(u=.5, lo=.62, b=.028, tilt=.15, m=.022, jaw=.12, life=.008),
+    'hurt':       dict(u=.36, lo=.1, b=-.004, tilt=.42, m=-.02, jaw=.02, life=.005),
+    'tender':     dict(u=.42, lo=.28, b=.01, tilt=.22, m=.012, jaw=0, life=.004),
+    'asleep':     dict(u=1.0, lo=.25, b=-.006, tilt=.05, m=-.002, jaw=.04, life=0, blink=False),
+}
+
+
+def face_loop(u=0, lo=0, b=0, tilt=0, m=0, jaw=0, life=0, blink=True, side=None):
     def fn(pb, t):
-        for bone, (kind, val) in pose.items():
-            setattr(pb[bone], kind, val)
+        lift = life * (math.sin(2 * math.pi * t) * .6 + math.sin(4 * math.pi * t + 1) * .4)
+        bl = math.sin(math.pi * min(1, max(0, (t - .82) / .07))) if blink else 0  # one blink a loop
+        for sx, s in SIDES:
+            o = {**dict(u=u, lo=lo, b=b, tilt=tilt, m=m), **(side or {}).get(s, {})}  # per-side overrides
+            close = max(o['u'], bl) if o['u'] < 1 else o['u']
+            pb['lid' + s].rotation_euler = (-1.1 * close, 0, 0)          # upper lid rolls down over the eye
+            pb['lidlo' + s].rotation_euler = (1.25 * o['lo'] - .4, 0, 0)  # tucked under the eye at rest; rolls up for happy eyes
+            pb['brow' + s].location = (0, 0, o['b'] + lift)              # brows up and down (local Z is up)
+            pb['brow' + s].rotation_euler = (0, -sx * o['tilt'], 0)      # tilt: inner end up or down
+            pb['mouth' + s].location = (0, 0, o['m'])
+        pb['jaw'].rotation_euler = (jaw * (1 + .25 * math.sin(2 * math.pi * t)), 0, 0)
     return fn
 
 
-up = lambda z: ('location', (0, 0, z))      # face bones point forward: local Z is up
-lidc = lambda a: ('rotation_euler', (-a, 0, 0))  # positive a closes the lid
-EXPRESSIONS = {
-    'neutral': {},
-    'interested': dict(browL=up(.012), browR=up(.004)),
-    'sceptical': dict(browL=up(-.008), browR=up(.006), mouthL=up(.004), mouthR=up(-.004), lidL=lidc(.25)),
-    'pleased': dict(mouthL=up(.008), mouthR=up(.008), lidL=lidc(.2), lidR=lidc(.2), browL=up(.003), browR=up(.003)),
-    'delighted': dict(mouthL=up(.012), mouthR=up(.012), browL=up(.012), browR=up(.012), lidL=lidc(.35), lidR=lidc(.35)),
-    'hurt': dict(browL=up(-.008), browR=up(-.008), mouthL=up(-.008), mouthR=up(-.008), lidL=lidc(.15), lidR=lidc(.15)),
-    'tender': dict(browL=up(.006), browR=up(.006), mouthL=up(.005), mouthR=up(.005), lidL=lidc(.3), lidR=lidc(.3)),
-    'asleep': dict(lidL=lidc(.95), lidR=lidc(.95), mouthL=up(-.002), mouthR=up(-.002)),
-}
-
 CLIPS = {'idle': idle, 'walk': walk, 'run': run, 'talk': talk, 'carry': carry, 'sit': sit, 'crouch': crouch, 'dance': dance,
          'think': think, 'plant': plant, 'hover': hover, 'wave': wave_hello}
-CLIPS.update({'expr_' + k: expr(**v) for k, v in EXPRESSIONS.items()})
+
+
+def with_wings(fn, amp=.12):
+    """Any body clip plus a slow, gentle wing flutter (people without wings don't show it)."""
+    def clip(pb, t):
+        fn(pb, t)
+        a = 2 * math.pi * t
+        for sx, s in SIDES:
+            pb['wing' + s].rotation_euler = (0, sx * (.18 + amp * math.sin(a)), .05 * math.cos(a))
+    return clip
+
+
+CLIPS = {k: (v if k == 'hover' else with_wings(v)) for k, v in CLIPS.items()}
+CLIPS.update({'expr_' + k: face_loop(**v) for k, v in FACE_POSES.items()})
 
 
 # ---------- clothes and hair (skinned layers; tinted per character) ----------
@@ -423,13 +455,23 @@ def layers():
     top = lambda c, n: (c.z > .79 or (c.z > .64 and c.y > -.06)) and not (c.z < .7 and abs(c.x) > .18 and c.y < .04)
     bun = L.blob_mesh('bun', [((0, .2, .86), .09)], voxel=.012, smooth=4)
     long_fall = L.skirt('hair_fall', .74, .44, (.2, .18), flare=.95, back_only=True)
+    crown = V(0, .03, .9)
+    flow_out = lambda co, n: (co - crown)                                      # away from the crown
+    flow_back = lambda co, n: (co - crown) + V(0, .25, -.05)                   # swept back to a bun
+    flow_down = lambda co, n: (co - crown) * .5 + V(0, 0, -.35)                # falling down
+    hairline = lambda c, n: (c.z > .79 or (c.z > .64 and c.y > -.06)) and not (c.z < .7 and abs(c.x) > .18 and c.y < .04)
+    fringe = lambda c, n: c.y < -.12 and .82 < c.z < .87
+    short_locks = [L.locks(lo, 60, hairline, flow_out, .06, .016, seed=21), L.locks(lo, 7, fringe, lambda co, n: V(0, -.3, -1), .024, .018, seed=22)]
+    bun_locks = [L.locks(lo, 50, hairline, flow_back, .07, .014, seed=23)]
+    long_locks = [L.locks(lo, 54, hairline, flow_down, .16, .016, seed=24), L.locks(lo, 8, fringe, lambda co, n: V(0, -.3, -1), .03, .015, seed=25)]
+
     def strands(co, n):  # painted locks flowing from the crown
         a = math.atan2(co.x, co.y + .02)
         return .8 + .07 * math.sin(a * 14 + 2 * noise.noise(co * 5)) + .1 * n.z
     out += [
-        G(lo, 'hair:short', top, .014, tris=1500, seed=12, value=strands),
-        G(lo, 'hair:bun', top, .012, extra=[bun], tris=1800, seed=13, value=strands),
-        G(lo, 'hair:long', lambda c, n: (c.z > .62 and c.y > -.16 and not (c.y < -.1 and c.z < .74)), .016, extra=[long_fall], tris=2000, seed=14, value=strands),
+        G(lo, 'hair:short', top, .012, extra=short_locks, tris=3400, seed=12, value=strands),
+        G(lo, 'hair:bun', top, .011, extra=[bun] + bun_locks, tris=3400, seed=13, value=strands),
+        G(lo, 'hair:long', lambda c, n: (c.z > .62 and c.y > -.16 and not (c.y < -.1 and c.z < .74)), .014, extra=[long_fall] + long_locks, tris=3800, seed=14, value=strands),
     ]
     return out
 
@@ -439,6 +481,7 @@ def sockets(S):
     for sx, s in SIDES:
         S.add('eye' + s, EYE[s], (.3 * sx, -1, .05), 'head', fwd=(0, 0, -1))
         S.add('lid' + s, EYE[s], (.3 * sx, -1, .05), 'lid' + s, fwd=(0, 0, -1))
+        S.add('lidlo' + s, EYE[s], (.3 * sx, -1, .05), 'lidlo' + s, fwd=(0, 0, -1))
         S.surface('brow' + s, V(.085 * sx, -.1, .772), (.2 * sx, -1, 0), bone='brow' + s, fwd=(0, 0, -1))
         S.surface('ear' + s, SK['head'] + V(0, .01, 0), (sx, .05, .1), bone='head', fwd=(0, -1, 0))
         S.add('jaw' + s, V(.035 * sx, -.2, .6), (0, 0, 1), 'jaw', fwd=(0, -1, 0))
@@ -483,9 +526,11 @@ def parts(P):
     ball.data.materials[0].name = 'slot:iris'
     lid = lid_shell(r * 1.13, open_=.3)
     solid(lid, 'back', lambda c, n: (.82 + .18 * max(0, n.y),) * 3)
+    lidlo = lid_shell(r * 1.1, open_=.72, lower=True)  # mostly hidden until a smile rolls it up
+    solid(lidlo, 'back', lambda c, n: (.9,) * 3)
     hl = solid(L.disc('hl', (r * .32, r * .38, r * .93), r * .2, normal=(0, 0, 1), seg=10), 'white')
     hl2 = solid(L.disc('hl2', (-r * .25, -r * .3, r * .96), r * .08, normal=(0, 0, 1), seg=8), 'white')
-    P += [join([ball], 'part:eye.almond'), join([lid], 'part:eye.almond@lid'), join([hl, hl2], 'part:eye.almond:glow')]
+    P += [join([ball], 'part:eye.almond'), join([lid], 'part:eye.almond@lid'), join([lidlo], 'part:eye.almond@lidlo'), join([hl, hl2], 'part:eye.almond:glow')]
 
     # brows (socket space: +Z out of the face, +Y up, +X outward): a soft tapered arc
     bp = [V(-.035 + .07 * k / 6, .006 * math.sin(math.pi * k / 6), .004) for k in range(7)]
@@ -516,6 +561,11 @@ def parts(P):
         w.data.materials.clear(); w.data.materials.append(L.slot_material('wing', os.path.join(TEX, f'wingmask_round_{kind}.png'), alpha=True))
         wl.append(w)
     P.append(join(wl, 'part:wings.fae'))
+    spots = []  # eyespots that glow at night (glow2: per warden)
+    for (x, y, rr), dz in (((.38, -.13, .05), 0), ((.25, .22, .032), -.006)):
+        z = .06 * x + dz
+        spots += [solid(L.disc('spot', (x, y, z + .0025 * k), rr, seg=14), 'glow2') for k in (1, -1)]
+    P.append(join(spots, 'part:wings.fae:glow'))
 
     # flower crown (head_top)
     fl, cg = [], []
@@ -569,9 +619,10 @@ def parts(P):
     return P
 
 
-def lid_shell(R, open_=.3, thick=.004):
+def lid_shell(R, open_=.3, thick=.004, lower=False):
     """An upper eyelid in socket space (+Z out, +Y up): a sphere shell over the top of the eye,
-    covering it down to height open_*R in front, thickened inward."""
+    covering it down to height open_*R in front, thickened inward. lower: the same, mirrored
+    to sit under the eye (the lower lid)."""
     import bmesh
     bm = bmesh.new()
     bmesh.ops.create_uvsphere(bm, u_segments=28, v_segments=18, radius=R)
@@ -583,6 +634,10 @@ def lid_shell(R, open_=.3, thick=.004):
     bm.normal_update()
     for v in bm.verts:
         v.co.x *= 1.04
+        if lower:
+            v.co.y = -v.co.y
+    if lower:
+        bmesh.ops.reverse_faces(bm, faces=bm.faces[:])
     ob = L.from_bmesh('lid', bm)
     m = ob.modifiers.new('t', 'SOLIDIFY'); m.thickness = thick; m.offset = -1
     L.apply_mods(ob)
