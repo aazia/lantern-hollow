@@ -56,6 +56,7 @@ import { campsState } from './player/camps.ts';
 import { pitchState, spotProblem, updPitch } from './ui/pitch.ts';
 import { forumState, initForum, updForum } from './ui/forum.ts';
 import { dealState, updDeal } from './ui/deal.ts';
+import { ghostState } from './ui/ghost.ts';
 import { relationshipsState } from './ui/admin-relationships.ts';
 import { updWild, wildState } from './npc/wild.ts';
 import { initInventory, setInventory, setJournal, showBar } from './ui/inventory.ts';
@@ -69,7 +70,7 @@ import { mapState, updMap } from './ui/map.ts';
 import { applyLook, initLook, lookState, reduced, resetLook } from './player/look.ts';
 import { talkState } from './ui/talk.ts';
 import { bubbleTexts, updBubbles } from './ui/bubbles.ts';
-import { settlersState, updOthers } from './player/others.ts';
+import { ghostsState, settlersState, updOthers } from './player/others.ts';
 import { creationResult, creationState, openCreation, setSurpriseSeed } from './ui/creation/flow.ts';
 import { initAudio1 } from './audio/audio.ts';
 import { initQuality1, setQuality } from './render/quality.ts';
@@ -295,6 +296,9 @@ function initMain2() {
       forum: forumState,
       /** The deal card and the journal's Promises (src/ui/deal.ts). */
       deal: dealState,
+      /** Being a ghost (src/ui/ghost.ts). */
+      ghost: ghostState,
+      ghosts: ghostsState,
       /** Azia's relationship panel (src/ui/admin-relationships.ts). */
       relationships: relationshipsState,
       /** Camps drawn from the server, and choosing a tent spot (src/player/camps.ts, src/ui/pitch.ts). */

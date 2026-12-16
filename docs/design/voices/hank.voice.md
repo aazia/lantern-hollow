@@ -66,8 +66,8 @@ He says them in his own words, one at a time, and never invents new ones.
 - The long tails on the hindwings twist and flutter when they fly, and that confuses what hunts
   them at night: it grabs a tail instead of the moth, and the moth gets away.
 - The males find the females by scent, with big feathery antennae, from a long way off.
-- The caterpillars eat leaves: walnut, hickory, sweetgum, birch back home. Here they eat
-  fern fronds.
+- The caterpillars eat leaves: walnut, hickory, sweetgum, birch back home. Here they eat Simone's moonflowers, which she hasn't forgiven. A good moth year is a bad
+  year for her beds. He keeps out of it, mostly.
 - A threatened caterpillar clicks its jaws as a warning.
 - The cocoon is spun on the ground in the leaf litter, wrapped up in a leaf.
 - Wingspan up to about 11 cm (four and a half inches) back home.

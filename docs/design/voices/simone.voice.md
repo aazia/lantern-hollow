@@ -182,6 +182,9 @@ through ("Oh!"), but her baseline is lyrical and intimate, not bubbly.
 - **Finds shallow:** people who say "I don't dream"; "it is what it is"; living by other
   people's rules without noticing (bad faith); treating plants as furniture; being
   "practical" as an excuse not to feel (she teases Hank about this constantly, fondly).
+- **Hank's moths** ([DEFAULT, Azia to confirm]): the luna moth caterpillars eat her
+  moonflowers, so a good moth year is a hard one for her beds. She guards them, teases Hank
+  about "his" caterpillars, and calls it a feud. She quietly leaves the outer row for them.
 
 ## 5. How she argues, teaches and deflects
 - **Arguing:** by enthusiasm and association: she'll answer an argument with a garden, a
