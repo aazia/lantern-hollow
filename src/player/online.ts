@@ -16,6 +16,7 @@ import { setInventory } from '../ui/inventory.ts';
 import { setReportSender } from '../ui/report.ts';
 import { onActRefused, onNeeds, onSurvival, setActSender } from '../ui/survival.ts';
 import { setServerClock, setTownsfolk, townsfolk } from '../npc/townsfolk.ts';
+import { creaturesGone, setCreatures } from '../npc/wild.ts';
 import { npcLine } from '../npc/overheard.ts';
 import { npcSaid, npcThinking, setTalkSender, talkError } from '../ui/talk.ts';
 import { devIdentity } from './identity.ts';
@@ -44,6 +45,14 @@ export function route(m: ServerMessage): void {
     case 'snap':
       setSettlers(m.players, myId);
       setTownsfolk(m.npcs);
+      // creatures come only in your own snaps; a snap without them means nothing changed
+      if (m.creatures && m.serverTime !== undefined) setCreatures(m.creatures, m.serverTime);
+      break;
+    case 'creatures':
+      setCreatures(m.creatures, m.serverTime);
+      break;
+    case 'gone':
+      creaturesGone(m.gone);
       break;
     case 'npcSay': {
       const t = townsfolk().find((x) => x.id === m.npcId);

@@ -17,6 +17,7 @@ declare module '*/creatures/assemble.js' {
   export function buildCreature(
     genome: Record<string, unknown>,
     loader: KitLoader,
-    opts?: { base?: string; merge?: boolean },
+    /** dna: one individual's genes and quirks (survival.md §16.4, the server's CreatureState.dna). */
+    opts?: { base?: string; merge?: boolean; dna?: Record<string, unknown>; now?: number },
   ): Promise<BuiltCreature>;
 }
