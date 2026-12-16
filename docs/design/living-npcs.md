@@ -592,7 +592,7 @@ the test page.
      (`JobKind 'admin'`, effort low). It asks what's needed to pin the change down: what should happen, when, for
      whom, what must not change, and how she'll know it works. It reads her request back and gives no design
      opinions unless asked. It knows CLAUDE.md and every design doc (bundled into the Worker, cached for an hour),
-     the live config, and the live state: the wishing-well petitions, the Lamplighter's mind, spend, and her
+     the live config, and the live state: the wishing-well petitions, each NPC's mind (goals, plan, reflections), spend, and her
      requests and where each stands. Petition and NPC text reach it only as nonce-tagged records (§15).
   2. **Opus writes the prompt.** When she's ready it offers a card, **Write the prompt**. One Opus 5.5 call
      (`JobKind 'adminPrompt'`, effort high) turns the planning conversation (verbatim) into a self-contained

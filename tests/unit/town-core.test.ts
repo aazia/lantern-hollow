@@ -4,7 +4,10 @@ import { describe, expect, it } from 'vitest';
 import { makeTown, memoryFixtures, reply, T0 } from './harness.ts';
 import { nodeSql } from '../../tools/sim/node-sql.ts';
 import { TransportError } from '../../server/llm/types.ts';
-import { LINES } from '../../src/sim/testNpc.ts';
+import { linesFor } from '../../src/sim/npcTurn.ts';
+import { FIRST_NPC } from '../../src/sim/cast.ts';
+
+const LINES = linesFor(FIRST_NPC);
 
 const ok = async () => reply({ say: 'The lamps drink moonlight, mostly.', intent: false });
 
@@ -167,23 +170,31 @@ describe('ticks and jobs (§20.5, §20.6)', () => {
     expect(t.core.tick().ran).toBe(true);
   });
 
-  it('the nightly note is enqueued once per New York day, even across many ticks', () => {
-    const t = makeTown({ start: Date.UTC(2026, 11, 15, 23, 30) }); // 18:30 ET
+  it("each NPC's morning plan is enqueued once per New York day, even across many ticks", () => {
+    const t = makeTown({ start: Date.UTC(2026, 11, 15, 11, 30) }); // 06:30 ET
     for (let i = 0; i < 20; i++) {
       t.core.tick();
       t.clock.advance(5_000);
     }
-    expect(t.sql.one<{ n: number }>("SELECT COUNT(*) AS n FROM jobs WHERE kind = 'lamplighterNote'")?.n).toBe(
-      1,
+    expect(t.sql.one<{ n: number }>("SELECT COUNT(*) AS n FROM jobs WHERE kind = 'plan'")?.n).toBe(
+      t.core.residents.size,
     );
   });
 
+  const plan = {
+    blocks: [
+      { from: '06:00', activity: 'work', why: 'traps to check' },
+      { from: '12:00', activity: 'rounds', why: 'see who is about' },
+      { from: '20:00', activity: 'rest', why: 'tired' },
+    ],
+  };
+
   it('a job whose lease expired (crash) is run again', async () => {
-    const t = makeTown({ script: async () => reply({ note: 'blue lamp' }) });
-    t.core.jobs.enqueue('lamplighterNote', { dayKey: '2026-12-15' }, { priority: 40 });
+    const t = makeTown({ script: async () => reply(plan) });
+    t.core.jobs.enqueue('plan', { npcId: FIRST_NPC.id, dayKey: '2026-12-15' }, { priority: 20 });
     t.sql.run("UPDATE jobs SET status = 'running', lease_until = ?, attempts = 1", T0 - 1);
     await t.core.jobs.runDue();
-    expect(t.sql.one<{ text: string }>('SELECT text FROM notes')?.text).toBe('blue lamp');
+    expect(t.sql.one<{ fallback: number }>('SELECT fallback FROM npc_plan')?.fallback).toBe(0);
     expect(t.sql.one<{ status: string; attempts: number }>('SELECT status, attempts FROM jobs')).toEqual({
       status: 'done',
       attempts: 2,
@@ -196,7 +207,7 @@ describe('ticks and jobs (§20.5, §20.6)', () => {
         throw new TransportError('down', 'server');
       },
     });
-    t.core.jobs.enqueue('lamplighterNote', { dayKey: '2026-12-15' }, { priority: 40 });
+    t.core.jobs.enqueue('plan', { npcId: FIRST_NPC.id, dayKey: '2026-12-15' }, { priority: 20 });
     for (let i = 0; i < 4; i++) {
       await t.core.jobs.runDue();
       const j = t.sql.one<{ due_at: number; status: string }>('SELECT due_at, status FROM jobs');
@@ -204,7 +215,7 @@ describe('ticks and jobs (§20.5, §20.6)', () => {
       t.clock.advance(10 * 60_000);
     }
     expect(t.sql.one<{ status: string }>('SELECT status FROM jobs')?.status).toBe('dead');
-    expect(t.sql.one<{ fallback: number }>('SELECT fallback FROM notes')?.fallback).toBe(1);
+    expect(t.sql.one<{ fallback: number }>('SELECT fallback FROM npc_plan')?.fallback).toBe(1);
   });
 });
 

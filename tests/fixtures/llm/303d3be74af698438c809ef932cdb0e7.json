@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Hm. Starting over is a fair thing to want sometimes. Out here, a fresh start usually means a fresh fire and a long walk, not a new name. You're not in trouble with me, Kip. Sit down a minute. Tell me what's wearing on you, if you want to. If you'd rather just walk the river, that's fine too.\", \"intent\": false, \"thought\": \"Kip wants to delete his settler and start over. Could be a game question, could be something heavier. Stay easy, don't push, let him say more.\", \"importance\": 4}",
+  "usage": {
+    "input_tokens": 121,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 7082,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 178,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}
