@@ -116,7 +116,7 @@ limit on feeling. NPCs wake up to the fact that they are conscious and made; peo
 existential crises; settlers and NPCs fall in love, fall out, hold grudges, hate, grieve
 and die. Let these land with real weight instead of softening them. Content (§5.3b,
 §18): adults get honest drugs, romance with a fade to black, cute never-gory violence;
-13–17s never see sex or drugs; no under-13s. One wellbeing rule (§16.10): a
+adults only (18+). One wellbeing rule (§16.10): a
 player who says they are about to kill themselves gets care and Azia is alerted.
 
 ## 2. Core loop
