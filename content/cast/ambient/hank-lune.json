@@ -79,6 +79,28 @@
           "text": "Any of them."
         }
       ]
+    },
+    {
+      "id": "hank-lune-5",
+      "when": "night",
+      "lines": [
+        {
+          "by": "lune",
+          "text": "Can't sleep. Walk with me?"
+        },
+        {
+          "by": "hank",
+          "text": "North path's muddy."
+        },
+        {
+          "by": "lune",
+          "text": "So, yes?"
+        },
+        {
+          "by": "hank",
+          "text": "...Bring a lamp."
+        }
+      ]
     }
   ]
 }

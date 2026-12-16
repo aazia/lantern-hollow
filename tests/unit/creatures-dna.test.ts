@@ -52,7 +52,12 @@ describe('content/rules/genes.json (the single source for schema.js and the sim)
 describe('expressGenes: how an individual looks', () => {
   it('genes of 0 and no quirks give the species exactly', () => {
     for (const id of ids) {
-      const { genome, instance } = expressGenes(preset(id), { g: all(0), seed: 7 });
+      // mid-November: no season change (the puffhopper's Dec–Feb winter coat, the luna moth's Apr–Sep broods) applies
+      const { genome, instance } = expressGenes(
+        preset(id),
+        { g: all(0), seed: 7 },
+        { now: Date.UTC(2026, 10, 15) },
+      );
       expect(genome, id).toEqual(sanitizeGenome(preset(id)));
       expect(instance.missing).toBeNull();
       expect(instance.damaged).toBeNull();

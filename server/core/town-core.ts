@@ -2,7 +2,7 @@
 // server/town.ts feeds it sockets and alarms, and tools/sim/run.ts feeds it a fake clock.
 import type { ClientMessage, EntityState, NpcState } from '../../shared/messages.ts';
 import { PRIORITY, SIM_CONFIG } from '../../src/sim/config.ts';
-import { hollowTime, type Clock } from '../../src/sim/clock.ts';
+import { hollowTime, startOfHollowDay, type Clock } from '../../src/sim/clock.ts';
 import { checkMove, distance2d, type Pose } from '../../src/sim/movement.ts';
 import { CONVERSATION, shouldWrapUp, type BusyWith } from '../../src/sim/conversation.ts';
 import { decideOpener, Encounters, OPENER, type Temperament } from '../../src/sim/openers.ts';
@@ -14,10 +14,19 @@ import { getMeta, migrate, setMeta } from '../migrations/index.ts';
 import type { Sql } from '../sql.ts';
 import { Conversation } from './conversation.ts';
 import { Mind } from './mind.ts';
+import { standing } from '../../src/sim/standing.ts';
+import { guidanceOn, guidanceSection } from '../../src/sim/guidance.ts';
+import { pickQuotes, quotesSection } from '../../src/sim/quotes.ts';
+import { BANK_LINES } from './quote-bank.ts';
+import { capDailyGain, friendshipDelta, rFor } from '../../src/sim/friendship.ts';
+import type { Judgement } from '../../shared/judge.ts';
+import { MemoryStore, type Person, type SummariseJob } from './memory.ts';
+import { conversationStart } from './dialogue.ts';
 import { ARRIVAL } from '../../shared/places.ts';
 import { KEEPER, KEEPER_RANGE_M, WELL, Wellkeeper } from './wellkeeper.ts';
 import { TownDirector } from './director.ts';
-import { MemoryStore } from './memory.ts';
+import { NpcTalks, type TalkJob } from './npc-talk.ts';
+import { ForumDesk } from './forum.ts';
 import { purgeSeenAlerts, recordAlert, unseenAlerts } from './alerts.ts';
 import type { TextRecord } from '../../src/sim/records.ts';
 import type { Github } from '../github.ts';
@@ -70,10 +79,16 @@ export class TownCore {
   /** Every cast NPC, by id (src/sim/cast.ts). */
   readonly residents: ReadonlyMap<string, Resident>;
   readonly keeper: Wellkeeper;
+  readonly memory: MemoryStore;
   /** Paces NPC–NPC talk and the rest (living-npcs.md §14.6). */
   readonly director: TownDirector;
+  /** NPC–NPC talk, overheard by players near (7b). */
+  readonly talks: NpcTalks;
+  /** The Forum, Bernardo's morning edition (7b-3). */
+  readonly forum: ForumDesk;
   /** §16.10 care exchanges, per player, for the current conversation only. Memory, never SQL. */
   private readonly care = new Map<string, TextRecord[]>();
+  private readonly depth = new Map<string, number[]>();
   /** Players whose identity is the admin (Azia). Only they see and hear the Well-keeper. */
   private readonly admins = new Set<string>();
   private readonly live = new Map<string, Live>();
@@ -109,12 +124,44 @@ export class TownCore {
         ];
       }),
     );
-    const bonds = new MemoryStore(d.sql, d.clock, this.rng);
+    this.memory = new MemoryStore(d.sql, d.clock, this.rng);
+    const bonds = this.memory;
     this.director = new TownDirector({
       sql: d.sql,
       clock: d.clock,
       seed: d.worldName,
       bond: (a, b) => bonds.bond(a, { kind: 'npc', id: b }),
+      log: this.log,
+    });
+    this.talks = new NpcTalks({
+      sql: d.sql,
+      clock: d.clock,
+      outbox: this.outbox,
+      seed: d.worldName,
+      log: this.log,
+      ai: {
+        llm: d.llm,
+        memory: bonds,
+        cast: () => [...this.residents.values()].map((r) => r.npc),
+        mind: (id) => this.residents.get(id)?.mind,
+        where: () => ({
+          npcs: [...this.residents.keys()].map((id) => ({
+            id,
+            x: this.npcPose(id).x,
+            z: this.npcPose(id).z,
+          })),
+          players: this.snapshot().players.map((p) => ({ id: p.id, x: p.x, z: p.z })),
+        }),
+        playerNames: () => this.sql.all<{ name: string }>('SELECT name FROM players').map((p) => p.name),
+      },
+    });
+    this.forum = new ForumDesk({
+      sql: d.sql,
+      clock: d.clock,
+      llm: d.llm,
+      director: this.director,
+      seed: d.worldName,
+      playerNames: () => this.sql.all<{ name: string }>('SELECT name FROM players').map((p) => p.name),
       log: this.log,
     });
     this.keeper = new Wellkeeper({
@@ -135,7 +182,10 @@ export class TownCore {
     this.jobs = new JobQueue(d.sql, d.clock, this.rng, {
       plan: this.perNpc((r) => r.mind.planHandler(d.llm)) as JobHandler<never, never>,
       reflect: this.perNpc((r) => r.mind.reflectHandler(d.llm)) as JobHandler<never, never>,
+      npcTalk: this.talks.handler() as JobHandler<never, never>,
+      forum: this.forum.handler() as JobHandler<never, never>,
       farewell: this.farewellHandler() as JobHandler<never, never>,
+      summarise: this.memory.summariseHandler(d.llm) as JobHandler<never, never>,
     });
   }
 
@@ -232,6 +282,7 @@ export class TownCore {
         pending: this.keeper.pending(),
         alerts: unseenAlerts(this.sql),
       });
+    this.outbox.unsequenced(playerId, { type: 'forum', ...this.forum.forPlayer(playerId) });
     if (firstSocket) {
       const me = snap.players.find((p) => p.id === playerId);
       if (me) this.outbox.reliable(null, { type: 'joined', player: me }, now, playerId);
@@ -330,7 +381,34 @@ export class TownCore {
       conv: r.conv,
       poseOf: (id) => this.live.get(id),
       busyWith: () => this.busyWith(r.npc.id),
-      life: (playerId) => r.mind.context(playerId),
+      life: (playerId) => {
+        const player = this.playerPerson(playerId);
+        return {
+          ...r.mind.context(playerId),
+          standing: standing(r.npc, this.memory.bond(r.npc.id, player), player.name),
+          remembered: this.memory.context(this.npcPerson(r.npc), player),
+        };
+      },
+      judged: (playerId, j) => this.befriend(r.npc, playerId, j),
+      turnExtras: (playerId, about) => {
+        const key = this.conversationKey(r.npc.id, playerId);
+        const before =
+          this.sql.one<{ n: number }>(
+            "SELECT COUNT(*) AS n FROM episode_people WHERE kind = 'player' AND who = ?",
+            playerId,
+          )?.n ?? 0;
+        const on = guidanceOn({
+          conversationsBefore: before,
+          conversationKey: key,
+          depth: this.depth.get(key) ?? [],
+        });
+        const lines = pickQuotes(BANK_LINES, r.npc.id, about);
+        return {
+          quotes: quotesSection(lines),
+          guidance: guidanceSection(r.npc, on, about),
+          quoteIds: lines.map((l) => l.id),
+        };
+      },
       remember: (playerId, thought, importance) =>
         r.mind.remember('thought', thought, importance, playerId, true),
       alert: ({ lineId, ...a }) => {
@@ -469,7 +547,7 @@ export class TownCore {
     this.live.delete(playerId);
     this.encounters.forget(`${playerId}:`);
     this.admins.delete(playerId);
-    for (const r of this.residents.values()) r.conv.end(playerId, now);
+    for (const r of this.residents.values()) this.finish(r, playerId, now);
     this.outbox.reliable(null, { type: 'left', playerId }, now);
   }
 
@@ -541,8 +619,8 @@ export class TownCore {
   }
 
   /**
-   * The director's turn (living-npcs.md §14.6): maybe pick an NPC–NPC talk among NPCs not busy with a player. Until
-   * the npcTalk job exists (7b) a pick is only logged.
+   * The director's turn (living-npcs.md §14.6): maybe pick an NPC–NPC talk among NPCs not busy with a player. A pick
+   * becomes an npcTalk job (server/core/npc-talk.ts): the AI writes the talk, or the ambient bank stands in.
    */
   private directorTick(now: number): void {
     const last = Number(getMeta(this.sql, 'director_at') ?? now - SIM_CONFIG.tickMs);
@@ -550,8 +628,24 @@ export class TownCore {
       .filter((r) => !r.conv.row().busy_with)
       .map((r) => ({ id: r.npc.id, x: this.npcPose(r.npc.id).x, z: this.npcPose(r.npc.id).z }));
     const players = this.snapshot().players.map((p) => ({ id: p.id, x: p.x, z: p.z }));
-    this.director.tick(free, players, this.lastWithPlayers(), Math.max(1_000, Math.min(300_000, now - last)));
+    const pick = this.director.tick(
+      free,
+      players,
+      this.lastWithPlayers(),
+      Math.max(1_000, Math.min(300_000, now - last)),
+    );
     setMeta(this.sql, 'director_at', String(now));
+    const edition = this.forum.due(now);
+    if (edition)
+      this.jobs.enqueue('forum', edition, {
+        priority: PRIORITY.chronicle,
+        dedupeKey: `forum:${edition.dayKey}`,
+      });
+    if (pick)
+      this.jobs.enqueue('npcTalk', { ...pick, at: now } satisfies TalkJob, {
+        priority: NpcTalks.priority(pick),
+        dedupeKey: `talk:${pick.a}|${pick.b}:${now}`,
+      });
   }
 
   /** The NPC ends conversations itself (npcs.md §5.5g): lease expired, walked away, a lull, or busy. */
@@ -574,7 +668,7 @@ export class TownCore {
         player: r.busy_with,
         why: r.busy_until <= now ? 'lease' : 'walked_away',
       });
-      conv.end(r.busy_with, now);
+      this.finish(res, r.busy_with, now);
       return;
     }
     const turnInFlight = !!this.sql.one(
@@ -600,6 +694,104 @@ export class TownCore {
     });
   }
 
+  /**
+   * The NPC's judgement of a turn becomes friendship (npcs.md §5.3), by code: the formula with this NPC's r, the daily
+   * cap on gains (losses never capped), a bond event with the scores for the debug view and the Forum.
+   */
+  private befriend(npc: Npc, playerId: string, j: Judgement): void {
+    const now = this.clock.now();
+    const who = { kind: 'player' as const, id: playerId };
+    const change = friendshipDelta(j, rFor(npc.id));
+    const dayStart = startOfHollowDay(now);
+    const gained =
+      this.sql.one<{ g: number | null }>(
+        'SELECT SUM(delta) AS g FROM bond_events WHERE npc_id = ? AND other_kind = ? AND other_id = ? AND delta > 0 AND at >= ?',
+        npc.id,
+        'player',
+        playerId,
+        dayStart,
+      )?.g ?? 0;
+    const delta = capDailyGain(change.delta, gained);
+    const s = j.scores;
+    const why = `${j.reason} [rel ${s.relevance} rec ${s.recognition} con ${s.continuity} warm ${s.warmth}${j.flags.length ? `; ${j.flags.join(', ')}` : ''}; ${change.delta.toFixed(2)}${delta !== change.delta ? ` capped to ${delta.toFixed(2)}` : ''}]`;
+    const value = this.memory.nudgeBond(npc.id, who, delta, why, null);
+    // How deep this conversation runs (guidance turns off in deep talk, npcs.md §5.3a). A cache: lost on eviction.
+    const key = this.conversationKey(npc.id, playerId);
+    this.depth.set(key, [...(this.depth.get(key) ?? []), s.recognition + s.continuity].slice(-10));
+    if (this.depth.size > 500) this.depth.delete(this.depth.keys().next().value ?? key);
+    this.log({ ev: 'friendship', npc: npc.id, player: playerId, delta, value, flags: j.flags });
+  }
+
+  /** Which conversation this is: the NPC, the player and when their latest talk began. */
+  private conversationKey(npcId: string, playerId: string): string {
+    const now = this.clock.now();
+    return `${npcId}:${playerId}:${conversationStart(this.sql, npcId, playerId, now) ?? now}`;
+  }
+
+  /** End a conversation, then write it down (an episode, notes, facts: living-npcs.md §14.2). */
+  private finish(r: Resident, playerId: string, now: number): void {
+    if (r.conv.end(playerId, now)) this.writeDown(r, playerId, now);
+  }
+
+  /** Queue the after-conversation job for this player's latest conversation with the NPC (once per conversation). */
+  private writeDown(r: Resident, playerId: string, now: number): void {
+    const start = conversationStart(this.sql, r.npc.id, playerId, now);
+    if (start === null) return; // nothing was said
+    // A talk resumed soon after the last one ended is a new episode, starting after the last one.
+    const last = this.sql.one<{ at: number | null }>(
+      `SELECT MAX(e.ended_at) AS at FROM episodes e
+       JOIN episode_people n ON n.episode_id = e.id AND n.kind = 'npc' AND n.who = ?
+       JOIN episode_people p ON p.episode_id = e.id AND p.kind = 'player' AND p.who = ?`,
+      r.npc.id,
+      playerId,
+    )?.at;
+    const from = last != null && last >= start ? last + 1 : start;
+    if (
+      !this.sql.one(
+        'SELECT 1 AS x FROM lines WHERE npc_id = ? AND player_id = ? AND at >= ? AND at <= ?',
+        r.npc.id,
+        playerId,
+        from,
+        now,
+      )
+    )
+      return;
+    const job: SummariseJob = {
+      npc: this.npcPerson(r.npc),
+      player: this.playerPerson(playerId),
+      from,
+      to: now,
+      place: this.placeOf(r.npc),
+    };
+    this.jobs.enqueue('summarise', job, {
+      priority: PRIORITY.background,
+      dedupeKey: `ep:${r.npc.id}:${playerId}:${from}`,
+    });
+  }
+
+  private npcPerson(npc: Npc): Person {
+    return { kind: 'npc', id: npc.id, name: npc.name };
+  }
+
+  private playerPerson(playerId: string): Person {
+    const name =
+      this.live.get(playerId)?.name ??
+      this.sql.one<{ name: string }>('SELECT name FROM players WHERE id = ?', playerId)?.name ??
+      'someone';
+    return { kind: 'player', id: playerId, name };
+  }
+
+  /** The NPC's nearest named spot, if it's at one ("at the river bank"), for when and where they talked. */
+  private placeOf(npc: Npc): string | null {
+    const p = this.npcPose(npc.id);
+    let best: { name: string; d: number } | null = null;
+    for (const s of npc.cast.spots) {
+      const d = Math.hypot(s.x - p.x, s.z - p.z);
+      if (d <= 12 && (!best || d < best.d)) best = { name: s.name, d };
+    }
+    return best ? `at ${best.name}` : null;
+  }
+
   /** The day runs on the NPC's own plan (§14.1): write it in the morning, reflect at night, move by it. */
   private followPlan(r: Resident, now: number, t: ReturnType<typeof hollowTime>): void {
     const npcId = r.npc.id;
@@ -622,8 +814,10 @@ export class TownCore {
     return {
       run: (f) => writeFarewell(this.talkDeps(this.resident(f.npcId)), f),
       apply: (out, f) => {
-        if (applyFarewell(this.talkDeps(this.resident(f.npcId)), f, out))
+        if (applyFarewell(this.talkDeps(this.resident(f.npcId)), f, out)) {
           this.log({ ev: 'farewell', npc: f.npcId, player: f.playerId, why: f.reason });
+          this.writeDown(this.resident(f.npcId), f.playerId, this.clock.now());
+        }
       },
       fallback: () => {}, // writeFarewell never throws for AI trouble; a crash just means no goodbye this time
     };

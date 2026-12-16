@@ -1,7 +1,7 @@
 // The director on the server (living-npcs.md §14.6): a thin adapter over the pure src/sim/director.ts. It keeps the
 // log (director_log, 30 days), builds the context from who's around, and on each tick may pick an NPC–NPC talk.
-// NPC–NPC talk itself (LAUNCH-PLAN 7b) isn't built yet: until its job handler exists, a pick is only logged, so the
-// pacing can be watched in the admin view and nothing calls the AI.
+// What a pick becomes is server/core/npc-talk.ts: for now (7b-1) a pre-written ambient exchange for the players near;
+// AI talk comes in 7b-2.
 import {
   allow,
   eveningPlan,
@@ -19,6 +19,7 @@ import {
   type TalkPick,
 } from '../../src/sim/director.ts';
 import type { Clock } from '../../src/sim/clock.ts';
+import { DIRECTOR } from '../../src/sim/config.ts';
 import { createRng } from '../../src/sim/rng.ts';
 import type { Sql } from '../sql.ts';
 
@@ -93,7 +94,7 @@ export class TownDirector {
     this.d.sql.run('DELETE FROM director_log WHERE at < ?', now - KEEP_MS);
     const pick = pickTalk(
       this.state(lastWithPlayers),
-      { now, npcs, players, bond: this.d.bond, tickMs },
+      { now, npcs, players, bond: this.d.bond, tickMs, meetM: DIRECTOR.talk.meetM },
       createRng(`${this.d.seed}:director:${now}`),
     );
     if (!pick) return null;
