@@ -36,7 +36,7 @@ import { initParticles1, dynN, DA } from './world/particles.ts';
 import { initGoblins1 } from './npc/goblins.ts';
 import { initFairies1, updFairies } from './npc/fairies.ts';
 import { initFae1 } from './npc/fae.ts';
-import { initRiverLife1, botos, updBotos, updSplash } from './world/riverLife.ts';
+import { initRiverLife1, updSplash } from './world/riverLife.ts';
 import { initFauna1, updSmall } from './world/fauna.ts';
 import { initLights1, pool, poolA, assignLights } from './render/lights.ts';
 import { initPost1, brightM, blurM, rayM, compM, pass } from './render/post.ts';
@@ -48,7 +48,11 @@ import { CONFIG } from './config.ts';
 import { initInput1 } from './player/input.ts';
 import { setHud } from './ui/hud.ts';
 import { updActions } from './ui/actions.ts';
+import { initReport, reportDone, reportRefused, reportState } from './ui/report.ts';
+import { notesShown } from './ui/notes.ts';
 import { initSurvival, survivalState } from './ui/survival.ts';
+import { campsState } from './player/camps.ts';
+import { pitchState, spotProblem, updPitch } from './ui/pitch.ts';
 import { initInventory, setInventory, setJournal, showBar } from './ui/inventory.ts';
 import { initFullscreen } from './ui/fullscreen.ts';
 import { initSettings } from './ui/settings.ts';
@@ -66,12 +70,12 @@ import { initAudio1 } from './audio/audio.ts';
 import { initQuality1, setQuality } from './render/quality.ts';
 import { initIntro1 } from './ui/intro.ts';
 import { initAnim1, tmpV } from './npc/anim.ts';
-import { initReef1, buildUW } from './world/reef.ts';
+import { initReef1 } from './world/reef.ts';
 import { updGoblins } from './npc/goblinUpdate.ts';
 import { updFae } from './npc/faeUpdate.ts';
 import { updTag } from './npc/tag.ts';
 import { people, updDialogue } from './ui/dialogue.ts';
-import { swim } from './player/dive.ts';
+import { reef, swim } from './player/dive.ts';
 import { G } from './state.ts';
 
 window.THREE = THREE_;
@@ -92,6 +96,7 @@ function step(dt: number, draw = true): void {
   updOthers(dt);
   updTownsfolk(dt);
   updOverheard(dt);
+  updPitch();
   updMap(dt);
   updBubbles(dt); // every mode: underwater they hide instead of hanging on screen
   if (G.mode === 'uw') {
@@ -123,7 +128,6 @@ function step(dt: number, draw = true): void {
     updGoblins(dt, t);
     updFairies(dt, t);
     updFae(dt, t);
-    updBotos(dt, t);
     updSplash(dt);
     updSmall(dt, t);
     for (let i = G.dk; i < dynN; i++) DA.aS.setX(i, 0);
@@ -234,7 +238,7 @@ function initMain2() {
         G.pitch = pt;
       },
       dive: () => {
-        if (!G.UW) G.UW = buildUW();
+        reef();
         G.mode = 'uw';
         U.x = 0;
         U.y = 9;
@@ -253,10 +257,6 @@ function initMain2() {
       rx,
       rw,
       H,
-      botoShow: () => {
-        const b = botos[0];
-        if (b) b.t = 0;
-      },
       mode: () => G.mode,
       ui: () => G.ui,
       setInventory,
@@ -273,6 +273,16 @@ function initMain2() {
       pushMove: () => updOnline(performance.now()),
       sent: sentState,
       townsfolk: townsfolkState,
+      /** Camps drawn from the server, and choosing a tent spot (src/player/camps.ts, src/ui/pitch.ts). */
+      camps: campsState,
+      tentPitch: pitchState,
+      spotProblem,
+      /** The report menu and box (src/ui/report.ts); what the server would answer, until it can. */
+      report: reportState,
+      reportDone,
+      reportRefused,
+      /** The short notes on screen (src/ui/notes.ts). */
+      notes: notesShown,
       /** The stomach, its cue strength and the notes on screen (src/ui/survival.ts). */
       survival: survivalState,
       /** Overheard NPC–NPC lines still waiting for their moment (src/npc/overheard.ts). */
@@ -340,6 +350,7 @@ function build() {
   initQuality1();
   initTuning();
   initInventory();
+  initReport();
   initSurvival();
   initFullscreen();
   initCursorFx();

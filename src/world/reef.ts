@@ -2,7 +2,6 @@
 // (Split from the single-file client in P2; behaviour unchanged.)
 import type * as THREE from 'three';
 import { painted, paleTips, type PaintedOptions } from '../art/painted.js';
-import { clicks, panOf, soundOn } from '../audio/audio.ts';
 import { tV2 } from '../npc/anim.ts';
 import {
   colorize,
@@ -23,8 +22,7 @@ import { LI, camera, uT } from '../render/renderer.ts';
 import { jellyMesh, type JellyBody } from './fauna.ts';
 import { REEF } from './models.ts';
 import { glowAttrs, glowGeo, glowMat, points, shaftMat } from './particles.ts';
-import { dolphinMesh } from './riverLife.ts';
-import { C, R, T, V, at, clamp, fbm, pick, rand, sstep, type Pt, type RGB } from './terrain.ts';
+import { C, R, T, V, at, fbm, pick, rand, sstep, type Pt, type RGB } from './terrain.ts';
 import { G, type ReefMound, type ReefWorld, type Tag, type TagLook } from '../state.ts';
 
 /** One fish in a school: offset in the school, dodge offset, phase, and (clownfish) its anemone. */
@@ -915,7 +913,7 @@ export function buildUW(): ReefWorld {
     tags.push([g.position, ['Manta ray', 'gliding in slow circles'], 32]);
     return mt;
   });
-  // jellies and dolphins
+  // jellies
   const uj: (JellyBody & { p: THREE.Vector3 })[] = [];
   for (let i = 0; i < 16; i++) {
     const j = Object.assign(jellyMesh(rand(1, 2.2), 0.03, S), {
@@ -924,23 +922,6 @@ export function buildUW(): ReefWorld {
     uj.push(j);
     tags.push([j.g.position, ['Moon jelly', 'pulsing slowly upward'], 14]);
   }
-  const udol = [0, 1, 2].map((i) => {
-    const body = dolphinMesh(rand(3.4, 4.4));
-    S.add(body.g);
-    const d = Object.assign(body, {
-      pos: V(rand(-30, 30), rand(5, 12), rand(-30, 30)),
-      vel: V(rand(-1, 1), 0, rand(-1, 1)).setLength(5),
-      a: R() * 6,
-      visit: rand(8, 20),
-      click: rand(1, 4),
-    });
-    tags.push([
-      d.g.position,
-      ['Boto · ' + at(['Rosa', 'Iara', 'Boto Velho'], i), 'a pink river dolphin, curious about you'],
-      22,
-    ]);
-    return d;
-  });
   schools.forEach((s) =>
     tags.push([
       s.cen,
@@ -1030,31 +1011,6 @@ export function buildUW(): ReefWorld {
       }
       j.g.position.set(j.p.x + Math.sin(tt * 0.1) * 2, j.p.y, j.p.z + Math.cos(tt * 0.08) * 2);
       j.bell.scale.set(1 + p * 0.12, 1 - p * 0.15, 1 + p * 0.12);
-    });
-    udol.forEach((d) => {
-      d.a += dt * 0.15;
-      d.visit -= dt;
-      let tg: THREE.Vector3;
-      if (d.visit < 0 && d.visit > -7)
-        tg = V(pp.x + Math.cos(t + d.a) * 4, pp.y + Math.sin(t * 0.7) * 1.5, pp.z + Math.sin(t + d.a) * 4);
-      else {
-        if (d.visit < -7) d.visit = rand(15, 35);
-        tg = V(Math.cos(d.a) * 35, 8 + Math.sin(d.a * 3) * 4, Math.sin(d.a * 1.3) * 35);
-      }
-      const des = tg.sub(d.pos).setLength(6);
-      d.vel.lerp(des, 1 - Math.exp(-dt * 0.8));
-      d.pos.addScaledVector(d.vel, dt);
-      d.pos.y = clamp(d.pos.y, uwH(d.pos.x, d.pos.z) + 2, SURF - 2);
-      d.g.position.copy(d.pos);
-      d.g.rotation.y = Math.atan2(d.vel.x, d.vel.z);
-      d.g.rotation.x = -Math.atan2(d.vel.y, Math.hypot(d.vel.x, d.vel.z)) + Math.sin(t * 4 + d.a) * 0.05;
-      d.fl.rotation.x = Math.sin(t * 5 + d.a) * 0.45;
-      d.click -= dt;
-      const dist = d.pos.distanceTo(pp);
-      if (d.click < 0) {
-        d.click = rand(1.5, 5);
-        if (soundOn && dist < 25) clicks(panOf(d.pos), 0.03 * Math.exp(-dist / 10));
-      }
     });
     clamO.forEach((c) => (c.lid.rotation.x = -(0.25 + 0.3 * (0.5 + 0.5 * Math.sin(t * 0.4 + c.ph)))));
     const A = bgA;

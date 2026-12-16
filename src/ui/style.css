@@ -1145,6 +1145,53 @@ body.looking canvas {
   gap: 8px;
   margin-top: 8px;
 }
+/* reporting a player (src/ui/report.ts) */
+#reportMenu {
+  position: fixed;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px;
+  border-radius: 10px;
+  background: rgba(20, 16, 30, 0.92);
+  color: #f4ead8;
+  z-index: 20;
+}
+#reportMenu b {
+  font-size: 13px;
+  opacity: 0.8;
+}
+#report {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: min(440px, 90vw);
+  padding: 16px 18px;
+  border-radius: 14px;
+  background: rgba(20, 16, 30, 0.94);
+  color: #f4ead8;
+  z-index: 20;
+}
+#report h2 {
+  margin: 0 0 6px;
+  font-size: 18px;
+}
+#report textarea {
+  width: 100%;
+  box-sizing: border-box;
+  resize: vertical;
+  font: inherit;
+}
+#report .acts {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+#report[hidden],
+#reportMenu[hidden] {
+  display: none;
+}
 /* an overheard line between two NPCs (src/npc/overheard.ts): their names in the town's gold */
 #bubbles .bubble.npc b {
   color: #ffd38a;
@@ -1168,4 +1215,23 @@ body.looking canvas {
   background: rgba(20, 16, 30, 0.75);
   color: #f4ead8;
   font-size: 15px;
+}
+/* choosing a tent spot (src/ui/pitch.ts) */
+#pitchHint {
+  position: fixed;
+  left: 50%;
+  top: 18px;
+  transform: translateX(-50%);
+  padding: 6px 14px;
+  border-radius: 12px;
+  background: rgba(20, 16, 30, 0.8);
+  color: #ffd9a8;
+  font-size: 15px;
+  pointer-events: none;
+}
+#pitchHint[data-ok='no'] {
+  color: #c8b8f0;
+}
+#pitchHint[hidden] {
+  display: none;
 }

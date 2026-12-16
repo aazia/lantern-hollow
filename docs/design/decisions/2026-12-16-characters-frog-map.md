@@ -1,0 +1,1 @@
+The tent frog's help follows the new keys (PM #124): M opens the map, N toggles sound. The controls and settings answers are updated, and a new "map" entry says the map shows the whole hollow from the start: places, you, your tent, the townsfolk and who else is online.

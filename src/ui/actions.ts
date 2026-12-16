@@ -5,6 +5,29 @@
 import { dive, surface } from '../player/dive.ts';
 import { P, inWater } from '../player/player.ts';
 import { G } from '../state.ts';
+import { ITEMS, freshness } from './items.ts';
+import { bagNow } from './inventory.ts';
+import { canPitch, canSleep, sleep, startPitch } from './pitch.ts';
+import { act, canAct } from './survival.ts';
+
+/**
+ * The food the A menu offers to eat (survival.md §16.2, "A → Eat"): what's going stale first, then fresh food,
+ * biggest meal first. Rotten food isn't offered here (it stays in the bag, where you can still choose it).
+ */
+export function bestFood(now = Date.now()): { slot: number; name: string } | null {
+  const rank = { stale: 0, fresh: 1, rotten: 9 } as const;
+  let best: { slot: number; name: string; r: number; meal: number } | null = null;
+  bagNow().items.forEach((s, slot) => {
+    const def = ITEMS.get(s.item);
+    if (def?.kind !== 'food' || !def.food) return;
+    const r = rank[freshness(def, s, now)];
+    const meal = def.food.hunger ?? 0;
+    if (r === 9 || (best && (r > best.r || (r === best.r && meal <= best.meal)))) return;
+    best = { slot, name: def.name.toLowerCase(), r, meal };
+  });
+  const b = best as { slot: number; name: string } | null;
+  return b ? { slot: b.slot, name: b.name } : null;
+}
 
 /** What an action can see about where the player is. (Local for now; swapped for the shared/ type when it lands.) */
 export interface ActionContext {
@@ -40,6 +63,32 @@ export const ACTIONS: Action[] = [
     when: (c) => c.mode === 'uw' && !c.busy,
     run: () => surface(),
   },
+  {
+    id: 'pitch',
+    label: 'Pitch your tent here',
+    hint: 'Choose a spot for your camp',
+    when: (c) => c.mode === 'land' && !c.busy && canPitch(),
+    run: () => void startPitch(),
+  },
+  {
+    id: 'sleep',
+    label: 'Sleep in your tent',
+    hint: 'Rest here and leave the hollow for now',
+    when: (c) => c.mode === 'land' && !c.busy && canSleep(),
+    run: () => sleep(),
+  },
+  {
+    id: 'eat',
+    get label() {
+      return `Eat the ${bestFood()?.name ?? 'food'}`;
+    },
+    hint: 'From your bag',
+    when: (c) => c.mode === 'land' && !c.busy && canAct() && bestFood() !== null,
+    run: () => {
+      const f = bestFood();
+      if (f) act({ type: 'eat', slot: f.slot });
+    },
+  },
 ];
 
 export function context(): ActionContext {
@@ -69,7 +118,7 @@ function render(): void {
   const b = el();
   const ctx = context();
   current = available(ctx);
-  shown = current.map((a) => a.id).join();
+  shown = current.map((a) => a.id + a.label).join();
   const title = document.createElement('b');
   title.textContent = 'Here';
   b.replaceChildren(title);
@@ -125,7 +174,7 @@ export function closeActions(clicked: Node | null = null): void {
 export function updActions(): void {
   if (G.ui !== 'actions') return;
   const ids = available(context())
-    .map((a) => a.id)
+    .map((a) => a.id + a.label)
     .join();
   if (ids !== shown) render();
 }
