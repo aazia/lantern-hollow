@@ -1,20 +1,18 @@
-# Visuals status (2026-12-16, evening)
+# Visuals status (2026-12-16, night)
 
-**Merged:** #301 hills, #289 riverbank baselines, #287 thin + solids, #278 paths and bridges (PLACEHOLDER decks), #272 the ghost look, #265 people LOD.
+**In review (GitHub CI, riverbank changes):**
+- #320: Astra batch 1 giants v4 + the Moonbell at the old spotted places.
+- #326: giant heights by location (stacked on #320).
+- #327: fairy lights (stacked on #326).
+- Batch 2 v2 small growth (branch `visuals-astra-growth`, off main).
 
-**Fungi spots (branch `visuals-fungi-spots`, Azia OK'd the sheet):** 60 `at` positions in content/rules/fungi.json from tools/world/fungi-spots.ts; placeholder clusters (src/world/fungi.ts). GitHub CI.
-**Astra batch 1 giants (branch `visuals-astra-giants`, WIP):** loader + LODs 30/60 m + underside glow + route-guarded colliders; `?giants=old` rollback. Next: fix 2 tests, stalk colours per type, shots vs Azia's v2 sheet, perf, walk build. Then heights by location, fairy lights, batch 2 (small growth). Opening screen parked.
-**Riverbank baselines:** #289 (480 darwin + linux from its own CI).
+**Preview:** lantern-hollow-preview.aziiia.workers.dev (password), built from #327.
 
-**Astra:** handoff folder on Azia's Desktop (~/Desktop/Lantern-Hollow-for-Astra, the PM reviewed it). Sheet 1 picks: moonbell style, embercaps (red), lovers-gate = the Braid. Test build: branch `visuals-astra-test` (local only, never merge). Sheet 2 next: wagon, waylight, honey-stump, sedge/anemones, the Braid at Palm Court (characters' frog entry rides with it).
+**Next, in order:** trail fix (main has 160 trail points where collision pushes you; plan first, check in CI); cobblestone, level paths (plan first); moss-strand LOD; translucent stems; Palm Court lighting and grade.
 
-**Queued:** paths PR 2 (ladder + canopy walk; plan first); animations PR (sit/talk/crouch → library clips, lean 70%); the Eldest warden-d (after Astra); creatures.html `&scale` (branch `visuals-astra-pack`, small PR).
+**Moved to props:** tents, batch 3 and 3b, Palm Court dressing, chess boards.
 
-**Waiting for Azia:** goblin houses (canon says caves), look.png to Astra, fairies' other 4 answers.
+**CI:** full local checks, `[skip ci]` on the head commit, then "ready: #N @sha" to the PM. Riverbank or server-data PRs go through GitHub CI with all 3 baselines. Heavy work one at a time.
 
-**CI:** full local checks, `[skip ci]` on the head commit, then "ready: #N @sha" to the PM. Heavy work one at a time.
-
-**For visuals:**
-- After moving or adding anything solid: `node tools/world/colliders.mjs`, then regenerate the layout golden.
-- After editing paths.json or terrain.json: `node tools/world/paths.mjs` / `terrain.mjs`, then map (tools/map/sample.ts + paint.py), colliders, goldens.
-- Measure people with `tools/sheet/crowd.html?lod=1`. Frame ms: 6-frame blocks (the reflection cadence).
+**For visuals:** after moving or adding anything solid, `node tools/world/colliders.mjs`, then the layout golden. After editing paths.json or terrain.json, `node tools/world/paths.mjs` / `terrain.mjs`, then map, colliders, goldens.
+- Rollback switches: `?giants=old`, `?heights=old`, `?fairylights=off`, `?growth=old`.
