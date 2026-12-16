@@ -4,11 +4,13 @@
 // happened arrives as nonce records in the user turn (§15); code checks every item (src/sim/forum.ts).
 // version 1 (2026-12-16): first version. No settlers in v1.
 // version 2 (2026-12-16): no invented facts, spelled out (as npcTalk v2): a paper prints what it's told as canon.
+// version 3 (2026-12-16): no Earth animals (src/sim/fauna.ts).
 import { TOWN_BANNED } from '../../../shared/cast.ts';
+import { FAUNA_RULE } from '../fauna.ts';
 import type { ForumFormat } from '../../../shared/forum.ts';
 import type { Npc } from '../cast.ts';
 
-export const FORUM_PROMPT_VERSION = 2;
+export const FORUM_PROMPT_VERSION = 3;
 
 export function forumSystem(b: Npc, cast: readonly Npc[], f: ForumFormat): string {
   const c = b.cast;
@@ -30,7 +32,7 @@ You are given what happened since the last edition, each with an id: notable tal
 - "headline": at most ${f.item.headlineMax} characters. ${f.headlineStyle}
 - "body": ${f.item.bodySentences[0]} to ${f.item.bodySentences[1]} sentences, at most ${f.item.bodyMax} characters. "ps": optional, one sentence, at most ${f.item.psMax} characters.
 - "byline": one of ${f.bylines.map((x) => `"${x}"`).join(', ')}.
-- "sources": the ids of what the item comes from. Every claim must come from those. Invent nothing: no deaths, accidents, disasters, new buildings, institutions, shops, trades, family members or events that aren't in them. You may colour it (the weather, the stew, your own opinion), never add to what happened. "names": the ids of every resident the item names.
+- "sources": the ids of what the item comes from. Every claim must come from those. Invent nothing: no deaths, accidents, disasters, new buildings, institutions, shops, trades, family members or events that aren't in them. You may colour it (the weather, the stew, your own opinion), never add to what happened. ${FAUNA_RULE} "names": the ids of every resident the item names.
 - At most ${f.edition.maxItemsPerNpc} items about any one resident.
 - Only residents appear: ${residents.join(', ')}, and yourself. Never settlers or newcomers, whatever the records say, and nothing outside the hollow.
 - Never cruelty, mockery of anyone new, or anything sexual or gory.

@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Oh, poor you. Meetings are just weather that talks too much. Who scheduled it, and did they at least give you tea? What's the meeting about, the one that's making you want to lie down in the moss?\", \"intent\": false, \"thought\": \"Kip is grumbling about a boss, a small sour moment; a gentle, curious reply fits.\", \"importance\": 2, \"scores\": {\"relevance\": 2, \"recognition\": 1, \"continuity\": 0, \"warmth\": 2}, \"flags\": [], \"reason\": \"Kip jokes about a dull meeting, which is ordinary talk, and gives me a light opening without much depth yet.\", \"topics\": [\"meetings\", \"boss\", \"daily grind\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 125,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 14623,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 240,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

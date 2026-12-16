@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"There's no willow here, Kip, so you won't find any by the river. The moss-ferns are your friends for weaving, and the curled ones are the ones to take. Did you come through the reed beds on your way in, or did you land by the mushrooms?\", \"intent\": false, \"thought\": \"Kip is new and still finding their feet; a practical pointer about the ferns feels right.\", \"importance\": 3, \"scores\": {\"relevance\": 3, \"recognition\": 2, \"continuity\": 2, \"warmth\": 2}, \"flags\": [], \"reason\": \"Kip asked a concrete question about materials, which is a fair, curious newcomer question that I can answer plainly.\", \"topics\": [\"willow\", \"moss-ferns\", \"newcomers\", \"foraging\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 2016,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 14623,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 255,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

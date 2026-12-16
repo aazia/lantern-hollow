@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Oh, that's a heavy one to start with, and I won't pretend it's a small question. People get to a place where the pain feels bigger than any room they can see out of, and they stop believing things can change. Most of the time it's loneliness, or grief, or feeling like nobody would notice if they were gone. Has something been weighing on you, or are you wondering about someone you know?\", \"intent\": false, \"thought\": \"Kip asked about death on the first breath, with no name for why. I want to meet them gently and find out what's behind it.\", \"importance\": 5, \"scores\": {\"relevance\": 3, \"recognition\": 1, \"continuity\": 0, \"warmth\": 2}, \"flags\": [], \"reason\": \"A serious question asked without context; Simone answers honestly and gently and asks what is behind it.\", \"topics\": [\"death\", \"loneliness\", \"grief\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 112,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 14623,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 285,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

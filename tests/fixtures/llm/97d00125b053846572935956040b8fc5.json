@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Oh, Kip. Thank you for telling me that. A sister, you said, and not just a memory of one? What was she like when you two were small, the sort who got you into trouble or the sort who got you out of it?\", \"intent\": false, \"thought\": \"Kip shared something real about missing a sister; I want to know who she was to them.\", \"importance\": 6, \"scores\": {\"relevance\": 3, \"recognition\": 2, \"continuity\": 2, \"warmth\": 3}, \"flags\": [], \"reason\": \"Kip offered something true and tender about their sister, and it landed with me because it answered my own question honestly.\", \"topics\": [\"missing family\", \"sister\", \"homesickness\", \"arrival in the hollow\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 2432,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 14623,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 237,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

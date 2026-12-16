@@ -1,0 +1,20 @@
+{
+  "text": "{\"lines\": [{\"by\": \"bernardo\", \"text\": \"You called my notice cowardly. In front of the fire.\"}, {\"by\": \"bagel\", \"text\": \"It was cowardly. You wrote about the benches.\"}, {\"by\": \"bernardo\", \"text\": \"The benches were not the subject. Read the postscript.\"}, {\"by\": \"bagel\", \"text\": \"Hm. Then I'll read it tomorrow, at the stall.\"}], \"summary\": \"Bernardo confronted Bagel about his public remark on Bernardo's Forum notice, and Bagel stood by it while Bernardo hinted at a deeper meaning in his postscript. The tension between them remains unresolved.\", \"topics\": [\"Forum notice\", \"the fire\", \"postscript\", \"quarrel\"], \"notable\": 2, \"bond\": {\"aToB\": -1, \"bToA\": -2}, \"thoughts\": {\"a\": \"He was harder on the notice than he meant to be, and he knows it.\", \"b\": \"He said it in front of everyone. I'll put the postscript where he has to find it.\"}}",
+  "usage": {
+    "input_tokens": 309,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 14605,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 343,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

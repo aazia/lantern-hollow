@@ -191,7 +191,9 @@ const dayPlans = q<{ day_key: string; blocks: string; fallback: number }>(
 const reflections = q<{ kind: string; text: string; at: number }>(
   "SELECT kind, text, at FROM npc_memories WHERE kind IN ('reflection', 'conduct', 'oddity') ORDER BY at",
 );
-const goals = q<{ text: string; status: string }>('SELECT text, status FROM npc_goals ORDER BY created_at');
+const goals = q<{ npc_id: string; text: string; status: string }>(
+  'SELECT npc_id, text, status FROM npc_goals ORDER BY created_at',
+);
 const thoughts = q<{ n: number }>("SELECT COUNT(*) AS n FROM npc_memories WHERE kind = 'thought'")[0]?.n ?? 0;
 
 const invariants: [string, boolean][] = [
@@ -206,7 +208,10 @@ const invariants: [string, boolean][] = [
     'one plan per NPC per day, no more',
     dayPlans.length <= (days + 1) * CAST.length && dayPlans.length >= (days - 1) * CAST.length,
   ],
-  ['at most 5 active goals', goals.filter((g) => g.status === 'active').length <= 5],
+  [
+    'at most 5 active goals per NPC',
+    CAST.every((n) => goals.filter((g) => g.npc_id === n.id && g.status === 'active').length <= 5),
+  ],
 ];
 
 const md = `# Fast-forward report

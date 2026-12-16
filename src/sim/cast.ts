@@ -6,6 +6,8 @@ import bagelCast from '../../content/cast/bagel.json' with { type: 'json' };
 import bagelVoice from '../../content/cast/bagel.voice.json' with { type: 'json' };
 import hankCast from '../../content/cast/hank.json' with { type: 'json' };
 import hankVoice from '../../content/cast/hank.voice.json' with { type: 'json' };
+import simoneCast from '../../content/cast/simone.json' with { type: 'json' };
+import simoneVoice from '../../content/cast/simone.voice.json' with { type: 'json' };
 
 export interface Npc {
   id: string;
@@ -18,6 +20,7 @@ export interface Npc {
 const FILES: readonly { cast: unknown; voice: unknown }[] = [
   { cast: hankCast, voice: hankVoice },
   { cast: bagelCast, voice: bagelVoice },
+  { cast: simoneCast, voice: simoneVoice },
 ];
 
 export function loadCast(files: readonly { cast: unknown; voice: unknown }[]): Npc[] {

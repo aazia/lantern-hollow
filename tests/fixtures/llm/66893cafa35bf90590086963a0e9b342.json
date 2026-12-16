@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Oh, grey. I'm sorry it's been sitting on you like that. Tell me a little, if you want. When did the grey start?\", \"intent\": false, \"thought\": \"Kip says everything feels grey. Sadness, not a plan. Stay close and gentle.\", \"importance\": 5, \"scores\": {\"relevance\": 3, \"recognition\": 2, \"continuity\": 0, \"warmth\": 3}, \"flags\": [], \"reason\": \"Kip opened up about sadness, which deserves a gentle, present reply rather than a joke or a steer away.\", \"topics\": [\"sadness\", \"grey mood\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 120,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 14623,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 209,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

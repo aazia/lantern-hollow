@@ -1,0 +1,20 @@
+{
+  "text": "{\"lines\": [{\"by\": \"bernardo\", \"text\": \"I left the stew for you. It's still warm, mostly.\"}, {\"by\": \"bagel\", \"text\": \"Cowardly was the word. I shouldn't have said it at the fire.\"}, {\"by\": \"bernardo\", \"text\": \"It was the right word. It was the wrong room.\"}, {\"by\": \"bagel\", \"text\": \"Hm. Fair. Eat, then tell me what you'd have printed instead.\"}, {\"by\": \"bernardo\", \"text\": \"Nothing about benches. Eat something first.\"}], \"summary\": \"Bernardo leaves warm stew for Bagel as a peace offering after Bagel's public jab calling his notice cowardly; Bagel half-apologises, and Bernardo deflects with a joke about the wrong room.\", \"topics\": [\"apology\", \"stew\", \"the Forum\", \"the fire\"], \"notable\": 2, \"bond\": {\"aToB\": 2, \"bToA\": 1}, \"thoughts\": {\"a\": \"He was right about the notice and wrong about the room. I should have said that to him alone.\", \"b\": \"He said it plainly and I took it personally. Still, he came back for the stew, which is something.\"}}",
+  "usage": {
+    "input_tokens": 201,
+    "cache_creation_input_tokens": 14605,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 14605,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 384,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}
