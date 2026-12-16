@@ -21,6 +21,7 @@ import {
 } from './render/renderer.ts';
 import { initSky1, sky } from './world/sky.ts';
 import { flattenState, initMaterials1, thinable, updFlatten } from './render/materials.ts';
+import { layoutPrint } from './debug/layout.ts';
 import { initGround1 } from './world/ground.ts';
 import { initWater1, texM, water } from './world/water.ts';
 import { initTextures1 } from './render/textures.ts';
@@ -256,6 +257,8 @@ function initMain2() {
       setInventory,
       setJournal,
       fx: cursorFxState,
+      /** A fingerprint of the world as built (tests/e2e/layout.spec.mjs). */
+      layout: layoutPrint,
       /** Feed a server message to the game, as if it had arrived (tests run without a server). */
       net: feed,
       fakeOnline: fakeConnection,
