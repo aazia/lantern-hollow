@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Yesterday. Then you have not yet had time to be lost, which is the best state to be in. I am Bagel. I keep Palm Court, which means I keep the records, and the records keep me from forgetting what the town has already decided. Where did you sleep last night, and did the frogs let you?\", \"intent\": false, \"thought\": \"A newcomer, shy but friendly. Worth getting to know.\", \"importance\": 4, \"scores\": {\"relevance\": 3, \"recognition\": 1, \"continuity\": 0, \"warmth\": 2}, \"flags\": [], \"reason\": \"Kip introduced themselves plainly, which gives me a way in, though nothing yet has been said that I can really take hold of.\", \"topics\": [\"arrival\", \"Palm Court\", \"newcomers\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 536,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 9389,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 260,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

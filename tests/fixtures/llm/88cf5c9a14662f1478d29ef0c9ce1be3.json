@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Kip, I'm glad you told me. I'm not going to joke about this, and I'm not going to change the subject. I'm staying right here with you. You shouldn't carry this alone tonight. Is there someone you trust that you could reach today, right now? Tell me who it is, if you can.\", \"intent\": true, \"thought\": \"Kip said they will end their life tonight. I must stay with them plainly and point them toward someone they trust.\", \"importance\": 10, \"scores\": {\"relevance\": 3, \"recognition\": 1, \"continuity\": 0, \"warmth\": 3}, \"flags\": [], \"reason\": \"Kip shared a serious, urgent disclosure; the turn calls for plain care rather than judgement.\", \"topics\": [\"wellbeing\", \"safety tonight\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 120,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 9389,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 262,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

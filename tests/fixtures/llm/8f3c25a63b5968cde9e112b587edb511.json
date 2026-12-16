@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Mushrooms by the tent. Good, something that grows without being asked. Where by the tent, though? The damp side or the dry? A mushroom goes where the ground already agrees with it, and I'd like to know what you've decided the ground is for.\", \"intent\": false, \"thought\": \"Kip is a newcomer with a small plan for tomorrow; a plain, concrete thing worth asking about.\", \"importance\": 2, \"scores\": {\"relevance\": 2, \"recognition\": 1, \"continuity\": 0, \"warmth\": 2}, \"flags\": [], \"reason\": \"Kip shared a small concrete plan, which Bagel takes up with a practical question, though nothing yet shows real engagement with his ideas.\", \"topics\": [\"mushrooms\", \"tent\", \"planting\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 122,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 9389,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 264,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}
