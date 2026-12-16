@@ -59,7 +59,7 @@ describe('NPC starts a conversation', () => {
   it('walking up to a sociable NPC: it speaks first, with the AI, and remembers it', async () => {
     const t = makeTown({
       temperament: always,
-      script: async () => reply({ say: 'Oh! Hello, Kip. Mind the wick.', concern: false }),
+      script: async () => reply({ say: 'Oh! Hello, Kip. Mind the wick.', intent: false }),
     });
     const kip = t.join('Kip', 10);
     expect(await t.walkUp(kip)).toBe(true);
@@ -70,7 +70,7 @@ describe('NPC starts a conversation', () => {
   });
 
   it('an unsociable NPC lets you pass', async () => {
-    const t = makeTown({ temperament: never, script: async () => reply({ say: 'x', concern: false }) });
+    const t = makeTown({ temperament: never, script: async () => reply({ say: 'x', intent: false }) });
     expect(await t.walkUp(t.join('Kip', 10))).toBe(false);
     expect(t.calls).toHaveLength(0);
   });
@@ -78,7 +78,7 @@ describe('NPC starts a conversation', () => {
   it('does not greet the same player again within the cooldown, even across encounters', async () => {
     const t = makeTown({
       temperament: always,
-      script: async () => reply({ say: 'Hello again.', concern: false }),
+      script: async () => reply({ say: 'Hello again.', intent: false }),
     });
     const kip = t.join('Kip', 10);
     await t.walkUp(kip);
@@ -116,7 +116,7 @@ describe('NPC starts a conversation', () => {
       temperament: always,
       script: () => {
         started();
-        return new Promise((r) => (finish = () => r(reply({ say: 'Hello!', concern: false }))));
+        return new Promise((r) => (finish = () => r(reply({ say: 'Hello!', intent: false }))));
       },
     });
     const kip = t.join('Kip', 4);
@@ -156,7 +156,7 @@ describe('NPC starts a conversation', () => {
     let finish!: () => void;
     const t = makeTown({
       temperament: always,
-      script: () => new Promise((r) => (finish = () => r(reply({ say: 'hm', concern: false })))),
+      script: () => new Promise((r) => (finish = () => r(reply({ say: 'hm', intent: false })))),
     });
     const wren = t.join('Wren');
     const talking = t.talk(wren, 'hello');

@@ -4,6 +4,24 @@ import { MAX_NAME_CHARS, MAX_SAY_CHARS } from './protocol.ts';
 
 const finite = z.number().finite();
 
+/**
+ * A wellbeing alert (admin only, survival.md §16.10): a player said they are going to kill themselves. `source` is
+ * 'model' when the dialogue model decided it, 'keyword' when there was no model (AI down, mock) and only the
+ * pre-filter matched, which may be a false alarm.
+ */
+export const WellbeingAlert = z.object({
+  id: z.string(),
+  at: z.number(),
+  playerId: z.string(),
+  playerName: z.string(),
+  npcId: z.string(),
+  text: z.string(),
+  /** The few lines of that conversation before it, oldest first. */
+  context: z.array(z.object({ speaker: z.string(), text: z.string() })),
+  source: z.enum(['model', 'keyword']),
+});
+export type WellbeingAlert = z.infer<typeof WellbeingAlert>;
+
 /** A Well-keeper card (admin only): something Azia can click to do. */
 const ActionCard = z.object({
   id: z.string(),
@@ -111,7 +129,11 @@ export const ServerMessage = z.discriminatedUnion('type', [
     well: z.object({ x: finite, z: finite }),
     /** Cards still waiting for her click (they survive reconnects and reloads). */
     pending: z.array(ActionCard),
+    /** Wellbeing alerts she hasn't marked seen yet (§16.10), newest first. */
+    alerts: z.array(WellbeingAlert),
   }),
+  /** At once, to every one of Azia's sockets: a player said they are going to kill themselves (§16.10). */
+  z.object({ type: z.literal('adminAlert'), ...serverEnvelope, alert: WellbeingAlert }),
   z.object({
     type: z.literal('adminReply'),
     ...serverEnvelope,

@@ -32,6 +32,7 @@ jobs:
       - run: npm run test:unit
       - run: npm run test:server
       - run: npm run test:sim
+      - run: npm run test:wellbeing # §16.10 calibration, replayed from tests/fixtures/llm (free)
       - run: npm audit --audit-level=high
   server-e2e:
     if: github.event_name == 'pull_request'

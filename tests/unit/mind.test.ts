@@ -8,7 +8,7 @@ type Replies = { plan?: unknown; reflect?: unknown; talk?: unknown };
 const script = (r: Replies) => async (req: TransportRequest) => {
   if (req.system.includes('Plan your day')) return reply(r.plan ?? 'nope');
   if (req.system.includes('Look back over your day')) return reply(r.reflect ?? 'nope');
-  return reply(r.talk ?? { say: 'Mm.', concern: false });
+  return reply(r.talk ?? { say: 'Mm.', intent: false });
 };
 const reflection = (o: Partial<Record<string, unknown>> = {}) => ({
   reflections: [{ text: 'Quiet day.', importance: 3 }],
@@ -96,7 +96,7 @@ describe('the NPC has its own life', () => {
       script: script({
         talk: {
           say: 'Oh, a weaver!',
-          concern: false,
+          intent: false,
           thought: 'Kip weaves nets from spider silk',
           importance: 7,
         },
@@ -112,7 +112,7 @@ describe('the NPC has its own life', () => {
     const t = makeTown({
       busy: {},
       script: script({
-        talk: { say: "I'm glad you told me.", concern: true, thought: 'Kip is in pain', importance: 9 },
+        talk: { say: "I'm glad you told me.", intent: true, thought: 'Kip is in pain', importance: 9 },
       }),
     });
     await t.talk(t.join('Kip'), 'everything is grey lately');

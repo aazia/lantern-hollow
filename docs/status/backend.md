@@ -1,18 +1,17 @@
 # Backend status
 
-**Done: P2 client restructure** (PR #33, merged): the client is TypeScript strict in the
-§7 folders, Vite build, three.js from npm, `src/config.ts` + backquote tuning panel, client-e2e in CI. Screenshots
-(6 poses × 2 qualities) and the input trace are identical to the pre-P2 baseline. PR #6 (private docs out of the
-bundle; `.claude/` ignored) green. PR #31 (server-e2e flake: a test left two tabs open and the Lamplighter opened a
-conversation with one, so later talk got npc_busy) green.
-**Incident, fixed in PR #35:** my local net-e2e runs read the real GitHub token from .dev.vars and filed 25 test issues
-(#7–#32). Now only a live game files (LLM_MODE=live + token + Azia's click), once per prompt sha256; tests blank the token.
-**P2 CI:** client-e2e timed out on SwiftShader; tests now draw only the last stepped frame (8/8 in under 2 min).
+**Now: §16.10 wellbeing** (branch backend/wellbeing-intent, needs-human PR for Azia): care path only on a stated
+intent to kill oneself (model flag, prompt v4), admin alert for Azia, exchange kept out of the game.
+`test:wellbeing` in CI: 12/12 intents caught, 0/50 false alarms.
+**Done today:** P2 (#33), filing guard (#35), docs bundle without decisions.md (#42, 69.9k tokens), e2e flake (#31).
 **Next:** section-retrieval plan for the Well-keeper with Azia (plan mode); move this worktree to
-../lantern-hollow-backend; webhook trigger; requests (visuals' scripts, population tiers, §16.11, judge fields); P5.
-**Needs from Azia:** nothing open. (#35 and P2 #33 merged; the four defaults accepted.)
+../lantern-hollow-backend (after checking no session points at it); webhook trigger; requests (visuals' scripts,
+population tiers, §16.11, judge fields); P5.
+**Needs from Azia:** review the wellbeing PR. [Azia] alert text kept 30 days after she marks it seen.
 
 ## Requests to other areas
+- **client session:** the game's admin view needs the §16.10 alert banner (`adminAlert`, `adminWelcome.alerts`, POST
+  `/admin/alerts/:id/seen`); dev/net.ts has a reference version. Top of the screen, Azia only, never hidden by menus.
 - **visuals: P2 is ready for review; once it merges, client edits are open again.** What changed for you:
   - index.html is markup only; the game is in `src/` (Vite). `npm run dev` = Vite on :5178; `tools/server.mjs`
     builds first and serves `dist/`, so `tools/shot.mjs`, `tools/perf.mjs` and tests/e2e work at `/index.html?shot`.
