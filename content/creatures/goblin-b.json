@@ -1,0 +1,102 @@
+{
+  "id": "goblin-b",
+  "name": "Cave goblin (digger)",
+  "plan": "biped",
+  "size": 0.8,
+  "about": "a generic cave goblin: short and wiry, small tusks, knife, candle lantern",
+  "morphs": {
+    "head": 0.35,
+    "girth": -0.3,
+    "hand_size": 0.8,
+    "nose_length": 0.4,
+    "brow": 0.5,
+    "shoulders": 0.3
+  },
+  "palette": {
+    "back": "#9a8aa8",
+    "belly": "#d07888",
+    "pattern": "#6a5a7a",
+    "accent": "#70b0a0",
+    "glow": "#ffd080",
+    "eye": "#e0c050",
+    "metal": "#8a8a90"
+  },
+  "cloth": {
+    "outer": "#4a5a4a",
+    "mid": "#8a7a5a",
+    "lower": "#5a4a3a",
+    "feet": "#2a2420",
+    "neck": "#c8a050",
+    "lining": "#5a4030"
+  },
+  "clothes": [
+    {
+      "type": "tunic",
+      "colour": "outer"
+    },
+    {
+      "type": "trousers",
+      "colour": "lower"
+    },
+    {
+      "type": "boots",
+      "colour": "feet"
+    },
+    {
+      "type": "neckcloth",
+      "colour": "neck"
+    }
+  ],
+  "hair": {
+    "type": "short",
+    "colour": "#2a2230"
+  },
+  "parts": [
+    {
+      "type": "eye.almond",
+      "socket": "eye",
+      "scale": 1
+    },
+    {
+      "type": "brow.soft",
+      "socket": "brow",
+      "scale": 1.0,
+      "colour": "#2a2230"
+    },
+    {
+      "type": "ear.goblin",
+      "socket": "ear",
+      "scale": 1.2
+    },
+    {
+      "type": "tusk.small",
+      "socket": "jaw",
+      "scale": 1.0
+    },
+    {
+      "type": "lantern.candle",
+      "socket": "handR",
+      "scale": 1.4,
+      "mirror": false
+    },
+    {
+      "type": "knife",
+      "socket": "hipL",
+      "scale": 1.0,
+      "mirror": false
+    }
+  ],
+  "keepsakes": [],
+  "pattern": {
+    "type": "none",
+    "scale": 3,
+    "contrast": 0.3
+  },
+  "glow": {
+    "strength": 0.7
+  },
+  "anim": {
+    "speed": 1.0,
+    "default": "idle"
+  }
+}
