@@ -2,14 +2,14 @@
 import { z } from 'zod';
 import type { Rng } from './rng.ts';
 import { makeNonce, recordsRule, renderRecords, type TextRecord } from './records.ts';
-import { TEST_NPC_SYSTEM } from './prompts/testNpc.v3.ts';
+import { TEST_NPC_SYSTEM } from './prompts/testNpc.v4.ts';
 import type { Pose } from './movement.ts';
 import type { Temperament } from './openers.ts';
 import type { WrapUp } from './conversation.ts';
 
 export const TEST_NPC = { id: 'lamplighter', name: 'the Lamplighter' } as const;
 
-/** Fairly sociable, but distracted while lighting the lamps at dusk. [DEFAULT, Azia to confirm] */
+/** Fairly sociable, but distracted while lighting the lamps at dusk. Sociability 0.6 (Azia confirmed, 2026-12-15). */
 export const TEST_NPC_TEMPERAMENT: Temperament = {
   sociability: 0.6,
   moodByPhase: { dawn: 0.8, day: 1, dusk: 0.5, night: 1 },
@@ -44,7 +44,7 @@ export function routinePose(ms: number): Pose {
 
 export const DialogueOutput = z.object({
   say: z.string().min(1).max(600),
-  concern: z.boolean(),
+  intent: z.boolean(),
   thought: z.string().max(300).optional(),
   importance: z.number().int().min(1).max(10).optional(),
 });
@@ -115,7 +115,7 @@ export function buildOpener(
     recent.length
       ? `You have talked with ${who} before. The last things said:\n${renderRecords(recent, nonce)}`
       : `You haven't talked with ${who} before.`,
-    `${who} has just walked up close to you, and you feel like talking. Start the conversation: one short, natural line, as the Lamplighter. If you've talked before you may pick up a thread. Set "concern" to false.`,
+    `${who} has just walked up close to you, and you feel like talking. Start the conversation: one short, natural line, as the Lamplighter. If you've talked before you may pick up a thread. Set "intent" to false.`,
     ...busyNote(busy),
   ].join('\n\n');
   return { system: `${TEST_NPC_SYSTEM}\n\n${recordsRule()}`, user, nonce };
@@ -140,7 +140,7 @@ export function buildFarewell(
     `Records for this turn use nonce "${nonce}".`,
     ...lifeLines(life, nonce),
     history.length ? `The conversation so far:\n${renderRecords(history.slice(-HISTORY_LINES), nonce)}` : '',
-    `${why} One short line, as the Lamplighter. You can mention when you might see them again. Set "concern" to false.`,
+    `${why} One short line, as the Lamplighter. You can mention when you might see them again. Set "intent" to false.`,
   ]
     .filter(Boolean)
     .join('\n\n');
@@ -166,10 +166,6 @@ export const LINES = {
     'The lamps have taken all my words today. Tomorrow?',
   ],
   /** Wellbeing pre-check (§16.10): in character, no AI call. No AI call, nothing stored. */
-  care: [
-    "I'm really glad you told me. That sounds like too much to carry by yourself. Is there someone you trust you could reach out to today? I'll keep the lamp lit while you do.",
-    "Come, sit by the lamp a moment. What you said matters, and so do you. Please don't hold it alone: is there someone you trust you could talk to today?",
-  ],
   bye: [
     "Well, the lamps won't trim themselves. Goodnight, friend.",
     "I'll let you be. Come find me by the river any evening.",
