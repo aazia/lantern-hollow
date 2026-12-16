@@ -35,6 +35,52 @@
    "answer": "Arrow keys move you: ← → turn, ↑ walks, tap ↑ twice to jump, ↓ crouches or dives. A shows what you can do, Space talks, Enter chats, M for sound. The mouse only clicks things. Ask me about any of them."
   },
   {
+   "id": "look-around",
+   "menu": "Controls",
+   "feature": "controls.drag-look",
+   "source": "CLAUDE.md §3; PM #133 (drag to look)",
+   "questions": [
+    "how do I look around",
+    "how do I look up",
+    "can I use the mouse to look",
+    "how do I look down"
+   ],
+   "keywords": [
+    "look",
+    "look up",
+    "look down",
+    "mouse",
+    "right mouse",
+    "drag",
+    "camera",
+    "view",
+    "sky"
+   ],
+   "answer": "Hold the right mouse button and drag to look around, up at the caps or down at your feet. The arrows still turn you. Ribbit. Look up sometimes. Most people forget."
+  },
+  {
+   "id": "talk-camera",
+   "menu": "Talking to people",
+   "feature": "npc.talk-framing",
+   "source": "PM #133 (talk framing)",
+   "questions": [
+    "why did the camera move",
+    "why does the view change when I talk",
+    "the camera moved when I talked"
+   ],
+   "keywords": [
+    "camera",
+    "view",
+    "moved",
+    "zoom",
+    "framing",
+    "face",
+    "talk",
+    "grass"
+   ],
+   "answer": "When you talk to someone, the view turns to frame them, and the grass lies down so you can see their face. Walk away and it's yours again. Ribbit. Faces matter. Mine especially."
+  },
+  {
    "id": "move",
    "menu": "Controls",
    "feature": "controls.movement",
