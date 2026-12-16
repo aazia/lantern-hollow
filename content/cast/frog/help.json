@@ -741,13 +741,14 @@
    "id": "map",
    "menu": "The map",
    "feature": "map",
-   "source": "PM #124 (M opens the map)",
+   "source": "PM #124; client PR #166 (map, N for sound)",
    "questions": [
     "how do I open the map",
     "where am I",
     "is there a map",
     "where is my tent",
-    "where is everyone"
+    "where is everyone",
+    "what's that dot on the map"
    ],
    "keywords": [
     "map",
@@ -759,9 +760,13 @@
     "places",
     "people",
     "friends",
-    "online"
+    "online",
+    "dot",
+    "dots",
+    "hover",
+    "names"
    ],
-   "answer": "Press M for the map. It shows the whole hollow from the start: the places, you, your tent, the townsfolk, and whoever else is awake right now. M again, Esc or a click outside puts it away. Ribbit. Maps are for people who leave their tents."
+   "answer": "Press M for the map. It shows the whole hollow from the start: you and which way you're facing, your tent, the townsfolk, and whoever else is awake. The places are dots; point at one to see its name. M again, Esc or a click outside puts it away. Ribbit."
   },
   {
    "id": "cursor",
