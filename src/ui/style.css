@@ -244,7 +244,11 @@ button:focus-visible {
 }
 #talk[hidden],
 #chat[hidden],
-#actions[hidden] {
+#actions[hidden],
+#inventory[hidden],
+#journal[hidden],
+#bar[hidden],
+#bar button[hidden] {
   display: none;
 }
 #talk b {
@@ -347,4 +351,105 @@ button:focus-visible {
 #actions small {
   color: #a9bcd8;
   font-size: 13px;
+}
+#bar {
+  position: fixed;
+  right: 14px;
+  bottom: 62px;
+  z-index: 2;
+  display: flex;
+  gap: 8px;
+}
+#bar button {
+  background: rgba(10, 20, 40, 0.6);
+  color: #cfe0ff;
+  box-shadow: none;
+  padding: 10px 16px;
+  font-size: 14px;
+  min-height: 44px;
+  border: 1px solid rgba(255, 190, 120, 0.35);
+}
+#inventory,
+#journal {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 3;
+  width: min(440px, calc(100% - 32px));
+  padding: 16px 18px;
+  border-radius: 18px;
+  background: rgba(8, 16, 34, 0.9);
+  border: 1px solid rgba(255, 190, 120, 0.3);
+  box-shadow: 0 0 50px rgba(255, 170, 90, 0.15);
+}
+#inventory h2,
+#journal h2 {
+  margin: 0 0 10px;
+  font:
+    400 22px/1.2 Marcellus,
+    Georgia,
+    serif;
+  color: #ffe3c4;
+}
+#journal p {
+  color: #bccde8;
+  font-style: italic;
+}
+.slots {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 6px;
+}
+.slot {
+  position: relative;
+  aspect-ratio: 1;
+  min-height: 0;
+  padding: 0;
+  border-radius: 10px;
+  background: rgba(30, 50, 80, 0.55);
+  border: 1px solid rgba(150, 190, 255, 0.18);
+  box-shadow: none;
+  color: #ffe3c4;
+}
+.slot:disabled {
+  opacity: 1;
+  cursor: var(--cur-default);
+  background: rgba(20, 30, 50, 0.45);
+}
+.slot:not(:disabled):hover,
+.slot:focus-visible {
+  border-color: rgba(255, 190, 120, 0.7);
+  box-shadow: 0 0 14px rgba(255, 170, 90, 0.35);
+}
+.slot .glyph {
+  font:
+    400 20px Marcellus,
+    Georgia,
+    serif;
+}
+.slot small {
+  position: absolute;
+  right: 4px;
+  bottom: 1px;
+  font-size: 11px;
+  color: #e8f1ff;
+}
+.slot.stale {
+  filter: saturate(0.5);
+}
+.slot.rotten {
+  filter: saturate(0.2) hue-rotate(60deg);
+}
+.detail {
+  min-height: 3.2em;
+  margin-top: 10px;
+  color: #bccde8;
+  font-size: 14px;
+}
+.detail b {
+  color: #ffe3c4;
+}
+.detail p {
+  margin: 2px 0 0;
 }
