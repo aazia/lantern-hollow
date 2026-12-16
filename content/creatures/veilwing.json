@@ -76,7 +76,7 @@
   "forms": [
     {"id": "black", "inheritance": "recessive", "rarity": "common", "look": {"palette": {"back": "#0a1020", "belly": "#141c30", "accent": "#1e2a48"}, "bellyMarks": true}},
     {"id": "leucistic", "inheritance": "recessive", "rarity": "rare", "look": {"palette": {"back": "#e0f0ff", "belly": "#f0f8ff", "accent": "#c0dcf8", "pattern": "#c8e0f8"}, "eyes": "dark"}},
-    {"id": "patchy-pale", "inheritance": "recessive", "rarity": "rare", "look": {"palette": {"pattern": "#e0f0ff"}, "pattern": {"type": "patches", "scale": 2.5, "contrast": 0.9}}},
+    {"id": "patchy-pale", "inheritance": "recessive", "rarity": "rare", "look": {"palette": {"pattern": "#e0f0ff", "accent": "#a8c8f0"}, "pattern": {"type": "patches", "scale": 2.5, "contrast": 0.95}}},
     {"id": "albino", "inheritance": "recessive", "rarity": "veryRare", "look": {"palette": {"back": "#fff0f4", "belly": "#fffafc", "accent": "#ffd0dc", "pattern": "#f8e0e8"}, "eyes": "pink"}},
     {"id": "pink", "inheritance": "unique", "look": {"palette": {"back": "#f0a0c0", "belly": "#ffd8e8", "accent": "#e880a8"}}}
   ]

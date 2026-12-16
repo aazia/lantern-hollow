@@ -38,7 +38,8 @@ export function creatureSpec(g, inst = null) {
       if (wornColour[top.name]) return layerMaterial(o.material, wornColour[top.name]);
       const coat = coatOf(top), layer = layerOf(top), spec = coat || layer || {};
       const colour = coat ? (g.palette.coat || g.palette.back) : layer?.type === 'teeth' ? '#ece4d8' : g.palette.accent;
-      return layerMaterial(o.material, colour, { density: spec.density ?? 1, length: spec.length ?? 1, regionMin: spec.regionMin ?? -1, under: coat ? g.palette.belly : null });
+      const patches = coat && g.pattern.type === 'patches' ? { colour: g.palette.pattern, contrast: g.pattern.contrast, scale: g.pattern.scale, seed: inst?.seed ?? 0 } : null;
+      return layerMaterial(o.material, colour, { density: spec.density ?? 1, length: spec.length ?? 1, regionMin: spec.regionMin ?? -1, under: coat ? g.palette.belly : null, patches });
     },
     parts: [...g.parts, ...(g.keepsakes || [])].map((p) => ({ ...p, material: (src, glow, side) => shared(src, p.colour, side) })),
     // people: merge into few draw calls (morphs are fixed per person); creatures stay as built
@@ -54,7 +55,7 @@ export function creatureSpec(g, inst = null) {
  *  Returns { object, mixer, clips, play(name), expression(name), showPart(type, on), genome, instance, glowMeshes }. */
 export async function buildCreature(genomeIn, loader, opts = {}) {
   let g = sanitizeGenome(genomeIn), instance = null;
-  if (opts.dna) ({ genome: g, instance } = expressGenes(g, opts.dna));
+  if (opts.dna) ({ genome: g, instance } = expressGenes(g, opts.dna, opts.now ? { now: opts.now } : {}));
   const kit = await loadKit(g.plan, loader, opts.base);
   const spec = creatureSpec(g, instance);
   const miss = instance?.missing;

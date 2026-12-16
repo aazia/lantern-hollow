@@ -20,7 +20,7 @@
     {"id": "melanic", "inheritance": "dominant", "rarity": "common", "look": {"palette": {"back": "#140c1e", "belly": "#2a1e34", "coat": "#1e1428", "pattern": "#140c1e", "accent": "#140c1e"}, "pattern": {"contrast": 0}}},
     {"id": "intermediate", "inheritance": "dominant", "rarity": "uncommon", "look": {"palette": {"back": "#3a2a48", "coat": "#4a3658", "pattern": "#7a4a6a"}, "pattern": {"contrast": 0.15}}},
     {"id": "green-lamp", "inheritance": "recessive", "rarity": "uncommon", "look": {"glow": "#c8ff70"}},
-    {"id": "red-lamp", "inheritance": "recessive", "rarity": "rare", "look": {"glow": "#ff7048"}},
+    {"id": "red-lamp", "inheritance": "recessive", "rarity": "rare", "look": {"glow": "#ff3a24"}},
     {"id": "rufous", "inheritance": "recessive", "rarity": "veryRare", "look": {"palette": {"back": "#7a3a30", "coat": "#8a4a3a", "belly": "#c88a78", "pattern": "#e8b8a0"}}}
   ]
 }

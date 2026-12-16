@@ -6,7 +6,7 @@
 </head><body>
 <script type="module">
 // Creature individuals (creature DNA, survival.md §16.4): a grid of one species, each built with
-// its own DNA. ?set=<name in tools/sheet/dna-sheet.json>&night&nolabels&zoom=&yaw=<deg, facing>&plain (ignore the DNA: the
+// its own DNA. ?data=<sheet json, default ./dna-sheet.json>&set=<name in it>&night&nolabels&zoom=&yaw=<deg, facing>&plain (ignore the DNA: the
 // species N times, for comparing draw calls and programs). Reports window.__stats.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -18,7 +18,7 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { painted } from '../../src/art/painted.js';
 import { buildCreature } from '../../src/creatures/assemble.js';
 const q = new URLSearchParams(location.search), NIGHT = q.has('night'), PLAIN = q.has('plain');
-const data = await (await fetch('./dna-sheet.json')).json(), set = data.sets[q.get('set') || 'founders'];
+const data = await (await fetch(q.get('data') || './dna-sheet.json')).json(), set = data.sets[q.get('set') || 'founders'];  // &data=./forms-sheet.json
 const species = await (await fetch(`../../content/creatures/${set.species}.json`)).json();
 const W = innerWidth, H = innerHeight;
 const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
@@ -29,7 +29,7 @@ scene.add(new THREE.HemisphereLight('#a9b8f0', '#1a1430', NIGHT ? .3 : 1.4));
 const key = new THREE.DirectionalLight('#c8dcff', NIGHT ? .25 : 1.5); key.position.set(-3, 6, 4); scene.add(key);
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 const built = [];
-for (const it of set.items) built.push(await buildCreature(species, loader, { base: '../../assets/src/models/creatures/', dna: PLAIN ? null : it.dna }));
+for (const it of set.items) built.push(await buildCreature(species, loader, { base: '../../assets/src/models/creatures/', dna: PLAIN ? null : it.dna, now: it.now ?? set.now }));  // now: a fixed date, for seasons
 // grid: spacing from the biggest
 const sizes = built.map((c) => new THREE.Box3().setFromObject(c.object).getSize(new THREE.Vector3()));
 const cell = Math.max(...sizes.map((s) => Math.max(s.x, s.z))) * 1.25, cols = set.cols, rows = Math.ceil(built.length / cols);

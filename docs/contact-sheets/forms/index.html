@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Creature colour forms</title>
+<meta name="claude:search" content="A contact sheet of colour forms for twelve original alien creatures in a cosy night-forest game: for each species the wild animal and five forms (leucistic, albino, melanic, pied and others), seasonal coats, ageing, a halved moth, and a flock at real rarity.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito+Sans:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b1c26;--deep:#06121a;--card:#10283a;--ink:#e9f1f4;--dim:#a9bcc6;--sal:#ff9a7a;--lav:#b9a6ff;--teal:#7fe8e0;--line:#1f3d50;--ok:#9fe0a0;--warn:#ffcf7a}
+:root[data-theme=light]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2",system-ui,sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(36px,6vw,56px);font-weight:800}
+h2{font-size:clamp(28px,4vw,40px);font-weight:800;margin-bottom:6px}
+h3{font-size:28px;font-weight:800}
+p{margin:0}
+img{max-width:100%;display:block}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:radial-gradient(120% 90% at 60% 30%,#123a52 0%,var(--deep) 70%)}
+header .lead{font-size:18px;margin-top:14px;max-width:70ch}
+header p+p{color:var(--dim);margin-top:10px;max-width:70ch}
+.hero{margin-top:24px;border-radius:16px;overflow:hidden;background:var(--deep)}
+.hero img{width:100%}
+.cap{color:var(--dim);font-size:14px;margin-top:8px}
+.jump{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.jump a{color:var(--deep);background:var(--teal);text-decoration:none;font-weight:700;padding:10px 16px;border-radius:999px;min-height:44px;display:inline-flex;align-items:center}
+.jump a:nth-child(2n){background:var(--lav)}
+.sec p.sub{color:var(--dim);max-width:72ch;margin-bottom:22px}
+.people{display:grid;gap:26px}
+.card{background:var(--card);border-radius:18px;overflow:hidden}
+.card img{width:100%;background:var(--deep)}
+.card img+img{border-top:2px solid var(--deep)}
+.body{padding:18px 20px 22px;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:14px 28px}
+.top{grid-column:1/-1;display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.size{font-weight:700;color:var(--deep);background:var(--sal);border-radius:999px;padding:2px 12px;font-size:14px}
+.warden .size{background:var(--lav)}
+.settler .size{background:var(--teal)}
+dl{display:grid;grid-template-columns:7em minmax(0,1fr);gap:6px 12px;margin:0}
+dt{color:var(--dim)}
+dd{margin:0}
+.perf{background:var(--deep);border-radius:12px;padding:12px 14px;font-size:15px}
+.perf b{color:var(--teal);font-size:20px;font-family:"Baloo 2",system-ui,sans-serif}
+.perf div{display:flex;justify-content:space-between;gap:10px;padding:3px 0}
+.perf span{color:var(--dim)}
+.poses{color:var(--dim);font-size:14px;padding:6px 20px 0}
+.expr{display:grid;gap:14px}
+.expr figure{margin:0;background:var(--card);border-radius:14px;overflow:hidden}
+.expr figcaption{padding:10px 16px;color:var(--dim);font-size:14px}
+.labels{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));text-align:center;font-size:13px;color:var(--dim);padding:6px 4px 0}
+.budget{display:grid;gap:22px;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr))}
+.panel{background:var(--card);border-radius:18px;padding:20px}
+.panel h3{font-size:24px;margin-bottom:12px}
+.bars{display:grid;gap:10px}
+.brow{display:grid;grid-template-columns:10.5em minmax(0,1fr) 4.2em;gap:10px;align-items:center;font-size:15px}
+.track{height:16px;border-radius:8px;background:#0a1a24;position:relative;overflow:hidden}
+.track i{position:absolute;inset:0 auto 0 0;border-radius:8px}
+.track i.w{background:#3a5a70}
+.track i.p{background:var(--teal)}
+.track i.p.over{background:var(--sal)}
+.track::after{content:"";position:absolute;top:0;bottom:0;left:calc(var(--line-at) * 1%);border-left:2px dashed var(--ink);opacity:.6}
+.brow span:last-child{text-align:right;color:var(--dim)}
+.key{display:flex;gap:16px;flex-wrap:wrap;color:var(--dim);font-size:14px;margin-top:12px}
+.key i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:6px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line)}
+th{color:var(--dim);font-weight:700}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+.lod{display:grid;gap:8px;margin-top:4px}
+.lod div{display:grid;grid-template-columns:4.5em minmax(0,1fr);gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.lod b{color:var(--teal)}
+.lod em{font-style:normal;color:var(--warn)}
+.note{color:var(--dim);font-size:14px;margin-top:12px}
+.loops{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));margin-bottom:22px}
+.loops figure,.pair{margin:0;background:var(--card);border-radius:14px;overflow:hidden}
+.pair+.pair{margin-top:14px}
+.loops figcaption,.pair figcaption{padding:10px 14px;color:var(--dim);font-size:14px}
+.loops img{width:100%;aspect-ratio:1;object-fit:cover}
+.r3{font-size:22px;margin:18px 0 10px}
+.changes{display:grid;gap:10px;max-width:80ch;padding-left:1.2em;margin:0}
+.qs{display:grid;gap:12px;max-width:80ch;padding-left:1.2em;margin:0}
+.qs li::marker{color:var(--sal);font-weight:700}
+footer{color:var(--dim);font-size:14px}
+.scroll{overflow-x:auto}
+@media(max-width:760px){.body{grid-template-columns:minmax(0,1fr)}.brow{grid-template-columns:7.5em minmax(0,1fr) 3.6em}.labels{font-size:11px}}
+</style>
+<style>
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.shot{background:var(--card);border-radius:16px;overflow:hidden}
+.shot img{width:100%;background:var(--deep)}
+.shot p{padding:10px 14px 14px;color:var(--dim);font-size:15px}
+.labels{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;color:var(--dim);font-size:13px;text-align:center;margin-top:6px}
+.labels4{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;color:var(--dim);font-size:13px;text-align:center;margin-top:6px}
+table{border-collapse:collapse;width:100%;max-width:720px}
+td,th{padding:8px 12px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--dim);font-weight:700}
+ol.q li{margin:10px 0;max-width:75ch}
+.note{margin-top:14px;color:var(--warn);max-width:75ch}
+.refs{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}.refs figure{margin:0;background:var(--card);border-radius:14px;overflow:hidden}.refs img{width:100%;aspect-ratio:4/3;object-fit:cover}.refs figcaption{padding:10px 14px;color:var(--dim);font-size:13px}.refs figcaption b{color:var(--ink)}
+.row{margin:0 0 18px;background:var(--card);border-radius:14px;overflow:hidden}.row img{width:100%}.row figcaption{padding:10px 16px;color:var(--dim);font-size:14px}.row figcaption b{color:var(--ink)}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <h1>Creature colour forms</h1>
+  <p class="lead">Every creature species now has five colour forms, taken from the commonest real colour mutations of the Earth animals it most resembles: a black jaguar, a leucistic axolotl, a blue lobster. Most are recessive, so two ordinary parents can have a surprise baby. Each row shows the wild animal and then its five forms, with how often each turns up in the hollow.</p>
+  <p>Rendered live from the game's own models. Forms are colours and patterns only, so they cost nothing extra to draw: a flock of 40 is 1,400 draw calls and 7 shader programs with forms, exactly as without.</p>
+  <nav class="jump"><a href="#forms">All twelve species</a><a href="#change">Seasons and age</a><a href="#flock">A flock</a><a href="#night">Night</a><a href="#questions">Questions</a></nav>
+</div></header>
+
+<section class="band sec" id="forms"><div class="wrap">
+  <h2>Wild, then its five forms</h2>
+  <p class="sub">Albinos have pink eyes; leucistic forms keep dark ones. The glow stays on in every form, so night still reads. Pied and broken animals get soft patches through their fur and feathers; each individual's patches and spots sit in their own places.</p>
+  <figure class="row"><img src="img/burrowling.webp" alt="Burrowling: the wild animal and its five colour forms side by side, each labelled with its rarity" loading="lazy"><figcaption><b>Burrowling</b>, reef symbiont, like the axolotl</figcaption></figure>
+  <figure class="row"><img src="img/capcrab.webp" alt="Capcrab: the wild animal and its five colour forms side by side, each labelled with its rarity" loading="lazy"><figcaption><b>Capcrab</b>, riverbank scavenger, like lobsters</figcaption></figure>
+  <figure class="row"><img src="img/gillfinch.webp" alt="Gillfinch: the wild animal and its five colour forms side by side, each labelled with its rarity" loading="lazy"><figcaption><b>Gillfinch</b>, seed eater, like the Gouldian finch and budgerigar</figcaption></figure>
+  <figure class="row"><img src="img/lampwing.webp" alt="Lampwing: the wild animal and its five colour forms side by side, each labelled with its rarity" loading="lazy"><figcaption><b>Lampwing</b>, canopy pollinator, like the peppered moth and fireflies</figcaption></figure>
+  <figure class="row"><img src="img/lunamoth.webp" alt="Luna moth: the wild animal and its five colour forms side by side, each labelled with its rarity" loading="lazy"><figcaption><b>Luna moth</b>, glade flier, like the real luna moth</figcaption></figure>
+  <figure class="row"><img src="img/mossback.webp" alt="Mossback: the wild animal and its five colour forms side by side, each labelled with its rarity" loading="lazy"><figcaption><b>Mossback</b>, riverbank grazer, like turtles</figcaption></figure>
+  <figure class="row"><img src="img/petalfish.webp" alt="Petalfish: the wild animal and its five colour forms side by side, each labelled with its rarity" loading="lazy"><figcaption><b>Petalfish</b>, reef grazer, like the angelfish</figcaption></figure>
+  <figure class="row"><img src="img/puffhopper.webp" alt="Puffhopper: the wild animal and its five colour forms side by side, each labelled with its rarity" loading="lazy"><figcaption><b>Puffhopper</b>, meadow grazer, like rabbits</figcaption></figure>
+  <figure class="row"><img src="img/tallowslug.webp" alt="Tallowslug: the wild animal and its five colour forms side by side, each labelled with its rarity" loading="lazy"><figcaption><b>Tallowslug</b>, forest-floor decomposer, like Arion and banana slugs</figcaption></figure>
+  <figure class="row"><img src="img/thistlehound.webp" alt="Thistlehound: the wild animal and its five colour forms side by side, each labelled with its rarity" loading="lazy"><figcaption><b>Thistlehound</b>, tall-grass predator, like big cats and wolves</figcaption></figure>
+  <figure class="row"><img src="img/veilwing.webp" alt="Veilwing: the wild animal and its five colour forms side by side, each labelled with its rarity" loading="lazy"><figcaption><b>Veilwing</b>, reef filter feeder, like the manta</figcaption></figure>
+  <figure class="row"><img src="img/whistlewhorl.webp" alt="Whistlewhorl: the wild animal and its five colour forms side by side, each labelled with its rarity" loading="lazy"><figcaption><b>Whistlewhorl</b>, river hunter, like river dolphins</figcaption></figure>
+</div></section>
+
+<section class="band sec" id="change"><div class="wrap">
+  <h2>Seasons and age</h2>
+  <p class="sub">Changes every animal goes through, on top of its form. They follow the real New York date and each animal's real age.</p>
+  <figure class="row"><img src="img/seasons.webp" alt="Two puffhoppers: pale white-lavender in January, lilac in July"><figcaption><b>Puffhopper winter coat</b>: January (left), July (right). Pale from December to February, like a mountain hare.</figcaption></figure>
+  <figure class="row"><img src="img/broods.webp" alt="Three luna moths: blue-green in May, yellow-green in July, plain green in November"><figcaption><b>Luna moth broods</b>: the spring brood is bluer, the summer brood yellower.</figcaption></figure>
+  <figure class="row"><img src="img/whorlage.webp" alt="Four whistlewhorls from blue to pink with spots as they age"><figcaption><b>Whistlewhorl</b>: blushes from blue towards pink and gains spots over about four years (males sooner), like Amazon river dolphins.</figcaption></figure>
+  <figure class="row"><img src="img/mossage.webp" alt="Three male mossbacks darkening with age and one female"><figcaption><b>Mossback</b>: old males darken over about three years (the melanistic form); females don't.</figcaption></figure>
+</div></section>
+
+<section class="band sec" id="flock"><div class="wrap">
+  <h2>A flock at the hollow's rarities</h2>
+  <p class="sub">Forty gillfinches drawn at the default rates (common 1 in 10, uncommon 1 in 30, rare 1 in 100, very rare 1 in 400), with their ordinary gene variation on top. Nine show a form; the rest are wild.</p>
+  <figure class="row"><img src="img/flock.webp" alt="Forty small blue birds on round patches, a few with red or gold crests, one brown"></figure>
+</div></section>
+
+<section class="band sec" id="night"><div class="wrap">
+  <h2>Night</h2>
+  <figure class="row"><img src="img/night.webp" alt="Lampwings at night, their lamps glowing amber, green and ember red"><figcaption>Lampwings: the lamp forms (green, ember red) read best at night.</figcaption></figure>
+  <figure class="row"><img src="img/night-thistlehound.webp" alt="Thistlehounds at night with glowing eyes"><figcaption>Thistlehounds at night: the glow stays on in every form.</figcaption></figure>
+</div></section>
+
+<section class="band sec" id="questions"><div class="wrap">
+  <h2>Questions for Azia</h2>
+  <ol class="q">
+    <li><b>Gillfinch colours (you asked for clearly different ones):</b> ember and gold crests, cinnamon brown, pied, and a buttery ino. Different enough, or should the wild gillfinch's own hue range widen too?</li>
+    <li><b>How often:</b> about 1 in 4 animals of a species shows some form. More, fewer, or right?</li>
+    <li><b>Weakest reads:</b> the king thistlehound and the patchy-pale veilwing only change the body, so they're subtle from a distance. Push them further?</li>
+    <li><b>The mossback:</b> its shell is mostly moss, so its forms show on its skin and head. Should forms tint the moss too?</li>
+  </ol>
+  <p class="note">Rough spots: the thistlehound is small in its row; the halved luna moth shows as a yellow left side (the antenna difference isn't drawn yet).</p>
+</div></section>
+
+<footer class="band"><div class="wrap">
+  <p class="cap">Rendered with tools/sheet/formsheet.mjs (sets from tools/sheet/forms-sheet.mjs) from the forms in content/creatures/*.json; spec: docs/design/specs/creature-colour-forms.md.</p>
+</div></footer>
+</body>
+</html>

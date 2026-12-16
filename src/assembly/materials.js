@@ -84,19 +84,27 @@ export function bodyMaterial(src, g, { mouth = false } = {}) {
 }
 
 /** Coats and layers: density and length set here from the per-vertex attributes. */
-export function layerMaterial(src, colour, { density = 1, length = 1, regionMin = -1, under = null } = {}) {
+export function layerMaterial(src, colour, { density = 1, length = 1, regionMin = -1, under = null, patches = null } = {}) {
   const m = new THREE.MeshLambertMaterial({ map: src.map || null, color: new THREE.Color(colour), vertexColors: true, alphaTest: src.map ? .5 : 0, side: THREE.DoubleSide });
-  const u = { uDensity: { value: density }, uLen: { value: length }, uRegionMin: { value: regionMin }, uUnder: { value: new THREE.Color(under || colour) }, uCoat: { value: new THREE.Color(colour) } };
+  const u = { uDensity: { value: density }, uLen: { value: length }, uRegionMin: { value: regionMin }, uUnder: { value: new THREE.Color(under || colour) }, uCoat: { value: new THREE.Color(colour) },
+    // a colour form's patches (pied, broken) show through the coat: strands take the patch colour by their root
+    uPatch: { value: new THREE.Color(patches?.colour || colour) }, uPatchAmt: { value: patches ? patches.contrast : 0 }, uPatchScale: { value: patches?.scale ?? 3 },
+    uPatchOff: { value: new THREE.Vector3(...patternOffset(patches?.seed ?? 0)) } };
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, u);
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 _root; attribute float _rand; attribute float _region; uniform float uDensity, uLen, uRegionMin; varying float vRegion;')
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 _root; attribute float _rand; attribute float _region; uniform float uDensity, uLen, uRegionMin; varying float vRegion; varying vec3 vRoot;')
       .replace('#include <begin_vertex>', `#include <begin_vertex>
         transformed = _root + (position - _root) * uLen;
         if (_rand > uDensity || _region < uRegionMin) transformed = _root;  // strand switched off: collapse it
-        vRegion = _region;`);
+        vRegion = _region; vRoot = _root;`);
     // strands on the underside take the belly colour (pale breast feathers, belly fur)
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vRegion; uniform vec3 uUnder, uCoat;')
-      .replace('#include <color_fragment>', '#include <color_fragment>\n diffuseColor.rgb *= mix(uUnder, uCoat, smoothstep(-.55, .15, vRegion)) / max(uCoat, vec3(.001));');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
+      varying float vRegion; varying vec3 vRoot; uniform vec3 uUnder, uCoat, uPatch, uPatchOff; uniform float uPatchAmt, uPatchScale;
+      ${GLSL_NOISE}`)
+      .replace('#include <color_fragment>', `#include <color_fragment>
+        vec3 cc = mix(uUnder, uCoat, smoothstep(-.55, .15, vRegion));
+        if (uPatchAmt > 0.) cc = mix(cc, uPatch, patternAt(8, vRoot + uPatchOff, uPatchScale) * uPatchAmt);
+        diffuseColor.rgb *= cc / max(uCoat, vec3(.001));`);
   };
   m.customProgramCacheKey = () => 'creatureLayer';
   return painted(m, { top: .3, selfLit: .4, rim: .35, shade: '#2a2350' });

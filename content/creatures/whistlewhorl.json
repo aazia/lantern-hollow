@@ -90,14 +90,14 @@
     "minViable": 2
   },
   "forms": [
-    {"id": "pale-patched", "inheritance": "recessive", "rarity": "uncommon", "look": {"palette": {"pattern": "#d8e4ec"}, "pattern": {"type": "patches", "scale": 2.5, "contrast": 0.8}}},
+    {"id": "pale-patched", "inheritance": "recessive", "rarity": "uncommon", "look": {"palette": {"pattern": "#d8e4ec"}, "pattern": {"type": "patches", "scale": 2.5, "contrast": 0.95}}},
     {"id": "dark", "inheritance": "recessive", "rarity": "rare", "look": {"palette": {"back": "#141a24", "belly": "#2a3240", "accent": "#2a3a48", "pattern": "#1e2430"}, "pattern": {"contrast": 0.1}}},
     {"id": "piebald", "inheritance": "dominant", "rarity": "rare", "look": {"palette": {"pattern": "#f4f8fa"}, "pattern": {"type": "patches", "scale": 2, "contrast": 1}}},
     {"id": "leucistic", "inheritance": "recessive", "rarity": "veryRare", "look": {"palette": {"back": "#f4f8fa", "belly": "#ffffff", "accent": "#d8e8f0", "pattern": "#e0e8f0"}, "pattern": {"contrast": 0.1}, "eyes": "dark"}},
     {"id": "albino", "inheritance": "recessive", "rarity": "veryRare", "look": {"palette": {"back": "#fff0f2", "belly": "#fffafa", "accent": "#ffd0d8", "pattern": "#f8e0e4"}, "pattern": {"contrast": 0.1}, "eyes": "pink"}}
   ],
   "changes": [
-    {"kind": "age", "days": 365, "look": {"palette": {"back": "#e8a0b0"}, "pattern": {"contrast": 0.7}}},
-    {"kind": "age", "days": 240, "sex": 1, "look": {"palette": {"back": "#f0a8b8"}}}
+    {"kind": "age", "days": 1460, "look": {"palette": {"back": "#e8a0b0"}, "pattern": {"contrast": 0.7}}},
+    {"kind": "age", "days": 1095, "sex": 1, "look": {"palette": {"back": "#f0a8b8"}}}
   ]
 }
