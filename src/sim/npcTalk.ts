@@ -11,6 +11,14 @@ import { cleanText, looksLikeInjection } from './records.ts';
 
 const L = NPC_TALK;
 
+// Bounded numbers the model fills in are enums, never open ranges: structured outputs can't enforce min/max, and an
+// open number can run away to the token cap (backend1, npc v3).
+const NOTABLE = [0, 1, 2, 3] as const;
+const DELTAS = Array.from({ length: 2 * L.maxBondDelta + 1 }, (_, i) => i - L.maxBondDelta) as [
+  number,
+  ...number[],
+];
+
 export const NpcTalkOutput = z.object({
   lines: z
     .array(
@@ -29,8 +37,8 @@ export const NpcTalkOutput = z.object({
     .min(1)
     .max(L.summaryMax * 2),
   topics: z.array(z.string().max(60)).max(5).default([]),
-  notable: z.number().int().min(0).max(3),
-  bond: z.object({ aToB: z.number(), bToA: z.number() }),
+  notable: z.literal(NOTABLE),
+  bond: z.object({ aToB: z.literal(DELTAS), bToA: z.literal(DELTAS) }),
   thoughts: z.object({
     a: z
       .string()
