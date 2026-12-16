@@ -6,6 +6,9 @@ needs-human** (prompt npc v1 built from his cast + voice files; wellbeing re-rec
 alarms); (3b) judge + friendship + episodes/notes into the turn, quotes, guidance, banned phrases, openers flake;
 (3c) /admin/npc/:id, test:judge / test:injection runners, continuity test; (4) the rest of the cast as their files
 land (Simone #73 next; Bagel after P7).
+**Step 4 notes from characters:** Bagel, Bernardo, Lune and Augie's Town Hall spots are a placeholder at (-26.7, 110)
+until the hall is placed. Lune's gossip disposition 'gossip' shares news, never secrets. Augie's not-yet-invented
+words (camera, film…) are a voice section, not banned words: enforce them against world.inventions.
 **Parked:** Well-keeper section retrieval. Worktree move to ../lantern-hollow-backend at a natural break.
 P5 accounts waits for the domain.
 **Needs from Azia:** review of 3a's prompt (npc v1) and the sample transcript in the PR.
