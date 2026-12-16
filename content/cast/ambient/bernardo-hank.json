@@ -1,0 +1,76 @@
+{
+  "pair": [
+    "bernardo",
+    "hank"
+  ],
+  "exchanges": [
+    {
+      "id": "bernardo-hank-1",
+      "when": "day",
+      "lines": [
+        {
+          "by": "bernardo",
+          "text": "Is this one safe?"
+        },
+        {
+          "by": "hank",
+          "text": "Smell it."
+        },
+        {
+          "by": "bernardo",
+          "text": "I am smelling it."
+        },
+        {
+          "by": "hank",
+          "text": "Then you know."
+        }
+      ]
+    },
+    {
+      "id": "bernardo-hank-2",
+      "when": "evening",
+      "lines": [
+        {
+          "by": "hank",
+          "text": "Brought you two fish for the pot."
+        },
+        {
+          "by": "bernardo",
+          "text": "I'll write that down."
+        },
+        {
+          "by": "hank",
+          "text": "Just cook them."
+        }
+      ]
+    },
+    {
+      "id": "bernardo-hank-3",
+      "when": "any",
+      "lines": [
+        {
+          "by": "bernardo",
+          "text": "Do you ever keep a journal?"
+        },
+        {
+          "by": "hank",
+          "text": "Mud keeps it for me."
+        }
+      ]
+    },
+    {
+      "id": "bernardo-hank-4",
+      "when": "night",
+      "lines": [
+        {
+          "by": "bernardo",
+          "text": "The fire's yours tonight?"
+        },
+        {
+          "by": "hank",
+          "text": "Fire's nobody's. I'm just watching it."
+        }
+      ]
+    }
+  ]
+}

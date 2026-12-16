@@ -1,0 +1,80 @@
+{
+  "pair": [
+    "bagel",
+    "hank"
+  ],
+  "exchanges": [
+    {
+      "id": "bagel-hank-1",
+      "when": "day",
+      "lines": [
+        {
+          "by": "hank",
+          "text": "Bench leg's split. I'll have it by dark."
+        },
+        {
+          "by": "bagel",
+          "text": "You never ask who split it."
+        },
+        {
+          "by": "hank",
+          "text": "Doesn't matter who. Matters it's fixed."
+        }
+      ]
+    },
+    {
+      "id": "bagel-hank-2",
+      "when": "any",
+      "lines": [
+        {
+          "by": "bagel",
+          "text": "Do you ever think about why you go into the woods?"
+        },
+        {
+          "by": "hank",
+          "text": "No."
+        },
+        {
+          "by": "bagel",
+          "text": "Hm. That is itself an answer."
+        },
+        {
+          "by": "hank",
+          "text": "It's a no."
+        }
+      ]
+    },
+    {
+      "id": "bagel-hank-3",
+      "when": "evening",
+      "lines": [
+        {
+          "by": "hank",
+          "text": "Brought you some of the smoked fish."
+        },
+        {
+          "by": "bagel",
+          "text": "I didn't ask."
+        },
+        {
+          "by": "hank",
+          "text": "Know. Eat it anyway."
+        }
+      ]
+    },
+    {
+      "id": "bagel-hank-4",
+      "when": "night",
+      "lines": [
+        {
+          "by": "bagel",
+          "text": "The fire's lower than you like it."
+        },
+        {
+          "by": "hank",
+          "text": "Wind's coming. Low fire's a good fire tonight."
+        }
+      ]
+    }
+  ]
+}

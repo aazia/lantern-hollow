@@ -1,0 +1,80 @@
+{
+  "pair": [
+    "bernardo",
+    "lune"
+  ],
+  "exchanges": [
+    {
+      "id": "bernardo-lune-1",
+      "when": "day",
+      "lines": [
+        {
+          "by": "lune",
+          "text": "Put the river swim in the Forum?"
+        },
+        {
+          "by": "bernardo",
+          "text": "With a time this time?"
+        },
+        {
+          "by": "lune",
+          "text": "Roughly a time."
+        }
+      ]
+    },
+    {
+      "id": "bernardo-lune-2",
+      "when": "any",
+      "lines": [
+        {
+          "by": "bernardo",
+          "text": "Where did you go?"
+        },
+        {
+          "by": "lune",
+          "text": "Over the hill and back."
+        },
+        {
+          "by": "bernardo",
+          "text": "That's not a story."
+        },
+        {
+          "by": "lune",
+          "text": "It is if I sing it."
+        }
+      ]
+    },
+    {
+      "id": "bernardo-lune-3",
+      "when": "evening",
+      "lines": [
+        {
+          "by": "lune",
+          "text": "You never come to things."
+        },
+        {
+          "by": "bernardo",
+          "text": "I come to things. I stand at the edge and write them down."
+        }
+      ]
+    },
+    {
+      "id": "bernardo-lune-4",
+      "when": "night",
+      "lines": [
+        {
+          "by": "bernardo",
+          "text": "Your hammock's empty again."
+        },
+        {
+          "by": "lune",
+          "text": "I'm right here."
+        },
+        {
+          "by": "bernardo",
+          "text": "I know. I was making a note."
+        }
+      ]
+    }
+  ]
+}

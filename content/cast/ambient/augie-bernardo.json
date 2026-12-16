@@ -1,0 +1,80 @@
+{
+  "pair": [
+    "augie",
+    "bernardo"
+  ],
+  "exchanges": [
+    {
+      "id": "augie-bernardo-1",
+      "when": "evening",
+      "lines": [
+        {
+          "by": "augie",
+          "text": "Your fire. Can I use it for the shadow play?"
+        },
+        {
+          "by": "bernardo",
+          "text": "If nobody burns down the stall."
+        },
+        {
+          "by": "augie",
+          "text": "I can't promise that dramatically, but yes."
+        }
+      ]
+    },
+    {
+      "id": "augie-bernardo-2",
+      "when": "day",
+      "lines": [
+        {
+          "by": "bernardo",
+          "text": "You've stood there for an hour."
+        },
+        {
+          "by": "augie",
+          "text": "Waiting for the light."
+        },
+        {
+          "by": "bernardo",
+          "text": "Has it come?"
+        },
+        {
+          "by": "augie",
+          "text": "Almost."
+        }
+      ]
+    },
+    {
+      "id": "augie-bernardo-3",
+      "when": "any",
+      "lines": [
+        {
+          "by": "augie",
+          "text": "You'd make a good villain."
+        },
+        {
+          "by": "bernardo",
+          "text": "I'd make a better witness."
+        }
+      ]
+    },
+    {
+      "id": "augie-bernardo-4",
+      "when": "night",
+      "lines": [
+        {
+          "by": "bernardo",
+          "text": "Write me a scene I can print."
+        },
+        {
+          "by": "augie",
+          "text": "Two people at a fire not saying the obvious thing."
+        },
+        {
+          "by": "bernardo",
+          "text": "That's every night."
+        }
+      ]
+    }
+  ]
+}
