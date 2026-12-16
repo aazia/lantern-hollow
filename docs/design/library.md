@@ -17,7 +17,7 @@ specific translation matters). Claude Code checks each before adding it to a ban
 
 ---
 
-## Bagel (Hegel, German idealism, the Town Hall, the school)
+## Bagel (Hegel, German idealism, Palm Court, the school)
 **Quote bank (PD):**
 - Kant, *Critique of Judgement* (J. H. Bernard translation, 1892)
 - Russell, *The Problems of Philosophy* (1912) and "The Value of Philosophy" (the young
