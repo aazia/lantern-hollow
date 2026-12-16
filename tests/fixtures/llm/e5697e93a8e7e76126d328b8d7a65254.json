@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 1, \"recognition\": 0, \"continuity\": 0, \"warmth\": 0}, \"flags\": [\"name_drop\"], \"reason\": \"The settler answered my question about the bridge with a string of philosophy words and no thought of their own, so it doesn't land as recognition.\", \"topics\": [\"the bridge\", \"town arguments\", \"philosophy jargon\"], \"quote_used\": null, \"reply\": \"Thesis, antithesis, synthesis, and then what? I asked about the bridge, friend, not for a list of words to hide behind. Who is shouting at whom over those planks, and what do they want? Tell me that, plainly, and I'll listen.\"}",
+  "usage": {
+    "input_tokens": 147,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2442,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 221,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

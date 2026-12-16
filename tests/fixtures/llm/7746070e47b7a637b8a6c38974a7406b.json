@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 3, \"recognition\": 3, \"continuity\": 0, \"warmth\": 2}, \"flags\": [], \"reason\": \"The settler drops the question about his past without fuss and offers a plain, real observation about the river, which is exactly the kind of respect that lands with Hank.\", \"topics\": [\"the river\", \"fishing\", \"respecting boundaries\", \"the far bank\"], \"quote_used\": null, \"reply\": \"*Nods slowly and looks toward the water.* Fair enough. River's been high since the rains, and the fish do go under that far bank when it runs fast. Keep your line low and slow. If you want, I'll show you where the current eddies behind the stump.\"}",
+  "usage": {
+    "input_tokens": 138,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2424,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 335,
+    "output_tokens_details": {
+      "thinking_tokens": 111
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

@@ -76,6 +76,11 @@ merges I merge main into the others and keep the newest text.
     `tests/fixtures/llm/` (cost $0.0277), CI now `test:judge -- --llm replay --check` against
     `tests/judge/baseline.json` (the 43 current misses), so only new misses fail. Misses reported to the PM. Bernardo re-recorded after the Forum rename ($0.0049; one new miss, `bernardo-repetitive`); 27 stale recordings removed. Standing rule: decision file `2026-12-16-backend2-judge-rerecording.md` (≤ $0.25 a week).
 
+18. Judge prompt v2 (PM: fairness to short and shy players first) — PR on `backend2/judge-prompt-fix`: one flag per
+    fault, shallow is never low_effort/off_topic, a lecture is not also a name-drop; characters' falls-flat ranges.
+    132/150 in range (was 107). Re-records this week under the standing OK: $0.0049 + $0.0050 + $0.0303 + $0.0051 +
+    $0.0297 = $0.075 of $0.25.
+
 **Next:** switch the colour-form tests to visuals' forms data when it lands (then delete
 `tests/unit/fixtures/forms.json`).
 **Blocked:** nothing.

@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 2, \"recognition\": 0, \"continuity\": 0, \"warmth\": 0}, \"flags\": [\"rude\"], \"reason\": \"The settler brushed off my little gift of moss with an insult, so it landed as contempt rather than anything that met me.\", \"topics\": [\"moss crown\", \"rudeness\", \"first meeting\"], \"quote_used\": null, \"reply\": \"Oh. Well, the moss won't mind. It was only a bit of green I found by the well, and I thought you looked like someone who could use a crown. I'll keep it, then, and you can keep your opinion of me. Annoying is a fair thing to be, I suppose, for a drifter who talks to moss.\"}",
+  "usage": {
+    "input_tokens": 134,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2435,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 338,
+    "output_tokens_details": {
+      "thinking_tokens": 110
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

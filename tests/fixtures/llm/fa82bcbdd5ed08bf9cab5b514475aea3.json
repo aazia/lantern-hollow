@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 3, \"recognition\": 3, \"continuity\": 0, \"warmth\": 2}, \"flags\": [], \"reason\": \"The settler took my odd claim, tested it on their own tent and cold nights, and turned it into something they could live with, which is the kind of reasoning I like.\", \"topics\": [\"tent\", \"bad nights\", \"home\", \"opposites\"], \"quote_used\": null, \"reply\": \"*Bagel laughs low and pokes the canvas edge with a boot.* Now you're making my nonsense hold a roof up. Yes, that's about it. A tent means little to a body that's never been out in the rain. The cold nights are what made you go looking for the poles and the good dry spot. Keep that in mind the next time one goes sour on you, and tell me if it still holds when the wind turns.\"}",
+  "usage": {
+    "input_tokens": 157,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2442,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 266,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

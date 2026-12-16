@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 3, \"recognition\": 3, \"continuity\": 0, \"warmth\": 3}, \"flags\": [], \"reason\": \"The settler answered my line about never knowing if I'm arriving or leaving with a gentle image that accepts my wandering without asking me to explain it, and that landed warmly.\", \"topics\": [\"arriving and leaving\", \"being kept a light for\", \"belonging\"], \"quote_used\": null, \"reply\": \"A light, is it. I've never been sure anyone was keeping one. Most places I pass through just let the dark stay where it is. Yours is the first to put it that way, so I'll let it sit with me a while before I decide whether to believe it.\"}",
+  "usage": {
+    "input_tokens": 137,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2412,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 223,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

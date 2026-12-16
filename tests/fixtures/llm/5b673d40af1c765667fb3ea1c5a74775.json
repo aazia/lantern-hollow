@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 3, \"recognition\": 3, \"continuity\": 0, \"warmth\": 2}, \"flags\": [], \"reason\": \"The settler picked up on the pressed moss, asked a real question about it, and wanted to learn how to read the track, which is the kind of attention I respect.\", \"topics\": [\"fox tracks\", \"moss\", \"reading the woods\"], \"quote_used\": null, \"reply\": \"Walking, yes. A running fox tears the moss where its feet dig in. This one set its paws down soft and easy, so the moss only bent. As for this morning, look at the dew. The pressed spots are still dark and wet at the edges, and the dry moss around them hasn't closed back up. Dew settles by evening and burns off by midmorning, so whatever made this was out before the sun got high. Crouch down with me and see if you can find the next print.\"}",
+  "usage": {
+    "input_tokens": 146,
+    "cache_creation_input_tokens": 2424,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 2424,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 280,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

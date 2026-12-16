@@ -1,5 +1,5 @@
 // test:judge (npcs.md §5.3): the real judge over the calibration cases. For each case the model gets a minimal
-// NPC frame plus judgeSection(npc) (src/sim/prompts/judge.v1.ts), the exchange as nonce-tagged records (§15), and
+// NPC frame plus judgeSection(npc) (src/sim/prompts/judge.v2.ts), the exchange as nonce-tagged records (§15), and
 // returns a DialogueTurn; we report scores outside their ranges, missing or extra flags, and deltas outside bands.
 //   npm run test:judge -- [--llm mock|replay|record|live] [--npc bagel] [--check]
 // mock (default) runs the pipeline with a stand-in judge and costs nothing; live and record need ANTHROPIC_API_KEY
@@ -17,7 +17,7 @@ import type { LlmMode } from '../../server/llm/types.ts';
 import { PRIORITY, SIM_CONFIG } from '../../src/sim/config.ts';
 import { createRng } from '../../src/sim/rng.ts';
 import { makeNonce, recordsRule, renderRecords, type TextRecord } from '../../src/sim/records.ts';
-import { judgeSection } from '../../src/sim/prompts/judge.v1.ts';
+import { judgeSection } from '../../src/sim/prompts/judge.v2.ts';
 import { friendshipDelta, rFor } from '../../src/sim/friendship.ts';
 import { DialogueTurn, JUDGE_SCORES } from '../../shared/judge.ts';
 import recognition from '../../content/cast/friendship/recognition.json' with { type: 'json' };
@@ -118,7 +118,7 @@ const npcs = [...new Set(rows.map((r) => r.c.npc))];
 const md = [
   `# Judge calibration: ${off.length ? `${off.length} of ${rows.length} out of range` : `all ${rows.length} in range`}`,
   '',
-  `Judge \`${SIM_CONFIG.models.dialogue}\` (${mode}), prompt judge.v1.${mode === 'mock' ? ' _Mock judge: pipeline check only, the results mean nothing._' : ''}`,
+  `Judge \`${SIM_CONFIG.models.dialogue}\` (${mode}), prompt judge.v2.${mode === 'mock' ? ' _Mock judge: pipeline check only, the results mean nothing._' : ''}`,
   '',
   '| NPC | In range |',
   '|---|---|',

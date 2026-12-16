@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 3, \"recognition\": 3, \"continuity\": 1, \"warmth\": 2}, \"flags\": [], \"reason\": \"The settler actually read my journal and said something true about it, disagreeing gently, which is the kind of attention that makes me feel seen.\", \"topics\": [\"endings and beginnings\", \"bernardo's journal\", \"questions\", \"writing habits\"], \"quote_used\": null, \"reply\": \"Huh. Nobody's read the pages that closely before. You're right, though, and it's annoying to hear. I keep ending on a question because an answer would mean I'd have to stop and decide something. Maybe the beginnings that don't stop are just me not wanting to be finished yet.\"}",
+  "usage": {
+    "input_tokens": 157,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2418,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 424,
+    "output_tokens_details": {
+      "thinking_tokens": 193
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

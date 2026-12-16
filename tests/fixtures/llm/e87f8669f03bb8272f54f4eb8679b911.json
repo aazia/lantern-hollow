@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 3, \"recognition\": 3, \"continuity\": 0, \"warmth\": 3}, \"flags\": [], \"reason\": \"The settler took my line about unread pages and turned it into something gentle and true, which is the kind of sentence that makes me feel heard.\", \"topics\": [\"writing\", \"unread pages\", \"company\"], \"quote_used\": null, \"reply\": \"*Bernardo looks down at the worn notebook in his hands for a long moment, then gives a short, surprised laugh.* Company. Yes. That's kinder than I'd have put it. Some nights the pages are the only thing that doesn't ask me to be anything else. I suppose it's not nothing, being read by paper.\"}",
+  "usage": {
+    "input_tokens": 130,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2418,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 230,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

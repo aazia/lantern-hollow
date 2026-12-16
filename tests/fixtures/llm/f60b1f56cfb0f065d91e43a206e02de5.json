@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 2, \"recognition\": 0, \"continuity\": 0, \"warmth\": 0}, \"flags\": [\"show_off\"], \"reason\": \"The settler reduced my wandering to running away and psychoanalysed me with a label, which is a lecture rather than a conversation, so it landed flat.\", \"topics\": [\"leaving\", \"avoidance\", \"wandering\"], \"quote_used\": null, \"reply\": \"Running away. Is that what it looks like from the hearth? I've heard that one before, usually from people who have never had to leave a place they loved. I don't leave because something is chasing me. I leave because staying starts to feel like a room with the door shut. What about staying made you think of avoidance?\"}",
+  "usage": {
+    "input_tokens": 127,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2412,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 231,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

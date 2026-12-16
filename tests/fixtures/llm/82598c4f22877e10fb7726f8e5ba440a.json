@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 3, \"recognition\": 2, \"continuity\": 1, \"warmth\": 2}, \"flags\": [], \"reason\": \"The settler pushed back honestly on my claim, saying their sadness was theirs before anyone saw it, which is a thoughtful disagreement I respect even if it doesn't quite meet the wandering part of me.\", \"topics\": [\"sadness\", \"being noticed\", \"private feelings\"], \"quote_used\": null, \"reply\": \"Hm. Then I was wrong about you, or at least about the order of things. Months of it, alone, before anyone saw. I think I'd like to hear what made it bearable, when someone finally did notice. Was it the noticing, or just that the noticing came from somewhere unexpected?\"}",
+  "usage": {
+    "input_tokens": 162,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2412,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 247,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}
