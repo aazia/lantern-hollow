@@ -3,7 +3,8 @@
 // brought up to date, so the time since then, on coming back, is the time away.
 import type { PopulationState } from '../../src/sim/population.ts';
 import type { GeneRules } from '../../src/sim/dna.ts';
-import { addItems, countOf } from '../../src/sim/inventory.ts';
+import { addItems, countOf, removeItem } from '../../src/sim/inventory.ts';
+import type { DealItem } from '../../shared/deals.ts';
 import type { HungerBand } from '../../src/sim/needs.ts';
 import { createRng } from '../../src/sim/rng.ts';
 import {
@@ -114,6 +115,47 @@ export class SurvivalStore {
       this.saveWorld(r.world);
       return { player: r.player, events: r.events };
     });
+  }
+
+  /**
+   * A hand-over with an NPC (deals, agreements.md §21.3): `out` leaves the bag, `inn` arrives in it (food fresh now),
+   * and `also` writes the deal's side, all in one transaction. Nothing moves unless all of it fits.
+   */
+  exchange(
+    playerId: string,
+    out: readonly DealItem[],
+    inn: readonly DealItem[],
+    also: () => void,
+  ): { player: PlayerSurvival } | { error: 'player_lacks' | 'bag_full' } {
+    const now = this.clock.now();
+    return this.sql.tx(() => {
+      const had = this.read(playerId);
+      const p = had ? tick(had.p, Math.max(0, now - had.at), now).player : newPlayer();
+      let bag = p.bag;
+      for (const { item, qty } of out) {
+        const r = removeItem(bag, item, qty);
+        if (r.removed < qty) return { error: 'player_lacks' as const };
+        bag = r.inv;
+      }
+      const fresh = inn.map(({ item, qty }) => ({
+        item,
+        qty,
+        ...(this.content.defs.get(item)?.food?.spoils && { madeAt: now }),
+      }));
+      const added = addItems(bag, fresh, this.content.defs);
+      if (added.overflow.length) return { error: 'bag_full' as const };
+      const player = { ...p, bag: added.inv };
+      this.save(playerId, player, now);
+      also();
+      return { player };
+    });
+  }
+
+  /** How many of each item the player carries in the bag (what they can hand over). */
+  bagCounts(playerId: string): Record<string, number> {
+    const out: Record<string, number> = {};
+    for (const s of this.get(playerId).bag.items) out[s.item] = (out[s.item] ?? 0) + s.qty;
+    return out;
   }
 
   /** How many of an item the player has, bag and pantry. */
