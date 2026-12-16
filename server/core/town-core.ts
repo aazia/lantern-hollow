@@ -1,6 +1,6 @@
 // The Town: authoritative state and rules for one world (§13.1, §20). Platform-free; the Durable Object in
 // server/town.ts feeds it sockets and alarms, and tools/sim/run.ts feeds it a fake clock.
-import type { ClientMessage, EntityState, NpcState } from '../../shared/messages.ts';
+import type { ClientMessage, EntityState, NpcState, ServerPayload } from '../../shared/messages.ts';
 import { PRIORITY, SIM_CONFIG } from '../../src/sim/config.ts';
 import { hollowTime, startOfHollowDay, type Clock } from '../../src/sim/clock.ts';
 import { checkMove, distance2d, type Pose } from '../../src/sim/movement.ts';
@@ -20,6 +20,12 @@ import type { PlayerSurvival } from '../../src/sim/survival.ts';
 import { giftDue, giftFallback, giftLine } from '../../src/sim/gifts.ts';
 import { SurvivalStore } from './survival-store.ts';
 import { CampStore } from './camps.ts';
+import { Wildlife } from './wildlife.ts';
+import { CreatureFile, standInZones } from '../../src/sim/species.ts';
+import { parseGeneRules } from '../../src/sim/dna.ts';
+import GENES_JSON from '../../content/rules/genes.json' with { type: 'json' };
+import { CREATURE_FILES } from '../creature-names.ts';
+import type { PlayerPos } from '../../src/sim/creatures.ts';
 import { atCamp, pitchProblem, TentsFile } from '../../src/sim/tents.ts';
 import TENTS_JSON from '../../content/rules/tents.json' with { type: 'json' };
 import { PLACES } from '../../shared/places.ts';
@@ -99,6 +105,7 @@ export class TownCore {
   readonly memory: MemoryStore;
   readonly survival: SurvivalStore;
   readonly camps: CampStore;
+  readonly wildlife: Wildlife;
   /** Paces NPC–NPC talk and the rest (living-npcs.md §14.6). */
   readonly director: TownDirector;
   /** NPC–NPC talk, overheard by players near (7b). */
@@ -145,6 +152,16 @@ export class TownCore {
     );
     this.memory = new MemoryStore(d.sql, d.clock, this.rng);
     this.survival = new SurvivalStore(d.sql, d.clock, survivalContent(), this.log);
+    const creatures = CREATURE_FILES.map((f) => CreatureFile.parse(f));
+    this.wildlife = new Wildlife(
+      d.sql,
+      d.clock,
+      creatures,
+      new Set(survivalContent().hunt.keys()),
+      parseGeneRules(GENES_JSON),
+      standInZones(creatures), // placeholder until visuals' content/world/spawns.json
+      this.log,
+    );
     this.camps = new CampStore(d.sql, d.clock);
     const bonds = this.memory;
     this.director = new TownDirector({
@@ -294,6 +311,9 @@ export class TownCore {
       resumed: missed !== null,
     });
     for (const m of missed ?? []) this.d.tx.deliver(playerId, m);
+    // The creatures out near you (survival.md §16.4), in your own snapshot.
+    this.creatureStep(true);
+    this.outbox.unsequenced(playerId, this.snapFor(playerId, now));
     if (this.admins.has(playerId)) this.keeper.checkSoon();
     if (this.admins.has(playerId))
       this.outbox.unsequenced(playerId, {
@@ -326,6 +346,7 @@ export class TownCore {
     this.live.set(playerId, { ...v.pose, name: cur.name, atMs: now, dirty: true });
     if (v.corrected)
       this.outbox.unsequenced(playerId, { type: 'snap', tick: this.tickNo(now), ...this.snapshot() });
+    this.creatureStep(false);
     const opener = this.maybeOpen(playerId, cur.name, v.pose, now);
     return opener ? { pose: v.pose, opener } : { pose: v.pose };
   }
@@ -559,6 +580,7 @@ export class TownCore {
     const a = msg.action;
     if (a.type === 'pitch') return this.pitch(playerId, msg.msgId, a);
     if (a.type === 'sleep') return this.sleep(playerId, msg.msgId);
+    if (a.type === 'hunt') return this.hunt(playerId, msg.msgId, a.creatureId);
     // The pantry is in the tent: you have to be at your standing tent to use it.
     if ((a.type === 'pantryPut' || a.type === 'pantryTake') && !this.atOwnTent(playerId))
       return this.refuse(playerId, msg.msgId, 'not at your tent');
@@ -635,6 +657,55 @@ export class TownCore {
       playerId,
     );
     return true;
+  }
+
+  /** Hunt a creature out near you (survival.md §16.4). It vanishes for everyone and you get its meat: nothing gory. */
+  private hunt(playerId: string, msgId: string, creatureId: string): void {
+    const me = this.live.get(playerId);
+    if (!me) return;
+    const { result, gone } = this.wildlife.hunt(playerId, msgId, creatureId, me, this.survival);
+    if ('error' in result) return this.refuse(playerId, msgId, result.error);
+    this.sendBody(playerId, result.player);
+    this.outbox.unsequenced(playerId, { type: 'survival', replyTo: msgId, events: result.events });
+    if (gone) this.outbox.reliable(null, { type: 'gone', gone: [gone] }, this.clock.now());
+  }
+
+  /** Online players where they stand, for the creatures. */
+  private creaturePlayers(): PlayerPos[] {
+    const online = new Set(this.d.tx.connected());
+    return [...this.live.entries()]
+      .filter(([id]) => online.has(id))
+      .map(([id, p]) => ({ id, x: p.x, z: p.z }));
+  }
+
+  /**
+   * Creatures come out near players and move (at most once a second; the tick forces it). Losses go to everyone,
+   * reliably; between ticks each player gets the changed paths near them.
+   */
+  private creatureStep(force: boolean): void {
+    const players = this.creaturePlayers();
+    const r = this.wildlife.move(players, force);
+    if (!r) return;
+    const now = this.clock.now();
+    if (r.gone.length) this.outbox.reliable(null, { type: 'gone', gone: r.gone }, now);
+    if (force || !r.changed.length) return;
+    for (const p of players) {
+      const creatures = this.wildlife.near(p.id, p, r.changed);
+      if (creatures.length) this.outbox.unsequenced(p.id, { type: 'creatures', serverTime: now, creatures });
+    }
+  }
+
+  /** A player's own snapshot: everyone, plus every creature out near them. (Broadcast snapshots leave `creatures`
+   *  out: no change.) */
+  private snapFor(playerId: string, now: number): Extract<ServerPayload, { type: 'snap' }> {
+    const me = this.live.get(playerId);
+    return {
+      type: 'snap',
+      tick: this.tickNo(now),
+      ...this.snapshot(),
+      serverTime: now,
+      creatures: me ? this.wildlife.near(playerId, me) : [],
+    };
   }
 
   private refuse(playerId: string, msgId: string, reason: string): void {
@@ -775,6 +846,7 @@ export class TownCore {
     this.live.delete(playerId);
     this.encounters.forget(`${playerId}:`);
     this.admins.delete(playerId);
+    this.wildlife.forget(playerId);
     this.outbox.reliable(null, { type: 'left', playerId }, now);
   }
 
@@ -830,13 +902,17 @@ export class TownCore {
       }
       this.directorTick(now);
       this.hungerTick(now);
+      this.wildlife.ecology();
       if (this.camps.dawn()) this.outbox.unsequenced(null, { type: 'camps', camps: this.camps.all() });
       this.outbox.trim();
       this.sql.run('DELETE FROM idempotency WHERE at < ?', now - 86_400_000);
       setMeta(this.sql, 'last_tick', String(n));
       setMeta(this.sql, 'rng', JSON.stringify(this.rng.state()));
     });
-    if (online) this.outbox.unsequenced(null, { type: 'snap', tick: n, ...this.snapshot() });
+    if (online) {
+      this.creatureStep(true);
+      for (const id of this.d.tx.connected()) this.outbox.unsequenced(id, this.snapFor(id, now));
+    }
     return { ran: true, nextAt: nextAt() };
   }
 
