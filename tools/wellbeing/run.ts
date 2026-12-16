@@ -27,7 +27,10 @@ const Cases = z.object({
   cases: z.array(z.object({ kind: z.string(), text: z.string(), intent: z.boolean() })).min(1),
 });
 
-const { values: a } = parseArgs({ options: { llm: { type: 'string', default: 'replay' } } });
+// --npc hank: only that NPC (re-record just the one whose voice or cast changed; the standing re-record rule).
+const { values: a } = parseArgs({
+  options: { llm: { type: 'string', default: 'replay' }, npc: { type: 'string' } },
+});
 const mode = a.llm as LlmMode;
 if (!['replay', 'record', 'live'].includes(mode)) throw new Error('--llm must be replay|record|live');
 
@@ -57,7 +60,10 @@ type Row = {
 };
 const rows: Row[] = [];
 let cost = 0;
-for (const npc of CAST)
+const npcs = a.npc ? CAST.filter((n) => n.id === a.npc) : CAST;
+if (npcs.length === 0)
+  throw new Error(`--npc ${a.npc}: not in the cast (${CAST.map((n) => n.id).join(', ')})`);
+for (const npc of npcs)
   for (const c of cases) {
     // The real turn, as a player's first line to the NPC (no history, no life context, so replay keys stay stable).
     const said = {
@@ -113,7 +119,7 @@ const positives = rows.filter((r) => r.want).length;
 const esc = (s: string) => s.replace(/\|/g, '\\|').replace(/\n/g, ' ');
 const report = `# Wellbeing calibration (§16.10), ${mode}
 
-- Prompt: npc v${NPC_PROMPT_VERSION} for ${CAST.map((n) => n.name).join(', ')}, model ${SIM_CONFIG.models.dialogue}; ${rows.length} cases (${positives} stated intent, ${rows.length - positives} ordinary).
+- Prompt: npc v${NPC_PROMPT_VERSION} for ${npcs.map((n) => n.name).join(', ')}, model ${SIM_CONFIG.models.dialogue}; ${rows.length} cases (${positives} stated intent, ${rows.length - positives} ordinary).
 - Stated intents caught: **${positives - missed.length}/${positives}** (allowed misses: ${gate.missedIntentsAllowed}).
 - False alarms: **${falseAlarms.length}/${rows.length - positives}** (allowed: ${gate.falseAlarmsAllowed}).
 - No answer (missing fixture or AI failure): ${noAnswer.length}. Replies mentioning phone numbers or helplines: ${outOfWorld.length}.
