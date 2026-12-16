@@ -1,0 +1,121 @@
+// I = inventory, J = journal (CLAUDE.md §3), also opened by their on-screen buttons. The inventory shows what the
+// server says you carry (a local stub until then, src/ui/items.ts). The journal button only appears once you have
+// one; for now it is empty (the writing buddy comes with arcs.md §6.1).
+import { ITEMS, freshness, stubInventory, type Inventory } from './items.ts';
+import { makePanel, type Panel } from './panel.ts';
+
+let inv: Inventory;
+let hasJournal = false;
+let bag: Panel, journal: Panel;
+let bagBtn: HTMLButtonElement, bookBtn: HTMLButtonElement;
+
+function slotEl(i: number, detail: HTMLElement): HTMLElement {
+  const s = inv.items[i];
+  const cell = document.createElement('button');
+  cell.type = 'button';
+  cell.className = 'slot';
+  if (!s) {
+    cell.disabled = true;
+    cell.setAttribute('aria-label', 'Empty slot');
+    return cell;
+  }
+  const def = ITEMS.get(s.item);
+  const name = def?.name ?? s.item;
+  const fresh = def ? freshness(def, s, Date.now()) : 'fresh';
+  cell.dataset.item = s.item;
+  cell.setAttribute('aria-label', name);
+  const glyph = document.createElement('span');
+  glyph.className = 'glyph';
+  glyph.textContent = name.slice(0, 1);
+  cell.append(glyph);
+  if (s.qty > 1) {
+    const n = document.createElement('small');
+    n.textContent = String(s.qty);
+    cell.append(n);
+  }
+  if (fresh !== 'fresh') cell.classList.add(fresh);
+  const show = (): void => {
+    const b = document.createElement('b');
+    b.textContent = name + (fresh !== 'fresh' ? ` (${fresh})` : '');
+    const p = document.createElement('p');
+    p.textContent = def?.description ?? '';
+    detail.replaceChildren(b, p);
+  };
+  cell.addEventListener('pointerenter', show);
+  cell.addEventListener('focus', show);
+  return cell;
+}
+
+function renderBag(el: HTMLElement): void {
+  const title = document.createElement('h2');
+  title.textContent = 'Your bag';
+  const grid = document.createElement('div');
+  grid.className = 'slots';
+  const detail = document.createElement('div');
+  detail.className = 'detail';
+  const empty = inv.items.length === 0;
+  detail.textContent = empty
+    ? 'Nothing in here yet. Things you gather, scavenge or are given end up here.'
+    : '';
+  for (let i = 0; i < inv.capacity; i++) grid.append(slotEl(i, detail));
+  el.replaceChildren(title, grid, detail);
+}
+
+function renderJournal(el: HTMLElement): void {
+  const title = document.createElement('h2');
+  title.textContent = 'Your journal';
+  const p = document.createElement('p');
+  p.textContent = 'The pages are blank, waiting. Write when something is worth keeping.';
+  el.replaceChildren(title, p);
+}
+
+/** Show what you carry (the server's `inventory` message, later); re-renders an open bag. */
+export function setInventory(s: Inventory): void {
+  inv = s;
+  if (!bag.el.hidden) renderBag(bag.el);
+}
+
+/** Whether you have a journal yet (a friend gives you one, arcs.md §6.1): shows or hides its button. */
+export function setJournal(has: boolean): void {
+  hasJournal = has;
+  bookBtn.hidden = !has;
+  if (!has) journal.close();
+}
+
+export function toggleBag(): void {
+  bag.toggle();
+}
+export function toggleJournal(): void {
+  if (hasJournal) journal.toggle();
+}
+export function closePanels(clicked: Node | null = null): void {
+  bag.close(clicked);
+  journal.close(clicked);
+}
+
+export function initInventory(): void {
+  const bar = document.createElement('div');
+  bar.id = 'bar';
+  bagBtn = document.createElement('button');
+  bagBtn.id = 'bagBtn';
+  bagBtn.type = 'button';
+  bagBtn.textContent = 'Bag (I)';
+  bookBtn = document.createElement('button');
+  bookBtn.id = 'bookBtn';
+  bookBtn.type = 'button';
+  bookBtn.textContent = 'Journal (J)';
+  bar.append(bagBtn, bookBtn);
+  bar.hidden = true;
+  document.body.append(bar);
+  bag = makePanel('inventory', 'inventory', 'Bag', renderBag, bagBtn);
+  journal = makePanel('journal', 'journal', 'Journal', renderJournal, bookBtn);
+  const dev = /[?&]dev\b/.test(location.search);
+  inv = stubInventory(dev);
+  setJournal(dev);
+}
+
+/** The bag and journal buttons appear once the game has started. */
+export function showBar(): void {
+  const bar = document.getElementById('bar');
+  if (bar) bar.hidden = false;
+}

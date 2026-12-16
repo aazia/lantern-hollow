@@ -10,5 +10,5 @@ export function setHud() {
       ? 'Lantern Hollow is played on a computer, with a keyboard'
       : G.mode === 'uw'
         ? '↑ swim · ← → turn · double-tap and hold ↑ to rise · ↓ sink · Shift fast · A actions · swim to the top to surface'
-        : '← → turn · ↑ walk · Shift run · double-tap ↑ jump · ↓ crouch (dive in the river) · A actions · Space talk · Enter chat · M sound';
+        : '← → turn · ↑ walk · Shift run · double-tap ↑ jump · ↓ crouch (dive in the river) · A actions · I bag · Space talk · Enter chat · M sound';
 }

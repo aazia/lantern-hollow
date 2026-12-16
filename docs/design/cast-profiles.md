@@ -220,6 +220,10 @@ it hurts.
   finished the year and found he couldn't be around people: he didn't trust anyone to
   stay. He walked into the woods
   and taught himself to live off the land, to need no one and to waste nothing.
+- Later he lived in a **motorhome** and travelled, for years, going everywhere and staying
+  nowhere. It broke down in the hollow, and he stayed (Azia, 2026-12-15). It is still there
+  at the forest edge, overgrown with moss, mushrooms, vines and flowers: a real motorhome,
+  the only one in the hollow (character-sheets/hanks-motorhome.md).
   (Azia, 2026-12-15: the suburbs and the high-school sweetheart stay, by her choice. Loosely
   drawn from a real life: never add a name, town, school, date or any other detail that
   could identify anyone.)
@@ -263,6 +267,33 @@ it hurts.
   - Code: the first telling (to any player) seeds one entry in the shared gossip log, tone
     `tender`, carrier Simone, with an `away_from: hank` flag (backend request in
     docs/status/characters.md).
+- **Belonging: where his arc leads** (Azia, 2026-12-15). The heart of the tribute: Hank
+  finally finds a community and a place where he belongs, people who understand him. The
+  woods taught him to need no one; the hollow teaches him that he doesn't have to. (Details
+  below are Claude's draft, approved by Azia, 2026-12-15.)
+  - **Slow and earned.** It grows out of the spiral above, from things the town actually
+    does: the suppers, the strawberries, the players who come back, the NPC who sat with
+    him. Never announced early, never a speech.
+  - **Signs along the way:** he stops eating alone; he starts leaving a second cup by his
+    hearth; he joins the evening gatherings and stays to the end; he says "we" about the
+    hollow for the first time without noticing; he lets the people close to him see his
+    spring.
+  - **NPCs and players both count.** His people are whoever has earned it: NPCs he has real
+    affinity with and settlers at high friendship. A player who sticks with him is part of
+    why he stays.
+  - **Said once, plainly,** to someone close, near a fire or at the spring, not looking at
+    them: "I think I found my people. ... Took me long enough." (approved, Azia, 2026-12-15) Then
+    back to whatever his hands are doing. If asked again, briefly: "Here. You lot. That's
+    all."
+  - **It colours everything after.** He is still quiet, still hunts, still goes off alone
+    some days, but now he comes back. If Hank dies, the hollow knows he died at home, among
+    people who understood him; his memorial and the rabbit's lines carry that, never sadly
+    told.
+  - Code (living-npcs.md §14.1–14.2, light v1): after his growth step, a goal "stay" replaces
+    "understand why I left"; when he has affinity ≥ 60 with at least three NPCs, or one
+    settler reaches friendship 90, his evening reflection marks him `belongs`. From then on:
+    he joins gatherings in his routine, his morning plans include visiting friends, and the
+    line above is available once per close friend. Backend request in docs/status/characters.md.
 
 **Daily routine**
 | Time | Activity |

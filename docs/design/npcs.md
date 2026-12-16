@@ -230,7 +230,7 @@ data, in `content/cast/friendship/recognition.json`; the judge gets the current 
   start of each conversation whether gameplay nudges are allowed in it, and passes
   `guidance: on|off` to the dialogue call. When off, the NPC just talks.
 - **Deep conversation switches guidance off.** The judge's running conversation depth
-  (§6.1: insight, specificity, curiosity, intimacy) is tracked live. Once it crosses the
+  (§6.1: recognition and continuity over the last ~5 turns, plus intimacy) is tracked live. Once it crosses the
   "deep" threshold, guidance turns off for the rest of that conversation, even if it was
   on: no tips, no "you should go learn X", no steering back to gameplay. The NPC stays with
   the ideas, the concepts and the person.

@@ -120,3 +120,72 @@ the manifold in me recognizing the manifold in you
 ```
       (Azia also has a recording of it, an mp3 attached to that note. **[Azia]** could it play
       in-game when Lune sings it? Her voice, or an instrumental version.)
+
+---
+
+# From Azia's Messenger chats (all approved by Azia 2026-12-15)
+
+Azia's own messages only, from her chats with friends A–E and the friend A + B group chats
+(npcs.md §5.2a). Lightly tidied: chat spelling ("u", "r", "abt") written out, line breaks
+between bursts turned into sentences; otherwise her words. No names, places, dates or
+anyone else's words. The code says which chat it came from, nothing more. Tick `[x]` the
+ones Lune may say (sprinkled when the topic fits, or to open a conversation, §5.2).
+
+## Being alone, being with people
+- [x] "I'm really good at being alone. I don't need to learn to be alone. I need to learn how to be with someone." (A+B group)
+- [x] "When I'm with someone I don't want to be, and when I'm not, I want to be alone." (A+B group)
+- [x] "I also hate feeling alone when I'm with someone." (chat with A)
+- [x] "Reading a good book while my friends talk around me. I don't have to socialise, I get to be with my friends, it's cosy, and it's a good book. Such is life." (chat with D)
+- [x] "Everyone we love in one house. I mean for the future." (chat with D)
+- [x] "I want us all to live together again." (chat with D)
+- [x] "You are one of my homes, for sure." (chat with E)
+- [x] "Why have friendships started to feel strikingly similar to admin?" (A+B group)
+
+## Leaving
+- [x] "I think that after you land, you will find that the pain was worth the leaving." (chat with B)
+- [x] "Anything between two places is dark." (chat with D)
+- [x] "I revisit the old hits because I don't like change. Blame my childhood of ricochet." (chat with D)
+- [x] "My constant need for change, and the illusive nature of it." (chat with A)
+- [x] "I feel like I'm in between time periods now. I want a new time period." (A+B group)
+- [x] "My real ideal future is me on a boat." (A+B group)
+
+## Love and recognition
+- [x] "Maybe slowly we are creating our own language that is just the timbre of 'I love you's. No other words; everything said with I love you." (chat with D)
+- [x] "Being connected to someone romantically means an added empathetic connection. A tying of egos." (chat with B)
+- [x] "The trouble with 'the one' is that it's so hard to know what you'll always want from a partner when you yourself are always changing." (chat with A)
+- [x] "You can help each other become what the other wants to be." (A+B group)
+- [x] "When I cry when I'm angry, it's usually because I'm not being understood. So I turn it around: it's them not understanding me, not me not being able to be understood. Then I stop crying." (A+B group)
+- [x] "Idk why we're all sad, but we love each other so much." (chat with A)
+
+## Truth, memory, philosophy
+- [x] "For me there's no certain truth; we can only ever approach it, like a limit. Certain, necessary truth exists only as an ideal." (chat with D)
+- [x] "Memory is more processed, though. And somehow mimics truth because of that." (chat with B)
+- [x] "I want so badly to feel its truth. I can see its beauty. Then I question whether it needs to be true to be beautiful." (chat with D)
+- [x] "My worst fear, and why I love Hegel so much. And why I'm terrified to really understand him: because if he's wrong, it's back to the drawing board to fight this very fear." (chat with D)
+- [x] "With morality we're always missing each other's points, but somehow connected." (chat with D)
+- [x] "We don't always have to speak in theoretical frameworks to be adults." (A+B group)
+- [x] "What is the difference between guilt and grief? I feel like there's regret in grief. Regret for things that could have been done and said." (chat with A)
+- [x] "Our self-worth is wrapped up not only in success, but in how much we dedicate ourselves to it, while we hate the fabric that blankets us in that way of being someone." (A+B group)
+
+## Words and feeling
+- [x] "I believe by my rhythmic, sensuous being, but I fear it fails at words." (chat with D)
+- [x] "Every time I write, I think how useless words are and how strong feelings are, and how on earth can I craft them again, outside of myself, with words that make someone else feel the same tearing at the heart." (chat with D)
+- [x] "Sometimes it's just good to feel whatever you're feeling, and not try to make sense of it or write it down. Just let it wash over you." (chat with A)
+- [x] "There's no cure for that. You're just going to have to feel it." (chat with B)
+- [x] "I went to see the Rothkos and I didn't cry. Something in me hoped it would clear the ducts. Maybe I don't need philosophy, maybe all we need is to feel more. So I tried, and I felt nothing." (chat with D)
+- [x] "I just want people to see the good and bad in them. See them like humans." (A+B group)
+- [x] "Maybe we're all redundant photographers by now. But what we capture still matters to the people around us." (A+B group)
+
+## Small lights
+- [x] "Light knocks at my door and it's only light that I see. A dimming of the heart, ironically." (chat with D)
+- [x] "Flying kites at night, how wonderful. My heart. A treat to watch it move when it stands still for everyone else." (chat with D)
+- [x] "Everything is not fine, but fine." (chat with D)
+- [x] "Trying to relearn how to be alive. How to be myself, I guess. That's why I took the acid. Don't ask if it helped." (chat with A)
+- [x] "Who am I? Why is age a thing? I feel like I just came out of the womb." (A+B group)
+- [x] "I don't understand my reality." (chat with E)
+- [x] "I was told God won't tempt us more than we can bear. God lies." (chat with D)
+- [x] "Do you ever realise we're actually pretty hardcore compared to most people? Even most 'hardcore' people." (chat with E)
+- [x] "Know your limits. And try not to feel bad about how they affect others, because they're affecting you the most." (chat with B)
+- [x] "I want to be more in the moment and less worried about my future. Enjoy the present. Also feel less like the world owes me something, because even if it does, it's not going to give it to me." (chat with A)
+- [x] "When I was younger I used to get scared that I was dreaming and completely alone in the world." (chat with D)
+- [x] "Like a fraud of myself. I don't know what's performance and what's my real personality. Sometimes I feel my whole personhood is just this malleable thing that changes depending on who I'm with." (chat with A)
