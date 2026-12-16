@@ -154,7 +154,7 @@ folded tight so nobody can read them; when they move anyway, it means something.
 `trousers`, `book` or `pages`, `pencil`, shared clips and expressions.
 **Shared with Simone:** `ear.fae`, the fae face, `wings.dragonfly` (retinted).
 **Morphs:** `stoop 0.6`, `slender 0.6`, `girth -0.3`, `arm_length 0.6`, `hand_size 0.4`,
-`leg_length -0.1`, `age 0`. Size 1.0.
+`leg_length -0.1`, `age 0`. Size 1.4.
 **New parts:** `scarf.long` (bone chain, follows gravity), `pages`, `puppet.shadow`,
 `plate.dark`, hair `tuft`, `hands.ink` (shared with Bernardo). No longer needed: `ear.bat`,
 `wings.bat`, `feet.claw`, the inverted hanging rig.
