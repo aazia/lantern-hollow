@@ -104,3 +104,39 @@ test('camps are drawn; in your own tent A → Sleep says goodnight, closes, and 
   // far from your tent there is no Sleep
   expect(errors).toEqual([]);
 });
+
+test('before the tent stands, at your claim A → Sleep under the stars; away from it, no Sleep', async ({ page }) => {
+  const { errors, step } = await openGame(page);
+  await step(1);
+  await page.evaluate(() => __h.fakeOnline());
+  const me = await page.evaluate(() => [__h.P.x, __h.P.z]);
+  await feed(page, { type: 'welcome', v: 1, seq: 1, playerId: 'p_me', serverTime: Date.now(), tick: 0, resumed: false, players: [], npcs: [] });
+  await feed(page, {
+    type: 'camps', v: 1, seq: 4,
+    camps: [{ playerId: 'p_me', name: 'Me', claim: { x: me[0] + 1, z: me[1], shape: 'ridge', colour: '#7a9a8a', standsAt: Date.now() + 3600_000 } }],
+  });
+  await page.keyboard.press('KeyA');
+  const items = await menu()(page);
+  expect(items).toContain('Sleep under the stars');
+  expect(items).not.toContain('Sleep in your tent');
+  await page.locator('#actions button', { hasText: 'Sleep under the stars' }).click();
+  expect((await page.evaluate(() => __h.sent())).act).toEqual([{ type: 'sleep' }]);
+  await feed(page, { type: 'slept', v: 1, seq: 5, replyTo: 'act1', underStars: true });
+  await expect(page.locator('#fadeT')).toHaveText('Goodnight. You sleep under the stars at your spot; reload the page to wake.');
+  expect(errors).toEqual([]);
+});
+
+test('far from your claim there is no Sleep', async ({ page }) => {
+  const { errors, step } = await openGame(page);
+  await step(1);
+  await page.evaluate(() => __h.fakeOnline());
+  const me = await page.evaluate(() => [__h.P.x, __h.P.z]);
+  await feed(page, { type: 'welcome', v: 1, seq: 1, playerId: 'p_me', serverTime: Date.now(), tick: 0, resumed: false, players: [], npcs: [] });
+  await feed(page, {
+    type: 'camps', v: 1, seq: 4,
+    camps: [{ playerId: 'p_me', name: 'Me', claim: { x: me[0] + 30, z: me[1], shape: 'ridge', colour: '#7a9a8a', standsAt: Date.now() + 3600_000 } }],
+  });
+  await page.keyboard.press('KeyA');
+  expect((await menu()(page)).some((l) => l.startsWith('Sleep'))).toBe(false);
+  expect(errors).toEqual([]);
+});
