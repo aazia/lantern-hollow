@@ -60,12 +60,12 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   reaches Lune's 100 secret *and* Hank's, a rare scene: Lune asks to come to the spring and
   promises nothing. Hank says yes anyway.
 - **Lune and Bernardo: the memory keeper.** She asks him to write down what she did because
-  she'll forget. Over time the Chronicle becomes the record of who she is.
+  she'll forget. Over time the Forum becomes the record of who she is.
 - **Augie and Hank: the goblin film.** Augie asks Hank to star forty times. The day Hank
   says yes is the day the image chain reaches film (or Hank's elder year, whichever first).
 - **Augie and Simone: two script doctors.** Rivalry over the fairy film; she wants the lead;
   premiere night decides whether they're friends.
-- **Augie's clock.** If he dies before film exists, Bernardo's Chronicle and Lune's song
+- **Augie's clock.** If he dies before film exists, Bernardo's Forum and Lune's song
   finish his film for him (players vote on the ending). If film exists in time, his
   premiere is a town holiday.
 - **Lune and Augie at awakening.** He feels the lens; she feels the world being made. They

@@ -58,7 +58,7 @@ merges I merge main into the others and keep the newest text.
     It becomes `--llm replay --check` once a live `--llm record` run (~$0.12) saves fixtures: **PM is asking Azia;
     not run until her yes.**
 
-13. Survival basics, sim side (PM's task 11; plan approved by Azia) — PR on `backend2/survival-sim`. Pure rules:
+13. Survival basics, sim side (PM's task 11; plan approved by Azia) — PR #91, **merged**, on `backend2/survival-sim`. Pure rules:
     `src/sim/needs.ts` (hunger online/offline at 10%, near death not death, the pantry), `inventory.ts` (stacking,
     batches, best food, spoilage value), `skills/` (skills, scavenging with world caps, gathering, gardening hook,
     hunting hook) and `survival.ts`, the seam backend1 builds storage on (split agreed with backend1 and PM):
@@ -66,7 +66,13 @@ merges I merge main into the others and keep the newest text.
     `newPlayer`, `newWorld`, `validatePlayer`, `SURVIVAL_VERSION`. 30-day fast-forward with 4 settlers in
     `tests/unit/survival-ff.test.ts`. Numbers: `SURVIVAL` in `src/sim/config.ts`.
 
-15. Live judge run (Azia's yes via the PM) — PR on `backend2/judge-fixtures`: 150 recorded answers in
+14. Survival content — PR #96, **merged**, on `backend2/survival-content` (PM: I own the numbers, tables and ids; characters the
+    words). `content/items.json` = characters' 66 items (#93, `docs/design/drafts/items-draft.md`), copied as is;
+    `content/rules/scavenging.json` (4 drop tables by spot kind, 24 placeholder spots, 12 gather nodes) and
+    `content/rules/harvests.json` (6 crops, 8 hunted species). `parseSurvivalContent` in `src/sim/survival.ts` loads
+    and cross-checks them (backend1 calls it at load). Survival tests now run on the real items, crops and yields.
+
+15. Live judge run (Azia's yes via the PM) — PR #101 on `backend2/judge-fixtures`: 150 recorded answers in
     `tests/fixtures/llm/` (cost $0.0277), CI now `test:judge -- --llm replay --check` against
     `tests/judge/baseline.json` (the 43 current misses), so only new misses fail. Misses reported to the PM.
 
@@ -83,7 +89,7 @@ merges I merge main into the others and keep the newest text.
   `u`, `born`. `visibleForm(ind, forms)` (1-based index or 0) and `shownFormId` are exported from
   `src/sim/dnaForms.ts`, which has no Node imports.
   - Rules text for survival.md §16.4 (yours) when you get to it: "Colour forms: each species has a few colour forms
-    from its Earth look-alikes' common mutations (creature-colour-forms.md). A form is one gene with two copies:
+    from its Earth look-alikes' common mutations (docs/design/specs/creature-colour-forms.md). A form is one gene with two copies:
     recessive forms show with two copies, dominant with one; carriers look ordinary and pass them on. Each copy has
     a 1-in-500 chance to mutate per birth; species start with carriers so forms appear in the first week. Unique
     forms (one alive at a time) are never inherited; age and season forms follow the animal's age and the real
@@ -97,13 +103,10 @@ merges I merge main into the others and keep the newest text.
   on join and after each change; item definitions are content (a JSON list of `ItemDef`, checked with
   `checkItems`), I've put examples in `tests/unit/fixtures/items.json`. `freshness(def, stack, now)` gives
   fresh/stale/rotten. Connect through `src/net/client.ts` whenever you're ready: chat works server-side now.
-- **content (whoever owns `content/`; PM to assign):** survival content, validated by the sim's schemas; the tests
-  use `tests/unit/fixtures/survival.json` until it exists:
-  - `content/items.json`: `ItemDef[]` (shared/items.ts): foods with hunger, risk and spoils; seeds (`kind: seed`);
-    mushrooms tagged `mushroom` (the gardener's scavenging bonus reads `kind: seed` and that tag).
-  - `content/rules/scavenging.json`: `{ tables: DropTable[], spots: Spot[] }` (`src/sim/skills/scavenging.ts`), plus
-    gather nodes (`GatherNode`), crops (`CropDef`: seed → crop, growH, yield) and per-species hunt yields
-    (`HuntYield`: meat item, meatQty, drops with chances).
+- **characters:** item words are yours (`docs/design/drafts/items-draft.md`); when you change them, tell me and I
+  copy the JSON block into `content/items.json` (ids are mine: please don't rename one once it ships).
+- **visuals / world:** search spots and gather nodes in `content/rules/scavenging.json` are ids by kind with no
+  positions yet; when the world places them, add `at` (I'll add it to the schema) or send me positions.
 - **owner of survival.md §16.2–16.5 (rules text, when you get to it):** "Hunger runs 0–100: it empties in about 7
   hours of play and at a tenth of that while you're away, so a full stomach lasts three days. While playing, 30
   minutes at nothing kills you (you become a ghost); time away never does: you come back near death. Your tent

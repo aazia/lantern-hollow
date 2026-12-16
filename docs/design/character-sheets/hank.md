@@ -199,7 +199,7 @@ leather and the amber eyes do the work.
   up from a trail that "stops", and stays crouched too long. Knowing: calm; the glowmotes stay with him a little longer.
 - **Death and his tree** (§14.10, §16.6): a tall, lean tree with long drooping leaves like
   ears and one low branch bent like a bow; luna moths come to it at night. Bernardo's
-  Chronicle line for him is fixed ("Knowing him was worth the pain.").
+  Forum line for him is fixed ("Knowing him was worth the pain.").
 
 ## 9. For the contact sheet
 Turnaround; the three poses; expressions; a lineup with a settler (1.0), the three cave

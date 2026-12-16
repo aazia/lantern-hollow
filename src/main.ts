@@ -51,6 +51,7 @@ import { initInventory, setInventory, setJournal, showBar } from './ui/inventory
 import { initFullscreen } from './ui/fullscreen.ts';
 import { initSettings } from './ui/settings.ts';
 import { cursorFxState, initCursorFx } from './ui/cursorFx.ts';
+import { feed, initOnline, updOnline } from './player/online.ts';
 import { initAudio1 } from './audio/audio.ts';
 import { initQuality1, setQuality } from './render/quality.ts';
 import { initIntro1 } from './ui/intro.ts';
@@ -186,6 +187,7 @@ function loop(now: number): void {
   const dt = Math.min(0.05, (now - last) / 1000);
   last = now;
   step(dt);
+  updOnline(now);
 }
 function initMain2() {
   // loop
@@ -242,6 +244,8 @@ function initMain2() {
       setInventory,
       setJournal,
       fx: cursorFxState,
+      /** Feed a server message to the game, as if it had arrived (tests run without a server). */
+      net: feed,
       /** Show the intro card again, so a test can press the real start button (a user gesture). */
       intro: () => {
         G.started = false;
@@ -301,6 +305,7 @@ function build() {
   initFullscreen();
   initCursorFx();
   initSettings();
+  initOnline();
   initIntro1();
   initAnim1();
   initReef1();
