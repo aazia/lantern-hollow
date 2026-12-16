@@ -473,6 +473,7 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   (hands later); people budget confirmed (at most 4 ms of the frame, 28 people on screen); expressions need much
   more in the eyes, lids and animated brows; fix the creature eyes with a before/after for her OK. Biped approved
   with these changes; then Bagel and Simone.
+- 2026-12-16 [backend]: The game's address is `lantern.aziiia.com` (Azia), a subdomain of aziiia.com, which is already active on her Cloudflare account, so no domain needs buying. Cloudflare Access (P5) and staging are set up around this hostname; production deploys only on her click.
 - 2026-12-16 [backend]: CI is trimmed for a small GitHub Actions budget (about $20/month, Azia): it runs on pull requests and pushes to
   main only (no second run for every branch push), a newer push cancels the older run, the browser suites run only
   when their inputs change and only after the fast checks pass, and every job has a timeout. A typical PR push
@@ -481,6 +482,7 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   editing decisions.md, so parallel PRs no longer conflict there. After each merge to main a workflow runs
   tools/decisions/join.ts, which writes them in date order below a marker at the end of decisions.md; the
   log above the marker stays as it was. CI fails a PR that edits decisions.md by hand (Azia asked, via the PM).
+- 2026-12-16 [backend]: The town runs its NPCs from the cast files: each `content/cast/<id>.json` + `<id>.voice.json` listed in src/sim/cast.ts becomes a resident with its own routine (walking between its cast `spots`), conversation lease, goals, morning plan and evening reflection. Hank is the first and, for now, only resident; the placeholder Lamplighter, its prompts and its nightly lamp note are retired (P8 step 3a). The dialogue prompt (npc v1) is built from the NPC's cast and its whole approved voice file, never from the private bibles. A cast file may give starting `goals`; without them an NPC starts with "Do my work well" (its specialty) and "Get to know the newcomers". Everyday activities are generic (rest, work, rounds, sit, visit, write); "work" means the NPC's own specialty.
 - 2026-12-16 [backend]: The settler record lives in `shared/settler.ts`, one source for the creation screens and the server: every range, kin part, garment, hair type, accessory, tent option and the reserved parts are exported data. The client calls `clampSettler` live and the server calls `parseSettler`, which rejects anything outside them. Options visuals hasn't made yet are listed with `new: true`, so the screens can show them greyed out. `driftedFrom` and `leavingBehind` are kept with the life, never in the preset. The doc gives no numbers for these, so they are [DEFAULT, Azia to confirm]:
   - the free-colour clamp: saturation 0.12–0.8 and brightness 0.18–0.95; glow is warm, hue 15–65°, brightness 0.6–1;
   - the freckle and spot scale: 2–10;
