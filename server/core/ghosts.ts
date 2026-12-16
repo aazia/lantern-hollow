@@ -108,6 +108,22 @@ export class GhostStore {
     );
   }
 
+  /** This life is over (window ran out, or died again too soon): the death row closes as `final`. */
+  final(playerId: string): void {
+    this.sql.run(
+      "UPDATE ghosts SET ended_at = ?, ended = 'final' WHERE player_id = ? AND ended_at IS NULL",
+      this.clock.now(),
+      playerId,
+    );
+  }
+
+  /** Ghosts whose window has run out, online or not (the town sweeps them). */
+  expired(): GhostRow[] {
+    return this.sql
+      .all<GhostRow>('SELECT * FROM ghosts WHERE ended_at IS NULL')
+      .filter((g) => this.timeLeft(g) <= 0);
+  }
+
   /** When they last came back to life, if they have. */
   lastReturn(playerId: string): number | null {
     return (
