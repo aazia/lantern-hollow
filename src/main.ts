@@ -31,6 +31,7 @@ import { initTrees1, trees, roots } from './world/trees.ts';
 import { initPlants1 } from './world/plants.ts';
 import { initFlowers1 } from './world/flowers.ts';
 import { initRiverPlants1 } from './world/riverPlants.ts';
+import { initFungiSpots1 } from './world/fungi.ts';
 import { initGlade1 } from './world/glade.ts';
 import { initBoard1 } from './world/board.ts';
 import { initPathGlow1 } from './world/pathGlow.ts';
@@ -294,7 +295,26 @@ function initMain2() {
       colliders: collidersData,
       /** Where things grow, for tools/world/fungi-spots.ts: giant caps, tree trunks and their surface roots
        * (sampled along each root), and the reef floor's height at given points. Read-only. */
-      fungiWorld: (reefAt: [number, number][] = []) => ({
+      fungiWorld: (
+        reefAt: [number, number][] = [],
+        rays: [number, number, number, number, number][] = [],
+      ) => ({
+        /** Where each level ray [x, y, z, dx, dz] first meets a solid, unmerged-by-instancing mesh (bark, stems):
+         * [x, y, z] or null. Grass, flowers and the like are instanced, so they are skipped. */
+        hits: rays.map(([x, y, z, dx, dz]) => {
+          const rc = new THREE_.Raycaster(
+            new THREE_.Vector3(x, y, z),
+            new THREE_.Vector3(dx, 0, dz).normalize(),
+            0,
+            12,
+          );
+          const h = rc
+            .intersectObject(scene, true)
+            .find(
+              (i) => !(i.object as THREE_.InstancedMesh).isInstancedMesh && (i.object as THREE_.Mesh).isMesh,
+            );
+          return h ? [h.point.x, h.point.y, h.point.z] : null;
+        }),
         caps: shroomTops.map((t) => ({ x: t.p.x, y: t.p.y, z: t.p.z, r: t.r })),
         trees: trees.map((t) => ({ x: t.x, z: t.z, y: t.y, r: t.r })),
         roots: roots.map((r) => ({
@@ -390,6 +410,7 @@ function build() {
   initPlants1();
   initFlowers1();
   initRiverPlants1();
+  initFungiSpots1();
   initGlade1();
   initVillage1();
   initParticles1();

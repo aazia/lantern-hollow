@@ -41,9 +41,8 @@ await page.goto(srv.url + '/index.html?shot');
 await page.waitForFunction(() => (window as unknown as { __ready: number }).__ready === 1, null, { timeout: 180000 });
 const REEF_TRY: [number, number][] = [];
 for (let i = 0; i < 40; i++) REEF_TRY.push([-6 + (i % 8) * 1.7, 56 + Math.floor(i / 8) * 2.5]);
-const W: World = await page.evaluate((r) => (window as unknown as { __h: { fungiWorld(r: [number, number][]): World } }).__h.fungiWorld(r), REEF_TRY);
-await browser.close();
-srv.close();
+type Hook = { __h: { fungiWorld(r: [number, number][], rays?: number[][]): World & { hits: (V3 | null)[] } } };
+const W: World = await page.evaluate((r) => (window as unknown as Hook).__h.fungiWorld(r), REEF_TRY);
 
 const cols = COLLIDERS as { x: number; z: number; r: number; y0?: number; y1?: number }[];
 /** Solid at ground level (overhead colliders such as caps and rails don't count). */
@@ -93,6 +92,39 @@ for (const r of W.roots)
     if (u > 0.3 && u < 0.85 && rad > 0.25 && top - g > 0.15 && top - g < 1.4 && dry(x, z) && !inSolid(x, z, 0)) rootPts.push([x, top, z, z]);
   });
 
+// trunk growers: on a giant's stem or a grove tree's trunk, 0.6–2.5 m up, right on the bark: a level ray from outside
+// finds the real surface (trunks bulge and lean, so a radius alone buries some spots and floats others)
+const hosts = [
+  ...giants.map((g) => ({ kind: 'giants', x: g.x, z: g.z, r: g.stem })),
+  ...treesIn.filter((t) => GROVE(t.z)).map((t) => ({ kind: 'dark-grove', x: t.x, z: t.z, r: t.r * 1.35 })),
+];
+const rays: number[][] = [],
+  rayOf: { kind: string; a: number; cx: number; cz: number; r: number }[] = [];
+hosts.forEach((h, i) => {
+  const R = rng(`trunk-${i}`);
+  for (let k = 0; k < 8; k++) {
+    const a = (k / 8) * 6.283 + R() * 0.3,
+      y = heightAt(h.x, h.z) + 0.6 + R() * 1.9;
+    rays.push([h.x + Math.cos(a) * (h.r + 3), y, h.z + Math.sin(a) * (h.r + 3), -Math.cos(a), -Math.sin(a)]);
+    rayOf.push({ kind: h.kind, a, cx: h.x, cz: h.z, r: h.r });
+  }
+});
+const hits = (await page.evaluate(([r, q]) => (window as unknown as Hook).__h.fungiWorld(r, q).hits, [[], rays] as [
+  [number, number][],
+  number[][],
+])) as (V3 | null)[];
+await browser.close();
+srv.close();
+const TRUNKS: { kind: string; at: At }[] = [];
+hits.forEach((h, i) => {
+  const o = rayOf[i];
+  if (!h || !o || Math.hypot(h[0] - o.cx, h[2] - o.cz) > o.r + 0.3) return; // missed, or hit something else first
+  const x = h[0] + Math.cos(o.a) * 0.04,
+    z = h[2] + Math.sin(o.a) * 0.04;
+  if (h[1] - heightAt(x, z) > 2.5 || h[1] - heightAt(x, z) < 0.4) return;
+  TRUNKS.push({ kind: o.kind, at: { x, z, y: h[1] } });
+});
+
 // ---- candidates for one spot
 function candidates(species: { substrate: string }, where: string, R: () => number): At[] {
   const out: At[] = [];
@@ -125,21 +157,7 @@ function candidates(species: { substrate: string }, where: string, R: () => numb
     }
     return out;
   }
-  if (trunk) {
-    // on a stem (giants) or a tree trunk (grove), 0.6–2.5 m up, on the side facing the open
-    const hosts =
-      where === 'giants'
-        ? giants.map((g) => ({ x: g.x, z: g.z, r: g.stem * 0.92 }))
-        : treesIn.filter((t) => GROVE(t.z)).map((t) => ({ x: t.x, z: t.z, r: t.r * 1.02 }));
-    for (const h of hosts)
-      for (let k = 0; k < 8; k++) {
-        const a = (k / 8) * 6.283 + R() * 0.3,
-          x = h.x + Math.cos(a) * h.r,
-          z = h.z + Math.sin(a) * h.r;
-        out.push({ x, z, y: heightAt(x, z) + 0.6 + R() * 1.9 });
-      }
-    return out;
-  }
+  if (trunk) return TRUNKS.filter((t) => t.kind === where).map((t) => ({ ...t.at }));
   // ground (and moss, stone, wet stone)
   const ring = (cx: number, cz: number, r0: number, r1: number, n: number) => {
     for (let k = 0; k < n; k++) {
