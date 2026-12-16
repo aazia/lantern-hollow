@@ -45,7 +45,7 @@ export function creatureSpec(g) {
 }
 
 /** Build a creature (or a person: plan biped) from a genome.
- *  Returns { object, mixer, clips, play(name), expression(name), genome, glowMeshes }. */
+ *  Returns { object, mixer, clips, play(name), expression(name), showPart(type, on), genome, glowMeshes }. */
 export async function buildCreature(genomeIn, loader, opts = {}) {
   const g = sanitizeGenome(genomeIn);
   const kit = await loadKit(g.plan, loader, opts.base);
@@ -53,5 +53,5 @@ export async function buildCreature(genomeIn, loader, opts = {}) {
   if (opts.merge === false) delete spec.merge;  // for comparing (tools/sheet: &nomerge)
   const a = assemble(kit, spec);
   if (g.expression) a.expression(g.expression);
-  return { object: a.object, mixer: a.mixer, clips: a.clips, play: a.play, expression: a.expression, genome: g, glowMeshes: a.glowMeshes };
+  return { object: a.object, mixer: a.mixer, clips: a.clips, play: a.play, expression: a.expression, showPart: a.showPart, genome: g, glowMeshes: a.glowMeshes };
 }
