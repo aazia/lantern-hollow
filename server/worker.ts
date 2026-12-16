@@ -2,13 +2,25 @@
 // identity, or serve static files.
 import type { Env } from './env.ts';
 import { identify, isAdmin, signIdentity } from './identity.ts';
+import { gate } from './gate.ts';
 
 export { Town } from './town.ts';
 export { Library } from './library.ts';
 
 const SECURITY_HEADERS: Record<string, string> = {
-  'Content-Security-Policy':
-    "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'",
+  // The game (now served through the Worker on the preview): three.js loads textures from blob: URLs and decodes
+  // with WebAssembly; index.html has one small inline watchdog script (allowed by its hash; client may move it to
+  // a file, and must update the hash if it changes it); fonts come from Google Fonts.
+  'Content-Security-Policy': [
+    "default-src 'self'",
+    "script-src 'self' 'wasm-unsafe-eval' 'sha256-q0hnYPJltFdTnxxnkslEEpb6j8ZhwhVQI21sLdaUMzU='",
+    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+    'font-src https://fonts.gstatic.com',
+    "connect-src 'self' blob:",
+    "img-src 'self' data: blob:",
+    "frame-ancestors 'none'",
+    "base-uri 'none'",
+  ].join('; '),
   'X-Content-Type-Options': 'nosniff',
   'Referrer-Policy': 'no-referrer',
   'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
@@ -16,6 +28,8 @@ const SECURITY_HEADERS: Record<string, string> = {
 
 export default {
   async fetch(req: Request, env: Env): Promise<Response> {
+    const locked = await gate(req, env);
+    if (locked) return withHeaders(locked);
     const url = new URL(req.url);
     const needsIdentity = url.pathname === '/ws' || url.pathname.startsWith('/admin/');
     if (!needsIdentity) return withHeaders(await env.ASSETS.fetch(req));
