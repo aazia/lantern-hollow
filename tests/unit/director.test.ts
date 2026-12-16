@@ -186,6 +186,30 @@ describe('pickTalk', () => {
   });
 });
 
+describe('where talks happen', () => {
+  it('while players are online, only NPCs within meetM of each other talk; overnight with nobody online, anyone', () => {
+    const npcs: Pos[] = [
+      { id: 'a', x: 0, z: 0 },
+      { id: 'b', x: DIRECTOR.talk.meetM - 1, z: 0 },
+      { id: 'c', x: 500, z: 0 },
+    ];
+    const pairs = (players: Pos[], now: number) => {
+      const seen = new Set<string>();
+      for (let i = 0; i < 200; i++) {
+        const p = pickTalk(
+          { log: [], lastActive: {} },
+          { now, npcs, players, bond: () => 0, tickMs: 3_600_000, meetM: DIRECTOR.talk.meetM },
+          createRng(`m${i}`),
+        );
+        if (p) seen.add(pairKey(p.a, p.b));
+      }
+      return [...seen].sort();
+    };
+    expect(pairs([{ id: 'p', x: 0, z: 0 }], NOON)).toEqual(['a|b']);
+    expect(pairs([], NOON + 14 * H).length).toBeGreaterThan(1);
+  });
+});
+
 describe('overnight and the evening', () => {
   it('2–3 talks a night with nobody online', () => {
     for (const seed of ['a', 'b', 'c', 'd', 'e']) {

@@ -1,6 +1,7 @@
 # Backend status
 
-**Now: P8, the NPC conversation core** (plan approved by Azia; Hank first). One PR per step:
+**3b in progress (PM-approved plan, 2026-12-16): A memory in the turn + episodes (PR open) → spawn fix → B judge + friendship → C quotes, guidance, banned phrases.** #123 conversation fixes merged; #145 filler openers open.
+**P8, the NPC conversation core** (plan approved by Azia; Hank first). One PR per step:
 (1) cast schemas #54 merged; (2) memory #56 merged; **(3a) NPC registry, Hank replaces the Lamplighter: PR open,
 needs-human** (prompt npc v1 built from his cast + voice files; wellbeing re-recorded on it: 12/12, 0/50 false
 alarms); (3b) judge + friendship + episodes/notes into the turn, quotes, guidance, banned phrases, openers flake;

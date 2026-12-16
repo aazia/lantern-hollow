@@ -292,19 +292,27 @@ function insertLine(sql: Sql, npcId: string, playerId: string, r: TextRecord, at
   );
 }
 
-/** What the NPC has said to this player in this conversation: its lines since the talk last went quiet for longer
- *  than a conversation can (src/sim/conversation.ts idleMs), at most 20. */
-function npcLinesThisConversation(sql: Sql, npcId: string, playerId: string, now: number): TextRecord[] {
+/** When this player's latest conversation with the NPC began: its first line since the talk last went quiet for
+ *  longer than a conversation can (src/sim/conversation.ts idleMs). Null if they never spoke. */
+export function conversationStart(sql: Sql, npcId: string, playerId: string, now: number): number | null {
   const rows = sql.all<{ at: number }>(
-    'SELECT at FROM lines WHERE npc_id = ? AND player_id = ? ORDER BY at DESC LIMIT 60',
+    'SELECT at FROM lines WHERE npc_id = ? AND player_id = ? AND at <= ? ORDER BY at DESC LIMIT 200',
     npcId,
     playerId,
+    now,
   );
+  if (!rows.length) return null;
   let since = now;
   for (const r of rows) {
     if (since - r.at > CONVERSATION.idleMs) break;
     since = r.at;
   }
+  return since === now && (rows[0]?.at ?? 0) < now - CONVERSATION.idleMs ? null : since;
+}
+
+/** What the NPC has said to this player in this conversation, at most 20. */
+function npcLinesThisConversation(sql: Sql, npcId: string, playerId: string, now: number): TextRecord[] {
+  const since = conversationStart(sql, npcId, playerId, now) ?? now;
   return recentLines(sql, npcId, playerId, '', { npcOnly: true, since, limit: 20 });
 }
 
