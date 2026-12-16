@@ -428,6 +428,11 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
 - 2026-12-15 [characters]: Augie from Messenger (npcs.md §5.2a): 33 candidate found lines from friend E's own messages in his chat with Azia, in the new voices/augie.found-lines.md, for Azia (and E) to tick; a style guide in augie.voice.md §11.
 
   Azia approved all 33 of Augie's Messenger found lines.
+- 2026-12-15 [characters]: Hank's arc leads to belonging (Azia): in the hollow he finally finds a community and people who understand him, NPCs and players alike. It grows slowly out of his spiral, shows in small signs (he stops eating alone, joins gatherings, says "we"), and is named once to someone close: "I think I found my people. ... Took me long enough." (approved). Code: a `stay` goal and a `belongs` flag (affinity ≥ 60 with three NPCs, or one settler at friendship 90); then gatherings and visits to friends in his routine (cast-profiles.md, Hank, Belonging).
+- 2026-12-15 [characters]: Hank from Messenger (npcs.md §5.2a): friend C's lines come from Azia's college group chats (a first match on the wrong account was caught and nothing from it was used). 16 candidate lines added to hank.found-lines.md for Azia to tick, plus style notes in hank.voice.md §10. The source is thin (about 67 messages).
+
+  Azia approved all 16 of Hank's friend C Messenger lines.
+- 2026-12-15 [characters]: Before the hollow, Hank lived in a motorhome and travelled; it broke down here and he stayed (Azia). It is a real motorhome, hand-painted and overgrown, a fixed landmark at the forest edge near his home, about 3 settler heights tall and 8 long; at friendship 60 he opens its stuck door once; after he belongs he plants a garden in it; it is never removed or scavengeable. Place, size and his two lines approved by Azia (character-sheets/hanks-motorhome.md).
 - 2026-12-15 [characters]: Lune from Messenger (npcs.md §5.2a): 47 candidate found lines from Azia's own messages (chats with friends A–E and the A+B group chats; Azia's lines only, tidied) added to lune.found-lines.md for Azia to tick, and a chat style guide added to lune.voice.md §10. Friend C's 1:1 export is thin (~200 messages); Azia: use what's there plus C's big group chat (C's and her lines only).
 
   Azia approved all 47 of Lune's Messenger found lines.
