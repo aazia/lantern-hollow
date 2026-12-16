@@ -266,10 +266,12 @@ export interface ForumCandidate {
   first?: boolean;
   /** A player was involved or saw it. */
   player?: boolean;
+  /** How notable the talk was (0–3, the AI's judgement in npc_talk episodes). */
+  notable?: number;
 }
 
 export const forumScore = (c: ForumCandidate): number =>
-  c.bondChange / 5 + (c.first ? 2 : 0) + (c.player ? 1.5 : 0);
+  c.bondChange / 5 + (c.first ? 2 : 0) + (c.player ? 1.5 : 0) + (c.notable ?? 0) / 2;
 
 /** What the next issue prints: notable items only, no repeats from recent issues, at most a few per NPC. */
 export function forumPicks(s: DirectorState, candidates: readonly ForumCandidate[]): ForumCandidate[] {

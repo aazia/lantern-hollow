@@ -26,6 +26,7 @@ import { ARRIVAL } from '../../shared/places.ts';
 import { KEEPER, KEEPER_RANGE_M, WELL, Wellkeeper } from './wellkeeper.ts';
 import { TownDirector } from './director.ts';
 import { NpcTalks, type TalkJob } from './npc-talk.ts';
+import { ForumDesk } from './forum.ts';
 import { purgeSeenAlerts, recordAlert, unseenAlerts } from './alerts.ts';
 import type { TextRecord } from '../../src/sim/records.ts';
 import type { Github } from '../github.ts';
@@ -83,6 +84,8 @@ export class TownCore {
   readonly director: TownDirector;
   /** NPC–NPC talk, overheard by players near (7b). */
   readonly talks: NpcTalks;
+  /** The Forum, Bernardo's morning edition (7b-3). */
+  readonly forum: ForumDesk;
   /** §16.10 care exchanges, per player, for the current conversation only. Memory, never SQL. */
   private readonly care = new Map<string, TextRecord[]>();
   private readonly depth = new Map<string, number[]>();
@@ -152,6 +155,15 @@ export class TownCore {
         playerNames: () => this.sql.all<{ name: string }>('SELECT name FROM players').map((p) => p.name),
       },
     });
+    this.forum = new ForumDesk({
+      sql: d.sql,
+      clock: d.clock,
+      llm: d.llm,
+      director: this.director,
+      seed: d.worldName,
+      playerNames: () => this.sql.all<{ name: string }>('SELECT name FROM players').map((p) => p.name),
+      log: this.log,
+    });
     this.keeper = new Wellkeeper({
       sql: d.sql,
       clock: d.clock,
@@ -171,6 +183,7 @@ export class TownCore {
       plan: this.perNpc((r) => r.mind.planHandler(d.llm)) as JobHandler<never, never>,
       reflect: this.perNpc((r) => r.mind.reflectHandler(d.llm)) as JobHandler<never, never>,
       npcTalk: this.talks.handler() as JobHandler<never, never>,
+      forum: this.forum.handler() as JobHandler<never, never>,
       farewell: this.farewellHandler() as JobHandler<never, never>,
       summarise: this.memory.summariseHandler(d.llm) as JobHandler<never, never>,
     });
@@ -269,6 +282,7 @@ export class TownCore {
         pending: this.keeper.pending(),
         alerts: unseenAlerts(this.sql),
       });
+    this.outbox.unsequenced(playerId, { type: 'forum', ...this.forum.forPlayer(playerId) });
     if (firstSocket) {
       const me = snap.players.find((p) => p.id === playerId);
       if (me) this.outbox.reliable(null, { type: 'joined', player: me }, now, playerId);
@@ -621,6 +635,12 @@ export class TownCore {
       Math.max(1_000, Math.min(300_000, now - last)),
     );
     setMeta(this.sql, 'director_at', String(now));
+    const edition = this.forum.due(now);
+    if (edition)
+      this.jobs.enqueue('forum', edition, {
+        priority: PRIORITY.chronicle,
+        dedupeKey: `forum:${edition.dayKey}`,
+      });
     if (pick)
       this.jobs.enqueue('npcTalk', { ...pick, at: now } satisfies TalkJob, {
         priority: NpcTalks.priority(pick),
