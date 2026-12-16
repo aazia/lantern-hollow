@@ -1,6 +1,7 @@
 // The ground (architecture step 2): the terrain height, the river line and the water, as pure functions. No three.js,
 // no DOM, no randomness, so the server (Workers) and the game compute the same ground. Moved verbatim from
 // src/world/terrain.ts, which re-exports them; float order is behaviour (the movement golden checks it).
+import { TERRAIN_DATA } from './terrain-data.ts';
 
 /** The water surface's height; ground below it is river or shallows. */
 export const WATER_Y = -0.8;
@@ -50,12 +51,39 @@ export function fbm(x: number, y: number): number {
   }
   return v / 0.9375;
 }
+/**
+ * The hills and dells (content/world/terrain.json) at (x, z), `bank` metres from the water's edge: a sum of smooth
+ * bumps h·(1 − t²)², faded to 0 near the water and near every place, so bridges, the river and places stay put.
+ */
+export function lift(x: number, z: number, bank: number): number {
+  const T = TERRAIN_DATA;
+  const fb = sstep(T.bank.from, T.bank.to, bank);
+  if (fb <= 0) return 0;
+  let v = 0;
+  for (const k of T.hills) {
+    const dx = x - k.x,
+      dz = z - k.z;
+    if (Math.abs(dx) >= k.r || Math.abs(dz) >= k.r) continue;
+    const t2 = (dx * dx + dz * dz) / (k.r * k.r);
+    if (t2 < 1) v += k.h * (1 - t2) * (1 - t2);
+  }
+  if (v === 0) return 0;
+  let f = fb;
+  for (const p of T.flat) {
+    const dx = x - p.x,
+      dz = z - p.z;
+    if (Math.abs(dx) >= T.places.outer || Math.abs(dz) >= T.places.outer) continue;
+    f *= sstep(T.places.inner, T.places.outer, Math.hypot(dx, dz));
+  }
+  return v * f;
+}
 /** Terrain height at (x, z). */
 export function heightAt(x: number, z: number): number {
   const d = Math.abs(x - riverX(z)),
     w = riverW(z);
   let h = fbm(x * 0.04 + 10, z * 0.04) * 3.2 - 0.3 + fbm(x * 0.18, z * 0.18) * 0.7;
   h += Math.pow(Math.max(0, d - 26), 1.25) * 0.35;
+  h += lift(x, z, d - w);
   return lerp(h, -2.3 - fbm(x * 0.1, z * 0.1) * 0.6, sstep(w + 3.5, w - 0.5, d));
 }
 /** Whether (x, z) is under water: the river and its shallows. */

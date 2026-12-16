@@ -1,8 +1,9 @@
 # Visuals status (2026-12-16, evening)
 
-**Merged:** #278 paths and bridges (PLACEHOLDER decks), #272 the ghost look, #265 people LOD.
+**Merged:** #287 thin + solids, #278 paths and bridges (PLACEHOLDER decks), #272 the ghost look, #265 people LOD.
 
-**Thin + solids** (branch `visuals-thin-solids`): content/world/foliage.json (grass 70%, arrival grass 80%, ferns and spikes 75%, vines and reeds 80%, by position hash); mushrooms and puffballs ≥ 1.5 m solid in non-clearable meshes; woodpile, washing posts, fences and lantern posts solid. Colliders 475 → 946. Arrival ms: High 18.8 → 17.3, Low 13.3 → 12.6. Tents: client + backend1 (tents.json collide.half). Ghosts passing through: client's.
+**Hills (landscape PR 1, branch `visuals-hills`):** 15 hills/dells in content/world/terrain.json → core heightAt `lift` (generated src/core/terrain-data.ts). 0 near water and places (unit test to 1e-9), slopes ≤ 0.55. Map repainted. Goes through GitHub CI (riverbank ×3). Next: 2 grove zone, 3 pond (wade only, isWater counts it; move.ts lines OK'd by client), 5 flora. Fungi `at` positions for backend2 after #299 + hills.
+**Riverbank baselines:** #289 (480 darwin + linux from its own CI).
 
 **Astra:** handoff folder on Azia's Desktop (~/Desktop/Lantern-Hollow-for-Astra, the PM reviewed it). Sheet 1 picks: moonbell style, embercaps (red), lovers-gate = the Braid. Test build: branch `visuals-astra-test` (local only, never merge). Sheet 2 next: wagon, waylight, honey-stump, sedge/anemones, the Braid at Palm Court (characters' frog entry rides with it).
 
@@ -14,5 +15,5 @@
 
 **For visuals:**
 - After moving or adding anything solid: `node tools/world/colliders.mjs`, then regenerate the layout golden.
-- After editing paths.json: `node tools/world/paths.mjs` (a unit test catches it if stale).
+- After editing paths.json or terrain.json: `node tools/world/paths.mjs` / `terrain.mjs`, then map (tools/map/sample.ts + paint.py), colliders, goldens.
 - Measure people with `tools/sheet/crowd.html?lod=1`. Frame ms: 6-frame blocks (the reflection cadence).
