@@ -1491,19 +1491,7 @@ body.looking canvas {
   padding: 0 6px;
   line-height: 1.5;
 }
-/* Being a ghost (src/ui/ghost.ts): a PLACEHOLDER look; every value comes from src/ui/ghost-look.ts (visuals own it). */
-#ghostVeil {
-  position: fixed;
-  inset: 0;
-  z-index: 2;
-  pointer-events: none;
-  backdrop-filter: saturate(calc(1 - var(--ghost-desaturate, 0.5)));
-  background: color-mix(in srgb, var(--ghost-tint, #a9bfdc) calc(var(--ghost-tint-strength, 0.3) * 100%), transparent);
-  box-shadow: inset 0 0 120px 30px
-    color-mix(in srgb, var(--ghost-glow, #dcecff) calc(var(--ghost-glow-strength, 0.1) * 100%), transparent);
-  transition: box-shadow 1.2s ease;
-}
-#ghostVeil[hidden],
+/* Being a ghost (src/ui/ghost.ts): the look itself is drawn by src/render/ghost-post.ts; these are its words. */
 #ghostLine[hidden],
 #ghostCard[hidden] {
   display: none;
@@ -1552,8 +1540,5 @@ body.looking canvas {
 @media (prefers-reduced-motion: reduce) {
   #ghostCard {
     animation: none;
-  }
-  #ghostVeil {
-    transition: none;
   }
 }
