@@ -7,7 +7,14 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { doorToRiver, tentColliders, type TentShapes } from '../core/tents.ts';
 import type { Collider } from '../core/collide.ts';
 import { scene } from '../render/renderer.ts';
-import { type TentKit, buildTent, claimMarker, clearClaims, loadTents, TENT_RULES } from '../world/tents.ts';
+import {
+  type TentKit,
+  buildTentLOD,
+  claimMarker,
+  clearClaims,
+  loadTents,
+  TENT_RULES,
+} from '../world/tents.ts';
 import { H } from '../world/terrain.ts';
 import type { ServerMessage } from '../../shared/messages.ts';
 
@@ -39,7 +46,7 @@ function draw(c: CampState): THREE.Object3D[] {
   if (!kit) return [];
   const out: THREE.Object3D[] = [];
   if (c.tent) {
-    const t = buildTent(kit, { shape: c.tent.shape, canvas: c.tent.colour });
+    const t = buildTentLOD(kit, { shape: c.tent.shape, canvas: c.tent.colour });
     t.position.set(c.tent.x, H(c.tent.x, c.tent.z), c.tent.z);
     t.rotation.y = doorToRiver(c.tent.x, c.tent.z);
     t.name = `tent:${c.playerId}`;
