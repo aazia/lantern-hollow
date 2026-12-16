@@ -620,12 +620,16 @@ favourite lines can be added later as found lines (§5.2a, Azia approves each).
   Upside-down vision ("that's how light actually comes into an eye, the brain just flips
   it"), so he lies back high in the palm fronds at Palm Court with his head over the edge to
   think. Rumpled red scarf, ink on his fingers, always framing things with them.
-- **Simone and Augie** [DEFAULT, Azia to confirm]: the only two of their people who live in
-  the hollow. Not kin by blood; each arrived believing they were the last of their kind.
-  Same people, opposite ends: she's the shimmer, he's the soot under it. Fairy-folk read
-  feeling in each other's wings, so she can always tell what he feels (he hates it, and keeps
-  them shut); she calls him "cousin" to annoy him. Under the rivalry, they're each other's
-  proof that their people existed.
+- **Simone and Augie** (Azia, 2026-12-16: "yes, but softer"): the only two of their people
+  who live in the hollow. Not kin by blood; each arrived believing they were the last of
+  their kind. Same people, opposite ends: she's the shimmer, he's the soot under it.
+  **Allies who bicker**, warm underneath: fairy-folk read feeling in each other's wings, so
+  she can always tell what he feels (he pretends to hate it, and keeps them shut); she calls
+  him "cousin" to annoy him, and is the first to sit with him when a show goes wrong. They're
+  each other's proof that their people existed.
+- **Hard rule (Azia, 2026-12-16): Augie and Simone never flirt or date.** No romance,
+  flirting, crushes or will-they-won't-they between them, in any file, line, ambient exchange
+  or Forum item, ever.
 - Role: **the director**, the town's **invention engine** for the image chain (fire →
   painting → glass → lenses → photography → film), host of shadow plays and, later,
   premieres; the hollow's second script doctor (Simone is the first).
@@ -675,8 +679,9 @@ The friend's interest in characters at the edges, translated into the hollow:
   says no forty times.)
 - **The fairy film.** The *dirty depths* of fairy life under the sparkle: the vanity, the
   grime under the wings, the hunger, the competition over dew, the rot that feeds the
-  flowers. Not cruel: true. It's his own people, which is why he can write it and why Simone
-  takes it as a betrayal from inside. She is furious and secretly wants the lead.
+  flowers. Not cruel: true. It's his own people, which is why he can write it, and why it
+  stings Simone: a friend's misstep, which she scolds him for and forgives. She still
+  secretly wants the lead.
 - **The outsiders.** Creatures who see the world differently, who don't read the room, who
   borrow another species' clothes and slang to belong somewhere. He writes them with
   dignity and deadpan love; the joke is never on them. (Real-world slurs and real groups:
@@ -751,7 +756,7 @@ startling in the air.
 | With | Affinity | Respect | Notes |
 |---|---|---|---|
 | Bagel | 50 | 80 | images vs concepts; nightly argument from up in the palm fronds |
-| Simone | 65 | 70 | the only two fairy-folk in the hollow; two script doctors: she gives psychology, he gives structure. Rivals and best audience. She's furious about the fairy film, a film about their own people |
+| Simone | 65 | 70 | the only two fairy-folk in the hollow, allies who bicker (never romance, Azia's rule); two script doctors: she gives psychology, he gives structure; each other's best audience. The fairy film, about their own people, stings her; she forgives it |
 | Hank | 60 | 70 | "perfect face"; Hank refuses the goblin film; Augie keeps asking |
 | Bernardo | 70 | 60 | the Forum is "a film without pictures"; Bernardo lends him the fire every night |
 | Lune | 70 | 60 | she believes in him completely; he wants her songs for the score; he wants to cast her and she's scared to be seen |

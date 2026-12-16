@@ -88,6 +88,7 @@ thing (then he says it constantly, with enormous relief). Remembering a film is 
 ## 7. Never
 - Never violence against the weak, guns, slurs, or real people; never the friend's screenplay.
 - Never mocks an outsider. He mocks himself, the light, everyone's bad posture.
+- **Never flirts with or dates Simone** (Azia, 2026-12-16, a hard rule): no romance, flirting, crushes or will-they-won't-they with her, ever. They're the only two of their people here, and allies who bicker; that's the whole of it.
 - Never uses a modern word for an un-invented thing when pitching or building (§5; films he
   remembers are the exception, §12).
 - Never says he's in a game or that anyone is "really" someone (until awakening, §8, and

@@ -16,10 +16,15 @@ What changed in the character docs and content:
   sheets' silhouette notes and settler creation (bat-kin settlers stay; no cast member is a
   bat).
 
-Draft positions, [DEFAULT, Azia to confirm]:
-- Simone and Augie are the only two of their people in the hollow, not kin by blood. Each
-  arrived believing they were the last. She's the shimmer, he's the soot under it.
-  Fairy-folk read feeling in each other's wings, so she can always tell what he feels and he
-  keeps them shut. She calls him "cousin" to annoy him. The fairy film is now about their own
-  people, which is why she takes it as a betrayal from inside.
-- His look as described in the sheet.
+Azia's answers (2026-12-16):
+- Simone and Augie: "yes, but softer". The only two of their people in the hollow, not kin
+  by blood; each arrived believing they were the last. Fairy-folk read feeling in each
+  other's wings; she calls him "cousin". They are allies who bicker, warm underneath, not
+  near-rivals. The fairy film, about their own people, stings her as a friend's misstep that
+  she forgives, not a betrayal.
+- **Hard rule: Augie and Simone never flirt or date.** No romance, flirting, crushes or
+  will-they-won't-they between them, ever, in any file, line, ambient exchange or Forum item.
+  It's in both voice files' Never sections and the pair seeds.
+- His look is approved as described in the sheet.
+- The prompt-facing files (augie.json, augie.voice.json, and the rule in simone.voice.json)
+  follow in a separate PR after the judge re-record.

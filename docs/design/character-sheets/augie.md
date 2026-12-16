@@ -6,8 +6,7 @@ Names are the biped plan's; anything the kit doesn't have yet is marked **new**.
 
 **Kind:** preset of the shared **biped** body plan, **fairy-folk, Simone's people** (Azia,
 2026-12-16: no longer a bat). Same fairy body and two pairs of long glassy wings as Simone
-(`character-sheets/simone.md`); his own look. Everything about his look here is
-**[DEFAULT, Azia to confirm]** unless marked decided.
+(`character-sheets/simone.md`); his own look. The look below is **approved** (Azia, 2026-12-16).
 **Height:** **1.0** × player settler, like Simone, but he stands at about **0.92** because of
 the stoop.
 **Reads as, from across the river:** a thin, stooped, dark figure with two pairs of
@@ -232,4 +231,5 @@ real person.
 
 ## 10. Decisions
 - Scarf: red (Azia, 2026-12-15).
-- Fairy-folk, Simone's people, not a bat (Azia, 2026-12-16). The look above is the default.
+- Fairy-folk, Simone's people, not a bat; the look above approved (Azia, 2026-12-16).
+- Augie and Simone never flirt or date (Azia, 2026-12-16): no romantic staging between them in any pose, shot or contact sheet.
