@@ -63,6 +63,14 @@ export const ClientMessage = z.discriminatedUnion('type', [
     ...clientEnvelope,
     text: z.string().trim().min(1).max(MAX_CHAT_CHARS),
   }),
+  /** Report a player to the wishing well (specs/trials.md §2): only Azia reads it, and they are never told. The answer
+   *  is `reportDone` or `error report_refused` with a reason. */
+  z.object({
+    type: z.literal('report'),
+    ...clientEnvelope,
+    playerId: z.string().min(1).max(64),
+    reason: z.string().max(500),
+  }),
   /** A survival action on the player's own things (survival.md §16.3–16.5). The server decides; it answers with
    *  `inventory`, `needs` and `survival`, or `error` (act_refused, with a reason). Retries are safe (msgId). */
   z.object({
@@ -230,9 +238,10 @@ export const ServerMessage = z.discriminatedUnion('type', [
       'unknown_npc',
       'not_joined',
       'act_refused',
+      'report_refused',
     ]),
     replyTo: z.string().optional(),
-    /** act_refused: why, short and plain ("nothing to eat there", "not at your tent"). */
+    /** act_refused / report_refused: why, short and plain ("nothing to eat there", "not at your tent"). */
     reason: z.string().max(120).optional(),
   }),
   z.object({ type: z.literal('refresh'), ...serverEnvelope, reason: z.string() }),
@@ -288,6 +297,10 @@ export const ServerMessage = z.discriminatedUnion('type', [
     ...serverEnvelope,
     gone: z.array(z.object({ id: z.string(), why: z.enum(['hunted', 'left', 'died']) })),
   }),
+  /** Your report is in the well. Nothing else happens anywhere. */
+  z.object({ type: z.literal('reportDone'), ...serverEnvelope, replyTo: z.string() }),
+  /** A note to you from the town's keepers (Azia's warning, specs/trials.md §2), once, on arrival. */
+  z.object({ type: z.literal('notice'), ...serverEnvelope, from: z.string(), text: z.string() }),
   /** Every camp in the town (survival.md §16.2), on join and whenever one changes: the standing tent and/or a claim
    *  marker that goes up at `standsAt` (the next dawn). */
   z.object({
