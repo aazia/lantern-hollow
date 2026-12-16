@@ -387,11 +387,13 @@
    "id": "deals",
    "menu": "Talking to people",
    "feature": "npc.deals",
-   "source": "agreements.md §21.7",
+   "source": "agreements.md §21.7; backend2 #245; client PR #253",
    "questions": [
     "how do I trade",
     "can I borrow something",
-    "how do promises work"
+    "how do promises work",
+    "how do I make a deal",
+    "what do I owe"
    ],
    "keywords": [
     "trade",
@@ -400,9 +402,13 @@
     "borrow",
     "lend",
     "promise",
-    "owe"
+    "owe",
+    "agree",
+    "swap",
+    "journal",
+    "promises page"
    ],
-   "answer": "You can trade with people, borrow and lend, and make a promise with a date on it. A card shows the deal before you agree. Ribbit. Keep your promises. People notice. So do I."
+   "answer": "Talk to someone and press Make a deal, or press A near them. Trade, Borrow or Promise: choose what you'd give and what you'd like, and Agree once they've said yes. What you owe is on the Promises page of your journal. Ribbit. Keep your word. People notice. So do I."
   },
   {
    "id": "chat",
