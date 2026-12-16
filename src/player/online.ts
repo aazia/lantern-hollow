@@ -9,6 +9,7 @@ import { addBubble, inBubbleRange } from '../ui/bubbles.ts';
 import { headOf, removeSettler, setSettlers, upsertSettler } from './others.ts';
 import { chatLine, setChatSender } from '../ui/chat.ts';
 import { setForum } from '../ui/forum.ts';
+import { enableRelationships, setRelationshipsUrl } from '../ui/admin-relationships.ts';
 import { setCamps } from './camps.ts';
 import { setSleepCloser, slept } from '../ui/pitch.ts';
 import { setInventory } from '../ui/inventory.ts';
@@ -98,6 +99,7 @@ export function route(m: ServerMessage): void {
       break;
     case 'adminWelcome':
       setAlerts(m.alerts);
+      enableRelationships();
       break;
     case 'adminAlert':
       addAlert(m.alert);
@@ -172,6 +174,7 @@ export function initOnline(): void {
   document.body.append(chip);
   const q = `as=${encodeURIComponent(as)}`;
   setSeenUrl((id) => `/admin/alerts/${encodeURIComponent(id)}/seen?${q}`);
+  setRelationshipsUrl(`/admin/relationships?${q}`);
   net = new NetClient(`${location.origin.replace(/^http/, 'ws')}/ws?${q}`, as, { message: route, status });
   setTalkSender({
     talk: (npcId, text) => {

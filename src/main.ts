@@ -54,6 +54,7 @@ import { initSurvival, survivalState } from './ui/survival.ts';
 import { campsState } from './player/camps.ts';
 import { pitchState, spotProblem, updPitch } from './ui/pitch.ts';
 import { forumState, initForum, updForum } from './ui/forum.ts';
+import { relationshipsState } from './ui/admin-relationships.ts';
 import { initInventory, setInventory, setJournal, showBar } from './ui/inventory.ts';
 import { initFullscreen } from './ui/fullscreen.ts';
 import { initSettings } from './ui/settings.ts';
@@ -277,6 +278,8 @@ function initMain2() {
       townsfolk: townsfolkState,
       /** The Forum panel (src/ui/forum.ts). */
       forum: forumState,
+      /** Azia's relationship panel (src/ui/admin-relationships.ts). */
+      relationships: relationshipsState,
       /** Camps drawn from the server, and choosing a tent spot (src/player/camps.ts, src/ui/pitch.ts). */
       camps: campsState,
       tentPitch: pitchState,

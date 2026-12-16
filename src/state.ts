@@ -41,7 +41,8 @@ export interface GameState {
     | 'report'
     | 'pitch'
     | 'asleep'
-    | 'forum';
+    | 'forum'
+    | 'relationships';
   mode: 'land' | 'uw';
   fading: boolean;
   UW: ReefWorld | null;
