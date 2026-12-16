@@ -428,6 +428,9 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
 - 2026-12-15 [characters]: Augie from Messenger (npcs.md §5.2a): 33 candidate found lines from friend E's own messages in his chat with Azia, in the new voices/augie.found-lines.md, for Azia (and E) to tick; a style guide in augie.voice.md §11.
 
   Azia approved all 33 of Augie's Messenger found lines.
+- 2026-12-15 [characters]: Bernardo from Messenger (npcs.md §5.2a): 43 candidate found lines from friend D's own messages in his chat with Azia, in the new voices/bernardo.found-lines.md, for Azia (and D) to tick; a style guide in bernardo.voice.md §10. His found lines are his own words, not bank quotes.
+
+  Azia approved all 43 of Bernardo's Messenger found lines.
 - 2026-12-15 [characters]: Hank's arc leads to belonging (Azia): in the hollow he finally finds a community and people who understand him, NPCs and players alike. It grows slowly out of his spiral, shows in small signs (he stops eating alone, joins gatherings, says "we"), and is named once to someone close: "I think I found my people. ... Took me long enough." (approved). Code: a `stay` goal and a `belongs` flag (affinity ≥ 60 with three NPCs, or one settler at friendship 90); then gatherings and visits to friends in his routine (cast-profiles.md, Hank, Belonging).
 - 2026-12-15 [characters]: Hank from Messenger (npcs.md §5.2a): friend C's lines come from Azia's college group chats (a first match on the wrong account was caught and nothing from it was used). 16 candidate lines added to hank.found-lines.md for Azia to tick, plus style notes in hank.voice.md §10. The source is thin (about 67 messages).
 
