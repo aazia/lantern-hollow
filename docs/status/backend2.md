@@ -104,6 +104,12 @@ merges I merge main into the others and keep the newest text.
 22. Task 12, the director (plan approved) — PR on `backend2/director`: `src/sim/director.ts`, `DIRECTOR` [DEFAULT],
     `server/core/director.ts` + migration 10. 30-day FF: ~6 talks/day, busiest pair 10%. Next: 7b (plan to the PM).
 
+**Shared re-record budget ($0.25/week, backend1 + backend2; both update this):**
+- backend2: Bernardo 0.0049, Augie 0.0050, judge v2 0.0303 + 0.0051 + 0.0297, v3 0.0303, v3b 0.0296, Hank wellbeing
+  0.0112 + 0.0109 + 0.0112 (#130) + 0.0120 (#130 + #136), test:talk 0.0032 (#130), Well-keeper live check 0.0067.
+- **Total $0.1901; left $0.0599.** Reserved first for backend1's 3b Hank re-records (~$0.03). 7b records nothing live
+  until the cap resets or is raised.
+
 **Next:** switch the colour-form tests to visuals' forms data when it lands (then delete
 `tests/unit/fixtures/forms.json`).
 **Blocked:** nothing.
