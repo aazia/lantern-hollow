@@ -54,10 +54,12 @@ import { initRiverLife1, botos, ripple, updBotos, updSplash } from './world/rive
 import { initFauna1, updSmall } from './world/fauna.ts';
 import { initLights1, pool, poolA, assignLights } from './render/lights.ts';
 import { initPost1, brightM, blurM, rayM, compM, pass } from './render/post.ts';
-import { initPlayer1, P, U, inWater, keys, collide } from './player/player.ts';
+import { initPlayer1, P, U } from './player/player.ts';
+import { stepLand } from './player/move.ts';
+import { ctl } from './player/keys.ts';
 import { initTuning } from './ui/tuning.ts';
 import { CONFIG } from './config.ts';
-import { initInput1, jv } from './player/input.ts';
+import { initInput1 } from './player/input.ts';
 import { initHud1, setHud, setAct } from './ui/hud.ts';
 import { initAudio1, waterG } from './audio/audio.ts';
 import { initQuality1, setQuality } from './render/quality.ts';
@@ -67,6 +69,7 @@ import { initReef1, buildUW } from './world/reef.ts';
 import { updGoblins } from './npc/goblinUpdate.ts';
 import { updFae } from './npc/faeUpdate.ts';
 import { updTag } from './npc/tag.ts';
+import { people, updDialogue } from './ui/dialogue.ts';
 import { swim } from './player/dive.ts';
 import { G } from './state.ts';
 
@@ -101,48 +104,8 @@ function step(dt: number, draw = true): void {
     compM.uniforms.uUW.value = 1;
   } else {
     G.diveCool -= dt;
-    if (G.started) {
-      const crouch = keys.KeyC || keys.ControlLeft || keys.ControlRight;
-      const run = (keys.ShiftLeft || keys.ShiftRight) && !crouch;
-      const wet = H(P.x, P.z) < WY;
-      const M = CONFIG.move,
-        cam = CONFIG.camera;
-      const sp = (run ? M.run : M.walk) * (wet ? M.wade : 1) * (crouch ? M.crouch : 1);
-      P.eye = lerp(P.eye, crouch ? cam.crouchEye : cam.eye, 1 - Math.exp(-dt * cam.eyeEase));
-      let mx = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0) + jv.x,
-        mz =
-          (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || (keys.ArrowDown && !inWater()) ? 1 : 0) - jv.y;
-      const l = Math.hypot(mx, mz);
-      if (l > 1) {
-        mx /= l;
-        mz /= l;
-      }
-      const fx = -Math.sin(G.yaw),
-        fz = -Math.cos(G.yaw),
-        k = 1 - Math.exp(-dt * M.accel);
-      P.vx = lerp(P.vx, (fx * mz + Math.cos(G.yaw) * mx) * sp, k);
-      P.vz = lerp(P.vz, (fz * mz - Math.sin(G.yaw) * mx) * sp, k);
-      P.x += P.vx * dt;
-      P.z += P.vz * dt;
-      collide(P, 0.3);
-      const fl = Math.max(H(P.x, P.z), WY - 0.35);
-      if (keys.Space && P.ground && !crouch) {
-        P.vy = CONFIG.jump.speed;
-        P.ground = false;
-      }
-      P.vy -= CONFIG.jump.gravity * dt;
-      P.y += P.vy * dt;
-      if (P.y <= fl) {
-        P.y = fl;
-        P.vy = 0;
-        P.ground = true;
-      }
-      const v = Math.hypot(P.vx, P.vz);
-      P.bob += dt * v * cam.bobRate;
-      camera.position.set(P.x, P.y + P.eye + Math.sin(P.bob) * cam.bobAmount * Math.min(v, 1), P.z);
-      if (wet && v > 0.5 && Math.sin(P.bob * 0.5) > 0.97) ripple(P.x, P.z, 0.35);
-      if (waterG) waterG.gain.value = 0.06 + 0.5 * Math.exp(-Math.abs(P.x - rx(P.z)) / 8);
-    } else {
+    if (G.started) stepLand(dt);
+    else {
       camera.position.set(P.x + Math.sin(t * 0.15) * 0.4, P.y + CONFIG.camera.eye + 0.1, P.z);
       G.yaw += Math.sin(t * 0.2) * 0.0006;
     }
@@ -159,6 +122,7 @@ function step(dt: number, draw = true): void {
     DA.position.needsUpdate = DA.aC.needsUpdate = DA.aS.needsUpdate = true;
     if (G.started) {
       updTag(dt);
+      updDialogue();
       setAct();
     }
     if (G.frame % 15 === 1) assignLights();
@@ -283,6 +247,11 @@ function initMain2() {
         if (b) b.t = 0;
       },
       mode: () => G.mode,
+      ui: () => G.ui,
+      ctl: () => ({ ...ctl.state }),
+      people: () => people().map((w) => ({ x: w.pos.x, z: w.pos.z, kind: w.kind, name: w.name })),
+      yaw: () => G.yaw,
+      pitch: () => G.pitch,
       scene,
       camera,
       renderer,

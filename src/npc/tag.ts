@@ -2,7 +2,7 @@
 // (Split from the single-file client in P2; behaviour unchanged.)
 import { inWater } from '../player/player.ts';
 import { camera } from '../render/renderer.ts';
-import { tagEl, touch } from '../ui/dom.ts';
+import { tagEl } from '../ui/dom.ts';
 import { dflies, frogs, jellies, moths, snails } from '../world/fauna.ts';
 import { botos } from '../world/riverLife.ts';
 import { H, V, at } from '../world/terrain.ts';
@@ -92,7 +92,7 @@ export function updTag(dt: number): void {
       ),
     );
     if (!best && inWater())
-      best = ['The river', touch ? 'tap Dive to go under' : 'press ↓ to dive into the reef below'];
+      best = ['The river', 'press ↓ to dive into the reef below'];
   }
   if (best) {
     if (!G.tagWho || G.tagWho[0] !== best[0] || G.tagWho[1] !== best[1]) {
