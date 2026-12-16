@@ -228,6 +228,28 @@
    "answer": "Walk up close and press Space when they're right in front of you. Type, press Enter, and give them a moment to think. If someone speaks to you first, Space answers. Walking away, Esc or a click outside ends it. Ribbit. They remember what you say, so say something worth remembering."
   },
   {
+   "id": "people",
+   "menu": "Talking to people",
+   "feature": "npc.in-town",
+   "source": "npcs.md §5.1; backend2 #169",
+   "questions": [
+    "who lives here",
+    "who should I talk to",
+    "who is in town"
+   ],
+   "keywords": [
+    "who",
+    "people",
+    "townsfolk",
+    "hank",
+    "bagel",
+    "goblin",
+    "ogre",
+    "palm court"
+   ],
+   "answer": "Hank, the goblin out by the forest edge: hunting, knives, and not much talking. Bagel, the big ogre at Palm Court: he keeps the town's records and argues with anyone who'll stand still. More folk will turn up. Ribbit. I live in your tent, so I count as family."
+  },
+  {
    "id": "friendship",
    "menu": "Talking to people",
    "feature": "npc.friendship",
