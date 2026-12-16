@@ -387,7 +387,13 @@ The world should change slowly and feel earned. Nothing big appears overnight.
   - The Forum prints at most 5 notable items, 2 per NPC, nothing from the last 3 issues.
   - Hooks declared and off until their features ship: duels (1 a week), births (1 in 3 weeks), meetings (1 a week),
     attacks (1 per player a month, never in the first week), awakening (≤ 30% in the later stages). Big events: at
-    most 3 a day. Until NPC–NPC talk (LAUNCH-PLAN 7b) exists, picks are only logged.
+    most 3 a day.
+  - While players are online, only NPCs within 20 m of each other talk (their routines bring each pair together
+    for 26–72% of the day); overnight, anyone.
+  - **What a pick becomes (7b-1):** `server/core/npc-talk.ts` sends it line by line (`npcLine`) to the players who
+    can overhear it (25 m; a confidence 6 m). Until AI talk (7b-2), and later whenever the budget is tight, the
+    lines come from the ambient bank (`content/cast/ambient/`), which changes nothing and never repeats an exchange
+    to the same listener within 7 days; with nobody near, nothing is played.
 - Romance between NPCs can be tender or messy (longing, jealousy, heartbreak, love turning
   to hate) but is never explicit (Azia, 2026-12-15: the game is not afraid of the dark).
 

@@ -12,7 +12,8 @@ import { makeTown, T0 } from './harness.ts';
 
 const MIN = 60_000;
 const CAST = ['bagel', 'simone', 'hank', 'bernardo', 'lune', 'augie'];
-const npcs: Pos[] = CAST.map((id, i) => ({ id, x: i * 40, z: 0 }));
+// A 40 m stretch, so some pairs are within meetM of each other.
+const npcs: Pos[] = CAST.map((id, i) => ({ id, x: i * 8, z: 0 }));
 
 function evening(seed = 'w') {
   const sql = nodeSql();
