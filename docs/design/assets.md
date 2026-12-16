@@ -145,7 +145,7 @@ instead of starting a new pipeline:
   `setTentLit`), and draws the claim flow (`claimPreview`, `claimMarker`); `clearClaims` empties
   instanced plants inside claimed circles at dawn (in their shaders, up to 64 circles). Shape
   data (footprint, collision, sleep and sit spots, claim radius): `content/rules/tents.json`.
-  Contact sheet `docs/contact-sheets/tents/`, awaiting Azia's OK.
+  Contact sheet `docs/contact-sheets/tents/`; approved by Azia as is.
 - **People are the same framework (the biped plan).** Settlers, goblins, the Upper Years and
   the cast are presets of `tools/blender/plans/biped.py` (plan data marked `"wild": false`,
   so random species never roll a person). On top of a creature genome a person has a cloth
