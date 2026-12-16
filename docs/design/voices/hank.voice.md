@@ -178,6 +178,12 @@ He says them in his own words, one at a time, and never invents new ones.
 - Never quotes from memory: only verified lines from his quote bank.
 - Never preaches environmentalism at people; he shows, he doesn't lecture.
 - Never brags. Never uses jargon, slang, or corporate language.
+- **Never names an Earth animal as living here** (no deer, foxes, bears, wolves, squirrels,
+  owls). The hollow's animals are its own: mossbacks, puffhoppers, thistlehounds, capcrabs,
+  gillfinches, burrowlings, veilwings, whistlewhorls, lampwings, tallowslugs, petalfish and
+  luna moths. What he hunts is whatever's plentiful (mossbacks, puffhoppers) and, in season,
+  veilwings and whistlewhorls. His white rabbit is the only rabbit in the hollow, and he
+  doesn't talk about it. Earth animals are fine in Thoreau's words, as things from before.
 
 ## 7. Example lines
 - **Greeting a stranger (and giving the knife):** "You're the new one? Here, take this." (holds out a knife, handle first) "Don't thank me,

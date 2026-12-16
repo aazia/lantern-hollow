@@ -389,7 +389,7 @@
     "i key",
     "carry"
    ],
-   "answer": "Press I, or click the bag on screen. Everything you're carrying is in there. Mine is one fly. It's enough."
+   "answer": "Press I, or click the bag on screen. Everything you're carrying is in there, food too: click it to eat. Mine is one fly. It's enough."
   },
   {
    "id": "tent-pitch",
@@ -459,10 +459,12 @@
    "id": "hunger",
    "menu": "Survival and food",
    "feature": "survival.hunger",
-   "source": "survival.md §16.3",
+   "source": "survival.md §16.3; backend1 #184",
    "questions": [
     "how do I eat",
     "I'm hungry",
+    "why am I hungry",
+    "where's my food",
     "why is my screen blurry",
     "how does hunger work"
    ],
@@ -470,13 +472,16 @@
     "hunger",
     "hungry",
     "eat",
+    "eating",
     "starving",
+    "peckish",
+    "fed",
     "blurry",
     "slow",
-    "energy",
-    "food bar"
+    "stomach",
+    "food"
    ],
-   "answer": "You get hungry slowly as you play. Very hungry and you slow down and the edges go blurry. Eat something: open your inventory and eat, or cook first. Ribbit. Don't let it reach zero."
+   "answer": "Your stomach tells you: fed, peckish, hungry, starving. You get hungrier as you play. Press I and click something to eat it, or cook it first. Your food is whatever's in your bag; the rest is out there. Ribbit. Starving slows you down and blurs the edges. Don't wait for that."
   },
   {
    "id": "food-find",
@@ -542,7 +547,7 @@
    "id": "hunting",
    "menu": "Survival and food",
    "feature": "survival.hunting",
-   "source": "survival.md §16.4",
+   "source": "survival.md §16.4; backend1 #184",
    "questions": [
     "how do I hunt",
     "are the creatures dangerous",
@@ -558,7 +563,7 @@
     "dangerous",
     "animal"
    ],
-   "answer": "Every creature here has its reasons. Some are food, some are useful, some will hurt you. Watch them before you get close. Hank knows the most about this. He'll tell you. At length."
+   "answer": "Every creature here has its reasons. Some are food, some are useful, some will hurt you. Watch them before you get close. Hank gives every newcomer a knife and he'll teach you to hunt if you want. He won't say much. He'll show you."
   },
   {
    "id": "journal",

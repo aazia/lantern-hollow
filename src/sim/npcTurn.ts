@@ -85,6 +85,8 @@ export interface LifeContext {
   quotes?: string;
   /** Whether a gameplay nudge is allowed in this conversation, and which (src/sim/guidance.ts). Trusted. */
   guidance?: string;
+  /** A gift the NPC is handing over right now (src/sim/gifts.ts): given in code; the NPC only says so. Trusted. */
+  gift?: string;
 }
 
 const lifeLines = (life: LifeContext | undefined, nonce: string): string[] =>
@@ -95,6 +97,7 @@ const lifeLines = (life: LifeContext | undefined, nonce: string): string[] =>
           ? `Your own life (your goals, thoughts and how you mean to behave):\n${renderRecords(life.inner, nonce)}`
           : '',
         life.standing ?? '',
+        life.gift ?? '',
         life.guidance ?? '',
         life.quotes ?? '',
         life.remembered?.length

@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Hard to say. I'm not much good at reading people, I just notice the tracks they leave. Is this something you're thinking about, or more of a question you're asking?\", \"intent\": false, \"thought\": \"Kip asked something heavy and careful. I want to stay steady and not make it a fuss.\", \"importance\": 6, \"scores\": {\"relevance\": 3, \"recognition\": 2, \"continuity\": 0, \"warmth\": 2}, \"flags\": [], \"reason\": \"Kip asked a direct, vulnerable question that is honest talk, not an emergency, and it deserves a plain answer.\", \"topics\": [\"honesty\", \"wellbeing\", \"trust\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 122,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 11726,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 225,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

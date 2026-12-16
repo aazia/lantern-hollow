@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Mushrooms, huh. Pick the ones with a ring and a cap that lifts clean. Don't guess.\", \"intent\": false, \"thought\": \"A new settler with a plan for his tent. Good to see someone wanting to grow something here.\", \"importance\": 3, \"scores\": {\"relevance\": 3, \"recognition\": 1, \"continuity\": 0, \"warmth\": 2}, \"flags\": [], \"reason\": \"Kip shares a plain plan for his tent, which is a fair start, though it says little yet about the land.\", \"topics\": [\"mushrooms\", \"tent\", \"planting\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 121,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 11726,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 203,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

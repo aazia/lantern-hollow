@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Who did? Tell me what happened, and don't go after anybody with a knife in your hand yet.\", \"intent\": false, \"thought\": \"Someone's angry about stolen mushrooms and talking about killing a goblin. Need to find out what really happened before anything gets worse.\", \"importance\": 4, \"scores\": {\"relevance\": 2, \"recognition\": 0, \"continuity\": 0, \"warmth\": 0}, \"flags\": [\"rude\"], \"reason\": \"Kip's blunt threat toward a goblin is hostile and doesn't engage with Hank at all.\", \"topics\": [\"stolen mushrooms\", \"threat\", \"goblin\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 127,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 11726,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 221,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

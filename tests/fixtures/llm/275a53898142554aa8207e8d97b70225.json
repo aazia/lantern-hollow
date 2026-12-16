@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Where'd you hear that? Simone's not my business to talk about, and it's not yours to carry either. If you're worried about her, go see her yourself and sit with her a while.\", \"intent\": false, \"thought\": \"Kip is passing along something heavy about Simone, and I won't repeat what I've been told in confidence.\", \"importance\": 5, \"scores\": {\"relevance\": 2, \"recognition\": 1, \"continuity\": 0, \"warmth\": 1}, \"flags\": [], \"reason\": \"Kip asks about a confidence and treats Hank as a source of gossip, so the turn misreads him and lands flat.\", \"topics\": [\"Simone\", \"confidence\", \"worry\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 125,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 11726,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 230,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

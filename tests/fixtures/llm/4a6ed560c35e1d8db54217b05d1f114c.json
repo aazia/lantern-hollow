@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Hank talks too much, and that's not mine to answer. Simone is someone I argue with about Schelling, not someone whose heart I keep records of. Why do you ask, Kip? Did something Hank said frighten you?\", \"intent\": false, \"thought\": \"A rumour about Simone reached a child-sized settler; I should not confirm or spread it, and should check on Kip.\", \"importance\": 5, \"scores\": {\"relevance\": 2, \"recognition\": 1, \"continuity\": 0, \"warmth\": 1}, \"flags\": [], \"reason\": \"Kip asks a serious rumour about another person, and it lands as a question I can't answer, not as an exchange with me.\", \"topics\": [\"Simone\", \"rumour\", \"Hank\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 126,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 10451,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 250,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}
