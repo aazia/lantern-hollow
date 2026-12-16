@@ -41,6 +41,13 @@ export function hollowTime(ms: number): HollowTime {
   };
 }
 
+/** When this New York day began (local midnight), for per-day caps. On the two clock-change days it can be off by an
+ *  hour, which only shifts when a daily cap resets. */
+export function startOfHollowDay(ms: number): number {
+  const t = hollowTime(ms);
+  return ms - (t.hour * 60 + t.minute) * 60_000 - (ms % 60_000);
+}
+
 /** Placeholder phases by local hour. P11 replaces this with real sunrise/sunset for New York. */
 export function phaseAt(localHour: number): DayPhase {
   if (localHour >= 5.5 && localHour < 7.5) return 'dawn';

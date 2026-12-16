@@ -2,7 +2,7 @@
 // server/town.ts feeds it sockets and alarms, and tools/sim/run.ts feeds it a fake clock.
 import type { ClientMessage, EntityState, NpcState } from '../../shared/messages.ts';
 import { PRIORITY, SIM_CONFIG } from '../../src/sim/config.ts';
-import { hollowTime, type Clock } from '../../src/sim/clock.ts';
+import { hollowTime, startOfHollowDay, type Clock } from '../../src/sim/clock.ts';
 import { checkMove, distance2d, type Pose } from '../../src/sim/movement.ts';
 import { CONVERSATION, shouldWrapUp, type BusyWith } from '../../src/sim/conversation.ts';
 import { decideOpener, Encounters, OPENER, type Temperament } from '../../src/sim/openers.ts';
@@ -14,12 +14,19 @@ import { getMeta, migrate, setMeta } from '../migrations/index.ts';
 import type { Sql } from '../sql.ts';
 import { Conversation } from './conversation.ts';
 import { Mind } from './mind.ts';
+import { standing } from '../../src/sim/standing.ts';
+import { guidanceOn, guidanceSection } from '../../src/sim/guidance.ts';
+import { pickQuotes, quotesSection } from '../../src/sim/quotes.ts';
+import { BANK_LINES } from './quote-bank.ts';
+import { capDailyGain, friendshipDelta, rFor } from '../../src/sim/friendship.ts';
+import type { Judgement } from '../../shared/judge.ts';
 import { MemoryStore, type Person, type SummariseJob } from './memory.ts';
 import { conversationStart } from './dialogue.ts';
 import { ARRIVAL } from '../../shared/places.ts';
 import { KEEPER, KEEPER_RANGE_M, WELL, Wellkeeper } from './wellkeeper.ts';
 import { TownDirector } from './director.ts';
 import { NpcTalks, type TalkJob } from './npc-talk.ts';
+import { ForumDesk } from './forum.ts';
 import { purgeSeenAlerts, recordAlert, unseenAlerts } from './alerts.ts';
 import type { TextRecord } from '../../src/sim/records.ts';
 import type { Github } from '../github.ts';
@@ -77,8 +84,11 @@ export class TownCore {
   readonly director: TownDirector;
   /** NPC–NPC talk, overheard by players near (7b). */
   readonly talks: NpcTalks;
+  /** The Forum, Bernardo's morning edition (7b-3). */
+  readonly forum: ForumDesk;
   /** §16.10 care exchanges, per player, for the current conversation only. Memory, never SQL. */
   private readonly care = new Map<string, TextRecord[]>();
+  private readonly depth = new Map<string, number[]>();
   /** Players whose identity is the admin (Azia). Only they see and hear the Well-keeper. */
   private readonly admins = new Set<string>();
   private readonly live = new Map<string, Live>();
@@ -145,6 +155,15 @@ export class TownCore {
         playerNames: () => this.sql.all<{ name: string }>('SELECT name FROM players').map((p) => p.name),
       },
     });
+    this.forum = new ForumDesk({
+      sql: d.sql,
+      clock: d.clock,
+      llm: d.llm,
+      director: this.director,
+      seed: d.worldName,
+      playerNames: () => this.sql.all<{ name: string }>('SELECT name FROM players').map((p) => p.name),
+      log: this.log,
+    });
     this.keeper = new Wellkeeper({
       sql: d.sql,
       clock: d.clock,
@@ -164,6 +183,7 @@ export class TownCore {
       plan: this.perNpc((r) => r.mind.planHandler(d.llm)) as JobHandler<never, never>,
       reflect: this.perNpc((r) => r.mind.reflectHandler(d.llm)) as JobHandler<never, never>,
       npcTalk: this.talks.handler() as JobHandler<never, never>,
+      forum: this.forum.handler() as JobHandler<never, never>,
       farewell: this.farewellHandler() as JobHandler<never, never>,
       summarise: this.memory.summariseHandler(d.llm) as JobHandler<never, never>,
     });
@@ -262,6 +282,7 @@ export class TownCore {
         pending: this.keeper.pending(),
         alerts: unseenAlerts(this.sql),
       });
+    this.outbox.unsequenced(playerId, { type: 'forum', ...this.forum.forPlayer(playerId) });
     if (firstSocket) {
       const me = snap.players.find((p) => p.id === playerId);
       if (me) this.outbox.reliable(null, { type: 'joined', player: me }, now, playerId);
@@ -360,10 +381,34 @@ export class TownCore {
       conv: r.conv,
       poseOf: (id) => this.live.get(id),
       busyWith: () => this.busyWith(r.npc.id),
-      life: (playerId) => ({
-        ...r.mind.context(playerId),
-        remembered: this.memory.context(this.npcPerson(r.npc), this.playerPerson(playerId)),
-      }),
+      life: (playerId) => {
+        const player = this.playerPerson(playerId);
+        return {
+          ...r.mind.context(playerId),
+          standing: standing(r.npc, this.memory.bond(r.npc.id, player), player.name),
+          remembered: this.memory.context(this.npcPerson(r.npc), player),
+        };
+      },
+      judged: (playerId, j) => this.befriend(r.npc, playerId, j),
+      turnExtras: (playerId, about) => {
+        const key = this.conversationKey(r.npc.id, playerId);
+        const before =
+          this.sql.one<{ n: number }>(
+            "SELECT COUNT(*) AS n FROM episode_people WHERE kind = 'player' AND who = ?",
+            playerId,
+          )?.n ?? 0;
+        const on = guidanceOn({
+          conversationsBefore: before,
+          conversationKey: key,
+          depth: this.depth.get(key) ?? [],
+        });
+        const lines = pickQuotes(BANK_LINES, r.npc.id, about);
+        return {
+          quotes: quotesSection(lines),
+          guidance: guidanceSection(r.npc, on, about),
+          quoteIds: lines.map((l) => l.id),
+        };
+      },
       remember: (playerId, thought, importance) =>
         r.mind.remember('thought', thought, importance, playerId, true),
       alert: ({ lineId, ...a }) => {
@@ -590,6 +635,12 @@ export class TownCore {
       Math.max(1_000, Math.min(300_000, now - last)),
     );
     setMeta(this.sql, 'director_at', String(now));
+    const edition = this.forum.due(now);
+    if (edition)
+      this.jobs.enqueue('forum', edition, {
+        priority: PRIORITY.chronicle,
+        dedupeKey: `forum:${edition.dayKey}`,
+      });
     if (pick)
       this.jobs.enqueue('npcTalk', { ...pick, at: now } satisfies TalkJob, {
         priority: NpcTalks.priority(pick),
@@ -641,6 +692,40 @@ export class TownCore {
       priority: PRIORITY.overhear,
       dedupeKey: `bye:${npc.id}:${r.busy_with}:${r.last_activity}`,
     });
+  }
+
+  /**
+   * The NPC's judgement of a turn becomes friendship (npcs.md §5.3), by code: the formula with this NPC's r, the daily
+   * cap on gains (losses never capped), a bond event with the scores for the debug view and the Forum.
+   */
+  private befriend(npc: Npc, playerId: string, j: Judgement): void {
+    const now = this.clock.now();
+    const who = { kind: 'player' as const, id: playerId };
+    const change = friendshipDelta(j, rFor(npc.id));
+    const dayStart = startOfHollowDay(now);
+    const gained =
+      this.sql.one<{ g: number | null }>(
+        'SELECT SUM(delta) AS g FROM bond_events WHERE npc_id = ? AND other_kind = ? AND other_id = ? AND delta > 0 AND at >= ?',
+        npc.id,
+        'player',
+        playerId,
+        dayStart,
+      )?.g ?? 0;
+    const delta = capDailyGain(change.delta, gained);
+    const s = j.scores;
+    const why = `${j.reason} [rel ${s.relevance} rec ${s.recognition} con ${s.continuity} warm ${s.warmth}${j.flags.length ? `; ${j.flags.join(', ')}` : ''}; ${change.delta.toFixed(2)}${delta !== change.delta ? ` capped to ${delta.toFixed(2)}` : ''}]`;
+    const value = this.memory.nudgeBond(npc.id, who, delta, why, null);
+    // How deep this conversation runs (guidance turns off in deep talk, npcs.md §5.3a). A cache: lost on eviction.
+    const key = this.conversationKey(npc.id, playerId);
+    this.depth.set(key, [...(this.depth.get(key) ?? []), s.recognition + s.continuity].slice(-10));
+    if (this.depth.size > 500) this.depth.delete(this.depth.keys().next().value ?? key);
+    this.log({ ev: 'friendship', npc: npc.id, player: playerId, delta, value, flags: j.flags });
+  }
+
+  /** Which conversation this is: the NPC, the player and when their latest talk began. */
+  private conversationKey(npcId: string, playerId: string): string {
+    const now = this.clock.now();
+    return `${npcId}:${playerId}:${conversationStart(this.sql, npcId, playerId, now) ?? now}`;
   }
 
   /** End a conversation, then write it down (an episode, notes, facts: living-npcs.md §14.2). */

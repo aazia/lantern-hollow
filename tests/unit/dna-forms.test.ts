@@ -32,7 +32,10 @@ import genesData from '../../content/rules/genes.json' with { type: 'json' };
 // Until visuals' genes.json has the forms block and the presets carry forms lists: the agreed shape, from the spec.
 import fixture from './fixtures/forms.json' with { type: 'json' };
 
-const plain = parseGeneRules(genesData);
+// genes.json now carries the forms block (visuals, colour forms); 'plain' is the rules without it.
+const noForms: Record<string, unknown> = { ...genesData };
+delete noForms.forms;
+const plain = parseGeneRules(noForms);
 const genes = parseGeneRules({ ...genesData, forms: fixture.rules });
 const F = (id: keyof typeof fixture.species): FormDef[] => sanitizeForms(fixture.species[id]);
 const idx = (forms: FormDef[], id: string) => forms.findIndex((f) => f.id === id) + 1;

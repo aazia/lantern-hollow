@@ -75,5 +75,12 @@
     "growth": 0.05,
     "cap": 30,
     "minViable": 4
-  }
+  },
+  "forms": [
+    {"id": "leucistic", "inheritance": "recessive", "rarity": "common", "look": {"palette": {"back": "#f4ece8", "belly": "#fbe4ec", "accent": "#ff8ab0", "pattern": "#f8dce4", "coat": "#f4ece8"}, "pattern": {"contrast": 0.12}, "eyes": "dark"}},
+    {"id": "golden-albino", "inheritance": "recessive", "rarity": "uncommon", "look": {"palette": {"back": "#f0c860", "belly": "#fff0b0", "accent": "#ffb890", "pattern": "#fff4d8", "coat": "#f0c860"}, "pattern": {"contrast": 0.25}, "eyes": "pink"}},
+    {"id": "melanoid", "inheritance": "recessive", "rarity": "uncommon", "look": {"palette": {"back": "#2a1e3a", "belly": "#3a2a4a", "accent": "#8a3a78", "pattern": "#2a1e3a", "coat": "#2a1e3a"}, "pattern": {"contrast": 0}}},
+    {"id": "copper", "inheritance": "recessive", "rarity": "rare", "look": {"palette": {"back": "#c8784a", "belly": "#f0c0a0", "pattern": "#8a4a2a", "coat": "#c8784a"}, "pattern": {"type": "freckles", "scale": 5, "contrast": 0.5}, "eyes": "#c83a3a"}},
+    {"id": "white-albino", "inheritance": "recessive", "rarity": "veryRare", "look": {"palette": {"back": "#fbf2f0", "belly": "#fff4f4", "accent": "#ffa0b8", "pattern": "#f8e0e8", "coat": "#fbf2f0"}, "pattern": {"contrast": 0.1}, "eyes": "pink"}}
+  ]
 }

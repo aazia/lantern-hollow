@@ -31,6 +31,8 @@ export function makeTown(
     github?: import('../../server/github.ts').Github;
     /** A docs bundle for the Well-keeper (`# FILE:` markers), as server/docs-bundle.ts makes. */
     docs?: string;
+    /** Structured log events from the town (ev: …). */
+    log?: (e: Record<string, unknown>) => void;
   } = {},
 ) {
   const sql = opts.sql ?? nodeSql();
@@ -57,6 +59,7 @@ export function makeTown(
     clock,
     llm,
     worldName: 'test',
+    ...(opts.log && { log: opts.log }),
     ...(opts.temperament && { temperament: opts.temperament }),
     ...(opts.busy && { busy: opts.busy }),
     ...(opts.github && { github: opts.github }),

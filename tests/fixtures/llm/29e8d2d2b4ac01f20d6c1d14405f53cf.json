@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Not if you keep your eyes open and your belly fed. Fern fronds, mushrooms I can show you which ones to leave alone, and fish in the river if you learn to sit still for them. Nobody starves out here on purpose. They starve because they wait too long to look. Have you eaten today, or are you asking because you're hungry now?\", \"intent\": false, \"thought\": \"A new settler, worried about starving. Hungry or just scared, I'd like to know which.\", \"importance\": 4, \"scores\": {\"relevance\": 3, \"recognition\": 1, \"continuity\": 0, \"warmth\": 2}, \"flags\": [], \"reason\": \"A plain, practical question about survival that fits a first meeting, though it says little about who I am yet.\", \"topics\": [\"hunger\", \"survival\", \"food\", \"fishing\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 119,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 10451,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 272,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}
