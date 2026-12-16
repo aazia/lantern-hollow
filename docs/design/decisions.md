@@ -542,6 +542,30 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
 - 2026-12-16 [backend1]: ---
   date: 2026-12-16
   session: backend1
+  topic: Chess on the server: one game in SQLite, checked moves, matching, timings and endings
+  files: [server/core/chess.ts, src/sim/chess-game.ts, shared/chess.ts, server/migrations/0028_chess.ts]
+  ---
+  - **One game, in SQLite** (migration 28): `chess_games` stores the move list (the position is replayed from it with
+    the vendored chess.js, so repetition and the fifty-move count are exact), `chess_seats` the players seated
+    without a game (choosing or waiting), `chess_away` those whose socket closed. The one-game lock is a check for a
+    'playing' row inside the transaction. A restart loses nothing.
+  - **Moves carry `ply`** (how many moves the sender saw): a stale or doubled move is refused, never applied to the
+    wrong position. A retried msgId does nothing. An NPC's move (`npcMove`, computed in the seated player's browser)
+    is accepted only from that player, only on the NPC's turn, and checked like any move.
+  - **Seats:** `white` and `black` each carry their `board`; both may sit at the same board. Matching 1 (someone is
+    waiting): each plays from the board they sat at; colours at random. Against an NPC the settler is white.
+  - **Timings** (`SIM_CONFIG.chess`): claim after 5 min on the opponent's turn; an NPC game idle 10 min is abandoned
+    ('timeout'); a disconnect holds a seat or game 2 min ('gone', no result); the walking NPC must arrive in 3 min
+    ('npc_left'; matching skips NPCs whose walk would take longer); an ended game stays on the boards 2 min, and a new
+    game may start meanwhile; the waiting announcement at most once per player per 10 min.
+  - **Leaving the board** (`stand`) mid-game: the other side wins, reason 'left' (not 'resign'); before any move the
+    game is off.
+  - **A chess NPC is busy** while the game names it and its errand is walking or seated: derived, never the
+    conversation's busy_with, so the bedside can take it at once (the game then ends 'npc_left'). Talking to it gets
+    characters' banked line (content/cast/chess/busy.json), never AI.
+- 2026-12-16 [backend1]: ---
+  date: 2026-12-16
+  session: backend1
   topic: Content levels, PR 1 (adults and young players in one hollow): the level from the stated age
   files: [server/migrations/0025_content_level.ts, src/sim/content-level.ts, server/core/levels.ts, server/admin.ts]
   ---
@@ -1368,6 +1392,17 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
     still draws them, so fauna, lights and everything after are placed exactly as before. The layout golden changed
     only in the land meshes (24 hidden dolphin meshes fewer). With hidden things set aside, the visible meshes hash
     identically before and after.
+- 2026-12-16 [client]: ---
+  date: 2026-12-16
+  session: client
+  topic: NPC errands drawn from the server's walker
+  files: [src/npc/townsfolk.ts]
+  ---
+  - **An NPC on an errand** (backend2's `NpcState.errand`, chess) is placed by the same `wireErrandPose` the server
+    uses, from its start time on the server's clock: walking the path, sitting at the seat facing the board, walking
+    home. No second walker on the client.
+  - **It never plays "talk" on an errand** (the route is paused, not talking). Seated shows idle until visuals has a
+    sit clip.
 - 2026-12-16 [client]: ---
   date: 2026-12-16
   session: client
