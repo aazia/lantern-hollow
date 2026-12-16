@@ -2,4 +2,4 @@
 // browser E2E stays with Playwright.
 import { defineConfig } from 'vitest/config';
 
-export default defineConfig({ test: { include: ['tests/unit/**/*.test.{ts,js}'], environment: 'node' } });
+export default defineConfig({ test: { include: ['tests/unit/**/*.test.{ts,js}', 'tests/injection/**/*.test.ts'], environment: 'node' } });

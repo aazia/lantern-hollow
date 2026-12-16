@@ -1,6 +1,6 @@
 # Visuals status (2026-12-16, late morning)
 
-**Open PR:** people levels of detail (branch `visuals-people-lod`): welded people meshes, LOD 0–3, off-screen people not drawn; client adds `person.update(dt, camera)`. 28 in view: about 3.2 ms High, 2.8 ms Low (budget 4).
+**Merged:** #265 people levels of detail (welded meshes, LOD 0–3; client adds `body.update(dt, camera)`). Open: #271 Hank always carries his banjo.
 
 **Merged today:** #204 runtime tents.glb, #216 the Forum board, #219 library clips (retarget.py), #220 spawn zones, #235 a clip for every creature mode + gentle curl when hunted, #239 luna moths eat Simone's moonflowers.
 

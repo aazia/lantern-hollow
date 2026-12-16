@@ -59,7 +59,12 @@
     "disposition": "gossip",
     "considersGossips": [
       "simone"
-    ]
+    ],
+    "shareAt": 10,
+    "subjects": {
+      "simone": -10,
+      "self": 20
+    }
   },
   "temperament": {
     "sociability": 0.8,
@@ -202,5 +207,15 @@
       "Don't apologise. Just stay a while, all right?"
     ],
     "leave": "Food's by the bed. I'll be back tonight. I mean it this time."
-  }
+  },
+  "onMind": [
+    {
+      "text": "why she always leaves, and whether one day she'll want to stay",
+      "why": "The road is the only place she's never homesick."
+    },
+    {
+      "text": "whether a mind is inside a person or between people",
+      "why": "She reads Hegel as the world and the mind as one, and wants it to be true."
+    }
+  ]
 }

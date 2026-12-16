@@ -535,6 +535,56 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   - **Light selection:** what settlers hunt gets rarer (test: hunting ember-crested gillfinches takes that form's gene from 2.1% to 0 over 8 weeks, 6 seeds).
   - **Hunting floor:** backend2 is moving food sources' floor up to minViable in population.ts.
   - **Dangerous creatures** (thistlehound danger 3, whistlewhorl 1): no damage yet; TODO with near death (§16.6).
+- 2026-12-16 [backend1]: ---
+  date: 2026-12-16
+  session: backend1
+  topic: The ghost state on the server (survival.md §16.6), PR B of near death
+  files: [src/sim/ghost.ts, server/core/ghosts.ts, server/migrations/0021_ghost.ts, server/core/town-core.ts, server/admin.ts, shared/messages.ts]
+  ---
+  - **Dying:** starving while you play (30 min at zero hunger) makes you a **ghost where you fell**. Conversations end;
+    tent, bag and friendships are kept. Offline hunger still never kills (it stops at near death → the bedside scene).
+    Creatures, poison and hostile NPCs as causes come later; the cause is recorded.
+  - **As a ghost:** you move and chat with players, who see you as a shimmer (`ghost: true` in the snapshot). Every
+    action except reaching is refused ("your hand passes through it"); NPCs can't hear you (`error ghost`) and don't
+    start conversations; creatures don't notice you; hunger stops. No bedside scene while a ghost. NPCs far along the
+    awakening arc seeing ghosts comes after launch.
+  - **Embodiment:** A → reach (`act {type:'reach'}`) is one practice attempt, counted at most once per 20 s
+    (backend2's rule: 360 attempts, about 2 hours of play, steps touch → nudge → hold → use). Answered by
+    `ghost {state, msLeft, lastDay, step, stepUp, progress}`. [DEFAULT, Azia to confirm the length]
+  - **Return:** where you stand, hunger 15 (weak and hungry, above the starving band), each skill down a fifth
+    (backend2's `loseSkills`), weak for 10 minutes as after the bedside scene. [Azia to confirm the −20%]
+  - **The window:** 5 days. Whether it runs while the ghost is offline is config (`GHOST.clockWhileAway`): `runs`
+    (real days, as §16.6 reads) [DEFAULT, Azia to confirm] or `paused` (only while playing). What happens when it runs
+    out, and dying again soon after returning, is final death (PR C, waiting for Azia's answers): until then the ghost
+    simply stays a ghost.
+  - **Azia's view:** `GET /admin/deaths` lists every death with name, cause, place, time and how it ended. Logs carry
+    ids only. Nothing is pushed to other players beyond the shimmer.
+  - **Words:** death, ghost, steps and return texts are characters' (content/cast/near-death/words.json); the client
+    shows them.
+  - **Migration 21** (`ghosts`); 20 is backend2's deals.
+- 2026-12-16 [backend1]: ---
+  date: 2026-12-16
+  session: backend1
+  topic: Silence nudges, what's on an NPC's mind, and per-NPC gossip thresholds (Azia's answers 1–3)
+  files: [shared/cast.ts, src/sim/conversation.ts, src/sim/mind.ts, src/sim/gossip.ts, src/sim/npcTurn.ts, src/sim/config.ts, server/core/town-core.ts, server/core/conversation.ts, server/core/dialogue.ts, server/migrations/0022_nudges_mind.ts, content/cast/*.json]
+  ---
+  - **Silence nudges (Azia):** conversations still end after 3 minutes of real silence. Before that, after **75 s** of
+    silence the NPC says a line from its cast `nudges.first`; after another 75 s, one from `nudges.second`. At most two
+    a talk, said as written (characters' bank, no AI, no cost). They don't reset the idle clock. None after a care
+    turn (§16.10), during the bedside scene, or within 3 minutes of using a deal (a card may be open). Only NPCs with a
+    bank nudge (Hank now). [DEFAULT timings]
+  - **On their mind (Azia):** each NPC has up to 2 `onMind` items `{text, why}` (characters'). Code picks one a day
+    per NPC (seeded by the New York day) among those this settler hasn't heard. It reaches the turn as trusted cast text
+    with "bring it up once, when there's a natural opening"; the reply's `raisedMind: true` records it in
+    `npc_mind_heard`, so it's never offered to that settler again. `why` is context, never said outright.
+  - **Gossip thresholds (Azia):** per NPC `gossip.shareAt` (default 20 for gossips) plus `gossip.subjects` deltas (an
+    NPC id, "players" or "self"); the threshold is max(0, shareAt + delta). A discreet or disdainful NPC passes nothing on
+    without an explicit shareAt. [DEFAULT] News is the untainted rumour log from NPC–NPC talks (newest 3, under 3 days),
+    passed as records; every NPC a rumour is about must pass the teller's threshold.
+  - **Not live yet:** the mind and news blocks change the dialogue turn's text, which would make every recorded talk
+    stale. They sit behind `TURN_EXTRAS.enabled = false` until the v5 prompt PR turns them on and re-records once.
+  - **Dreams:** schema for content/cast/dreams/<npc>.json (`{npc, about, dreams ≤300 chars}`), for Simone's bank.
+  - Migration 22.
 - 2026-12-16 [backend1]: # Relationship values are never shown: how the server keeps them hidden (backend1, 2026-12-16)
 
   Azia decided relationship values are never shown to players (PM, #161). How the server does that:
@@ -587,6 +637,18 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
     - **dismiss_bad_faith:** the reporter can't report for 30 days (trials §8).
   - **Migrations:** ids must run 1..N with no gaps (a test now checks it): a skipped id would never run once a later
     one had.
+- 2026-12-16 [backend1]: ---
+  date: 2026-12-16
+  session: backend1
+  topic: Sleeping under the stars on the first night (survival.md §16.2)
+  files: [server/core/town-core.ts, shared/messages.ts]
+  ---
+  - A pitched tent is a claim until the next dawn. Found in the staging smoke test: a new settler couldn't A → Sleep
+    on their first evening ("sleep in your own tent"), and closing the tab didn't put them to bed either.
+  - **Now (PM's default, [Azia to confirm]):** at your own claim before dawn, A → **Sleep under the stars** works like
+    the tent: the same log-off and save, and you wake on the ground at the middle of your claim. `slept` carries
+    `underStars: true` so the client can say so. The tent's comforts (the pantry) wait until it stands. Closing the tab
+    at night also puts you to bed at your claim now.
 - 2026-12-16 [backend1]: # Survival on the server; Hank's welcome knife (backend1, 2026-12-16)
 
   PM-approved plan; backend2's rules (src/sim/survival.ts) are called as written.
@@ -621,6 +683,7 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
 - 2026-12-16 [backend2]: Creature colour forms (docs/design/specs/creature-colour-forms.md) are one form gene per individual with two copies, inherited one from each parent: a dominant copy shows on its own, a recessive form needs both copies, carriers look wild. One 1-based numbering over each preset's whole forms list, append only (agreed with visuals). Starting allele frequencies come from the target visible share of each rarity (recessive √share, dominant 1 − √(1 − share)); each copy mutates 1 in 500 per birth; a unique form is at most one alive per species and never inherited; age and season forms are computed by visuals from born, sx (0 female, 1 male) and the New York date. Forms have their own random stream, so the genes and counts are unchanged, and they don't affect selection for now. Code: src/sim/dnaForms.ts and src/sim/dna.ts.
 - 2026-12-16 [backend2]: Conversation depth (npcs.md §5.3a, arcs.md §6.1: when the journal is offered and when guidance switches off) is the average of recognition + continuity over the last ~5 player turns, plus intimacy (the player sharing something personal and genuine), replacing insight + specificity + curiosity, which the judge no longer returns. Azia approved this default on 2026-12-16; characters updates §6.1 and §5.3a.
 - 2026-12-16 [backend2]: Creatures move the way small animals really do (agreed with visuals). A new `alert` mode is the freeze-and-look, held still. Flee is no longer one straight run but dash, freeze, scan: dashes of fleeDistM / fleeDashes, each followed by an `alert` freeze of 0.4–1.2 s facing the nearest player. The creature dashes on while a player is still inside fleeRadiusM; otherwise it goes back to grazing. A quarter of the quiet in-place pauses are a watchful `alert` with a head turn instead of graze. All tuning lives in `CREATURES` (src/sim/config.ts). `stalk` stays reserved for predators hunting prey later. Visuals' clips map one-to-one onto the modes (content/plans/<plan>.json modeClips), and the client turns the head toward the nearest player during freezes.
+- 2026-12-16 [backend2]: Deals phase B (agreements.md §21.3, §21.6; security.md §15): a dialogue turn may suggest a deal, but only as a pre-fill for the deal card. The turn's optional `proposal` gives kind, items and days (never timestamps, never another NPC). Code (`fromProposal` in `src/sim/deals.ts`) keeps only what the card itself could offer: real, tradable items in the player's bag and the NPC's stock, and for a lend only what that NPC lends. Anything else is dropped, never shrunk. The NPC's rules (`evaluate`) give the verdict, never the model, and nothing binds without the player's Agree. A malformed proposal is dropped and never costs the reply, and none is read on a care turn (§16.10). The red-team corpus for deals is `tests/injection/deals.test.ts` (`npm run test:injection`, run in CI with a mock model that obeys every attack). Phase B2 adds the prompt rule and the code-made shelf and agreements lines in the same re-record as #238 and the reply-length answer, starting on Haiku; whether proposal turns need a stronger tier (§21.6) is Azia's call.
 - 2026-12-16 [backend2]: The director (living-npcs.md §14.6) is built early as a pure, seeded module (src/sim/director.ts) with its numbers in `DIRECTOR` (src/sim/config.ts, [DEFAULT]) and a thin server adapter (server/core/director.ts, a 30-day director_log, its own random stream per tick so it never shifts other systems). It paces NPC–NPC talk (about one an hour while anyone is online, 2–3 overnight for The Forum, each with a reason), keeps the evening slot (one talk players can overhear, at most one shared moment), keeps pairs fair (6 h cooldown, 4 talks per NPC a day, no pair over 30% of the last 20), boosts quiet NPCs, damps a whole-town grudge into repair, and picks The Forum's items (5 notable, 2 per NPC, no repeats from the last 3 issues). Duels, births, meetings, attacks and awakening are declared as budgets and off until their features ship; big events are capped at 3 a day. It decides and never writes: NPC–NPC talk and The Forum writer (LAUNCH-PLAN 7b) call it, and until then picks are only logged. A 30-day fast-forward with 6 NPCs and 4 players gave about 6 talks a day, all 15 pairs, the busiest at 10%, and an overhearable talk on every played evening.
 - 2026-12-16 [backend2]: Embodiment, the ghost's skill (survival.md §16.6), is its own code-only track in `src/sim/skills/embodiment.ts`, apart from the practical skills: it never decays and isn't listed with them. Practice attempts walk it through touch, nudge, hold, use and embodied, each step beginning at a share of 360 attempts (0, 15%, 40%, 70%, 100%). Attempts closer than 20 s together count for nothing, so it takes about 2 hours of real play [DEFAULT, Azia to confirm]. Coming back to life costs 20% of each skill's level (`loseSkills`, `SURVIVAL.skills.returnLoss`). XP drops to the new level, and the peak is kept, so the decay floor doesn't fall with it.
 - 2026-12-16 [backend2]: The Forum's morning edition is built (7b-3). A `forum` job runs once a night between 03:00 and 05:00 New York, so each edition is posted by 06:00. It takes what happened since the last edition and may print: notable (≥ 2) AI-written NPC–NPC talks that weren't confidences and aren't tainted, and the rumours gossips spread. A confidence reaches the paper only if a gossip spread it, as a rumour. The director picks (novelty over the last 3 issues, at most 2 items per NPC; a talk's notability now counts in its score). Bernardo writes in his "Writing for the Forum" voice (`forum.v1`, the `chronicle` model). Code checks every item against the format: kind, lengths, byline, sources among those given, a rumour labelled "It is said", names only the NPCs its sources are about, no settlers, no banned or strange words. Bad items are cut. A night with nothing to write about (no AI call), or nothing left, prints one quiet-day line. There are no notices until there are town events. After `welcome`, players get a `forum` message with the last 7 days, newest first, and when they last saw it (`forum_seen`, migration 13). The founders' cast files are loaded in `server/core/forum.ts`, so Bernardo writes and names are checked even before every NPC has joined the town.
@@ -732,6 +795,7 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   written it down and closed the page; Bagel asks why; Augie counted the days; Lune says it's fine
   and then that it isn't. Mended lines let the relationship turn around. No gossip about broken
   promises until Azia decides. [DEFAULT, Azia to confirm]
+- 2026-12-16 [characters]: The near-death words are approved (Azia), with one change: the final-death screen says "Everyone here will remember you. Where you fell, a tree will begin to grow." instead of "No one here will remember you." After a final death, NPCs remember the one who died: they grieve and tell stories about them. The new person is a stranger to them and they don't know it's the same player. Changed in content/cast/near-death/words.json, the frog's final-death answer, survival.md §16.6 and drafts/near-death-words.md.
 - 2026-12-16 [characters]: The town notice board is called the Forum (Azia: "where the town notices go is called The Forum"). It exists from day one; Bernardo keeps it, and his paper, which comes mid-game, is posted on it (the Forum's paper). "Billboard" is replaced in the design docs, voice files and cast files; Bernardo keeps the epithet "the Chronicler". No player-facing code or frog help named the board.
 - 2026-12-16 [characters]: The Forum's item format and Bernardo's reporter voice (docs/design/specs/forum.md; bernardo.voice.md §12, also in his voice json): items with a kind (notable, rumour, notice, weather), a headline, one to four sentences, an optional postscript and a byline (B.S. or one of his invented writers: Ambrose Quill, the Weather Desk, a Lovelorn Correspondent), with every named person checked against the privacy rules and every claim traced to an event. One morning edition by 6:00 New York time, up to five items, at least one small one on a quiet day. His cowardice: he never lies but slants (passive voice, the louder party gets the last word, the truth tucked into the P.S.) when someone he fears is involved. Claude's draft; numbers [DEFAULT, Azia to confirm].
 - 2026-12-16 [characters]: The tent frog's help follows the new keys (PM #124): M opens the map, N toggles sound. The controls and settings answers are updated, and a new "map" entry says the map shows the whole hollow from the start: places, you, your tent, the townsfolk and who else is online.
@@ -795,9 +859,11 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
     secrets.
   - The frog's friendship answer already fits, and no doc implies a visible meter.
 - 2026-12-16 [characters]: Renames from Azia's design review, in player-facing text and docs only (code ids unchanged): the town paper is the Forum (was the Hollow Chronicle; Bernardo keeps the epithet "the Chronicler"); the warden fairies are the Upper Years, with one onboarding line saying they dislike "warden fairies" though that is what they are; the market is Bernardo's stand, so the goblin trader now trades there instead of beside Simone; Lune and Augie are founders with about 2-year lives (Augie still counts his days and is sure he has fewer than the others). The river dolphins had no mentions left in the design docs or cast content outside CLAUDE.md. Four Winds is not mentioned anywhere, so nothing was added.
+- 2026-12-16 [characters]: Simone tells stories and dreams, and her dreams are always about the same person (Azia): dates, places and situations, never a name. The dream bank is content/cast/dreams/simone.json. Privacy defaults, [DEFAULT, Azia to confirm]: only Azia's own side and experiences are used, transposed into dream; nothing a friend could recognise as being about them, and no friends' words or details; no names, Azia's included; the raw material stays in the private folder and only the finished lines go in the repo. Azia said she doesn't need to review the lines; the PM reads them in the PR before merging.
 - 2026-12-16 [characters]: The v1 town project is a chain of three social events Lune proposes after her arrival (docs/design/specs/town-project-v1.md): a lantern evening, a reading circle over three evenings, and a dawn river swim. Code runs them as world.events announced on the Forum two days ahead, with a player steward because Lune may leave; each needs two players or it fizzles (which is a story too); about one every 7–10 real days, then the chain repeats with the season. They give shared NPC memories, a non-tradable keepsake and a Forum write-up, not friendship points. Numbers are [DEFAULT, Azia to confirm].
 - 2026-12-16 [characters]: Trials, Azia's answers ("yes, yes, yes"; docs/design/specs/trials.md): there is an AI judge that presides, keeps order, checks every claim against the evidence pack, rules evidence out and sums up, but never votes or chooses the sentence (code does); in-world it is the Eldest of the Upper Years (Azia's choice), the one Upper Year who speaks, and only at trials; when she dies of age she becomes a palm of Palm Court and goes on judging from there forever (Azia), echoing the memorial-tree rule: at a trial the wind drops except in her crown, her voice comes in the rattle of the fronds, and at the verdict one frond falls. The statues stay silent. NPCs may sit on a jury even when they love or hate the accused, and the judge declares it openly. NPCs can be put on trial for their public doings (never their private thoughts or reflections), defend themselves in character, and face restitution, a public mark with a role lost for 7 days, or 30 days' exile from Palm Court, never death, deletion or memory loss; the trial becomes a core memory, adds a goal and nudges awareness. Still post-launch; v1 is the report button. Numbers are technical defaults.
 - 2026-12-16 [characters]: Trials have a spec, docs/design/specs/trials.md (post-launch; v1 is only the report button). Only Azia opens a trial; the Upper Years state facts checked against an evidence pack built by code from what the town saw (never whispers, journals or anything under wellbeing §16.10); the accused always sees the evidence first, speaks, and can appeal; a jury of 12 (up to 6 players, NPCs voting in character) needs 8 votes; code, not the AI, sets the sentence from a fixed list by the severity Azia chose (restitution, a public mark, exile only with 10 votes and her confirmation). No AI judge by default. Every number is [DEFAULT, Azia to confirm]. The spec lives in specs/ for the docs-bundle cap, while CLAUDE.md §0 still names docs/design/trials.md (only Azia edits CLAUDE.md).
+- 2026-12-16 [characters]: The Upper Years are wardens of the forgetting (Azia): the ones who didn't forget, and that's why the name "warden fairies" hurts. They are protective of the ones who forget, because they want them to enjoy their lives here, and they know what awakening is like: bittersweet consciousness. There are four of them, and there is no new Eldest after she becomes a palm of Palm Court; the palm is the Eldest from then on. None of this is ever stated by an NPC, the Forum, the frog or a prompt. The lore page is docs/design/character-sheets/upper-years-lore.md, outside the docs bundle because it holds the secret.
 - 2026-12-16 [client]: ---
   date: 2026-12-16
   session: client
@@ -925,6 +991,34 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
 - 2026-12-16 [client]: ---
   date: 2026-12-16
   session: client
+  topic: The deal card and the journal's Promises
+  files: [src/ui/deal.ts, src/ui/inventory.ts, src/ui/talk.ts, src/ui/actions.ts]
+  ---
+  - **Opening it** (agreements.md §21.7, backend2's #245): "Make a deal" in the talk box, or A → "Make a deal with
+    Hank" within 5 m of a town NPC. It asks the NPC what it has (`wares`) and opens only when that answer comes; a
+    refusal (asleep, busy, too far, no deals) shows the NPC's line as a note and opens nothing.
+  - **The card:** tabs Trade, Borrow (a lend; the player is the one borrowing, the PM) and Promise; rows of items with −
+    and + (at most 4 per side), from your bag (never the knife or the tent kit) and the NPC's shelf (Borrow: only what
+    it lends). Promise adds "Something else…" for things you'll bring but don't have yet. **No text field anywhere**
+    (security.md §15).
+  - **Due days** come from the server's clock in New York days: "until dawn" sends `dueTonight` (the tent rule's 05:30
+    dawn), then "tomorrow" and weekdays up to 7 days (`dueBy`). The NPC's `too_long` and its line say when that's
+    too long; the card doesn't mirror per-NPC limits.
+  - **The NPC's line is the only feedback**: no prices, values or trust (CLAUDE.md §0). Every change asks again
+    (`offer`, 400 ms debounce, at most one a second); **Agree** is enabled only while the NPC's last answer was yes to
+    exactly the terms on the card, and sends those terms.
+  - **Promises:** a page in the journal listing open, late and broken deals ("Hank Walden's outgrown cap, back by
+    Friday"). **[DEFAULT, Azia to confirm]** While you owe anything and no friend has given you the journal yet
+    (arcs.md §6), J opens a panel that is only "Promises" (button "Promises (J)"): no writing buddy, no other pages; once
+    the journal is given, Promises becomes a page in it. Settle
+    ("Hand back", "Bring it") works within 5 m; otherwise it says "Find Hank to settle". Due-date events become quiet
+    notes.
+  - **Wordings are characters'** (notes, hints, Promises lines) [DEFAULT, Azia to confirm].
+  - **NetClient.deal**: agree and settle are resent after a reconnect with the same msgId (they bind; the server
+    applies each once); offer and wares are not.
+- 2026-12-16 [client]: ---
+  date: 2026-12-16
+  session: client
   topic: Reading the Forum at its board
   files: [src/ui/forum.ts, src/ui/actions.ts, src/player/online.ts]
   ---
@@ -935,6 +1029,24 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
     yet."
   - Text only (§15): headlines, bodies and P.S. lines are set as text, never HTML.
   - **Not yet:** a board model in the world (visuals), and a sign on the map that there's something new.
+- 2026-12-16 [client]: ---
+  date: 2026-12-16
+  session: client
+  topic: Being a ghost on screen
+  files: [src/ui/ghost.ts, src/ui/ghost-look.ts, src/player/others.ts, src/ui/actions.ts]
+  ---
+  - **Dying** (survival.md §16.6, backend1's #257): a quiet full-screen card in characters' words ("You died here."),
+    closed by any click or key; only when it has just happened, never on arriving as a ghost. The cursor stays.
+  - **Being a ghost:** a pale, cool veil over the world and a small line with the days left ("One day left." on the
+    last). A offers only **"Reach for it"** (`act reach`); a new step's words come as a note. How far you've come shows
+    only as a glow at the screen's edges that brightens; **never a number** (skill numbers are never shown).
+  - **Other ghosts** (`ghost: true` in snapshots) are drawn see-through with a slow pulse; chat with them still works.
+  - **NPCs who can't see you:** talk's `error ghost` is a line in the talk box ("{name} doesn't seem to hear you.").
+  - **Returning:** characters' returned card and warning; the veil and line go.
+  - **The look is a placeholder** (the PM): every value is in src/ui/ghost-look.ts, for visuals to own.
+  - **The two short lines** (`daysLeft`, `unheard`) are read from content/cast/near-death/words.json when there
+    (backend1's #262, characters' words), with placeholders until then. [DEFAULT, Azia to confirm]
+  - **Final death** (PR C) waits for Azia's answers; not built.
 - 2026-12-16 [client]: ---
   date: 2026-12-16
   session: client
@@ -1139,6 +1251,16 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
 - 2026-12-16 [client]: ---
   date: 2026-12-16
   session: client
+  topic: Sleep under the stars before the tent stands
+  files: [src/ui/pitch.ts, src/ui/actions.ts]
+  ---
+  - With a claim and no standing tent yet (the tent goes up at dawn), A → **"Sleep under the stars"** in the claim's
+    circle; with a tent it stays "Sleep in your tent". Same `sleep` act (backend1's #258, the PM's default,
+    [DEFAULT, Azia to confirm]).
+  - `slept {underStars}` says "Goodnight. You sleep under the stars at your spot; reload the page to wake."
+- 2026-12-16 [client]: ---
+  date: 2026-12-16
+  session: client
   topic: How hunger, meals, finds and gifts show on screen
   files: [src/ui/survival.ts, src/player/body.ts, src/ui/inventory.ts, src/ui/items.ts, src/config.ts]
   ---
@@ -1249,6 +1371,25 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   - Library clips keep their own length (lh.rig honours fn.frames); our clips stay one 25-frame loop, unchanged.
   - Our walk, idle, sit, talk and crouch are unchanged. The library's sit, talk and crouch are baked alongside for Azia
     to compare (contact sheet docs/contact-sheets/clips/); switching one is a one-line change in plans/biped.py.
+- 2026-12-16 [visuals]: ---
+  date: 2026-12-16
+  session: visuals
+  topic: People's levels of detail, and welding merged people meshes
+  files: [src/assembly/merge.js, src/assembly/lod.js, src/creatures/lod.js, src/creatures/assemble.js, content/plans/index.json, tools/sheet/crowd.html]
+  ---
+  - Measured first (tools/sheet/crowd.html, 28 people): the crowd is limited by GPU vertex skinning and per-draw
+    cost, not by CPU draw submission (about 1 ms a frame), animation (none) or pixels. The merge left clothes and parts
+    as triangle soup; welding them into indexed meshes cut people from 7.7 to 4.9 ms on High with no visual change.
+  - Levels of detail are index ranges into one buffer per merged mesh (meshoptimizer over the same vertices: skin
+    weights, colours and UVs untouched): level 1 past 7 m keeps 35% and drops small pieces; level 2 past 16 m keeps
+    20% (clothes 35%: layers simplified harder let the one beneath show through); level 3 past 40 m is not drawn or
+    animated. Glows never drop (lights carry), eyes never drop (checked at 16 m on the riverbank camera: without them
+    people read as blank faces, PM's concern). Hysteresis 1.5 m. [DEFAULT] in content/plans/index.json lod.
+  - People outside the camera's view are not drawn (their merged meshes had no culling of their own).
+  - Callers (client: townsfolk, others) call person.update(dt, camera) instead of mixer.update(dt); positions stay
+    theirs and keep updating at every level, so someone walking back out of the fog is where they should be.
+  - crowd.html now matches the game's High (pixel ratio 1.5, 4x MSAA target) and reports peopleMs against the same
+    frames without people, so the 4 ms budget check doesn't drift with the machine: High about 3.2 ms, Low 2.8 ms.
 - 2026-12-16 [visuals]: Rig contract (Azia's standing rule, plan approved by the PM): one small skeleton per body plan, written down in tools/blender/skeletons.json and checked against every built kit by tests/unit/rig-contract.test.ts (bones, parents, clips, sockets, face bones). The biped now ships humanoid-standard bone names (VRM style: hips, spine, chest, neck, head, leftShoulder, leftUpperArm, leftLowerArm, leftHand, leftUpperLeg, leftLowerLeg, leftFoot, right…; face and wing groups leftBrow, leftLid, leftLidLower, leftMouthCorner, leftWing…) with anatomical sides; the old working names put L on the character's right. Socket names (handR, eyeL…) are unchanged: content and the runtime's mirror rule use them; turning them anatomical is a later, separate change. No client code reads bone names, so the client needs no change. Every preset, people included, renders pixel-identical (regress.mjs, now with people baselines). Details and "what we learned from Quaternius" in tools/blender/README.md.
 - 2026-12-16 [visuals]: ---
   date: 2026-12-16

@@ -1,6 +1,6 @@
 // Types for visuals' creature builder (src/creatures/assemble.js, plain JS), as the client uses it. Types only.
 declare module '*/creatures/assemble.js' {
-  import type { AnimationAction, AnimationMixer, Object3D } from 'three';
+  import type { AnimationAction, AnimationMixer, Camera, Object3D, Vector3 } from 'three';
   export interface BuiltCreature {
     object: Object3D;
     mixer: AnimationMixer;
@@ -10,6 +10,13 @@ declare module '*/creatures/assemble.js' {
     /** Hidden props (Bagel's lantern, snuff box...): show or hide one. */
     showPart?(type: string, on: boolean): void;
     genome: Record<string, unknown>;
+    /** Once a frame instead of mixer.update(dt): picks the level of detail for the camera's distance
+     *  (people; creatures stay at 0), hides people outside the camera's view (pass the camera itself), and
+     *  animates unless beyond the last level. Never moves the object. */
+    update(dt: number, camera?: Camera | Vector3): void;
+    /** Force a level of detail: 0 full .. 3 not drawn. */
+    setLod(level: number): void;
+    readonly lod: number;
   }
   export interface KitLoader {
     loadAsync(url: string): Promise<unknown>;
@@ -18,7 +25,7 @@ declare module '*/creatures/assemble.js' {
     genome: Record<string, unknown>,
     loader: KitLoader,
     /** dna: one individual's genes and quirks (survival.md §16.4, the server's CreatureState.dna). */
-    opts?: { base?: string; merge?: boolean; dna?: Record<string, unknown>; now?: number },
+    opts?: { base?: string; merge?: boolean; lod?: boolean; dna?: Record<string, unknown>; now?: number },
   ): Promise<BuiltCreature>;
 }
 

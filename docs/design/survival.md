@@ -236,7 +236,9 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
 - **When you finally die, that life is over.** You start again as a **new person**: new name, new
   appearance, back at the arrival point. Your tent area is erased, your inventory and
   skills are gone, and you need to find a new spot.
-- **No one remembers you.** NPCs treat you as a stranger. Your friendships, journal and
+- **Everyone remembers the one who died** (Azia, 2026-12-16). NPCs grieve them and tell
+  stories about them. The new person is a stranger to them: they don't know it's you
+  (voice guidance: each voice file's Conversation manners). Your friendships, journal and
   writing buddy belonged to your old self. (The old self's records are archived, not
   deleted.)
 - **A memorial tree** begins to grow where you died, very slowly (weeks), into a tree shaped

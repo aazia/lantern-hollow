@@ -13,6 +13,8 @@ import {
   brokenFact,
   checkDue,
   clampTrust,
+  dealContextLines,
+  fromProposal,
   dueBy,
   dueTonight,
   effectiveTrust,
@@ -365,5 +367,99 @@ describe('"tonight" lasts until dawn', () => {
       const now = NOW + h * 3_600_000;
       expect(why(offer({ ...lend, dueAt: dueTonight(now) }, { now, trust: DEALS.noLends }))).toBe('ok');
     }
+  });
+});
+
+describe('fromProposal (phase B): a talk turn only pre-fills what a card could offer', () => {
+  const ctx = (more: Partial<Parameters<typeof fromProposal>[1]> = {}) => ({
+    npcId: 'hank',
+    playerHas: { 'reed-fibre': 5, knife: 1 },
+    stock: initialStock(npc('hank')),
+    rules,
+    defs,
+    now: NOW,
+    ...more,
+  });
+  it('merges repeats, drops what is not held, and never shrinks a quantity', () => {
+    const t = fromProposal(
+      {
+        kind: 'trade',
+        give: [
+          { item: 'reed-fibre', qty: 2 },
+          { item: 'reed-fibre', qty: 1 },
+          { item: 'knife', qty: 1 },
+        ],
+        get: [
+          { item: 'tallow', qty: 2 },
+          { item: 'thistle-spine', qty: 50 },
+        ],
+      },
+      ctx(),
+    );
+    expect(t).toEqual({
+      kind: 'trade',
+      npcId: 'hank',
+      give: [{ item: 'reed-fibre', qty: 3 }],
+      get: [{ item: 'tallow', qty: 2 }],
+    });
+  });
+  it('a lend keeps only what the NPC lends, gives nothing, and turns days into an end of day (1 if missing)', () => {
+    const t = fromProposal(
+      {
+        kind: 'lend',
+        give: [{ item: 'reed-fibre', qty: 1 }],
+        get: [
+          { item: 'capcrab-cap', qty: 1 },
+          { item: 'tallow', qty: 1 },
+        ],
+      },
+      ctx(),
+    );
+    expect(t).toEqual({
+      kind: 'lend',
+      npcId: 'hank',
+      give: [],
+      get: [{ item: 'capcrab-cap', qty: 1 }],
+      dueAt: dueBy(NOW, 1),
+    });
+    const tonight = fromProposal(
+      { kind: 'lend', give: [], get: [{ item: 'capcrab-cap', qty: 1 }], due: 'tonight' },
+      ctx(),
+    );
+    expect(tonight?.dueAt).toBe(dueTonight(NOW));
+  });
+  it('nothing a card could show: null', () => {
+    expect(
+      fromProposal({ kind: 'promise', give: [{ item: 'amber-bead', qty: 1 }], get: [] }, ctx()),
+    ).toBeNull();
+    expect(
+      fromProposal(
+        { kind: 'trade', give: [{ item: 'reed-fibre', qty: 1 }], get: [] },
+        ctx({ npcId: 'frog' }),
+      ),
+    ).toBeNull();
+  });
+});
+
+describe('dealContextLines (for the B2 prompt)', () => {
+  it('lists the shelf and open agreements as plain facts, no trust or values', () => {
+    const lend = agree(
+      { kind: 'lend', npcId: 'hank', give: [], get: [{ item: 'capcrab-cap', qty: 1 }], dueAt: NOW + DAY },
+      initialStock(npc('hank')),
+      { id: 'x', playerId: 'p' },
+      NOW,
+    ).deal;
+    const lines = dealContextLines(
+      { stock: [{ item: 'tallow', qty: 3 }], lends: ['capcrab-cap'] },
+      [{ ...lend, status: 'late' }],
+      (id) => defs.get(id)?.name.toLowerCase() ?? id,
+      () => 'Friday',
+    );
+    expect(lines).toEqual([
+      'You have to trade: 3 × tallow [tallow].',
+      "You'd lend: outgrown cap [capcrab-cap].",
+      "They have your 1 × outgrown cap [capcrab-cap], to return by Friday. It's late.",
+    ]);
+    expect(lines.join(' ')).not.toMatch(/trust|value|margin/i);
   });
 });
