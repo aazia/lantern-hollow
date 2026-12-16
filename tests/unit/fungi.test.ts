@@ -211,12 +211,14 @@ describe('bad mushroom data is caught', () => {
   it('a spot position that isn’t a number, or has extra fields', () => {
     expect(mutate((f) => (f.spots[0]!.at = { x: 'near', z: 1 }))).toMatch(/at/);
     expect(mutate((f) => (f.spots[0]!.at = { x: 1, z: 2, w: 3 }))).toMatch(/at/);
+    expect(mutate((f) => (f.spots[0]!.at = { world: 'moon', x: 1, z: 2 }))).toMatch(/at/);
   });
   it('accepts a spot position, with or without y', () => {
     expect(
       mutate((f) => {
         f.spots[0]!.at = { x: -13.5, z: 112.5 };
         f.spots[1]!.at = { x: 4, z: 8, y: 1.2 };
+        f.spots[2]!.at = { world: 'reef', x: 1, z: 2, y: -3 };
       }),
     ).toBe('');
   });
