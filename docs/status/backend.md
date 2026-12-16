@@ -1,5 +1,6 @@
 # Backend status
 
+**2026-12-17 (reports):** creatures #223 queued. **Reports to the wishing well: PR open** (migration 18; only about someone you were near this week, 3 a week, private, public-chat snapshot with wellbeing hidden, Azia's dismiss/warn/ban at /admin/reports; 7-day chat purge). Three [DEFAULT, Azia to confirm] items in the decision file. Next: switch plantsFor to backend2's plants, then near death.
 **2026-12-17 (creatures):** tents #198/#200, movement #201 merged; routes #205 queued. **Creatures + hunt on the server: PR open** (migration 17, visuals' spawns.json, hunt within 2.5 m, light selection tested; default plants until backend2's). Next: reports (wishing well), then near death.
 **2026-12-17 (later):** survival #184 merged; preview redeployed (knife slice works). Rabbit/hay-room fix #196 open. **Tents + sleep: PR open** (migration 16; claims stand at dawn, sleep to log off, put to bed on close, pantry at the tent). Next: wire #197 (terrain + colliders) into movement, routes and tent spots; then creatures + hunt.
 **2026-12-17:** survival on the server (bags, hunger, eat, Hank's welcome knife with a wellbeing guard): PR open, migration 15. #177 (npc v4 + Hank/Bagel re-record) green; #183 re-record next.
