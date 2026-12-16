@@ -169,7 +169,7 @@ test('a walking NPC follows the server\'s path round trees (legs), not a straigh
   expect(errors).toEqual([]);
 });
 
-test("Hank's banjo: on his back walking in the evening, played standing still, put away to talk and by day", async ({ page }) => {
+test("Hank's banjo: always on his back, played standing still in the evening, on his back to talk and by day", async ({ page }) => {
   const { errors, step } = await openGame(page);
   await step(1);
   const me = await page.evaluate(() => [__h.P.x, __h.P.z]);
@@ -201,10 +201,12 @@ test("Hank's banjo: on his back walking in the evening, played standing still, p
   await step(120);
   expect(await hank()).toMatchObject({ clip: 'talk' });
   expect((await hank()).parts).not.toContain('banjo.held');
-  // by day: no banjo at all
+  expect((await hank()).parts).toContain('banjo');
+  // by day: on his back, never in his hands
   await page.evaluate(() => __h.townHour(11));
   await step(5);
-  expect((await hank()).parts.filter((p) => p.startsWith('banjo'))).toEqual([]);
+  expect((await hank()).parts).toContain('banjo');
+  expect((await hank()).parts).not.toContain('banjo.held');
   await page.evaluate(() => __h.townHour(null));
   expect(errors).toEqual([]);
 });
