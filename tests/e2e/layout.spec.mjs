@@ -31,3 +31,29 @@ test("content/world/colliders.json is exactly the game's colliders (the server's
   expect(game).toEqual(file);
   expect(errors).toEqual([]);
 });
+
+// The reef is built on your first dive, from its own seeded stream: the same whenever you dive (decision
+// 2026-12-17-client-reef-seed). Before, it drew from the world's running stream and differed every session.
+const REEF_GOLDEN = new URL('./golden/reef.json', import.meta.url);
+for (const [what, before] of [
+  ['straight away', 0],
+  ['after a while of playing', 600],
+])
+  test(`the reef is built the same when you dive ${what}`, async ({ page }) => {
+    const { errors, step } = await openGame(page);
+    if (before) {
+      await page.keyboard.down('ArrowUp');
+      await step(before);
+      await page.keyboard.up('ArrowUp');
+    }
+    // as built, before any frame: the fish swim from then on, so later frames show time, not layout
+    const reef = await page.evaluate(() => {
+      __h.dive();
+      return __h.layout().reef;
+    });
+    expect(reef).not.toBeNull();
+    if (!before && (process.env.UPDATE_GOLDEN || !existsSync(REEF_GOLDEN)))
+      writeFileSync(REEF_GOLDEN, JSON.stringify(reef, null, 2) + '\n');
+    expect(reef).toEqual(JSON.parse(readFileSync(REEF_GOLDEN, 'utf8')));
+    expect(errors).toEqual([]);
+  });

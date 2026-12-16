@@ -66,12 +66,12 @@ import { initAudio1 } from './audio/audio.ts';
 import { initQuality1, setQuality } from './render/quality.ts';
 import { initIntro1 } from './ui/intro.ts';
 import { initAnim1, tmpV } from './npc/anim.ts';
-import { initReef1, buildUW } from './world/reef.ts';
+import { initReef1 } from './world/reef.ts';
 import { updGoblins } from './npc/goblinUpdate.ts';
 import { updFae } from './npc/faeUpdate.ts';
 import { updTag } from './npc/tag.ts';
 import { people, updDialogue } from './ui/dialogue.ts';
-import { swim } from './player/dive.ts';
+import { reef, swim } from './player/dive.ts';
 import { G } from './state.ts';
 
 window.THREE = THREE_;
@@ -234,7 +234,7 @@ function initMain2() {
         G.pitch = pt;
       },
       dive: () => {
-        if (!G.UW) G.UW = buildUW();
+        reef();
         G.mode = 'uw';
         U.x = 0;
         U.y = 9;
