@@ -612,6 +612,15 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
     voice and profile text, not in invented "found" lines.
 - 2026-12-16 [characters]: Hank never starts a reply with "Hm" (Azia), firmer than the shared openers rule because the wellbeing replays still showed "Hm." opening his replies in heavy moments: in those he starts with the person or with what his hands do. A new example line for someone saying something heavy shows it. His "Hm-hm" low laugh stays a rare signature bit, never an opener.
 - 2026-12-16 [characters]: Friendship misscores and caps (npcs.md §5.3): a turn moves friendship by −3 to +5; gains stop at +10 per NPC per player per New York day (FRIENDSHIP.dailyGainCap, agreed with backend2), losses are not capped daily, and the NPC never mentions the cap. Azia can reverse a judgement from the debug view within 30 days with a required reason: code undoes that turn's delta (outside the daily cap), logs it, and offers it as a calibration case; the NPC never un-remembers what was said, and unlocked content is never taken back. All numbers [DEFAULT, Azia to confirm].
+- 2026-12-16 [characters]: Measuring NPC–NPC lines: at most two sentences per line, median 12 words or fewer
+
+  Backend2's NPC–NPC recordings now read like people (median 11 words), but only about 2 in 20
+  lines were a single sentence, because a line like "Leave it. It's not hurting anything." counts
+  as two. In Azia's chats, two quick fragments like that are one turn sent as two messages, so
+  they are natural. The PM approved measuring NPC–NPC and ambient lines as "at most two sentences
+  in every line, median 12 words or fewer" instead of "at least 6 in 10 lines are one sentence".
+  Player talk keeps its rule (at least 5 in 10 replies one sentence). Updated in
+  docs/design/voices/chatter-rules.md §4 and §6. [DEFAULT, Azia to confirm]
 - 2026-12-16 [characters]: Palm Court is the Town Hall (Azia): an outdoor clearing ringed with palms where Bagel holds the town's business and trials are held. It lies at the foot of the ancient hall, so the town's civic heart sits beside the mystery; it is not part of the hall and doesn't open it. Because the clearing is open-air, Bagel's later home becomes a stone record-house at its edge (keys, records, the one good armchair), Augie hangs in the palms instead of rafters, Hank mends the benches instead of a roof, and Bernardo and Bagel's evening talks happen on the hall's stair. The photoreal statues stand among the palms. "Town Hall" is renamed in player-facing text and docs; code ids are unchanged. The Palm Court spot in the cast files is still the placeholder (-26.7, 110) until the hall and the court are placed.
 - 2026-12-16 [characters]: # Relationship tells for the six founders (characters)
 
@@ -826,7 +835,7 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
 
   survival.md §16.2, approved by the PM. [DEFAULT, Azia to confirm] where marked.
   - **Tent kit:** a new settler finds one in the bag on arrival (recorded once, as a gift from `arrival`). The onboarding welcomer hands it over when §16.7 lands. [DEFAULT]
-  - **Pitching:** `act {pitch {x, z, shape, colour}}` where you stand. Refused: no kit, not a shape in content/rules/tents.json, within **6 units** of another camp [DEFAULT], or within 4 of a named place (water places aside). Water and clearings come with client's shared world module (#197).
+  - **Pitching:** `act {pitch {x, z, shape, colour}}` where you stand. Refused: no kit, not a shape in content/rules/tents.json, within **6 units** of another camp [DEFAULT], or within 4 of a named place (water places aside). Also refused: in the river or shallows, in a clearing (the glade, the goblins' village, the arrival bank are shared ground, like paths in §16.2; the world has no paths) [DEFAULT, PM], or where the tent's footprint would touch a tree or big mushroom (content/world/colliders.json). A refusal names a spot with room nearby ("there's room a few steps north-east"). A test packs 50 camps on the real map (342 fit).
   - **One camp per player.** Pitching elsewhere moves the claim; the old tent stays until that dawn, then the new one stands. [DEFAULT]
   - **Dawn:** a claim stands at the next 05:30 New York (the clock's dawn; an hour off on clock-change days). The first night is tentless, as Azia accepted. Everyone gets `camps` on join and on every change.
   - **Sleep:** `act {sleep}` only inside your own standing tent's claim circle: saved, put on the bedroll, `slept` sent, the client closes. Near death and the ghost (§16.6) don't exist yet; sleep will refuse or defer there (TODO).
@@ -843,6 +852,20 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
     picks for you: what's going stale first, then the biggest fresh meal.
   - Rotten food is never offered there; it stays in the bag, where you can still choose to eat it.
   - The bag's own Eat stays for choosing something else. The server decides what eating does.
+- 2026-12-17 [client]: ---
+  date: 2026-12-17
+  session: client
+  topic: Azia's relationship panel in the game
+  files: [src/ui/admin-relationships.ts, src/player/online.ts]
+  ---
+  - A "Relationships" button appears only after the server's `adminWelcome` (the server decides who is Azia;
+    `GET /admin/relationships` answers 403 to anyone else). Players never get the button or the request.
+  - **Always closed on load,** opened only by a click, never remembered open across reloads (PM: it must never show in
+    screenshots or recordings shown to players).
+  - **Fetched only when opened** (and by Refresh), never stored or logged.
+  - **What it shows:** per NPC, each player's value, highest, band and cooled state; each row expands to the recent
+    changes (time, delta → value, kind, scores, flags, capped, reason). Text only (§15).
+  - Closes with the button, Esc or a click outside.
 - 2026-12-17 [client]: ---
   date: 2026-12-17
   session: client
