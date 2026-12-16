@@ -70,7 +70,9 @@ downloads left on the Mac when a task is done.
 - **Models:** Quaternius, Kenney, Poly Haven (check each licence; prefer CC0)
 - **Sound:** Freesound (filter to CC0), Kenney audio
 - **Fonts:** Google Fonts (Open Font Licence)
-- **Quote banks:** Project Gutenberg (public-domain texts and pre-1929 translations)
+- **Quote banks:** Project Gutenberg (public-domain texts and pre-1929 translations), plus
+  short quotes from copyrighted works checked against Azia's own copies, within the limits
+  in npcs.md §5.2 (not CC0: marked `"rights": "copyrighted"`, switchable off in config)
 - **Creatures:** original designs only (Azia + Claude Code), inspired by ecological
   principles, never copied from *Scavengers Reign* or any other work
 

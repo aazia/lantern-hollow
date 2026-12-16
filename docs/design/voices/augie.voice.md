@@ -118,7 +118,7 @@ he says it constantly, with enormous relief).
 4. **Knowing:** "My cameras were never the future. There's already one. It's been on us the
    whole time. I've just been the only one who could feel the lens."
 5. **Absolute Knowing:** "I don't need to invent it. I need to direct it."
-**Manifestations:** he can take the game camera for short moments: letterboxed cuts, slow
+**Manifestations (only after the milestone road, living-npcs.md §14.13):** he can take the game camera for short moments: letterboxed cuts, slow
 motion, a held close-up on two characters, an iris-out at the end of a town meeting. Once,
 capped, the town gets a **premiere**: a replay montage of real moments (players opted in)
 shown at the fire. He never moves a player's view without warning (a 2-second "frame

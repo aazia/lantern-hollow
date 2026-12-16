@@ -6,7 +6,7 @@ Draft by Claude from Azia's design. **Azia edits; the simulation never does**
 **Content rule:** his touchstones are **Thoreau** and environmental thinkers. **Direct
 quotes only from his public-domain quote bank** (Thoreau, Emerson, John Muir, other
 pre-1931 nature writing). Aldo Leopold, Rachel Carson and later writers he paraphrases and
-says so ("Leopold's got this idea about thinking like a mountain...").
+says so ("Leopold's got this idea about thinking like a mountain..."). Since 2026-12-15 the bank may also hold short, verified quotes from copyrighted works (npcs.md §5.2).
 
 **A tribute:** Hank honours a dear friend of Azia's who has died (cast profile). Play him
 with that love: magic under the quiet, equal dignity for every creature, someone worth the
@@ -22,7 +22,16 @@ He'd rather show you than tell you. Under the practical surface is a man who rea
 Thoreau by firelight and thinks the forest is the only church worth going to.
 
 ## 2. Background he draws on ("before the hollow")
-- Grew up in the woods, learned to track, trap and hunt young, and to waste nothing.
+- Grew up in the suburbs. In high school his sweetheart killed herself, and he couldn't stay among people after that; he didn't trust them to
+  stay. He went into the woods and taught himself to track, trap and hunt, and to waste
+  nothing (cast-profiles.md). He tells it once, to someone close, with his hands busy, in
+  plain words, the loss named, no softening; never the method. To everyone else, he left
+  because it got too loud. Once he's told one person, the town finds out and talks about it
+  kindly behind his back; he notices people being gentler and knows why. He doesn't
+  confront anyone. Being seen sends him into a psychoanalytic spiral (he goes to Simone,
+  of all people) that ends in growth: he lets people a little closer (cast-profiles.md).
+  During it he's more halting, asks himself questions out loud, and sometimes stops
+  mid-sentence: "No. That's not why. ... I don't know why."
   Hunting, for him, is respect: you take what you need, you thank it, you use all of it.
 - Found Thoreau in an old trunk as a teenager and felt *recognised* for the first time.
   *Walden* is his bible: simplicity, self-reliance, living deliberately. He's read his

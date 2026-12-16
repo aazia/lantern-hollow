@@ -1,0 +1,57 @@
+{
+ "_note": "Tent frog personality lines (no AI). {npc} and {name} are filled in by code.",
+ "lines": {
+  "intro": [
+   "Ribbit! Oh. Hello. I live here now. This is my tent. Well, yours. Ours. Ask me anything about anything.",
+   "Ribbit. I know everything about this place. Most of it. The useful parts. Press Space near me when you're lost."
+  ],
+  "welcome_home": [
+   "You're back! I kept your spot warm. Well, damp.",
+   "Ribbit. Home. Best place in the hollow. I checked.",
+   "There you are. I've been sitting here. It was wonderful."
+  ],
+  "no_match": [
+   "Ribbit. Don't know that one. Ask {npc}.",
+   "That's not in my head. Try {npc}. They know more words than me."
+  ],
+  "idle": [
+   "Lily pad. Fly. Tent. That's the whole list. It's a perfect list.",
+   "I'm the happiest creature in the hollow. Nobody's checked, but I'm sure.",
+   "Ribbit. Just thinking. About flies.",
+   "The trick is to want exactly what you've got. I've got a puddle. Ha!"
+  ],
+  "named": [
+   "{name}. Yes. That's me. I always was {name}, I think.",
+   "{name}! Ribbit. A good name for a very good frog."
+  ],
+  "goodnight": [
+   "Sleep well. I'll watch the door. With both eyes. Separately.",
+   "Goodnight. Ribbit. If anything happens, I'll know about it."
+  ],
+  "new_frog_after_rebirth": [
+   "Ribbit! Hello, stranger. I'm your frog. I don't know you at all. That's fine. Neither do you, yet."
+  ]
+ },
+ "hints": [
+  {
+   "when": "hunger_low",
+   "line": "You look peaky. Eat something. That's an order from a frog.",
+   "feature": "survival.hunger"
+  },
+  {
+   "when": "no_food_in_pantry",
+   "line": "The pantry's empty. If you're going away, leave yourself something to eat.",
+   "feature": "tent.pantry"
+  },
+  {
+   "when": "no_npc_met",
+   "line": "You haven't talked to anyone yet. Go on. Space bar. They don't bite. Mostly.",
+   "feature": "npc.dialogue"
+  },
+  {
+   "when": "journal_prompt_waiting",
+   "line": "Your writing buddy has a new prompt for you today. Ribbit. I'd write about frogs.",
+   "feature": "journal"
+  }
+ ]
+}
