@@ -1,18 +1,18 @@
 # Backend status
 
-**Now: P8, the NPC conversation core** (plan approved by Azia; Hank first, the Lamplighter retires once he works).
-Steps, one PR each: (1) cast schemas (#54) then an NPC registry once #46 merges; (2) memory
-built for P10 (episodes, per-player notes with dated facts, tagged memories, bonds + bond events: PR #56, not wired yet); (3) Hank end to end
-(one call for reply + judgement, judge text built from shared/judge.ts, guidance, quotes, banned phrases, debug view,
-openers flake fix, found-lines openers once §5.2 lands); (4) the rest of the cast (Bagel after P7's Hegel export).
-**Done:** §16.10 wellbeing (#46, approved by Azia: 30-day alert retention, borderline cases stay ordinary);
-memory (#56, merged).
-**Parked:** the Well-keeper section-retrieval plan (her answers recorded in decisions.md). Worktree move to
-../lantern-hollow-backend at a natural break. P5 accounts waits for the domain.
-**Needs from Azia:** nothing open.
+**Now: P8, the NPC conversation core** (plan approved by Azia; Hank first). One PR per step:
+(1) cast schemas #54 merged; (2) memory #56 merged; **(3a) NPC registry, Hank replaces the Lamplighter: PR open,
+needs-human** (prompt npc v1 built from his cast + voice files; wellbeing re-recorded on it: 12/12, 0/50 false
+alarms); (3b) judge + friendship + episodes/notes into the turn, quotes, guidance, banned phrases, openers flake;
+(3c) /admin/npc/:id, test:judge / test:injection runners, continuity test; (4) the rest of the cast as their files
+land (Simone #73 next; Bagel after P7).
+**Parked:** Well-keeper section retrieval. Worktree move to ../lantern-hollow-backend at a natural break.
+P5 accounts waits for the domain.
+**Needs from Azia:** review of 3a's prompt (npc v1) and the sample transcript in the PR.
 
 ## Requests to other areas
-- **characters: please write content/cast/hank.json and content/cast/hank.voice.json** (Hank is first in P8). The
+- **characters: thank you for Hank (#69).** For the next NPCs, the same files. Optional now: `goals` (up to 5,
+  `{text, why}`) in a cast file gives an NPC its own starting goals. Earlier note, still true: The
   shape is shared/cast.ts (strict: ask me before adding fields); tests/unit/fixtures/cast/wick.* is a made-up
   example. The voice file keeps your bible's prose as `sections` (title + text, your order and words), plus the bits
   code uses: 8–16 `examples` with a mood, `awakening` lines per stage, `banned` words, `runaway` lines (AI down) and
