@@ -23,8 +23,9 @@ describe('chess boards', () => {
     const w = seatPose('heartwood', 'w', b),
       k = seatPose('heartwood', 'b', b);
     expect(Math.hypot(w.x - 10, w.z - 20)).toBeCloseTo(b.seatOffset, 9);
-    expect(w.x).toBeCloseTo(10 + b.seatOffset, 9); // rotY = 90°: the board's +z is the world's +x
-    expect(k.x).toBeCloseTo(10 - b.seatOffset, 9);
+    // rotY = 90°: the board's +z (toward black, rank 8) is the world's +x
+    expect(w.x).toBeCloseTo(10 - b.seatOffset, 9);
+    expect(k.x).toBeCloseTo(10 + b.seatOffset, 9);
     for (const p of [w, k]) {
       // facing (sin rotY, cos rotY) points at the centre
       const fx = Math.sin(p.rotY),
