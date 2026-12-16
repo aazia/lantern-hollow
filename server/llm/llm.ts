@@ -30,6 +30,8 @@ export interface LlmDeps {
   fixtures?: FixtureStore;
   /** Called with 0.5 / 0.8 when monthly spend crosses an alert line. */
   onAlert?: (fraction: number, monthUsd: number) => void;
+  /** A hard cap on all spend per New York day, every job included (the staging preview). */
+  hardDailyUsd?: number;
   log?: (event: Record<string, unknown>) => void;
 }
 
@@ -65,6 +67,8 @@ export class Llm {
         ? checkAdminBudget(spend, estimate)
         : checkBudget(spend, estimate, req.priority);
     if (!verdict.ok) return { ok: false, reason: 'budget', budgetReason: verdict.reason };
+    if (this.d.hardDailyUsd !== undefined && this.spentToday() + estimate > this.d.hardDailyUsd)
+      return { ok: false, reason: 'budget', budgetReason: 'hard_day' };
 
     let user = req.user;
     for (let attempt = 0; attempt < 2; attempt++) {
@@ -143,6 +147,15 @@ export class Llm {
       this.failures = [];
       this.d.log?.({ ev: 'circuit_open', until: this.openUntil });
     }
+  }
+
+  /** Everything spent today (New York), every job included. */
+  spentToday(): number {
+    const day = hollowTime(this.d.clock.now()).dayKey;
+    return (
+      this.d.sql.one<{ s: number | null }>('SELECT SUM(cost_usd) AS s FROM ledger WHERE day_key = ?', day)
+        ?.s ?? 0
+    );
   }
 
   /** What the ledger says has been spent, for the budget check. */

@@ -49,6 +49,7 @@ export class Town extends DurableObject<Env> {
         ...(env.ANTHROPIC_API_KEY && { transport: anthropicTransport(env.ANTHROPIC_API_KEY) }),
         fixtures: sqlFixtures(sql, clock),
         onAlert: (f, usd) => log({ ev: 'budget_alert', fraction: f, monthUsd: usd }),
+        ...(Number(env.HARD_DAILY_USD) > 0 && { hardDailyUsd: Number(env.HARD_DAILY_USD) }),
         log,
       });
       const gh = githubFor(env); // none unless LLM_MODE is live and a token is set
