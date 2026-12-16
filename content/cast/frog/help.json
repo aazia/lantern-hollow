@@ -267,7 +267,7 @@
    "id": "chat",
    "menu": "Multiplayer and chat",
    "feature": "multiplayer.chat",
-   "source": "CLAUDE.md §3; client PR #43",
+   "source": "CLAUDE.md §3, multiplayer.md §12; client PR #43, #89",
    "questions": [
     "how do I talk to other players",
     "how do I chat",
@@ -282,13 +282,13 @@
     "friends",
     "type"
    ],
-   "answer": "Enter opens the chat with other settlers; Enter again sends it. Click outside or walk away to close it. People nearby see it in a bubble over your head. Careful: anyone close can hear. Including people who aren't people."
+   "answer": "Enter opens the chat with other settlers; Enter again sends it. Click outside or walk away to close it. Everyone in the hollow sees it in their chat log, and anyone nearby also sees it in a bubble right where you're standing. Ribbit. I keep secrets very well. Nobody asks a frog."
   },
   {
    "id": "whisper",
    "menu": "Multiplayer and chat",
    "feature": "multiplayer.whisper",
-   "source": "multiplayer.md §12",
+   "source": "multiplayer.md §12 (not built yet; client PR #89)",
    "questions": [
     "how do I whisper",
     "how do I talk privately"
@@ -299,13 +299,13 @@
     "secret",
     "/w"
    ],
-   "answer": "Type /w before your message. Only someone right next to you hears it. Ribbit. Mostly. Check the ferns for nosy fairies."
+   "answer": "Not yet. For now everything you type in chat reaches everyone in the hollow. When whispering comes, I'll be the first to tell you. Ribbit. Quietly."
   },
   {
    "id": "eavesdrop",
    "menu": "Multiplayer and chat",
    "feature": "multiplayer.overhearing",
-   "source": "multiplayer.md §12",
+   "source": "multiplayer.md §12 (not built yet; client PR #89)",
    "questions": [
     "can npcs hear me",
     "is someone listening",
@@ -319,7 +319,7 @@
     "spy",
     "gossip"
    ],
-   "answer": "The town folk can overhear you chatting. Some come over and join in. Some hide and listen, then gossip. If you spot one peeking, walk up to them. Very embarrassing for them. Very funny for me."
+   "answer": "Not yet. The town folk can't hear settlers' chat, so your words are safe from them for now. One day they'll listen in, and some will gossip. I'll warn you. Probably."
   },
   {
    "id": "actions",

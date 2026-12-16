@@ -1,159 +1,86 @@
 {
-  "items": [
-    {
-      "id": "knife",
-      "name": "Knife",
-      "description": "Bone-handled.",
-      "kind": "tool",
-      "stack": 1,
-      "tradable": false,
-      "tool": { "actions": ["butcher", "harvest"] }
-    },
-    {
-      "id": "puffhopper-meat",
-      "name": "Puffhopper meat",
-      "description": "Raw.",
-      "kind": "food",
-      "stack": 10,
-      "tags": ["raw", "meat"],
-      "food": { "hunger": 15, "risk": 0.05, "spoils": { "staleAfterH": 12, "rottenAfterH": 36 } }
-    },
-    {
-      "id": "stew",
-      "name": "Stew",
-      "description": "Hot and thick.",
-      "kind": "food",
-      "stack": 5,
-      "food": { "hunger": 50, "spoils": { "staleAfterH": 24, "rottenAfterH": 48 } }
-    },
-    {
-      "id": "dried-berries",
-      "name": "Dried berries",
-      "description": "Keep for ever.",
-      "kind": "food",
-      "stack": 20,
-      "food": { "hunger": 20 }
-    },
-    {
-      "id": "glowcap",
-      "name": "Glowcap",
-      "description": "A small glowing mushroom.",
-      "kind": "food",
-      "stack": 20,
-      "tags": ["mushroom"],
-      "food": { "hunger": 10, "spoils": { "staleAfterH": 48, "rottenAfterH": 120 } }
-    },
-    {
-      "id": "bittercap",
-      "name": "Bittercap",
-      "description": "Filling, sometimes.",
-      "kind": "food",
-      "stack": 20,
-      "tags": ["mushroom"],
-      "food": { "hunger": 30, "risk": 0.3 }
-    },
-    {
-      "id": "moonbloom",
-      "name": "Moonbloom",
-      "description": "A pale fruit.",
-      "kind": "food",
-      "stack": 20,
-      "food": { "hunger": 25, "spoils": { "staleAfterH": 72, "rottenAfterH": 168 } }
-    },
-    {
-      "id": "moon-seed",
-      "name": "Moon seed",
-      "description": "Grows a moonbloom.",
-      "kind": "seed",
-      "stack": 20
-    },
-    {
-      "id": "star-seed",
-      "name": "Star seed",
-      "description": "Rare and fussy.",
-      "kind": "seed",
-      "rarity": "rare",
-      "stack": 20
-    },
-    {
-      "id": "starfruit",
-      "name": "Starfruit",
-      "description": "Bright.",
-      "kind": "food",
-      "rarity": "rare",
-      "stack": 10,
-      "food": { "hunger": 40, "spoils": { "staleAfterH": 72, "rottenAfterH": 168 } }
-    },
-    { "id": "twig", "name": "Twig", "description": "A twig.", "kind": "material", "stack": 50 },
-    {
-      "id": "shell",
-      "name": "Shell",
-      "description": "A curled shell.",
-      "kind": "material",
-      "rarity": "uncommon",
-      "stack": 20
-    },
-    {
-      "id": "amber-bead",
-      "name": "Amber bead",
-      "description": "Old.",
-      "kind": "gift",
-      "rarity": "very_rare",
-      "stack": 5
-    },
-    {
-      "id": "lost-locket",
-      "name": "Lost locket",
-      "description": "Someone's.",
-      "kind": "gift",
-      "rarity": "legendary",
-      "stack": 1
-    },
-    {
-      "id": "puffhopper-hide",
-      "name": "Puffhopper hide",
-      "description": "Soft.",
-      "kind": "material",
-      "stack": 10
-    }
-  ],
+  "$comment": "Test scenarios only (a small table with a town-tier entry, a node that regrows hourly). Items, crops and hunt yields are the real content.",
   "scavenging": {
     "tables": [
       {
         "id": "litter",
         "entries": [
-          { "item": "twig", "tier": "common", "weight": 3, "qty": [1, 3] },
-          { "item": "glowcap", "tier": "common", "weight": 1 },
-          { "item": "moon-seed", "tier": "uncommon", "weight": 1 },
-          { "item": "shell", "tier": "uncommon", "weight": 1 },
-          { "item": "star-seed", "tier": "rare", "weight": 1 },
-          { "item": "starfruit", "tier": "rare", "weight": 1 },
-          { "item": "amber-bead", "tier": "very_rare" },
-          { "item": "lost-locket", "tier": "legendary" },
-          { "item": "bittercap", "tier": "rare", "minTownTier": 2 }
+          {
+            "item": "twig",
+            "tier": "common",
+            "weight": 3,
+            "qty": [1, 3]
+          },
+          {
+            "item": "glowcap",
+            "tier": "common",
+            "weight": 1
+          },
+          {
+            "item": "moon-seed",
+            "tier": "uncommon",
+            "weight": 1
+          },
+          {
+            "item": "shell",
+            "tier": "uncommon",
+            "weight": 1
+          },
+          {
+            "item": "star-seed",
+            "tier": "rare",
+            "weight": 1
+          },
+          {
+            "item": "starfruit",
+            "tier": "rare",
+            "weight": 1
+          },
+          {
+            "item": "amber-bead",
+            "tier": "very_rare"
+          },
+          {
+            "item": "lost-locket",
+            "tier": "legendary"
+          },
+          {
+            "item": "bittercap",
+            "tier": "rare",
+            "minTownTier": 2
+          }
         ]
       }
     ],
     "spots": [
-      { "id": "cap-1", "kind": "cap-litter", "table": "litter" },
-      { "id": "log-1", "kind": "hollow-log", "table": "litter", "respawnH": 12 },
-      { "id": "bank-1", "kind": "riverbank", "table": "litter" }
+      {
+        "id": "cap-1",
+        "kind": "cap-litter",
+        "table": "litter"
+      },
+      {
+        "id": "log-1",
+        "kind": "hollow-log",
+        "table": "litter",
+        "respawnH": 12
+      },
+      {
+        "id": "bank-1",
+        "kind": "riverbank",
+        "table": "litter"
+      }
     ]
   },
   "nodes": [
-    { "id": "glowcap-patch", "item": "glowcap", "qty": 2 },
-    { "id": "star-bush", "item": "starfruit", "regrowH": 1 }
-  ],
-  "crops": [
-    { "seed": "moon-seed", "crop": "moonbloom", "growH": 48, "yield": [2, 4] },
-    { "seed": "star-seed", "crop": "starfruit", "growH": 96, "yield": [1, 2] }
-  ],
-  "hunt": [
     {
-      "species": "puffhopper",
-      "meat": "puffhopper-meat",
-      "meatQty": 3,
-      "drops": [{ "item": "puffhopper-hide", "qty": 1, "chance": 0.5 }]
+      "id": "glowcap-patch",
+      "item": "glowcap",
+      "qty": 2
+    },
+    {
+      "id": "star-bush",
+      "item": "starfruit",
+      "regrowH": 1
     }
   ]
 }

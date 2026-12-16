@@ -2,7 +2,7 @@
 
 Part of the design docs. Expands accounts.md §17, step 5 ("Create your settler"). Every
 choice here is a **parameter of the shared biped body plan** (`content/plans/biped.json`), the
-same plan the cast, the goblins and the warden fairies are presets of (npcs.md §5.8,
+same plan the cast, the goblins and the Upper Years are presets of (npcs.md §5.8,
 `docs/design/character-sheets/`). A finished settler **is** a biped preset, saved with the
 account, checked by the same schema (`sanitizeGenome`, which clamps every value), and
 validated on the server.

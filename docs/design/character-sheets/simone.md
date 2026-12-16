@@ -8,7 +8,7 @@ yet is marked **new**.
 
 **Kind:** preset of the shared **biped** body plan.
 **Height:** **1.0** × player settler: player-sized, the one fairy who lives among settlers.
-Wing tips reach about 1.35 when open. The warden fairies (2.0) tower over her, and that is
+Wing tips reach about 1.35 when open. The Upper Years (2.0) tower over her, and that is
 part of her story.
 **Reads as, from across the river:** a settler-sized figure with a burst of flowers on her
 head and two pairs of glassy wings catching the lamplight, never quite still.
@@ -225,7 +225,7 @@ any clip, and a folded pose that clears the dress when she sits.
 
 ## 9. For the contact sheet (npcs.md §5.8)
 Turnaround front, 3/4, side, back (wings folded and open); the three poses; the expressions;
-a lineup with a settler (1.0), Bagel (1.7) and a warden fairy (2.0), so her size against the
+a lineup with a settler (1.0), Bagel (1.7) and one of the Upper Years (2.0), so her size against the
 wardens reads; a dusk shot in her gardens with only the wing glow and the flowers lit.
 **Sound hooks:** wing buzz (soft, pitch rising with excitement), bare footsteps on soil,
 humming, the watering can.

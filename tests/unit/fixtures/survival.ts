@@ -1,20 +1,23 @@
-// The survival fixture, parsed with the real schemas: stand-in content until content/items.json and
-// content/rules/scavenging.json exist (then the tests switch to them).
-import { checkItems, type ItemDef } from '../../../shared/items.ts';
-import { CropDef } from '../../../src/sim/skills/gardening.ts';
-import { GatherNode } from '../../../src/sim/skills/gathering.ts';
-import { HuntYield } from '../../../src/sim/skills/hunting.ts';
+// Survival test setup: the real items, crops and hunt yields (content/), plus a small scenario table and nodes
+// (fixtures/survival.json) that exercise edge cases on purpose.
 import { ScavengingData } from '../../../src/sim/skills/scavenging.ts';
+import { GatherNode } from '../../../src/sim/skills/gathering.ts';
+import { parseSurvivalContent } from '../../../src/sim/survival.ts';
+import items from '../../../content/items.json' with { type: 'json' };
+import harvests from '../../../content/rules/harvests.json' with { type: 'json' };
+import scavenging from '../../../content/rules/scavenging.json' with { type: 'json' };
 import raw from './survival.json' with { type: 'json' };
 
-const checked = checkItems(raw.items);
-if (checked.errors.length) throw new Error(checked.errors.join('\n'));
+const real = parseSurvivalContent(items, scavenging, harvests);
+if (!real.content) throw new Error(real.errors.join('\n'));
 
-export const DEFS: ReadonlyMap<string, ItemDef> = new Map(checked.items.map((d) => [d.id, d]));
+export const DEFS = real.content.defs;
 export const SCAV = ScavengingData.parse(raw.scavenging);
 export const NODES = raw.nodes.map((n) => GatherNode.parse(n));
-export const CROPS = new Map(raw.crops.map((c) => [c.seed, CropDef.parse(c)]));
-export const HUNT = HuntYield.parse(raw.hunt[0]);
+export const CROPS = real.content.crops;
+const puff = real.content.hunt.get('puffhopper');
+if (!puff) throw new Error('no puffhopper hunt yield');
+export const HUNT = puff;
 
 /** 2027-01-15 03:00 in New York (08:00 UTC). */
 export const T0 = 1_800_000_000_000;
