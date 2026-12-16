@@ -6,7 +6,7 @@ merges I merge main into the others and keep the newest text.
 **Done:**
 1. Quote bank schema — PR #34, **merged**. All 135 lines in characters' banks pass; real-bank tests skip until
    `content/cast/quotes/` is on main.
-2. Friendship judge fields — PR #36, approved by Azia with the numbers in its description (`needs-human`). `npm run test:judge` doesn't exist yet.
+2. Friendship judge fields — PR #36, approved by Azia; main (with #42's bundle fix) merged in; the PM merges when green. `npm run test:judge` doesn't exist yet.
 3. Population tiers — PR #39, **merged**. Tier 0 matches a golden run recorded from main before the change.
 4. Flaky talk test — **stopped by PM**: fixed in #31; #35 also edits the spec. Main's talk test passed 20/20 in
    my run (`--repeat-each 20`, 4.6 min); no new failure, so my changes were discarded.
@@ -16,14 +16,42 @@ merges I merge main into the others and keep the newest text.
    once"; camera rule), §14.8a path `content/cast/`, survival.md §16.11 (NPC homes after launch; players' houses on
    hold).
 
-**Next:** 6. (PM will say when characters' set is on main, after #42 and #40) wire `content/cast/eval/voice-attribution.jsonl` into `test:voice` once characters' set is on main
-(it's on `characters-design`, not main yet). After each merge: merge main into my open PRs (this file).
-**Blocked:** task 6 waits for characters to merge.
-**Needs from Azia:** nothing (PM merges #36 once CI is green).
+7. Creature DNA — **plan approved by Azia**; branch `backend2/creature-dna`. Not built yet: waiting for visuals
+   to confirm the gene list below.
+
+**Next:** build task 7 once visuals confirms the genes. Task 6 when characters' voice set is on main (PM tells me).
+**Blocked:** task 7 on visuals' gene confirmation; task 6 on characters' #40.
+**Needs from Azia:** nothing.
 
 ## Requests to other areas
+- **visuals — please confirm the creature DNA gene list (PM: `content/rules/genes.json` is the single source) (task 7, Azia's decision 19:25):** every creature is an
+  individual: `{ id, seed, born, g: [7 ints], quirk }` on top of its species genome. Genes are ints −100…100 =
+  −1…+1 of the gene's **individual range**; 0 = the species genome exactly.
+
+  | Gene | Expresses on the genome | Range at ±100 | Selection in the sim |
+  |---|---|---|---|
+  | `hue` | shift every palette hue except `eye` | ±12° | none (neutral) |
+  | `light` | palette lightness | ±0.08 | darker = less visible (camouflage) |
+  | `contrast` | `pattern.contrast` offset | ±0.15 | lower = less visible |
+  | `size` | `size` × (1 + x) | ±10% | bigger = more meat, needs more food, hunters pick it |
+  | `build` | offset on the plan's first morph | ±0.12 | none |
+  | `patternScale` | `pattern.scale` × (1 + x) | ±15% | none |
+  | `partScale` | every part's `scale` × (1 + x) | ±10% | none |
+
+  `quirk`: `missingPart` (index+1 of a non-eye part that's absent; congenital, inherited 25% of the time, 2% new
+  per birth) and `damagedPart` (index+1 of a nicked or torn part; acquired from surviving an attack, never
+  inherited). Eyes never go missing. `seed` is for anything cosmetic you want per individual.
+  **Asks:** (1) confirm or change genes and ranges (all within tier 0: hue 25°, size 15%); (2) where the list
+  lives: I propose data in `content/rules/genes.json` (yours), read by your `schema.js` and by the sim (strict-TS
+  `src/sim` shouldn't import client JS); if you'd rather keep it in `schema.js`, I mirror it with a test that
+  they match; (3) an `expressGenes(genome, dna)` in schema.js that applies an individual (or a variety's drift)
+  to a sanitized genome and re-clamps to LIMITS. A drifted species becomes a named variety through the existing
+  variant flow (same tier caps), carrying `drift: { gene means }` for you to bake in.
 - **visuals:** population request done (#39, merged); caller passes `{ tier: tierFor(townAwakening(npc, players)).tier }`.
   If P2 moves `src/creatures/ecosystem.js`, whichever PR merges second fixes the test import.
+- **backend (task 7, nothing needed for its PR):** when population is persisted in the Town DO, store its `dna`
+  (individuals and gene-pool history) per species, ≤ ~80 KB total at the 2000-creature cap, with a
+  schemaVersion; and a message that sends clients the individuals near them (id, seed, genes, quirk).
 - **backend:** add `"test:judge"` to package.json once the dialogue prompt exists (#36 has the loader);
   `test:voice` script for task 6 if it doesn't exist.
 - **characters:** quote schema done (strict: ask before adding fields). npcs.md §5.3 says the judge weights live in
