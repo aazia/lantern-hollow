@@ -72,6 +72,13 @@ merges I merge main into the others and keep the newest text.
     `content/rules/harvests.json` (6 crops, 8 hunted species). `parseSurvivalContent` in `src/sim/survival.ts` loads
     and cross-checks them (backend1 calls it at load). Survival tests now run on the real items, crops and yields.
 
+16. Creatures out near players (Hank slice's hunt; shape agreed with backend1, PM's order) — PR on
+    `backend2/creatures-out`: `src/sim/creatures.ts` `spawnNear` (who's out near each player, from living
+    individuals, in visuals' spawn zones; retires `left`/`died`), `stepCreatures` (wander in zone, graze, flee a close
+    player, sleep outside the role's active time), `creatureState` (backend1's snapshot entry), `parseCreatureId`.
+    Numbers: `CREATURES` in `src/sim/config.ts` [DEFAULT]. Spawn zones: visuals' `content/world/spawns.json`
+    (`{ species: [{ x, z, r, time?, alt? }] }`), a test fixture until then.
+
 **Next:** switch the colour-form tests to visuals' forms data when it lands (then delete
 `tests/unit/fixtures/forms.json`).
 **Blocked:** nothing.
