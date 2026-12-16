@@ -1,4 +1,4 @@
-# Survival on the server; Hank's welcome knife (backend1, 2026-12-17)
+# Survival on the server; Hank's welcome knife (backend1, 2026-12-16)
 
 PM-approved plan; backend2's rules (src/sim/survival.ts) are called as written.
 

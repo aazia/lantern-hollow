@@ -22,18 +22,10 @@
 
 **Done (2026-12-16/17 night):** the map (#166, merged); architecture step 1 safety tests: layout fingerprint and movement golden trace (#178), riverbank screenshot with CI artifact upload (#188); no dolphins (#180, stacked on #178); creation uses visuals' swatches.json (#182); overheard NPC–NPC lines (#187); report-a-player UI (#191, server wiring when backend1's report lands); survival on screen: stomach in words, body cues, notes, Eat/Drop, items from content (#192); A → Eat (#193, stacked on #192).
 
-**Done (2026-12-17):** step 2, the pure world module in src/core (#197); the reef built from its own seed (#206); live talk flake (#207); dolphins and A → Eat re-landed (#203, #202); tents: A → Pitch, camps drawn, A → Sleep (#208, merged); Hank's own model and evening banjo (#209); fix main's reef golden after #206 × #203 (#210); you arrive at shared/places.ts ARRIVAL (#211); the Forum at its board, A → Read the Forum (#212).
+**Done (2026-12-16, night):** step 2, the pure world module in src/core (#197); the reef built from its own seed (#206); live talk flake (#207); dolphins and A → Eat re-landed (#203, #202); tents: A → Pitch, camps drawn, A → Sleep (#208, merged); Hank's own model and evening banjo (#209); fix main's reef golden after #206 × #203 (#210); you arrive at shared/places.ts ARRIVAL (#211); the Forum at its board, A → Read the Forum (#212).
 
-**Found (listed, not fixed):** dive/surface switch worlds on a real 650 ms timer (step 3); the knife's description says "It came with you" but Hank gives it (characters).
+**Done (2026-12-16, early morning):** admin relationships panel (#214); town-wide map (#217); NPCs walk round trees with the server's `legs` (#230); architecture step 3, movement as a pure fixed-step core in src/core/move.ts, the dive in frames (#227); creatures from the server, drawn from their DNA, and A → Hunt (#236, the Hank slice is on main); creatures use visuals' clipForMode/vanishFor (#246); decision files dated 12-17 renamed to the New York date (#248); reports reach the well, notices, a banned settler stops reconnecting (#250). **Open:** the deal card, trade/borrow/promise and Promises in the journal (#253, stacked on backend2's #245; wordings are placeholders for characters).
 
-**Next (PM's order):** mapFeed → admin relationships panel (#167) → #205's `legs` one-liner when it lands → report wiring when backend1's `net.report` lands → scavenge/hunt as the server adds them → architecture step 3 (movement as a pure step; the dive timer in frames).
+**Found (listed, not fixed):** the knife's description says "It came with you" but Hank gives it (characters); hunted creatures are small in the grass at the riverbank camera (visuals).
 
-**Blocked:** nothing (#87 merged).
-
-**Requests to other areas:**
-- Backend1: `report` on the server and `NetClient.report` (shape agreed).
-- Characters: frog help lines for overhearing, reporting, eating, pitching, sleeping and reading the Forum; the knife's description.
-- Visuals: a Forum board model at `forum-board`; review places.json's arrival x in #211.
-- Characters: please check my edit to the frog's `chat` answer (content/cast/frog/help.json).
-
-**Needs from Azia:** review the alert banner PR (wellbeing): what it shows, and that only Seen removes it.
+**Next:** retarget #253 when #245 merges; characters' wordings into the deal card; whatever the PM queues next.

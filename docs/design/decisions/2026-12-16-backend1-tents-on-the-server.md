@@ -1,4 +1,4 @@
-# Tents and sleep on the server (backend1, 2026-12-17)
+# Tents and sleep on the server (backend1, 2026-12-16)
 
 survival.md §16.2, approved by the PM. [DEFAULT, Azia to confirm] where marked.
 - **Tent kit:** a new settler finds one in the bag on arrival (recorded once, as a gift from `arrival`). The onboarding welcomer hands it over when §16.7 lands. [DEFAULT]

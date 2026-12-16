@@ -1,7 +1,8 @@
 // The Town: authoritative state and rules for one world (§13.1, §20). Platform-free; the Durable Object in
 // server/town.ts feeds it sockets and alarms, and tools/sim/run.ts feeds it a fake clock.
 import type { ClientMessage, EntityState, NpcState, ServerPayload } from '../../shared/messages.ts';
-import { PRIORITY, SIM_CONFIG } from '../../src/sim/config.ts';
+import { CREATURES, DEALS, PRIORITY, SIM_CONFIG } from '../../src/sim/config.ts';
+import type { DealTerms, Refusal } from '../../shared/deals.ts';
 import { hollowTime, startOfHollowDay, type Clock } from '../../src/sim/clock.ts';
 import { checkMove, distance2d, type Pose } from '../../src/sim/movement.ts';
 import { CONVERSATION, shouldWrapUp, type BusyWith } from '../../src/sim/conversation.ts';
@@ -22,6 +23,17 @@ import { SurvivalStore } from './survival-store.ts';
 import { CampStore } from './camps.ts';
 import { Wildlife } from './wildlife.ts';
 import { ReportStore } from './reports.ts';
+import { BedsideStore } from './bedside.ts';
+import {
+  BEDSIDE,
+  BEDSIDE_PLACEHOLDER,
+  BEDSIDE_SCENE,
+  chooseVisitor,
+  recovery,
+  sitSpot,
+  weakMaxSpeed,
+} from '../../src/sim/bedside.ts';
+import { nearestOpen } from '../../src/core/collide.ts';
 import { REPORTS } from '../../src/sim/reports.ts';
 import { CreatureFile, zonesFromSpawns } from '../../src/sim/species.ts';
 import SPAWNS_JSON from '../../content/world/spawns.json' with { type: 'json' };
@@ -37,7 +49,8 @@ import { planRoutes } from '../../src/sim/paths.ts';
 
 /** Visuals' tent shapes and claim radius (content/rules/tents.json), validated once. */
 const TENT_RULES = TentsFile.parse(TENTS_JSON);
-import { survivalContent } from './survival-content.ts';
+import { DealStore } from './deals-store.ts';
+import { dealBanks, dealRules, survivalContent } from './survival-content.ts';
 
 /** How often online players' hunger is brought up to date (survival.md §16.3); the band is sent when it changes. */
 const SURVIVAL_TICK_MS = 10_000;
@@ -86,9 +99,20 @@ export interface TownDeps {
   log?: (e: Record<string, unknown>) => void;
 }
 
-type Live = Pose & { atMs: number; name: string; dirty: boolean };
+/** `speed`: metres per second from accepted moves, smoothed (creatures flee sooner from a fast player). */
+type Live = Pose & { atMs: number; name: string; dirty: boolean; speed?: number };
 
 const POSE_SAVE_MS = 60_000;
+
+/** Speed from the last accepted pose to this one, smoothed over moves (their timing jitters). Very close moves keep
+ *  the last value. After standing still for a while (CREATURES.stillAfterMs) it starts from zero. */
+function measuredSpeed(prev: Live, next: Pose, now: number): number {
+  const dt = (now - prev.atMs) / 1000;
+  const before = now - prev.atMs > CREATURES.stillAfterMs ? 0 : (prev.speed ?? 0);
+  if (dt < 0.03) return before;
+  const inst = Math.hypot(next.x - prev.x, next.z - prev.z) / dt;
+  return before * 0.5 + inst * 0.5;
+}
 
 /** One cast NPC living in the town: who it is, its conversation state, its inner life. */
 export interface Resident {
@@ -109,8 +133,10 @@ export class TownCore {
   readonly memory: MemoryStore;
   readonly survival: SurvivalStore;
   readonly camps: CampStore;
+  readonly deals: DealStore;
   readonly wildlife: Wildlife;
   readonly reports: ReportStore;
+  readonly bedside: BedsideStore;
   /** Paces NPC–NPC talk and the rest (living-npcs.md §14.6). */
   readonly director: TownDirector;
   /** NPC–NPC talk, overheard by players near (7b). */
@@ -158,6 +184,7 @@ export class TownCore {
     this.memory = new MemoryStore(d.sql, d.clock, this.rng);
     this.survival = new SurvivalStore(d.sql, d.clock, survivalContent(), this.log);
     this.reports = new ReportStore(d.sql, d.clock);
+    this.bedside = new BedsideStore(d.sql, d.clock);
     const creatures = CREATURE_FILES.map((f) => CreatureFile.parse(f));
     this.wildlife = new Wildlife(
       d.sql,
@@ -169,6 +196,15 @@ export class TownCore {
       this.log,
     );
     this.camps = new CampStore(d.sql, d.clock);
+    this.deals = new DealStore(
+      d.sql,
+      d.clock,
+      survivalContent().defs,
+      dealRules(),
+      this.memory,
+      dealBanks(),
+      this.log,
+    );
     const bonds = this.memory;
     this.director = new TownDirector({
       sql: d.sql,
@@ -334,6 +370,7 @@ export class TownCore {
       });
     this.outbox.unsequenced(playerId, { type: 'forum', ...this.forum.forPlayer(playerId) });
     this.arrive(playerId, firstSocket);
+    this.sendAgreements(playerId);
     if (firstSocket) {
       const me = snap.players.find((p) => p.id === playerId);
       if (me) this.outbox.reliable(null, { type: 'joined', player: me }, now, playerId);
@@ -351,8 +388,18 @@ export class TownCore {
     const cur = this.live.get(playerId);
     if (!cur) return undefined;
     const now = this.clock.now();
-    const v = checkMove(cur, m, now, { colliders: COLLIDERS, radius: PLAYER_RADIUS });
-    this.live.set(playerId, { ...v.pose, name: cur.name, atMs: now, dirty: true });
+    const v = checkMove(cur, m, now, {
+      colliders: COLLIDERS,
+      radius: PLAYER_RADIUS,
+      maxSpeed: weakMaxSpeed(this.bedside.weakSince(playerId), now), // weak after the bedside scene
+    });
+    this.live.set(playerId, {
+      ...v.pose,
+      name: cur.name,
+      atMs: now,
+      dirty: true,
+      speed: measuredSpeed(cur, v.pose, now),
+    });
     if (v.corrected)
       this.outbox.unsequenced(playerId, { type: 'snap', tick: this.tickNo(now), ...this.snapshot() });
     this.creatureStep(false);
@@ -364,6 +411,15 @@ export class TownCore {
   npcPose(npcId: string = FIRST_NPC.id): Pose {
     const now = this.clock.now();
     const { conv } = this.resident(npcId);
+    // Sitting by a settler's bed (survival.md §16.2): there, facing the bed, until the visit ends.
+    const visit = this.bedside.sittingWith(npcId);
+    if (visit)
+      return {
+        x: visit.seat_x,
+        y: 0,
+        z: visit.seat_z,
+        rotY: Math.atan2(visit.bed_x - visit.seat_x, visit.bed_z - visit.seat_z),
+      };
     const partner = conv.with(now);
     return conv.pose(now, partner ? this.live.get(partner) : undefined);
   }
@@ -481,6 +537,18 @@ export class TownCore {
         };
       },
       judged: (playerId, j, lineId) => this.befriend(r.npc, playerId, j, lineId),
+      npcAt: () => this.npcPose(r.npc.id),
+      fallbackLine: (playerId) => {
+        const v = this.bedside.open(playerId);
+        if (!v || v.npc_id !== r.npc.id) return undefined;
+        const lines = r.npc.cast.bedside?.lines ?? BEDSIDE_PLACEHOLDER.lines;
+        return lines[Math.min(v.said + 1, lines.length - 1)];
+      },
+      turnDone: (playerId, j: Judgement | null) => {
+        const v = this.bedside.open(playerId);
+        if (!v || v.npc_id !== r.npc.id) return;
+        if (this.bedside.turn(playerId, j)) this.feed(playerId, r.npc.id);
+      },
       turnExtras: (playerId, about) => {
         const key = this.conversationKey(r.npc.id, playerId);
         const before =
@@ -496,7 +564,7 @@ export class TownCore {
         const lines = pickQuotes(BANK_LINES, r.npc.id, about);
         return {
           quotes: quotesSection(lines),
-          guidance: guidanceSection(r.npc, on, about),
+          guidance: this.bedsideNote(r.npc.id, playerId) ?? guidanceSection(r.npc, on, about),
           quoteIds: lines.map((l) => l.id),
         };
       },
@@ -530,7 +598,9 @@ export class TownCore {
    */
   /** Coming in: survival state created or caught up over the time away, then the bag and the body sent. */
   private arrive(playerId: string, firstSocket: boolean): void {
-    const { awayMs } = firstSocket ? this.survival.arrive(playerId) : { awayMs: 0 };
+    const { awayMs, player } = firstSocket
+      ? this.survival.arrive(playerId)
+      : { awayMs: 0, player: this.survival.get(playerId) };
     // A new settler's tent kit (§16.2). The onboarding welcomer will hand it over (§16.7); until then it's in the bag.
     if (firstSocket && this.survival.carries(playerId, 'tent-kit') === 0 && !this.camps.of(playerId))
       this.survival.give('arrival', playerId, 'tent-kit');
@@ -538,14 +608,109 @@ export class TownCore {
     this.outbox.unsequenced(playerId, { type: 'camps', camps: this.camps.all() });
     if (firstSocket) this.sql.run('UPDATE players SET asleep_at = NULL WHERE id = ?', playerId);
     if (awayMs > 0) this.outbox.unsequenced(playerId, { type: 'survival', events: [], awayMs });
+    // Near death while away: you wake in bed and someone is sitting with you (survival.md §16.2).
+    if (firstSocket && player.needs.nearDeath && !this.bedside.open(playerId)) this.wakeAtBedside(playerId);
+  }
+
+  /** The bedside scene begins: in bed at your tent (or the arrival bank), with a visitor who speaks first. */
+  private wakeAtBedside(playerId: string): void {
+    const now = this.clock.now();
+    const me = this.live.get(playerId);
+    if (!me) return;
+    const camp = this.camps.of(playerId);
+    const bed = camp?.tent ?? camp?.claim ?? { x: ARRIVAL.x, z: ARRIVAL.z };
+    const person = { kind: 'player' as const, id: playerId };
+    const npcId = chooseVisitor(
+      [...this.residents.values()].map((r) => ({
+        id: r.npc.id,
+        bond: this.memory.bond(r.npc.id, person),
+        free: !r.conv.with(now) && !this.bedside.sittingWith(r.npc.id),
+        ...(r.npc.cast.caring !== undefined && { caring: r.npc.cast.caring }),
+      })),
+    );
+    // In bed: moved there, and the snap tells the client (as with any correction).
+    this.live.set(playerId, { ...me, x: bed.x, z: bed.z, atMs: now, dirty: true });
+    this.outbox.unsequenced(playerId, { type: 'snap', tick: this.tickNo(now), ...this.snapshot() });
+    const r = npcId ? this.residents.get(npcId) : undefined;
+    if (!r) {
+      // Everyone is busy: someone left food by your bed. [DEFAULT]
+      this.feed(playerId, 'bedside');
+      this.bedside.end(playerId);
+      return;
+    }
+    const seat = nearestOpen(sitSpot(bed).x, sitSpot(bed).z, PLAYER_RADIUS, COLLIDERS) ?? sitSpot(bed);
+    this.bedside.start(playerId, r.npc.id, bed, seat);
+    this.outbox.unsequenced(playerId, { type: 'bedside', npcId: r.npc.id });
+    this.log({ ev: 'bedside', npc: r.npc.id, player: playerId });
+    const lines = r.npc.cast.bedside?.lines ?? BEDSIDE_PLACEHOLDER.lines;
+    void open(this.talkDeps(r), { playerId, playerName: me.name, line: lines[0] ?? '' }, () => true).then(
+      (sent) => {
+        if (!sent) this.endBedside(r, playerId); // couldn't sit with you after all: the food is left by the bed
+      },
+    );
+  }
+
+  /** They hand you the meal (or leave it by the bed); you eat it yourself (A → Eat). Weakness starts now. */
+  private feed(playerId: string, from: string): void {
+    const now = this.clock.now();
+    const given = this.survival.give(from, playerId, BEDSIDE.food) !== null;
+    this.bedside.fed(playerId);
+    this.sendBody(playerId, this.survival.get(playerId));
+    if (given)
+      this.outbox.unsequenced(playerId, {
+        type: 'survival',
+        from,
+        events: [{ kind: 'gift', item: BEDSIDE.food }],
+      });
+    this.log({ ev: 'bedside_fed', player: playerId, from, at: now });
+  }
+
+  /** The scene's talk closed (or never started): unfed, they leave the food by your bed with a word. */
+  private endBedside(r: Resident, playerId: string): void {
+    const visit = this.bedside.open(playerId);
+    if (!visit || visit.npc_id !== r.npc.id) return;
+    if (visit.fed_at === null) {
+      const leave = r.npc.cast.bedside?.leave ?? BEDSIDE_PLACEHOLDER.leave;
+      this.outbox.reliable(
+        playerId,
+        {
+          type: 'npcSay',
+          npcId: r.npc.id,
+          toPlayerId: playerId,
+          replyTo: `bedside:${visit.started_at}`,
+          text: leave,
+          fallback: true,
+          care: false,
+        },
+        this.clock.now(),
+      );
+      this.feed(playerId, r.npc.id);
+    }
+    this.bedside.end(playerId);
+    r.mind.remember(
+      'thought',
+      `Sat with ${this.live.get(playerId)?.name ?? 'a settler'} while they were very ill.`,
+      6,
+      playerId,
+      false,
+    );
   }
 
   private sendBody(playerId: string, p: PlayerSurvival): void {
     this.outbox.unsequenced(playerId, { type: 'inventory', ...p.bag });
+    const now = this.clock.now();
+    const weakSince = this.bedside.weakSince(playerId);
     this.outbox.unsequenced(playerId, {
       type: 'needs',
       hunger: p.needs.hunger,
       stomach: hungerBand(p.needs.hunger),
+      ...(weakSince !== null && {
+        weak: {
+          recovery: recovery(weakSince, now),
+          speed: BEDSIDE.weakSpeed,
+          endsAt: weakSince + BEDSIDE.weakMs,
+        },
+      }),
     });
   }
 
@@ -597,6 +762,127 @@ export class TownCore {
     if ('error' in r) return this.refuse(playerId, msg.msgId, r.error);
     this.sendBody(playerId, r.player);
     this.outbox.unsequenced(playerId, { type: 'survival', replyTo: msg.msgId, events: r.events });
+  }
+
+  /**
+   * A deal from the deal card (agreements.md §21.3, §21.7): rules in src/sim/deals.ts, storage in DealStore. Face to
+   * face only: an NPC who has walked off (or a player across the map) is out of range. A retried msgId resends the
+   * player's agreements and nothing else.
+   */
+  deal(playerId: string, msg: Extract<ClientMessage, { type: 'deal' }>): void {
+    const me = this.live.get(playerId);
+    if (!me) return;
+    const now = this.clock.now();
+    const a = msg.action;
+    // agree and settle bind, so a retry (same msgId after a reconnect) is answered from what's stored and never applied
+    // twice; if the first try changed nothing, it runs. offer and wares only ask: no record needed.
+    if (a.type === 'agree' || a.type === 'settle') {
+      const seen = this.sql.tx(() => {
+        if (
+          this.sql.one(
+            'SELECT 1 AS x FROM idempotency WHERE player_id = ? AND msg_id = ?',
+            playerId,
+            msg.msgId,
+          )
+        )
+          return true;
+        this.sql.run(
+          "INSERT INTO idempotency (player_id, msg_id, status, at) VALUES (?, ?, 'done', ?)",
+          playerId,
+          msg.msgId,
+          now,
+        );
+        return false;
+      });
+      const again = seen
+        ? this.deals.replay(playerId, a.type === 'agree' ? { type: 'agree', msgId: msg.msgId } : a)
+        : null;
+      if (again) {
+        this.outbox.unsequenced(playerId, {
+          type: 'dealDone',
+          replyTo: msg.msgId,
+          deal: again.deal,
+          ...(again.outcome && { outcome: again.outcome }),
+          line: again.line,
+        });
+        return this.sendAgreements(playerId);
+      }
+    }
+    const npcId =
+      a.type === 'settle'
+        ? (this.deals.deal(a.dealId)?.npcId ?? '')
+        : a.type === 'wares'
+          ? a.npcId
+          : a.terms.npcId;
+    const card = (terms: DealTerms, why: Refusal | null, line: string) =>
+      this.outbox.unsequenced(playerId, {
+        type: 'dealCard',
+        replyTo: msg.msgId,
+        terms,
+        ok: !why,
+        ...(why && { why }),
+        line,
+      });
+    const near = this.residents.has(npcId) && distance2d(me, this.npcPose(npcId)) <= DEALS.rangeM;
+    if (a.type === 'wares') {
+      if (!this.deals.deals(npcId) || !near)
+        return this.refuse(playerId, msg.msgId, this.deals.line(npcId, near ? 'bad_terms' : 'out_of_range'));
+      return this.outbox.unsequenced(playerId, {
+        type: 'dealWares',
+        replyTo: msg.msgId,
+        npcId,
+        ...this.deals.shelf(npcId),
+      });
+    }
+    if (a.type !== 'settle') {
+      if (!this.deals.deals(npcId)) return card(a.terms, 'bad_terms', this.deals.line(npcId, 'bad_terms'));
+      if (!near) return card(a.terms, 'out_of_range', this.deals.line(npcId, 'out_of_range'));
+      if (a.type === 'offer') {
+        const why = this.deals.check(playerId, a.terms, this.survival.bagCounts(playerId));
+        return card(a.terms, why, this.deals.line(npcId, why ?? 'accept'));
+      }
+      const r = this.deals.agree(playerId, msg.msgId, a.terms, this.survival);
+      if ('why' in r) return card(a.terms, r.why, r.line);
+      this.sendBody(playerId, r.player);
+      this.outbox.unsequenced(playerId, { type: 'dealDone', replyTo: msg.msgId, deal: r.deal, line: r.line });
+      return this.sendAgreements(playerId);
+    }
+    if (!near) return this.refuse(playerId, msg.msgId, this.deals.line(npcId, 'out_of_range'));
+    const r = this.deals.settle(playerId, a.dealId, this.survival);
+    if ('why' in r) return this.refuse(playerId, msg.msgId, r.line);
+    this.sendBody(playerId, r.player);
+    this.outbox.unsequenced(playerId, {
+      type: 'dealDone',
+      replyTo: msg.msgId,
+      deal: r.deal,
+      outcome: r.outcome,
+      line: r.line,
+    });
+    this.sendAgreements(playerId);
+  }
+
+  /** The player's open, late and broken deals ("Promises", the frog); `events` when a due date came near or passed. */
+  private sendAgreements(
+    playerId: string,
+    events?: { dealId: string; kind: 'remind' | 'late' | 'broken' }[],
+  ): void {
+    this.outbox.unsequenced(playerId, {
+      type: 'agreements',
+      deals: this.deals.agreements(playerId).slice(-32),
+      ...(events?.length && { events }),
+    });
+  }
+
+  /** Due dates on the tick: online players hear about theirs now; the rest see them in "Promises" on arrival. */
+  private dealTick(): void {
+    const events = this.deals.tick();
+    const online = new Set(this.d.tx.connected());
+    const by = new Map<string, { dealId: string; kind: 'remind' | 'late' | 'broken' }[]>();
+    for (const e of events) {
+      if (!online.has(e.playerId)) continue;
+      by.set(e.playerId, [...(by.get(e.playerId) ?? []), { dealId: e.dealId, kind: e.kind }]);
+    }
+    for (const [playerId, evs] of by) this.sendAgreements(playerId, evs);
   }
 
   /** Inside the claim circle of your own standing tent. */
@@ -682,9 +968,15 @@ export class TownCore {
   /** Online players where they stand, for the creatures. */
   private creaturePlayers(): PlayerPos[] {
     const online = new Set(this.d.tx.connected());
+    const now = this.clock.now();
     return [...this.live.entries()]
       .filter(([id]) => online.has(id))
-      .map(([id, p]) => ({ id, x: p.x, z: p.z }));
+      .map(([id, p]) => ({
+        id,
+        x: p.x,
+        z: p.z,
+        speed: now - p.atMs > CREATURES.stillAfterMs ? 0 : (p.speed ?? 0),
+      }));
   }
 
   /**
@@ -967,6 +1259,7 @@ export class TownCore {
       }
       this.directorTick(now);
       this.hungerTick(now);
+      this.dealTick();
       this.wildlife.ecology();
       this.reports.noteTogether(this.creaturePlayers());
       if (now - Number(getMeta(this.sql, 'last_daily_purge') ?? 0) >= 86_400_000) {
@@ -1112,6 +1405,13 @@ export class TownCore {
   /** End a conversation, then write it down (an episode, notes, facts: living-npcs.md §14.2). */
   private finish(r: Resident, playerId: string, now: number): void {
     if (r.conv.end(playerId, now)) this.writeDown(r, playerId, now);
+    this.endBedside(r, playerId); // never trapped: closing or walking away still leaves the food
+  }
+
+  /** During the bedside scene, before they've fed you, the scene note replaces guidance for this turn. */
+  private bedsideNote(npcId: string, playerId: string): string | undefined {
+    const v = this.bedside.open(playerId);
+    return v && v.npc_id === npcId && v.fed_at === null ? BEDSIDE_SCENE : undefined;
   }
 
   /** Queue the after-conversation job for this player's latest conversation with the NPC (once per conversation). */
