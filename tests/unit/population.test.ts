@@ -122,7 +122,8 @@ test('predators boom on plentiful prey, then fall back when prey runs short', ()
 test('overhunting a food source never wipes it out, and it recovers', () => {
   let s = addSpecies(createState(T0, plants), hopper);
   for (let i = 0; i < 30; i++) s = take(s, 'puffhopper', 100).state;
-  assert.ok(s.species.puffhopper!.count >= 1, 'a food source keeps at least one');
+  assert.equal(s.species.puffhopper!.count, hopper.population.minViable, 'hunting stops at minViable');
+  assert.equal(take(s, 'puffhopper', 1).reason, 'too few left to hunt');
   s = step(s, 60 * DAY, createRng(5));
   assert.ok(s.species.puffhopper!.count > 10, `recovers, got ${s.species.puffhopper!.count}`);
 });
