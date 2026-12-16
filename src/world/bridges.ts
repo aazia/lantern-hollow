@@ -5,7 +5,7 @@
 import * as THREE from 'three';
 import { deckHeight, PATHS, type Bridge } from '../core/paths.ts';
 import { painted } from '../art/painted.js';
-import { anchors, colorize, glowPts, merge } from '../render/materials.ts';
+import { anchors, colliders, colorize, glowPts, merge } from '../render/materials.ts';
 import { scene } from '../render/renderer.ts';
 import { C } from './terrain.ts';
 
@@ -86,6 +86,21 @@ function deckGeo(b: Bridge): THREE.BufferGeometry[] {
         colorize(r, () => side.clone());
         out.push(r);
       }
+  // rails: small circles along both edges that stop only feet near the deck (from 0.3 below it to 2 above), so the
+  // river under the bridge stays open; the ends are open, the way on and off
+  const step = 0.35;
+  for (let d = step; d < len - step / 2; d += step) {
+    const t = d / len,
+      h = deckHeight(b, t);
+    for (const s of [-1, 1])
+      colliders.push([
+        b.a[0] + dx * t + nx * (hw + 0.12) * s,
+        b.a[1] + dz * t + nz * (hw + 0.12) * s,
+        0.2,
+        h - 0.3,
+        h + 2,
+      ]);
+  }
   if (b.kind === 'planks')
     for (const t of [0.04, 0.96]) {
       const x = b.a[0] + dx * t + nx * (hw + 0.05),

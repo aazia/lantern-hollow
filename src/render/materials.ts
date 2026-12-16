@@ -15,8 +15,9 @@ export interface Anchor {
   c: THREE.Color;
   dyn?: number;
 }
-/** A round obstacle the player can't walk into: [x, z, radius]. */
-export type Collider = [number, number, number];
+/** A round obstacle the player can't walk into: [x, z, radius], or [x, z, radius, y0, y1] when it only stops feet
+ *  from y0 to y1 (a bridge's rails: src/core/collide.ts). */
+export type Collider = [number, number, number] | [number, number, number, number, number];
 /** A static glow sprite: [x, y, z, r, g, b, size]. */
 export type GlowPt = [number, number, number, number, number, number, number];
 /** One instance for inst(): position, rotation (a quaternion or Euler angles), scale, colour. */
