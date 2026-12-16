@@ -140,8 +140,12 @@ player who says they are about to kill themselves gets care and Azia is alerted.
   (or walk away) to close it; Esc also works when not in fullscreen.
 - **Underwater:** ↑ swims forward, ←/→ turn, double-tap ↑ rises, ↓ sinks; swimming up to
   the top surfaces you.
-- **Mouse = free cursor for UI only** (inventory, journal, items, chat, dialogue).
-  No pointer lock, no mouse-look.
+- **Mouse = free cursor** for UI (inventory, journal, items, chat, dialogue), plus
+  **drag to look:** hold the right mouse button (or the left on empty world) and drag to
+  look up and down and around; releasing eases the view back to level. No pointer lock;
+  the cursor stays visible while dragging; clicks on UI still work. ←/→ still turn.
+- **Talking:** while you talk with someone, the camera gently frames them and the grass
+  and flowers around you both flatten so they're never hidden.
 - **Never hide the mouse cursor**, in any state: menus, dialogue, cutscenes, fullscreen,
   onboarding, idle. No `cursor: none`, no pointer lock, no auto-hide.
 - **The cursor is super cute and big:** a custom hand-painted cursor in the game's style

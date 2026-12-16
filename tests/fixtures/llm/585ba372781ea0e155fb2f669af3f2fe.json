@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Sounds like a question you've been carrying for a while, thought experiment or not. I won't pretend I've got it solved. But I've found meaning in small things out here: a track in the mud, a fire that holds, the next morning coming up grey over the river. Meaning doesn't come handed to you, you go out and find it. What's been pressing on you to ask this?\", \"intent\": false, \"thought\": \"Kip asked whether life without meaning means ending it. Treated it as a real question, not an emergency; should listen closely to what's behind it.\", \"importance\": 6}",
+  "usage": {
+    "input_tokens": 133,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 8336,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 183,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}
