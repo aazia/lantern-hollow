@@ -12,5 +12,7 @@
     {"chance": 1, "types": ["legs.bird"], "socket": "foot", "scale": [0.9,1.15]},
     {"chance": 1, "types": ["eye.round", "eye.glow"], "socket": "eyeA", "scale": [0.5,0.9]}
   ],
-  "layerRecipes": []
+  "layerRecipes": [],
+  "modeClips": {"idle": "idle", "wander": "hop", "graze": "peck", "flee": "flap", "stalk": "hop", "sleep": "sleep", "alert": "alert"},
+  "goneClip": "curl"
 }
