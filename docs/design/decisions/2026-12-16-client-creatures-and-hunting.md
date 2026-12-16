@@ -9,7 +9,8 @@ files: [src/npc/wild.ts, src/ui/actions.ts, src/ui/survival.ts, src/player/onlin
   `buildCreature`, so individuals differ (colour, size, a missing part, an odd eye). DNA is kept from the first time
   you see one. A snap without creatures changes nothing. Unknown species are skipped. Solo, none are drawn.
 - **Moving:** walked along the server's `motion` on the server's clock. `alt` is height above the ground; in water a
-  negative alt is depth below the surface, never through the bed [DEFAULT, backend1 to confirm].
+  negative alt is depth below the surface, never through the bed (as spawns.json
+  defines it; confirmed by backend1).
 - **Clips:** visuals' mode → clip table (their `clipForMode` replaces the local copy when it lands); a clip the kits
   don't have yet falls back to the plan's moving or resting clip. Alert turns the head to watch you.
 - **Gone:** visuals' vanish timings (hunted 0.9 s with a spore puff and the curl, left 1.5 s walking on, died 2.5 s),

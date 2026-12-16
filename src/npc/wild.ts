@@ -113,7 +113,7 @@ function posOf(c: CreatureState, serverNow: number): { x: number; y: number; z: 
   const f = m.t1 > m.t0 ? Math.min(1, Math.max(0, (serverNow - m.t0) / (m.t1 - m.t0))) : 1;
   const x = m.x + (m.tx - m.x) * f,
     z = m.z + (m.tz - m.z) * f;
-  // alt: height above the ground; in water a negative alt is depth below the surface (never through the bed)
+  // alt (spawns.json): metres above the ground; in water a negative alt is depth below the surface (never through the bed)
   const ground = H(x, z);
   const y = isWater(x, z) && m.alt < 0 ? Math.max(ground + 0.1, WY + m.alt) : ground + m.alt;
   return { x, y, z };
