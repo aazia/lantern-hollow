@@ -7,8 +7,9 @@ import m0004 from './0004_petitions.ts';
 import m0005 from './0005_wellkeeper.ts';
 import m0006 from './0006_prompts.ts';
 import m0007 from './0007_filing_guard.ts';
+import m0008 from './0008_memory.ts';
 
-export const MIGRATIONS = [m0001, m0002, m0003, m0004, m0005, m0006, m0007] as const;
+export const MIGRATIONS = [m0001, m0002, m0003, m0004, m0005, m0006, m0007, m0008] as const;
 export const SCHEMA_VERSION = MIGRATIONS[MIGRATIONS.length - 1]?.id ?? 0;
 
 export function migrate(sql: Sql): { from: number; to: number } {

@@ -1,0 +1,131 @@
+// A = what can be done here (CLAUDE.md §3). Actions are data: each says when it applies and what it does, and the
+// menu lists the ones that apply where you stand. Pick with the mouse or 1–9; A again, Esc (outside fullscreen) or a
+// click outside closes it. Later prompts add entries (pitch tent P6, plant, scavenge, trap, harvest, cook); once the
+// server is in, `run` sends an intent through src/net/ and the server decides (§19.2), it never changes state itself.
+import { dive, surface } from '../player/dive.ts';
+import { P, inWater } from '../player/player.ts';
+import { G } from '../state.ts';
+
+/** What an action can see about where the player is. (Local for now; swapped for the shared/ type when it lands.) */
+export interface ActionContext {
+  mode: 'land' | 'uw';
+  inWater: boolean;
+  /** A dive or surface fade is playing. */
+  busy: boolean;
+  x: number;
+  z: number;
+}
+
+export interface Action {
+  id: string;
+  label: string;
+  /** One short line under the label: what will happen. */
+  hint: string;
+  when(ctx: ActionContext): boolean;
+  run(ctx: ActionContext): void;
+}
+
+export const ACTIONS: Action[] = [
+  {
+    id: 'dive',
+    label: 'Dive here',
+    hint: 'Go under, to the reef below the river',
+    when: (c) => c.mode === 'land' && c.inWater && !c.busy,
+    run: () => dive(),
+  },
+  {
+    id: 'surface',
+    label: 'Surface',
+    hint: 'Swim back up to the hollow',
+    when: (c) => c.mode === 'uw' && !c.busy,
+    run: () => surface(),
+  },
+];
+
+export function context(): ActionContext {
+  return { mode: G.mode, inWater: G.mode === 'land' && inWater(), busy: G.fading, x: P.x, z: P.z };
+}
+
+/** The actions that apply in this context, in registry order. */
+export function available(ctx: ActionContext, list: readonly Action[] = ACTIONS): Action[] {
+  return list.filter((a) => a.when(ctx));
+}
+
+let box: HTMLElement | null = null;
+let shown = '';
+let current: Action[] = [];
+
+function el(): HTMLElement {
+  if (box) return box;
+  box = document.createElement('div');
+  box.id = 'actions';
+  box.hidden = true;
+  box.setAttribute('role', 'menu');
+  document.body.append(box);
+  return box;
+}
+
+function render(): void {
+  const b = el();
+  const ctx = context();
+  current = available(ctx);
+  shown = current.map((a) => a.id).join();
+  const title = document.createElement('b');
+  title.textContent = 'Here';
+  b.replaceChildren(title);
+  if (!current.length) {
+    const none = document.createElement('p');
+    none.textContent = 'Nothing to do here… yet.';
+    b.append(none);
+    return;
+  }
+  current.forEach((a, i) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.setAttribute('role', 'menuitem');
+    btn.dataset.action = a.id;
+    const key = document.createElement('kbd');
+    key.textContent = String(i + 1);
+    const label = document.createElement('span');
+    label.textContent = a.label;
+    const hint = document.createElement('small');
+    hint.textContent = a.hint;
+    btn.append(key, label, hint);
+    btn.addEventListener('click', () => pick(i));
+    b.append(btn);
+  });
+}
+
+export function toggleActions(): void {
+  if (G.ui === 'actions') return closeActions();
+  if (G.ui !== 'none') return;
+  render();
+  el().hidden = false;
+  G.ui = 'actions';
+}
+
+/** Run the n-th listed action (0-based) and close the menu. */
+export function pick(n: number): void {
+  if (G.ui !== 'actions') return;
+  const a = current[n];
+  if (!a) return;
+  const ctx = context();
+  closeActions();
+  if (a.when(ctx)) a.run(ctx);
+}
+
+/** Close the menu; with a click target, only if the click was outside it. */
+export function closeActions(clicked: Node | null = null): void {
+  if (G.ui !== 'actions' || (clicked && box?.contains(clicked))) return;
+  if (box) box.hidden = true;
+  G.ui = 'none';
+}
+
+/** Each frame: if what you can do here changed (you walked out of the river...), the open menu follows. */
+export function updActions(): void {
+  if (G.ui !== 'actions') return;
+  const ids = available(context())
+    .map((a) => a.id)
+    .join();
+  if (ids !== shown) render();
+}
