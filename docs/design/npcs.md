@@ -121,7 +121,10 @@ are generally clever. Each NPC is recognised by something different; general "in
 scoring is gone.
 
 Friendship is a hidden score per player per NPC (0–100). Players never see a number,
-only reactions: warmer greetings, using your name, sharing gossip, gifts, invitations,
+meter, heart or band label, for friendship or any other relationship value (affinity,
+respect, trust); only the admin debug panel shows them (Azia, 2026-12-16). They see only
+reactions (the "relationship tells" tables in cast-profiles.md, which start appearing
+gradually before each threshold): warmer greetings, using your name, sharing gossip, gifts, invitations,
 new topics, and the NPC visibly losing interest when you're shallow.
 
 **What recognises each NPC** (the full "recognised when…" and "falls flat when…" lines are
