@@ -424,7 +424,8 @@ export class TownCore {
     if (!cur) return undefined;
     const now = this.clock.now();
     const v = checkMove(cur, m, now, {
-      colliders: COLLIDERS,
+      // Nothing solid stops a ghost (Azia, 2026-12-16): no colliders, but the world's edge and the speed cap still hold.
+      colliders: this.ghosts.isGhost(playerId) ? [] : COLLIDERS,
       radius: PLAYER_RADIUS,
       maxSpeed: weakMaxSpeed(this.weakSince(playerId), now), // weak after the bedside scene or coming back
     });

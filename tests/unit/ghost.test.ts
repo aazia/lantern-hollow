@@ -6,6 +6,7 @@ import type { ClientMessage, ServerMessage } from '../../shared/messages.ts';
 import { level, xpFor } from '../../src/sim/skills/skills.ts';
 import { GHOST, ghostTimeLeft, ghostTimeUsed, onLastDay } from '../../src/sim/ghost.ts';
 import { SURVIVAL } from '../../src/sim/config.ts';
+import { COLLIDERS } from '../../shared/colliders.ts';
 import { makeTown, reply } from './harness.ts';
 
 type Of<T extends ServerMessage['type']> = Extract<ServerMessage, { type: T }>;
@@ -125,5 +126,34 @@ describe('dying while you play', () => {
     const g = t.ghostMsgs().at(-1);
     expect(g?.state).toBe('ghost');
     expect(g?.msLeft).toBeLessThan(3 * DAY + 5 * MIN);
+  });
+});
+
+describe('nothing solid stops a ghost (Azia)', () => {
+  it("a ghost's move through a stem isn't corrected; a living settler's is", () => {
+    const stem = COLLIDERS.find((c) => c.kind === 'circle' && c.y0 === undefined && c.y1 === undefined);
+    if (stem?.kind !== 'circle') throw new Error('no plain circle collider');
+    const t = makeTown({ busy: {}, script: async () => reply({ say: 'Evening.', intent: false }) });
+    const walkIn = (id: string, k: number) => {
+      t.core.restore(id, 'x', { x: stem.x + stem.r + 1, y: 0, z: stem.z, rotY: 0 });
+      t.clock.advance(1_000);
+      return t.core.move(id, {
+        type: 'move',
+        v: 1,
+        msgId: `mv-into-${k}`,
+        seqAck: 0,
+        x: stem.x,
+        y: 0,
+        z: stem.z,
+        rotY: 0,
+      })?.pose;
+    };
+    const living = t.joinAt('Wren', { x: stem.x + stem.r + 1, z: stem.z });
+    const p = walkIn(living, 1);
+    expect(Math.hypot((p?.x ?? 0) - stem.x, (p?.z ?? 0) - stem.z)).toBeGreaterThanOrEqual(stem.r);
+    const kip = t.joinAt('Kip', { x: stem.x + stem.r + 1, z: stem.z });
+    t.core.ghosts.die(kip, 'starved', { x: stem.x + stem.r + 1, z: stem.z });
+    const g = walkIn(kip, 2);
+    expect(g).toEqual(expect.objectContaining({ x: stem.x, z: stem.z }));
   });
 });
