@@ -17,12 +17,13 @@ const POSES = {
   goblin: [['walk', 0.25], ['talk', 0.3], ['carry', 0.5], ['crouch', 0.5]],
   warden: [['plant', 0.45], ['hover', 0.3], ['dance', 0.25], ['walk', 0.25]],
 };
-const EXPR = ['neutral', 'interested', 'sceptical', 'pleased', 'delighted', 'hurt', 'tender', 'asleep'];
-const FACE = { settler: '0,0.66,0', 'goblin-b': '0,0.53,0', 'warden-b': '0,1.55,0' };
+const EXPR = ['neutral', 'interested', 'surprised', 'sceptical', 'pleased', 'delighted', 'hurt', 'tender', 'angry', 'asleep'];
+const FACE = { settler: '0,0.68,0', 'goblin-b': '0,0.57,0', 'warden-b': '0,1.62,0' };
 // Short loops (animated webp, 12 frames over one loop; tmax = the loop length in the viewer's t, which is 2 s per unit): faces moving, and the wings' idle flutter.
 const LOOPS = [
   ['loop-settler-delighted', 'species=settler&expr=delighted&yaw=8&pitch=3&zoom=2.7&at=0,0.66,0', 360, 360, 2.08],
   ['loop-goblin-sceptical', 'species=goblin-b&expr=sceptical&yaw=0&pitch=3&zoom=2.3&at=0,0.53,0', 360, 360, 2.08],
+  ['loop-settler-surprised', 'species=settler&expr=surprised&yaw=8&pitch=3&zoom=2.7&at=0,0.66,0', 360, 360, 2.08],
   ['loop-warden-hurt', 'species=warden-b&expr=hurt&yaw=8&pitch=3&zoom=2.7&at=0,1.55,0', 360, 360, 2.08],
   ['loop-warden-wings', 'species=warden-a&anim=idle&yaw=160&pitch=6&night', 480, 560, 0.69],
 ];
@@ -56,7 +57,7 @@ for (const id of IDS) {
 }
 for (const [id, at] of Object.entries(FACE)) {
   const row = [];
-  for (const e of EXPR) row.push(await shot(`${id}-${e}`, `species=${id}&expr=${e}&yaw=8&pitch=3&zoom=2.7&at=${at}`, 360, 360));
+  for (const e of EXPR) row.push(await shot(`${id}-${e}`, `species=${id}&expr=${e}&t=0.3&yaw=8&pitch=3&zoom=2.2&at=${at}`, 360, 360));
   webp(row, `${id}-expr`, ['+append', '-resize', '1600x']);
 }
 for (const [name, q, w, h, tmax] of LOOPS) {
