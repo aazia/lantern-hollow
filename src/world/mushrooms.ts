@@ -168,14 +168,16 @@ function shroomModel(models: Models, x: number, z: number, s: number, type: Shro
       : type === 'funnel'
         ? C('#ffc060')
         : col;
-  anchors.push({ p: under, r: capR * 4.5, i: 2.6, c: glowC });
+  // the Moonbell's glow is softer, so its painted gill stripes stay lines
+  const gk = M.fixedH ? 0.45 : 1;
+  anchors.push({ p: under, r: capR * 4.5, i: 2.6 * gk, c: glowC });
   glowPts.push([
     under.x,
     under.y + capR * 0.15,
     under.z,
-    glowC.r * 0.9,
-    glowC.g * 0.5,
-    glowC.b * 0.4,
+    glowC.r * 0.9 * gk,
+    glowC.g * 0.5 * gk,
+    glowC.b * 0.4 * gk,
     capR * 2.2,
   ]);
   shroomTops.push({ p: under, r: capR });
