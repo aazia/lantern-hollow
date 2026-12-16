@@ -35,6 +35,8 @@ export interface NpcTalkDeps {
     mind: (npcId: string) => Mind | undefined;
     /** Where the free NPCs and the online players are now. */
     where: () => { npcs: readonly Pos[]; players: readonly Pos[] };
+    /** A real talk happened (never ambient chatter): broken deals one knows of may pass to the other (DealStore). */
+    dealsHeard?: (a: string, b: string, now: number) => void;
     /** Every settler's name, online or not: a talk that names one is dropped. */
     playerNames: () => string[];
   };
@@ -291,6 +293,7 @@ export class NpcTalks {
     const why = `talk (${pick.reason}): ${talk.summary}`;
     if (talk.bond.aToB) ai.memory.nudgeBond(a.id, { kind: 'npc', id: b.id }, talk.bond.aToB, why, episodeId);
     if (talk.bond.bToA) ai.memory.nudgeBond(b.id, { kind: 'npc', id: a.id }, talk.bond.bToA, why, episodeId);
+    ai.dealsHeard?.(a.id, b.id, now);
     const importance = 3 + talk.notable;
     if (talk.thoughts.a)
       ai.mind(a.id)?.remember(

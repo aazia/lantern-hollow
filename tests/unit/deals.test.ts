@@ -10,10 +10,13 @@ import { hollowTime } from '../../src/sim/clock.ts';
 import { DEALS } from '../../src/sim/config.ts';
 import {
   agree,
-  brokenFact,
   checkDue,
   clampTrust,
   dealContextLines,
+  dueWord,
+  heardLine,
+  heardTrust,
+  wrongedLine,
   fromProposal,
   dueBy,
   dueTonight,
@@ -235,18 +238,34 @@ describe('agree, settle, due dates', () => {
 });
 
 describe('trust, stock and gossip', () => {
-  it('trust stays in bounds; heard gossip is ignored while the flag is off', () => {
+  it('trust stays in bounds; heard broken deals count at heardShare, mended ones less, and fade', () => {
     expect(clampTrust(500)).toBe(100);
     expect(clampTrust(-500)).toBe(-100);
-    expect(DEALS.gossip).toBe(false);
-    expect(effectiveTrust(10, -50)).toBe(10);
+    expect(DEALS.gossip).toBe(true);
+    expect(effectiveTrust(10, -50)).toBe(10 - 50 * DEALS.heardShare);
+    const broken = heardTrust([{ status: 'broken', at: NOW }], NOW + DAY);
+    expect(broken).toBe(DEALS.trust.broken);
+    expect(heardTrust([{ status: 'mended', at: NOW }], NOW + DAY)).toBe(
+      DEALS.trust.broken * (1 - DEALS.trust.mendedShare),
+    );
+    expect(heardTrust([{ status: 'broken', at: NOW }], NOW + (DEALS.heardDays + 1) * DAY)).toBe(0);
+    expect(heardTrust([{ status: 'kept', at: NOW }], NOW + DAY)).toBe(0);
+  });
+  it('the wronged line and the heard line: code-made facts, a day word, no name', () => {
     const d = agree(
-      { kind: 'lend', npcId: 'hank', give: [], get: [{ item: 'capcrab-cap', qty: 1 }], dueAt: NOW + DAY },
+      { kind: 'lend', npcId: 'hank', give: [], get: [{ item: 'capcrab-cap', qty: 1 }], dueAt: dueBy(NOW, 1) },
       initialStock(npc('hank')),
       { id: 'x', playerId: 'p' },
       NOW,
     ).deal;
-    expect(brokenFact('Kip', 'Hank', d, (i) => i)).toBeNull();
+    const line = wrongedLine(d, () => 'outgrown cap', (d.dueAt ?? 0) + 2 * DAY, 'You go quiet.');
+    expect(line).toMatch(/^They never returned the 1 outgrown cap you lent them, due \w+\. Raise it once/);
+    expect(line.endsWith('You go quiet.')).toBe(true);
+    expect(dueWord(NOW, NOW + DAY)).toBe('yesterday');
+    expect(dueWord(NOW, NOW + 30 * DAY)).toBe('a while back');
+    expect(heardLine('promise', 'Hank', 'Simone')).toBe(
+      "Simone told you this settler didn't keep a promise to Hank. Don't raise it yourself; if they bring it up, you know.",
+    );
   });
   it('stock restocks toward its base, not beyond', () => {
     const hank = npc('hank');

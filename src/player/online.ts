@@ -28,7 +28,7 @@ import { onActRefused, onNeeds, onSurvival, setActSender } from '../ui/survival.
 import { setServerClock, setTownsfolk, townsfolk } from '../npc/townsfolk.ts';
 import { creaturesGone, setCreatures } from '../npc/wild.ts';
 import { npcLine } from '../npc/overheard.ts';
-import { npcSaid, npcThinking, setTalkSender, talkError } from '../ui/talk.ts';
+import { dealSuggested, npcSaid, npcThinking, setTalkSender, talkError } from '../ui/talk.ts';
 import { devIdentity } from './identity.ts';
 import { P } from './player.ts';
 import { G } from '../state.ts';
@@ -141,6 +141,9 @@ export function route(m: ServerMessage): void {
       break;
     case 'dealCard':
       onDealCard(m);
+      break;
+    case 'dealSuggest':
+      dealSuggested(m.npcId, m);
       break;
     case 'dealDone':
       onDealDone(m);

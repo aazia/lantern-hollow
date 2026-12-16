@@ -3,7 +3,7 @@
 // held where the server says while they talk. Bodies are visuals' biped presets; until an NPC has its own, it wears
 // the nearest one (Hank: a goblin). Only while connected: solo, the world is exactly as before (CLAUDE.md §9).
 import * as THREE from 'three';
-import { scene } from '../render/renderer.ts';
+import { camera, scene } from '../render/renderer.ts';
 import { G } from '../state.ts';
 import { H } from '../world/terrain.ts';
 import { routinePose } from '../sim/routine.ts';
@@ -18,8 +18,9 @@ import hank from '../../content/creatures/hank.json';
 const PRESETS: Record<string, Record<string, unknown>> = { bagel, hank };
 
 /**
- * What an NPC carries in the evening (visuals' #190, characters' hank.md §4): from `from` to `to` o'clock New York
- * time they carry `carry` while walking and, standing still (not talking), show `held` and play `play`.
+ * What an NPC carries and plays in the evening (visuals' #190, characters' hank.md §4; Azia 2026-12-16: Hank always
+ * has his banjo): they always carry `carry`, and from `from` to `to` o'clock New York time, standing still and not
+ * talking, they show `held` instead and play `play`.
  */
 const EVENING: Record<string, { from: number; to: number; carry: string; held: string; play: string }> = {
   hank: { from: 19, to: 22, carry: 'banjo', held: 'banjo.held', play: 'play_banjo' },
@@ -189,10 +190,10 @@ export function updTownsfolk(dt: number): void {
         t.clip = clip;
       }
       if (ev) {
-        t.body.showPart?.(ev.carry, evening && !playing);
+        t.body.showPart?.(ev.carry, !playing);
         t.body.showPart?.(ev.held, playing);
       }
-      t.body.mixer.update(dt);
+      t.body.update(dt, camera);
     }
     v.copy(t.obj.position).setY(t.obj.position.y + t.head + 0.12);
     placeLabel(t.label, v, t.obj.visible);

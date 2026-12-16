@@ -120,8 +120,8 @@ export const wares = (stock: Stock): DealItem[] =>
     .sort((a, b) => a.item.localeCompare(b.item));
 
 /**
- * Trust as this NPC sees it: its own, plus a share of what it heard from other NPCs when gossip about deals is on
- * (DEALS.gossip, off until Azia decides; until then only the NPC who was wronged gets stricter).
+ * Trust as this NPC sees it: its own, plus a share of what it heard from other NPCs about this settler's broken deals
+ * (DEALS.gossip; Azia, 2026-12-16: they travel NPC to NPC by each NPC's gossip thresholds).
  */
 export const effectiveTrust = (own: number, heard = 0): number =>
   clampTrust(own + (DEALS.gossip ? heard * DEALS.heardShare : 0));
@@ -310,27 +310,6 @@ export function checkDue(deals: readonly Deal[], now: number): { deals: Deal[]; 
   return { deals: out, events };
 }
 
-/**
- * The neutral fact other NPCs may hear about a broken deal, made by code, never by a model. Only when DEALS.gossip is
- * on; the settler's name is player-chosen, so the record is tainted (security.md §15).
- */
-export function brokenFact(
-  who: string,
-  npcName: string,
-  d: Deal,
-  itemName: (id: string) => string,
-): { text: string; taint: true } | null {
-  if (!DEALS.gossip) return null;
-  const what = owed(d)
-    .map((i) => `${i.qty} ${itemName(i.item)}`)
-    .join(', ');
-  const verb =
-    d.kind === 'lend'
-      ? `didn't return what ${npcName} lent them`
-      : `didn't bring ${npcName} what they promised`;
-  return { text: `${who} ${verb} (${what}).`, taint: true };
-}
-
 /** Plain lines when characters' bank has none for this NPC or code. */
 export const PLAIN_LINES: Record<DealLineCode, string> = {
   accept: 'All right. Agreed?',
@@ -352,6 +331,7 @@ export const PLAIN_LINES: Record<DealLineCode, string> = {
   kept: 'Good. We are square.',
   broken: 'You never brought {items}.',
   mended: 'Late. But you came.',
+  wronged: 'You said {due}. {items}. You never came.',
 };
 
 /** A line for this code, from the bank (picked by `pick`, 0..1) or plain, with {items} and {due} filled in. */
@@ -363,7 +343,15 @@ export function dealLine(
 ): string {
   const lines = bank?.[code];
   const raw = lines?.length ? (lines[Math.floor(pick * lines.length)] ?? lines[0] ?? '') : PLAIN_LINES[code];
-  return raw.replace('{items}', fill.items ?? 'it').replace('{due}', fill.due ?? 'the day we said');
+  const cap = (w: string) => w.charAt(0).toUpperCase() + w.slice(1);
+  const due = fill.due ?? 'the day we said';
+  // A sentence may open with {due} ("Yesterday, you said."), wherever it is in the line.
+  return cap(
+    raw
+      .replace('{items}', fill.items ?? 'it')
+      .replace(/(^|[.!?]\s+)\{due\}/, (_m, pre: string) => `${pre}${cap(due)}`)
+      .replace('{due}', due),
+  );
 }
 
 /**
@@ -416,6 +404,65 @@ export function fromProposal(
   if (p.kind !== 'trade')
     terms.dueAt = p.due === 'tonight' ? dueTonight(ctx.now) : dueBy(ctx.now, p.due ?? 1);
   return terms;
+}
+
+/**
+ * The due day as a word for a line said after it ("You said {due}."): "yesterday", a weekday within the week, else "a
+ * while back". New York days.
+ */
+export function dueWord(dueAt: number, now: number): string {
+  const days = Math.round((startOfHollowDay(now) - startOfHollowDay(dueAt)) / 86_400_000);
+  if (days <= 0) return 'today';
+  if (days === 1) return 'yesterday';
+  if (days < 7)
+    return new Intl.DateTimeFormat('en-US', { weekday: 'long', timeZone: 'America/New_York' }).format(dueAt);
+  return 'a while back';
+}
+
+/**
+ * The one-off line for the next talk after a broken deal (Azia, 2026-12-16): the wronged NPC raises it once, in its
+ * own voice (characters' `wrongedHow`), and never again unless the settler does. Code-made from the stored deal:
+ * item names and a day word, never the settler's name or anything they wrote. Shown once, then marked delivered.
+ */
+export function wrongedLine(d: Deal, itemName: (id: string) => string, now: number, how?: string): string {
+  const what = owed(d)
+    .map((i) => `${i.qty} ${itemName(i.item)}`)
+    .join(' and ');
+  const due = d.dueAt === undefined ? '' : `, due ${dueWord(d.dueAt, now)}`;
+  const fact =
+    d.kind === 'lend'
+      ? `They never returned the ${what} you lent them${due}.`
+      : `They never brought you the ${what} they promised${due}.`;
+  return [
+    `${fact} Raise it once, your way, in this reply; after this, don't bring it up again unless they do.`,
+    how ?? '',
+  ]
+    .filter(Boolean)
+    .join(' ');
+}
+
+/**
+ * What another NPC heard about this settler (gossip about deals, DEALS.gossip): who told them, whose deal it was. Only
+ * in talks with that settler ("this settler"), never their name. The hearer doesn't raise it [DEFAULT].
+ */
+export function heardLine(kind: Deal['kind'], wronged: string, teller: string): string {
+  const what =
+    kind === 'lend' ? `didn't return what ${wronged} lent them` : `didn't keep a promise to ${wronged}`;
+  return `${teller} told you this settler ${what}. Don't raise it yourself; if they bring it up, you know.`;
+}
+
+/**
+ * What heard broken deals take off this NPC's trust, before heardShare: each counts as the break did for the one
+ * wronged, or what was left of it once mended. Only within heardDays.
+ */
+export function heardTrust(heard: readonly { status: Deal['status']; at: number }[], now: number): number {
+  let sum = 0;
+  for (const h of heard) {
+    if (now - h.at > DEALS.heardDays * 86_400_000) continue;
+    if (h.status === 'broken') sum += DEALS.trust.broken;
+    else if (h.status === 'mended') sum += DEALS.trust.broken * (1 - DEALS.trust.mendedShare);
+  }
+  return sum;
 }
 
 /**

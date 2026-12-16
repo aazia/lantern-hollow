@@ -9,7 +9,7 @@ import { npcHead, townsfolk } from '../npc/townsfolk.ts';
 import { frameOn } from '../player/look.ts';
 import { P } from '../player/player.ts';
 import { setFlatten } from '../render/materials.ts';
-import { canDeal, openDeal } from './deal.ts';
+import { canDeal, dealOpen, openDeal, type Suggestion } from './deal.ts';
 import { unheard } from './ghost.ts';
 
 export interface TalkSender {
@@ -29,6 +29,9 @@ let log: HTMLElement;
 let input: HTMLInputElement;
 let dots: HTMLElement;
 let dealBtn: HTMLButtonElement;
+let suggestBtn: HTMLButtonElement;
+/** A deal the NPC put forward in this talk: offered as a button, never opened by itself (the PM). */
+let suggestion: Suggestion | null = null;
 let withId: string | null = null;
 let thinking: HTMLElement | null = null;
 let byeTimer: ReturnType<typeof setTimeout> | undefined;
@@ -75,7 +78,19 @@ function el(): HTMLElement {
     closeNpcTalk();
     if (id) openDeal(id, name);
   });
-  box.append(title, dealBtn, log, dots, input);
+  suggestBtn = document.createElement('button');
+  suggestBtn.type = 'button';
+  suggestBtn.className = 'deal-suggest';
+  suggestBtn.textContent = 'Look at the deal';
+  suggestBtn.hidden = true;
+  suggestBtn.addEventListener('click', () => {
+    const id = withId;
+    const s = suggestion;
+    const name = title.textContent ?? undefined;
+    closeNpcTalk();
+    if (id && s) openDeal(id, name, s);
+  });
+  box.append(title, dealBtn, suggestBtn, log, dots, input);
   document.body.append(box);
   return box;
 }
@@ -93,7 +108,10 @@ function line(text: string, cls: string): HTMLElement {
 export function openNpcTalk(id: string, name: string): void {
   el();
   clearTimeout(byeTimer);
-  if (withId !== id) log.replaceChildren();
+  if (withId !== id) {
+    log.replaceChildren();
+    dropSuggestion();
+  }
   withId = id;
   title.textContent = name;
   dealBtn.hidden = !canDeal();
@@ -169,6 +187,17 @@ export function npcSaid(
   }
 }
 
+/** The NPC put a deal forward (backend2's #264): a button in this talk box, only while it's open with that NPC. */
+export function dealSuggested(npcId: string, s: Suggestion): void {
+  if (!box || box.hidden || withId !== npcId || dealOpen() || !canDeal()) return;
+  suggestion = s;
+  suggestBtn.hidden = false;
+}
+function dropSuggestion(): void {
+  suggestion = null;
+  if (box) suggestBtn.hidden = true;
+}
+
 /** A talk the server turned down, in plain words. */
 export function talkError(code: string, name: string): void {
   if (!box || box.hidden) return;
@@ -200,14 +229,21 @@ export function closeNpcTalk(): void {
   input.blur();
   thinking?.remove();
   thinking = null;
+  dropSuggestion();
   if (G.ui === 'talk') G.ui = 'none';
 }
 
 /** For tests. */
-export function talkState(): { open: boolean; with: string | null; lines: string[] } {
+export function talkState(): {
+  open: boolean;
+  with: string | null;
+  lines: string[];
+  suggested: string | null;
+} {
   return {
     open: npcTalkOpen(),
     with: withId,
+    suggested: suggestion?.line ?? null,
     lines: box ? [...log.children].map((p) => p.textContent ?? '') : [],
   };
 }

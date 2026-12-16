@@ -51,5 +51,10 @@
   ],
   "bag_full": [
     "Darling, your bag's bursting. Make room and come back."
-  ]
+  ],
+  "wronged": [
+    "Hello, darling. You still owe me {items}. I'm only mentioning it the once.",
+    "How lovely to see you. I haven't forgotten {due}. That's all."
+  ],
+  "wrongedHow": "You turn very polite and a little formal with them; you mention it once, sweetly, and the sweetness is the point."
 }

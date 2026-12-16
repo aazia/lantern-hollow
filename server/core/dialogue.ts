@@ -51,7 +51,18 @@ export interface TalkDeps {
   /** Keep a private thought from a conversation (never on the wellbeing path). */
   remember(playerId: string, thought: string, importance: number): void;
   /** This turn's quote-bank lines and guidance, for what's being said (trusted text; ids of the lines offered). */
-  turnExtras?(playerId: string, about: string): { quotes?: string; guidance?: string; quoteIds: string[] };
+  turnExtras?(
+    playerId: string,
+    about: string,
+  ): {
+    quotes?: string;
+    guidance?: string;
+    quoteIds: string[];
+    /** Deal notes for this turn (DealStore.notes): the trusted text, the one-off ids it carries, their AI-down line. */
+    deals?: { text?: string; wronged: string[]; fallback?: string };
+  };
+  /** This answered turn carried these one-off deal lines: never again (marked on inclusion, whatever the model did). */
+  dealNotesDelivered?(playerId: string, dealIds: readonly string[]): void;
   /** A scene's own line when the AI can't answer (the bedside scene, survival.md §16.2), instead of the outage pool. */
   fallbackLine?(playerId: string): string | undefined;
   /** Where the NPC is, when something other than its route decides (sitting by a bed, survival.md §16.2). */
@@ -176,7 +187,9 @@ export async function talk(d: TalkDeps, t: TalkIntent): Promise<void> {
     ...base,
     ...(extra.quotes && { quotes: extra.quotes }),
     ...(extra.guidance && { guidance: extra.guidance }),
+    ...(extra.deals?.text && { deals: extra.deals.text }),
   };
+  const wronged = life ? (extra.deals?.wronged ?? []) : [];
   const ask = (repeated: boolean) => {
     const req = buildDialogue(d.npc, history, said, d.rng, d.busyWith(), life, alreadySaid, repeated);
     return d.llm.call({
@@ -225,6 +238,7 @@ export async function talk(d: TalkDeps, t: TalkIntent): Promise<void> {
     : {
         text:
           (!flagged && d.fallbackLine?.(t.playerId)) ||
+          (!flagged && wronged.length ? extra.deals?.fallback : undefined) ||
           d.rng.pick(
             flagged
               ? linesFor(d.npc).strange
@@ -309,6 +323,8 @@ export async function talk(d: TalkDeps, t: TalkIntent): Promise<void> {
   if (answered) d.turnDone?.(t.playerId, judged);
   if (answered && proposal) d.proposed?.(t.playerId, proposal);
   if (answered && raisedMind) d.mindRaised?.(t.playerId);
+  // Not on care turns (§16.10): the grievance waits for an ordinary talk.
+  if (answered && !out.care && wronged.length) d.dealNotesDelivered?.(t.playerId, wronged);
 }
 
 function say(d: TalkDeps, t: TalkIntent, out: Stored): void {

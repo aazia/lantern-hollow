@@ -60,7 +60,17 @@ export const REFUSALS = [
 export type Refusal = (typeof REFUSALS)[number];
 
 /** What an NPC says about a deal: yes, each refusal, and the due-date moments. */
-export const DEAL_LINE_CODES = ['accept', ...REFUSALS, 'remind', 'late', 'kept', 'broken', 'mended'] as const;
+/** `wronged`: the one time the NPC raises a broken deal, when the AI can't (Azia, 2026-12-16). */
+export const DEAL_LINE_CODES = [
+  'accept',
+  ...REFUSALS,
+  'remind',
+  'late',
+  'kept',
+  'broken',
+  'mended',
+  'wronged',
+] as const;
 export type DealLineCode = (typeof DEAL_LINE_CODES)[number];
 
 /**
@@ -82,6 +92,26 @@ export const DealLines = z.partialRecord(
     .max(3),
 );
 export type DealLines = z.infer<typeof DealLines>;
+
+/** characters' stage direction for raising a broken deal once (`wrongedHow` in the same file): trusted prompt text. */
+export const WrongedHow = z
+  .string()
+  .trim()
+  .min(1)
+  .max(200)
+  .refine((s) => !/[{}]/.test(s), 'no braces');
+
+/** A whole bank file: its lines, and how this NPC raises a broken deal. */
+export type DealBank = DealLines & { wrongedHow?: string };
+export function parseDealBank(raw: unknown): { bank?: DealBank; error?: string } {
+  const { wrongedHow, ...rest } = (raw ?? {}) as Record<string, unknown>;
+  const lines = DealLines.safeParse(rest);
+  if (!lines.success) return { error: lines.error.issues[0]?.message ?? 'invalid' };
+  if (wrongedHow === undefined) return { bank: lines.data };
+  const how = WrongedHow.safeParse(wrongedHow);
+  if (!how.success) return { error: `wrongedHow: ${how.error.issues[0]?.message ?? 'invalid'}` };
+  return { bank: { ...lines.data, wrongedHow: how.data } };
+}
 
 /** Agreements for the journal's "Promises" and the frog (no AI): the player's open, late and broken deals. */
 export const DealEvent = z.strictObject({
