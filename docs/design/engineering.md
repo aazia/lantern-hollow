@@ -60,6 +60,8 @@ Claude Code should fix the older note.
   `test:injection`, `test:wellbeing`, plus Hegel grounding tests. They run in **replay mode**
   in CI (free, deterministic, from recorded fixtures) and in **live mode** on demand before
   merging a prompt or model change (costs a little; reports pass rates and cost).
+  Built so far: `test:wellbeing` (tests/wellbeing/cases.json, tools/wellbeing/run.ts; replay in CI,
+  `-- --llm record` to re-record after a prompt change).
 - **Model per job is config**, not code. Switching a model = config change + eval run.
 - **Cost accounting on every call** (tokens in/out, cached, job type, NPC, player), in the
   admin view and the weekly report.
@@ -180,6 +182,12 @@ outside.
 ## 19.12 Documentation as code
 - The design docs in `docs/` are the spec. Any change that alters behaviour updates the
   relevant doc and the decisions log **in the same PR**.
+- **The decisions log, without conflicts:** write each decision as its own file,
+  `docs/design/decisions/<YYYY-MM-DD>-<session>-<topic>.md` (the decision in plain words;
+  see that folder's README). **Never edit `docs/design/decisions.md` by hand**: after each
+  merge to main a workflow (`decisions-join`) runs `tools/decisions/join.ts`, which writes
+  the files in date order below the marker at its end. The log above the marker is the
+  history before 2026-12-16 and stays as it is. CI fails a PR that edits decisions.md.
 - Code comments explain *why*, not *what*. Each top-level folder has a short README.
 - `docs/runbook.md`: how to deploy, roll back, restore a backup, rotate the API key, add a
   friend, ban a player, read the admin view, and what to do if the bill spikes.
