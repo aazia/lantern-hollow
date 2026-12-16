@@ -7,6 +7,7 @@ import type { Deal, DealItem, DealLineCode, DealLines, DealTerms, Refusal } from
 import { RARITIES, type ItemDef } from '../../shared/items.ts';
 import { startOfHollowDay } from './clock.ts';
 import { DEALS } from './config.ts';
+import { nextDawn } from './tents.ts';
 import type { Defs } from './inventory.ts';
 
 const DAY = 86_400_000;
@@ -96,6 +97,12 @@ export function maxTermDays(kind: 'lend' | 'promise', npc: NpcDealRules, trust: 
  */
 export const dueBy = (now: number, days: number): number =>
   startOfHollowDay(startOfHollowDay(now) + (Math.max(0, Math.floor(days)) + 1) * DAY + 2 * HOUR) - 1;
+
+/**
+ * "Tonight" on a card: until the next dawn (05:30 New York, the tent rule): the next morning in the evening, this
+ * morning before 05:30. Always within a one-day term, so no NPC finds it too long.
+ */
+export const dueTonight = (now: number): number => nextDawn(now);
 
 /** What an NPC has on the shelf to offer now: whole items only. */
 export const wares = (stock: Stock): DealItem[] =>

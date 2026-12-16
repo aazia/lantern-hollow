@@ -14,6 +14,7 @@ import {
   checkDue,
   clampTrust,
   dueBy,
+  dueTonight,
   effectiveTrust,
   evaluate,
   initialStock,
@@ -343,6 +344,26 @@ describe('due dates are whole New York days', () => {
       const now = NOW + h * 3_600_000;
       expect(why(offer({ ...lend, dueAt: dueBy(now, 3) }, { now }))).toBe('ok');
       expect(why(offer({ ...lend, dueAt: dueBy(now, 4) }, { now }))).toBe('too_long');
+    }
+  });
+});
+
+describe('"tonight" lasts until dawn', () => {
+  it('is the next 05:30 in New York, and no NPC ever finds it too long', () => {
+    const evening = Date.UTC(2027, 0, 15, 23); // 18:00 New York
+    expect(hollowTime(dueTonight(evening))).toMatchObject({ dayKey: '2027-01-16', hour: 5, minute: 30 });
+    const small = Date.UTC(2027, 0, 16, 8); // 03:00 New York
+    expect(hollowTime(dueTonight(small))).toMatchObject({ dayKey: '2027-01-16', hour: 5, minute: 30 });
+    const lend: DealTerms = {
+      kind: 'lend',
+      npcId: 'hank',
+      give: [],
+      get: [{ item: 'capcrab-cap', qty: 1 }],
+      dueAt: 0,
+    };
+    for (let h = 0; h < 24; h++) {
+      const now = NOW + h * 3_600_000;
+      expect(why(offer({ ...lend, dueAt: dueTonight(now) }, { now, trust: DEALS.noLends }))).toBe('ok');
     }
   });
 });
