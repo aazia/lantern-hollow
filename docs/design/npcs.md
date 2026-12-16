@@ -221,14 +221,30 @@ data, in `content/cast/friendship/recognition.json`; the judge gets the current 
   and journal eligibility (§6.1), 60 secret #1 + gift, 80 home invitation + secret #2,
   100 deep secret / unique item.
 
-### 5.3b Player–NPC romance: flirting only
-- Players can flirt with NPCs, and NPCs can flirt back in character if they like the
-  player (Hank and Simone more readily; Bagel mostly with dry wit). It stays light,
-  playful and non-explicit. No dating, relationships, or anything sexual between players
-  and NPCs: if a player pushes past flirting, the NPC deflects in character, with humour
-  and dignity, and it doesn't cost friendship unless the player keeps pushing.
-- NPC–NPC romance (§14.6) is separate: it can be tender or messy (longing, jealousy,
-  heartbreak, love turning to hate) but is never explicit.
+### 5.3b Romance and young players
+Azia, 2026-12-16 (replaces "flirting only"):
+- **Adults (18+):** romance is clearly romance. Players can flirt with NPCs and court them, and
+  an NPC who has come to care for a player can fall for them, in character: longing, a first
+  kiss, jealousy, heartbreak. Intimacy is **only implied**: no frank talk, no description, and
+  the scene always **fades to black**. If a player pushes for explicit content, the NPC steps
+  past it in character, with humour and dignity, and it doesn't cost friendship unless the
+  player keeps pushing. [DEFAULT, Azia to confirm]: Hank and Lune stay flirting-only until
+  Azia decides (Hank is a tribute to a real friend; Lune is drawn from Azia's own writing).
+  Augie and Simone never with each other (a hard rule).
+- **Young players (13–17)** share the same hollow. NPCs never bring up or engage with sex,
+  romance or drugs with them, and never pass on gossip, Forum items or stories about those
+  things to them. If a young player raises it, the NPC steps past it in character, lightly,
+  without a lecture or a reason, and without suggesting anything is being kept from them
+  (each voice file: "Adults and young players"). Flirting gets friendly warmth, never
+  flirting back. Everything else (death, grief, the dark, philosophy) is the same for them.
+  How a talk is marked young is backend1's (accounts.md).
+- **Drugs** are written honestly for adults (Simone's mushroom: the trip, the come-down, with
+  her as a companion), with no lecture and no glamorising harm to the player; never for young
+  players.
+- **NPC–NPC romance** (§14.6) is separate: it can be tender or messy (longing, jealousy,
+  heartbreak, love turning to hate), with intimacy only implied, and young players never hear
+  the romantic side of it.
+- The wellbeing rule (survival.md §16.10) applies to everyone, unchanged.
 
 ### 5.3a NPCs as guides, but only half the time, and never during deep talk
 - NPCs help players find things to do: learning a skill (the fairy → gardening, the goblin

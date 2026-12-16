@@ -501,8 +501,8 @@ against it on purpose.
   parents' features on the shared chibi base, §5.8). Plus a little randomness so siblings
   differ. The voice bible for a child is generated from both parents' bibles, then frozen
   as its own (and Azia can edit it).
-- **Players adopt; they don't have biological children.** Player–NPC romance stays
-  flirting only (npcs.md §5.3b). Instead, a player and an NPC (or two players) with a
+- **Players adopt; they don't have biological children.** Player–NPC romance is for
+  adults only, with intimacy implied (npcs.md §5.3b). Instead, a player and an NPC (or two players) with a
   **deep friendship** can **adopt a child together, as a bond of friendship**, not a
   romance. Where children come from: a new drifter child arriving at the river with no
   family, or the orphan of an NPC who has died. Adoption needs both to agree (the NPC
