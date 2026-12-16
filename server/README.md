@@ -33,4 +33,6 @@ then **Approve** or **Keep planning**. `core/wellkeeper.ts` holds the flow; the 
 `docs-bundle.ts` (the `[[rules]] Text` rule in wrangler.toml), generated from the folders by
 `npm run docs:bundle` (gitignored; the npm scripts run it first; `docs:bundle:check` says if it's stale). Optional secret `GITHUB_ISSUES_TOKEN` (fine-grained,
 Issues read/write on this repo only) lets approved prompts be filed and followed on GitHub; without it they wait.
+Only a game with `LLM_MODE=live` ever calls GitHub (`githubFor` in server/github.ts); mock, replay and record never do,
+and the server tests and e2e blank the token (vitest.server.config.ts, playwright.server.config.mjs).
 `GET /admin/changes` lists requests and drafts.

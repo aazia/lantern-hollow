@@ -16,7 +16,8 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   3. Invite code.
   4. Short notices, one screen each, plain language: 18+ only; privacy (your messages go
      to an AI service and are stored on the game's server; what's kept, how to export or
-     delete); the hollow has ears (NPCs overhear and gossip; use /w to whisper).
+     delete); the hollow has ears (NPCs overhear and gossip; use /w to whisper); if you tell an NPC you
+     are about to kill yourself, the game alerts Azia so a real person knows (§16.10).
   5. **Create your settler:** name (unique in the world, checked), appearance (a few
      simple choices of species/body, colours, a small accessory), a one-line "where you
      drifted from" that NPCs may ask about.

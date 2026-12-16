@@ -28,6 +28,12 @@ describe('worker and identity', () => {
     expect(await r.json()).toMatchObject({ spend: { monthBudget: 100 } });
   });
 
+  it('tests never reach GitHub: mock mode, and no token even if .dev.vars has one', async () => {
+    const r = await get('/admin/state?as=admin');
+    expect(await r.json()).toMatchObject({ ai: { mode: 'mock' }, filesToGithub: false });
+    expect(env.GITHUB_ISSUES_TOKEN ?? '').toBe('');
+  });
+
   it('the DO rejects requests that did not come through the Worker (forged identity)', async () => {
     const forged = new Request('http://hollow.test/admin/state', {
       headers: { 'X-LH-Identity': 'e30.forged' },

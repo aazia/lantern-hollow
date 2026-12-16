@@ -2,6 +2,18 @@
 // GITHUB_ISSUES_TOKEN herself; without it, approved prompts wait and file themselves once it's set.
 export const REPO = 'aazia/lantern-hollow';
 
+/**
+ * The GitHub client, or none. Only a live game files issues: mock, replay and record (tests, e2e, local UI work)
+ * never reach GitHub, even when a token is set, so test runs can't file real issues (decisions 2026-12-15).
+ */
+export function githubFor(
+  env: { LLM_MODE: string; GITHUB_ISSUES_TOKEN?: string | undefined },
+  fetcher: typeof fetch = fetch,
+): Github | undefined {
+  if (env.LLM_MODE !== 'live' || !env.GITHUB_ISSUES_TOKEN) return undefined;
+  return github(env.GITHUB_ISSUES_TOKEN, fetcher);
+}
+
 export interface IssueState {
   state: 'open' | 'closed';
   labels: string[];

@@ -1,0 +1,58 @@
+{
+  "a": {
+    "out": [
+      "8:reedling:1562294094",
+      "39:reedling:760057069",
+      "51:puffhopper:758874039",
+      "52:glimmerbug:1048547178",
+      "67:puffhopper:861681182",
+      "83:puffhopper:1988581081",
+      "109:puffhopper-v51:1717576092",
+      "127:reedling:1856631257",
+      "128:reedling-v39:1685701654"
+    ],
+    "counts": {
+      "puffhopper": 10,
+      "glimmerbug": 10,
+      "reedling": 10,
+      "reedling-v8": 10,
+      "reedling-v39": 10,
+      "puffhopper-v51": 10,
+      "glimmerbug-v52": 10,
+      "puffhopper-v67": 10,
+      "puffhopper-v83": 10,
+      "puffhopper-v51-v109": 10,
+      "reedling-v127": 10,
+      "reedling-v39-v128": 10
+    },
+    "species": 12
+  },
+  "b": {
+    "out": [
+      "17:glimmerbug:1230421259",
+      "21:reedling:2031276289",
+      "39:puffhopper:38510581",
+      "64:puffhopper:1739302856",
+      "73:puffhopper-v39:929949302",
+      "75:glimmerbug-v17:1637131783",
+      "89:reedling-v21:824216343",
+      "93:reedling-v21:1943659630",
+      "101:reedling-v21:1418710953"
+    ],
+    "counts": {
+      "puffhopper": 10,
+      "glimmerbug": 10,
+      "reedling": 10,
+      "glimmerbug-v17": 10,
+      "reedling-v21": 10,
+      "puffhopper-v39": 10,
+      "puffhopper-v64": 10,
+      "puffhopper-v39-v73": 10,
+      "glimmerbug-v17-v75": 10,
+      "reedling-v21-v89": 10,
+      "reedling-v21-v93": 10,
+      "reedling-v21-v101": 10
+    },
+    "species": 12
+  }
+}
