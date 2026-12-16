@@ -10,7 +10,8 @@ land (Simone #73 next; Bagel after P7).
 until the hall is placed. Lune's gossip disposition 'gossip' shares news, never secrets. Augie's not-yet-invented
 words (camera, film…) are a voice section, not banned words: enforce them against world.inventions.
 **Parked:** Well-keeper section retrieval. Worktree move to ../lantern-hollow-backend at a natural break.
-P5 accounts waits for the domain.
+P5 accounts is unblocked: host at lantern.aziiia.com (Azia, via PM, 2026-12-16; zone aziiia.com is active on her
+account). Plan P5/staging around it; no production deploy without her click.
 **Needs from Azia:** review of 3a's prompt (npc v1) and the sample transcript in the PR.
 
 ## Requests to other areas
