@@ -57,15 +57,26 @@ export function initPathGlow1(): void {
             });
           }
           if (n > 0 && H(cx, cz) >= WY)
-            // Astra's path glow: one four-colour cluster per spot, about as wide as the old one with its halo (0.7–0.9 m)
+            // Astra's path glow: one four-colour cluster per spot, bigger than the old one so the trails read at night (Azia)
             clusters.push({
               x: cx,
               y: H(cx, cz),
               z: cz,
-              s: 3.5 + hash(x, z, 21) * 1.2,
+              s: 4.4 + hash(x, z, 21) * 1.2,
               ry: hash(x, z, 22) * 6.28,
             });
-          if (n > 0) glowPts.push([cx, H(cx, cz) + 0.12, cz, col.r * 0.18, col.g * 0.18, col.b * 0.18, 0.55]);
+          // with Astra's clusters the pool of light around each is brighter and wider too
+          const gk = growthOn() ? 2 : 1;
+          if (n > 0)
+            glowPts.push([
+              cx,
+              H(cx, cz) + 0.12,
+              cz,
+              col.r * 0.18 * gk,
+              col.g * 0.18 * gk,
+              col.b * 0.18 * gk,
+              0.55 * gk,
+            ]);
         }
         next += PATHS.glow.spacing * (0.7 + hash(x, z, 20) * 0.6);
       }
@@ -73,7 +84,8 @@ export function initPathGlow1(): void {
     }
   }
   if (growthOn()) {
-    addGrowth('path-glow', clusters, { glow: 2.4, selfLit: 0.9 });
+    // it lines the trail on purpose: not thinned or shrunk at the trail's edge like the plants
+    addGrowth('path-glow', clusters, { glow: 2.4, selfLit: 0.35, emit: 1.6, land: false });
     return;
   }
   const capG = KIT.smallcap.clone().translate(0, -1, 0);

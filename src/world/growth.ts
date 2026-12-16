@@ -138,13 +138,15 @@ export interface GrowthOpts {
   down?: boolean;
   /** Solid plants have colliders: dawn clearing must not hide them. */
   solid?: boolean;
-  /** Land plants: none on a trail, smaller near its edge (as inst() does). Off for the river. */
+  /** Land plants: none on a trail, smaller near its edge (as inst() does). Off for the river and the path glow. */
   land?: boolean;
   /** Tint only the red cap parts (embercaps); a white tint keeps Astra's red. */
   capTint?: boolean;
   selfLit?: number;
   /** How strongly Astra's luminous paint (_glow) lights itself; 0.45 by default. */
   glow?: number;
+  /** The whole model lights itself this much, whatever its paint (the path glow, so the trails read at night). */
+  emit?: number;
 }
 interface Pending {
   model: GrowthModel;
@@ -195,7 +197,10 @@ function growthMat(model: GrowthModel, o: GrowthOpts, key: string): THREE.Materi
   const prev = m.onBeforeCompile.bind(m),
     prevKey = m.customProgramCacheKey.bind(m);
   m.customProgramCacheKey = () =>
-    prevKey() + (model.glow ? `|glow${o.glow ?? 0.45}` : '') + (o.capTint ? '|cap' : '');
+    prevKey() +
+    (model.glow ? `|glow${o.glow ?? 0.45}` : '') +
+    (o.capTint ? '|cap' : '') +
+    (o.emit ? `|emit${o.emit}` : '');
   m.onBeforeCompile = (s, r) => {
     prev(s, r);
     if (o.capTint) {
@@ -230,6 +235,12 @@ function growthMat(model: GrowthModel, o: GrowthOpts, key: string): THREE.Materi
  { float mx=max(vColor.r,max(vColor.g,vColor.b)),mn=min(vColor.r,min(vColor.g,vColor.b));
    totalEmissiveRadiance+=diffuseColor.rgb*${(o.glow ?? 0.45).toFixed(3)}*smoothstep(.35,.7,mx-mn)*smoothstep(.3,.7,mx); }
  #endif`,
+      );
+    if (o.emit)
+      s.fragmentShader = s.fragmentShader.replace(
+        '#include <emissivemap_fragment>',
+        `#include <emissivemap_fragment>
+ totalEmissiveRadiance+=diffuseColor.rgb*${o.emit.toFixed(3)};`,
       );
   };
   if (o.solid) m.userData.solid = true;

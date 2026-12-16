@@ -142,6 +142,8 @@ export function initPlants1(): void {
           s: scaleFor('canopy', 2 * (it.sy ?? 7)),
           ry: it.ry,
         })),
+        // lighter from below, towards look.png (Azia): the leaves light themselves more
+        { selfLit: 0.45, emit: 0.75 },
       );
     const cm = new T.MeshLambertMaterial({ emissive: C('#04080a') });
     cm.onBeforeCompile = (sh) => {
