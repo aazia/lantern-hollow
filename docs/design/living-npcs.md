@@ -403,6 +403,9 @@ against it on purpose.
     other NPCs, tic frequency, banned-phrase rate. Compared against their week-one baseline;
     a drift alarm in the admin view when they move too far.
   - Run on every fast-forward week (§13.6) and after any prompt or model change.
+  - Built (task 6): `tests/voice/run.ts` with the hand-written baseline set in `content/cast/eval/` (60 lines,
+    10 per NPC); the judge is the `eval` model, and any line it skips fails the run. Sim lines plug in with `--set`.
+    Style metrics come later.
 - **Model changes** are treated like prompt changes: rerun voice, judge and injection tests
   before switching.
 
