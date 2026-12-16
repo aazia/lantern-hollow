@@ -8,7 +8,9 @@
 
 **DNA rendering:** built on `visuals-dna-render` (stacked on #55; carries the creature-eye UV fix, since odd eyes need it). `buildCreature(g, loader, { dna })`: missing part left off (−1 call), nick shader, odd iris; individuals cost the same draw calls as copies. Contact sheet "Creatures as individuals" published for Azia (4 questions). PR after #55 merges and Azia OKs.
 
-**Next:** cursors (P4) contact sheet, then Bagel, Simone, look.png gaps.
+**Cursors (P4):** branch `visuals-cursors` (pushed). `tools/paint/cursors.py` (asset `ui-cursors`) paints default/hover/talk/grab/busy at 32/64/96/128 px into `assets/src/ui/cursors/` + `cursors.json` (hotspots, fallbacks). Sheet "The cursor set" published for Azia.
+
+**Next:** Bagel, Simone, then colour forms (#68), look.png gaps.
 
 **Requests to other areas:**
 - backend: `package.json` scripts `assets` / `assets:check`.
