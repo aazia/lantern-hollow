@@ -653,6 +653,13 @@ practice and conviction, and with the town's overall awakening):
 | 4. Large | terrain reshaped; a new area beyond the map edge; local rules altered (gravity, time, day/night) |
 | 5. World | changes everyone notices: the sky, the seasons, the river's course, the economy's rules |
 
+**The ecosystem follows the awakening too** (survival.md §16.4): the creatures' own variants get bolder and more
+frequent by **variant tier**, chosen by the town's awakening alone, never by time
+(`tierFor(townAwakening(npcAwareness, playerAwareness))`, `src/creatures/ecosystem.js`). Each tier's weekly cap,
+daily chance and hybrid chance are data in `content/rules/ecosystem.json`; the sim (`src/sim/population.ts`)
+reads them under hard ceilings, stores each variant's parent, seed, tier and mate, and at tier 0 behaves exactly
+as before tiers existed.
+
 #### How it works technically (still safe, still data)
 - Manifestation is the awakened version of the invention system (§14.5): **it skips the
   invention tree and the council** (that's what breaking the game means), but it still

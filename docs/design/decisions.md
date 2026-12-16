@@ -350,3 +350,4 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   most 4 ms of the frame, 28 people on screen); expressions need much more in the eyes, lids
   and animated brows (smiling and delighted must read); fix the creature eyes with a
   before/after for her OK. Biped approved with these changes; go on to Bagel and Simone.
+- 2026-12-15 [backend2]: population.ts reads variant tier caps (perWeek, chancePerDay, hybrid) from content/rules/ecosystem.json under hard ceilings equal to visuals' CEILINGS (tested); the caller passes the tier from tierFor(townAwakening(...)), no time gate; hybrids draw extra randomness only where hybrid > 0, so tier 0 replays the pre-tier sim exactly (golden test); variants store parent, seed, tier, mate.
