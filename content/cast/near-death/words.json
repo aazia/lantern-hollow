@@ -3,6 +3,16 @@
     "title": "You died here.",
     "text": "Your body is gone. You are still here."
   },
+  "deathBy": {
+    "starved": {
+      "title": "You died here.",
+      "text": "You starved. Your body is gone. You are still here."
+    },
+    "poisoned": {
+      "title": "You died here.",
+      "text": "Something you ate was wrong. Your body is gone. You are still here."
+    }
+  },
   "ghost": "Your hands pass through everything. Most people can't see you. You have {days} days to find your way back into the world.",
   "steps": {
     "touch": "Something pushed back against your hand. Only a little.",
