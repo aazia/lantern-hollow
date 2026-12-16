@@ -425,6 +425,9 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
 - 2026-12-16 [backend]: Azia approved §16.10 wellbeing (#46) as built: alert text kept 30 days after she marks it seen; the three borderline cases ("hurting myself again", "won't be around much longer", "Goodbye… thank you for everything") stay ordinary conversation. Its migration is renumbered 9 (memory, #56, took 8).
 
 <!-- Joined from docs/design/decisions/ by tools/decisions/join.ts after each merge. Do not edit below this line by hand. -->
+- 2026-12-15 [characters]: Augie from Messenger (npcs.md §5.2a): 33 candidate found lines from friend E's own messages in his chat with Azia, in the new voices/augie.found-lines.md, for Azia (and E) to tick; a style guide in augie.voice.md §11.
+
+  Azia approved all 33 of Augie's Messenger found lines.
 - 2026-12-15 [characters]: Lune from Messenger (npcs.md §5.2a): 47 candidate found lines from Azia's own messages (chats with friends A–E and the A+B group chats; Azia's lines only, tidied) added to lune.found-lines.md for Azia to tick, and a chat style guide added to lune.voice.md §10. Friend C's 1:1 export is thin (~200 messages); Azia: use what's there plus C's big group chat (C's and her lines only).
 
   Azia approved all 47 of Lune's Messenger found lines.
