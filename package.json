@@ -22,6 +22,7 @@
     "test:server": "npm run docs:bundle && vitest run --config vitest.server.config.ts",
     "sim": "tsx tools/sim/run.ts",
     "test:voice": "tsx tests/voice/run.ts",
+    "test:judge": "tsx tests/judge/run.ts",
     "test:wellbeing": "tsx tools/wellbeing/run.ts",
     "test:sim": "tsx tools/sim/run.ts --days 7 --llm mock --check",
     "deploy:staging": "npm run build:dev && wrangler deploy --env staging",

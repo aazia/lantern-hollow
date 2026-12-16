@@ -43,7 +43,7 @@ merges I merge main into the others and keep the newest text.
    cases (10 per NPC); `tests/judge/run.ts` (mock by default, live ~$0.05 on the dialogue model; not run live).
    Conversation depth = recognition + continuity (+ intimacy): Azia approved; decision file in the PR.
 
-10. Colour forms (characters' #68) — PR on `backend2/colour-forms` (plan approved by Azia, shape confirmed by
+10. Colour forms (characters' #68) — PR #83, **merged**, on `backend2/colour-forms` (plan approved by Azia, shape confirmed by
     visuals). `src/sim/dnaForms.ts` (pure, client-importable: `visibleForm`, frequencies, inheritance) + hooks in
     `dna.ts`: one form gene with two copies, dominant/recessive, unique (≤ 1 alive), `forbidForms`, 1-in-500
     mutation per copy, `sx`, form counts and allele frequencies in the gene pool, hunted creatures report their form.
@@ -51,8 +51,12 @@ merges I merge main into the others and keep the newest text.
     `tests/unit/fixtures/forms.json` (the agreed shape, from the spec) until visuals' genes.json `forms` block and
     preset `forms` lists land; then I switch and delete it.
 
-**Next:** switch the form tests to visuals' real data when it lands; review characters' extra judge cases
-(`docs/design/judge-cases-draft/<npc>.json`) when they land and move them into `tests/judge/`.
+12. `test:judge` script — PR on `backend2/test-judge-script` (PM asked me to, so backend1 needn't): the npm
+    script (mock by default), `tests/judge` in tsconfig's include, and a CI step (mock, ~2 s, a pipeline check).
+    It becomes `--llm replay --check` once a live `--llm record` run (Azia's OK, ~$0.12) saves fixtures.
+
+**Next:** switch the colour-form tests to visuals' forms data when it lands (then delete
+`tests/unit/fixtures/forms.json`).
 **Blocked:** nothing.
 **Found:** `tests/unit/openers.test.ts` fixed 5 ms wait fails now and then under load; PM passed it to backend1
 (cause: it assumes Wren's turn holds the lease within 5 ms; fix: wait for an observable signal).
@@ -118,8 +122,6 @@ merges I merge main into the others and keep the newest text.
 - **characters:** when creatures show their individual looks in game, the tent frog may want a help line about
   why no two puffhoppers look the same (npcs.md §5.9).
 - **(in hand: backend1's #54)** `"test:voice": "tsx tests/voice/run.ts"` and `tests/voice` in tsconfig's `include`.
-- **backend:** `"test:judge": "tsx tests/judge/run.ts"` in package.json and `tests/judge` in tsconfig's `include`
-  (the runner exists now; I typechecked it with a temporary config: clean).
 - **backend (P8):** append `judgeSection(npcId, recognition)` to each NPC's dialogue system prompt, parse with
   `DialogueTurn`, and compute the change with `friendshipDelta(judgement, rFor(npcId))`. `shared/cast.ts` `values`
   now duplicates r from `content/cast/friendship/recognition.json` (the single source): you may want to drop it
