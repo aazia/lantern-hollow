@@ -80,6 +80,19 @@ export const ClientMessage = z.discriminatedUnion('type', [
         slot: z.number().int().min(0).max(MAX_SLOTS),
         qty: z.number().int().min(1).max(MAX_STACK),
       }),
+      /** Pitch your tent here (survival.md §16.2): a claim now, the tent at the next dawn. Moving clears the old one. */
+      z.object({
+        type: z.literal('pitch'),
+        x: finite,
+        z: finite,
+        shape: z
+          .string()
+          .regex(/^[a-z][a-z-]*$/)
+          .max(20),
+        colour: z.string().regex(/^#[0-9a-fA-F]{6}$/),
+      }),
+      /** Sleep in your tent: the safe way to log off. The server answers `slept`; then the client closes. */
+      z.object({ type: z.literal('sleep') }),
       z.object({
         type: z.literal('pantryTake'),
         slot: z.number().int().min(0).max(MAX_SLOTS),
@@ -208,6 +221,24 @@ export const ServerMessage = z.discriminatedUnion('type', [
     /** Time away just caught up on arrival (ms), when there was any. */
     awayMs: z.number().optional(),
   }),
+  /** Every camp in the town (survival.md §16.2), on join and whenever one changes: the standing tent and/or a claim
+   *  marker that goes up at `standsAt` (the next dawn). */
+  z.object({
+    type: z.literal('camps'),
+    ...serverEnvelope,
+    camps: z.array(
+      z.object({
+        playerId: z.string(),
+        name: z.string(),
+        tent: z.object({ x: finite, z: finite, shape: z.string(), colour: z.string() }).optional(),
+        claim: z
+          .object({ x: finite, z: finite, shape: z.string(), colour: z.string(), standsAt: z.number() })
+          .optional(),
+      }),
+    ),
+  }),
+  /** You're asleep in your tent: everything is saved. The client says goodnight and closes the connection. */
+  z.object({ type: z.literal('slept'), ...serverEnvelope, replyTo: z.string() }),
   z.object({ type: z.literal('pong'), ...serverEnvelope, serverTime: z.number() }),
   // Admin only: sent to Azia's sockets alone.
   z.object({
