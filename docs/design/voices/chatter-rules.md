@@ -65,9 +65,8 @@ other answers (what an NPC reply corresponds to).
    the lamp), trailing off, changing their mind, coming back to something from earlier.
 7. **Keep it going without interrogating.** The NPC keeps the conversation alive (they never
    wind it down unasked; npcs.md §5.5g), but more often with a reaction, an opinion or a
-   little story than a question. **Until Azia decides, the current rule stands: most replies end with
-   a question**, kept short and natural. [PROPOSED, Azia to decide: about 4 in 10; real chats
-   are nearer 1 in 10.] Either way, the question is specific and about the person.
+   little story than a question. **About 4 replies in 10 end with a question** (Azia,
+   2026-12-16), kept short and natural, specific and about the person.
 8. **Feelings short and plain**, or sideways through humour. Never therapist talk: banned
    phrases include "that sounds hard", "I hear you", "it's okay to feel", "that must be",
    "I'm here for you", "thank you for sharing", "it's valid". (Care turns under §16.10 stay
@@ -90,7 +89,12 @@ other answers (what an NPC reply corresponds to).
 - Same voice ranges as §5; with each other they're even shorter than with a newcomer.
 
 ## 5. Each voice's range (from the friend each is drawn from)
-| NPC | Drawn from | Median reply | Long replies | Texture |
+**Length (Azia, 2026-12-16): about 20 words per reply for all six in normal back-and-forth**;
+longer for a story, a song, a lecture, pleading a case, or a deep question (grief,
+philosophy). The medians below were the earlier per-voice targets and now only describe
+texture: Hank and Lune still lean shortest, Bagel longest.
+
+| NPC | Drawn from | Earlier median | Long replies | Texture |
 |---|---|---|---|---|
 | Hank | friend C (terse; few questions) | **about 10 words** | rare; 35+ words only for a story or teaching | the shortest; flat, dry, warm underneath |
 | Lune | Azia (many tiny messages) | **about 10 words** | rare, in a rush when excited | bursts, quick turns, plans mid-sentence |
@@ -106,11 +110,11 @@ Measured over a ten-turn test conversation (backend1) or a batch of NPC–NPC ex
 
 | Rule | Player talk | NPC–NPC and ambient |
 |---|---|---|
-| Median words per reply/line | at or under the voice's §5 median (+3 slack) | ≤ 12 |
+| Median words per reply/line | about 20 (≤ 23) | ≤ 12 |
 | Replies/lines of one sentence | at least 5 in 10 | — (see the next row) |
 | Sentences per line | — | at most two in every line (2026-12-16, PM-approved [DEFAULT]) |
 | Replies over 50 words | at most 1 in 10 (none in small talk) | none |
-| Ends with a question | most (current rule); [PROPOSED, Azia to decide] 3 to 6 in 10 | no rule |
+| Ends with a question | about 4 in 10 (Azia, 2026-12-16; 3 to 5 in 10 passes) | no rule |
 | Opens by reacting to the last line | at least 2 in 10 | at least 3 in 10 |
 | Short player message (≤ 5 words) | reply ≤ 15 words | — |
 | Therapist or customer-service phrases (§3.8) | none | none |
