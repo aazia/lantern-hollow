@@ -564,6 +564,25 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
 - 2026-12-16 [characters]: Awakening (living-npcs.md §14.4): a player saying "you're in a game" matters little (Azia): a bare claim scores existential_depth at most 1; Unaware and Uncanny NPCs don't believe or misunderstand it, Questioning ones muse without being moved, Suspecting and Knowing ones already know more. If the town doesn't awaken, it grows restless: an NPC at Uncanny or past it whose awareness hasn't risen for 14 real days sleeps badly, wishes more at the well and seeks players out with its questions (at most one approach per player per evening, never hostile), easing once awareness moves. Numbers [DEFAULT, Azia to confirm].
 - 2026-12-16 [characters]: Azia's answers (2026-12-16). The Forum draft is approved ("Yes, that's him"): Bernardo's cowardice, his invented writers and the edition shape. The v1 town project waits for Lune (nobody starts the chain before she arrives), and an event needs two players or it fizzles. Lune's ticked found lines beyond her cap go to Hank ("give the others to hank"): 14 of the 29 fit his voice and belonging arc and were lightly adapted into his found lines (32 of 60 now); the other 15 stay Lune's, unused, each marked with the reason in lune.found-lines.md.
 - 2026-12-16 [characters]: Bagel's philosophy in v1 is the light dialectic (Azia: "the whole game getting made first"): no Hegel engine, no extra model calls, no engine state. His single reply makes one dialectical move when the talk turns to an idea, a choice or a quarrel (the other view at its strongest, where it turns against itself, what survives of both, often handed back as a question), guided by a short section in his voice file (bagel.voice.md §5a, also in bagel.voice.json, so it reaches his prompt with no code change), with two example replies. He paraphrases Hegel ("roughly"), quotes nothing word for word until a verified bank exists, and claims no more than the texts' well-known outlines. The full engine plan moves unchanged to docs/design/specs/hegel-engine.md for after launch.
+- 2026-12-16 [characters]: # Chatter rules from Azia's chats (characters)
+
+  Azia asked that the NPCs "talk like real humans", using her Messenger chats as the reference
+  for how. Claude measured the chats privately: about 200,000 messages from the six people the
+  voices draw on. The patterns and numbers became docs/design/voices/chatter-rules.md. The
+  rulebook has no quotes and no identifying details.
+
+  - Typical turns are 11–18 words, and long turns (50+ words) are about 1 in 20.
+  - People react first and mirror each other's length.
+  - Questions end only about 1 in 10 turns.
+
+  Proposals, [DEFAULT, Azia to confirm]:
+  - Short replies by default, with a per-voice median (Hank and Lune about 10 words, Bagel
+    about 20).
+  - React first, and no therapist talk.
+  - Question rate: the current rule stands (most replies end with a question) until Azia
+    decides. The proposal for her is about 4 in 10, since real chats are nearer 1 in 10.
+  - A table of measurable rules for backend's tests.
+  - NPC lines stay normally punctuated.
 - 2026-12-16 [characters]: Each creature has exactly five colour forms (Azia): the five commonest real colour mutations of its Earth look-alikes, researched with sources in docs/design/specs/creature-colour-forms.md §2, and a rare albino or white wherever the look-alikes have one (no albino for the lampwing, whose look-alikes have none on record). Seasonal and age changes every animal shows (luna broods, the puffhopper's winter coat, whistlewhorl pinking and spotting) are kept but not counted among the five. Dropped because they aren't inheritable mutations or lack a real basis: split capcrab (a chimera), mosaic burrowling, red moss, blue lamp, leopard petalfish, striped tallowslug; the halved luna moth stays as the one unique form (a gynandromorph).
 - 2026-12-16 [characters]: Conversation manners after Azia played Hank (npcs.md §5.5g, and a "Conversation manners" section in all six voice files): signature bits (Hank telling you to keep your voice down, his rabbit, Bagel's "Again. Slower.", each NPC's listed tics) are used at most once per conversation and rarely across conversations; most replies end with one meaningful, specific question that follows what the player just said, showing interest in them and never a quiz; NPCs never wind a conversation down themselves unless the player is leaving, their routine truly calls them away, or the wellbeing rule applies; the player ends it by walking away. Several example lines now end with such a question, and goodbye examples are marked as for when the player leaves.
 
