@@ -147,7 +147,7 @@ export const CreatureState = z.object({
     t0: z.number(),
     t1: z.number(),
   }),
-  mode: z.enum(['idle', 'wander', 'graze', 'flee', 'stalk', 'sleep']),
+  mode: z.enum(['idle', 'wander', 'graze', 'flee', 'stalk', 'sleep', 'alert']),
   dna: z
     .object({
       seed: z.number(),
