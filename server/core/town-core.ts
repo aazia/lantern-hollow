@@ -15,6 +15,14 @@ import type { Sql } from '../sql.ts';
 import { Conversation } from './conversation.ts';
 import { Mind } from './mind.ts';
 import { standing } from '../../src/sim/standing.ts';
+import { band as hungerBand } from '../../src/sim/needs.ts';
+import type { PlayerSurvival } from '../../src/sim/survival.ts';
+import { giftDue, giftFallback, giftLine } from '../../src/sim/gifts.ts';
+import { SurvivalStore } from './survival-store.ts';
+import { survivalContent } from './survival-content.ts';
+
+/** How often online players' hunger is brought up to date (survival.md §16.3); the band is sent when it changes. */
+const SURVIVAL_TICK_MS = 10_000;
 import { TELLS } from '../../src/sim/tells.ts';
 import { guidanceOn, guidanceSection } from '../../src/sim/guidance.ts';
 import { pickQuotes, quotesSection } from '../../src/sim/quotes.ts';
@@ -346,16 +354,20 @@ export class TownCore {
     if (!this.encounters.entered(`${playerId}:${r.npc.id}`, distance2d(pose, npcAt()))) return undefined;
     const talkingWith = r.conv.with(now);
     const last = lastContact(this.sql, r.npc.id, playerId);
-    const verdict = decideOpener(
-      this.d.temperament ?? temperamentOf(r.npc),
-      {
-        phase: hollowTime(now).phase,
-        npcBusyWithOther: !!talkingWith && talkingWith !== playerId,
-        msSinceLastOpener: now - last.opener,
-        msSinceLastTalk: now - last.talk,
-      },
-      this.rng,
-    );
+    // A welcome gift owed (Hank's knife, survival.md §16.7 step 6): he comes over to give it, mood or not.
+    const owed = talkingWith ? null : this.giftFor(r.npc, playerId, now);
+    const verdict = owed
+      ? { open: true as const }
+      : decideOpener(
+          this.d.temperament ?? temperamentOf(r.npc),
+          {
+            phase: hollowTime(now).phase,
+            npcBusyWithOther: !!talkingWith && talkingWith !== playerId,
+            msSinceLastOpener: now - last.opener,
+            msSinceLastTalk: now - last.talk,
+          },
+          this.rng,
+        );
     this.log({
       ev: 'encounter',
       npc: r.npc.id,
@@ -368,10 +380,35 @@ export class TownCore {
       const p = this.live.get(playerId);
       return !!p && distance2d(p, npcAt()) <= OPENER.resetRange;
     };
-    return open(this.talkDeps(r), { playerId, playerName: name }, stillNear).catch((e: unknown) => {
-      this.log({ ev: 'opener_error', error: e instanceof Error ? e.message : String(e) });
-      return false;
-    });
+    let gave = false;
+    const item = owed ? survivalContent().defs.get(owed) : undefined;
+    const gift =
+      owed && item
+        ? {
+            line: giftLine(item.name),
+            fallback: giftFallback(item.name),
+            give: () => {
+              gave = this.survival.give(r.npc.id, playerId, owed) !== null;
+            },
+          }
+        : undefined;
+    return open(this.talkDeps(r), { playerId, playerName: name, ...(gift && { gift }) }, stillNear)
+      .then((sent) => {
+        if (gave && owed) {
+          this.sendBody(playerId, this.survival.get(playerId));
+          this.outbox.unsequenced(playerId, {
+            type: 'survival',
+            from: r.npc.id,
+            events: [{ kind: 'gift', item: owed }],
+          });
+          this.log({ ev: 'gift', npc: r.npc.id, player: playerId, item: owed });
+        }
+        return sent;
+      })
+      .catch((e: unknown) => {
+        this.log({ ev: 'opener_error', error: e instanceof Error ? e.message : String(e) });
+        return false;
+      });
   }
 
   private talkDeps(r: Resident): TalkDeps {
@@ -462,7 +499,11 @@ export class TownCore {
 
   private sendBody(playerId: string, p: PlayerSurvival): void {
     this.outbox.unsequenced(playerId, { type: 'inventory', ...p.bag });
-    this.outbox.unsequenced(playerId, { type: 'needs', hunger: p.needs.hunger, band: hungerBand(p.needs.hunger) });
+    this.outbox.unsequenced(playerId, {
+      type: 'needs',
+      hunger: p.needs.hunger,
+      stomach: hungerBand(p.needs.hunger),
+    });
   }
 
   /** Online players get hungry (survival.md §16.3); the body is sent when the band changes. */
@@ -472,7 +513,8 @@ export class TownCore {
     for (const playerId of new Set(this.d.tx.connected())) {
       if (!this.live.has(playerId)) continue;
       const r = this.survival.tick(playerId);
-      if (r.changed) this.outbox.unsequenced(playerId, { type: 'needs', hunger: r.player.needs.hunger, band: r.band });
+      if (r.changed)
+        this.outbox.unsequenced(playerId, { type: 'needs', hunger: r.player.needs.hunger, stomach: r.band });
       // Starving to death waits for the ghost system (survival.md §16.6): logged only, nobody dies yet. [DEFAULT]
       if (r.died) this.log({ ev: 'starved', player: playerId });
     }
@@ -483,7 +525,9 @@ export class TownCore {
     if (!this.live.has(playerId)) return;
     const now = this.clock.now();
     const seen = this.sql.tx(() => {
-      if (this.sql.one('SELECT 1 AS x FROM idempotency WHERE player_id = ? AND msg_id = ?', playerId, msg.msgId))
+      if (
+        this.sql.one('SELECT 1 AS x FROM idempotency WHERE player_id = ? AND msg_id = ?', playerId, msg.msgId)
+      )
         return true;
       this.sql.run(
         "INSERT INTO idempotency (player_id, msg_id, status, at) VALUES (?, ?, 'done', ?)",
@@ -504,7 +548,12 @@ export class TownCore {
   }
 
   private refuse(playerId: string, msgId: string, reason: string): void {
-    this.outbox.unsequenced(playerId, { type: 'error', code: 'act_refused', replyTo: msgId, reason: reason.slice(0, 120) });
+    this.outbox.unsequenced(playerId, {
+      type: 'error',
+      code: 'act_refused',
+      replyTo: msgId,
+      reason: reason.slice(0, 120),
+    });
   }
 
   /** The welcome gift this NPC owes this player now, if any (survival.md §16.7; never near a care turn, §16.10). */

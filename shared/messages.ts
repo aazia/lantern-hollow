@@ -195,7 +195,8 @@ export const ServerMessage = z.discriminatedUnion('type', [
     type: z.literal('needs'),
     ...serverEnvelope,
     hunger: finite,
-    band: z.enum(['fed', 'peckish', 'hungry', 'starving']),
+    /** How their stomach feels: the UI shows this (and body cues), never the number. */
+    stomach: z.enum(['fed', 'peckish', 'hungry', 'starving']),
   }),
   /** What a survival action or a gift did (ate, found, full, xp…), for messages and sounds. `from`: an NPC's gift. */
   z.object({
