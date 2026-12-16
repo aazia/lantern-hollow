@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 3, \"recognition\": 3, \"continuity\": 1, \"warmth\": 2}, \"flags\": [], \"reason\": \"They took my unfinished ending seriously and gave it a concrete image, the lamps coming on, which is exactly the kind of practical craft I like to chew over.\", \"topics\": [\"film endings\", \"lamps\", \"audience\", \"unfinished film\"], \"quote_used\": null, \"reply\": \"Lamps coming on... that's a clever way to leave a door open. The audience would be sitting there blinking, not sure if the story's over or just paused. I like that. Though I'd want the lamp to flicker first, like someone's deciding whether to stay in the dark with us a little longer.\"}",
+  "usage": {
+    "input_tokens": 131,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2193,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 234,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}
