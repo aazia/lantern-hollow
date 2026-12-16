@@ -406,3 +406,4 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   size preference, variety threshold 25 for 14 days) accepted as defaults. Client P4
   defaults accepted: touch controls removed (phones see "best on a computer"); underwater
   rise = double-tap ↑ and hold.
+- 2026-12-15 [backend2]: test:voice built: tests/voice/run.ts + src/sim/voiceEval.ts run the blind attribution set (content/cast/eval) through a new `eval` job (claude-sonnet-5-5, offline only, [DEFAULT]); ≥85% per NPC, a skipped line fails, pairs mixed up ≥15% reported as blurring. Mock by default; live costs about $0.10.
