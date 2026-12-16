@@ -429,6 +429,9 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
 
   Azia approved all 47 of Lune's Messenger found lines.
 - 2026-12-15 [characters]: Friendship becomes recognition (Azia's concept note, npcs.md §5.3): each NPC deepens friendship when the player understands them in their own way; the judge scores relevance, recognition, continuity and warmth against per-NPC criteria in content/cast/friendship/recognition.json (insight, curiosity, specificity, practice, clarity, vision folded in). New `show_off` flag; flattery penalty and fairness rules kept; silence and plain company welcome. Lune's criteria are Claude's draft, [Azia].
+- 2026-12-15 [characters]: Simone from Messenger (npcs.md §5.2a): 41 candidate found lines from friends A's and B's own messages (their chats with Azia and the 9 A+B group chats) in the new voices/simone.found-lines.md, for Azia (and A and B) to tick; a two-register style guide in simone.voice.md §10.
+
+  Azia approved all 41 of Simone's Messenger found lines.
 - 2026-12-15 [client]: Inventory (I) and journal (J) are panels with on-screen buttons (Bag, Journal); one panel at a time; close by the same key, Esc or a click outside; a mouse click leaves no focus on a button, so Space/Enter never press it twice. The bag shows the server's `inventory { capacity, items }` (shared/items.ts types, #49); spoilage shows as stale/rotten from `madeAt`. The journal button appears only once you have one (empty until arcs.md §6.1). Until the server sends inventories, `?dev` shows a tent kit and the journal.
 - 2026-12-15 [pm]: CLAUDE.md's rule for logging decisions now points to one file per decision under docs/design/decisions/ (the mechanism from #60), joined into decisions.md by a workflow. Azia asked.
 - 2026-12-15 [visuals]: Creature DNA genes are data in `content/rules/genes.json` (visuals'), the single source for
