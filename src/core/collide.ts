@@ -44,10 +44,11 @@ export function pushOut(o: XZ & { y?: number }, r: number, all: readonly Collide
         dz = o.z - c.z,
         rr = c.r + r,
         d2 = dx * dx + dz * dz;
-      if (d2 < rr * rr && d2 > 1e-6) {
+      if (d2 < rr * rr) {
+        // exactly on the centre there is no way out to follow: take +x, the same on game and server
         const d = Math.sqrt(d2);
-        o.x = c.x + (dx / d) * rr;
-        o.z = c.z + (dz / d) * rr;
+        o.x = d > 1e-3 ? c.x + (dx / d) * rr : c.x + rr;
+        o.z = d > 1e-3 ? c.z + (dz / d) * rr : c.z;
       }
     } else {
       // into the box's own frame, push out through the nearest side, and back
