@@ -394,6 +394,14 @@ The world should change slowly and feel earned. Nothing big appears overnight.
     can overhear it (25 m; a confidence 6 m). Until AI talk (7b-2), and later whenever the budget is tight, the
     lines come from the ambient bank (`content/cast/ambient/`), which changes nothing and never repeats an exchange
     to the same listener within 7 days; with nobody near, nothing is played.
+  - **AI talk (7b-2):** a pick becomes an `npcTalk` job. One call writes the whole talk
+    (`src/sim/prompts/npcTalk.v1.ts`: both voices, the director's reason; past talks and each NPC's own untainted
+    thoughts as nonce records). Code checks it (`src/sim/npcTalk.ts`: only the two speak, both speak, no banned or
+    strange words, bond change clamped to ±6, no settler named), then in one transaction: the lines go to whoever
+    can overhear, both NPCs get the episode and a private thought, the bond moves both ways, a gossip (Simone, Lune)
+    may keep a rumour in their own words (`gossip`), and the talk is listed in `npc_talks` for The Forum. Overnight
+    talks happen unheard. A failed, refused or over-budget talk plays the ambient bank instead and changes nothing.
+    **v1 keeps settlers out of NPC–NPC talk** entirely [DEFAULT; whether public deeds may come in is Azia's call].
 - Romance between NPCs can be tender or messy (longing, jealousy, heartbreak, love turning
   to hate) but is never explicit (Azia, 2026-12-15: the game is not afraid of the dark).
 
