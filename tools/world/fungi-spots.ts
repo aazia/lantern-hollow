@@ -38,10 +38,10 @@ const srv = await serve(5191);
 const browser = await chromium.launch({ channel: 'chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const page = await browser.newPage({ viewport: { width: 480, height: 270 } });
 await page.goto(srv.url + '/index.html?shot');
-await page.waitForFunction(() => (window as any).__ready === 1, null, { timeout: 180000 });
+await page.waitForFunction(() => (window as unknown as { __ready: number }).__ready === 1, null, { timeout: 180000 });
 const REEF_TRY: [number, number][] = [];
 for (let i = 0; i < 40; i++) REEF_TRY.push([-6 + (i % 8) * 1.7, 56 + Math.floor(i / 8) * 2.5]);
-const W: World = await page.evaluate((r) => (window as any).__h.fungiWorld(r), REEF_TRY);
+const W: World = await page.evaluate((r) => (window as unknown as { __h: { fungiWorld(r: [number, number][]): World } }).__h.fungiWorld(r), REEF_TRY);
 await browser.close();
 srv.close();
 
@@ -68,7 +68,11 @@ const offTrail = (x: number, z: number): boolean => pathDistance(x, z) - PATHS.w
 const inCorridor = (z: number): boolean => z > -60 && z < 150;
 const GROVE = (z: number): boolean => z < -4 && z > -60;
 const POND = { x: -13.5, z: 112.5, a: 3.5, b: 2.5 };
-const place = (id: string) => PLACES.places.find((p) => p.id === id)!;
+function place(id: string): { x: number; z: number } {
+  const p = PLACES.places.find((q) => q.id === id);
+  if (!p) throw new Error(`no place ${id}`);
+  return p;
+}
 
 // giants: a cap above a solid stem (the stem's collider sits right under the cap's centre)
 const giants = W.caps
@@ -97,7 +101,8 @@ function candidates(species: { substrate: string }, where: string, R: () => numb
   const trunk = sub === 'trunk';
   if (where === 'reef') return W.reef.map(([x, z, y]) => ({ world: 'reef' as const, x, z, y }));
   if (where === 'b2-planks') {
-    const b = PATHS.bridges.find((b) => b.id === 'b2-planks')!;
+    const b = PATHS.bridges.find((q) => q.id === 'b2-planks');
+    if (!b) throw new Error('no b2-planks bridge');
     for (let t = 0.2; t <= 0.8; t += 0.1)
       for (const s of [-1, 1]) {
         const dx = b.b[0] - b.a[0],
@@ -187,14 +192,17 @@ const species = new Map<string, { substrate: string }>(F.species.map((s: { id: s
 const placed: (At & { sp: string })[] = [];
 const missing: string[] = [];
 for (const s of F.spots) {
-  const sp = species.get(s.species)!;
+  const sp = species.get(s.species);
+  if (!sp) throw new Error(`${s.id}: no species ${s.species}`);
   const R = rng(s.id);
   const solidOk = sp.substrate === 'trunk';
   const cs = candidates(sp, s.place, R).filter((c) => ok(c, s.place, solidOk));
   // a seeded shuffle so every spot doesn't pile onto the first giant
   for (let i = cs.length - 1; i > 0; i--) {
     const j = Math.floor(R() * (i + 1));
-    [cs[i], cs[j]] = [cs[j]!, cs[i]!];
+    const t = cs[i] as At;
+    cs[i] = cs[j] as At;
+    cs[j] = t;
   }
   const near = (c: At) =>
     placed.some((p) => (p.world ?? 'land') === (c.world ?? 'land') && Math.hypot(p.x - c.x, p.z - c.z) < (p.sp === s.species ? SMALL.has(s.place) ? 3 : 8 : 3));
