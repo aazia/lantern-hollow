@@ -54,9 +54,14 @@ export function spotProblem(x: number, z: number, shape: string): string | null 
 
 export const hasKit = (): boolean => bagNow().items.some((s) => s.item === 'tent-kit');
 export const canPitch = (): boolean => canAct() && hasKit() && G.mode === 'land';
+/** Before your tent stands (it goes up at dawn) you sleep under the stars at your claim (#258). */
+export const underStars = (): boolean => {
+  const c = myCamp();
+  return !c?.tent && !!c?.claim && atCamp(c.claim, P, RULES);
+};
 export const canSleep = (): boolean => {
   const t = myCamp()?.tent;
-  return canAct() && G.mode === 'land' && !!t && atCamp(t, P, RULES);
+  return canAct() && G.mode === 'land' && ((!!t && atCamp(t, P, RULES)) || underStars());
 };
 
 function setHint(): void {
@@ -134,8 +139,10 @@ export function setSleepCloser(f: (() => void) | null): void {
   close = f;
 }
 /** The server saved you asleep in your tent: goodnight. */
-export function slept(): void {
-  fadeT.textContent = 'Goodnight. You sleep in your tent; reload the page to wake.';
+export function slept(stars = false): void {
+  fadeT.textContent = stars
+    ? 'Goodnight. You sleep under the stars at your spot; reload the page to wake.'
+    : 'Goodnight. You sleep in your tent; reload the page to wake.';
   fade.classList.add('on');
   G.ui = 'asleep';
   close?.();

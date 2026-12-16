@@ -116,7 +116,7 @@ export function route(m: ServerMessage): void {
       setCamps(m.camps, myId);
       break;
     case 'slept':
-      slept();
+      slept(m.underStars === true);
       break;
     case 'needs':
       onNeeds(m);
