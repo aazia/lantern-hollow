@@ -111,6 +111,9 @@ merges I merge main into the others and keep the newest text.
     bank as the voice for now (`shared/ambient.ts`, `src/sim/ambient.ts`, `server/core/npc-talk.ts`, migration 11),
     `meetM` 20. Next: 7b-2 (AI talk), then 7b-3 (The Forum writer), then the five NPCs, one PR each.
 
+24. 7b-2 — PR on `backend2/npc-talk-ai`, stacked on #150: AI talk (`npcTalk.v1`, `src/sim/npcTalk.ts`), effects,
+    `gossip` + `npc_talks` (migration 12). Mock-only; **needs recorded cases** (~6 calls, ~$0.012) when budget allows.
+
 **Shared re-record budget ($0.25/week, backend1 + backend2; both update this):**
 - backend2: Bernardo 0.0049, Augie 0.0050, judge v2 0.0303 + 0.0051 + 0.0297, v3 0.0303, v3b 0.0296, Hank wellbeing
   0.0112 + 0.0109 + 0.0112 (#130) + 0.0120 (#130 + #136), test:talk 0.0032 (#130), Well-keeper live check 0.0067.
