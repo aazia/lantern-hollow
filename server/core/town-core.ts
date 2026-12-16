@@ -24,6 +24,7 @@ import { atCamp, pitchProblem, TentsFile } from '../../src/sim/tents.ts';
 import TENTS_JSON from '../../content/rules/tents.json' with { type: 'json' };
 import { PLACES } from '../../shared/places.ts';
 import { COLLIDERS, PLAYER_RADIUS } from '../../shared/colliders.ts';
+import { planRoutes } from '../../src/sim/paths.ts';
 
 /** Visuals' tent shapes and claim radius (content/rules/tents.json), validated once. */
 const TENT_RULES = TentsFile.parse(TENTS_JSON);
@@ -137,7 +138,7 @@ export class TownCore {
           npc.id,
           {
             npc,
-            conv: new Conversation(d.sql, npc.id, npc.cast.spots, routeChanged),
+            conv: new Conversation(d.sql, npc.id, planRoutes(npc.cast.spots, COLLIDERS), routeChanged),
             mind: new Mind(d.sql, d.clock, this.rng, npc),
           },
         ];
@@ -793,7 +794,8 @@ export class TownCore {
           ...this.npcPose(r.npc.id),
           routeOffsetMs: route.offsetMs,
           pausedAt: route.pausedAt,
-          spots: r.npc.cast.spots.map(({ x, z }) => ({ x, z })),
+          spots: [...r.conv.routes.spots],
+          legs: r.conv.routes.legs.map((l) => [...l]),
         };
       }),
     };
