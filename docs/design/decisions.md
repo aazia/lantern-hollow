@@ -408,3 +408,4 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   size preference, variety threshold 25 for 14 days) accepted as defaults. Client P4
   defaults accepted: touch controls removed (phones see "best on a computer"); underwater
   rise = double-tap ↑ and hold.
+- 2026-12-15 [client]: inventory (I) and journal (J) are panels with on-screen buttons (Bag, Journal); one panel at a time; close by the same key, Esc or a click outside; a mouse click leaves no focus on a button, so Space/Enter never press it twice. The bag shows the server's `inventory { capacity, items }` (shared/items.ts, #49); spoilage shows as stale/rotten from `madeAt`. The journal button appears only once you have one (empty until arcs.md §6.1). Until the server sends inventories, `?dev` shows a tent kit and the journal.
