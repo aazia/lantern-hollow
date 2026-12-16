@@ -4,7 +4,7 @@
 // snapshot, walking or idling; a name label floats over each head and chat bubbles follow it.
 import * as THREE from 'three';
 import { GHOST_LOOK } from '../ui/ghost-look.ts';
-import { scene } from '../render/renderer.ts';
+import { camera, scene } from '../render/renderer.ts';
 import { G } from '../state.ts';
 import type { EntityState } from '../../shared/messages.ts';
 import { buildPerson } from './biped.ts';
@@ -172,7 +172,7 @@ export function updOthers(dt: number): void {
     if (o.body) {
       if (moving !== o.walking) o.body.play(moving ? 'walk' : 'idle');
       o.walking = moving;
-      o.body.mixer.update(dt);
+      o.body.update(dt, camera);
     }
     let d = o.rotY - o.obj.rotation.y;
     d = Math.atan2(Math.sin(d), Math.cos(d));
