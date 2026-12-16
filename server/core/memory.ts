@@ -354,7 +354,7 @@ export class MemoryStore {
           mock: () => ({
             summary: `${j.player.name} and ${j.npc.name} talked (${lines.length} lines).`,
             topics: [],
-            notable: 0,
+            notable: 0 as const,
             notes: old?.notes ?? `${j.player.name} is a settler ${j.npc.name} has talked with.`,
             facts: [],
             memories: [],

@@ -30,6 +30,8 @@ export interface LifeContext {
   clock: string;
   doing: string;
   inner: TextRecord[];
+  /** What this NPC remembers about this player from before (server/core/memory.ts context): only ever theirs. */
+  remembered?: TextRecord[];
 }
 
 const lifeLines = (life: LifeContext | undefined, nonce: string): string[] =>
@@ -38,6 +40,9 @@ const lifeLines = (life: LifeContext | undefined, nonce: string): string[] =>
         `${life.clock} ${life.doing}`,
         life.inner.length
           ? `Your own life (your goals, thoughts and how you mean to behave):\n${renderRecords(life.inner, nonce)}`
+          : '',
+        life.remembered?.length
+          ? `What you remember about the person you're talking with, from before (between you and them; bring it up when it fits, don't recite it):\n${renderRecords(life.remembered, nonce)}`
           : '',
       ].filter(Boolean)
     : [];
