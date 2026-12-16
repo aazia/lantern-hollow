@@ -83,3 +83,11 @@ So that any clip made for a body plan plays on every model of that plan, and cli
 - **Their walk and idle read smaller than ours** on our people at play distance (short stride,
   three-quarter idle stance); their long tail (sitting, talking, interacting, kneeling, swimming)
   is what we lack. See the style comparison sheet; Azia decides walk and idle.
+
+## Clips baked from another rig (`retarget.py`)
+Offline, once per pick: `blender -b -P tools/blender/retarget.py -- <kit-biped.glb> <library.glb> tools/blender/clips/ual-biped.json Src:name ...`
+stores each bone's world turn from rest per frame (24 fps, the clip's own length) and the hips' offset scaled by leg
+length. `plans/biped.py` `ual_clip(name)` plays them as ordinary clips against the build rig's own rest
+(B = Q⁻¹·(D_parent⁻¹·D)·Q, so bone axes don't matter), keeping `LEAN` of the spine, chest and neck turn. A clip function
+may set `fn.frames` to keep its own length (`lh.rig`; the default stays 25 frames). Re-baking needs the library
+download again; the baked JSON is what the build reads.

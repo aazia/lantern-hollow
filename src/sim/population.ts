@@ -394,7 +394,7 @@ const inSeason = (season: NonNullable<SpeciesDef['season']>, day: number): boole
     : day >= season.startDay || day <= season.endDay;
 
 /** Hunting: take up to n animals. Protected species can only be taken in season, under the
- * town cap; a food source never drops below its floor. Returns the new state and how many
+ * town cap; a food source is never hunted below its minViable. Returns the new state and how many
  * were actually taken. */
 export function take(
   state: PopulationState,
@@ -456,7 +456,12 @@ function allowedTake(sp: SpeciesState, n: number, now: number): { allowed: numbe
     allowed = Math.min(allowed, sp.def.season.townCap - sp.takenThisSeason);
     if (allowed <= 0) return { allowed: 0, reason: 'season cap reached' };
   }
-  if (sp.def.foodSource) allowed = Math.min(allowed, Math.max(0, Math.floor(sp.count - 1)));
+  // Hunting alone never pushes a food source into the fragile zone (PM: "hunting never wipes out a species"):
+  // it stops at minViable. Predators, hunger and winters still can; then migrants refill it to the food floor.
+  if (sp.def.foodSource) {
+    allowed = Math.min(allowed, Math.max(0, Math.floor(sp.count - sp.def.population.minViable)));
+    if (allowed <= 0 && n > 0) return { allowed: 0, reason: 'too few left to hunt' };
+  }
   return { allowed };
 }
 
