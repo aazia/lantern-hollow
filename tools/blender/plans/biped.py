@@ -18,7 +18,7 @@ Builds assets/src/models/creatures/kit-biped.glb. Built by lh.plan (see tools/bl
 Run: blender -b -P tools/blender/plans/biped.py -- <out_dir> <texture_dir>
 """
 import math, os, sys
-from mathutils import noise
+from mathutils import Matrix, noise
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 import lh as L
 from lh import V, sst, paint, join, ease, wave
@@ -607,6 +607,35 @@ def whittle(pb, t):
     breathe(pb, t)
 
 
+def play_banjo(pb, t):
+    """Seated by the fire, head down, playing for himself: small strums, the fretting hand shifting now and
+    then, an occasional foot tap. The banjo hangs from the fretting fist (working R: his left), across his lap."""
+    sit(pb, t)
+    strum = math.sin(2 * math.pi * t * 8) * .5 + .5
+    shift = .06 * math.sin(2 * math.pi * t * 2)
+    pb['spine'].rotation_euler = (.12, 0, 0)
+    pb['head'].rotation_euler = (.38, 0, .06)
+    pb['armR'].rotation_euler = (-.6, 0, .85)              # fretting arm out to his left and forward
+    pb['foreR'].rotation_euler = (-1.1 + shift, 0, .3)
+    pb['handR'].rotation_euler = (0, 0, -.4)
+    pb['armL'].rotation_euler = (-.55, 0, -.05)            # strumming arm over the pot in his lap
+    pb['foreL'].rotation_euler = (-1.0 - .12 * strum, 0, -.6)
+    pb['handL'].rotation_euler = (.25 * strum, 0, 0)
+    tap = max(0, math.sin(2 * math.pi * t * 4)) ** 4 if (t % .5) < .25 else 0  # a tap on two beats in four
+    pb['footL'].rotation_euler = (-.25 * tap, 0, 0)
+    breathe(pb, t)
+
+
+def stop_banjo(pb, t):
+    """The tune runs out: a last soft strum, then the banjo lowers to his lap and he looks up."""
+    k = ramp(t, .2, .6)
+    play_banjo(pb, .02 * (1 - k))
+    pb['foreL'].rotation_euler = (-1.0 + .5 * k, 0, -.6 * (1 - k))
+    pb['armR'].rotation_euler = (-.75 + .4 * k, 0, .5 - .2 * k)
+    pb['foreR'].rotation_euler = (-1.35 + .55 * k, 0, .25)
+    pb['head'].rotation_euler = (.38 - .45 * ramp(t, .55, .4), 0, .06)
+
+
 def bow_hold(pb, draw):
     """Side-on, bow arm out front; the right hand comes back to the cheek as `draw` goes 0 to 1."""
     pb['spine'].rotation_euler = (0, 0, -.35)  # side-on to the target
@@ -730,7 +759,7 @@ CLIPS = {'idle': idle, 'walk': walk, 'run': run, 'talk': talk, 'carry': carry, '
          'snuff': snuff, 'stove_grumble': stove_grumble, 'keys_unlock': keys_unlock, 'cards_deal': cards_deal,
          'stomp_off': stomp_off, 'recognise': recognise, 'lecture': lecture, 'lean_down': lean_down,
          # Hank's (character-sheets/hank.md §6)
-         'give_knife': give_knife, 'track': track, 'whittle': whittle, 'bow_draw': bow_draw, 'bow_loose': bow_loose,
+         'give_knife': give_knife, 'track': track, 'whittle': whittle, 'play_banjo': play_banjo, 'stop_banjo': stop_banjo, 'bow_draw': bow_draw, 'bow_loose': bow_loose,
          'read': read, 'count_moth': count_moth, 'slip_away': slip_away, 'butcher': butcher}
 
 
@@ -814,7 +843,7 @@ def sockets(S):
         jp, _ = L.surface_point(lo, V(.04 * sx, -.1, .598), (0, -1, 0))  # on the face at the mouth corner, pointing up
         S.add('jaw' + s, jp + V(0, .003, 0), (0, 0, 1), 'jaw', fwd=(0, -1, 0))
         S.add('hand' + s, SK['hand' + s] + V(0, 0, -.02), (0, 0, -1), 'hand' + s, fwd=(0, -1, 0))  # +Z down along the fingers
-        S.surface('hip' + s, SK['pelvis'] + V(0, 0, .01), (sx, 0, 0), bone='hips', fwd=(0, -1, 0))
+        S.surface('hip' + s, SK['pelvis'] + V(0, 0, .01), (sx, 0, 0), bone='hips', fwd=(0, -1, 0), inside=True)  # not on the hanging arm
         S.surface('pocket' + s, SK['belly'] + V(.06 * sx, 0, -.02), (0, -1, 0), bone='spine', fwd=(0, 0, 1))
         S.surface('arm_tuck' + s, SK['elbow' + s] + V(0, 0, .04), (sx, 0, 0), bone='arm' + s, fwd=(0, -1, 0))
         S.add('wing' + s, WING[s], (0, 1, .2), 'wing' + s, fwd=(0, 0, 1))
@@ -995,6 +1024,30 @@ def parts(P):
         qv.append(solid(T('shaft', [V(x0, y0, .04), top], [.0025, .0025], seg=4), 'bone'))
         qv.append(solid(T('fletch', [top + V(0, .035, 0), top], [.009, .002], seg=3), 'accent'))
     P.append(join(qv, 'part:quiver'))
+    # Hank's banjo: old, open-backed, hand-made; the rim worn pale where his forearm rests, one string missing
+    # (four of five; he plays around the gap). 'banjo' is authored lying flat (head up +Z, neck along +Y):
+    # on the back socket and as camp set dressing. 'banjo.held' has the neck through the fist (+Y, like bow.held).
+    def banjo(name, place):
+        worn = place(V(.07, -.03, .012))  # where his forearm rests on the rim
+        wood = lambda c, n: (.58 + .3 * max(0, n.z) + .1 * noise.noise(c * 50) + .3 * sst(.06, .015, (c - worn).length),) * 3
+        rim = solid(T('rim', [place(V(0, 0, -.016)), place(V(0, 0, .014))], [.078, .078], seg=18, cap=False), 'accent', wood)
+        head = solid(L.disc('head', place(V(0, 0, .012)), .072, normal=place(V(0, 0, 1)) - place(V(0, 0, 0)), seg=18), 'bone')
+        neck = solid(T('neck', [place(V(0, .07, .012)), place(V(0, .3, .012))], [.012, .01], seg=6), 'accent', wood)
+        peghead = solid(T('peghead', [place(V(0, .3, .012)), place(V(0, .35, .012))], [.02, .017], seg=6), 'accent', wood)
+        bits = [rim, head, neck, peghead]
+        for k in range(4):  # pegs, and a fifth on the side of the neck (its string is the missing one)
+            bits.append(solid(T('peg', [place(V((.017 * (1 if k % 2 else -1), .315 + .02 * (k // 2), .012))), place(V((.03 * (1 if k % 2 else -1), .315 + .02 * (k // 2), .012)))], [.004, .004], seg=4), 'dark'))
+        bits.append(solid(T('peg5', [place(V(.012, .2, .012)), place(V(.024, .2, .012))], [.004, .004], seg=4), 'dark'))
+        for k, x in enumerate((-.006, -.002, .002, .006, .009)):
+            if k == 3:
+                continue  # the missing string
+            bits.append(solid(T('string', [place(V(x * .8, -.05, .0145)), place(V(x, .3, .0215))], [.0012, .0012], seg=3, cap=False), 'metal'))
+        bits.append(solid(T('bridge', [place(V(-.012, -.035, .015)), place(V(.012, -.035, .015))], [.003, .003], seg=4), 'dark'))
+        return join(bits, name)
+    P.append(banjo('part:banjo', lambda v: v + V(.05, -.05, .02)))  # on the back: neck up past the shoulder, beside the quiver
+    # held: the neck through the fist, the pot down past the little finger toward his lap
+    rot = Matrix.Rotation(math.pi / 2, 3, 'Y')
+    P.append(banjo('part:banjo.held', lambda v: rot @ V(-v.x, .22 - v.y, v.z - .012)))  # fist high on the neck, pot toward the lap
     wh = [solid(T('whittle', [V(0, 0, -.03), V(0, 0, .06)], [.009, .008], seg=6), 'bone',
                 lambda c, n: (.85 + .15 * max(0, n.x),) * 3),
           solid(T('shaving', L.curve_pts((0, .008, .045), (.004, .025, .07), (.01, 0, 0), 4), [.004, .004, .003, .001], seg=3), 'bone')]

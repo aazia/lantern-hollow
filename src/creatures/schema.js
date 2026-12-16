@@ -15,7 +15,7 @@ export const LIMITS = {
   size: [0.05, 5],          // body length, game units
   morph: [-1, 1.2],
   partScale: [0.3, 2.2],
-  maxParts: 12,
+  maxParts: 16,             // NPCs carry hidden clip props (Hank: knife, whittle, bow, banjo); hidden ones cost nothing until shown
   coatDensity: [0, 1],
   coatLength: [0.4, 2],
   patternScale: [0.5, 12],
