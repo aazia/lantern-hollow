@@ -62,6 +62,7 @@ import { forumState, initForum, updForum } from './ui/forum.ts';
 import { dealState, updDeal } from './ui/deal.ts';
 import { ghostState } from './ui/ghost.ts';
 import { livesState } from './ui/lives.ts';
+import { adultsState } from './ui/adults.ts';
 import { finalState } from './ui/final.ts';
 import { relationshipsState } from './ui/admin-relationships.ts';
 import { updWild, wildState } from './npc/wild.ts';
@@ -342,6 +343,7 @@ function initMain2() {
       /** Being a ghost (src/ui/ghost.ts). */
       ghost: ghostState,
       lives: livesState,
+      adults: adultsState,
       /** Final death and beginning again (src/ui/final.ts). */
       final: finalState,
       ghosts: ghostsState,

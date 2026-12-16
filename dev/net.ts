@@ -58,6 +58,7 @@ function start(myName: string): void {
           reconnecting: 'Reconnecting…',
           refresh: 'The hollow has changed. Refresh to continue.',
           left: 'this settler has left the hollow',
+          adults: 'a new account needs adult=1 (18+)',
         }[s];
       },
       message: (m: ServerMessage) => {

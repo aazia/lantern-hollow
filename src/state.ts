@@ -44,6 +44,8 @@ export interface GameState {
     | 'asleep'
     /** Between lives: the final card (src/ui/final.ts). */
     | 'final'
+    /** The 18+ question before a new account (src/ui/adults.ts). */
+    | 'adults'
     | 'forum'
     | 'relationships';
   mode: 'land' | 'uw';

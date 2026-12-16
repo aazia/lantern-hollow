@@ -33,10 +33,11 @@ import { creaturesGone, setCreatures } from '../npc/wild.ts';
 import { npcLine } from '../npc/overheard.ts';
 import { dealSuggested, npcSaid, npcThinking, setTalkSender, talkError } from '../ui/talk.ts';
 import { devIdentity } from './identity.ts';
+import { askAdult, saidAdult } from '../ui/adults.ts';
 import { P } from './player.ts';
 import { G } from '../state.ts';
 
-type Status = 'connecting' | 'online' | 'reconnecting' | 'refresh' | 'left';
+type Status = 'connecting' | 'online' | 'reconnecting' | 'refresh' | 'left' | 'adults';
 let net: NetClient | null = null;
 let chip: HTMLElement | null = null;
 /** Your player id, from the server's welcome: your own chat comes back as "You". */
@@ -238,6 +239,7 @@ export function feed(raw: unknown): void {
 
 function status(s: Status): void {
   online = s === 'online';
+  if (s === 'adults') askAdult(() => net?.reconnectTo(adultUrl?.(true) ?? ''));
   if (!chip) return;
   chip.dataset.status = s;
   chip.replaceChildren();
@@ -248,6 +250,7 @@ function status(s: Status): void {
     reconnecting: 'Reconnecting…',
     refresh: 'The hollow has changed.',
     left: 'This settler has left the hollow.',
+    adults: 'Not connected.',
   }[s];
   chip.append(t);
   if (s === 'refresh') {
@@ -259,6 +262,9 @@ function status(s: Status): void {
   }
 }
 
+/** The socket's address, with or without `adult=1` (set by initOnline). */
+let adultUrl: ((adultOk: boolean) => string) | null = null;
+
 export function initOnline(): void {
   const as = devIdentity(location.search);
   if (!as) return; // solo
@@ -268,7 +274,12 @@ export function initOnline(): void {
   const q = `as=${encodeURIComponent(as)}`;
   setSeenUrl((id) => `/admin/alerts/${encodeURIComponent(id)}/seen?${q}`);
   setRelationshipsUrl(`/admin/relationships?${q}`);
-  net = new NetClient(`${location.origin.replace(/^http/, 'ws')}/ws?${q}`, as, { message: route, status });
+  // adults only (accounts.md §17): a device that has said yes says so on every connection; otherwise the server asks
+  // for it only if this is a new account (4005), and the card asks the player
+  const wsUrl = (adultOk: boolean) =>
+    `${location.origin.replace(/^http/, 'ws')}/ws?${q}${adultOk ? '&adult=1' : ''}`;
+  adultUrl = wsUrl;
+  net = new NetClient(wsUrl(saidAdult()), as, { message: route, status });
   setTalkSender({
     talk: (npcId, text) => {
       if (!net || !online) return false;
