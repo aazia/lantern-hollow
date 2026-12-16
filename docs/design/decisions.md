@@ -557,6 +557,27 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
 - 2026-12-16 [characters]: Trials, Azia's answers ("yes, yes, yes"; docs/design/specs/trials.md): there is an AI judge that presides, keeps order, checks every claim against the evidence pack, rules evidence out and sums up, but never votes or chooses the sentence (code does); in-world it is the Eldest of the Upper Years (Azia's choice), the one Upper Year who speaks, and only at trials; when she dies of age she becomes a palm of Palm Court and goes on judging from there forever (Azia), echoing the memorial-tree rule: at a trial the wind drops except in her crown, her voice comes in the rattle of the fronds, and at the verdict one frond falls. The statues stay silent. NPCs may sit on a jury even when they love or hate the accused, and the judge declares it openly. NPCs can be put on trial for their public doings (never their private thoughts or reflections), defend themselves in character, and face restitution, a public mark with a role lost for 7 days, or 30 days' exile from Palm Court, never death, deletion or memory loss; the trial becomes a core memory, adds a goal and nudges awareness. Still post-launch; v1 is the report button. Numbers are technical defaults.
 - 2026-12-16 [characters]: Trials have a spec, docs/design/specs/trials.md (post-launch; v1 is only the report button). Only Azia opens a trial; the Upper Years state facts checked against an evidence pack built by code from what the town saw (never whispers, journals or anything under wellbeing §16.10); the accused always sees the evidence first, speaks, and can appeal; a jury of 12 (up to 6 players, NPCs voting in character) needs 8 votes; code, not the AI, sets the sentence from a fixed list by the severity Azia chose (restitution, a public mark, exile only with 10 votes and her confirmation). No AI judge by default. Every number is [DEFAULT, Azia to confirm]. The spec lives in specs/ for the docs-bundle cap, while CLAUDE.md §0 still names docs/design/trials.md (only Azia edits CLAUDE.md).
 - 2026-12-16 [client]: Player chat goes through the server when connected (`?as=<name>` for now): Enter sends with NetClient.chat, and the server's `chat` comes back to everyone, the sender included (shown as "You"), so a line shows once. Every line goes in the chat log; a line said within CONFIG.chat.bubbleRange (10 m, tunable in the new `chat` group) of you also floats as a bubble for CONFIG.chat.bubbleSec (6 s). Other settlers aren't drawn yet, so the bubble sits over where the speaker stood when they said it, not over a head; it hides underwater and never takes a click. While reconnecting, a sent line isn't queued: the log says it wasn't sent. Solo, chat stays local as before. The server's `inventory` message fills the bag (nothing sends it yet; the `?dev` stand-in stays for solo).
+- 2026-12-16 [client]: ---
+  date: 2026-12-16
+  session: client
+  topic: Talking with the town's NPCs in the 3D game
+  files: [src/npc/townsfolk.ts, src/ui/talk.ts, src/ui/dialogue.ts, src/ui/labels.ts, src/player/online.ts]
+  ---
+  - The town's NPCs from the server (welcome/snap `npcs`) are drawn in the 3D game, only while connected.
+    - They walk their routines, predicted with the server's own `routinePose`. They're held where the server says while
+      they talk, or when the prediction strays more than 3 m.
+    - Bodies are visuals' biped presets: Bagel wears his own (lantern shown in ET evening and night), Hank a goblin
+      until his own exists, anyone else the plain settler.
+  - Space within 3 m in front opens a real conversation box with a town NPC. Enter sends, the NPC's "thinking" line
+    shows while it waits, its answer appears as text only, and a `bye:` line closes the box after 4 s. It also closes on
+    walking away, a click outside, or Esc.
+  - When a town NPC and one of the world's own goblins, fairies or fae are both in reach, **Space goes to the town NPC**.
+    The world's people have only a pre-written line; the town NPC can answer.
+  - An NPC who speaks first while the box is closed shows a bubble over its head with "Space to answer"; Space opens
+    the box with that line in it.
+  - Server refusals (too far, busy, slow down) are one plain line in the box.
+  - Typing is reported through backend1's `NetClient.typing` once it is on main; until then the call does nothing.
+  - Solo and offline: no town NPCs are drawn and Space behaves exactly as before.
 - 2026-12-16 [client]: Other players are drawn from the server's welcome / snap / joined / left (a snap without someone means they've gone) by src/player/others.ts. Each body is visuals' biped settler (buildCreature, plan "biped", content/creatures/settler.json; the kit .glb is bundled by Vite since the build doesn't copy assets/src), built from the settler preset until the server sends each settler's own look; it walks while moving and idles otherwise. A soft placeholder (lavender capsule, head, emissive lantern) shows while the kit loads, or if it can't. Names and bubbles sit at the measured head height. Bodies ease toward the latest snapshot; a name label (text only) shows over each head within 25 m; everything hides underwater. Chat bubbles follow the speaker's head, or sit where the line was said if the speaker isn't drawn (yourself, or someone gone).
 - 2026-12-16 [client]: ---
   date: 2026-12-16
