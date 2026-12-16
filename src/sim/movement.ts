@@ -47,8 +47,10 @@ export function checkMove(
     z = prev.z + dz * k;
     corrected = true;
   }
-  // Out of trees and big mushrooms, and inside the river corridor (src/core/collide.ts, the game's own rules).
-  const o = { x, z };
+  // Out of trees and big mushrooms, and inside the river corridor (src/core/collide.ts, the game's own rules). The
+  // feet's height goes too, so a banded collider (a bridge rail) stops you on the deck but not swimming under it.
+  const y = clamp(next.y, -50, 100);
+  const o = { x, z, y };
   if (world) pushOut(o, world.radius, world.colliders);
   else keepInWorld(o);
   if (Math.hypot(o.x - x, o.z - z) > NOISE_M) {
@@ -56,7 +58,7 @@ export function checkMove(
     z = o.z;
     corrected = true;
   }
-  return { pose: { x, y: clamp(next.y, -50, 100), z, rotY: next.rotY }, corrected };
+  return { pose: { x, y, z, rotY: next.rotY }, corrected };
 }
 
 export function distance2d(a: { x: number; z: number }, b: { x: number; z: number }): number {

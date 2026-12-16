@@ -10,7 +10,7 @@ import bernardoDeals from '../../content/cast/deals/bernardo.json' with { type: 
 import hankDeals from '../../content/cast/deals/hank.json' with { type: 'json' };
 import luneDeals from '../../content/cast/deals/lune.json' with { type: 'json' };
 import simoneDeals from '../../content/cast/deals/simone.json' with { type: 'json' };
-import { DealLines } from '../../shared/deals.ts';
+import { parseDealBank, type DealBank } from '../../shared/deals.ts';
 import { parseDealRules, type DealRules } from '../../src/sim/deals.ts';
 import { parseSurvivalContent, type SurvivalContent } from '../../src/sim/survival.ts';
 
@@ -45,15 +45,15 @@ export const DEAL_BANK_FILES: Record<string, unknown> = {
   simone: simoneDeals,
 };
 
-let banksCached: Record<string, DealLines> | undefined;
+let banksCached: Record<string, DealBank> | undefined;
 
-export function dealBanks(): Record<string, DealLines> {
+export function dealBanks(): Record<string, DealBank> {
   if (banksCached) return banksCached;
-  const out: Record<string, DealLines> = {};
+  const out: Record<string, DealBank> = {};
   for (const [npc, raw] of Object.entries(DEAL_BANK_FILES)) {
-    const r = DealLines.safeParse(raw);
-    if (!r.success) throw new Error(`deal lines ${npc}: ${r.error.issues[0]?.message ?? 'invalid'}`);
-    out[npc] = r.data;
+    const r = parseDealBank(raw);
+    if (!r.bank) throw new Error(`deal lines ${npc}: ${r.error ?? 'invalid'}`);
+    out[npc] = r.bank;
   }
   banksCached = out;
   return out;

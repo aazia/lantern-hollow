@@ -472,9 +472,11 @@ export const DEALS = {
   /** Friendship nudges (affinity) on kept / broken, clamped by the bond code. */
   bond: { kept: 1, broken: -3 },
   /**
-   * Off until Azia decides whether NPC talk and the Forum may carry player content: when on, a broken deal makes a
-   * neutral gossip fact and other NPCs who hear it get stricter by heardShare of the trust change.
+   * Azia, 2026-12-16: a broken deal travels NPC to NPC in real talks, by each teller's gossip thresholds (cast
+   * gossip.shareAt/subjects, `players`). Hearers get stricter by heardShare of the break; never in The Forum.
    */
-  gossip: false,
+  gossip: true,
   heardShare: 0.5,
+  /** Heard broken deals stop counting after this long. [DEFAULT, Azia to confirm] */
+  heardDays: 30,
 } as const;

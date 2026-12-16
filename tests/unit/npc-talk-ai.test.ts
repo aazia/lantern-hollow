@@ -56,6 +56,7 @@ function world(
   const clock = manualClock(T0);
   const rng = createRng('t');
   const sent: { to: string | null; m: ServerPayload }[] = [];
+  const dealsHeard: [string, string][] = [];
   const calls: TransportRequest[] = [];
   const outbox = new Outbox(sql, { deliver: (to, m) => sent.push({ to, m }), connected: () => [] });
   const llm = new Llm({
@@ -92,6 +93,7 @@ function world(
       mind: (id) => minds.get(id),
       where: () => ({ npcs, players }),
       playerNames: () => sql.all<{ name: string }>('SELECT name FROM players').map((p) => p.name),
+      dealsHeard: (a, b) => void dealsHeard.push([a, b]),
     },
   });
   const jobs = new JobQueue(sql, clock, rng, { npcTalk: talks.handler() as JobHandler<never, never> });
@@ -116,6 +118,7 @@ function world(
     sent,
     calls,
     count,
+    dealsHeard,
     setPlayers: (p: Pos[]) => (players = p),
   };
 }
@@ -305,6 +308,16 @@ describe('a talk the AI wrote', () => {
       notable: m.notable,
       heard_by: 1,
     });
+  });
+
+  it('a real talk lets broken deals pass between them (DealStore.onNpcTalk); ambient chatter never does', async () => {
+    const w = world();
+    await w.talk('hank', 'simone', 'repair');
+    expect(w.dealsHeard).toEqual([['hank', 'simone']]);
+    const down = world({ mode: 'live', script: async () => Promise.reject(new Error('down')) });
+    await down.talk('hank', 'simone', 'repair');
+    expect(down.lines().length).toBeGreaterThan(0); // the ambient bank played instead
+    expect(down.dealsHeard).toEqual([]);
   });
 
   it('still happens with nobody near (overnight, for The Forum), just unheard', async () => {

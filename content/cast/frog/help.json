@@ -388,11 +388,15 @@
    "id": "deals",
    "menu": "Talking to people",
    "feature": "npc.deals",
-   "source": "agreements.md §21.7",
+   "source": "agreements.md §21.7; backend2 #245; client PR #253",
    "questions": [
     "how do I trade",
     "can I borrow something",
-    "how do promises work"
+    "how do promises work",
+    "how do I make a deal",
+    "what do I owe",
+    "what happens if I break a promise",
+    "what does Look at the deal do"
    ],
    "keywords": [
     "trade",
@@ -401,9 +405,16 @@
     "borrow",
     "lend",
     "promise",
-    "owe"
+    "owe",
+    "agree",
+    "swap",
+    "promises page",
+    "break",
+    "broken",
+    "look at the deal",
+    "suggest"
    ],
-   "answer": "You can trade with people, borrow and lend, and make a promise with a date on it. A card shows the deal before you agree. Ribbit. Keep your promises. People notice. So do I."
+   "answer": "Talk to someone and press Make a deal, or press A near them. If they suggest one while you're talking, press Look at the deal: the card opens filled in, and it goes if you close the talk or walk off. Trade, Borrow or Promise: choose what you'd give and what you'd like, change anything, and nothing's agreed till you press Agree. What you owe is on your Promises page (J). Break a promise and they'll remember, and word gets around. Ribbit. Keep your word. People notice. So do I."
   },
   {
    "id": "chat",
@@ -773,7 +784,8 @@
    "questions": [
     "how do I get a journal",
     "what's the journal",
-    "how do I write"
+    "how do I write",
+    "why does J only show promises"
    ],
    "keywords": [
     "journal",
@@ -782,9 +794,10 @@
     "j key",
     "diary",
     "buddy",
-    "prompt"
+    "prompt",
+    "j key"
    ],
-   "answer": "You don't get one from me. Talk properly with someone, really talk, and when the moment's right they'll give you a journal. They become your writing buddy, with a new prompt every day. Press J to write. Ribbit. I've never been given one. I'm not bitter."
+   "answer": "You don't get one from me. Talk properly with someone, really talk, and when the moment's right they'll give you a journal. They become your writing buddy, with a new prompt every day. Press J to write. Until then, J just shows your Promises. Ribbit. I've never been given one. I'm not bitter."
   },
   {
    "id": "journal-share",
