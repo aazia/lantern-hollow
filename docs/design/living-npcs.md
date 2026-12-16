@@ -175,6 +175,12 @@ kept cheap by using the LLM only where judgement is needed and plain code everyw
   harvests feed the barter economy (§14.5d) at high value.
 - Same pattern for future skills: XP + levels + drop tables / output tables + cross-skill
   bonuses + town tiers + decay, all in code.
+- **Built (v1, sim side):** `src/sim/skills/` holds `skills.ts` (XP curve, decay to half the peak after a
+  week idle), `scavenging.ts` (spots, drop tables, tier odds by level, the gardening bonus, daily world caps
+  per tier on the New York day), `gathering.ts` (nodes that regrow; v1 gives scavenging XP, no skill of its
+  own), `gardening.ts` (plant, water, wilt, die, harvest; level per seed rarity) and `hunting.ts` (the knife,
+  through the population model). `src/sim/survival.ts` is the one seam the server calls. Numbers:
+  `SURVIVAL` in `src/sim/config.ts` [DEFAULT, Azia to confirm].
 
 ### 14.5a Invention tree: a skill can only be invented once what it needs exists
 - **Invented vs learned:** an *invention* (e.g. fire, pottery, painting) is town-level
