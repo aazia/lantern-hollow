@@ -61,7 +61,12 @@ jobs:
       - run: npm run format:check
       - run: npm run lint
       - run: npm run typecheck
-      - run: npm run test:unit
+      # Default output for speed, plus a JUnit report that's uploaded only when it fails, so a rare flake names itself
+      # (one unreproduced test:unit failure in ~41 runs, 2026-12-16).
+      - run: npm run test:unit -- --reporter=default --reporter=junit --outputFile.junit=reports/unit-junit.xml
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with: { name: unit-junit, path: reports/unit-junit.xml, if-no-files-found: ignore, retention-days: 14 }
       - run: npm run test:server
       - run: npm run test:sim
       - run: npm run test:injection # §15.7 red-team corpus, mock model (free); deals for now
