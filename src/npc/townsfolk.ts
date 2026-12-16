@@ -7,6 +7,7 @@ import { camera, scene } from '../render/renderer.ts';
 import { G } from '../state.ts';
 import { H } from '../world/terrain.ts';
 import { routinePose } from '../sim/routine.ts';
+import { wireErrandPose } from '../sim/errand.ts';
 import { buildPerson, SETTLER } from '../player/biped.ts';
 import { makeLabel, placeLabel } from '../ui/labels.ts';
 import type { BuiltCreature } from '../creatures/assemble.js';
@@ -147,6 +148,11 @@ function faced(n: NpcState, rotY: number): number {
 }
 
 function target(n: NpcState): { x: number; z: number; rotY: number; still: boolean } {
+  // on an errand (walking to a chess seat, sitting, walking home): the server's walker, from its start time
+  if (n.errand) {
+    const p = wireErrandPose(n.errand, serverNow());
+    return { x: p.x, z: p.z, rotY: p.rotY, still: false };
+  }
   if (n.pausedAt !== null || n.spots.length === 0)
     return { x: n.x, z: n.z, rotY: faced(n, n.rotY), still: true };
   const p = routinePose(n.spots, Date.now() + clockOffset - n.routeOffsetMs, n.legs); // the server's path round trees (#205)
@@ -182,7 +188,7 @@ export function updTownsfolk(dt: number): void {
     if (t.body) {
       const ev = EVENING[t.id];
       const evening = !!ev && hour >= ev.from && hour < ev.to;
-      const talking = t.state.pausedAt !== null;
+      const talking = t.state.pausedAt !== null && !t.state.errand; // an errand pauses the route, not to talk
       const playing = evening && !talking && !moving;
       const clip = talking ? 'talk' : moving ? 'walk' : playing && ev ? ev.play : 'idle';
       if (clip !== t.clip) {
