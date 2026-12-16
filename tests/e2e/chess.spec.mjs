@@ -69,7 +69,7 @@ test('your game against Hank: click to move; on his turn your browser thinks for
   await sq(page, 'e2').click();
   expect((await page.evaluate(() => __h.board())).targets.sort()).toEqual(['e3', 'e4']);
   await sq(page, 'e4').click();
-  expect((await sent(page)).at(-1)).toEqual({ op: 'move', uci: 'e2e4', ply: 0 });
+  expect((await sent(page)).at(-1)).toEqual({ op: 'move', uci: 'e2e4', ply: 0, game: 'g1' });
   // the server applies it: Hank to move, and the game thinks for him
   const after = 'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1';
   await feed(page, { game: game({ fen: after, last: 'e2e4', moves: ['e2e4'] }) });
@@ -77,6 +77,7 @@ test('your game against Hank: click to move; on his turn your browser thinks for
   await expect.poll(async () => (await sent(page)).filter((o) => o.op === 'npcMove').length, { timeout: 15_000 }).toBe(1);
   const nm = (await sent(page)).find((o) => o.op === 'npcMove');
   expect(nm.ply).toBe(1);
+  expect(nm.game).toBe('g1');
   expect(nm.uci).toMatch(/^[a-h][1-8][a-h][1-8][qrbn]?$/);
   // the same state again (a repeat): not sent twice
   await feed(page, { game: game({ fen: after, last: 'e2e4', moves: ['e2e4'] }) });
@@ -84,7 +85,7 @@ test('your game against Hank: click to move; on his turn your browser thinks for
   expect((await sent(page)).filter((o) => o.op === 'npcMove').length).toBe(1);
   // resign
   await page.locator('#chessBoard .resign').click();
-  expect((await sent(page)).at(-1)).toEqual({ op: 'resign' });
+  expect((await sent(page)).at(-1)).toEqual({ op: 'resign', game: 'g1' });
   await feed(page, { game: game({ fen: after, moves: ['e2e4'], status: 'won', result: 'black', reason: 'resign' }) });
   await expect(page.locator('#chessBoard .chess-foot')).toHaveText('Hank Walden wins: resigned.');
   await expect(page.locator('#chessBoard .resign')).toBeHidden();
@@ -99,7 +100,7 @@ test('a promotion asks which piece', async ({ page }) => {
   await sq(page, 'e8').click();
   await expect(page.locator('#chessBoard .chess-promo')).toBeVisible();
   await page.locator('#chessBoard .chess-promo button[data-piece="n"]').click();
-  expect((await sent(page)).at(-1)).toEqual({ op: 'move', uci: 'e7e8n', ply: 3 });
+  expect((await sent(page)).at(-1)).toEqual({ op: 'move', uci: 'e7e8n', ply: 3, game: 'g1' });
   expect(errors).toEqual([]);
 });
 
@@ -140,7 +141,7 @@ test('a player gone quiet for 5 minutes on their move can be claimed against; a 
   await feed(page, { game: game({ black: wren, level: undefined, fen: after, moves: ['e2e4'], turnSince: Date.now() - 6 * 60_000 }) });
   await expect(page.locator('#chessBoard .claim')).toBeVisible();
   await page.locator('#chessBoard .claim').click();
-  expect((await sent(page)).at(-1)).toEqual({ op: 'claim' });
+  expect((await sent(page)).at(-1)).toEqual({ op: 'claim', game: 'g1' });
   await page.evaluate(() => __h.net({ type: 'error', v: 1, seq: 0, code: 'chess_refused', replyTo: 'chess1', reason: 'too_early' }));
   expect((await page.evaluate(() => __h.survival())).notes.join(' ')).toContain('Give them a little longer.');
   expect(errors).toEqual([]);

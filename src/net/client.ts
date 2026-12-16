@@ -92,7 +92,8 @@ export class NetClient {
           const g = m.game,
             a = p.action;
           const over = !g || g.status !== 'playing';
-          if (over || ((a.op === 'move' || a.op === 'npcMove') && g.moves.length > a.ply))
+          const other = 'game' in a && a.game !== undefined && a.game !== g?.id; // for a game that's gone
+          if (over || other || ((a.op === 'move' || a.op === 'npcMove') && g.moves.length > a.ply))
             this.pending.delete(id);
         }
       if (m.type === 'refresh') {

@@ -112,9 +112,9 @@ function show(g: ChessGame, board: BoardId): void {
       canClaim: claimShown,
     },
     {
-      move: (uci) => send?.({ op: 'move', uci, ply: g.moves.length }),
-      resign: () => send?.({ op: 'resign' }),
-      claim: () => send?.({ op: 'claim' }),
+      move: (uci) => send?.({ op: 'move', uci, ply: g.moves.length, game: g.id }),
+      resign: () => send?.({ op: 'resign', game: g.id }),
+      claim: () => send?.({ op: 'claim', game: g.id }),
       close: () => leave(),
     },
   );
@@ -139,7 +139,7 @@ function maybeThink(g: ChessGame): void {
   const ply = g.moves.length;
   void think(g.fen, g.level).then((uci) => {
     // only if nothing moved meanwhile
-    if (uci && state.game?.id === g.id && state.game.moves.length === ply) send?.({ op: 'npcMove', uci, ply });
+    if (uci && state.game?.id === g.id && state.game.moves.length === ply) send?.({ op: 'npcMove', uci, ply, game: g.id });
   });
 }
 
