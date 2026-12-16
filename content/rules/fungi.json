@@ -937,8 +937,8 @@
       "species": "hushcap",
       "place": "giants",
       "at": {
-        "x": 7.7,
-        "z": 51.58
+        "x": -17.35,
+        "z": 133.52
       }
     },
     {
@@ -1348,8 +1348,8 @@
       "species": "dusk-rockets",
       "place": "cap-litter",
       "at": {
-        "x": -14.3,
-        "z": 127.22
+        "x": 8.41,
+        "z": 53.88
       }
     },
     {
@@ -1393,8 +1393,8 @@
       "species": "pockmark",
       "place": "giants",
       "at": {
-        "x": -12.84,
-        "z": 123.92
+        "x": -21.64,
+        "z": 116.75
       }
     },
     {
@@ -1447,8 +1447,8 @@
       "species": "speckled-sweetcap",
       "place": "cap-litter",
       "at": {
-        "x": -30.46,
-        "z": -37.04
+        "x": -1.64,
+        "z": 33.48
       }
     },
     {
