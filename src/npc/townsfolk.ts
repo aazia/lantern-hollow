@@ -127,7 +127,7 @@ function faced(n: NpcState, rotY: number): number {
 function target(n: NpcState): { x: number; z: number; rotY: number; still: boolean } {
   if (n.pausedAt !== null || n.spots.length === 0)
     return { x: n.x, z: n.z, rotY: faced(n, n.rotY), still: true };
-  const p = routinePose(n.spots, Date.now() + clockOffset - n.routeOffsetMs);
+  const p = routinePose(n.spots, Date.now() + clockOffset - n.routeOffsetMs, n.legs); // the server's path round trees (#205)
   // trust the server if the prediction wandered (a route change, a missed snapshot)
   if (Math.hypot(p.x - n.x, p.z - n.z) > 3) return { x: n.x, z: n.z, rotY: n.rotY, still: false };
   return { x: p.x, z: p.z, rotY: p.rotY, still: false };
