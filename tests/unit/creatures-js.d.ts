@@ -13,13 +13,35 @@ interface Genome {
   anim: { speed: number; default: string };
   tier: number;
   mate?: string;
-  dna?: { forbid: string[] };
+  dna?: { forbid?: string[]; forbidForms?: string[] };
+  forms?: FormEntry[];
+  changes?: unknown[];
+}
+interface FormLook {
+  palette?: Record<string, string>;
+  pattern?: { type?: string; scale?: number; contrast?: number };
+  eyes?: string;
+  glow?: string;
+  split?: { back: string };
+  bellyMarks?: boolean;
+}
+interface FormEntry {
+  id: string;
+  inheritance: 'recessive' | 'dominant' | 'age' | 'season' | 'unique';
+  rarity?: 'common' | 'uncommon' | 'rare' | 'veryRare';
+  sex?: 0 | 1;
+  days?: number;
+  look: FormLook;
 }
 interface Dna {
   seed?: number;
   g?: number[];
   q?: { missing?: number; damaged?: number; oddEye?: number };
   drift?: Record<string, number>;
+  fm?: number[];
+  u?: number;
+  sx?: 0 | 1;
+  born?: number;
 }
 interface GeneInstance {
   seed: number;
@@ -29,6 +51,10 @@ interface GeneInstance {
   missing: { part: number; side: 'L' | 'R' | null } | null;
   damaged: { part: number; side: 'L' | 'R' | null; nick: number } | null;
   oddEye: { colour: string; side: 'L' | 'R' } | null;
+  form: string | null;
+  eyes: string | null;
+  split: { back: string } | null;
+  bellyMarks: boolean;
 }
 interface BodyPlan {
   morphs: string[];
@@ -82,7 +108,16 @@ declare module '*/src/creatures/schema.js' {
   export const QUIRKS: string[];
   export function shiftColour(hex: string, dh?: number, dl?: number): string;
   export function geneValues(dna?: Dna): Record<string, number>;
-  export function expressGenes(genome: unknown, dna?: Dna): { genome: Genome; instance: GeneInstance };
+  export function expressGenes(
+    genome: unknown,
+    dna?: Dna,
+    opts?: { now?: number },
+  ): { genome: Genome; instance: GeneInstance };
+  export function visibleFormJs(
+    ind: { fm?: readonly number[] },
+    forms: readonly { inheritance: string }[],
+  ): number;
+  export const PINK_EYE: string;
 }
 declare module '*/src/creatures/variant.js' {
   export const LIMITS: Limits;

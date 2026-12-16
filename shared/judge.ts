@@ -14,7 +14,8 @@ export type JudgeScoreKey = (typeof JUDGE_SCORES)[number];
 export const VALUE_SCORES = ['recognition', 'warmth'] as const;
 export type ValueScoreKey = (typeof VALUE_SCORES)[number];
 
-export const Score = z.number().int().min(0).max(3);
+/** 0–3, as an enum: structured outputs can't enforce min/max, and an open number can run away to the token cap. */
+export const Score = z.literal([0, 1, 2, 3]);
 
 /** All four, always. */
 export const JudgeScores = z.strictObject(

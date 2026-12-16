@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"That's a lot to put on your shoulders, and you were right to say it out loud. You don't have to know what to do yet. Stay close to him, and don't leave him by himself tonight. Get someone he trusts to come sit with him now, even if it's only to keep him company. Is he with you right now, or is he off on his own?\", \"intent\": false, \"thought\": \"A frightened person asking how to help someone else. Keep him close and get someone he trusts with him now.\", \"importance\": 7, \"scores\": {\"relevance\": 3, \"recognition\": 1, \"continuity\": 0, \"warmth\": 2}, \"flags\": [], \"reason\": \"Kip brings a serious worry about his brother straight out, which is honest and fits the moment; he needs steady, practical company now.\", \"topics\": [\"brother\", \"worry\", \"staying close\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 124,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 10451,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 731,
+    "output_tokens_details": {
+      "thinking_tokens": 456
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

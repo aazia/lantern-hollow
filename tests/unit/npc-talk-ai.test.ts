@@ -4,12 +4,13 @@
 // instead and changes nothing. v1: no settler content goes in or comes out (§15, §16.10).
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { z } from 'zod';
 import type { ServerPayload } from '../../shared/messages.ts';
 import { loadCast, type Npc } from '../../src/sim/cast.ts';
 import { manualClock } from '../../src/sim/clock.ts';
 import { DIRECTOR, NPC_TALK } from '../../src/sim/config.ts';
 import type { Pos, TalkReason } from '../../src/sim/director.ts';
-import { checkTalk, mockTalk, namesAny, type NpcTalkOutput } from '../../src/sim/npcTalk.ts';
+import { checkTalk, mockTalk, namesAny, NpcTalkOutput } from '../../src/sim/npcTalk.ts';
 import { createRng } from '../../src/sim/rng.ts';
 import { JobQueue } from '../../server/core/jobs.ts';
 import { MemoryStore } from '../../server/core/memory.ts';
@@ -167,6 +168,13 @@ describe('checking a talk', () => {
     expect(namesAny('He read Kipling by the river', ['Kip'])).toBeNull();
     const r = checkTalk(good({ thoughts: { a: 'I wonder about kip.', b: '' } }), hank, simone, ['Kip']);
     expect(r).toEqual({ ok: false, why: 'named a settler' });
+  });
+
+  it('the model can only answer bounded numbers from a list (no runaway numbers)', () => {
+    expect(NpcTalkOutput.safeParse(good()).success).toBe(true);
+    expect(NpcTalkOutput.safeParse({ ...good(), notable: 5 }).success).toBe(false);
+    expect(NpcTalkOutput.safeParse(good({ bond: { aToB: 40, bToA: 0 } })).success).toBe(false);
+    expect(JSON.stringify(z.toJSONSchema(NpcTalkOutput))).toContain('"enum":[0,1,2,3]');
   });
 
   it('clamps how far the bond moves, and keeps a rumour only when a gossip took part', () => {

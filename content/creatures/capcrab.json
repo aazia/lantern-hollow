@@ -81,5 +81,12 @@
     "growth": 0.05,
     "cap": 36,
     "minViable": 4
-  }
+  },
+  "forms": [
+    {"id": "blue", "inheritance": "recessive", "rarity": "uncommon", "look": {"palette": {"back": "#2a6ad8", "belly": "#9ac8ff", "accent": "#4a8aff", "coat": "#2a6ad8"}}},
+    {"id": "red", "inheritance": "recessive", "rarity": "rare", "look": {"palette": {"back": "#d8483a", "belly": "#f09078", "accent": "#e85a48", "coat": "#d8483a"}}},
+    {"id": "yellow", "inheritance": "recessive", "rarity": "veryRare", "look": {"palette": {"back": "#f0d050", "belly": "#fff0c0", "accent": "#e8b840", "coat": "#f0d050"}}},
+    {"id": "calico", "inheritance": "recessive", "rarity": "veryRare", "look": {"palette": {"back": "#e88a3a", "belly": "#fff0d8", "pattern": "#1e1418", "coat": "#e88a3a", "accent": "#f0a050"}, "pattern": {"type": "patches", "scale": 3, "contrast": 0.85}}},
+    {"id": "crystal", "inheritance": "recessive", "rarity": "veryRare", "look": {"palette": {"back": "#e8f4ff", "belly": "#f8fcff", "accent": "#c8dcff", "pattern": "#c8d8f0", "coat": "#e8f4ff"}, "pattern": {"contrast": 0.12}, "eyes": "pink"}}
+  ]
 }
