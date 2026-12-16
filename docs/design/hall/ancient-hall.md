@@ -6,9 +6,9 @@ pieces, the opening and the inside come **after launch**. The NPCs' half-memorie
 now as data (`content/cast/hall/half-memories.json`), for later. Details are Claude's draft
 unless marked; **[DEFAULT, Azia to confirm]** items can be used until she says otherwise.
 
-**Kept in a subfolder on purpose:** `tools/docs-bundle` gives every top-level `docs/design/*.md`
-to the Well-keeper AI that answers players. This file holds the hall's secret and its unlock, so it
-must never be bundled. Don't move it up a level.
+**In a subfolder** so the admin-only Well-keeper's docs bundle stays small (it reads only
+top-level `docs/design/*.md`). The rule that matters is §2a: the truth never goes into any NPC or
+player-facing prompt.
 
 **The principle:** being known by another person changes what is possible. The hall opens only
 when the town has woken up enough to wonder about it, and only through the trust of the NPCs:
@@ -35,7 +35,7 @@ each one holds one piece and gives it only to someone who has come to know them 
   check as banned phrases; backend).
 - **Opening it does not answer it.** The inside deepens the mystery; it never explains it.
 - **There is a truth (§2a), and it is for us only.** It lives in this document and nowhere
-  else (a subfolder the docs bundle never reads): never in a prompt, a cast or voice file, a Chronicle entry, the frog's answers or any
+  else: never in an NPC or player-facing prompt, a cast or voice file, a Chronicle entry, the frog's answers or any
   generated line. NPCs circle it (§5); they never arrive at it.
 - It is never named after, compared to or described as any real building or place, in the docs,
   prompts or lines.
