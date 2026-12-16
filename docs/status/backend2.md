@@ -18,8 +18,8 @@ merges I merge main into the others and keep the newest text.
 
 7. Creature DNA — PR #44, **merged** (tuning defaults accepted by Azia) on `backend2/creature-dna` (shape confirmed by visuals). `src/sim/dna.ts` + hooks in
    `population.ts`; DNA is off unless the state has it and the caller passes the gene rules, so counts and #39's
-   golden run are unchanged. Tests read `tests/unit/fixtures/genes.json` (same shape as visuals' file) until
-   `content/rules/genes.json` is on main: then I switch the import and delete the fixture.
+   golden run are unchanged. Tests read visuals' `content/rules/genes.json` (#55); the fixture is gone (PR on
+   `backend2/dna-real-genes`).
    After a year of daily hunting (4 seeds): size −13…−31 and visibility −8…−27 vs ≈0 unhunted; hue ±4.
 
 8. Items + chat (client's request) — PR #49, **merged**, on `backend2/items-chat`. `shared/items.ts`: ItemDef (kind, rarity, stack,
@@ -28,13 +28,20 @@ merges I merge main into the others and keep the newest text.
    `chat` + `inventory` server messages in `shared/messages.ts` (additive: protocol stays 1). The Town relays chat
    to everyone (reliable, a retried msgId once, rate-limited 5 burst / 1 per s, never logged).
 
-6. Voice attribution → test:voice — PR #52 on `backend2/voice-attribution`. `src/sim/voiceEval.ts` (set check, judge
+6. Voice attribution → test:voice — PR #52, **merged**, on `backend2/voice-attribution`. `src/sim/voiceEval.ts` (set check, judge
    prompt without the key, scoring: per-NPC accuracy, who blurs into whom, a skipped line fails) and the runner
    `tests/voice/run.ts` (mock by default; `--llm live --check` for the real run, ~$0.10). New `eval` job kind:
    `claude-sonnet-5-5` [DEFAULT]. Not run live yet (no API key in this worktree, and a live run is Azia's call).
 
-**Next:** task 9 (friendship by recognition), plan mode, **waiting for the PM to say characters' §5.3 rewrite is
-on main**. Switch the DNA tests to the real genes.json when it lands.
+9. Friendship by recognition, step 1 — PR #58, **merged** into #53: weights recognition r / warmth 1 − r from
+   `content/cast/friendship/recognition.json`.
+
+**Next:** task 9 proper (the recognition judge: four scores, `show_off`, the §5.3 formula, `judge.v1` prompt
+section, 48 calibration cases, `test:judge` runner); plan **approved by Azia**. Then task 10, colour forms
+(characters' #68; plan first, shape agreed with visuals).
+**Open question for Azia (task 9):** "conversation depth" (§5.3a, arcs.md §6.1) still uses insight + specificity +
+curiosity, which the judge no longer returns. Proposed default: average recognition + continuity over the last ~5
+turns, plus intimacy; characters would update arcs.md §6.1 and §5.3a.
 **Blocked:** nothing.
 **Found:** `tests/unit/openers.test.ts` fixed 5 ms wait fails now and then under load; PM passed it to backend1
 (cause: it assumes Wren's turn holds the lease within 5 ms; fix: wait for an observable signal).
