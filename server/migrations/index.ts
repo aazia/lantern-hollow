@@ -16,6 +16,7 @@ import m0013 from './0013_forum.ts';
 import m0014 from './0014_bond_log.ts';
 import m0015 from './0015_survival.ts';
 import m0016 from './0016_camps.ts';
+import m0017 from './0017_population.ts';
 
 export const MIGRATIONS = [
   m0001,
@@ -34,6 +35,7 @@ export const MIGRATIONS = [
   m0014,
   m0015,
   m0016,
+  m0017,
 ] as const;
 export const SCHEMA_VERSION = MIGRATIONS[MIGRATIONS.length - 1]?.id ?? 0;
 
