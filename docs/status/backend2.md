@@ -80,10 +80,17 @@ merges I merge main into the others and keep the newest text.
     50 → 100 (typical founder ±33, extremes reachable); the meat test follows the size range, and the neutral-drift
     limit scales with the spread. Size range 0.1 → 0.15 is visuals' `genes.json` edit (tier-0 cap).
 
-18. Judge prompt v2 (PM: fairness to short and shy players first) — PR on `backend2/judge-prompt-fix`: one flag per
+18. Judge prompt v2 (PM: fairness to short and shy players first) — PR #116, **merged**, on `backend2/judge-prompt-fix`: one flag per
     fault, shallow is never low_effort/off_topic, a lecture is not also a name-drop; characters' falls-flat ranges.
     132/150 in range (was 107). Re-records this week under the standing OK: $0.0049 + $0.0050 + $0.0303 + $0.0051 +
     $0.0297 = $0.075 of $0.25.
+
+16. Creatures out near players (Hank slice's hunt; shape agreed with backend1, PM's order) — PR on
+    `backend2/creatures-out`: `src/sim/creatures.ts` `spawnNear` (who's out near each player, from living
+    individuals, in visuals' spawn zones; retires `left`/`died`), `stepCreatures` (wander in zone, graze, flee a close
+    player, sleep outside the role's active time), `creatureState` (backend1's snapshot entry), `parseCreatureId`.
+    Numbers: `CREATURES` in `src/sim/config.ts` [DEFAULT]. Spawn zones: visuals' `content/world/spawns.json`
+    (`{ species: [{ x, z, r, time?, alt? }] }`), a test fixture until then.
 
 **Next:** switch the colour-form tests to visuals' forms data when it lands (then delete
 `tests/unit/fixtures/forms.json`).
