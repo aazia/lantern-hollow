@@ -326,7 +326,7 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
 
 ### 16.11 Camps and houses
 - **For now everyone lives in tents: players and NPCs alike** (the Upper Years live
-  wild, in the glade) (Azia: "tents are perfect
+  in the fairy glade, in old moss-grown glass bottle homes nobody built; character-sheets/upper-years-lore.md) (Azia: "tents are perfect
   for users and npcs"). No buildings yet. The tent-to-house growth below is **on hold**
   until Azia brings it back.
 - **NPC homes come back after launch** (Azia confirmed the timeline, 2026-12-15): once the
