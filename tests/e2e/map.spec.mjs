@@ -89,6 +89,51 @@ test('online: the town NPCs and other settlers are on it; Esc and a click outsid
   await expect(page.locator('#map')).toBeHidden();
 });
 
+test('town-wide: far settlers and NPCs, your own tent only (claim, then tent), and it follows the snapshots while open', async ({ page }) => {
+  const { errors, step } = await openGame(page);
+  await step(1);
+  const npc = (x, z) => ({ id: 'hank', name: 'Hank Walden', x, y: 0, z, rotY: 0, routeOffsetMs: 0, pausedAt: 1, spots: [] });
+  const far = (x, z) => ({ id: 'p2', name: 'Bramble', x, y: 0, z, rotY: 0 });
+  await page.evaluate(
+    ([a, b]) =>
+      __h.net({ type: 'welcome', v: 1, seq: 1, playerId: 'p_me', serverTime: Date.now(), tick: 0, resumed: false,
+        players: [{ id: 'p_me', name: 'Me', x: 0, y: 0, z: 100, rotY: 0 }, a], npcs: [b] }),
+    [far(-20, 20), npc(10, 40)],
+  );
+  const camp = (playerId, name, over) => ({ playerId, name, ...over });
+  const spot = { shape: 'dome', colour: 'moss' };
+  await page.evaluate(
+    (c) => __h.net({ type: 'camps', v: 1, seq: 2, camps: c }),
+    [camp('p_me', 'Me', { claim: { x: -12, z: 108, ...spot, standsAt: Date.now() + 3600_000 } }), camp('p2', 'Bramble', { tent: { x: -30, z: 30, ...spot } })],
+  );
+  await step(5);
+  await page.keyboard.press('KeyM');
+  expect((await map(page)).marks).toEqual([
+    { kind: 'tent', name: 'Your tent' },
+    { kind: 'npc', name: 'Hank Walden' },
+    { kind: 'player', name: 'Bramble' },
+  ]);
+  const at = (name) => page.evaluate((n) => {
+    const m = [...document.querySelectorAll('#map .map-mark')].find((e) => e.querySelector('.lbl')?.textContent === n);
+    return m ? [m.style.left, m.style.top] : null;
+  }, name);
+  const before = await at('Bramble');
+  await page.evaluate(
+    ([a, b]) => __h.net({ type: 'snap', v: 1, seq: 3, tick: 1, players: [a], npcs: [b] }),
+    [far(-60, 60), npc(10, 40)],
+  );
+  await step(40);
+  expect(await at('Bramble')).not.toEqual(before);
+  // the tent stands: still one mark, yours
+  await page.evaluate(
+    (c) => __h.net({ type: 'camps', v: 1, seq: 4, camps: c }),
+    [camp('p_me', 'Me', { tent: { x: -12, z: 108, ...spot } }), camp('p2', 'Bramble', { tent: { x: -30, z: 30, ...spot } })],
+  );
+  await step(5);
+  expect((await map(page)).marks.filter((m) => m.kind === 'tent')).toEqual([{ kind: 'tent', name: 'Your tent' }]);
+  expect(errors).toEqual([]);
+});
+
 test('N toggles sound now; M no longer does', async ({ page }) => {
   const { step } = await openGame(page);
   await step(1);
