@@ -8,6 +8,8 @@
 !dev/**
 !tools/sim/**
 !tools/decisions/**
+!tools/chess/**
+!src/core/chess/*.ts
 !tools/wellbeing/**
 !tests/unit/**
 !tests/server/**

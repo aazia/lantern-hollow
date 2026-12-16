@@ -30,6 +30,8 @@
     "tools/petitions",
     "tools/docs-bundle",
     "tools/decisions",
+    "tools/chess",
+    "src/core",
     "tools/wellbeing",
     "tests/unit",
     "tests/voice",

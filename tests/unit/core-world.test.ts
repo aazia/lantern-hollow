@@ -1,6 +1,6 @@
 // Architecture step 2: the ground as pure data and functions (src/core/), shared with the server.
 import { describe, expect, it } from 'vitest';
-import { readFileSync, readdirSync } from 'node:fs';
+import { readFileSync, readdirSync, statSync } from 'node:fs';
 import COLLIDERS from '../../content/world/colliders.json';
 import {
   type Collider,
@@ -29,10 +29,14 @@ const all = COLLIDERS as Collider[];
 
 describe('src/core stays pure (importable from Workers)', () => {
   it('imports nothing from three, the DOM or the rest of the client, and never Math.random', () => {
-    for (const f of readdirSync('src/core')) {
+    // every file, folders included (src/core/chess/)
+    for (const f of readdirSync('src/core', { recursive: true, encoding: 'utf8' })) {
+      if (statSync(`src/core/${f}`).isDirectory()) continue;
       const src = readFileSync(`src/core/${f}`, 'utf8');
       expect(src, f).not.toMatch(/from ['"]three['"]|\bdocument\.|\bwindow\.|Math\.random/);
-      for (const m of src.matchAll(/from ['"]([^'"]+)['"]/g)) expect(m[1], f).toMatch(/^\.\/[\w-]+\.ts$/);
+      // only its own folder's TypeScript; the one vendored library (chess.js 1.4.0, docs/design/chess.md) by name
+      for (const m of src.matchAll(/from ['"]([^'"]+)['"]/g))
+        expect(m[1], f).toMatch(f.startsWith('chess/') ? /^\.\/([\w-]+\.ts|chess\.js)$/ : /^\.\/[\w-]+\.ts$/);
     }
   });
 });
