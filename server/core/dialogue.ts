@@ -384,6 +384,8 @@ function mockReply(npc: Npc, text: string, flagged: boolean): string {
 export interface OpenerIntent {
   playerId: string;
   playerName: string;
+  /** A welcome gift handed over with this opener (src/sim/gifts.ts): the turn is told, and `give` runs when it's sent. */
+  gift?: { line: string; fallback: string; give: () => void };
 }
 
 /**
@@ -397,7 +399,15 @@ export async function open(d: TalkDeps, o: OpenerIntent, stillNear: () => boolea
   if (lease === 'busy') return false;
 
   const history = recentLines(sql, d.npc.id, o.playerId, '');
-  const req = buildOpener(d.npc, history, o.playerName, d.rng, d.busyWith(), d.life(o.playerId));
+  const life = d.life(o.playerId);
+  const req = buildOpener(
+    d.npc,
+    history,
+    o.playerName,
+    d.rng,
+    d.busyWith(),
+    life && o.gift ? { ...life, gift: o.gift.line } : life,
+  );
   const res = await d.llm.call({
     job: 'dialogue',
     system: req.system,
@@ -409,7 +419,8 @@ export async function open(d: TalkDeps, o: OpenerIntent, stillNear: () => boolea
     npcId: d.npc.id,
     mock: () => ({ say: `Oh, hello, ${o.playerName}.`, intent: false }),
   });
-  const text = res.ok ? res.value.say : d.rng.pick(linesFor(d.npc).greet);
+  const greet = res.ok ? res.value.say : d.rng.pick(linesFor(d.npc).greet);
+  const text = !res.ok && o.gift ? `${greet} ${o.gift.fallback}` : greet;
   if (!res.ok) d.log({ ev: 'opener_fallback', reason: res.reason });
 
   // Re-check after the await (§20.3): still ours, and the player hasn't walked off or started talking first.
@@ -433,6 +444,7 @@ export async function open(d: TalkDeps, o: OpenerIntent, stillNear: () => boolea
     };
     insertLine(sql, d.npc.id, o.playerId, line, after);
     d.conv.touch(o.playerId, after, false);
+    o.gift?.give(); // in the same transaction as the line that says so
     sql.run(
       'INSERT OR REPLACE INTO meta (key, value) VALUES (?, ?)',
       `opener:${d.npc.id}:${o.playerId}`,

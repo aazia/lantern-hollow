@@ -113,6 +113,7 @@ export const SIM_CONFIG = {
     talk: { capacity: 3, perSec: 0.2 },
     chat: { capacity: 5, perSec: 1 },
     typing: { capacity: 3, perSec: 0.5 },
+    act: { capacity: 5, perSec: 1 },
     hello: { capacity: 3, perSec: 0.1 },
     ping: { capacity: 5, perSec: 1 },
     adminSay: { capacity: 3, perSec: 0.1 },
