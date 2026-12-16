@@ -40,7 +40,7 @@
     "{items} was due. Explain."
   ],
   "kept": [
-    "You kept it. Good. Now I know something about you."
+    "Done, and kept. Good. Now I know something about you."
   ],
   "broken": [
     "You promised {items} by {due}. You didn't. I'd like to know why."

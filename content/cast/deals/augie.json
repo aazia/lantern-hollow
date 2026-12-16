@@ -40,7 +40,8 @@
     "{items}. It's late. I counted."
   ],
   "kept": [
-    "You brought it back. People don't. Thank you."
+    "Done. Thank you. That went better than most things.",
+    "Good. That's a wrap."
   ],
   "broken": [
     "You said {due}. I counted the days. You didn't come."

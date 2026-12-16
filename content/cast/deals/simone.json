@@ -1,7 +1,7 @@
 {
   "accept": [
     "Yes! Done, darling. {items}, and we're both richer.",
-    "Done. A fair trade, how lovely."
+    "Done. I'll hold you to it, sweetly."
   ],
   "too_little": [
     "Oh, that's sweet, but no. {items} is worth more than that."
@@ -40,7 +40,8 @@
     "{items} was due. I noticed."
   ],
   "kept": [
-    "You came back. With it. People don't, you know."
+    "There. Done, and done well.",
+    "Thank you. People don't always, you know."
   ],
   "broken": [
     "You promised {items} by {due}. That's all. I just wanted you to know I noticed."

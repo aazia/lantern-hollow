@@ -1,7 +1,7 @@
 {
   "accept": [
-    "Deal! {items}. I'm writing a song about this trade.",
-    "Done. Good trade."
+    "Deal! {items}. I'm writing a song about this.",
+    "Done. Shake on it."
   ],
   "too_little": [
     "Ha, no. {items} came a long way. Try again."
@@ -40,7 +40,8 @@
     "Hey. {items}. It was due."
   ],
   "kept": [
-    "You brought it back! People never do that to me. I'm the one who forgets."
+    "Done! You're good at this. Better than me.",
+    "Square. I love being square."
   ],
   "broken": [
     "You said {due}. I waited. It's fine. It's not fine."
