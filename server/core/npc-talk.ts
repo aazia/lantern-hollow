@@ -243,6 +243,8 @@ export class NpcTalks {
           this.d.log({ ev: 'npc_talk_rejected', a: a.id, b: b.id, why: checked.why });
           return { kind: 'ambient', why: checked.why };
         }
+        const cut = checked.talk.trims;
+        if (cut.trimmed || cut.dropped) this.d.log({ ev: 'npc_talk_trimmed', a: a.id, b: b.id, ...cut });
         return { kind: 'ai', talk: checked.talk };
       },
       apply: (r, job) => (r.kind === 'ai' ? this.applyTalk(job, r.talk) : this.ambientNow(job)),

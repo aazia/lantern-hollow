@@ -12,7 +12,7 @@ import { DIRECTOR, NPC_TALK } from '../../src/sim/config.ts';
 import type { Pos, TalkReason } from '../../src/sim/director.ts';
 import {
   chatterCheck,
-  firstSentences,
+  trimLine,
   checkTalk,
   median,
   mockTalk,
@@ -235,9 +235,6 @@ describe('the chatter rules (docs/design/voices/chatter-rules.md §4, §6)', () 
     expect(chatterCheck(two('Hm. Rain.'))).toMatch(/Hank never/);
     expect(chatterCheck(two('Rain. Dark. Cold.'))).toMatch(/more than 2 sentences/);
     expect(chatterCheck(two('Rain by dark. Took the long way round.'))).toBeNull();
-    expect(firstSentences('Upside down. Like my stew. Show me the wall.', 2)).toBe(
-      'Upside down. Like my stew.',
-    );
     expect(chatterCheck(two('Fish.', 'Oh Hank, that must be lonely.'))).toMatch(/therapist/);
     expect(chatterCheck(two('Fish.', 'Ha. Oh no.'))).toBeNull(); // reactions aren't fillers
   });
@@ -249,6 +246,35 @@ describe('the chatter rules (docs/design/voices/chatter-rules.md §4, §6)', () 
   it('more than four lines is refused', () => {
     const lines = Array.from({ length: 5 }, (_, i) => ({ by: i % 2 ? 'simone' : 'hank', text: 'Yes.' }));
     expect(NpcTalkOutput.safeParse({ ...good(), lines }).success).toBe(false);
+  });
+});
+
+describe('trimming a line to two sentences (chatter-rules §4)', () => {
+  it('cuts a third sentence, but never mid-thought', () => {
+    expect(trimLine('Upside down. Like my stew. Show me the wall.', 2)).toEqual({
+      text: 'Upside down. Like my stew.',
+      trimmed: true,
+    });
+    expect(trimLine('Leave it. Not hurting anything.', 2)).toEqual({
+      text: 'Leave it. Not hurting anything.',
+      trimmed: false,
+    });
+    expect(trimLine("It's late. Which way home? The river.", 2)).toBeNull(); // a question its speaker answers
+    expect(trimLine('I tried. It failed. But I learned.', 2)).toBeNull(); // a "but" that leans on it
+  });
+  it('a line that cannot be cut cleanly is dropped, not the talk; 2+ lines and both voices stay', () => {
+    const lines = [
+      { by: 'hank', text: 'Rain by dark.' },
+      { by: 'simone', text: 'Oh. Wet. But lovely.' },
+      { by: 'hank', text: 'Traps are up.' },
+      { by: 'simone', text: 'Good.' },
+    ];
+    const r = checkTalk({ ...good(), lines }, hank, simone, []);
+    expect(r.ok && r.talk.lines.length).toBe(3);
+    expect(r.ok && r.talk.trims).toEqual({ trimmed: 0, dropped: 1 });
+    expect(checkTalk({ ...good(), lines: [lines[0]!, lines[1]!] }, hank, simone, [])).toMatchObject({
+      ok: false,
+    });
   });
 });
 

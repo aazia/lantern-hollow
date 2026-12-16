@@ -68,6 +68,8 @@ export interface CheckedTalk {
   thoughts: { a: string; b: string };
   /** Kept only when a gossip-disposition NPC took part (npcs.md §5.4). */
   rumour: string | null;
+  /** Lines cut to two sentences, and lines dropped because they couldn't be cut cleanly (logged). */
+  trims: { trimmed: number; dropped: number };
 }
 
 export type Check = { ok: true; talk: CheckedTalk } | { ok: false; why: string };
@@ -86,6 +88,23 @@ export const firstSentences = (t: string, n: number): string =>
     .split(/(?<=[.!?…])\s+/)
     .slice(0, n)
     .join(' ');
+
+const CONNECTIVE = /^(but|and|so|or|because|though|yet|which|then)\b/i;
+
+/**
+ * One line cut to `n` sentences (chatter-rules §4), or null when the cut wouldn't stand alone: the kept part ends on a
+ * question its speaker went on to answer, or on a dangling connective, or the dropped part leans on it ("But…").
+ * Then the line is dropped, not the talk (PM, 2026-12-16).
+ */
+export function trimLine(t: string, n: number): { text: string; trimmed: boolean } | null {
+  const parts = t.split(/(?<=[.!?…])\s+/).filter((s) => /\w/.test(s));
+  if (parts.length <= n) return { text: t, trimmed: false };
+  const kept = parts.slice(0, n).join(' ');
+  const rest = parts[n] ?? '';
+  if (kept.endsWith('?') || CONNECTIVE.test(rest) || /\b(but|and|so|because|or)[.…]*$/i.test(kept))
+    return null;
+  return { text: kept, trimmed: true };
+}
 
 /** Reactions to content ("Yeah.", "Ha.", "Oh no.") aren't fillers (chatter-rules §6). */
 export const FILLER = /^(h+m+|m+h*m+|ah+|okay|ok|listen|well)\b[,.!…]*/i;
@@ -145,11 +164,19 @@ export function checkTalk(out: NpcTalkOutput, a: Npc, b: Npc, playerNames: reado
     [b.id, b],
   ]);
   const lines: CheckedTalk['lines'] = [];
+  const trims = { trimmed: 0, dropped: 0 };
   for (const l of out.lines) {
     const npc = by.get(l.by);
     if (!npc) return { ok: false, why: `line by ${l.by.slice(0, 20)}, not ${a.id} or ${b.id}` };
-    // Two quick fragments are one chat turn, never more (chatter-rules §4): a third is trimmed, not the talk refused.
-    const text = firstSentences(cleanText(l.text, L.lines.maxChars), L.chatter.maxSentences);
+    // Two quick fragments are one chat turn, never more (chatter-rules §4): a third is trimmed, not the talk refused;
+    // a line that can't be cut cleanly is dropped.
+    const cut = trimLine(cleanText(l.text, L.lines.maxChars), L.chatter.maxSentences);
+    if (!cut) {
+      trims.dropped++;
+      continue;
+    }
+    if (cut.trimmed) trims.trimmed++;
+    const text = cut.text;
     if (!text) return { ok: false, why: 'empty line' };
     const banned = [...npc.voice.banned, ...TOWN_BANNED].find((w) =>
       text.toLowerCase().includes(w.toLowerCase()),
@@ -157,6 +184,7 @@ export function checkTalk(out: NpcTalkOutput, a: Npc, b: Npc, playerNames: reado
     if (banned) return { ok: false, why: `${npc.id} used a banned phrase` };
     lines.push({ by: npc.id, text });
   }
+  if (lines.length < L.lines.min) return { ok: false, why: 'too few lines left after trimming' };
   if (!lines.some((l) => l.by === a.id) || !lines.some((l) => l.by === b.id))
     return { ok: false, why: 'only one of them spoke' };
   const chatter = chatterCheck(lines);
@@ -181,6 +209,7 @@ export function checkTalk(out: NpcTalkOutput, a: Npc, b: Npc, playerNames: reado
       bond: { aToB: clampDelta(out.bond.aToB), bToA: clampDelta(out.bond.bToA) },
       thoughts,
       rumour,
+      trims,
     },
   };
 }
