@@ -143,6 +143,9 @@ function stalkFor(
     k = 1 + 0.08 * (h - Math.floor(h) - 0.5);
   return [t.multiplyScalar(k), b.multiplyScalar(k)];
 }
+/** Batch 1's spotted giant in its 1 m space: its main gill's offset and its cap radius (src/world/models.ts
+ * measureGiant on assets/models/giants/giant-mushroom-spotted.glb). */
+const SPOTTED_UNDER = { gx: -0.038193541765213015, capR: 0.39438948902501064 };
 function shroomModel(models: Models, x: number, z: number, s: number, type: ShroomType): void {
   const M = models[pick(MODEL_FOR[type] || MODEL_FOR.dome)];
   if (!M || !M.gill || M.capR === undefined) throw new Error(`mushroom model for ${type} is incomplete`);
@@ -180,7 +183,17 @@ function shroomModel(models: Models, x: number, z: number, s: number, type: Shro
     glowC.b * 0.4 * gk,
     capR * 2.2,
   ]);
-  shroomTops.push({ p: under, r: capR });
+  if (M.fixedH) {
+    // small mushrooms still scatter under the cap the red spotted giant had here (its gill and cap radius, measured
+    // from batch 1's file), so the seeded world around the Moonbells stays as it was
+    const so = s * j,
+      a = o.rotation.y,
+      gx = SPOTTED_UNDER.gx * so;
+    shroomTops.push({
+      p: new T.Vector3(x + gx * Math.cos(a), under.y, z - gx * Math.sin(a)),
+      r: SPOTTED_UNDER.capR * so,
+    });
+  } else shroomTops.push({ p: under, r: capR });
   // today's models: the stem circle as it always was; batch 1 giants: their own, kept off routes (fit)
   const r0 = 0.07 * sc * 1.8;
   colliders.push([x, z, M.feet ? fit(x, z, M.stemR * sc * 1.8, r0) : M.stemR * sc * 1.8]);
