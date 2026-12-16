@@ -1,0 +1,56 @@
+// The Forum board (npcs.md §5.7): a noticeboard by Bernardo's stand, where A → "Read the Forum" opens the paper
+// (src/ui, at content/world/places.json 'forum-board'). Model: assets/models/board.glb (tools/blender/board.py):
+// forum_board (painted vertex colours), forum_board_lod1, and forum_board_glow, the lamp's core.
+// The board stands even when the model can't load (opened as a file): its collider and lamp light are always there.
+import * as THREE from 'three';
+import { placeById } from '../../shared/places.ts';
+import { painted } from '../art/painted.js';
+import { anchors, colliders, glowB, glowPts } from '../render/materials.ts';
+import { scene } from '../render/renderer.ts';
+import { BOARD } from './models.ts';
+import { C, H, rw, rx } from './terrain.ts';
+
+/** Its collider: inside the posts, so you can stand close enough to read (the menu offers it within 3 m). */
+export const BOARD_R = 0.55;
+/** Where the lamp hangs, in the board's own space (tools/blender/board.py: right of the board, out front). */
+const LAMP = new THREE.Vector3(0.75, 1.35, 0.14);
+
+export function initBoard1(): void {
+  const at = placeById('forum-board');
+  if (!at) return;
+  const { x, z } = at;
+  const y = H(x, z);
+  // face the riverside path, a little downstream, where people walk past
+  const fx = rx(z + 3) - rw(z + 3) - 1.5 - x,
+    fz = 3;
+  const g = new THREE.Group();
+  g.name = 'forumBoard';
+  g.position.set(x, y, z);
+  g.rotation.y = Math.atan2(-fx, -fz); // the model's front is −Z (Blender +Y)
+  colliders.push([x, z, BOARD_R]);
+  g.updateMatrixWorld(true);
+  // Blender's +Y (front) is three's −Z: the lamp sits at −z in the group
+  const lp = new THREE.Vector3(LAMP.x, LAMP.y, -LAMP.z).applyMatrix4(g.matrixWorld);
+  glowPts.push([lp.x, lp.y, lp.z, 1.0, 0.55, 0.2, 1.0]);
+  anchors.push({ p: lp, r: 4.5, i: 1.5, c: C('#ffb070') });
+  const kit = BOARD;
+  if (!kit?.forum_board) return;
+  const wood = painted(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), {
+    top: 0.35,
+    selfLit: 0.3,
+    rim: 0.25,
+  });
+  const glow = glowB(3.2, 1.9, 0.7);
+  const level = (name: string): THREE.Group => {
+    const l = new THREE.Group();
+    const geo = kit[name];
+    if (geo) l.add(new THREE.Mesh(geo, wood));
+    if (kit.forum_board_glow) l.add(new THREE.Mesh(kit.forum_board_glow, glow));
+    return l;
+  };
+  const lod = new THREE.LOD();
+  lod.addLevel(level('forum_board'), 0);
+  lod.addLevel(level(kit.forum_board_lod1 ? 'forum_board_lod1' : 'forum_board'), 22);
+  g.add(lod);
+  scene.add(g);
+}

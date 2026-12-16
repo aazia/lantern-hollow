@@ -15,7 +15,7 @@ async function faceGoodSpot(page) {
       for (let dx = 8; dx < 30; dx += 2)
         for (const s of [-1, 1]) {
           const x = __h.rx(z) + s * dx;
-          if (__h.spotProblem(x, z, 'ridge') === null && __h.spotProblem(x, z + 2.8, 'ridge') !== 'too wet here')
+          if (__h.spotProblem(x, z, 'ridge') === null && !/river|water/.test(__h.spotProblem(x, z + 2.8, 'ridge') ?? ''))
             return { x, z };
         }
     return null;

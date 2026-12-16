@@ -809,6 +809,20 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   lids rest across the top of the iris with arched edges and a lash line, and lids and brows move a lot. Ten
   expressions (surprised and angry added). Hair is painted strands only (sculpted locks removed, Azia).
   Azia approved round 3 (relayed by the PM, 2026-12-16).
+- 2026-12-16 [visuals]: ---
+  date: 2026-12-16
+  session: visuals
+  topic: The Forum board model
+  files: [tools/blender/board.py, src/world/board.ts, assets/models/board.glb, content/world/colliders.json]
+  ---
+  - The Forum is read at a noticeboard at content/world/places.json `forum-board`, beside Bernardo's stand. Model:
+    tools/blender/board.py: two posts, planks, a small mushroom-cap roof, The Forum's sheet and notes pinned on, and a
+    caged lamp so it reads at night. It faces the riverside path.
+  - Two draw calls, about 5,000 triangles close up and 1,500 beyond 22 m, 39 KB. It loads with the other models
+    (src/world/models.ts) and is built in the world build, so the layout golden stays deterministic.
+  - Collider: a 0.55 m circle at the place, small enough to stand and read within the menu's 3 m. The collider and
+    lamp light are there even when the model can't load.
+  - Contact sheet docs/contact-sheets/forum-board/ with three questions for Azia (roof, lamp, papers that change).
 - 2026-12-16 [visuals]: Rig contract (Azia's standing rule, plan approved by the PM): one small skeleton per body plan, written down in tools/blender/skeletons.json and checked against every built kit by tests/unit/rig-contract.test.ts (bones, parents, clips, sockets, face bones). The biped now ships humanoid-standard bone names (VRM style: hips, spine, chest, neck, head, leftShoulder, leftUpperArm, leftLowerArm, leftHand, leftUpperLeg, leftLowerLeg, leftFoot, right…; face and wing groups leftBrow, leftLid, leftLidLower, leftMouthCorner, leftWing…) with anatomical sides; the old working names put L on the character's right. Socket names (handR, eyeL…) are unchanged: content and the runtime's mirror rule use them; turning them anatomical is a later, separate change. No client code reads bone names, so the client needs no change. Every preset, people included, renders pixel-identical (regress.mjs, now with people baselines). Details and "what we learned from Quaternius" in tools/blender/README.md.
 - 2026-12-16 [visuals]: Tents are one model per shape (ridge, dome, lean-to), built from the settler record's shape and canvas colour. Each tent is two draw calls: the canvas, painted in grey and tinted by the colour, and the wood, pegs, cords and bedroll. Tents of the same colour share materials, so a camp of twenty is 45 draw calls. At night a tent with someone home glows warm from inside in its own colour, with a pool of light at the door. No real light is added. Claiming a spot shows a circle (warm where you can pitch, violet where you can't) with a ghost of your tent. A claimed spot is marked by pegs, a cord and a flag in your colour until dawn. At dawn the plants inside the circle stop being drawn, with no geometry rebuilt. Big cast members get a scaled tent (Bagel's is 1.7×). The claim radius (2.2) and each shape's sleep and sit spots are data in content/rules/tents.json. The contact sheet goes to Azia before tents enter the game (survival.md §16.2, assets §18).
 
@@ -835,7 +849,7 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
 
   survival.md §16.2, approved by the PM. [DEFAULT, Azia to confirm] where marked.
   - **Tent kit:** a new settler finds one in the bag on arrival (recorded once, as a gift from `arrival`). The onboarding welcomer hands it over when §16.7 lands. [DEFAULT]
-  - **Pitching:** `act {pitch {x, z, shape, colour}}` where you stand. Refused: no kit, not a shape in content/rules/tents.json, within **6 units** of another camp [DEFAULT], or within 4 of a named place (water places aside). Water and clearings come with client's shared world module (#197).
+  - **Pitching:** `act {pitch {x, z, shape, colour}}` where you stand. Refused: no kit, not a shape in content/rules/tents.json, within **6 units** of another camp [DEFAULT], or within 4 of a named place (water places aside). Also refused: in the river or shallows, in a clearing (the glade, the goblins' village, the arrival bank are shared ground, like paths in §16.2; the world has no paths) [DEFAULT, PM], or where the tent's footprint would touch a tree or big mushroom (content/world/colliders.json). A refusal names a spot with room nearby ("there's room a few steps north-east"). A test packs 50 camps on the real map (342 fit).
   - **One camp per player.** Pitching elsewhere moves the claim; the old tent stays until that dawn, then the new one stands. [DEFAULT]
   - **Dawn:** a claim stands at the next 05:30 New York (the clock's dawn; an hour off on clock-change days). The first night is tentless, as Azia accepted. Everyone gets `camps` on join and on every change.
   - **Sleep:** `act {sleep}` only inside your own standing tent's claim circle: saved, put on the bedroll, `slept` sent, the client closes. Near death and the ghost (§16.6) don't exist yet; sleep will refuse or defer there (TODO).
@@ -852,6 +866,20 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
     picks for you: what's going stale first, then the biggest fresh meal.
   - Rotten food is never offered there; it stays in the bag, where you can still choose to eat it.
   - The bag's own Eat stays for choosing something else. The server decides what eating does.
+- 2026-12-17 [client]: ---
+  date: 2026-12-17
+  session: client
+  topic: Azia's relationship panel in the game
+  files: [src/ui/admin-relationships.ts, src/player/online.ts]
+  ---
+  - A "Relationships" button appears only after the server's `adminWelcome` (the server decides who is Azia;
+    `GET /admin/relationships` answers 403 to anyone else). Players never get the button or the request.
+  - **Always closed on load,** opened only by a click, never remembered open across reloads (PM: it must never show in
+    screenshots or recordings shown to players).
+  - **Fetched only when opened** (and by Refresh), never stored or logged.
+  - **What it shows:** per NPC, each player's value, highest, band and cooled state; each row expands to the recent
+    changes (time, delta → value, kind, scores, flags, capped, reason). Text only (§15).
+  - Closes with the button, Esc or a click outside.
 - 2026-12-17 [client]: ---
   date: 2026-12-17
   session: client

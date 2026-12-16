@@ -31,6 +31,7 @@ import { initPlants1 } from './world/plants.ts';
 import { initFlowers1 } from './world/flowers.ts';
 import { initRiverPlants1 } from './world/riverPlants.ts';
 import { initGlade1 } from './world/glade.ts';
+import { initBoard1 } from './world/board.ts';
 import { initVillage1 } from './world/village.ts';
 import { initParticles1, dynN, DA } from './world/particles.ts';
 import { initGoblins1 } from './npc/goblins.ts';
@@ -53,6 +54,7 @@ import { notesShown } from './ui/notes.ts';
 import { initSurvival, survivalState } from './ui/survival.ts';
 import { campsState } from './player/camps.ts';
 import { pitchState, spotProblem, updPitch } from './ui/pitch.ts';
+import { relationshipsState } from './ui/admin-relationships.ts';
 import { initInventory, setInventory, setJournal, showBar } from './ui/inventory.ts';
 import { initFullscreen } from './ui/fullscreen.ts';
 import { initSettings } from './ui/settings.ts';
@@ -273,6 +275,8 @@ function initMain2() {
       pushMove: () => updOnline(performance.now()),
       sent: sentState,
       townsfolk: townsfolkState,
+      /** Azia's relationship panel (src/ui/admin-relationships.ts). */
+      relationships: relationshipsState,
       /** Camps drawn from the server, and choosing a tent spot (src/player/camps.ts, src/ui/pitch.ts). */
       camps: campsState,
       tentPitch: pitchState,
@@ -342,6 +346,7 @@ function build() {
   initFae1();
   initRiverLife1();
   initFauna1();
+  initBoard1();
   initLights1();
   initPost1();
   initPlayer1();
