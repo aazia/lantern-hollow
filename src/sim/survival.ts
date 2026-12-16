@@ -12,6 +12,15 @@ import {
 } from '../../shared/items.ts';
 import { SURVIVAL } from './config.ts';
 import type { GeneRules } from './dna.ts';
+import {
+  afterEating,
+  cannotPick,
+  noFungi,
+  parseFungi,
+  type Conditions,
+  type Fungi,
+  type FungusKnowledge,
+} from './fungi.ts';
 import { addItems, removeAt, type Defs } from './inventory.ts';
 import {
   catchUp,
@@ -51,6 +60,8 @@ export interface PlayerSurvival {
   pantry: Inventory;
   needs: Needs;
   skills: Skills;
+  /** Mushrooms Hank has named for you, and hunches (src/sim/fungi.ts). Missing = knows nothing. */
+  fungi?: FungusKnowledge;
 }
 
 /** The town's shared survival state (stored once). */
@@ -73,6 +84,8 @@ export interface SurvivalContent {
   crops: ReadonlyMap<string, CropDef>;
   /** By species id. */
   hunt: ReadonlyMap<string, HuntYield>;
+  /** Mushroom species and where they grow (content/rules/fungi.json); none when omitted. */
+  fungi?: Fungi;
   /** The town's rarity tier (§14.5e), 0 until that system exists. */
   townTier?: number;
 }
@@ -84,13 +97,18 @@ export type SurvivalAction =
   | { type: 'pantryTake'; slot: number; qty: number }
   | { type: 'search'; spotId: string }
   | { type: 'gather'; nodeId: string }
+  /** Pick at a mushroom spot (fungi.json). */
+  | { type: 'pick'; spotId: string }
   | { type: 'plant'; plotId: string; slot: number }
   | { type: 'water'; plotId: string }
   | { type: 'harvest'; plotId: string }
   | { type: 'hunt'; species: string; individualId: number };
 
 export type SurvivalEvent =
-  | { kind: 'ate'; item: string; gained: number; ill: boolean; band: HungerBand }
+  /** `died`: lethal food (the server starts the ghost state, §16.6). */
+  | { kind: 'ate'; item: string; gained: number; ill: boolean; band: HungerBand; died?: true }
+  /** Picked bare-handed something that stings (the nettlecrown). */
+  | { kind: 'stung'; item: string }
   | { kind: 'found'; items: ItemStack[]; tiers?: Rarity[] }
   /** Found but no room in the bag: left where it was (the client can show it on the ground). */
   | { kind: 'full'; items: ItemStack[] }
@@ -107,6 +125,10 @@ export interface ActionCtx {
   /** Needed only for `hunt`. */
   population?: PopulationState;
   genes?: GeneRules;
+  /** The player may see adult content (backend1's content level). Default false: adult species can't be picked. */
+  adult?: boolean;
+  /** Weather that matters to mushrooms (rain flushes). */
+  conditions?: Conditions;
 }
 
 export type ApplyResult =
@@ -135,13 +157,14 @@ export const HarvestsFile = z.strictObject({
 
 /**
  * Loads and cross-checks survival content (content/items.json, content/rules/scavenging.json,
- * content/rules/harvests.json): every file parses, ids are unique, every item named exists, crops grow from seeds,
+ * content/rules/harvests.json, content/rules/fungi.json): every file parses, ids are unique, every item named exists, crops grow from seeds,
  * hunted meat is food, and every table has a common entry. Run at load and in CI; refuse to start on errors.
  */
 export function parseSurvivalContent(
   items: unknown,
   scavenging: unknown,
   harvests: unknown,
+  fungi?: unknown,
   townTier = 0,
 ): { content?: SurvivalContent; errors: string[] } {
   const errors: string[] = [];
@@ -200,10 +223,23 @@ export function parseSurvivalContent(
     need(`hunt ${h.species}`, h.meat, (d) => (d.food ? null : 'is not food'));
     for (const d of h.drops) need(`hunt ${h.species}`, d.item);
   }
+  let fg = noFungi();
+  if (fungi !== undefined) {
+    const f = parseFungi(fungi, defs);
+    errors.push(...f.errors);
+    if (f.fungi) fg = f.fungi;
+  }
+  // Spots, nodes and mushroom spots share the world's refill timers, so their ids must not clash.
+  unique('spots, nodes and mushroom spots', [
+    ...spots.map((x) => x.id),
+    ...nodes.map((x) => x.id),
+    ...fg.spots.map((x) => x.id),
+  ]);
   if (errors.length) return { errors };
   return {
     content: {
       defs,
+      fungi: fg,
       scavenging: { tables, spots },
       nodes,
       crops: new Map(hv.data.crops.map((c) => [c.seed, c])),
@@ -310,8 +346,13 @@ export function apply(p: PlayerSurvival, w: WorldSurvival, a: SurvivalAction, ct
         gained: ate.gained,
         ill: ate.ill,
         band: band(ate.needs.hunger),
+        ...(ate.died && { died: true as const }),
       });
-      return { player: { ...p, bag, needs: ate.needs }, world: w, events };
+      const player: PlayerSurvival = { ...p, bag, needs: ate.needs };
+      // Eating a mushroom and living gives a hunch about it (never its name: that's Hank's).
+      const f = content.fungi?.byItem.get(stack.item);
+      if (f && !ate.died) player.fungi = afterEating(p.fungi, f, ate.ill);
+      return { player, world: w, events };
     }
     case 'drop':
     case 'pantryPut':
@@ -358,6 +399,27 @@ export function apply(p: PlayerSurvival, w: WorldSurvival, a: SurvivalAction, ct
       const r = gather(node, w.refills, w.drops, defs, now);
       if (r.reason) return { error: r.reason };
       let player = receive(p, r.found, defs, events);
+      player = practise(player, 'scavenging', r.xp, now, events);
+      return { player, world: { ...w, refills: r.refills, drops: r.world }, events };
+    }
+    case 'pick': {
+      const fg = content.fungi ?? noFungi();
+      const spot = fg.spots.find((x) => x.id === a.spotId);
+      const f = spot && fg.species.get(spot.species);
+      if (!spot || !f) return { error: 'no such spot' };
+      const hasKnife = p.bag.items.some((x) => defs.get(x.item)?.tool?.actions.includes('cut'));
+      const why = cannotPick(f, now, { adult: ctx.adult, hasKnife }, ctx.conditions);
+      if (why) return { error: why };
+      const r = gather(
+        { id: spot.id, item: f.item, qty: f.pick, regrowH: f.regrowH },
+        w.refills,
+        w.drops,
+        defs,
+        now,
+      );
+      if (r.reason) return { error: r.reason };
+      if (f.knife === 'or-sting' && !hasKnife) events.push({ kind: 'stung', item: f.item });
+      let player = receive(p, [...r.found, ...f.also.map((x) => ({ ...x, madeAt: now }))], defs, events);
       player = practise(player, 'scavenging', r.xp, now, events);
       return { player, world: { ...w, refills: r.refills, drops: r.world }, events };
     }

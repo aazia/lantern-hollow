@@ -44,7 +44,7 @@
   {
     "id": "pillowcap",
     "name": "Pillowcap",
-    "description": "Soft, round and pale lavender, like a cushion for a beetle. Safe. Better cooked.",
+    "description": "Soft, round and pale lavender, like a cushion for a capcrab. Safe. Better cooked.",
     "kind": "food",
     "rarity": "common",
     "stack": 20,
@@ -65,7 +65,7 @@
   {
     "id": "bittercap",
     "name": "Bittercap",
-    "description": "Grey and bitter. Fills you right up, and sometimes turns your stomach over. Bernardo can tell the bad ones.",
+    "description": "Grey and bitter. Fills you right up, and sometimes turns your stomach over. Hank can tell the bad ones.",
     "kind": "food",
     "rarity": "common",
     "stack": 20,
@@ -84,7 +84,7 @@
   {
     "id": "freckled-shelf",
     "name": "Freckled shelf",
-    "description": "A bracket that grows on old stems, spotted like a fawn. Usually fine. Usually.",
+    "description": "A bracket that grows on old stems, spotted like a puffhopper's back. Usually fine. Usually.",
     "kind": "food",
     "rarity": "uncommon",
     "stack": 20,
@@ -1070,5 +1070,445 @@
         "pitch"
       ]
     }
+  },
+  {
+    "id": "beadtuft",
+    "name": "Beadtuft",
+    "description": "Orange beads off a soft green tuft that grows on splashed river stones. Tart. They dry out by the next day.",
+    "kind": "food",
+    "rarity": "uncommon",
+    "stack": 20,
+    "tags": [
+      "mushroom",
+      "raw",
+      "forage"
+    ],
+    "tradable": true,
+    "food": {
+      "hunger": 6,
+      "spoils": {
+        "staleAfterH": 12,
+        "rottenAfterH": 24
+      }
+    }
+  },
+  {
+    "id": "lacepipe",
+    "name": "Lacepipe",
+    "description": "A pale blue pipe with a lace skin and a gold cup that glows after dark. Tastes of nothing. Simone wants these kept for her.",
+    "kind": "gift",
+    "rarity": "rare",
+    "stack": 10,
+    "tags": [
+      "mushroom",
+      "forage",
+      "light",
+      "adult"
+    ],
+    "tradable": false
+  },
+  {
+    "id": "nettlecrown",
+    "name": "Nettlecrown",
+    "description": "A pink crown off a stinging stalk. Cut it with a knife or your hands will know about it. Better cooked.",
+    "kind": "food",
+    "rarity": "uncommon",
+    "stack": 20,
+    "tags": [
+      "mushroom",
+      "raw",
+      "forage"
+    ],
+    "tradable": true,
+    "food": {
+      "hunger": 12,
+      "spoils": {
+        "staleAfterH": 48,
+        "rottenAfterH": 96
+      }
+    }
+  },
+  {
+    "id": "velvet-trumpet",
+    "name": "Velvet trumpet",
+    "description": "A fuzzy mauve trumpet off a mossy log. Chewy raw; cooked slow, better than meat.",
+    "kind": "food",
+    "rarity": "uncommon",
+    "stack": 20,
+    "tags": [
+      "mushroom",
+      "raw",
+      "forage"
+    ],
+    "tradable": true,
+    "food": {
+      "hunger": 8,
+      "spoils": {
+        "staleAfterH": 72,
+        "rottenAfterH": 168
+      }
+    }
+  },
+  {
+    "id": "bluewart",
+    "name": "Bluewart",
+    "description": "Teal, with white warts. Don't. Three will kill you, and so will one if you're already weak. Cooking doesn't help.",
+    "kind": "food",
+    "rarity": "uncommon",
+    "stack": 20,
+    "tags": [
+      "mushroom",
+      "raw",
+      "forage",
+      "risky"
+    ],
+    "tradable": true,
+    "food": {
+      "hunger": 5,
+      "risk": 1,
+      "lethal": {
+        "count": 3,
+        "windowH": 24,
+        "whenWeak": true
+      },
+      "spoils": {
+        "staleAfterH": 120,
+        "rottenAfterH": 240
+      }
+    }
+  },
+  {
+    "id": "jellylamp",
+    "name": "Jellylamp",
+    "description": "A clear jelly cap that glows yellow-green at night. Thin eating; a better light than a meal.",
+    "kind": "food",
+    "rarity": "uncommon",
+    "stack": 20,
+    "tags": [
+      "mushroom",
+      "raw",
+      "forage",
+      "light"
+    ],
+    "tradable": true,
+    "food": {
+      "hunger": 5,
+      "spoils": {
+        "staleAfterH": 24,
+        "rottenAfterH": 48
+      }
+    }
+  },
+  {
+    "id": "violet-shelf",
+    "name": "Violet shelf",
+    "description": "A lavender shelf off a living trunk. Safe, and there's always plenty when it comes.",
+    "kind": "food",
+    "rarity": "common",
+    "stack": 20,
+    "tags": [
+      "mushroom",
+      "raw",
+      "forage"
+    ],
+    "tradable": true,
+    "food": {
+      "hunger": 16,
+      "spoils": {
+        "staleAfterH": 72,
+        "rottenAfterH": 168
+      }
+    }
+  },
+  {
+    "id": "waxshelf-strand",
+    "name": "Waxshelf strand",
+    "description": "A long white strand like candle wax, cut from a waxshelf. Not food. Twists into cord; makes a good wick.",
+    "kind": "material",
+    "rarity": "rare",
+    "stack": 30,
+    "tags": [
+      "mushroom",
+      "forage",
+      "cord"
+    ],
+    "tradable": true
+  },
+  {
+    "id": "stumpwisp-bulb",
+    "name": "Stumpwisp bulb",
+    "description": "A blue-green bulb full of floating specks, from a red stump. Glows for a night, then goes out. Not food.",
+    "kind": "misc",
+    "rarity": "uncommon",
+    "stack": 20,
+    "tags": [
+      "mushroom",
+      "forage",
+      "light"
+    ],
+    "tradable": true
+  },
+  {
+    "id": "stairlight",
+    "name": "Stairlight",
+    "description": "A small green glowing cap off a dark trunk. Sour. People leave one on a stone to show the way home.",
+    "kind": "food",
+    "rarity": "uncommon",
+    "stack": 20,
+    "tags": [
+      "mushroom",
+      "raw",
+      "forage",
+      "light"
+    ],
+    "tradable": true,
+    "food": {
+      "hunger": 3,
+      "spoils": {
+        "staleAfterH": 24,
+        "rottenAfterH": 48
+      }
+    }
+  },
+  {
+    "id": "thinking-gourd-head",
+    "name": "Thinking gourd head",
+    "description": "A pink, folded head off the thinking gourd. Strange. Bagel will want to see it.",
+    "kind": "food",
+    "rarity": "very_rare",
+    "stack": 5,
+    "tags": [
+      "mushroom",
+      "raw",
+      "forage",
+      "risky"
+    ],
+    "tradable": true,
+    "food": {
+      "hunger": 2,
+      "risk": 0.8,
+      "spoils": {
+        "staleAfterH": 24,
+        "rottenAfterH": 48
+      }
+    }
+  },
+  {
+    "id": "veil-lace",
+    "name": "Veil lace",
+    "description": "A rainbow lace cap off a bent, hairy stalk, pressed flat. Not food. Simone knows what it's for.",
+    "kind": "gift",
+    "rarity": "rare",
+    "stack": 10,
+    "tags": [
+      "mushroom",
+      "forage",
+      "adult"
+    ],
+    "tradable": false
+  },
+  {
+    "id": "gill-flake",
+    "name": "Gill-flake",
+    "description": "A flake of glowing teal gill, fallen from a lantern giant. Not food. Keeps its glow.",
+    "kind": "material",
+    "rarity": "rare",
+    "stack": 20,
+    "tags": [
+      "mushroom",
+      "forage",
+      "light"
+    ],
+    "tradable": true
+  },
+  {
+    "id": "honey-spire",
+    "name": "Honey spire",
+    "description": "A glossy yellow cone that stands up straight. Sweet. If it droops, it's not this.",
+    "kind": "food",
+    "rarity": "uncommon",
+    "stack": 20,
+    "tags": [
+      "mushroom",
+      "raw",
+      "forage"
+    ],
+    "tradable": true,
+    "food": {
+      "hunger": 14,
+      "spoils": {
+        "staleAfterH": 48,
+        "rottenAfterH": 96
+      }
+    }
+  },
+  {
+    "id": "curlwisp",
+    "name": "Curlwisp",
+    "description": "A blue cap that curls into tendrils, from the reeds. Safe; the stems twist into cord.",
+    "kind": "food",
+    "rarity": "uncommon",
+    "stack": 20,
+    "tags": [
+      "mushroom",
+      "raw",
+      "forage"
+    ],
+    "tradable": true,
+    "food": {
+      "hunger": 8,
+      "spoils": {
+        "staleAfterH": 48,
+        "rottenAfterH": 96
+      }
+    }
+  },
+  {
+    "id": "weeping-knob",
+    "name": "Weeping knob",
+    "description": "A pink cap that drips sap, off very old wood. Safe. Mind your fingers.",
+    "kind": "food",
+    "rarity": "rare",
+    "stack": 20,
+    "tags": [
+      "mushroom",
+      "raw",
+      "forage"
+    ],
+    "tradable": true,
+    "food": {
+      "hunger": 10,
+      "spoils": {
+        "staleAfterH": 48,
+        "rottenAfterH": 96
+      }
+    }
+  },
+  {
+    "id": "weeping-sap",
+    "name": "Weeping sap",
+    "description": "Sticky pink sap from a weeping knob. Not food. It's glue.",
+    "kind": "material",
+    "rarity": "rare",
+    "stack": 20,
+    "tags": [
+      "mushroom",
+      "forage",
+      "glue"
+    ],
+    "tradable": true
+  },
+  {
+    "id": "dusk-rocket",
+    "name": "Dusk rocket",
+    "description": "A tall crimson-purple cone that comes up at dusk. Safe. Purple fingers for a day after.",
+    "kind": "food",
+    "rarity": "uncommon",
+    "stack": 20,
+    "tags": [
+      "mushroom",
+      "raw",
+      "forage"
+    ],
+    "tradable": true,
+    "food": {
+      "hunger": 10,
+      "spoils": {
+        "staleAfterH": 48,
+        "rottenAfterH": 96
+      }
+    }
+  },
+  {
+    "id": "glass-garden",
+    "name": "Glass garden",
+    "description": "A bubble with tiny mushrooms growing inside. Don't eat it. Just look.",
+    "kind": "gift",
+    "rarity": "very_rare",
+    "stack": 1,
+    "tags": [
+      "mushroom",
+      "forage",
+      "keepsake"
+    ],
+    "tradable": true
+  },
+  {
+    "id": "pockmark",
+    "name": "Pockmark",
+    "description": "A violet cap pitted with holes. Safe, holes and all. Not to be mixed up with hushcap.",
+    "kind": "food",
+    "rarity": "common",
+    "stack": 20,
+    "tags": [
+      "mushroom",
+      "raw",
+      "forage"
+    ],
+    "tradable": true,
+    "food": {
+      "hunger": 12,
+      "spoils": {
+        "staleAfterH": 48,
+        "rottenAfterH": 96
+      }
+    }
+  },
+  {
+    "id": "candleflame",
+    "name": "Candleflame",
+    "description": "Flame-shaped orange tips off a warm stone. Warm in your hand on a cold night. Spicy.",
+    "kind": "food",
+    "rarity": "rare",
+    "stack": 20,
+    "tags": [
+      "mushroom",
+      "raw",
+      "forage",
+      "light"
+    ],
+    "tradable": true,
+    "food": {
+      "hunger": 10,
+      "spoils": {
+        "staleAfterH": 48,
+        "rottenAfterH": 96
+      }
+    }
+  },
+  {
+    "id": "speckled-sweetcap",
+    "name": "Speckled sweetcap",
+    "description": "Teal with pink spots. Good eating. Pink, not white: check twice.",
+    "kind": "food",
+    "rarity": "uncommon",
+    "stack": 20,
+    "tags": [
+      "mushroom",
+      "raw",
+      "forage"
+    ],
+    "tradable": true,
+    "food": {
+      "hunger": 22,
+      "spoils": {
+        "staleAfterH": 72,
+        "rottenAfterH": 144
+      }
+    }
+  },
+  {
+    "id": "ghostbulb",
+    "name": "Ghostbulb",
+    "description": "A pale blue bulb with hollows like a face. Not food. A cold light; some folk don't like carrying it.",
+    "kind": "misc",
+    "rarity": "rare",
+    "stack": 20,
+    "tags": [
+      "mushroom",
+      "forage",
+      "light"
+    ],
+    "tradable": true
   }
 ]

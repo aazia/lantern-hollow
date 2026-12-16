@@ -33,6 +33,17 @@ export const ItemDef = z
         energy: z.number().min(0).max(100).default(0),
         /** Alien biology: chance it makes you ill (players learn which, §16.3). */
         risk: z.number().min(0).max(1).default(0),
+        /** It can kill (the bluewart): `count` eaten within `windowH`, or one while already weak if `whenWeak`. */
+        lethal: z
+          .strictObject({
+            count: z.number().int().min(1).max(20),
+            windowH: z
+              .number()
+              .positive()
+              .max(24 * 7),
+            whenWeak: z.boolean().default(false),
+          })
+          .optional(),
         /** Spoilage (§16.5): fresh → stale → rotten, in real hours after it was made. Omit = keeps. */
         spoils: z
           .strictObject({ staleAfterH: z.number().positive(), rottenAfterH: z.number().positive() })

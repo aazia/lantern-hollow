@@ -137,7 +137,8 @@ calibration set (tests/deals, 21–42 calls) is held on `backend2/deal-calibrati
 
 **Mushroom field guide (PM, Azia's board):** draft `docs/design/drafts/mushrooms.md` (25 species, picking loop, requests;
 Hank identifies) for Azia; local contact sheet on her Desktop. #290, #291 merged; Azia's answers in (melting hat cut, bluewart can kill, faint hunch survives, R2 later).
-Next: the fungi data PR (plan to the PM).
+Fungi data PR on `backend2/fungi-data` (fungi.json, pick, Hank naming, hunches, lethal bluewart,
+adult gate). Next: server wiring (A-key pick, ask Hank, eat/death hooks) with backend1; positions from visuals.
 
 **Unreproduced flake (2026-12-16):** one test:unit failure in ~41 runs on the deals branches, output not kept. 35 reruns
 (20 serial, 15 under 3x load) all passed; no real clock, unseeded randomness or near-timeout test found. CI now

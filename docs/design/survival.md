@@ -89,6 +89,14 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
 - Food comes from gathering, gardening, scavenging, hunting, cooking and trade. Cooked
   food is better than raw; some foods are risky (alien biology: a mushroom can feed you or
   poison you, and players learn which).
+- **Mushrooms** (Azia, 2026-12-16; the guide is `docs/design/drafts/mushrooms.md`) are data:
+  `content/rules/fungi.json` plus their items, so a new species needs no code. Each grows in its
+  places, in its New York months and time of day. **Hank is the one who names them**, once you're
+  friends enough; eating one and living gives only a hunch. When you die for good, your next
+  settler keeps a faint hunch of what you knew, never the names. The **bluewart can kill**: three
+  in a day, or one while you're already weak (the tent pantry never eats one). **Adult content is
+  gated by age:** young players can't pick the dream mushrooms (lacepipe, veil lace), which can't
+  be traded, and get a gentle version of the hushcap and thinking gourd. Rules: `src/sim/fungi.ts`.
 - Needs run in code, tuned to be pressure, not a chore: a well-fed player should be able
   to spend most of a session talking and exploring.
 

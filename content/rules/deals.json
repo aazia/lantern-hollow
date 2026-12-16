@@ -1,5 +1,5 @@
 {
-  "$comment": "Simple deals with NPCs (agreements.md \u00a721.3, \u00a721.7). [DEFAULT, Azia to confirm]; wants, stock and lends reviewed by characters (2026-12-16). value: worth per item by rarity. Each NPC: wants (item id or tag \u2192 multiplier on its worth to them; anything else counts at baseWant), stock (what it can trade or lend, with a daily restock), lends (stock items it will lend), maxLendDays, margin (how much more it wants back than it gives, before trust).",
+  "$comment": "Simple deals with NPCs (agreements.md §21.3, §21.7). [DEFAULT, Azia to confirm]; wants, stock and lends reviewed by characters (2026-12-16). value: worth per item by rarity. Each NPC: wants (item id or tag → multiplier on its worth to them; anything else counts at baseWant), stock (what it can trade or lend, with a daily restock), lends (stock items it will lend), maxLendDays, margin (how much more it wants back than it gives, before trust). Mushrooms (backend2, 2026-12-16, mushrooms.md): Hank wants the wood species' strands and sap; Bernardo won't buy bluewart or the thinking gourd, and sells pockmark and violet shelf; Bagel wants the thinking gourd.",
   "value": {
     "common": 1,
     "uncommon": 3,
@@ -14,7 +14,10 @@
         "reed-fibre": 1.5,
         "wing-scale": 1.5,
         "gillfinch-feather": 1.3,
-        "resin": 1.2
+        "resin": 1.2,
+        "velvet-trumpet": 1.3,
+        "waxshelf-strand": 1.5,
+        "weeping-sap": 1.3
       },
       "stock": [
         {
@@ -104,7 +107,9 @@
         "mushroom": 1.2,
         "meat": 1.2,
         "fish": 1.2,
-        "stone": 1
+        "stone": 1,
+        "bluewart": 0,
+        "thinking-gourd-head": 0
       },
       "stock": [
         {
@@ -126,6 +131,16 @@
           "item": "tin-whistle",
           "qty": 1,
           "restockPerDay": 0
+        },
+        {
+          "item": "pockmark",
+          "qty": 3,
+          "restockPerDay": 1
+        },
+        {
+          "item": "violet-shelf",
+          "qty": 2,
+          "restockPerDay": 0.5
         }
       ],
       "lends": [
@@ -140,7 +155,8 @@
         "stone": 1.3,
         "gift": 1,
         "stew": 1.3,
-        "twig": 1.2
+        "twig": 1.2,
+        "thinking-gourd-head": 3
       },
       "stock": [
         {
