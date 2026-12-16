@@ -31,6 +31,7 @@ import { giftDue, giftFallback, giftLine } from '../../src/sim/gifts.ts';
 import { SurvivalStore } from './survival-store.ts';
 import { CampStore } from './camps.ts';
 import { Wildlife } from './wildlife.ts';
+import { LevelStore } from './levels.ts';
 import { ReportStore } from './reports.ts';
 import { BedsideStore } from './bedside.ts';
 import { GhostStore } from './ghosts.ts';
@@ -151,6 +152,8 @@ export class TownCore {
   readonly deals: DealStore;
   readonly wildlife: Wildlife;
   readonly reports: ReportStore;
+  /** Each player's content level (adult or young), Azia's invites and stated ages (src/sim/content-level.ts). */
+  readonly levels: LevelStore;
   readonly bedside: BedsideStore;
   readonly ghosts: GhostStore;
   /** Paces NPC–NPC talk and the rest (living-npcs.md §14.6). */
@@ -202,6 +205,7 @@ export class TownCore {
     this.memory = new MemoryStore(d.sql, d.clock, this.rng);
     this.survival = new SurvivalStore(d.sql, d.clock, survivalContent(), this.log);
     this.reports = new ReportStore(d.sql, d.clock);
+    this.levels = new LevelStore(d.sql, d.clock);
     this.bedside = new BedsideStore(d.sql, d.clock);
     this.ghosts = new GhostStore(d.sql, d.clock);
     const creatures = CREATURE_FILES.map((f) => CreatureFile.parse(f));
@@ -386,6 +390,7 @@ export class TownCore {
       ...snap,
       resumed: missed !== null,
       ...(this.dead(playerId) && { between: true as const }),
+      you: { canWhisper: this.levels.of(playerId) === 'adult' },
     });
     for (const m of missed ?? []) this.d.tx.deliver(playerId, m);
     // The creatures out near you (survival.md §16.4), in your own snapshot.
@@ -869,6 +874,7 @@ export class TownCore {
         now,
         JSON.stringify(p.settler),
       );
+      this.levels.carryOver(playerId, id); // the same person: their content level and age band come with them
     });
     this.log({ ev: 'reborn', player: playerId, as: id });
     this.outbox.unsequenced(playerId, { type: 'reborn', replyTo: msg.msgId, playerId: id });
