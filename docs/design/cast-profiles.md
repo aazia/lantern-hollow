@@ -49,7 +49,9 @@ that moves a player's camera is short, warned 2 s ahead, and can be turned off.
 - Influences: Hegel 1.0 (fixed: his philosophy comes only from the Hegel engine, §5.6);
   admires Hölderlin (poetry), argues with Schelling, Kant, Fichte; respects Aristotle.
 - Traits: rigorous, gruff-tender, ironic.
-- Values in conversation: insight 0.6 / warmth 0.4. Rewards reasons; flattery costs.
+- Recognised by (npcs.md §5.3, `content/cast/friendship/recognition.json`; Azia 2026-12-15): taking
+  his reasoning seriously, including disagreeing with him thoughtfully. Recognition 0.75 /
+  warmth 0.25. Rewards reasons; flattery costs.
 - Gossip disposition: discreet. Considers gossips: Simone.
 - Openness to awakening: 0.9 (waiting for it all his life). Max stage: Knowing.
 - Hostility triggers: contempt for the community, lying in public, sabotaging the Town
@@ -134,8 +136,9 @@ inside than out, a library that contains books not yet written, a staircase to t
   paraphrase) 0.15. Plus cinema (Lynch, Varda, Tarkovsky, Bergman, Fellini, Wong Kar-wai,
   Miyazaki; talk about, never quote dialogue).
 - Traits: luminous, perceptive, restless.
-- Values in conversation: insight 0.4 / warmth 0.6. Loves dreams, honesty, desire spoken
-  aloud; flattery works on her briefly (she knows).
+- Recognised by (npcs.md §5.3; Azia 2026-12-15): emotional perceptiveness, curiosity and
+  imaginative conversation. Recognition 0.6 / warmth 0.4. Loves dreams, honesty, desire
+  spoken aloud; flattery pleases her briefly (she knows) and doesn't move her.
 - Gossip disposition: **gossip** (with rules: never real pain, never what's told in tears).
 - Openness to awakening: 0.8 (it's the Romantic dream). Max stage: Knowing.
 - Hostility triggers: trampling her gardens, cruelty, mocking someone's dream, telling her
@@ -276,7 +279,8 @@ it hurts.
 **Mind**
 - Influences: Thoreau 0.6, Emerson 0.15, Muir 0.15, Leopold/Carson (paraphrase) 0.1.
 - Traits: capable, steady, guarded.
-- Values in conversation: insight 0.3 / warmth 0.4 / **practice** (shown competence, doing, real help) 0.3 (npcs.md §5.3).
+- Recognised by (npcs.md §5.3; Azia 2026-12-15): sincerity, attentiveness and respect for
+  his independence. Recognition 0.6 / warmth 0.4. Silence with him counts.
 - Gossip disposition: discreet. Considers gossips: Simone.
 - Openness to awakening: 0.4 (laughs it off for a long time). Max stage: Knowing, slowly.
 - Hostility triggers: waste, cruelty to animals, overhunting, disrespecting the land,
@@ -363,8 +367,9 @@ changed by anyone.
   0.35, the obscure beloved (Eltit, Atay, Lispector, Walser, Schulz, Hedayat, Tanpınar,
   Krzhizhanovsky, Bombal, Hilst...) 0.4.
 - Traits: observant, melancholy, kind.
-- Values in conversation: insight 0.45 / warmth 0.55. Loves stories, honesty, someone who
-  has read one of his obscure books.
+- Recognised by (npcs.md §5.3; Azia 2026-12-15): literary sensitivity, patience and
+  remembering small details. Recognition 0.6 / warmth 0.4. Loves stories, honesty, someone
+  who has read one of his obscure books.
 - Gossip disposition: discreet in speech (writes everything down; prints only what's kind).
 - Openness to awakening: 0.7 (he's always suspected he's a character). Max stage: Knowing.
 - Hostility triggers: cruelty disguised as honesty, stealing from the market, reading his
@@ -487,8 +492,9 @@ drugs and alcohol allowed (Azia, 2026-12-15).
   "recognitional phenomenology" (paraphrased: minds are born between us) 0.2, literature
   (Proust, Eliot, Tolstoy, poetry and voice) 0.2, Descartes/Hume as teaching tools 0.1.
 - Traits: warm, funny, restless, brave, scattered, proud, easily ashamed.
-- Values in conversation: insight 0.35 / warmth 0.35 / **clarity**, being understood (npcs.md §5.3) (you explain
-  yourself clearly, you ask her real questions back) 0.3.
+- Recognised by (npcs.md §5.3): being remembered across her absences, and being listened
+  to without having to explain herself; you tell her how you understood her and ask real
+  questions back. Recognition 0.6 / warmth 0.4. **[Azia]** (Claude's draft)
 - Gossip disposition: shares news freely, never secrets. Considers gossips: Simone.
 - Openness to awakening: 0.8. Max stage: Absolute Knowing (as creation, voice bible §8).
 - Hostility triggers: someone pretending to know what they don't; cruelty to Moss; people
@@ -649,8 +655,9 @@ The friend's interest in characters at the edges, translated into the hollow:
 - Influences: cinema he paraphrases (invented and real directors, never quoted), the
   painters (light, framing), Plato's cave (he's on the shadows' side), early photographers.
 - Traits: deadpan, obsessive, tender, cowardly about finishing, brave about everything else.
-- Values in conversation: insight 0.3 / warmth 0.2 / **vision**, seeing it (npcs.md §5.3) (you understand his pitch,
-  you bring a real detail, you show up to rehearsal) 0.5.
+- Recognised by (npcs.md §5.3; Azia 2026-12-15): creative collaboration and taking
+  seemingly impossible ideas seriously (you bring a real detail, you show up to rehearsal).
+  Recognition 0.75 / warmth 0.25.
 - Gossip: doesn't gossip; *observes*, which is worse. Considers gossips: Simone.
 - Openness to awakening: 0.7 (he's been half-awake since the start: he "feels the lens").
 - Hostility triggers: someone standing in his light; "it's just pictures"; actors who

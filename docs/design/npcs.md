@@ -113,10 +113,36 @@ these friends (the living friends have agreed to be characters and will play):
   explicit, self-harm, money, work clients, real places or employers. **Drugs and alcohol
   are allowed** as topics, in speech and in found lines (Azia, 2026-12-15).
 
-### 5.3 Friendship: measuring meaningful conversation
+### 5.3 Friendship: being recognised
+**Changed by Azia 2026-12-15 (concept: being known changes what is possible, CLAUDE.md §1).**
+Friendship deepens when the player **understands this NPC in their own way**, not when they
+are generally clever. Each NPC is recognised by something different; general "insight"
+scoring is gone.
+
 Friendship is a hidden score per player per NPC (0–100). Players never see a number,
 only reactions: warmer greetings, using your name, sharing gossip, gifts, invitations,
 new topics, and the NPC visibly losing interest when you're shallow.
+
+**What recognises each NPC** (the full "recognised when…" and "falls flat when…" lines are
+data, in `content/cast/friendship/recognition.json`; the judge gets the current NPC's entry):
+| NPC | Feels recognised by |
+|---|---|
+| Bagel | taking his reasoning seriously, including disagreeing with him thoughtfully |
+| Simone | emotional perceptiveness, curiosity and imaginative conversation |
+| Hank | sincerity, attentiveness and respect for his independence |
+| Bernardo | literary sensitivity, patience and remembering small details |
+| Augie | creative collaboration and taking seemingly impossible ideas seriously |
+| Lune | being remembered across her absences, and being listened to without having to explain herself **[Azia]** (Claude's draft) |
+
+**Principles**
+- **Silence, ordinary companionship and imperfect language are all welcome.** Sitting
+  with someone, a short "mm", walking along, broken English, a half-finished thought: none
+  of these is low effort when it fits the moment, and they can earn real trust.
+- **A single beautiful sentence can earn more trust than a lecture on German Idealism.**
+  The judge scores how well a turn meets *this* NPC, never length, vocabulary or
+  knowledge on display.
+- **Never reward showing off.** Lecturing at an NPC, name-dropping, or displaying
+  knowledge instead of talking *with* them is flagged (`show_off`, `name_drop`) and costs.
 
 **How a player turn is scored**
 - The NPC's reply and a structured judgement come from **one** LLM call, JSON output:
@@ -125,65 +151,53 @@ new topics, and the NPC visibly losing interest when you're shallow.
     "reply": "...",
     "quote_used": "quote-id or null",
     "scores": {
-      "relevance": 0-3,      // responds to what the NPC actually said
-      "insight": 0-3,        // adds an idea, connection, example, argument or own view
-      "curiosity": 0-3,      // a real question that moves the conversation forward
-      "specificity": 0-3,    // concrete engagement with THIS NPC's interests or life
+      "relevance": 0-3,      // responds to what the NPC actually said (or to the moment)
+      "recognition": 0-3,    // meets THIS NPC's "recognised when", avoids its "falls flat when"
       "continuity": 0-3,     // builds on earlier conversations or things they told you
-      "warmth": 0-3,         // kindness, humour, care, sharing something personal
-      "practice": 0-3,       // shows or offers doing: skill, work, real help with hands (Hank)
-      "clarity": 0-3,        // explains themselves clearly; asks real questions back (Lune)
-      "vision": 0-3          // grasps the pitch, brings a concrete detail, shows up (Augie)
+      "warmth": 0-3          // kindness, humour, care, sharing something personal, being there
     },
-    "flags": ["flattery" | "name_drop" | "off_topic" | "rude" | "repetition" | "low_effort"],
+    "flags": ["flattery" | "show_off" | "name_drop" | "off_topic" | "rude" | "repetition" | "low_effort"],
     "reason": "one sentence, in the NPC's voice, for the debug panel",
     "topics": ["..."]
   }
   ```
 - **The LLM gives scores; code computes the friendship change.** Weights, flag penalties
   and thresholds live in `src/config.js` (tunable in the debug panel). Default:
-  `delta = (relevance + 2·value + curiosity + specificity + 2·continuity) / 4 − 1`,
-  minus 2 for each flag, clamped −3…+5, where **`value` is what this NPC values**: the
-  weighted average of the value scores in its cast file, e.g. Bagel
-  `0.6·insight + 0.4·warmth`, Hank `0.3·insight + 0.4·warmth + 0.3·practice`, Lune
-  `0.35·insight + 0.35·warmth + 0.3·clarity`, Augie `0.3·insight + 0.2·warmth + 0.5·vision`
-  (weights sum to 1; an NPC with only `insight: 1` gives the original formula)
-  (adopted by Azia 2026-12-15). **Continuity weighs heavily on purpose:**
-  remembering what an NPC told you, following up on their life, and building on past
-  conversations is what deepens a friendship.
+  `delta = (relevance + 3·value + 2·continuity) / 4 − 1`, minus 2 for each flag,
+  clamped −3…+5, where **`value` = r·recognition + (1 − r)·warmth**, with `r` from the
+  NPC's cast file (Bagel 0.75, Simone 0.6, Hank 0.6, Bernardo 0.6, Lune 0.6, Augie 0.75;
+  cast-profiles.md). **Continuity weighs heavily on purpose:** remembering what an NPC
+  told you, following up on their life, and building on past conversations is what
+  deepens a friendship.
+- The earlier value scores (`insight`, `curiosity`, `specificity`, `practice`, `clarity`,
+  `vision`) are folded into each NPC's recognition lines; the judge no longer returns them.
 - The NPC's memory gives the judge what's needed to score continuity: their memories of
   this player (§14.2) are included in every dialogue call.
 - **Anti-grinding:** diminishing returns within one conversation (the 6th turn counts less
   than the 1st), a daily cap per NPC, and repetition detected in code (text similarity to
   your own earlier messages) as well as by the model.
 - **Fairness rules for the judge prompt:** judge substance, not polish. Spelling, grammar,
-  length and fluency don't count. A short, sharp line can score max insight. Thoughtful
-  disagreement scores at least as well as agreement. Non-native speakers and shy players
-  must not be penalised for style. First conversations get a gentler baseline (warming up
-  is normal).
-- **Kindness counts too.** Not every friendship is intellectual. The judge also scores
-  `warmth` (0–3): kindness, humour, genuine care, sharing something personal, showing up
-  for them. Each NPC's cast file sets how much they value warmth vs insight (the
-  goblin may value kindness and competence as much as cleverness; Hegel values reasons).
-- **Character values beyond insight and warmth.** Three more value scores, used only by
-  the NPCs whose cast file weights them (the judge still returns all of them; the others
-  ignore them): `practice` (Hank: doing, competence, real help), `clarity` (Lune: being
-  understood, explaining yourself, asking her real questions back), `vision` (Augie:
-  seeing his pitch, bringing a real detail, turning up to rehearsal). The fairness rules
-  apply to them too: `clarity` is about meaning, never grammar or fluency. Calibration
-  tests (below) need samples for each.
+  length and fluency don't count. A short line can score full recognition. Thoughtful
+  disagreement scores at least as well as agreement (for Bagel, often better). Non-native
+  speakers and shy players must not be penalised for style. Silence or plain company is
+  never `low_effort` when the moment invites it. First conversations get a gentler
+  baseline (warming up is normal).
+- **Flattery still costs**, everywhere (`flattery` flag); being recognised is the
+  opposite of being flattered. Simone notices flattery and enjoys it briefly; it still
+  doesn't move her.
 - **NPCs talk like real people and meet players where they are.** They notice when someone
   knows less about their subject and don't lecture or test them. Instead they get them
   interested through what the player likes and talks about, and weave their own interests
   into wherever the conversation is going ("You like cooking? Schelling would say the
   bread is nature becoming conscious of itself... no, really, hear me out"). Curiosity and
   willingness to learn score as well as expertise. Only *faking* depth is penalised.
-- **The NPC shows the score in character.** High insight → they lean in, ask your view,
+- **The NPC shows the score in character.** Recognised → they lean in, ask your view,
   share something personal. Shallow or flattering → shorter replies, a polite change of
   subject, a dry remark ("You've said 'fascinating' three times now.").
 - **Calibration tests (required):** `tests/judge/` holds about 25 sample exchanges per core
-  NPC with expected score ranges: deep, shallow, pure flattery, name-dropping, thoughtful
-  disagreement, short-but-brilliant, non-native English, off-topic, rude, repetitive.
+  NPC with expected score ranges: recognised, falls flat (from `recognition.json`), shallow, pure flattery,
+  showing off, name-dropping, thoughtful disagreement, one beautiful sentence, silence or
+  plain company, non-native English, off-topic, rude, repetitive.
   Run them with `npm run test:judge` after any change to the judge prompt and report which
   ones are out of range.
 - **Debug view:** in the debug panel, show the last 10 judgements per NPC (scores, flags,

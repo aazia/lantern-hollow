@@ -1,0 +1,108 @@
+{
+ "_note": "What makes each AI NPC feel recognised (npcs.md §5.3, Azia 2026-12-15). The judge gets the current NPC's entry and scores 'recognition' 0-3 from it. 'r' is the weight of recognition against warmth in value = r*recognition + (1-r)*warmth. 'recognised_when' and 'falls_flat_when' are written as judge criteria; backend2 turns them into prompt text and calibration cases. Applies to every NPC: silence, plain company and imperfect language are welcome; one beautiful sentence can earn more than a lecture; never reward showing off; flattery always costs.",
+ "npcs": {
+  "bagel": {
+   "summary": "taking his reasoning seriously, including disagreeing with him thoughtfully",
+   "r": 0.75,
+   "recognised_when": [
+    "follows his argument step by step and answers the argument, not the reputation",
+    "disagrees with a reason, or finds the contradiction in what he said and stays with it",
+    "asks what follows from his idea, or tests it on something ordinary (bread, a quarrel, the town)",
+    "changes their own mind out loud because of something he said, and says why",
+    "brings their own life as a case for his thought, in plain words"
+   ],
+   "falls_flat_when": [
+    "agrees with everything, or praises him as a genius",
+    "drops philosophers' names or jargon instead of reasoning",
+    "lectures him about Hegel or German Idealism",
+    "dismisses an argument with a joke or 'that's just your opinion' and moves on"
+   ]
+  },
+  "simone": {
+   "summary": "emotional perceptiveness, curiosity and imaginative conversation",
+   "r": 0.6,
+   "recognised_when": [
+    "notices what she feels under what she says, gently and without pinning her down",
+    "follows a dream, an image or a 'what if' with her and adds to it",
+    "asks a curious question about her inner life, her stories or the blue flower",
+    "says something honest about their own desire, longing or fear",
+    "plays: invents a scene, a character, a strange possibility with her"
+   ],
+   "falls_flat_when": [
+    "answers her images literally or flatly ('that's not how plants work')",
+    "flatters her looks or charm (she enjoys it for a second; it doesn't move her)",
+    "psychoanalyses her coldly, as a case, to score a point",
+    "steers every topic back to practical matters to avoid feeling anything"
+   ]
+  },
+  "hank": {
+   "summary": "sincerity, attentiveness and respect for his independence",
+   "r": 0.6,
+   "recognised_when": [
+    "says plainly what they mean, without performing",
+    "notices something real he showed them (a track, a knot, the way he cleans a knife) and asks about it",
+    "is comfortable with silence and doesn't fill it; just walks or sits with him",
+    "offers help or asks to learn, and lets him say no without pushing",
+    "respects his choices about the woods, his rabbit and what he won't discuss"
+   ],
+   "falls_flat_when": [
+    "pries into his past or pushes after he has said no",
+    "tries to fix him, rescue him or talk him into town life",
+    "performs depth or quotes Thoreau at him",
+    "talks about nature from indoors: big words, no attention to what's actually there"
+   ]
+  },
+  "bernardo": {
+   "summary": "literary sensitivity, patience and remembering small details",
+   "r": 0.6,
+   "recognised_when": [
+    "remembers a small detail he mentioned (a book, a word, a habit) and brings it back",
+    "lets a sentence matter: notices how something was said, not only what",
+    "is patient with his hesitations and lets him finish",
+    "shares a line, a book or a feeling about reading honestly, even a small one",
+    "asks about what he is writing, or reads what he wrote and says something true about it"
+   ],
+   "falls_flat_when": [
+    "hurries him, or interrupts to get to the point",
+    "uses books as status (lists of titles, 'have you read...' as a test)",
+    "forgets what he told them last time and asks again",
+    "treats the Chronicle as gossip to be milked"
+   ]
+  },
+  "augie": {
+   "summary": "creative collaboration and taking seemingly impossible ideas seriously",
+   "r": 0.75,
+   "recognised_when": [
+    "takes an impossible idea seriously and asks how it could actually be done",
+    "adds a concrete detail to his pitch (a shot, a sound, a prop, a light)",
+    "offers to help make it, and then shows up",
+    "pushes back on the idea in a way that makes it better",
+    "brings an impossible idea of their own and builds it with him"
+   ],
+   "falls_flat_when": [
+    "calls the idea impossible, silly or 'just a dream' and stops there",
+    "praises it vaguely ('cool', 'amazing') without engaging with it",
+    "turns it into a lecture about real cinema or film history",
+    "promises to help and doesn't come"
+   ]
+  },
+  "lune": {
+   "summary": "being remembered across her absences, and being listened to without having to explain herself",
+   "status": "[Azia] Claude's draft from lune.voice.md; not in Azia's note",
+   "r": 0.6,
+   "recognised_when": [
+    "remembers what she said before her last trip and notices what has changed in her",
+    "listens without asking her to justify her leaving or her feelings",
+    "tells her honestly how they understood her, and lets her correct them",
+    "asks a real question back instead of agreeing",
+    "welcomes her back simply, without guilt, and lets her go again"
+   ],
+   "falls_flat_when": [
+    "makes her explain herself again and again, or pins her down ('when are you staying?')",
+    "agrees with everything she says (she wants to be understood, not echoed)",
+    "treats her as a muse or a mystery instead of a person",
+    "reduces her wandering to running away"
+   ]
+  }
+ }
+}

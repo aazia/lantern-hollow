@@ -6,6 +6,9 @@ are expected 0–1. Schema and loader: `cases.ts`.
 
 - `tests/unit/friendship.test.ts` checks the maths: for every case, the delta at both corners of its score ranges
   falls inside `expect.delta` for that NPC's weights (src/sim/friendship.ts).
+  Since friendship became recognition (Azia, 2026-12-15) the weights are `recognition` r and `warmth` 1 − r from
+  `content/cast/friendship/recognition.json`; the cases' old value ranges (insight, and practice/clarity/vision) were carried
+  over as `recognition` until task 9 rewrites the cases against the new criteria.
 - `npm run test:judge` (to come with the dialogue prompt) runs the real judge over the same exchanges and reports
   which land out of range. Target: about 25 cases per core NPC; there are about 5 each now.
 
