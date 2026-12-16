@@ -41,6 +41,8 @@ export function makeTown(
     docs?: string;
     /** Structured log events from the town (ev: …). */
     log?: (e: Record<string, unknown>) => void;
+    /** Chess open (default on, as in dev); false as on staging and production until the boards are placed. */
+    chess?: boolean;
   } = {},
 ) {
   const sql = opts.sql ?? nodeSql();
@@ -72,6 +74,7 @@ export function makeTown(
     ...(opts.busy && { busy: opts.busy }),
     ...(opts.github && { github: opts.github }),
     ...(opts.docs !== undefined && { docs: opts.docs }),
+    ...(opts.chess !== undefined && { chess: opts.chess }),
     tx: { deliver: (to, m) => sent.push({ to, m }), connected: () => [...online] },
   });
   /** Join a player standing right next to the first NPC. */

@@ -59,6 +59,7 @@ export class Town extends DurableObject<Env> {
         llm: this.llm,
         tx: this.transmit(),
         worldName: env.WORLD_NAME,
+        chess: env.CHESS === 'on',
         docs: DESIGN_DOCS,
         ...(gh && { github: gh }),
         log,

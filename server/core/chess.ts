@@ -197,6 +197,8 @@ export class ChessTable {
     const me = this.d.player(playerId);
     if (!me) return no('not_seated');
     const g = this.playing();
+    // An op for a game that isn't the one playing now (it ended while you were away): never applied to another.
+    if ('game' in op && op.game !== undefined && op.game !== g?.id) return no(g ? 'stale' : 'no_game');
     switch (op.op) {
       case 'sit': {
         if (boardAt(me.x, me.z) !== op.board) return no('too_far');
@@ -234,18 +236,14 @@ export class ChessTable {
         if (g) return no('busy');
         const npc = this.pickNpc(s.board);
         if (!npc) return no('busy');
-        const pose = seatPose(npc.board, 'b');
-        const centre = CHESS_BOARDS.boards[npc.board];
-        this.d.sendNpc(npc.id, pose, centre);
+        // Against an NPC the settler plays white (chess.md); the NPC sits at its own colour's seat.
+        const npcSide: Side = 'b';
+        this.d.sendNpc(npc.id, seatPose(npc.board, npcSide), CHESS_BOARDS.boards[npc.board]);
         this.d.sql.run('DELETE FROM chess_seats WHERE player_id = ?', playerId);
-        // Against an NPC the settler plays white (chess.md).
-        this.start(
-          { kind: 'player', id: playerId, name: me.name, board: s.board },
-          { kind: 'npc', id: npc.id, board: npc.board },
-          op.level,
-          npc.id,
-          now,
-        );
+        const you: Seat = { kind: 'player', id: playerId, name: me.name, board: s.board };
+        const them: Seat = { kind: 'npc', id: npc.id, board: npc.board };
+        const [w, b] = npcSide === 'b' ? [you, them] : [them, you];
+        this.start(w, b, op.level, npc.id, now);
         return ok;
       }
       case 'wait': {

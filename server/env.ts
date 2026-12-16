@@ -30,4 +30,6 @@ export interface Env {
   /** Staging preview only: a hard cap on all AI spend per New York day, USD (all jobs, the Well-keeper included).
    *  Past it every call is refused, so NPCs use their fallback lines and wellbeing falls back to the keyword check. */
   HARD_DAILY_USD?: string;
+  /** "on": chess is open (docs/design/chess.md). Unset or anything else: every chess action is refused. */
+  CHESS?: string;
 }
