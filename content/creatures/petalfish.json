@@ -83,5 +83,12 @@
     "growth": 0.1,
     "cap": 160,
     "minViable": 12
-  }
+  },
+  "forms": [
+    {"id": "marble", "inheritance": "dominant", "rarity": "common", "look": {"palette": {"pattern": "#3a2a58"}, "pattern": {"type": "marble", "scale": 3, "contrast": 0.75}}},
+    {"id": "zebra", "inheritance": "dominant", "rarity": "uncommon", "look": {"palette": {"pattern": "#2a1e40"}, "pattern": {"type": "stripes", "scale": 5, "contrast": 0.85}}},
+    {"id": "gold", "inheritance": "recessive", "rarity": "uncommon", "look": {"palette": {"back": "#f0c060", "accent": "#fff0c8", "pattern": "#c89838"}}},
+    {"id": "black", "inheritance": "recessive", "rarity": "rare", "look": {"palette": {"back": "#1a1428", "belly": "#2a2238", "pattern": "#1a1428"}, "pattern": {"contrast": 0}}},
+    {"id": "albino", "inheritance": "recessive", "rarity": "veryRare", "look": {"palette": {"back": "#fff0f0", "belly": "#fffafa", "accent": "#ffd8e0", "pattern": "#f8e0e4"}, "pattern": {"contrast": 0.1}, "eyes": "pink"}}
+  ]
 }

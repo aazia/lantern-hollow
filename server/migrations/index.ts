@@ -12,6 +12,7 @@ import m0009 from './0009_wellbeing_alerts.ts';
 import m0010 from './0010_director.ts';
 import m0011 from './0011_ambient_heard.ts';
 import m0012 from './0012_npc_talks.ts';
+import m0013 from './0013_forum.ts';
 import m0014 from './0014_bond_log.ts';
 
 export const MIGRATIONS = [
@@ -27,6 +28,7 @@ export const MIGRATIONS = [
   m0010,
   m0011,
   m0012,
+  m0013,
   m0014,
 ] as const;
 export const SCHEMA_VERSION = MIGRATIONS[MIGRATIONS.length - 1]?.id ?? 0;

@@ -416,6 +416,22 @@ The world should change slowly and feel earned. Nothing big appears overnight.
   since your last visit: "Mossbeard and Lune are no longer speaking", "A new garden has
   appeared by the willow", "Pip has taken up pottery". NPCs also bring them up in
   conversation.
+- **Built (v1, 7b-3):** `server/core/forum.ts`, `src/sim/forum.ts`, `src/sim/prompts/forum.v1.ts`, to the format
+  in `docs/design/specs/forum.md` and `content/cast/forum/format.json`.
+  - A `forum` job runs once a night, 03:00–05:00 New York, so each edition is posted by 06:00.
+  - **What it may print:** notable (≥ 2) AI-written NPC–NPC talks that weren't confidences and aren't tainted,
+    and the rumours gossips spread.
+  - The director picks (novelty, at most 2 per NPC), and Bernardo writes in his "Writing for the Forum" voice.
+  - **Code checks every item:**
+    - kind, lengths and byline;
+    - every source is among those given (weather may have none);
+    - a rumour says "It is said";
+    - names only the NPCs its sources are about, and never a settler;
+    - no banned or strange words.
+  - Bad items are cut. Nothing to write about, or nothing left, prints a quiet-day line.
+  - After `welcome`, players get the last 7 days, newest first, with `lastVisit` for "Since you were last here".
+  - No notices yet (no town events), and no settlers in v1 [DEFAULT; Azia's call]. NPCs bringing items up in
+    conversation comes later, with backend1 (it's in the NPC prompt).
 - Admin debug view (Azia only): each NPC's plan, memories, reflections, influences,
   awareness, skills and relationships, plus an event timeline. Needed to tune the sim and
   for her own curiosity.
