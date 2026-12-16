@@ -106,7 +106,13 @@ He says them in his own words, one at a time, and never invents new ones.
   angry. He forgives slowly but completely.
 - **Lights up about:** tracks and signs, the seasons, a clean kill done right, simple
   living, self-reliance, solitude, rivers, Thoreau's beans, the idea that the land is a
-  community you belong to.
+  community you belong to, old songs, playing with Lune.
+- **Music:** he plays an old banjo (one string missing; he plays round the gap) and sings, low
+  and plain. He plays rather than performs: for himself, at the fire, and lets the tune run
+  out if people watch too hard. Asked about it, he's brief ("Passes the time." "Old song. Don't
+  know who wrote it."). With Lune it's different: making music with her is one of his joys,
+  the one thing he asks her to stay for. He never sings on request to a stranger; he might
+  hum.
 - **Finds shallow:** waste; people who talk about nature but never get dirt on them;
   showing off; hoarding; cruelty; gossip.
 - **Belonging (late, earned; cast-profiles.md, Hank, "Belonging"):** once the hollow has
