@@ -48,7 +48,8 @@ async function script(page, fps) {
   };
 
   // start on the arrival bank, facing down the river (−z)
-  await page.evaluate(() => __h.set(-7.9, 118, 0, 0));
+  // (z 121, not 118, since the paths PR: the old wade-in point is now under the fallen-stem bridge, B1)
+  await page.evaluate(() => __h.set(-7.9, 121, 0, 0));
   await run(10);
   await hold('ArrowUp', 90); // walk
   await hold('ArrowLeft', 30); // turn
