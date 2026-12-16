@@ -4,7 +4,7 @@ import { z } from 'zod';
 
 /**
  * Every score the judge returns, 0–3 each. `recognition` (did the player understand this NPC in its own way, from
- * content/cast/recognition.json) and `warmth` are what friendship weighs now (§5.3, Azia 2026-12-15); insight,
+ * content/cast/friendship/recognition.json) and `warmth` are what friendship weighs now (§5.3, Azia 2026-12-15); insight,
  * practice, clarity and vision stay until the judge prompt is reworked, and nothing weighs them meanwhile.
  */
 export const JUDGE_SCORES = [

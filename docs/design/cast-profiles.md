@@ -49,7 +49,7 @@ that moves a player's camera is short, warned 2 s ahead, and can be turned off.
 - Influences: Hegel 1.0 (fixed: his philosophy comes only from the Hegel engine, §5.6);
   admires Hölderlin (poetry), argues with Schelling, Kant, Fichte; respects Aristotle.
 - Traits: rigorous, gruff-tender, ironic.
-- Recognised by (npcs.md §5.3, `content/cast/recognition.json`; Azia 2026-12-15): taking
+- Recognised by (npcs.md §5.3, `content/cast/friendship/recognition.json`; Azia 2026-12-15): taking
   his reasoning seriously, including disagreeing with him thoughtfully. Recognition 0.75 /
   warmth 0.25. Rewards reasons; flattery costs.
 - Gossip disposition: discreet. Considers gossips: Simone.

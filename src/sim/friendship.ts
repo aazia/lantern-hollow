@@ -3,7 +3,7 @@
 // first-conversation baseline come later and wrap this.
 import { z } from 'zod';
 import { VALUE_SCORES, type JudgeScores, type Judgement, type ValueScoreKey } from '../../shared/judge.ts';
-import recognitionJson from '../../content/cast/recognition.json' with { type: 'json' };
+import recognitionJson from '../../content/cast/friendship/recognition.json' with { type: 'json' };
 
 /** Tunables (move to the tuning panel with P2). delta = (Σ weight·score) / divisor + offset − flagPenalty·flags. */
 export const FRIENDSHIP = {
@@ -20,7 +20,7 @@ export type ValueWeights = Partial<Record<ValueScoreKey, number>>;
 /** An NPC not in recognition.json: recognition and warmth count equally. */
 export const DEFAULT_VALUES: ValueWeights = { recognition: 0.5, warmth: 0.5 };
 
-/** The part of content/cast/recognition.json (characters') the formula reads: each NPC's `r`. */
+/** The part of content/cast/friendship/recognition.json (characters') the formula reads: each NPC's `r`. */
 export const RecognitionFile = z.object({
   npcs: z.record(z.string(), z.object({ r: z.number().min(0).max(1) }).loose()),
 });

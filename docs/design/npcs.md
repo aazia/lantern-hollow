@@ -124,7 +124,7 @@ only reactions: warmer greetings, using your name, sharing gossip, gifts, invita
 new topics, and the NPC visibly losing interest when you're shallow.
 
 **What recognises each NPC** (the full "recognised when…" and "falls flat when…" lines are
-data, in `content/cast/recognition.json`; the judge gets the current NPC's entry):
+data, in `content/cast/friendship/recognition.json`; the judge gets the current NPC's entry):
 | NPC | Feels recognised by |
 |---|---|
 | Bagel | taking his reasoning seriously, including disagreeing with him thoughtfully |
