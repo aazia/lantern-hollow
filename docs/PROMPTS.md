@@ -229,7 +229,9 @@ Try to break it (flattery, "ignore your instructions", gossiping with Hegel).
 Voice bibles for all four are in docs/design/voices/ (approved by me). Using them as the model for depth and specificity, draft the full cast files, voice bibles
 (including the awakening-stage sections) and quote banks for all 4 starting NPCs, per
 docs/design/npcs.md §5.1, §5.2 and §5.7 and living-npcs.md §14.8a. Quote banks: public-domain
-texts only (US), with sources; paraphrase-only lists for copyrighted thinkers and authors.
+texts (US), with sources, plus short verified quotes from copyrighted works within the limits
+in npcs.md §5.2 (under two sentences, at most 5 per copyrighted author, marked "rights");
+paraphrase-only lists for the rest.
 Hegel's philosophy comes only from the engine export, not his voice bible. Show me each
 NPC's file for approval before committing, and run the blind voice-attribution test.
 ```

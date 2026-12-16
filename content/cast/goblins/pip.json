@@ -1,0 +1,13 @@
+{
+  "_note": "Pip Wickfern, the goblin market trader (goblin-a). Scripted background character, no AI: one line picked at random per situation. Approved by Azia 2026-12-15. Source: docs/design/character-sheets/goblins.md §11.",
+  "id": "pip",
+  "preset": "goblin-a",
+  "name": "Pip Wickfern",
+  "lines": [
+    { "id": "pip.greeting", "when": "greeting", "text": "Light's good tonight. Things look better in good light. Prices too." },
+    { "id": "pip.haggle", "when": "haggle", "text": "Two? For that? ... Fine. Fine! Don't tell the elder." },
+    { "id": "pip.closing", "when": "closing", "text": "Lanterns first, then the stall. Lanterns are the important bit." },
+    { "id": "pip.simone", "when": "idle", "text": "She sells flowers. I sell what's under the flowers. We get on." },
+    { "id": "pip.dusk", "when": "dusk", "text": "Off to the caves. Mind the dark, it's bigger than it looks." }
+  ]
+}
