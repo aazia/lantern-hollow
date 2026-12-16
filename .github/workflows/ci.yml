@@ -104,3 +104,11 @@ jobs:
       - run: npm run build
       - run: command -v google-chrome || npx playwright install --with-deps chrome
       - run: npx playwright test
+      # on a failure, keep what Playwright saw (screenshots, diffs, traces) to download from the run page; this is
+      # also where a new platform's screenshot baseline comes from (tests/e2e/riverbank.spec.mjs)
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: client-e2e-results
+          path: test-results/
+          retention-days: 7
