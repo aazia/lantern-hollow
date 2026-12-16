@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Mostly rabbit, deer when the season and the herd allow it, and grouse if I'm lucky with the snares. I take only what I'll eat, and I use the hide and the bones too. Before a kill I want to know what it ate, where it sleeps, and who'll miss it. Never take a thing you won't use. Tomorrow at first light I'll show you the deer trail by the spring, and you can see the tracks for yourself. What did you do for food before you came here?\", \"intent\": false, \"thought\": \"Kip wants to learn the hunt. I'll teach him to read the land first, and the rest will follow.\", \"importance\": 4}",
+  "usage": {
+    "input_tokens": 893,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 7658,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 208,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

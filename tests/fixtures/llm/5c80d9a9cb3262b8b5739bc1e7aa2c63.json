@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Kip. Hm-hm, yesterday. Then you've not had long enough to get lost yet. Take this knife, it's yours now. Don't thank me, it means you're responsible for yourself from here on. Easy with it. Where'd you come in from, down by the river or through the ferns?\", \"intent\": false, \"thought\": \"A new settler, Kip, arrived yesterday. Gave him a knife and asked where he came in from.\", \"importance\": 4}",
+  "usage": {
+    "input_tokens": 386,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 7658,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 152,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

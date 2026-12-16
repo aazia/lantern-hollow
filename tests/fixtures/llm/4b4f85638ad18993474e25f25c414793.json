@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 2, \"recognition\": 0, \"continuity\": 0, \"warmth\": 0}, \"flags\": [], \"reason\": \"The settler called Augie's impossible idea a silly dream and stopped there, which falls flat, though it does answer what he said.\", \"topics\": [\"film idea\", \"the moon as audience\", \"dismissing a dream\"], \"quote_used\": null, \"reply\": \"Ah, a silly dream. Maybe. Dreams are the only place I ever get to film anything. The moon has been watching this valley longer than any of us, and I just wondered what it would make of a picture about itself. No need to believe me. Just tell me, if you were the moon, what would you want to see?\"}",
+  "usage": {
+    "input_tokens": 129,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2633,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 229,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

@@ -65,7 +65,7 @@ export function sanitizeGenome(g = {}) {
   const parts = (Array.isArray(g.parts) ? g.parts : [])
     .filter((p) => p && P.parts.includes(p.type) && typeof p.socket === 'string' && sockOk(p.socket))
     .slice(0, LIMITS.maxParts)
-    .map((p) => ({ type: p.type, socket: p.socket, scale: clamp(p.scale, LIMITS.partScale, 1), mirror: p.mirror !== false,
+    .map((p) => ({ type: p.type, socket: p.socket, scale: clamp(p.scale, LIMITS.partScale, 1), mirror: p.mirror !== false, ...(p.hidden === true ? { hidden: true } : {}),
       ...(col(p.colour, null) ? { colour: col(p.colour, null) } : {}) }));  // optional own colour for the part's main slot
   const coats = (Array.isArray(g.coats) ? g.coats : []).filter((c) => c && P.coats.includes(c.type)).slice(0, 2)
     .map((c) => ({ type: c.type, density: clamp(c.density, LIMITS.coatDensity, .7), length: clamp(c.length, LIMITS.coatLength, 1), regionMin: clamp(c.regionMin, [-1, 1], -1) }));
@@ -92,7 +92,8 @@ export function sanitizeGenome(g = {}) {
 /** Quirk kinds an individual can carry; a species may forbid some (genome.dna.forbid). */
 export const QUIRKS = ['missing', 'damaged', 'oddEye'];
 const GENE_MAX = 100;
-const NO_SHIFT = ['eye', 'eyeGlow'];  // eyes keep the species colour (oddEye is a quirk of its own)
+const NO_SHIFT = ['eye', 'eyeGlow'];
+const ODD_EYES = ['#7fd0ff', '#ffa424', '#8fe05a'];  // ice blue, amber, leaf green  // eyes keep the species colour (oddEye is a quirk of its own)
 
 function hexToHsl(hex) {
   const n = parseInt(hex.slice(1), 16), r = (n >> 16) / 255, g = ((n >> 8) & 255) / 255, b = (n & 255) / 255;
@@ -157,13 +158,20 @@ export function expressGenes(genome, dna = {}) {
   const missing = allowed('missing') ? body(q.missing) : -1;
   const damaged = allowed('damaged') ? body(q.damaged) : -1;
   const odd = allowed('oddEye') && Number.isFinite(+q.oddEye) && +q.oddEye ? Math.max(-1, Math.min(1, +q.oddEye / GENE_MAX)) : 0;
-  const eye = out.palette.eye || '#6a4a2a';
+  // the odd eye must be obvious at a glance (Azia: "pale blue against amber"): a big, clear iris in
+  // whichever of ice blue, amber or leaf green sits furthest in hue from the body, nudged by the quirk
+  const oddColour = (turn) => {
+    const [bh] = hexToHsl(out.palette.back || '#808080');
+    const far = (h) => Math.min(Math.abs(h - bh), 360 - Math.abs(h - bh));
+    const pick = ODD_EYES.reduce((a, c) => (far(hexToHsl(c)[0]) > far(hexToHsl(a)[0]) ? c : a));
+    return shiftColour(pick, turn);
+  };
   const instance = {
     seed,
     hue: dh, light: dl, scale: out.size / Math.max(1e-6, g.size),
     missing: missing >= 0 ? { part: missing, side: side(missing, 0) } : null,
     damaged: damaged >= 0 && damaged !== missing ? { part: damaged, side: side(damaged, 1), nick: (seed % 997) / 997 } : null,
-    oddEye: odd ? { colour: shiftColour(eye, odd * (GENES.quirks.oddEye.hue ?? 60)), side: (seed >> 2) & 1 ? 'R' : 'L' } : null,
+    oddEye: odd ? { colour: oddColour(odd * (GENES.quirks.oddEye.hue ?? 60)), side: (seed >> 2) & 1 ? 'R' : 'L' } : null,
   };
   return { genome: out, instance };
 }

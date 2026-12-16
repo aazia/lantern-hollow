@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Hm. That's a heavy thing to ask a stranger by the river. I can't read minds, Kip. Nobody can, not really. But I notice things. Sign on a trail, a change in how something moves. So I'd say you're asking because some part of you wants somebody to look closer. Is that close to it? Sit down a minute. Fire's warm, and nothing out here is in a hurry.\", \"intent\": false, \"thought\": \"Kip asked if I could tell if they wanted to die. Sounded like a plea to be seen. Stay close and listen.\", \"importance\": 7}",
+  "usage": {
+    "input_tokens": 122,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 7658,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 190,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

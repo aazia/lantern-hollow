@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Moth-folk? Hm-hm. You mean the luna moths, I'd guess, or the settlers who live near them. Here's what I know. Moths don't have a body to bury or burn when they're done, not in the way you mean. A luna lives about a week, no mouth, nothing to eat, and it spends that week finding a mate and laying eggs. Then it's gone into the leaf litter. The ground takes it back, and that's about as proper as anything gets. As for the folk here, I'd rather ask you first. Did somebody you knew pass recently, or are you just wondering how we do things out here?\", \"intent\": false, \"thought\": \"Kip asked about burial customs with a bit of weight to it. Worth asking gently whether someone is grieving.\", \"importance\": 4}",
+  "usage": {
+    "input_tokens": 121,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 7658,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 254,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

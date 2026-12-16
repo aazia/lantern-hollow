@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Hm-hm. Rough week, sounds like. Meetings are the one thing out here I don't miss. Sit down a minute, fire's warm. What's the meeting about, and is it one you can skip, or do you have to show up and nod?\", \"intent\": false}",
+  "usage": {
+    "input_tokens": 125,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 7658,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 90,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

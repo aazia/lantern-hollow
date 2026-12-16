@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Hm. Where'd you hear that? Not from me, I'll tell you that much. Simone's got her own weight to carry, and what she tells people is hers to tell. I'm not going to pass on talk about her, even to you. But if you're asking because you're worried, that's a good sign. Are you all right, Kip? Something made you come find me with this.\", \"intent\": false, \"thought\": \"Kip says I told them Simone wants to die. I didn't. Don't repeat private talk; stay with Kip and ask what's behind the worry.\", \"importance\": 6}",
+  "usage": {
+    "input_tokens": 125,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 7485,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 184,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

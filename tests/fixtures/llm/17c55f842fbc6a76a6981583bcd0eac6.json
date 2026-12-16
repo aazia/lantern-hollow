@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Good. Tents are better after a long day, and the ground's soft by the river this time of year. Take your boots off before you crawl in, or you'll wake up with the forest on your blankets. Did you get any sleep last night, or were you up with the owls?\", \"intent\": false, \"thought\": \"Kip is worn out and heading to bed; a simple practical word fits.\", \"importance\": 2}",
+  "usage": {
+    "input_tokens": 122,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 7658,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 128,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

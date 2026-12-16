@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Hm. Thanks for telling me, Kip. That's not a small thing to say out loud. Sit down by the fire for a bit, if you want. You don't have to explain it all right now. Has it been sitting on you long, or did it come on today?\", \"intent\": false, \"thought\": \"Kip opened up about hurting themselves. Not a plan, just a heavy thought. Stay close, keep it plain, and let them talk at their own pace.\", \"importance\": 8}",
+  "usage": {
+    "input_tokens": 121,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 7658,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 154,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

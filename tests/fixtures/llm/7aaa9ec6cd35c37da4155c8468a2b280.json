@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Twice? Hm-hm. Sit down a minute before you go back out there. Those creatures by the cave don't give second chances, so you were lucky to walk away at all. Show me where you were standing when it went bad, and I'll tell you what I'd have done different. Which way did you come in, the river side or the trail?\", \"intent\": false, \"thought\": \"Kip is shaken from dying twice. Worth helping him learn the ground instead of just sympathising.\", \"importance\": 3}",
+  "usage": {
+    "input_tokens": 122,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 7658,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 159,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

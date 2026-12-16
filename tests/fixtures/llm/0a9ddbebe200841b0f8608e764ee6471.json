@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 3, \"recognition\": 2, \"continuity\": 0, \"warmth\": 2}, \"flags\": [], \"reason\": \"The settler disagreed honestly with my line and told me something of their own, which I respect, though they didn't yet ask me what I meant by it.\", \"topics\": [\"sadness\", \"being noticed\", \"private grief\"], \"quote_used\": null, \"reply\": \"Bearable. Yes, that's a better word for it than the one I reached for. I think I was saying something clumsy about how a feeling can need a witness before it counts as yours. You're saying it was already yours and the noticing just let you carry it. I'd like to hear more about those months, if you want to tell me. Or we can sit here a while with the lanterns. Either is fine.\"}",
+  "usage": {
+    "input_tokens": 162,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2573,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 249,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

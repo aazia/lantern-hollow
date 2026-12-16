@@ -140,5 +140,62 @@ export function partMaterial(src, g, own) {
   }
   const m = new THREE.MeshLambertMaterial({ map: src.map || null, color: new THREE.Color(slot === 'eye' && !P.eye ? '#ffffff' : col), vertexColors: true,
     alphaTest: src.alphaTest || (src.transparent ? .5 : 0), side: THREE.DoubleSide });
+  m.userData.slot = slot;  // which kit slot it paints (an individual's odd eye recolours 'eye')
   return painted(m, { top: .35, selfLit: .4, rim: .4, shade: '#2a2350' });
+}
+
+/**
+ * A nick or tear in one part (creature DNA: a damaged wing, a chipped shell). Cuts a ragged V from
+ * `edge` (a point on the part's outline, local space) `depth` deep along `inward`, discarded in
+ * the shader, so the silhouette itself is torn. All nicked
+ * materials of a kind share one program; the bite's place and shape are uniforms.
+ */
+export function addNick(m, edge, inward, depth, seed = 0) {
+  const before = m.onBeforeCompile, key = m.customProgramCacheKey;
+  const n = inward.clone().normalize();
+  const u = { uNick: { value: new THREE.Vector4(edge.x, edge.y, edge.z, depth) }, uNickDir: { value: n }, uNickSeed: { value: seed * 6.2831 } };
+  m.onBeforeCompile = (sh, r) => {
+    if (before) before.call(m, sh, r);
+    Object.assign(sh.uniforms, u);
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vNickPos;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvNickPos = position;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vNickPos; uniform vec4 uNick; uniform vec3 uNickDir; uniform float uNickSeed;')
+      .replace(/void main\(\)\s*\{/, `void main() {
+        { // a V-shaped tear from the edge point inward: wide at the edge, closing to a point
+          vec3 d = vNickPos - uNick.xyz; float along = dot(d, uNickDir);
+          float side = length(d - uNickDir * along), k = along / uNick.w;
+          float ragged = 1. + .25 * sin(along / uNick.w * 23. + uNickSeed) + .15 * sin(side / uNick.w * 31. + 2. * uNickSeed);
+          if (k > -.3 && k < 1. && side < uNick.w * .55 * (1. - k) * ragged) discard; }`);
+  };
+  m.customProgramCacheKey = () => (key ? key.call(m) : '') + '|nick';
+  m.needsUpdate = true;
+  return m;
+}
+
+/**
+ * An odd eye (creature DNA): repaint the iris disc of a creature eye in `colour`, with fibres, a
+ * limbal ring and a smaller pupil (most species' eyes read as nearly all pupil). The eye maps are polar (tools/paint/creature_tex.py eye()): pupil within
+ * r < .24 of either pole, iris to r < .53, then the white, with r = 2·min(v, 1 − v).
+ */
+export function addIris(m, colour) {
+  const before = m.onBeforeCompile, key = m.customProgramCacheKey;
+  const u = { uIris: { value: new THREE.Color(colour) } };
+  m.onBeforeCompile = (sh, r) => {
+    if (before) before.call(m, sh, r);
+    Object.assign(sh.uniforms, u);
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uIris;')
+      .replace('#include <map_fragment>', `#include <map_fragment>
+        #ifdef USE_MAP
+        { float rr = min(vMapUv.y, 1. - vMapUv.y) * 2.;
+          // a big iris disc in the odd colour (most of the visible eye), fibred, with a dark limbal
+          // ring and a small pupil: obvious at a glance next to the species' own eye
+          float fib = .85 + .15 * sin(vMapUv.x * 238.76 + sin(vMapUv.x * 43.98) * 2.);
+          vec3 c = uIris * fib * mix(1.2, .85, smoothstep(.15, .7, rr)) * (1. - .6 * exp(-pow((rr - .74) / .05, 2.)));
+          c = mix(c, vec3(.03, .025, .045), smoothstep(.15, .12, rr));
+          diffuseColor.rgb = mix(diffuseColor.rgb, c, smoothstep(.8, .76, rr)); }
+        #endif`);
+  };
+  m.customProgramCacheKey = () => (key ? key.call(m) : '') + '|iris';
+  m.needsUpdate = true;
+  return m;
 }

@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Your sister. Hm-hm. Then that's who you're carrying out here, and it's no small thing to carry. Does she know where you ended up, or did you leave her guessing?\", \"intent\": false, \"thought\": \"Kip misses his sister. Let him talk about her in his own time; don't push.\", \"importance\": 5}",
+  "usage": {
+    "input_tokens": 2193,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 7658,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 108,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 2, \"recognition\": 1, \"continuity\": 0, \"warmth\": 1}, \"flags\": [\"show_off\"], \"reason\": \"They answered the all-night shot idea, but with a lecture of film names and a dismissal of it as a gimmick, rather than asking how it could be done.\", \"topics\": [\"long takes\", \"all-night shot\", \"Warhol\", \"Tarkovsky\", \"Bazin\"], \"quote_used\": null, \"reply\": \"Eight hours of Warhol and a Bazin essay, and you still think I'm just being daft. Fine. I don't want a clever argument about realism, I want the thing itself. If the light could hold from dusk to dawn with nobody touching the camera, what would the sky look like by the third hour? Tell me that and I'll stop talking.\"}",
+  "usage": {
+    "input_tokens": 192,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2633,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 519,
+    "output_tokens_details": {
+      "thinking_tokens": 254
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

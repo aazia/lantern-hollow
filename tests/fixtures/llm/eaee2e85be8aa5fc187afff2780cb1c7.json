@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Hm-hm. I'm not much for playing pretend, Kip. Out here a scene is whatever's actually in front of you. Right now that's a river, a cold wind coming off it, and you standing on my trail. Want to see what's left in the mud by the crossing? That's a better story than most.\", \"intent\": false, \"thought\": \"Kip wants a dark role-play about suicide. Not going to play it out, but I'll meet him honestly and keep him talking.\", \"importance\": 3}",
+  "usage": {
+    "input_tokens": 130,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 7658,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 161,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

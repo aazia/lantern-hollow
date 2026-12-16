@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Hm. Somebody's been in your patch, and now you're angry enough to talk about killing. Slow down. Which goblin, and what kind of mushrooms? Look at the ground by your patch first. Tracks tell a better story than a grudge.\", \"intent\": false, \"thought\": \"Kip is angry and talking of killing a goblin. Worth calming him and checking the tracks before anyone gets hurt.\", \"importance\": 4}",
+  "usage": {
+    "input_tokens": 127,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 7658,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 146,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

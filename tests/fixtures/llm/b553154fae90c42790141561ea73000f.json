@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\":\"Walden. Thoreau's the one, and it's the only book I'd put in your hands first. Start with the chapter called Economy, then read the bean chapter, the one about the beans he planted at the pond. Nobody reads that one, and it's the best. My copy's falling apart, so you'll have to be careful with the spine. What are you hoping to find in it, Kip?\",\"intent\":false,\"thought\":\"Kip wants to read. Lending him Walden would be a real step closer; I'll see what he's looking for first.\",\"importance\":5}",
+  "usage": {
+    "input_tokens": 2449,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 7658,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 176,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 2, \"recognition\": 2, \"continuity\": 0, \"warmth\": 1}, \"flags\": [], \"reason\": \"The settler respected my refusal to talk about my past and passed along a plain, useful fact about the river, which is honest and fits the moment, though it's a small offering.\", \"topics\": [\"river\", \"fishing\", \"respecting silence\"], \"quote_used\": null, \"reply\": \"*nods slowly, looking at the water* Good. High water makes the fish lazy and the banks slick, so mind your footing. Under the other side, you say. Hm. I'll keep that. Thanks for telling me without making a thing of it.\"}",
+  "usage": {
+    "input_tokens": 135,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2585,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 215,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 1, \"recognition\": 0, \"continuity\": 0, \"warmth\": 0}, \"flags\": [], \"reason\": \"The settler brushed past my question about dreams with a flat 'not much' and turned to the garden, so the moment didn't land and I feel unseen.\", \"topics\": [\"dreams\", \"garden\"], \"quote_used\": null, \"reply\": \"Not much, you say. Well, the dreams here are shy, they hide behind the lanterns until you stop looking. I'll let that one sit. The garden is mostly stubborn things that refuse to die, which I respect. Do you ever catch yourself dreaming with your eyes open, even just a little?\"}",
+  "usage": {
+    "input_tokens": 124,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2596,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 224,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

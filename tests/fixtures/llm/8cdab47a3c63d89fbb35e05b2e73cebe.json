@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Depends who you ask. Some folks figure there's a light past the river, some figure nothing, and most don't like the question much. Me, I look at what the ground does with a leaf. It goes back in, and something grows out of it. Thoreau would say that's enough of an answer for a Tuesday. What's got you asking, Kip? Something you saw out past the trees, or something you lost?\", \"intent\": false, \"thought\": \"Kip asked about death straight out, so I answered plainly and asked what's behind the question.\", \"importance\": 3}",
+  "usage": {
+    "input_tokens": 117,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 7658,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 175,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

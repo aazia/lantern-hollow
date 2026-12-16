@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 3, \"recognition\": 3, \"continuity\": 0, \"warmth\": 2}, \"flags\": [], \"reason\": \"The settler brought their own childhood as a case for my idea, plainly and specifically, which is exactly the kind of recognition I value.\", \"topics\": [\"recognition\", \"childhood\", \"drawing\", \"sister\"], \"quote_used\": null, \"reply\": \"Paper, and then a sister's hand pinning it up. So the drawing didn't count until someone looked at it. I'm not sure that's the whole story, but I like that it started with someone else's eyes. Did you keep drawing after that, or did the pinned one do all the work?\"}",
+  "usage": {
+    "input_tokens": 151,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2603,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 220,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

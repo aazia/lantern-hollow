@@ -1,0 +1,84 @@
+{
+  "pair": [
+    "hank",
+    "lune"
+  ],
+  "exchanges": [
+    {
+      "id": "hank-lune-1",
+      "when": "day",
+      "lines": [
+        {
+          "by": "lune",
+          "text": "I need one Hank and two ropes."
+        },
+        {
+          "by": "hank",
+          "text": "You've got one Hank."
+        },
+        {
+          "by": "lune",
+          "text": "I'll find the ropes."
+        }
+      ]
+    },
+    {
+      "id": "hank-lune-2",
+      "when": "any",
+      "lines": [
+        {
+          "by": "hank",
+          "text": "You came back by the north path."
+        },
+        {
+          "by": "lune",
+          "text": "How do you know?"
+        },
+        {
+          "by": "hank",
+          "text": "Burrs."
+        }
+      ]
+    },
+    {
+      "id": "hank-lune-3",
+      "when": "evening",
+      "lines": [
+        {
+          "by": "lune",
+          "text": "Sing with me?"
+        },
+        {
+          "by": "hank",
+          "text": "No."
+        },
+        {
+          "by": "lune",
+          "text": "Hum?"
+        },
+        {
+          "by": "hank",
+          "text": "...Maybe hum."
+        }
+      ]
+    },
+    {
+      "id": "hank-lune-4",
+      "when": "day",
+      "lines": [
+        {
+          "by": "hank",
+          "text": "River's up. Don't swim the bend today."
+        },
+        {
+          "by": "lune",
+          "text": "Noted. Which bend?"
+        },
+        {
+          "by": "hank",
+          "text": "Any of them."
+        }
+      ]
+    }
+  ]
+}

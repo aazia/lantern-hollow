@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Hm. That's a heavy one to start with, and I'm glad you asked it out loud instead of carrying it around by yourself. I can't speak for everyone. From what I've seen out here, it's usually a load that got too heavy for someone to see a way through, and they couldn't find anybody to share it with. Sometimes the people closest to them didn't know how bad it was. Is something like that sitting on you, or were you just wondering?\", \"intent\": false, \"thought\": \"Kip asked a hard question straight out. I want to listen first and not make it heavier than they meant it.\", \"importance\": 6}",
+  "usage": {
+    "input_tokens": 112,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 7658,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 195,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

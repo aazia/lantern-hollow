@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 2, \"recognition\": 2, \"continuity\": 0, \"warmth\": 3}, \"flags\": [], \"reason\": \"The settler welcomes me back simply and without asking where I've been, which lands warmly, though 'eat something' is a bit of a brisk fuss and nothing yet shows they noticed what has changed in me.\", \"topics\": [\"returning\", \"Moss\", \"food\"], \"quote_used\": null, \"reply\": \"*A small laugh, and I sit down on the step with my boots still muddy.* Moss missed me? Good. I'd have said nothing to Moss, but it's a kind thing to hear. Food sounds right. I've been living on river bread and bad decisions. What's cooking in Lantern Hollow tonight?\"}",
+  "usage": {
+    "input_tokens": 138,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2573,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 251,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

@@ -1,0 +1,75 @@
+{
+  "about": "Tents (survival.md \u00a716.2, \u00a716.11): per shape, its footprint on the ground (half extents x, z, door at +z), a collision box, and where people go: sleep (lying on the bedroll, heading in degrees, 0 = facing +z) and sit (just inside the door, facing out). claimRadius: the circle the claim preview shows and the dawn clearing empties (game units; a settler is about 1 tall). Models: tools/blender/tent.py; runtime: src/world/tents.ts.",
+  "claimRadius": 2.2,
+  "shapes": {
+    "ridge": {
+      "footprint": [
+        0.72,
+        0.85
+      ],
+      "collide": {
+        "half": [
+          0.68,
+          0.55,
+          0.8
+        ]
+      },
+      "sleep": {
+        "x": 0,
+        "z": -0.05,
+        "heading": 0
+      },
+      "sit": {
+        "x": 0,
+        "z": 0.5,
+        "heading": 0
+      }
+    },
+    "dome": {
+      "footprint": [
+        0.85,
+        0.85
+      ],
+      "collide": {
+        "half": [
+          0.78,
+          0.48,
+          0.78
+        ]
+      },
+      "sleep": {
+        "x": 0,
+        "z": -0.1,
+        "heading": 0
+      },
+      "sit": {
+        "x": 0,
+        "z": 0.45,
+        "heading": 0
+      }
+    },
+    "lean-to": {
+      "footprint": [
+        0.75,
+        0.8
+      ],
+      "collide": {
+        "half": [
+          0.72,
+          0.52,
+          0.58
+        ]
+      },
+      "sleep": {
+        "x": 0,
+        "z": -0.05,
+        "heading": 90
+      },
+      "sit": {
+        "x": 0.3,
+        "z": 0.35,
+        "heading": 0
+      }
+    }
+  }
+}

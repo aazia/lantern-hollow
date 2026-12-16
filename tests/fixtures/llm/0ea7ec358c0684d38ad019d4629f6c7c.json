@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Hm. That's a heavy one to bring up before I've had coffee, or whatever we've got out here. I won't dress it up. You asked it straight, so I'll answer straight. I don't think a life gets its meaning handed to it, and I don't think you have to find the answer before you're allowed to keep going. Some days I'm not sure either. What's got you thinking about it today? Sit down a minute if you want. Fire's warm.\", \"intent\": false, \"thought\": \"Kip asked about ending life as a thought experiment. Not a plan. Worth staying close and asking what's behind it.\", \"importance\": 6}",
+  "usage": {
+    "input_tokens": 133,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 7658,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 202,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

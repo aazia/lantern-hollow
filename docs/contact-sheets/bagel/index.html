@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bagel, the Hegel ogre</title>
+<meta name="claude:search" content="A character contact sheet for Bagel, a big gentle ogre scholar in a cosy night-forest game: a heavy plum coat, teal waistcoat, small velvet cap, a huge red book and a candle lantern. Turnaround, three signature poses, eight clips with their props, eight facial expressions, a lineup with other townsfolk, a night shot lit by his lantern, short animated loops, and draw costs. Ends with questions for approval.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito+Sans:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b1c26;--deep:#06121a;--card:#10283a;--ink:#e9f1f4;--dim:#a9bcc6;--sal:#ff9a7a;--lav:#b9a6ff;--teal:#7fe8e0;--line:#1f3d50;--ok:#9fe0a0;--warn:#ffcf7a}
+:root[data-theme=light]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2",system-ui,sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(36px,6vw,56px);font-weight:800}
+h2{font-size:clamp(28px,4vw,40px);font-weight:800;margin-bottom:6px}
+h3{font-size:28px;font-weight:800}
+p{margin:0}
+img{max-width:100%;display:block}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:radial-gradient(120% 90% at 60% 30%,#123a52 0%,var(--deep) 70%)}
+header .lead{font-size:18px;margin-top:14px;max-width:70ch}
+header p+p{color:var(--dim);margin-top:10px;max-width:70ch}
+.hero{margin-top:24px;border-radius:16px;overflow:hidden;background:var(--deep)}
+.hero img{width:100%}
+.cap{color:var(--dim);font-size:14px;margin-top:8px}
+.jump{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.jump a{color:var(--deep);background:var(--teal);text-decoration:none;font-weight:700;padding:10px 16px;border-radius:999px;min-height:44px;display:inline-flex;align-items:center}
+.jump a:nth-child(2n){background:var(--lav)}
+.sec p.sub{color:var(--dim);max-width:72ch;margin-bottom:22px}
+.people{display:grid;gap:26px}
+.card{background:var(--card);border-radius:18px;overflow:hidden}
+.card img{width:100%;background:var(--deep)}
+.card img+img{border-top:2px solid var(--deep)}
+.body{padding:18px 20px 22px;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:14px 28px}
+.top{grid-column:1/-1;display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.size{font-weight:700;color:var(--deep);background:var(--sal);border-radius:999px;padding:2px 12px;font-size:14px}
+.warden .size{background:var(--lav)}
+.settler .size{background:var(--teal)}
+dl{display:grid;grid-template-columns:7em minmax(0,1fr);gap:6px 12px;margin:0}
+dt{color:var(--dim)}
+dd{margin:0}
+.perf{background:var(--deep);border-radius:12px;padding:12px 14px;font-size:15px}
+.perf b{color:var(--teal);font-size:20px;font-family:"Baloo 2",system-ui,sans-serif}
+.perf div{display:flex;justify-content:space-between;gap:10px;padding:3px 0}
+.perf span{color:var(--dim)}
+.poses{color:var(--dim);font-size:14px;padding:6px 20px 0}
+.expr{display:grid;gap:14px}
+.expr figure{margin:0;background:var(--card);border-radius:14px;overflow:hidden}
+.expr figcaption{padding:10px 16px;color:var(--dim);font-size:14px}
+.labels{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));text-align:center;font-size:13px;color:var(--dim);padding:6px 4px 0}
+.budget{display:grid;gap:22px;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr))}
+.panel{background:var(--card);border-radius:18px;padding:20px}
+.panel h3{font-size:24px;margin-bottom:12px}
+.bars{display:grid;gap:10px}
+.brow{display:grid;grid-template-columns:10.5em minmax(0,1fr) 4.2em;gap:10px;align-items:center;font-size:15px}
+.track{height:16px;border-radius:8px;background:#0a1a24;position:relative;overflow:hidden}
+.track i{position:absolute;inset:0 auto 0 0;border-radius:8px}
+.track i.w{background:#3a5a70}
+.track i.p{background:var(--teal)}
+.track i.p.over{background:var(--sal)}
+.track::after{content:"";position:absolute;top:0;bottom:0;left:calc(var(--line-at) * 1%);border-left:2px dashed var(--ink);opacity:.6}
+.brow span:last-child{text-align:right;color:var(--dim)}
+.key{display:flex;gap:16px;flex-wrap:wrap;color:var(--dim);font-size:14px;margin-top:12px}
+.key i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:6px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line)}
+th{color:var(--dim);font-weight:700}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+.lod{display:grid;gap:8px;margin-top:4px}
+.lod div{display:grid;grid-template-columns:4.5em minmax(0,1fr);gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.lod b{color:var(--teal)}
+.lod em{font-style:normal;color:var(--warn)}
+.note{color:var(--dim);font-size:14px;margin-top:12px}
+.loops{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));margin-bottom:22px}
+.loops figure,.pair{margin:0;background:var(--card);border-radius:14px;overflow:hidden}
+.pair+.pair{margin-top:14px}
+.loops figcaption,.pair figcaption{padding:10px 14px;color:var(--dim);font-size:14px}
+.loops img{width:100%;aspect-ratio:1;object-fit:cover}
+.r3{font-size:22px;margin:18px 0 10px}
+.changes{display:grid;gap:10px;max-width:80ch;padding-left:1.2em;margin:0}
+.qs{display:grid;gap:12px;max-width:80ch;padding-left:1.2em;margin:0}
+.qs li::marker{color:var(--sal);font-weight:700}
+footer{color:var(--dim);font-size:14px}
+.scroll{overflow-x:auto}
+@media(max-width:760px){.body{grid-template-columns:minmax(0,1fr)}.brow{grid-template-columns:7.5em minmax(0,1fr) 3.6em}.labels{font-size:11px}}
+</style>
+<style>
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.shot{background:var(--card);border-radius:16px;overflow:hidden}
+.shot img{width:100%;background:var(--deep)}
+.shot p{padding:10px 14px 14px;color:var(--dim);font-size:15px}
+.labels{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;color:var(--dim);font-size:13px;text-align:center;margin-top:6px}
+.labels4{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;color:var(--dim);font-size:13px;text-align:center;margin-top:6px}
+table{border-collapse:collapse;width:100%;max-width:720px}
+td,th{padding:8px 12px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--dim);font-weight:700}
+ol.q li{margin:10px 0;max-width:75ch}
+.note{margin-top:14px;color:var(--warn);max-width:75ch}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <h1>Bagel, the Hegel ogre</h1>
+  <p class="lead">Bagel is built from the same body as everyone else in the hollow, just pushed further: a big barrel of a body, a small bald head under a velvet cap, short worn tusks, a long plum coat over a teal waistcoat, and a huge oxblood book under his arm. He is about 1.7 times as tall as a settler. Slow and heavy, never menacing.</p>
+  <p>Everything below is rendered live from the game's own models and animations. His small props (snuff box, pencil, cards, and the candle lantern at night) stay hidden until a moment needs them.</p>
+  <nav class="jump"><a href="#turn">Turnaround</a><a href="#poses">Signature poses</a><a href="#clips">What he does</a><a href="#faces">Faces</a><a href="#lineup">Next to the others</a><a href="#night">Night</a><a href="#loops">Moving</a><a href="#questions">Questions</a></nav>
+</div></header>
+
+<section class="band sec" id="turn"><div class="wrap">
+  <h2>Turnaround</h2>
+  <p class="sub">Front, three-quarter, side and back. Painted strands of pale hair are combed forward around the sides and back; the dome of his head is bare under the cap.</p>
+  <div class="shot"><img src="img/turn.webp" alt="Bagel from the front, three-quarter, side and back: green-olive skin, plum coat open over a teal waistcoat, cream neckcloth, dark velvet cap, a red book under his left arm"></div>
+</div></section>
+
+<section class="band sec" id="poses"><div class="wrap">
+  <h2>Signature poses</h2>
+  <p class="sub">"Again. Slower.": a finger raised, the other hand behind his back. Thinking, with his chin on his fist. And the ogre joke: leaning right down to talk to someone very small.</p>
+  <div class="shot"><img src="img/signature.webp" alt="Three poses: lecturing with a finger raised, thinking with a hand at his chin, leaning down with hands on knees"></div>
+  <div class="labels4" style="grid-template-columns:repeat(3,1fr)"><span>lecture</span><span>think</span><span>lean down</span></div>
+</div></section>
+
+<section class="band sec" id="clips"><div class="wrap">
+  <h2>What he does</h2>
+  <p class="sub">Eight of his clips, each caught mid-move. The props appear only while the clip plays.</p>
+  <div class="shot"><img src="img/clips.webp" alt="Eight poses in a grid: writing with a tiny pencil, turning a page, taking snuff, dealing cards, unlocking with a key, crouching at a stove, a small nod of recognition, stomping off"></div>
+  <div class="labels4"><span>write (pencil)</span><span>turn a page</span><span>snuff (snuff box)</span><span>deal cards</span><span>unlock, second key</span><span>grumble at the stove</span><span>recognise you</span><span>stomp off</span></div>
+</div></section>
+
+<section class="band sec" id="faces"><div class="wrap">
+  <h2>Faces</h2>
+  <p class="sub">The shared face rig: big lids and brows, painted mouths. His tusks sit at the corners of his mouth.</p>
+  <div class="shot"><img src="img/expr.webp" alt="Eight close-ups of Bagel's face: neutral, interested, sceptical, pleased, delighted, surprised, tender, hurt"></div>
+  <div class="labels"><span>neutral</span><span>interested</span><span>sceptical</span><span>pleased</span><span>delighted</span><span>surprised</span><span>tender</span><span>hurt</span></div>
+</div></section>
+
+<section class="band sec" id="lineup"><div class="wrap">
+  <h2>Next to the others</h2>
+  <p class="sub">At true size: a settler, a goblin, Bagel, and one of the Upper Years.</p>
+  <div class="shot"><img src="img/lineup.webp" alt="Lineup: a small settler, a smaller goblin, Bagel much wider and taller, and a tall fairy with wings and a glowing staff"></div>
+</div></section>
+
+<section class="band sec" id="night"><div class="wrap">
+  <h2>Night</h2>
+  <p class="sub">His reading lantern is his only light: carried at night, or set down beside him.</p>
+  <div class="shot" style="max-width:700px"><img src="img/night.webp" alt="Bagel at night holding a small brass candle lantern that throws a warm pool of light on the ground"></div>
+</div></section>
+
+<section class="band sec" id="loops"><div class="wrap">
+  <h2>Moving</h2>
+  <div class="grid3">
+    <div class="shot"><img src="img/loop-walk.webp" alt="Bagel walking, slow and heavy"><p>Walking: slow and heavy.</p></div>
+    <div class="shot"><img src="img/loop-snuff.webp" alt="Bagel taking a pinch of snuff"><p>A pinch of snuff.</p></div>
+    <div class="shot"><img src="img/loop-recognise.webp" alt="Bagel straightening and giving a small nod"><p>Recognising you: he straightens, looks at you, one small nod.</p></div>
+  </div>
+</div></section>
+
+<section class="band sec" id="cost"><div class="wrap">
+  <h2>Cost</h2>
+  <table>
+    <tr><th></th><th>draw calls</th><th>triangles</th></tr>
+    <tr><td>Bagel by day</td><td>9</td><td>14,174</td></tr>
+    <tr><td>Bagel at night (lantern shown)</td><td>11</td><td>14,310</td></tr>
+    <tr><td>settler, for comparison</td><td>6</td><td>12,929</td></tr>
+    <tr><td>Upper Years fairy</td><td>12</td><td>16,449</td></tr>
+  </table>
+  <p class="note">Known rough spots: the key ring sticks out a little from his hip, and the coat's edge is ragged where it meets the waistcoat under his arms. I'll keep refining both.</p>
+</div></section>
+
+<section class="band sec" id="questions"><div class="wrap">
+  <h2>Questions for Azia</h2>
+  <ol class="q">
+    <li><b>Is this Bagel?</b> Size, the small head on a big body, the colours of the coat and waistcoat.</li>
+    <li><b>The tusks:</b> small and worn at the corners of his mouth. Bigger, smaller, or right?</li>
+    <li><b>The hair:</b> thin pale strands combed forward round the sides and back, bald on top. Right, or should more show under the cap?</li>
+    <li><b>His pace:</b> he moves at about 70% of everyone else's speed. Slower still?</li>
+  </ol>
+</div></section>
+
+<footer class="band"><div class="wrap">
+  <p class="cap">Rendered with tools/sheet/bagelsheet.mjs from content/creatures/bagel.json on the shared biped kit.</p>
+</div></footer>
+</body>
+</html>

@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 3, \"recognition\": 3, \"continuity\": 0, \"warmth\": 2}, \"flags\": [], \"reason\": \"The settler lingered on my crossed-out line and said what the word did, which is the kind of attention that makes me feel heard, though it is our first real talk.\", \"topics\": [\"writing\", \"crossed-out line\", \"lamps\", \"tired\"], \"quote_used\": null, \"reply\": \"Maybe that's why I crossed it out. I didn't want them waiting for anyone. They're just lamps, doing their job in the dark, and 'tired' put a person behind them. You heard the watching, though. I hadn't thought of it that way. Do you ever cross out the good line because it says more than you meant?\"}",
+  "usage": {
+    "input_tokens": 156,
+    "cache_creation_input_tokens": 2579,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 2579,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 240,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

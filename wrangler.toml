@@ -2,14 +2,14 @@
 # Production ([env.production]) is added in P15, with approval-gated deploys.
 name = "lantern-hollow-dev"
 main = "server/worker.ts"
+compatibility_date = "2026-12-01"
+compatibility_flags = ["nodejs_compat"]
 
 # The design docs ship inside the Worker as text, for the Well-keeper (§14.12a).
 [[rules]]
 type = "Text"
 globs = ["**/*.md"]
 fallthrough = false
-compatibility_date = "2026-12-01"
-compatibility_flags = ["nodejs_compat"]
 
 # Static files: the Vite build of the game (dist/, with the dev test page copied in as /net by `npm run build:serve`).
 # The Worker runs first only for the socket and admin routes; everything else is a file.
@@ -39,12 +39,15 @@ ADMIN_EMAIL = "admin@dev.local"
 # INTERNAL_SECRET and ANTHROPIC_API_KEY come from .dev.vars locally (gitignored).
 
 [env.staging]
+# The private preview (Azia, 2026-12-16): its own Worker, so its own Durable Objects and data, never production's.
+# https://lantern-hollow-staging.aziiia.workers.dev behind a shared password (server/gate.ts) until Access (P5).
 name = "lantern-hollow-staging"
-# Staging has its own Worker, so its own Durable Object namespaces and data: it can never touch production.
+workers_dev = true
 [env.staging.assets]
 directory = "./dist"
 binding = "ASSETS"
-run_worker_first = ["/ws", "/admin/*"]
+# Every request runs the Worker first, so the password gate covers the game's files too.
+run_worker_first = true
 
 [[env.staging.durable_objects.bindings]]
 name = "TOWN"
@@ -55,8 +58,12 @@ name = "LIBRARY"
 class_name = "Library"
 
 [env.staging.vars]
-WORLD_NAME = "test-world"
-LLM_MODE = "mock"
-DEV_IDENTITY = "false"
-# ADMIN_EMAIL, ACCESS_TEAM_DOMAIN and ACCESS_AUD are set when Access is configured (P5).
-# Secrets: wrangler secret put INTERNAL_SECRET --env staging (and ANTHROPIC_API_KEY for live mode).
+WORLD_NAME = "preview"
+LLM_MODE = "live"
+# Behind the password gate the dev identity is fine (?as=Name; ?as=admin is Azia's view). Access replaces both (P5).
+DEV_IDENTITY = "true"
+ADMIN_EMAIL = "admin@dev.local"
+# All AI spend, every job, at most $1 per New York day; past it NPCs use their fallback lines.
+HARD_DAILY_USD = "1"
+# Secrets (wrangler secret put … --env staging): INTERNAL_SECRET, STAGING_PASSWORD, ANTHROPIC_API_KEY.
+# No GITHUB_ISSUES_TOKEN on the preview: the Well-keeper files nothing from here.

@@ -18,6 +18,8 @@
       "inputs": ["tools/blender/groundcover.py"] },
     { "id": "reef", "kind": "model", "blender": "tools/blender/reef.py", "args": ["assets/src/models"],
       "inputs": ["tools/blender/reef.py", "tools/blender/lh/*.py"] },
+    { "id": "tents", "kind": "model", "blender": "tools/blender/tent.py", "args": ["assets/src/models"],
+      "inputs": ["tools/blender/tent.py", "tools/blender/lh/*.py"] },
 
     { "id": "kit-hexapod", "kind": "kit", "plan": "hexapod" },
     { "id": "kit-hopper", "kind": "kit", "plan": "hopper" },

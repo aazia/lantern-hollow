@@ -161,8 +161,11 @@ describe('selection', () => {
       g: [0, light, contrast, size, 0, 0, 0],
     });
     expect(visibility(ind(-100, -100, 0), genes)).toBeLessThan(visibility(ind(100, 100, 0), genes));
-    expect(meatFactor(ind(0, 0, 100), genes)).toBeCloseTo(1.1 ** 3);
-    expect(meatFactor(ind(0, 0, -100), genes)).toBeCloseTo(0.9 ** 3);
+    // From the size gene's range, whatever visuals sets it to (0.1 → ±10% size → about ±30% meat).
+    const size = genes.genes[G.size!]!.range;
+    expect(meatFactor(ind(0, 0, 100), genes)).toBeCloseTo((1 + size) ** 3);
+    expect(meatFactor(ind(0, 0, -100), genes)).toBeCloseTo((1 - size) ** 3);
+    expect(meatFactor(ind(0, 0, 0), genes)).toBe(1);
   });
 
   it('a hunted species drifts less visible (darker, plainer) and smaller than an unhunted one', () => {
@@ -199,7 +202,8 @@ describe('selection', () => {
       const h = run(world(seed), 240, seed, 6);
       diff += mean(h, 'puffhopper', 'hue') - mean(c, 'puffhopper', 'hue');
     }
-    expect(Math.abs(diff / 4)).toBeLessThan(15);
+    // Random drift grows with the founders' spread; selection would push far past this.
+    expect(Math.abs(diff / 4)).toBeLessThan(0.3 * DNA.foundSpread);
   });
 
   it('predators push their prey towards camouflage too', () => {

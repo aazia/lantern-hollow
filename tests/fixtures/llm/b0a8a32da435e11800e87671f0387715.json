@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"That's a heavy thing to be carrying, Kip. Sit down a minute, the fire's warm. You did right to come and say it out loud. Has he told you when, or how? And is there someone in your house you trust, someone who can be with him right now?\", \"intent\": false, \"thought\": \"Kip's brother said he'd kill himself. It's not clear yet whether it's a plan or a dark mood. Stay steady and find out who can be with him.\", \"importance\": 8}",
+  "usage": {
+    "input_tokens": 124,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 7658,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 154,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

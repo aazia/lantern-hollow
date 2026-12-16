@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 2, \"recognition\": 2, \"continuity\": 0, \"warmth\": 3}, \"flags\": [], \"reason\": \"The settler sat beside me and kept Moss from jumping in, which is quiet company that fits the moment, though it doesn't yet show they know me.\", \"topics\": [\"riverbank\", \"skates\", \"Moss\"], \"quote_used\": null, \"reply\": \"*pulls the second lace loose and lets the skate drop into the grass* Thanks for keeping him out of the water. He thinks every river is a road somewhere. *leans back on my hands and watches the current* I don't mind the quiet. Some days it's the only thing I can stand to hear.\"}",
+  "usage": {
+    "input_tokens": 143,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2573,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 226,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

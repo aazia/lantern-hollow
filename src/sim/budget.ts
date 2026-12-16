@@ -18,7 +18,10 @@ export interface Spend {
 
 export type BudgetDecision =
   | { ok: true; degraded: boolean }
-  | { ok: false; reason: 'month' | 'town_day' | 'player_hour' | 'npc_day' | 'degraded' | 'admin_month' };
+  | {
+      ok: false;
+      reason: 'month' | 'town_day' | 'player_hour' | 'npc_day' | 'degraded' | 'admin_month' | 'hard_day';
+    };
 
 type Budget = typeof SIM_CONFIG.budget;
 

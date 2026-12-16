@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\":\"Mostly, yes. Long time before here, too. Hm-hm, it's not a sad thing, most days. Gets quiet, but the ground keeps you company if you let it. You've got people nearby now, though, and that counts for something. Did you come out here alone, or did somebody send you on ahead?\",\"intent\":false,\"thought\":\"Kip asked about my solitude. Answered plainly, kept it light, and turned it back to him.\",\"importance\":3}",
+  "usage": {
+    "input_tokens": 1822,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 7658,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 150,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

@@ -1,20 +1,16 @@
-# Visuals status (branch `visuals-biped`, pushed; `visuals` merged as PR #5)
+# Visuals status (2026-12-16)
 
-**Done:** main merged (incl. #60; decisions now in `docs/design/decisions/` files). local checks green (295 unit tests; GitHub CI blocked by billing), the 12 creatures match. Faces round 3 after Azia's feedback: painted mouths swapped per expression (`src/assembly/mouths.js`), eyes set deep in the head and following the face through morphs, arched lids with lash lines, big lid and brow motion, 10 expressions (surprised, angry added), hair back to painted strands. Sheet "People of the hollow" round 3 published.
+**Merged:** #55 creature DNA data, #71 cursors, #90 people (biped kit, faces, presets), #115 Bagel (approved as is).
 
-**Performance (MacBook Air M2, quiet machine, round 1):** 28 people take 4.8 ms on High (3.4 ms with LOD1), 3.2 ms on Low. Round 2 A/B on a busy machine: no change within noise; re-time when quiet. LOD1–3 still to build; Intel Low needs LOD2, impostors and a cap.
+**DNA rendering:** PR #119 (`visuals-dna-render`). Round 2 from Azia's answers: genes widened, size ±15% now that #105 spreads founders, V tear, stub for a lost part, odd iris. Sheet "Creatures as individuals" re-published with the new founders.
 
-**Creature DNA data:** PR #55 (genes.json, buildMorph per plan, expressGenes, tests, §16.4, decision file); first in PM's merge queue.
+**Tents:** PR (`visuals-tent`), approved by Azia ("all perfect", defaults kept). Ridge/dome/lean-to from the settler record, 2 draw calls each + LOD1, lit at night, claim preview and marker, dawn clearing of instanced plants (`inst()` land plants are clearable). Data in `content/rules/tents.json`. Sheet "Tents" published.
 
-**DNA rendering:** built on `visuals-dna-render` (stacked on #55; carries the creature-eye UV fix, since odd eyes need it). `buildCreature(g, loader, { dna })`: missing part left off (−1 call), nick shader, odd iris; individuals cost the same draw calls as copies. Contact sheet "Creatures as individuals" published for Azia (4 questions). PR after #55 merges and Azia OKs.
-
-**Cursors (P4):** branch `visuals-cursors` (pushed). `tools/paint/cursors.py` (asset `ui-cursors`) paints default/hover/talk/grab/busy at 32/64/96/128 px into `assets/src/ui/cursors/` + `cursors.json` (hotspots, fallbacks). Sheet "The cursor set" published for Azia.
-
-**Next:** Bagel, Simone, the ancient hall (sealed pink-marble landmark; plan mode, sheet first), colour forms (#68), look.png gaps.
+**Next:** colour forms data (#102 §2) → Simone → hall exterior + Palm Court (plan mode). Also promised: `modeClips` per plan, `content/world/spawns.json` (`{species: [{x, z, r, time?, alt?}]}`), `G.serverCreatures` skip in fauna spawners, scene budget help for client. People LOD1–3; crowd re-timing.
 
 **Requests to other areas:**
-- backend: `package.json` scripts `assets` / `assets:check`.
-- backend2: after #55 merges, `tests/unit/dna.test.ts` can read `content/rules/genes.json` instead of the fixture.
-- characters: biped socket names: `ear` (earL/R), `jaw`, `eye`, `brow`, `head_top`, `scalp`, `neck`, `back`, `wing`, `hand`, `hip`, `pocket`, `arm_tuck`, `ground`; keepsakes on `lapel`, `belt`, `neck_pin`, `keepsake_wrist`. The sheets' `ear_l` becomes `earL`.
+- client: tents API in `src/world/tents.ts` (`loadTents`, `buildTent`, `setTentLit`, `claimPreview`, `claimMarker`, `clearClaims`); Bagel's tent `scale: 1.7`. `buildCreature` returns `showPart(type, on)` for Bagel's prop clips.
+- backend: should the server's claim radius read `claimRadius` from `content/rules/tents.json` (one number)?
+- characters: biped socket names as in `content/plans/biped.json`.
 
-**Needs from Azia ([Azia] items, not decided):** OK on the creature-eye fix (now also on `visuals-dna-render`) and the DNA sheet's 4 questions; variant tier thresholds and rates; GitHub billing (Actions jobs not starting).
+**Needs from Azia:** DNA sheet round 2 (3 questions).

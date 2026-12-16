@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 3, \"recognition\": 2, \"continuity\": 0, \"warmth\": 2}, \"flags\": [], \"reason\": \"They admitted they don't know and asked plainly to just watch and learn, without pretending or pushing, which is the kind of honesty I can respect.\", \"topics\": [\"trap checking\", \"mornings\", \"learning the woods\"], \"quote_used\": null, \"reply\": \"*Hank looks at you over the rim of his cup for a long moment.* Mornings, huh. The woods don't care if you're bad at them. Be at the gate before the grey shows, and keep your mouth shut till I say otherwise. You watch where I put my feet, not where I'm looking. If you're cold and whining, you go home. Don't bring a lantern.\"}",
+  "usage": {
+    "input_tokens": 154,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2585,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 252,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}
