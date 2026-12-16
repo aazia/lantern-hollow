@@ -40,7 +40,7 @@ import { initRiverLife1, botos, updBotos, updSplash } from './world/riverLife.ts
 import { initFauna1, updSmall } from './world/fauna.ts';
 import { initLights1, pool, poolA, assignLights } from './render/lights.ts';
 import { initPost1, brightM, blurM, rayM, compM, pass } from './render/post.ts';
-import { initPlayer1, P, U } from './player/player.ts';
+import { collidersData, initPlayer1, P, U } from './player/player.ts';
 import { stepLand } from './player/move.ts';
 import { ctl } from './player/keys.ts';
 import { initTuning } from './ui/tuning.ts';
@@ -263,6 +263,8 @@ function initMain2() {
       fx: cursorFxState,
       /** A fingerprint of the world as built (tests/e2e/layout.spec.mjs). */
       layout: layoutPrint,
+      /** The world's colliders as data (content/world/colliders.json is generated from this). */
+      colliders: collidersData,
       /** Feed a server message to the game, as if it had arrived (tests run without a server). */
       net: feed,
       fakeOnline: fakeConnection,
