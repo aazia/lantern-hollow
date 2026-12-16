@@ -4,7 +4,7 @@
 
 **Done (PR 2, A-key actions, branch `client-p4-actions`, stacked on `client`):** `src/ui/actions.ts` registry + menu (Dive here, Surface; "Nothing to do here… yet." otherwise), mouse or 1–9, closes on A/Esc/click outside, follows you while open. 6 Playwright tests in `tests/e2e/actions.spec.mjs`. Opened after #43 merged.
 
-**Done (PR 3, inventory + journal, branch `client-p4-inventory`, stacked on PR 2):** I/J + Bag/Journal buttons, 16-slot bag rendering `Inventory { capacity, items }` with names/descriptions on hover, counts, stale/rotten, unknown ids as text. Journal hidden until you have one. Local types in `src/ui/items.ts` mirror shared/items.ts from #49; swap to re-exports when #49 merges. Tests: `tests/e2e/inventory.spec.mjs` (5), `tests/unit/freshness.test.ts` (2).
+**Done (PR 3, inventory + journal, branch `client-p4-inventory`, stacked on PR 2):** I/J + Bag/Journal buttons, 16-slot bag rendering `Inventory { capacity, items }` with names/descriptions on hover, counts, stale/rotten, unknown ids as text. Journal hidden until you have one. Types and spoilage come from shared/items.ts (#49); the tent-kit stand-in is parsed with the shared schema. Tests: `tests/e2e/inventory.spec.mjs` (5), `tests/unit/client-items.test.ts` (2).
 
 **Next:** wire the server `chat` broadcast (bubble within ~10 m, log the rest) and the `inventory` message once the client connects through src/net/; the §16.10 alert banner for the admin view (backend1, after #46); then PR 4: fullscreen + cursor art + effects layer.
 
