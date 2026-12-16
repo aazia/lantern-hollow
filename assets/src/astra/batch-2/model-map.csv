@@ -1,0 +1,50 @@
+inventory_id,variant,state,swap_to,lod0,lod1,lod2,lod1_from_m,lod2_from_m,pivot,motion,collider
+small-mushroom,embercaps-single,default,,600,150,40,12.0,30.0,foot of the stem,static,none (walk-through)
+small-mushroom,embercaps-button,default,,600,150,40,12.0,30.0,foot of the stem,static,none (walk-through)
+small-mushroom,embercaps-spire,default,,600,150,40,12.0,30.0,foot of the stem,static,none (walk-through)
+small-mushroom,embercaps-pair,default,,600,150,40,12.0,30.0,foot of the stem,static,none (walk-through)
+small-mushroom,embercaps-cluster,default,,600,150,40,12.0,30.0,foot of the stem,static,none (walk-through)
+grass,grass,default,,120,40,14,15.0,,base centre,sways (shader),none (walk-through)
+fern,fern,default,,250,80,36,15.0,,base centre,sways,none
+lavender-spike,lavender-spike,default,,1500,300,60,12.0,30.0,base,sways,none
+coral-bloom,coral-bloom,default,,1500,400,100,12.0,30.0,base,sways,none
+puffball,puffball,default,,1000,300,80,15.0,35.0,base,static,none today (big ones may become solid)
+lantern-flower,lantern-flower,default,,200,60,24,20.0,,base,sways,none
+dandelion,dandelion,default,,500,150,56,20.0,,base,"sways, seeds drift",none
+dandelion,dandelion-orb-pod,default,,500,150,54,20.0,,base,"sways, seeds drift",none
+bell-flower,bell-flower,default,,100,30,16,15.0,,base,sways,none
+hanging-vines,hanging-vines,default,,40,12,8,30.0,,top attachment,sways,none
+canopy,canopy,default,,1000,300,100,40.0,,clump centre,sways,none (out of reach)
+river-plants,river-plants-lily-pad,default,,245,78,32,20.0,,water surface,bob and sway,none
+river-plants,river-plants-lotus,default,,248,80,32,20.0,,water surface,bob and sway,none
+river-plants,river-plants-reeds,default,,250,80,32,20.0,,base,bob and sway,none
+path-glow,path-glow,default,,100,32,24,15.0,,base,static,none
+trail-edges,trail-edges-stones,default,,1500,400,100,15.0,35.0,base centre,static,none
+trail-edges,trail-edges-plants,default,,1500,400,100,15.0,35.0,base centre,static,none
+trail-edges,trail-edges-log,default,,1468,400,100,15.0,35.0,base centre,static,none
+harvest-spots,harvest-spots-glowcap-patch-full,full,harvest-spots-glowcap-patch-picked,1500,400,100,15.0,35.0,base centre,sways,none (walk-through)
+harvest-spots,harvest-spots-glowcap-patch-picked,picked,harvest-spots-glowcap-patch-full,1498,400,100,15.0,35.0,base centre,sways,none (walk-through)
+harvest-spots,harvest-spots-lanterngill-stem-full,full,harvest-spots-lanterngill-stem-picked,1500,400,100,15.0,35.0,base centre,sways,none (walk-through)
+harvest-spots,harvest-spots-lanterngill-stem-picked,picked,harvest-spots-lanterngill-stem-full,1500,400,100,15.0,35.0,base centre,sways,none (walk-through)
+harvest-spots,harvest-spots-pillowcap-ring-full,full,harvest-spots-pillowcap-ring-picked,1500,400,100,15.0,35.0,base centre,sways,none (walk-through)
+harvest-spots,harvest-spots-pillowcap-ring-picked,picked,harvest-spots-pillowcap-ring-full,1500,400,100,15.0,35.0,base centre,sways,none (walk-through)
+harvest-spots,harvest-spots-duskberry-moss-full,full,harvest-spots-duskberry-moss-picked,1500,400,100,15.0,35.0,base centre,sways,none (walk-through)
+harvest-spots,harvest-spots-duskberry-moss-picked,picked,harvest-spots-duskberry-moss-full,1500,400,100,15.0,35.0,base centre,sways,none (walk-through)
+harvest-spots,harvest-spots-reed-bed-full,full,harvest-spots-reed-bed-picked,1500,400,100,15.0,35.0,base centre,sways,none (walk-through)
+harvest-spots,harvest-spots-reed-bed-picked,picked,harvest-spots-reed-bed-full,1500,400,100,15.0,35.0,base centre,sways,none (walk-through)
+harvest-spots,harvest-spots-coral-lily-bank-full,full,harvest-spots-coral-lily-bank-picked,1500,400,100,15.0,35.0,base centre,sways,none (walk-through)
+harvest-spots,harvest-spots-coral-lily-bank-picked,picked,harvest-spots-coral-lily-bank-full,1500,400,100,15.0,35.0,base centre,sways,none (walk-through)
+harvest-spots,harvest-spots-violet-bell-patch-full,full,harvest-spots-violet-bell-patch-picked,1500,400,100,15.0,35.0,base centre,sways,none (walk-through)
+harvest-spots,harvest-spots-violet-bell-patch-picked,picked,harvest-spots-violet-bell-patch-full,1500,400,100,15.0,35.0,base centre,sways,none (walk-through)
+harvest-spots,harvest-spots-resin-stem-full,full,harvest-spots-resin-stem-picked,1500,400,100,15.0,35.0,base centre,sways,none (walk-through)
+harvest-spots,harvest-spots-resin-stem-picked,picked,harvest-spots-resin-stem-full,1500,400,100,15.0,35.0,base centre,sways,none (walk-through)
+harvest-spots,harvest-spots-gillfinch-nest-full,full,harvest-spots-gillfinch-nest-picked,1500,400,100,15.0,35.0,base centre,sways,none (walk-through)
+harvest-spots,harvest-spots-gillfinch-nest-picked,picked,harvest-spots-gillfinch-nest-full,1498,400,100,15.0,35.0,base centre,sways,none (walk-through)
+scavenge-spots,scavenge-spots-cap-litter-piled,piled,scavenge-spots-cap-litter-searched,1500,400,100,15.0,35.0,base centre,static,none
+scavenge-spots,scavenge-spots-cap-litter-searched,searched,scavenge-spots-cap-litter-piled,1500,400,100,15.0,35.0,base centre,static,none
+scavenge-spots,scavenge-spots-leaf-litter-piled,piled,scavenge-spots-leaf-litter-searched,1500,400,100,15.0,35.0,base centre,static,none
+scavenge-spots,scavenge-spots-leaf-litter-searched,searched,scavenge-spots-leaf-litter-piled,1500,400,100,15.0,35.0,base centre,static,none
+scavenge-spots,scavenge-spots-riverbank-wrack-piled,piled,scavenge-spots-riverbank-wrack-searched,1500,400,102,15.0,35.0,base centre,static,none
+scavenge-spots,scavenge-spots-riverbank-wrack-searched,searched,scavenge-spots-riverbank-wrack-piled,1500,400,100,15.0,35.0,base centre,static,none
+scavenge-spots,scavenge-spots-hollow-log-piled,piled,scavenge-spots-hollow-log-searched,1500,400,100,15.0,35.0,base centre,static,solid
+scavenge-spots,scavenge-spots-hollow-log-searched,searched,scavenge-spots-hollow-log-piled,1500,400,100,15.0,35.0,base centre,static,solid

@@ -44,3 +44,7 @@ Wikimedia Commons, licences checked on each file page on 2026-12-16.
 - **Longbows** by Richard Webb, geograph.org.uk 542824 (hank): [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/)
 - **At the Camp—Spinning Yarns and Whittling** by Eastman Johnson, The Met 2010.86 (hank): CC0
 - **Sus scrofa tracks** by James Lindsey (hank): [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)
+
+## Models made for the game
+
+- Small growth models (batch 2, second pass): made by Azia with Astra (ChatGPT), 2026-12. `assets/models/growth/`.

@@ -9,6 +9,7 @@ import { KIT } from './models.ts';
 import { C, H, R, SX, SZ, T, V, WY, bankPt, inClear, pick, rand, rw, rx } from './terrain.ts';
 import type { RGB } from './terrain.ts';
 import { btc, curves, glowGeos, trees, woodGeos } from './trees.ts';
+import { addGrowth, geoH, growthOn, scaleFor } from './growth.ts';
 
 let bells: InstItem[];
 /** Fern and stem green, lighter where it faces up. */
@@ -40,6 +41,7 @@ export function initPlants1(): void {
     woodGeos.push(colorize(tg, green));
   }
   bells = [];
+  const bellPlants: { x: number; y: number; z: number; h: number; a: number }[] = [];
   for (let i = 0; i < 70; i++) {
     const [x, z] = bankPt(1.5, 20);
     const y = H(x, z);
@@ -54,7 +56,9 @@ export function initPlants1(): void {
       V(x, y + h, z).addScaledVector(d, reach * 0.7),
       V(x, y + h * 0.85, z).addScaledVector(d, reach * 1.2),
     ]);
-    woodGeos.push(colorize(new T.TubeGeometry(cv, 16, 0.035, 4), green));
+    // Astra's bell flower is the whole plant (stem and bells): the old arching stem isn't drawn with it
+    if (growthOn()) bellPlants.push({ x, y, z, h, a });
+    else woodGeos.push(colorize(new T.TubeGeometry(cv, 16, 0.035, 4), green));
     const col = pick<RGB>([
       [0.4, 2.2, 3],
       [1.6, 0.8, 3],
@@ -63,6 +67,13 @@ export function initPlants1(): void {
     ]);
     for (let k = 0; k < Math.floor(rand(3, 6)); k++) {
       const p = cv.getPoint(rand(0.55, 1));
+      if (growthOn()) {
+        rand(0.7, 1.2);
+        rand(-0.2, 0.2);
+        rand(-0.2, 0.2); // the old bell's own draws, so the seeded stream stays the same
+        glowPts.push([p.x, p.y - 0.32, p.z, col[0] * 0.22, col[1] * 0.22, col[2] * 0.22, 0.9]);
+        continue;
+      }
       bells.push({
         x: p.x,
         y: p.y - 0.05,
@@ -77,7 +88,12 @@ export function initPlants1(): void {
   }
   scene.add(new T.Mesh(merge(woodGeos), new T.MeshLambertMaterial({ vertexColors: true })));
   scene.add(new T.Mesh(merge(glowGeos), new T.MeshBasicMaterial({ vertexColors: true })));
-  {
+  if (growthOn())
+    addGrowth(
+      'bell-flower',
+      bellPlants.map((b) => ({ x: b.x, y: b.y, z: b.z, s: scaleFor('bell-flower', b.h), ry: -b.a })),
+    );
+  else {
     const bg = new T.ConeGeometry(0.17, 0.32, 10, 1, true);
     bg.translate(0, -0.16, 0);
     inst(bg, new T.MeshBasicMaterial({ side: T.DoubleSide }), bells);
@@ -115,6 +131,20 @@ export function initPlants1(): void {
       cp.setXYZ(i, v.x, v.y, v.z);
     }
     cg.computeVertexNormals();
+    if (growthOn())
+      // Astra's canopy (centred pivot, 15 m tall, two-sided leaves seen from below): as tall as the old clump
+      addGrowth(
+        'canopy',
+        items.map((it) => ({
+          x: it.x,
+          y: it.y,
+          z: it.z,
+          s: scaleFor('canopy', 2 * (it.sy ?? 7)),
+          ry: it.ry,
+        })),
+        // lighter from below, towards look.png (Azia): the leaves light themselves more
+        { selfLit: 0.45, emit: 0.75 },
+      );
     const cm = new T.MeshLambertMaterial({ emissive: C('#04080a') });
     cm.onBeforeCompile = (sh) => {
       sh.fragmentShader = sh.fragmentShader.replace(
@@ -123,7 +153,7 @@ export function initPlants1(): void {
   vec3 vd=normalize(vViewPosition);gl_FragColor.rgb+=vec3(.02,.12,.14)*pow(1.-abs(dot(normalize(vNormal),vd)),3.);`,
       );
     };
-    inst(cg, cm, items);
+    if (!growthOn()) inst(cg, cm, items);
   }
   // hanging vines
   {
@@ -148,21 +178,36 @@ export function initPlants1(): void {
           });
       }
     });
-    inst(
-      vg,
-      sway(
-        new T.MeshLambertMaterial({
-          map: vineTex,
-          alphaTest: 0.45,
-          side: T.DoubleSide,
-          emissive: C('#16330e'),
-        }),
-        'vine',
-        0.9,
-        true,
-      ),
-      thin(items, 'vines'),
-    );
+    if (growthOn())
+      // Astra's vines hang 10 m from their top: as long as the old ones, from the same branch point
+      addGrowth(
+        'hanging-vines',
+        thin(items, 'vines').map((it) => ({
+          x: it.x,
+          y: it.y,
+          z: it.z,
+          s: scaleFor('hanging-vines', it.sy ?? 5),
+          wide: 1.8,
+          ry: it.ry,
+        })),
+        { sway: 0.1, down: true },
+      );
+    else
+      inst(
+        vg,
+        sway(
+          new T.MeshLambertMaterial({
+            map: vineTex,
+            alphaTest: 0.45,
+            side: T.DoubleSide,
+            emissive: C('#16330e'),
+          }),
+          'vine',
+          0.9,
+          true,
+        ),
+        thin(items, 'vines'),
+      );
   }
   // grass (tall to a tiny person)
   {
@@ -217,7 +262,22 @@ export function initPlants1(): void {
         });
     }
     const kept = thin(items, 'grass');
-    if (KIT) inst(KIT.grass, plantMat('grassK', 0.12), kept, 1);
+    const grassH = KIT ? geoH(KIT.grass) : 1;
+    if (KIT && growthOn())
+      addGrowth(
+        'grass',
+        kept.map((it) => ({
+          x: it.x,
+          y: it.y,
+          z: it.z,
+          s: scaleFor('grass', grassH * (it.sy ?? it.sx)),
+          ry: it.ry,
+          c: it.c,
+          thin: true,
+        })),
+        { sway: geoH(KIT.grass) * 0.12 },
+      );
+    else if (KIT) inst(KIT.grass, plantMat('grassK', 0.12), kept, 1);
     else
       inst(
         merge(bl),
@@ -253,18 +313,29 @@ export function initPlants1(): void {
       if (y < WY) continue;
       items.push({ x, y, z, sx: rand(1.2, 2.6), ry: R() * 6, c: C(pick(['#7fb860', '#5f9a4a', '#9ac070'])) });
     }
-    if (KIT)
-      inst(
-        KIT.fern,
-        plantMat('fernK', 0.05),
-        thin(items, 'ferns').map((it) => ({
-          ...it,
-          sx: it.sx * 0.9,
-          c: tints(['#ffffff', '#e6f2ea', '#f0fff4']),
-        })),
-        1,
-      );
-    else
+    if (KIT) {
+      const fernH = geoH(KIT.fern);
+      const drawn = thin(items, 'ferns').map((it) => ({
+        ...it,
+        sx: it.sx * 0.9,
+        c: tints(['#ffffff', '#e6f2ea', '#f0fff4']),
+      }));
+      if (growthOn())
+        addGrowth(
+          'fern',
+          drawn.map((it) => ({
+            x: it.x,
+            y: it.y,
+            z: it.z,
+            s: scaleFor('fern', fernH * it.sx),
+            ry: it.ry,
+            c: it.c,
+            thin: true,
+          })),
+          { sway: geoH(KIT.fern) * 0.05 },
+        );
+      else inst(KIT.fern, plantMat('fernK', 0.05), drawn, 1);
+    } else
       inst(
         merge(fr, ['position', 'normal', 'uv']),
         sway(

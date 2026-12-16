@@ -6,6 +6,7 @@ import * as THREE_ from 'three';
 import { painted } from '../art/painted.js';
 import type { GLTF } from 'three/addons/loaders/GLTFLoader.js';
 import { G } from '../state.ts';
+import { loadGrowth } from './growth.ts';
 
 /** One giant-mushroom model: its scene, cap radius, where its gills are, and its stem radius. */
 export interface ModelInfo {
@@ -129,6 +130,8 @@ export async function loadModels(): Promise<Models | null> {
       return out;
     };
     KIT = groundKit(bakeKit(await L.loadAsync('assets/models/groundcover.glb')));
+    // Astra's small growth (batch 2): if it can't load, the kit above draws the plants as before
+    await loadGrowth(L).catch((e: unknown) => console.warn('Small-growth models unavailable:', errMsg(e)));
     REEF = await L.loadAsync('assets/models/reef.glb').then(bakeKit, (e: unknown) => {
       console.warn('Reef kit unavailable:', errMsg(e));
       return null;

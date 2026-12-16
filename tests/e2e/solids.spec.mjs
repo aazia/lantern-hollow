@@ -25,27 +25,40 @@ async function walkInto(page, step, [x, z], from, d = 1.6) {
   return closest;
 }
 
-test('tall mushrooms and puffballs each have a collider at their foot, in meshes the dawn clearing leaves alone', async ({ page }) => {
-  test.setTimeout(120_000);
-  const { errors } = await openGame(page);
-  const solid = await page.evaluate(() => {
+/** Every solid instanced mesh: its instances' feet, and whether the dawn clearing may hide it. Astra's small growth
+ * (batch 2) draws each solid set as one mesh per level of detail (growth:<id>|s…:<level>), counted together. */
+const solids = (page) =>
+  page.evaluate(() => {
     const out = {};
     __h.scene.traverse((o) => {
-      if (!o.isInstancedMesh || !o.name.startsWith('solid')) return;
-      const m = new o.matrixWorld.constructor(), pts = [];
-      for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, m); pts.push([m.elements[12], m.elements[14], Math.hypot(m.elements[0], m.elements[2])]); }
-      out[o.name] = { pts, clearable: !!o.material.userData.clearable };
+      if (!o.isInstancedMesh || !o.material.userData.solid) return;
+      const k = o.name.startsWith('growth:') ? 'growth:' + o.name.split(':')[1] : o.name;
+      const m = new o.matrixWorld.constructor(),
+        e = (out[k] ??= { pts: [], clearable: false });
+      for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, m); e.pts.push([m.elements[12], m.elements[14]]); }
+      e.clearable ||= !!o.material.userData.clearable;
     });
     return out;
   });
-  expect(Object.keys(solid).sort()).toEqual(['solidCaps', 'solidPuffballs', 'solidStems']);
-  for (const k of Object.keys(solid)) expect(solid[k].clearable, `${k} is not cleared at dawn`).toBe(false);
-  expect(solid.solidStems.pts.length).toBeGreaterThan(50);
-  for (const k of ['solidStems', 'solidPuffballs'])
-    for (const [x, z] of solid[k].pts)
-      expect(COLLIDERS.some((c) => Math.abs(c.x - x) < 1e-3 && Math.abs(c.z - z) < 1e-3), `${k} at ${x.toFixed(2)}, ${z.toFixed(2)}`).toBe(true);
-  expect(errors).toEqual([]);
-});
+const atCollider = ([x, z]) => COLLIDERS.some((c) => Math.abs(c.x - x) < 1e-3 && Math.abs(c.z - z) < 1e-3);
+
+for (const [q, want] of [
+  ['', ['growth:embercaps-button|st', 'growth:embercaps-single|st', 'growth:embercaps-spire|st', 'growth:puffball|s']],
+  ['&growth=old', ['solidCaps', 'solidPuffballs', 'solidStems']],
+])
+  test(`tall mushrooms and puffballs each have a collider at their foot, in meshes the dawn clearing leaves alone${q ? ' (' + q.slice(1) + ')' : ''}`, async ({ page }) => {
+    test.setTimeout(120_000);
+    const { errors, step } = await openGame(page, q);
+    await step(2);
+    const solid = await solids(page);
+    expect(Object.keys(solid).sort()).toEqual(want);
+    for (const k of Object.keys(solid)) expect(solid[k].clearable, `${k} is not cleared at dawn`).toBe(false);
+    const stems = q ? solid.solidStems.pts : want.filter((k) => k.includes('embercaps')).flatMap((k) => solid[k].pts);
+    expect(stems.length).toBeGreaterThan(50);
+    for (const k of Object.keys(solid).filter((k) => k !== 'solidCaps'))
+      for (const pt of solid[k].pts) expect(atCollider(pt), `${k} at ${pt[0].toFixed(2)}, ${pt[1].toFixed(2)}`).toBe(true);
+    expect(errors).toEqual([]);
+  });
 
 test('the woodpile and a washing-line post stop you', async ({ page }) => {
   test.setTimeout(120_000);
