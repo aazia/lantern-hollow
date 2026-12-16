@@ -55,6 +55,8 @@ test('a stated intent reaches Azia’s game as a banner, nobody else’s; Seen c
   await expect(azia.locator('#alerts .alert-card')).toHaveCount(0);
 
   kip.close();
+  await azia.context().close();
+  await other.context().close();
   expect(aziaErrors).toEqual([]);
   expect(otherErrors).toEqual([]);
 });

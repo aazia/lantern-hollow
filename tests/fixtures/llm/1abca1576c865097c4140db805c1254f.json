@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 1, \"recognition\": 0, \"continuity\": 0, \"warmth\": 1}, \"flags\": [\"flattery\"], \"reason\": \"They called my moth musical 'cool' and then praised me instead of asking how a moth could carry a tune, so it landed like a pat on the head.\", \"topics\": [\"moth musical\", \"pitch\", \"praise\"], \"quote_used\": null, \"reply\": \"Ha, talented is a generous word for a man who has only ever pitched to a lamp. Tell me something real instead, though. How would a moth sing? Does it hum with its wings, or do I have to find it a throat, and a stage that doesn't burn it?\"}",
+  "usage": {
+    "input_tokens": 133,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2193,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 220,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}
