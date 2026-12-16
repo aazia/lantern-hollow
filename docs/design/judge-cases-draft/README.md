@@ -10,6 +10,7 @@ Checked before handing over:
 - every case parses with `CalibrationCase`
 - no id repeats the existing set
 - each twin expects exactly what its fluent case expects
+- falls-flat cases expect relevance 0–2 and recognition 0 (on topic, but missing the person; agreed with backend2)
 - the friendship delta at both corners of every case's score ranges falls inside its `expect.delta` for that NPC's r
 
 No real names, no raw messages, no found lines from friends.
