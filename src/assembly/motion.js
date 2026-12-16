@@ -29,6 +29,9 @@ export function splitFace(clips, faceBones = []) {
 
 /** A player: play(name) stops the other body clips and starts one at the given speed;
  *  expression(name) holds a face pose (expr_<name>) over whatever the body plays. */
+/** Face loops are authored over one clip loop and played slower: about four seconds a loop, one blink in it. */
+export const FACE_SPEED = 0.25;
+
 export function player(root, clips, speed) {
   const mixer = new THREE.AnimationMixer(root);
   let face = null, body = null;
@@ -40,7 +43,7 @@ export function player(root, clips, speed) {
   const expression = (name) => {
     const c = clips['expr_' + name]; if (!c) return null;
     if (face) face.stop();
-    face = mixer.clipAction(c); face.play(); return face;
+    face = mixer.clipAction(c); face.timeScale = FACE_SPEED; face.play(); return face;
   };
   return { mixer, play, expression };
 }
