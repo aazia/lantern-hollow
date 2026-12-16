@@ -115,11 +115,11 @@ client's plan names them; one line is picked at random. **[DEFAULT, Azia to conf
   over years; the squares are the grain, the pieces are knots he let grow.
 - **The Bone Garden**, in the dark grove beyond the well: it grew there on its own, ringed by the
   ribs of a creature long dead. The pieces are made of things that died, with things growing from
-  them (the queen is a moonwing's wing with lichen on it).
+  them (the queen is a luna moth's wing with lichen on it).
 - A move on one board appears on the other. Games are real time; the mystery stays in the lore, not
   the rules. What the link is lives in character-sheets/chess-boards.md.
-- **Hollow names:** "moonwing" for the pale green moth Azia's note calls a luna moth (the creature
-  file is still named "Luna moth"; renaming it is the creatures owner's call).
+- **Mechanics stay plain:** a waiting player gets an NPC who walks over, or another player. The
+  link is flavour only, never a move nobody made.
 
 ### When a player waits (announcement, one line)
 - "Someone is waiting at the Heartwood board for a game of chess."
@@ -139,13 +139,13 @@ client's plan names them; one line is picked at random. **[DEFAULT, Azia to conf
   Heartwood. I'd better cover it."
 
 ### Remarks about the link (when asked, or idle by a board)
-- **Hank:** "I only grew one." / "Moves turn up on mine that nobody here made. I don't touch them."
+- **Hank:** "I only grew one." / "Moves come across from the bones. Don't ask me how. I just grew it."
 - **Bagel:** "The other board? We're old acquaintances. It plays like something that remembers." /
   "Two boards, one game. Don't ask which is the copy. Neither."
 - **Simone:** "The bones? Oh, it's just a garden, darling." (She knows more than she says.) /
   "Some things grow where something died. That's not sad. That's how gardens work."
 - **Augie:** "Two boards, one game. It's a cross-cut. I just can't find the editor." / "I filmed
-  the bones once. Played back, a piece had moved. Nobody was there."
+  both boards at once. Same move, same instant. No cut. I can't explain it."
 - **Lune:** "The paths under the grove are bright under the bones. I think the boards talk through
   the ground." / "I don't go to the bones alone. Not because I'm scared. Mostly."
 - **Bernardo:** "I've written about the two boards three times and torn it up each time." / "The
