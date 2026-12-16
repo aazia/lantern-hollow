@@ -12,11 +12,12 @@ words (camera, film…) are a voice section, not banned words: enforce them agai
 **First milestone (Azia): the Hank slice** (arrival, tent, knife, one hunt, one meal, one deep talk). After 3b, in
 order: bags/eat/knife → tents/sleep → creatures on the server + hunt; then the rest of the cast. After the slice:
 wishing-well player reports (server side) and an admin odd-behaviour panel.
-**Creature snapshot (agreed by visuals and client; backend2 to OK):** `snap` gets `serverTime` and `creatures:
+**Creature snapshot (agreed by all):** `snap` gets `serverTime` and `creatures:
 [{id: species:indId, species, motion {x, z, alt, rotY, tx, tz, t0, t1}, mode idle|wander|graze|flee|stalk|sleep,
-dna? {seed, g, q?, born, fm?, sx?, u?} on first sight}]` within ~60 m; reliable `gone [{id, why}]` and
+dna? {seed, g, q?, born, fm?, sx?, u?} on first sight}]` within ~60 m; reliable `gone [{id, why: hunted|left|died}]` and
 `species {id, base, genome, drift}`; client `hunt {creatureId}`. Genomes content/creatures/*.json; spawns
-content/world/spawns.json (visuals, later; stub in tests); modeClips per plan (visuals); count per player is
+content/world/spawns.json `{species: [{x, z, r, time?, alt?}]}` (visuals, later; stub in tests); backend2's
+src/sim/creatures.ts spawnNear/stepCreatures + CREATURES config (10/player, 60 m); modeClips per plan (visuals); count per player is
 backend2's default, in config; visuals gates its spawners on `G.serverCreatures`.
 **Queued after 3b:** server-side bags (PM approved the split): backend2 writes the item rules as pure src/sim code; I store the
 bags and send `inventory` on welcome and every change (client's #89 reads it). Seam agreed: backend2's src/sim/survival.ts
