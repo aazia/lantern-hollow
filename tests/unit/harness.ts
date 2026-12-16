@@ -2,6 +2,7 @@
 import type { ServerMessage } from '../../shared/messages.ts';
 import { manualClock } from '../../src/sim/clock.ts';
 import { TownCore } from '../../server/core/town-core.ts';
+import type { Pose } from '../../src/sim/movement.ts';
 import { Llm } from '../../server/llm/llm.ts';
 import { FIRST_NPC } from '../../src/sim/cast.ts';
 import type { Completion, LlmMode, Transport, TransportRequest } from '../../server/llm/types.ts';
@@ -18,6 +19,13 @@ export const reply = (o: unknown, usage = { input_tokens: 500, output_tokens: 60
   usage,
   stopReason: 'end_turn',
 });
+
+/** A test settler's account: they've said they're an adult (adults only; TownCore.connect). */
+export function adultConnect(core: TownCore, email: string, name: string): { playerId: string; pose: Pose } {
+  const c = core.connect(email, name, true);
+  if ('refused' in c) throw new Error('an adult account was refused');
+  return c;
+}
 
 export function makeTown(
   opts: {
@@ -68,7 +76,7 @@ export function makeTown(
   });
   /** Join a player standing right next to the first NPC. */
   const join = (name: string, metresAway = 1) => {
-    const { playerId } = core.connect(`${name}@test`, name);
+    const { playerId } = adultConnect(core, `${name}@test`, name);
     online.add(playerId);
     const n = core.npcPose();
     const pose = { x: n.x + metresAway, y: 0, z: n.z, rotY: 0 };
@@ -78,7 +86,7 @@ export function makeTown(
   };
   /** Join a player at a given spot; `admin` marks Azia's account (as the DO does from the verified identity). */
   const joinAt = (name: string, at: { x: number; z: number }, admin = false) => {
-    const { playerId } = core.connect(`${name}@test`, name);
+    const { playerId } = adultConnect(core, `${name}@test`, name);
     online.add(playerId);
     const pose = { x: at.x, y: 0, z: at.z, rotY: 0 };
     core.hello(playerId, name, pose, 0, true, admin);

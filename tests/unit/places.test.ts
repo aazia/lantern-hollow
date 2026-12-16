@@ -38,11 +38,11 @@ describe('map places', () => {
 
 describe('arrival (server spawn)', () => {
   it('new settlers start at the arrival bank from places.json, within a metre or so', async () => {
-    const { makeTown, reply } = await import('./harness.ts');
+    const { adultConnect, makeTown, reply } = await import('./harness.ts');
     const { ARRIVAL } = await import('../../shared/places.ts');
     const t = makeTown({ script: async () => reply({}) });
     for (const name of ['Ada', 'Bo', 'Cy']) {
-      const { pose } = t.core.connect(`${name}@test`, name);
+      const { pose } = adultConnect(t.core, `${name}@test`, name);
       expect(Math.abs(pose.x - ARRIVAL.x)).toBeLessThanOrEqual(1);
       expect(Math.abs(pose.z - ARRIVAL.z)).toBeLessThanOrEqual(1);
     }

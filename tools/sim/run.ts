@@ -75,7 +75,8 @@ interface Bot {
   nextTalkAt: number;
 }
 const bots = ['Kip', 'Wren', 'Moss'].map((name) => {
-  const c = core.connect(`${name.toLowerCase()}@sim`, name);
+  const c = core.connect(`${name.toLowerCase()}@sim`, name, true);
+  if ('refused' in c) throw new Error('refused');
   return { name, id: c.playerId, pose: c.pose };
 });
 const active = new Map<string, Bot>();

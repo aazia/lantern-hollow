@@ -69,11 +69,12 @@ export const ClientMessage = z.discriminatedUnion('type', [
   /** "What is this?" (docs/design/drafts/mushrooms.md): show Hank a mushroom you carry, by item id (slots shift). He
    *  answers with an `npcSay`; if he names it, `inventory` and `fungi` follow with the name. */
   z.object({ type: z.literal('ask'), ...clientEnvelope, npcId: z.literal('hank'), itemId }),
-  /** Player chat to other players (multiplayer.md §12). Whisper comes later as another mode. */
+  /** Player chat to other players (multiplayer.md §12). `whisper` (`/w`): only those within WHISPER_M hear it. */
   z.object({
     type: z.literal('chat'),
     ...clientEnvelope,
     text: z.string().trim().min(1).max(MAX_CHAT_CHARS),
+    mode: z.enum(['say', 'whisper']).optional(),
   }),
   /** A deal with an NPC from the deal card (agreements.md §21.3, §21.7), never from text (security.md §15). offer: what
    *  would the NPC say (answered with `dealCard`); agree: the player's click, the only thing that binds (re-checked
@@ -311,7 +312,7 @@ export const ServerMessage = z.discriminatedUnion('type', [
     ...serverEnvelope,
     fromId: z.string(),
     fromName: z.string(),
-    mode: z.enum(['say']),
+    mode: z.enum(['say', 'whisper']),
     text: z.string(),
     x: finite,
     z: finite,

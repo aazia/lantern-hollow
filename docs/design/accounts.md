@@ -14,6 +14,9 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   1. Title screen with the game's art and music → "Enter the hollow".
   2. Access login (email → code).
   3. Invite code.
+  - **Adults only (Azia, 2026-12-16):** before connecting, the client asks "Are you 18 or older?". No shows a kind
+    "not yet" and sends nothing. Yes connects with `adult=1`; the server makes a new account only with it and
+    otherwise closes the socket with 4005 `adults_only`, storing nothing. Existing accounts are all adults.
   4. Short notices, one screen each, plain language: 18+ only; privacy (your messages go
      to an AI service and are stored on the game's server; what's kept, how to export or
      delete); the hollow has ears (NPCs overhear and gossip; use /w to whisper); if you tell an NPC you

@@ -52,7 +52,9 @@ const core = new TownCore({
   tx: { deliver: (_to, m) => sent.push(m), connected: () => [...online] },
 });
 
-const { playerId } = core.connect('kip@test', 'Kip');
+const kip = core.connect('kip@test', 'Kip', true);
+if ('refused' in kip) throw new Error('refused');
+const { playerId } = kip;
 online.add(playerId);
 const n = core.npcPose(NPC.id);
 const pose = { x: n.x + 1, y: 0, z: n.z, rotY: 0 };

@@ -25,9 +25,6 @@ const ReportDecision = z.discriminatedUnion('action', [
   z.object({ action: z.literal('ban') }),
 ]);
 
-/** Azia's hold on a player's content level: 'young' holds them to the young rules; 'adult' lifts the hold. */
-const LevelRequest = z.object({ level: z.enum(['adult', 'young']) });
-
 export async function handleAdmin(req: Request, url: URL, who: Identity, c: AdminCtx): Promise<Response> {
   const { sql, clock } = c.core;
   if (req.method === 'GET' && url.pathname === '/admin/state') {
@@ -146,15 +143,6 @@ export async function handleAdmin(req: Request, url: URL, who: Identity, c: Admi
       })),
     );
   // Reports to the wishing well: names only here, for Azia (§15); wellbeing parts hidden (§16.10).
-  // Content levels (adults and young players in one hollow): the stated age decides; Azia can only be stricter.
-  const lm = /^\/admin\/players\/(p_[a-z0-9]+)\/level$/.exec(url.pathname);
-  if (req.method === 'POST' && lm) {
-    const body = LevelRequest.safeParse(await req.json().catch(() => null));
-    if (!body.success) return new Response('bad request', { status: 400 });
-    const level = c.core.levels.set(lm[1] as string, body.data.level, who.email);
-    if (!level) return new Response('no such player', { status: 404 });
-    return json({ ok: true, level });
-  }
   if (req.method === 'GET' && url.pathname === '/admin/reports') return json(c.core.reports.list());
   const rm = /^\/admin\/reports\/(r_[a-z0-9_]+)$/.exec(url.pathname);
   if (req.method === 'POST' && rm) {

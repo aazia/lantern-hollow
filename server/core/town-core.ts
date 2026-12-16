@@ -38,13 +38,11 @@ import {
   UNNAMED_LINE,
   type AskOutcome,
 } from '../../src/sim/fungi.ts';
-import { WORLD } from '../../shared/world.ts';
 import type { GhostCause } from '../../shared/messages.ts';
 import { giftDue, giftFallback, giftLine } from '../../src/sim/gifts.ts';
 import { SurvivalStore } from './survival-store.ts';
 import { CampStore } from './camps.ts';
 import { Wildlife } from './wildlife.ts';
-import { LevelStore } from './levels.ts';
 import { ReportStore } from './reports.ts';
 import { BedsideStore } from './bedside.ts';
 import { GhostStore } from './ghosts.ts';
@@ -74,6 +72,7 @@ import { atCamp, pitchProblem, TentsFile } from '../../src/sim/tents.ts';
 import TENTS_JSON from '../../content/rules/tents.json' with { type: 'json' };
 import { PLACES } from '../../shared/places.ts';
 import { COLLIDERS, PLAYER_RADIUS } from '../../shared/colliders.ts';
+import { WORLD } from '../../shared/world.ts';
 import { planRoutes } from '../../src/sim/paths.ts';
 
 /** Visuals' tent shapes and claim radius (content/rules/tents.json), validated once. */
@@ -169,8 +168,6 @@ export class TownCore {
   readonly deals: DealStore;
   readonly wildlife: Wildlife;
   readonly reports: ReportStore;
-  /** Each player's content level (adult or young), Azia's invites and stated ages (src/sim/content-level.ts). */
-  readonly levels: LevelStore;
   readonly bedside: BedsideStore;
   readonly ghosts: GhostStore;
   /** Paces NPC–NPC talk and the rest (living-npcs.md §14.6). */
@@ -222,7 +219,6 @@ export class TownCore {
     this.memory = new MemoryStore(d.sql, d.clock, this.rng);
     this.survival = new SurvivalStore(d.sql, d.clock, survivalContent(), this.log);
     this.reports = new ReportStore(d.sql, d.clock);
-    this.levels = new LevelStore(d.sql, d.clock);
     this.bedside = new BedsideStore(d.sql, d.clock);
     this.ghosts = new GhostStore(d.sql, d.clock);
     const creatures = CREATURE_FILES.map((f) => CreatureFile.parse(f));
@@ -339,7 +335,16 @@ export class TownCore {
   }
 
   /** A verified identity opens a connection: find or create the player. */
-  connect(email: string, name: string): { playerId: string; pose: Pose } {
+  /**
+   * An account's connection. Adults only (Azia, 2026-12-16): a NEW account is made only when the player has said
+   * they're 18 or older (`adult`; the client asks before it connects). Otherwise nothing is stored at all and the
+   * answer is `adults_only`. Existing accounts are all adults.
+   */
+  connect(
+    email: string,
+    name: string,
+    adult: boolean,
+  ): { playerId: string; pose: Pose } | { refused: 'adults_only' } {
     const now = this.clock.now();
     return this.sql.tx(() => {
       const p = this.sql.one<{ id: string; x: number; y: number; z: number; rot_y: number }>(
@@ -356,6 +361,7 @@ export class TownCore {
         );
         return { playerId: p.id, pose: { x: p.x, y: p.y, z: p.z, rotY: p.rot_y } };
       }
+      if (!adult) return { refused: 'adults_only' as const };
       const id = `p_${now.toString(36)}${this.rng.int(2 ** 30).toString(36)}`;
       // New arrivals appear by the arrival area until onboarding (P6) places them properly.
       // The arrival bank (content/world/places.json), within a metre or so, so arrivals don't stack.
@@ -411,7 +417,7 @@ export class TownCore {
       resumed: missed !== null,
       ...(this.dead(playerId) && { between: true as const }),
       you: {
-        canWhisper: this.levels.of(playerId) === 'adult',
+        canWhisper: true, // adults only (Azia, 2026-12-16): everyone may whisper
         lives: { left: this.livesLeft(playerId), of: LIVES },
       },
     });
@@ -921,7 +927,6 @@ export class TownCore {
         now,
         JSON.stringify(p.settler),
       );
-      this.levels.carryOver(playerId, id); // the same person: their content level and age band come with them
       // The faint hunch the last life left (finalDeath): the new person starts from it.
       // updated_at = now: the new person isn't caught up over the days between lives (they arrive fed).
       this.sql.run(
@@ -1139,7 +1144,7 @@ export class TownCore {
         return this.refuse(playerId, msg.msgId, 'no such spot');
       if (distance2d(me, spot.at) > FUNGI.pickM) return this.refuse(playerId, msg.msgId, 'too far');
     }
-    const r = this.survival.act(playerId, msg.msgId, a, undefined, { adult: this.adult(playerId) });
+    const r = this.survival.act(playerId, msg.msgId, a, undefined, { adult: this.adult() });
     if ('error' in r) return this.refuse(playerId, msg.msgId, r.error);
     this.sendBody(playerId, r.player);
     this.outbox.unsequenced(playerId, { type: 'survival', replyTo: msg.msgId, events: r.events });
@@ -1148,9 +1153,10 @@ export class TownCore {
     if (r.events.some((e) => e.kind === 'ate' && e.died)) this.becomeGhost(playerId, 'poisoned');
   }
 
-  /** Adult content is gated by age (backend1's content level; young by default). */
-  private adult(playerId: string): boolean {
-    return this.levels.of(playerId) === 'adult';
+  /** Adult content: everyone in the hollow is an adult (adults only, Azia, 2026-12-16; new accounts need the 18+
+   *  answer, TownCore.connect). Kept as one place in case that ever changes. */
+  private adult(): boolean {
+    return true;
   }
 
   /** Mushrooms in this player's bag that Hank hasn't named for them. */
@@ -1165,7 +1171,7 @@ export class TownCore {
     const spots = spotsFor(
       survivalContent().fungi ?? noFungi(),
       this.clock.now(),
-      { adult: this.adult(playerId), knowledge: p.fungi },
+      { adult: this.adult(), knowledge: p.fungi },
       survivalContent().defs,
       (id) => this.survival.ready(id),
     );
@@ -1212,7 +1218,7 @@ export class TownCore {
     const text = hankLine(
       hankFungiLines(),
       outcome,
-      !this.adult(playerId),
+      !this.adult(),
       createRng(`${playerId}:${msg.msgId}`).next(),
     );
     this.outbox.reliable(
@@ -1650,11 +1656,21 @@ export class TownCore {
     });
     if (!fresh) return;
     this.reports.logChat(playerId, me.x, me.z, msg.text); // kept 7 days for report snapshots, never logged
-    this.outbox.reliable(
-      null,
-      { type: 'chat', fromId: playerId, fromName: me.name, mode: 'say', text: msg.text, x: me.x, z: me.z },
-      now,
-    );
+    const mode = msg.mode ?? 'say';
+    const line = {
+      type: 'chat' as const,
+      fromId: playerId,
+      fromName: me.name,
+      mode,
+      text: msg.text,
+      x: me.x,
+      z: me.z,
+    };
+    if (mode === 'say') return void this.outbox.reliable(null, line, now);
+    // A whisper (multiplayer.md §12): only those within WHISPER_M of the speaker now, the speaker included.
+    for (const [id, p] of this.live)
+      if (id === playerId || Math.hypot(p.x - me.x, p.z - me.z) <= WORLD.whisperM)
+        this.outbox.reliable(id, line, now);
   }
 
   /** The player is typing to this NPC: the conversation stays open (it's theirs) and the idle clock restarts. */
