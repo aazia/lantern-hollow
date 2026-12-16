@@ -2,7 +2,7 @@
 // Workers, tests/unit/core-world.test.ts), so the data is written into src/core/paths-data.ts here.
 // The schema check lives in tests/unit/paths.test.ts.
 //   node tools/world/paths.mjs          regenerate src/core/paths-data.ts
-//   node tools/world/paths.mjs --check  exit 1 if it is stale (run by tools/assets/build.mjs --check)
+//   node tools/world/paths.mjs --check  exit 1 if it is stale (tests/unit/paths.test.ts checks this too)
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
