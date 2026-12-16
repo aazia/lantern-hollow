@@ -17,6 +17,8 @@ export interface ModelInfo {
    * mushrooms meet the ground. All in the model's own 1 m-tall space, like gill and stemR. */
   gills?: THREE_.Vector3[];
   feet?: [number, number, number][];
+  /** Batch 1 giants: this type's stalk colour at the top and at the base (linear), before place and age shift it. */
+  stalk?: [THREE_.Color, THREE_.Color];
 }
 /** The loaded mushroom models by name ('a', 'b', 'c', 'parasol', 'spotted', 'bell', 'funnel'). */
 export type Models = Record<string, ModelInfo>;
@@ -166,6 +168,18 @@ const GIANT_IDS: Record<string, string> = {
   bell: 'bell',
   funnel: 'funnel',
 };
+/** Each type's stalk, suited to its cap like a real mushroom's (Azia): [top, base]. Place and age shift these a
+ * little per giant (mushrooms.ts). The spotted one is cream, the parasol keeps Astra's purple, deeper at the foot. */
+const STALKS: Record<string, [string, string]> = {
+  a: ['#d2bdf6', '#8a6ed2'], // dome: pale lavender
+  b: ['#f2e2c8', '#b89f84'], // tiered dome: bone white
+  c: ['#f0a8cc', '#94557f'], // crooked dome: dusky rose-lilac
+  parasol: ['#cbb4ef', '#7458b8'], // lavender-violet, deeper toward the base
+  spotted: ['#f6dcb2', '#cfa676'], // warm off-white to beige
+  bell: ['#b4ccf2', '#6a82c2'], // soft blue-grey
+  funnel: ['#ffd0a2', '#d97c40'], // peach cream, amber at the base
+};
+
 /** Camera distances (m) where the giants switch to their lighter levels (Astra's contract). */
 export const GIANT_LOD_AT = [0, 30, 60] as const;
 /** Astra models are 20 m tall; ours live in a 1 m-tall space. */
@@ -175,6 +189,73 @@ const FOOT_H = 0.08;
 
 /** The night look for a batch 1 giant: painted (map × vertex colour, violet shade, teal rim), and its undersides
  * self-lit, the warm glow under every cap; stems and cap tops stay lit by the scene (no glow over the trunk). */
+/** Per-giant stalk colours, set just before each giant draws (mushrooms.ts puts them on the meshes' userData), so
+ * every giant shares its type's one material and program. */
+const uStalkTop = { value: new THREE_.Color(1, 1, 1) },
+  uStalkBase = { value: new THREE_.Color(1, 1, 1) };
+export function stalkTint(
+  this: THREE_.Object3D,
+  _r: unknown,
+  _s: unknown,
+  _c: unknown,
+  _g: unknown,
+  m: THREE_.Material,
+): void {
+  const st = this.userData.stalk as [THREE_.Color, THREE_.Color] | undefined;
+  if (!st) return;
+  uStalkTop.value.copy(st[0]);
+  uStalkBase.value.copy(st[1]);
+  (m as THREE_.Material & { uniformsNeedUpdate: boolean }).uniformsNeedUpdate = true;
+}
+
+/** How much each vertex is stalk (0..1), from its painted colour (texture × vertex colour: Astra paints every stalk
+ * lavender-violet, caps red, purple, teal, green or orange) and where it is: nothing above a cap's own gill is stalk,
+ * so the purple dome tops stay. `gills` in Astra's 20 m space; the first is the main cap. */
+function stalkMask(mesh: THREE_.Mesh, img: ImageData | null, gills: THREE_.Vector3[], bell: boolean): void {
+  const g = mesh.geometry,
+    p = g.getAttribute('position'),
+    c = g.getAttribute('color'),
+    uv = g.getAttribute('uv');
+  const out = new Float32Array(p.count);
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i),
+      y = p.getY(i),
+      z = p.getZ(i);
+    if (gills.some((q, k) => y > q.y - 0.3 && Math.hypot(x - q.x, z - q.z) < (k === 0 && !bell ? 11 : 3.2)))
+      continue;
+    let r = c ? c.getX(i) : 1,
+      gr = c ? c.getY(i) : 1,
+      b = c ? c.getZ(i) : 1;
+    if (img && uv) {
+      const u = Math.min(img.width - 1, Math.max(0, Math.floor((((uv.getX(i) % 1) + 1) % 1) * img.width)));
+      const v = Math.min(img.height - 1, Math.max(0, Math.floor((((uv.getY(i) % 1) + 1) % 1) * img.height)));
+      const o = (v * img.width + u) * 4;
+      r *= (img.data[o] ?? 0) / 255;
+      gr *= (img.data[o + 1] ?? 0) / 255;
+      b *= (img.data[o + 2] ?? 0) / 255;
+    }
+    const mx = Math.max(r, gr, b),
+      mn = Math.min(r, gr, b),
+      d = mx - mn;
+    if (mx <= 0 || d / mx < 0.12) continue;
+    let h = mx === r ? ((gr - b) / d) % 6 : mx === gr ? (b - r) / d + 2 : (r - gr) / d + 4;
+    h = (h * 60 + 360) % 360;
+    if (h > 225 && h < 335) out[i] = 1;
+  }
+  g.setAttribute('aStalk', new THREE_.BufferAttribute(out, 1));
+}
+function pixels(t: THREE_.Texture | null): ImageData | null {
+  const im = t?.image as (CanvasImageSource & { width: number; height: number }) | undefined;
+  if (!im?.width) return null;
+  const cv = document.createElement('canvas');
+  cv.width = im.width;
+  cv.height = im.height;
+  const cx = cv.getContext('2d', { willReadFrequently: true });
+  if (!cx) return null;
+  cx.drawImage(im, 0, 0);
+  return cx.getImageData(0, 0, im.width, im.height);
+}
+
 function giantMat(map: THREE_.Texture | null): THREE_.MeshLambertMaterial {
   const m = painted(new THREE_.MeshLambertMaterial({ map, vertexColors: true }), {
     top: 0.45,
@@ -188,9 +269,35 @@ function giantMat(map: THREE_.Texture | null): THREE_.MeshLambertMaterial {
   m.customProgramCacheKey = () => prevKey + 'under';
   m.onBeforeCompile = (sh, r) => {
     prev.call(m, sh, r);
+    sh.uniforms.uStalkTop = uStalkTop;
+    sh.uniforms.uStalkBase = uStalkBase;
+    sh.vertexShader = sh.vertexShader
+      .replace(
+        '#include <common>',
+        '#include <common>\nattribute float aStalk;varying float vStalk;varying float vSY;',
+      )
+      .replace(
+        '#include <begin_vertex>',
+        '#include <begin_vertex>\nvStalk = aStalk; vSY = position.y / 20.;',
+      );
+    // the stalk keeps its painted light and shade, takes this giant's colour: the base colour at the foot, the top
+    // colour from about half its height
+    sh.fragmentShader = sh.fragmentShader
+      .replace(
+        '#include <common>',
+        '#include <common>\nvarying float vStalk;varying float vSY;uniform vec3 uStalkTop,uStalkBase;',
+      )
+      .replace(
+        '#include <color_fragment>',
+        `#include <color_fragment>
+        { vec3 tint = mix(uStalkBase, uStalkTop, smoothstep(0.02, 0.5, vSY));
+          float l = dot(diffuseColor.rgb, vec3(.2126, .7152, .0722)), lt = dot(tint, vec3(.2126, .7152, .0722));
+          vec3 c = tint * (l / max(lt, 1e-3)) * 1.05; c /= max(1., max(c.r, max(c.g, c.b)));
+          diffuseColor.rgb = mix(diffuseColor.rgb, c, vStalk * .92); }`,
+      );
     sh.fragmentShader = sh.fragmentShader.replace(
       '#include <opaque_fragment>',
-      `outgoingLight += diffuseColor.rgb * 0.55 * smoothstep(-0.15, -0.75, vWN.y);
+      `outgoingLight += diffuseColor.rgb * 0.35 * smoothstep(-0.15, -0.75, vWN.y);
         #include <opaque_fragment>`,
     );
   };
@@ -281,12 +388,17 @@ async function loadGiants(L: GLTFLoaderT): Promise<Models> {
       if (!first) throw new Error(`giant ${id}: no level 0`);
       // measured before it is wrapped and scaled, so the 1/20 applies once
       const info = measureGiant(first.scene);
+      const gillsAstra = [info.gill, ...(info.gills ?? [])].map((q) =>
+        (q ?? new THREE_.Vector3()).clone().multiplyScalar(ASTRA_H),
+      );
       const lod = new THREE_.LOD();
       gl.forEach((g, i) => {
         g.scene.traverse((o) => {
           if (!(o instanceof THREE_.Mesh)) return;
           const m = o.material as GltfMaterial;
+          stalkMask(o, pixels(m.map), gillsAstra, name === 'bell');
           o.material = giantMat(m.map);
+          o.onBeforeRender = stalkTint;
         });
         const w = new THREE_.Group();
         w.add(g.scene);
@@ -294,7 +406,8 @@ async function loadGiants(L: GLTFLoaderT): Promise<Models> {
         // LOD distances are world metres from the camera (three measures between world positions, not scaled)
         lod.addLevel(w, GIANT_LOD_AT[i] ?? 0);
       });
-      out[name] = { root: lod, ...info };
+      const st = STALKS[name] ?? ['#dccff3', '#9a86cf'];
+      out[name] = { root: lod, ...info, stalk: [lin(st[0]), lin(st[1])] };
     }),
   );
   return out;

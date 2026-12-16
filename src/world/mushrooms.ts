@@ -6,10 +6,17 @@ import { scene } from '../render/renderer.ts';
 import { gillTex } from '../render/textures.ts';
 import { C, H, R, T, V, bankPt, lerp, pick, rand, rw, rx, sstep } from './terrain.ts';
 import { G } from '../state.ts';
+import { stalkTint } from './models.ts';
 import type { Models } from './models.ts';
 import type { Pt } from './terrain.ts';
 import PLACES from '../../content/world/places.json' with { type: 'json' };
 import { PATHS, onPath } from '../core/paths.ts';
+import augie from '../../content/cast/augie.json' with { type: 'json' };
+import bagel from '../../content/cast/bagel.json' with { type: 'json' };
+import bernardo from '../../content/cast/bernardo.json' with { type: 'json' };
+import hank from '../../content/cast/hank.json' with { type: 'json' };
+import lune from '../../content/cast/lune.json' with { type: 'json' };
+import simone from '../../content/cast/simone.json' with { type: 'json' };
 
 /** The underside of a giant mushroom's cap, where fairies gather: its centre and radius. */
 export interface ShroomTop {
@@ -52,13 +59,31 @@ function capStd(
     }),
   );
 }
-/** Solid circles that would reach a trail (0.3 m margin), within 2 m of a bridge's end or 3 m of a place: shrunk
+/** Solid circles that would reach a trail (0.3 m margin), an NPC's route leg (0.5 m), within 2 m of a bridge's end or 3 m of a place: shrunk
  * until they don't, but never below `rMin` (today's stem circle). Batch 1 giants are wider at the foot than the old
  * models; this keeps their new solids off the routes. Each shrink is kept for the review (__h.giantShrinks). */
 export const giantShrinks: { x: number; z: number; from: number; to: number }[] = [];
 const ENDS = PATHS.bridges.flatMap((b) => [b.a, b.b]);
 const SPOTS = PLACES.places.filter((p) => p.id !== 'river');
+/** Every NPC's route legs (spot to spot, round the loop; npcs.md §5.5): NPCs walk them, so solids stay off them. */
+const LEGS: [number, number, number, number][] = [augie, bagel, bernardo, hank, lune, simone].flatMap((c) => {
+  const sp: { x: number; z: number }[] = 'spots' in c && Array.isArray(c.spots) ? c.spots : [];
+  return sp.length < 2
+    ? []
+    : sp.map((a, i): [number, number, number, number] => {
+        const b = sp[(i + 1) % sp.length] ?? a;
+        return [a.x, a.z, b.x, b.z];
+      });
+});
+function legDist(x: number, z: number, [ax, az, bx, bz]: [number, number, number, number]): number {
+  const dx = bx - ax,
+    dz = bz - az,
+    L = dx * dx + dz * dz;
+  const t = L > 0 ? Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / L)) : 0;
+  return Math.hypot(x - ax - t * dx, z - az - t * dz);
+}
 function clear(x: number, z: number, r: number): boolean {
+  if (LEGS.some((l) => legDist(x, z, l) < r + 0.5)) return false;
   for (let k = 0; k < 16; k++) {
     const a = (k / 16) * 6.283,
       px = x + Math.cos(a) * r,
@@ -82,6 +107,32 @@ function fit(x: number, z: number, r: number, rMin: number): number {
   }
   giantShrinks.push({ x, z, from: r, to: lo });
   return lo;
+}
+/** A giant's stalk colours: its type's, shifted by where it grows and how old it is (Azia): old giants by the river
+ * paler and creamier, grove giants darker and cooler with mossy grey-green at the foot, and a small shift of its own,
+ * all from its position (no draws from the seeded stream, so the same giant is the same colour on every load). */
+function stalkFor(
+  [top, base]: [THREE.Color, THREE.Color],
+  x: number,
+  z: number,
+  s: number,
+): [THREE.Color, THREE.Color] {
+  const CREAM = C('#f4e8d2'),
+    COOL = C('#6f8a92'),
+    MOSS = C('#6f8566');
+  const t = top.clone(),
+    b = base.clone();
+  const age = sstep(8, 22, s), // the biggest are the oldest
+    river = 1 - sstep(10, 22, Math.abs(x - rx(z))),
+    grove = 1 - sstep(-14, -4, z);
+  const pale = 0.35 * river * (0.4 + 0.6 * age);
+  t.lerp(CREAM, pale);
+  b.lerp(CREAM, pale * 0.7);
+  t.lerp(COOL, 0.18 * grove).multiplyScalar(1 - 0.15 * grove);
+  b.lerp(MOSS, 0.45 * grove).multiplyScalar(1 - 0.2 * grove);
+  const h = Math.sin(x * 12.9898 + z * 78.233) * 43758.5453,
+    k = 1 + 0.08 * (h - Math.floor(h) - 0.5);
+  return [t.multiplyScalar(k), b.multiplyScalar(k)];
 }
 function shroomModel(models: Models, x: number, z: number, s: number, type: ShroomType): void {
   const M = models[pick(MODEL_FOR[type] || MODEL_FOR.dome)];
@@ -119,6 +170,13 @@ function shroomModel(models: Models, x: number, z: number, s: number, type: Shro
   for (const g of M.gills ?? []) {
     const u = g.clone().applyMatrix4(o.matrixWorld);
     glowPts.push([u.x, u.y, u.z, glowC.r * 0.6, glowC.g * 0.34, glowC.b * 0.27, capR * 0.9]);
+  }
+  if (M.stalk) {
+    const st = stalkFor(M.stalk, x, z, s);
+    o.traverse((m) => {
+      m.userData.stalk = st;
+      m.onBeforeRender = stalkTint;
+    });
   }
   for (const [fx, fz, fr] of M.feet ?? []) {
     const f = new T.Vector3(fx, 0, fz).applyMatrix4(o.matrixWorld);
