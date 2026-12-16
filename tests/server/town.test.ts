@@ -40,8 +40,8 @@ describe('worker and identity', () => {
     expect((await get('/admin/relationships?as=kip')).status).toBe(403);
     const r = await get('/admin/relationships?as=admin');
     expect(r.status).toBe(200);
-    const panel = (await r.json()) as { npcs: { npcId: string; players: unknown[] }[] };
-    expect(panel.npcs).toContainEqual(expect.objectContaining({ npcId: 'hank', players: [] }));
+    const body = (await r.json()) as { npcs: { npcId: string; players: unknown[] }[] };
+    expect(body.npcs.find((n) => n.npcId === 'hank')).toMatchObject({ players: [] });
   });
 
   it('tests never reach GitHub: mock mode, and no token even if .dev.vars has one', async () => {
