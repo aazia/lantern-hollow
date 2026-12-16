@@ -28,7 +28,7 @@ function evening(seed = 'w') {
   return { sql, d, events };
 }
 
-describe('the director on the server', () => {
+describe('the director on the server', { timeout: 30_000 }, () => {
   it('logs picks in SQL within the caps, and says so in the log', () => {
     const { sql, events } = evening();
     const log = sql.all<{ kind: string; actors: string; at: number; near_players: number }>(

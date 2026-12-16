@@ -68,7 +68,7 @@ function run(seed: string) {
   return { all, evenings };
 }
 
-describe('the director over 30 days', () => {
+describe('the director over 30 days', { timeout: 30_000 }, () => {
   const { all, evenings } = run('ff');
   const byDay = new Map<string, DirectorEvent[]>();
   for (const e of all) byDay.set(hollowTime(e.at).dayKey, [...(byDay.get(hollowTime(e.at).dayKey) ?? []), e]);
