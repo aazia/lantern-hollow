@@ -142,6 +142,8 @@ export interface TownDeps {
   clock: Clock;
   llm: Llm;
   tx: Transmit;
+  /** Chess open (docs/design/chess.md)? Off until Azia places the boards on staging and production. Default on. */
+  chess?: boolean;
   worldName: string;
   /** Override every NPC's temperament (tests). */
   temperament?: Temperament;
@@ -489,7 +491,7 @@ export class TownCore {
         alerts: unseenAlerts(this.sql),
       });
     this.outbox.unsequenced(playerId, { type: 'forum', ...this.forum.forPlayer(playerId) });
-    this.chessTable.back(playerId); // the game on the boards, and your seat in it if you had one
+    if (this.d.chess !== false) this.chessTable.back(playerId); // the game on the boards, and your seat if you had one
     this.arrive(playerId, firstSocket);
     this.sendAgreements(playerId);
     if (firstSocket) {
@@ -1517,6 +1519,15 @@ export class TownCore {
       return true;
     });
     if (!fresh) return;
+    if (this.d.chess === false) {
+      this.outbox.unsequenced(playerId, {
+        type: 'error',
+        code: 'chess_refused',
+        replyTo: msg.msgId,
+        reason: 'busy',
+      });
+      return;
+    }
     const r = this.chessTable.act(playerId, msg.action);
     if (!r.ok)
       this.outbox.unsequenced(playerId, {

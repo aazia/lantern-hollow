@@ -14,7 +14,7 @@ const BONE = CHESS_BOARDS.boards.bone;
 const C = SIM_CONFIG.chess;
 
 /** A town; with `sql` and `start`, the same town after a restart (a new TownCore over the same database). */
-function town(again?: { sql: ReturnType<typeof makeTown>['sql']; start: number }) {
+function town(again?: { sql?: ReturnType<typeof makeTown>['sql']; start?: number; chess?: boolean }) {
   const t = makeTown({ busy: {}, script: async () => reply({ say: 'Evening.', intent: false }), ...again });
   let n = 0;
   const act = (
@@ -276,5 +276,18 @@ describe('chess: restarts and the walk', () => {
     t.ticks(3 * SIM_CONFIG.tickMs);
     expect(t.shown()!.game).toMatchObject({ status: 'abandoned', reason: 'npc_left' });
     expect(t.core.errandOf(npc)?.state).toBe('home');
+  });
+});
+
+describe('chess switched off (staging and production until the boards are placed)', () => {
+  it('every action is refused, nothing is sent on join, and no NPC is called over', () => {
+    const t = town({ chess: false });
+    const kip = t.joinAt('Kip', { x: HW.x + 1, z: HW.z });
+    expect(t.sent.some((s) => s.m.type === 'chess')).toBe(false);
+    expect(t.act(kip, { op: 'sit', board: 'heartwood' })).toBe('busy');
+    expect(t.act(kip, { op: 'choose', vs: 'npc', level: 'easy' })).toBe('busy');
+    expect(t.act(kip, { op: 'wait' })).toBe('busy');
+    expect(t.sent.some((s) => s.m.type === 'chessWaiting' || s.m.type === 'chess')).toBe(false);
+    expect(t.core.chessTable.view(null)).toMatchObject({ game: null, waiting: null });
   });
 });
