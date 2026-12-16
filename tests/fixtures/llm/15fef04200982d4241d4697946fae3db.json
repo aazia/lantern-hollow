@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 2, \"recognition\": 1, \"continuity\": 0, \"warmth\": 0}, \"flags\": [\"show_off\", \"name_drop\"], \"reason\": \"They answered my impossible wish by reciting Warhol, Tarkovsky and Bazin at me and then dismissed it as a gimmick, so the idea itself never got taken seriously.\", \"topics\": [\"long take\", \"Empire\", \"Tarkovsky\", \"Bazin\", \"all-night shot\"], \"quote_used\": null, \"reply\": \"*Augie laughs, shaking his head and turning a tin cup in his hands.* Eight hours of a man sleeping, sure, I know that one. But you lined up three dead men to tell me no. I didn't ask who filmed it. I asked how you'd make a shot that outlasts a night. Where would you put the camera, and what would keep it lit when the sun goes down?\"}",
+  "usage": {
+    "input_tokens": 190,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2193,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 295,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}
