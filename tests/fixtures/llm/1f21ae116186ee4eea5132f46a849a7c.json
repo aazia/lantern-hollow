@@ -1,14 +1,14 @@
 {
-  "text": "{\"say\": \"Go on, then. Tent's got good ground under it, I checked it myself. Keep your boots by the door so the damp doesn't get into them overnight. Did you eat anything proper today, or was it just berries again?\", \"intent\": false}",
+  "text": "{\"say\": \"Oil, mostly. Some of them get the sap from the glow-stalks down by the bank. Don't go pouring your tea in one, though. Took me a week to stop worrying about it. What made you wonder?\", \"intent\": false, \"importance\": 2}",
   "usage": {
-    "input_tokens": 122,
+    "input_tokens": 112,
     "cache_creation_input_tokens": 0,
-    "cache_read_input_tokens": 7983,
+    "cache_read_input_tokens": 7748,
     "cache_creation": {
       "ephemeral_5m_input_tokens": 0,
       "ephemeral_1h_input_tokens": 0
     },
-    "output_tokens": 81,
+    "output_tokens": 87,
     "output_tokens_details": {
       "thinking_tokens": 0
     },

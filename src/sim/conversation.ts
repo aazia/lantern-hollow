@@ -3,13 +3,13 @@ import type { DayPhase } from './clock.ts';
 import type { Pose } from './movement.ts';
 
 export const CONVERSATION = {
-  /** Nothing said for this long: the NPC makes an excuse or says goodbye. [Azia: 20 s] */
-  lullMs: 20_000,
-  /** When busy, the NPC wraps up after this many things the player has said (Azia confirmed, 2026-12-15). */
-  busyExchanges: 2,
-  /** When busy, give the player this long to read the last reply before the NPC excuses itself. */
-  busyReadMs: 4_000,
-  /** Walk further than this and the conversation is over; the NPC just gets back to work. */
+  /**
+   * The NPC never closes a conversation while the player is there (Azia's playtest, 2026-12-16): it goes on until
+   * the player walks away or closes the dialogue. Only this much real silence (nothing said, no typing) ends it,
+   * with a kind "let's pick this up later". [DEFAULT, Azia to confirm: 3 minutes]
+   */
+  idleMs: 180_000,
+  /** Walk further than this and the conversation is over; the NPC just gets back to what it was doing. */
   walkAwayM: 6,
 } as const;
 
@@ -30,20 +30,18 @@ export const facing = (from: Pose, to: { x: number; z: number }): number =>
 
 export interface WrapUpCheck {
   now: number;
+  /** The last thing said, or the last "typing" signal from the player. */
   lastActivity: number;
-  exchanges: number;
-  busy: boolean;
   turnInFlight: boolean;
 }
 
-export type WrapUp = 'lull' | 'busy' | null;
+/** Only real silence ends a conversation from the NPC's side. Being busy, or the day's plan moving on, never does:
+ *  the routine waits until the conversation is over (its route clock is paused while it talks). */
+export type WrapUp = 'idle' | null;
 
 export function shouldWrapUp(c: WrapUpCheck): WrapUp {
   if (c.turnInFlight) return null;
-  const quiet = c.now - c.lastActivity;
-  if (c.busy && c.exchanges >= CONVERSATION.busyExchanges && quiet >= CONVERSATION.busyReadMs) return 'busy';
-  if (quiet >= CONVERSATION.lullMs) return 'lull';
-  return null;
+  return c.now - c.lastActivity >= CONVERSATION.idleMs ? 'idle' : null;
 }
 
 /** What the NPC is busy with at this time of day, if anything. */

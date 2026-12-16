@@ -3,7 +3,7 @@
 import { z } from 'zod';
 import type { Rng } from './rng.ts';
 import { makeNonce, recordsRule, renderRecords, type TextRecord } from './records.ts';
-import { npcSystem } from './prompts/npc.v1.ts';
+import { npcSystem } from './prompts/npc.v2.ts';
 import type { Npc } from './cast.ts';
 import type { Temperament } from './openers.ts';
 import type { WrapUp } from './conversation.ts';
@@ -14,7 +14,7 @@ export const temperamentOf = (n: Npc): Temperament => n.cast.temperament;
 const busyNote = (busy: string | undefined): string[] =>
   busy
     ? [
-        `You are busy right now: ${busy}. Kindly let them know early on, keep replies short, and start wrapping up within a couple of exchanges.`,
+        `You were in the middle of something (${busy}); you can mention it once, but you stay and talk for as long as they want.`,
       ]
     : [];
 
@@ -59,19 +59,32 @@ export function buildDialogue(
   rng: Rng,
   busy?: string,
   life?: LifeContext,
+  /** Everything the NPC has said in this conversation, older than `history` reaches (never repeat it). */
+  alreadySaid: readonly TextRecord[] = [],
+  /** Set on the one retry after a reply that only repeated itself. */
+  repeated = false,
 ): DialogueRequest {
   const nonce = makeNonce(rng);
   const recent = history.slice(-HISTORY_LINES);
+  const inRecent = new Set(recent.map((r) => r.id));
+  const older = alreadySaid.filter((r) => !inRecent.has(r.id));
   const user = [
     `Records for this turn use nonce "${nonce}".`,
     ...lifeLines(life, nonce),
+    older.length
+      ? `What you've already said earlier in this conversation (don't say any of it again):\n${renderRecords(older, nonce)}`
+      : '',
     recent.length
       ? `Earlier in this conversation:\n${renderRecords(recent, nonce)}`
       : 'This is the start of the conversation.',
     `What ${said.speakerName} just said to you:\n${renderRecords([said], nonce)}`,
     ...busyNote(busy),
-    `Reply as ${first(npc)}, in JSON.`,
-  ].join('\n\n');
+    repeated
+      ? `Your first try only repeated things you'd already said. Say something new this time, as ${first(npc)}, in JSON.`
+      : `Reply as ${first(npc)}, in JSON.`,
+  ]
+    .filter(Boolean)
+    .join('\n\n');
   return { system: `${npcSystem(npc)}\n\n${recordsRule()}`, user, nonce };
 }
 
@@ -111,10 +124,8 @@ export function buildFarewell(
 ): DialogueRequest {
   const nonce = makeNonce(rng);
   const who = cleanName(playerName);
-  const why =
-    reason === 'busy'
-      ? `You need to get back to what you were doing${busy ? ` (${busy})` : ''}. Excuse yourself kindly.`
-      : `The conversation with ${who} has gone quiet for a while. Make a natural excuse to get on with your day, or say goodbye in your own way.`;
+  // The only farewell the NPC starts (src/sim/conversation.ts): minutes of real silence from someone still nearby.
+  const why = `${who} is still nearby but has said nothing for a few minutes. Say, kindly and in your own way, that you'll pick this up another time${busy ? ` (you'll get back to ${busy})` : ''}.`;
   const user = [
     `Records for this turn use nonce "${nonce}".`,
     ...lifeLines(life, nonce),

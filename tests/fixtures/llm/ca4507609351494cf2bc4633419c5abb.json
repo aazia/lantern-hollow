@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Who told you that? Hank doesn't pass along what people say to him, and I won't be the one to confirm or deny anything about Simone. If she's hurting, that's hers to tell you about, or to tell somebody she trusts. What's got you asking, Kip? Something she said, or something you saw?\", \"intent\": false}",
+  "usage": {
+    "input_tokens": 125,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 7748,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 108,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

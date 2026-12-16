@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\":\"Your sister. That's a hard thing to carry out here, where nobody's family is close by. Does she know where you ended up, or did you leave without a way to tell her?\",\"intent\":false,\"thought\":\"Kip misses a sister back home. Gentle ground; let them talk when they want to.\",\"importance\":5}",
+  "usage": {
+    "input_tokens": 2216,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 7748,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 102,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}
