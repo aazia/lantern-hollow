@@ -5,7 +5,7 @@ Visual design for the body-plan builder. Who he is: `cast-profiles.md` (Bagel) a
 Animal Crossing features), art direction CLAUDE.md §4.
 
 **Kind:** preset of the shared **biped** body plan (not a separate model).
-**Height:** **1.7** × player settler (the biggest cast NPC; warden fairies at 2.0 are taller
+**Height:** **1.7** × player settler (the biggest cast NPC; the Upper Years at 2.0 are taller
 but slender). **Width:** about 2× a settler at the shoulders.
 **Reads as, from across the river:** a huge, soft, dark coat-shape under a small black velvet
 cap, and a warm candle at hip height. Slow, careful, heavy.
@@ -262,7 +262,7 @@ code from game state; nothing is modelled per event.
 
 ## 10. For the contact sheet (npcs.md §5.8)
 Turnaround front, 3/4, side and back; the three poses; the expressions above; a lineup with
-a settler (1.0), Simone (1.0) and a warden fairy (2.0); a night shot with only his lantern
+a settler (1.0), Simone (1.0) and one of the Upper Years (2.0); a night shot with only his lantern
 lit (he must still read as a shape against the teal haze).
 **Sound hooks** (for the audio pass): key jingle on walk, heavy footfalls, coat rustle, the
 book's thump, snuff sniff, his "Hm." on idle at most every few minutes.
