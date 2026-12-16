@@ -1,0 +1,2 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32"><!-- your tent: the client may tint the canvas (fill) with the settler's canvas colour -->
+<path d="M4 26 L16 6 L28 26 Z" fill="#d8ccb0" stroke="#2a1e18" stroke-width="2" stroke-linejoin="round"/><path d="M16 12 L12 26 H20 Z" fill="#5a3a24"/><circle cx="16" cy="22" r="2.2" fill="#ffc870"/></svg>
