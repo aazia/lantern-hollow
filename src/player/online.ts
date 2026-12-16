@@ -5,6 +5,9 @@
 import { NetClient } from '../net/client.ts';
 import { ServerMessage } from '../../shared/messages.ts';
 import { addAlert, setAlerts, setSeenUrl } from '../ui/alerts.ts';
+import { addBubble, inBubbleRange } from '../ui/bubbles.ts';
+import { chatLine, setChatSender } from '../ui/chat.ts';
+import { setInventory } from '../ui/inventory.ts';
 import { devIdentity } from './identity.ts';
 import { P } from './player.ts';
 import { G } from '../state.ts';
@@ -12,10 +15,25 @@ import { G } from '../state.ts';
 type Status = 'connecting' | 'online' | 'reconnecting' | 'refresh';
 let net: NetClient | null = null;
 let chip: HTMLElement | null = null;
+/** Your player id, from the server's welcome: your own chat comes back as "You". */
+let myId = '';
+let online = false;
 
 /** Everything the server sends, in one place. */
 export function route(m: ServerMessage): void {
   switch (m.type) {
+    case 'welcome':
+      myId = m.playerId;
+      break;
+    case 'chat': {
+      const who = m.fromId === myId ? 'You' : m.fromName;
+      chatLine(`${who}: ${m.text}`);
+      if (inBubbleRange(m.x, m.z)) addBubble(who, m.text, m.x, m.z);
+      break;
+    }
+    case 'inventory':
+      setInventory({ capacity: m.capacity, items: m.items });
+      break;
     case 'adminWelcome':
       setAlerts(m.alerts);
       break;
@@ -33,6 +51,7 @@ export function feed(raw: unknown): void {
 }
 
 function status(s: Status): void {
+  online = s === 'online';
   if (!chip) return;
   chip.dataset.status = s;
   chip.replaceChildren();
@@ -62,6 +81,11 @@ export function initOnline(): void {
   const q = `as=${encodeURIComponent(as)}`;
   setSeenUrl((id) => `/admin/alerts/${encodeURIComponent(id)}/seen?${q}`);
   net = new NetClient(`${location.origin.replace(/^http/, 'ws')}/ws?${q}`, as, { message: route, status });
+  setChatSender((text) => {
+    if (!net || !online) return false;
+    net.chat(text);
+    return true;
+  });
   net.connect();
 }
 

@@ -282,7 +282,7 @@
     "friends",
     "type"
    ],
-   "answer": "Enter opens the chat with other settlers; Enter again sends it. Click outside or walk away to close it. People nearby see it in a bubble over your head. Careful: anyone close can hear. Including people who aren't people."
+   "answer": "Enter opens the chat with other settlers; Enter again sends it. Click outside or walk away to close it. Everyone in the hollow sees it in their chat log, and anyone nearby also sees it in a bubble right where you're standing. So no secrets in chat. Ribbit."
   },
   {
    "id": "whisper",
