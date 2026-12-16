@@ -1,0 +1,166 @@
+{
+  "$comment": "What gardens grow and what hunted creatures give (backend2). Not hunted: lampwings (lamp dust is gathered without hurting them), luna moths (never hunted: Hank), burrowlings, tallowslugs (tallow and slime turn up in hollow logs).",
+  "crops": [
+    {
+      "seed": "moon-seed",
+      "crop": "moonbloom",
+      "growH": 48,
+      "yield": [
+        2,
+        4
+      ]
+    },
+    {
+      "seed": "ember-bean-seed",
+      "crop": "ember-bean",
+      "growH": 72,
+      "yield": [
+        4,
+        8
+      ]
+    },
+    {
+      "seed": "reedroot-seed",
+      "crop": "reedroot",
+      "growH": 72,
+      "yield": [
+        2,
+        4
+      ]
+    },
+    {
+      "seed": "spore-pinch",
+      "crop": "glowcap",
+      "growH": 36,
+      "yield": [
+        2,
+        4
+      ]
+    },
+    {
+      "seed": "coil-squash-seed",
+      "crop": "coil-squash",
+      "growH": 168,
+      "yield": [
+        1,
+        2
+      ]
+    },
+    {
+      "seed": "star-seed",
+      "crop": "starfruit",
+      "growH": 168,
+      "yield": [
+        1,
+        2
+      ]
+    }
+  ],
+  "hunt": [
+    {
+      "species": "capcrab",
+      "meat": "capcrab-meat",
+      "meatQty": 2,
+      "drops": [
+        {
+          "item": "capcrab-cap",
+          "qty": 1,
+          "chance": 0.3
+        }
+      ]
+    },
+    {
+      "species": "gillfinch",
+      "meat": "gillfinch-meat",
+      "meatQty": 1,
+      "drops": [
+        {
+          "item": "gillfinch-feather",
+          "qty": 2,
+          "chance": 0.8
+        }
+      ]
+    },
+    {
+      "species": "mossback",
+      "meat": "mossback-meat",
+      "meatQty": 4,
+      "drops": [
+        {
+          "item": "back-moss",
+          "qty": 2,
+          "chance": 0.8
+        },
+        {
+          "item": "mossback-plate",
+          "qty": 1,
+          "chance": 0.4
+        }
+      ]
+    },
+    {
+      "species": "petalfish",
+      "meat": "petalfish-meat",
+      "meatQty": 1,
+      "drops": []
+    },
+    {
+      "species": "puffhopper",
+      "meat": "puffhopper-meat",
+      "meatQty": 2,
+      "drops": [
+        {
+          "item": "puffhopper-fluff",
+          "qty": 2,
+          "chance": 0.6
+        },
+        {
+          "item": "puff-spores",
+          "qty": 1,
+          "chance": 0.2
+        }
+      ]
+    },
+    {
+      "species": "thistlehound",
+      "meat": "thistlehound-meat",
+      "meatQty": 4,
+      "drops": [
+        {
+          "item": "thistlehound-hide",
+          "qty": 1,
+          "chance": 0.7
+        },
+        {
+          "item": "thistle-spine",
+          "qty": 3,
+          "chance": 0.6
+        }
+      ]
+    },
+    {
+      "species": "veilwing",
+      "meat": "veilwing-meat",
+      "meatQty": 3,
+      "drops": [
+        {
+          "item": "veil-silk",
+          "qty": 1,
+          "chance": 0.5
+        }
+      ]
+    },
+    {
+      "species": "whistlewhorl",
+      "meat": "whistlewhorl-meat",
+      "meatQty": 3,
+      "drops": [
+        {
+          "item": "whorl-oil",
+          "qty": 1,
+          "chance": 0.5
+        }
+      ]
+    }
+  ]
+}
