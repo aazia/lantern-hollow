@@ -1,0 +1,1837 @@
+{
+  "about": "Where creatures spawn on land (backend: src/sim/creatures.ts). Each zone is a circle in world x, z; a species spawns in the zones whose biome is its own (content/creatures/<id>.json ecology.biome). alt: metres above the ground (negative: depth below the water). time: day, night or any (otherwise the species role decides). avoid documents what the circle was drawn clear of (water, clearings); tests/unit/spawns.test.ts checks it. Reef creatures live in the reef, which has no land zones.",
+  "zones": [
+    {
+      "id": "riverbank-w-s125",
+      "biome": "riverbank",
+      "circle": {
+        "x": -9.4,
+        "z": -125,
+        "r": 2.5
+      },
+      "avoid": [
+        "water",
+        "clearing"
+      ]
+    },
+    {
+      "id": "riverbank-e-s125",
+      "biome": "riverbank",
+      "circle": {
+        "x": 4,
+        "z": -125,
+        "r": 2.5
+      },
+      "avoid": [
+        "water",
+        "clearing"
+      ]
+    },
+    {
+      "id": "riverbank-w-s105",
+      "biome": "riverbank",
+      "circle": {
+        "x": -2.3,
+        "z": -105,
+        "r": 2.5
+      },
+      "avoid": [
+        "water",
+        "clearing"
+      ]
+    },
+    {
+      "id": "riverbank-e-s105",
+      "biome": "riverbank",
+      "circle": {
+        "x": 10.3,
+        "z": -105,
+        "r": 2.5
+      },
+      "avoid": [
+        "water",
+        "clearing"
+      ]
+    },
+    {
+      "id": "riverbank-w-s85",
+      "biome": "riverbank",
+      "circle": {
+        "x": -4.8,
+        "z": -85,
+        "r": 2.5
+      },
+      "avoid": [
+        "water",
+        "clearing"
+      ]
+    },
+    {
+      "id": "riverbank-e-s85",
+      "biome": "riverbank",
+      "circle": {
+        "x": 13.2,
+        "z": -85,
+        "r": 2.5
+      },
+      "avoid": [
+        "water",
+        "clearing"
+      ]
+    },
+    {
+      "id": "riverbank-w-s65",
+      "biome": "riverbank",
+      "circle": {
+        "x": -11.2,
+        "z": -65,
+        "r": 2.5
+      },
+      "avoid": [
+        "water",
+        "clearing"
+      ]
+    },
+    {
+      "id": "riverbank-e-s65",
+      "biome": "riverbank",
+      "circle": {
+        "x": 11.7,
+        "z": -65,
+        "r": 2.5
+      },
+      "avoid": [
+        "water",
+        "clearing"
+      ]
+    },
+    {
+      "id": "riverbank-w-s45",
+      "biome": "riverbank",
+      "circle": {
+        "x": -13.9,
+        "z": -45,
+        "r": 2.5
+      },
+      "avoid": [
+        "water",
+        "clearing"
+      ]
+    },
+    {
+      "id": "riverbank-e-s45",
+      "biome": "riverbank",
+      "circle": {
+        "x": 9,
+        "z": -45,
+        "r": 2.5
+      },
+      "avoid": [
+        "water",
+        "clearing"
+      ]
+    },
+    {
+      "id": "riverbank-w-s25",
+      "biome": "riverbank",
+      "circle": {
+        "x": -10.2,
+        "z": -25,
+        "r": 2.5
+      },
+      "avoid": [
+        "water",
+        "clearing"
+      ]
+    },
+    {
+      "id": "riverbank-e-s25",
+      "biome": "riverbank",
+      "circle": {
+        "x": 11.5,
+        "z": -25,
+        "r": 2.5
+      },
+      "avoid": [
+        "water",
+        "clearing"
+      ]
+    },
+    {
+      "id": "riverbank-w-s5",
+      "biome": "riverbank",
+      "circle": {
+        "x": -2.6,
+        "z": -5,
+        "r": 2.5
+      },
+      "avoid": [
+        "water",
+        "clearing"
+      ]
+    },
+    {
+      "id": "riverbank-e-s5",
+      "biome": "riverbank",
+      "circle": {
+        "x": 21.1,
+        "z": -5,
+        "r": 2.5
+      },
+      "avoid": [
+        "water",
+        "clearing"
+      ]
+    },
+    {
+      "id": "riverbank-w-n15",
+      "biome": "riverbank",
+      "circle": {
+        "x": 5.8,
+        "z": 15,
+        "r": 2.5
+      },
+      "avoid": [
+        "water",
+        "clearing"
+      ]
+    },
+    {
+      "id": "riverbank-e-n15",
+      "biome": "riverbank",
+      "circle": {
+        "x": 31.5,
+        "z": 15,
+        "r": 2.5
+      },
+      "avoid": [
+        "water",
+        "clearing"
+      ]
+    },
+    {
+      "id": "riverbank-w-n35",
+      "biome": "riverbank",
+      "circle": {
+        "x": 11.8,
+        "z": 35,
+        "r": 2.5
+      },
+      "avoid": [
+        "water",
+        "clearing"
+      ]
+    },
+    {
+      "id": "riverbank-e-n35",
+      "biome": "riverbank",
+      "circle": {
+        "x": 34,
+        "z": 35,
+        "r": 2.5
+      },
+      "avoid": [
+        "water",
+        "clearing"
+      ]
+    },
+    {
+      "id": "riverbank-w-n55",
+      "biome": "riverbank",
+      "circle": {
+        "x": 11.7,
+        "z": 55,
+        "r": 2.5
+      },
+      "avoid": [
+        "water",
+        "clearing"
+      ]
+    },
+    {
+      "id": "riverbank-e-n55",
+      "biome": "riverbank",
+      "circle": {
+        "x": 27.1,
+        "z": 55,
+        "r": 2.5
+      },
+      "avoid": [
+        "water",
+        "clearing"
+      ]
+    },
+    {
+      "id": "riverbank-w-n75",
+      "biome": "riverbank",
+      "circle": {
+        "x": 4.4,
+        "z": 75,
+        "r": 2.5
+      },
+      "avoid": [
+        "water",
+        "clearing"
+      ]
+    },
+    {
+      "id": "riverbank-e-n95",
+      "biome": "riverbank",
+      "circle": {
+        "x": 11,
+        "z": 95,
+        "r": 2.5
+      },
+      "avoid": [
+        "water",
+        "clearing"
+      ]
+    },
+    {
+      "id": "riverbank-e-n115",
+      "biome": "riverbank",
+      "circle": {
+        "x": 10.2,
+        "z": 115,
+        "r": 2.5
+      },
+      "avoid": [
+        "water",
+        "clearing"
+      ]
+    },
+    {
+      "id": "riverbank-w-n135",
+      "biome": "riverbank",
+      "circle": {
+        "x": -6.3,
+        "z": 135,
+        "r": 2.5
+      },
+      "avoid": [
+        "water",
+        "clearing"
+      ]
+    },
+    {
+      "id": "riverbank-e-n135",
+      "biome": "riverbank",
+      "circle": {
+        "x": 13.1,
+        "z": 135,
+        "r": 2.5
+      },
+      "avoid": [
+        "water",
+        "clearing"
+      ]
+    },
+    {
+      "id": "river-s95",
+      "biome": "river",
+      "circle": {
+        "x": 4.9,
+        "z": -95,
+        "r": 1.7
+      },
+      "alt": -0.5
+    },
+    {
+      "id": "river-s70",
+      "biome": "river",
+      "circle": {
+        "x": 1.3,
+        "z": -70,
+        "r": 3
+      },
+      "alt": -0.5
+    },
+    {
+      "id": "river-s45",
+      "biome": "river",
+      "circle": {
+        "x": -2.4,
+        "z": -45,
+        "r": 3
+      },
+      "alt": -0.5
+    },
+    {
+      "id": "river-s20",
+      "biome": "river",
+      "circle": {
+        "x": 2.4,
+        "z": -20,
+        "r": 3
+      },
+      "alt": -0.5
+    },
+    {
+      "id": "river-n5",
+      "biome": "river",
+      "circle": {
+        "x": 14.3,
+        "z": 5,
+        "r": 3
+      },
+      "alt": -0.5
+    },
+    {
+      "id": "river-n30",
+      "biome": "river",
+      "circle": {
+        "x": 22.6,
+        "z": 30,
+        "r": 3
+      },
+      "alt": -0.5
+    },
+    {
+      "id": "river-n55",
+      "biome": "river",
+      "circle": {
+        "x": 19.4,
+        "z": 55,
+        "r": 2
+      },
+      "alt": -0.5
+    },
+    {
+      "id": "river-n105",
+      "biome": "river",
+      "circle": {
+        "x": 0.8,
+        "z": 105,
+        "r": 3
+      },
+      "alt": -0.5
+    },
+    {
+      "id": "river-n130",
+      "biome": "river",
+      "circle": {
+        "x": 2.3,
+        "z": 130,
+        "r": 3
+      },
+      "alt": -0.5
+    },
+    {
+      "id": "meadow-w-s130",
+      "biome": "meadow",
+      "circle": {
+        "x": -24.9,
+        "z": -130,
+        "r": 5
+      },
+      "time": "day",
+      "avoid": [
+        "water",
+        "clearing"
+      ]
+    },
+    {
+      "id": "meadow-e-s130",
+      "biome": "meadow",
+      "circle": {
+        "x": 14.6,
+        "z": -117,
+        "r": 5
+      },
+      "time": "day",
+      "avoid": [
+        "water",
+        "clearing"
+      ]
+    },
+    {
+      "id": "meadow-w-s104",
+      "biome": "meadow",
+      "circle": {
+        "x": -14.7,
+        "z": -104,
+        "r": 5
+      },
+      "time": "day",
+      "avoid": [
+        "water",
+        "clearing"
+      ]
+    },
+    {
+      "id": "meadow-e-s104",
+      "biome": "meadow",
+      "circle": {
+        "x": 23.1,
+        "z": -91,
+        "r": 5
+      },
+      "time": "day",
+      "avoid": [
+        "water",
+        "clearing"
+      ]
+    },
+    {
+      "id": "meadow-w-s78",
+      "biome": "meadow",
+      "circle": {
+        "x": -19.5,
+        "z": -78,
+        "r": 5
+      },
+      "time": "day",
+      "avoid": [
+        "water",
+        "clearing"
+      ]
+    },
+    {
+      "id": "meadow-e-s78",
+      "biome": "meadow",
+      "circle": {
+        "x": 25.6,
+        "z": -65,
+        "r": 5
+      },
+      "time": "day",
+      "avoid": [
+        "water",
+        "clearing"
+      ]
+    },
+    {
+      "id": "meadow-w-s52",
+      "biome": "meadow",
+      "circle": {
+        "x": -26.2,
+        "z": -52,
+        "r": 5
+      },
+      "time": "day",
+      "avoid": [
+        "water",
+        "clearing"
+      ]
+    },
+    {
+      "id": "meadow-e-s52",
+      "biome": "meadow",
+      "circle": {
+        "x": 22.2,
+        "z": -39,
+        "r": 5
+      },
+      "time": "day",
+      "avoid": [
+        "water",
+        "clearing"
+      ]
+    },
+    {
+      "id": "meadow-w-s26",
+      "biome": "meadow",
+      "circle": {
+        "x": -23.1,
+        "z": -26,
+        "r": 5
+      },
+      "time": "day",
+      "avoid": [
+        "water",
+        "clearing"
+      ]
+    },
+    {
+      "id": "meadow-e-s26",
+      "biome": "meadow",
+      "circle": {
+        "x": 23.7,
+        "z": -13,
+        "r": 5
+      },
+      "time": "day",
+      "avoid": [
+        "water",
+        "clearing"
+      ]
+    },
+    {
+      "id": "meadow-w-n0",
+      "biome": "meadow",
+      "circle": {
+        "x": -13,
+        "z": 0,
+        "r": 5
+      },
+      "time": "day",
+      "avoid": [
+        "water",
+        "clearing"
+      ]
+    },
+    {
+      "id": "meadow-e-n0",
+      "biome": "meadow",
+      "circle": {
+        "x": 36.6,
+        "z": 13,
+        "r": 5
+      },
+      "time": "day",
+      "avoid": [
+        "water",
+        "clearing"
+      ]
+    },
+    {
+      "id": "meadow-w-n26",
+      "biome": "meadow",
+      "circle": {
+        "x": -2.9,
+        "z": 26,
+        "r": 5
+      },
+      "time": "day",
+      "avoid": [
+        "water",
+        "clearing"
+      ]
+    },
+    {
+      "id": "meadow-e-n26",
+      "biome": "meadow",
+      "circle": {
+        "x": 46.7,
+        "z": 39,
+        "r": 5
+      },
+      "time": "day",
+      "avoid": [
+        "water",
+        "clearing"
+      ]
+    },
+    {
+      "id": "meadow-w-n52",
+      "biome": "meadow",
+      "circle": {
+        "x": -0.3,
+        "z": 52,
+        "r": 5
+      },
+      "time": "day",
+      "avoid": [
+        "water",
+        "clearing"
+      ]
+    },
+    {
+      "id": "meadow-e-n52",
+      "biome": "meadow",
+      "circle": {
+        "x": 41,
+        "z": 65,
+        "r": 5
+      },
+      "time": "day",
+      "avoid": [
+        "water",
+        "clearing"
+      ]
+    },
+    {
+      "id": "meadow-w-n78",
+      "biome": "meadow",
+      "circle": {
+        "x": -9.6,
+        "z": 78,
+        "r": 5
+      },
+      "time": "day",
+      "avoid": [
+        "water",
+        "clearing"
+      ]
+    },
+    {
+      "id": "meadow-e-n78",
+      "biome": "meadow",
+      "circle": {
+        "x": 28.4,
+        "z": 91,
+        "r": 5
+      },
+      "time": "day",
+      "avoid": [
+        "water",
+        "clearing"
+      ]
+    },
+    {
+      "id": "meadow-e-n104",
+      "biome": "meadow",
+      "circle": {
+        "x": 22.5,
+        "z": 117,
+        "r": 5
+      },
+      "time": "day",
+      "avoid": [
+        "water",
+        "clearing"
+      ]
+    },
+    {
+      "id": "meadow-w-n130",
+      "biome": "meadow",
+      "circle": {
+        "x": -20,
+        "z": 130,
+        "r": 5
+      },
+      "time": "day",
+      "avoid": [
+        "water",
+        "clearing"
+      ]
+    },
+    {
+      "id": "tall-grass-w-s110",
+      "biome": "tall grass",
+      "circle": {
+        "x": -27.6,
+        "z": -110,
+        "r": 4
+      },
+      "time": "night",
+      "avoid": [
+        "water",
+        "clearing"
+      ]
+    },
+    {
+      "id": "tall-grass-e-s110",
+      "biome": "tall grass",
+      "circle": {
+        "x": 33.5,
+        "z": -90,
+        "r": 4
+      },
+      "time": "night",
+      "avoid": [
+        "water",
+        "clearing"
+      ]
+    },
+    {
+      "id": "tall-grass-e-s30",
+      "biome": "tall grass",
+      "circle": {
+        "x": 34.6,
+        "z": -10,
+        "r": 4
+      },
+      "time": "night",
+      "avoid": [
+        "water",
+        "clearing"
+      ]
+    },
+    {
+      "id": "tall-grass-e-n10",
+      "biome": "tall grass",
+      "circle": {
+        "x": 53.9,
+        "z": 30,
+        "r": 4
+      },
+      "time": "night",
+      "avoid": [
+        "water",
+        "clearing"
+      ]
+    },
+    {
+      "id": "tall-grass-w-n50",
+      "biome": "tall grass",
+      "circle": {
+        "x": -12,
+        "z": 50,
+        "r": 2.5
+      },
+      "time": "night",
+      "avoid": [
+        "water",
+        "clearing"
+      ]
+    },
+    {
+      "id": "tall-grass-w-n90",
+      "biome": "tall grass",
+      "circle": {
+        "x": -27.6,
+        "z": 90,
+        "r": 3.5
+      },
+      "time": "night",
+      "avoid": [
+        "water",
+        "clearing"
+      ]
+    },
+    {
+      "id": "glade-n88",
+      "biome": "glade",
+      "circle": {
+        "x": -15.1,
+        "z": 88,
+        "r": 2
+      },
+      "alt": 2.5,
+      "time": "night",
+      "avoid": [
+        "clearing"
+      ]
+    },
+    {
+      "id": "glade-n97",
+      "biome": "glade",
+      "circle": {
+        "x": -19,
+        "z": 97,
+        "r": 2
+      },
+      "alt": 2.5,
+      "time": "night",
+      "avoid": [
+        "clearing"
+      ]
+    },
+    {
+      "id": "glade-n106",
+      "biome": "glade",
+      "circle": {
+        "x": -21.6,
+        "z": 106,
+        "r": 2
+      },
+      "alt": 2.5,
+      "time": "night",
+      "avoid": [
+        "clearing"
+      ]
+    },
+    {
+      "id": "cap-canopy-0",
+      "biome": "cap canopy",
+      "circle": {
+        "x": 17.6,
+        "z": 100,
+        "r": 6
+      },
+      "alt": 20.8,
+      "time": "night",
+      "avoid": [
+        "water",
+        "clearing"
+      ]
+    },
+    {
+      "id": "forest-floor-0",
+      "biome": "forest floor",
+      "circle": {
+        "x": 21.1,
+        "z": 100,
+        "r": 3
+      },
+      "time": "night",
+      "avoid": [
+        "water",
+        "clearing"
+      ]
+    },
+    {
+      "id": "cap-canopy-2",
+      "biome": "cap canopy",
+      "circle": {
+        "x": 19,
+        "z": 86,
+        "r": 2.9
+      },
+      "alt": 15.8,
+      "time": "night",
+      "avoid": [
+        "water",
+        "clearing"
+      ]
+    },
+    {
+      "id": "forest-floor-2",
+      "biome": "forest floor",
+      "circle": {
+        "x": 22.5,
+        "z": 86,
+        "r": 3
+      },
+      "time": "night",
+      "avoid": [
+        "water",
+        "clearing"
+      ]
+    },
+    {
+      "id": "cap-canopy-3",
+      "biome": "cap canopy",
+      "circle": {
+        "x": -8.9,
+        "z": 70,
+        "r": 6
+      },
+      "alt": 25.4,
+      "time": "night",
+      "avoid": [
+        "water",
+        "clearing"
+      ]
+    },
+    {
+      "id": "forest-floor-3",
+      "biome": "forest floor",
+      "circle": {
+        "x": -12.4,
+        "z": 70,
+        "r": 3
+      },
+      "time": "night",
+      "avoid": [
+        "water",
+        "clearing"
+      ]
+    },
+    {
+      "id": "forest-floor-4",
+      "biome": "forest floor",
+      "circle": {
+        "x": 36.8,
+        "z": 58,
+        "r": 2.5
+      },
+      "time": "night",
+      "avoid": [
+        "water",
+        "clearing"
+      ]
+    },
+    {
+      "id": "cap-canopy-5",
+      "biome": "cap canopy",
+      "circle": {
+        "x": 10.3,
+        "z": 44,
+        "r": 2.9
+      },
+      "alt": 13.5,
+      "time": "night",
+      "avoid": [
+        "water",
+        "clearing"
+      ]
+    },
+    {
+      "id": "forest-floor-5",
+      "biome": "forest floor",
+      "circle": {
+        "x": 6.8,
+        "z": 44,
+        "r": 3
+      },
+      "time": "night",
+      "avoid": [
+        "water",
+        "clearing"
+      ]
+    },
+    {
+      "id": "cap-canopy-6",
+      "biome": "cap canopy",
+      "circle": {
+        "x": 41.6,
+        "z": 30,
+        "r": 6
+      },
+      "alt": 21.2,
+      "time": "night",
+      "avoid": [
+        "water",
+        "clearing"
+      ]
+    },
+    {
+      "id": "forest-floor-6",
+      "biome": "forest floor",
+      "circle": {
+        "x": 45.1,
+        "z": 30,
+        "r": 3
+      },
+      "time": "night",
+      "avoid": [
+        "water",
+        "clearing"
+      ]
+    },
+    {
+      "id": "cap-canopy-7",
+      "biome": "cap canopy",
+      "circle": {
+        "x": 4.6,
+        "z": 15,
+        "r": 4
+      },
+      "alt": 22,
+      "time": "night",
+      "avoid": [
+        "water",
+        "clearing"
+      ]
+    },
+    {
+      "id": "forest-floor-7",
+      "biome": "forest floor",
+      "circle": {
+        "x": 1.1,
+        "z": 15,
+        "r": 3
+      },
+      "time": "night",
+      "avoid": [
+        "water",
+        "clearing"
+      ]
+    },
+    {
+      "id": "forest-floor-8",
+      "biome": "forest floor",
+      "circle": {
+        "x": 27.6,
+        "z": 0,
+        "r": 3
+      },
+      "time": "night",
+      "avoid": [
+        "water",
+        "clearing"
+      ]
+    },
+    {
+      "id": "cap-canopy-9",
+      "biome": "cap canopy",
+      "circle": {
+        "x": -13.5,
+        "z": -15,
+        "r": 6
+      },
+      "alt": 22.1,
+      "time": "night",
+      "avoid": [
+        "water",
+        "clearing"
+      ]
+    },
+    {
+      "id": "forest-floor-9",
+      "biome": "forest floor",
+      "circle": {
+        "x": -17,
+        "z": -15,
+        "r": 3
+      },
+      "time": "night",
+      "avoid": [
+        "water",
+        "clearing"
+      ]
+    },
+    {
+      "id": "cap-canopy-10",
+      "biome": "cap canopy",
+      "circle": {
+        "x": 10.1,
+        "z": -30,
+        "r": 2.9
+      },
+      "alt": 15.8,
+      "time": "night",
+      "avoid": [
+        "water",
+        "clearing"
+      ]
+    },
+    {
+      "id": "forest-floor-10",
+      "biome": "forest floor",
+      "circle": {
+        "x": 13.6,
+        "z": -30,
+        "r": 3
+      },
+      "time": "night",
+      "avoid": [
+        "water",
+        "clearing"
+      ]
+    },
+    {
+      "id": "cap-canopy-11",
+      "biome": "cap canopy",
+      "circle": {
+        "x": -13.9,
+        "z": -45,
+        "r": 3
+      },
+      "alt": 20.1,
+      "time": "night",
+      "avoid": [
+        "water",
+        "clearing"
+      ]
+    },
+    {
+      "id": "forest-floor-11",
+      "biome": "forest floor",
+      "circle": {
+        "x": -17.4,
+        "z": -45,
+        "r": 3
+      },
+      "time": "night",
+      "avoid": [
+        "water",
+        "clearing"
+      ]
+    },
+    {
+      "id": "cap-canopy-12",
+      "biome": "cap canopy",
+      "circle": {
+        "x": 15.6,
+        "z": -62,
+        "r": 6
+      },
+      "alt": 31.8,
+      "time": "night",
+      "avoid": [
+        "water",
+        "clearing"
+      ]
+    },
+    {
+      "id": "forest-floor-12",
+      "biome": "forest floor",
+      "circle": {
+        "x": 19.1,
+        "z": -62,
+        "r": 3
+      },
+      "time": "night",
+      "avoid": [
+        "water",
+        "clearing"
+      ]
+    },
+    {
+      "id": "cap-canopy-13",
+      "biome": "cap canopy",
+      "circle": {
+        "x": -12,
+        "z": -78,
+        "r": 4.9
+      },
+      "alt": 15.8,
+      "time": "night",
+      "avoid": [
+        "water",
+        "clearing"
+      ]
+    },
+    {
+      "id": "forest-floor-13",
+      "biome": "forest floor",
+      "circle": {
+        "x": -15.5,
+        "z": -78,
+        "r": 3
+      },
+      "time": "night",
+      "avoid": [
+        "water",
+        "clearing"
+      ]
+    },
+    {
+      "id": "cap-canopy-14",
+      "biome": "cap canopy",
+      "circle": {
+        "x": 16.9,
+        "z": -95,
+        "r": 6
+      },
+      "alt": 17.6,
+      "time": "night",
+      "avoid": [
+        "water",
+        "clearing"
+      ]
+    },
+    {
+      "id": "forest-floor-14",
+      "biome": "forest floor",
+      "circle": {
+        "x": 20.4,
+        "z": -95,
+        "r": 3
+      },
+      "time": "night",
+      "avoid": [
+        "water",
+        "clearing"
+      ]
+    },
+    {
+      "id": "cap-canopy-15",
+      "biome": "cap canopy",
+      "circle": {
+        "x": -14.1,
+        "z": -110,
+        "r": 6
+      },
+      "alt": 20.6,
+      "time": "night",
+      "avoid": [
+        "water",
+        "clearing"
+      ]
+    },
+    {
+      "id": "forest-floor-15",
+      "biome": "forest floor",
+      "circle": {
+        "x": -17.6,
+        "z": -110,
+        "r": 3
+      },
+      "time": "night",
+      "avoid": [
+        "water",
+        "clearing"
+      ]
+    },
+    {
+      "id": "cap-canopy-16",
+      "biome": "cap canopy",
+      "circle": {
+        "x": 11.3,
+        "z": -125,
+        "r": 3.6
+      },
+      "alt": 16.7,
+      "time": "night",
+      "avoid": [
+        "water",
+        "clearing"
+      ]
+    },
+    {
+      "id": "forest-floor-16",
+      "biome": "forest floor",
+      "circle": {
+        "x": 14.8,
+        "z": -125,
+        "r": 3
+      },
+      "time": "night",
+      "avoid": [
+        "water",
+        "clearing"
+      ]
+    },
+    {
+      "id": "cap-gills-18",
+      "biome": "cap gills",
+      "circle": {
+        "x": 13.4,
+        "z": 116,
+        "r": 2
+      },
+      "alt": 9.4,
+      "avoid": [
+        "water",
+        "clearing"
+      ]
+    },
+    {
+      "id": "cap-canopy-19",
+      "biome": "cap canopy",
+      "circle": {
+        "x": 16.9,
+        "z": 128,
+        "r": 6
+      },
+      "alt": 15.8,
+      "time": "night",
+      "avoid": [
+        "water",
+        "clearing"
+      ]
+    },
+    {
+      "id": "forest-floor-19",
+      "biome": "forest floor",
+      "circle": {
+        "x": 20.4,
+        "z": 128,
+        "r": 3
+      },
+      "time": "night",
+      "avoid": [
+        "water",
+        "clearing"
+      ]
+    },
+    {
+      "id": "cap-gills-21",
+      "biome": "cap gills",
+      "circle": {
+        "x": -16.7,
+        "z": -19,
+        "r": 1.6
+      },
+      "alt": 7.3,
+      "avoid": [
+        "water",
+        "clearing"
+      ]
+    },
+    {
+      "id": "cap-gills-24",
+      "biome": "cap gills",
+      "circle": {
+        "x": -13.8,
+        "z": -83.3,
+        "r": 3
+      },
+      "alt": 7,
+      "avoid": [
+        "water",
+        "clearing"
+      ]
+    },
+    {
+      "id": "cap-gills-25",
+      "biome": "cap gills",
+      "circle": {
+        "x": -12.6,
+        "z": 128.6,
+        "r": 3
+      },
+      "alt": 6.6,
+      "avoid": [
+        "water",
+        "clearing"
+      ]
+    },
+    {
+      "id": "cap-gills-26",
+      "biome": "cap gills",
+      "circle": {
+        "x": 38.7,
+        "z": 9.9,
+        "r": 3
+      },
+      "alt": 8.6,
+      "avoid": [
+        "water",
+        "clearing"
+      ]
+    },
+    {
+      "id": "cap-gills-27",
+      "biome": "cap gills",
+      "circle": {
+        "x": -30.4,
+        "z": -129.8,
+        "r": 1.8
+      },
+      "alt": 4.2,
+      "avoid": [
+        "water",
+        "clearing"
+      ]
+    },
+    {
+      "id": "cap-gills-28",
+      "biome": "cap gills",
+      "circle": {
+        "x": -18.1,
+        "z": 96.8,
+        "r": 1.4
+      },
+      "alt": 6.1,
+      "avoid": [
+        "water",
+        "clearing"
+      ]
+    },
+    {
+      "id": "cap-gills-29",
+      "biome": "cap gills",
+      "circle": {
+        "x": -33,
+        "z": -133.9,
+        "r": 2.3
+      },
+      "alt": 6.3,
+      "avoid": [
+        "water",
+        "clearing"
+      ]
+    },
+    {
+      "id": "cap-gills-30",
+      "biome": "cap gills",
+      "circle": {
+        "x": 30.6,
+        "z": 112.1,
+        "r": 2.7
+      },
+      "alt": 8.9,
+      "avoid": [
+        "water",
+        "clearing"
+      ]
+    },
+    {
+      "id": "cap-gills-31",
+      "biome": "cap gills",
+      "circle": {
+        "x": 30.4,
+        "z": -99.9,
+        "r": 2.7
+      },
+      "alt": 7.8,
+      "avoid": [
+        "water",
+        "clearing"
+      ]
+    },
+    {
+      "id": "cap-canopy-32",
+      "biome": "cap canopy",
+      "circle": {
+        "x": -9.6,
+        "z": -109,
+        "r": 3.4
+      },
+      "alt": 11.5,
+      "time": "night",
+      "avoid": [
+        "water",
+        "clearing"
+      ]
+    },
+    {
+      "id": "forest-floor-32",
+      "biome": "forest floor",
+      "circle": {
+        "x": -13.1,
+        "z": -109,
+        "r": 3
+      },
+      "time": "night",
+      "avoid": [
+        "water",
+        "clearing"
+      ]
+    },
+    {
+      "id": "cap-gills-33",
+      "biome": "cap gills",
+      "circle": {
+        "x": -20.7,
+        "z": 93.7,
+        "r": 1.4
+      },
+      "alt": 6.3,
+      "avoid": [
+        "water",
+        "clearing"
+      ]
+    },
+    {
+      "id": "cap-gills-35",
+      "biome": "cap gills",
+      "circle": {
+        "x": 24,
+        "z": -108,
+        "r": 2
+      },
+      "alt": 4.7,
+      "avoid": [
+        "water",
+        "clearing"
+      ]
+    },
+    {
+      "id": "cap-gills-37",
+      "biome": "cap gills",
+      "circle": {
+        "x": -15.6,
+        "z": 126,
+        "r": 1.3
+      },
+      "alt": 6.1,
+      "avoid": [
+        "water",
+        "clearing"
+      ]
+    },
+    {
+      "id": "cap-gills-38",
+      "biome": "cap gills",
+      "circle": {
+        "x": 30.1,
+        "z": 49.3,
+        "r": 2.6
+      },
+      "alt": 7.5,
+      "avoid": [
+        "water",
+        "clearing"
+      ]
+    },
+    {
+      "id": "cap-gills-40",
+      "biome": "cap gills",
+      "circle": {
+        "x": -19.9,
+        "z": -130.6,
+        "r": 3
+      },
+      "alt": 5.8,
+      "avoid": [
+        "water",
+        "clearing"
+      ]
+    },
+    {
+      "id": "cap-gills-42",
+      "biome": "cap gills",
+      "circle": {
+        "x": 26,
+        "z": -68.8,
+        "r": 2.9
+      },
+      "alt": 5.3,
+      "avoid": [
+        "water",
+        "clearing"
+      ]
+    },
+    {
+      "id": "cap-gills-43",
+      "biome": "cap gills",
+      "circle": {
+        "x": -26,
+        "z": 119.7,
+        "r": 2.9
+      },
+      "alt": 6.8,
+      "avoid": [
+        "water",
+        "clearing"
+      ]
+    },
+    {
+      "id": "cap-gills-44",
+      "biome": "cap gills",
+      "circle": {
+        "x": -21.3,
+        "z": 92.7,
+        "r": 3
+      },
+      "alt": 8.6,
+      "avoid": [
+        "water",
+        "clearing"
+      ]
+    },
+    {
+      "id": "cap-gills-45",
+      "biome": "cap gills",
+      "circle": {
+        "x": 11.9,
+        "z": -38.8,
+        "r": 1.7
+      },
+      "alt": 3.9,
+      "avoid": [
+        "water",
+        "clearing"
+      ]
+    },
+    {
+      "id": "cap-gills-48",
+      "biome": "cap gills",
+      "circle": {
+        "x": -16.2,
+        "z": -120.4,
+        "r": 2.8
+      },
+      "alt": 6.5,
+      "avoid": [
+        "water",
+        "clearing"
+      ]
+    },
+    {
+      "id": "cap-gills-50",
+      "biome": "cap gills",
+      "circle": {
+        "x": -19.4,
+        "z": 123.1,
+        "r": 1.5
+      },
+      "alt": 6.7,
+      "avoid": [
+        "water",
+        "clearing"
+      ]
+    },
+    {
+      "id": "cap-gills-51",
+      "biome": "cap gills",
+      "circle": {
+        "x": -4.3,
+        "z": -112.2,
+        "r": 1.4
+      },
+      "alt": 4.3,
+      "avoid": [
+        "water",
+        "clearing"
+      ]
+    },
+    {
+      "id": "cap-gills-53",
+      "biome": "cap gills",
+      "circle": {
+        "x": 8,
+        "z": 61.5,
+        "r": 2.7
+      },
+      "alt": 4.9,
+      "avoid": [
+        "water",
+        "clearing"
+      ]
+    },
+    {
+      "id": "cap-gills-55",
+      "biome": "cap gills",
+      "circle": {
+        "x": -8.3,
+        "z": 57.2,
+        "r": 2.8
+      },
+      "alt": 6.7,
+      "avoid": [
+        "water",
+        "clearing"
+      ]
+    },
+    {
+      "id": "cap-gills-56",
+      "biome": "cap gills",
+      "circle": {
+        "x": 7.9,
+        "z": 47.7,
+        "r": 2.6
+      },
+      "alt": 7.5,
+      "avoid": [
+        "water",
+        "clearing"
+      ]
+    },
+    {
+      "id": "cap-gills-57",
+      "biome": "cap gills",
+      "circle": {
+        "x": -3.2,
+        "z": 6.8,
+        "r": 2.4
+      },
+      "alt": 7.6,
+      "avoid": [
+        "water",
+        "clearing"
+      ]
+    },
+    {
+      "id": "cap-gills-60",
+      "biome": "cap gills",
+      "circle": {
+        "x": -10.4,
+        "z": 18.9,
+        "r": 1.9
+      },
+      "alt": 4.3,
+      "avoid": [
+        "water",
+        "clearing"
+      ]
+    },
+    {
+      "id": "cap-gills-61",
+      "biome": "cap gills",
+      "circle": {
+        "x": 21.4,
+        "z": -106.2,
+        "r": 2.1
+      },
+      "alt": 5.8,
+      "avoid": [
+        "water",
+        "clearing"
+      ]
+    },
+    {
+      "id": "cap-gills-62",
+      "biome": "cap gills",
+      "circle": {
+        "x": -25.1,
+        "z": 111.9,
+        "r": 3
+      },
+      "alt": 5.7,
+      "avoid": [
+        "water",
+        "clearing"
+      ]
+    },
+    {
+      "id": "cap-gills-64",
+      "biome": "cap gills",
+      "circle": {
+        "x": -32.6,
+        "z": -37.6,
+        "r": 1.5
+      },
+      "alt": 7,
+      "avoid": [
+        "water",
+        "clearing"
+      ]
+    },
+    {
+      "id": "cap-canopy-67",
+      "biome": "cap canopy",
+      "circle": {
+        "x": -12.6,
+        "z": 15.9,
+        "r": 4.1
+      },
+      "alt": 11.9,
+      "time": "night",
+      "avoid": [
+        "water",
+        "clearing"
+      ]
+    },
+    {
+      "id": "cap-gills-68",
+      "biome": "cap gills",
+      "circle": {
+        "x": 52.9,
+        "z": 28.8,
+        "r": 2.7
+      },
+      "alt": 6.5,
+      "avoid": [
+        "water",
+        "clearing"
+      ]
+    },
+    {
+      "id": "cap-gills-69",
+      "biome": "cap gills",
+      "circle": {
+        "x": -9.4,
+        "z": -102.5,
+        "r": 2.5
+      },
+      "alt": 7,
+      "avoid": [
+        "water",
+        "clearing"
+      ]
+    },
+    {
+      "id": "cap-gills-70",
+      "biome": "cap gills",
+      "circle": {
+        "x": 21.8,
+        "z": 123.7,
+        "r": 2.1
+      },
+      "alt": 5.7,
+      "avoid": [
+        "water",
+        "clearing"
+      ]
+    },
+    {
+      "id": "cap-gills-71",
+      "biome": "cap gills",
+      "circle": {
+        "x": -1.3,
+        "z": 39.2,
+        "r": 2.1
+      },
+      "alt": 4.9,
+      "avoid": [
+        "water",
+        "clearing"
+      ]
+    },
+    {
+      "id": "cap-gills-72",
+      "biome": "cap gills",
+      "circle": {
+        "x": -12,
+        "z": -33.4,
+        "r": 2.5
+      },
+      "alt": 6.8,
+      "avoid": [
+        "water",
+        "clearing"
+      ]
+    },
+    {
+      "id": "cap-gills-74",
+      "biome": "cap gills",
+      "circle": {
+        "x": -9.7,
+        "z": 131.1,
+        "r": 2.6
+      },
+      "alt": 4.7,
+      "avoid": [
+        "water",
+        "clearing"
+      ]
+    }
+  ]
+}
