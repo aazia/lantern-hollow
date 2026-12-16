@@ -157,6 +157,13 @@ ol.q li{margin:10px 0;max-width:75ch}
     <div class="shot"><img src="img/loop-whittle.webp" alt="Hank whittling a stick"><p>Whittling.</p></div>
     <div class="shot"><img src="img/loop-bow.webp" alt="Hank drawing his bow"><p>Drawing the bow.</p></div>
   </div>
+  <h3 class="r3">The banjo</h3>
+  <p class="sub">An old open-backed banjo, the rim worn pale where his forearm rests, one string missing (four of five: he plays around the gap). It stays at his camp by default, leaning by the hearth; in the evening (19:00–22:00) he carries it to the fire on his back. He plays sitting, head down, for himself: small strums and an occasional foot tap. If people crowd round, he lets the tune run out and lowers it.</p>
+  <div class="grid3">
+    <div class="shot"><img src="img/loop-banjo.webp" alt="Hank sitting, playing the banjo with his head down"><p>Playing (<code>play_banjo</code>, a loop).</p></div>
+    <div class="shot"><img src="img/loop-banjo-stop.webp" alt="Hank letting the tune run out and lowering the banjo"><p>Letting the tune run out (<code>stop_banjo</code>).</p></div>
+    <div class="shot"><img src="img/banjo-back.webp" alt="Hank walking with the banjo on his back beside his quiver"><p>Carried to the fire on his back.</p></div>
+  </div>
 </div></section>
 
 <section class="band sec" id="refs"><div class="wrap">
@@ -176,11 +183,11 @@ ol.q li{margin:10px 0;max-width:75ch}
   <h2>Cost</h2>
   <table>
     <tr><th></th><th>draw calls</th><th>triangles</th></tr>
-    <tr><td>Hank</td><td>15</td><td>13,947</td></tr>
-    <tr><td>cave goblins, for comparison</td><td>8–10</td><td>13,427–14,666</td></tr>
-    <tr><td>settler</td><td>6</td><td>12,929</td></tr>
+    <tr><td>Hank</td><td>5 (was 15)</td><td>13,947</td></tr>
+    <tr><td>cave goblins, for comparison</td><td>5 (were 8–10)</td><td>13,427–14,666</td></tr>
+    <tr><td>settler</td><td>5</td><td>12,929</td></tr>
   </table>
-  <p class="note">Known rough spots: the knife sheath and the cord coil stand a little out from his hips; his props aren't merged yet, which is why he costs 15 draw calls (merging them should bring him near 9); the night shot has no spring yet.</p>
+  <p class="note">Fixed since the first sheet: the sheath and the cord coil now sit on his hips (the hip sockets had landed on the outside of the hanging arm), and props that differ only in colour now share one draw call, so Hank costs 5 instead of 15, and everyone else gets cheaper too. Still rough: the banjo pose is a first pass (the fretting hand could reach further up the neck), and the night shot has no spring yet. While he holds the banjo it adds 4 draw calls.</p>
 </div></section>
 
 <section class="band sec" id="questions"><div class="wrap">

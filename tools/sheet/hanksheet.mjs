@@ -24,6 +24,8 @@ const LOOPS = [
   ['loop-walk', `${B}&anim=walk&yaw=40&pitch=6`, 1],
   ['loop-whittle', `${B}&anim=whittle&yaw=30&pitch=8&show=whittle,knife.held`, 1],
   ['loop-bow', `${B}&anim=bow_draw&yaw=60&pitch=6&show=bow.held`, 1],
+  ['loop-banjo', `${B}&anim=play_banjo&yaw=25&pitch=10&show=banjo.held`, 0.5],
+  ['loop-banjo-stop', `${B}&anim=stop_banjo&yaw=25&pitch=10&show=banjo.held`, 1],
 ];
 
 const srv = await serve();
@@ -56,6 +58,7 @@ const row = [];
 for (const e of EXPR) row.push(await shot(`expr-${e}`, `${B}&expr=${e}${FACE}`, 360, 360));
 webp(row, 'expr', ['+append', '-resize', '1600x']);
 webp(await shot('lineup', 'lineup=settler,goblin-a,goblin-b,goblin-c,hank,bagel&yaw=0&pitch=4&zoom=1.3', 1500, 720), 'lineup');
+webp(await shot('banjo-back', `${B}&anim=walk&t=0.3&yaw=140&pitch=8&zoom=0.75&show=banjo`, 500, 600), 'banjo-back');
 webp(await shot('night', `${B}&yaw=25&pitch=6&zoom=0.75&night`, 700, 700), 'night');
 for (const [name, q, tmax] of LOOPS) {
   const frames = [];
