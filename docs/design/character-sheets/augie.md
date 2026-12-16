@@ -1,79 +1,89 @@
-# Character sheet: Augie Obscura, the Director (bat)
+# Character sheet: Augie Obscura, the Director (fairy-folk)
 
 Visual design for the body-plan builder. Who he is: `cast-profiles.md` (Augie) and
 `voices/augie.voice.md`. Base form and rules: npcs.md §5.8, art direction CLAUDE.md §4.
 Names are the biped plan's; anything the kit doesn't have yet is marked **new**.
 
-**Kind:** preset of the shared **biped** body plan.
-**Height:** **0.85** × player settler standing (hunched), about **1.1** long hanging upside
-down (approved).
-**Reads as, from across the river:** a small, hunched, dark shape wrapped in its own wings
-like a cape, with two huge ears and a long red scarf, holding up a little rectangle made of
-fingers. Or: hanging from a rafter, scarf dangling toward the floor.
+**Kind:** preset of the shared **biped** body plan, **fairy-folk, Simone's people** (Azia,
+2026-12-16: no longer a bat). Same fairy body and two pairs of long glassy wings as Simone
+(`character-sheets/simone.md`); his own look. Everything about his look here is
+**[DEFAULT, Azia to confirm]** unless marked decided.
+**Height:** **1.0** × player settler, like Simone, but he stands at about **0.92** because of
+the stoop.
+**Reads as, from across the river:** a thin, stooped, dark figure with two pairs of
+smoked-glass wings folded tight down his back like a shut umbrella, a long red scarf
+dragging behind, holding up a little rectangle made of fingers. Or: lying on his back high
+up in the palm fronds at Palm Court, head tipped over the edge, pages held up above his face.
 
 ---
 
 ## 1. Silhouette and proportions
 | | Settler (1.0) | Augie |
 |---|---|---|
-| Total height | 1.0 | 0.85 standing (`stoop 0.6`), 1.1 hanging |
-| Head / total | ~0.48 | ~0.50 (a big head for the body, mostly ears) |
+| Total height | 1.0 | 1.0, about 0.92 standing (`stoop 0.6`) |
+| Head / total | ~0.48 | ~0.48 |
 | Build | soft | thin and rumpled: `slender 0.6`, `girth -0.3` |
 | Arms | stubby | long (`arm_length 0.6`), with long fingers for framing (`hand_size 0.4`) |
-| Legs | stubby | short and thin (`leg_length -0.2`), clawed feet for hanging |
-| Ears | round | huge bat ears (**new** `ear.bat`), tall as half his head, thin and translucent at the edges |
-| Wings | none | membrane wings from the back and along the arms, folded and wrapped round him like a cape when he stands |
+| Legs | stubby | thin (`leg_length -0.1`), bare feet (fairy-folk, like Simone) |
+| Ears | round | small pointed fae ears (Simone's `ear.fae`), a pencil behind the left one |
+| Wings | none | two pairs, long and narrow, Simone's `wings.dragonfly` in **smoked glass**; held folded tight down his back nearly all the time |
 
-- **Silhouette test:** filled black: two tall pointed ears, a hunched cape-shape, the scarf
-  trailing. Lune also has a cape of wings, but she's tall and upright with antennae and a
-  pack; Augie is small, hunched and all ears.
+- **Silhouette test:** filled black: a stoop, the scarf trailing, and four narrow wing blades
+  folded flat into one dark spike down his back. Simone, the same kind, is upright, crowned
+  with flowers, wings loose and half-open, never still. Augie is her opposite in the same
+  shape: bent, bare-headed, wings shut.
 - **Posture:** hunched forward, head pushed out, as if leaning toward a viewfinder that
   doesn't exist. Hands up near his face, making frames. On the ground he looks slightly lost;
-  hanging upside down he looks at home.
-- **Face:** a short snub bat nose (`nose_length -0.6`), big pale-gold eyes, sleepy by day
-  and wide at night, heavy lids; a small mouth with two tiny fangs that show when he
-  over-explains; fur that sticks up on top. Deadpan by default.
+  up high, lying back with his head over an edge, he looks at home.
+- **Face:** the shared fae face, narrower; big pale-gold eyes, sleepy by day and wide at
+  night, heavy lids; dark mussed hair that sticks up; charcoal smudges across the nose and
+  cheekbones where Simone has pollen freckles. Deadpan by default. No fangs.
 - **Upside-down vision** is not a visual effect for players; it's how he acts (he tilts his
-  head right over to look at things "properly").
-- **Ageing:** founder-length life (~2 years); `age` to elder; the fur greys round the muzzle,
-  the ears droop at the tips, the hunch deepens.
+  head right over, or lies back with his head over an edge, to look at things "properly").
+- **Ageing:** founder-length life (~2 years); `age` to elder; the hair greys, the smoke in the
+  wings deepens toward black, the stoop deepens.
 
 ## 2. Colour palette
-A dark, dusky figure who belongs in the shadows he loves, with one theatrical red.
+A dark, dusky figure who belongs in the shadows he loves, with one theatrical red. Where
+Simone is the shimmer of their people, he's the soot under it.
 
 | Role | Hex | Where |
 |---|---|---|
-| Fur base | `#5a4a48` | dusky brown-grey |
-| Fur light | `#7a6a64` | muzzle, chest |
-| Fur shadow | `#3a2e30` | |
-| Flush / inner ear | `#c88a7a` | ear insides, nose, finger pads (lit through when backlit) |
-| Wing membrane | `#4a3444` | dark plum, veins `#2e2230`, translucent warm `#b06a5a` when lit from behind |
+| Skin | `#cfc4cc` | night-pale, faintly lavender |
+| Skin shadow | `#9a8c98` | |
+| Charcoal smudges | `#4a4048` | nose, cheekbones, the heel of one hand |
+| Hair | `#2e2a34` | near-black, mussed |
+| Wing membrane | `#6a5a70` at 45% opacity | **smoked glass**: dark grey-violet, warm amber `#e0a060` when lit from behind |
+| Wing veins | `#2a2230` | dark, inked |
 | Eyes | `#e8c860` | pale gold |
-| Fangs | `#efe6d4` | tiny |
-| Ink | `#1f2240` | fingertips and the edge of one ear |
-| Scarf | `#a83a32` | long, red, rumpled, too long for him (it drags) |
+| Ink | `#1f2240` | fingertips and the tip of one ear |
+| Scarf | `#a83a32` | long, red, rumpled, too long for him (it drags) (decided) |
 | Shirt | `#d8ccb4` | rumpled, too big, one tail untucked |
 | Waistcoat | `#3a3a48` | dark, missing a button |
+| Trousers | `#2e2e38` | rolled at the ankle |
 | Script pages | `#efe4cc` | dog-eared, ink notes |
 | Shadow puppets | `#2a2228` | |
 
-**Preset palette:** `back #5a4a48`, `belly #7a6a64`, `pattern #3a2e30`, `accent #c88a7a`,
+**Preset palette:** `back #cfc4cc`, `belly #d8ced4`, `pattern #4a4048`, `accent #a83a32`,
 `glow #ffb060` (the fire he performs at; he carries no light), `eye #e8c860`, `metal #8a8070`.
-**Cloth slots:** `outer #4a3444` (membrane tint, if wings use a cloth slot), `mid #d8ccb4`
-(shirt), `lower #3a3a48` (waistcoat), `neck #a83a32` (scarf), `lining #b06a5a`,
-`feet` unused (bare clawed feet).
+**Cloth slots:** `outer #6a5a70` (wing tint, if wings use a cloth slot), `mid #d8ccb4`
+(shirt), `lower #3a3a48` (waistcoat), `feet #2e2e38` (trousers; he goes barefoot),
+`neck #a83a32` (scarf), `lining #e0a060`.
 
 ## 3. Clothes, hair, materials
-- **Shirt:** `tunic`, too big, rumpled, sleeves pushed up past the wing joints.
-- **Waistcoat:** `waistcoat`, dark, a button missing.
-- **Scarf:** **new** `scarf.long` at `neck`: long, red, wound twice and still dragging; it
-  hangs straight down when he's upside down (a simple bone chain so it falls with gravity).
-- **No trousers, no boots:** furred legs and clawed feet (the claws are for hanging).
-- **Fur:** short and dense on the body, longer and sticking up on the head (a `hair` shell,
-  **new** type `tuft`, or `short` in fur colour).
+- **Shirt:** `tunic`, too big, rumpled, slit at the back for the wings, sleeves pushed up.
+- **Waistcoat:** `waistcoat`, dark, a button missing, slit for the wings.
+- **Trousers:** `trousers`, dark, rolled. Barefoot.
+- **Scarf:** **new** `scarf.long` at `neck`: long, red, wound twice and still dragging (a
+  simple bone chain so it falls with gravity, and trails when he glides).
+- **Hair:** `tuft` (**new**) or `short`, near-black, mussed.
 - **Ink-stained fingers:** the same `hands.ink` overlay as Bernardo.
-- Materials: matte fur; the wing membrane is thin and lets warm light through at the edges
-  (backlit translucency); the ears do the same. That's his signature at the fire.
+- **Wings:** Simone's `wings.dragonfly` (two pairs, long, narrow, veined), retinted as
+  smoked glass. One hind wing has a small mended tear, stitched with red thread from the
+  scarf. The day-count tally is inked on the inside of the left forewing (§8).
+- Materials: matte skin and cloth; the wings are the only transparent material and let warm
+  light through at the fire (backlit translucency). That's his signature: from behind, at a
+  show, four dark blades turn amber.
 
 ## 4. Props
 | Prop | Socket | Notes |
@@ -86,38 +96,40 @@ A dark, dusky figure who belongs in the shadows he loves, with one theatrical re
 | **Pinhole tent / pinhole room** | set dressing | his home (cast-profiles.md, Homes over time) |
 
 ## 5. Three signature poses
-1. **The frame.** Standing, hunched, both hands up making a rectangle in front of one eye, the
-   other eye shut, head tilted almost upside down. "Hold. Hold."
-2. **Hanging.** Upside down from a rafter or a mushroom gill by his clawed feet, wings wrapped
-   round him, scarf dangling, script pages held up to his face, writing.
-3. **The pitch.** Wings flung wide (the only time they open fully), both arms out, describing
-   a scene that doesn't exist yet, eyes enormous, very quiet voice.
+1. **The frame.** Standing, stooped, both hands up making a rectangle in front of one eye,
+   the other eye shut, head tilted almost upside down. "Hold. Hold."
+2. **The upside-down look.** Lying on his back high up (a palm frond at Palm Court, a mushroom
+   cap, a ledge), head tipped back over the edge so he sees the world upside down, script
+   pages held up above his face, writing. The wings lie flat under him, the scarf hangs down.
+3. **The pitch.** Wings flung wide (the only time all four open fully), both arms out,
+   describing a scene that doesn't exist yet, eyes enormous, very quiet voice.
 
 ## 6. Animations
 **Shared clips, Augie's settings**
 | Clip | His version |
 |---|---|
-| idle | hunched, blinking slowly; framing things with his fingers; ears turning toward light and sound |
-| walk | a slightly awkward shuffle-hop on clawed feet, wings wrapped; speed 0.9 |
-| run | half-run, half-glide: wings open a little for each stride |
+| idle | stooped, blinking slowly; framing things with his fingers; wings twitch when the light changes |
+| walk | an awkward, long-legged walk, wings folded tight; speed 0.9 |
+| run | half-run, half-glide: the wings flick open for each stride |
 | talk | three words, a long pause, then a burst of fast, quiet, precise gestures about light |
-| carry | clutched to his chest under the wings |
-| sit | perched on the edge of things, knees up, feet gripping |
+| carry | clutched to his chest |
+| sit | perched on the edge of things, knees up |
 | crouch | low, scouting a shot |
 | dance | refuses; if made to, a strange, slow, surprisingly elegant wing-sway |
-| think | upside down if possible; otherwise head tilted fully sideways |
-| hover | short glides and hops (he can fly short hops, agility "startling in the air") |
+| think | the upside-down look if there's an edge; otherwise head tilted fully sideways |
+| hover | short glides and hops (agility "startling in the air"); the wings buzz low, never shimmer |
 | wave | a small wing lift |
 
 **Special clips (Augie)**
-- `hang_idle` / `hang_write` / `hang_drop`: hanging upside down by the feet from a `perch`
-  point (rafters, gills); dropping down and flipping upright. **Rig note:** the whole rig
-  inverts from the feet; the scarf and ears follow gravity.
+- `perch_lie` / `perch_write` / `perch_drop`: lying back on a high `perch` point (palm fronds,
+  mushroom caps, ledges) with his head over the edge; writing; rolling off and gliding down.
+  **Rig note:** no inverted rig needed; only the head and neck bend back past the edge, and
+  the scarf follows gravity.
 - `frame`: the finger rectangle; also used when he looks at a player he wants to cast.
 - `frame_zoom`: moving the frame in and out, as if zooming.
 - `pitch`: pose 3, wings open, a building scene in gestures.
 - `shadow_puppet`: at the fire, hands and puppets throwing shapes on a wall (works with a
-  light behind him).
+  light behind him; his wings glow amber).
 - `direct`: pointing players to marks during a shadow play ("You. There. No. There.").
 - `count_days`: tapping his fingers, lips moving (his day count), then a flat sigh.
 - `hug_folding_chair`: the awkward hug, all elbows and wings, when someone understands him.
@@ -125,28 +137,30 @@ A dark, dusky figure who belongs in the shadows he loves, with one theatrical re
   shot.
 
 **Expressions** (shared `expr_*`, tuned)
+Fairy-folk show feeling in their wings (Simone's go still when she's moved). Augie keeps his
+folded tight so nobody can read them; when they move anyway, it means something.
 | Expression | Augie's version |
 |---|---|
-| neutral | deadpan, heavy-lidded, ears up |
-| interested | eyes wide, ears forward and very still |
-| sceptical | one ear turns away, eyes half shut: "The scene's lying." |
+| neutral | deadpan, heavy-lidded, wings shut |
+| interested | eyes wide, very still; the wing tips lift a little |
+| sceptical | one brow up, eyes half shut: "The scene's lying." |
 | pleased | the tiniest smile, a single slow blink |
-| delighted | eyes enormous, mouth open, fangs showing: "You see it." |
-| hurt | ears flat, eyes down, wings pulled tighter |
-| tender | ears relaxed and low, eyes soft |
-| asleep | hanging upside down, wrapped tight, day hours |
+| delighted | eyes enormous, mouth open, wings half open before he can stop them: "You see it." |
+| hurt | eyes down, wings pulled tighter, shoulders up |
+| tender | eyes soft, wings loosen |
+| asleep | curled on his side in the pinhole tent, wings folded over him, day hours |
 
 ## 7. Notes for the body-plan builder
-**Biped-standard:** body, face rig, `eye.almond` (scale 1.15), `tunic`, `waistcoat`, `book` or
-`pages`, `pencil`, shared clips and expressions.
+**Biped-standard:** body, face rig, `eye.almond` (scale 1.15), `tunic`, `waistcoat`,
+`trousers`, `book` or `pages`, `pencil`, shared clips and expressions.
+**Shared with Simone:** `ear.fae`, the fae face, `wings.dragonfly` (retinted).
 **Morphs:** `stoop 0.6`, `slender 0.6`, `girth -0.3`, `arm_length 0.6`, `hand_size 0.4`,
-`leg_length -0.2`, `head 0.1`, `nose_length -0.6`, `age 0`. Size 0.85.
-**New parts:** `ear.bat`, `wings.bat` on `wing` (membrane from back and arms; a wrapped-cape
-fold pose and a fully open pose), `scarf.long` (bone chain, follows gravity), clawed feet
-(a foot variant or **new** `feet.claw`), `pages`, `puppet.shadow`, `plate.dark`, hair `tuft`,
-`hands.ink` (shared with Bernardo).
-**Rig:** inverted hanging needs a `perch` socket or root option so the whole body hangs from
-the feet; the scarf, ears and wing tips must follow gravity both ways up.
+`leg_length -0.1`, `age 0`. Size 1.0.
+**New parts:** `scarf.long` (bone chain, follows gravity), `pages`, `puppet.shadow`,
+`plate.dark`, hair `tuft`, `hands.ink` (shared with Bernardo). No longer needed: `ear.bat`,
+`wings.bat`, `feet.claw`, the inverted hanging rig.
+**Rig:** a `perch` point on palm fronds and caps for `perch_lie`; the head and neck bend back
+past an edge; the scarf and wing tips follow gravity.
 **New clips:** listed above.
 
 **Preset sketch** (biped preset format):
@@ -155,21 +169,21 @@ the feet; the scarf, ears and wing tips must follow gravity both ways up.
   "id": "augie",
   "name": "Augie Obscura",
   "plan": "biped",
-  "size": 0.85,
-  "about": "the bat director: sees upside down, shadow plays, the image invention chain",
+  "size": 1.0,
+  "about": "the director, fairy-folk like Simone: sees upside down, shadow plays, the image invention chain",
   "morphs": { "stoop": 0.6, "slender": 0.6, "girth": -0.3, "arm_length": 0.6, "hand_size": 0.4,
-              "leg_length": -0.2, "head": 0.1, "nose_length": -0.6, "age": 0 },
-  "palette": { "back": "#5a4a48", "belly": "#7a6a64", "pattern": "#3a2e30", "accent": "#c88a7a",
+              "leg_length": -0.1, "age": 0 },
+  "palette": { "back": "#cfc4cc", "belly": "#d8ced4", "pattern": "#4a4048", "accent": "#a83a32",
                "glow": "#ffb060", "eye": "#e8c860", "metal": "#8a8070" },
-  "cloth": { "outer": "#4a3444", "mid": "#d8ccb4", "lower": "#3a3a48", "feet": "#3a2e30",
-             "neck": "#a83a32", "lining": "#b06a5a" },
+  "cloth": { "outer": "#6a5a70", "mid": "#d8ccb4", "lower": "#3a3a48", "feet": "#2e2e38",
+             "neck": "#a83a32", "lining": "#e0a060" },
   "clothes": [ { "type": "tunic", "colour": "mid" }, { "type": "waistcoat", "colour": "lower" },
-               { "type": "scarf.long", "colour": "neck" } ],
-  "hair": { "type": "tuft", "colour": "#5a4a48" },
+               { "type": "trousers", "colour": "feet" }, { "type": "scarf.long", "colour": "neck" } ],
+  "hair": { "type": "tuft", "colour": "#2e2a34" },
   "parts": [
     { "type": "eye.almond", "socket": "eye", "scale": 1.15 },
-    { "type": "ear.bat", "socket": "ear", "scale": 1.0 },
-    { "type": "wings.bat", "socket": "wing", "scale": 1.0 },
+    { "type": "ear.fae", "socket": "ear", "scale": 1.0 },
+    { "type": "wings.dragonfly", "socket": "wing", "scale": 1.0 },
     { "type": "pencil", "socket": "ear", "scale": 1.0, "mirror": false },
     { "type": "pages", "socket": "pocketL", "scale": 1.0, "mirror": false }
   ],
@@ -177,7 +191,7 @@ the feet; the scarf, ears and wing tips must follow gravity both ways up.
   "pattern": { "type": "none", "scale": 3, "contrast": 0.3 },
   "glow": { "strength": 0.0 },
   "anim": { "speed": 0.9, "default": "idle",
-            "special": ["hang_idle", "hang_write", "hang_drop", "frame", "frame_zoom", "pitch",
+            "special": ["perch_lie", "perch_write", "perch_drop", "frame", "frame_zoom", "pitch",
                         "shadow_puppet", "direct", "count_days", "hug_folding_chair", "exit_frame"] }
 }
 ```
@@ -190,29 +204,32 @@ the feet; the scarf, ears and wing tips must follow gravity both ways up.
   pigment-stained rag (painting), a polished glass lens on a cord (glass, lenses), plates
   in the satchel he gains (photography), a hand-cranked box (film). Each is a part swapped in
   by the invention state, never generated.
-- **The day count:** ink tally marks on the inside of one wing, one per day, visible when the
-  wing opens (a texture counter).
+- **The day count:** ink tally marks on the inside of the left forewing, one per day,
+  visible when the wings open (a texture counter).
 - **Secret 100:** the dark plate only appears in his hand during the scene where he tells a
   player; after that, he wears it on a cord (`neck_pin`) for good.
-- **Mood over days:** excited (more `frame`, faster ears); afraid (`count_days` more often);
-  shamed by a cancelled show (wings wrapped tighter, hangs alone all day).
+- **Mood over days:** excited (more `frame`, wings twitching); afraid (`count_days` more
+  often); shamed by a cancelled show (wings folded tighter, lies alone up in the fronds all
+  day).
 - **Awakening (§14.4):** Uncanny: looks sharply at empty corners, as if someone moved.
   Questioning: frames the sky. Suspecting: walks out of frame on purpose and peeks back.
   Knowing: looks straight up and slightly behind, at the player's camera, and nods.
   (Manifestations follow living-npcs.md §14.13: camera moves warned 2 s ahead, opt-out.)
 - **Home stage** (Homes over time): the black tent with one pinhole, then the hollow
-  mushroom with the pinhole room; `hang_idle` moves inside.
+  mushroom with the pinhole room; `perch_lie` moves inside, onto a shelf under the pinhole.
 - **Death and his tree** (§14.10, §16.6): a tree that grows downward from an overhang, roots
-  in the air and crown toward the ground, with leaves thin and dark like wing membrane that
-  glow warm when the sun is behind them.
+  in the air and crown toward the ground, with thin leaves like smoked glass that glow
+  amber when the sun is behind them.
 
 ## 9. For the contact sheet
-Turnaround (wings wrapped and open); hanging upside down; the three poses; expressions; a
-lineup with a settler (1.0), Lune (1.15) and Hank (1.3); a backlit shot at the fire, ears and
-wings glowing red-gold at the edges. **Sound hooks:** soft wing rustles, claws on wood, the
-scarf dragging, a quiet "Hold." **Don'ts:** not a vampire (no cape collar, no Dracula look,
-no sinister fangs); no real camera or film gear before it's invented; not modelled on any
+Turnaround (wings folded and open); the upside-down look on a frond; the three poses;
+expressions; a lineup with a settler (1.0), **Simone (1.0) side by side** (same people,
+opposite looks), Lune (1.15) and Hank (1.3); a backlit shot at the fire, the wings glowing
+amber. **Sound hooks:** a low wing buzz (lower than Simone's), the scarf dragging, pages, a
+quiet "Hold." **Don'ts:** not a second Simone (no flowers, no shimmer, no crown); not a
+vampire or goth cliché; no real camera or film gear before it's invented; not modelled on any
 real person.
 
-## 10. Decisions (Azia, 2026-12-15; closed)
-- Scarf: red. Tiny fangs: yes.
+## 10. Decisions
+- Scarf: red (Azia, 2026-12-15).
+- Fairy-folk, Simone's people, not a bat (Azia, 2026-12-16). The look above is the default.

@@ -63,7 +63,8 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   she'll forget. Over time the Forum becomes the record of who she is.
 - **Augie and Hank: the goblin film.** Augie asks Hank to star forty times. The day Hank
   says yes is the day the image chain reaches film (or Hank's elder year, whichever first).
-- **Augie and Simone: two script doctors.** Rivalry over the fairy film; she wants the lead;
+- **Augie and Simone: two script doctors, the only two of their people.** Rivalry over the
+  fairy film (their own people's grime); she wants the lead;
   premiere night decides whether they're friends.
 - **Augie's clock.** If he dies before film exists, Bernardo's Forum and Lune's song
   finish his film for him (players vote on the ending). If film exists in time, his

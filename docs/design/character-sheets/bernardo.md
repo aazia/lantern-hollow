@@ -24,7 +24,7 @@ satchel, a pale glint of spectacles, and a warm cooking fire behind him.
 
 - **Silhouette test:** filled black: thin, sloping shoulders, the satchel's bulge on one hip,
   a pencil sticking up from behind one ear, the cardigan hanging past his knees. Simone's
-  flowers and wings, Hank's ears and bow, Bagel's bulk, Lune's antennae, Augie's cape: his is
+  flowers and wings, Hank's ears and bow, Bagel's bulk, Lune's antennae, Augie's scarf: his is
   the plainest shape, on purpose.
 - **Face:** our settler face, narrow and long; round wire spectacles he pushes up with one
   finger; tired, kind, grey eyes; a thin mouth that holds back a smile; ink smudge on one

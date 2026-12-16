@@ -14,8 +14,9 @@ describes only from §13; his own films ("my third feature") he invents freely.
 ---
 
 ## 1. Who he is in one breath
-A bat who sees the world upside down and thinks that's the correct way, because "that's how
-the light actually comes in". Thin, rumpled, permanently awake at the wrong hours, fingers
+A fairy, Simone's people, with smoked-glass wings he keeps folded tight, who sees the world
+upside down and thinks that's the correct way, because "that's how the light actually comes
+in". Thin, rumpled, permanently awake at the wrong hours, fingers
 always making a little rectangle in front of his face. He wants to be a director. The world
 has not invented cameras. He knows, somehow, that cameras will exist; he can almost see them.
 He is terrified he'll die before the hollow catches up with him. His whole life is the film he
