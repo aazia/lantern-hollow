@@ -48,6 +48,8 @@ import { CONFIG } from './config.ts';
 import { initInput1 } from './player/input.ts';
 import { setHud } from './ui/hud.ts';
 import { updActions } from './ui/actions.ts';
+import { initReport, reportDone, reportRefused, reportState } from './ui/report.ts';
+import { notesShown } from './ui/notes.ts';
 import { initInventory, setInventory, setJournal, showBar } from './ui/inventory.ts';
 import { initFullscreen } from './ui/fullscreen.ts';
 import { initSettings } from './ui/settings.ts';
@@ -268,6 +270,12 @@ function initMain2() {
       pushMove: () => updOnline(performance.now()),
       sent: sentState,
       townsfolk: townsfolkState,
+      /** The report menu and box (src/ui/report.ts); what the server would answer, until it can. */
+      report: reportState,
+      reportDone,
+      reportRefused,
+      /** The short notes on screen (src/ui/notes.ts). */
+      notes: notesShown,
       talk: talkState,
       map: mapState,
       look: lookState,
@@ -331,6 +339,7 @@ function build() {
   initQuality1();
   initTuning();
   initInventory();
+  initReport();
   initFullscreen();
   initCursorFx();
   initSettings();
