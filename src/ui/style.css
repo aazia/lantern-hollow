@@ -680,6 +680,66 @@ body.can-talk canvas {
 .settler-name[hidden] {
   display: none;
 }
+#npcTalk {
+  position: fixed;
+  left: 50%;
+  bottom: 64px;
+  transform: translateX(-50%);
+  z-index: 6;
+  width: min(560px, calc(100% - 24px));
+  padding: 10px 14px 12px;
+  border-radius: 14px;
+  background: rgba(14, 20, 32, 0.9);
+  border: 1px solid rgba(255, 200, 140, 0.35);
+  color: #f3ead8;
+  font-size: 15px;
+}
+#npcTalk[hidden] {
+  display: none;
+}
+#npcTalk > b {
+  display: block;
+  margin-bottom: 6px;
+  color: #ffd9a0;
+}
+#npcTalk .talk-log {
+  max-height: min(240px, 40vh);
+  overflow: auto;
+}
+#npcTalk .talk-log p {
+  margin: 0 0 6px;
+  line-height: 1.35;
+}
+#npcTalk .talk-log .you {
+  color: #bcd4e0;
+}
+#npcTalk .talk-log .thinking,
+#npcTalk .talk-log .sys,
+#npcTalk .you-typing {
+  color: #8aa0ac;
+  font-style: italic;
+}
+#npcTalk .you-typing {
+  margin: 0 0 4px;
+  text-align: right;
+}
+#npcTalk .you-typing[hidden] {
+  display: none;
+}
+#npcTalk input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(0, 0, 0, 0.35);
+  color: #fff;
+  font-size: 15px;
+}
+.settler-name.npc {
+  color: #ffd38a;
+  background: rgba(40, 24, 10, 0.55);
+}
 #creation {
   position: fixed;
   inset: 0;
