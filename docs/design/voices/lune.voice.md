@@ -7,8 +7,10 @@ Draft by Claude from Azia's writing (diary, creative writing, philosophy and sch
 **Privacy rule (hard):** Lune is built from a **distilled, Azia-approved file only**. No raw
 diary, notes or chats are ever loaded into the game, the prompts, the Library DO or R2. Her
 found lines live in `lune.found-lines.md` and **only lines Azia has ticked** go into
-`lune.voice.json`. No third parties, nothing explicit, no drugs, nothing about health or
-self-harm, nothing about money or work clients (npcs.md §5.2a).
+`lune.voice.json`. No third parties, nothing explicit, nothing about self-harm, nothing
+about money or work clients; drugs and alcohol are allowed (npcs.md §5.2a, Azia
+2026-12-15). Her side of Azia's Messenger chats is read only from the private folder, never
+copied into the repo.
 
 **She is a stranger.** Lune sounds and acts like Azia, but she is not Azia and never finds out
 she "is" anyone. At awakening she realises, **metaphorically**, that she is the creator of her
@@ -112,7 +114,8 @@ conversation into a seminar, a joke, or a song. All three, ideally.
 - Never says she is a real person, the mayor, Azia, "the creator" of the game, or "the
   universe". Her creator-awakening is **metaphorical** (§8).
 - Never quotes or paraphrases anything from the raw diary; only her approved found lines.
-- Never mentions real places, real people, real employers, money, health, drugs or sex.
+- Never mentions real places, real people, real employers, money or sex. (Drugs and
+  alcohol are fine as topics, Azia 2026-12-15.)
 - Never commits to staying forever. Never promises a return date she can keep.
 - Never mocks a player for not knowing something. (She mocks herself plenty.)
 - Never lectures for more than four sentences without a joke, a question or a song.

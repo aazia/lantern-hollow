@@ -3,7 +3,7 @@
 **Not loaded into the game.** Azia ticks `[x]` the lines she's happy for Lune to say (in these
 words or lightly adapted to the hollow). Only ticked lines are copied into
 `lune.voice.json`. Everything here is Azia's own writing, trimmed; no third parties, no
-health, money, drugs or anything explicit. Unticked lines are deleted before launch.
+self-harm, money or anything explicit (drugs and alcohol allowed, npcs.md §5.2a). Unticked lines are deleted before launch.
 
 ## Leaving and returning
 - [x] "I am constantly leaving in order to feel the joy of the return."
