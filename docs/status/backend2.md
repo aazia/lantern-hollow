@@ -74,7 +74,7 @@ merges I merge main into the others and keep the newest text.
 
 15. Live judge run (Azia's yes via the PM) — PR #101 on `backend2/judge-fixtures`: 150 recorded answers in
     `tests/fixtures/llm/` (cost $0.0277), CI now `test:judge -- --llm replay --check` against
-    `tests/judge/baseline.json` (the 43 current misses), so only new misses fail. Misses reported to the PM.
+    `tests/judge/baseline.json` (the 43 current misses), so only new misses fail. Misses reported to the PM. Bernardo re-recorded after the Forum rename ($0.0049; one new miss, `bernardo-repetitive`); 27 stale recordings removed. Standing rule: decision file `2026-12-16-backend2-judge-rerecording.md` (≤ $0.25 a week).
 
 **Next:** switch the colour-form tests to visuals' forms data when it lands (then delete
 `tests/unit/fixtures/forms.json`).
