@@ -31,7 +31,9 @@ export type PlanBlock = z.infer<typeof PlanOutput>['blocks'][number];
 
 export const ReflectionOutput = z.object({
   reflections: z
-    .array(z.object({ text: z.string().min(1).max(240), importance: z.number().int().min(1).max(10) }))
+    .array(
+      z.object({ text: z.string().min(1).max(240), importance: z.literal([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]) }),
+    )
     .min(1)
     .max(3),
   addGoals: z.array(z.object({ text: z.string().min(1).max(160), why: z.string().max(160) })).max(2),
