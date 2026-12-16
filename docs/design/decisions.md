@@ -421,3 +421,4 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   sentence can earn more than a lecture. (4) At most 50 accounts, on purpose. Six AI NPCs stay.
 - 2026-12-16 [backend]: P8 step 2, memory that lasts (living-npcs.md §14.2): conversations become episodes with a neutral summary and a notable score; NPCs keep notes and dated facts per player; bonds with reasoned bond events hold friendship now and NPC–NPC affinity in P10. Not yet wired into the town (step 3). Migration 8 here; #46 also uses 8, so whichever merges second renumbers to 9.
 - 2026-12-15 [characters]: Augie from Messenger (npcs.md §5.2a): 33 candidate found lines from friend E's own messages in his chat with Azia, in the new voices/augie.found-lines.md, for Azia (and E) to tick; a style guide in augie.voice.md §11.
+- 2026-12-15 [characters]: Azia approved all 33 of Augie's Messenger found lines.
