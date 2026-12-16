@@ -83,7 +83,9 @@ Rule: **a bug fix comes with a test that would have caught it.**
 
 **Today (after P2):** unit, server and replay sim run in the `checks` CI job; the client's Playwright
 tests (controls, quality, tuning panel) run in `client-e2e` after `vite build`, with WebGL on SwiftShader in
-CI; the multiplayer tests run in `server-e2e` on pull requests.
+CI; the multiplayer tests run in `server-e2e` on pull requests, followed by the game against the Worker
+(`tests/game-e2e`, client's). The Worker serves the Vite build (`dist/`), with the dev test page copied in as `/net`
+(`npm run build:serve`); locally `npm run dev:server` serves the game at `/index.html?as=Name`.
 
 **Client refactors that should change nothing** (moving code, types, formatting) are proved with
 `node tests/visual/p2/compare.mjs`: screenshots in six poses at both qualities plus a recorded input trace,
@@ -116,7 +118,8 @@ outside.
   requests and on pushes to main only; a newer push cancels the older run; the fast checks
   (about 2 min, including the decisions check) always run; the browser suites run only when
   their inputs change (`tools/ci/suites.sh`: client-e2e for the game client and its build,
-  server-e2e for server/, shared/, src/sim, src/net) and only after the fast checks pass;
+  server-e2e for server/, shared/, src/sim, src/net, and the game files too, since it runs the
+  game against the Worker) and only after the fast checks pass;
   every job has a timeout. Docs-only and cast-text PRs cost about 2 billed minutes.
 
 ## 19.8 Environments and deploying
