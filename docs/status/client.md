@@ -6,9 +6,11 @@
 
 **Done (PR 3, inventory + journal, branch `client-p4-inventory`, stacked on PR 2):** I/J + Bag/Journal buttons, 16-slot bag rendering `Inventory { capacity, items }` with names/descriptions on hover, counts, stale/rotten, unknown ids as text. Journal hidden until you have one. Types and spoilage come from shared/items.ts (#49); the tent-kit stand-in is parsed with the shared schema. Tests: `tests/e2e/inventory.spec.mjs` (5), `tests/unit/client-items.test.ts` (2).
 
-**Next:** wire the server `chat` broadcast (bubble within ~10 m, log the rest) and the `inventory` message once the client connects through src/net/; the §16.10 alert banner for the admin view (backend1, after #46); then PR 4: fullscreen + cursor art + effects layer.
+**Done (PR 4 without the art, branch `client-p4-fullscreen`, stacked on PR 3):** fullscreen (F + ⤢ button, remembered, restored on the start click), ⚙ settings (cursor size normal/big/huge, cursor sparkles), the cursor effects layer (trail, hover glow, click burst, idle bob; off with reduced motion), system cursors as the fallback. Tests: `tests/e2e/fullscreen.spec.mjs` (6). Opens after #57 merges.
 
-**Blocked:** the cursor art (PR 4) waits on visuals' §18.1b sheet and Azia's approval.
+**Next:** wire the server `chat` broadcast (bubble within ~10 m, log the rest) and the `inventory` message once the client connects through src/net/; the §16.10 alert banner for the admin view (backend1, after #46); then the cursor art hookup (images into the --cur-* variables per size) once Azia approves visuals' sheet.
+
+**Blocked:** the cursor art hookup waits on visuals' §18.1b sheet (PM moved it ahead of Bagel/Simone) and Azia's approval.
 
 **Requests to other areas:**
 - Backend: a `chat` client message (text ≤ 300) and a `chat` server broadcast in `shared/messages.ts` (whisper later); item definitions + an inventory snapshot message in `shared/` for PR 3. The game client doesn't connect through `src/net/client.ts` yet; tell me when it should.
@@ -19,9 +21,9 @@
   - "I opens your bag; hover over a thing to see what it is. Food goes stale, then rotten, so eat it while it's fresh. J opens your journal, once a friend has given you one."
   - "Space talks to whoever is right in front of you. Enter opens the chat with other settlers; Enter again sends it. Click outside or walk away to close either one."
   - "The mouse is only for clicking things. It never turns your view."
-  - "M turns the sound on or off. The Quality button (bottom right) switches High and Low."
-  - Keywords: bag, inventory, items, journal, food, stale, rotten, actions, A key, what can I do, walk, move, turn, jump, crouch, dive, swim, surface, talk, chat, mouse, keys, controls, sound, quality.
+  - "M turns the sound on or off. The Quality button (bottom right) switches High and Low. F, or the corner button, goes fullscreen (Esc leaves). The ⚙ button has the cursor size and the cursor sparkles."
+  - Keywords: fullscreen, settings, cursor, sparkles, bag, inventory, items, journal, food, stale, rotten, actions, A key, what can I do, walk, move, turn, jump, crouch, dive, swim, surface, talk, chat, mouse, keys, controls, sound, quality.
   - Remove any WASD / mouse-look / Space-jump answers if you drafted them.
-- Visuals: the cursor sheet (default, hover, talk, grab, busy; 32/64/128 px) for PR 4.
+- Visuals: the cursor sheet (default, hover, talk, grab, busy; 32/64/128 px); the client sets html[data-cursor-size] = normal | big | huge and reads --cur-default/hover/talk/grab/busy, so the hookup is CSS only.
 
 **Needs from Azia:** nothing right now (both controls defaults accepted, #43 merged).
