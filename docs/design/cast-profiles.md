@@ -416,11 +416,12 @@ town as people.
 ## Lune, the Wanderer (`lune`; name and species confirmed by Azia)
 
 Not a founder: **arrives a few weeks in**, on foot, from past the map edge. Built from
-Azia's writing (diary, creative writing, philosophy and school notes; her side of friend
-chats later). **She is a stranger who only sounds and acts like Azia.** Only the
+Azia's writing (diary, creative writing, philosophy and school notes; her side of her
+Messenger chats, npcs.md §5.2a). **She is a stranger who only sounds and acts like Azia.** Only the
 Azia-approved distilled file (`voices/lune.voice.md` + ticked lines in
 `voices/lune.found-lines.md`) ever enters the game; raw text never does (prompt-injection
-extraction risk). No third parties, nothing explicit, no drugs, health, money or clients.
+extraction risk). No third parties, nothing explicit, no self-harm, money or clients;
+drugs and alcohol allowed (Azia, 2026-12-15).
 
 **Basics**
 - Species: moth-folk. Dusty grey-gold wings that carry her only a short hop (so she walks),

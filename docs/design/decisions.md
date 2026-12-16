@@ -404,3 +404,4 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   size preference, variety threshold 25 for 14 days) accepted as defaults. Client P4
   defaults accepted: touch controls removed (phones see "best on a computer"); underwater
   rise = double-tap ↑ and hold.
+- 2026-12-15 [characters]: Azia: the NPCs are shaped from her Facebook Messenger chats (npcs.md §5.2a): Lune from Azia's own messages, Simone from friends A and B, Hank from friend C (a tribute), Bernardo from friend D, Augie from friend E. The living friends consented and will play. Exports only in a private folder outside every repo; only named threads, only lines by Azia and the named friends; friends' lines may become found lines once Azia ticks them (replaces "style, not text"); each living friend may tick their own. Found lines are sprinkled when the topic fits and may open a conversation (§5.2, §5.5f). Drugs and alcohol allowed in speech and found lines.
