@@ -1,6 +1,7 @@
 // Settings (the gear in the corner): cursor size (normal / big / huge, CLAUDE.md §3) and the cursor sparkles. Both
-// are remembered on this device. The size picks which cursor images the CSS uses (style.css, --cur-*): until the
-// hand-painted set arrives (assets §18.1b) the system cursors show and the size only scales the sparkles.
+// are remembered on this device. The size picks which of the hand-painted cursor images the CSS uses (cursors.ts,
+// --cur-* in style.css) and scales the sparkles.
+import { applyCursorSet } from './cursors.ts';
 import { setCursorFx, setCursorFxScale } from './cursorFx.ts';
 import { makePanel } from './panel.ts';
 
@@ -23,6 +24,7 @@ const isSize = (s: string | null): s is CursorSize => s !== null && s in CURSOR_
 
 export function setCursorSize(s: CursorSize): void {
   document.documentElement.dataset.cursorSize = s;
+  applyCursorSet(s);
   setCursorFxScale(CURSOR_SIZES[s]);
   write('lh_cursor_size', s);
 }

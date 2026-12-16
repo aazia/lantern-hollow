@@ -6,11 +6,11 @@
 
 **Done (PR 3, inventory + journal, branch `client-p4-inventory`, stacked on PR 2):** I/J + Bag/Journal buttons, 16-slot bag rendering `Inventory { capacity, items }` with names/descriptions on hover, counts, stale/rotten, unknown ids as text. Journal hidden until you have one. Types and spoilage come from shared/items.ts (#49); the tent-kit stand-in is parsed with the shared schema. Tests: `tests/e2e/inventory.spec.mjs` (5), `tests/unit/client-items.test.ts` (2).
 
-**Done (PR 4 without the art, branch `client-p4-fullscreen`, stacked on PR 3):** fullscreen (F + ⤢ button, remembered, restored on the start click), ⚙ settings (cursor size normal/big/huge, cursor sparkles), the cursor effects layer (trail, hover glow, click burst, idle bob; off with reduced motion), system cursors as the fallback. Tests: `tests/e2e/fullscreen.spec.mjs` (6). Opens after #57 merges.
+**Done (PR 4 without the art, branch `client-p4-fullscreen`, stacked on PR 3):** fullscreen (F + ⤢ button, remembered, restored on the start click), ⚙ settings (cursor size normal/big/huge, cursor sparkles), the cursor effects layer (trail, hover glow, click burst, idle bob; off with reduced motion), the hand-painted cursor set wired from visuals' cursors.json (64/96/128 px, hotspots, system fallbacks; talk cursor when someone is in reach). Tests: `tests/e2e/fullscreen.spec.mjs` (7). Stacked on visuals-cursors; opens after #57 merges.
 
-**Next:** wire the server `chat` broadcast (bubble within ~10 m, log the rest) and the `inventory` message once the client connects through src/net/; the §16.10 alert banner for the admin view (backend1, after #46); then the cursor art hookup (images into the --cur-* variables per size) once Azia approves visuals' sheet.
+**Next:** wire the server `chat` broadcast (bubble within ~10 m, log the rest) and the `inventory` message once the client connects through src/net/; the §16.10 alert banner for the admin view (backend1, after #46); then src/net hookup.
 
-**Blocked:** the cursor art hookup waits on visuals' §18.1b sheet (PM moved it ahead of Bagel/Simone) and Azia's approval.
+**Blocked:** nothing.
 
 **Requests to other areas:**
 - Backend: a `chat` client message (text ≤ 300) and a `chat` server broadcast in `shared/messages.ts` (whisper later); item definitions + an inventory snapshot message in `shared/` for PR 3. The game client doesn't connect through `src/net/client.ts` yet; tell me when it should.

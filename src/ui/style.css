@@ -1,15 +1,13 @@
 :root {
   color-scheme: dark;
-  /* The cursor per state (CLAUDE.md §3). The hand-painted set (assets §18.1b) goes in as
-     url(...) x y, <fallback> once Azia approves it. Never 'none': the cursor is never hidden. */
+  /* The cursor per state (CLAUDE.md §3): system cursors here; src/ui/cursors.ts swaps in the hand-painted set
+     (image + hotspot + this same fallback) for the chosen size. Never 'none': the cursor is never hidden. */
   --cur-default: default;
   --cur-hover: pointer;
   --cur-talk: pointer;
   --cur-grab: grab;
   --cur-busy: wait;
 }
-/* Cursor size (settings): the hand-painted set will give each size its own images here, e.g.
-   :root[data-cursor-size='big'] { --cur-default: url(...) x y, default; }. Until then the system cursors show. */
 * {
   box-sizing: border-box;
   min-width: 0;
@@ -524,4 +522,7 @@ button:focus-visible {
   height: 100%;
   z-index: 10;
   pointer-events: none;
+}
+body.can-talk canvas {
+  cursor: var(--cur-talk);
 }

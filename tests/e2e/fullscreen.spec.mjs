@@ -95,3 +95,31 @@ test('cursor effects stay off when the computer asks for reduced motion', async 
   await page.mouse.down(); await page.mouse.up();
   expect(await page.evaluate(() => __h.fx())).toEqual({ enabled: false, motes: 0 });
 });
+
+test('the hand-painted cursors: images with hotspots and a system fallback, per size and state', async ({ page }) => {
+  const { errors, step } = await openGame(page);
+  await step(2);
+  const cur = (sel) => page.evaluate((s) => getComputedStyle(document.querySelector(s)).cursor, sel);
+  expect(await cur('canvas')).toMatch(/url\(".*default.*"\) 5 5, default$/);
+  expect(await cur('#bagBtn')).toMatch(/url\(".*hover.*"\) 5 5, pointer$/);
+  // every image actually loads (a missing file would silently fall back)
+  const urls = await page.evaluate(() => ['default', 'hover', 'talk', 'grab', 'busy'].map((s) =>
+    getComputedStyle(document.documentElement).getPropertyValue('--cur-' + s).match(/url\("([^"]+)"\)/)?.[1]));
+  for (const u of urls) {
+    expect(u).toBeTruthy();
+    expect((await page.request.get(u)).status()).toBe(200);
+  }
+  await page.click('#setBtn');
+  await page.locator('#settings input[value="huge"]').check();
+  expect(await cur('canvas')).toMatch(/url\(".*default.*"\) 10 10, default$/);
+  // someone to talk to in front of you: the talk cursor over the forest
+  await page.mouse.click(4, 4);
+  await page.evaluate(() => {
+    const g = __h.people().find((w) => w.kind === 'Goblin');
+    const px = g.x + 1.6, pz = g.z;
+    __h.set(px, pz, Math.atan2(-(g.x - px), -(g.z - pz)), 0.05);
+  });
+  await step(12);
+  expect(await cur('canvas')).toMatch(/url\(".*talk.*"\) \d+ \d+, pointer$/);
+  expect(errors).toEqual([]);
+});
