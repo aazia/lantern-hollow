@@ -28,7 +28,7 @@ export interface GameState {
   pitch: number;
   started: boolean;
   /** Which panel has the player's attention (only one at a time); 'none' = playing. */
-  ui: 'none' | 'talk' | 'chat';
+  ui: 'none' | 'talk' | 'chat' | 'actions';
   mode: 'land' | 'uw';
   fading: boolean;
   UW: ReefWorld | null;

@@ -45,7 +45,8 @@ import { ctl } from './player/keys.ts';
 import { initTuning } from './ui/tuning.ts';
 import { CONFIG } from './config.ts';
 import { initInput1 } from './player/input.ts';
-import { initHud1, setHud, setAct } from './ui/hud.ts';
+import { setHud } from './ui/hud.ts';
+import { updActions } from './ui/actions.ts';
 import { initAudio1 } from './audio/audio.ts';
 import { initQuality1, setQuality } from './render/quality.ts';
 import { initIntro1 } from './ui/intro.ts';
@@ -81,7 +82,7 @@ function step(dt: number, draw = true): void {
     if (!uw) throw new Error('underwater before the reef world was built');
     uw.update(dt, t);
     updTag(dt);
-    setAct();
+    updActions();
     if (draw) {
       renderer.setRenderTarget(rtMain);
       renderer.render(uw.S, camera);
@@ -108,7 +109,7 @@ function step(dt: number, draw = true): void {
     if (G.started) {
       updTag(dt);
       updDialogue();
-      setAct();
+      updActions();
     }
     if (G.frame % 15 === 1) assignLights();
     pool.forEach((L, i) => {
@@ -280,7 +281,6 @@ function build() {
   initPost1();
   initPlayer1();
   initInput1();
-  initHud1();
   initAudio1();
   initQuality1();
   initTuning();

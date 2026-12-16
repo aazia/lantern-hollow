@@ -2,7 +2,7 @@
 // read by the Town DO and the fast-forward runner. Budget figures from hosting.md §13.4.
 
 export type JobKind =
-  'dialogue' | 'npcTalk' | 'chronicle' | 'reflection' | 'background' | 'admin' | 'adminPrompt';
+  'dialogue' | 'npcTalk' | 'chronicle' | 'reflection' | 'background' | 'admin' | 'adminPrompt' | 'eval';
 
 export const SIM_CONFIG = {
   tickMs: 5_000,
@@ -35,6 +35,8 @@ export const SIM_CONFIG = {
     admin: 'claude-haiku-5-5',
     /** Writes the final Claude Code prompt from Azia's planning with the Well-keeper (Azia: Opus, for rigour). */
     adminPrompt: 'claude-opus-5-5',
+    /** Offline evals (the blind voice-attribution judge, §14.9): never in the game. [DEFAULT] */
+    eval: 'claude-sonnet-5-5',
   } satisfies Record<JobKind, string>,
 
   /** USD per million tokens. Check against current Anthropic pricing when changing models. */
@@ -71,6 +73,7 @@ export const SIM_CONFIG = {
       background: 60_000,
       admin: 60_000,
       adminPrompt: 300_000,
+      eval: 180_000,
     } satisfies Record<JobKind, number>,
     maxRetries: 2,
     /** Includes thinking tokens (Haiku 5.5 thinks adaptively), so leave room above the visible reply. */
@@ -83,6 +86,7 @@ export const SIM_CONFIG = {
       admin: 4000,
       // Includes thinking. Kept under ~21k so a non-streaming call stays allowed by the SDK.
       adminPrompt: 20_000,
+      eval: 12_000,
     } satisfies Record<JobKind, number>,
     /** Circuit breaker: this many failures inside the window opens it for coolDownMs. */
     breaker: { failures: 5, windowMs: 60_000, coolDownMs: 120_000 },
@@ -97,6 +101,7 @@ export const SIM_CONFIG = {
       background: 'low',
       admin: 'low',
       adminPrompt: 'high',
+      eval: 'medium',
     } satisfies Record<JobKind, 'low' | 'medium' | 'high'>,
   },
 
@@ -106,6 +111,7 @@ export const SIM_CONFIG = {
     // Token buckets per player per message type (§20.3): capacity, refill per second.
     move: { capacity: 30, perSec: 15 },
     talk: { capacity: 3, perSec: 0.2 },
+    chat: { capacity: 5, perSec: 1 },
     hello: { capacity: 3, perSec: 0.1 },
     ping: { capacity: 5, perSec: 1 },
     adminSay: { capacity: 3, perSec: 0.1 },

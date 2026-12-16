@@ -158,15 +158,6 @@ button:focus-visible {
   min-height: 44px;
   border: 1px solid rgba(150, 190, 255, 0.25);
 }
-#act {
-  position: fixed;
-  right: 14px;
-  bottom: 66px;
-  z-index: 2;
-  background: #6fd6ff;
-  color: #04202e;
-  box-shadow: 0 0 30px rgba(110, 210, 255, 0.6);
-}
 #fade {
   position: fixed;
   inset: 0;
@@ -252,7 +243,8 @@ button:focus-visible {
   box-shadow: 0 0 40px rgba(255, 170, 90, 0.18);
 }
 #talk[hidden],
-#chat[hidden] {
+#chat[hidden],
+#actions[hidden] {
   display: none;
 }
 #talk b {
@@ -297,4 +289,62 @@ button:focus-visible {
 }
 #chat-log p {
   margin: 2px 0;
+}
+#actions {
+  position: fixed;
+  left: 50%;
+  bottom: 70px;
+  transform: translateX(-50%);
+  z-index: 3;
+  width: min(380px, calc(100% - 32px));
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: rgba(8, 16, 34, 0.86);
+  border: 1px solid rgba(150, 230, 255, 0.3);
+  box-shadow: 0 0 40px rgba(110, 210, 255, 0.15);
+}
+#actions b {
+  display: block;
+  margin: 0 4px 6px;
+  font:
+    400 18px/1.2 Marcellus,
+    Georgia,
+    serif;
+  color: #cfefff;
+}
+#actions p {
+  margin: 4px;
+  color: #a9bcd8;
+}
+#actions button {
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  gap: 0 10px;
+  width: 100%;
+  margin: 4px 0;
+  padding: 8px 12px;
+  min-height: 44px;
+  text-align: left;
+  border-radius: 12px;
+  background: rgba(30, 60, 90, 0.55);
+  color: #e8f1ff;
+  box-shadow: none;
+  font-size: 16px;
+}
+#actions button:hover {
+  background: rgba(60, 120, 160, 0.6);
+}
+#actions kbd {
+  grid-row: span 2;
+  align-self: center;
+  text-align: center;
+  font: 500 14px Inter, sans-serif;
+  color: #04202e;
+  background: #6fd6ff;
+  border-radius: 8px;
+  padding: 2px 0;
+}
+#actions small {
+  color: #a9bcd8;
+  font-size: 13px;
 }

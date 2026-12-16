@@ -1,0 +1,36 @@
+[
+  {
+    "id": "knife",
+    "name": "Knife",
+    "description": "A small bone-handled knife an NPC gives you early on. For butchering and harvesting.",
+    "kind": "tool",
+    "stack": 1,
+    "tradable": false,
+    "tool": { "actions": ["butcher", "harvest"] }
+  },
+  {
+    "id": "puffhopper-meat",
+    "name": "Puffhopper meat",
+    "description": "Raw. Better cooked.",
+    "kind": "food",
+    "stack": 10,
+    "tags": ["raw", "meat"],
+    "food": { "hunger": 15, "risk": 0.05, "spoils": { "staleAfterH": 12, "rottenAfterH": 36 } }
+  },
+  {
+    "id": "glowcap",
+    "name": "Glowcap",
+    "description": "A small glowing mushroom. Some feed you, some don't agree with you.",
+    "kind": "food",
+    "rarity": "uncommon",
+    "stack": 20,
+    "food": { "hunger": 8, "risk": 0.3, "spoils": { "staleAfterH": 48, "rottenAfterH": 120 } }
+  },
+  {
+    "id": "reed-cord",
+    "name": "Reed cord",
+    "description": "Twisted river reed. Ties things.",
+    "kind": "material",
+    "stack": 50
+  }
+]
