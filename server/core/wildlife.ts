@@ -19,7 +19,7 @@ import { addSpecies, createState, enableDna, step, type PopulationState } from '
 import { createRng } from '../../src/sim/rng.ts';
 import type { Clock } from '../../src/sim/clock.ts';
 import type { CreatureFile } from '../../src/sim/species.ts';
-import { speciesFromCreature } from '../../src/sim/species.ts';
+import { plantsFor, speciesFromCreature } from '../../src/sim/species.ts';
 import type { Sql } from '../sql.ts';
 import type { ActResult, SurvivalStore } from './survival-store.ts';
 
@@ -57,7 +57,7 @@ export class Wildlife {
     const row = this.sql.one<{ state: string }>('SELECT state FROM population WHERE id = 1');
     if (row) return JSON.parse(row.state) as PopulationState;
     const now = this.clock.now();
-    let s = createState(now);
+    let s = createState(now, plantsFor(this.files)); // [DEFAULT] plants until the ecosystem rules list them
     for (const f of this.files) s = addSpecies(s, speciesFromCreature(f, this.huntable.has(f.id)), now);
     s = enableDna(s, 'hollow');
     s = step(s, 1, createRng(`population:${now}`), { genes: this.genes });
