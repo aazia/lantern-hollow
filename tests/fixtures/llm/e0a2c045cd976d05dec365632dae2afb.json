@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Mostly, yeah. Since I got here, anyway. Wasn't always, before that. Hand me that cord, would you? Tallowslug, not the grass.\", \"intent\": false, \"thought\": \"Kip asked about being alone. Not my story to tell in a line, and I don't want to tell it with my hands idle.\", \"importance\": 3, \"scores\": {\"relevance\": 3, \"recognition\": 2, \"continuity\": 2, \"warmth\": 2}, \"flags\": [], \"reason\": \"Kip asked a personal question that's a fair one to ask, and it's honest, so the answer lands with a little room left unsaid.\", \"topics\": [\"solitude\", \"snares\", \"tallowslug cord\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 1966,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 11747,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 239,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

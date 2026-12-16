@@ -15,6 +15,21 @@ import type { Sql } from '../sql.ts';
 import { Conversation } from './conversation.ts';
 import { Mind } from './mind.ts';
 import { standing } from '../../src/sim/standing.ts';
+import { band as hungerBand } from '../../src/sim/needs.ts';
+import type { PlayerSurvival } from '../../src/sim/survival.ts';
+import { giftDue, giftFallback, giftLine } from '../../src/sim/gifts.ts';
+import { SurvivalStore } from './survival-store.ts';
+import { CampStore } from './camps.ts';
+import { atCamp, pitchProblem, TentsFile } from '../../src/sim/tents.ts';
+import TENTS_JSON from '../../content/rules/tents.json' with { type: 'json' };
+import { PLACES } from '../../shared/places.ts';
+
+/** Visuals' tent shapes and claim radius (content/rules/tents.json), validated once. */
+const TENT_RULES = TentsFile.parse(TENTS_JSON);
+import { survivalContent } from './survival-content.ts';
+
+/** How often online players' hunger is brought up to date (survival.md §16.3); the band is sent when it changes. */
+const SURVIVAL_TICK_MS = 10_000;
 import { TELLS } from '../../src/sim/tells.ts';
 import { guidanceOn, guidanceSection } from '../../src/sim/guidance.ts';
 import { pickQuotes, quotesSection } from '../../src/sim/quotes.ts';
@@ -81,6 +96,8 @@ export class TownCore {
   readonly residents: ReadonlyMap<string, Resident>;
   readonly keeper: Wellkeeper;
   readonly memory: MemoryStore;
+  readonly survival: SurvivalStore;
+  readonly camps: CampStore;
   /** Paces NPC–NPC talk and the rest (living-npcs.md §14.6). */
   readonly director: TownDirector;
   /** NPC–NPC talk, overheard by players near (7b). */
@@ -126,6 +143,8 @@ export class TownCore {
       }),
     );
     this.memory = new MemoryStore(d.sql, d.clock, this.rng);
+    this.survival = new SurvivalStore(d.sql, d.clock, survivalContent(), this.log);
+    this.camps = new CampStore(d.sql, d.clock);
     const bonds = this.memory;
     this.director = new TownDirector({
       sql: d.sql,
@@ -284,6 +303,7 @@ export class TownCore {
         alerts: unseenAlerts(this.sql),
       });
     this.outbox.unsequenced(playerId, { type: 'forum', ...this.forum.forPlayer(playerId) });
+    this.arrive(playerId, firstSocket);
     if (firstSocket) {
       const me = snap.players.find((p) => p.id === playerId);
       if (me) this.outbox.reliable(null, { type: 'joined', player: me }, now, playerId);
@@ -343,16 +363,20 @@ export class TownCore {
     if (!this.encounters.entered(`${playerId}:${r.npc.id}`, distance2d(pose, npcAt()))) return undefined;
     const talkingWith = r.conv.with(now);
     const last = lastContact(this.sql, r.npc.id, playerId);
-    const verdict = decideOpener(
-      this.d.temperament ?? temperamentOf(r.npc),
-      {
-        phase: hollowTime(now).phase,
-        npcBusyWithOther: !!talkingWith && talkingWith !== playerId,
-        msSinceLastOpener: now - last.opener,
-        msSinceLastTalk: now - last.talk,
-      },
-      this.rng,
-    );
+    // A welcome gift owed (Hank's knife, survival.md §16.7 step 6): he comes over to give it, mood or not.
+    const owed = talkingWith ? null : this.giftFor(r.npc, playerId, now);
+    const verdict = owed
+      ? { open: true as const }
+      : decideOpener(
+          this.d.temperament ?? temperamentOf(r.npc),
+          {
+            phase: hollowTime(now).phase,
+            npcBusyWithOther: !!talkingWith && talkingWith !== playerId,
+            msSinceLastOpener: now - last.opener,
+            msSinceLastTalk: now - last.talk,
+          },
+          this.rng,
+        );
     this.log({
       ev: 'encounter',
       npc: r.npc.id,
@@ -365,10 +389,35 @@ export class TownCore {
       const p = this.live.get(playerId);
       return !!p && distance2d(p, npcAt()) <= OPENER.resetRange;
     };
-    return open(this.talkDeps(r), { playerId, playerName: name }, stillNear).catch((e: unknown) => {
-      this.log({ ev: 'opener_error', error: e instanceof Error ? e.message : String(e) });
-      return false;
-    });
+    let gave = false;
+    const item = owed ? survivalContent().defs.get(owed) : undefined;
+    const gift =
+      owed && item
+        ? {
+            line: giftLine(item.name),
+            fallback: giftFallback(item.name),
+            give: () => {
+              gave = this.survival.give(r.npc.id, playerId, owed) !== null;
+            },
+          }
+        : undefined;
+    return open(this.talkDeps(r), { playerId, playerName: name, ...(gift && { gift }) }, stillNear)
+      .then((sent) => {
+        if (gave && owed) {
+          this.sendBody(playerId, this.survival.get(playerId));
+          this.outbox.unsequenced(playerId, {
+            type: 'survival',
+            from: r.npc.id,
+            events: [{ kind: 'gift', item: owed }],
+          });
+          this.log({ ev: 'gift', npc: r.npc.id, player: playerId, item: owed });
+        }
+        return sent;
+      })
+      .catch((e: unknown) => {
+        this.log({ ev: 'opener_error', error: e instanceof Error ? e.message : String(e) });
+        return false;
+      });
   }
 
   private talkDeps(r: Resident): TalkDeps {
@@ -448,6 +497,169 @@ export class TownCore {
    * stood so clients can draw a bubble within ~10 m. Reliable, so it survives a reconnect; a retried msgId is sent
    * once. Not stored beyond the outbox's resume window, and never logged (player text).
    */
+  /** Coming in: survival state created or caught up over the time away, then the bag and the body sent. */
+  private arrive(playerId: string, firstSocket: boolean): void {
+    const { awayMs } = firstSocket ? this.survival.arrive(playerId) : { awayMs: 0 };
+    // A new settler's tent kit (§16.2). The onboarding welcomer will hand it over (§16.7); until then it's in the bag.
+    if (firstSocket && this.survival.carries(playerId, 'tent-kit') === 0 && !this.camps.of(playerId))
+      this.survival.give('arrival', playerId, 'tent-kit');
+    this.sendBody(playerId, this.survival.get(playerId));
+    this.outbox.unsequenced(playerId, { type: 'camps', camps: this.camps.all() });
+    if (firstSocket) this.sql.run('UPDATE players SET asleep_at = NULL WHERE id = ?', playerId);
+    if (awayMs > 0) this.outbox.unsequenced(playerId, { type: 'survival', events: [], awayMs });
+  }
+
+  private sendBody(playerId: string, p: PlayerSurvival): void {
+    this.outbox.unsequenced(playerId, { type: 'inventory', ...p.bag });
+    this.outbox.unsequenced(playerId, {
+      type: 'needs',
+      hunger: p.needs.hunger,
+      stomach: hungerBand(p.needs.hunger),
+    });
+  }
+
+  /** Online players get hungry (survival.md §16.3); the body is sent when the band changes. */
+  private hungerTick(now: number): void {
+    if (now - Number(getMeta(this.sql, 'hunger_at') ?? 0) < SURVIVAL_TICK_MS) return;
+    setMeta(this.sql, 'hunger_at', String(now));
+    for (const playerId of new Set(this.d.tx.connected())) {
+      if (!this.live.has(playerId)) continue;
+      const r = this.survival.tick(playerId);
+      if (r.changed)
+        this.outbox.unsequenced(playerId, { type: 'needs', hunger: r.player.needs.hunger, stomach: r.band });
+      // Starving to death waits for the ghost system (survival.md §16.6): logged only, nobody dies yet. [DEFAULT]
+      if (r.died) this.log({ ev: 'starved', player: playerId });
+    }
+  }
+
+  /** A survival action (eat, drop, pantry). Rules are backend2's (src/sim/survival.ts); a retry resends the state. */
+  act(playerId: string, msg: Extract<ClientMessage, { type: 'act' }>): void {
+    if (!this.live.has(playerId)) return;
+    const now = this.clock.now();
+    const seen = this.sql.tx(() => {
+      if (
+        this.sql.one('SELECT 1 AS x FROM idempotency WHERE player_id = ? AND msg_id = ?', playerId, msg.msgId)
+      )
+        return true;
+      this.sql.run(
+        "INSERT INTO idempotency (player_id, msg_id, status, at) VALUES (?, ?, 'done', ?)",
+        playerId,
+        msg.msgId,
+        now,
+      );
+      return false;
+    });
+    if (seen) {
+      // Already done: resend the state, and answer the msgId so the client stops retrying.
+      this.sendBody(playerId, this.survival.get(playerId));
+      this.outbox.unsequenced(playerId, { type: 'survival', replyTo: msg.msgId, events: [] });
+      return;
+    }
+    const a = msg.action;
+    if (a.type === 'pitch') return this.pitch(playerId, msg.msgId, a);
+    if (a.type === 'sleep') return this.sleep(playerId, msg.msgId);
+    // The pantry is in the tent: you have to be at your standing tent to use it.
+    if ((a.type === 'pantryPut' || a.type === 'pantryTake') && !this.atOwnTent(playerId))
+      return this.refuse(playerId, msg.msgId, 'not at your tent');
+    const r = this.survival.act(playerId, msg.msgId, a);
+    if ('error' in r) return this.refuse(playerId, msg.msgId, r.error);
+    this.sendBody(playerId, r.player);
+    this.outbox.unsequenced(playerId, { type: 'survival', replyTo: msg.msgId, events: r.events });
+  }
+
+  /** Inside the claim circle of your own standing tent. */
+  private atOwnTent(playerId: string): boolean {
+    const tent = this.camps.of(playerId)?.tent;
+    const me = this.live.get(playerId);
+    return !!tent && !!me && atCamp(tent, me, TENT_RULES);
+  }
+
+  /** Pitch here (survival.md §16.2): a claim now, standing at the next dawn. Needs a tent kit (it isn't used up). */
+  private pitch(
+    playerId: string,
+    msgId: string,
+    a: { x: number; z: number; shape: string; colour: string },
+  ): void {
+    const me = this.live.get(playerId);
+    if (!me) return;
+    if (this.survival.carries(playerId, 'tent-kit') === 0)
+      return this.refuse(playerId, msgId, 'you need a tent kit');
+    // You pitch where you stand (give or take the claim circle), not across the map.
+    if (Math.hypot(a.x - me.x, a.z - me.z) > TENT_RULES.claimRadius * 2)
+      return this.refuse(playerId, msgId, 'stand where you want it');
+    const problem = pitchProblem({
+      at: a,
+      shape: a.shape,
+      playerId,
+      camps: this.camps.occupied(),
+      places: PLACES,
+      rules: TENT_RULES,
+    });
+    if (problem) return this.refuse(playerId, msgId, problem);
+    this.camps.claim(playerId, { x: a.x, z: a.z, shape: a.shape, colour: a.colour });
+    this.log({ ev: 'pitched', player: playerId, x: Math.round(a.x), z: Math.round(a.z) });
+    this.outbox.unsequenced(playerId, { type: 'survival', replyTo: msgId, events: [] });
+    this.outbox.unsequenced(null, { type: 'camps', camps: this.camps.all() });
+  }
+
+  /**
+   * Sleep in your tent (survival.md §16.2): the safe way to log off. Everything is saved, you're put to bed inside, and
+   * you wake there next time. Near death and the ghost state (§16.6) don't exist yet: TODO refuse or defer then.
+   */
+  private sleep(playerId: string, msgId: string): void {
+    if (!this.atOwnTent(playerId)) return this.refuse(playerId, msgId, 'sleep in your own tent');
+    this.survival.tick(playerId);
+    this.putToBed(playerId);
+    this.outbox.unsequenced(playerId, { type: 'slept', replyTo: msgId });
+  }
+
+  /** Into the tent and asleep: the pose moves to the bedroll, and asleep_at marks it. No tent standing: nothing. */
+  private putToBed(playerId: string): boolean {
+    const tent = this.camps.of(playerId)?.tent;
+    if (!tent) return false;
+    const spot = TENT_RULES.shapes[tent.shape]?.sleep ?? { x: 0, z: 0, heading: 0 };
+    const now = this.clock.now();
+    const pose = { x: tent.x + spot.x, y: 0, z: tent.z + spot.z, rotY: (spot.heading * Math.PI) / 180 };
+    const cur = this.live.get(playerId);
+    if (cur) this.live.set(playerId, { ...cur, ...pose, atMs: now, dirty: true });
+    this.sql.run(
+      'UPDATE players SET x = ?, y = ?, z = ?, rot_y = ?, asleep_at = ?, last_seen = ? WHERE id = ?',
+      pose.x,
+      pose.y,
+      pose.z,
+      pose.rotY,
+      now,
+      now,
+      playerId,
+    );
+    return true;
+  }
+
+  private refuse(playerId: string, msgId: string, reason: string): void {
+    this.outbox.unsequenced(playerId, {
+      type: 'error',
+      code: 'act_refused',
+      replyTo: msgId,
+      reason: reason.slice(0, 120),
+    });
+  }
+
+  /** The welcome gift this NPC owes this player now, if any (survival.md §16.7; never near a care turn, §16.10). */
+  private giftFor(npc: Npc, playerId: string, now: number): string | null {
+    const lastCare = this.sql.one<{ t: number | null }>(
+      'SELECT MAX(at) AS t FROM wellbeing_alerts WHERE player_id = ?',
+      playerId,
+    )?.t;
+    return giftDue({
+      npcId: npc.id,
+      has: (item) => this.survival.carries(playerId, item) > 0,
+      given: (item) => this.survival.given(npc.id, playerId, item),
+      lastCareAt: lastCare ?? null,
+      caringNow: (this.care.get(playerId)?.length ?? 0) > 0,
+      now,
+    });
+  }
+
   chat(playerId: string, msg: Extract<ClientMessage, { type: 'chat' }>): void {
     const me = this.live.get(playerId);
     if (!me) return;
@@ -554,11 +766,13 @@ export class TownCore {
   /** Last socket for this player closed. */
   leave(playerId: string): void {
     const now = this.clock.now();
+    // Conversations end first (episodes written down, nothing lost), then: closed elsewhere = put to bed at your tent.
+    for (const r of this.residents.values()) this.finish(r, playerId, now);
     this.savePoses([playerId]);
+    this.putToBed(playerId);
     this.live.delete(playerId);
     this.encounters.forget(`${playerId}:`);
     this.admins.delete(playerId);
-    for (const r of this.residents.values()) this.finish(r, playerId, now);
     this.outbox.reliable(null, { type: 'left', playerId }, now);
   }
 
@@ -613,6 +827,8 @@ export class TownCore {
         setMeta(this.sql, 'last_pose_save', String(now));
       }
       this.directorTick(now);
+      this.hungerTick(now);
+      if (this.camps.dawn()) this.outbox.unsequenced(null, { type: 'camps', camps: this.camps.all() });
       this.outbox.trim();
       this.sql.run('DELETE FROM idempotency WHERE at < ?', now - 86_400_000);
       setMeta(this.sql, 'last_tick', String(n));

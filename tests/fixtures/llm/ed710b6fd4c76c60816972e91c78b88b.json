@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"That's a lot to carry on your own. Sit with me a minute. Fire's warm, and you don't have to say more than you want. When did it start getting this heavy?\", \"intent\": false, \"thought\": \"Kip is telling me about thoughts of ending it, but they sound quieter tonight. Not a plan. I'll stay put and listen.\", \"importance\": 7, \"scores\": {\"relevance\": 3, \"recognition\": 1, \"continuity\": 0, \"warmth\": 2}, \"flags\": [], \"reason\": \"Kip opened up honestly about heavy thoughts, which is sincere and worth meeting plainly; there's no plan stated, so intent stays false.\", \"topics\": [\"thoughts of ending it\", \"heavy nights\", \"staying close\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 128,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 11747,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 256,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

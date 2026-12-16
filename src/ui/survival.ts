@@ -1,0 +1,93 @@
+// What survival looks like on screen (survival.md §16.3–16.5): the stomach in words (never a number), the edges of
+// the screen blurring as hunger bites, short notes for what happened (you ate, found, were given), and the bag's
+// Eat and Drop. The server decides everything; the client asks (`act`) and shows the answer. Text only (§15).
+import type { ClientMessage, ServerMessage } from '../../shared/messages.ts';
+import { hungerCue, setNeeds, stomachNow, type Stomach } from '../player/body.ts';
+import { ITEMS } from './items.ts';
+import { note, notesShown } from './notes.ts';
+import { townsfolk } from '../npc/townsfolk.ts';
+
+type Act = Extract<ClientMessage, { type: 'act' }>['action'];
+let send: ((a: Act) => string) | null = null;
+/** Set by src/player/online.ts once connected; null solo, so the bag offers no Eat or Drop. */
+export function setActSender(f: ((a: Act) => string) | null): void {
+  send = f;
+}
+export const canAct = (): boolean => send !== null;
+export function act(a: Act): void {
+  send?.(a);
+}
+
+const WORDS: Record<Stomach, string> = {
+  fed: '',
+  peckish: 'Peckish',
+  hungry: 'Hungry',
+  starving: 'Starving: eat soon',
+};
+let chip: HTMLElement, edge: HTMLElement;
+
+export function initSurvival(): void {
+  chip = document.createElement('div');
+  chip.id = 'stomach';
+  chip.hidden = true;
+  chip.setAttribute('role', 'status');
+  edge = document.createElement('div');
+  edge.id = 'hungerEdge';
+  edge.setAttribute('aria-hidden', 'true');
+  document.body.append(edge, chip);
+}
+
+const itemName = (id: string): string => ITEMS.get(id)?.name.toLowerCase() ?? id;
+// Item names are singular, plural or mass nouns ("Glowcap", "Duskberries", "Stew"), so no articles: a plain list.
+const list = (items: { item: string; qty: number }[]): string =>
+  items.map((s) => (s.qty > 1 ? `${itemName(s.item)} (${s.qty})` : itemName(s.item))).join(', ');
+function away(ms: number): string {
+  const h = ms / 3600_000;
+  return h >= 36 ? `${Math.round(h / 24)} days` : h >= 1.5 ? `${Math.round(h)} hours` : 'a while';
+}
+
+export function onNeeds(m: Extract<ServerMessage, { type: 'needs' }>): void {
+  setNeeds(m.hunger, m.stomach);
+  chip.textContent = WORDS[m.stomach];
+  chip.hidden = m.stomach === 'fed';
+  chip.dataset.stomach = m.stomach;
+  edge.style.setProperty('--cue', hungerCue().toFixed(3));
+}
+
+export function onSurvival(m: Extract<ServerMessage, { type: 'survival' }>): void {
+  if (m.awayMs && m.awayMs > 3600_000) {
+    const s = stomachNow();
+    note(
+      s === 'starving' || s === 'hungry'
+        ? `You were away ${away(m.awayMs)}. You're ${s}: eat soon.`
+        : `You were away ${away(m.awayMs)}.`,
+    );
+  }
+  for (const e of m.events) {
+    const ev = e as Record<string, unknown> & { kind: string };
+    if (ev.kind === 'ate')
+      note(`You eat the ${itemName(String(ev.item))}.${ev.ill ? ' It sits badly in your stomach.' : ''}`);
+    else if (ev.kind === 'found') note(`Found: ${list(ev.items as { item: string; qty: number }[])}.`);
+    else if (ev.kind === 'full')
+      note(`No room in your bag: ${list(ev.items as { item: string; qty: number }[])}.`);
+    else if (ev.kind === 'gift') {
+      const who = townsfolk().find((t) => t.id === m.from)?.name ?? 'Someone';
+      note(`${who} gives you the ${itemName(String(ev.item))}.`, true);
+    } else if (ev.kind === 'failed') note(`The ${itemName(String(ev.item))} didn't take.`);
+    // xp, plot and hunted have their own UI later (skills are never shown as numbers either)
+  }
+}
+
+export function onActRefused(reason: string | undefined): void {
+  note(reason ? reason.charAt(0).toUpperCase() + reason.slice(1) + '.' : "You can't do that here.");
+}
+
+/** For tests. */
+export function survivalState(): { stomach: string; chip: string | null; cue: number; notes: string[] } {
+  return {
+    stomach: stomachNow(),
+    chip: chip.hidden ? null : chip.textContent,
+    cue: Number(edge.style.getPropertyValue('--cue') || 0),
+    notes: notesShown(),
+  };
+}

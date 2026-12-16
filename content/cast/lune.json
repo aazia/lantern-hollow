@@ -94,9 +94,14 @@
       "z": 130
     },
     {
+      "name": "the long way down from the edge",
+      "x": 4.8,
+      "z": 110.6
+    },
+    {
       "name": "the swimming spot",
-      "x": 12.2,
-      "z": 84
+      "x": 10.5,
+      "z": 83
     },
     {
       "name": "the cooking fire by the market",
@@ -115,8 +120,18 @@
     },
     {
       "name": "the night path",
-      "x": 17.5,
-      "z": 106
+      "x": 16.1,
+      "z": 107.4
+    },
+    {
+      "name": "the night path, lower end",
+      "x": 13.6,
+      "z": 99.5
+    },
+    {
+      "name": "the riverside on the way to the plaza",
+      "x": 16.6,
+      "z": 74
     },
     {
       "name": "the goblin plaza",

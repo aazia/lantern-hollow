@@ -1,16 +1,17 @@
-# Visuals status (2026-12-16)
+# Visuals status (2026-12-16, overnight)
 
-**Merged:** #55 creature DNA data, #71 cursors, #90 people (biped kit, faces, presets), #115 Bagel (approved as is).
+**Open PRs:** #140 settler swatches, #144 map and places, #160 colour forms (approved by Azia). Reviewed client's #162 (grass flattening fix in).
 
-**DNA rendering:** PR #119 (`visuals-dna-render`). Round 2 from Azia's answers: genes widened, size ±15% now that #105 spreads founders, V tear, stub for a lost part, odd iris. Sheet "Creatures as individuals" re-published with the new founders.
+**Merged:** #179 Hank + rig contract (standard biped bone names, `tools/blender/skeletons.json`, contract test).
 
-**Tents:** PR (`visuals-tent`), approved by Azia ("all perfect", defaults kept). Ridge/dome/lean-to from the settler record, 2 draw calls each + LOD1, lit at night, claim preview and marker, dawn clearing of instanced plants (`inst()` land plants are clearable). Data in `content/rules/tents.json`. Sheet "Tents" published.
+**Merged:** #190 Hank's banjo (`play_banjo`, `stop_banjo`; round 2 pose from characters' notes), hip sockets on the hip, props merged by colour (people 5 draw calls each). **Open:** #194 banjo pose round 2. Later face pass: an ear bone (Hank's ears twitch at sounds).
 
-**Next:** colour forms data (#102 §2) → Simone → hall exterior + Palm Court (plan mode). Also promised: `modeClips` per plan, `content/world/spawns.json` (`{species: [{x, z, r, time?, alt?}]}`), `G.serverCreatures` skip in fauna spawners, scene budget help for client. People LOD1–3; crowd re-timing.
+**Style sheet** (branch `visuals-style`, no PR yet): https://claude.ai/artifact/2sYydE2rTAsHSNiQfdz191, waiting for Azia's direction, walk/idle choice and 4 other questions.
 
-**Requests to other areas:**
-- client: tents API in `src/world/tents.ts` (`loadTents`, `buildTent`, `setTentLit`, `claimPreview`, `claimMarker`, `clearClaims`); Bagel's tent `scale: 1.7`. `buildCreature` returns `showPart(type, on)` for Bagel's prop clips.
-- backend: should the server's claim radius read `claimRadius` from `content/rules/tents.json` (one number)?
-- characters: biped socket names as in `content/plans/biped.json`.
+**Rig plan (PM approved):** 1b offline UAL retarget tool, 1c long-tail clips (sit, talk, interact, kneel, crouch, swim) → quadruped from Ultimate Animated Animals (gait/state names with backend2 first) → swimmer from Animated Fish → flutter. Quaternius downloads sit in the scratch folder until 1b is baked, then deleted; credits go in CREDITS.md when anything ships.
 
-**Needs from Azia:** DNA sheet round 2 (3 questions).
+**Later:** Simone + Augie together (fairy-folk bipeds with the wing group), modeClips, `content/world/spawns.json`, `G.serverCreatures` skip, scene budget, people LOD1–3, crowd re-timing, hall + Palm Court.
+
+**Requests to other areas:** characters: socket names stay as in `content/plans/biped.json`. backend2: quadruped gait and state names (coming).
+
+**Needs from Azia:** style sheet questions; walk/idle (ours vs library).

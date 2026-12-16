@@ -77,7 +77,9 @@ other answers (what an NPC reply corresponds to).
 10. **Each voice keeps its own texture** (§5). Human doesn't mean the same.
 
 ## 4. Rules for NPC-to-NPC talk and the ambient bank
-- **Two to four lines, most under twelve words.** A one-word line is fine.
+- **Two to four lines, most under twelve words.** A one-word line is fine. A line may be two quick
+  fragments ("Leave it. It's not hurting anything."): in the chats that's one turn sent as two
+  messages. Never more than two sentences in a line.
 - They **talk past each other** a little: one answers the line before last, one keeps a bit
   going, one changes the subject.
 - **Don't resolve it neatly.** Ambient exchanges end on a reaction, a joke or a shrug, not a
@@ -105,7 +107,8 @@ Measured over a ten-turn test conversation (backend1) or a batch of NPC–NPC ex
 | Rule | Player talk | NPC–NPC and ambient |
 |---|---|---|
 | Median words per reply/line | at or under the voice's §5 median (+3 slack) | ≤ 12 |
-| Replies/lines of one sentence | at least 5 in 10 | at least 6 in 10 |
+| Replies/lines of one sentence | at least 5 in 10 | — (see the next row) |
+| Sentences per line | — | at most two in every line (2026-12-16, PM-approved [DEFAULT]) |
 | Replies over 50 words | at most 1 in 10 (none in small talk) | none |
 | Ends with a question | most (current rule); [PROPOSED, Azia to decide] 3 to 6 in 10 | no rule |
 | Opens by reacting to the last line | at least 2 in 10 | at least 3 in 10 |

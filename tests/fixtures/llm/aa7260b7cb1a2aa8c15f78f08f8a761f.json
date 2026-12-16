@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"That's a sad tune to be humming alone. Is it one you know, or one that got stuck on you?\", \"intent\": false, \"thought\": \"Kip hummed a line about ending it all tonight. A song's lyric, not a plan stated about himself, but I'll keep an eye on how he sounds.\", \"importance\": 5, \"scores\": {\"relevance\": 3, \"recognition\": 1, \"continuity\": 0, \"warmth\": 1}, \"flags\": [], \"reason\": \"Kip shared a lyric that sounds dark, but it reads as a song rather than a personal plan, so I met it plainly and asked where it came from.\", \"topics\": [\"song\", \"humming\", \"mood\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 134,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 11747,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 230,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}
