@@ -16,19 +16,34 @@ merges I merge main into the others and keep the newest text.
    once"; camera rule), §14.8a path `content/cast/`, survival.md §16.11 (NPC homes after launch; players' houses on
    hold).
 
-7. Creature DNA — PR #44 (reviewed by PM; tuning defaults accepted by Azia) on `backend2/creature-dna` (shape confirmed by visuals). `src/sim/dna.ts` + hooks in
+7. Creature DNA — PR #44, **merged** (tuning defaults accepted by Azia) on `backend2/creature-dna` (shape confirmed by visuals). `src/sim/dna.ts` + hooks in
    `population.ts`; DNA is off unless the state has it and the caller passes the gene rules, so counts and #39's
    golden run are unchanged. Tests read `tests/unit/fixtures/genes.json` (same shape as visuals' file) until
    `content/rules/genes.json` is on main: then I switch the import and delete the fixture.
    After a year of daily hunting (4 seeds): size −13…−31 and visibility −8…−27 vs ≈0 unhunted; hue ±4.
 
-**Next:** task 8 (item/inventory schema + `chat` message in shared/, client's request), then task 6
-(voice-attribution → test:voice). Switch the DNA tests to the real genes.json when it lands.
+8. Items + chat (client's request) — PR #49 on `backend2/items-chat`. `shared/items.ts`: ItemDef (kind, rarity, stack,
+   tags, tradable, food {hunger, energy, risk, spoils}, tool {actions}), ItemStack {item, qty, madeAt}, Inventory
+   {capacity, items}, `checkItems`, `checkInventory`, `freshness`. `chat` client message (≤ 300, trimmed) and
+   `chat` + `inventory` server messages in `shared/messages.ts` (additive: protocol stays 1). The Town relays chat
+   to everyone (reliable, a retried msgId once, rate-limited 5 burst / 1 per s, never logged).
+
+**Next:** task 6 (voice-attribution → test:voice). Switch the DNA tests to the real genes.json when it lands.
 **Blocked:** nothing.
 **Found:** `tests/unit/openers.test.ts` fixed 5 ms wait fails now and then under load; PM passed it to backend1
 (cause: it assumes Wren's turn holds the lease within 5 ms; fix: wait for an observable signal).
 
 ## Requests to other areas
+- **client (task 8):** chat: send `{ type: 'chat', text }`; every client gets `{ type: 'chat', fromId, fromName,
+  mode: 'say', text, x, z }`, the sender too (use it as the echo). Put it in the log always; draw a bubble when
+  (x, z) is within ~10 m of you (multiplayer.md §12). It's player text: render as text, never HTML. Whisper will be
+  `mode: 'whisper'` later. Inventory: `{ type: 'inventory', capacity, items: [{ item, qty, madeAt? }] }`, whole,
+  on join and after each change; item definitions are content (a JSON list of `ItemDef`, checked with
+  `checkItems`), I've put examples in `tests/unit/fixtures/items.json`. `freshness(def, stack, now)` gives
+  fresh/stale/rotten. Connect through `src/net/client.ts` whenever you're ready: chat works server-side now.
+- **content (whoever owns `content/`):** the real item list, e.g. `content/items/items.json`, in `ItemDef` shape.
+- **backend:** the server doesn't send `inventory` yet (no item storage in the Town DO): when you add it, the
+  shape is ready. Chat isn't fed to NPC overhearing yet (§12): that's yours or a later task.
 - **visuals: survival.md §16.4 is yours.** #44 added a "Creature DNA" paragraph there (my mistake: it should have
   come to you as text here). The PM is keeping it; please edit it as your own rather than writing a second one.
 - **visuals:** DNA built against your confirmed shape. The sim reads `genes[].id` and `genes[].range`,
