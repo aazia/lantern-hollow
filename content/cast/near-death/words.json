@@ -1,0 +1,14 @@
+{
+  "death": { "title": "[placeholder] You died", "text": "[placeholder] Your body is gone. You are still here." },
+  "ghost": "[placeholder] You have {days} days to find your way back into your body.",
+  "steps": {
+    "touch": "[placeholder] Your fingers brush it.",
+    "nudge": "[placeholder] It moves, a little.",
+    "hold": "[placeholder] You can hold it.",
+    "use": "[placeholder] You can use it."
+  },
+  "returned": { "title": "[placeholder] You're back", "text": "[placeholder] Weak and hungry, but here." },
+  "returnedWarning": "[placeholder] Be careful for a while.",
+  "lastDay": "[placeholder] This is your last day to come back.",
+  "final": { "title": "[placeholder] That life is over", "text": "[placeholder] A tree will grow where you fell.", "button": "[placeholder] Begin again" }
+}

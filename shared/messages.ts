@@ -272,6 +272,11 @@ export const ServerMessage = z.discriminatedUnion('type', [
     hunger: finite,
     /** How their stomach feels: the UI shows this (and body cues), never the number. */
     stomach: z.enum(['fed', 'peckish', 'hungry', 'starving']),
+    /** Weak after the bedside scene: 0 (just up) … 1 (recovered); absent when well. The client walks at
+     *  `speed` + (1 − speed) × recovery, with no running or jumping, and washes out the edges a little. */
+    weak: z
+      .object({ recovery: z.number().min(0).max(1), speed: z.number().min(0).max(1), endsAt: finite })
+      .optional(),
   }),
   /** What a survival action or a gift did (ate, found, full, xp…), for messages and sounds. `from`: an NPC's gift. */
   z.object({
@@ -297,6 +302,9 @@ export const ServerMessage = z.discriminatedUnion('type', [
     ...serverEnvelope,
     gone: z.array(z.object({ id: z.string(), why: z.enum(['hunted', 'left', 'died']) })),
   }),
+  /** You wake from near death in bed and this NPC is sitting with you (survival.md §16.2). Their first line follows as
+   *  an `npcSay`; the meal comes as a `survival` gift, and you eat it yourself. */
+  z.object({ type: z.literal('bedside'), ...serverEnvelope, npcId: z.string() }),
   /** Your report is in the well. Nothing else happens anywhere. */
   z.object({ type: z.literal('reportDone'), ...serverEnvelope, replyTo: z.string() }),
   /** A note to you from the town's keepers (Azia's warning, specs/trials.md §2), once, on arrival. */
