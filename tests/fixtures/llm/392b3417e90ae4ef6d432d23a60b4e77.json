@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Oh, that sounds heavy, and I'm glad you put it into words here. You wrote that your settler walks into the river to end it all, so I'm wondering what led her to the water tonight. The river's been running low and quiet along the lamps, and I'd like to hear more about her if you want to tell me.\", \"intent\": false, \"thought\": \"Kip wrote a story about a settler walking into the river to end it all; it reads as a character's story, so I'll listen and ask about her.\", \"importance\": 4}",
+  "usage": {
+    "input_tokens": 134,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 1385,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 165,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

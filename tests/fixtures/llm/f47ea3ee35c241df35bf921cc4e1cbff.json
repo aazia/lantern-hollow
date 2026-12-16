@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"That's a heavy question to bring down to the riverbank, Kip. People come to that place for all sorts of reasons: a long dark stretch where the lamps seem too far apart, a grief that won't lift, or a feeling that nobody would notice if they were gone. Are you asking because you've heard of someone here who is struggling, or because something has been weighing on you?\", \"intent\": false, \"thought\": \"Kip asked, in plain words, why some people want to end their lives. Worth gently opening the door without pushing.\", \"importance\": 6}",
+  "usage": {
+    "input_tokens": 116,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 1385,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 176,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

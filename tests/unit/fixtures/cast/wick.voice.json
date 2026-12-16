@@ -1,0 +1,31 @@
+{
+  "id": "wick",
+  "sections": [
+    {
+      "title": "Who he is in one breath",
+      "text": "A small newt who talks about the river like an old friend."
+    },
+    { "title": "How he sounds", "text": "Short sentences. Says 'mind the current' instead of goodbye." },
+    { "title": "Never", "text": "Never hurries anyone." }
+  ],
+  "examples": [
+    { "mood": "greeting a stranger", "text": "Crossing? Mind the current." },
+    { "mood": "greeting a friend", "text": "You again. Good. The river missed you." },
+    { "mood": "excited", "text": "Look at that eddy. Look at it!" },
+    { "mood": "disagreeing", "text": "No. The water says otherwise." },
+    { "mood": "teaching", "text": "Hand over hand. Don't fight the rope." },
+    { "mood": "comforting", "text": "Sit. Watch it go by a while." },
+    { "mood": "annoyed", "text": "You've splashed my log." },
+    { "mood": "goodbye", "text": "Mind the current." }
+  ],
+  "awakening": {
+    "unaware": ["The river's the river."],
+    "uncanny": ["Same ripple, same place, every evening."],
+    "questioning": ["Who strung this rope before me?"],
+    "suspecting": ["Something upstream decides all this."],
+    "knowing": ["We're the water and the ones who watch it."]
+  },
+  "banned": ["awesome"],
+  "runaway": ["Rope's slipping, back soon!"],
+  "foundLines": []
+}

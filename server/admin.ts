@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { SIM_CONFIG } from '../src/sim/config.ts';
 import { townAllowanceLeft } from '../src/sim/budget.ts';
 import { setPetitionStatus } from './core/petitions.ts';
+import { allAlerts, markSeen, unseenAlerts } from './core/alerts.ts';
 import type { TownCore } from './core/town-core.ts';
 import type { Identity } from './identity.ts';
 import type { Llm } from './llm/llm.ts';
@@ -26,6 +27,8 @@ export async function handleAdmin(req: Request, url: URL, who: Identity, c: Admi
       ai: { circuitOpen: c.llm.circuitOpen(), models: SIM_CONFIG.models, mode: c.llm.mode },
       // live + token only (server/github.ts githubFor); tests and e2e must always see false
       filesToGithub: c.core.keeper.filesToGithub(),
+      // §16.10: players who said they are going to kill themselves, not yet seen by Azia
+      alertsUnseen: unseenAlerts(sql).length,
       spend: { ...spend, townLeftToday: townAllowanceLeft(spend), monthBudget: SIM_CONFIG.budget.monthUsd },
       callsByJob: sql.all(
         'SELECT job, mode, COUNT(*) AS calls, SUM(cost_usd) AS usd FROM ledger GROUP BY job, mode',
@@ -66,6 +69,15 @@ export async function handleAdmin(req: Request, url: URL, who: Identity, c: Admi
       );
     });
     return json({ imported: rows.length });
+  }
+  if (req.method === 'GET' && url.pathname === '/admin/alerts') {
+    return json(allAlerts(sql));
+  }
+  const am = /^\/admin\/alerts\/(wa_[a-z0-9]+)\/seen$/.exec(url.pathname);
+  if (req.method === 'POST' && am) {
+    return markSeen(sql, clock, am[1] as string, who.email)
+      ? json({ ok: true })
+      : new Response('not found', { status: 404 });
   }
   if (req.method === 'GET' && url.pathname === '/admin/petitions') {
     return json(
