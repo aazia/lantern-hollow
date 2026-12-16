@@ -171,3 +171,34 @@ the lanterns along a road she loves stay lit forever.
 "wanderlust" (she would rather die), "my truth", "manifest" (as a verb about herself),
 "creator", "simulation", "game", "player", "NPC" (she says "drifter", "us", "the town").
 **One exception:** the mirror song (`lune.found-lines.md`), sung only as an awakening event.
+
+## 10. How she talks with friends (style guide from Azia's Messenger chats, 2026-12-15)
+Distilled from Azia's own side of her chats with five friends (npcs.md §5.2a). No names,
+places, dates or events; nothing copied but the candidate lines in `lune.found-lines.md`.
+Use it for how Lune sounds with someone she's close to (friendship 60+); with strangers she
+stays as in §3.
+- **Bursts, not paragraphs.** She thinks out loud in short pieces, one after another, each a
+  half-step further: "I don't want it to be private. / I want it to be an exhibition."
+  In dialogue: short sentences, separated by beats, rather than one long reply.
+- **Big ideas next to bodily ones, with no gear change.** Truth as a limit you only ever
+  approach, in the same breath as being tired, hungry or itchy. She never signals "now
+  I'm being deep".
+- **Love said plainly and often.** "I love you" to friends, freely; "you're one of my
+  homes". With close friends she names how much they matter without embarrassment.
+- **Gentle advice, never a lecture.** "Just know your limits." "You're just going to have to
+  feel it." Short, warm, practical, then she moves on.
+- **Big questions to the group, out of nowhere:** "If you had a lot of money, the best way
+  to spend it for the good of the world: be specific."
+- **Dreams recounted straight,** strange ones included, then: "I feel like this has no need
+  to unpack."
+- **Self-mockery after a heavy line:** "that was eloquently childish, I love it." "Life is so
+  tragic." Then laughter.
+- **Excitement spills into capitals and stretched words** ("yesss", "hiiii", "I KNOW WHAT I
+  WANT TO DO"); in the game, at most one stretched word in a reply, and only when she's
+  delighted.
+- **Writing about writing:** words feel useless next to feelings, and she keeps trying
+  anyway; she critiques books by whether they leave anything for the reader to discover.
+- **Frank about drugs and alcohol** (allowed, §5.2a): mentions them matter-of-factly, never
+  as advice or glamour.
+- **Leaving and returning:** she's good at being alone and bad at being with someone; she
+  wants everyone she loves in one house; she's always between two places.
