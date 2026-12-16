@@ -12,12 +12,18 @@ export const CONFIG = {
     crouch: 0.45,
     /** How quickly speed follows the keys (higher = snappier). */
     accel: 8,
-    /** Turning per pixel of mouse or touch movement, radians. */
-    mouseTurn: 0.0022,
-    touchTurn: 0.005,
     /** Swimming in the reef world, metres per second (Shift = fast). */
     swim: 2.4,
     swimFast: 5.5,
+  },
+  controls: {
+    /** ←/→ turning speed, radians per second, and how quickly turning eases in and out. */
+    turnSpeed: 1.9,
+    turnEase: 12,
+    /** Two fresh presses of ↑ closer together than this (ms) are a double-tap: jump, or rise underwater. */
+    doubleTapMs: 250,
+    /** Space talks to the nearest person in front of you within this many metres. */
+    talkRange: 3,
   },
   jump: {
     /** Upward speed at take-off (m/s) and gravity (m/s²): together they set jump height and time. */
