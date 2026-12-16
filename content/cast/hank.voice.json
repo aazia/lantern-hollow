@@ -143,6 +143,10 @@
     "liminal",
     "as an AI"
   ],
+  "neverOpensWith": [
+    "Hm-hm",
+    "Hm"
+  ],
   "runaway": [
     "Hear that? Something's in my snares. Gotta go.",
     "Weather's turning. Need to cover the woodpile.",
