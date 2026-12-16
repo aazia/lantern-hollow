@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Style test, studio view</title><link rel="icon" href="data:,">
+<style>html,body{margin:0;background:#120e22;overflow:hidden}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
+</head><body>
+<script type="module">
+// The style-test pieces (tools/blender/styletest.py) in a studio view, framed like the references
+// (a dark violet backdrop, one soft key light, bloom), with the same materials as src/world/styletest.ts.
+// ?piece=giant|stump  &yaw &pitch (degrees) &zoom
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { painted } from '../../src/art/painted.js';
+const q = new URLSearchParams(location.search), piece = q.get('piece') || 'giant';
+const yaw = +(q.get('yaw') ?? 30) * Math.PI / 180, pitch = +(q.get('pitch') ?? 14) * Math.PI / 180;
+const W = innerWidth, H = innerHeight;
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(W, H); renderer.setPixelRatio(2); renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#141026');
+scene.add(new THREE.HemisphereLight('#a9b8f0', '#1a1430', 1.2));
+const key = new THREE.DirectionalLight('#d8e4ff', 1.4); key.position.set(-3, 6, 4); scene.add(key);
+const g = await new GLTFLoader().loadAsync('../../assets/src/models/styletest.glb');
+const SETS = { giant: ['st_giant', 'st_giant_glow', 'st_giant_babies'], stump: ['st_stump'] };
+const root = new THREE.Group(); scene.add(root);
+g.scene.traverse((o) => {
+  if (!o.isMesh || !SETS[piece].includes(o.name)) return;
+  const m = o.material;
+  o.material = /glow|babies/.test(o.name)
+    ? new THREE.MeshBasicMaterial({ vertexColors: true, color: new THREE.Color(.95, .95, .95), toneMapped: false, side: THREE.DoubleSide })
+    : painted(new THREE.MeshLambertMaterial({ map: m.map, normalMap: m.normalMap }), { top: .18, selfLit: .85, rim: .45 });
+  root.add(o.clone());
+});
+const grass = g.scene.getObjectByName('st_grass');
+for (const [x, z, s] of [[.5, .35, 1], [-.45, .4, 1.1], [.1, .55, .9], [-.2, -.5, 1], [.6, -.3, .9]]) {
+  const t = new THREE.Mesh(grass.geometry, painted(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), { top: .3, selfLit: .6, rim: .3 }));
+  t.position.set(x * (piece === 'giant' ? 1.2 : 1), 0, z * (piece === 'giant' ? 1.2 : 1)); t.scale.setScalar(s * (piece === 'giant' ? .8 : .7)); root.add(t);
+}
+const ground = new THREE.Mesh(new THREE.CircleGeometry(piece === 'giant' ? 1.4 : .9, 48).rotateX(-Math.PI / 2), painted(new THREE.MeshLambertMaterial({ color: '#2a4a3a' }), { selfLit: .35 }));
+scene.add(ground);
+const box = new THREE.Box3().setFromObject(root), c = box.getCenter(new THREE.Vector3()), r = box.getSize(new THREE.Vector3()).length() * .5;
+const cam = new THREE.PerspectiveCamera(32, W / H, .01, 100), d = r * 2.9 / +(q.get('zoom') || 1);
+cam.position.set(c.x + Math.sin(yaw) * Math.cos(pitch) * d, c.y + Math.sin(pitch) * d, c.z + Math.cos(yaw) * Math.cos(pitch) * d); cam.lookAt(c);
+const comp = new EffectComposer(renderer); comp.addPass(new RenderPass(scene, cam));
+comp.addPass(new UnrealBloomPass(new THREE.Vector2(W, H), .55, .5, .82)); comp.addPass(new OutputPass());
+comp.render(); window.__ready = 1;
+</script></body></html>

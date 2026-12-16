@@ -28,3 +28,9 @@ hand-painted models looks wrong).
 | `polyhaven-props.png` | Photoreal scanned busts, statues, clock, mirror, screen, paintings | **Used as is, photoreal, on purpose** in Bagel's Town Hall: they look like they're from another universe, and awakening NPCs notice (living-npcs.md §14.4) | Town Hall |
 | `polyhaven-plants-rocks.png` | Photoreal scanned plants, grass, rock, branch, tree | Plant and rock variety | Vegetation variety, restyled |
 | `base-character-proportions.obj`, `base-character-preview.png` | Fan-made chibi base mesh (Animal Crossing-inspired), unrigged | **Proportions only**: big round head, short body, stubby limbs. Build our own mesh; no Animal Crossing features | Base for all NPCs and players (npcs.md §5.8) |
+
+**Every new visual piece starts from two kinds of reference** (Azia, 2026-12-16; assets.md
+§18.1a): similar-looking stylised, hand-painted games and art (for the look), and real-life
+photos of the real thing (for shape, structure, colour and wear). Each contact sheet shows
+them on a small "what this is drawn from" board, with sources and licences. Inspiration only,
+never copied.

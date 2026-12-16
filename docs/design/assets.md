@@ -34,6 +34,15 @@ airy, resonant, gentle.
   restyled: they're meant to look like they come from a different universe, and the
   awakening arc uses them (living-npcs.md §14.4).
 
+- **Two kinds of reference for every visual piece** (Azia, 2026-12-16): before making a
+  creature, character, prop, place or the map, gather (a) similar-looking stylised,
+  hand-painted games and art, to match the look, and (b) real-life photos of the real things
+  (real fungi, stumps, finches, moths, tents, lanterns, rivers), for believable shape,
+  structure, colour and wear. Every contact sheet has a small reference board, "what this is
+  drawn from", with each image's source and licence. References are inspiration only: never
+  copy a specific game's characters, art or assets. Photos come from free-licence sources
+  (Wikimedia Commons and the like), credited on the board; they are never shipped in the game.
+
 ### 18.1b The cursor set
 Part of the first asset batch: an original, super cute, big cursor set (CLAUDE.md §3)
 in the hand-painted style, for each state (default, hover, talk, grab, busy), in 64 px

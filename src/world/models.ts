@@ -56,6 +56,7 @@ function errMsg(e: unknown): string {
 }
 export async function loadModels(): Promise<Models | null> {
   if (location.protocol === 'file:') return null;
+  if (location.search.includes('styletest')) void import('./styletest.ts').then((m) => m.loadStyleTest());  // dev only
   try {
     const L = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
     const names = ['a', 'b', 'c', 'parasol', 'spotted', 'bell', 'funnel'];
