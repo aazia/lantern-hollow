@@ -30,8 +30,8 @@ wings folded down her back. Usually moving, often skating.
 | Ruff | none | a soft fluffy moth ruff at the collar and shoulders |
 
 - **Silhouette test:** filled black: two feathered antennae up top, the pack's lumps
-  (ukulele neck, skates) on her back above the folded wings. Augie's wings are a cape too, but
-  he's small, hunched and has no antennae or pack.
+  (ukulele neck, skates) on her back above the folded wings. Augie has narrow glassy wings like
+  Simone's, folded flat, a stoop and a trailing scarf, and no antennae or pack.
 - **Posture:** leaning slightly forward, as if already on the way somewhere. Restless: shifts
   weight, adjusts the pack strap. Antennae always moving.
 - **Face:** our settler face with **big dark eyes** (`eye.almond` at scale 1.3, near-black

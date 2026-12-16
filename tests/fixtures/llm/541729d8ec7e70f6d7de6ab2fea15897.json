@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\":\"Grass snares fall apart on everybody the first time. It's the twist that gives out, not your hands. Use something with some stretch and tie the loop with a knot that won't slip. Did you tie it, or just wind it together?\",\"intent\":false,\"thought\":\"Kip is keen and kept at it on their own. Worth showing them the knot properly.\",\"importance\":4,\"scores\":{\"relevance\":3,\"recognition\":2,\"continuity\":2,\"warmth\":2},\"flags\":[],\"reason\":\"Kip shared a small, honest failure and tried something hands-on, which I respect, though they didn't yet ask about what I'd actually show them.\",\"topics\":[\"snares\",\"grass cordage\",\"knots\",\"learning to find food\"],\"quote_used\":null}",
+  "usage": {
+    "input_tokens": 1763,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 10451,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 242,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

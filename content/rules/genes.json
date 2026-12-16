@@ -14,5 +14,9 @@
     "damaged": { "acquired": true },
     "oddEye": { "newPerBirth": 0.01, "inherit": 0.5, "hue": 15 }
   },
-  "defaultAllowedQuirks": ["missing", "damaged", "oddEye"]
+  "defaultAllowedQuirks": ["missing", "damaged", "oddEye"],
+  "forms": {
+    "newPerCopy": 0.002,
+    "visible": { "common": 0.1, "uncommon": 0.0333, "rare": 0.01, "veryRare": 0.0025 }
+  }
 }

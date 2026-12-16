@@ -8,7 +8,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { parseArgs } from 'node:util';
 import { manualClock } from '../../src/sim/clock.ts';
 import { FIRST_NPC } from '../../src/sim/cast.ts';
-import { NPC_PROMPT_VERSION } from '../../src/sim/prompts/npc.v2.ts';
+import { NPC_PROMPT_VERSION } from '../../src/sim/prompts/npc.v3.ts';
 import { TownCore } from '../../server/core/town-core.ts';
 import { anthropicTransport } from '../../server/llm/anthropic.ts';
 import { Llm } from '../../server/llm/llm.ts';

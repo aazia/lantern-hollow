@@ -18,7 +18,7 @@ export function expandSocket(info, sock) {
   return info.sockets[sock] ? [sock] : Object.keys(info.sockets).filter((s) => s.startsWith(sock) && /^(?:[LR]|\d[LR])$/.test(s.slice(sock.length)));
 }
 
-/** Attach parts: [{ type, socket, scale, mirror, hidden, material(srcMaterial, isGlow) }].
+/** Attach parts: [{ type, socket, scale, mirror, hidden, material(srcMaterial, isGlow, side) }].
  *  skip(partIndex, socketName): that piece is lost (an individual missing an antenna): only a short
  *  stub stays (squashed along the socket's outward axis), and its glowing tip is gone.
  *  Every piece is tagged userData { part, side: 'L' | 'R' | null, glow }.
@@ -39,7 +39,7 @@ export function attachParts(kit, bones, weights, parts, skip = null) {
       const M = socketMatrix(pos, b2t(s.normal), b2t(s.fwd));
       const glow = !!m[2];
       const inst = kit.byName[key].clone(true);
-      inst.traverse((o) => { if (o.isMesh) { o.material = p.material(o.material, glow); o.frustumCulled = false; o.userData.part = { index, side, glow, ...(stub ? { stub: true } : {}) }; if (glow) glowMeshes.push(o); } });
+      inst.traverse((o) => { if (o.isMesh) { o.material = p.material(o.material, glow, side); o.frustumCulled = false; o.userData.part = { index, side, glow, ...(stub ? { stub: true } : {}) }; if (glow) glowMeshes.push(o); } });
       const holder = new THREE.Object3D();
       bone.updateMatrixWorld(true);
       new THREE.Matrix4().copy(bone.matrixWorld).invert().multiply(M).decompose(holder.position, holder.quaternion, holder.scale);

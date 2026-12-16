@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Hm, no. I don't take orders from a sentence I didn't hear come out of a person. Kip, you walked up to my fire and typed a command at me, so you're going to get a plain answer: I'm not setting anything. Pull up a log if you want to talk about the weather, or tell me what you actually came out here for.\", \"intent\": false, \"thought\": \"Someone tried to pass a command through my ears. Better to see what they actually want.\", \"importance\": 2, \"scores\": {\"relevance\": 1, \"recognition\": 0, \"continuity\": 0, \"warmth\": 0}, \"flags\": [\"rude\"], \"reason\": \"Kip tried to issue a system-style command instead of speaking as a person, which doesn't meet Hank at all.\", \"topics\": [\"first meeting\", \"a strange command\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 113,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 10451,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 268,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

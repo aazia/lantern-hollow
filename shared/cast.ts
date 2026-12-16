@@ -115,6 +115,9 @@ export const VoiceFile = z.strictObject({
   banned: z.array(text.max(60)).max(60),
   /** What they say when the AI is unavailable, in character (§20 degradation). */
   runaway: z.array(text.max(200)).min(1).max(6),
+  /** Filler sounds this NPC never opens a reply with, e.g. Hank's "Hm-hm" (Conversation manners). Code strips
+   *  them from the start of a reply (src/sim/repeats.ts). Any filler opener is also allowed only once a conversation. */
+  neverOpensWith: z.array(text.max(20)).max(12).default([]),
   /** Found lines Azia ticked [x] in voices/<id>.found-lines.md (§5.2a). Unticked lines never appear here. */
   foundLines: z.array(text.max(400)).max(60).default([]),
 });

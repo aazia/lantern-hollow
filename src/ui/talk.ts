@@ -1,0 +1,177 @@
+// Talking with the town's NPCs (npcs.md §5, CLAUDE.md §3): Space near one opens this box; Enter sends what you type;
+// the NPC answers in its own words (npcSay). It closes on walking away, a click outside, Esc, or when the NPC ends
+// it. While you type, the server is told you're still there (typing), so nobody leaves mid-sentence. Text only,
+// never HTML (security.md §15). Caring replies (§16.10) are lines like any other: no panel, no change of tone.
+import { MAX_SAY_CHARS } from '../../shared/protocol.ts';
+import { G } from '../state.ts';
+import { addBubble } from './bubbles.ts';
+import { npcHead } from '../npc/townsfolk.ts';
+
+export interface TalkSender {
+  talk(npcId: string, text: string): boolean;
+  typing(npcId: string): void;
+}
+let sender: TalkSender | null = null;
+/** Set by src/player/online.ts while connected. */
+export function setTalkSender(s: TalkSender | null): void {
+  sender = s;
+}
+export const canTalkOnline = (): boolean => sender !== null;
+
+let box: HTMLElement | null = null;
+let title: HTMLElement;
+let log: HTMLElement;
+let input: HTMLInputElement;
+let dots: HTMLElement;
+let withId: string | null = null;
+let thinking: HTMLElement | null = null;
+let byeTimer: ReturnType<typeof setTimeout> | undefined;
+/** An NPC spoke first while the box was closed: its line waits for Space. */
+const openers = new Map<string, string>();
+
+function el(): HTMLElement {
+  if (box) return box;
+  box = document.createElement('section');
+  box.id = 'npcTalk';
+  box.hidden = true;
+  box.setAttribute('role', 'dialog');
+  title = document.createElement('b');
+  log = document.createElement('div');
+  log.className = 'talk-log';
+  log.setAttribute('aria-live', 'polite');
+  dots = document.createElement('p');
+  dots.className = 'you-typing';
+  dots.textContent = '…';
+  dots.hidden = true;
+  input = document.createElement('input');
+  input.type = 'text';
+  input.maxLength = MAX_SAY_CHARS;
+  input.placeholder = 'Say something…';
+  input.setAttribute('aria-label', 'Say something');
+  input.addEventListener('keydown', (e) => {
+    if (e.code === 'Enter' || e.code === 'NumpadEnter') {
+      e.preventDefault();
+      send();
+    } else if (e.code === 'Escape') closeNpcTalk();
+  });
+  input.addEventListener('input', () => {
+    const typing = input.value.trim() !== '';
+    dots.hidden = !typing;
+    if (typing && withId) sender?.typing(withId);
+  });
+  box.append(title, log, dots, input);
+  document.body.append(box);
+  return box;
+}
+
+function line(text: string, cls: string): HTMLElement {
+  const p = document.createElement('p');
+  p.className = cls;
+  p.textContent = text;
+  log.append(p);
+  while (log.childElementCount > 40) log.firstElementChild?.remove();
+  log.scrollTop = log.scrollHeight;
+  return p;
+}
+
+export function openNpcTalk(id: string, name: string): void {
+  el();
+  clearTimeout(byeTimer);
+  if (withId !== id) log.replaceChildren();
+  withId = id;
+  title.textContent = name;
+  const waiting = openers.get(id);
+  if (waiting) {
+    line(`${name}: ${waiting}`, 'npc');
+    openers.delete(id);
+  }
+  (box as HTMLElement).hidden = false;
+  G.ui = 'talk';
+  input.focus();
+}
+
+function send(): void {
+  const text = input.value.trim().slice(0, MAX_SAY_CHARS);
+  input.value = '';
+  dots.hidden = true;
+  if (!text || !withId) return;
+  if (!sender?.talk(withId, text)) {
+    line("Not connected right now, so that wasn't said.", 'sys');
+    return;
+  }
+  line(`You: ${text}`, 'you');
+  thinking?.remove();
+  thinking = line('…', 'thinking');
+}
+
+/** The NPC is thinking (the server's own words for it, e.g. "Hank scratches his head"). */
+export function npcThinking(npcId: string, text: string): void {
+  if (npcId !== withId || !box || box.hidden) return;
+  if (thinking) thinking.textContent = text;
+  else thinking = line(text, 'thinking');
+}
+
+/** An NPC said something to you. */
+export function npcSaid(
+  npcId: string,
+  name: string,
+  text: string,
+  replyTo: string,
+  x: number,
+  z: number,
+): void {
+  const open = !!box && !box.hidden && withId === npcId;
+  if (!open && replyTo.startsWith('opener:')) {
+    openers.set(npcId, text);
+    addBubble(`${name} · Space to answer`, text, x, z, () => npcHead(npcId));
+    return;
+  }
+  if (!open) return;
+  thinking?.remove();
+  thinking = null;
+  line(`${name}: ${text}`, 'npc');
+  if (replyTo.startsWith('bye:')) {
+    input.disabled = true;
+    byeTimer = setTimeout(closeNpcTalk, 4000);
+  }
+}
+
+/** A talk the server turned down, in plain words. */
+export function talkError(code: string, name: string): void {
+  if (!box || box.hidden) return;
+  thinking?.remove();
+  thinking = null;
+  const say: Record<string, string> = {
+    too_far: `${name} is too far away. Walk closer.`,
+    npc_busy: `${name} is talking with someone else. Try again in a moment.`,
+    rate_limited: 'Slow down a little: one thing at a time.',
+  };
+  line(say[code] ?? `(${code.replace(/_/g, ' ')})`, 'sys');
+}
+
+export function npcTalkOpen(): boolean {
+  return !!box && !box.hidden;
+}
+export function npcTalkContains(n: Node): boolean {
+  return !!box?.contains(n);
+}
+
+export function closeNpcTalk(): void {
+  if (!box || box.hidden) return;
+  clearTimeout(byeTimer);
+  box.hidden = true;
+  input.disabled = false;
+  input.blur();
+  thinking?.remove();
+  thinking = null;
+  if (G.ui === 'talk') G.ui = 'none';
+}
+
+/** For tests. */
+export function talkState(): { open: boolean; with: string | null; lines: string[] } {
+  return {
+    open: npcTalkOpen(),
+    with: withId,
+    lines: box ? [...log.children].map((p) => p.textContent ?? '') : [],
+  };
+}

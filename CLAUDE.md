@@ -46,7 +46,7 @@ Build v1 first and nothing else. Everything not listed waits until after launch.
 - Graphics pass, controls, A-key actions, inventory, tuning panel.
 - Cloudflare server, login with invite codes, sign-up and settler creation.
 - Arrival onboarding, tent claiming, sleeping to log off.
-- The 6 AI NPCs (Bagel the Hegel ogre, Simone de Bouquet the fairy, Hank Walden the goblin, the Chronicler, Lune the moth-folk wanderer, Augie Obscura the bat director; §5.1, §5.7) with memory, continuity, friendship scoring (insight + warmth), voice
+- The 6 AI NPCs (Bagel the Hegel ogre, Simone de Bouquet the fairy, Hank Walden the goblin, the Chronicler, Lune the moth-folk wanderer, Augie Obscura the fairy director; §5.1, §5.7) with memory, continuity, friendship scoring (insight + warmth), voice
   bibles, real quote banks, gossip dispositions.
 - **NPC–NPC conversations and The Forum** (the town's paper, Bernardo's; formerly "the Hollow Chronicle"; the town visibly alive), using
   code-driven routines (§5.5) and a simple relationship value (affinity only).
@@ -140,8 +140,12 @@ player who says they are about to kill themselves gets care and Azia is alerted.
   (or walk away) to close it; Esc also works when not in fullscreen.
 - **Underwater:** ↑ swims forward, ←/→ turn, double-tap ↑ rises, ↓ sinks; swimming up to
   the top surfaces you.
-- **Mouse = free cursor for UI only** (inventory, journal, items, chat, dialogue).
-  No pointer lock, no mouse-look.
+- **Mouse = free cursor** for UI (inventory, journal, items, chat, dialogue), plus
+  **drag to look:** hold the right mouse button (or the left on empty world) and drag to
+  look up and down and around; releasing eases the view back to level. No pointer lock;
+  the cursor stays visible while dragging; clicks on UI still work. ←/→ still turn.
+- **Talking:** while you talk with someone, the camera gently frames them and the grass
+  and flowers around you both flatten so they're never hidden.
 - **Never hide the mouse cursor**, in any state: menus, dialogue, cutscenes, fullscreen,
   onboarding, idle. No `cursor: none`, no pointer lock, no auto-hide.
 - **The cursor is super cute and big:** a custom hand-painted cursor in the game's style

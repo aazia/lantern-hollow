@@ -79,6 +79,28 @@
           "text": "Oh, now you're listening."
         }
       ]
+    },
+    {
+      "id": "hank-simone-5",
+      "when": "night",
+      "lines": [
+        {
+          "by": "simone",
+          "text": "You're still up."
+        },
+        {
+          "by": "hank",
+          "text": "Owls are talking."
+        },
+        {
+          "by": "simone",
+          "text": "What are they saying?"
+        },
+        {
+          "by": "hank",
+          "text": "Not to us."
+        }
+      ]
     }
   ]
 }

@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Beetle's not in a hurry, and neither should you be. Keep your distance from that one, and watch where your feet go on the bank. What got you close enough to be worried?\", \"intent\": false, \"thought\": \"A new settler, nervous about a beetle. Easy to meet them where they stand.\", \"importance\": 3, \"scores\": {\"relevance\": 3, \"recognition\": 1, \"continuity\": 0, \"warmth\": 2}, \"flags\": [], \"reason\": \"Kip named a real worry in plain words, which gives Hank something concrete to answer, though nothing yet shows he has been recognised.\", \"topics\": [\"beetle\", \"caution\", \"first days\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 128,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 10451,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 225,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

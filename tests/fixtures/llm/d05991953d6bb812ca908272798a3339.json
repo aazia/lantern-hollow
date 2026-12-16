@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Willow's down along the river, where the bank's soft and the water's slow. Look for the thin whippy stems leaning out over the edge, and the grey-green leaves. Not up on the dry ground, it won't be there. Take only a few and leave the rest standing. Did you come in past the bend on your way, or stay on the path?\", \"intent\": false, \"thought\": \"Kip is new and keen, asking the right questions. Worth walking the bank with them soon.\", \"importance\": 4, \"scores\": {\"relevance\": 3, \"recognition\": 2, \"continuity\": 3, \"warmth\": 2}, \"flags\": [], \"reason\": \"Kip asked a practical question that follows the snare talk, and it lands well: a plain, specific follow-up about where to look.\", \"topics\": [\"willow\", \"river\", \"snares\", \"foraging\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 1964,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 10451,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 278,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

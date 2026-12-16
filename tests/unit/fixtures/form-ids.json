@@ -1,0 +1,15 @@
+{
+  "_note": "Each species form ids in order. Append-only: numbering is 1-based into this list and lives in saved DNA (src/sim/dnaForms.ts), so an id may never move or disappear; new forms go at the end.",
+  "burrowling": ["leucistic", "golden-albino", "melanoid", "copper", "white-albino"],
+  "capcrab": ["blue", "red", "yellow", "calico", "crystal"],
+  "gillfinch": ["ember-crested", "gold-crested", "cinnamon", "pied", "ino"],
+  "lampwing": ["melanic", "intermediate", "green-lamp", "red-lamp", "rufous"],
+  "lunamoth": ["yellow", "pink-edged", "melanic", "rufous", "halved"],
+  "mossback": ["melanistic", "hypomelanistic", "pastel", "albino", "leucistic"],
+  "petalfish": ["marble", "zebra", "gold", "black", "albino"],
+  "puffhopper": ["dilute", "broken", "chocolate", "pointed", "ruby-eyed-white"],
+  "tallowslug": ["black", "orange", "banana", "spotless", "white"],
+  "thistlehound": ["black", "king", "golden", "strawberry", "white"],
+  "veilwing": ["black", "leucistic", "patchy-pale", "albino", "pink"],
+  "whistlewhorl": ["pale-patched", "dark", "piebald", "leucistic", "albino"]
+}

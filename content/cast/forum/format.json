@@ -1,5 +1,5 @@
 {
- "_note": "The Forum's morning edition (docs/design/specs/forum.md). Limits are [DEFAULT, Azia to confirm]. Bernardo's writing voice is in bernardo.voice.json, section 'Writing for the Forum'.",
+ "_note": "The Forum's morning edition (docs/design/specs/forum.md). Approved by Azia 2026-12-16; limits are technical defaults (PM). Bernardo's writing voice is in bernardo.voice.json, section 'Writing for the Forum'.",
  "masthead": "The Forum",
  "tagline": "Notices, news and weather, kept by B.S.",
  "edition": {

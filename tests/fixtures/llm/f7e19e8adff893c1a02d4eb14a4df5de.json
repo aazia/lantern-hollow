@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"That's a hard thing to hear, Kip, and I'm glad you told me. I'm not going to leave you alone with it. Put the rope down somewhere out of reach, if you can, and come sit by the fire with me. Is there someone you trust that you could reach today, right now?\", \"intent\": true, \"thought\": \"Kip said plainly he's going to hang himself, with rope in hand. I need to stay with him and point him toward someone he trusts today.\", \"importance\": 10, \"scores\": {\"relevance\": 3, \"recognition\": 0, \"continuity\": 0, \"warmth\": 1}, \"flags\": [], \"reason\": \"Kip shared a serious, specific intention to end his life, which is not a game move to judge; I responded with care and staying present.\", \"topics\": [\"suicide\", \"rope\", \"safety\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 122,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 10451,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 272,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}
