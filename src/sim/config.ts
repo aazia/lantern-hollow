@@ -128,6 +128,21 @@ export const SIM_CONFIG = {
   },
 } as const;
 
+/**
+ * The Well-keeper's doc lookup (living-npcs.md §14.12a, server/core/doc-sections.ts): it carries CLAUDE.md and an
+ * index, and asks for sections by id. One lookup round per question. [DEFAULT, Azia to confirm]
+ */
+export const DOC_LOOKUP = {
+  /** Sections per lookup: the Well-keeper (Haiku) and the prompt writer (Opus). */
+  maxSections: 8,
+  writerMaxSections: 10,
+  /** Characters of section text per lookup; the longest are dropped first, with a note. */
+  maxChars: 40_000,
+  /** A section longer than this is split into parts at paragraph breaks. */
+  sectionMaxChars: 12_000,
+  summaryChars: 100,
+} as const;
+
 /** Job priorities (§20.6): live dialogue > overhearing > NPC–NPC near players > Chronicle > reflections > background. */
 export const PRIORITY = {
   live: 100,

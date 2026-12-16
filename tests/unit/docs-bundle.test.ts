@@ -1,17 +1,18 @@
 // The design docs bundled into the Worker for the Well-keeper (server/docs-bundle.ts, living-npcs.md §14.12a).
-// Azia's choice: keep sending all the docs, under an ~80k-token cap; when this fails, switch to sending only
-// relevant sections (plan that then). Private writing never goes into a prompt: voices/, character-sheets/ and
+// It carries CLAUDE.md and an index and looks sections up (task 13, Azia's choice), so the bundle itself has no
+// size cap; the part in every prompt does. Private writing never goes into a prompt: voices/, character-sheets/ and
 // cast-profiles.md, settler-creation.md and library.md (character content and personal material; PM + Azia,
 // 2026-12-15). decisions.md is left out for size (PM, 2026-12-15): append-only and growing, its decisions are already
 // in the design files.
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { estimateTokens } from '../../src/sim/budget.ts';
+import { parseLibrary, renderIndex } from '../../server/core/doc-sections.ts';
 import { bundleFiles, EXCLUDED_DESIGN_DOCS, OUT, render } from '../../tools/docs-bundle/gen.ts';
 
 // Listed here on purpose, not read from the generator: these must never reach a prompt.
 const PRIVATE_DOCS = ['cast-profiles.md', 'settler-creation.md', 'library.md'];
-// Left out for size, not privacy.
+// Left out as a dated log (its decisions are in the design files), not for privacy.
 const SIZE_EXCLUDED = ['decisions.md'];
 
 const root = new URL('../../', import.meta.url);
@@ -19,25 +20,37 @@ const root = new URL('../../', import.meta.url);
 const bundled = bundleFiles();
 
 describe('the design docs bundle', () => {
-  it('stays under ~80k tokens (the cap Azia chose)', () => {
-    const chars = bundled.reduce((n, f) => n + readFileSync(new URL(f, root), 'utf8').length, 0);
-    expect(estimateTokens(chars)).toBeLessThan(80_000);
+  it('what goes in every Well-keeper prompt (CLAUDE.md and the index) stays under ~15k tokens', () => {
+    const bundle = bundled
+      .map((f) => `\n\n# FILE: ${f}\n\n${readFileSync(new URL(f, root), 'utf8')}`)
+      .join('');
+    const lib = parseLibrary(bundle);
+    expect(estimateTokens(lib.claudeMd.length + renderIndex(lib).length)).toBeLessThan(15_000);
   });
 
-  it('holds every docs/design/*.md except the private ones and decisions.md, and nothing from voices/ or character-sheets/', () => {
-    const design = readdirSync(new URL('docs/design/', root))
-      .filter((f) => f.endsWith('.md') && !PRIVATE_DOCS.includes(f) && !SIZE_EXCLUDED.includes(f))
-      .map((f) => `docs/design/${f}`)
-      .sort();
+  it('holds every docs/design/*.md and specs/, hall/ docs, minus the private ones and decisions; never voices/, character-sheets/, drafts/ or decisions/', () => {
+    const md = (dir: string) =>
+      readdirSync(new URL(dir, root))
+        .filter((f) => f.endsWith('.md') && !PRIVATE_DOCS.includes(f) && !SIZE_EXCLUDED.includes(f))
+        .map((f) => `${dir}${f}`);
+    const design = [...md('docs/design/'), ...md('docs/design/specs/'), ...md('docs/design/hall/')].sort();
     expect(bundled.filter((f) => f.startsWith('docs/design/')).sort()).toEqual(design);
     expect(
       bundled.filter(
         (f) =>
-          /docs\/design\/(voices|character-sheets)\//.test(f) ||
-          PRIVATE_DOCS.some((p) => f === `docs/design/${p}`),
+          /docs\/design\/(voices|character-sheets|drafts|decisions)\//.test(f) ||
+          PRIVATE_DOCS.some((p) => f.endsWith(`/${p}`)),
       ),
     ).toEqual([]);
     expect(bundled).toContain('CLAUDE.md');
+  });
+
+  it('carries no secrets', () => {
+    const all = bundled.map((f) => readFileSync(new URL(f, root), 'utf8')).join('\n');
+    expect(all).not.toMatch(/sk-ant-[A-Za-z0-9]/);
+    expect(all).not.toMatch(/x-api-key:\s*\S/i);
+    expect(all).not.toMatch(/(CF_TOKEN|ANTHROPIC_API_KEY|GITHUB_ISSUES_TOKEN)\s*=\s*\S/);
+    expect(all).not.toMatch(/gh[pousr]_[A-Za-z0-9]{20,}/);
   });
 
   it('excludes every private doc, even before it lands in docs/design/', () => {
