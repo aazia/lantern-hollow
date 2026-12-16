@@ -77,3 +77,53 @@ export function dropWindDown(reply: string, playerSaid: string): { text: string;
   const kept = sentences(reply).filter((s) => !WIND_DOWN.some((w) => w.test(s)));
   return { text: kept.join(' '), dropped: sentences(reply).length - kept.length };
 }
+
+/** Filler sounds and words a reply can open with (Conversation manners: rare, never twice in a conversation). */
+const FILLER = /^\s*(hm+(?:-hm+)*|mm+|ah+|okay|ok|listen|well)\b\s*[.,!?…—–-]*\s*/i;
+
+/** The filler a text opens with, lower-cased ("hm-hm"), or null. */
+export function openingFiller(text: string): string | null {
+  const m = FILLER.exec(text);
+  return m?.[1] ? m[1].toLowerCase() : null;
+}
+
+/**
+ * A reply without its opening filler when the NPC has already opened with one this conversation, or when it's one
+ * the NPC never opens with (voice file `neverOpensWith`, e.g. Hank's "Hm-hm"). Only ever strips what leaves a
+ * reply with something to say; the rest is capitalised.
+ */
+export function dropFillerOpener(
+  reply: string,
+  earlier: readonly string[],
+  neverOpensWith: readonly string[] = [],
+): { text: string; dropped: boolean } {
+  const f = openingFiller(reply);
+  if (!f) return { text: reply, dropped: false };
+  // "Hm", "Hm.", "hmm…" and "Hmmm," are one filler: case, trailing punctuation and drawn-out letters don't count.
+  const norm = (x: string) =>
+    x
+      .toLowerCase()
+      .replace(/[.!?,…\s]+$/, '')
+      .replace(/(.)\1+/g, '$1');
+  const never = neverOpensWith.some((n) => norm(n) === norm(f));
+  const usedBefore = earlier.some((e) => openingFiller(e) !== null);
+  if (!never && !usedBefore) return { text: reply, dropped: false };
+  const rest = reply.replace(FILLER, '');
+  if (!saysSomething(rest)) return { text: reply, dropped: false };
+  return { text: rest.charAt(0).toUpperCase() + rest.slice(1), dropped: true };
+}
+
+/** Sentences that use a banned word or phrase (voice file `banned` + TOWN_BANNED, §14.8a) are dropped. */
+export function dropBanned(reply: string, banned: readonly string[]): { text: string; dropped: number } {
+  const bad = banned.map((b) => b.toLowerCase().replace(/[’‘]/g, "'")).filter(Boolean);
+  if (!bad.length) return { text: reply, dropped: 0 };
+  const hit = (s: string) => {
+    const t = ` ${s.toLowerCase().replace(/[’‘]/g, "'")} `;
+    return bad.some((b) =>
+      new RegExp(`(^|[^a-z'])${b.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}($|[^a-z'])`).test(t),
+    );
+  };
+  const all = sentences(reply);
+  const kept = all.filter((s) => !hit(s));
+  return { text: kept.join(' '), dropped: all.length - kept.length };
+}

@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { checkMove } from '../../src/sim/movement.ts';
 import { WORLD } from '../../shared/world.ts';
+import { COLLIDERS, PLAYER_RADIUS } from '../../shared/colliders.ts';
+import { CORRIDOR, riverX } from '../../src/core/terrain.ts';
+import { pushOut } from '../../src/core/collide.ts';
+
+const world = { colliders: COLLIDERS, radius: PLAYER_RADIUS };
 
 const at = (x: number, z: number, atMs = 0) => ({ x, y: 0, z, rotY: 0, atMs });
 
@@ -20,9 +25,26 @@ describe('movement sanity check', () => {
     expect(v.corrected).toBe(true);
     expect(v.pose.x).toBeLessThanOrEqual(WORLD.maxSpeed + 1.5);
   });
-  it('keeps players inside the world', () => {
-    const v = checkMove(at(WORLD.halfWidth - 0.2, 0), { x: WORLD.halfWidth + 0.5, y: 0, z: 0, rotY: 0 }, 100);
+  it('keeps players inside the river corridor', () => {
+    const edge = riverX(0) + CORRIDOR;
+    const v = checkMove(at(edge - 0.2, 0), { x: edge + 0.5, y: 0, z: 0, rotY: 0 }, 100);
     expect(v.corrected).toBe(true);
-    expect(v.pose.x).toBe(WORLD.halfWidth);
+    expect(v.pose.x).toBeCloseTo(edge, 6);
+  });
+  it('pushes a body out of a tree, the way the game does', () => {
+    const c = COLLIDERS.find((k) => k.kind === 'circle');
+    if (c?.kind !== 'circle') throw new Error('no circle collider');
+    const v = checkMove(at(c.x + c.r + 1, c.z), { x: c.x + c.r * 0.5, y: 0, z: c.z, rotY: 0 }, 300, world);
+    expect(v.corrected).toBe(true);
+    expect(Math.hypot(v.pose.x - c.x, v.pose.z - c.z)).toBeGreaterThanOrEqual(c.r + PLAYER_RADIUS - 1e-6);
+  });
+  it('a pose the game already pushed out stands as sent: no snapping for float noise', () => {
+    const c = COLLIDERS.find((k) => k.kind === 'circle');
+    if (c?.kind !== 'circle') throw new Error('no circle collider');
+    const o = { x: c.x + c.r * 0.5, z: c.z + 0.01 };
+    pushOut(o, PLAYER_RADIUS, COLLIDERS); // what the client sends
+    const v = checkMove(at(o.x + 0.3, o.z), { x: o.x, y: 0, z: o.z, rotY: 0 }, 100, world);
+    expect(v.corrected).toBe(false);
+    expect(v.pose).toMatchObject({ x: o.x, z: o.z });
   });
 });

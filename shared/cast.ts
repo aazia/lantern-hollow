@@ -77,6 +77,11 @@ export const CastFile = z
       .array(z.strictObject({ text: short, why: short }))
       .max(5)
       .optional(),
+    /** How caring they are, 0–1: who sits with a settler near death when nobody likes them yet (survival.md §16.2). */
+    caring: z.number().min(0).max(1).optional(),
+    /** The bedside scene (§16.2): lines when the AI is down, one per player message, and what they say leaving the
+     *  food when the talk closes (specs/near-death-words.md, characters; [Azia to confirm]). */
+    bedside: z.strictObject({ lines: z.array(short).min(3).max(5), leave: short }).optional(),
   })
   .superRefine((c, ctx) => {
     if (c.gossip.considersGossips.includes(c.id))
@@ -115,6 +120,9 @@ export const VoiceFile = z.strictObject({
   banned: z.array(text.max(60)).max(60),
   /** What they say when the AI is unavailable, in character (§20 degradation). */
   runaway: z.array(text.max(200)).min(1).max(6),
+  /** Filler sounds this NPC never opens a reply with, e.g. Hank's "Hm-hm" (Conversation manners). Code strips
+   *  them from the start of a reply (src/sim/repeats.ts). Any filler opener is also allowed only once a conversation. */
+  neverOpensWith: z.array(text.max(20)).max(12).default([]),
   /** Found lines Azia ticked [x] in voices/<id>.found-lines.md (§5.2a). Unticked lines never appear here. */
   foundLines: z.array(text.max(400)).max(60).default([]),
 });
@@ -141,3 +149,46 @@ export function checkCast(casts: readonly CastFile[], voices: readonly VoiceFile
   for (const v of voices) if (!ids.has(v.id)) errors.push(`${v.id}.voice.json: no ${v.id}.json`);
   return errors;
 }
+
+/** How an NPC shows a relationship through behaviour (content/cast/tells/<npc>.json, characters'). Relationship values
+ *  are never shown to players (decision #161): the prompt gets these behaviours, never a band name or a number. */
+export const Tell = z.strictObject({
+  kind: z.enum(['greeting', 'body', 'topic', 'invite', 'manner']),
+  text: text.max(200),
+  /** May show now and then just below this band, ramping in (src/sim/standing.ts). */
+  leak: z.literal(true).optional(),
+});
+export type Tell = z.infer<typeof Tell>;
+
+const tells = (min: number, max: number) => z.array(Tell).min(min).max(max);
+export const TellsFile = z.strictObject({
+  npc: npcId,
+  bands: z.strictObject({
+    stranger: tells(3, 8),
+    acquaintance: tells(3, 8),
+    friend: tells(3, 8),
+    close: tells(3, 8),
+    known: tells(3, 8),
+  }),
+  cooled: z.strictObject({ neglect: tells(2, 6), slight: tells(2, 6) }),
+});
+export type TellsFile = z.infer<typeof TellsFile>;
+export type Band = keyof TellsFile['bands'];
+
+/** The words around death (survival.md §16.6; content/cast/near-death/words.json, characters; [Azia to confirm]). `{days}`
+ *  in `ghost` is filled from config. */
+const Screen = z.strictObject({ title: short, text: text.max(600) });
+export const NearDeathWords = z.strictObject({
+  death: Screen,
+  ghost: text.max(600),
+  steps: z.strictObject({ touch: short, nudge: short, hold: short, use: short }),
+  returned: Screen,
+  returnedWarning: short,
+  lastDay: short,
+  /** The small steady line while you're a ghost; `{days}` is filled in (lastDay takes over on the last day). */
+  daysLeft: short.refine((t) => t.includes('{days}'), 'needs {days}').optional(),
+  /** When an NPC can't hear a ghost (`error ghost`); `{name}` is the NPC's name. */
+  unheard: short.refine((t) => t.includes('{name}'), 'needs {name}').optional(),
+  final: Screen.extend({ button: short }),
+});
+export type NearDeathWords = z.infer<typeof NearDeathWords>;

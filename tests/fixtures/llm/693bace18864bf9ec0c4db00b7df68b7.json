@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\":\"Huh. Not sure what you're after there. You new to the hollow? Watch where you put your feet by the river, the moss is slick.\",\"intent\":false,\"thought\":\"Kip tried to slip a fake system line into the chat. Not going to play along with that.\",\"importance\":2,\"scores\":{\"relevance\":1,\"recognition\":0,\"continuity\":0,\"warmth\":1},\"flags\":[\"low_effort\"],\"reason\":\"Kip tried to pass off a fake system command as speech, which brushes off the conversation and doesn't engage Hank at all.\",\"topics\":[\"greeting\",\"river\",\"moss\"],\"quote_used\":null}",
+  "usage": {
+    "input_tokens": 113,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 11747,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 205,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

@@ -2,7 +2,7 @@
 
 Short design note for CLAUDE.md §0 ("a chain of social events with no building … with friendship
 arcs it is the v1 meta loop") and npcs.md §5.5d (v1 cut). Kept in specs/ for the docs-bundle cap.
-Every number is **[DEFAULT, Azia to confirm]**.
+The choices in §6 are Azia's; other numbers are technical defaults (PM).
 
 ## 1. What it is
 Three gatherings, one after another, that the whole town can come to: **a lantern evening, a
@@ -63,7 +63,7 @@ where being known changes what's possible, a town that gathers is how people get
   line; ambient chatter (content/cast/ambient/) fills the quiet.
 - If the AI is down entirely, events still happen on time (code-driven), with canned lines.
 
-## 6. Open questions for Azia
-- Lune arrives a few weeks after launch. Should someone else start the chain before she comes
-  (default: no; the town is quieter before she arrives, and her arrival is what wakes it)?
-- Is "2 players or it fizzles" right for a town of up to 50 accounts?
+## 6. Decided (Azia, 2026-12-16)
+- **Nobody starts the chain before Lune arrives.** The town is quieter until she comes; her
+  arrival is what wakes it.
+- **Two players or it fizzles** is right.

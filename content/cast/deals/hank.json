@@ -1,0 +1,58 @@
+{
+  "accept": [
+    "Deal.",
+    "Fair. {items}, then."
+  ],
+  "too_little": [
+    "That's not enough for {items}.",
+    "Try again. That's light."
+  ],
+  "not_in_stock": [
+    "Don't have that right now.",
+    "Not today. Ask me after a hunt."
+  ],
+  "not_lendable": [
+    "That stays with me."
+  ],
+  "too_long": [
+    "Too long. Bring it back sooner."
+  ],
+  "too_many_open": [
+    "You've still got things of mine. Square those first."
+  ],
+  "no_lends": [
+    "Not to you. Not after last time."
+  ],
+  "no_deals": [
+    "No. Not till you've made it right."
+  ],
+  "player_lacks": [
+    "You don't have that on you."
+  ],
+  "out_of_range": [
+    "Come over here if you want to trade."
+  ],
+  "bad_terms": [
+    "Say it plainer. What for what?"
+  ],
+  "remind": [
+    "{items}. {due}. Don't forget."
+  ],
+  "late": [
+    "You've still got {items}. It's due."
+  ],
+  "kept": [
+    "Good. Thanks.",
+    "That's square."
+  ],
+  "broken": [
+    "You said {due}.",
+    "{items}. You never brought it back."
+  ],
+  "mended": [
+    "All right. We're square."
+  ],
+  "bag_full": [
+    "Your bag's full. Make room."
+  ]
+}

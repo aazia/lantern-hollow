@@ -3,6 +3,7 @@
 // one; for now it is empty (the writing buddy comes with arcs.md §6.1).
 import { ITEMS, freshness, stubInventory, type Inventory } from './items.ts';
 import { makePanel, type Panel } from './panel.ts';
+import { act, canAct } from './survival.ts';
 
 let inv: Inventory;
 let hasJournal = false;
@@ -40,6 +41,19 @@ function slotEl(i: number, detail: HTMLElement): HTMLElement {
     const p = document.createElement('p');
     p.textContent = def?.description ?? '';
     detail.replaceChildren(b, p);
+    if (!canAct()) return;
+    const row = document.createElement('div');
+    row.className = 'acts';
+    const btn = (label: string, run: () => void): void => {
+      const x = document.createElement('button');
+      x.type = 'button';
+      x.textContent = label;
+      x.addEventListener('click', run);
+      row.append(x);
+    };
+    if (def?.kind === 'food') btn('Eat', () => act({ type: 'eat', slot: i }));
+    if (def?.tradable !== false) btn('Drop', () => act({ type: 'drop', slot: i, qty: 1 }));
+    if (row.children.length) detail.append(row);
   };
   cell.addEventListener('pointerenter', show);
   cell.addEventListener('focus', show);
@@ -61,13 +75,37 @@ function renderBag(el: HTMLElement): void {
   el.replaceChildren(title, grid, detail);
 }
 
+/** Another page of the journal (Promises, src/ui/deal.ts), and whether it has anything on it. */
+let page: ((el: HTMLElement, inJournal: boolean) => void) | null = null;
+let pageHas = false;
+
 function renderJournal(el: HTMLElement): void {
+  // before a friend gives you the journal (arcs.md §6), this is only "Promises": no writing buddy, no other pages
   const title = document.createElement('h2');
-  title.textContent = 'Your journal';
-  const p = document.createElement('p');
-  p.textContent = 'The pages are blank, waiting. Write when something is worth keeping.';
-  el.replaceChildren(title, p);
+  title.textContent = hasJournal ? 'Your journal' : 'Promises';
+  el.setAttribute('aria-label', hasJournal ? 'Journal' : 'Promises');
+  el.replaceChildren(title);
+  if (hasJournal) {
+    const p = document.createElement('p');
+    p.textContent = 'The pages are blank, waiting. Write when something is worth keeping.';
+    el.append(p);
+  }
+  if (page && (pageHas || hasJournal)) page(el, hasJournal);
 }
+const bookLabel = (): string => (hasJournal ? 'Journal (J)' : 'Promises (J)');
+
+/** Set the Promises page: while it has something on it, the journal opens even before a friend gives you one. */
+export function setJournalPage(render: (el: HTMLElement, inJournal: boolean) => void, has: boolean): void {
+  page = render;
+  pageHas = has;
+  bookBtn.hidden = !(hasJournal || pageHas);
+  bookBtn.textContent = bookLabel();
+  if (!journal.el.hidden) renderJournal(journal.el);
+  else if (!hasJournal && !pageHas) journal.close();
+}
+
+/** What you carry now (the server's last word), for the A menu. */
+export const bagNow = (): Inventory => inv;
 
 /** Show what you carry (the server's `inventory` message, later); re-renders an open bag. */
 export function setInventory(s: Inventory): void {
@@ -78,15 +116,16 @@ export function setInventory(s: Inventory): void {
 /** Whether you have a journal yet (a friend gives you one, arcs.md §6.1): shows or hides its button. */
 export function setJournal(has: boolean): void {
   hasJournal = has;
-  bookBtn.hidden = !has;
-  if (!has) journal.close();
+  bookBtn.hidden = !(has || pageHas);
+  bookBtn.textContent = bookLabel();
+  if (!has && !pageHas) journal.close();
 }
 
 export function toggleBag(): void {
   bag.toggle();
 }
 export function toggleJournal(): void {
-  if (hasJournal) journal.toggle();
+  if (hasJournal || pageHas) journal.toggle();
 }
 export function closePanels(clicked: Node | null = null): void {
   bag.close(clicked);

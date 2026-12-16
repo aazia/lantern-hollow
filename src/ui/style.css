@@ -680,6 +680,66 @@ body.can-talk canvas {
 .settler-name[hidden] {
   display: none;
 }
+#npcTalk {
+  position: fixed;
+  left: 50%;
+  bottom: 64px;
+  transform: translateX(-50%);
+  z-index: 6;
+  width: min(560px, calc(100% - 24px));
+  padding: 10px 14px 12px;
+  border-radius: 14px;
+  background: rgba(14, 20, 32, 0.9);
+  border: 1px solid rgba(255, 200, 140, 0.35);
+  color: #f3ead8;
+  font-size: 15px;
+}
+#npcTalk[hidden] {
+  display: none;
+}
+#npcTalk > b {
+  display: block;
+  margin-bottom: 6px;
+  color: #ffd9a0;
+}
+#npcTalk .talk-log {
+  max-height: min(240px, 40vh);
+  overflow: auto;
+}
+#npcTalk .talk-log p {
+  margin: 0 0 6px;
+  line-height: 1.35;
+}
+#npcTalk .talk-log .you {
+  color: #bcd4e0;
+}
+#npcTalk .talk-log .thinking,
+#npcTalk .talk-log .sys,
+#npcTalk .you-typing {
+  color: #8aa0ac;
+  font-style: italic;
+}
+#npcTalk .you-typing {
+  margin: 0 0 4px;
+  text-align: right;
+}
+#npcTalk .you-typing[hidden] {
+  display: none;
+}
+#npcTalk input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(0, 0, 0, 0.35);
+  color: #fff;
+  font-size: 15px;
+}
+.settler-name.npc {
+  color: #ffd38a;
+  background: rgba(40, 24, 10, 0.55);
+}
 #creation {
   position: fixed;
   inset: 0;
@@ -909,4 +969,525 @@ body.can-talk canvas {
     grid-template-columns: 80px auto 1fr auto;
     margin-bottom: 4px;
   }
+}
+/* drag to look (src/player/look.ts): the cursor stays visible, in its grab state */
+body.looking,
+body.looking canvas {
+  cursor: var(--cur-grab);
+}
+/* the map (M, src/ui/map.ts): visuals' painted sheet, as big as the window allows, keeping its shape */
+#map {
+  position: fixed;
+  inset: 0;
+  z-index: 7;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(4, 8, 14, 0.55);
+}
+#map[hidden] {
+  display: none;
+}
+#map .map-sheet {
+  position: relative;
+  height: min(92vh, calc(92vw * 1.5));
+  aspect-ratio: 2 / 3;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6);
+}
+#map .map-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+#map .map-place,
+#map .map-mark,
+#map .map-you {
+  position: absolute;
+  transform: translate(-50%, -50%);
+}
+#map .map-place,
+#map .map-mark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+#map .map-place > i {
+  display: block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #ffe2b8;
+  box-shadow: 0 0 0 2px rgba(20, 14, 36, 0.7);
+}
+#map .map-place.placeholder > i {
+  background: transparent;
+  border: 1.5px dashed #ffe2b8;
+  box-sizing: border-box;
+}
+#map .map-mark img {
+  display: block;
+  width: 18px;
+  height: 18px;
+}
+#map .map-you {
+  width: 26px;
+  height: 26px;
+  pointer-events: none;
+}
+/* a name sits on one side of its dot (src/ui/map.ts layoutLabels picks it) */
+#map .lbl {
+  position: absolute;
+  padding: 0 5px;
+  border-radius: 6px;
+  background: rgba(20, 14, 36, 0.6);
+  color: #ffe2b8;
+  font-size: 12px;
+  line-height: 1.4;
+  white-space: nowrap;
+  pointer-events: none;
+}
+#map .lbl[hidden] {
+  display: none;
+}
+/* place names only on hover (Azia); a little hover margin round the dot (places 2 m apart are ~7 px apart) */
+#map .map-place {
+  padding: 2px;
+  cursor: var(--cur-hover);
+}
+#map .map-place .lbl {
+  display: none;
+}
+#map .map-place:hover {
+  z-index: 5; /* the hovered name sits over people's names */
+}
+#map .map-place:hover .lbl {
+  display: block;
+  background: rgba(20, 14, 36, 0.92);
+}
+#map .map-place.placeholder .lbl {
+  font-style: italic;
+  opacity: 0.8;
+}
+#map .map-mark .lbl {
+  color: #fff;
+}
+#map .map-mark.npc .lbl {
+  color: #ffd38a;
+}
+#map [data-side='below'] > .lbl {
+  top: calc(100% + 2px);
+  left: 50%;
+  transform: translateX(-50%);
+}
+#map [data-side='above'] > .lbl {
+  bottom: calc(100% + 2px);
+  left: 50%;
+  transform: translateX(-50%);
+}
+#map [data-side='right'] > .lbl {
+  left: calc(100% + 4px);
+  top: 50%;
+  transform: translateY(-50%);
+}
+#map [data-side='left'] > .lbl {
+  right: calc(100% + 4px);
+  top: 50%;
+  transform: translateY(-50%);
+}
+@media (max-height: 560px) {
+  #map .lbl {
+    font-size: 8px;
+    padding: 0 2px;
+  }
+  #map .map-mark img {
+    width: 11px;
+    height: 11px;
+  }
+  #map .map-you {
+    width: 15px;
+    height: 15px;
+  }
+  #map .map-place > i {
+    width: 5px;
+    height: 5px;
+  }
+}
+/* survival (src/ui/survival.ts): the stomach in words, blurred edges when hungry */
+#stomach {
+  position: fixed;
+  left: 16px;
+  bottom: 64px;
+  padding: 4px 10px;
+  border-radius: 12px;
+  background: rgba(20, 16, 30, 0.7);
+  color: #ffd9a8;
+  font-size: 14px;
+  pointer-events: none;
+}
+#stomach[data-stomach='starving'] {
+  color: #ffb0a0;
+}
+#hungerEdge {
+  --cue: 0;
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: var(--cue);
+  backdrop-filter: blur(6px) saturate(0.7);
+  -webkit-mask-image: radial-gradient(ellipse at center, transparent 45%, #000 100%);
+  mask-image: radial-gradient(ellipse at center, transparent 45%, #000 100%);
+  transition: opacity 2s;
+}
+#inventory .acts {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+/* reporting a player (src/ui/report.ts) */
+#reportMenu {
+  position: fixed;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px;
+  border-radius: 10px;
+  background: rgba(20, 16, 30, 0.92);
+  color: #f4ead8;
+  z-index: 20;
+}
+#reportMenu b {
+  font-size: 13px;
+  opacity: 0.8;
+}
+#report {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: min(440px, 90vw);
+  padding: 16px 18px;
+  border-radius: 14px;
+  background: rgba(20, 16, 30, 0.94);
+  color: #f4ead8;
+  z-index: 20;
+}
+#report h2 {
+  margin: 0 0 6px;
+  font-size: 18px;
+}
+#report textarea {
+  width: 100%;
+  box-sizing: border-box;
+  resize: vertical;
+  font: inherit;
+}
+#report .acts {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+#report[hidden],
+#reportMenu[hidden] {
+  display: none;
+}
+/* an overheard line between two NPCs (src/npc/overheard.ts): their names in the town's gold */
+#bubbles .bubble.npc b {
+  color: #ffd38a;
+}
+/* short notes (src/ui/notes.ts) */
+#notes {
+  position: fixed;
+  left: 50%;
+  bottom: 96px;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  pointer-events: none;
+}
+#notes p {
+  margin: 0;
+  padding: 4px 12px;
+  border-radius: 10px;
+  background: rgba(20, 16, 30, 0.75);
+  color: #f4ead8;
+  font-size: 15px;
+}
+/* choosing a tent spot (src/ui/pitch.ts) */
+#pitchHint {
+  position: fixed;
+  left: 50%;
+  top: 18px;
+  transform: translateX(-50%);
+  padding: 6px 14px;
+  border-radius: 12px;
+  background: rgba(20, 16, 30, 0.8);
+  color: #ffd9a8;
+  font-size: 15px;
+  pointer-events: none;
+}
+#pitchHint[data-ok='no'] {
+  color: #c8b8f0;
+}
+#pitchHint[hidden] {
+  display: none;
+}
+/* the Forum (src/ui/forum.ts): a paper pinned to the board */
+#forum {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: min(560px, 92vw);
+  max-height: 80vh;
+  overflow-y: auto;
+  padding: 18px 22px;
+  border-radius: 6px;
+  background: #efe4cc;
+  color: #2e2418;
+  font-family: Georgia, 'Times New Roman', serif;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+  z-index: 15;
+}
+#forum h2 {
+  margin: 0;
+  font-size: 28px;
+  text-align: center;
+  letter-spacing: 0.04em;
+}
+#forum .tagline {
+  margin: 2px 0 12px;
+  text-align: center;
+  font-style: italic;
+  font-size: 14px;
+}
+#forum h4 {
+  margin: 14px 0 6px;
+  border-bottom: 1px solid #a08c68;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+#forum .forum-item {
+  margin: 10px 0;
+}
+#forum .forum-item h3 {
+  margin: 2px 0;
+  font-size: 18px;
+}
+#forum .forum-item small {
+  color: #6e5c40;
+}
+#forum .forum-item p {
+  margin: 4px 0;
+  line-height: 1.4;
+}
+#forum .ps {
+  font-style: italic;
+}
+#forum .byline {
+  text-align: right;
+  font-size: 13px;
+  color: #6e5c40;
+}
+/* Azia's relationship panel (src/ui/admin-relationships.ts): admin only */
+#relButton {
+  position: fixed;
+  top: 14px;
+  left: 14px;
+  z-index: 16;
+  padding: 6px 12px;
+  border: 1px solid #c9a35a;
+  border-radius: 8px;
+  background: rgba(20, 16, 30, 0.85);
+  color: #f3e3bf;
+  font: 13px system-ui, sans-serif;
+}
+#relationships {
+  position: fixed;
+  top: 52px;
+  left: 14px;
+  width: min(620px, 92vw);
+  max-height: 80vh;
+  overflow-y: auto;
+  padding: 12px 16px;
+  border-radius: 8px;
+  background: rgba(16, 13, 24, 0.95);
+  color: #eee4d0;
+  font: 13px system-ui, sans-serif;
+  z-index: 16;
+}
+#relationships header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+#relationships h2 {
+  margin: 0;
+  font-size: 15px;
+}
+#relationships h3 {
+  margin: 12px 0 4px;
+  font-size: 14px;
+  color: #f0c878;
+}
+#relationships summary {
+  cursor: pointer;
+  padding: 2px 0;
+}
+#relationships ul {
+  margin: 4px 0 8px;
+  padding-left: 18px;
+}
+#relationships li {
+  margin: 3px 0;
+}
+#relationships .meta {
+  display: block;
+  color: #a99c84;
+}
+#relationships .err {
+  color: #ff9a8a;
+}
+
+/* The deal card (src/ui/deal.ts): beside the talk box, in its colours; buttons only, never a text field. */
+#deal {
+  position: fixed;
+  left: 50%;
+  bottom: 64px;
+  transform: translateX(-50%);
+  z-index: 7;
+  width: min(600px, calc(100% - 24px));
+  max-height: 72vh;
+  overflow-y: auto;
+  padding: 10px 14px 12px;
+  border-radius: 14px;
+  background: rgba(14, 20, 32, 0.92);
+  border: 1px solid rgba(255, 200, 140, 0.35);
+  color: #f3ead8;
+  font-size: 15px;
+}
+#deal[hidden] {
+  display: none;
+}
+#deal > b {
+  display: block;
+  margin-bottom: 6px;
+  color: #ffd9a0;
+}
+#deal button {
+  font: inherit;
+  color: inherit;
+  background: rgba(255, 220, 170, 0.08);
+  border: 1px solid rgba(255, 200, 140, 0.3);
+  border-radius: 8px;
+  padding: 2px 8px;
+}
+#deal button:disabled {
+  opacity: 0.4;
+}
+#deal .deal-tabs {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+#deal .deal-tabs [aria-selected='true'],
+#deal .deal-due [aria-pressed='true'] {
+  background: rgba(255, 200, 140, 0.3);
+  border-color: #ffd9a0;
+}
+#deal .deal-line {
+  min-height: 1.4em;
+  margin: 4px 0 8px;
+  font-style: italic;
+  color: #ffe9c8;
+}
+#deal .deal-cols {
+  display: flex;
+  gap: 14px;
+}
+#deal .deal-col {
+  flex: 1;
+  min-width: 0;
+}
+#deal .deal-col h4 {
+  margin: 0 0 4px;
+  font-size: 13px;
+  font-weight: normal;
+  color: #c9b99c;
+}
+#deal .deal-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 2px 0;
+}
+#deal .deal-row span {
+  flex: 1;
+}
+#deal .deal-row.in span {
+  color: #ffd9a0;
+}
+#deal .deal-row b {
+  min-width: 1.2em;
+  text-align: center;
+}
+#deal .deal-col select {
+  margin-top: 4px;
+  font: inherit;
+  max-width: 100%;
+}
+#deal .deal-due {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+  margin-top: 8px;
+}
+#deal .deal-due span {
+  margin-right: 4px;
+  color: #c9b99c;
+}
+#deal .deal-foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 10px;
+}
+#deal .deal-foot .agree:not(:disabled) {
+  background: rgba(255, 200, 140, 0.35);
+}
+#npcTalk .deal-open {
+  float: right;
+  margin-top: -2px;
+  font: inherit;
+  font-size: 13px;
+  color: inherit;
+  background: rgba(255, 220, 170, 0.08);
+  border: 1px solid rgba(255, 200, 140, 0.3);
+  border-radius: 8px;
+}
+#npcTalk .deal-open[hidden] {
+  display: none;
+}
+#journal .promises {
+  padding-left: 18px;
+}
+#journal .promises li {
+  margin: 4px 0;
+}
+#journal .promises li.late span,
+#journal .promises li.broken span {
+  color: #9b3b2a;
+}
+#journal .promises button {
+  margin-left: 8px;
+}
+#deal .deal-row button {
+  min-width: 28px;
+  padding: 0 6px;
+  line-height: 1.5;
 }

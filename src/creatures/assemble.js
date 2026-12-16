@@ -5,11 +5,13 @@ import { loadKit, san, assemble } from '../assembly/index.js';
 import * as THREE from 'three';
 import { bodyMaterial, layerMaterial, partMaterial, addNick, addIris } from '../assembly/materials.js';
 import { sanitizeGenome, expressGenes } from './schema.js';
+import { buildLods, setLod } from '../assembly/lod.js';
+import { LOD, lodFor } from './lod.js';
 
 export { loadKit };
 
 /** The assembly spec for a sanitised genome. */
-export function creatureSpec(g) {
+export function creatureSpec(g, inst = null) {
   const coatOf = (top) => g.coats.find((c) => san('coat:' + c.type) === top.name);
   const layerOf = (top) => g.layers.find((l) => san('layer:' + l.type) === top.name);
   // people: clothes and hair are layers too, coloured from the cloth palette (or their own hex)
@@ -18,9 +20,12 @@ export function creatureSpec(g) {
   const wornColour = Object.fromEntries(worn);
   // one material per slot, texture and colour for the whole creature (not one per mesh)
   const mats = new Map();
-  const shared = (src, own) => {
-    const k = `${src.name}|${src.map?.uuid ?? ''}|${own ?? ''}`;
-    if (!mats.has(k)) mats.set(k, partMaterial(src, g, own));
+  // a halved animal (colour forms): its left wing pieces take the other side's colour
+  const half = inst?.split ? { ...g, palette: { ...g.palette, back: inst.split.back, wing: inst.split.back } } : null;
+  const shared = (src, own, side) => {
+    const h = half && side === 'L' && /^slot:wing/.test(src.name || '');
+    const k = `${src.name}|${src.map?.uuid ?? ''}|${own ?? ''}|${h ? 'half' : ''}`;
+    if (!mats.has(k)) mats.set(k, partMaterial(src, h ? half : g, own));
     return mats.get(k);
   };
   return {
@@ -30,14 +35,15 @@ export function creatureSpec(g) {
       if (top.name === 'bodyskin' || o.name === 'bodyskin') {
         const uv = o.geometry.getAttribute('uv1');  // the kit's "mouth" UV set (people)
         if (uv) o.geometry.setAttribute('mouthUv', uv);
-        return bodyMaterial(o.material, g, { mouth: !!uv });
+        return bodyMaterial(o.material, inst ? { ...g, seed: inst.seed, split: inst.split, bellyMarks: inst.bellyMarks } : g, { mouth: !!uv });
       }
       if (wornColour[top.name]) return layerMaterial(o.material, wornColour[top.name]);
       const coat = coatOf(top), layer = layerOf(top), spec = coat || layer || {};
       const colour = coat ? (g.palette.coat || g.palette.back) : layer?.type === 'teeth' ? '#ece4d8' : g.palette.accent;
-      return layerMaterial(o.material, colour, { density: spec.density ?? 1, length: spec.length ?? 1, regionMin: spec.regionMin ?? -1, under: coat ? g.palette.belly : null });
+      const patches = coat && g.pattern.type === 'patches' ? { colour: g.palette.pattern, contrast: g.pattern.contrast, scale: g.pattern.scale, seed: inst?.seed ?? 0 } : null;
+      return layerMaterial(o.material, colour, { density: spec.density ?? 1, length: spec.length ?? 1, regionMin: spec.regionMin ?? -1, under: coat ? g.palette.belly : null, patches });
     },
-    parts: [...g.parts, ...(g.keepsakes || [])].map((p) => ({ ...p, material: (src) => shared(src, p.colour) })),
+    parts: [...g.parts, ...(g.keepsakes || [])].map((p) => ({ ...p, material: (src, glow, side) => shared(src, p.colour, side) })),
     // people: merge into few draw calls (morphs are fixed per person); creatures stay as built
     ...(g.clothes ? { merge: { worn: wornColour, wornMaterial: (o) => layerMaterial(o.material, '#ffffff') } } : {}),
     size: g.size,
@@ -48,20 +54,46 @@ export function creatureSpec(g) {
 /** Build a creature (or a person: plan biped) from a genome. opts.dna: one individual (creature
  *  DNA, survival.md §16.4): its genes shape colour, size and parts through expressGenes; a missing
  *  part is simply not attached, a damaged one gets a ragged nick, an odd eye its own colour.
- *  Returns { object, mixer, clips, play(name), expression(name), showPart(type, on), genome, instance, glowMeshes }. */
+ *  Returns { object, mixer, clips, play(name), expression(name), showPart(type, on), genome, instance, glowMeshes,
+ *  update(dt, cameraPosition), setLod(level), lod }. opts.lod === false: no levels of detail (sheets, tests). */
 export async function buildCreature(genomeIn, loader, opts = {}) {
   let g = sanitizeGenome(genomeIn), instance = null;
-  if (opts.dna) ({ genome: g, instance } = expressGenes(g, opts.dna));
+  if (opts.dna) ({ genome: g, instance } = expressGenes(g, opts.dna, opts.now ? { now: opts.now } : {}));
   const kit = await loadKit(g.plan, loader, opts.base);
-  const spec = creatureSpec(g);
+  const spec = creatureSpec(g, instance);
   const miss = instance?.missing;
   if (miss) spec.skip = (i, sname) => i === miss.part && (!miss.side || sname.endsWith(miss.side));
   if (opts.merge === false) delete spec.merge;  // for comparing (tools/sheet: &nomerge)
   const a = assemble(kit, spec);
   if (instance) applyInstance(a.object, instance);
   if (g.expression) a.expression(g.expression);
-  return { object: a.object, mixer: a.mixer, clips: a.clips, play: a.play, expression: a.expression, showPart: a.showPart, genome: g, instance, glowMeshes: a.glowMeshes };
+  // people: levels of detail (src/assembly/lod.js); creatures have none yet, so their lod stays 0
+  const hasLod = !!spec.merge && opts.lod !== false;
+  if (hasLod) await buildLods(a.object, opts.lodCfg ?? LOD);
+  let lod = 0, shown = true;
+  const show = (level, on) => { if (level !== lod || on !== shown) { lod = level; shown = on; setLod(a.object, level, on); } };
+  /** Once a frame instead of mixer.update(dt). camera: the camera (or just its position): picks the level for
+   *  its distance, hides people outside its view (their merged meshes have no culling of their own) and
+   *  animates unless beyond the last level. Never moves the object: positions are the caller's, and keep
+   *  updating at every level. */
+  const update = (dt, camera) => {
+    if (camera && hasLod) {
+      const at = a.object.getWorldPosition(WP), eye = camera.isCamera ? camera.getWorldPosition(EYE) : camera;
+      const level = lodFor(at.distanceTo(eye), lod);
+      let on = true;
+      if (camera.isCamera && level < 3) {
+        FR.setFromProjectionMatrix(PM.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+        SPHERE.center.copy(at).y += .6 * g.size; SPHERE.radius = 1.2 * g.size;  // wings, staffs and hats included
+        on = FR.intersectsSphere(SPHERE);
+      }
+      show(level, on);
+    }
+    if (lod < 3) a.mixer.update(dt);
+  };
+  return { object: a.object, mixer: a.mixer, clips: a.clips, play: a.play, expression: a.expression, showPart: a.showPart, genome: g, instance, glowMeshes: a.glowMeshes,
+    update, setLod: (level) => show(level, shown), get lod() { return lod; } };
 }
+const WP = new THREE.Vector3(), EYE = new THREE.Vector3(), PM = new THREE.Matrix4(), FR = new THREE.Frustum(), SPHERE = new THREE.Sphere();
 
 const BOX = new THREE.Box3(), V = new THREE.Vector3();
 /** This mesh's own copy of a material, keeping its shader hooks (clone() drops functions). */
@@ -86,6 +118,8 @@ function applyInstance(object, inst) {
     const odd = inst.oddEye;
     if (odd && t.side === odd.side && o.material.userData.slot === 'eye' && o.material.map) {
       o.material = addIris(own(o.material), odd.colour);
+    } else if (inst.eyes && o.material.userData.slot === 'eye' && o.material.map) {
+      o.material = addIris(own(o.material), inst.eyes);  // a colour form's eyes (albino pink)
     }
   });
 }

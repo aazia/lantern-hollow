@@ -1,0 +1,26 @@
+{
+  "death": {
+    "title": "You died here.",
+    "text": "Your body is gone. You are still here."
+  },
+  "ghost": "Your hands pass through everything. Most people can't see you. You have {days} days to find your way back into the world.",
+  "steps": {
+    "touch": "Something pushed back against your hand. Only a little.",
+    "nudge": "It moved. You moved it.",
+    "hold": "You're holding it. It's heavy. It's real.",
+    "use": "You did something in the world again."
+  },
+  "returned": {
+    "title": "You're back in your body.",
+    "text": "It aches. It's yours. Some of what you knew has slipped away; it will come back with use."
+  },
+  "returnedWarning": "Be careful for a while. If you die again soon, it will be the last time.",
+  "lastDay": "One day left.",
+  "daysLeft": "{days} days to find your way back.",
+  "unheard": "{name} looks right through you.",
+  "final": {
+    "title": "This life is over.",
+    "text": "No one here will remember you. Where you fell, a tree will begin to grow.",
+    "button": "Begin again"
+  }
+}

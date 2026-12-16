@@ -113,6 +113,9 @@ export const SIM_CONFIG = {
     talk: { capacity: 3, perSec: 0.2 },
     chat: { capacity: 5, perSec: 1 },
     typing: { capacity: 3, perSec: 0.5 },
+    act: { capacity: 5, perSec: 1 },
+    deal: { capacity: 5, perSec: 1 },
+    report: { capacity: 2, perSec: 0.02 },
     hello: { capacity: 3, perSec: 0.1 },
     ping: { capacity: 5, perSec: 1 },
     adminSay: { capacity: 3, perSec: 0.1 },
@@ -144,6 +147,101 @@ export const DOC_LOOKUP = {
   /** A section longer than this is split into parts at paragraph breaks. */
   sectionMaxChars: 12_000,
   summaryChars: 100,
+} as const;
+
+/**
+ * NPC–NPC talk written by the AI (7b-2, src/sim/npcTalk.ts, server/core/npc-talk.ts). Code checks every output.
+ * [DEFAULT, Azia to confirm]
+ */
+export const NPC_TALK = {
+  /** docs/design/voices/chatter-rules.md §4, §6: two to four lines, most under twelve words. */
+  lines: { min: 2, max: 4, maxChars: 300 },
+  chatter: {
+    /** No line over this many words. */
+    maxWords: 50,
+    /** The median line, over a batch of talks (the recorded cases check it); one talk may run to `+ slack`. */
+    medianWords: 12,
+    slack: 3,
+    /** Sentences in one line: two quick fragments are one chat turn, never more (chatter-rules §4, §6). */
+    maxSentences: 2,
+    /** Filler openers (Hm, Mm, Ah, Okay, Listen, Well) per talk; Hank never says "Hm". */
+    fillers: 1,
+  },
+  /** The most one talk moves how either feels about the other (−100…100 scale). */
+  maxBondDelta: 6,
+  /** What each NPC brings to the talk: their last talks together, and their own recent untainted thoughts. */
+  episodesTogether: 3,
+  thoughtsEach: 3,
+  summaryMax: 300,
+  thoughtMax: 200,
+  rumourMax: 200,
+} as const;
+
+/**
+ * Ambient chatter (CLAUDE.md §0, src/sim/ambient.ts): pre-written exchanges played when there's no live NPC–NPC
+ * talk. [DEFAULT, Azia to confirm]
+ */
+export const AMBIENT = {
+  /** The same exchange isn't played to the same listener again within this many days (ambient README). */
+  noRepeatDays: 7,
+  /** The client shows one line, then the next after this long. */
+  gapMs: 3_500,
+} as const;
+
+/**
+ * The director (living-npcs.md §14.6, src/sim/director.ts): the town's storyteller in code. Paces NPC–NPC talk and
+ * shared moments, keeps pairs fair, nudges quiet NPCs, damps runaways and picks what The Forum prints. Hooks for
+ * later features are declared here, off in v1. [DEFAULT, Azia to confirm] every number below (approved plan,
+ * 2026-12-16). Hours are New York hours.
+ */
+export const DIRECTOR = {
+  talk: {
+    /** While anyone is online: about this many NPC–NPC talks an hour (a chance per tick, not a timer). */
+    perHourOnline: 1,
+    /** Overnight with nobody online, for The Forum: between min and max talks. */
+    overnight: { fromHour: 0, toHour: 6, min: 2, max: 3 },
+    /** A pair waits this long before talking again; an NPC is in at most this many talks a day. */
+    pairCooldownH: 6,
+    npcPerDay: 4,
+    /** No pair holds more than this share of the last `of` talks. */
+    pairShare: { of: 20, max: 0.3 },
+    /** A player within this distance of either NPC can overhear. */
+    overhearM: 25,
+    /** A confidence is said quietly: heard only this close. */
+    confideM: 6,
+    /** While players are online, two NPCs talk only if they're this close (their routines bring them together); with
+     *  nobody online (overnight, for The Forum) distance doesn't matter. */
+    meetM: 20,
+    weights: { near: 3, eveningNear: 6, reason: 2, quiet: 3 },
+    /** Reasons to talk: a bond at or below `tension` (a disagreement), at or above `close` (a confidence), or news:
+     * either NPC did something notable in the last `newsH` hours. Quiet NPCs catch up. */
+    tension: -20,
+    close: 40,
+    newsH: 24,
+  },
+  /** Big events (shared moments and the later hooks) across all kinds, per New York day. */
+  bigPerDay: 3,
+  /** The evening slot: one overhearable talk near online players and at most one shared moment. */
+  evening: { fromHour: 18, toHour: 23, momentsPerEvening: 1 },
+  /** An NPC with no talk or conversation for this long is quiet: boosted, and hinted to seek someone out. */
+  quietAfterH: 48,
+  runaway: {
+    /** If at least `share` of the others are at or below `grudge` towards one NPC, damp tension with them. */
+    grudge: -50,
+    share: 0.5,
+    damp: 0.2,
+  },
+  forum: { items: 5, perNpc: 2, noveltyIssues: 3, minScore: 1 },
+  /** Later features ask allow(kind) and get these limits. Off in v1. */
+  hooks: {
+    duel: { enabled: false, big: true, max: 1, perDays: 7, perActor: false },
+    birth: { enabled: false, big: true, max: 1, perDays: 21, perActor: false },
+    meeting: { enabled: false, big: true, max: 1, perDays: 7, perActor: false },
+    /** Per player; never in a new player's first week (survival.md §16.8). */
+    attack: { enabled: false, big: true, max: 1, perDays: 30, perActor: true, graceDays: 7 },
+    /** At most `laterShare` of NPCs in the later stages; awareness spreads at most once per cooldown. */
+    awakening: { enabled: false, big: true, max: 1, perDays: 3, perActor: false, laterShare: 0.3 },
+  },
 } as const;
 
 /** Job priorities (§20.6): live dialogue > overhearing > NPC–NPC near players > Chronicle > reflections > background. */
@@ -228,6 +326,16 @@ export const SURVIVAL = {
     decayPerDay: 0.5,
     /** ...and never below this fraction of the peak level (§14.5c). */
     decayFloor: 0.5,
+    /** Coming back from the ghost state costs this share of each skill's level (survival.md §16.6). */
+    returnLoss: 0.2,
+  },
+  /** Embodiment, the ghost's one skill (survival.md §16.6, living-npcs.md §14.5e): practice attempts walk it through
+   *  touch → nudge → hold → use → embodied. [DEFAULT, Azia to confirm] about 2 hours of play at one attempt per
+   *  ~20 s: 360 attempts; each step begins at this share of the way. It never decays (a ghost has 5 days). */
+  embodiment: {
+    attempts: 360,
+    attemptEveryS: 20,
+    steps: { touch: 0, nudge: 0.15, hold: 0.4, use: 0.7, embodied: 1 },
   },
   scavenging: {
     /** Base chance of each tier for a level-0 scavenger (sums to 1). */
@@ -278,10 +386,27 @@ export const CREATURES = {
   interestRadiusM: 60,
   /** All players together. */
   maxOutTotal: 60,
-  /** A player closer than this makes a creature flee, this far, at this speed. */
+  /** A player closer than this makes a creature flee, this far, at this speed. fleeRadiusM is for a running player
+   *  (or one whose speed isn't known); slower players get closer first (fleeBands). */
   fleeRadiusM: 6,
+  /** Stalking (PM decision 2026-12-16, [DEFAULT, Azia to confirm]): the flee radius by the player's speed as the server
+   *  measures it, first band that fits. Crouch-walking is ~1.2 m/s, walking 2.6, running 6 (src/config.ts), so a
+   *  crouching hunter can get inside the 2.5 m reach; a walker scares them at 3 m, a runner at 6. */
+  fleeBands: [
+    { belowMps: 1.9, radiusM: 1.5 },
+    { belowMps: 4.3, radiusM: 3 },
+  ],
+  /** A player whose last move is older than this is standing still (speed 0). */
+  stillAfterMs: 500,
   fleeDistM: 12,
   fleeSpeedMps: 4,
+  /** Flee as dash, freeze, scan (how small animals move, "intermittent locomotion"; agreed with visuals): dashes of
+   *  fleeDistM / fleeDashes, each followed by an `alert` freeze facing the threat; it dashes on while a player is
+   *  still inside fleeRadiusM, else grazes again. */
+  fleeDashes: 3,
+  freezeMs: [400, 1200],
+  /** Share of the in-place pauses that are a watchful `alert` (a head turn) instead of graze. */
+  alertShare: 0.25,
   wanderSpeedMps: 0.8,
   /** A wander leg goes at most this far inside the creature's zone. */
   wanderLegM: 8,
@@ -296,4 +421,47 @@ export const CREATURES = {
     decomposer: 'any',
     symbiont: 'day',
   },
+} as const;
+
+/** Simple deals with NPCs (agreements.md §21.3, §21.7), the rules code applies. [DEFAULT, Azia to confirm] */
+export const DEALS = {
+  /** Trust per player–NPC, −100..100, from kept and broken deals only. Never shown to players (#161). */
+  trust: {
+    min: -100,
+    max: 100,
+    /** A kept deal earns up to this, in full once the deal is worth keptFullValue (tiny promises earn little). */
+    kept: 8,
+    keptFullValue: 6,
+    /** Settled after the due date but within the grace. */
+    late: -6,
+    broken: -25,
+    /** Settling a broken deal after all earns back a share of `kept`. */
+    mendedShare: 0.5,
+  },
+  /** Below this trust the NPC won't lend; below noDeals it won't deal at all. */
+  noLends: -20,
+  noDeals: -50,
+  /** Low trust adds to the NPC's margin: +strictness per 100 points below 0. */
+  strictness: 1,
+  /** Lend and promise terms shrink with trust: at trust ≤ −20 the longest term is this share of the NPC's maximum. */
+  shortestTermShare: 0.34,
+  /** Longest promise, in days. */
+  maxPromiseDays: 7,
+  /** At most this many open (unsettled) deals per player with one NPC. */
+  maxOpenPerNpc: 2,
+  /** Items per side. */
+  maxStacks: 4,
+  /** Deals happen face to face: within this many metres of the NPC (talking is ~3 m; a little slack for the card). */
+  rangeM: 5,
+  /** A reminder this long before the due date; broken this long after it. */
+  remindBeforeH: 24,
+  graceH: 24,
+  /** Friendship nudges (affinity) on kept / broken, clamped by the bond code. */
+  bond: { kept: 1, broken: -3 },
+  /**
+   * Off until Azia decides whether NPC talk and the Forum may carry player content: when on, a broken deal makes a
+   * neutral gossip fact and other NPCs who hear it get stricter by heardShare of the trust change.
+   */
+  gossip: false,
+  heardShare: 0.5,
 } as const;

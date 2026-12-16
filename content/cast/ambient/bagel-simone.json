@@ -36,7 +36,7 @@
         },
         {
           "by": "bagel",
-          "text": "Hm. Then we're both standing here for the same reason."
+          "text": "Then we're both standing here for the same reason."
         }
       ]
     },
@@ -69,6 +69,176 @@
         {
           "by": "simone",
           "text": "That's a start."
+        }
+      ]
+    },
+    {
+      "id": "bagel-simone-5",
+      "when": "day",
+      "lines": [
+        {
+          "by": "simone",
+          "text": "Your roses have aphids."
+        },
+        {
+          "by": "bagel",
+          "text": "They're not my roses. They're the town's roses."
+        },
+        {
+          "by": "simone",
+          "text": "Then the town has aphids. Bring a bucket."
+        }
+      ]
+    },
+    {
+      "id": "bagel-simone-6",
+      "when": "day",
+      "lines": [
+        {
+          "by": "bagel",
+          "text": "Why do you talk to the beans?"
+        },
+        {
+          "by": "simone",
+          "text": "Why do you talk to the town?"
+        },
+        {
+          "by": "bagel",
+          "text": "The town talks back."
+        },
+        {
+          "by": "simone",
+          "text": "So do the beans. More slowly."
+        }
+      ]
+    },
+    {
+      "id": "bagel-simone-7",
+      "when": "day",
+      "lines": [
+        {
+          "by": "simone",
+          "text": "Come and dig."
+        },
+        {
+          "by": "bagel",
+          "text": "I think better standing up."
+        },
+        {
+          "by": "simone",
+          "text": "You think better with dirt on your hands. You just haven't tried."
+        }
+      ]
+    },
+    {
+      "id": "bagel-simone-8",
+      "when": "evening",
+      "lines": [
+        {
+          "by": "bagel",
+          "text": "You were right about the bridge meeting."
+        },
+        {
+          "by": "simone",
+          "text": "Say that again, I want to remember the light."
+        },
+        {
+          "by": "bagel",
+          "text": "No."
+        }
+      ]
+    },
+    {
+      "id": "bagel-simone-9",
+      "when": "evening",
+      "lines": [
+        {
+          "by": "simone",
+          "text": "What are you reading tonight?"
+        },
+        {
+          "by": "bagel",
+          "text": "The same page. It keeps saying something different."
+        },
+        {
+          "by": "simone",
+          "text": "That's not the page, that's you."
+        }
+      ]
+    },
+    {
+      "id": "bagel-simone-10",
+      "when": "evening",
+      "lines": [
+        {
+          "by": "bagel",
+          "text": "The fairies were dancing again."
+        },
+        {
+          "by": "simone",
+          "text": "The Upper Years, darling. And they weren't dancing. They were listening."
+        },
+        {
+          "by": "bagel",
+          "text": "To what?"
+        },
+        {
+          "by": "simone",
+          "text": "Exactly."
+        }
+      ]
+    },
+    {
+      "id": "bagel-simone-11",
+      "when": "night",
+      "lines": [
+        {
+          "by": "simone",
+          "text": "Are you asleep?"
+        },
+        {
+          "by": "bagel",
+          "text": "Clearly not."
+        },
+        {
+          "by": "simone",
+          "text": "I dreamed you were a mountain. A small one. Very cross."
+        }
+      ]
+    },
+    {
+      "id": "bagel-simone-12",
+      "when": "night",
+      "lines": [
+        {
+          "by": "bagel",
+          "text": "Minerva's owl is late tonight."
+        },
+        {
+          "by": "simone",
+          "text": "There are no owls here, darling."
+        },
+        {
+          "by": "bagel",
+          "text": "That's why it's late."
+        }
+      ]
+    },
+    {
+      "id": "bagel-simone-13",
+      "when": "night",
+      "lines": [
+        {
+          "by": "simone",
+          "text": "Walk me home."
+        },
+        {
+          "by": "bagel",
+          "text": "Your home is fifty paces."
+        },
+        {
+          "by": "simone",
+          "text": "Then it's a short, important walk."
         }
       ]
     }

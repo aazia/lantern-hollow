@@ -2,7 +2,8 @@ import type { z } from 'zod';
 import type { JobKind } from '../../src/sim/config.ts';
 import type { Usage } from '../../src/sim/budget.ts';
 
-export type LlmMode = 'live' | 'record' | 'replay' | 'mock';
+/** `record-missing`: replay what has a fixture, call the model (and save) only for what doesn't. */
+export type LlmMode = 'live' | 'record' | 'record-missing' | 'replay' | 'mock';
 
 export interface Completion {
   text: string;

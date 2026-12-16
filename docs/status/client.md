@@ -8,15 +8,24 @@
 
 **Done (other settlers, branch `client-others`, stacked on #89):** other players drawn from welcome/snap/joined/left as visuals' biped settler (src/player/biped.ts → buildCreature), walking or idling, with a placeholder while the kit loads. They ease toward each snapshot, have a name over the head (text only, within 25 m) and hide underwater. Chat bubbles sit over the speaker's head and follow them. Tests: `tests/e2e/settlers.spec.mjs` (3), live check in `tests/game-e2e/chat.spec.ts` (each game sees the other, never itself).
 
-**Done (settler creation, branch `client-creation`, stacked on #92):** the ten-step flow (src/ui/creation/) on shared/settler.ts: kin and its parts, body, face, colours (stand-in swatches + clamped picker), hair, clothes, accessory, tent, name/drifted/leaving behind, look at yourself; Surprise me, Skip, 1–9 and Enter, cursor size on screen 1, live biped preview (daylight/dusk, no turntable under reduced motion). `?create` opens it; the result waits in memory for accounts. Tests: `tests/unit/creation.test.ts` (7; 1000 surprises all accepted by parseSettler), `tests/e2e/creation.spec.mjs` (7). Frog: new `appearance` answer.
+**Done (settler creation, PR #126):** the ten-step flow (src/ui/creation/) on shared/settler.ts: kin and its parts, body, face, colours (stand-in swatches + clamped picker), hair, clothes, accessory, tent, name/drifted/leaving behind, look at yourself; Surprise me, Skip, 1–9 and Enter, cursor size on screen 1, live biped preview (daylight/dusk, no turntable under reduced motion). `?create` opens it; the result waits in memory for accounts. Tests: `tests/unit/creation.test.ts` (7; 1000 surprises all accepted by parseSettler), `tests/e2e/creation.spec.mjs` (7). Frog: new `appearance` answer.
 
-**Next (PM's order, Azia's design review #95):** the Hank-slice actions (tent pitch and sleep, eat, hunt) → Report a player (right-click → wishing well) → the busy-evening scene budget doc with visuals. Interactables: hover glow + cursor change only.
+**Done (3D NPC talk, branch `client-npc-talk`):** the town's NPCs drawn from the server (routine prediction, biped presets: Bagel's own with his evening lantern, Hank as a goblin for now). Space within 3 m opens a real talk box (thinking line, answer, `bye:` closes it; walk-away/click-outside/Esc). Town NPCs win Space over the world's goblins and fae. Opener bubbles say "Space to answer". Typing goes through NetClient.typing once backend1's helper lands. Tests: e2e 7, live Hank talk against wrangler dev.
 
-**Blocked:** nothing (#87 merged).
+**Done (look, branch `client-look`, stacked on #132):** drag to look (right button anywhere on the world, left on the bare world; eases back; pitch clamp; grab cursor; a drag is never a click-outside), talk framing (the view eases to the NPC's face with a little zoom), grass and flowers flatten round you both while talking (`setFlatten` in visuals' `sway()`, PM's one-off OK, visuals to review), the look-at card hides during a talk. Reduced motion snaps. Tests: e2e 4.
 
-**Requests to other areas:**
-- Visuals: the curated swatch sets for settler creation (skin, flush, eyes, hair, glow, cloth; named, from look.png). src/ui/creation/swatches.ts is a stand-in from §6 to replace.
-- Backend: send `inventory` on welcome and on change, when the server keeps bags.
-- Characters: please check my edit to the frog's `chat` answer (content/cast/frog/help.json).
+**Found:** three of Hank's route spots are inside colliders (nobody can reach him there); characters are moving them; a route check test is next.
 
-**Needs from Azia:** review the alert banner PR (wellbeing): what it shows, and that only Seen removes it.
+**Done (the map, branch `client-map`, stacked on #162):** M opens visuals' painted map (#144) with every named place, you and your facing, NPCs and settlers from the snapshots (town-wide once backend's mapFeed lands); names never overlap; N is sound now. Tests: map e2e 4.
+
+**Done (route check, PR #163):** NPC routes must stay within 2 m of open ground; 24 known problems listed for characters.
+
+**Done (2026-12-16/17 night):** the map (#166, merged); architecture step 1 safety tests: layout fingerprint and movement golden trace (#178), riverbank screenshot with CI artifact upload (#188); no dolphins (#180, stacked on #178); creation uses visuals' swatches.json (#182); overheard NPC–NPC lines (#187); report-a-player UI (#191, server wiring when backend1's report lands); survival on screen: stomach in words, body cues, notes, Eat/Drop, items from content (#192); A → Eat (#193, stacked on #192).
+
+**Done (2026-12-16, night):** step 2, the pure world module in src/core (#197); the reef built from its own seed (#206); live talk flake (#207); dolphins and A → Eat re-landed (#203, #202); tents: A → Pitch, camps drawn, A → Sleep (#208, merged); Hank's own model and evening banjo (#209); fix main's reef golden after #206 × #203 (#210); you arrive at shared/places.ts ARRIVAL (#211); the Forum at its board, A → Read the Forum (#212).
+
+**Done (2026-12-16, early morning):** admin relationships panel (#214); town-wide map (#217); NPCs walk round trees with the server's `legs` (#230); architecture step 3, movement as a pure fixed-step core in src/core/move.ts, the dive in frames (#227); creatures from the server, drawn from their DNA, and A → Hunt (#236, the Hank slice is on main); creatures use visuals' clipForMode/vanishFor (#246); decision files dated 12-17 renamed to the New York date (#248); reports reach the well, notices, a banned settler stops reconnecting (#250). **Open:** the deal card, trade/borrow/promise and Promises in the journal (#253, stacked on backend2's #245; wordings are placeholders for characters).
+
+**Found (listed, not fixed):** the knife's description says "It came with you" but Hank gives it (characters); hunted creatures are small in the grass at the riverbank camera (visuals).
+
+**Next:** retarget #253 when #245 merges; characters' wordings into the deal card; whatever the PM queues next.

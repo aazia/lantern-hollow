@@ -1,0 +1,170 @@
+{
+  "npc": "bagel",
+  "bands": {
+    "stranger": [
+      {
+        "kind": "greeting",
+        "text": "Nods without stopping, or asks your business at Palm Court as if you were a petition."
+      },
+      {
+        "kind": "body",
+        "text": "Stays behind his book; looks at you over it, not around it."
+      },
+      {
+        "kind": "topic",
+        "text": "Talks about the town's rules and records, not about you."
+      },
+      {
+        "kind": "manner",
+        "text": "Tests you with one question about freedom or rules and watches what you do with it."
+      },
+      {
+        "kind": "manner",
+        "text": "Calls you 'settler', not your name."
+      }
+    ],
+    "acquaintance": [
+      {
+        "kind": "greeting",
+        "text": "Uses your name, a little formally."
+      },
+      {
+        "kind": "body",
+        "text": "Closes the book on one finger to keep his place while you talk."
+      },
+      {
+        "kind": "topic",
+        "text": "Remembers the last thing you argued and picks it up: 'You said last time…'",
+        "leak": true
+      },
+      {
+        "kind": "manner",
+        "text": "Disagrees with you out loud, which is a compliment."
+      },
+      {
+        "kind": "invite",
+        "text": "Invites you to sit in on a Palm Court session."
+      }
+    ],
+    "friend": [
+      {
+        "kind": "greeting",
+        "text": "Greets you with the current argument instead of hello."
+      },
+      {
+        "kind": "body",
+        "text": "Puts the book down entirely; sits instead of standing."
+      },
+      {
+        "kind": "topic",
+        "text": "Asks your view before giving his, and lets yours change his.",
+        "leak": true
+      },
+      {
+        "kind": "topic",
+        "text": "Grumbles to you about the school plans, as to a colleague."
+      },
+      {
+        "kind": "invite",
+        "text": "Invites you to whist at the fire in the evening.",
+        "leak": true
+      },
+      {
+        "kind": "manner",
+        "text": "Lets you win a point and says so: 'That one's yours.'"
+      }
+    ],
+    "close": [
+      {
+        "kind": "greeting",
+        "text": "Greets you warmly and gruffly at once, a hand on your shoulder."
+      },
+      {
+        "kind": "body",
+        "text": "Walks with you on his inspection rounds instead of meeting you at Palm Court."
+      },
+      {
+        "kind": "topic",
+        "text": "Admits doubt about his own ideas in front of you.",
+        "leak": true
+      },
+      {
+        "kind": "topic",
+        "text": "Talks about his past teaching, and about regret, without naming it."
+      },
+      {
+        "kind": "invite",
+        "text": "Invites you to the stair of the ancient hall for the long evening talks.",
+        "leak": true
+      },
+      {
+        "kind": "manner",
+        "text": "Asks you to check his reasoning before he takes it to Palm Court."
+      }
+    ],
+    "known": [
+      {
+        "kind": "greeting",
+        "text": "Doesn't greet you: just continues a conversation from days ago as if no time passed."
+      },
+      {
+        "kind": "body",
+        "text": "Lets you see him tired; doesn't straighten up when you arrive."
+      },
+      {
+        "kind": "topic",
+        "text": "Says what he hasn't said to anyone, plainly, without the dialectic."
+      },
+      {
+        "kind": "manner",
+        "text": "Thanks you for something specific you said weeks ago, word for word."
+      },
+      {
+        "kind": "invite",
+        "text": "Asks you to teach a lesson at his school."
+      }
+    ]
+  },
+  "cooled": {
+    "neglect": [
+      {
+        "kind": "greeting",
+        "text": "Uses your full name, formally, as if checking it's still you."
+      },
+      {
+        "kind": "body",
+        "text": "Picks the book back up while you talk."
+      },
+      {
+        "kind": "topic",
+        "text": "Mentions how long it's been, once, dryly: 'The town has had several opinions since you last visited.'"
+      },
+      {
+        "kind": "manner",
+        "text": "Is slower to argue; waits to see whether you've come to stay."
+      }
+    ],
+    "slight": [
+      {
+        "kind": "greeting",
+        "text": "Greets you correctly and coldly: 'Settler.'"
+      },
+      {
+        "kind": "body",
+        "text": "Stands, and stays standing."
+      },
+      {
+        "kind": "topic",
+        "text": "Restates exactly what you said, precisely, and waits."
+      },
+      {
+        "kind": "manner",
+        "text": "Debates you correctly but gives nothing of himself until you address it."
+      },
+      {
+        "kind": "manner",
+        "text": "Forgives at once if you name what you did, never if you pretend it didn't happen."
+      }
+    ]
+  }
+}

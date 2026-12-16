@@ -61,11 +61,17 @@ jobs:
       - run: npm run format:check
       - run: npm run lint
       - run: npm run typecheck
-      - run: npm run test:unit
+      # Default output for speed, plus a JUnit report that's uploaded only when it fails, so a rare flake names itself
+      # (one unreproduced test:unit failure in ~41 runs, 2026-12-16).
+      - run: npm run test:unit -- --reporter=default --reporter=junit --outputFile.junit=reports/unit-junit.xml
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with: { name: unit-junit, path: reports/unit-junit.xml, if-no-files-found: ignore, retention-days: 14 }
       - run: npm run test:server
       - run: npm run test:sim
+      - run: npm run test:injection # §15.7 red-team corpus, mock model (free); deals for now
       - run: npm run test:wellbeing # §16.10 calibration, replayed from tests/fixtures/llm (free)
-      - run: npm run test:talk -- --check # ten turns: no repeated bits, questions, no winding down (replayed, free)
+      - run: npm run test:talk -- --check # ten turns: no repeated bits, no therapist talk, no winding down; style targets reported (replayed, free)
       # §5.3 judge calibration, 150 cases replayed from tests/fixtures/llm (free, ~2 s). Fails on a case out of range
       # that isn't in tests/judge/baseline.json, or on a missing fixture (the judge prompt changed: re-record).
       - run: npm run test:judge -- --llm replay --check
@@ -104,3 +110,11 @@ jobs:
       - run: npm run build
       - run: command -v google-chrome || npx playwright install --with-deps chrome
       - run: npx playwright test
+      # on a failure, keep what Playwright saw (screenshots, diffs, traces) to download from the run page; this is
+      # also where a new platform's screenshot baseline comes from (tests/e2e/riverbank.spec.mjs)
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: client-e2e-results
+          path: test-results/
+          retention-days: 7

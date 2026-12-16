@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"You didn't scare me, not really. I was just sitting here being useful with a wet cloth. Lost past the caps, though? Which way did you go, and what did the dark look like out there?\", \"intent\": false, \"thought\": \"Kip is awake and clear enough to tell me where they wandered. Glad to have them back.\", \"importance\": 6, \"scores\": {\"relevance\": 3, \"recognition\": 2, \"continuity\": 2, \"warmth\": 3}, \"flags\": [], \"reason\": \"Kip answered plainly and honestly, apologising and giving me a small true detail, which warms the moment without asking for anything.\", \"topics\": [\"illness\", \"getting lost\", \"the caps at night\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 379,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 14623,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 233,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

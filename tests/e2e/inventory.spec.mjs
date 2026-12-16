@@ -51,7 +51,7 @@ test('items show with a name and description on hover; counts show; unknown ids 
   await expect(kit).toHaveCount(1);
   await kit.hover();
   await expect(bag(page).locator('.detail b')).toHaveText('Tent kit');
-  await expect(bag(page).locator('.detail p')).toContainText('Canvas, pegs');
+  await expect(bag(page).locator('.detail p')).toContainText('A rolled tent, cord and pegs');
   await page.evaluate(() => {
     __h.setInventory({ capacity: 16, items: [
       { item: 'tent-kit', qty: 1 },

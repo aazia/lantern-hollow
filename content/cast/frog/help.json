@@ -5,7 +5,7 @@
    "id": "controls",
    "menu": "Controls",
    "feature": "controls.overview",
-   "source": "CLAUDE.md §3; client PR #43",
+   "source": "CLAUDE.md §3; client PR #43; PM #124 (map on M, sound on N)",
    "questions": [
     "what are the controls",
     "what keys do I use",
@@ -30,9 +30,57 @@
     "keys",
     "controls",
     "sound",
-    "quality"
+    "quality",
+    "map"
    ],
-   "answer": "Arrow keys move you: ← → turn, ↑ walks, tap ↑ twice to jump, ↓ crouches or dives. A shows what you can do, Space talks, Enter chats, M for sound. The mouse only clicks things. Ask me about any of them."
+   "answer": "Arrow keys move you: ← → turn, ↑ walks, tap ↑ twice to jump, ↓ crouches or dives. A shows what you can do, Space talks, Enter chats, M opens the map, N for sound. The mouse only clicks things. Ask me about any of them."
+  },
+  {
+   "id": "look-around",
+   "menu": "Controls",
+   "feature": "controls.drag-look",
+   "source": "CLAUDE.md §3; PM #133; client PR #162 (drag to look)",
+   "questions": [
+    "how do I look around",
+    "how do I look up",
+    "can I use the mouse to look",
+    "how do I look down",
+    "why does the view spring back"
+   ],
+   "keywords": [
+    "look",
+    "look up",
+    "look down",
+    "mouse",
+    "right mouse",
+    "drag",
+    "camera",
+    "view",
+    "sky"
+   ],
+   "answer": "Drag with the right mouse button to look around, up at the caps or down at your feet; the left button works too on open ground. Let go and the view eases back. The arrows still turn you. Ribbit. Look up sometimes. Most people forget."
+  },
+  {
+   "id": "talk-camera",
+   "menu": "Talking to people",
+   "feature": "npc.talk-framing",
+   "source": "PM #133; client PR #162 (talk framing)",
+   "questions": [
+    "why did the camera move",
+    "why does the view change when I talk",
+    "the camera moved when I talked"
+   ],
+   "keywords": [
+    "camera",
+    "view",
+    "moved",
+    "zoom",
+    "framing",
+    "face",
+    "talk",
+    "grass"
+   ],
+   "answer": "When you talk to someone, the view turns to their face, and the grass and flowers lie down so they're not hidden. Walk away and it all springs back. Ribbit. Faces matter. Mine especially."
   },
   {
    "id": "move",
@@ -208,7 +256,7 @@
    "id": "talk-npc",
    "menu": "Talking to people",
    "feature": "npc.dialogue",
-   "source": "CLAUDE.md §3; client PR #43",
+   "source": "CLAUDE.md §3; client PR #43; client PR #132 (3D talk box)",
    "questions": [
     "how do I talk to someone",
     "how do I talk to an npc",
@@ -219,9 +267,59 @@
     "speak",
     "npc",
     "conversation",
-    "space"
+    "space",
+    "enter",
+    "type",
+    "answer",
+    "reply"
    ],
-   "answer": "Space talks to whoever is right in front of you, close up. Then type whatever you like. Ribbit. They remember what you say, so say something worth remembering."
+   "answer": "Walk up close and press Space when they're right in front of you. Type, press Enter, and give them a moment to think. If someone speaks to you first, Space answers. Walking away, Esc or a click outside ends it. Ribbit. They remember what you say, so say something worth remembering."
+  },
+  {
+   "id": "people",
+   "menu": "Talking to people",
+   "feature": "npc.in-town",
+   "source": "npcs.md §5.1; backend2 #169",
+   "questions": [
+    "who lives here",
+    "who should I talk to",
+    "who is in town"
+   ],
+   "keywords": [
+    "who",
+    "people",
+    "townsfolk",
+    "hank",
+    "bagel",
+    "goblin",
+    "ogre",
+    "palm court"
+   ],
+   "answer": "Hank, the goblin out by the forest edge: hunting, knives, and not much talking. Bagel, the big ogre at Palm Court: he keeps the town's records and argues with anyone who'll stand still. More folk will turn up. Ribbit. I live in your tent, so I count as family."
+  },
+  {
+   "id": "forum",
+   "menu": "The basics",
+   "feature": "forum",
+   "source": "npcs.md §5.7; client PR #212",
+   "questions": [
+    "what's the Forum",
+    "how do I read the news",
+    "what's been happening",
+    "where's the newspaper"
+   ],
+   "keywords": [
+    "forum",
+    "news",
+    "newspaper",
+    "paper",
+    "notice board",
+    "board",
+    "bernardo",
+    "happening",
+    "gossip"
+   ],
+   "answer": "The Forum is Bernardo's paper, pinned to the notice board by the river. Press A there and Read the Forum; what's new since you last looked comes first. Ribbit. Believe about half. Which half is the fun part."
   },
   {
    "id": "friendship",
@@ -241,6 +339,49 @@
     "relationship"
    ],
    "answer": "Talk well. Be curious, be kind, say something real, remember what they told you last time. Flattery doesn't work. I've tried it on flies."
+  },
+  {
+   "id": "overhear-npcs",
+   "menu": "Talking to people",
+   "feature": "npc.overheard",
+   "source": "npcs.md §5.5, multiplayer.md §12; client PR #187",
+   "questions": [
+    "do the npcs talk to each other",
+    "what are those speech bubbles",
+    "how do I hear the town folk talk"
+   ],
+   "keywords": [
+    "overhear",
+    "overheard",
+    "bubbles",
+    "npcs talking",
+    "each other",
+    "listen",
+    "gossip",
+    "town folk"
+   ],
+   "answer": "They talk among themselves, now and then. Walk close and you'll overhear it in bubbles over their heads. Stay quiet and listen. Ribbit. That's how I learn everything."
+  },
+  {
+   "id": "hank-banjo",
+   "menu": "Talking to people",
+   "feature": "npc.hank.banjo",
+   "source": "cast-profiles.md (Hank); client PR #209",
+   "questions": [
+    "does Hank play music",
+    "what's that music in the evening",
+    "is that a banjo"
+   ],
+   "keywords": [
+    "banjo",
+    "music",
+    "song",
+    "hank",
+    "evening",
+    "playing",
+    "tune"
+   ],
+   "answer": "That's Hank. Evenings, he plays his banjo when he stops somewhere, and puts it down if you want to talk. Sometimes Lune joins in. Ribbit. Don't clap. He'll stop."
   },
   {
    "id": "deals",
@@ -322,6 +463,32 @@
    "answer": "Not yet. The town folk can't hear settlers' chat, so your words are safe from them for now. One day they'll listen in, and some will gossip. I'll warn you. Probably."
   },
   {
+   "id": "report",
+   "menu": "Multiplayer and chat",
+   "feature": "multiplayer.report",
+   "source": "specs/trials.md §1–2; client PR #191; backend1 #226",
+   "questions": [
+    "how do I report someone",
+    "someone is being horrible",
+    "how do I tell Azia about a player",
+    "why can't I report them"
+   ],
+   "keywords": [
+    "report",
+    "wishing well",
+    "well",
+    "mean",
+    "harass",
+    "abuse",
+    "bad player",
+    "rude",
+    "block",
+    "limit",
+    "can't report"
+   ],
+   "answer": "Right-click them and choose Report to the wishing well. Say what happened and drop it in. Only Azia reads it, and they're never told. You can only report someone you've been near this week, and only a few notes a week. I'm sorry it came to that."
+  },
+  {
    "id": "actions",
    "menu": "The basics",
    "feature": "actions.a-menu",
@@ -363,17 +530,22 @@
     "i key",
     "carry"
    ],
-   "answer": "Press I, or click the bag on screen. Everything you're carrying is in there. Mine is one fly. It's enough."
+   "answer": "Press I, or click the bag on screen. Everything you're carrying is in there. Click a thing to Eat it or Drop it. Mine is one fly. It's enough."
   },
   {
    "id": "tent-pitch",
    "menu": "Your tent",
    "feature": "tent.pitch",
-   "source": "survival.md §16.2",
+   "source": "survival.md §16.2; backend1 #198, #200; client PR #208 (preview)",
    "questions": [
     "how do I pitch my tent",
     "where can I put my tent",
-    "how do I make a home"
+    "how do I make a home",
+    "where's my tent",
+    "can I move my tent",
+    "why is there no tent yet",
+    "why can't I pitch here",
+    "how do I confirm my tent"
    ],
    "keywords": [
     "tent",
@@ -381,20 +553,38 @@
     "camp",
     "home",
     "spot",
-    "claim"
+    "claim",
+    "kit",
+    "tent kit",
+    "move",
+    "dawn",
+    "marker",
+    "river",
+    "clearing",
+    "tree",
+    "room",
+    "can't pitch",
+    "preview",
+    "confirm",
+    "cancel",
+    "wet",
+    "in the way"
    ],
-   "answer": "Find a spot you love, press A, choose Pitch tent here. Not on a path, not in the river, not too close to anyone else. The tent goes up at the next dawn. And I come with it. Lucky you."
+   "answer": "Your tent kit's in your bag. Press A and choose Pitch your tent here: a ghost of it appears, and you walk it round until it's right. Enter or A to settle it, Esc to change your mind. If a spot won't do, it tells you why: too wet, a clearing everyone shares, something in the way, or too near another camp. The tent stands at dawn, so the first night you Sleep under the stars at your claim. One camp each. Ribbit. I come with it. Lucky you."
   },
   {
    "id": "sleep",
    "menu": "Your tent",
    "feature": "tent.sleep",
-   "source": "survival.md §16.2",
+   "source": "survival.md §16.2; backend1 #198; client PR #208; backend1 (sleep under the stars)",
    "questions": [
     "how do I log off",
     "how do I sleep",
     "how do I save",
-    "how do I quit"
+    "how do I quit",
+    "how do I wake up",
+    "where do I sleep the first night",
+    "my tent isn't up yet"
    ],
    "keywords": [
     "sleep",
@@ -404,19 +594,27 @@
     "save",
     "bed",
     "rest",
-    "leave the game"
+    "leave the game",
+    "wake",
+    "reload",
+    "come back",
+    "stars",
+    "first night",
+    "claim",
+    "under the stars"
    ],
-   "answer": "Go into your tent, press A, choose Sleep. That's the proper way to leave. If you just close the window, you'll be carried home and put to bed anyway, but it's rude to the frog."
+   "answer": "At your tent, press A and choose Sleep. That's the proper way to leave. The first night, before your tent stands, choose Sleep under the stars at your claim; you'll wake there. To wake, reload the page. Close the window anywhere and you'll be put to bed anyway, but it's rude to the frog."
   },
   {
    "id": "pantry",
    "menu": "Your tent",
    "feature": "tent.pantry",
-   "source": "survival.md §16.2",
+   "source": "survival.md §16.2; backend1 #198",
    "questions": [
     "what happens while I'm away",
     "will I starve offline",
-    "what's the pantry"
+    "what's the pantry",
+    "how do I store food"
    ],
    "keywords": [
     "away",
@@ -425,18 +623,23 @@
     "store",
     "starve",
     "absence",
-    "trip"
+    "trip",
+    "put food",
+    "take food",
+    "stock"
    ],
-   "answer": "While you're away you get hungry much more slowly, and you eat from the food stored in your tent, best first. Going away for a few days? Stock the pantry. Ribbit. Being away can't kill you, but you'll come back very weak."
+   "answer": "The pantry's in your tent, once it stands: put food in and take it out there. While you're away you get hungry much more slowly, and you eat from it, best first. Going away for a few days? Stock it. Ribbit. Being away can't kill you, but you'll come back very weak."
   },
   {
    "id": "hunger",
    "menu": "Survival and food",
    "feature": "survival.hunger",
-   "source": "survival.md §16.3",
+   "source": "survival.md §16.3; backend1 #184; client PR #193",
    "questions": [
     "how do I eat",
     "I'm hungry",
+    "why am I hungry",
+    "where's my food",
     "why is my screen blurry",
     "how does hunger work"
    ],
@@ -444,13 +647,16 @@
     "hunger",
     "hungry",
     "eat",
+    "eating",
     "starving",
+    "peckish",
+    "fed",
     "blurry",
     "slow",
-    "energy",
-    "food bar"
+    "stomach",
+    "food"
    ],
-   "answer": "You get hungry slowly as you play. Very hungry and you slow down and the edges go blurry. Eat something: open your inventory and eat, or cook first. Ribbit. Don't let it reach zero."
+   "answer": "Your stomach tells you, in words and in how you feel: fed, peckish, hungry, starving. Press A and Eat, and I'll pick your best bite. Or press I and choose Eat or Drop. Ribbit. Starving slows you down and blurs the edges. Don't wait for that."
   },
   {
    "id": "food-find",
@@ -516,11 +722,17 @@
    "id": "hunting",
    "menu": "Survival and food",
    "feature": "survival.hunting",
-   "source": "survival.md §16.4",
+   "source": "survival.md §16.4; backend1 #184, #223; client PR #236",
    "questions": [
     "how do I hunt",
     "are the creatures dangerous",
-    "what's the knife for"
+    "what's the knife for",
+    "where are the creatures",
+    "why did it run away",
+    "can I hunt everything",
+    "why are there fewer of them",
+    "why did it get away",
+    "why can't I hunt it"
    ],
    "keywords": [
     "hunt",
@@ -530,9 +742,27 @@
     "knife",
     "danger",
     "dangerous",
-    "animal"
+    "animal",
+    "meat",
+    "crab",
+    "hopper",
+    "finch",
+    "night",
+    "run",
+    "rush",
+    "close",
+    "rare",
+    "fewer",
+    "got away",
+    "too far",
+    "too few",
+    "a key",
+    "catch",
+    "crouch",
+    "sneak",
+    "creep"
    ],
-   "answer": "Every creature here has its reasons. Some are food, some are useful, some will hurt you. Watch them before you get close. Hank knows the most about this. He'll tell you. At length."
+   "answer": "Creatures live all over: capcrabs on the banks, puffhoppers in the meadow, gillfinches under the caps, some only at night. Some are best left alone. Carry Hank's knife, creep up, crouching (↓) if you can, and press A: Hunt. Run at them and they scatter. He'll teach you if you ask. When a kind gets scarce, the hollow keeps it safe till it recovers. Ribbit. Hunt one look too much, red crests say, and over the weeks there'll be fewer of them."
   },
   {
    "id": "journal",
@@ -639,7 +869,7 @@
    "id": "settings",
    "menu": "Settings",
    "feature": "settings.basics",
-   "source": "CLAUDE.md §3; client PR #43, #77",
+   "source": "CLAUDE.md §3; client PR #43, #77; PM #124 (sound on N)",
    "questions": [
     "how do I turn off the sound",
     "how do I change the quality",
@@ -648,7 +878,7 @@
    "keywords": [
     "sound",
     "mute",
-    "m key",
+    "n key",
     "quality",
     "settings",
     "slow",
@@ -658,7 +888,38 @@
     "gear",
     "⚙"
    ],
-   "answer": "M turns the sound on or off. The Quality button (bottom right) switches High and Low. The ⚙ in the top corner has the cursor size and the sparkles. Ribbit. I recommend the sound on. My croak is excellent."
+   "answer": "N turns the sound on or off. The Quality button (bottom right) switches High and Low. The ⚙ in the top corner has the cursor size and the sparkles. Ribbit. I recommend the sound on. My croak is excellent."
+  },
+  {
+   "id": "map",
+   "menu": "The map",
+   "feature": "map",
+   "source": "PM #124; client PR #166 (map, N for sound)",
+   "questions": [
+    "how do I open the map",
+    "where am I",
+    "is there a map",
+    "where is my tent",
+    "where is everyone",
+    "what's that dot on the map"
+   ],
+   "keywords": [
+    "map",
+    "m key",
+    "where",
+    "lost",
+    "find",
+    "tent",
+    "places",
+    "people",
+    "friends",
+    "online",
+    "dot",
+    "dots",
+    "hover",
+    "names"
+   ],
+   "answer": "Press M for the map. It shows the whole hollow from the start: you and which way you're facing, your tent, the townsfolk, and whoever else is awake. The places are dots; point at one to see its name. M again, Esc or a click outside puts it away. Ribbit."
   },
   {
    "id": "cursor",
@@ -710,9 +971,10 @@
     "settler",
     "body",
     "colour",
-    "color"
+    "color",
+    "keepsake"
    ],
-   "answer": "You choose how you look when you first arrive: your kin, your face, your colours, your clothes, one small thing from home, and your tent. After that you are who you are. Only if this life ends do you choose again. Ribbit. I liked you the first time."
+   "answer": "You choose when you first arrive: your kin, body, face, colours, hair, clothes, one small thing from home, your tent and your name. After that you are who you are. Only a new life starts the choosing again. Ribbit. I liked you the first time."
   }
  ]
 }

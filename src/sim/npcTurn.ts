@@ -1,9 +1,13 @@
 // A cast NPC's dialogue turns (npcs.md §5, built per §15): the player's turn, the NPC's opener and its farewell,
 // plus the pre-written lines used when the AI can't answer. The NPC comes from the registry (src/sim/cast.ts). Pure.
 import { z } from 'zod';
+import { DealProposal } from '../../shared/deals.ts';
 import type { Rng } from './rng.ts';
 import { makeNonce, recordsRule, renderRecords, type TextRecord } from './records.ts';
-import { npcSystem } from './prompts/npc.v2.ts';
+import { dialogueSystem, npcSystem } from './prompts/npc.v4.ts';
+import { judgeSection } from './prompts/judge.v3.ts';
+import { Judgement, JudgeFlag } from '../../shared/judge.ts';
+import recognitionJson from '../../content/cast/friendship/recognition.json' with { type: 'json' };
 import type { Npc } from './cast.ts';
 import type { Temperament } from './openers.ts';
 import type { WrapUp } from './conversation.ts';
@@ -18,18 +22,75 @@ const busyNote = (busy: string | undefined): string[] =>
       ]
     : [];
 
-export const DialogueOutput = z.object({
-  say: z.string().min(1).max(600),
-  intent: z.boolean(),
-  thought: z.string().max(300).optional(),
-  importance: z.number().int().min(1).max(10).optional(),
+export const DialogueOutput = z
+  .object({
+    say: z.string().min(1).max(600),
+    intent: z.boolean(),
+    thought: z.string().max(300).optional(),
+    // Literals, not a ranged number: structured outputs can't enforce min/max, and an open number let the model run
+    // away into digits until the token cap (seen on npc v3).
+    importance: z.literal([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]).optional(),
+  })
+  // The judgement rides along in the dialogue turn (npcs.md §5.3) and is read separately (judgementOf), so a bad
+  // judgement never costs the player their reply.
+  .loose();
+
+const score = z.literal([0, 1, 2, 3]);
+
+/** The dialogue turn's output: the reply plus the NPC's judgement of the player's turn (npcs.md §5.3), all optional
+ *  so a missing judgement never costs the reply. Bounded so the model's JSON can't run away. */
+export const DialogueTurnOutput = DialogueOutput.extend({
+  scores: z
+    .object({ relevance: score, recognition: score, continuity: score, warmth: score })
+    .optional()
+    .catch(undefined),
+  flags: z.array(JudgeFlag).max(JudgeFlag.options.length).optional().catch(undefined),
+  reason: z.string().max(200).optional().catch(undefined),
+  topics: z.array(z.string().max(40)).max(5).optional().catch(undefined),
+  quote_used: z.string().max(80).nullable().optional().catch(undefined),
+  /** A deal being settled on in the talk (agreements.md §21.3, phase B): only a pre-fill for the card; code checks it
+   *  (src/sim/deals.ts fromProposal) and only the player's Agree binds. A bad one is dropped, never the reply. */
+  proposal: DealProposal.optional().catch(undefined),
 });
+export type DialogueTurnOutput = z.infer<typeof DialogueTurnOutput>;
+
+/** The judgement in a dialogue turn's output, or null if it's missing or malformed (then friendship doesn't move). */
+export function judgementOf(out: DialogueOutput): Judgement | null {
+  const o = out as Record<string, unknown>;
+  const r = Judgement.safeParse({
+    scores: o['scores'],
+    flags: o['flags'] ?? [],
+    reason: o['reason'],
+    topics: o['topics'] ?? [],
+    quote_used: o['quote_used'] ?? null,
+  });
+  return r.success ? r.data : null;
+}
+
+/** The dialogue system prompt: with the judge when the NPC has recognition lines (recognition.json), else without. */
+export function dialogueSystemFor(npc: Npc): string {
+  try {
+    return dialogueSystem(npc, judgeSection(npc.id, recognitionJson));
+  } catch {
+    return npcSystem(npc);
+  }
+}
 
 /** The NPC's own life for this turn (server/core/mind.ts): trusted time and activity, its inner life as records. */
 export interface LifeContext {
   clock: string;
   doing: string;
   inner: TextRecord[];
+  /** What this NPC remembers about this player from before (server/core/memory.ts context): only ever theirs. */
+  remembered?: TextRecord[];
+  /** How the NPC feels about them now and what it would share at that closeness (src/sim/standing.ts). Trusted. */
+  standing?: string;
+  /** Quote-bank lines that fit this turn (src/sim/quotes.ts). Trusted: verified bank text. */
+  quotes?: string;
+  /** Whether a gameplay nudge is allowed in this conversation, and which (src/sim/guidance.ts). Trusted. */
+  guidance?: string;
+  /** A gift the NPC is handing over right now (src/sim/gifts.ts): given in code; the NPC only says so. Trusted. */
+  gift?: string;
 }
 
 const lifeLines = (life: LifeContext | undefined, nonce: string): string[] =>
@@ -38,6 +99,13 @@ const lifeLines = (life: LifeContext | undefined, nonce: string): string[] =>
         `${life.clock} ${life.doing}`,
         life.inner.length
           ? `Your own life (your goals, thoughts and how you mean to behave):\n${renderRecords(life.inner, nonce)}`
+          : '',
+        life.standing ?? '',
+        life.gift ?? '',
+        life.guidance ?? '',
+        life.quotes ?? '',
+        life.remembered?.length
+          ? `What you remember about the person you're talking with, from before (between you and them; bring it up when it fits, don't recite it):\n${renderRecords(life.remembered, nonce)}`
           : '',
       ].filter(Boolean)
     : [];
@@ -85,7 +153,7 @@ export function buildDialogue(
   ]
     .filter(Boolean)
     .join('\n\n');
-  return { system: `${npcSystem(npc)}\n\n${recordsRule()}`, user, nonce };
+  return { system: `${dialogueSystemFor(npc)}\n\n${recordsRule()}`, user, nonce };
 }
 
 /** The opener turn: the player just walked up, and the NPC feels like talking. */

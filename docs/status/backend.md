@@ -1,6 +1,13 @@
 # Backend status
 
-**Now: P8, the NPC conversation core** (plan approved by Azia; Hank first). One PR per step:
+**2026-12-16 (ghost):** bedside #240 + data #241 merged; #247 bedside wellbeing queued; record-missing #249 merged. Staging 9ab84822 smoke: tent, knife, opener fine; first-night sleep finding (PM: sleep under the stars). **Ghost PR B #257: ready** (after deals' 20; e2e blocked by GitHub billing). PR C waits for Azia.
+**2026-12-16 (bedside):** reports #226 queued (4003 on ban). **Near death PR A, the bedside scene: PR open** (migration 19; visitor by bond or caring, scene note in the turn, fed after 3 turns or on closing, weak 10 min). PR B (ghost) next; PR C (final death) waits for Azia's ★ answers.
+**2026-12-16 (reports):** creatures #223 queued. **Reports to the wishing well: PR open** (migration 18; only about someone you were near this week, 3 a week, private, public-chat snapshot with wellbeing hidden, Azia's dismiss/warn/ban at /admin/reports; 7-day chat purge). Three [DEFAULT, Azia to confirm] items in the decision file. Next: switch plantsFor to backend2's plants, then near death.
+**2026-12-17 (creatures):** tents #198/#200, movement #201 merged; routes #205 queued. **Creatures + hunt on the server: PR open** (migration 17, visuals' spawns.json, hunt within 2.5 m, light selection tested; default plants until backend2's). Next: reports (wishing well), then near death.
+**2026-12-17 (later):** survival #184 merged; preview redeployed (knife slice works). Rabbit/hay-room fix #196 open. **Tents + sleep: PR open** (migration 16; claims stand at dawn, sleep to log off, put to bed on close, pantry at the tent). Next: wire #197 (terrain + colliders) into movement, routes and tent spots; then creatures + hunt.
+**2026-12-17:** survival on the server (bags, hunger, eat, Hank's welcome knife with a wellbeing guard): PR open, migration 15. #177 (npc v4 + Hank/Bagel re-record) green; #183 re-record next.
+**2026-12-16:** 3b A (#146) merged; **B+C (#153) in the merge queue** (judge, friendship, closeness, quotes, guidance, banned phrases; Hank re-recorded). **Relationship values never shown (#161): PR open** (tells in the turn, ramps, cooled states, never-sent test, /admin/relationships, migration 14). Next: bags + eat + knife gift.
+**P8, the NPC conversation core** (plan approved by Azia; Hank first). One PR per step:
 (1) cast schemas #54 merged; (2) memory #56 merged; **(3a) NPC registry, Hank replaces the Lamplighter: PR open,
 needs-human** (prompt npc v1 built from his cast + voice files; wellbeing re-recorded on it: 12/12, 0/50 false
 alarms); (3b) judge + friendship + episodes/notes into the turn, quotes, guidance, banned phrases, openers flake;

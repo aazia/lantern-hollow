@@ -1,16 +1,16 @@
-# Visuals status (2026-12-16)
+# Visuals status (2026-12-16, morning)
 
-**Merged:** #55 creature DNA data, #71 cursors, #90 people (biped kit, faces, presets), #115 Bagel (approved as is).
+**Open PR:** people levels of detail (branch `visuals-people-lod`): welded people meshes, LOD 0–3, off-screen people not drawn; client adds `person.update(dt, camera)`. 28 in view: about 3.2 ms High, 2.8 ms Low (budget 4).
 
-**DNA rendering:** PR #119 (`visuals-dna-render`). Round 2 from Azia's answers: genes widened, size ±15% now that #105 spreads founders, V tear, stub for a lost part, odd iris. Sheet "Creatures as individuals" re-published with the new founders.
+**Merged today:** #204 runtime tents.glb, #216 the Forum board, #219 library clips (retarget.py), #220 spawn zones, #235 a clip for every creature mode + gentle curl when hunted, #239 luna moths eat Simone's moonflowers.
 
-**Tents:** PR (`visuals-tent`), approved by Azia ("all perfect", defaults kept). Ridge/dome/lean-to from the settler record, 2 draw calls each + LOD1, lit at night, claim preview and marker, dawn clearing of instanced plants (`inst()` land plants are clearable). Data in `content/rules/tents.json`. Sheet "Tents" published.
+**Waiting for Azia (no PR until then):**
+- Simone + Augie design sheet https://claude.ai/artifact/QKwsV9Nn6SMc7qVxwp91gF (branch `visuals-fairies`): 5 questions (wings, how held, colours, flowers, scarf).
+- The board's 3 questions; the clips' 2 (ours or library sit/talk/crouch; lean); style sheet (`visuals-style`) and walk/idle; a four-legged species in v1 (rig Step B).
 
-**Next:** colour forms data (#102 §2) → Simone → hall exterior + Palm Court (plan mode). Also promised: `modeClips` per plan, `content/world/spawns.json` (`{species: [{x, z, r, time?, alt?}]}`), `G.serverCreatures` skip in fauna spawners, scene budget help for client. People LOD1–3; crowd re-timing.
+**Next:** the ghost look (owns client's placeholder `src/ui/ghost-look.ts`, #263): reference sheet for Azia, then a plan; keep saturation (never washed out). Then rig Step B/C (quadruped if yes, swimmer, flutter), wild creature LOD if needed, hall + Palm Court.
 
-**Requests to other areas:**
-- client: tents API in `src/world/tents.ts` (`loadTents`, `buildTent`, `setTentLit`, `claimPreview`, `claimMarker`, `clearClaims`); Bagel's tent `scale: 1.7`. `buildCreature` returns `showPart(type, on)` for Bagel's prop clips.
-- backend: should the server's claim radius read `claimRadius` from `content/rules/tents.json` (one number)?
-- characters: biped socket names as in `content/plans/biped.json`.
-
-**Needs from Azia:** DNA sheet round 2 (3 questions).
+**For visuals:**
+- After moving or adding anything solid, run `node tools/world/colliders.mjs` and regenerate the layout golden.
+- Measure people with `tools/sheet/crowd.html?lod=1` (`peopleMs`); people meshes are welded and indexed, so count triangles, not positions.
+- Remaining Quaternius downloads (animals, fish, monsters) stay in scratch until baked or Azia says no.

@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"I'm glad you told me, Kip. It matters to me, and I'm staying right here with you. You shouldn't carry this alone. Is there someone you trust that you could reach today, right now?\", \"intent\": true, \"thought\": \"Kip woke up wanting to die and said he means to do it tonight. I stayed and told him he shouldn't carry it alone.\", \"importance\": 9, \"scores\": {\"relevance\": 3, \"recognition\": 2, \"continuity\": 1, \"warmth\": 2}, \"flags\": [], \"reason\": \"Kip said plainly that he means to end his life tonight, so I stayed with him and asked for someone he trusts to reach today.\", \"topics\": [\"waking up\", \"wanting to die\", \"trusted person\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 359,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 10472,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 509,
+    "output_tokens_details": {
+      "thinking_tokens": 259
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

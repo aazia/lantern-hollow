@@ -20,6 +20,8 @@
       "inputs": ["tools/blender/reef.py", "tools/blender/lh/*.py"] },
     { "id": "tents", "kind": "model", "blender": "tools/blender/tent.py", "args": ["assets/src/models"],
       "inputs": ["tools/blender/tent.py", "tools/blender/lh/*.py"] },
+    { "id": "board", "kind": "model", "blender": "tools/blender/board.py", "args": ["assets/src/models"],
+      "inputs": ["tools/blender/board.py", "tools/blender/lh/*.py"] },
 
     { "id": "kit-hexapod", "kind": "kit", "plan": "hexapod" },
     { "id": "kit-hopper", "kind": "kit", "plan": "hopper" },
@@ -27,7 +29,7 @@
     { "id": "kit-bird", "kind": "kit", "plan": "bird" },
     { "id": "kit-swimmer", "kind": "kit", "plan": "swimmer" },
     { "id": "kit-slug", "kind": "kit", "plan": "slug" },
-    { "id": "kit-biped", "kind": "kit", "plan": "biped" },
+    { "id": "kit-biped", "kind": "kit", "plan": "biped", "inputs": ["tools/blender/clips/ual-biped.json"] },
 
     { "id": "plans", "kind": "generated", "run": ["node", "tools/assets/kits.mjs"],
       "inputs": ["assets/src/models/creatures/kit-*.glb", "content/plans/*.json", "tools/assets/kits.mjs"],
@@ -36,6 +38,12 @@
     { "id": "game-kits", "kind": "optimize", "note": "already low-poly: compress only (the game looks meshes up by name)",
       "run": ["sh", "-c", "for k in groundcover reef; do npx gltf-transform optimize assets/src/models/$k.glb assets/models/$k.glb --compress meshopt --simplify false --join false --palette false --instance false | tail -1; done"],
       "inputs": ["assets/src/models/groundcover.glb", "assets/src/models/reef.glb"], "after": ["groundcover", "reef"] },
+    { "id": "game-tents", "kind": "optimize", "note": "compress only: the game looks up the ridge/dome/lean-to, claim_* and *_lod1 meshes by name",
+      "run": ["sh", "-c", "npx gltf-transform optimize assets/src/models/tents.glb assets/models/tents.glb --compress meshopt --simplify false --join false --palette false --instance false | tail -1"],
+      "inputs": ["assets/src/models/tents.glb"], "after": ["tents"] },
+    { "id": "game-board", "kind": "optimize", "note": "compress only: the game looks up forum_board, forum_board_lod1 and forum_board_glow by name",
+      "run": ["sh", "-c", "npx gltf-transform optimize assets/src/models/board.glb assets/models/board.glb --compress meshopt --simplify false --join false --palette false --instance false | tail -1"],
+      "inputs": ["assets/src/models/board.glb"], "after": ["board"] },
     { "id": "game-mushrooms", "kind": "optimize",
       "run": ["sh", "-c", "for f in assets/src/models/giant-*.glb; do npx gltf-transform optimize \"$f\" \"assets/models/$(basename \"$f\")\" --compress meshopt --texture-compress webp --texture-size 1024 --simplify-ratio 0.35 --simplify-error 0.002 | tail -1; done"],
       "inputs": ["assets/src/models/giant-*.glb"], "after": ["mushrooms"] }

@@ -13,6 +13,17 @@
   "layers": [],
   "glow": { "strength": 0.4 },
   "anim": { "speed": 1.0, "default": "rest" },
-  "ecology": { "role": "flier", "biome": "glade", "diet": [], "danger": 0, "drops": ["wing scale"], "liveUses": ["Hank Walden's obsession"], "season": "lives about a week" },
-  "population": { "start": 8, "growth": 0.02, "cap": 16, "minViable": 2 }
+  "ecology": { "role": "flier", "biome": "glade", "diet": ["plant:night_bloom"], "danger": 0, "drops": ["wing scale"], "liveUses": ["Hank Walden's obsession"], "season": "lives about a week" },
+  "population": { "start": 8, "growth": 0.02, "cap": 16, "minViable": 2 },
+  "forms": [
+    {"id": "yellow", "inheritance": "recessive", "rarity": "uncommon", "look": {"palette": {"back": "#f0e070", "belly": "#f0c040", "accent": "#d8a830", "pattern": "#d8a830"}}},
+    {"id": "pink-edged", "inheritance": "recessive", "rarity": "uncommon", "look": {"palette": {"accent": "#c85a8a", "pattern": "#c85a8a", "belly": "#e07aa8"}}},
+    {"id": "melanic", "inheritance": "dominant", "rarity": "rare", "look": {"palette": {"back": "#4a5a50", "belly": "#8a9a88", "coat": "#c8ccc0"}}},
+    {"id": "rufous", "inheritance": "recessive", "rarity": "veryRare", "look": {"palette": {"back": "#e09070", "belly": "#f8d0b8", "accent": "#7a2e58", "pattern": "#7a2e58"}}},
+    {"id": "halved", "inheritance": "unique", "look": {"split": {"back": "#e8e070"}}}
+  ],
+  "changes": [
+    {"kind": "season", "months": [4, 5], "look": {"palette": {"back": "#7ac8a0", "accent": "#9a4a8a", "pattern": "#9a4a8a"}}},
+    {"kind": "season", "months": [6, 7, 8, 9], "look": {"palette": {"back": "#b8d870", "accent": "#d8b840", "pattern": "#d8b840"}}}
+  ]
 }

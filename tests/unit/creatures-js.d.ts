@@ -13,13 +13,35 @@ interface Genome {
   anim: { speed: number; default: string };
   tier: number;
   mate?: string;
-  dna?: { forbid: string[] };
+  dna?: { forbid?: string[]; forbidForms?: string[] };
+  forms?: FormEntry[];
+  changes?: unknown[];
+}
+interface FormLook {
+  palette?: Record<string, string>;
+  pattern?: { type?: string; scale?: number; contrast?: number };
+  eyes?: string;
+  glow?: string;
+  split?: { back: string };
+  bellyMarks?: boolean;
+}
+interface FormEntry {
+  id: string;
+  inheritance: 'recessive' | 'dominant' | 'age' | 'season' | 'unique';
+  rarity?: 'common' | 'uncommon' | 'rare' | 'veryRare';
+  sex?: 0 | 1;
+  days?: number;
+  look: FormLook;
 }
 interface Dna {
   seed?: number;
   g?: number[];
   q?: { missing?: number; damaged?: number; oddEye?: number };
   drift?: Record<string, number>;
+  fm?: number[];
+  u?: number;
+  sx?: 0 | 1;
+  born?: number;
 }
 interface GeneInstance {
   seed: number;
@@ -29,6 +51,10 @@ interface GeneInstance {
   missing: { part: number; side: 'L' | 'R' | null } | null;
   damaged: { part: number; side: 'L' | 'R' | null; nick: number } | null;
   oddEye: { colour: string; side: 'L' | 'R' } | null;
+  form: string | null;
+  eyes: string | null;
+  split: { back: string } | null;
+  bellyMarks: boolean;
 }
 interface BodyPlan {
   morphs: string[];
@@ -41,6 +67,10 @@ interface BodyPlan {
   clothes: string[];
   hair: string[];
   faceBones?: string[];
+  /** The clip for each server creature mode (content/plans/<plan>.json). */
+  modeClips?: Record<string, string>;
+  /** Played once while a hunted creature fades out. */
+  goneClip?: string;
 }
 interface VariantTier {
   tier: number;
@@ -82,7 +112,16 @@ declare module '*/src/creatures/schema.js' {
   export const QUIRKS: string[];
   export function shiftColour(hex: string, dh?: number, dl?: number): string;
   export function geneValues(dna?: Dna): Record<string, number>;
-  export function expressGenes(genome: unknown, dna?: Dna): { genome: Genome; instance: GeneInstance };
+  export function expressGenes(
+    genome: unknown,
+    dna?: Dna,
+    opts?: { now?: number },
+  ): { genome: Genome; instance: GeneInstance };
+  export function visibleFormJs(
+    ind: { fm?: readonly number[] },
+    forms: readonly { inheritance: string }[],
+  ): number;
+  export const PINK_EYE: string;
 }
 declare module '*/src/creatures/variant.js' {
   export const LIMITS: Limits;
@@ -142,4 +181,47 @@ declare module '*/src/assembly/merge.js' {
     worn: Record<string, string>,
     wornMaterial: (m: THREE.Mesh) => THREE.Material,
   ): THREE.Mesh[];
+}
+
+declare module '*/creatures/modes.js' {
+  /** The server's creature modes (content/plans/index.json). */
+  export const MODES: string[];
+  /** How a creature leaves, by the server's gone why (content/plans/index.json vanish). */
+  export const VANISH: Record<string, unknown>;
+  /** The clip for a server creature mode (content/plans/<plan>.json modeClips). */
+  export function clipForMode(
+    plan: string,
+    mode: string,
+    genome?: { anim?: { default?: string } },
+  ): string | undefined;
+  /** Leaving: play clip once and hold (null: keep the current one), fade over fadeMs, puff spores. */
+  export function vanishFor(
+    plan: string,
+    why: string,
+  ): { clip: string | null; fadeMs: number; spores: number };
+}
+
+declare module '*/creatures/lod.js' {
+  export const LOD: {
+    distances: number[];
+    hysteresis: number;
+    keep: number[];
+    keepWorn?: number[];
+    error: number[];
+    dropBelow: number[];
+    eyes: boolean[];
+  };
+  export function lodFor(distance: number, current?: number, cfg?: typeof LOD): number;
+}
+
+declare module '*/assembly/lod.js' {
+  import type { Object3D } from 'three';
+  export function keepsPiece(
+    src: { type: string; tris: number; r: number },
+    level: number,
+    cfg: { dropBelow: number[]; eyes: boolean[] },
+    bodyR: number,
+  ): boolean;
+  export function buildLods(root: Object3D, cfg: unknown): Promise<void>;
+  export function setLod(root: Object3D, level: number, shown?: boolean): void;
 }

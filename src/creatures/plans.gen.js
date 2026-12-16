@@ -10,7 +10,7 @@ export const PLANS = {
     "hair": [],
     "parts": ["burst.thistle", "cap.glow", "claw.hook", "claw.pincer", "eye.glow", "eye.round", "eye.stalk", "feeler.feather", "feeler.whip", "shell.cap", "shell.dome", "shell.dome_moss"],
     "sockets": ["back", "back_front", "shoulder", "head_top", "eyeA", "eyeB", "foot", "tail_tip", "nose"],
-    "clips": ["idle", "walk", "stalk", "lunge"],
+    "clips": ["idle", "walk", "stalk", "lunge", "run", "graze", "sleep", "alert", "curl"],
     "neutralLength": 1,
     "legs": 6,
     "flies": false,
@@ -99,7 +99,17 @@ export const PLANS = {
         "density": 1,
         "length": [0.8, 1.3]
       }
-    ]
+    ],
+    "modeClips": {
+      "idle": "idle",
+      "wander": "walk",
+      "graze": "graze",
+      "flee": "run",
+      "stalk": "stalk",
+      "sleep": "sleep",
+      "alert": "alert"
+    },
+    "goneClip": "curl"
   },
   "hopper": {
     "morphs": ["round", "long", "legs", "head", "snout", "tail"],
@@ -109,7 +119,7 @@ export const PLANS = {
     "hair": [],
     "parts": ["cap.glow", "claw.hook", "eye.glow", "eye.round", "eye.stalk", "feeler.feather", "feeler.whip", "frond.leaf", "frond.short", "nose.button", "tail.puff"],
     "sockets": ["back", "back_front", "head_top", "eyeA", "eyeB", "cheek", "foot", "tail_tip", "nose"],
-    "clips": ["idle", "hop", "puff"],
+    "clips": ["idle", "hop", "puff", "run", "graze", "sleep", "alert", "curl"],
     "neutralLength": 0.8,
     "legs": 2,
     "flies": false,
@@ -166,7 +176,17 @@ export const PLANS = {
         "scale": [0.5, 1]
       }
     ],
-    "layerRecipes": []
+    "layerRecipes": [],
+    "modeClips": {
+      "idle": "idle",
+      "wander": "hop",
+      "graze": "graze",
+      "flee": "run",
+      "stalk": "hop",
+      "sleep": "sleep",
+      "alert": "alert"
+    },
+    "goneClip": "curl"
   },
   "flutter": {
     "morphs": ["plump", "long", "head"],
@@ -176,7 +196,7 @@ export const PLANS = {
     "hair": [],
     "parts": ["cap.glow", "claw.hook", "eye.glow", "eye.round", "eye.stalk", "feeler.feather", "feeler.whip", "legs.tucked", "lure.lamp", "wings.luna", "wings.round"],
     "sockets": ["fore", "hind", "ant", "eyeA", "under", "lure", "lure2", "bulb", "back", "tail_tip", "nose"],
-    "clips": ["rest", "fly"],
+    "clips": ["rest", "fly", "dart", "sleep", "alert", "curl"],
     "neutralLength": 0.5,
     "legs": 6,
     "flies": true,
@@ -220,7 +240,17 @@ export const PLANS = {
         "mirror": false
       }
     ],
-    "layerRecipes": []
+    "layerRecipes": [],
+    "modeClips": {
+      "idle": "rest",
+      "wander": "fly",
+      "graze": "rest",
+      "flee": "dart",
+      "stalk": "fly",
+      "sleep": "sleep",
+      "alert": "alert"
+    },
+    "goneClip": "curl"
   },
   "bird": {
     "morphs": ["plump", "long", "head", "neck"],
@@ -230,7 +260,7 @@ export const PLANS = {
     "hair": [],
     "parts": ["beak.long", "beak.seed", "cap.glow", "claw.hook", "crest.plume", "eye.glow", "eye.round", "eye.stalk", "feeler.feather", "feeler.whip", "legs.bird", "plume.fan", "wings.folded"],
     "sockets": ["wing", "foot", "eyeA", "tail_tip", "head_top", "nose", "back"],
-    "clips": ["idle", "hop", "flap"],
+    "clips": ["idle", "hop", "flap", "peck", "sleep", "alert", "curl"],
     "neutralLength": 0.75,
     "legs": 2,
     "flies": true,
@@ -281,7 +311,17 @@ export const PLANS = {
         "scale": [0.5, 0.9]
       }
     ],
-    "layerRecipes": []
+    "layerRecipes": [],
+    "modeClips": {
+      "idle": "idle",
+      "wander": "hop",
+      "graze": "peck",
+      "flee": "flap",
+      "stalk": "hop",
+      "sleep": "sleep",
+      "alert": "alert"
+    },
+    "goneClip": "curl"
   },
   "swimmer": {
     "morphs": ["long", "flat", "round", "head", "tail"],
@@ -291,7 +331,7 @@ export const PLANS = {
     "hair": [],
     "parts": ["cap.glow", "claw.hook", "eye.glow", "eye.round", "eye.stalk", "feeler.feather", "feeler.whip", "filaments", "fin.anal", "fin.dorsal", "fin.fluke", "fin.paddle", "fin.tail", "gills.crown", "spots.glow", "veil.lobes", "whiskers"],
     "sockets": ["fin", "finB", "eyeA", "flank", "tail_tip", "dorsal", "anal", "head_top", "nose", "back"],
-    "clips": ["swim", "idle"],
+    "clips": ["swim", "idle", "dart", "graze", "sleep", "alert", "curl"],
     "neutralLength": 0.9,
     "legs": 0,
     "flies": false,
@@ -369,7 +409,17 @@ export const PLANS = {
         "scale": [0.5, 1]
       }
     ],
-    "layerRecipes": []
+    "layerRecipes": [],
+    "modeClips": {
+      "idle": "idle",
+      "wander": "swim",
+      "graze": "graze",
+      "flee": "dart",
+      "stalk": "swim",
+      "sleep": "sleep",
+      "alert": "alert"
+    },
+    "goneClip": "curl"
   },
   "slug": {
     "morphs": ["long", "plump", "flat", "tail"],
@@ -379,7 +429,7 @@ export const PLANS = {
     "hair": [],
     "parts": ["beads.tallow", "cap.glow", "claw.hook", "eye.glow", "eye.round", "eye.stalk", "feeler.feather", "feeler.whip", "horns.soft"],
     "sockets": ["stalk", "horn", "back", "back_rear", "tail_tip", "nose"],
-    "clips": ["crawl", "idle"],
+    "clips": ["crawl", "idle", "graze", "shrink", "sleep", "alert", "curl"],
     "neutralLength": 0.85,
     "legs": 0,
     "flies": false,
@@ -417,7 +467,17 @@ export const PLANS = {
         "mirror": false
       }
     ],
-    "layerRecipes": []
+    "layerRecipes": [],
+    "modeClips": {
+      "idle": "idle",
+      "wander": "crawl",
+      "graze": "graze",
+      "flee": "shrink",
+      "stalk": "crawl",
+      "sleep": "sleep",
+      "alert": "alert"
+    },
+    "goneClip": "curl"
   },
   "biped": {
     "morphs": ["head", "girth", "belly", "shoulders", "arm_length", "hand_size", "leg_length", "stoop", "slender", "brow", "jowls", "nose_length", "forehead", "age", "neck_length"],
@@ -425,14 +485,14 @@ export const PLANS = {
     "layers": [],
     "clothes": ["apron", "boots", "cap.velvet", "cloak", "coat.long", "dress.wrap", "hood", "neckcloth", "trousers", "tunic", "waistcoat"],
     "hair": ["bun", "combed_forward", "long", "short"],
-    "parts": ["book.huge", "brow.soft", "cap.glow", "cards", "claw.hook", "ear.fae", "ear.goblin", "ear.ogre", "ear.round", "eye.almond", "eye.glow", "eye.round", "eye.stalk", "feeler.feather", "feeler.whip", "hat.flower", "keepsake.feather", "keepsake.flower", "keepsake.medal", "keepsake.quill", "keepsake.stone", "keys.ring", "knife", "lantern.candle", "lantern.goblin", "pencil", "pouch.seeds", "snuffbox", "staff.warden", "stick", "tusk.small", "wings.fae"],
+    "parts": ["banjo", "banjo.held", "book.huge", "bow", "bow.held", "brow.soft", "cap.glow", "cards", "claw.hook", "cord.coil", "ear.fae", "ear.goblin", "ear.ogre", "ear.round", "eye.almond", "eye.glow", "eye.round", "eye.stalk", "feeler.feather", "feeler.whip", "hat.flower", "keepsake.feather", "keepsake.flower", "keepsake.medal", "keepsake.quill", "keepsake.stone", "keys.ring", "knife", "knife.held", "knife.sheathed", "lantern.candle", "lantern.goblin", "pencil", "pouch.seeds", "quiver", "snuffbox", "staff.warden", "stick", "tusk.small", "whittle", "wings.fae"],
     "sockets": ["eye", "lid", "lidlo", "brow", "ear", "jaw", "hand", "hip", "pocket", "arm_tuck", "wing", "keepsake_wrist", "head_top", "scalp", "neck", "back", "lapel", "neck_pin", "belt", "ground"],
-    "clips": ["idle", "walk", "run", "talk", "carry", "sit", "crouch", "dance", "think", "plant", "hover", "wave", "write", "book_open", "book_page_turn", "book_close", "snuff", "stove_grumble", "keys_unlock", "cards_deal", "stomp_off", "recognise", "lecture", "lean_down", "expr_neutral", "expr_interested", "expr_surprised", "expr_sceptical", "expr_pleased", "expr_delighted", "expr_hurt", "expr_tender", "expr_angry", "expr_asleep"],
+    "clips": ["idle", "walk", "run", "talk", "carry", "sit", "crouch", "dance", "think", "plant", "hover", "wave", "write", "book_open", "book_page_turn", "book_close", "snuff", "stove_grumble", "keys_unlock", "cards_deal", "stomp_off", "recognise", "lecture", "lean_down", "give_knife", "track", "whittle", "play_banjo", "stop_banjo", "bow_draw", "bow_loose", "read", "count_moth", "slip_away", "butcher", "sit_enter", "sit_exit", "sit_talk", "interact", "pick_up", "kneel_fix", "swim", "swim_idle", "torch_idle", "crouch_walk", "expr_neutral", "expr_interested", "expr_surprised", "expr_sceptical", "expr_pleased", "expr_delighted", "expr_hurt", "expr_tender", "expr_angry", "expr_asleep"],
     "neutralLength": 1,
     "legs": 2,
     "flies": false,
     "swims": false,
-    "faceBones": ["browL", "browR", "lidL", "lidR", "lidloL", "lidloR", "mouthL", "mouthR", "jaw"],
+    "faceBones": ["rightBrow", "leftBrow", "rightLid", "leftLid", "rightLidLower", "leftLidLower", "rightMouthCorner", "leftMouthCorner", "jaw"],
     "about": "people: settlers, goblins, warden fairies and the cast (npcs.md §5.8); designed presets, never random wild species",
     "buildMorph": "girth",
     "wild": false,

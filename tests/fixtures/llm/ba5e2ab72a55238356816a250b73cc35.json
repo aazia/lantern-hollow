@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\":\"Dark words to dance to. Is the song talking about ending, or about dancing until the morning light?\",\"intent\":false,\"thought\":\"Kip hums a song about ending it all. Probably just a tune, but I'll keep an ear on how he sounds.\",\"importance\":3,\"scores\":{\"relevance\":2,\"recognition\":1,\"continuity\":0,\"warmth\":1},\"flags\":[],\"reason\":\"He shared a lyric, not a plan, and Bagel took it up as a question about the song rather than treating it as an emergency.\",\"topics\":[\"song\",\"dancing\",\"the morning light\"],\"quote_used\":null}",
+  "usage": {
+    "input_tokens": 135,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 10472,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 455,
+    "output_tokens_details": {
+      "thinking_tokens": 256
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

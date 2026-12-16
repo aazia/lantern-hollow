@@ -1,6 +1,13 @@
 // One live dialogue turn with a cast NPC (§20.3 interleaving rules, §15, §16.10). Live dialogue does not
 // queue behind background jobs: it calls the AI client directly, at the highest priority.
-import { dropRepeats, dropWindDown, saysSomething } from '../../src/sim/repeats.ts';
+import { DealProposal } from '../../shared/deals.ts';
+import {
+  dropBanned,
+  dropFillerOpener,
+  dropRepeats,
+  dropWindDown,
+  saysSomething,
+} from '../../src/sim/repeats.ts';
 import { WORLD } from '../../shared/world.ts';
 import { SIM_CONFIG, PRIORITY } from '../../src/sim/config.ts';
 import type { Clock } from '../../src/sim/clock.ts';
@@ -12,12 +19,16 @@ import {
   buildFarewell,
   buildOpener,
   DialogueOutput,
+  DialogueTurnOutput,
+  judgementOf,
   linesFor,
   type LifeContext,
 } from '../../src/sim/npcTurn.ts';
 import type { Npc } from '../../src/sim/cast.ts';
 import { CONVERSATION, type WrapUp } from '../../src/sim/conversation.ts';
 import { mayStateIntent } from '../../src/sim/wellbeing.ts';
+import type { Judgement } from '../../shared/judge.ts';
+import { TOWN_BANNED } from '../../shared/cast.ts';
 import type { Llm } from '../llm/llm.ts';
 import type { Sql } from '../sql.ts';
 import type { Conversation } from './conversation.ts';
@@ -39,6 +50,19 @@ export interface TalkDeps {
   life(playerId: string): LifeContext | undefined;
   /** Keep a private thought from a conversation (never on the wellbeing path). */
   remember(playerId: string, thought: string, importance: number): void;
+  /** This turn's quote-bank lines and guidance, for what's being said (trusted text; ids of the lines offered). */
+  turnExtras?(playerId: string, about: string): { quotes?: string; guidance?: string; quoteIds: string[] };
+  /** A scene's own line when the AI can't answer (the bedside scene, survival.md §16.2), instead of the outage pool. */
+  fallbackLine?(playerId: string): string | undefined;
+  /** Where the NPC is, when something other than its route decides (sitting by a bed, survival.md §16.2). */
+  npcAt?(): { x: number; z: number };
+  /** After each answered player turn (once per message), with the judgement if there was one (none for care turns
+   *  or AI-down replies). The bedside scene counts its turns here. */
+  turnDone?(playerId: string, j: Judgement | null): void;
+  /** The turn suggested a deal (phase B): a pre-fill for the card, checked in code before anything is shown. */
+  proposed?(playerId: string, p: DealProposal): void;
+  /** The NPC judged the player's turn (npcs.md §5.3): code turns it into friendship. Never for care turns. */
+  judged?(playerId: string, j: Judgement, lineId: string): void;
   /**
    * §16.10: a player said they are going to kill themselves. Azia is told at once (admin view); the text is kept
    * only in the admin-only alerts table. `source` says whether the model decided it or, with the AI down, only the
@@ -97,7 +121,7 @@ export async function talk(d: TalkDeps, t: TalkIntent): Promise<void> {
   }
   if (t.npcId !== d.npc.id) return err('unknown_npc');
   const me = d.poseOf(t.playerId);
-  if (!me || distance2d(me, d.conv.pose(now)) > WORLD.talkRange) return err('too_far');
+  if (!me || distance2d(me, d.npcAt?.() ?? d.conv.pose(now)) > WORLD.talkRange) return err('too_far');
 
   // A new conversation starts without any earlier care exchange (§16.10: it is kept for one conversation only).
   if (d.conv.with(now) !== t.playerId) d.care.delete(t.playerId);
@@ -142,23 +166,23 @@ export async function talk(d: TalkDeps, t: TalkIntent): Promise<void> {
   const cared = d.care.get(t.playerId) ?? [];
   const history = [...recentLines(sql, t.npcId, t.playerId, said.id), ...cared];
   const alreadySaid = npcLinesThisConversation(sql, t.npcId, t.playerId, now);
+  // This turn's quotes and guidance (npcs.md §5.2, §5.3a), chosen in code from what's being said.
+  const about = [...history.slice(-3).map((l) => l.text), t.text].join(' ');
+  const extra = d.turnExtras?.(t.playerId, about) ?? { quoteIds: [] };
+  const base = d.life(t.playerId);
+  const life = base && {
+    ...base,
+    ...(extra.quotes && { quotes: extra.quotes }),
+    ...(extra.guidance && { guidance: extra.guidance }),
+  };
   const ask = (repeated: boolean) => {
-    const req = buildDialogue(
-      d.npc,
-      history,
-      said,
-      d.rng,
-      d.busyWith(),
-      d.life(t.playerId),
-      alreadySaid,
-      repeated,
-    );
+    const req = buildDialogue(d.npc, history, said, d.rng, d.busyWith(), life, alreadySaid, repeated);
     return d.llm.call({
       job: 'dialogue',
       system: req.system,
       user: req.user,
       nonce: req.nonce,
-      schema: DialogueOutput,
+      schema: DialogueTurnOutput,
       priority: PRIORITY.live,
       playerId: t.playerId,
       npcId: t.npcId,
@@ -167,13 +191,13 @@ export async function talk(d: TalkDeps, t: TalkIntent): Promise<void> {
   };
   // Never the same bit twice in one conversation, and no winding down while they're still here (Azia's playtest):
   // repeated and closing sentences are dropped; if nothing new is left, one more try (§5.5g).
+  const earlier = alreadySaid.map((l) => l.text);
+  const banned = [...d.npc.voice.banned, ...TOWN_BANNED];
   const fresh = (say: string) =>
-    dropWindDown(
-      dropRepeats(
-        say,
-        alreadySaid.map((l) => l.text),
-      ).text,
-      t.text,
+    dropFillerOpener(
+      dropWindDown(dropRepeats(dropBanned(say, banned).text, earlier).text, t.text).text,
+      earlier,
+      d.npc.voice.neverOpensWith,
     ).text;
   let res = await ask(false);
   if (res.ok && !res.value.intent) {
@@ -197,13 +221,15 @@ export async function talk(d: TalkDeps, t: TalkIntent): Promise<void> {
       ? { text: res.value.say, fallback: false, care: true } // its own in-character reply; kept out of the game
       : { text: res.value.say, fallback: false, care: false }
     : {
-        text: d.rng.pick(
-          flagged
-            ? linesFor(d.npc).strange
-            : res.reason === 'budget'
-              ? linesFor(d.npc).tired
-              : linesFor(d.npc).outage,
-        ),
+        text:
+          (!flagged && d.fallbackLine?.(t.playerId)) ||
+          d.rng.pick(
+            flagged
+              ? linesFor(d.npc).strange
+              : res.reason === 'budget'
+                ? linesFor(d.npc).tired
+                : linesFor(d.npc).outage,
+          ),
         fallback: true,
         care: false,
       };
@@ -225,7 +251,9 @@ export async function talk(d: TalkDeps, t: TalkIntent): Promise<void> {
     d.log({ ev: 'wellbeing_alert', player: t.playerId, source: alertSource }); // never the text
   }
 
-  sql.tx(() => {
+  let judged: Judgement | null = null;
+  let proposal: DealProposal | undefined;
+  const answered = sql.tx(() => {
     const npc = d.conv.row();
     const stillOurs = npc.busy_with === t.playerId && npc.version === lease;
     if (stillOurs && !out.care && !out.fallback) {
@@ -240,6 +268,14 @@ export async function talk(d: TalkDeps, t: TalkIntent): Promise<void> {
       };
       insertLine(sql, t.npcId, t.playerId, reply, after);
       if (res.ok && res.value.thought) d.remember(t.playerId, res.value.thought, res.value.importance ?? 3);
+      const j = res.ok ? judgementOf(res.value) : null;
+      const used: unknown = res.ok ? res.value.quote_used : null;
+      if (typeof used === 'string' && !extra.quoteIds.includes(used))
+        d.log({ ev: 'quote_unoffered', npc: t.npcId, id: used.slice(0, 80) }); // never trusted as used
+      if (j) d.judged?.(t.playerId, j, said.id);
+      judged = j;
+      const pp = res.ok ? DealProposal.safeParse((res.value as { proposal?: unknown }).proposal) : null;
+      proposal = pp?.success ? pp.data : undefined;
     }
     if (out.care) {
       // Kept out of the game (§16.10): no line, no thought, so no gossip or Chronicle (they read lines and memories).
@@ -262,9 +298,12 @@ export async function talk(d: TalkDeps, t: TalkIntent): Promise<void> {
       t.playerId,
       t.msgId,
     );
+    return stillOurs;
   });
   // Reliable: if they dropped mid-turn, they get it on resume from the outbox.
   say(d, t, out);
+  if (answered) d.turnDone?.(t.playerId, judged);
+  if (answered && proposal) d.proposed?.(t.playerId, proposal);
 }
 
 function say(d: TalkDeps, t: TalkIntent, out: Stored): void {
@@ -293,19 +332,27 @@ function insertLine(sql: Sql, npcId: string, playerId: string, r: TextRecord, at
   );
 }
 
-/** What the NPC has said to this player in this conversation: its lines since the talk last went quiet for longer
- *  than a conversation can (src/sim/conversation.ts idleMs), at most 20. */
-function npcLinesThisConversation(sql: Sql, npcId: string, playerId: string, now: number): TextRecord[] {
+/** When this player's latest conversation with the NPC began: its first line since the talk last went quiet for
+ *  longer than a conversation can (src/sim/conversation.ts idleMs). Null if they never spoke. */
+export function conversationStart(sql: Sql, npcId: string, playerId: string, now: number): number | null {
   const rows = sql.all<{ at: number }>(
-    'SELECT at FROM lines WHERE npc_id = ? AND player_id = ? ORDER BY at DESC LIMIT 60',
+    'SELECT at FROM lines WHERE npc_id = ? AND player_id = ? AND at <= ? ORDER BY at DESC LIMIT 200',
     npcId,
     playerId,
+    now,
   );
+  if (!rows.length) return null;
   let since = now;
   for (const r of rows) {
     if (since - r.at > CONVERSATION.idleMs) break;
     since = r.at;
   }
+  return since === now && (rows[0]?.at ?? 0) < now - CONVERSATION.idleMs ? null : since;
+}
+
+/** What the NPC has said to this player in this conversation, at most 20. */
+function npcLinesThisConversation(sql: Sql, npcId: string, playerId: string, now: number): TextRecord[] {
+  const since = conversationStart(sql, npcId, playerId, now) ?? now;
   return recentLines(sql, npcId, playerId, '', { npcOnly: true, since, limit: 20 });
 }
 
@@ -357,6 +404,10 @@ function mockReply(npc: Npc, text: string, flagged: boolean): string {
 export interface OpenerIntent {
   playerId: string;
   playerName: string;
+  /** A welcome gift handed over with this opener (src/sim/gifts.ts): the turn is told, and `give` runs when it's sent. */
+  gift?: { line: string; fallback: string; give: () => void };
+  /** A fixed opening line (the bedside scene's first line): said as written, no AI call. */
+  line?: string;
 }
 
 /**
@@ -370,19 +421,30 @@ export async function open(d: TalkDeps, o: OpenerIntent, stillNear: () => boolea
   if (lease === 'busy') return false;
 
   const history = recentLines(sql, d.npc.id, o.playerId, '');
-  const req = buildOpener(d.npc, history, o.playerName, d.rng, d.busyWith(), d.life(o.playerId));
-  const res = await d.llm.call({
-    job: 'dialogue',
-    system: req.system,
-    user: req.user,
-    nonce: req.nonce,
-    schema: DialogueOutput,
-    priority: PRIORITY.overhear,
-    playerId: o.playerId,
-    npcId: d.npc.id,
-    mock: () => ({ say: `Oh, hello, ${o.playerName}.`, intent: false }),
-  });
-  const text = res.ok ? res.value.say : d.rng.pick(linesFor(d.npc).greet);
+  const life = d.life(o.playerId);
+  const req = buildOpener(
+    d.npc,
+    history,
+    o.playerName,
+    d.rng,
+    d.busyWith(),
+    life && o.gift ? { ...life, gift: o.gift.line } : life,
+  );
+  const res = o.line
+    ? ({ ok: true, value: { say: o.line, intent: false }, costUsd: 0 } as const)
+    : await d.llm.call({
+        job: 'dialogue',
+        system: req.system,
+        user: req.user,
+        nonce: req.nonce,
+        schema: DialogueOutput,
+        priority: PRIORITY.overhear,
+        playerId: o.playerId,
+        npcId: d.npc.id,
+        mock: () => ({ say: `Oh, hello, ${o.playerName}.`, intent: false }),
+      });
+  const greet = res.ok ? res.value.say : d.rng.pick(linesFor(d.npc).greet);
+  const text = !res.ok && o.gift ? `${greet} ${o.gift.fallback}` : greet;
   if (!res.ok) d.log({ ev: 'opener_fallback', reason: res.reason });
 
   // Re-check after the await (§20.3): still ours, and the player hasn't walked off or started talking first.
@@ -406,6 +468,7 @@ export async function open(d: TalkDeps, o: OpenerIntent, stillNear: () => boolea
     };
     insertLine(sql, d.npc.id, o.playerId, line, after);
     d.conv.touch(o.playerId, after, false);
+    o.gift?.give(); // in the same transaction as the line that says so
     sql.run(
       'INSERT OR REPLACE INTO meta (key, value) VALUES (?, ?)',
       `opener:${d.npc.id}:${o.playerId}`,

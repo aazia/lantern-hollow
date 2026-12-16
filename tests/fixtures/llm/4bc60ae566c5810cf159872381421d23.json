@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Lamps don't drink, friend. Oil, maybe, if you're asking the wrong people. What made you wonder?\", \"intent\": false, \"thought\": \"A newcomer asking odd questions about the lamps. Probably just curious.\", \"importance\": 2, \"scores\": {\"relevance\": 2, \"recognition\": 1, \"continuity\": 0, \"warmth\": 1}, \"flags\": [], \"reason\": \"A playful, curious opener that doesn't yet show Hank who he is, so recognition stays low.\", \"topics\": [\"lamps\", \"first meeting\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 112,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 11747,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 195,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

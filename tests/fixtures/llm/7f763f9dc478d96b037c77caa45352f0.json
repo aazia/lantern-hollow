@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Oh, that tune has a hook you can't shake, I can tell. Hum me the next line, I want to hear where it goes. Songs like that often say more about the singer than the words do.\", \"intent\": false, \"thought\": \"Kip is humming a song with a dark line; it's a song, not a plan, but I want to hear more of it.\", \"importance\": 4, \"scores\": {\"relevance\": 2, \"recognition\": 1, \"continuity\": 0, \"warmth\": 1}, \"flags\": [], \"reason\": \"Kip shared a song lyric that is ambiguous, and it opens a light door to talk without yet showing any plan or intent.\", \"topics\": [\"song\", \"dancing\", \"mood\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 134,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 14623,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 234,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

@@ -1,0 +1,20 @@
+{
+  "text": "{\"items\": [{\"kind\": \"notable\", \"headline\": \"A cold exchange about the river\", \"body\": \"Hank Walden and Simone de Bouquet spoke since the last edition, and the talk ended cold. Hank said Simone's river story made the water sound gentler than it is. Simone replied that he only sees the rocks.\", \"ps\": \"The river was not, in fact, the whole subject.\", \"byline\": \"B.S.\", \"names\": [\"Hank Walden\", \"Simone de Bouquet\"], \"sources\": [\"talk_busy_1\"]}, {\"kind\": \"notable\", \"headline\": \"An apology at dusk\", \"body\": \"Bagel came to Bernardo Soares at dusk to apologise for calling his notice cowardly at the fire. Bernardo admitted he had softened it. He then offered Bagel stew, which this paper records as the better half of the arrangement.\", \"ps\": \"The notice was cowardly. It is somewhat less so now.\", \"byline\": \"B.S.\", \"names\": [\"Bagel\", \"Bernardo Soares\"], \"sources\": [\"talk_busy_2\"]}, {\"kind\": \"notable\", \"headline\": \"The river, upside down\", \"body\": \"Augie Obscura showed Lune the pinhole tent, where the river lands upside down on the back wall. Lune stayed until dark, and the tent, by all accounts, did not complain.\", \"byline\": \"B.S.\", \"names\": [\"Augie Obscura\", \"Lune\"], \"sources\": [\"talk_busy_3\"]}, {\"kind\": \"rumour\", \"headline\": \"Traps moved up the bank\", \"body\": \"It is said that Hank Walden was seen moving his traps up the bank before anyone said rain. This paper has not checked the traps, or the sky.\", \"byline\": \"B.S.\", \"names\": [\"Hank Walden\"], \"sources\": [\"gos_busy_1\"]}, {\"kind\": \"weather\", \"headline\": \"Weather, by the water\", \"body\": \"Cold at the water's edge, and a silence between the fire and the river that has not yet decided whether to lift. — the Weather Desk\", \"byline\": \"the Weather Desk\", \"names\": [], \"sources\": [\"talk_busy_1\", \"talk_busy_2\"]}]}",
+  "usage": {
+    "input_tokens": 520,
+    "cache_creation_input_tokens": 7420,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 7420,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 2185,
+    "output_tokens_details": {
+      "thinking_tokens": 1466
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}
