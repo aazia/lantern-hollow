@@ -35,16 +35,17 @@ export function setDealSender(f: ((a: Action) => string) | null): void {
 }
 export const canDeal = (): boolean => send !== null;
 
-// ---- placeholder wordings (plain, in no NPC's voice): characters will write the real ones ----
+// ---- wordings: characters' ([DEFAULT, Azia to confirm]) ----
 const TAB_LABEL: Record<DealKind, string> = { trade: 'Trade', lend: 'Borrow', promise: 'Promise' };
 const itemName = (id: string): string => ITEMS.get(id)?.name ?? id.replace(/-/g, ' ');
 const lower = (id: string): string => itemName(id).toLowerCase();
 const listOf = (items: readonly DealItem[]): string =>
   items.map((i) => (i.qty > 1 ? `${i.qty} ${lower(i.item)}` : lower(i.item))).join(', ');
 export const DEAL_NOTES = {
-  remind: (who: string, what: string, when: string) => `Your promise to ${who} (${what}) is due ${when}.`,
-  late: (who: string, what: string) => `You're late with ${who}'s ${what}.`,
-  broken: (who: string, what: string) => `${who} has given up waiting for ${what}.`,
+  remind: (who: string, what: string, when: string) => `You promised ${who} ${what}. It's due ${when}.`,
+  late: (who: string, what: string) => `${who} is still waiting for ${what}.`,
+  broken: (who: string, what: string) =>
+    `${who} has given up waiting for ${what}. You'll have to make it right.`,
 };
 
 /** "until dawn", "tomorrow", "by Friday": New York days, from the server's clock (never the player's). */
@@ -152,9 +153,9 @@ const keyOf = (t: DealTerms): string => JSON.stringify(t);
 /** Something worth asking about: a trade with anything in it, a borrow of something, a promise to bring something. */
 function shaped(t: DealTerms): string | null {
   if (t.kind === 'trade' && !t.give.length && !t.get.length)
-    return 'Choose what you would give and what you would like.';
-  if (t.kind === 'lend' && !t.get.length) return 'Choose what you would like to borrow.';
-  if (t.kind === 'promise' && !t.give.length) return 'Choose what you will bring.';
+    return 'What will you give, and what would you like?';
+  if (t.kind === 'lend' && !t.get.length) return 'What would you like to borrow?';
+  if (t.kind === 'promise' && !t.give.length) return 'What will you bring them, and when?';
   return null;
 }
 
@@ -475,10 +476,11 @@ export function promiseText(d: Deal, now: number): string {
   );
 }
 
-function promisesPage(el: HTMLElement): void {
+function promisesPage(el: HTMLElement, inJournal: boolean): void {
   const mine = deals.filter(owing);
   const h = document.createElement('h3');
   h.textContent = 'Promises';
+  h.hidden = !inJournal; // on its own, the panel's title already says it
   const list = document.createElement('ul');
   list.className = 'promises';
   if (!mine.length) {

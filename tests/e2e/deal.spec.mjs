@@ -70,7 +70,7 @@ test('A → Make a deal: asks Hank what he has; a trade is checked, and Agree se
   // no text field anywhere, and the knife (not tradable) isn't offered
   expect((await deal(page)).inputs).toBe(0);
   await expect(page.locator('#deal .deal-row[data-item="knife"]')).toHaveCount(0);
-  expect((await deal(page)).line).toBe('Choose what you would give and what you would like.');
+  expect((await deal(page)).line).toBe('What will you give, and what would you like?');
   await row(page, 1, 'glowcap').getByRole('button', { name: 'One more Glowcap' }).click();
   await row(page, 2, 'twig').getByRole('button', { name: 'One more Twig' }).click();
   await row(page, 2, 'twig').getByRole('button', { name: 'One more Twig' }).click();
@@ -198,9 +198,13 @@ test('the talk box has Make a deal; Promises in the journal, with Settle only ne
       }),
     { base, due },
   );
-  expect((await page.evaluate(() => __h.notes())).at(-1)).toBe("You're late with Hank Walden's 2 duskberries.");
+  expect((await page.evaluate(() => __h.notes())).at(-1)).toBe('Hank Walden is still waiting for 2 duskberries.');
+  // no journal has been given yet: the panel is only Promises
+  await expect(page.locator('#bookBtn')).toHaveText('Promises (J)');
   await page.keyboard.press('KeyJ');
   await step(1);
+  await expect(page.locator('#journal h2')).toHaveText('Promises');
+  await expect(page.locator('#journal p')).toHaveCount(0);
   const p = (await deal(page)).promises;
   expect(p).toHaveLength(2);
   expect(p[0]).toMatch(/^Hank Walden's outgrown cap, back by \w+day$/);

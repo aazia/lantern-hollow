@@ -76,26 +76,30 @@ function renderBag(el: HTMLElement): void {
 }
 
 /** Another page of the journal (Promises, src/ui/deal.ts), and whether it has anything on it. */
-let page: ((el: HTMLElement) => void) | null = null;
+let page: ((el: HTMLElement, inJournal: boolean) => void) | null = null;
 let pageHas = false;
 
 function renderJournal(el: HTMLElement): void {
+  // before a friend gives you the journal (arcs.md §6), this is only "Promises": no writing buddy, no other pages
   const title = document.createElement('h2');
-  title.textContent = 'Your journal';
+  title.textContent = hasJournal ? 'Your journal' : 'Promises';
+  el.setAttribute('aria-label', hasJournal ? 'Journal' : 'Promises');
   el.replaceChildren(title);
   if (hasJournal) {
     const p = document.createElement('p');
     p.textContent = 'The pages are blank, waiting. Write when something is worth keeping.';
     el.append(p);
   }
-  if (page && (pageHas || hasJournal)) page(el);
+  if (page && (pageHas || hasJournal)) page(el, hasJournal);
 }
+const bookLabel = (): string => (hasJournal ? 'Journal (J)' : 'Promises (J)');
 
 /** Set the Promises page: while it has something on it, the journal opens even before a friend gives you one. */
-export function setJournalPage(render: (el: HTMLElement) => void, has: boolean): void {
+export function setJournalPage(render: (el: HTMLElement, inJournal: boolean) => void, has: boolean): void {
   page = render;
   pageHas = has;
   bookBtn.hidden = !(hasJournal || pageHas);
+  bookBtn.textContent = bookLabel();
   if (!journal.el.hidden) renderJournal(journal.el);
   else if (!hasJournal && !pageHas) journal.close();
 }
@@ -113,6 +117,7 @@ export function setInventory(s: Inventory): void {
 export function setJournal(has: boolean): void {
   hasJournal = has;
   bookBtn.hidden = !(has || pageHas);
+  bookBtn.textContent = bookLabel();
   if (!has && !pageHas) journal.close();
 }
 

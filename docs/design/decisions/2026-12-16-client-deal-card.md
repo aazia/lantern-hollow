@@ -18,9 +18,11 @@ files: [src/ui/deal.ts, src/ui/inventory.ts, src/ui/talk.ts, src/ui/actions.ts]
   (`offer`, 400 ms debounce, at most one a second); **Agree** is enabled only while the NPC's last answer was yes to
   exactly the terms on the card, and sends those terms.
 - **Promises:** a page in the journal listing open, late and broken deals ("Hank Walden's outgrown cap, back by
-  Friday"). While you owe anything, the journal opens even before a friend gives you one (arcs.md §6.1). Settle
+  Friday"). **[DEFAULT, Azia to confirm]** While you owe anything and no friend has given you the journal yet
+  (arcs.md §6), J opens a panel that is only "Promises" (button "Promises (J)"): no writing buddy, no other pages; once
+  the journal is given, Promises becomes a page in it. Settle
   ("Hand back", "Bring it") works within 5 m; otherwise it says "Find Hank to settle". Due-date events become quiet
   notes.
-- **Wordings are placeholders** (plain, in no NPC's voice); characters write the real ones (the PM).
+- **Wordings are characters'** (notes, hints, Promises lines) [DEFAULT, Azia to confirm].
 - **NetClient.deal**: agree and settle are resent after a reconnect with the same msgId (they bind; the server
   applies each once); offer and wares are not.
