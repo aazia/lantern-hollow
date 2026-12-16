@@ -146,6 +146,12 @@ instead of starting a new pipeline:
   `expression` (face-only clips `expr_*`, played over any body clip). Face bones and wings
   follow the morphs. After assembly a person is merged into 6–12 meshes
   (`src/assembly/merge.js`): drawing costs per mesh, not per triangle.
+  Clothes and hair ride on the body's own morphed surface (`follow_morphs`), and so do the
+  surface sockets (hip, pocket, belt, lapel), so very wide or tall people stay dressed. Props a
+  person carries only now and then (`"hidden": true` in the preset: a snuff box, cards, a
+  lantern by night) stay out of the merge and are switched with `showPart(type, on)`.
+  The cast: Bagel is the first (`content/creatures/bagel.json`, sheet in
+  `docs/contact-sheets/bagel/`, awaiting Azia's OK).
   Budget (Azia, confirmed): people take at most 4 ms of the 16.7 ms frame with 28 on screen;
   LOD1–3 to build.
   Contact sheet: `docs/contact-sheets/biped/`; crowd test: `tools/sheet/crowd.html`.
