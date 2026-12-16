@@ -440,11 +440,14 @@
    "id": "tent-pitch",
    "menu": "Your tent",
    "feature": "tent.pitch",
-   "source": "survival.md §16.2",
+   "source": "survival.md §16.2; backend1 #198",
    "questions": [
     "how do I pitch my tent",
     "where can I put my tent",
-    "how do I make a home"
+    "how do I make a home",
+    "where's my tent",
+    "can I move my tent",
+    "why is there no tent yet"
    ],
    "keywords": [
     "tent",
@@ -452,15 +455,20 @@
     "camp",
     "home",
     "spot",
-    "claim"
+    "claim",
+    "kit",
+    "tent kit",
+    "move",
+    "dawn",
+    "marker"
    ],
-   "answer": "Find a spot you love, press A, choose Pitch tent here. Not on a path, not in the river, not too close to anyone else. The tent goes up at the next dawn. And I come with it. Lucky you."
+   "answer": "Your tent kit's in your bag. Find a spot you love, press A, choose Pitch tent here. Not right next to someone's camp or a named place. A marker goes up now; the tent itself stands at dawn, so your first night is under the caps. One camp each: pitch somewhere else and it moves at dawn. And I come with it. Lucky you."
   },
   {
    "id": "sleep",
    "menu": "Your tent",
    "feature": "tent.sleep",
-   "source": "survival.md §16.2",
+   "source": "survival.md §16.2; backend1 #198",
    "questions": [
     "how do I log off",
     "how do I sleep",
@@ -477,17 +485,18 @@
     "rest",
     "leave the game"
    ],
-   "answer": "Go into your tent, press A, choose Sleep. That's the proper way to leave. If you just close the window, you'll be carried home and put to bed anyway, but it's rude to the frog."
+   "answer": "Go into your tent, press A, choose Sleep. That's the proper way to leave. If you just close the window, you'll be put to bed in your tent anyway, but it's rude to the frog."
   },
   {
    "id": "pantry",
    "menu": "Your tent",
    "feature": "tent.pantry",
-   "source": "survival.md §16.2",
+   "source": "survival.md §16.2; backend1 #198",
    "questions": [
     "what happens while I'm away",
     "will I starve offline",
-    "what's the pantry"
+    "what's the pantry",
+    "how do I store food"
    ],
    "keywords": [
     "away",
@@ -496,9 +505,12 @@
     "store",
     "starve",
     "absence",
-    "trip"
+    "trip",
+    "put food",
+    "take food",
+    "stock"
    ],
-   "answer": "While you're away you get hungry much more slowly, and you eat from the food stored in your tent, best first. Going away for a few days? Stock the pantry. Ribbit. Being away can't kill you, but you'll come back very weak."
+   "answer": "The pantry's in your tent: put food in and take it out there. While you're away you get hungry much more slowly, and you eat from it, best first. Going away for a few days? Stock it. Ribbit. Being away can't kill you, but you'll come back very weak."
   },
   {
    "id": "hunger",
