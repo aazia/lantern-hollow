@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Died twice? Then you're still here, which is the first useful thing you've done today. Which creatures, and what were you doing near the cave?\", \"intent\": false, \"thought\": \"A newcomer who nearly got killed twice by the cave creatures. Curious what drew him there.\", \"importance\": 3, \"scores\": {\"relevance\": 2, \"recognition\": 1, \"continuity\": 0, \"warmth\": 1}, \"flags\": [], \"reason\": \"Kip reports a dangerous day in plain words; it's a fair opening but gives Bagel nothing yet to reason with.\", \"topics\": [\"cave creatures\", \"dying\", \"newcomer\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 123,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 10451,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 221,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

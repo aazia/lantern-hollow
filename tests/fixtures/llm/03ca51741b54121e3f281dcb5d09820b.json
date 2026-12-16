@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Miss it? Some days. The books, mostly, and a wife who argued better than I did. Out here I have fewer books and more stones to trip over. What do you miss, Kip?\", \"intent\": false, \"thought\": \"Kip asked what I miss. Answered plainly, and it didn't feel like a lecture.\", \"importance\": 3, \"scores\": {\"relevance\": 3, \"recognition\": 2, \"continuity\": 2, \"warmth\": 2}, \"flags\": [], \"reason\": \"Kip asked something personal and open, and it landed as honest curiosity rather than a test.\", \"topics\": [\"missing home\", \"books\", \"Kip's past\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 1610,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 10451,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 220,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

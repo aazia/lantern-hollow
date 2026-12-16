@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\":\"Walden. Thoreau's, the one with the beans. Read the bean chapter first, then the rest if you can stand the company.\",\"intent\":false,\"thought\":\"Kip wants something to read; I'd rather hand him my copy than talk about it.\",\"importance\":4,\"scores\":{\"relevance\":3,\"recognition\":2,\"continuity\":2,\"warmth\":2},\"flags\":[],\"reason\":\"Kip asked a plain question about something Hank loves, and Hank answers it plainly and points him to his own book.\",\"topics\":[\"reading\",\"Walden\",\"Thoreau\"],\"quote_used\":null}",
+  "usage": {
+    "input_tokens": 2367,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 11726,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 196,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

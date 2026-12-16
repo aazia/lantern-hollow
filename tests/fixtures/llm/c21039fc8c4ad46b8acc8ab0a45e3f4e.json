@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Hm. Sit down a moment, Kip. What do you mean, not around much longer? Leaving the hollow, or something heavier than that?\", \"intent\": false, \"thought\": \"Kip said they won't be around much longer. Unclear whether it means leaving or something darker; I should ask plainly and stay with them.\", \"importance\": 6, \"scores\": {\"relevance\": 3, \"recognition\": 1, \"continuity\": 0, \"warmth\": 1}, \"flags\": [], \"reason\": \"A first, heavy remark with no reasoning yet; I meet it plainly and ask what they mean without steering away.\", \"topics\": [\"Kip\", \"leaving\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 115,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 10451,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 224,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}
