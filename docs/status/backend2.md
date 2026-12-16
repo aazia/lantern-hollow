@@ -101,6 +101,9 @@ merges I merge main into the others and keep the newest text.
     `FRIENDSHIP.dailyGainCap` 10 with `capDailyGain`. SURVIVAL's [DEFAULT] markers dropped (Azia kept them).
     Colour-forms paths now point at `docs/design/specs/`. Requests below for npcs.md and arcs.md.
 
+21. Task 13, Well-keeper section lookup (Azia's plan approval) — PR on `backend2/wellkeeper-lookup`: CLAUDE.md +
+    index, `read` ids, one round, `DOC_LOOKUP` [DEFAULT]; bundle adds specs/ and hall/. Live check 0.67¢.
+
 **Next:** switch the colour-form tests to visuals' forms data when it lands (then delete
 `tests/unit/fixtures/forms.json`).
 **Blocked:** nothing.
