@@ -58,11 +58,12 @@ export const ClientMessage = z.discriminatedUnion('type', [
   /** "Still here, typing to this NPC" (Azia's playtest): at most every 3 s while the talk box is in use. No text; never
    *  stored or retried. It only keeps the conversation open (src/sim/conversation.ts). */
   z.object({ type: z.literal('typing'), ...clientEnvelope, npcId: z.string().max(32) }),
-  /** Player chat to other players (multiplayer.md §12). Whisper comes later as another mode. */
+  /** Player chat to other players (multiplayer.md §12). `whisper` (`/w`): only those within WHISPER_M hear it. */
   z.object({
     type: z.literal('chat'),
     ...clientEnvelope,
     text: z.string().trim().min(1).max(MAX_CHAT_CHARS),
+    mode: z.enum(['say', 'whisper']).optional(),
   }),
   /** A deal with an NPC from the deal card (agreements.md §21.3, §21.7), never from text (security.md §15). offer: what
    *  would the NPC say (answered with `dealCard`); agree: the player's click, the only thing that binds (re-checked
@@ -298,7 +299,7 @@ export const ServerMessage = z.discriminatedUnion('type', [
     ...serverEnvelope,
     fromId: z.string(),
     fromName: z.string(),
-    mode: z.enum(['say']),
+    mode: z.enum(['say', 'whisper']),
     text: z.string(),
     x: finite,
     z: finite,

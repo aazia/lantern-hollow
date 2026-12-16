@@ -6,4 +6,6 @@ export const WORLD = {
   maxSpeed: 14,
   /** The test NPC's conversation reach (§3: Space talks within ~3 m; the server allows a little slack). */
   talkRange: 4,
+  /** A whisper (`/w`, multiplayer.md §12) reaches only players this close to the speaker, metres. */
+  whisperM: 2,
 } as const;
