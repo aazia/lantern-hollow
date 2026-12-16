@@ -1,10 +1,14 @@
-# The ancient hall
+Hover # The ancient hall
 
 Azia (2026-12-15, via the PM). A giant pink-marble building off to the side of the map,
 abandoned, of unknown origin. **v1: the exterior only, sealed** (visuals builds it). The
 pieces, the opening and the inside come **after launch**. The NPCs' half-memories are written
 now as data (`content/cast/hall/half-memories.json`), for later. Details are Claude's draft
 unless marked; **[DEFAULT, Azia to confirm]** items can be used until she says otherwise.
+
+**Kept in a subfolder on purpose:** `tools/docs-bundle` gives every top-level `docs/design/*.md`
+to the Well-keeper AI that answers players. This file holds the hall's secret and its unlock, so it
+must never be bundled. Don't move it up a level.
 
 **The principle:** being known by another person changes what is possible. The hall opens only
 when the town has woken up enough to wonder about it, and only through the trust of the NPCs:
@@ -30,8 +34,38 @@ each one holds one piece and gives it only to someone who has come to know them 
   settled." A generated line that names a builder or purpose as fact is rejected (the same
   check as banned phrases; backend).
 - **Opening it does not answer it.** The inside deepens the mystery; it never explains it.
+- **There is a truth (§2a), and it is for us only.** It lives in this document and nowhere
+  else (a subfolder the docs bundle never reads): never in a prompt, a cast or voice file, a Chronicle entry, the frog's answers or any
+  generated line. NPCs circle it (§5); they never arrive at it.
 - It is never named after, compared to or described as any real building or place, in the docs,
   prompts or lines.
+
+## 2a. The truth (never stated)
+Azia (2026-12-15), in her words: *"They are its rooms and they built it. They gave up their past
+because it was too beautiful and they knew it would end and they were sad about it, so they had
+to leave it behind. But it always remained with them, so they stayed even though they had
+forgotten."*
+
+- **They built it out of themselves, and each person is a room.** Everyone who lives in the
+  hollow, NPCs and players, has a room in the hall, made of them.
+- **What they gave was not a wound. It was something too beautiful.** Each of them had
+  something so beautiful they couldn't bear to watch it end, so they gave it up before it
+  could, and forgot it, to be spared the ending. That is what "arriving" was. They believe they
+  came as newcomers; they always belonged here.
+- **It never left them.** That is why they stay in the hollow without knowing why, why they
+  feel homesick standing near the hall, why nothing grows on it (it is already full).
+- **Opening it is remembering a beauty that is already lost.** Bittersweet, not horror: grief
+  and gratitude at once. It ties to the hollow's philosophy (Bagel's Hegel): spirit puts itself
+  outside itself, forgets it is its own, and comes to recognise it as its own only through
+  others. You can't get your room back alone; someone has to know you first (§3).
+- **The undertow.** Not everyone wants to remember, because remembering means grieving again.
+  Some NPCs hesitate before giving their piece; some players will refuse to look; a room can
+  stay locked from the inside by the one it belongs to. Opening the hall is a choice the town
+  argues about, not a prize everyone wants.
+- **Players too.** At settler creation each player is asked, privately, *"What are you leaving
+  behind?"* (../settler-creation.md §11a), and again at each rebirth. Their answers are their
+  rooms: when the hall opens, each player can find what they left, and, after rebirths, the
+  rooms of their past lives beside it.
 
 ## 3. How it opens (post-launch)
 Azia chose: **awakening plus being known.**
@@ -40,7 +74,8 @@ Azia chose: **awakening plus being known.**
    NPC and player awareness, survival.md §16.4) reaches **40, Questioning**, NPCs have only their
    half-memories (§5). From 40, each NPC *remembers* their piece. **[DEFAULT, Azia to confirm: 40]**
 2. **Each NPC gives their piece only at their deepest friendship (100)** with a player, once,
-   in a quiet moment of their own choosing, never on request. An NPC already at 100 with someone
+   in a quiet moment of their own choosing, never on request. They may hesitate first ("If I give
+   you this, I'll remember it too. ... All right."); giving it is consent to remember. An NPC already at 100 with someone
    when the town reaches 40 gives it at their next real conversation.
 3. **The pieces belong to the town.** A piece given to any player counts. The town doesn't need
    one player to collect all six: it needs six NPCs each to have been known by someone.
@@ -57,15 +92,17 @@ Azia chose: **awakening plus being known.**
    piece came from someone being known. It names the six NPCs and the players they trusted.
 
 ## 4. The pieces (post-launch)
-Together the six make the way in: each one is useless alone. None explains the hall.
-| NPC | Piece | What it is |
-|---|---|---|
-| Bagel | **a word** | A word written in the margin of his own copy of his book, in a hand that isn't his. He has never said it aloud. It is the first word of the worn line over the door. |
-| Simone | **a dream** | The dream she has every night: the hall lit from inside, a crowd on the stair, someone singing. It never opens for one person alone. |
-| Hank | **a key** | A small pink-stone key he found years ago in the leaf litter by his spring, the only clean thing in the woods. It frightened him; he buried it. At 100 he walks you there and digs it up. |
-| Bernardo | **a page** | A page in his journals, in his own handwriting, that he has no memory of writing. It says where the keyhole is. |
-| Lune | **a song** | The tune she heard coming out of the open hall she saw on her travels. Sung at the door, the hall answers. |
-| Augie | **a frame** | One frame from the night he "filmed" the hall (with his fingers, he insists it counts): the door open, at dusk. It says *when*. |
+Together the six make the way in: each is useless alone. Each piece is also **the beautiful
+thing that NPC gave up** (§2a): holding it, they begin to remember. None of them says so.
+| NPC | Piece | What it is | What it is really (never said) |
+|---|---|---|---|
+| Bagel | **a word** | A word in the margin of his own book, in a hand that isn't his. He has never said it aloud. The first word of the worn line over the door. | His youth with the friend who knew him best: the motto they wrote together as students, in that friend's hand. Being known like that, before he knew how rare it was. (His 100 secret, the son, stays his own.) |
+| Simone | **a dream** | The dream she has every night: the hall lit from inside, a crowd on the stair, someone singing. It never opens for one person alone. | Her own dreams. She hasn't had one since she came (her 100 secret); she gave them all here, and the hall dreams them back at her. |
+| Hank | **a key** | A small pink-stone key he found by his spring, the only clean thing in the woods. It frightened him; he buried it. At 100 he walks you there and digs it up. | The road. The key to the motorhome and every place it took him; holding it would mean he could leave. That's why it "broke down", and why he stayed. |
+| Bernardo | **a page** | A page in his journals, in his own handwriting, that he doesn't remember writing. It says where the keyhole is. | His real name, signed at the bottom of a page from his life before. He took a borrowed name because he'd given his own away. |
+| Lune | **a song** | The tune she heard from the open hall she glimpsed on her travels. Sung at the door, the hall answers. | Her younger self, singing. The "other door" she saw far away was this one, from the inside, the day she arrived; she gave the hall her memory of who she was (her 100 secret: she trusts others to remember her). |
+| Augie | **a frame** | One frame from the night he "filmed" the hall: the door open, at dusk. It says *when*. | His film. He already made it, before, in a world with cameras; that's why he knows cameras will exist. The frame is its last shot. |
+
 The pieces are fixed text (no AI), written with each NPC's moment, after launch.
 If an NPC dies before giving their piece, it passes at the bedside scene to the player they trust
 most; if no one, it is carved into their memorial tree, for anyone who has been told to look.
@@ -89,14 +126,17 @@ line per conversation; never as an explanation.
 ## 6. What changes when it opens (post-launch sketch)
 - The hall glows at night from inside, visible from the town: a new landmark of light.
 - Town awakening rises a little (+5, data). **[DEFAULT, Azia to confirm]**
-- The half-memories end; each NPC gets new lines about having stood on the stair.
+- The half-memories end; each NPC gets new lines about having stood on the stair, and about
+  what they found in their room (still only circling it).
 - Hank goes in last, or not at all, and either is right for him.
 - It can become the town's place for its biggest moments (the awakening gathering
   living-npcs.md §14.4 describes, the council later, memorials). Not decided.
 
 ## 7. Open questions for the interior (post-launch)
-- What is inside: one great room, many, or more doors? Whatever it is, it must deepen the mystery
-  and never explain it (§2).
+- Inside: a room for each person (§2a). What does a room look like, and what is in it for an NPC,
+  for a player, for a past life? It must move people and still never explain (§2).
+- Can you visit someone else's room, or only be invited? What does a room locked from the
+  inside look like from the corridor?
 - Does it change over time, or with who comes in?
 - Can players build, plant or leave things inside?
 - Do NPCs act differently inside (quieter, more awake)?
