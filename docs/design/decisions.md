@@ -838,6 +838,20 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   - Collider: a 0.55 m circle at the place, small enough to stand and read within the menu's 3 m. The collider and
     lamp light are there even when the model can't load.
   - Contact sheet docs/contact-sheets/forum-board/ with three questions for Azia (roof, lamp, papers that change).
+- 2026-12-16 [visuals]: ---
+  date: 2026-12-16
+  session: visuals
+  topic: Ten people clips from Quaternius' animation library, baked offline
+  files: [tools/blender/retarget.py, tools/blender/clips/ual-biped.json, tools/blender/plans/biped.py, tools/blender/lh/rig.py]
+  ---
+  - The biped kit gains ten clips retargeted from the Universal Animation Library (Quaternius, CC0, in CREDITS.md):
+    sit_enter, sit_exit, sit_talk, interact, pick_up, kneel_fix, swim, swim_idle, torch_idle, crouch_walk. Nothing plays
+    them yet; client and characters wire them in.
+  - They are baked offline into tools/blender/clips/ual-biped.json (world turns from rest per bone and frame), so the kit
+    builds without the library, and the download is deleted. The spine, chest and neck keep 70–80% of the library's lean.
+  - Library clips keep their own length (lh.rig honours fn.frames); our clips stay one 25-frame loop, unchanged.
+  - Our walk, idle, sit, talk and crouch are unchanged. The library's sit, talk and crouch are baked alongside for Azia
+    to compare (contact sheet docs/contact-sheets/clips/); switching one is a one-line change in plans/biped.py.
 - 2026-12-16 [visuals]: Rig contract (Azia's standing rule, plan approved by the PM): one small skeleton per body plan, written down in tools/blender/skeletons.json and checked against every built kit by tests/unit/rig-contract.test.ts (bones, parents, clips, sockets, face bones). The biped now ships humanoid-standard bone names (VRM style: hips, spine, chest, neck, head, leftShoulder, leftUpperArm, leftLowerArm, leftHand, leftUpperLeg, leftLowerLeg, leftFoot, right…; face and wing groups leftBrow, leftLid, leftLidLower, leftMouthCorner, leftWing…) with anatomical sides; the old working names put L on the character's right. Socket names (handR, eyeL…) are unchanged: content and the runtime's mirror rule use them; turning them anatomical is a later, separate change. No client code reads bone names, so the client needs no change. Every preset, people included, renders pixel-identical (regress.mjs, now with people baselines). Details and "what we learned from Quaternius" in tools/blender/README.md.
 - 2026-12-16 [visuals]: ---
   date: 2026-12-16
