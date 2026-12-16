@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"No willow here that I know of, Kip. Ask the frog; it knows the ground better than I do. Are you still wanting rope, or did the grass snare teach you something?\", \"intent\": false, \"thought\": \"Kip keeps coming back to the basics. Plain help suits them.\", \"importance\": 3, \"scores\": {\"relevance\": 3, \"recognition\": 2, \"continuity\": 2, \"warmth\": 2}, \"flags\": [], \"reason\": \"Kip asked a practical question that follows from the snare, and Bagel answers it plainly.\", \"topics\": [\"willow\", \"snares\", \"rope\", \"foraging\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 1308,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 10451,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 212,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

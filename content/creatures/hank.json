@@ -121,6 +121,22 @@
       "hidden": true
     },
     {
+      "type": "banjo",
+      "socket": "back",
+      "scale": 1.0,
+      "mirror": false,
+      "hidden": true,
+      "colour": "#a8865a"
+    },
+    {
+      "type": "banjo.held",
+      "socket": "handR",
+      "scale": 1.0,
+      "mirror": false,
+      "hidden": true,
+      "colour": "#a8865a"
+    },
+    {
       "type": "bow.held",
       "socket": "handL",
       "scale": 1.0,

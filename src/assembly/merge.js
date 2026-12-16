@@ -63,6 +63,26 @@ function rigidToSkinned(mesh, boneIndex, toBind) {
   return rgba(g);
 }
 
+/** A key for materials that can share a draw once their colour is in the vertices, or null for any material
+ *  with its own shader code or uniforms (those keep their own draw). */
+function plainKey(m) {
+  const custom = Object.prototype.hasOwnProperty.call(m, 'onBeforeCompile');
+  if ((custom && m.userData.mergeFn !== m.onBeforeCompile) || !(m.isMeshLambertMaterial || m.isMeshBasicMaterial)) return null;
+  return [m.type, m.map?.uuid ?? '', m.emissive?.getHexString() ?? '', m.emissiveIntensity ?? '', m.side, m.transparent, m.opacity,
+    m.alphaTest, m.depthWrite, m.fog, m.toneMapped, m.customProgramCacheKey?.() ?? '', custom ? 'painted' : ''].join('|');
+}
+/** Multiply a material's colour into the geometry's (4-float) vertex colours. */
+function tintVertices(g, m) {
+  const a = g.attributes.color.array, c = m.color;
+  for (let i = 0; i < a.length; i += 4) { a[i] *= c.r; a[i + 1] *= c.g; a[i + 2] *= c.b; }
+}
+function whiteCopy(m) {
+  const w = m.clone(); w.color.set(1, 1, 1); w.vertexColors = true; w.userData = { ...m.userData };
+  // clone() drops the shader hooks: carry the painted look over
+  if (Object.prototype.hasOwnProperty.call(m, 'onBeforeCompile')) { w.onBeforeCompile = m.onBeforeCompile; w.customProgramCacheKey = m.customProgramCacheKey; }
+  return w;
+}
+
 /**
  * root: the assembled armature node; body: its body SkinnedMesh; worn: {meshName: colour} for
  * clothes and hair; wornMaterial(srcMesh) -> one shared Material for all worn layers (white:
@@ -95,11 +115,16 @@ export function mergeCharacter(root, body, worn, wornMaterial) {
     let b = o.parent, hidden = false; while (b && !b.isBone) { hidden ||= !!b.userData.hiddenPart; b = b.parent; }
     if (hidden) { if (o.material.isMeshBasicMaterial) glow.push(o); continue; }  // props shown only when needed stay their own (invisible, so free) meshes
     const bi = b ? skeleton.bones.indexOf(b) : -1; if (bi < 0) continue;
-    if (!byMat.has(o.material)) byMat.set(o.material, []);
-    byMat.get(o.material).push([o, bi]);
+    const key = plainKey(o.material) ?? o.material;
+    if (!byMat.has(key)) byMat.set(key, []);
+    byMat.get(key).push([o, bi]);
   }
-  for (const [mat, list] of byMat) {
-    const geos = keepCommon(list.map(([o, bi]) => rigidToSkinned(o, bi, toBind)));
+  for (const [key, list] of byMat) {
+    // plain materials that differ only in colour share one draw: each prop's colour goes into its vertices
+    // (colour x vertex colour, the same product the shader would take), and the shared material is white
+    const plain = typeof key === 'string', mat0 = list[0][0].material;
+    const geos = keepCommon(list.map(([o, bi]) => { const g = rigidToSkinned(o, bi, toBind); if (plain) tintVertices(g, o.material); return g; }));
+    const mat = plain ? whiteCopy(mat0) : mat0;
     const merged = new THREE.SkinnedMesh(mergeGeometries(geos), mat);
     merged.name = 'parts'; merged.frustumCulled = false;
     root.add(merged); merged.bind(skeleton, body.bindMatrix);

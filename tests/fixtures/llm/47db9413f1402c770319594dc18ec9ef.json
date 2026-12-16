@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\":\"Mostly I sit with the rabbit, or whittle, or read by the fire when the light holds. Evenings are for company, and I don't get much of it. What about you, when the day's done?\",\"intent\":false,\"thought\":\"Kip asked plainly what my evenings look like; the answer is quiet, and I let him see a little of it.\",\"importance\":4,\"scores\":{\"relevance\":3,\"recognition\":2,\"continuity\":2,\"warmth\":2},\"flags\":[],\"reason\":\"Kip asked a plain question about my evenings and it landed as ordinary, friendly curiosity.\",\"topics\":[\"evenings\",\"solitude\",\"fire\",\"whittling\"],\"quote_used\":null}",
+  "usage": {
+    "input_tokens": 2346,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 11726,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 221,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

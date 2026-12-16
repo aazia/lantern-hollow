@@ -161,7 +161,10 @@ export function partMaterial(src, g, own) {
   const m = new THREE.MeshLambertMaterial({ map: src.map || null, color: new THREE.Color(slot === 'eye' && !P.eye ? '#ffffff' : col), vertexColors: true,
     alphaTest: src.alphaTest || (src.transparent ? .5 : 0), side: THREE.DoubleSide });
   m.userData.slot = slot;  // which kit slot it paints (an individual's odd eye recolours 'eye')
-  return painted(m, { top: .35, selfLit: .4, rim: .4, shade: '#2a2350' });
+  painted(m, { top: .35, selfLit: .4, rim: .4, shade: '#2a2350' });
+  // the shared painted look and nothing else: merge.js may share its draw, unless something later wraps the shader
+  m.userData.mergeFn = m.onBeforeCompile;
+  return m;
 }
 
 /**

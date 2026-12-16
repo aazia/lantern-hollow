@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Then you've got a sister somewhere you're missing, and that's no small thing to carry around. Does she know you're out here, or did you leave without saying much?\", \"intent\": false, \"thought\": \"Kip shared something real about a sister. Keep it gentle and let them choose how much to tell.\", \"importance\": 5, \"scores\": {\"relevance\": 3, \"recognition\": 2, \"continuity\": 2, \"warmth\": 3}, \"flags\": [], \"reason\": \"Kip opened up about missing their sister, a real and personal answer to my question, and I met it plainly.\", \"topics\": [\"missing family\", \"sister\", \"leaving home\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 1754,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 10451,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 216,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

@@ -789,3 +789,21 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
 - 2026-12-16 [visuals]: Tents are one model per shape (ridge, dome, lean-to), built from the settler record's shape and canvas colour. Each tent is two draw calls: the canvas, painted in grey and tinted by the colour, and the wood, pegs, cords and bedroll. Tents of the same colour share materials, so a camp of twenty is 45 draw calls. At night a tent with someone home glows warm from inside in its own colour, with a pool of light at the door. No real light is added. Claiming a spot shows a circle (warm where you can pitch, violet where you can't) with a ghost of your tent. A claimed spot is marked by pegs, a cord and a flag in your colour until dawn. At dawn the plants inside the circle stop being drawn, with no geometry rebuilt. Big cast members get a scaled tent (Bagel's is 1.7×). The claim radius (2.2) and each shape's sleep and sit spots are data in content/rules/tents.json. The contact sheet goes to Azia before tents enter the game (survival.md §16.2, assets §18).
 
   Azia approved the tents contact sheet ("all perfect"), relayed by the PM. All four questions keep the defaults: the three shapes, the six canvas colours, claim radius 2.2, and a tent glows whenever someone is home (not only while asleep).
+- 2026-12-17 [backend1]: # Survival on the server; Hank's welcome knife (backend1, 2026-12-17)
+
+  PM-approved plan; backend2's rules (src/sim/survival.ts) are called as written.
+
+  - **Stored per player** (migration 15, `survival_players`): bag, pantry, hunger, skills, as JSON with its shape
+    version. Coming back catches up the time away (offline hunger, the pantry, spoilage) from `updated_at`.
+  - **Online hunger** is brought up to date every 10 s. The client gets `needs {hunger, stomach}` when the band changes.
+    The UI shows the band and body cues (slower, blurred edges), never the number (PM, in the spirit of #161).
+  - **Starving to death** waits for the ghost system (§16.6): logged, nobody dies yet. [DEFAULT]
+  - **Actions:** `act {eat | drop | pantryPut | pantryTake}`, idempotent on msgId, rng seeded by the message.
+    Refusals return `error act_refused` with a short reason. The pantry needs a tent, so it refuses until tents are
+    on the server.
+  - **The knife** (§16.7 step 6: "soon after, the goblin finds the player, gives them a knife and offers to teach
+    hunting"): given in code, once ever (`gifts` table), with Hank's opener. Hank opens with a newcomer who has no
+    knife, mood or not; his turn is told he is handing it over and offering a hunting lesson. Given in the same
+    transaction as the line that says so. When the AI is down, a plain fallback line says it. [DEFAULT]
+  - **Wellbeing guard (PM, must have):** never in a conversation with a care exchange, never within 24 h of a wellbeing
+    alert for that player, and never in a care reply (an opener has no player text, so it can't be one).

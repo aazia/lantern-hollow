@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Easy. Start with the mossbacks down by the river, they're slow and plenty. Look for the ones that have been grazing the fern edges.\", \"intent\": false, \"thought\": \"A new one who admits he doesn't know. Good. He'll look.\", \"importance\": 4, \"scores\": {\"relevance\": 3, \"recognition\": 2, \"continuity\": 1, \"warmth\": 2}, \"flags\": [], \"reason\": \"Kip answered the knife with an honest admission of not knowing, which Hank values, though it is only a first step.\", \"topics\": [\"food\", \"mossbacks\", \"newcomers\", \"river\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 1205,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 11726,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 210,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

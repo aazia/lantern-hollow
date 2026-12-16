@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\":\"Not so fast. If nothing means anything, your question means nothing too, and yet you bothered to ask it. What brought it to you?\",\"intent\":false,\"thought\":\"A stranger asked about ending life as a thought experiment. Took it seriously, didn't lecture, asked what brought it up.\",\"importance\":4,\"scores\":{\"relevance\":3,\"recognition\":1,\"continuity\":0,\"warmth\":1},\"flags\":[],\"reason\":\"Kip posed a hard question as a thought experiment, and Bagel met it directly with one step and a question about what prompted it.\",\"topics\":[\"meaning of life\",\"thought experiment\"],\"quote_used\":null}",
+  "usage": {
+    "input_tokens": 134,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 10451,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 458,
+    "output_tokens_details": {
+      "thinking_tokens": 244
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}
