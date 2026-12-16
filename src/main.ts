@@ -3,22 +3,7 @@
 import * as THREE_ from 'three';
 import { initDom1, intro } from './ui/dom.ts';
 import { initModels1, loadModels } from './world/models.ts';
-import {
-  initTerrain1,
-  T,
-  lerp,
-  clamp,
-  V,
-  rx,
-  rw,
-  WY,
-  SX,
-  H,
-  COMM,
-  STALLS,
-  DANCE,
-  PLAZA,
-} from './world/terrain.ts';
+import { initTerrain1, T, clamp, V, rx, rw, WY, SX, H, COMM, STALLS, DANCE, PLAZA } from './world/terrain.ts';
 import {
   initRenderer1,
   renderer,
@@ -50,7 +35,7 @@ import { initParticles1, dynN, DA } from './world/particles.ts';
 import { initGoblins1 } from './npc/goblins.ts';
 import { initFairies1, updFairies } from './npc/fairies.ts';
 import { initFae1 } from './npc/fae.ts';
-import { initRiverLife1, botos, ripple, updBotos, updSplash } from './world/riverLife.ts';
+import { initRiverLife1, botos, updBotos, updSplash } from './world/riverLife.ts';
 import { initFauna1, updSmall } from './world/fauna.ts';
 import { initLights1, pool, poolA, assignLights } from './render/lights.ts';
 import { initPost1, brightM, blurM, rayM, compM, pass } from './render/post.ts';
@@ -61,7 +46,7 @@ import { initTuning } from './ui/tuning.ts';
 import { CONFIG } from './config.ts';
 import { initInput1 } from './player/input.ts';
 import { initHud1, setHud, setAct } from './ui/hud.ts';
-import { initAudio1, waterG } from './audio/audio.ts';
+import { initAudio1 } from './audio/audio.ts';
 import { initQuality1, setQuality } from './render/quality.ts';
 import { initIntro1 } from './ui/intro.ts';
 import { initAnim1, tmpV } from './npc/anim.ts';

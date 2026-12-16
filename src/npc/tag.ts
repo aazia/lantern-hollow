@@ -91,8 +91,7 @@ export function updTag(dt: number): void {
         10,
       ),
     );
-    if (!best && inWater())
-      best = ['The river', 'press ↓ to dive into the reef below'];
+    if (!best && inWater()) best = ['The river', 'press ↓ to dive into the reef below'];
   }
   if (best) {
     if (!G.tagWho || G.tagWho[0] !== best[0] || G.tagWho[1] !== best[1]) {
