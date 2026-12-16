@@ -57,16 +57,38 @@ export function errandState(e: Errand, now: number): ErrandState {
 
 const faceTo = (from: XZ, to: XZ) => Math.atan2(to.x - from.x, to.z - from.z);
 
-/** Where the NPC is: along the path at its pace, then (out) at the seat facing `face`, or (home) at the end. */
-export function errandPose(e: Errand, now: number): Pose {
-  const pts = e.path;
+/** The errand as NpcState carries it (shared/messages.ts): what clients get. */
+export interface WireErrand {
+  path: XZ[];
+  startedAt: number;
+  speedMps: number;
+  /** Walking out: where it sits and its rotY there. Absent on the walk home. */
+  seat?: { x: number; z: number; rotY: number };
+}
+
+/** What NpcState says about this errand (the server sends it; clients walk it with wireErrandPose). */
+export function wireErrand(e: Errand): WireErrand {
+  return {
+    path: e.path.map((p) => ({ x: p.x, z: p.z })),
+    startedAt: e.startedAt,
+    speedMps: e.speedMps,
+    ...(e.leg === 'out' && { seat: { x: e.seat.x, z: e.seat.z, rotY: faceTo(e.seat, e.face) } }),
+  };
+}
+
+/**
+ * Where the NPC is on an errand: along the path at its pace from `startedAt`, then sitting at `seat` (walking out),
+ * or standing at the path's end (walking home). The one walker, for the server and clients alike.
+ */
+export function wireErrandPose(w: WireErrand, now: number): Pose {
+  const pts = w.path;
   const last = pts[pts.length - 1] as XZ;
-  if (now >= e.arriveAt) {
-    if (e.leg === 'out') return { x: e.seat.x, y: 0, z: e.seat.z, rotY: faceTo(e.seat, e.face) };
+  if (now >= w.startedAt + walkMs(pts, w.speedMps)) {
+    if (w.seat) return { x: w.seat.x, y: 0, z: w.seat.z, rotY: w.seat.rotY };
     const prev = (pts[pts.length - 2] ?? last) as XZ;
     return { x: last.x, y: 0, z: last.z, rotY: faceTo(prev, last) };
   }
-  let left = (Math.max(0, now - e.startedAt) / 1000) * e.speedMps;
+  let left = (Math.max(0, now - w.startedAt) / 1000) * w.speedMps;
   for (let k = 0; k < pts.length - 1; k++) {
     const p = pts[k] as XZ,
       q = pts[k + 1] as XZ;
@@ -78,6 +100,11 @@ export function errandPose(e: Errand, now: number): Pose {
     left -= l;
   }
   return { x: last.x, y: 0, z: last.z, rotY: 0 };
+}
+
+/** Where the NPC is (the server's errand): the same walker as clients use. */
+export function errandPose(e: Errand, now: number): Pose {
+  return wireErrandPose(wireErrand(e), now);
 }
 
 /** How long a walk from `from` to `to` would take, for matching (before setting out). */

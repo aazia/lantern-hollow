@@ -1,7 +1,17 @@
 // NPC errands, the pure rules (src/sim/errand.ts): a walk around trees at a brisk pace, then sitting at a seat
 // facing the board (the NPC convention: rotY = atan2(dx, dz)), then a walk home.
 import { describe, expect, it } from 'vitest';
-import { errandPose, errandState, etaMs, planPath, setOut, walkMs } from '../../src/sim/errand.ts';
+import {
+  errandPose,
+  errandState,
+  etaMs,
+  planPath,
+  setOut,
+  walkMs,
+  wireErrand,
+  wireErrandPose,
+} from '../../src/sim/errand.ts';
+import { NpcState } from '../../shared/messages.ts';
 import type { Collider } from '../../src/core/collide.ts';
 
 const T = 1_000_000;
@@ -53,5 +63,20 @@ describe('the walk', () => {
     const e = setOut(base, base.seat, base.seat, [], T);
     expect(e.arriveAt).toBe(T);
     expect(errandState(e, T)).toBe('seated');
+  });
+});
+
+describe('one walker for server and clients', () => {
+  it('wireErrandPose on what NpcState carries gives the server’s pose at every moment, out and home', () => {
+    const tree: Collider = { kind: 'circle', x: 10, z: 0, r: 2 };
+    const out = setOut(base, { x: 0, z: 0 }, base.seat, [tree], T);
+    const home = setOut({ ...base, leg: 'home' }, base.seat, { x: 0, z: 0 }, [tree], out.arriveAt + 5000);
+    for (const e of [out, home]) {
+      // Through the wire schema, as a client receives it.
+      const w = NpcState.shape.errand.parse(JSON.parse(JSON.stringify(wireErrand(e))));
+      for (let t = e.startedAt - 1000; t <= e.arriveAt + 5000; t += 137)
+        expect(wireErrandPose(w!, t)).toEqual(errandPose(e, t));
+    }
+    expect(wireErrand(home).seat).toBeUndefined();
   });
 });

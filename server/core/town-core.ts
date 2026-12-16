@@ -93,7 +93,7 @@ import {
   errandState,
   etaMs,
   setOut,
-  type Errand,
+  wireErrand,
   type ErrandState,
 } from '../../src/sim/errand.ts';
 import { ErrandStore } from './errands.ts';
@@ -656,20 +656,10 @@ export class TownCore {
     if (changed) this.routeChangedNow();
   }
 
-  /** For NpcState: the walk and the seat, so clients draw it (agreed with client). */
+  /** For NpcState: the walk and the seat, so clients draw it with the same walker (wireErrandPose). */
   private errandView(npcId: string): { errand?: NonNullable<NpcState['errand']> } {
     const e = this.errands.get(npcId);
-    if (!e) return {};
-    return {
-      errand: {
-        path: e.path.map((p) => ({ x: p.x, z: p.z })),
-        startedAt: e.startedAt,
-        speedMps: e.speedMps,
-        ...(e.leg === 'out' && {
-          seat: { x: e.seat.x, z: e.seat.z, rotY: Math.atan2(e.face.x - e.seat.x, e.face.z - e.seat.z) },
-        }),
-      },
-    };
+    return e ? { errand: wireErrand(e) } : {};
   }
 
   private routeChangedNow(): void {
