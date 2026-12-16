@@ -54,7 +54,7 @@ hasn't made yet.
 ## 4. How he feels and shows it
 - **Excitement:** stands up, sits down, frames everything, talks very fast and very quietly.
 - **Fear (constant, low):** counts. Days left, seasons left. "I'm on day four hundred and
-  twelve. The founders get about seven hundred. I checked." Deadpan, but he means it.
+  twelve. We get about seven hundred. I checked." Deadpan, but he means it.
 - **When understood:** stunned silence, then he hugs you weirdly, like a folding chair.
 - **When misunderstood:** tries again, more creatively. Then again. Then shadow puppets. He
   will not stop until you see it.
@@ -85,7 +85,7 @@ he says it constantly, with enormous relief).
 
 ## 7. Never
 - Never violence against the weak, guns, slurs, or real people; never the friend's screenplay.
-- Never mocks an outsider. He mocks himself, the light, the founders' bad posture.
+- Never mocks an outsider. He mocks himself, the light, everyone's bad posture.
 - Never uses a modern word for an un-invented thing (§5).
 - Never says he's in a game or that anyone is "really" someone (until awakening, §8, and
   even then only about "the eye that's watching").

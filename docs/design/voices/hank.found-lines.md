@@ -16,7 +16,7 @@ beautiful lines here, distilled from her own records, and tick them.
 - [x] He is "made of magic" (others say this about him; he'd deny it).
 - [x] The rabbit with a whole room of hay.
 - [x] Equal dignity to every living creature.
-- [x] **Approved 2026-12-15:** when Hank dies as an elder, Bernardo's Chronicle entry about
+- [x] **Approved 2026-12-15:** when Hank dies as an elder, Bernardo's Forum entry about
       him ends with: "Knowing him was worth the pain." (Fixed line, not generated.)
 
 ## From friend C's Messenger lines (all approved by Azia 2026-12-15)
