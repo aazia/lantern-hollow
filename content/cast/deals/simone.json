@@ -19,10 +19,10 @@
     "You already owe me, darling. Bring those back first."
   ],
   "no_lends": [
-    "I don't lend. I give, or I don't."
+    "Not to you, darling. Not now. You know why."
   ],
   "no_deals": [
-    "Not yet. I like you, I just don't know you."
+    "No. I'm still waiting for what you owe me, and I'm tired of waiting."
   ],
   "player_lacks": [
     "You haven't got that. I looked."
@@ -37,7 +37,7 @@
     "Don't forget {items}. {due}. I'm counting on it."
   ],
   "late": [
-    "{items} was due. I noticed."
+    "{items} is due, darling. I noticed."
   ],
   "kept": [
     "There. Done, and done well.",

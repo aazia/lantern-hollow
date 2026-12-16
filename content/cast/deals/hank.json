@@ -21,10 +21,10 @@
     "You've still got things of mine. Square those first."
   ],
   "no_lends": [
-    "I don't lend that."
+    "Not to you. Not after last time."
   ],
   "no_deals": [
-    "Not yet. I don't know you well enough."
+    "No. Not till you've made it right."
   ],
   "player_lacks": [
     "You don't have that on you."
@@ -39,7 +39,7 @@
     "{items}. {due}. Don't forget."
   ],
   "late": [
-    "You've still got {items}. It was due."
+    "You've still got {items}. It's due."
   ],
   "kept": [
     "Good. Thanks.",

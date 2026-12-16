@@ -19,10 +19,10 @@
     "You've still got some of mine. Bring those first."
   ],
   "no_lends": [
-    "I don't lend. I'm always half packed."
+    "Not to you. Not right now. I'm still sore about it."
   ],
   "no_deals": [
-    "Not yet. Talk to me a bit first."
+    "No deals. I like you, I just can't right now."
   ],
   "player_lacks": [
     "You don't have that. Check your bag?"
@@ -37,7 +37,7 @@
     "{items}, {due}! Don't make me chase you."
   ],
   "late": [
-    "Hey. {items}. It was due."
+    "Hey. {items}. It's due today."
   ],
   "kept": [
     "Done! You're good at this. Better than me.",

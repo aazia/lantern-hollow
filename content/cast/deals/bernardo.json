@@ -19,10 +19,10 @@
     "You've a few of mine already. One thing at a time."
   ],
   "no_lends": [
-    "I don't lend that."
+    "I'd rather not lend to you. It's all in the journal."
   ],
   "no_deals": [
-    "Not yet. Give it a little while."
+    "Not now. There's a page I'd like closed first."
   ],
   "player_lacks": [
     "You don't have that with you."
@@ -37,7 +37,7 @@
     "Just so you know: {items}, {due}."
   ],
   "late": [
-    "{items}. It was due. I've written that down too."
+    "{items}. It's due today. I've made a note."
   ],
   "kept": [
     "Thank you. I'll cross it out."
