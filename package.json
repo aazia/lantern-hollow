@@ -20,7 +20,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test:unit": "npm run docs:bundle && vitest run --config vitest.config.ts",
-    "test:server": "npm run docs:bundle && vitest run --config vitest.server.config.ts",
+    "test:server": "npm run build:serve && vitest run --config vitest.server.config.ts",
     "sim": "tsx tools/sim/run.ts",
     "test:voice": "tsx tests/voice/run.ts",
     "test:wellbeing": "tsx tools/wellbeing/run.ts",
