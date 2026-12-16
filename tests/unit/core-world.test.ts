@@ -134,6 +134,21 @@ describe('colliders', () => {
     expect(t.z).toBeCloseTo(0.5, 9);
     expect(blocked({ x: -5, z: 0 }, { x: 5, z: 0 }, 0.3, box)).toBe(true);
   });
+  it('exactly on a centre you are still pushed out (along +x), circle or box', () => {
+    for (const at of [
+      { x: 3, z: 4 },
+      { x: 3 + 1e-5, z: 4 },
+    ]) {
+      const o = { ...at };
+      pushOut(o, 0.3, [{ kind: 'circle', x: 3, z: 4, r: 1 }]);
+      expect(Math.hypot(o.x - 3, o.z - 4)).toBeCloseTo(1.3, 6);
+      expect(o.x).toBeGreaterThan(3);
+    }
+    const b = { x: 0, z: 0 };
+    pushOut(b, 0.3, [{ kind: 'box', x: 0, z: 0, hw: 1, hd: 2, rotY: 0 }]);
+    expect(b.x).toBeCloseTo(1.3, 9);
+    expect(b.z).toBeCloseTo(0, 9);
+  });
 });
 
 describe('height bands (a bridge rail stops you on the deck, not in the river under it)', () => {
