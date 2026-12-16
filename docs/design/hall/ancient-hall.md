@@ -4,7 +4,7 @@ Azia (2026-12-15, via the PM). A giant pink-marble building off to the side of t
 abandoned, of unknown origin. **v1: the exterior only, sealed** (visuals builds it). The
 pieces, the opening and the inside come **after launch**. The NPCs' half-memories are written
 now as data (`content/cast/hall/half-memories.json`), for later. Details are Claude's draft
-unless marked; **[DEFAULT, Azia to confirm]** items can be used until she says otherwise.
+the defaults were confirmed by Azia on 2026-12-15.
 
 **In a subfolder** so the admin-only Well-keeper's docs bundle stays small (it reads only
 top-level `docs/design/*.md`). The rule that matters is §2a: the truth never goes into any NPC or
@@ -72,7 +72,7 @@ Azia chose: **awakening plus being known.**
 
 1. **The pieces surface at Questioning.** Until the town's awakening (the weighted mean of
    NPC and player awareness, survival.md §16.4) reaches **40, Questioning**, NPCs have only their
-   half-memories (§5). From 40, each NPC *remembers* their piece. **[DEFAULT, Azia to confirm: 40]**
+   half-memories (§5). From 40, each NPC *remembers* their piece. (Azia, 2026-12-15)
 2. **Each NPC gives their piece only at their deepest friendship (100)** with a player, once,
    in a quiet moment of their own choosing, never on request. They may hesitate first ("If I give
    you this, I'll remember it too. ... All right."); giving it is consent to remember. An NPC already at 100 with someone
@@ -80,14 +80,14 @@ Azia chose: **awakening plus being known.**
 3. **The pieces belong to the town.** A piece given to any player counts. The town doesn't need
    one player to collect all six: it needs six NPCs each to have been known by someone.
    Each player who receives a piece keeps it in their journal; the Chronicle notes that "a piece
-   of the hall has been given" (never what it is). **[DEFAULT, Azia to confirm]**
+   of the hall has been given" (never what it is). (Azia, 2026-12-15)
 4. **The first player trusted with the last piece opens it for everyone.** When the sixth NPC
    gives their piece, that player gets the A action "open the hall" at the door. The pieces
    themselves say it never opens for one person alone (Simone's dream), so:
 5. **The town gathers.** When the opener stands at the door and chooses to open it, word spreads
    at once; NPCs walk there (Hank last); online players get a soft prompt; it opens at the next
    dusk with everyone who came standing on the stair. If the opener isn't online at dusk, it
-   waits for the next dusk they are. **[DEFAULT, Azia to confirm]**
+   waits for the next dusk they are. (Azia, 2026-12-15)
 6. **The Chronicle tells it** the next morning: who was there, who opened it, and that each
    piece came from someone being known. It names the six NPCs and the players they trusted.
 
@@ -108,7 +108,7 @@ thing that NPC gave up** (§2a): holding it, they begin to remember. None of the
 The pieces are fixed text (no AI), written with each NPC's moment, after launch.
 If an NPC dies before giving their piece, it passes at the bedside scene to the player they trust
 most; if no one, it is carved into their memorial tree, for anyone who has been told to look.
-**[DEFAULT, Azia to confirm]**
+(Azia, 2026-12-15)
 
 ## 5. Half-memories (v1 data, used after launch or when Azia says)
 Each NPC has a stance and a few lines: what they half-remember, suspect or refuse. They
@@ -127,7 +127,7 @@ line per conversation; never as an explanation.
 
 ## 6. What changes when it opens (post-launch sketch)
 - The hall glows at night from inside, visible from the town: a new landmark of light.
-- Town awakening rises a little (+5, data). **[DEFAULT, Azia to confirm]**
+- Town awakening rises a little (+5, data). (Azia, 2026-12-15)
 - The half-memories end; each NPC gets new lines about having stood on the stair, and about
   what they found in their room (still only circling it).
 - Hank goes in last, or not at all, and either is right for him.

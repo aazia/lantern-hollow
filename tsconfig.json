@@ -33,6 +33,7 @@
     "tools/wellbeing",
     "tests/unit",
     "tests/voice",
+    "tests/judge",
     "vitest.config.ts",
     "vite.config.ts",
     "server/core",

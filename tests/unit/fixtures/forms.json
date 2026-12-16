@@ -1,0 +1,32 @@
+{
+  "_note": "Stand-in for task 10 until visuals' genes.json carries the forms block and the presets carry forms lists (shapes agreed 2026-12-16). From docs/design/creature-colour-forms.md §2.",
+  "rules": {
+    "newPerCopy": 0.002,
+    "visible": { "common": 0.1, "uncommon": 0.0333, "rare": 0.01, "veryRare": 0.0025 }
+  },
+  "species": {
+    "burrowling": [
+      { "id": "leucistic", "inheritance": "recessive", "rarity": "common" },
+      { "id": "golden-albino", "inheritance": "recessive", "rarity": "uncommon" },
+      { "id": "melanoid", "inheritance": "recessive", "rarity": "uncommon" },
+      { "id": "copper", "inheritance": "recessive", "rarity": "rare" },
+      { "id": "mosaic", "inheritance": "unique" }
+    ],
+    "gillfinch": [
+      { "id": "ember-crested", "inheritance": "dominant", "rarity": "common" },
+      { "id": "gold-crested", "inheritance": "recessive", "rarity": "rare" },
+      { "id": "cinnamon", "inheritance": "recessive", "rarity": "uncommon" },
+      { "id": "pied", "inheritance": "dominant", "rarity": "uncommon" },
+      { "id": "lutino", "inheritance": "recessive", "rarity": "rare" },
+      { "id": "leucistic", "inheritance": "recessive", "rarity": "veryRare" }
+    ],
+    "puffhopper": [
+      { "id": "winter-coat", "inheritance": "season" },
+      { "id": "dilute", "inheritance": "recessive", "rarity": "common" },
+      { "id": "broken", "inheritance": "dominant", "rarity": "uncommon" },
+      { "id": "chocolate", "inheritance": "recessive", "rarity": "uncommon" },
+      { "id": "pointed", "inheritance": "recessive", "rarity": "rare" },
+      { "id": "ruby-eyed-white", "inheritance": "recessive", "rarity": "veryRare" }
+    ]
+  }
+}

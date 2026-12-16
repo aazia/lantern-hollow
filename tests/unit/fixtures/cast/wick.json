@@ -9,7 +9,7 @@
   "favouriteThinkers": ["Gilbert White"],
   "interests": ["weather", "knots", "who crossed the river today"],
   "findsShallow": ["people who never look at the water"],
-  "values": { "insight": 0.5, "warmth": 0.5 },
+  "values": { "recognition": 0.5, "warmth": 0.5 },
   "recognisedBy": "Someone noticing the river the way he does, and asking about the rope.",
   "gossip": { "disposition": "gossip", "considersGossips": [] },
   "temperament": { "sociability": 0.7, "moodByPhase": { "dawn": 1, "day": 0.8, "dusk": 0.6, "night": 0.3 } },
