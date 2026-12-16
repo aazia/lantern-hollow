@@ -20,11 +20,12 @@ async function setup(page) {
   return { errors, step };
 }
 
-/** Creation: a name on step 9, then Enter the hollow on step 10. */
+const cstep = async (page) => (await page.evaluate(() => __h.creation.state())).step;
+/** Creation: skip to the name (step 9; the rail is hidden in small windows, like CI's), then Enter the hollow. */
 async function enter(page, name) {
-  await page.click('#creation .rail .rail-step >> nth=8');
+  while ((await cstep(page)) < 9) await page.click('#creation .nav .skip');
   await page.fill('#creation .field input >> nth=0', name);
-  await page.click('#creation .rail .rail-step >> nth=9');
+  await page.click('#creation .nav .next');
   await page.click('#creation .nav .enter');
 }
 
@@ -70,7 +71,7 @@ test('Begin again: creation, then rebirth; a taken name reopens it with the reas
   await expect(page.locator('#creation .problems li')).toContainText('already goes by that name');
   await page.click('#creation .problems .fix');
   await page.fill('#creation .field input >> nth=0', 'Bramble');
-  await page.click('#creation .rail .rail-step >> nth=9');
+  await page.click('#creation .nav .next');
   await page.click('#creation .nav .enter');
   expect((await sentRebirths(page)).at(-1)).toMatchObject({ name: 'Bramble' });
   // made: reborn, the socket closes (4004) and the new person arrives with a fresh welcome
