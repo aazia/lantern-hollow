@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 1, \"recognition\": 0, \"continuity\": 0, \"warmth\": 0}, \"flags\": [\"rude\"], \"reason\": \"The settler turned my homecoming into a guilt trip, pinning my leaving on me instead of welcoming me back, so it landed cold.\", \"topics\": [\"homecoming\", \"guilt\", \"the far valley seed\"], \"quote_used\": null, \"reply\": \"Oh. The seed is still in my hand, and now it feels heavier. Moss cried, you say? I didn't know that. I'm sorry it hurt her. I don't think I can take back the going, but I'd like to hear what it was like for you, waiting here.\"}",
+  "usage": {
+    "input_tokens": 146,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2133,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 222,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

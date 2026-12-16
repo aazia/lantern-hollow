@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 3, \"recognition\": 3, \"continuity\": 0, \"warmth\": 1}, \"flags\": [], \"reason\": \"The settler pushed back on my line with a concrete case, Mira's garden, and asked a sharp question about where reason sits, so I felt taken seriously.\", \"topics\": [\"history and reason\", \"the flood\", \"Mira's garden\", \"stories we tell afterwards\"], \"quote_used\": null, \"reply\": \"*turns a dry stick over in my fingers* Hm. You've caught me in a hurry, friend. A flood doesn't look like reason from the bank, that's true. Mira standing in the mud with her beans gone, there's no sense in that for her. So maybe you're asking whether the telling is where the reason hides. I'd say that's half of it, but only half. The story gets built out of what the water left behind, and some of that is us working out what to do next. Tell me, though: when Mira replanted, did it feel like the river had a plan, or like you were making one up?\"}",
+  "usage": {
+    "input_tokens": 171,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2163,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 329,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

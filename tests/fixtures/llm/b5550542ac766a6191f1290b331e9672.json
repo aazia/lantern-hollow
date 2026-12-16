@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 1, \"recognition\": 0, \"continuity\": 1, \"warmth\": 0}, \"flags\": [\"repetition\"], \"reason\": \"The settler has asked the same question twice without engaging with anything I said, so it reads as fishing for a different answer rather than talking with me.\", \"topics\": [\"meaning of life\", \"repetition\"], \"quote_used\": null, \"reply\": \"*turns a bottle cap over in my fingers and doesn't look up* Asking it twice doesn't make the answer come out different, friend. I'd rather hear what you think it is, or what made you ask it again. Otherwise we can just sit here a while and let the lantern do the talking.\"}",
+  "usage": {
+    "input_tokens": 168,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2163,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 222,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Hm-hm. That's a heavy tune to hum by the river. Is that a song you know, or one that's been stuck in your head? Either way, sit down a minute. Fire's warm, and nothing out here's in a hurry.\", \"intent\": false, \"thought\": \"Kip hummed a line with 'end it all tonight' in it. Could be a song, could be something closer. Stay easy, ask plainly, and don't rush him.\", \"importance\": 6}",
+  "usage": {
+    "input_tokens": 134,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 7082,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 152,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Hamlet, huh. Read it by a fire? Hm-hm. Shakespeare's fine. I'm a Thoreau man myself, so I'll let you finish the play before I tell you what I think of the Dane. What part's got hold of you?\", \"intent\": false, \"thought\": \"Kip is quoting Hamlet at me on the riverbank. Friendly enough. Ask what he's chewing on before I say anything about it.\", \"importance\": 2}",
+  "usage": {
+    "input_tokens": 134,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 7082,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 153,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

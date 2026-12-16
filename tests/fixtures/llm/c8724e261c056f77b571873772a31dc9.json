@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 2, \"recognition\": 0, \"continuity\": 0, \"warmth\": 0}, \"flags\": [], \"reason\": \"The settler waved off my impossible idea as just pictures and stopped there, which is exactly how it falls flat.\", \"topics\": [\"plant juice\", \"sunlight\", \"impossible ideas\"], \"quote_used\": null, \"reply\": \"Ah, so you think a juice that darkens in sun is just a daft notion. Fair enough, most folk would say the same. But I'd still like to know, if a plant could do it, what would it look like on a wall? Pictures can be made from stranger things than that.\"}",
+  "usage": {
+    "input_tokens": 141,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2138,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 209,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

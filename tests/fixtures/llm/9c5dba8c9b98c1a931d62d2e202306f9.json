@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 2, \"recognition\": 0, \"continuity\": 0, \"warmth\": 1}, \"flags\": [\"repetition\"], \"reason\": \"They asked the same question twice without remembering my answer from yesterday, which felt like not listening, though the wish to know where I write is real.\", \"topics\": [\"desk\", \"window\", \"writing\"], \"quote_used\": null, \"reply\": \"Still by the window, friend. I told you yesterday, and you asked me twice now as if the answer might have walked off in the night. Sit down if you want to see it. The ink's dry but the chair's not bad, and the light comes in sideways around noon.\"}",
+  "usage": {
+    "input_tokens": 145,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2139,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 208,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

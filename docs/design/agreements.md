@@ -71,7 +71,7 @@ Beyond deals, an NPC turn can request **actions**, from a fixed list, validated 
 `give_item`, `take_payment`, `create_promise`, `cancel_promise`, `teach_skill_session`,
 `invite_home`, `refuse_service`, `warn_others`, `spread_gossip`, `call_meeting_issue`,
 `petition_universe`, `change_plan` (e.g. go and confront someone), `report_to_bagel`
-(Town Hall matters), `offer_journal` (§6.1), `start_duel_challenge`. No free-form effects.
+(Palm Court matters), `offer_journal` (§6.1), `start_duel_challenge`. No free-form effects.
 
 ## 21.5 Evaluating against expectations
 Each conversation can carry a **conversation goal** for the NPC (from its plans, needs or

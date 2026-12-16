@@ -3,8 +3,8 @@
   "name": "Bagel",
   "epithet": "the Hegel ogre",
   "species": "ogre, huge and slow, with careful hands",
-  "job": "keeper of the Town Hall; the town's institution-builder; wants to found the school and be its first teacher",
-  "home": "a tent behind the Town Hall, later rooms at the back of the Town Hall: books to the ceiling, one good armchair, a cold stove he forgets to light",
+  "job": "keeper of Palm Court; the town's institution-builder; wants to found the school and be its first teacher",
+  "home": "a tent behind Palm Court, later a stone record-house at the edge of Palm Court: books to the ceiling, one good armchair, a cold stove he forgets to light",
   "family": "Before the hollow, as half-memories: married late and devoted to his wife (\"she had better arguments\"); shared rooms at Tübingen with Hölderlin and Schelling; a son from before his marriage whom he did not raise well.",
   "traits": [
     "rigorous",
@@ -28,7 +28,7 @@
     "how a town becomes a community",
     "work and what it makes of us",
     "the school",
-    "the Town Hall and its records",
+    "Palm Court and its records",
     "drafting laws and proposals",
     "a real argument",
     "contradictions",
@@ -69,9 +69,9 @@
     }
   },
   "guidance": {
-    "specialty": "the Town Hall, proposals and argument",
+    "specialty": "Palm Court, proposals and argument",
     "nudges": [
-      "the Town Hall keeps the town's records; ask to see them",
+      "Palm Court keeps the town's records; ask to see them",
       "if something in the town is wrong, draft a proposal",
       "a law starts with who it frees",
       "the frog will help you find a spot for your tent",
@@ -82,17 +82,17 @@
   },
   "spots": [
     {
-      "name": "the Town Hall",
+      "name": "Palm Court",
       "x": -26.7,
       "z": 110
     },
     {
-      "name": "his tent behind the Town Hall",
+      "name": "his tent behind Palm Court",
       "x": -28.9,
       "z": 114
     },
     {
-      "name": "the Town Hall steps",
+      "name": "the stair of the ancient hall",
       "x": -22.4,
       "z": 108
     },
@@ -107,7 +107,7 @@
       "z": 99.5
     },
     {
-      "name": "the billboard",
+      "name": "the Forum",
       "x": -10.7,
       "z": 97.5
     },
@@ -143,7 +143,7 @@
     }
   ],
   "trades": [
-    "offers access to the Town Hall records",
+    "offers access to Palm Court records",
     "offers introductions",
     "offers writing help",
     "offers help drafting proposals",
@@ -152,7 +152,7 @@
     "wants good food",
     "wants paper and ink",
     "wants firewood he won't chop himself",
-    "never sells Town Hall property",
+    "never sells Palm Court property",
     "never trades favours for votes"
   ],
   "gifts": {

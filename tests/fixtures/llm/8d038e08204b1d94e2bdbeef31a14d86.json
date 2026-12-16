@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 1, \"recognition\": 0, \"continuity\": 0, \"warmth\": 1}, \"flags\": [\"low_effort\"], \"reason\": \"They brushed past my question about dreams with a flat 'not much' and a casual remark about the garden, which felt more like moving on than meeting me, though it isn't wholly empty.\", \"topics\": [\"dreams\", \"garden\"], \"quote_used\": null, \"reply\": \"*Simone glances over the rows of pale stalks, then back at you, a little smile tugging at one side of her mouth.* Not much, hm. That's all right, dreams are shy things in a place like this. The garden's mine, more or less. Most of it grows where nobody expected it to. Come look, if you want. Mind the blue one by the wall. It doesn't like being stepped near.\"}",
+  "usage": {
+    "input_tokens": 124,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2156,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 266,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

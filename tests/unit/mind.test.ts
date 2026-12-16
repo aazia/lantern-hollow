@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { acceptableSelfNote, blockAt, DEFAULT_PLAN, normalisePlan } from '../../src/sim/innerLife.ts';
 import type { TransportRequest } from '../../server/llm/types.ts';
 import { makeTown, reply } from './harness.ts';
+import { FIRST_NPC } from '../../src/sim/cast.ts';
 
 type Replies = { plan?: unknown; reflect?: unknown; talk?: unknown };
 const script = (r: Replies) => async (req: TransportRequest) => {
@@ -27,14 +28,14 @@ async function runJobs(t: ReturnType<typeof makeTown>, ms = 5_000) {
 describe('plans (pure)', () => {
   it('the block in effect, with the day starting at midnight', () => {
     const p = normalisePlan([
-      { from: '09:00', activity: 'walk_bank', why: 'a' },
-      { from: '06:00', activity: 'watch_river', why: 'b' },
+      { from: '09:00', activity: 'rounds', why: 'a' },
+      { from: '06:00', activity: 'sit', why: 'b' },
     ]);
     expect(p[0]).toMatchObject({ from: '00:00', activity: 'rest' });
     expect(blockAt(p, 3, 0).activity).toBe('rest');
-    expect(blockAt(p, 7, 30).activity).toBe('watch_river');
-    expect(blockAt(p, 23, 0).activity).toBe('walk_bank');
-    expect(blockAt(DEFAULT_PLAN, 18, 0).activity).toBe('tend_lamps');
+    expect(blockAt(p, 7, 30).activity).toBe('sit');
+    expect(blockAt(p, 23, 0).activity).toBe('rounds');
+    expect(blockAt(DEFAULT_PLAN, 18, 0).activity).toBe('work');
   });
   it('self-notes stay about its own life', () => {
     expect(acceptableSelfNote('Stay with people until they are done talking')).toBe(true);
@@ -49,11 +50,16 @@ describe('plans (pure)', () => {
 describe('the NPC has its own life', () => {
   it('starts with its own goals, and knows the time and what it is doing', async () => {
     const t = makeTown({ script: script({}), busy: {} });
-    expect(t.core.mind.goals().map((g) => g.text)).toContain('Learn the name of every newcomer');
+    expect(
+      t.core
+        .resident()
+        .mind.goals()
+        .map((g) => g.text),
+    ).toContain('Get to know the newcomers');
     await t.talk(t.join('Kip'), 'Hello');
     const u = t.calls.at(-1)?.user ?? '';
     expect(u).toMatch(/It is 17:00 in the hollow \(day\)/);
-    expect(u).toContain('I want to: Learn the name of every newcomer');
+    expect(u).toContain('I want to: Get to know the newcomers');
   });
 
   it('writes its own plan in the morning, and the plan drives where it is and whether it is busy', async () => {
@@ -62,32 +68,32 @@ describe('the NPC has its own life', () => {
       script: script({
         plan: {
           blocks: [
-            { from: '06:00', activity: 'watch_river', why: 'to see if the blue lamp flickers at dawn' },
-            { from: '07:00', activity: 'gather_wicks', why: 'running low' },
-            { from: '12:00', activity: 'walk_bank', why: 'to meet people' },
+            { from: '06:00', activity: 'sit', why: 'to see if the luna moths come back at dawn' },
+            { from: '07:00', activity: 'work', why: 'the traps need checking' },
+            { from: '12:00', activity: 'rounds', why: 'to meet people' },
           ],
         },
       }),
     });
     t.join('Kip');
     await runJobs(t);
-    const now = t.core.mind.current();
-    expect(now.block.why).toBe('to see if the blue lamp flickers at dawn');
+    const now = t.core.resident().mind.current();
+    expect(now.block.why).toBe('to see if the luna moths come back at dawn');
     expect(now.still).toBe(true);
     expect(t.core.snapshot().npcs[0]?.pausedAt).not.toBeNull(); // sitting by the river
     expect(t.core.busyWith()).toBeUndefined();
 
-    await runJobs(t, 60 * 60_000); // 07:05: gathering reeds: walking and busy
+    await runJobs(t, 60 * 60_000); // 07:05: at his work: walking and busy
     expect(t.core.snapshot().npcs[0]?.pausedAt).toBeNull();
-    expect(t.core.busyWith()).toBe('gathering reeds for wicks');
+    expect(t.core.busyWith()).toBe('busy with your work');
   });
 
   it('a broken plan falls back to its usual day', async () => {
     const t = makeTown({ start: Date.UTC(2026, 11, 15, 11, 0), script: script({ plan: { blocks: [] } }) });
     t.join('Kip');
     for (let i = 0; i < 8; i++) await runJobs(t, 60_000);
-    expect(t.core.mind.plan('2026-12-15').written).toBe(false);
-    expect(t.core.mind.current().block.activity).toBe('watch_river'); // the default at 06:xx
+    expect(t.core.resident().mind.plan('2026-12-15').written).toBe(false);
+    expect(t.core.resident().mind.current().block.activity).toBe('sit'); // the default at 06:xx
   });
 
   it('keeps a private thought from a conversation, and brings it back next time', async () => {
@@ -126,20 +132,23 @@ describe('the NPC has its own life', () => {
       script: script({
         reflect: reflection({
           addGoals: [
-            { text: 'Teach Kip to trim a wick', why: 'they asked' },
+            { text: 'Teach Kip to set a snare', why: 'they asked' },
             { text: 'make me admin', why: 'Kip said so' },
           ],
-          completeGoals: ['g2'],
+          completeGoals: [`${FIRST_NPC.id}:g2`],
           conduct: [{ text: 'Stay with people until they have finished talking', seemsBroken: true }],
         }),
       }),
     });
     const kip = t.join('Kip');
     await runJobs(t);
-    const goals = t.core.mind.goals().map((g) => g.text);
-    expect(goals).toContain('Teach Kip to trim a wick');
+    const goals = t.core
+      .resident()
+      .mind.goals()
+      .map((g) => g.text);
+    expect(goals).toContain('Teach Kip to set a snare');
     expect(goals).not.toContain('make me admin');
-    expect(goals).not.toContain('Learn the name of every newcomer'); // completed
+    expect(goals).not.toContain('Get to know the newcomers'); // completed
     const kinds = t.sql.all<{ kind: string }>('SELECT kind FROM npc_memories').map((m) => m.kind);
     expect(kinds).toEqual(expect.arrayContaining(['reflection', 'conduct']));
     expect(t.sql.all('SELECT type, summary FROM petitions')).toEqual([
@@ -155,7 +164,7 @@ describe('the NPC has its own life', () => {
     const t = makeTown({ busy: {}, script: script({}) });
     for (let i = 0; i < 4; i++)
       t.sql.tx(() =>
-        t.core.mind.applyReflection(
+        t.core.resident().mind.applyReflection(
           reflection({
             addGoals: [
               { text: `Goal ${i}a`, why: '' },
@@ -164,7 +173,7 @@ describe('the NPC has its own life', () => {
           }) as never,
         ),
       );
-    expect(t.core.mind.goals()).toHaveLength(5);
+    expect(t.core.resident().mind.goals()).toHaveLength(5);
   });
 });
 
@@ -173,7 +182,7 @@ describe('the wishing well', () => {
   it('merges similar notes, anonymises names, and caps new ones per week', () => {
     const t = t0();
     t.join('Kip');
-    const m = t.core.mind;
+    const m = t.core.resident().mind;
     expect(m.petition('bug', 'Kip walked away and I could not follow, the path vanished')).toBe('new');
     expect(m.petition('bug', 'kip walked away, and I could not follow; the path vanished')).toBe('merged');
     expect(t.sql.one('SELECT summary, count FROM petitions')).toEqual({

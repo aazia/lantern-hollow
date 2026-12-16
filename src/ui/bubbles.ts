@@ -1,0 +1,68 @@
+// Chat speech bubbles (multiplayer.md §12): a line said within CONFIG.chat.bubbleRange of you floats over where the
+// speaker stood for CONFIG.chat.bubbleSec, then fades. (Other settlers aren't drawn yet, so the bubble marks the
+// spot.) Text only, never HTML (§19.9). Purely visual: it never takes a click.
+import { CONFIG } from '../config.ts';
+import { camera } from '../render/renderer.ts';
+import { G } from '../state.ts';
+import { H } from '../world/terrain.ts';
+import { P } from '../player/player.ts';
+import * as THREE from 'three';
+
+interface Bubble {
+  el: HTMLElement;
+  at: THREE.Vector3;
+  age: number;
+}
+const MAX = 6;
+const bubbles: Bubble[] = [];
+const v = new THREE.Vector3();
+let layer: HTMLElement | null = null;
+
+/** Whether a line said at (x, z) is close enough to you for a bubble. */
+export function inBubbleRange(x: number, z: number): boolean {
+  return Math.hypot(x - P.x, z - P.z) <= CONFIG.chat.bubbleRange;
+}
+
+export function addBubble(name: string, text: string, x: number, z: number): void {
+  if (!layer) {
+    layer = document.createElement('div');
+    layer.id = 'bubbles';
+    document.body.append(layer);
+  }
+  const el = document.createElement('div');
+  el.className = 'bubble';
+  const who = document.createElement('b');
+  who.textContent = name;
+  const said = document.createElement('span');
+  said.textContent = text;
+  el.append(who, said);
+  layer.append(el);
+  bubbles.push({ el, at: new THREE.Vector3(x, H(x, z) + 1.4, z), age: 0 });
+  while (bubbles.length > MAX) bubbles.shift()?.el.remove();
+}
+
+/** Each frame: age, fade and place every bubble over its spot (hidden behind the camera or underwater). */
+export function updBubbles(dt: number): void {
+  const life = CONFIG.chat.bubbleSec;
+  for (let i = bubbles.length - 1; i >= 0; i--) {
+    const b = bubbles[i] as Bubble;
+    b.age += dt;
+    if (b.age >= life) {
+      b.el.remove();
+      bubbles.splice(i, 1);
+      continue;
+    }
+    v.copy(b.at).project(camera);
+    const show = G.mode === 'land' && v.z < 1 && Math.abs(v.x) < 1.1 && Math.abs(v.y) < 1.1;
+    b.el.hidden = !show;
+    if (!show) continue;
+    b.el.style.left = `${((v.x + 1) / 2) * innerWidth}px`;
+    b.el.style.top = `${((1 - v.y) / 2) * innerHeight}px`;
+    b.el.style.opacity = String(Math.min(1, (life - b.age) / 0.8));
+  }
+}
+
+/** For tests. */
+export function bubbleTexts(): string[] {
+  return bubbles.map((b) => b.el.textContent ?? '');
+}

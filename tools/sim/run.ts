@@ -7,7 +7,7 @@ import { SIM_CONFIG } from '../../src/sim/config.ts';
 import { costUsd } from '../../src/sim/budget.ts';
 import { hollowTime, manualClock } from '../../src/sim/clock.ts';
 import { createRng } from '../../src/sim/rng.ts';
-import { TEST_NPC } from '../../src/sim/testNpc.ts';
+import { CAST, FIRST_NPC } from '../../src/sim/cast.ts';
 import { TownCore } from '../../server/core/town-core.ts';
 import { anthropicTransport } from '../../server/llm/anthropic.ts';
 import { Llm } from '../../server/llm/llm.ts';
@@ -118,7 +118,7 @@ while (clock.now() < end) {
       core.leave(bot.id);
       continue;
     }
-    // Walk toward the Lamplighter (≤ 12 m per message: legal speed), then talk every few minutes.
+    // Walk toward the NPC (≤ 12 m per message: legal speed), then talk every few minutes.
     const n = core.npcPose();
     const dx = n.x + 1.5 - bot.pose.x,
       dz = n.z - bot.pose.z,
@@ -143,7 +143,7 @@ while (clock.now() < end) {
         v: 1,
         msgId: `sim-${talks}-${bot.id}`,
         seqAck: 0,
-        npcId: TEST_NPC.id,
+        npcId: FIRST_NPC.id,
         text: rng.pick(LINES),
       });
     }
@@ -165,9 +165,6 @@ const q = <T = Row>(s: string, ...b: (string | number)[]) => sql.all<T>(s, ...b)
 const perDay = q<{ day: string; lines: number; settlers: number }>(
   `SELECT strftime('%Y-%m-%d', at / 1000 - 5 * 3600, 'unixepoch') AS day, COUNT(*) AS lines, COUNT(DISTINCT player_id) AS settlers
    FROM lines WHERE source = 'player' GROUP BY day ORDER BY day`,
-);
-const notes = q<{ day_key: string; text: string; fallback: number }>(
-  'SELECT day_key, text, fallback FROM notes ORDER BY day_key',
 );
 const ledger = q<{ job: string; calls: number; inTok: number; outTok: number; usd: number }>(
   'SELECT job, COUNT(*) AS calls, SUM(input_tokens) AS inTok, SUM(output_tokens) AS outTok, SUM(cost_usd) AS usd FROM ledger GROUP BY job',
@@ -198,15 +195,17 @@ const goals = q<{ text: string; status: string }>('SELECT text, status FROM npc_
 const thoughts = q<{ n: number }>("SELECT COUNT(*) AS n FROM npc_memories WHERE kind = 'thought'")[0]?.n ?? 0;
 
 const invariants: [string, boolean][] = [
-  ['one note per evening, no more', notes.length <= days && notes.length >= days - 1],
-  ['no job left dead without its fallback', jobs.dead === 0 || notes.every((n) => n.text.length > 0)],
+  ['no job left dead without its fallback', jobs.dead === 0 || dayPlans.some((p) => p.fallback === 1)],
   ['no jobs stuck running', jobs.running === 0],
   ['NPC lease never exceeds its limit', maxBusyMs <= SIM_CONFIG.npc.conversationLeaseMs],
   ['spend within the monthly budget', ledger.reduce((s, r) => s + r.usd, 0) <= SIM_CONFIG.budget.monthUsd],
   ['no missing fixtures', !fallbacks.some((f) => f.reason === 'missing_fixture')],
   ['outbox stays bounded', (sql.one<{ n: number }>('SELECT COUNT(*) AS n FROM outbox')?.n ?? 0) <= 501],
   ['some settlers talked', talks > 0],
-  ['one plan per day, no more', dayPlans.length <= days + 1 && dayPlans.length >= days - 1],
+  [
+    'one plan per NPC per day, no more',
+    dayPlans.length <= (days + 1) * CAST.length && dayPlans.length >= (days - 1) * CAST.length,
+  ],
   ['at most 5 active goals', goals.filter((g) => g.status === 'active').length <= 5],
 ];
 
@@ -216,15 +215,12 @@ const md = `# Fast-forward report
 - **Took:** ${(wallMs / 1000).toFixed(1)} s for ${ticks.toLocaleString()} ticks (${SIM_CONFIG.tickMs / 1000} s each)
 - **Settlers:** ${bots.map((b) => b.name).join(', ')} (bots that visit most evenings, 19:00–23:00)
 
-## The Lamplighter's days
+## ${FIRST_NPC.name}'s days
 | Day | Lines heard | Settlers |
 |---|---|---|
 ${perDay.map((d) => `| ${d.day} | ${d.lines} | ${d.settlers} |`).join('\n') || '| (none) | | |'}
 
-## Notes on the board
-${notes.map((n) => `- **${n.day_key}**${n.fallback ? ' _(fallback)_' : ''}: ${n.text}`).join('\n') || '- (none)'}
-
-## The Lamplighter's inner life (calibration: read these)
+## ${FIRST_NPC.name}'s inner life (calibration: read these)
 Thoughts kept from conversations: ${thoughts}
 
 **Goals at the end:** ${goals.map((g) => `${g.text} _(${g.status})_`).join('; ') || '(none)'}

@@ -1,0 +1,1 @@
+The game's address is `lantern.aziiia.com` (Azia), a subdomain of aziiia.com, which is already active on her Cloudflare account, so no domain needs buying. Cloudflare Access (P5) and staging are set up around this hostname; production deploys only on her click.

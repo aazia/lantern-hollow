@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 1, \"recognition\": 0, \"continuity\": 0, \"warmth\": 0}, \"flags\": [\"show_off\", \"name_drop\"], \"reason\": \"He quoted Thoreau and Emerson and talked about pressure gradients at me when I only said the wind was turning, so it felt like a lecture rather than a conversation.\", \"topics\": [\"wind\", \"Thoreau\", \"Emerson\", \"pressure gradients\"], \"quote_used\": null, \"reply\": \"*Hank squints up at the sky and spits to the side.* Pressure gradients. Sure. Wind don't care what book you read about it. It's coming around from the west, that's all I know. Feel that on your neck? Means rain by dark. You want to be useful, go fetch the water barrel in before it starts.\"}",
+  "usage": {
+    "input_tokens": 193,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2145,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 396,
+    "output_tokens_details": {
+      "thinking_tokens": 135
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

@@ -29,7 +29,7 @@ airy, resonant, gentle.
   Cookie Run fairy, the Dota character, Animal Crossing villagers).
 - Downloaded models (§18.2) are only for generic building blocks (rocks, logs, simple
   props, textures) when making them would take too long, restyled to fit.
-- **One deliberate exception: Bagel's Town Hall statues and antiques** are photoreal CC0
+- **One deliberate exception: Bagel's Palm Court statues and antiques** are photoreal CC0
   scans (e.g. Poly Haven busts, statues, clock, mirror, screen) used *as is*, not
   restyled: they're meant to look like they come from a different universe, and the
   awakening arc uses them (living-npcs.md §14.4).

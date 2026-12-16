@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 2, \"recognition\": 1, \"continuity\": 0, \"warmth\": 2}, \"flags\": [], \"reason\": \"They admit plainly they don't know what they want and ask me to show them, which is honest and open, though they haven't yet given me an argument to take seriously.\", \"topics\": [\"arguing\", \"settling in\", \"Lantern Hollow\", \"first meeting\"], \"quote_used\": null, \"reply\": \"Argue? Nobody's ever taught me that, I just do it when someone's wrong at the fire. Here's how it goes: you say a thing, I say it's wrong, and then we both stand there in the cold until one of us has a better reason. Try it on something small. The well water tastes of iron. Is it good or bad, and why?\"}",
+  "usage": {
+    "input_tokens": 164,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2163,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 249,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

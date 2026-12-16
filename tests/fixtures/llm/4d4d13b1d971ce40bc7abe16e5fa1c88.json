@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 1, \"recognition\": 0, \"continuity\": 0, \"warmth\": 1}, \"flags\": [\"show_off\", \"name_drop\"], \"reason\": \"They buried the lamp under a lecture and a stack of names, so I got a reading list where I wanted someone to look at the lamp with me.\", \"topics\": [\"Lynch\", \"the uncanny\", \"lamps\", \"Eraserhead\"], \"quote_used\": null, \"reply\": \"Mm. You've brought a whole library to a lamp. I only meant that it looked like it knew something about the room that I didn't. Forget Freud for a second. When you picture that lamp in the dark, what does it make you feel?\"}",
+  "usage": {
+    "input_tokens": 194,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2156,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 449,
+    "output_tokens_details": {
+      "thinking_tokens": 224
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}
