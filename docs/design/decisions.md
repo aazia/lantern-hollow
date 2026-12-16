@@ -414,6 +414,7 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   via PM: 7 genes as proposed; `build` goes on each plan's `buildMorph`; quirks are an object
   `{ missing, damaged, oddEye }` (odd eye added from Azia's list, ±60°); species may forbid
   quirks. `expressGenes(genome, dna)` turns an individual into its look (survival.md §16.4).
+- 2026-12-15 [characters]: Azia: the NPCs are shaped from her Facebook Messenger chats (npcs.md §5.2a): Lune from Azia's own messages, Simone from friends A and B, Hank from friend C (a tribute), Bernardo from friend D, Augie from friend E. The living friends consented and will play. Exports only in a private folder outside every repo; only named threads, only lines by Azia and the named friends; friends' lines may become found lines once Azia ticks them (replaces "style, not text"); each living friend may tick their own. Found lines are sprinkled when the topic fits and may open a conversation (§5.2, §5.5f). Drugs and alcohol allowed in speech and found lines.
 - 2026-12-15 [backend2]: test:voice built: tests/voice/run.ts + src/sim/voiceEval.ts run the blind attribution set (content/cast/eval) through a new `eval` job (claude-sonnet-5-5, offline only, [DEFAULT]); ≥85% per NPC, a skipped line fails, pairs mixed up ≥15% reported as blurring. Mock by default; live costs about $0.10.
 - 2026-12-15 [pm, Azia asked]: Azia's concept note adopted. (1) Principle in CLAUDE.md §1:
   "a world in which being known by another person changes what is possible". (2) The
@@ -423,3 +424,4 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   understood in its own way (npcs.md §5.3 to be rewritten by characters; judge reworked by
   backend2); silence, ordinary companionship and imperfect language welcome; one beautiful
   sentence can earn more than a lecture. (4) At most 50 accounts, on purpose. Six AI NPCs stay.
+- 2026-12-16 [backend]: P8 step 2, memory that lasts (living-npcs.md §14.2): conversations become episodes with a neutral summary and a notable score; NPCs keep notes and dated facts per player; bonds with reasoned bond events hold friendship now and NPC–NPC affinity in P10. Not yet wired into the town (step 3). Migration 8 here; #46 also uses 8, so whichever merges second renumbers to 9.
