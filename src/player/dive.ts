@@ -4,7 +4,7 @@
 import { actx, master, noise, setAudioUW, soundOn } from '../audio/audio.ts';
 import { camera } from '../render/renderer.ts';
 import { fade, fadeT } from '../ui/dom.ts';
-import { setAct, setHud } from '../ui/hud.ts';
+import { setHud } from '../ui/hud.ts';
 import { SURF, buildUW, uwH } from '../world/reef.ts';
 import { splash } from '../world/riverLife.ts';
 import { lerp } from '../world/terrain.ts';
@@ -22,7 +22,6 @@ export function dive() {
   fadeT.textContent = 'The water world';
   fade.classList.add('on');
   if (soundOn && actx) noise(0.8, 500, 0.6, 0.3, 0, master);
-  setAct();
   setTimeout(() => {
     if (!G.UW) G.UW = buildUW();
     G.mode = 'uw';
@@ -37,7 +36,6 @@ export function dive() {
     G.tagT = 0;
     fade.classList.remove('on');
     G.fading = false;
-    setAct();
   }, 650);
 }
 export function surface() {
@@ -45,7 +43,6 @@ export function surface() {
   G.fading = true;
   fadeT.textContent = 'Lantern Hollow';
   fade.classList.add('on');
-  setAct();
   setTimeout(() => {
     G.mode = 'land';
     P.vy = 2.5;
@@ -58,7 +55,6 @@ export function surface() {
     fade.classList.remove('on');
     G.fading = false;
     splash(P.x, P.z, 30, 0.8);
-    setAct();
   }, 650);
 }
 export function swim(dt: number, t: number): void {
