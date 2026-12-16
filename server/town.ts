@@ -99,7 +99,18 @@ export class Town extends DurableObject<Env> {
       gone[1].close(4003, 'this settler has left the hollow');
       return new Response(null, { status: 101, webSocket: gone[0] });
     }
-    const { playerId, pose } = this.core.connect(id.email, id.name);
+    // Adults only (Azia, 2026-12-16): a new account needs the client's "I'm 18 or older" (`adult=1`, asked before it
+    // connects). Without it nothing is stored, and the socket closes at once with 4005 so the browser can say why.
+    // Dev identities are test players, all adults.
+    const adult = url.searchParams.get('adult') === '1' || this.env.DEV_IDENTITY === 'true';
+    const joined = this.core.connect(id.email, id.name, adult);
+    if ('refused' in joined) {
+      const gone = new WebSocketPair();
+      gone[1].accept();
+      gone[1].close(4005, 'adults_only');
+      return new Response(null, { status: 101, webSocket: gone[0] });
+    }
+    const { playerId, pose } = joined;
     const pair = new WebSocketPair();
     const [client, server] = [pair[0], pair[1]];
     this.ctx.acceptWebSocket(server, [playerId]);

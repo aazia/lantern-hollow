@@ -42,8 +42,9 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
     off. Whatever it heard goes into the gossip log under its name.
   - Discreet or disdainful NPCs never eavesdrop; they might leave the area if the talk gets
     too juicy for their taste.
-  - **Whisper:** players can type `/w` to whisper. Whispers have a ~2 m radius, so only
-    hiding eavesdroppers very close by can hear them.
+  - **Whisper:** players can type `/w` to whisper. Whispers have a ~2 m radius (`WORLD.whisperM`): the
+    server delivers them only to players that close (and the speaker), so only hiding eavesdroppers
+    very close by can hear them. Everyone may whisper (adults only, Azia, 2026-12-16).
   - Limits: at most one NPC reaction per ~20 s per area, a per-NPC cooldown, and never
     interrupting a player who is mid-conversation with that NPC.
   - What NPCs overhear can enter the gossip log ("I heard you two talking about

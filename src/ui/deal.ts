@@ -10,7 +10,7 @@ import { dueBy, dueTonight } from '../sim/deals.ts';
 import { serverNow, townsfolk } from '../npc/townsfolk.ts';
 import { P } from '../player/player.ts';
 import { G } from '../state.ts';
-import { ITEMS } from './items.ts';
+import { ITEMS, itemName } from './items.ts';
 import { bagNow, setJournalPage } from './inventory.ts';
 import { note } from './notes.ts';
 
@@ -39,7 +39,7 @@ export const canDeal = (): boolean => send !== null;
 
 // ---- wordings: characters' ([DEFAULT, Azia to confirm]) ----
 const TAB_LABEL: Record<DealKind, string> = { trade: 'Trade', lend: 'Borrow', promise: 'Promise' };
-const itemName = (id: string): string => ITEMS.get(id)?.name ?? id.replace(/-/g, ' ');
+// names go through items.ts, so an unnamed mushroom shows only what it looks like (the server refuses it anyway)
 const lower = (id: string): string => itemName(id).toLowerCase();
 const listOf = (items: readonly DealItem[]): string =>
   items.map((i) => (i.qty > 1 ? `${i.qty} ${lower(i.item)}` : lower(i.item))).join(', ');

@@ -15,7 +15,12 @@ type Ghost = Extract<ServerMessage, { type: 'ghost' }>;
 type Step = 'touch' | 'nudge' | 'hold' | 'use';
 const DAY = 86_400_000;
 /** The words, with placeholders for the two short lines until characters' land (#262 makes them optional). */
-const W = WORDS as typeof WORDS & { daysLeft?: string; unheard?: string };
+const W = WORDS as typeof WORDS & {
+  daysLeft?: string;
+  unheard?: string;
+  /** Per cause of death (characters'), falling back to `death`. */
+  deathBy?: Partial<Record<string, { title: string; text: string }>>;
+};
 const fill = (s: string, k: string, v: string): string => s.split(`{${k}}`).join(v);
 
 let ghost = false;
@@ -96,8 +101,8 @@ export function onGhost(m: Ghost): void {
   // the card only when it has just happened; arriving as a ghost goes straight to being one
   if (!was && !m.replyTo && m.diedAt !== undefined && serverNow() - m.diedAt < 60_000)
     showCard(
-      W.death.title,
-      W.death.text,
+      (m.cause && W.deathBy?.[m.cause]?.title) || W.death.title,
+      (m.cause && W.deathBy?.[m.cause]?.text) || W.death.text,
       fill(W.ghost, 'days', String(Math.max(1, Math.ceil((m.msLeft ?? 0) / DAY)))),
     );
   (line as HTMLElement).hidden = false;

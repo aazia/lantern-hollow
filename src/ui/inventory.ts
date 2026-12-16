@@ -1,7 +1,7 @@
 // I = inventory, J = journal (CLAUDE.md §3), also opened by their on-screen buttons. The inventory shows what the
 // server says you carry (a local stub until then, src/ui/items.ts). The journal button only appears once you have
 // one; for now it is empty (the writing buddy comes with arcs.md §6.1).
-import { ITEMS, freshness, stubInventory, type Inventory } from './items.ts';
+import { ITEMS, freshness, itemAbout, itemName, stubInventory, type Inventory } from './items.ts';
 import { makePanel, type Panel } from './panel.ts';
 import { act, canAct } from './survival.ts';
 
@@ -21,7 +21,7 @@ function slotEl(i: number, detail: HTMLElement): HTMLElement {
     return cell;
   }
   const def = ITEMS.get(s.item);
-  const name = def?.name ?? s.item;
+  const name = itemName(s.item);
   const fresh = def ? freshness(def, s, Date.now()) : 'fresh';
   cell.dataset.item = s.item;
   cell.setAttribute('aria-label', name);
@@ -39,7 +39,7 @@ function slotEl(i: number, detail: HTMLElement): HTMLElement {
     const b = document.createElement('b');
     b.textContent = name + (fresh !== 'fresh' ? ` (${fresh})` : '');
     const p = document.createElement('p');
-    p.textContent = def?.description ?? '';
+    p.textContent = itemAbout(s.item);
     detail.replaceChildren(b, p);
     if (!canAct()) return;
     const row = document.createElement('div');

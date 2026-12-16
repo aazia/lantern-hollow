@@ -11,10 +11,20 @@ import { P } from '../player/player.ts';
 import { setFlatten } from '../render/materials.ts';
 import { canDeal, dealOpen, openDeal, type Suggestion } from './deal.ts';
 import { unheard } from './ghost.ts';
+import { bagNow } from './inventory.ts';
+import { itemName, theItem } from './items.ts';
+import FUNGI from '../../content/rules/fungi.json';
+
+/** Items that are mushrooms (content/rules/fungi.json): the ones you can show Hank. */
+const MUSHROOMS = new Set((FUNGI.species as { item: string }[]).map((f) => f.item));
+/** Who you can ask "what is this?" (backend2's #306: only Hank names mushrooms). */
+const NAMER = 'hank';
 
 export interface TalkSender {
   talk(npcId: string, text: string): boolean;
   typing(npcId: string): void;
+  /** Show Hank a mushroom you carry; false if it couldn't be sent. */
+  ask?(itemId: string): boolean;
 }
 let sender: TalkSender | null = null;
 /** Set by src/player/online.ts while connected. */
@@ -30,6 +40,8 @@ let input: HTMLInputElement;
 let dots: HTMLElement;
 let dealBtn: HTMLButtonElement;
 let suggestBtn: HTMLButtonElement;
+let askBtn: HTMLButtonElement;
+let askList: HTMLElement;
 /** A deal the NPC put forward in this talk: offered as a button, never opened by itself (the PM). */
 let suggestion: Suggestion | null = null;
 let withId: string | null = null;
@@ -90,7 +102,19 @@ function el(): HTMLElement {
     closeNpcTalk();
     if (id && s) openDeal(id, name, s);
   });
-  box.append(title, dealBtn, suggestBtn, log, dots, input);
+  askBtn = document.createElement('button');
+  askBtn.type = 'button';
+  askBtn.className = 'ask-open';
+  askBtn.textContent = 'Ask what this is';
+  askBtn.hidden = true;
+  askBtn.addEventListener('click', () => {
+    askList.hidden = !askList.hidden;
+    if (!askList.hidden) fillAsk();
+  });
+  askList = document.createElement('div');
+  askList.className = 'ask-list';
+  askList.hidden = true;
+  box.append(title, dealBtn, suggestBtn, askBtn, askList, log, dots, input);
   document.body.append(box);
   return box;
 }
@@ -105,6 +129,60 @@ function line(text: string, cls: string): HTMLElement {
   return p;
 }
 
+/** The mushrooms in your bag, one each (by item id: slots shift). */
+function mushroomsCarried(): string[] {
+  return [
+    ...new Set(
+      bagNow()
+        .items.map((s) => s.item)
+        .filter((i) => MUSHROOMS.has(i)),
+    ),
+  ];
+}
+/** "Ask what this is" shows only with Hank, while you carry a mushroom. */
+function refreshAsk(): void {
+  if (!box) return;
+  const can = withId === NAMER && !!sender?.ask && mushroomsCarried().length > 0;
+  askBtn.hidden = !can;
+  if (!can) askList.hidden = true;
+  else if (!askList.hidden) fillAsk();
+}
+function fillAsk(): void {
+  askList.replaceChildren(
+    ...mushroomsCarried().map((id) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = itemName(id);
+      b.addEventListener('click', () => {
+        if (!sender?.ask?.(id)) {
+          line("You're not connected right now. Try again in a moment.", 'note');
+          return;
+        }
+        askList.hidden = true;
+        line(`You show ${title.textContent ?? 'them'} ${theItem(id)}.`, 'you');
+        thinking?.remove();
+        thinking = line('…', 'thinking');
+      });
+      return b;
+    }),
+  );
+}
+/** The server wouldn't take the "what is this?" (you no longer carry it): a plain line in the box. */
+export function askRefused(reason: string | undefined): void {
+  if (!box) return;
+  thinking?.remove();
+  thinking = null;
+  line(
+    reason ? reason.charAt(0).toUpperCase() + reason.slice(1) + '.' : "That didn't quite come through.",
+    'note',
+  );
+}
+
+/** The bag changed (inventory): the ask list follows it. */
+export function talkBagChanged(): void {
+  refreshAsk();
+}
+
 export function openNpcTalk(id: string, name: string): void {
   el();
   clearTimeout(byeTimer);
@@ -115,6 +193,7 @@ export function openNpcTalk(id: string, name: string): void {
   withId = id;
   title.textContent = name;
   dealBtn.hidden = !canDeal();
+  refreshAsk();
   const waiting = openers.get(id);
   if (waiting) {
     line(`${name}: ${waiting}`, 'npc');

@@ -86,15 +86,10 @@ describe('the spots you see', () => {
     ]);
   });
 
-  it('young players never see the dream mushrooms; adults do', () => {
+  it('everyone sees the dream mushrooms (adults only: every settler is an adult)', () => {
     place('lacepipe', { x: 1, z: 1 });
     const t = town(JULY_NIGHT);
-    const pip = t.join('Pip');
-    expect(t.last('fungi', pip)!.spots).toEqual([]);
     const kip = t.join('Kip');
-    t.core.levels.declareAge(kip, 34);
-    t.core.leave(kip);
-    t.join('Kip');
     expect(t.last('fungi', kip)!.spots.map((s) => s.species)).toEqual(['lacepipe']);
   });
 
@@ -143,13 +138,11 @@ describe('picking', () => {
     expect(t.core.survival.carries(kip, 'hushcap')).toBe(1);
   });
 
-  it('young players are refused the dream mushrooms even if they ask for one by id', () => {
+  it('every settler (all adults) may pick the dream mushrooms', () => {
     const t = town(JULY_NIGHT);
     const pip = t.join('Pip');
     const me = t.core.npcPose();
     const spot = place('lacepipe', { x: me.x + 2, z: me.z });
-    expect(t.act(pip, { type: 'pick', spotId: spot })).toMatchObject({ reason: 'adults only' });
-    t.core.levels.declareAge(pip, 40);
     expect(t.act(pip, { type: 'pick', spotId: spot })).toMatchObject({ type: 'survival' });
   });
 });
@@ -161,8 +154,8 @@ describe('asking Hank', () => {
     t.setBag(kip, [{ item: 'hushcap', qty: 1, madeAt: t.clock.now() }]);
     const said = t.ask(kip, 'hushcap') as Of<'npcSay'>;
     expect(said).toMatchObject({ type: 'npcSay', npcId: 'hank', fallback: false });
-    // Young by default: the young line.
-    expect(said.text).toBe(hankFungiLines().named.hushcap!.young);
+    // Every settler is an adult: the adult line.
+    expect(said.text).toBe(hankFungiLines().named.hushcap!.adult);
     expect(t.core.survival.get(kip).fungi?.known).toEqual(['hushcap']);
     expect(t.last('inventory', kip)!.labels).toBeUndefined();
   });

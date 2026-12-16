@@ -3,7 +3,9 @@
 // Eat and Drop. The server decides everything; the client asks (`act`) and shows the answer. Text only (§15).
 import type { ClientMessage, ServerMessage } from '../../shared/messages.ts';
 import { hungerCue, setNeeds, stomachNow, type Stomach } from '../player/body.ts';
-import { ITEMS } from './items.ts';
+import { itemName, knowsItem, theItem } from './items.ts';
+
+const cap = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
 import { note, notesShown } from './notes.ts';
 import { speciesName } from '../npc/wild.ts';
 import { townsfolk } from '../npc/townsfolk.ts';
@@ -38,10 +40,10 @@ export function initSurvival(): void {
   document.body.append(edge, chip);
 }
 
-const itemName = (id: string): string => ITEMS.get(id)?.name.toLowerCase() ?? id;
+const lowerName = (id: string): string => (knowsItem(id) ? itemName(id).toLowerCase() : itemName(id));
 // Item names are singular, plural or mass nouns ("Glowcap", "Duskberries", "Stew"), so no articles: a plain list.
 const list = (items: { item: string; qty: number }[]): string =>
-  items.map((s) => (s.qty > 1 ? `${itemName(s.item)} (${s.qty})` : itemName(s.item))).join(', ');
+  items.map((s) => (s.qty > 1 ? `${lowerName(s.item)} (${s.qty})` : lowerName(s.item))).join(', ');
 function away(ms: number): string {
   const h = ms / 3600_000;
   return h >= 36 ? `${Math.round(h / 24)} days` : h >= 1.5 ? `${Math.round(h)} hours` : 'a while';
@@ -67,14 +69,16 @@ export function onSurvival(m: Extract<ServerMessage, { type: 'survival' }>): voi
   for (const e of m.events) {
     const ev = e as Record<string, unknown> & { kind: string };
     if (ev.kind === 'ate')
-      note(`You eat the ${itemName(String(ev.item))}.${ev.ill ? ' It sits badly in your stomach.' : ''}`);
+      note(`You eat ${theItem(String(ev.item))}.${ev.ill ? ' It sits badly in your stomach.' : ''}`);
     else if (ev.kind === 'found') note(`Found: ${list(ev.items as { item: string; qty: number }[])}.`);
     else if (ev.kind === 'full')
       note(`No room in your bag: ${list(ev.items as { item: string; qty: number }[])}.`);
     else if (ev.kind === 'gift') {
       const who = townsfolk().find((t) => t.id === m.from)?.name ?? 'Someone';
-      note(`${who} gives you the ${itemName(String(ev.item))}.`, true);
-    } else if (ev.kind === 'failed') note(`The ${itemName(String(ev.item))} didn't take.`);
+      note(`${who} gives you ${theItem(String(ev.item))}.`, true);
+    } else if (ev.kind === 'failed') note(`${cap(theItem(String(ev.item)))} didn't take.`);
+    else if (ev.kind === 'bare') note('You took the last one.');
+    else if (ev.kind === 'stung') note(`It stings! ${cap(theItem(String(ev.item)))} bit your bare hands.`);
     else if (ev.kind === 'hunted') note(`You caught the ${speciesName(String(ev.species))}.`);
     else if (ev.kind === 'xp' && ev.levelUp) note(`Your hands are surer at ${String(ev.skill)} now.`);
     // other xp and plot have their own UI later (skills are never shown as numbers)
