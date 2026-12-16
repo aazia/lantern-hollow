@@ -419,3 +419,4 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   backend2); silence, ordinary companionship and imperfect language welcome; one beautiful
   sentence can earn more than a lecture. (4) At most 50 accounts, on purpose. Six AI NPCs stay.
 - 2026-12-15 [characters]: Lune from Messenger (npcs.md §5.2a): 47 candidate found lines from Azia's own messages (chats with friends A–E and the A+B group chats; Azia's lines only, tidied) added to lune.found-lines.md for Azia to tick, and a chat style guide added to lune.voice.md §10. Friend C's 1:1 export is thin (~200 messages); Azia: use what's there plus C's big group chat (C's and her lines only).
+- 2026-12-15 [characters]: Azia approved all 47 of Lune's Messenger found lines.
