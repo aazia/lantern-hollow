@@ -6,7 +6,7 @@
 
 **Performance (measured, MacBook Air M2):** 28 people take about 4.8 ms on High (3.4 ms with LOD1), 3.2 ms at Low settings. On Intel Low the estimate is 10–16 ms, so LOD2, impostors and a cap are needed. LOD1–3 are not built yet.
 
-**On hold:** index.html and client rendering (Part C) until Azia says P2 has merged.
+**P2 merged** (#33) into visuals-biped: typecheck, lint, format, assets and the 12 creature baselines pass. One unit test fails: the docs-bundle cap. It fails on main itself (80,258 tokens), flagged to PM. After the biped sheet: look.png gaps (scene too bright and flat, cap tops salmon instead of lavender, no mossy banks or amber light pools). I now also own src/world/, src/render/, src/art/.
 
 **Requests to other areas:**
 - backend: `package.json` scripts `assets` / `assets:check`; tier wiring in `src/sim/population.ts` with `tierFor(townAwakening(...))`, and store `tier` / `mate` with each variant.
