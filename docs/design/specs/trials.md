@@ -66,8 +66,34 @@ path (only Azia edits CLAUDE.md).
    memories, in character, one turn each, at most 4 NPC witnesses).
 5. **The accused speaks**, always, last before the jury, for as long as they need (soft limit
    10 minutes), and can ask any witness one question.
-6. **The jury deliberates** (§6) and **the verdict** is read by the Upper Years (§7).
+6. **The judge sums up** (§5a): what each side showed, what the evidence does and doesn't
+   say, in plain words, taking no side.
+7. **The jury deliberates** (§6) and **the verdict** is read by the Upper Years (§7).
+- **The judge presides throughout** (§5a): opens and closes each stage, keeps time and order.
 - Total running time aimed at **about 30 minutes**; a time limit per stage keeps it there.
+
+## 5a. The judge (Azia, 2026-12-16: there is an AI judge)
+- **Role:** presides, keeps order, **checks every claim** made in the hearing against the
+  evidence pack (a claim with no item behind it is marked "not in the evidence" aloud), **rules
+  evidence out** when it breaks §4 (anything private, wellbeing, or not witnessed; the accused
+  may object to any item and the judge rules), and **sums up** for the jury. It **never votes
+  and never chooses the sentence** (code does, §7).
+- **Order:** it can warn a disruptive watcher once, then mute them for the rest of the trial
+  (code action). It can't remove the accused, and the accused always gets their turn.
+- **Who it is, proposed to Azia: the Old Clock.** One of the photoreal statues among the palms
+  (living-npcs.md §14.4), a tall case clock that doesn't belong to the hollow's style. It is
+  silent all year and **speaks only at trials**; the rest of the time, Space next to it gets a
+  tick. Nobody knows why it speaks, and it never says (the hall's truth stays unstated). It
+  fits the job: time, impartiality, and something not quite of this place.
+  - **Voice:** formal, short, impartial. A tick between items. Counts things ("Third item.").
+    Names everyone by settler name. Never jokes, never cruel, never warm. "That was said in
+    private. The clock did not hear it." / "Not in the evidence." / "The time is yours." (to
+    the jury, when it hands over). After the verdict: silence, and the ticking.
+  - Unaware NPCs find it a fine old thing that happens to talk at trials; from *Uncanny* on,
+    it unsettles them (good material for awakening).
+  - **Alternative**, if Azia prefers: the **Eldest of the Upper Years**, a fairy so old she's
+    mostly light, who chairs the wardens.
+- **Cost:** about 4–6 calls (opening, rulings, summing up), each checked against the pack.
 
 ## 6. The jury
 - **Twelve seats:** up to **6 players** and the rest **NPCs** (at least 6), so the town's
@@ -75,8 +101,12 @@ path (only Azia edits CLAUDE.md).
 - **Players:** chosen by lot from settlers who were online at least once in the last 7 days,
   excluding the accused, the accuser, witnesses and anyone who shares a tent with either; each
   may decline. Fewer than 3 available → NPCs fill the seats.
-- **NPCs:** the six founders plus town NPCs, excluding witnesses; if more than needed, those
-  with the least affinity to either side.
+- **NPCs:** the six founders plus town NPCs, excluding witnesses (and the accused, §7a). **NPCs
+  may sit even when they love or hate the accused** (Azia, 2026-12-16): their bias is part of
+  the drama and they vote in character. The judge **declares it openly** at the start, from
+  affinity (code: |affinity| ≥ 60): "Simone is known to be fond of the accused." / "Hank and the
+  accused have not spoken since the bridge." If there are more NPCs than seats, code picks by
+  lot.
 - **NPC votes in character:** one AI call per NPC juror with its voice file, its memories of
   the accused (public only), the evidence pack and the hearing transcript. It returns a vote
   (guilty / not guilty / abstain) and a one-sentence reason in its voice. Their known leanings
@@ -107,6 +137,33 @@ punishment.
   may feel things about it in character.
 - **Appeal:** one, to Azia, within 7 days. She can overturn anything.
 
+## 7a. NPCs on trial (Azia, 2026-12-16: yes)
+- **Who can accuse an NPC:** any player, by a report about the NPC's public doings, or another
+  NPC, by a petition at the wishing well. **Only Azia opens it**, as for players.
+- **Evidence for NPCs:** their **public doings** (the event log: things taken, broken, said
+  aloud in company), other NPCs' and players' public memories. **Never** their private thoughts,
+  evening reflections, plans or journals (those are their whispers), nor anything a player
+  told them in confidence.
+- **The accused NPC** defends itself in character (one longer turn), may ask one witness one
+  question, and a player may speak for it.
+- **Sentences for a founder** (by the severity Azia chose; code applies them):
+  - **minor:** restitution (return or replace, from the evidence pack);
+  - **serious:** a public mark for 14 days (the Forum, −20 affinity from the town's NPCs,
+    recovering normally) and the loss of one role for 7 days (Bagel's Palm Court business, the
+    Forum to Bernardo's invented writers only, Lune's events, Augie's shows; someone else covers);
+  - **grave:** **exile from Palm Court** for 30 days (it can't attend meetings, trials or the
+    events held there; it still lives, talks and works).
+  - **Never** death, deletion, memory loss or a change to its character file; never anything
+    that breaks a v1 duty (Bernardo's stall and fire stay open).
+- **What it does to them:** the trial becomes a core memory (§14.2) with who accused, who
+  testified and how each juror voted; it adds a goal in character (make amends, prove them
+  wrong, leave for a while); it shapes their evening reflections and their affinity with
+  everyone involved; and being judged by the town gives a small rise in awareness (§14.4): it's
+  the kind of strange thing that makes a mind look at itself.
+- **Safeguards:** Azia's OK; never about wellbeing matters, never about being made or the
+  game, never about an NPC's private writing; one NPC trial per month at most, and the same NPC
+  at most once in 60 days; Azia's kill switch and appeal apply as for players.
+
 ## 8. Safeguards against griefing
 - No trial without Azia's OK (§3). One open trial at a time; one per fortnight.
 - A player who has been the **accused in a not-guilty trial** can't be put on trial again for
@@ -119,15 +176,13 @@ punishment.
 - An Azia kill switch ends any trial at once with no verdict.
 
 ## 9. Cost
-- Per trial: 1 call for the facts, up to 4 NPC witness turns, ~6–12 NPC juror calls, 1 call
-  for the Forum's report. **About 20 calls**, at most one trial a fortnight: negligible against
+- Per trial: 1 call for the facts, 4–6 for the judge, up to 4 NPC witness turns, ~6–12 NPC
+  juror calls, 1 call for the Forum's report. **About 25 calls**, at most one trial a fortnight: negligible against
   the daily budget (hosting.md §13). If the AI is down, the trial is postponed; it never runs
   on canned lines.
 
-## 10. Open questions for Azia
-- Is an AI judge needed at all? This spec says **no**: the Upper Years state facts, the jury
-  decides, code sentences. If she wants a judge figure, the Upper Years could chair.
-- Should NPCs be jurors when the accused is a player they love or hate? (Default: yes, they
-  vote in character; affinity only excludes them when there are spare NPCs.)
-- Can an NPC be put on trial? (Default: no; NPC misdeeds are drama and the director's, not
-  the court's.)
+## 10. Decided (Azia, 2026-12-16: "yes, yes, yes")
+- There is an AI judge (§5a); who it is in-world (the Old Clock, or the Eldest) is proposed to
+  her.
+- NPCs sit on juries even with strong feelings about the accused; the judge declares it (§6).
+- NPCs can be put on trial (§7a).
