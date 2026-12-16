@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\":\"Willow grows where the ground stays wet, along the river's bend below the ferns. Look for the thin grey-green stems leaning out over the water. Cut a few straight whips at the base in the cold months, when the sap's down, and leave the tree standing. Walk the bank at dusk and you'll find it easy enough. Is the ground on your side of the river soft, or does it dry out fast?\",\"intent\":false,\"scores\":{\"relevance\":3,\"recognition\":1,\"continuity\":2,\"warmth\":1},\"flags\":[],\"reason\":\"Kip asks a plain practical question that follows from the snare talk, which is a fair thing for a hungry newcomer to ask, though it gives him little of himself to work with.\",\"topics\":[\"willow\",\"snares\",\"river\",\"foraging\"],\"quote_used\":null}",
+  "usage": {
+    "input_tokens": 2070,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 10451,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 261,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

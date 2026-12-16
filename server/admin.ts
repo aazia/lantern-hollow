@@ -4,6 +4,7 @@ import { SIM_CONFIG } from '../src/sim/config.ts';
 import { townAllowanceLeft } from '../src/sim/budget.ts';
 import { setPetitionStatus } from './core/petitions.ts';
 import { allAlerts, markSeen, unseenAlerts } from './core/alerts.ts';
+import { relationshipsView } from './core/relationships.ts';
 import type { TownCore } from './core/town-core.ts';
 import type { Identity } from './identity.ts';
 import type { Llm } from './llm/llm.ts';
@@ -74,6 +75,16 @@ export async function handleAdmin(req: Request, url: URL, who: Identity, c: Admi
         id,
       ),
     });
+  }
+  // Every player × NPC's real friendship and its recent changes with reasons (decision #161). Never sent to players.
+  if (req.method === 'GET' && url.pathname === '/admin/relationships') {
+    return json(
+      relationshipsView(
+        sql,
+        [...c.core.residents.values()].map((r) => r.npc),
+        clock.now(),
+      ),
+    );
   }
   if (req.method === 'GET' && url.pathname === '/admin/fixtures') {
     return json(sql.all('SELECT key, body FROM llm_fixtures ORDER BY key'));

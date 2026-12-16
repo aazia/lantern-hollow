@@ -36,6 +36,13 @@ describe('worker and identity', () => {
     expect((await get('/admin/npc/nobody?as=admin')).status).toBe(404);
   });
 
+  it('the relationship panel (real values, decision #161) is Azia only', async () => {
+    expect((await get('/admin/relationships?as=kip')).status).toBe(403);
+    const r = await get('/admin/relationships?as=admin');
+    expect(r.status).toBe(200);
+    expect(await r.json()).toMatchObject({ npcs: [{ npcId: 'hank', players: [] }] });
+  });
+
   it('tests never reach GitHub: mock mode, and no token even if .dev.vars has one', async () => {
     const r = await get('/admin/state?as=admin');
     expect(await r.json()).toMatchObject({ ai: { mode: 'mock' }, filesToGithub: false });
