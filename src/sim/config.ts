@@ -324,6 +324,16 @@ export const SURVIVAL = {
     decayPerDay: 0.5,
     /** ...and never below this fraction of the peak level (§14.5c). */
     decayFloor: 0.5,
+    /** Coming back from the ghost state costs this share of each skill's level (survival.md §16.6). */
+    returnLoss: 0.2,
+  },
+  /** Embodiment, the ghost's one skill (survival.md §16.6, living-npcs.md §14.5e): practice attempts walk it through
+   *  touch → nudge → hold → use → embodied. [DEFAULT, Azia to confirm] about 2 hours of play at one attempt per
+   *  ~20 s: 360 attempts; each step begins at this share of the way. It never decays (a ghost has 5 days). */
+  embodiment: {
+    attempts: 360,
+    attemptEveryS: 20,
+    steps: { touch: 0, nudge: 0.15, hold: 0.4, use: 0.7, embodied: 1 },
   },
   scavenging: {
     /** Base chance of each tier for a level-0 scavenger (sums to 1). */
