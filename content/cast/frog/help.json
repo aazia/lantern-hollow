@@ -167,7 +167,7 @@
    "id": "fullscreen",
    "menu": "Controls",
    "feature": "controls.fullscreen",
-   "source": "CLAUDE.md §3; client P4 PR 4",
+   "source": "CLAUDE.md §3; client PR #77",
    "questions": [
     "how do I go fullscreen",
     "fullscreen",
@@ -664,7 +664,7 @@
    "id": "cursor",
    "menu": "Settings",
    "feature": "settings.cursor",
-   "source": "CLAUDE.md §3; client P4 PR 4",
+   "source": "CLAUDE.md §3; client PR #77",
    "questions": [
     "how do I make the cursor bigger",
     "the cursor is too small",
