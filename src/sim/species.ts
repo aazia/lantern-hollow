@@ -2,7 +2,7 @@
 // population rules want them (backend2's SpeciesDef, src/sim/population.ts), and where each lives on land
 // (visuals' content/world/spawns.json). Pure.
 import { z } from 'zod';
-import type { PlantState, Role, SpeciesDef } from './population.ts';
+import type { Role, SpeciesDef } from './population.ts';
 import type { SpawnZones } from './creatures.ts';
 import type { FormDef } from './dna.ts';
 
