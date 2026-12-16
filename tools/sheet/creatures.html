@@ -7,6 +7,7 @@
 // One creature, framed: ?species=<preset id> (default mossback)&yaw=<deg>&pitch=<deg>&water (under-water light)
 // ?variant=<preset>:<seed>[:<tier 0-5>[:<mate preset>]] an ecosystem variant (tiers: content/rules/ecosystem.json)
 // People: ?lineup=<id>,<id>,... side by side at true size; &expr=<expression>; &night (lantern light only)
+// &show=<part types> shows props that are hidden until a clip needs them.
 // New pipeline models: &file=<path to .glb> (textured, rigged) &anim=<clip>&t=<0..1 of the loop>&hide=<material prefixes>&zoom=&at=x,y,z
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -63,6 +64,7 @@ else if (SPECIES || GENOME || VARIANT || RANDOM) {
   const c = await buildCreature(genome, loader, { base: '../../assets/src/models/creatures/', merge: !q.has('nomerge') });
   root.add(c.object);
   const a = c.play(q.get('anim') || c.genome.anim.default); if (q.get('expr')) c.expression(q.get('expr')); c.mixer.update(0);
+  for (const t of (q.get('show') || '').split(',').filter(Boolean)) c.showPart?.(t, true);  // &show=snuffbox,cards: props a clip needs
   window.__poseAtT = () => { if (a) c.mixer.update(a.getClip().duration / a.timeScale * +(q.get('t') || 0)); root.updateMatrixWorld(true) };
   window.__creature = c; window.__stats = { [c.genome.id]: statsOf(c.object) };
   if (NIGHT) for (const m of c.glowMeshes.slice(0, 1)) m.add(new THREE.PointLight('#ffb060', 3, 1.6 * c.genome.size, 1.5));

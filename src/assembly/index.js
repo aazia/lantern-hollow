@@ -6,13 +6,13 @@
 //   morphs:   {name: weight}                       skeleton morphs
 //   keep:     [layer mesh names]                   coats/layers/clothes/hair to show (sanitised names)
 //   material: (mesh, topNode) -> Material          for the body and kept layers
-//   parts:    [{type, socket, scale, mirror, material(src, isGlow)}]
+//   parts:    [{type, socket, scale, mirror, hidden, material(src, isGlow)}]  hidden: off until showPart
 //   size:     body length in game units (kit neutralLength = 1 unit of scale)
 //   speed:    clip speed multiplier
 //   merge:    optional {worn: {layerName: colour}, wornMaterial(mesh)}: bake morphs and merge
 //             into few skinned meshes (people: ~20 draw calls -> under 10; src/assembly/merge.js)
 // }
-// Returns { object, root, mixer, clips, play(name), expression(name), glowMeshes }.
+// Returns { object, root, mixer, clips, play(name), expression(name), showPart(type, on), glowMeshes }.
 import * as THREE from 'three';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 import { restoreNames } from './kit.js';
@@ -49,5 +49,8 @@ export function assemble(kit, spec) {
   const { mixer, play, expression: face } = player(root, clips, spec.speed);
   const mouths = []; root.traverse((o) => { if (o.isMesh && o.material?.userData?.setMouth) mouths.push(o.material); });
   const expression = (name) => { for (const m of mouths) m.userData.setMouth(EXPRESSION_MOUTH[name] || 'rest'); return face(name); };
-  return { object, root, mixer, clips, play, expression, glowMeshes };
+  const hiddenParts = []; root.traverse((o) => { if (o.userData.hiddenPart) hiddenParts.push(o); });
+  /** Show or hide a prop that is off by default (a snuffbox, the cards) while a clip needs it. */
+  const showPart = (type, on = true) => { for (const o of hiddenParts) if (o.userData.hiddenPart === type) o.visible = on; };
+  return { object, root, mixer, clips, play, expression, showPart, glowMeshes };
 }

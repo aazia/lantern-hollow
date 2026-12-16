@@ -5,13 +5,13 @@
   "size": 1.7,
   "about": "Hegel as an ogre: keeper of the Town Hall (docs/design/character-sheets/bagel.md)",
   "morphs": {
-    "head": -0.4,
+    "head": -1,
     "girth": 1.0,
     "belly": 1.0,
     "shoulders": 0.9,
     "arm_length": 0.7,
     "hand_size": 0.9,
-    "leg_length": -0.4,
+    "leg_length": 0,
     "stoop": 0.4,
     "brow": 1.0,
     "jowls": 0.6,
@@ -52,7 +52,10 @@
     { "type": "tusk.small", "socket": "jaw", "scale": 0.9 },
     { "type": "keys.ring", "socket": "hipR", "scale": 1.0, "mirror": false },
     { "type": "book.huge", "socket": "arm_tuckL", "scale": 1.6, "mirror": false, "colour": "#7b2f2a" },
-    { "type": "lantern.candle", "socket": "handR", "scale": 1.0, "mirror": false }
+    { "type": "lantern.candle", "socket": "handR", "scale": 1.5, "mirror": false, "hidden": true },
+    { "type": "snuffbox", "socket": "handR", "scale": 1.2, "mirror": false, "hidden": true },
+    { "type": "pencil", "socket": "handR", "scale": 1.0, "mirror": false, "hidden": true },
+    { "type": "cards", "socket": "handL", "scale": 1.3, "mirror": false, "hidden": true }
   ],
   "keepsakes": [],
   "pattern": { "type": "none", "scale": 3, "contrast": 0.3 },

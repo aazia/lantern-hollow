@@ -391,6 +391,171 @@ def wave_hello(pb, t):
     pb['armL'].rotation_euler = (0, 0, -.1)
 
 
+def ramp(t, t0, d):
+    """0 before t0, eased to 1 over d."""
+    return ease(min(1, max(0, (t - t0) / d)))
+
+
+def hold(t, t0, t1, d=.12):
+    """Up from t0, down again at t1: a pose held between them."""
+    return ramp(t, t0, d) - ramp(t, t1, d)
+
+
+def breathe(pb, t, k=1.0):
+    pb['chest'].scale = (1, 1 + .015 * k * wave(t * 2), 1)
+
+
+def book_hold(pb, k=1.0):
+    """Left forearm out flat in front, the book open on it."""
+    pb['armL'].rotation_euler = (-.55 * k, 0, -.1 * k)
+    pb['foreL'].rotation_euler = (-1.25 * k, 0, -.35 * k)
+
+
+def write(pb, t):
+    """Big hand, tiny pencil: paper or book on the left forearm, small scribbles, head down."""
+    book_hold(pb)
+    a = 2 * math.pi * t * 6
+    pb['armR'].rotation_euler = (-.6, 0, .2)
+    pb['foreR'].rotation_euler = (-1.35 + .05 * math.sin(a), .1 * math.sin(a * .5), .25)
+    pb['head'].rotation_euler = (.28, 0, -.05)
+    pb['jaw'].rotation_euler = (.03, 0, 0)  # tongue at the corner of the mouth, concentrating
+    breathe(pb, t)
+
+
+def book_open(pb, t):
+    book_hold(pb, ramp(t, 0, .3))
+    lift = hold(t, .25, .75)
+    pb['armR'].rotation_euler = (-.6 * lift, 0, .15 * lift)
+    pb['foreR'].rotation_euler = (-1.2 * lift, .9 * ramp(t, .45, .2) * lift, 0)
+    pb['head'].rotation_euler = (.22 * ramp(t, .1, .3), 0, 0)
+    breathe(pb, t)
+
+
+def book_page_turn(pb, t):
+    book_hold(pb)
+    turn = math.sin(math.pi * min(1, max(0, (t - .3) / .4)))
+    pb['armR'].rotation_euler = (-.6, 0, .15)
+    pb['foreR'].rotation_euler = (-1.2, .5 + .9 * turn, -.3 * turn)
+    pb['head'].rotation_euler = (.22, 0, .06 * turn)
+    breathe(pb, t)
+
+
+def book_close(pb, t):
+    book_hold(pb, 1 - ramp(t, .55, .35))
+    clap = hold(t, .1, .5)
+    pb['armR'].rotation_euler = (-.6 * clap, 0, .15 * clap)
+    pb['foreR'].rotation_euler = (-1.2 * clap, .9 * (1 - ramp(t, .25, .15)) * clap, 0)
+    pb['head'].rotation_euler = (.22 * (1 - ramp(t, .4, .3)), 0, 0)
+    breathe(pb, t)
+
+
+def snuff(pb, t):
+    """Pinch from the pocket, sniff, a small satisfied blink."""
+    reach = hold(t, .05, .3, .1)   # to the waistcoat pocket
+    nose = hold(t, .3, .7, .12)    # to the nose
+    pb['armR'].rotation_euler = (-.25 * reach - .9 * nose, 0, -.2 * reach + .3 * nose)
+    pb['foreR'].rotation_euler = (-1.0 * reach - 2.0 * nose, 0, .3 * nose)
+    sniff = math.sin(math.pi * min(1, max(0, (t - .5) / .12)))
+    pb['head'].rotation_euler = (-.12 * sniff, 0, 0)
+    pb['chest'].scale = (1, 1 + .04 * sniff, 1)
+    pb['armL'].rotation_euler = (0, 0, -.1)
+
+
+def stove_grumble(pb, t):
+    """Crouches at the cold stove, pokes it twice, gives up with a shake of the head."""
+    down = hold(t, 0, .8, .18)
+    pb['hips'].location = (0, -.08 * down, 0)
+    pb['spine'].rotation_euler = (.4 * down, 0, 0)
+    for s, sg in (('L', -1), ('R', 1)):
+        pb['thigh' + s].rotation_euler = (-1.0 * down, 0, sg * -.15 * down)
+        pb['shin' + s].rotation_euler = (1.5 * down, 0, 0)
+        pb['foot' + s].rotation_euler = (-.45 * down, 0, 0)
+    poke = max(0, math.sin(2 * math.pi * min(1, max(0, (t - .2) / .4)) * 2))
+    pb['armR'].rotation_euler = (-.9 * down, 0, .1)
+    pb['foreR'].rotation_euler = (-.3 * down - .4 * poke * down, 0, 0)
+    pb['armL'].rotation_euler = (-.4 * down, 0, -.1)
+    pb['foreL'].rotation_euler = (-.6 * down, 0, 0)
+    shake = math.sin(2 * math.pi * min(1, max(0, (t - .62) / .2)) * 2) * hold(t, .6, .82, .04)
+    pb['head'].rotation_euler = (-.2 * down, 0, .25 * shake)
+
+
+def keys_unlock(pb, t):
+    """Picks the right key on the second try."""
+    up = hold(t, .05, .85)
+    pb['armR'].rotation_euler = (-.8 * up, 0, .15 * up)
+    pb['foreR'].rotation_euler = (-.7 * up, 0, 0)
+    try1 = math.sin(math.pi * min(1, max(0, (t - .2) / .15)))     # wrong key: a twist that stops
+    try2 = ramp(t, .5, .15) * (1 - ramp(t, .8, .1))               # right key: turns all the way
+    pb['handR'].rotation_euler = (0, .5 * try1 + 1.3 * try2, 0)
+    pb['head'].rotation_euler = (.15 * up, 0, -.12 * (try1 > .1) * up)
+    pb['armL'].rotation_euler = (0, 0, -.1)
+    breathe(pb, t)
+
+
+def cards_deal(pb, t):
+    """Whist at the fire: the left hand holds the deck, the right flicks a card out four times."""
+    pb['armL'].rotation_euler = (-.6, 0, .05)
+    pb['foreL'].rotation_euler = (-1.1, 0, .3)
+    a = 2 * math.pi * t * 4
+    flick = max(0, math.sin(a)) ** 2
+    pb['armR'].rotation_euler = (-.6, 0, .15 + .35 * flick)
+    pb['foreR'].rotation_euler = (-1.1 + .5 * flick, 0, -.2)
+    pb['head'].rotation_euler = (.18, 0, .15 * math.sin(a / 4))
+    breathe(pb, t)
+
+
+def stomp_off(pb, t):
+    """The run-away exit: heavy, purposeful, coat swinging, head forward."""
+    a = 2 * math.pi * t
+    legs(pb, a, lift=.06, k=1.25)
+    arms_swing(pb, a, k=1.4, out=.15)
+    pb['hips'].location = (0, .02 * abs(math.cos(a)), 0)
+    pb['spine'].rotation_euler = (.14, .14 * math.sin(a), 0)
+    pb['head'].rotation_euler = (.1, -.08 * math.sin(a), 0)
+
+
+def recognise(pb, t):
+    """When he likes you: straightens, looks at you directly, one small nod. Short, and the most
+    important beat he has."""
+    up = hold(t, .05, .9, .2)
+    nod = math.sin(math.pi * min(1, max(0, (t - .45) / .2)))
+    pb['spine'].rotation_euler = (-.06 * up, 0, 0)
+    pb['head'].rotation_euler = (-.08 * up + .2 * nod, 0, 0)
+    for s, sg in (('L', -1), ('R', 1)):
+        pb['arm' + s].rotation_euler = (.05 * up, 0, sg * .1)
+        pb['fore' + s].rotation_euler = (-.15, 0, 0)
+    breathe(pb, t, .6)
+
+
+def lecture(pb, t):
+    """"Again. Slower.": weight back on the heels, one hand up with the index finger raised, the
+    other behind his back, head down, eyes up from under the brow."""
+    br = wave(t * 2)
+    pb['hips'].location = (0, 0, .015)
+    pb['spine'].rotation_euler = (-.08, 0, 0)
+    pb['armR'].rotation_euler = (-1.25, 0, .2)
+    pb['foreR'].rotation_euler = (-1.1, .2 + .08 * math.sin(2 * math.pi * t * 2), 0)
+    pb['armL'].rotation_euler = (.45, 0, -.15)   # behind his back
+    pb['foreL'].rotation_euler = (-1.0, 0, .5)
+    pb['head'].rotation_euler = (.16, 0, .05 * br)
+    breathe(pb, t)
+
+
+def lean_down(pb, t):
+    """The ogre joke: leans down toward a tiny settler, hands on his knees, looking up at them."""
+    br = wave(t * 2)
+    pb['spine'].rotation_euler = (.5, 0, 0)
+    pb['chest'].rotation_euler = (.15, 0, 0)
+    pb['hips'].location = (0, -.015, .02)
+    for s, sg in (('L', -1), ('R', 1)):
+        pb['thigh' + s].rotation_euler = (-.25, 0, sg * -.08)
+        pb['shin' + s].rotation_euler = (.35, 0, 0)
+        pb['arm' + s].rotation_euler = (-.45, 0, sg * .15)
+        pb['fore' + s].rotation_euler = (-.25, 0, 0)
+    pb['head'].rotation_euler = (-.45 + .03 * br, .08, 0)
+    pb['chest'].scale = (1, 1 + .015 * br, 1)
+
+
 # Expressions: face-only loops (the runtime plays them over any body clip, at a quarter speed:
 # about four seconds a loop). Each has a pose for the brows, both eyelids and the mouth, a
 # little life (brows lift and settle) and a blink, so a face never freezes.
@@ -427,7 +592,11 @@ def face_loop(u=0, lo=0, b=0, tilt=0, jaw=0, life=0, blink=True, side=None):
 
 
 CLIPS = {'idle': idle, 'walk': walk, 'run': run, 'talk': talk, 'carry': carry, 'sit': sit, 'crouch': crouch, 'dance': dance,
-         'think': think, 'plant': plant, 'hover': hover, 'wave': wave_hello}
+         'think': think, 'plant': plant, 'hover': hover, 'wave': wave_hello,
+         # shared, then Bagel's (character-sheets/bagel.md §6); any biped can play them
+         'write': write, 'book_open': book_open, 'book_page_turn': book_page_turn, 'book_close': book_close,
+         'snuff': snuff, 'stove_grumble': stove_grumble, 'keys_unlock': keys_unlock, 'cards_deal': cards_deal,
+         'stomp_off': stomp_off, 'recognise': recognise, 'lecture': lecture, 'lean_down': lean_down}
 
 
 def with_wings(fn, amp=.12):
@@ -622,8 +791,9 @@ def parts(P):
     orb = solid(T('orb', [V(.0, 0, -.645), V(0, 0, -.685)], [.022, .022], seg=12), 'glow')
     P += [join([staff, curl], 'part:staff.warden'), join([orb], 'part:staff.warden:glow')]
     book = solid(T('book', [V(0, -.09, 0), V(0, .09, 0)], [.07, .07], seg=4), 'accent')
-    for v in book.data.vertices:
-        v.co.x *= .35
+    for v in book.data.vertices:  # flat against the side under the arm (+Z is out of the body)
+        v.co.z = v.co.z * .35 + .03
+        v.co.x *= 1.25
     P.append(join([book], 'part:book.huge'))
     # at the hip and belt (+Z out of the body)
     pouch = solid(T('pouch', L.curve_pts((0, 0, .0), (0, 0, -.06), (0, 0, .0), 5), [.02, .032, .035, .03, .015], seg=10), 'lining')
@@ -637,6 +807,27 @@ def parts(P):
         a = -.6 + .3 * k
         keys.append(solid(T('key', [V(math.sin(a) * .02, 0, -.02), V(math.sin(a) * .06, 0, -.02 - math.cos(a) * .05)], [.004, .003], seg=4), 'metal'))
     P.append(join(keys, 'part:keys.ring'))
+    # small things for hands and pockets (Bagel first; Bernardo and Simone share the pencil)
+    snuff = solid(T('snuff', [V(0, 0, .0), V(0, 0, .014)], [.022, .022], seg=12), 'metal')
+    for v in snuff.data.vertices:
+        v.co.y *= .7
+    P.append(join([snuff], 'part:snuffbox'))
+    pencil = [solid(T('pencil', [V(0, 0, 0), V(0, 0, .07)], [.005, .005], seg=6), 'accent'),
+              solid(T('lead', [V(0, 0, .07), V(0, 0, .085)], [.005, .0008], seg=6), 'dark')]
+    P.append(join(pencil, 'part:pencil'))
+    stick = [solid(T('stick', L.curve_pts((0, 0, .06), (0, 0, -.5), (.01, 0, 0), 8), [.011, .011, .01, .01, .01, .01, .011, .012], seg=7), 'lining',
+                   lambda c, n: (.55 + .3 * max(0, n.x) + .12 * noise.noise(c * 50),) * 3),
+             solid(T('knob', [V(0, 0, .06), V(0, 0, .085)], [.018, .014], seg=8), 'metal')]
+    P.append(join(stick, 'part:stick'))
+    # a fan of playing cards, for whist
+    cards = []
+    for k in range(5):
+        a = -.5 + .25 * k
+        c = solid(T('card', [V(0, 0, 0), V(math.sin(a) * .05, 0, math.cos(a) * .05)], [.016, .016], seg=4), 'bone')
+        for v in c.data.vertices:
+            v.co.y = v.co.y * .08 + .001 * k
+        cards.append(c)
+    P.append(join(cards, 'part:cards'))
 
     # keepsakes (small, on lapel / belt / neck_pin / keepsake_wrist; set by code from memories)
     P.append(join([solid(T('quill', L.curve_pts((0, 0, 0), (0, .01, .09), (.01, 0, 0), 5), [.002, .008, .01, .008, .002], seg=6), 'white')], 'part:keepsake.quill'))
