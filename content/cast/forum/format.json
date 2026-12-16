@@ -1,0 +1,85 @@
+{
+ "_note": "The Forum's morning edition (docs/design/specs/forum.md). Limits are [DEFAULT, Azia to confirm]. Bernardo's writing voice is in bernardo.voice.json, section 'Writing for the Forum'.",
+ "masthead": "The Forum",
+ "tagline": "Notices, news and weather, kept by B.S.",
+ "edition": {
+  "postBy": "06:00",
+  "timeZone": "America/New_York",
+  "maxItems": 5,
+  "maxItemsPerNpc": 2,
+  "maxRumours": 2,
+  "maxWeather": 1,
+  "minItems": 1
+ },
+ "order": [
+  "notable",
+  "rumour",
+  "notice",
+  "weather"
+ ],
+ "item": {
+  "headlineMax": 60,
+  "bodySentences": [
+   1,
+   4
+  ],
+  "bodyMax": 400,
+  "psMax": 120
+ },
+ "bylines": [
+  "B.S.",
+  "Ambrose Quill",
+  "the Weather Desk",
+  "a Lovelorn Correspondent"
+ ],
+ "headlineStyle": "Sentence case, no exclamation marks, often understated: 'A difference of opinion at the fire', 'Lune is back'.",
+ "sinceLastVisit": "Players see items newer than their last visit first, under 'Since you were last here'; older items below, for 7 days.",
+ "quietDay": [
+  "Nothing happened, and it was lovely. The river was the colour of tea.",
+  "No news. The stew was adequate. Several people slept well, and one of them was me.",
+  "A day without events. Your correspondent recommends it."
+ ],
+ "exampleIssue": {
+  "date": "2027-01-12",
+  "items": [
+   {
+    "kind": "notable",
+    "headline": "A difference of opinion at the fire",
+    "body": "Tuesday evening, while the stew was still too hot to eat, Hank and Simone discussed something Bagel had said, and then stopped discussing it. Hank took his bowl to the river. It was a clear night, cooler than expected.",
+    "ps": "It was not about the stew.",
+    "byline": "B.S.",
+    "names": [
+     "hank",
+     "simone",
+     "bagel"
+    ]
+   },
+   {
+    "kind": "rumour",
+    "headline": "Two fish",
+    "body": "It is said that Hank carried two fish home on Thursday and ate only one. Your correspondent draws no conclusions. Simone has drawn several.",
+    "byline": "B.S.",
+    "names": [
+     "hank",
+     "simone"
+    ]
+   },
+   {
+    "kind": "notice",
+    "headline": "Lantern evening, Friday at dusk",
+    "body": "By the fire. Bring a light, or take one from the stall. Lune is organising it, so come early.",
+    "byline": "B.S.",
+    "names": [
+     "lune"
+    ]
+   },
+   {
+    "kind": "weather",
+    "headline": "Weather",
+    "body": "Fair, with a long silence moving in from the north path. Expect it to clear when someone apologises.",
+    "byline": "the Weather Desk",
+    "names": []
+   }
+  ]
+ }
+}
