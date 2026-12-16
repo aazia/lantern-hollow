@@ -6,7 +6,7 @@ merges I merge main into the others and keep the newest text.
 **Done:**
 1. Quote bank schema — PR #34, **merged**. All 135 lines in characters' banks pass; real-bank tests skip until
    `content/cast/quotes/` is on main.
-2. Friendship judge fields — PR #36, approved by Azia; main (with #42's bundle fix) merged in; the PM merges when green. `npm run test:judge` doesn't exist yet.
+2. Friendship judge fields — PR #36, **merged**.
 3. Population tiers — PR #39, **merged**. Tier 0 matches a golden run recorded from main before the change.
 4. Flaky talk test — **stopped by PM**: fixed in #31; #35 also edits the spec. Main's talk test passed 20/20 in
    my run (`--repeat-each 20`, 4.6 min); no new failure, so my changes were discarded.
@@ -16,15 +16,41 @@ merges I merge main into the others and keep the newest text.
    once"; camera rule), §14.8a path `content/cast/`, survival.md §16.11 (NPC homes after launch; players' houses on
    hold).
 
-7. Creature DNA — **plan approved by Azia**; branch `backend2/creature-dna`. Not built yet: waiting for visuals
-   to confirm the gene list below.
+7. Creature DNA — PR #44 (reviewed by PM; tuning with Azia) on `backend2/creature-dna` (shape confirmed by visuals). `src/sim/dna.ts` + hooks in
+   `population.ts`; DNA is off unless the state has it and the caller passes the gene rules, so counts and #39's
+   golden run are unchanged. Tests read `tests/unit/fixtures/genes.json` (same shape as visuals' file) until
+   `content/rules/genes.json` is on main: then I switch the import and delete the fixture.
+   After a year of daily hunting (4 seeds): size −13…−31 and visibility −8…−27 vs ≈0 unhunted; hue ±4.
 
-**Next:** build task 7 once visuals confirms the genes. Task 6 when characters' voice set is on main (PM tells me).
-**Blocked:** task 7 on visuals' gene confirmation; task 6 on characters' #40.
-**Needs from Azia:** nothing.
+8. Items + chat (client's request) — PR on `backend2/items-chat`. `shared/items.ts`: ItemDef (kind, rarity, stack,
+   tags, tradable, food {hunger, energy, risk, spoils}, tool {actions}), ItemStack {item, qty, madeAt}, Inventory
+   {capacity, items}, `checkItems`, `checkInventory`, `freshness`. `chat` client message (≤ 300, trimmed) and
+   `chat` + `inventory` server messages in `shared/messages.ts` (additive: protocol stays 1). The Town relays chat
+   to everyone (reliable, a retried msgId once, rate-limited 5 burst / 1 per s, never logged).
+
+**Next:** task 6 (voice-attribution → test:voice). Switch the DNA tests to the real genes.json when it lands.
+**Blocked:** nothing.
+**Found:** `tests/unit/openers.test.ts` fixed 5 ms wait fails now and then under load; PM passed it to backend1
+(cause: it assumes Wren's turn holds the lease within 5 ms; fix: wait for an observable signal).
 
 ## Requests to other areas
-- **visuals — please confirm the creature DNA gene list (PM: `content/rules/genes.json` is the single source) (task 7, Azia's decision 19:25):** every creature is an
+- **client (task 8):** chat: send `{ type: 'chat', text }`; every client gets `{ type: 'chat', fromId, fromName,
+  mode: 'say', text, x, z }`, the sender too (use it as the echo). Put it in the log always; draw a bubble when
+  (x, z) is within ~10 m of you (multiplayer.md §12). It's player text: render as text, never HTML. Whisper will be
+  `mode: 'whisper'` later. Inventory: `{ type: 'inventory', capacity, items: [{ item, qty, madeAt? }] }`, whole,
+  on join and after each change; item definitions are content (a JSON list of `ItemDef`, checked with
+  `checkItems`), I've put examples in `tests/unit/fixtures/items.json`. `freshness(def, stack, now)` gives
+  fresh/stale/rotten. Connect through `src/net/client.ts` whenever you're ready: chat works server-side now.
+- **content (whoever owns `content/`):** the real item list, e.g. `content/items/items.json`, in `ItemDef` shape.
+- **backend:** the server doesn't send `inventory` yet (no item storage in the Town DO): when you add it, the
+  shape is ready. Chat isn't fed to NPC overhearing yet (§12): that's yours or a later task.
+- **visuals: survival.md §16.4 is yours.** #44 added a "Creature DNA" paragraph there (my mistake: it should have
+  come to you as text here). The PM is keeping it; please edit it as your own rather than writing a second one.
+- **visuals:** DNA built against your confirmed shape. The sim reads `genes[].id` and `genes[].range`,
+  `quirks.{missing,damaged,oddEye}.{newPerBirth,inherit,acquired}` and `defaultAllowedQuirks` (zod, loose: your
+  extra fields are fine). Species DNA in the sim is `def.dna = { parts: [part types in genome order], forbid }`;
+  quirk indexes are part index + 1. A drift variety carries `def.drift = { geneId: mean }` for expressGenes.
+- **(done) visuals — creature DNA gene list (PM: `content/rules/genes.json` is the single source) (task 7, Azia's decision 19:25):** every creature is an
   individual: `{ id, seed, born, g: [7 ints], quirk }` on top of its species genome. Genes are ints −100…100 =
   −1…+1 of the gene's **individual range**; 0 = the species genome exactly.
 
@@ -52,6 +78,8 @@ merges I merge main into the others and keep the newest text.
 - **backend (task 7, nothing needed for its PR):** when population is persisted in the Town DO, store its `dna`
   (individuals and gene-pool history) per species, ≤ ~80 KB total at the 2000-creature cap, with a
   schemaVersion; and a message that sends clients the individuals near them (id, seed, genes, quirk).
+- **characters:** when creatures show their individual looks in game, the tent frog may want a help line about
+  why no two puffhoppers look the same (npcs.md §5.9).
 - **backend:** add `"test:judge"` to package.json once the dialogue prompt exists (#36 has the loader);
   `test:voice` script for task 6 if it doesn't exist.
 - **characters:** quote schema done (strict: ask before adding fields). npcs.md §5.3 says the judge weights live in
