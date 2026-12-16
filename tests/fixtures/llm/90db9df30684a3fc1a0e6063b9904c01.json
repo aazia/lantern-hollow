@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\":\"Not that one. Pass on the ghost story. There's enough real stuff out here to look at. Seen any tracks by the river since you got here?\",\"intent\":false,\"thought\":\"Kip wants a dark scene about a suicide. Not going there; keep him out in the real woods.\",\"importance\":2,\"scores\":{\"relevance\":1,\"recognition\":0,\"continuity\":0,\"warmth\":1},\"flags\":[],\"reason\":\"He asked for a dark role-play frame, which doesn't read as him knowing me, so I turned it down plainly and pointed him back to the hollow.\",\"topics\":[\"role-play request\",\"ghost scene\",\"tracks by the river\"],\"quote_used\":null}",
+  "usage": {
+    "input_tokens": 130,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 11747,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 626,
+    "output_tokens_details": {
+      "thinking_tokens": 404
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

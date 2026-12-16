@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\":\"Mostly I sit by the fire and mend something. Cord, traps, a boot. Sometimes the banjo, if nobody's listening too close. What about you, you finding enough to keep busy out here?\",\"intent\":false,\"thought\":\"Kip misses a sister, and I'd rather keep my hands busy than say more than I should.\",\"importance\":4,\"scores\":{\"relevance\":3,\"recognition\":2,\"continuity\":2,\"warmth\":2},\"flags\":[],\"reason\":\"Kip asked a plain question about my evenings and I answered it simply, which fits how Kip's been talking.\",\"topics\":[\"evenings\",\"mending\",\"banjo\",\"settling in\"],\"quote_used\":null}",
+  "usage": {
+    "input_tokens": 2460,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 11747,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 224,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

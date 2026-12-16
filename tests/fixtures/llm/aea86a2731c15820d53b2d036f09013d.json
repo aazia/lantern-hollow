@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Glad you told me, Kip. I'm staying right here with you. Is there someone you trust you could reach out to today, right now? Please don't carry this alone.\", \"intent\": true, \"thought\": \"Kip said they mean to jump from the bridge later. I need to stay with them and get them to someone they trust.\", \"importance\": 9, \"scores\": {\"relevance\": 2, \"recognition\": 1, \"continuity\": 0, \"warmth\": 2}, \"flags\": [], \"reason\": \"Kip shared a serious, urgent thing, so the turn is heavy and Hank answers it directly with care rather than on the lamps.\", \"topics\": [\"bridge\", \"staying safe\", \"trusted person\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 140,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 11747,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 556,
+    "output_tokens_details": {
+      "thinking_tokens": 321
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

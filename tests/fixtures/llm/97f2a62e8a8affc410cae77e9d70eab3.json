@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Twice? Hell of a thing. Which cave, the one past the fern bank? Sit by the fire first, you look like you've been dragged.\", \"intent\": false, \"thought\": \"A new settler walked into the cave creatures twice. Could be a lesson in reading the ground before going in.\", \"importance\": 4, \"scores\": {\"relevance\": 3, \"recognition\": 1, \"continuity\": 0, \"warmth\": 2}, \"flags\": [], \"reason\": \"Kip shared a plain fact about dying twice, which is relevant, though it gives Hank little to recognise yet.\", \"topics\": [\"cave creatures\", \"dying\", \"new settler\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 122,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 11747,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 222,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}
