@@ -63,6 +63,17 @@ export interface SummariseJob {
   place: string | null;
 }
 
+/** What moved a bond, for Azia's relationship panel (migration 14). Never sent to players (decision #161). */
+export interface BondDetail {
+  kind?: 'judge' | 'deal' | 'decay' | 'admin' | 'talk' | 'other';
+  /** The player's line that was judged. */
+  turnId?: string;
+  scores?: Record<string, number>;
+  flags?: readonly string[];
+  /** The daily gain cap cut this change. */
+  capped?: boolean;
+}
+
 export class MemoryStore {
   constructor(
     private readonly sql: Sql,
@@ -221,6 +232,7 @@ export class MemoryStore {
     delta: number,
     reason: string,
     episodeId: string | null,
+    detail: BondDetail = {},
   ): number {
     const now = this.clock.now();
     const before = this.bond(npcId, other);
@@ -235,7 +247,8 @@ export class MemoryStore {
       now,
     );
     this.sql.run(
-      'INSERT INTO bond_events (id, npc_id, other_kind, other_id, delta, value, reason, episode_id, at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+      `INSERT INTO bond_events (id, npc_id, other_kind, other_id, delta, value, reason, episode_id, at, kind, turn_id, scores, flags, capped)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       this.id('be'),
       npcId,
       other.kind,
@@ -245,6 +258,11 @@ export class MemoryStore {
       reason.slice(0, 300),
       episodeId,
       now,
+      detail.kind ?? (other.kind === 'npc' ? 'talk' : 'other'),
+      detail.turnId ?? null,
+      detail.scores ? JSON.stringify(detail.scores) : null,
+      detail.flags ? JSON.stringify(detail.flags) : null,
+      detail.capped ? 1 : 0,
     );
     return value;
   }

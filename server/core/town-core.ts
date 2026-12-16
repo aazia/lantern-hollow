@@ -375,7 +375,7 @@ export class TownCore {
           remembered: this.memory.context(this.npcPerson(r.npc), player),
         };
       },
-      judged: (playerId, j) => this.befriend(r.npc, playerId, j),
+      judged: (playerId, j, lineId) => this.befriend(r.npc, playerId, j, lineId),
       turnExtras: (playerId, about) => {
         const key = this.conversationKey(r.npc.id, playerId);
         const before =
@@ -678,7 +678,7 @@ export class TownCore {
    * The NPC's judgement of a turn becomes friendship (npcs.md §5.3), by code: the formula with this NPC's r, the daily
    * cap on gains (losses never capped), a bond event with the scores for the debug view and the Forum.
    */
-  private befriend(npc: Npc, playerId: string, j: Judgement): void {
+  private befriend(npc: Npc, playerId: string, j: Judgement, turnId: string): void {
     const now = this.clock.now();
     const who = { kind: 'player' as const, id: playerId };
     const change = friendshipDelta(j, rFor(npc.id));
@@ -694,7 +694,13 @@ export class TownCore {
     const delta = capDailyGain(change.delta, gained);
     const s = j.scores;
     const why = `${j.reason} [rel ${s.relevance} rec ${s.recognition} con ${s.continuity} warm ${s.warmth}${j.flags.length ? `; ${j.flags.join(', ')}` : ''}; ${change.delta.toFixed(2)}${delta !== change.delta ? ` capped to ${delta.toFixed(2)}` : ''}]`;
-    const value = this.memory.nudgeBond(npc.id, who, delta, why, null);
+    const value = this.memory.nudgeBond(npc.id, who, delta, why, null, {
+      kind: 'judge',
+      turnId,
+      scores: { ...j.scores },
+      flags: j.flags,
+      capped: delta !== change.delta,
+    });
     // How deep this conversation runs (guidance turns off in deep talk, npcs.md §5.3a). A cache: lost on eviction.
     const key = this.conversationKey(npc.id, playerId);
     this.depth.set(key, [...(this.depth.get(key) ?? []), s.recognition + s.continuity].slice(-10));
