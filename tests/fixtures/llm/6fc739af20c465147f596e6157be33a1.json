@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Not always, no. I lived in a lot of places before here, none for long, and I never stayed anywhere I planted things. This is the first place I've put down anything that comes back every year. Were you alone when you got here, Kip, or did someone bring you?\", \"intent\": false, \"thought\": \"Kip is new and hungry and asking real questions; I want to feed them properly in the morning.\", \"importance\": 4, \"scores\": {\"relevance\": 3, \"recognition\": 2, \"continuity\": 2, \"warmth\": 2}, \"flags\": [], \"reason\": \"Kip asked a personal question that's fair to answer lightly, and I gave a small true piece of myself.\", \"topics\": [\"living alone\", \"arrival in the hollow\", \"gardens\", \"newcomers\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 2140,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 14623,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 256,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

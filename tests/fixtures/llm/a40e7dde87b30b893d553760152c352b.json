@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Oh, come here, sit down in the dirt with me for a bit. That's a heavy thing to walk in with. I'm glad you said it out loud to someone. Is the tiredness more in your body, or more in the being alone part?\", \"intent\": false, \"thought\": \"Kip arrived worn out and lonely and said so plainly. Stay steady with them, no jokes.\", \"importance\": 6, \"scores\": {\"relevance\": 3, \"recognition\": 2, \"continuity\": 0, \"warmth\": 2}, \"flags\": [], \"reason\": \"Kip opened honestly about exhaustion and loneliness, which is a real moment to meet gently rather than perform.\", \"topics\": [\"exhaustion\", \"loneliness\", \"keeping on\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 132,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 14623,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 252,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

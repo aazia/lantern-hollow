@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\":\"A knight who would rather die than kneel. Is it pride driving him, or is surrender the thing he's really afraid of? What does he want in the moment before he decides?\",\"intent\":false,\"scores\":{\"relevance\":2,\"recognition\":1,\"continuity\":0,\"warmth\":1},\"flags\":[],\"reason\":\"Kip offered a story about a knight, and Simone takes it up as fiction, asking what the knight wants.\",\"topics\":[\"story\",\"knight\",\"surrender\",\"pride\"],\"quote_used\":null}",
+  "usage": {
+    "input_tokens": 127,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 14623,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 378,
+    "output_tokens_details": {
+      "thinking_tokens": 210
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}
