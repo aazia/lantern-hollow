@@ -23,6 +23,7 @@ import {
   onDealWares,
   setDealSender,
 } from '../ui/deal.ts';
+import { onGhost } from '../ui/ghost.ts';
 import { onActRefused, onNeeds, onSurvival, setActSender } from '../ui/survival.ts';
 import { setServerClock, setTownsfolk, townsfolk } from '../npc/townsfolk.ts';
 import { creaturesGone, setCreatures } from '../npc/wild.ts';
@@ -92,6 +93,7 @@ export function route(m: ServerMessage): void {
       if (m.code === 'act_refused') {
         if (!onDealRefused(m.replyTo, m.reason)) onActRefused(m.reason);
       } else if (m.code === 'report_refused') reportRefused(m.reason);
+      else if (m.code === 'ghost') talkError('ghost', talkingName() ?? 'They');
       else if (m.replyTo) talkError(m.code, talkingName() ?? 'They');
       break;
     case 'joined':
@@ -120,6 +122,9 @@ export function route(m: ServerMessage): void {
       break;
     case 'needs':
       onNeeds(m);
+      break;
+    case 'ghost':
+      onGhost(m);
       break;
     case 'survival':
       onSurvival(m);

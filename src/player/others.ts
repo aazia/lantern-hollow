@@ -3,6 +3,7 @@
 // (settler creation); a soft placeholder shows while the kit loads, or if it can't. Poses ease toward the latest
 // snapshot, walking or idling; a name label floats over each head and chat bubbles follow it.
 import * as THREE from 'three';
+import { GHOST_LOOK } from '../ui/ghost-look.ts';
 import { camera, scene } from '../render/renderer.ts';
 import { G } from '../state.ts';
 import type { EntityState } from '../../shared/messages.ts';
@@ -43,6 +44,9 @@ interface Other {
   to: THREE.Vector3;
   rotY: number;
   label: HTMLElement;
+  /** A ghost (survival.md §16.6): drawn as a faint shimmer, with its own copies of the materials. */
+  ghost: boolean;
+  faded: THREE.Material[] | null;
 }
 const others = new Map<string, Other>();
 const v = new THREE.Vector3();
@@ -63,6 +67,8 @@ function add(p: EntityState): Other {
     to: new THREE.Vector3(p.x, p.y, p.z),
     rotY: p.rotY,
     label,
+    ghost: p.ghost === true,
+    faded: null,
   };
   others.set(p.id, o);
   buildPerson()
@@ -74,6 +80,7 @@ function add(p: EntityState): Other {
       obj.clear();
       obj.add(b.object);
       o.body = b;
+      if (o.faded) unfade(o); // the new body gets faded next frame
       b.play('idle');
     })
     .catch(() => {}); // the placeholder stays; the world goes on (§9)
@@ -94,6 +101,11 @@ export function upsertSettler(p: EntityState, myId: string): void {
   const o = others.get(p.id) ?? add(p);
   o.to.set(p.x, p.y, p.z);
   o.rotY = p.rotY;
+  const ghost = p.ghost === true;
+  if (ghost !== o.ghost) {
+    o.ghost = ghost;
+    if (!ghost) unfade(o);
+  }
   if (o.name !== p.name) o.label.textContent = o.name = p.name;
 }
 
@@ -114,10 +126,47 @@ export function headOf(id: string): THREE.Vector3 | null {
   return o ? o.obj.position.clone().setY(o.obj.position.y + o.head) : null;
 }
 
+const originals = new WeakMap<THREE.Mesh, THREE.Material | THREE.Material[]>();
+/** Give a ghost its own see-through copies of its materials (bodies share theirs with everyone else). */
+function fade(o: Other): THREE.Material[] {
+  const mats: THREE.Material[] = [];
+  o.obj.traverse((n) => {
+    const m = n as THREE.Mesh;
+    if (!m.isMesh) return;
+    originals.set(m, m.material);
+    const copy = (x: THREE.Material): THREE.Material => {
+      const c = x.clone();
+      c.transparent = true;
+      c.depthWrite = false;
+      mats.push(c);
+      return c;
+    };
+    m.material = Array.isArray(m.material) ? m.material.map(copy) : copy(m.material);
+  });
+  return mats;
+}
+function unfade(o: Other): void {
+  o.obj.traverse((n) => {
+    const m = n as THREE.Mesh;
+    const orig = m.isMesh ? originals.get(m) : undefined;
+    if (orig) m.material = orig;
+  });
+  for (const m of o.faded ?? []) m.dispose();
+  o.faded = null;
+}
+let shimmerT = 0;
+
 /** Each frame: ease toward the latest pose, and place the name labels. */
 export function updOthers(dt: number): void {
   const k = 1 - Math.exp(-10 * dt);
+  shimmerT += dt;
+  const L = GHOST_LOOK;
+  const pulse = L.settlerOpacity + L.shimmerAmount * Math.sin(shimmerT * Math.PI * 2 * L.shimmerHz);
   for (const o of others.values()) {
+    if (o.ghost) {
+      o.faded ??= fade(o);
+      for (const m of o.faded) m.opacity = pulse;
+    }
     const moving = o.obj.position.distanceTo(o.to) > 0.05;
     o.obj.position.lerp(o.to, k);
     if (o.body) {
@@ -171,6 +220,8 @@ export function settlerAt(
 }
 
 /** For tests. */
+export const ghostsState = (): string[] =>
+  [...others].filter(([, o]) => o.ghost && o.faded).map(([id]) => id);
 export function settlersState(): {
   id: string;
   name: string;

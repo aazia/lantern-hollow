@@ -56,7 +56,12 @@
   "recognisedBy": "Emotional perceptiveness, curiosity and imaginative talk. She feels understood when someone notices the feeling under what she says (not just the sparkle), brings her a dream or an image and plays with it, says what they actually want out loud, and sees that her gossip is a mask without using it against her. Flattery pleases her for a moment and doesn't move her; being 'practical' at her, or mocking a dream, falls flat.",
   "gossip": {
     "disposition": "gossip",
-    "considersGossips": []
+    "considersGossips": [],
+    "shareAt": 5,
+    "subjects": {
+      "hank": 10,
+      "self": 20
+    }
   },
   "temperament": {
     "sociability": 0.85,
@@ -187,5 +192,15 @@
       "I brought flowers every day. Most of them didn't last. You did."
     ],
     "leave": "There's broth by your bed, and a flower. Eat the broth."
-  }
+  },
+  "onMind": [
+    {
+      "text": "the woman she keeps dreaming of, and whether dreaming of someone means they're somewhere",
+      "why": "Schelling says nature dreams; she wonders whose dream she's in."
+    },
+    {
+      "text": "whether a garden is ever finished, or a person",
+      "why": "She keeps planting things she won't see flower."
+    }
+  ]
 }

@@ -55,7 +55,12 @@
     "disposition": "discreet",
     "considersGossips": [
       "simone"
-    ]
+    ],
+    "shareAt": 30,
+    "subjects": {
+      "simone": -10,
+      "self": 20
+    }
   },
   "temperament": {
     "sociability": 0.35,
@@ -196,5 +201,27 @@
       "Thought we'd lost you. Glad we didn't."
     ],
     "leave": "Stew's by the bed. Eat all of it."
+  },
+  "onMind": [
+    {
+      "text": "fewer luna moths this year, and why",
+      "why": "He counts them the way other people count money; a drop worries him."
+    },
+    {
+      "text": "what you owe a place that feeds you",
+      "why": "He takes from the woods every day and wants it to stay fair."
+    }
+  ],
+  "nudges": {
+    "first": [
+      "You've gone quiet. Good quiet or the other kind?",
+      "What are you looking at?",
+      "Something on your mind?"
+    ],
+    "second": [
+      "Found tracks by the water this morning. Small ones. Didn't know them.",
+      "No hurry. Sit if you want.",
+      "Kettle's still warm, if you want to stay."
+    ]
   }
 }

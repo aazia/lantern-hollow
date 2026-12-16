@@ -59,7 +59,12 @@
     "disposition": "discreet",
     "considersGossips": [
       "simone"
-    ]
+    ],
+    "shareAt": 20,
+    "subjects": {
+      "simone": -10,
+      "self": 20
+    }
   },
   "temperament": {
     "sociability": 0.5,
@@ -195,5 +200,15 @@
       "I kept framing you with my fingers. In case. I'm glad I didn't need to."
     ],
     "leave": "I've left food by the bed. Eat it. I'll know if you don't."
-  }
+  },
+  "onMind": [
+    {
+      "text": "how to show what someone feels without anyone saying it",
+      "why": "It's the whole craft to him."
+    },
+    {
+      "text": "whether you can film someone without taking something from them",
+      "why": "He uses people as material and knows it."
+    }
+  ]
 }
