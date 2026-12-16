@@ -6,7 +6,7 @@ merges I merge main into the others and keep the newest text.
 **Done:**
 1. Quote bank schema — PR #34, **merged**. All 135 lines in characters' banks pass; real-bank tests skip until
    `content/cast/quotes/` is on main.
-2. Friendship judge fields — PR #36, approved by Azia; waits for main's docs-bundle fix (#42), then the PM merges. `npm run test:judge` doesn't exist yet.
+2. Friendship judge fields — PR #36, approved by Azia; main (with #42's bundle fix) merged in; the PM merges when green. `npm run test:judge` doesn't exist yet.
 3. Population tiers — PR #39, **merged**. Tier 0 matches a golden run recorded from main before the change.
 4. Flaky talk test — **stopped by PM**: fixed in #31; #35 also edits the spec. Main's talk test passed 20/20 in
    my run (`--repeat-each 20`, 4.6 min); no new failure, so my changes were discarded.
@@ -24,7 +24,7 @@ merges I merge main into the others and keep the newest text.
 **Needs from Azia:** nothing.
 
 ## Requests to other areas
-- **visuals — please confirm the creature DNA gene list (task 7, Azia's decision 19:25):** every creature is an
+- **visuals — please confirm the creature DNA gene list (PM: `content/rules/genes.json` is the single source) (task 7, Azia's decision 19:25):** every creature is an
   individual: `{ id, seed, born, g: [7 ints], quirk }` on top of its species genome. Genes are ints −100…100 =
   −1…+1 of the gene's **individual range**; 0 = the species genome exactly.
 
