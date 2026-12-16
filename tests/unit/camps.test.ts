@@ -6,6 +6,10 @@ import { makeTown, reply } from './harness.ts';
 import { nextDawn, pitchProblem, TENTS, TentsFile } from '../../src/sim/tents.ts';
 import TENTS_JSON from '../../content/rules/tents.json' with { type: 'json' };
 import { hollowTime } from '../../src/sim/clock.ts';
+import { COLLIDERS } from '../../shared/colliders.ts';
+import { PLACES } from '../../shared/places.ts';
+import { inClearing, isWater, riverW, riverX } from '../../src/core/terrain.ts';
+import { isOpen } from '../../src/core/collide.ts';
 
 const RULES = TentsFile.parse(TENTS_JSON);
 type Of<T extends ServerMessage['type']> = Extract<ServerMessage, { type: T }>;
@@ -18,7 +22,7 @@ function town() {
       .filter((s) => (playerId === null || s.to === playerId || s.to === null) && s.m.type === type)
       .map((s) => s.m as Of<T>);
   /** A settler standing somewhere open, well away from Hank and the named places. */
-  const settle = (name: string, x = 30, z = 40) => t.joinAt(name, { x, z });
+  const settle = (name: string, x = 60, z = 40) => t.joinAt(name, { x, z });
   let n = 0;
   const act = (
     playerId: string,
@@ -34,7 +38,7 @@ function town() {
 }
 
 describe('pitching (pure rules)', () => {
-  const base = { shape: 'dome', playerId: 'p1', rules: RULES, places: [], camps: [] };
+  const base = { shape: 'dome', playerId: 'p1', rules: RULES, places: [], camps: [], colliders: COLLIDERS };
   it('needs a real shape, room from other camps, and room from named places', () => {
     expect(pitchProblem({ ...base, at: { x: 0, z: 0 } })).toBeNull();
     expect(pitchProblem({ ...base, shape: 'castle', at: { x: 0, z: 0 } })).toBe('not a tent shape');
@@ -51,6 +55,32 @@ describe('pitching (pure rules)', () => {
     expect(
       pitchProblem({ ...base, at: { x: 0, z: 0 }, places: [{ name: 'The fire', kind: 'fire', x: 1, z: 1 }] }),
     ).toBe('too close to the fire');
+  });
+
+  it('not in the river, not in a clearing, not on a tree; the refusal points to room nearby', () => {
+    const z = 0;
+    expect(isWater(riverX(z), z)).toBe(true);
+    expect(pitchProblem({ ...base, at: { x: riverX(z), z } })).toMatch(/^that's the river/);
+    const bank = { x: riverX(118) - (riverW(118) + 3), z: 118 }; // the arrival bank
+    expect(inClearing(bank.x, bank.z)).toBe(true);
+    expect(pitchProblem({ ...base, at: bank })).toMatch(
+      /^clearings are shared ground: there's room .+ (east|west|north|south)/,
+    );
+    const tree = COLLIDERS.find((c) => c.kind === 'circle' && !isWater(c.x, c.z) && !inClearing(c.x, c.z));
+    expect(tree).toBeDefined();
+    expect(pitchProblem({ ...base, at: { x: tree?.x ?? 0, z: tree?.z ?? 0 } })).toMatch(
+      /^not enough room between the trees: there's room/,
+    );
+  });
+
+  it('the hollow has room for 50 camps, 6 apart, outside the water, the clearings and the trees', () => {
+    const camps: { playerId: string; x: number; z: number; shape: string }[] = [];
+    for (let z = -140; z <= 140 && camps.length < 50; z += 2)
+      for (let x = riverX(z) - 38; x <= riverX(z) + 38 && camps.length < 50; x += 2)
+        if (!pitchProblem({ ...base, playerId: `p${camps.length}`, at: { x, z }, camps, places: PLACES }))
+          camps.push({ playerId: `p${camps.length}`, x, z, shape: 'dome' });
+    expect(camps).toHaveLength(50);
+    for (const c of camps) expect(isOpen(c.x, c.z, 1, COLLIDERS) && !isWater(c.x, c.z)).toBe(true);
   });
 
   it('a claim goes up at the next dawn (05:30 New York)', () => {
@@ -91,18 +121,18 @@ describe('camps on the server', () => {
 
   it('refuses: no kit, too far from where you stand, too close to another camp', () => {
     const t = town();
-    const kip = t.settle('Kip', 30, 40);
-    const mo = t.settle('Mo', 33, 40);
-    t.act(kip, { type: 'pitch', x: 30, z: 40, shape: 'ridge', colour: '#336699' });
-    expect(t.refused(mo, t.act(mo, { type: 'pitch', x: 33, z: 40, shape: 'ridge', colour: '#336699' }))).toBe(
+    const kip = t.settle('Kip', 60, 40);
+    const mo = t.settle('Mo', 63, 40);
+    t.act(kip, { type: 'pitch', x: 60, z: 40, shape: 'ridge', colour: '#336699' });
+    expect(t.refused(mo, t.act(mo, { type: 'pitch', x: 63, z: 40, shape: 'ridge', colour: '#336699' }))).toBe(
       'too close to another camp',
     );
-    expect(t.refused(mo, t.act(mo, { type: 'pitch', x: 60, z: 40, shape: 'ridge', colour: '#336699' }))).toBe(
+    expect(t.refused(mo, t.act(mo, { type: 'pitch', x: 90, z: 40, shape: 'ridge', colour: '#336699' }))).toBe(
       'stand where you want it',
     );
     const p = t.core.survival.get(mo);
     t.core.survival.save(mo, { ...p, bag: { ...p.bag, items: [] } }, t.clock.now());
-    expect(t.refused(mo, t.act(mo, { type: 'pitch', x: 33, z: 40, shape: 'ridge', colour: '#336699' }))).toBe(
+    expect(t.refused(mo, t.act(mo, { type: 'pitch', x: 63, z: 40, shape: 'ridge', colour: '#336699' }))).toBe(
       'you need a tent kit',
     );
   });
@@ -111,8 +141,8 @@ describe('camps on the server', () => {
 /** Kip with a standing tent where he stands (pitched, then a dawn passes). */
 function camped() {
   const t = town();
-  const kip = t.settle('Kip', 30, 40);
-  t.act(kip, { type: 'pitch', x: 30, z: 40, shape: 'dome', colour: '#c06040' });
+  const kip = t.settle('Kip', 60, 40);
+  t.act(kip, { type: 'pitch', x: 60, z: 40, shape: 'dome', colour: '#c06040' });
   t.clock.advance(nextDawn(t.clock.now()) - t.clock.now() + 60_000);
   t.core.tick();
   return { t, kip };
@@ -129,9 +159,9 @@ describe('sleeping', () => {
       kip,
     );
     expect(row?.asleep_at).not.toBeNull();
-    expect(Math.hypot((row?.x ?? 0) - 30, (row?.z ?? 0) - 40)).toBeLessThan(1);
+    expect(Math.hypot((row?.x ?? 0) - 60, (row?.z ?? 0) - 40)).toBeLessThan(1);
     t.clock.advance(8 * HOUR);
-    t.settle('Kip', 30, 40);
+    t.settle('Kip', 60, 40);
     expect(
       t.sql.one<{ a: number | null }>('SELECT asleep_at AS a FROM players WHERE id = ?', kip)?.a,
     ).toBeNull();
@@ -160,7 +190,7 @@ describe('sleeping', () => {
       'SELECT x, z, asleep_at FROM players WHERE id = ?',
       kip,
     );
-    expect(Math.hypot((row?.x ?? 0) - 30, (row?.z ?? 0) - 40)).toBeLessThan(1);
+    expect(Math.hypot((row?.x ?? 0) - 60, (row?.z ?? 0) - 40)).toBeLessThan(1);
     expect(row?.asleep_at).not.toBeNull();
   });
 

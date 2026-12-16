@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Forum board: contact sheet</title>
+<style>
+  :root { color-scheme: dark; --bg: #0d1220; --card: #161d30; --ink: #e8e2f4; --dim: #a8a2bc; --amber: #ffb070; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 system-ui, sans-serif; }
+  main { max-width: 1100px; margin: 0 auto; padding: 32px 20px 60px; }
+  h1 { font-size: 28px; margin: 0 0 6px; } h2 { font-size: 19px; margin: 36px 0 10px; color: var(--amber); }
+  p { max-width: 70ch; color: var(--dim); } p strong { color: var(--ink); }
+  .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+  figure { margin: 0; background: var(--card); border-radius: 10px; overflow: hidden; }
+  figure img { width: 100%; display: block; } figcaption { padding: 8px 12px; font-size: 14px; color: var(--dim); }
+  table { border-collapse: collapse; font-size: 15px; } td, th { padding: 4px 14px 4px 0; text-align: left; }
+  th { color: var(--dim); font-weight: 500; }
+  ol li { margin: 6px 0; color: var(--dim); } ol li strong { color: var(--ink); }
+</style>
+</head>
+<body>
+<main>
+  <h1>The Forum board</h1>
+  <p>Where the town reads its paper: a noticeboard beside Bernardo's stand. Walk within 3 m and press A, then "Read the Forum" (client's #212).
+    <strong>Two posts and five planks under a small lavender mushroom cap with salmon gills, The Forum's sheet with its masthead pinned
+    beside notes, and a little caged lamp so it reads at night.</strong> It faces the riverside path.</p>
+
+  <h2>The model</h2>
+  <div class="row">
+    <figure><img src="front.jpg" alt="The board from the front: a mushroom-cap roof, planks, pinned papers, a glowing lamp on the left"><figcaption>Front</figcaption></figure>
+    <figure><img src="papers.jpg" alt="Closer on the papers: the Forum sheet with a dark masthead band and lines of text, small notes with red, amber and blue pins"><figcaption>The papers: The Forum's sheet (masthead, columns) and notes, three pin colours</figcaption></figure>
+    <figure><img src="night.jpg" alt="The board from the other side with the lamp lit"><figcaption>The lamp's core glows; in the game it also casts a small warm pool</figcaption></figure>
+  </div>
+
+  <h2>In the market</h2>
+  <div class="row">
+    <figure><img src="market.jpg" alt="In the game: the board among the market stalls, beside Bernardo's stand"><figcaption>Up close in the game, between the stalls</figcaption></figure>
+    <figure><img src="market-wide.jpg" alt="Wider: the market at dusk with the board behind the stalls"><figcaption>From the path</figcaption></figure>
+  </div>
+
+  <h2>Cost</h2>
+  <table>
+    <tr><th>Draw calls</th><td>2 (the board, the lamp's core)</td></tr>
+    <tr><th>Triangles</th><td>about 5,000 close up, 1,500 beyond 22 m</td></tr>
+    <tr><th>File</th><td>39 KB (assets/models/board.glb)</td></tr>
+    <tr><th>Collider</th><td>a circle of 0.55 m: you can stand close enough to read</td></tr>
+  </table>
+
+  <h2>Questions for Azia</h2>
+  <ol>
+    <li><strong>Roof:</strong> a mushroom cap, like the stalls'. Or a plain wooden roof, so the board reads as made rather than grown?</li>
+    <li><strong>Lamp:</strong> keep it, or let the stalls' lanterns light it?</li>
+    <li><strong>Later:</strong> the papers could change with real Forum issues (more notes when there's more news). Worth it after launch?</li>
+  </ol>
+</main>
+</body>
+</html>

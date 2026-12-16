@@ -5,8 +5,6 @@
 // (src/sim/tents.ts pitchProblem, with the ground from src/core/), and the server decides.
 // A → "Sleep in your tent" (in your standing tent's circle): the safe way to log off. The server saves you and
 // answers `slept`; the screen says goodnight and the connection closes.
-import { isOpen } from '../core/collide.ts';
-import { inClearing, isWater } from '../core/terrain.ts';
 import { allCamps, myCamp, tentKit } from '../player/camps.ts';
 import { P, collidersData } from '../player/player.ts';
 import { scene } from '../render/renderer.ts';
@@ -50,14 +48,7 @@ export function spotProblem(x: number, z: number, shape: string): string | null 
     }),
     places: PLACES,
     rules: RULES,
-    blocked: (bx, bz, r) =>
-      isWater(bx, bz)
-        ? 'too wet here'
-        : inClearing(bx, bz)
-          ? 'this clearing is for everyone'
-          : isOpen(bx, bz, r, collidersData())
-            ? null
-            : "something's in the way",
+    colliders: collidersData(),
   });
 }
 
