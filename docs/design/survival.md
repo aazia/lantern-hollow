@@ -163,9 +163,12 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
     renders. An odd eye turns the eye colour by up to ±60° on one side. A missing or damaged part is
     one of a pair where there is one (which side comes from the individual's seed). The same genome
     and DNA always look the same.
-  - **Drawing them** [plan for Azia, not built]: individuals of a species share one model; colour,
-    size and part scale are per-instance values on the GPU, and a missing or nicked part is a
-    per-instance mask, so a herd of individuals costs no more draw calls than one.
+  - **Drawing them** [built, awaiting Azia's OK on the DNA contact sheet]: individuals of a
+    species share one model; colour, size and part scale are per-individual values, a missing
+    part is simply not attached (one draw call fewer), a nick is a ragged cut in that part's
+    shader, an odd eye repaints one iris. A flock of individuals costs the same draw calls as
+    copies of the species; each quirk kind adds one shared shader. `buildCreature(genome,
+    loader, { dna })` in `src/creatures/assemble.js`.
 - **Fireflies (glowmotes)** fill the hollow at dusk and night, warm amber pools of
   moving light (they are a big part of the "warm light" in the look, §4):
   - Most of the time they just drift, rise from the grass at dusk and gather around

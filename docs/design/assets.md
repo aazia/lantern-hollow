@@ -125,6 +125,9 @@ instead of starting a new pipeline:
   materials, parts at sockets, size, speed) into a living, animated object.
   `src/creatures/` maps a genome to that spec; characters will map a character sheet to
   it the same way.
+  An *individual* (creature DNA, §16.4) is the same path plus `{ dna }`: its genes change the
+  spec's colours and sizes, and its quirks are a part left off, a nick or an odd iris on that
+  one mesh (`tools/sheet/individuals.html`, contact sheet in `docs/contact-sheets/dna/`).
 - **Rules are data.** Ecosystem numbers and variant tiers are in
   `content/rules/ecosystem.json`, validated by `src/creatures/ecosystem.js` (§16.4).
 - **One build command.** `assets/manifest.json` lists every asset (how it is built, from

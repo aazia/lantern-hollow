@@ -738,7 +738,7 @@
   },
   "mothfaces": {
    "species": "lunamoth",
-   "cols": 2,
+   "cols": 3,
    "items": [
     {
      "dna": {
@@ -754,6 +754,24 @@
       ]
      },
      "label": "the species"
+    },
+    {
+     "dna": {
+      "seed": 0,
+      "g": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "q": {
+       "missing": 2
+      }
+     },
+     "label": "missing an antenna"
     },
     {
      "dna": {
@@ -777,7 +795,7 @@
   },
   "moths": {
    "species": "lunamoth",
-   "cols": 4,
+   "cols": 2,
    "items": [
     {
      "dna": {

@@ -49,11 +49,15 @@ const out = {
       items: [item({ seed: 4, g: zero }, 'the species'), item({ seed: 4, g: zero, q: { oddEye: 100 } }, 'odd eye (+)'), item({ seed: 0, g: zero, q: { oddEye: -100 } }, 'odd eye (−)')],
     },
     mothfaces: {
-      species: 'lunamoth', cols: 2,
-      items: [item({ seed: 4, g: zero }, 'the species'), item({ seed: 4, g: zero, q: { oddEye: 90 } }, 'one odd eye')],
+      species: 'lunamoth', cols: 3,
+      items: [
+        item({ seed: 4, g: zero }, 'the species'),
+        item({ seed: 0, g: zero, q: { missing: pi('feeler.') } }, 'missing an antenna'),
+        item({ seed: 4, g: zero, q: { oddEye: 90 } }, 'one odd eye'),
+      ],
     },
     moths: {
-      species: 'lunamoth', cols: 4,
+      species: 'lunamoth', cols: 2,
       items: [
         item({ seed: 3, g: zero }, 'the species'),
         item({ seed: 0, g: zero, q: { missing: pi('feeler.') } }, 'missing an antenna'),
