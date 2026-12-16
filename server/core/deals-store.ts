@@ -6,7 +6,7 @@ import type {
   Deal,
   DealItem,
   DealLineCode,
-  DealLines,
+  DealBank,
   DealProposal,
   DealTerms,
   Refusal,
@@ -17,15 +17,19 @@ import {
   checkDue,
   clampTrust,
   dealLine,
+  dueWord,
   effectiveTrust,
   evaluate,
   fromProposal,
+  heardLine,
+  heardTrust,
   initialStock,
   outcomeOf,
   owed,
   restock,
   settle,
   wares,
+  wrongedLine,
   type DealRules,
   type DueEvent,
   type Outcome,
@@ -56,7 +60,7 @@ export class DealStore {
     private readonly defs: Defs,
     private readonly rules: DealRules,
     private readonly memory: Pick<MemoryStore, 'nudgeBond'>,
-    private readonly banks: Readonly<Record<string, DealLines>> = {},
+    private readonly banks: Readonly<Record<string, DealBank>> = {},
     private readonly log: (e: Record<string, unknown>) => void = () => {},
   ) {}
 
@@ -160,14 +164,24 @@ export class DealStore {
   }
 
   /** What the NPC says, in its own words when characters' bank has the code. */
-  line(npcId: string, code: DealLineCode, items: readonly DealItem[] = [], dueAt?: number, pick = 0): string {
+  line(
+    npcId: string,
+    code: DealLineCode,
+    items: readonly DealItem[] = [],
+    dueAt?: number,
+    pick = 0,
+    /** Said after the due day ("You said {due}."): a day word as of now (dueWord). */
+    after?: number,
+  ): string {
     const names = items
       .map((i) => `${i.qty} ${this.defs.get(i.item)?.name.toLowerCase() ?? i.item}`)
       .join(' and ');
     const due =
       dueAt === undefined
         ? undefined
-        : new Intl.DateTimeFormat('en-US', { weekday: 'long', timeZone: 'America/New_York' }).format(dueAt);
+        : after !== undefined
+          ? dueWord(dueAt, after)
+          : new Intl.DateTimeFormat('en-US', { weekday: 'long', timeZone: 'America/New_York' }).format(dueAt);
     return dealLine(code, this.banks[npcId], { items: names, ...(due && { due }) }, pick);
   }
 
@@ -223,7 +237,7 @@ export class DealStore {
       terms,
       rules: this.rules,
       defs: this.defs,
-      trust: effectiveTrust(this.trust(terms.npcId, playerId)),
+      trust: effectiveTrust(this.trust(terms.npcId, playerId), this.heard(terms.npcId, playerId, now)),
       stock: this.stock(terms.npcId, now),
       playerHas: bag,
       openWithNpc: this.openWith(terms.npcId, playerId),
@@ -292,7 +306,14 @@ export class DealStore {
         this.memory.nudgeBond(e.npcId, { kind: 'player', id: e.playerId }, e.bond, 'deal broken', null, {
           kind: 'deal',
         });
-        // Gossip about it waits for Azia (DEALS.gossip): only this NPC gets stricter, and nothing reaches the Forum.
+        // The wronged NPC will raise it once, at the next talk (deal_notes); others may hear of it (onNpcTalk).
+        this.sql.run(
+          'INSERT OR IGNORE INTO deal_notes (deal_id, npc_id, player_id, at, said_at) VALUES (?, ?, ?, ?, NULL)',
+          e.dealId,
+          e.npcId,
+          e.playerId,
+          now,
+        );
         this.log({
           ev: 'deal_broken',
           npc: e.npcId,
@@ -303,6 +324,133 @@ export class DealStore {
       }
       return r.events;
     });
+  }
+
+  /** What this NPC has heard of the settler's broken deals, before heardShare (src/sim/deals.ts heardTrust). */
+  heard(npcId: string, playerId: string, now: number): number {
+    return heardTrust(
+      this.heardDeals(npcId, playerId).map((h) => ({ status: h.deal.status, at: h.at })),
+      now,
+    );
+  }
+
+  private heardDeals(npcId: string, playerId: string): { deal: Deal; from: string; at: number }[] {
+    return this.sql
+      .all<Row & { from_npc: string; at: number }>(
+        `SELECT d.body, h.from_npc, h.at FROM deal_heard h JOIN deals d ON d.id = h.deal_id
+         WHERE h.npc_id = ? AND h.player_id = ? ORDER BY h.at`,
+        npcId,
+        playerId,
+      )
+      .map((r) => ({ deal: JSON.parse(r.body) as Deal, from: r.from_npc, at: r.at }));
+  }
+
+  /**
+   * A real NPC–NPC talk (not ambient chatter): each side passes on the broken, unmended deals it knows of (its own,
+   * or heard within heardDays), if `shares(teller, listener)` (the teller's gossip threshold for news about settlers,
+   * at its affinity with the listener). Code-made facts only. Returns how many were passed.
+   */
+  onNpcTalk(
+    a: string,
+    b: string,
+    now: number,
+    shares: (teller: string, listener: string) => boolean,
+  ): number {
+    if (!DEALS.gossip) return 0;
+    let passed = 0;
+    this.sql.tx(() => {
+      for (const [teller, listener] of [
+        [a, b],
+        [b, a],
+      ] as const) {
+        const known = this.sql.all<{ id: string; player_id: string; npc_id: string }>(
+          `SELECT d.id, d.player_id, d.npc_id FROM deals d WHERE d.status = 'broken' AND (d.npc_id = ? OR d.id IN
+             (SELECT deal_id FROM deal_heard WHERE npc_id = ? AND at > ?))`,
+          teller,
+          teller,
+          now - DEALS.heardDays * 86_400_000,
+        );
+        const fresh = known.filter(
+          (k) =>
+            k.npc_id !== listener &&
+            !this.sql.one('SELECT 1 AS x FROM deal_heard WHERE npc_id = ? AND deal_id = ?', listener, k.id),
+        );
+        if (!fresh.length || !shares(teller, listener)) continue;
+        for (const k of fresh) {
+          this.sql.run(
+            'INSERT INTO deal_heard (npc_id, player_id, deal_id, from_npc, at) VALUES (?, ?, ?, ?, ?)',
+            listener,
+            k.player_id,
+            k.id,
+            teller,
+            now,
+          );
+          this.log({ ev: 'deal_heard', npc: listener, from: teller, player: k.player_id, deal: k.id });
+          passed++;
+        }
+      }
+    });
+    return passed;
+  }
+
+  /**
+   * For this talk's prompt (trusted, code-made; never in the opener, farewell or bedside): the one-off line about a
+   * broken deal this NPC hasn't raised yet (with its fallback for when the AI is down), and what it has heard of this
+   * settler from others. `wronged` ids are marked delivered by `delivered` once a turn has carried them.
+   */
+  notes(
+    npcId: string,
+    playerId: string,
+    npcName: (id: string) => string,
+  ): { text?: string; wronged: string[]; fallback?: string } {
+    const now = this.clock.now();
+    const pending = this.sql
+      .all<Row>(
+        `SELECT d.body FROM deal_notes n JOIN deals d ON d.id = n.deal_id
+         WHERE n.npc_id = ? AND n.player_id = ? AND n.said_at IS NULL AND d.status = 'broken' ORDER BY n.at LIMIT 1`,
+        npcId,
+        playerId,
+      )
+      .map((r) => JSON.parse(r.body) as Deal);
+    const name = (id: string) => this.defs.get(id)?.name.toLowerCase() ?? id;
+    const lines = pending.map((d) => wrongedLine(d, name, now, this.banks[npcId]?.wrongedHow));
+    const heard = this.heardDeals(npcId, playerId).filter(
+      (h) => h.deal.status === 'broken' && now - h.at <= DEALS.heardDays * 86_400_000,
+    );
+    for (const h of heard) lines.push(heardLine(h.deal.kind, npcName(h.deal.npcId), npcName(h.from)));
+    const first = pending[0];
+    return {
+      ...(lines.length && { text: lines.join('\n') }),
+      wronged: pending.map((d) => d.id),
+      ...(first && { fallback: this.line(npcId, 'wronged', owed(first), first.dueAt, 0, now) }),
+    };
+  }
+
+  /**
+   * The settler's agreements with this NPC for the per-turn deal lines (dealContextLines, npc v5): open and late ones,
+   * and a broken one only until the NPC has raised it; after that it is only lower trust (Azia, 2026-12-16).
+   */
+  contextAgreements(npcId: string, playerId: string): Deal[] {
+    const said = new Set(
+      this.sql
+        .all<{ deal_id: string }>(
+          'SELECT deal_id FROM deal_notes WHERE npc_id = ? AND player_id = ? AND said_at IS NOT NULL',
+          npcId,
+          playerId,
+        )
+        .map((r) => r.deal_id),
+    );
+    return this.agreements(playerId).filter(
+      (d) => d.npcId === npcId && ['open', 'late', 'broken'].includes(d.status) && !said.has(d.id),
+    );
+  }
+
+  /** The turn that carried these one-off lines was answered: they are never shown again (backend1: on inclusion). */
+  delivered(dealIds: readonly string[]): void {
+    const now = this.clock.now();
+    for (const id of dealIds)
+      this.sql.run('UPDATE deal_notes SET said_at = ? WHERE deal_id = ? AND said_at IS NULL', now, id);
+    if (dealIds.length) this.log({ ev: 'deal_wronged_said', deals: dealIds.length });
   }
 
   /** For Azia's relationship panel (#161): trust per NPC and player. Never sent to players. */

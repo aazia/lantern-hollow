@@ -47,6 +47,39 @@ for p in PL:
     cv2.circle(clear, px(p['x'], p['z']), int(4.5 * k), 1.0, -1, cv2.LINE_AA)
 clear = cv2.GaussianBlur(clear, (0, 0), 6) * (river > 1)
 img = B.blend(img.astype(np.float32), clear * .75, '#8a9a6a')
+# the trails and bridges (content/world/paths.json; the same Catmull-Rom curve as src/core/paths.ts): worn earth with
+# a faint glow along the edges, as the mushrooms light them at night; bridges as pale decks over the water
+PATHS = json.load(open(os.path.join(os.path.dirname(__file__), '..', '..', 'content', 'world', 'paths.json')))
+def curve(pts, per=12):
+    p = [pts[0]] + pts + [pts[-1]]
+    out = []
+    for i in range(1, len(p) - 2):
+        p0, p1, p2, p3 = (np.array(q, float) for q in p[i - 1:i + 3])
+        for kk in range(per):
+            t = kk / per
+            out.append(.5 * (2 * p1 + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t + (-p0 + 3 * p1 - 3 * p2 + p3) * t ** 3))
+    out.append(np.array(p[-2], float))
+    return out
+trail, edge = np.zeros((H, W), np.float32), np.zeros((H, W), np.float32)
+tw = max(2, int(round(PATHS['width'] * k)))
+for path in PATHS['paths']:
+    pts = np.array([px(x, z) for x, z in curve(path['points'])], np.int32)
+    cv2.polylines(edge, [pts], False, 1.0, tw + 6, cv2.LINE_AA)
+    cv2.polylines(trail, [pts], False, 1.0, tw, cv2.LINE_AA)
+edge = np.clip(cv2.GaussianBlur(edge, (0, 0), 3) - trail, 0, 1) * (river > 0)
+img = B.blend(img.astype(np.float32), edge * .35, '#7ff0e0')
+img = B.blend(img.astype(np.float32), cv2.GaussianBlur(trail, (0, 0), .8) * .85 * (river > 0), '#b89868')
+clear = np.maximum(clear, cv2.GaussianBlur(trail, (0, 0), 4))
+BRIDGE = {'stem': ('#efe2c8', '#8a6a4a'), 'planks': ('#a8743e', '#3e2614'), 'root': ('#6a8a44', '#2a2014')}
+for br in PATHS['bridges']:
+    top, rim = BRIDGE[br['kind']]
+    a, b2 = px(*br['a']), px(*br['b'])
+    bw = max(3, int(round(br['width'] * k)))
+    cv2.line(img, a, b2, tuple(float(x) for x in B.hexc(rim)), bw + 4, cv2.LINE_AA)
+    cv2.line(img, a, b2, tuple(float(x) for x in B.hexc(top)), bw, cv2.LINE_AA)
+    if br['kind'] == 'planks':
+        for e in (a, b2):
+            cv2.circle(img, e, 4, tuple(float(x) for x in B.hexc('#ffc070')), -1, cv2.LINE_AA)
 # giant mushroom caps through the forest (not in the river or right on its banks)
 caps = []
 for _ in range(140):

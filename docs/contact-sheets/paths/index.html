@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paths and bridges through the hollow</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1c26;--deep:#06121a;--card:#10283a;--ink:#e9f1f4;--dim:#a9bcc6;--sal:#ff9a7a;--lav:#b9a6ff;--teal:#7fe8e0;--ice:#cfe3ff;--line:#1f3d50;--warn:#ffcf7a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2",system-ui,sans-serif;line-height:1.08;margin:0}
+h1{font-size:clamp(34px,6vw,54px);font-weight:800}
+h2{font-size:clamp(26px,4vw,38px);font-weight:800;margin-bottom:6px}
+h3{font-size:22px;font-weight:800;margin-bottom:6px}
+p{margin:0}
+img{max-width:100%;display:block}
+a{color:var(--teal)}
+.band{padding-block:clamp(28px,4vw,52px);padding-inline:max(4vw,16px)}
+.band+.band{border-top:1px solid var(--line)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:radial-gradient(120% 90% at 60% 30%,#16324e 0%,var(--deep) 70%)}
+.lead{font-size:18px;margin-top:14px;max-width:72ch}
+header p+p{color:var(--dim);margin-top:10px;max-width:72ch}
+.sub{color:var(--dim);max-width:74ch;margin-bottom:22px}
+.grid2{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,480px),1fr))}
+.grid3{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+figure{margin:0;background:var(--card);border-radius:16px;overflow:hidden}
+figure img{width:100%;aspect-ratio:16/9;object-fit:cover;background:var(--deep)}
+figure.ref img{aspect-ratio:4/3}
+figcaption{padding:12px 16px 16px;color:var(--dim);font-size:15px}
+figcaption b{color:var(--ink);display:block;font-size:17px;margin-bottom:2px}
+.tag{display:inline-block;font-weight:700;font-size:13px;color:var(--deep);background:var(--ice);border-radius:999px;padding:1px 10px;margin-bottom:6px}
+.tag.no{background:var(--sal)}
+.tag.dial{background:var(--lav)}
+.cards{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
+.card{background:var(--card);border-radius:16px;padding:18px 20px}
+.card p{color:var(--dim)}
+.card p b{color:var(--ink)}
+.take{margin-top:8px;color:var(--ink)!important}
+.take::before{content:"Take: ";color:var(--teal);font-weight:700}
+.leave{margin-top:4px}
+.leave::before{content:"Leave: ";color:var(--sal);font-weight:700}
+ol.q{margin:0;padding-left:1.3em;display:grid;gap:14px;max-width:80ch}
+ol.q li::marker{color:var(--teal);font-weight:800}
+ol.q span{color:var(--dim);display:block}
+ul.notes{margin:0;padding-left:1.2em;display:grid;gap:8px;max-width:80ch;color:var(--dim)}
+ul.notes b{color:var(--warn)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--dim)}
+.credits{font-size:13px;color:var(--dim);margin-top:18px}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="wrap">
+    <h1>Paths and bridges through the hollow</h1>
+    <p class="lead">Azia asked for cleared paths through the forest that connect the places, and a few bridges across the river "just for fun", so you never have to push through the plants or swim. Settlers are no taller than a blade of grass, so a path here is more like an ant trail through a lawn, and a bridge is whatever spans the water: a fallen mushroom stem, a goblin plank walk, a root arching over.</p>
+    <p>This is a proposal: references, then a layout on the painted map. Nothing is built yet. After Azia's OK, the PM gets a plan and then I build it.</p>
+    <figure style="margin-top:24px;max-width:720px"><img src="img/layout.jpg" alt="The painted map with pale trails linking the places and three bridges labelled B1, B2 and B3 across the river" style="aspect-ratio:auto"><figcaption><b>The layout, top-down on the painted map</b>Pale trails link every place; the three bridges are B1, B2 and B3. The red circle and arrow move the wishing well off the river's edge (it sat 0.3 m from the water) to 3.6 m inland. North (upstream) is the top.</figcaption></figure>
+  </div>
+</header>
+
+<section class="band">
+  <div class="wrap">
+    <h2>The paths</h2>
+    <p class="sub">About 350 m of trail in all. Every point stays at least 1.2 m from the water, checked against the real river line.</p>
+    <table>
+      <tr><th>Path</th><th>Joins</th><th>Length</th></tr>
+      <tr><td>The village walk</td><td>arrival bank → fairy glade → Bernardo's stand and the Forum board → cooking fire; stand → dance ground</td><td class="n">37 m</td></tr>
+      <tr><td>To the hall</td><td>fairy glade → the ancient hall → Palm Court</td><td class="n">22 m</td></tr>
+      <tr><td>Across B1</td><td>glade path → B1 → down the right bank → goblin plaza</td><td class="n">43 m</td></tr>
+      <tr><td>Across B2</td><td>dance ground → B2 → goblin plaza</td><td class="n">27 m</td></tr>
+      <tr><td>Goblin ways</td><td>plaza → the goblin caves; plaza → the reef bank (where you dive)</td><td class="n">35 m</td></tr>
+      <tr><td>The long walk (loop)</td><td>plaza → down the right bank → the wishing well → B3 → back up the left bank to the dance ground</td><td class="n">190 m</td></tr>
+    </table>
+    <div class="cards" style="margin-top:18px">
+      <div class="card"><h3>What a path is</h3><p>A trail about 1.4 m wide (wide enough for two settlers side by side), packed earth and low moss. <b>Every plant is cleared from it</b>: grass, ferns, flowers, and nobody can camp on it. The plants at its edge are shorter, so the trail reads from a distance.</p></div>
+      <div class="card"><h3>At night</h3><p>Tiny glowing mushrooms and a few glow-pebbles line the edges every few metres, so a path is a faint dotted line through the dark: a cheap way to read the way home without a lamp.</p></div>
+      <div class="card"><h3>On the map (M)</h3><p>The painted map shows the trails and bridges as above, painted into the image, so you can plan a walk.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Three bridges, three kinds</h2>
+    <p class="sub">"Just for fun", so each one is different and each belongs to the part of the hollow it's in. [DEFAULT, Azia to confirm: 3 bridges at these spots.]</p>
+    <div class="cards">
+      <div class="card"><h3>B1: the fallen mushroom stem</h3><p><b>Near the arrival bank and the market</b> (13 m). A giant mushroom that fell long ago: its pale stem spans the river, flattened and mossy on top, and its cap lies on the far bank like a gateway, gills glowing salmon at night. You land, and the first crossing you see is this one.</p></div>
+      <div class="card"><h3>B2: the goblin plank bridge</h3><p><b>Near the goblin plaza</b> (7 m, the narrowest place on the river). Bark slabs lashed with reed rope, a little sag in the middle, and two goblin lanterns on posts at the ends. It's the goblins' own, and it's warm amber at night.</p></div>
+      <div class="card"><h3>B3: the root arch</h3><p><b>Near the wishing well</b> (17 m, the widest). A giant root arching high over the water, mossy and flowered, high enough that you can swim and dive underneath it. It's the quiet far end of the long walk.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Game references</h2>
+    <p class="sub">Described in words, not screenshots, because their images are others' copyright.</p>
+    <div class="cards">
+      <div class="card"><h3>Grounded</h3><p>The backyard at insect scale: grass blades as a forest, twigs and stems as bridges, trails worn by ants.</p><p class="take">our exact scale: a bridge is a found thing (a stem, a root).</p><p class="leave">the survival-horror spiders.</p></div>
+      <div class="card"><h3>A Short Hike</h3><p>Trails worn into the island that you can see from above, with rope and plank bridges that make crossing fun.</p><p class="take">trails that read from far off; each bridge a small event.</p><p class="leave">nothing.</p></div>
+      <div class="card"><h3>Ghibli's <em>Arrietty</em> (film)</h3><p>Tiny people in a garden: paths through grass, leaves and stems used as they are.</p><p class="take">found materials and the sense of scale.</p><p class="leave">its specific designs.</p></div>
+      <div class="card"><h3>Ori</h3><p>Glowing markers that draw the eye along the way through dark forest.</p><p class="take">the night path lights.</p><p class="leave">the busy particle storms.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Real-life references</h2>
+    <div class="grid3">
+      <figure class="ref"><img src="ref/ant-highway.jpg" alt="Ants walking a two-way trail across gravel"><figcaption><b>Ant highway</b>Our scale's best reference: a trail is simply where everyone walks, cleared and packed.</figcaption></figure>
+      <figure class="ref"><img src="ref/forest-tunnel.jpg" alt="A path running into a dark tunnel of trees"><figcaption><b>A path under a canopy</b>The trail dives under the caps like this, dark around and lit ahead.</figcaption></figure>
+      <figure class="ref"><img src="ref/worn-path.jpg" alt="A worn earth path between tall plants"><figcaption><b>A worn path</b>Packed earth, plants pressing in at the edges.</figcaption></figure>
+      <figure class="ref"><img src="ref/log-crossing.jpg" alt="Two people crossing a pond on lashed logs"><figcaption><b>Log crossing</b>The feel of B1: a found thing you walk along.</figcaption></figure>
+      <figure class="ref"><img src="ref/root-bridge.jpg" alt="A living root bridge in a misty forest"><figcaption><b>Living root bridge</b>The feel of B3: roots grown into a crossing.</figcaption></figure>
+      <figure class="ref"><img src="ref/twisted-root.jpg" alt="A twisted mossy root spanning a stream"><figcaption><b>A root over a stream</b>The texture of B3: twisted, mossy, organic.</figcaption></figure>
+      <figure class="ref"><img src="ref/plank-bridge.jpg" alt="A small plank bridge over a mountain stream"><figcaption><b>Plank bridge</b>The build of B2: simple, handmade, a bit rough.</figcaption></figure>
+      <figure class="ref"><img src="ref/rope-bridge.jpg" alt="An old engraving of a grass rope bridge over a gorge"><figcaption><b>Grass rope bridge</b>The goblins' lashing: reed rope, sagging a little.</figcaption></figure>
+    </div>
+    <p class="credits">Photos via Wikimedia Commons: <a href="https://commons.wikimedia.org/wiki/File:Ant_two-way_highway_(35878773646).jpg">Ant two-way highway</a> by David Short, CC BY 2.0 · <a href="https://commons.wikimedia.org/wiki/File:2026-07-11_Forest_path_at_Pragan%C3%A7a,_Cadaval.jpg">Forest path at Pragança</a> and <a href="https://commons.wikimedia.org/wiki/File:2025-10-18_Forest_path_near_Vau,_%C3%93bidos.jpg">Forest path near Vau</a> by Alexkom000, CC BY 4.0 · <a href="https://commons.wikimedia.org/wiki/File:Crossing_a_creek.jpg">Crossing a creek</a> by Vsatinet, CC0 · <a href="https://commons.wikimedia.org/wiki/File:Umkar_Living_Root_Bridge.jpg">Umkar Living Root Bridge</a> by Wann Majaw, CC0 · <a href="https://commons.wikimedia.org/wiki/File:Twisted_root_bridge_at_Ross_Creek_Cedars_in_Montana,_August_2011.jpg">Twisted root bridge</a> by karynsig, CC BY 2.0 · <a href="https://commons.wikimedia.org/wiki/File:Bridge_in_Khevsureti.jpg">Bridge in Khevsureti</a> by Paata Vardanashvili, CC BY 2.0 · <a href="https://commons.wikimedia.org/wiki/File:1832-25-Grass_Rope_Bridge_at_Teree,_Gurwall.png">Grass Rope Bridge at Teree</a> after David Cox, CC0. Resized for this sheet; reference only, not used in the game.</p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Questions for Azia</h2>
+    <ol class="q">
+      <li>Is the layout right? Any place missing, or a path you'd add or drop?<span>The long walk is a 190 m loop down to the wishing well and back; it can be cut to just one bank.</span></li>
+      <li>Three bridges at these spots (B1 near the arrival and market, B2 by the goblin plaza, B3 by the wishing well)?</li>
+      <li>The three kinds: fallen mushroom stem, goblin plank bridge, root arch? Or another idea (a big leaf, a fallen grass blade)?</li>
+      <li>Should paths glow faintly at night (tiny mushrooms along the edges), or stay dark?</li>
+    </ol>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Honest notes</h2>
+    <ul class="notes">
+      <li><b>Drawn on the map, not built:</b> in the game a few trail curves will shift by a metre or two to go round giant mushroom stems and rocks (the map's mushrooms are drawn bigger than they are).</li>
+      <li><b>Diving still works:</b> the banks stay open, the reef path ends at the water, and B3 is high enough to swim under. B1 and B2 sit low, so you'd walk off the end or swim round them.</li>
+      <li><b>NPCs:</b> the people who walk the town could prefer the paths; that's a request to the people who own their routes, once Azia OKs the layout.</li>
+    </ul>
+  </div>
+</section>
+</body>
+</html>

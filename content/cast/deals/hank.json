@@ -54,5 +54,10 @@
   ],
   "bag_full": [
     "Your bag's full. Make room."
-  ]
+  ],
+  "wronged": [
+    "{items}. {due}, you said.",
+    "Didn't bring it back, then."
+  ],
+  "wrongedHow": "You go quiet and short with them; you say it once, plainly, and don't make a show of it."
 }

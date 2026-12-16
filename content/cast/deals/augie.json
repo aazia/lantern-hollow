@@ -51,5 +51,10 @@
   ],
   "bag_full": [
     "It won't fit. Your bag's full. Come back with less."
-  ]
+  ],
+  "wronged": [
+    "{due}. I counted the days after, too.",
+    "You said {due}. I kept a mark for every day since."
+  ],
+  "wrongedHow": "You mention once, quietly and exactly, that you counted the days; then you go back to talking, a little guarded."
 }

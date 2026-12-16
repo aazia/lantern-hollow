@@ -17,6 +17,7 @@ import { waterG } from '../audio/audio.ts';
 import { camera } from '../render/renderer.ts';
 import { SURF, uwH } from '../world/reef.ts';
 import { H, WY, lerp, rx } from '../world/terrain.ts';
+import { deckAt } from '../core/paths.ts';
 import { hungerSlow } from './body.ts';
 import { onMoveEvent } from './dive.ts';
 import { ctl } from './keys.ts';
@@ -41,6 +42,7 @@ let prev: Eye | null = null,
 function env(): Env {
   return {
     height: H,
+    deck: deckAt,
     waterY: WY,
     colliders: collidersData(),
     slow: hungerSlow(),

@@ -4,6 +4,7 @@ import type * as THREE from 'three';
 import { ctex } from '../render/materials.ts';
 import { renderer, scene } from '../render/renderer.ts';
 import { C, H, T, WY, fbm, inVillage, rw, rx, sstep } from './terrain.ts';
+import { PATHS, pathDistance } from '../core/paths.ts';
 
 let GW: number,
   GL: number,
@@ -114,6 +115,61 @@ export function initGround1(): void {
     shininess: 4,
     specular: 0x050505,
   });
+  pathMask(groundMat);
   scene.add(new T.Mesh(gg, groundMat));
+}
+
+// The trails (content/world/paths.json): a mask baked once into a small texture over the map's area (4 px a metre;
+// the ground's vertices are a metre apart, too coarse for a 1.4 m trail), worn into the ground in its own shader:
+// packed earth with the moss texture's grain, ragged at the edge, moss creeping in. No extra draw.
+const PM = { x0: -64, z0: -34, w: 128, d: 190, ppm: 4 };
+function pathMask(mat: THREE.MeshPhongMaterial): void {
+  const W = PM.w * PM.ppm,
+    D = PM.d * PM.ppm,
+    data = new Uint8Array(W * D),
+    half = PATHS.width / 2;
+  for (let j = 0; j < D; j++)
+    for (let i = 0; i < W; i++) {
+      const x = PM.x0 + (i + 0.5) / PM.ppm,
+        z = PM.z0 + (j + 0.5) / PM.ppm;
+      const d = pathDistance(x, z);
+      if (d === Infinity) continue;
+      data[j * W + i] = Math.round(255 * sstep(half + 0.35, half - 0.25, d));
+    }
+  const tex = new T.DataTexture(data, W, D, T.RedFormat, T.UnsignedByteType);
+  tex.magFilter = tex.minFilter = T.LinearFilter;
+  tex.needsUpdate = true;
+  mat.onBeforeCompile = (s) => {
+    s.uniforms.tPath = { value: tex };
+    s.uniforms.uPathBox = { value: new T.Vector4(PM.x0, PM.z0, 1 / PM.w, 1 / PM.d) };
+    s.vertexShader = s.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec2 vPathXZ;')
+      .replace(
+        '#include <project_vertex>',
+        '#include <project_vertex>\nvPathXZ = (modelMatrix * vec4(transformed, 1.)).xz;',
+      );
+    s.fragmentShader = s.fragmentShader
+      .replace(
+        '#include <common>',
+        '#include <common>\nuniform sampler2D tPath; uniform vec4 uPathBox; varying vec2 vPathXZ;',
+      )
+      .replace(
+        '#include <color_fragment>',
+        `#include <color_fragment>
+        {
+          vec2 pu = (vPathXZ - uPathBox.xy) * uPathBox.zw;
+          float pm = texture2D(tPath, pu).r;
+          #ifdef USE_MAP
+          float grain = texture2D(map, vMapUv * 1.7).g;
+          #else
+          float grain = .7;
+          #endif
+          // ragged edge: the texture's grain eats into the mask; moss creeps in from the sides
+          pm = smoothstep(.25, .75, pm + (grain - .7) * 1.4);
+          vec3 earth = vec3(.46, .30, .17) * (.65 + .6 * grain);
+          diffuseColor.rgb = mix(diffuseColor.rgb, earth, pm * .85);
+        }`,
+      );
+  };
 }
 export { GW, GL };

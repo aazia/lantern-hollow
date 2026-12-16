@@ -1473,7 +1473,8 @@ body.looking canvas {
 #deal .deal-foot .agree:not(:disabled) {
   background: rgba(255, 200, 140, 0.35);
 }
-#npcTalk .deal-open {
+#npcTalk .deal-open,
+#npcTalk .deal-suggest {
   float: right;
   margin-top: -2px;
   font: inherit;
@@ -1483,7 +1484,13 @@ body.looking canvas {
   border: 1px solid rgba(255, 200, 140, 0.3);
   border-radius: 8px;
 }
-#npcTalk .deal-open[hidden] {
+#npcTalk .deal-suggest {
+  margin-right: 6px;
+  background: rgba(255, 200, 140, 0.3);
+  border-color: #ffd9a0;
+}
+#npcTalk .deal-open[hidden],
+#npcTalk .deal-suggest[hidden] {
   display: none;
 }
 #journal .promises {

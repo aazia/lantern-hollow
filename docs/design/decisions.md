@@ -683,6 +683,7 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
 - 2026-12-16 [backend2]: Creature colour forms (docs/design/specs/creature-colour-forms.md) are one form gene per individual with two copies, inherited one from each parent: a dominant copy shows on its own, a recessive form needs both copies, carriers look wild. One 1-based numbering over each preset's whole forms list, append only (agreed with visuals). Starting allele frequencies come from the target visible share of each rarity (recessive √share, dominant 1 − √(1 − share)); each copy mutates 1 in 500 per birth; a unique form is at most one alive per species and never inherited; age and season forms are computed by visuals from born, sx (0 female, 1 male) and the New York date. Forms have their own random stream, so the genes and counts are unchanged, and they don't affect selection for now. Code: src/sim/dnaForms.ts and src/sim/dna.ts.
 - 2026-12-16 [backend2]: Conversation depth (npcs.md §5.3a, arcs.md §6.1: when the journal is offered and when guidance switches off) is the average of recognition + continuity over the last ~5 player turns, plus intimacy (the player sharing something personal and genuine), replacing insight + specificity + curiosity, which the judge no longer returns. Azia approved this default on 2026-12-16; characters updates §6.1 and §5.3a.
 - 2026-12-16 [backend2]: Creatures move the way small animals really do (agreed with visuals). A new `alert` mode is the freeze-and-look, held still. Flee is no longer one straight run but dash, freeze, scan: dashes of fleeDistM / fleeDashes, each followed by an `alert` freeze of 0.4–1.2 s facing the nearest player. The creature dashes on while a player is still inside fleeRadiusM; otherwise it goes back to grazing. A quarter of the quiet in-place pauses are a watchful `alert` with a head turn instead of graze. All tuning lives in `CREATURES` (src/sim/config.ts). `stalk` stays reserved for predators hunting prey later. Visuals' clips map one-to-one onto the modes (content/plans/<plan>.json modeClips), and the client turns the head toward the nearest player during freezes.
+- 2026-12-16 [backend2]: Broken deals now have two consequences beyond the wronged NPC's own trust (Azia, 2026-12-16). The wronged NPC raises it once, at the settler's next ordinary talk with them: the turn's trusted context carries a code-made line (items, a day word, never the settler's name) and characters' `wrongedHow` stage direction from content/cast/deals/<npc>.json, or with the AI down the bank's `wronged` line. It is marked delivered as soon as a turn carries it, whatever the model does with it; never in the bedside scene, opener or farewell, never on a care turn, and dropped if the deal is mended first. After that the deal shows only as lower, hidden trust, and it leaves the per-turn deal lines. Gossip about deals is on (`DEALS.gossip`): in each real NPC–NPC talk (never ambient chatter), each side passes on the broken, unmended deals it knows of if its cast gossip threshold for news about settlers (#270, `shareAt` and `subjects.players`) is met at its affinity with the listener, one hop per talk. Hearers get stricter by heardShare of the break (less once mended), for 30 days [DEFAULT], and in talks with that settler know "Hank told you this settler didn't keep a promise to Hank" without raising it themselves [DEFAULT]. The facts are made by code and kept in deal_notes and deal_heard (migration 23); they never enter the gossip table or The Forum.
 - 2026-12-16 [backend2]: Deals phase B (agreements.md §21.3, §21.6; security.md §15): a dialogue turn may suggest a deal, but only as a pre-fill for the deal card. The turn's optional `proposal` gives kind, items and days (never timestamps, never another NPC). Code (`fromProposal` in `src/sim/deals.ts`) keeps only what the card itself could offer: real, tradable items in the player's bag and the NPC's stock, and for a lend only what that NPC lends. Anything else is dropped, never shrunk. The NPC's rules (`evaluate`) give the verdict, never the model, and nothing binds without the player's Agree. A malformed proposal is dropped and never costs the reply, and none is read on a care turn (§16.10). The red-team corpus for deals is `tests/injection/deals.test.ts` (`npm run test:injection`, run in CI with a mock model that obeys every attack). Phase B2 adds the prompt rule and the code-made shelf and agreements lines in the same re-record as #238 and the reply-length answer, starting on Haiku; whether proposal turns need a stronger tier (§21.6) is Azia's call.
 - 2026-12-16 [backend2]: The director (living-npcs.md §14.6) is built early as a pure, seeded module (src/sim/director.ts) with its numbers in `DIRECTOR` (src/sim/config.ts, [DEFAULT]) and a thin server adapter (server/core/director.ts, a 30-day director_log, its own random stream per tick so it never shifts other systems). It paces NPC–NPC talk (about one an hour while anyone is online, 2–3 overnight for The Forum, each with a reason), keeps the evening slot (one talk players can overhear, at most one shared moment), keeps pairs fair (6 h cooldown, 4 talks per NPC a day, no pair over 30% of the last 20), boosts quiet NPCs, damps a whole-town grudge into repair, and picks The Forum's items (5 notable, 2 per NPC, no repeats from the last 3 issues). Duels, births, meetings, attacks and awakening are declared as budgets and off until their features ship; big events are capped at 3 a day. It decides and never writes: NPC–NPC talk and The Forum writer (LAUNCH-PLAN 7b) call it, and until then picks are only logged. A 30-day fast-forward with 6 NPCs and 4 players gave about 6 talks a day, all 15 pairs, the busiest at 10%, and an overhearable talk on every played evening.
 - 2026-12-16 [backend2]: Embodiment, the ghost's skill (survival.md §16.6), is its own code-only track in `src/sim/skills/embodiment.ts`, apart from the practical skills: it never decays and isn't listed with them. Practice attempts walk it through touch, nudge, hold, use and embodied, each step beginning at a share of 360 attempts (0, 15%, 40%, 70%, 100%). Attempts closer than 20 s together count for nothing, so it takes about 2 hours of real play [DEFAULT, Azia to confirm]. Coming back to life costs 20% of each skill's level (`loseSkills`, `SURVIVAL.skills.returnLoss`). XP drops to the new level, and the peak is kept, so the decay floor doesn't fall with it.
@@ -903,6 +904,22 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
 - 2026-12-16 [client]: ---
   date: 2026-12-16
   session: client
+  topic: Colliders with a height band (bridge rails, the canopy walk)
+  files: [src/core/collide.ts, shared/colliders.ts]
+  ---
+  - **A collider may carry a height band** (`y0`, `y1`, either end open). It stops only bodies whose feet are inside
+    the band. A bridge's rails keep you on the deck, but someone swimming in the river beneath passes under them.
+    Later, the canopy walkway's edge rails won't put invisible walls on the forest floor below.
+  - **`pushOut` takes the body's feet height when it has one.** The game's movement passes it. A body with no height
+    (and every check that doesn't give one: tent spots, NPC routes) still treats every collider as a wall, as before.
+  - **Unbanded colliders behave exactly as before**, in the same float order, so the movement golden is unchanged.
+  - **The server's movement check must pass the player's y before any banded collider reaches the world**, or it
+    would push swimmers back under every bridge (the PM). Backend1 does that next, and visuals' bridges wait for it.
+  - In data: `content/world/colliders.json` entries may add `y0`/`y1` (shared/colliders.ts validates them). The game's
+    own list takes `[x, z, r, y0, y1]` as well as `[x, z, r]`.
+- 2026-12-16 [client]: ---
+  date: 2026-12-16
+  session: client
   topic: The player's movement as a pure fixed step (architecture step 3)
   files: [src/core/move.ts, src/player/move.ts, src/player/dive.ts, src/main.ts]
   ---
@@ -1016,6 +1033,23 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   - **Wordings are characters'** (notes, hints, Promises lines) [DEFAULT, Azia to confirm].
   - **NetClient.deal**: agree and settle are resent after a reconnect with the same msgId (they bind; the server
     applies each once); offer and wares are not.
+- 2026-12-16 [client]: ---
+  date: 2026-12-16
+  session: client
+  topic: A deal an NPC suggests in talk
+  files: [src/ui/talk.ts, src/ui/deal.ts, src/player/online.ts]
+  ---
+  - **A button, never a card that opens by itself** (the PM): when the server's `dealSuggest` arrives (backend2's
+    #264), the talk box with that NPC shows "Look at the deal". Clicking it asks the NPC what it has (`wares`), as
+    "Make a deal" does, and the card opens filled in with the suggested terms and the NPC's line.
+  - **Only while you're talking with that NPC:** a suggestion that arrives while the talk box is closed, open with
+    someone else, or while a deal card is open is dropped. A newer one replaces the button, and closing the talk box
+    drops it. The 5 m rule applies at the click.
+  - **Agree still binds only what the NPC said yes to:** the suggestion's `ok` counts only if the card shows exactly
+    its terms. The card leaves out what it can't show: things to give that aren't in your bag (on a trade), and things
+    to get that aren't on the NPC's shelf. A due day that isn't one of the card's choices moves to the next one. In
+    those cases the card asks the NPC about the terms it shows, and Agree waits for that answer. The server re-checks
+    on Agree either way.
 - 2026-12-16 [client]: ---
   date: 2026-12-16
   session: client
@@ -1357,6 +1391,26 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   - Collider: a 0.55 m circle at the place, small enough to stand and read within the menu's 3 m. The collider and
     lamp light are there even when the model can't load.
   - Contact sheet docs/contact-sheets/forum-board/ with three questions for Azia (roof, lamp, papers that change).
+- 2026-12-16 [visuals]: ---
+  date: 2026-12-16
+  session: visuals
+  topic: How being a ghost looks (moonlit, breath on glass, shimmer at the edges)
+  files: [src/render/ghost-post.ts, src/render/ghost-frame.ts, src/render/post.ts, src/ui/ghost-look.ts, src/ui/ghost.ts, src/ui/style.css, tools/paint/fx_tex.py, content/cast/frog/help.json]
+  ---
+  - Being a ghost (survival.md §16.6) keeps the hollow's saturation and contrast; nothing is greyed out or washed out
+    (CLAUDE.md §4). Client's placeholder veil (tint + desaturate) is replaced. Sheet:
+    docs/contact-sheets/ghost-look/. Azia chose all three effects:
+    - **Moonlit:** hues turn cooler with saturation kept; warm lamp light drains to a pale moon colour and dims.
+    - **Breath on glass:** a painted frost mask in saturated cool colours (teal, lavender, moon blue, dark detail, not
+      milky white) creeps in from the frame; it never lifts the black levels.
+    - **Shimmer at the edges:** a slow heat-haze waver and colour split, none in the middle of the view.
+  - Finding your way back shows without a number: the frost draws back toward the frame, the lamps warm again, and a
+    cool edge glow brightens (Azia: both the frost retreating and the glow brightening).
+  - Other ghosts keep client's faint pulsing fade (Azia), not rim-lit glass.
+  - Strength: one `strength` value; soft 0.6 / middle 1.0 / strong 1.4. **Azia chose strong (1.4).**
+  - It is drawn inside the existing final composite (no extra pass); when alive it is off and the picture is
+    pixel-identical (the riverbank golden checks it). Cost while a ghost, measured in paired 6-frame blocks at
+    1280×720, device pixel ratio 2: about 0.3 ms at High, 0.15 ms at Low. Reduced motion stills the waver and the creeping frost. Every value is in src/ui/ghost-look.ts.
 - 2026-12-16 [visuals]: ---
   date: 2026-12-16
   session: visuals

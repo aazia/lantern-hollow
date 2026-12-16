@@ -65,6 +65,8 @@ export interface Intents {
 export interface Env {
   /** Ground height on land. */
   height(x: number, z: number): number;
+  /** A bridge deck under your feet (within a step up), or -Infinity. */
+  deck?(x: number, z: number, y: number): number;
   waterY: number;
   colliders: readonly Collider[];
   /** Walking speed multiplier from the body (hunger), 1 when fine. */
@@ -90,7 +92,13 @@ export const inWaterAt = (p: { x: number; z: number }, env: Env): boolean => env
 
 /** Is a dive allowed now? `key` dives also wait out the cool-down after surfacing. */
 export function canDive(s: MoveState, env: Env, by: 'key' | 'menu'): boolean {
-  return s.mode === 'land' && !s.transition && inWaterAt(s.p, env) && (by === 'menu' || s.diveCool <= 0);
+  return (
+    s.mode === 'land' &&
+    !s.transition &&
+    inWaterAt(s.p, env) &&
+    !((env.deck?.(s.p.x, s.p.z, s.p.y) ?? -Infinity) > -Infinity) &&
+    (by === 'menu' || s.diveCool <= 0)
+  );
 }
 
 function turn(s: MoveState, i: Intents, env: Env, dt: number): void {
@@ -104,9 +112,11 @@ function land(s: MoveState, i: Intents, env: Env, dt: number, out: MoveEvent[]):
   const P = s.p;
   turn(s, i, env, dt);
   // ↓ in the river dives instead, so crouching is on dry ground only
-  const crouch = i.down && !inWaterAt(P, env);
+  const deckH = env.deck?.(P.x, P.z, P.y) ?? -Infinity;
+  // on a bridge you're on dry ground: ↓ crouches, never dives
+  const crouch = i.down && (deckH > -Infinity || !inWaterAt(P, env));
   const run = i.run && !crouch;
-  const wet = env.height(P.x, P.z) < env.waterY;
+  const wet = deckH === -Infinity && env.height(P.x, P.z) < env.waterY;
   const M = env.move,
     cam = env.camera;
   const sp = (run ? M.run : M.walk) * (wet ? M.wade : 1) * (crouch ? M.crouch : 1) * env.slow;
@@ -120,7 +130,7 @@ function land(s: MoveState, i: Intents, env: Env, dt: number, out: MoveEvent[]):
   P.x += P.vx * dt;
   P.z += P.vz * dt;
   pushOut(P, 0.3, env.colliders);
-  const fl = Math.max(env.height(P.x, P.z), env.waterY - 0.35);
+  const fl = Math.max(env.height(P.x, P.z), env.waterY - 0.35, env.deck?.(P.x, P.z, P.y) ?? -Infinity);
   if (i.jump && P.ground && !crouch) {
     P.vy = env.jump.speed;
     P.ground = false;

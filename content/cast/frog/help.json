@@ -142,7 +142,7 @@
     "down",
     "dive"
    ],
-   "answer": "↓ crouches on land. In the river, ↓ dives into the reef below. Crouching is good for looking at small things. Like me."
+   "answer": "↓ crouches on land and on bridges. In the river, ↓ dives into the reef below. Crouching is good for looking at small things. Like me."
   },
   {
    "id": "swim",
@@ -317,9 +317,10 @@
     "board",
     "bernardo",
     "happening",
-    "gossip"
+    "gossip",
+    "palm court"
    ],
-   "answer": "The Forum is Bernardo's paper, pinned to the notice board by the river. Press A there and Read the Forum; what's new since you last looked comes first. Ribbit. Believe about half. Which half is the fun part."
+   "answer": "The Forum is Bernardo's paper, pinned to the notice board at Palm Court, by the old pink hall. Press A there and Read the Forum; what's new since you last looked comes first. Ribbit. Believe about half. Which half is the fun part."
   },
   {
    "id": "friendship",
@@ -387,11 +388,15 @@
    "id": "deals",
    "menu": "Talking to people",
    "feature": "npc.deals",
-   "source": "agreements.md §21.7",
+   "source": "agreements.md §21.7; backend2 #245; client PR #253",
    "questions": [
     "how do I trade",
     "can I borrow something",
-    "how do promises work"
+    "how do promises work",
+    "how do I make a deal",
+    "what do I owe",
+    "what happens if I break a promise",
+    "what does Look at the deal do"
    ],
    "keywords": [
     "trade",
@@ -400,9 +405,16 @@
     "borrow",
     "lend",
     "promise",
-    "owe"
+    "owe",
+    "agree",
+    "swap",
+    "promises page",
+    "break",
+    "broken",
+    "look at the deal",
+    "suggest"
    ],
-   "answer": "You can trade with people, borrow and lend, and make a promise with a date on it. A card shows the deal before you agree. Ribbit. Keep your promises. People notice. So do I."
+   "answer": "Talk to someone and press Make a deal, or press A near them. If they suggest one while you're talking, press Look at the deal: the card opens filled in, and it goes if you close the talk or walk off. Trade, Borrow or Promise: choose what you'd give and what you'd like, change anything, and nothing's agreed till you press Agree. What you owe is on your Promises page (J). Break a promise and they'll remember, and word gets around. Ribbit. Keep your word. People notice. So do I."
   },
   {
    "id": "chat",
@@ -772,7 +784,8 @@
    "questions": [
     "how do I get a journal",
     "what's the journal",
-    "how do I write"
+    "how do I write",
+    "why does J only show promises"
    ],
    "keywords": [
     "journal",
@@ -781,9 +794,10 @@
     "j key",
     "diary",
     "buddy",
-    "prompt"
+    "prompt",
+    "j key"
    ],
-   "answer": "You don't get one from me. Talk properly with someone, really talk, and when the moment's right they'll give you a journal. They become your writing buddy, with a new prompt every day. Press J to write. Ribbit. I've never been given one. I'm not bitter."
+   "answer": "You don't get one from me. Talk properly with someone, really talk, and when the moment's right they'll give you a journal. They become your writing buddy, with a new prompt every day. Press J to write. Until then, J just shows your Promises. Ribbit. I've never been given one. I'm not bitter."
   },
   {
    "id": "journal-share",
@@ -948,6 +962,37 @@
     "names"
    ],
    "answer": "Press M for the map. It shows the whole hollow from the start: you and which way you're facing, your tent, the townsfolk, and whoever else is awake. The places are dots; point at one to see its name. M again, Esc or a click outside puts it away. Ribbit."
+  },
+  {
+   "id": "paths",
+   "menu": "The map",
+   "feature": "world.paths",
+   "source": "visuals paths PR",
+   "questions": [
+    "how do I cross the river",
+    "is there a bridge",
+    "where do the paths go",
+    "where is the wishing well",
+    "why do the paths glow"
+   ],
+   "keywords": [
+    "bridge",
+    "bridges",
+    "cross",
+    "crossing",
+    "path",
+    "paths",
+    "trail",
+    "trails",
+    "wishing well",
+    "well",
+    "loop",
+    "glow",
+    "root arch",
+    "plank",
+    "lanterns"
+   ],
+   "answer": "Cleared trails link every place, and at night tiny mushrooms light their edges. Three ways over the river: the fallen mushroom stem by the arrival bank and the market, the goblins' lantern bridge by the plaza, and the high root arch by the wishing well, which you can swim under. Walk down one bank to the well and back up the other: it's a good long loop. On a bridge, ↓ only crouches; step off onto the bank to dive. Ribbit. Or just swim. I do."
   },
   {
    "id": "cursor",

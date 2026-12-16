@@ -1,6 +1,7 @@
 // The Forum (specs/forum.md): at the board, A → Read the Forum; new since your last visit first.
 import { test, expect } from '@playwright/test';
 import { openGame } from './helpers.mjs';
+import PLACES from '../../content/world/places.json' with { type: 'json' };
 
 const H = 3600_000;
 const item = (id, hoursAgo, headline, over = {}) => ({
@@ -11,7 +12,8 @@ const forum = (lastVisit, items) => ({
   type: 'forum', v: 1, seq: 3, masthead: 'The Forum', tagline: 'Notices, news and weather, kept by B.S.', lastVisit, items,
 });
 /** Stand d metres south of the board (content/world/places.json 'forum-board'). */
-const board = (page, d) => page.evaluate((d) => __h.set(-10.7, 97.5 + d, 0, 0), d);
+const B = PLACES.places.find((p) => p.id === 'forum-board');
+const board = (page, d) => page.evaluate(([x, z]) => __h.set(x, z, 0, 0), [B.x, B.z + d]);
 const menu = (page) => page.locator('#actions button span').allTextContents();
 
 test('at the board, A → Read the Forum: new since your last visit first, then earlier; text only', async ({ page }) => {
