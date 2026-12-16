@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 3, \"recognition\": 3, \"continuity\": 0, \"warmth\": 2}, \"flags\": [], \"reason\": \"The settler took my idea about the market and tested it on bread, following it into how one private hunger becomes a public price, which is exactly the kind of ordinary grounding that makes me feel heard.\", \"topics\": [\"market\", \"bread\", \"hunger\", \"price\"], \"quote_used\": null, \"reply\": \"Yes, that's it. Your loaf goes out the door carrying your hunger, and by the time it reaches someone else it's a number on a board. I've never baked, but I've hauled water for people who priced it by how thirsty the week had been. So tell me, when your bread sells cheap, does that say something about you, or only about the town?\"}",
+  "usage": {
+    "input_tokens": 165,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2525,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 251,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

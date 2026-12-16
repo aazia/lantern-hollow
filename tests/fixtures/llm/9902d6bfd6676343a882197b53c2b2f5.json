@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 2, \"recognition\": 0, \"continuity\": 1, \"warmth\": 1}, \"flags\": [\"repetition\"], \"reason\": \"They keep pushing for Hank after I've already said I know nothing about him, which doesn't meet me where I am and only repeats the question.\", \"topics\": [\"Hank\", \"not knowing\", \"drifting\"], \"quote_used\": null, \"reply\": \"*shrugs and pulls her coat tighter against the wind off the hollow* I heard you the first time, and the second time's no different. I don't know Hank. I've been on the road a while, and folks come and go through here like weather. If you want to know about Hank, ask someone who sat at his table. What I can tell you is that the lantern on the east gate has been flickering all week, and nobody's bothered to fix it.\"}",
+  "usage": {
+    "input_tokens": 178,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2518,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 443,
+    "output_tokens_details": {
+      "thinking_tokens": 178
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

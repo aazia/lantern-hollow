@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 3, \"recognition\": 3, \"continuity\": 1, \"warmth\": 2}, \"flags\": [], \"reason\": \"The settler noticed the moss and asked how I read it, which is the kind of attention I respect, and I'll answer plainly.\", \"topics\": [\"tracking\", \"fox\", \"moss\", \"reading signs\"], \"quote_used\": null, \"reply\": \"*crouches and touches the pressed moss with two fingers* Dew's still on the edge of it, see. Sun hasn't dried the cut side yet. A fox that runs throws its weight forward and the moss tears where the toes dig in. This one was stepping easy, like it had no reason to hurry. Morning, and not long before you came along.\"}",
+  "usage": {
+    "input_tokens": 147,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2507,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 239,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

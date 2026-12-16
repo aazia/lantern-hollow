@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 1, \"recognition\": 0, \"continuity\": 0, \"warmth\": 0}, \"flags\": [], \"reason\": \"She asked me to tell her everything that happened while she was gone, and the settler jumped straight to fishing spots without hearing me at all, so it lands as a miss.\", \"topics\": [\"fishing\", \"return from travels\"], \"quote_used\": null, \"reply\": \"Everything? Hah, you'd be here till the lanterns gutter out. Fishing, though, you want the pier past the broken mill, where the water runs slow. But you didn't ask me about that first, did you? I'm back, and you're asking about fish. Tell me something that happened here, anything, and I'll tell you where I've been.\"}",
+  "usage": {
+    "input_tokens": 144,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2495,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 240,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

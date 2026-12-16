@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 3, \"recognition\": 2, \"continuity\": 0, \"warmth\": 2}, \"flags\": [], \"reason\": \"The settler is honestly disoriented and asks a playful question about the glowing flower, which I enjoy, though they haven't yet touched what I feel beneath my words.\", \"topics\": [\"arrival\", \"glowing flower\", \"Lantern Hollow\"], \"quote_used\": null, \"reply\": \"Showing off, maybe. Flowers here don't ask permission before they light up, and I've long since stopped asking them why. It gets brighter when someone new is standing near it, so I've always suspected it's trying to get a look at you. Sit down, settler. Nothing here is in a hurry to make sense, and you don't have to know what anything is yet.\"}",
+  "usage": {
+    "input_tokens": 165,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2518,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 257,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

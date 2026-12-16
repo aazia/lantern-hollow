@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 1, \"recognition\": 0, \"continuity\": 0, \"warmth\": 1}, \"flags\": [\"repetition\"], \"reason\": \"The settler asked the same question again without engaging with the answer already given, so it falls flat and reads as pushing for a different reply.\", \"topics\": [\"meaning of life\", \"asking again\"], \"quote_used\": null, \"reply\": \"*Bagel sets down a chipped mug and squints at you over it.* Same question, same answer, and I'm not sure which of us is more tired of it. Try this instead: what did you make of the last thing I said? Or if you'd rather not, tell me what you were doing before you walked up to me. I'd take either over the same words twice.\"}",
+  "usage": {
+    "input_tokens": 168,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2525,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 404,
+    "output_tokens_details": {
+      "thinking_tokens": 171
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 2, \"recognition\": 1, \"continuity\": 0, \"warmth\": 3}, \"flags\": [], \"reason\": \"The settler answers my goose joke with a warm, self-deprecating offer, which is kind and funny, but it doesn't yet engage with anything I actually care about.\", \"topics\": [\"arrival\", \"acting\", \"geese\"], \"quote_used\": null, \"reply\": \"A goose would win, mark my words. They've got the patience of a landlord and the temper of a wet cat. But I like you already for offering to lose on my behalf. Nobody offers that to a drifter. So tell me, what did you come to Lantern Hollow to do, if not act? I've seen plenty of folk arrive with a plan and leave with a limp.\"}",
+  "usage": {
+    "input_tokens": 159,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2555,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 250,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

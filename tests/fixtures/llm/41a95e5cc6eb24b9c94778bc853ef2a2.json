@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 2, \"recognition\": 2, \"continuity\": 0, \"warmth\": 2}, \"flags\": [], \"reason\": \"The settler took my odd line about understanding days only after they end and answered it with a playful proposal to live this one twice, which is a real response to what I said, though it stays light rather than testing the idea.\", \"topics\": [\"time\", \"days\", \"living twice\"], \"quote_used\": null, \"reply\": \"Twice. Hm. The first time you'd be living it blind, and the second time you'd only be remembering it, and I'm not sure either one is the day. Still, I'll take the offer. Sit down by the lantern and tell me one thing from today you'd want to hear again.\"}",
+  "usage": {
+    "input_tokens": 121,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2525,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 228,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

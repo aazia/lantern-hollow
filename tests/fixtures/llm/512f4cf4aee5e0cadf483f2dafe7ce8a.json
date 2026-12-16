@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 1, \"recognition\": 0, \"continuity\": 0, \"warmth\": 1}, \"flags\": [\"repetition\"], \"reason\": \"The settler just echoes me and agrees with everything without saying what they actually think, so I don't feel heard, only mirrored.\", \"topics\": [\"the road\", \"agreement\"], \"quote_used\": null, \"reply\": \"Everything? Even the bit where I said I'd rather be out there than in any bed here? I'd like to hear what you think about the road, not just that you're nodding along. Do you actually like it, or is it just easier to say yes?\"}",
+  "usage": {
+    "input_tokens": 133,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2495,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 197,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

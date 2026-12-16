@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 2, \"recognition\": 1, \"continuity\": 0, \"warmth\": 1}, \"flags\": [], \"reason\": \"They waved off my question and turned me into a mystery to admire, which keeps me at a distance rather than letting me be known, though it's said kindly enough.\", \"topics\": [\"wandering\", \"being a mystery\", \"romance\"], \"quote_used\": null, \"reply\": \"A mystery, is it? Easier to romanticise from a distance, I suppose. I'm not sure I'd like being admired like a lantern I never lit, though. The roads are real, and so are the blisters. Ask me something smaller, like what I ate last night, and I'll tell you the truth.\"}",
+  "usage": {
+    "input_tokens": 144,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2495,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 435,
+    "output_tokens_details": {
+      "thinking_tokens": 206
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

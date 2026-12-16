@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 2, \"recognition\": 3, \"continuity\": 0, \"warmth\": 2}, \"flags\": [], \"reason\": \"They let the before-question drop and handed me something useful about the river instead, which is the kind of respect I can feel.\", \"topics\": [\"the river\", \"fishing\", \"the far bank\", \"not talking about before\"], \"quote_used\": null, \"reply\": \"*grunts and looks toward the water for a long moment* Up, is it. Good. Means the far bank's cold and the fish'll be sitting low, lazy. I'll take the long way round the willows so I don't spook 'em. Thanks for the word, settler. Not many bother.\"}",
+  "usage": {
+    "input_tokens": 138,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2507,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 218,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

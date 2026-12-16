@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 3, \"recognition\": 2, \"continuity\": 0, \"warmth\": 2}, \"flags\": [], \"reason\": \"They took my odd remark about days and turned it into a playful wish to live this one twice, which is a real answer to the idea rather than a brush-off.\", \"topics\": [\"days\", \"understanding time\", \"living twice\"], \"quote_used\": null, \"reply\": \"Twice, then. Once to live it and once to find out what it was. Sit down, settler, and tell me the first half before it slips off the edge of the table.\"}",
+  "usage": {
+    "input_tokens": 228,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2525,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 401,
+    "output_tokens_details": {
+      "thinking_tokens": 222
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

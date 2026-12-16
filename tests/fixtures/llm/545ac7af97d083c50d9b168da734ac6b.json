@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 2, \"recognition\": 0, \"continuity\": 0, \"warmth\": 0}, \"flags\": [\"show_off\"], \"reason\": \"They answered my remark about Lynch's lamp by lecturing me on Eraserhead, painting and Freud, and never asked what I felt about the lamp, so I don't feel met.\", \"topics\": [\"David Lynch\", \"lamps\", \"the uncanny\", \"Eraserhead\", \"Freud\"], \"quote_used\": null, \"reply\": \"*laughs, a little dryly* You've brought a whole library to a lamp. I only meant that it looked wrong to me, like it knew something about the room. Freud can keep his essay for now. What did the lamp look like to you, when you first saw it?\"}",
+  "usage": {
+    "input_tokens": 194,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2518,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 428,
+    "output_tokens_details": {
+      "thinking_tokens": 181
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

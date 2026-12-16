@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 2, \"recognition\": 0, \"continuity\": 0, \"warmth\": 0}, \"flags\": [], \"reason\": \"The settler pins me down with 'when are you staying' and reduces my wandering to running away, which is exactly the kind of questioning that makes me want to pull further off.\", \"topics\": [\"leaving\", \"east\", \"staying\", \"running away\"], \"quote_used\": null, \"reply\": \"*Lune shrugs, eyes drifting toward the road.* Running isn't the word I'd use. I just don't know how to stay put yet, and asking me when I'll stop doesn't help me find out. East is where the wind's been pulling. Maybe I'll know more when I've walked a few miles of it.\"}",
+  "usage": {
+    "input_tokens": 129,
+    "cache_creation_input_tokens": 2495,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 2495,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 238,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

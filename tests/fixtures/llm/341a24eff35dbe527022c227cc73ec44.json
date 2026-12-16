@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 3, \"recognition\": 3, \"continuity\": 0, \"warmth\": 2}, \"flags\": [], \"reason\": \"The settler took my impossible river idea seriously, asked how it could actually be done, and gave a concrete detail about the dam, the dusk light and the single take, which is exactly the kind of engagement that makes me feel seen.\", \"topics\": [\"filming the river backwards\", \"damming the far bend\", \"camera placement\", \"dusk light\"], \"quote_used\": null, \"reply\": \"Now you're talking like a filmmaker. One take is enough if we're honest about it. I'd put the camera on the high bank by the old willow, low enough that the water fills the bottom of the frame, not the sky. Shoot toward the dam so the backed-up water looks like it's climbing. And someone has to be ready to pull the gate the second the light goes orange, or we've got a pond and no picture.\"}",
+  "usage": {
+    "input_tokens": 175,
+    "cache_creation_input_tokens": 2555,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 2555,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 299,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

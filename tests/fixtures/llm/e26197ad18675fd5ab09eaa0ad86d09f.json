@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 2, \"recognition\": 2, \"continuity\": 0, \"warmth\": 2}, \"flags\": [], \"reason\": \"The settler sat close and didn't interrupt, which is quiet company that fits the moment, though nothing yet shows they've noticed me.\", \"topics\": [\"quiet company\", \"the fire\", \"stew\"], \"quote_used\": null, \"reply\": \"*keeps the pencil moving for a while, then tips the page toward the fire so the light falls on it* Don't mind the scratching. It's only the same sentence, tried five ways. *glances at the bowl* Is that the one with the wild onion? Smells like someone remembered to add salt this time.\"}",
+  "usage": {
+    "input_tokens": 147,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2501,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 225,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

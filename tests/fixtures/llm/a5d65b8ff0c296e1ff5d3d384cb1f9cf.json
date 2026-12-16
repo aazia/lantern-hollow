@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 2, \"recognition\": 1, \"continuity\": 0, \"warmth\": 2}, \"flags\": [], \"reason\": \"They're honest and a little shy about not knowing what they want, which is worth something, but they haven't yet given me an argument to take seriously, so I only half feel met.\", \"topics\": [\"arguing\", \"first meeting\", \"tent spot\"], \"quote_used\": null, \"reply\": \"Argue? Nobody's ever shown me how either. I mostly just say the thing that bugs me and wait to see who bites. So here's a start: you said you've never argued. Was that because you agreed with everyone, or because nobody said anything worth pushing back on? Pick one and tell me why. That's how it begins, out here.\"}",
+  "usage": {
+    "input_tokens": 164,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2525,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 243,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 2, \"recognition\": 2, \"continuity\": 0, \"warmth\": 3}, \"flags\": [], \"reason\": \"The settler welcomed me back simply and warmly, without asking where I'd been, which I liked, though 'eat something' is a bit of fussing and it's our first real talk so there's no history for them to build on yet.\", \"topics\": [\"returning\", \"Moss\", \"food\"], \"quote_used\": null, \"reply\": \"Back again, yes. Moss is a good judge of who's glad to see her, so I'll trust that. Eating is a fair thing to be told. I'll find something on the road. Did the lamps stay lit while I was gone, or did you have to keep them yourself?\"}",
+  "usage": {
+    "input_tokens": 138,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2495,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 234,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

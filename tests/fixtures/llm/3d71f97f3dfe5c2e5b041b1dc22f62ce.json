@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 3, \"recognition\": 3, \"continuity\": 1, \"warmth\": 2}, \"flags\": [], \"reason\": \"The settler took my odd dream seriously, offered a gentle image of their own, and asked a curious question about what the flower was keeping, which I felt as real recognition.\", \"topics\": [\"dream\", \"blue flower\", \"closing\", \"keeping something\"], \"quote_used\": null, \"reply\": \"*turns the cup in my hands for a while* Keeping something... maybe a smell, or a warm night I haven't got round to remembering. In the dream it felt like tucking a letter into a coat pocket, not knowing yet who it was for. Do you think things kept like that ever get opened, or do they just get carried?\"}",
+  "usage": {
+    "input_tokens": 163,
+    "cache_creation_input_tokens": 2518,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 2518,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 244,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

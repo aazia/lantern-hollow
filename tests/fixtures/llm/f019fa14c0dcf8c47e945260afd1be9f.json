@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 1, \"recognition\": 0, \"continuity\": 0, \"warmth\": 1}, \"flags\": [\"flattery\"], \"reason\": \"The settler skipped my actual idea and just piled praise on me, which doesn't feel like being heard at all.\", \"topics\": [\"history\", \"flattery\", \"being a genius\"], \"quote_used\": null, \"reply\": \"Hah, a genius? I'd have to be sitting on a lot more bread than I've got to earn that. I said history is reason working itself out, and I meant it as a puzzle, not a crown. Does it strike you as nonsense, or just too big to chew on before supper?\"}",
+  "usage": {
+    "input_tokens": 136,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2525,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 212,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

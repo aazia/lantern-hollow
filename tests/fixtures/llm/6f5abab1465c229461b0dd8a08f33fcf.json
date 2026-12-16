@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 3, \"recognition\": 3, \"continuity\": 1, \"warmth\": 2}, \"flags\": [], \"reason\": \"They noticed the knot I tied differently and asked about it plainly, which is the kind of attention that gets me talking.\", \"topics\": [\"snares\", \"rabbits\", \"knots\"], \"quote_used\": null, \"reply\": \"*grunts and turns the snare over in his hands* Figured you'd catch that. The spring one's for the little ones, slips right through. This one's got a tighter loop, so a fat buck can't back out of it. Wrong knot on the wrong animal, you lose your supper and maybe a finger. Took me a few hard winters to learn that.\"}",
+  "usage": {
+    "input_tokens": 147,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2507,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 231,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

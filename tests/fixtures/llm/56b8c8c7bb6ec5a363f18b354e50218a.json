@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 1, \"recognition\": 0, \"continuity\": 0, \"warmth\": 0}, \"flags\": [\"show_off\"], \"reason\": \"The settler reached for a stack of famous names and a rule about who counts as literary, which is a test of status rather than a moment shared with me, so it landed flat.\", \"topics\": [\"reading\", \"the modernists\", \"the literary canon\"], \"quote_used\": null, \"reply\": \"Slow is the only way I know how to read tonight, friend. The lamp's low and the page is stubborn. I've never got past the first few pages of anything with a famous name on the spine, so I'd not know what it means to do the canon properly. What's the slow one you're reading, if you're reading anything? Or is it all lists with you?\"}",
+  "usage": {
+    "input_tokens": 180,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2501,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 482,
+    "output_tokens_details": {
+      "thinking_tokens": 234
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

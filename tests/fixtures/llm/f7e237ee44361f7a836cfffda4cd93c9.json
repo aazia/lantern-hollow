@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\":{\"relevance\":2,\"recognition\":1,\"continuity\":0,\"warmth\":1},\"flags\":[\"show_off\"],\"reason\":\"They took up Eltit, but the reply buried my remark under critics' names and jargon instead of staying with how the sentence feels, so I hardly felt met.\",\"topics\":[\"Eltit\",\"neobarroco\",\"CADA avant-garde\",\"Chilean dictatorship\",\"sentence style\"],\"quote_used\":null,\"reply\":\"Hm. You've brought me a whole library and left the sentence out in the rain. I meant something plainer: she won't let a sentence rest, she keeps chasing it till it gives up a meaning. Do you feel that when you read her, or only the names people hung on her?\"}",
+  "usage": {
+    "input_tokens": 177,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2501,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 511,
+    "output_tokens_details": {
+      "thinking_tokens": 272
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

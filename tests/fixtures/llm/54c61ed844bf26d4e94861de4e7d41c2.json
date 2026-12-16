@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 1, \"recognition\": 0, \"continuity\": 0, \"warmth\": 0}, \"flags\": [\"show_off\"], \"reason\": \"The settler corrected me with a lecture on Hegel and German Idealism rather than thinking about the line itself, so it landed flat for me.\", \"topics\": [\"Hegel\", \"owl of Minerva\", \"German Idealism\"], \"quote_used\": null, \"reply\": \"Whoa, slow down, drifter's ears can't keep up with that many names at once. I only heard the owl bit, and I'm not sure it cares what year it was written. What I'd like to know is why you think an owl would wait for dusk to be wise?\"}",
+  "usage": {
+    "input_tokens": 208,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2525,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 224,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

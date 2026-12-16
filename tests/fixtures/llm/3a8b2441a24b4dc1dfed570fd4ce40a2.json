@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 3, \"recognition\": 3, \"continuity\": 1, \"warmth\": 2}, \"flags\": [], \"reason\": \"The settler noticed she always talks about others and asked what keeps her up, which gently reaches under her chatter toward her own inner life, and that landed.\", \"topics\": [\"Bernardo\", \"night watch\", \"Simone's own worries\", \"trust\"], \"quote_used\": null, \"reply\": \"Oh. Well. Nobody's ever put it to me like that, and I don't like how quickly I want to answer. Maybe it's the nights. I walk the long road out past the dead mill because if I stop I start counting what I left behind. So, Bernardo at the steps. That's the easy thing to say. The other thing is harder and I'll get to it when the lantern's lower.\"}",
+  "usage": {
+    "input_tokens": 171,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2518,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 263,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

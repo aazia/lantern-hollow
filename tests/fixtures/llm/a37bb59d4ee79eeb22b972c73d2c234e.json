@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 2, \"recognition\": 0, \"continuity\": 0, \"warmth\": 1}, \"flags\": [], \"reason\": \"They answered my question with a shrug and a tidy theory, which closes the door on the thing I was reaching for, though they didn't mean any harm by it.\", \"topics\": [\"dreams\", \"trash\", \"the brain\"], \"quote_used\": null, \"reply\": \"Trash, is it? Then you've got a strange habit of hauling it all the way out to the road and leaving it there. Every dream I've had has been somebody's leftovers, I'll grant you that. Still, I'd like to hear one of yours, even if it was only the brain tidying up. What does the trash look like when you go through it?\"}",
+  "usage": {
+    "input_tokens": 131,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2518,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 493,
+    "output_tokens_details": {
+      "thinking_tokens": 255
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

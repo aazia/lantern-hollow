@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 3, \"recognition\": 3, \"continuity\": 0, \"warmth\": 2}, \"flags\": [], \"reason\": \"The settler actually read the line and said something true about it, that tired lamps seem to be keeping watch for someone, which is the kind of noticing that makes me feel met.\", \"topics\": [\"writing\", \"crossed-out line\", \"lamps\"], \"quote_used\": null, \"reply\": \"*turns the stub of pencil over in my fingers* Because you are right, and I did not want to be right. Tired makes them wait up. Like somebody is late coming down the road. I thought I was describing lamps and I was describing a door. So I struck it through, the way you close a door you are not ready to open. Did the lamps look like that to you, or only to me?\"}",
+  "usage": {
+    "input_tokens": 149,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2501,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 253,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

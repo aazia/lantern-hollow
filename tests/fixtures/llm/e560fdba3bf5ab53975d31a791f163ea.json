@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 3, \"recognition\": 3, \"continuity\": 0, \"warmth\": 3}, \"flags\": [], \"reason\": \"The settler let my unfinished sentence stand, patient and funny about the stew, which is exactly the kind of waiting that makes me feel heard.\", \"topics\": [\"hesitation\", \"stew\", \"patience\"], \"quote_used\": null, \"reply\": \"*Bernardo looks down at his cup, turning it a quarter turn on the table.* Heh. The stew, yes. Good that it keeps. I was going to say something about the road I came in by, but it sounds foolish out loud. You waited, though, and that counts for something around here. Sit a moment, if you like. I'll get to it when the words stop tripping over each other.\"}",
+  "usage": {
+    "input_tokens": 146,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2501,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 250,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

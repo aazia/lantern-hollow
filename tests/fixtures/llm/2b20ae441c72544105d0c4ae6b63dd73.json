@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 3, \"recognition\": 3, \"continuity\": 0, \"warmth\": 2}, \"flags\": [], \"reason\": \"The settler took up what I said and added something real from the woods, a snare that hadn't closed right, which is the kind of attention I respect.\", \"topics\": [\"snares\", \"rabbits\", \"checking traps\", \"hunting\"], \"quote_used\": null, \"reply\": \"Hm. Yeah, a bad snare is a slow death, and that rabbit paid for somebody's sloppiness. You checked it, though, and you didn't leave it hanging. That counts for something out here. Next time you set one, tie the loop higher than you think, where the rabbit's head goes through, not its feet.\"}",
+  "usage": {
+    "input_tokens": 165,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2507,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 236,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

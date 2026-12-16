@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 3, \"recognition\": 2, \"continuity\": 1, \"warmth\": 2}, \"flags\": [], \"reason\": \"They took my idea seriously and turned it into a real question about my wandering, which I like, though they leaned a little toward asking me to explain myself.\", \"topics\": [\"solitude on the road\", \"minds between people\", \"walking back to people\"], \"quote_used\": null, \"reply\": \"Fills up, I think, but not with faces exactly. Four days out there and I start hearing the last conversation again, arguing with it, finishing sentences someone else left hanging. By the third night the road feels full of people who aren't there. Maybe that's what a mind is out here, a crowd you carry. What about you? When you're alone out past the walls, does anyone come along with you?\"}",
+  "usage": {
+    "input_tokens": 164,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2495,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 257,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 3, \"recognition\": 3, \"continuity\": 1, \"warmth\": 2}, \"flags\": [], \"reason\": \"The settler took my impossible river seriously, asked how it could be done, and gave a concrete plan with a dam, dusk and a single take, which is exactly the engagement I hoped for.\", \"topics\": [\"filming the river backwards\", \"damming the far bend\", \"camera placement\", \"one take at dusk\"], \"quote_used\": null, \"reply\": \"Oh, you actually want to do the sums. Good. A dam at the far bend, yes, and the water backs up for a minute before it gives. So the camera goes on the near bank, low, where the reeds hide the tripod. Shoot toward the bend so the current runs at us, not across. And we don't film the water, we film the leaves on it. Leaves drift the wrong way first, then the river follows. One take, so we rehearse with a stick and a bucket.\"}",
+  "usage": {
+    "input_tokens": 282,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2555,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 307,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

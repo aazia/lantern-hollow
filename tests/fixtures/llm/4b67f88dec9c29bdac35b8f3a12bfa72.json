@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 3, \"recognition\": 3, \"continuity\": 0, \"warmth\": 2}, \"flags\": [], \"reason\": \"The settler stayed with the exact word I crossed out and gave it a reason, which is the kind of attention I was hoping for.\", \"topics\": [\"writing\", \"crossing out lines\", \"lamps\", \"tired\"], \"quote_used\": null, \"reply\": \"Someone keeping watch, yes. That's the trouble with it, I think. It was doing a job I hadn't asked it to do. I wanted the lamps to be worn out from burning, not from waiting for anybody. Did it read to you like I was hiding a person behind the window?\"}",
+  "usage": {
+    "input_tokens": 156,
+    "cache_creation_input_tokens": 2501,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 2501,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 221,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

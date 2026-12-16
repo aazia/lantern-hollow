@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 1, \"recognition\": 0, \"continuity\": 0, \"warmth\": 1}, \"flags\": [], \"reason\": \"They talked about nature from indoors, through videos and big words, and never looked at the heron I mentioned, so it doesn't land with me.\", \"topics\": [\"heron\", \"nature videos\", \"grounding\"], \"quote_used\": null, \"reply\": \"Heron's not something you watch on a screen. It was standing in the shallows at the bend, still as a post, and I lost an hour to it. You get out to the water, you'll see what I mean. Or you won't, and that's fine too.\"}",
+  "usage": {
+    "input_tokens": 148,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2507,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 202,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 1, \"recognition\": 0, \"continuity\": 0, \"warmth\": 1}, \"flags\": [\"show_off\"], \"reason\": \"He answered my dream with a lecture on Freud, Jung and Novalis instead of asking what it felt like to be a seed, so I felt handed a reading list rather than met.\", \"topics\": [\"dreams\", \"seeds\", \"Freud and Jung\", \"the blue flower\"], \"quote_used\": null, \"reply\": \"*Simone laughs softly and turns a pebble over in her fingers.* Freud and Jung can keep their seeds, friend. I didn't dream about wishes or archetypes. I dreamt I was small and buried and waiting, and the dirt was warm, and I didn't know yet whether I'd ever come up. That's the part I keep turning over. Did you ever dream you were something that couldn't move?\"}",
+  "usage": {
+    "input_tokens": 189,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2518,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 498,
+    "output_tokens_details": {
+      "thinking_tokens": 209
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

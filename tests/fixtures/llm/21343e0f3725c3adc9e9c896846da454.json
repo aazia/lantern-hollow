@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 2, \"recognition\": 0, \"continuity\": 1, \"warmth\": 0}, \"flags\": [\"repetition\"], \"reason\": \"He said no and the settler asked again twice, pushing past a answer already given, so it doesn't land as recognition.\", \"topics\": [\"a woman from his past\", \"refusing to talk\", \"pushing after a no\"], \"quote_used\": null, \"reply\": \"*Hank keeps his eyes on the fire and turns a stick over in his fingers.* I heard you the first time. It's not a thing I carry around to hand out. Ask me about the trail north, or leave it be and pass the coffee.\"}",
+  "usage": {
+    "input_tokens": 165,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2507,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 398,
+    "output_tokens_details": {
+      "thinking_tokens": 186
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

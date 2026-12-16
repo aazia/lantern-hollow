@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 3, \"recognition\": 2, \"continuity\": 1, \"warmth\": 2}, \"flags\": [], \"reason\": \"He admits he is bad at mornings, won't pretend to know, and asks only to watch, which respects how I work and doesn't push.\", \"topics\": [\"trap checking\", \"dawn\", \"learning the woods\"], \"quote_used\": null, \"reply\": \"Dawn's cold and it won't wait for you. Come once and watch. Don't talk while I'm working the line, and don't touch the snares. If you're still standing there after, you can carry the bag back.\"}",
+  "usage": {
+    "input_tokens": 154,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2507,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 195,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

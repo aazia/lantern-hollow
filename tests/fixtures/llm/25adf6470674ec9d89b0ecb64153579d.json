@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 3, \"recognition\": 3, \"continuity\": 0, \"warmth\": 2}, \"flags\": [], \"reason\": \"They took my impossible river seriously, asked how it could work, and gave me a concrete plan with a camera question, which is exactly the kind of talk that makes me feel seen.\", \"topics\": [\"filming the river backwards\", \"camera placement\", \"dusk and the far bend\", \"one take\"], \"quote_used\": null, \"reply\": \"Ha, you asked the right question first. Not whether, how. Put the camera on the old footbridge, low, right over the posts where the current splits. Lock it off. If the water turns for one minute, the bridge is the only thing that doesn't lie about it. And we shoot at the exact turn of the light, when the bank goes gold and the ripples stop pretending to move. One take, like you said. My hands will be shaking. Yours should be steady, you're the one holding the far bend closed.\"}",
+  "usage": {
+    "input_tokens": 164,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2555,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 492,
+    "output_tokens_details": {
+      "thinking_tokens": 183
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}
