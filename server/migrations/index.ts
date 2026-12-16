@@ -9,8 +9,9 @@ import m0006 from './0006_prompts.ts';
 import m0007 from './0007_filing_guard.ts';
 import m0008 from './0008_memory.ts';
 import m0009 from './0009_wellbeing_alerts.ts';
+import m0010 from './0010_director.ts';
 
-export const MIGRATIONS = [m0001, m0002, m0003, m0004, m0005, m0006, m0007, m0008, m0009] as const;
+export const MIGRATIONS = [m0001, m0002, m0003, m0004, m0005, m0006, m0007, m0008, m0009, m0010] as const;
 export const SCHEMA_VERSION = MIGRATIONS[MIGRATIONS.length - 1]?.id ?? 0;
 
 export function migrate(sql: Sql): { from: number; to: number } {
