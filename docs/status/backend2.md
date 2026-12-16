@@ -51,9 +51,12 @@ merges I merge main into the others and keep the newest text.
     `tests/unit/fixtures/forms.json` (the agreed shape, from the spec) until visuals' genes.json `forms` block and
     preset `forms` lists land; then I switch and delete it.
 
-12. `test:judge` script — PR on `backend2/test-judge-script` (PM asked me to, so backend1 needn't): the npm
+11. Judge cases to 150 — PR #85, **merged**: characters' 90 drafts (#82, reviewed: schema, ids, bands, twins)
+    appended to `tests/judge/calibration.jsonl` (25 per NPC); draft folder deleted.
+12. `test:judge` script — PR #86 on `backend2/test-judge-script` (PM asked me to, so backend1 needn't): the npm
     script (mock by default), `tests/judge` in tsconfig's include, and a CI step (mock, ~2 s, a pipeline check).
-    It becomes `--llm replay --check` once a live `--llm record` run (Azia's OK, ~$0.12) saves fixtures.
+    It becomes `--llm replay --check` once a live `--llm record` run (~$0.12) saves fixtures: **PM is asking Azia;
+    not run until her yes.**
 
 **Next:** switch the colour-form tests to visuals' forms data when it lands (then delete
 `tests/unit/fixtures/forms.json`).
