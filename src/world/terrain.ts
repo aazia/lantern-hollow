@@ -47,6 +47,20 @@ function R(): number {
 function rand(a: number, b: number): number {
   return a + (b - a) * R();
 }
+/**
+ * Run a build on its own seeded stream, then put the world's stream back as it was. For things built later than the
+ * world (the reef, on the first dive): their layout is then the same every session, and building them doesn't shift
+ * what the running world draws next.
+ */
+function withSeed<V>(s: number, build: () => V): V {
+  const keep = seed;
+  seed = s;
+  try {
+    return build();
+  } finally {
+    seed = keep;
+  }
+}
 /** A random element (from the seeded stream). Arrays passed here are never empty. */
 function pick<E>(a: readonly E[]): E {
   return a[Math.floor(R() * a.length)] as E;
@@ -122,6 +136,7 @@ export function initTerrain1(): void {
 export {
   T,
   R,
+  withSeed,
   at,
   lerp,
   rand,

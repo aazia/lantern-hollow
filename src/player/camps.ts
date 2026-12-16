@@ -1,0 +1,99 @@
+// Camps in the 3D world (survival.md §16.2): every settler's standing tent and the marker on a fresh claim, from the
+// server's `camps` (on join and whenever one changes). Built with visuals' tent kit (src/world/tents.ts). Tents face
+// the river with their doors. Solo there are no camps.
+import type * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { riverX } from '../core/terrain.ts';
+import { scene } from '../render/renderer.ts';
+import { type TentKit, buildTent, claimMarker, clearClaims, loadTents, TENT_RULES } from '../world/tents.ts';
+import { H } from '../world/terrain.ts';
+import type { ServerMessage } from '../../shared/messages.ts';
+
+export type CampState = Extract<ServerMessage, { type: 'camps' }>['camps'][number];
+
+let kit: TentKit | null = null;
+let loading: Promise<TentKit | null> | null = null;
+/** The tent models, loaded once on first need (null if they can't load: camps then just aren't drawn). */
+export function tentKit(): Promise<TentKit | null> {
+  loading ??= loadTents(new GLTFLoader().setMeshoptDecoder(MeshoptDecoder))
+    .then((k) => (kit = k))
+    .catch(() => null);
+  return loading;
+}
+
+let camps: CampState[] = [];
+const drawn = new Map<string, { key: string; objs: THREE.Object3D[] }>();
+let mine = '';
+
+/** The door faces the river: +Z turned toward the water. */
+export const doorToRiver = (x: number, z: number): number => (x < riverX(z) ? Math.PI / 2 : -Math.PI / 2);
+
+function draw(c: CampState): THREE.Object3D[] {
+  if (!kit) return [];
+  const out: THREE.Object3D[] = [];
+  if (c.tent) {
+    const t = buildTent(kit, { shape: c.tent.shape, canvas: c.tent.colour });
+    t.position.set(c.tent.x, H(c.tent.x, c.tent.z), c.tent.z);
+    t.rotation.y = doorToRiver(c.tent.x, c.tent.z);
+    t.name = `tent:${c.playerId}`;
+    out.push(t);
+  }
+  if (c.claim) {
+    const m = claimMarker(
+      kit,
+      { shape: c.claim.shape, canvas: c.claim.colour },
+      c.claim.x,
+      c.claim.z,
+      TENT_RULES.claimRadius,
+      H,
+    );
+    m.name = `claim:${c.playerId}`;
+    out.push(m);
+  }
+  return out;
+}
+
+function redraw(): void {
+  const keep = new Set<string>();
+  for (const c of camps) {
+    keep.add(c.playerId);
+    const key = JSON.stringify([c.tent, c.claim]);
+    const had = drawn.get(c.playerId);
+    if (had?.key === key) continue;
+    had?.objs.forEach((o) => scene.remove(o));
+    const objs = draw(c);
+    objs.forEach((o) => scene.add(o));
+    drawn.set(c.playerId, { key: kit ? key : '', objs });
+  }
+  for (const [id, d] of drawn)
+    if (!keep.has(id)) {
+      d.objs.forEach((o) => scene.remove(o));
+      drawn.delete(id);
+    }
+  // plants step aside inside standing camps
+  clearClaims(
+    camps.flatMap((c) => (c.tent ? [{ x: c.tent.x, z: c.tent.z, r: TENT_RULES.claimRadius }] : [])),
+  );
+}
+
+/** The server's whole list of camps; `me` is your player id. */
+export function setCamps(list: readonly CampState[], me: string): void {
+  camps = [...list];
+  mine = me;
+  if (kit) redraw();
+  else void tentKit().then(() => redraw());
+}
+
+export const allCamps = (): readonly CampState[] => camps;
+export const myCamp = (): CampState | undefined => camps.find((c) => c.playerId === mine);
+
+/** For tests. */
+export function campsState(): { playerId: string; tent: boolean; claim: boolean; drawn: number }[] {
+  return camps.map((c) => ({
+    playerId: c.playerId,
+    tent: !!c.tent,
+    claim: !!c.claim,
+    drawn: drawn.get(c.playerId)?.objs.length ?? 0,
+  }));
+}

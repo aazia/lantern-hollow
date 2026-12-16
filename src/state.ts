@@ -38,7 +38,9 @@ export interface GameState {
     | 'settings'
     | 'creation'
     | 'map'
-    | 'report';
+    | 'report'
+    | 'pitch'
+    | 'asleep';
   mode: 'land' | 'uw';
   fading: boolean;
   UW: ReefWorld | null;

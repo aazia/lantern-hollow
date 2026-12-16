@@ -7,12 +7,20 @@ import { fade, fadeT } from '../ui/dom.ts';
 import { setHud } from '../ui/hud.ts';
 import { SURF, buildUW, uwH } from '../world/reef.ts';
 import { splash } from '../world/riverLife.ts';
-import { lerp } from '../world/terrain.ts';
+import { lerp, withSeed } from '../world/terrain.ts';
 import { ctl } from './keys.ts';
 import { turn } from './move.ts';
 import { P, U } from './player.ts';
 import { G } from '../state.ts';
 import { CONFIG } from '../config.ts';
+
+/** The reef's own seed: it's built on the first dive, the same every session (decisions 2026-12-17-client-reef-seed). */
+export const REEF_SEED = 20261216;
+/** The reef world, built on first need from its own seeded stream. */
+export function reef(): NonNullable<typeof G.UW> {
+  G.UW ??= withSeed(REEF_SEED, buildUW);
+  return G.UW;
+}
 
 // diving
 export function dive() {
@@ -23,7 +31,7 @@ export function dive() {
   fade.classList.add('on');
   if (soundOn && actx) noise(0.8, 500, 0.6, 0.3, 0, master);
   setTimeout(() => {
-    if (!G.UW) G.UW = buildUW();
+    reef();
     G.mode = 'uw';
     U.x = 0;
     U.y = 9;
