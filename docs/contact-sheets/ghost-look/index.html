@@ -66,6 +66,24 @@ th{color:var(--dim)}
 
 <section class="band">
   <div class="wrap">
+    <h2>In the game: strong, as Azia chose</h2>
+    <p class="sub">Real game renders from the fixed riverbank camera at strong (1.4), next to the target look. Azia's answers: all three effects; the frost draws back and the edge glow brightens as you come back; other ghosts keep the faint pulsing fade. Cost while you're a ghost: about 0.3 ms per frame at High and 0.15 ms at Low. Nothing at all while you're alive: the riverbank test checks the alive picture is unchanged.</p>
+    <div class="grid2">
+      <figure><img src="img/game-look-ref.jpg" alt="The target look reference: teal haze, amber light pools, glowing mushrooms"><figcaption><b>The target look</b>docs/reference/look.png</figcaption></figure>
+      <figure><img src="img/game-alive.jpg" alt="The riverbank in the game, alive"><figcaption><b>Alive</b>Unchanged.</figcaption></figure>
+      <figure><img src="img/game-ghost-0.jpg" alt="The riverbank as a ghost just after dying: frost in teal and lavender around the edges, cooler colours, pale lamps"><figcaption><span class="tag dial">progress 0</span><b>Just became a ghost</b>Frost about a third of the way in, saturated teal and lavender with dark gaps between the needles; the middle stays sharp and in full colour.</figcaption></figure>
+      <figure><img src="img/game-ghost-0.5.jpg" alt="Halfway back: the frost has drawn back to a band"><figcaption><span class="tag dial">progress 0.5</span><b>Halfway back</b>The frost has drawn back; the lamps start to warm again.</figcaption></figure>
+      <figure><img src="img/game-ghost-1.jpg" alt="Nearly back: a thin frosted rim with a cool glow"><figcaption><span class="tag dial">progress 1</span><b>Nearly back</b>A thin frosted rim with a cool glow; it goes when you're alive again.</figcaption></figure>
+    </div>
+    <ul class="notes" style="margin-top:18px">
+      <li><b>Still off:</b> up close the frost reads more like a fine crystal web than ice ferns; the far amber lamps go pale-peach, not fully moon-white; the haze at progress 0 softens the frost's band a lot, which reads as dreamy but blurs the foreground grass at the corners.</li>
+      <li><b>In motion</b> (not in a still): the edges waver slowly, the colours split slightly there, and the frost creeps in over 2.5 s. With "reduce motion" both hold still.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
     <h2>Where we start</h2>
     <p class="sub">Client's placeholder (in #263) lays a pale blue veil over the screen and drains 55% of the colour. It works as a signal, but it greys the hollow out. The art direction says the hollow should be "high contrast, saturated, never washed out", and the PM's note says to show the in-between in other ways. So the proposal keeps the colour and changes its <em>temperature</em> and the <em>edges</em> instead.</p>
     <div class="grid2">
