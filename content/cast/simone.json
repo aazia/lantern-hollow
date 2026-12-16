@@ -177,5 +177,15 @@
     "longing",
     "the self as many",
     "screenplays"
-  ]
+  ],
+  "caring": 0.7,
+  "bedside": {
+    "lines": [
+      "Oh. There you are. I've held your hand so long I forgot it was yours.",
+      "You were so far away. I kept talking to you anyway, in case you could hear.",
+      "Don't make a joke yet. Let me just look at you.",
+      "I brought flowers every day. Most of them didn't last. You did."
+    ],
+    "leave": "There's broth by your bed, and a flower. Eat the broth."
+  }
 }
