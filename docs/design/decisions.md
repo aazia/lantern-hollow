@@ -738,6 +738,21 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   - **Closing the browser elsewhere:** conversations end first (their write-up is queued, no turn lost), then you are put to bed in your tent if one stands; otherwise you stay where you were.
   - **Pantry:** only inside your standing tent's claim circle.
   - Migration 16: `camps`, `players.asleep_at`.
+- 2026-12-16 [backend1]: ---
+  date: 2026-12-16
+  session: backend1
+  topic: Three lives before final death (survival.md §16.6)
+  files: [src/sim/ghost.ts, server/core/town-core.ts, server/migrations/0026_lives.ts, shared/messages.ts]
+  ---
+  - **Each settler has three lives** (Azia). A death nobody saves you from at the bedside costs one and makes you a
+    ghost, as before; losing the third is final death at once, with no ghost, and the memorial tree.
+  - **The 5-day ghost clock stays:** a ghost not back in time dies for good, whatever lives are left.
+  - **The 7-day re-death rule is gone** (it guarded against cheap deaths; three lives does that now).
+  - **Lives never come back.** A new person after final death starts with three.
+  - **Protocol:** `welcome.you.lives {left, of}`; `ghost.livesLeft`. Only the player sees theirs (client: three
+    lanterns on the HUD). Migration 26 (`players.lives_left`, default 3).
+  - **Mushroom knowledge** goes only at final death, leaving a hunch (backend2's `finalDeath` in src/sim/fungi.ts),
+    never on a death that leaves lives.
 - 2026-12-16 [backend2]: NPC–NPC talk starts with the ambient bank (7b-1). When the director picks a pair, the server sends the talk line by line as a new `npcLine` message to the players who can overhear it: within 25 m of either NPC, and 6 m for a confidence [DEFAULT]. The client shows line i after i × 3.5 s. Until AI talk exists (7b-2), and later whenever the budget is tight, the lines come from characters' ambient bank. An ambient exchange changes nothing (no affinity, memory, gossip or Forum), isn't played when nobody is near, and isn't repeated to the same listener within 7 days, tracked in `ambient_heard` (migration 11). While players are online, the director now picks only pairs within 20 m of each other [DEFAULT]; real routines put each pair that close for 26–72% of the day. Overnight, distance doesn't matter.
 - 2026-12-16 [backend2]: Bagel is the second founder in the town (`src/sim/cast.ts` FILES), the first of the five joining one PR each, in the PM's order: Bagel, Simone, Bernardo, Augie, then Lune, who is wired but disabled until she arrives. Players can now talk to him with his own voice, guidance, stories and secrets, and with a pair the director starts NPC–NPC talk (7b) in the town. `test:talk` gains `--npc <id>`; Hank's default run is unchanged. Bagel's wellbeing cases (12/12 intents alert, 0/50 false alarms) and his ten-turn talk are recorded ($0.0205). His talk ends 5 of 10 replies with a question (Hank's gate is 7); that's a voice and prompt matter for characters and backend1, and CI's talk gate still runs Hank only.
 - 2026-12-16 [backend2]: Creature colour forms (docs/design/specs/creature-colour-forms.md) are one form gene per individual with two copies, inherited one from each parent: a dominant copy shows on its own, a recessive form needs both copies, carriers look wild. One 1-based numbering over each preset's whole forms list, append only (agreed with visuals). Starting allele frequencies come from the target visible share of each rarity (recessive √share, dominant 1 − √(1 − share)); each copy mutates 1 in 500 per birth; a unique form is at most one alive per species and never inherited; age and season forms are computed by visuals from born, sx (0 female, 1 male) and the New York date. Forms have their own random stream, so the genes and counts are unchanged, and they don't affect selection for now. Code: src/sim/dnaForms.ts and src/sim/dna.ts.
