@@ -42,6 +42,8 @@ export interface GameState {
     | 'report'
     | 'pitch'
     | 'asleep'
+    /** Between lives: the final card (src/ui/final.ts). */
+    | 'final'
     | 'forum'
     | 'relationships';
   mode: 'land' | 'uw';

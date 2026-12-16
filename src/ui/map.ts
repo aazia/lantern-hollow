@@ -1,7 +1,8 @@
 // The map (M, CLAUDE.md §3): visuals' painted map of the hollow, whole from the start (no fog of war), with the named
 // places (dots; each name shows when you hover its dot), you (where you are and which way you face), your tent (from
 // `camps`), the town's NPCs and the other settlers online. Snapshots carry every NPC and online settler with no
-// distance filter (backend2's contract test, #213), so the map is town-wide from what the game already has.
+// distance filter (backend2's contract test, #213), so the map is town-wide from what the game already has. Memorial
+// trees (src/player/memorials.ts) show with the name of the life that ended.
 // Solo or offline it shows only you and the places. The cursor stays visible; it closes on M, on Esc (outside
 // fullscreen) or on a click outside it. Text only, never HTML (§15).
 import MAP from '../../content/world/map.json';
@@ -12,6 +13,7 @@ import { G } from '../state.ts';
 import { townsfolk } from '../npc/townsfolk.ts';
 import { myCamp } from '../player/camps.ts';
 import { settlersState } from '../player/others.ts';
+import { memorials } from '../player/memorials.ts';
 
 const ICONS = PLACES_FILE.icons;
 let box: HTMLElement | null = null;
@@ -84,13 +86,21 @@ function label(text: string): HTMLElement {
   return n;
 }
 
-function mark(kind: 'npc' | 'player' | 'tent', name: string, x: number, z: number): HTMLElement {
+function mark(
+  kind: 'npc' | 'player' | 'tent' | 'memorial',
+  name: string,
+  x: number,
+  z: number,
+  title = name,
+): HTMLElement {
   const m = document.createElement('div');
   m.className = `map-mark ${kind}`;
-  m.title = name;
-  const i = document.createElement('img');
-  i.src = ICONS[kind];
-  i.alt = '';
+  m.title = title;
+  // a memorial tree has no painted icon yet (visuals'): a small drawn mark until it does
+  const src = (ICONS as Record<string, string | undefined>)[kind];
+  const i = src
+    ? Object.assign(document.createElement('img'), { src, alt: '' })
+    : document.createElement('i');
   m.append(i, label(name));
   place(m, x, z);
   return m;
@@ -136,6 +146,8 @@ function draw(): void {
   const mine = myCamp();
   const tent = mine?.tent ?? mine?.claim;
   if (tent) list.push(mark('tent', 'Your tent', tent.x, tent.z));
+  // memorial trees (survival.md §16.6): the name of the life that ended, for good
+  for (const t of memorials()) list.push(mark('memorial', t.name, t.x, t.z, `${t.name}'s tree`));
   for (const t of townsfolk()) list.push(mark('npc', t.name, t.obj.position.x, t.obj.position.z));
   for (const s of settlersState()) list.push(mark('player', s.name, s.x, s.z));
   marks.replaceChildren(...list);

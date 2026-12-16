@@ -7,6 +7,8 @@ import { TypingThrottle } from './typing.ts';
 type Status = 'connecting' | 'online' | 'reconnecting' | 'refresh' | 'left';
 /** The server's close code for a settler who has been banned (backend1's #226): never reconnect. */
 export const CLOSE_LEFT = 4003;
+/** The server made your new life (`reborn`) and closes the old one's socket: reconnect now, as the new person. */
+export const CLOSE_REBORN = 4004;
 type Outgoing = ClientMessage extends infer M
   ? M extends ClientMessage
     ? Omit<M, 'v' | 'msgId' | 'seqAck'>
@@ -87,6 +89,14 @@ export class NetClient {
         this.h.status('left');
         return;
       }
+      if (e.code === CLOSE_REBORN) {
+        // a new person: nothing of the old life's stream or unanswered messages carries over
+        this.seqAck = 0;
+        this.attempt = 0;
+        this.pending.clear();
+        this.connect();
+        return;
+      }
       // Exponential backoff with full jitter, capped at 15 s.
       const delay = Math.random() * Math.min(15_000, 500 * 2 ** this.attempt++);
       this.h.status('reconnecting');
@@ -125,6 +135,14 @@ export class NetClient {
     const m = { type: 'report' as const, playerId, reason };
     this.pending.set(msgId, m);
     this.raw(m, msgId);
+    return msgId;
+  }
+
+  /** Between lives: the new person from settler creation. Not retried after a reconnect: a second one would only be
+   *  refused (`not_between`) once the first has made the new life. */
+  rebirth(settler: unknown): string {
+    const msgId = crypto.randomUUID();
+    this.raw({ type: 'rebirth', settler }, msgId);
     return msgId;
   }
 
