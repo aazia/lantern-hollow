@@ -14,9 +14,10 @@ import { nodeSql } from './node-sql.ts';
 
 const { values: a } = parseArgs({ options: { llm: { type: 'string', default: 'replay' } } });
 const mode = a.llm as LlmMode;
-if (!['replay', 'record'].includes(mode)) throw new Error('--llm must be replay|record');
+if (!['replay', 'record', 'record-missing'].includes(mode))
+  throw new Error('--llm must be replay|record|record-missing');
 const apiKey = process.env.ANTHROPIC_API_KEY;
-if (mode === 'record' && !apiKey) throw new Error('--llm record needs ANTHROPIC_API_KEY');
+if (mode !== 'replay' && !apiKey) throw new Error('--llm record needs ANTHROPIC_API_KEY');
 
 const parts: string[] = [];
 let usd = 0;
@@ -27,7 +28,7 @@ for (const c of EDITION_CASES) {
     sql,
     clock: manualClock(EDITION_AT),
     mode,
-    ...(apiKey && mode === 'record' && { transport: anthropicTransport(apiKey) }),
+    ...(apiKey && mode !== 'replay' && { transport: anthropicTransport(apiKey) }),
     fixtures: fsFixtures('tests/fixtures/llm'),
   });
   const r = await runEdition(c, llm, sql);

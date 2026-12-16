@@ -27,7 +27,8 @@ const { values: a } = parseArgs({
 const mode = a.llm as LlmMode;
 const NPC = a.npc ? CAST.find((x) => x.id === a.npc) : FIRST_NPC;
 if (!NPC) throw new Error(`--npc ${a.npc}: not in the cast (${CAST.map((x) => x.id).join(', ')})`);
-if (!['replay', 'record', 'live'].includes(mode)) throw new Error('--llm must be replay|record|live');
+if (!['replay', 'record', 'record-missing', 'live'].includes(mode))
+  throw new Error('--llm must be replay|record|record-missing|live');
 const apiKey = process.env.ANTHROPIC_API_KEY;
 if (mode !== 'replay' && !apiKey) throw new Error(`--llm ${mode} needs ANTHROPIC_API_KEY`);
 
