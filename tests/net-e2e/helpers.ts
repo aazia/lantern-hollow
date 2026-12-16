@@ -75,10 +75,10 @@ export class Bot {
     if (me && Math.hypot(me.x - this.pose.x, me.z - this.pose.z) > 1) this.pose = { ...this.pose, x: me.x, z: me.z };
   }
 
-  async walkToNpc(): Promise<void> {
+  async walkToNpc(id = 'hank'): Promise<void> {
     for (let i = 0; i < 400; i++) {
       this.takeCorrection();
-      const n = this.npcNow();
+      const n = this.npcNow(id);
       const dx = n.x - this.pose.x, dz = n.z - this.pose.z, d = Math.hypot(dx, dz);
       if (d < 1.5) return;
       const step = Math.min(d - 1, 0.8); // 0.8 m per 100 ms = 8 m/s
@@ -87,6 +87,30 @@ export class Bot {
       await new Promise((r) => setTimeout(r, 100));
     }
     throw new Error('never reached the NPC');
+  }
+
+  /**
+   * Say something to an NPC and wait for its answer. The live NPC is a busy thing: it may be talking with someone
+   * else (a game tab parked near its route), or have walked on by the time the line arrives. Those come back as
+   * npc_busy and too_far: wait or walk closer, and say it again (at most `tries` times). Any other error fails at once.
+   */
+  async talkTo(npcId: string, text: string, tries = 6): Promise<Msg> {
+    const seen: string[] = [];
+    for (let k = 0; k < tries; k++) {
+      await this.walkToNpc(npcId);
+      const from = this.msgs.length;
+      const id = this.send({ type: 'talk', npcId, text });
+      const m = await this.wait(
+        (x) => (x.type === 'npcSay' || x.type === 'error') && x.replyTo === id,
+        30_000,
+        from,
+      );
+      if (m.type === 'npcSay') return m;
+      seen.push(String(m.code));
+      if (m.code !== 'npc_busy' && m.code !== 'too_far') break;
+      if (m.code === 'npc_busy') await new Promise((r) => setTimeout(r, 3000));
+    }
+    throw new Error(`${this.name} never got an answer from ${npcId}: ${seen.join(', ')}`);
   }
 
   /** Walk to a fixed spot at a legal speed. */
