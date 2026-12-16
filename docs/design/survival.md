@@ -99,6 +99,8 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   be traded, and get a gentle version of the hushcap and thinking gourd. Rules: `src/sim/fungi.ts`.
   On the server you pick within 3 m of a spot, and you ask Hank "what is this?" by showing him one;
   until he names it, the bag and the world show only what it looks like, and no NPC (or model) names it.
+  A patch holds a few caps and a pick takes one; strip it bare and it and its linked patches regrow slower for a
+  while, and Hank notices. Flushes spread from patch to patch over a few days (the mycelium, `drafts/mycelium.md`).
 - Needs run in code, tuned to be pressure, not a chore: a well-fed player should be able
   to spend most of a session talking and exploring.
 

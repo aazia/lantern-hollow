@@ -24,6 +24,7 @@ import {
 import type { Clock } from '../../src/sim/clock.ts';
 import type { Sql } from '../sql.ts';
 import type { FungusKnowledge } from '../../src/sim/fungi.ts';
+import type { Mycelium } from '../../src/sim/mycelium.ts';
 
 export type ActResult = { player: PlayerSurvival; events: SurvivalEvent[] } | { error: string };
 
@@ -212,6 +213,22 @@ export class SurvivalStore {
   ready(id: string): boolean {
     const now = this.clock.now();
     return (this.world(now).refills[id] ?? 0) <= now;
+  }
+
+  /** The mushrooms' network now (src/sim/mycelium.ts). */
+  mycelium(): Mycelium | undefined {
+    return this.world(this.clock.now()).mycelium;
+  }
+
+  /** Changes the network (hourly season flushes, a creature fell), in one transaction. */
+  updateMycelium(f: (m: Mycelium | undefined, now: number) => Mycelium | undefined): Mycelium | undefined {
+    const now = this.clock.now();
+    return this.sql.tx(() => {
+      const w = this.world(now);
+      const m = f(w.mycelium, now);
+      if (m !== w.mycelium) this.saveWorld({ ...w, ...(m && { mycelium: m }) });
+      return m;
+    });
   }
 
   /** Changes what the player knows about mushrooms (Hank named one), in one transaction. */

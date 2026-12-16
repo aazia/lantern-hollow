@@ -342,6 +342,9 @@ export const ServerMessage = z.discriminatedUnion('type', [
           at: z.object({ x: finite, y: finite.optional(), z: finite }),
           label: z.string().max(80),
           hunch: z.enum(['safe', 'unsafe']).optional(),
+          /** The mycelium: someone stripped patches near here (1–3, show a dimmer glow); a flush is passing (fuller). */
+          stressed: z.union([z.literal(1), z.literal(2), z.literal(3)]).optional(),
+          flush: z.literal(true).optional(),
         }),
       )
       .max(1000),

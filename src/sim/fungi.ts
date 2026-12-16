@@ -104,8 +104,79 @@ export const FungusSpot = z.strictObject({
 });
 export type FungusSpot = z.infer<typeof FungusSpot>;
 
+/**
+ * The mycelium (docs/design/drafts/mycelium.md): how spots link, and what travels along the links. Every number is a
+ * [DEFAULT, Azia to confirm]. Rules in src/sim/mycelium.ts.
+ */
+const pair = z.tuple([z.string().min(1), z.string().min(1)]);
+export const Network = z.strictObject({
+  /** Spots of one species link to their nearest `maxLinks` neighbours within `linkM` metres. */
+  linkM: z.number().positive().max(500),
+  maxLinks: z.number().int().min(0).max(12),
+  /** A patch picked bare: linked patches within `hops` fruit less and regrow slower for `hours`. */
+  stress: z.strictObject({
+    hours: z
+      .number()
+      .positive()
+      .max(24 * 30),
+    hops: z.number().int().min(0).max(4),
+    /** The level passed on falls by this factor per hop (the stripped patch itself gets 1). */
+    perHop: z.number().min(0).max(1),
+    maxStack: z.number().positive().max(10),
+    /** At full stress: regrowth takes this many times as long, and the patch holds this share of its caps. */
+    regrowX: z.number().min(1).max(10),
+    capsX: z.number().min(0).max(1),
+  }),
+  /** A fruiting wave that spreads one link every `hopH` hours, up to `maxHops`. */
+  flush: z.strictObject({
+    hopH: z
+      .number()
+      .positive()
+      .max(24 * 7),
+    maxHops: z.number().int().min(0).max(10),
+    extraCaps: z.number().int().min(0).max(20),
+    /** Regrowth in the wave takes this share of the usual time. */
+    refillX: z.number().positive().max(1),
+    perSpeciesMax: z.number().int().min(0).max(10),
+    hollowMax: z.number().int().min(0).max(50),
+    /** The first days of a species' season can start one (once a season). */
+    seasonDays: z.number().int().min(0).max(31),
+    /** A creature that falls within this many metres of a patch can start one. */
+    deathM: z.number().min(0).max(200),
+    /** After a flush of a species starts, no other for it for this long. */
+    cooldownH: z
+      .number()
+      .min(0)
+      .max(24 * 60),
+  }),
+  /** Hand fixes where the ground says otherwise (across the river): spot id pairs. */
+  links: z
+    .strictObject({ add: z.array(pair).max(500).default([]), cut: z.array(pair).max(500).default([]) })
+    .optional(),
+});
+export type Network = z.infer<typeof Network>;
+
+/** Used when a file has no `network` (tests, old fixtures). */
+export const DEFAULT_NETWORK: Network = {
+  linkM: 35,
+  maxLinks: 4,
+  stress: { hours: 48, hops: 2, perHop: 0.5, maxStack: 3, regrowX: 2, capsX: 0.5 },
+  flush: {
+    hopH: 12,
+    maxHops: 4,
+    extraCaps: 2,
+    refillX: 0.25,
+    perSpeciesMax: 1,
+    hollowMax: 4,
+    seasonDays: 3,
+    deathM: 15,
+    cooldownH: 72,
+  },
+};
+
 export const FungiFile = z.strictObject({
   $comment: z.string().optional(),
+  network: Network.optional(),
   species: z.array(FungusDef).max(200),
   spots: z.array(FungusSpot).max(1000).default([]),
 });
@@ -115,9 +186,18 @@ export interface Fungi {
   /** Species by the item a pick gives (to know what was eaten). */
   byItem: ReadonlyMap<string, FungusDef>;
   spots: readonly FungusSpot[];
+  network: Network;
+  /** The mycelium: each spot's linked spots (same species, placed on land), nearest first. Built at load. */
+  links: ReadonlyMap<string, readonly string[]>;
 }
 
-export const noFungi = (): Fungi => ({ species: new Map(), byItem: new Map(), spots: [] });
+export const noFungi = (): Fungi => ({
+  species: new Map(),
+  byItem: new Map(),
+  spots: [],
+  network: DEFAULT_NETWORK,
+  links: new Map(),
+});
 
 /**
  * content/rules/fungi.json, cross-checked against the items: every item exists; a species' main item is food, or
@@ -160,8 +240,63 @@ export function parseFungi(
     else if (!f.places.includes(s.place))
       errors.push(`fungus spot ${s.id}: ${f.id} doesn't grow in ${s.place}`);
   }
+  const network = r.data.network ?? DEFAULT_NETWORK;
+  const bySpot = new Map(r.data.spots.map((s) => [s.id, s]));
+  for (const [a, b] of [...(network.links?.add ?? []), ...(network.links?.cut ?? [])]) {
+    const x = bySpot.get(a);
+    const y = bySpot.get(b);
+    if (!x || !y) errors.push(`network link ${a}–${b}: no such spot`);
+    else if (x.species !== y.species) errors.push(`network link ${a}–${b}: different species`);
+    else if (a === b) errors.push(`network link ${a}–${b}: a spot can't link to itself`);
+  }
   if (errors.length) return { errors };
-  return { fungi: { species, byItem, spots: r.data.spots }, errors };
+  return {
+    fungi: { species, byItem, spots: r.data.spots, network, links: buildLinks(r.data.spots, network) },
+    errors,
+  };
+}
+
+/**
+ * The mycelium's links: each placed land spot to its nearest `maxLinks` spots of the same species within `linkM`,
+ * made symmetric, then the hand fixes. Deterministic (ties by id). Unplaced and reef spots have no links yet.
+ */
+export function buildLinks(spots: readonly FungusSpot[], net: Network): Map<string, string[]> {
+  const land = spots.flatMap((s) => (s.at?.world === 'land' ? [{ ...s, at: s.at }] : []));
+  const out = new Map<string, Set<string>>(land.map((s) => [s.id, new Set<string>()]));
+  const setOf = (id: string) => {
+    const had = out.get(id);
+    if (had) return had;
+    const made = new Set<string>();
+    out.set(id, made);
+    return made;
+  };
+  const link = (a: string, b: string) => {
+    setOf(a).add(b);
+    setOf(b).add(a);
+  };
+  for (const s of land) {
+    const near = land
+      .filter((o) => o.id !== s.id && o.species === s.species)
+      .map((o) => ({ id: o.id, d: Math.hypot(o.at.x - s.at.x, o.at.z - s.at.z) }))
+      .filter((o) => o.d <= net.linkM)
+      .sort((a, b) => a.d - b.d || (a.id < b.id ? -1 : 1))
+      .slice(0, net.maxLinks);
+    for (const o of near) link(s.id, o.id);
+  }
+  for (const [a, b] of net.links?.add ?? []) link(a, b);
+  for (const [a, b] of net.links?.cut ?? []) {
+    out.get(a)?.delete(b);
+    out.get(b)?.delete(a);
+  }
+  const at = new Map(spots.map((s) => [s.id, s.at]));
+  const dist = (a: string, b: string) => {
+    const x = at.get(a);
+    const y = at.get(b);
+    return x && y ? Math.hypot(x.x - y.x, x.z - y.z) : Infinity;
+  };
+  return new Map(
+    [...out].map(([id, set]) => [id, [...set].sort((a, b) => dist(id, a) - dist(id, b) || (a < b ? -1 : 1))]),
+  );
 }
 
 /** Month 1–12 in New York. */
@@ -204,6 +339,11 @@ export interface FungusKnowledge {
   known: string[];
   /** A feeling about a species you can't name: from eating one and living, or from a past life. */
   hunch: Record<string, Hunch>;
+  /** When this settler picked a patch bare, the last day's worth (the mycelium; Hank notices). */
+  stripped?: number[];
+  /** When Hank last told them about it in an answer (banked line), and last got the note in a talk turn. */
+  toldAt?: number;
+  notedAt?: number;
 }
 
 export const noKnowledge = (): FungusKnowledge => ({ known: [], hunch: {} });
@@ -234,7 +374,7 @@ export function hankNames(
   if (friendship < f.hank.minFriendship) return { knowledge: cur, named: false, why: 'not yet' };
   if (cur.known.includes(f.id)) return { knowledge: cur, named: true };
   const hunch = Object.fromEntries(Object.entries(cur.hunch).filter(([id]) => id !== f.id));
-  return { knowledge: { known: [...cur.known, f.id], hunch }, named: true };
+  return { knowledge: { ...cur, known: [...cur.known, f.id], hunch }, named: true };
 }
 
 /** After eating one and living: a hunch (never the name) from how it went. Known species don't change. */
@@ -299,6 +439,8 @@ export interface SpotView {
   at: { x: number; y?: number; z: number };
   label: string;
   hunch?: Hunch;
+  stressed?: 1 | 2 | 3;
+  flush?: true;
 }
 
 /**
@@ -312,6 +454,8 @@ export function spotsFor(
   defs: ReadonlyMap<string, ItemDef>,
   ready: (spotId: string) => boolean,
   cond: Conditions = {},
+  /** The mycelium's view of each spot (src/sim/mycelium.ts spotState). */
+  state?: (spotId: string) => { stressed?: 1 | 2 | 3; flush?: true },
 ): SpotView[] {
   const out: SpotView[] = [];
   for (const s of fungi.spots) {
@@ -326,6 +470,7 @@ export function spotsFor(
       at: { x: s.at.x, z: s.at.z, ...(s.at.y !== undefined && { y: s.at.y }) },
       label: labelFor(f, who.knowledge, defs),
       ...(hunch && { hunch }),
+      ...state?.(s.id),
     });
   }
   return out;
@@ -341,6 +486,17 @@ export const HankFungiLines = z.strictObject({
   notYetGourd: line,
   sack: z.array(line).min(1).max(10),
   notMushroom: line,
+  /** The mycelium (src/sim/mycelium.ts): taking the last cap, a third patch stripped in a day, a resting patch. */
+  overpick: z.strictObject({
+    last: z.array(line).min(1).max(6),
+    again: z.array(line).min(1).max(6),
+    recovering: z.array(line).min(1).max(6),
+  }),
+  /** A flush of the asked species is on: `{place}` where it began, `{days}` how long ago (both required). */
+  flush: z
+    .array(line.refine((l) => l.includes('{place}') && l.includes('{days}'), 'needs {place} and {days}'))
+    .min(1)
+    .max(6),
 });
 export type HankFungiLines = z.infer<typeof HankFungiLines>;
 
@@ -375,6 +531,18 @@ export function hankLine(lines: HankFungiLines, o: AskOutcome, young: boolean, p
     case 'notMushroom':
       return lines.notMushroom;
   }
+}
+
+/** One of Hank's mycelium lines, `{place}` and `{days}` filled in for a flush. */
+export function hankExtra(
+  lines: HankFungiLines,
+  kind: 'last' | 'again' | 'recovering' | 'flush',
+  pick: number,
+  vars: { place: string; days: string } = { place: 'here', days: 'today' },
+): string {
+  const xs = kind === 'flush' ? lines.flush : lines.overpick[kind];
+  const l = xs[Math.min(xs.length - 1, Math.floor(pick * xs.length))] ?? xs[0] ?? '';
+  return l.replaceAll('{place}', vars.place).replaceAll('{days}', vars.days);
 }
 
 /**
