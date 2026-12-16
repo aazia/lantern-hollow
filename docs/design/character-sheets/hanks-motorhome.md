@@ -3,7 +3,7 @@
 Part of Hank's tribute (cast-profiles.md, Hank). Decided by Azia, 2026-12-15: before the
 hollow, Hank lived in a motorhome and travelled; it is **a real motorhome**, broken down
 somewhere in the hollow, with plants growing in and around it. Details below are Claude's
-draft unless marked; **[DEFAULT, Azia to confirm]** items can be used until she says
+draft unless marked; (approved, Azia, 2026-12-15) items can be used until she says
 otherwise.
 
 ## 1. What it is
@@ -21,7 +21,7 @@ otherwise.
 
 ## 3. Size
 - Settler scale, like everything a settler owns: about **3 settler heights tall and 8
-  long**, a house-sized thing to a settler (settler = 1.0). **[DEFAULT, Azia to confirm]**
+  long**, a house-sized thing to a settler (settler = 1.0). (approved, Azia, 2026-12-15)
 
 ## 4. Look (stylised, hand-painted; never photoreal; no brand names or logos)
 - Chunky, rounded, slightly exaggerated boxy shape; a cab at the front, a long body with
@@ -41,13 +41,13 @@ otherwise.
   identify anyone: no photos, names, plates or places.
 - At **friendship 60** Hank opens the stuck door for you, once, and lets you sit inside.
   He doesn't explain much: "Lived in this a long time. Went everywhere. Turns out
-  everywhere wasn't it." (draft, Azia to approve)
+  everywhere wasn't it." (approved, Azia, 2026-12-15)
 
 ## 6. Over time (ties to his belonging arc, cast-profiles.md, Hank)
 - Early: he visits it alone sometimes and sits on the step.
 - After he finds his people: he lets it go on purpose. He plants a garden in it (beans on
   the dashboard, herbs in the sink) and shares what grows. "Might as well let it be
-  useful." (draft, Azia to approve)
+  useful." (approved, Azia, 2026-12-15)
 - If Hank dies: it stays, more overgrown every season; his rabbit sometimes sleeps under
   it. Never removed, never scavengeable.
 
