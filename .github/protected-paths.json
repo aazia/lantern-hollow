@@ -12,6 +12,7 @@
     "src/sim/wellbeing.ts",
     "package.json",
     "package-lock.json",
-    "tools/petitions/protected.ts"
+    "tools/petitions/protected.ts",
+    "tools/docs-bundle/gen.ts"
   ]
 }

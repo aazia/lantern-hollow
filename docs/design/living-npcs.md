@@ -104,9 +104,9 @@ kept cheap by using the LLM only where judgement is needed and plain code everyw
   the deep forest at dusk, and a tree grows where they were last seen). Never any method,
   never anything violent or graphic, never framed as admirable or as advice, never
   suggested to or discussed with players as something for them, and never shown or talked
-  about near a player who shows signs of distress (survival.md §16.10). If a player asks an
+  about near a player who has just stated intent to kill themselves (survival.md §16.10). If a player asks an
   NPC about it, the NPC speaks of it only as their own character's choice, briefly, and
-  turns to the player's wellbeing if there's any sign of distress. The director allows it
+  turns to the player's wellbeing if the player states intent (§16.10). The director allows it
   rarely.
 - Guardrails: awareness is a theme, not a game breaker. NPCs keep living and stay
   playable. Despair stays philosophical and never graphic or self-harmful. NPCs never
@@ -351,7 +351,8 @@ The world should change slowly and feel earned. Nothing big appears overnight.
   enjoyable: limits how many big events happen per in-game day, nudges quiet NPCs into
   activity, prevents runaway outcomes (the whole town hating one NPC, everyone moving away,
   a single couple consuming all events), and slightly favours events near online players.
-- Romance between NPCs stays sweet and non-explicit.
+- Romance between NPCs can be tender or messy (longing, jealousy, heartbreak, love turning
+  to hate) but is never explicit (Azia, 2026-12-15: the game is not afraid of the dark).
 
 ### 14.7 Players see what happened: the Hollow Chronicle
 - A town chronicle (a little newspaper or notice board by the market) lists notable events
@@ -583,7 +584,9 @@ the test page.
      leaves it as a draft; she talks it over and has it rewritten, and the new draft replaces the old one.
   4. **Approve sends it to be built.** The game files a GitHub issue (labels `azia-change` + `approved`) with the
      prompt between markers and its sha256. A fine-grained `GITHUB_ISSUES_TOKEN` (Issues only, this repo only, set
-     by Azia) is needed. Filing retries by itself every 5 minutes, and without a token the issue waits. The cloud
+     by Azia) is needed. Filing retries by itself every 5 minutes, and without a token the issue waits. **Only a live
+     game files** (`LLM_MODE=live` and a token), only changes Azia approved with her own click, and never the same
+     prompt twice (by sha256); mock, replay and record never call GitHub, and tests never see the token. The cloud
      run builds exactly that prompt: it checks the hash, builds the change, and opens a pull request. It starts
      within minutes once the Claude GitHub App is installed on the repo (a webhook on the `approved` label), and the
      nightly run is the catch-up. If the build has a question, it asks on the issue (`needs-azia`) instead of

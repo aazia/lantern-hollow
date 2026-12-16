@@ -23,7 +23,9 @@ export async function handleAdmin(req: Request, url: URL, who: Identity, c: Admi
       players: c.core.snapshot().players.length,
       tick: c.core.tickNo(clock.now()),
       jobs: c.core.jobs.depth(),
-      ai: { circuitOpen: c.llm.circuitOpen(), models: SIM_CONFIG.models },
+      ai: { circuitOpen: c.llm.circuitOpen(), models: SIM_CONFIG.models, mode: c.llm.mode },
+      // live + token only (server/github.ts githubFor); tests and e2e must always see false
+      filesToGithub: c.core.keeper.filesToGithub(),
       spend: { ...spend, townLeftToday: townAllowanceLeft(spend), monthBudget: SIM_CONFIG.budget.monthUsd },
       callsByJob: sql.all(
         'SELECT job, mode, COUNT(*) AS calls, SUM(cost_usd) AS usd FROM ledger GROUP BY job, mode',
