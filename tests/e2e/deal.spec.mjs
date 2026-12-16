@@ -71,9 +71,14 @@ test('A → Make a deal: asks Hank what he has; a trade is checked, and Agree se
   expect((await deal(page)).inputs).toBe(0);
   await expect(page.locator('#deal .deal-row[data-item="knife"]')).toHaveCount(0);
   expect((await deal(page)).line).toBe('What will you give, and what would you like?');
-  await row(page, 1, 'glowcap').getByRole('button', { name: 'One more Glowcap' }).click();
-  await row(page, 2, 'twig').getByRole('button', { name: 'One more Twig' }).click();
-  await row(page, 2, 'twig').getByRole('button', { name: 'One more Twig' }).click();
+  // three quick changes, in one go so a busy machine can't space them past the debounce (the card re-renders each time)
+  await page.evaluate(() => {
+    const more = (col, item, name) =>
+      document.querySelector(`#deal .deal-col:nth-child(${col}) .deal-row[data-item="${item}"] button[aria-label="${name}"]`).click();
+    more(1, 'glowcap', 'One more Glowcap');
+    more(2, 'twig', 'One more Twig');
+    more(2, 'twig', 'One more Twig');
+  });
   // debounced: one offer, for the final terms
   await page.waitForTimeout(1200);
   const offers = (await sent(page)).filter((a) => a.type === 'offer');
@@ -220,6 +225,38 @@ test('the talk box has Make a deal; Promises in the journal, with Settle only ne
   expect(errors).toEqual([]);
 });
 
+test('a card left open past midnight asks again, and Agree sends the terms the NPC echoed', async ({ page }) => {
+  const { errors, step } = await openGame(page);
+  await step(1);
+  const me = await setup(page, step);
+  await openCard(page, step);
+  await page.locator('#deal .deal-tabs [data-kind="lend"]').click();
+  await page.getByRole('button', { name: 'One more Outgrown cap' }).click();
+  await page.waitForTimeout(1200);
+  const t1 = (await deal(page)).terms;
+  expect((await sent(page)).at(-1)).toEqual({ type: 'offer', terms: t1 });
+  await page.evaluate((m) => __h.net(m), cardMsg('deal2', t1, true, 'Bring it back, mind.'));
+  await step(1);
+  expect((await deal(page)).canAgree).toBe(true);
+  // the server's clock is now a day on: "tomorrow" is a new dueAt, so the card asks again by itself
+  await page.evaluate(
+    ({ npcs, DAY }) =>
+      __h.net({ type: 'welcome', v: 1, seq: 1, playerId: 'p_me', serverTime: Date.now() + DAY, tick: 0, resumed: true, players: [], npcs }),
+    { npcs: [npc('hank', 'Hank Walden', me.x, me.z - 2)], DAY },
+  );
+  await step(31);
+  await page.waitForTimeout(1200);
+  const t2 = (await deal(page)).terms;
+  expect(t2.dueAt).toBeGreaterThan(t1.dueAt);
+  expect((await sent(page)).at(-1)).toEqual({ type: 'offer', terms: t2 });
+  expect((await deal(page)).canAgree).toBe(false);
+  await page.evaluate((m) => __h.net(m), cardMsg('deal3', t2, true, 'Still fine.'));
+  await step(1);
+  await page.locator('#deal button.agree').click();
+  expect((await sent(page)).at(-1)).toEqual({ type: 'agree', terms: t2 });
+  expect(errors).toEqual([]);
+});
+
 // dealSuggest (backend2's #264): the NPC puts a deal forward in talk. It's a button in the talk box, never a card that
 // opens by itself (the PM); the card opens filled in, and Agree still binds only what the NPC said yes to.
 const suggest = (npcId, terms, ok, line) => ({ type: 'dealSuggest', v: 1, seq: 0, npcId, terms, ok, line });
@@ -300,35 +337,5 @@ test('suggested terms the card cannot show exactly are asked about again, and Ag
   await page.waitForTimeout(100);
   const offers = (await sent(page)).filter((a) => a.type === 'offer');
   expect(offers.map((o) => o.terms)).toEqual([shown]);
-
-test('a card left open past midnight asks again, and Agree sends the terms the NPC echoed', async ({ page }) => {
-  const { errors, step } = await openGame(page);
-  await step(1);
-  const me = await setup(page, step);
-  await openCard(page, step);
-  await page.locator('#deal .deal-tabs [data-kind="lend"]').click();
-  await page.getByRole('button', { name: 'One more Outgrown cap' }).click();
-  await page.waitForTimeout(1200);
-  const t1 = (await deal(page)).terms;
-  expect((await sent(page)).at(-1)).toEqual({ type: 'offer', terms: t1 });
-  await page.evaluate((m) => __h.net(m), cardMsg('deal2', t1, true, 'Bring it back, mind.'));
-  await step(1);
-  expect((await deal(page)).canAgree).toBe(true);
-  // the server's clock is now a day on: "tomorrow" is a new dueAt, so the card asks again by itself
-  await page.evaluate(
-    ({ npcs, DAY }) =>
-      __h.net({ type: 'welcome', v: 1, seq: 1, playerId: 'p_me', serverTime: Date.now() + DAY, tick: 0, resumed: true, players: [], npcs }),
-    { npcs: [npc('hank', 'Hank Walden', me.x, me.z - 2)], DAY },
-  );
-  await step(31);
-  await page.waitForTimeout(1200);
-  const t2 = (await deal(page)).terms;
-  expect(t2.dueAt).toBeGreaterThan(t1.dueAt);
-  expect((await sent(page)).at(-1)).toEqual({ type: 'offer', terms: t2 });
-  expect((await deal(page)).canAgree).toBe(false);
-  await page.evaluate((m) => __h.net(m), cardMsg('deal3', t2, true, 'Still fine.'));
-  await step(1);
-  await page.locator('#deal button.agree').click();
-  expect((await sent(page)).at(-1)).toEqual({ type: 'agree', terms: t2 });
   expect(errors).toEqual([]);
 });
