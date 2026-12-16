@@ -1,6 +1,13 @@
 // Not repeating a bit, and not winding down while the player is still there (Azia's playtest, 2026-12-16).
 import { describe, expect, it } from 'vitest';
-import { dropRepeats, dropWindDown, overlap, sentences } from '../../src/sim/repeats.ts';
+import {
+  dropFillerOpener,
+  dropRepeats,
+  dropWindDown,
+  openingFiller,
+  overlap,
+  sentences,
+} from '../../src/sim/repeats.ts';
 import { makeTown, reply } from './harness.ts';
 import type { TransportRequest } from '../../server/llm/types.ts';
 
@@ -69,5 +76,51 @@ describe('the NPC turn never repeats itself', () => {
     const id = await t.talk(kip, 'Rough night');
     expect(t.said(id)[0]?.text).toBe('Did the rain find your tent last night?');
     expect(n).toBe(2);
+  });
+});
+
+describe('filler openers (Conversation manners; Azia: "annoying")', () => {
+  it('a filler may open one reply a conversation; after that it is stripped', () => {
+    expect(dropFillerOpener('Hm. The river is high.', []).text).toBe('Hm. The river is high.');
+    expect(dropFillerOpener('Hm. The river is high.', ['Mm, good question. Where from?'])).toEqual({
+      text: 'The river is high.',
+      dropped: true,
+    });
+    expect(dropFillerOpener('Hmm... well, that snare, then?', ['Hm. Hello.']).text).toBe(
+      'Well, that snare, then?',
+    );
+  });
+
+  it("one the NPC never opens with (Hank's Hm-hm) is always stripped", () => {
+    expect(dropFillerOpener('Hm-hm. Not bad for a first knot.', [], ['Hm-hm']).text).toBe(
+      'Not bad for a first knot.',
+    );
+    expect(dropFillerOpener('Hm. Not bad.', [], ['Hm-hm']).dropped).toBe(false);
+    for (const r of ['Hm. Not bad.', 'hm, not bad.', 'Hmm… not bad.', 'HMMM. Not bad.'])
+      expect(dropFillerOpener(r, [], ['Hm']).text).toBe('Not bad.');
+  });
+
+  it('never strips words that only start like a filler, or a reply that is only the filler', () => {
+    expect(openingFiller('Ahead of the rain, then.')).toBeNull();
+    expect(openingFiller('Okra grows by the river.')).toBeNull();
+    expect(dropFillerOpener('Hm.', ['Mm. Hi.']).text).toBe('Hm.');
+  });
+
+  it('in the turn: the second "Hm." opener in a conversation is gone', async () => {
+    const t = makeTown({
+      busy: {},
+      script: async (req) =>
+        reply({
+          say: req.user.includes('east bank')
+            ? 'Hm. The east bank floods. Did your tent stay dry?'
+            : 'Hm. Where did you walk in from?',
+          intent: false,
+        }),
+    });
+    const kip = t.join('Kip');
+    const a = await t.talk(kip, 'Hello');
+    const b = await t.talk(kip, 'From the east bank');
+    expect(t.said(a)[0]?.text).toBe('Hm. Where did you walk in from?');
+    expect(t.said(b)[0]?.text).toBe('The east bank floods. Did your tent stay dry?');
   });
 });
