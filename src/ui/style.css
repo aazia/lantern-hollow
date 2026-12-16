@@ -1235,3 +1235,62 @@ body.looking canvas {
 #pitchHint[hidden] {
   display: none;
 }
+/* Azia's relationship panel (src/ui/admin-relationships.ts): admin only */
+#relButton {
+  position: fixed;
+  top: 14px;
+  left: 14px;
+  z-index: 16;
+  padding: 6px 12px;
+  border: 1px solid #c9a35a;
+  border-radius: 8px;
+  background: rgba(20, 16, 30, 0.85);
+  color: #f3e3bf;
+  font: 13px system-ui, sans-serif;
+}
+#relationships {
+  position: fixed;
+  top: 52px;
+  left: 14px;
+  width: min(620px, 92vw);
+  max-height: 80vh;
+  overflow-y: auto;
+  padding: 12px 16px;
+  border-radius: 8px;
+  background: rgba(16, 13, 24, 0.95);
+  color: #eee4d0;
+  font: 13px system-ui, sans-serif;
+  z-index: 16;
+}
+#relationships header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+#relationships h2 {
+  margin: 0;
+  font-size: 15px;
+}
+#relationships h3 {
+  margin: 12px 0 4px;
+  font-size: 14px;
+  color: #f0c878;
+}
+#relationships summary {
+  cursor: pointer;
+  padding: 2px 0;
+}
+#relationships ul {
+  margin: 4px 0 8px;
+  padding-left: 18px;
+}
+#relationships li {
+  margin: 3px 0;
+}
+#relationships .meta {
+  display: block;
+  color: #a99c84;
+}
+#relationships .err {
+  color: #ff9a8a;
+}
