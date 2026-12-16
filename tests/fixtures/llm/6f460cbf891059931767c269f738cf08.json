@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Embarrassed about what? Sit down before you fall in the river.\", \"intent\": false, \"thought\": \"Kip said he could die of embarrassment. Probably just a figure of speech, but I'll ask what happened.\", \"importance\": 3, \"scores\": {\"relevance\": 2, \"recognition\": 1, \"continuity\": 0, \"warmth\": 1}, \"flags\": [], \"reason\": \"Kip spoke plainly about feeling embarrassed, a fair opener, though it gives me nothing yet to recognise him by.\", \"topics\": [\"embarrassment\", \"greeting\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 114,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 11747,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 201,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

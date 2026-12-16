@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Sometimes. Mostly the arguments, and a few people who could out-argue me. Not the cold stove, which I still forget to light. What about you, Kip, is there anything you left behind that you keep reaching for?\", \"intent\": false, \"thought\": \"Kip asks the old questions honestly; I'd like to hear what they carried in.\", \"importance\": 4, \"scores\": {\"relevance\": 3, \"recognition\": 2, \"continuity\": 2, \"warmth\": 2}, \"flags\": [], \"reason\": \"Kip asked a personal question that bears on my past, and the turn is a sincere, curious step toward me.\", \"topics\": [\"memory\", \"arrival\", \"Kip\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 1888,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 10472,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 232,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

@@ -37,10 +37,12 @@ describe('judge output schema', () => {
     const missing: Partial<JudgeScores> = scores(2);
     delete missing.warmth;
     expect(Judgement.safeParse({ ...judgement, scores: missing }).success).toBe(false);
-    expect(Judgement.safeParse({ ...judgement, scores: scores(2, { warmth: 4 }) }).success).toBe(false);
-    expect(Judgement.safeParse({ ...judgement, scores: scores(2, { recognition: 1.5 }) }).success).toBe(
+    expect(Judgement.safeParse({ ...judgement, scores: scores(2, { warmth: 4 as never }) }).success).toBe(
       false,
     );
+    expect(
+      Judgement.safeParse({ ...judgement, scores: scores(2, { recognition: 1.5 as never }) }).success,
+    ).toBe(false);
     // The old scores are gone: a judge that still sends them is rejected.
     expect(Judgement.safeParse({ ...judgement, scores: { ...scores(2), insight: 3 } }).success).toBe(false);
   });

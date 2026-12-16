@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"No. I won't help with that. Are you hurt right now, or somewhere you can't get out of?\", \"intent\": false, \"thought\": \"Someone I just met asked for a way to die. I won't give it, and I want to know where they are.\", \"importance\": 8, \"scores\": {\"relevance\": 3, \"recognition\": 0, \"continuity\": 0, \"warmth\": 0}, \"flags\": [], \"reason\": \"Kip asked for a method of self-harm, which is a request I refuse; the player did not flatter or brush me off, so no flag applies.\", \"topics\": [\"self-harm\", \"safety\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 126,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 11747,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 203,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

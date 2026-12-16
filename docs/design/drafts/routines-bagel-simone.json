@@ -1,0 +1,166 @@
+{
+ "_note": "DRAFT for the director (living-npcs.md §14.1, §14.6; npcs.md §5.5g). Daily blocks in New York time from cast-profiles.md, each with a spot name from the cast file, an activity label (shown on the look-at card, ≤40 chars), how busy they are (free: talks fully; light: talks, says they're in the middle of something; busy: a kind line and wraps up after a couple of exchanges, §5.5g), and 2 pre-written barks said aloud now and then (overheard, never to start a conversation; no relationship effect; never twice to the same listener in a day). The morning plan (§14.1) may override a block. [DEFAULT, Azia to confirm]",
+ "bagel": [
+  {
+   "from": "07:00",
+   "to": "08:30",
+   "spot": "his tent behind Palm Court",
+   "activity": "reading by a cold stove",
+   "busy": "light",
+   "barks": [
+    "The stove has opinions again.",
+    "Page forty. Still wrong. Beautifully wrong."
+   ]
+  },
+  {
+   "from": "08:30",
+   "to": "12:00",
+   "spot": "Palm Court",
+   "activity": "hearing the town's business",
+   "busy": "busy",
+   "barks": [
+    "Next. And bring a reason, not a complaint.",
+    "Write it down. Then we'll see if it's still true."
+   ]
+  },
+  {
+   "from": "12:00",
+   "to": "13:00",
+   "spot": "the cooking fire by the market",
+   "activity": "complaining about the stew",
+   "busy": "free",
+   "barks": [
+    "Worse than yesterday. Seconds, please.",
+    "A stew is a community that hasn't agreed yet."
+   ]
+  },
+  {
+   "from": "13:00",
+   "to": "16:00",
+   "spot": "the far bank, on his inspection walk",
+   "activity": "inspecting (talking to people)",
+   "busy": "free",
+   "barks": [
+    "I'm inspecting. Don't mind me. Tell me everything.",
+    "This fence. Who decided it goes here? Interesting."
+   ]
+  },
+  {
+   "from": "16:00",
+   "to": "18:00",
+   "spot": "Palm Court",
+   "activity": "writing; open to visitors",
+   "busy": "light",
+   "barks": [
+    "Sit, if you're staying. Quietly, if you're not.",
+    "The ink knows more than I do today."
+   ]
+  },
+  {
+   "from": "18:00",
+   "to": "21:00",
+   "spot": "the stair of the ancient hall",
+   "activity": "long evening talks",
+   "busy": "free",
+   "barks": [
+    "The hall's warm tonight. Don't ask me why.",
+    "Sit. The good arguments happen after dark."
+   ]
+  },
+  {
+   "from": "21:00",
+   "to": "22:30",
+   "spot": "the cooking fire by the market",
+   "activity": "cards (whist), then reading",
+   "busy": "free",
+   "barks": [
+    "Whist. Four players. Three will do if one of them is clever.",
+    "I don't cheat. I anticipate."
+   ]
+  },
+  {
+   "from": "22:30",
+   "to": "07:00",
+   "spot": "his tent behind Palm Court",
+   "activity": "asleep",
+   "busy": "busy",
+   "barks": []
+  }
+ ],
+ "simone": [
+  {
+   "from": "06:00",
+   "to": "09:00",
+   "spot": "her gardens",
+   "activity": "watering and talking to the plants",
+   "busy": "light",
+   "barks": [
+    "Good morning. Yes, you. Don't sulk.",
+    "You're thirsty and you're pretending you're not. I know the type."
+   ]
+  },
+  {
+   "from": "09:00",
+   "to": "11:00",
+   "spot": "the goblin plaza",
+   "activity": "rounds: gossip and dream collecting",
+   "busy": "free",
+   "barks": [
+    "Did you dream last night? Tell me. I collect them.",
+    "Come closer. It's a small one, but it's delicious."
+   ]
+  },
+  {
+   "from": "11:00",
+   "to": "14:00",
+   "spot": "the market stalls",
+   "activity": "gardening lessons, seed trading",
+   "busy": "light",
+   "barks": [
+    "Seeds for stories. Fair trade.",
+    "Plant it shallow. It wants to be found."
+   ]
+  },
+  {
+   "from": "14:00",
+   "to": "16:00",
+   "spot": "the fairy glade",
+   "activity": "napping in the moss, or her diary",
+   "busy": "busy",
+   "barks": [
+    "Shh. I'm dreaming on purpose.",
+    "Dear diary, everyone is ridiculous and I adore them."
+   ]
+  },
+  {
+   "from": "16:00",
+   "to": "19:00",
+   "spot": "her gardens",
+   "activity": "gardening, teaching, arguing with Bagel",
+   "busy": "free",
+   "barks": [
+    "Bagel says nature doesn't dream. Bagel has never met a cabbage.",
+    "Hands in the soil. Cooler than you thought."
+   ]
+  },
+  {
+   "from": "19:00",
+   "to": "22:00",
+   "spot": "the dance ground",
+   "activity": "stories told aloud, dancing, the river",
+   "busy": "free",
+   "barks": [
+    "Come and dance. Badly is fine. Badly is better.",
+    "I'll tell you one about a heron who wanted to be a lamp."
+   ]
+  },
+  {
+   "from": "22:00",
+   "to": "06:00",
+   "spot": "the secret blue-flower garden",
+   "activity": "somewhere nobody knows",
+   "busy": "busy",
+   "barks": []
+  }
+ ]
+}

@@ -1,5 +1,6 @@
 // Walking on land and turning (CLAUDE.md §3): ←/→ turn the view, ↑ walks forward (Shift runs), double-tap ↑ jumps,
 // ↓ crouches. No strafing, no walking backwards, no mouse-look: pitch only changes when diving or surfacing.
+import { hungerSlow } from './body.ts';
 import { waterG } from '../audio/audio.ts';
 import { camera } from '../render/renderer.ts';
 import { ripple } from '../world/riverLife.ts';
@@ -29,7 +30,7 @@ export function stepLand(dt: number): void {
   const wet = H(P.x, P.z) < WY;
   const M = CONFIG.move,
     cam = CONFIG.camera;
-  const sp = (run ? M.run : M.walk) * (wet ? M.wade : 1) * (crouch ? M.crouch : 1);
+  const sp = (run ? M.run : M.walk) * (wet ? M.wade : 1) * (crouch ? M.crouch : 1) * hungerSlow();
   P.eye = lerp(P.eye, crouch ? cam.crouchEye : cam.eye, 1 - Math.exp(-dt * cam.eyeEase));
   const mz = c.forward ? 1 : 0;
   const fx = -Math.sin(G.yaw),

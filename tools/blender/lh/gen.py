@@ -162,11 +162,16 @@ def point_deltas(sk, morphs, point):
     return {n: list(lattice_apply(t, b)[0] - V(point)) for n, t in morphs.items()}
 
 
-def surface_point(ob, origin, direction):
-    """Where a ray from origin along direction leaves ob's surface (and the normal there)."""
+def surface_point(ob, origin, direction, inside=False):
+    """Where a ray from origin along direction leaves ob's surface (and the normal there).
+    inside: the first surface out from origin (a hip under a hanging arm), not the outermost."""
     bm = bmesh.new(); bm.from_mesh(ob.data); bm.normal_update()
     tree = BVHTree.FromBMesh(bm); bm.free()
     d = V(direction).normalized()
+    if inside:
+        hit = tree.ray_cast(V(origin), d)
+        if hit[0] is not None:
+            return hit[0], (hit[1] if hit[1].dot(d) > 0 else -hit[1])
     far = V(origin) + d * 3
     hit = tree.ray_cast(far, -d)  # from outside back toward the inside: the outer surface
     if hit[0] is None:
@@ -243,6 +248,41 @@ def bone_deltas(sk, morphs, bones):
         for bn, h, tl, par in bones:
             out[n][bn] = [list(t[h] - sk[h]) if isinstance(h, str) else [0, 0, 0], list(t[tl] - sk[tl]) if isinstance(tl, str) else [0, 0, 0]]
     return out
+
+
+def action_fcurves(act):
+    """Every F-curve of an action, layered (Blender 4.4+) or legacy."""
+    for layer in getattr(act, 'layers', ()):
+        for strip in layer.strips:
+            for bag in getattr(strip, 'channelbags', ()):
+                yield from bag.fcurves
+    yield from getattr(act, 'fcurves', ())
+
+
+def rename_bones(arm, data, rename):
+    """Export-time bone names (the rig contract, tools/blender/README.md): the plan builds with its
+    working names, the kit ships with the standard ones. Clip channels, vertex groups (Blender renames
+    those with the bone), the kit's bone deltas, sockets' bones and face bones all follow."""
+    for act in bpy.data.actions:
+        for fc in action_fcurves(act):
+            for old, new in rename.items():
+                tag = f'pose.bones["{old}"]'
+                if fc.data_path.startswith(tag):
+                    fc.data_path = f'pose.bones["{new}"]' + fc.data_path[len(tag):]
+                    if getattr(fc, 'group', None) is not None and fc.group.name == old:
+                        fc.group.name = new
+                    break
+    for old, new in rename.items():
+        if old in arm.data.bones:
+            arm.data.bones[old].name = new
+    missing = [n for n in rename.values() if n not in arm.data.bones]
+    assert not missing, f'rename: no bone for {missing}'
+    for m in data['bones']:
+        data['bones'][m] = {rename.get(k, k): v for k, v in data['bones'][m].items()}
+    for s in data['sockets'].values():
+        s['bone'] = rename.get(s['bone'], s['bone'])
+    if data.get('faceBones'):
+        data['faceBones'] = [rename.get(n, n) for n in data['faceBones']]
 
 
 def write_extras(arm, data):
@@ -330,8 +370,8 @@ class Sockets:
                 return bn
         return self.bones[0][0]
 
-    def surface(self, name, origin, direction, bone=None, fwd=(0, -1, 0)):
-        p, n = surface_point(self.lo, V(origin), V(direction))
+    def surface(self, name, origin, direction, bone=None, fwd=(0, -1, 0), inside=False):
+        p, n = surface_point(self.lo, V(origin), V(direction), inside)
         self.add(name, p, n, bone or self.bone_for(p), fwd)
         if self.skin and self.lo.data.shape_keys:
             self.d[name]['morph'] = self.skin_deltas(p)
@@ -342,7 +382,7 @@ class Sockets:
                             morph=point_deltas(self.sk, self.morphs, V(at if at is not None else p)))
 
 
-def finish(plan, arm, lo, layers, parts, sk, morphs, bones, sockets, clips, out, feet=(), extra=None, free_bones=(), free_at=None):
+def finish(plan, arm, lo, layers, parts, sk, morphs, bones, sockets, clips, out, feet=(), extra=None, free_bones=(), free_at=None, rename=None):
     """Write extras.kit and export kit-<plan>.glb (with shape keys and layer attributes).
     free_bones: extra bones [(name, head, tail, parent)] that follow the morphs through the
     lattice like sockets do (face bones), instead of riding their parent unchanged.
@@ -358,5 +398,7 @@ def finish(plan, arm, lo, layers, parts, sk, morphs, bones, sockets, clips, out,
         for m in morphs:
             data['bones'][m][bn] = [list(dh[m]), list(dt[m])]
     data.update(extra or {})
+    if rename:
+        rename_bones(arm, data, rename)
     write_extras(arm, data)
     L.export(os.path.join(out, f'kit-{plan}.glb'), [arm, lo] + layers + parts, extras=True)

@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\":\"Grass won't hold a snare. Too short and too soft. Use tallowslug cord, or twist a few fibres together tight. Want to see the knot?\",\"intent\":false,\"thought\":\"Kip is new and keen. Some of that grass was wasted; better he learns the cord now.\",\"importance\":3,\"scores\":{\"relevance\":3,\"recognition\":2,\"continuity\":2,\"warmth\":2},\"flags\":[],\"reason\":\"Kip answered the moment directly, trying something real and owning the failure, which Hank can respect.\",\"topics\":[\"snares\",\"grass\",\"tallowslug cord\",\"knots\"],\"quote_used\":null}",
+  "usage": {
+    "input_tokens": 1658,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 11747,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 207,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

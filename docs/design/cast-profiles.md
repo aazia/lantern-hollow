@@ -85,6 +85,8 @@ a community, work and what it makes of us.
   system explains how spirit reconciles everything, and I could not reconcile that."
   (kept as written, Azia, 2026-12-15)
 
+**Relationship tells:** how they show where you stand, band by band, with no meter: `specs/relationship-tells.md` (data: `content/cast/tells/`).
+
 **Relationships at start**
 | With | Affinity | Respect | Notes |
 |---|---|---|---|
@@ -173,6 +175,8 @@ screenplays (she prompts scenes and talks through your script).
   give it back, I promise." (approved, Azia, 2026-12-15; she replaced the old
   secret, about being left, 2026-12-15; it echoed Lune.)
 
+**Relationship tells:** how they show where you stand, band by band, with no meter: `specs/relationship-tells.md` (data: `content/cast/tells/`).
+
 **Relationships at start**
 | With | Affinity | Respect | Notes |
 |---|---|---|---|
@@ -214,6 +218,13 @@ it hurts.
   (He hunts; he also believes every living creature has equal dignity. He knows that's a
   contradiction. He lives inside it carefully.)
 - Founder lifespan: ~2 years (elder).
+- **Music (Azia, 2026-12-16).** He plays an old banjo and sings, low and plain: work songs,
+  river songs, tunes he half remembers from the road. He **plays rather than performs**: at his
+  own fire or Bernardo's, for himself, and if people start watching too hard he lets the tune
+  run out. The banjo came with him in the motorhome and lives at his camp. It's missing a
+  string he never replaced; he plays round the gap. **Making music with Lune is one of his
+  joys:** she brings the words and the ukulele, he brings the tune and the patience, and it's
+  the one thing he ever asks her to stay for.
 
 **Family and past**
 - Grew up "before" in the suburbs. In high school, his sweetheart killed herself. He
@@ -304,7 +315,7 @@ it hurts.
 | 12:00–15:00 | woodcraft: repairs, building help around town (camps, the benches at Palm Court) |
 | 15:00–17:00 | alone at a spring nobody knows about, reading Thoreau |
 | 17:00–19:00 | butchering, smoking meat, trading at the market |
-| 19:00–22:00 | Bernardo's fire, quiet; sometimes the river with Simone (she talks, he listens) |
+| 19:00–22:00 | Bernardo's fire, quiet; sometimes the river with Simone (she talks, he listens); the banjo some evenings, and once Lune has arrived, music with her at the fire |
 | 22:00 | sleeps early; walks the woods some nights instead |
 
 **Mind**
@@ -319,7 +330,7 @@ it hurts.
   reading *Walden* (the bean chapter).
 
 **Skills (start)**: hunting 85, tracking 90, woodcraft/building 75, fishing 50 (better than
-Bernardo, worse than he claims), cooking 50, gardening 20, agility 70, reading 50.
+Bernardo, worse than he claims), cooking 50, gardening 20, agility 70, reading 50, music 60 (banjo, singing).
 **Teaches:** hunting, tracking, butchering properly, knots, fire, building shelters,
 reading weather.
 **Duel field:** Thoreau, nature writing, natural history. Agility: strong, efficient,
@@ -349,12 +360,15 @@ can do with your hands.
 - (Not a secret, just a sign of trust: he lends his copy of *Walden*, margins full of his
   own notes, to very few people.)
 
+**Relationship tells:** how they show where you stand, band by band, with no meter: `specs/relationship-tells.md` (data: `content/cast/tells/`).
+
 **Relationships at start**
 | With | Affinity | Respect | Notes |
 |---|---|---|---|
 | Bagel | 55 | 75 | "smartest guy I know; never seen him start a fire" |
 | Simone | 60 | 55 | she talks to plants and they grow better, so |
 | Bernardo | 65 | 55 | good man, bad at fishing |
+| Lune (once she arrives) | 60 | 60 | finds her loud, until they play: she goes quiet in the right places. Music with her at the fire is one of his joys, and the one thing he asks her to stay for |
 
 **Starting gossip known:** none he'd tell.
 **Default conversation goals:** make sure you can feed yourself; teach you one practical
@@ -433,6 +447,8 @@ writing your own disquiet.
   the first thing he's kept going.
 - **100:** He has written an ending for everyone in the hollow, in a box he keeps locked,
   including his own, which he has never read. (Azia, 2026-12-15)
+
+**Relationship tells:** how they show where you stand, band by band, with no meter: `specs/relationship-tells.md` (data: `content/cast/tells/`).
 
 **Relationships at start**
 | With | Affinity | Respect | Notes |
@@ -585,12 +601,14 @@ small joys of the road, making something with others.
   unintelligible."** (After this, she leaves a little less often. Code: her expedition
   interval lengthens by 20% while her friendship with that player is ≥ 80.) (Azia, 2026-12-15)
 
+**Relationship tells:** how they show where you stand, band by band, with no meter: `specs/relationship-tells.md` (data: `content/cast/tells/`).
+
 **Relationships at start**
 | With | Affinity | Respect | Notes |
 |---|---|---|---|
 | Bagel | 75 | 90 | her old teacher; she left his class mid-term; they adore arguing; he reads Hegel as "the mind", she as "the world and the mind as one" |
 | Simone | 60 | 70 | instant friends, instant problem: Simone fears being left, Lune is the one who leaves. They both love Nin's diaries. Simone's portrait of her: "She arrives like weather and leaves like a debt." |
-| Hank | 55 | 75 | both know the map edge; he knows the woods, she knows past them. He finds her loud. She'd ask to come to his spring and then leave the next day, and he knows it, so he never invites her (collision, see arcs) |
+| Hank | 55 | 75 | both know the map edge; he knows the woods, she knows past them. He finds her loud, except when they play together: his banjo, her ukulele and words, at the fire. She'd ask to come to his spring and then leave the next day, and he knows it, so he never invites her (collision, see arcs) |
 | Bernardo | 70 | 65 | he is her memory: she asks him to record what she did, because she'll forget. He's quietly in love with the way she comes back |
 | Augie | 70 | 60 | she believes in his film completely; he wants her songs for it; she wants to be in it and is scared to be seen |
 | Tent frogs (each tent's own) | 80 | 40 | Moss is scared of all of them. She writes them songs anyway |
@@ -615,9 +633,21 @@ any drifter he wants to cast, maybe a bit more (see secrets). If the friend want
 favourite lines can be added later as found lines (§5.2a, Azia approves each).
 
 **Basics**
-- Species: a bat. Upside-down vision ("that's how light actually comes into an eye, the
-  brain just flips it"), so he hangs from the palms at Palm Court to think. Rumpled scarf,
-  ink on his fingers, always framing things with them.
+- Species: **fairy-folk, Simone's people** (Azia, 2026-12-16; he was a bat): the same fairy
+  body and two pairs of long glassy wings, his in smoked glass and kept folded tight.
+  Upside-down vision ("that's how light actually comes into an eye, the brain just flips
+  it"), so he lies back high in the palm fronds at Palm Court with his head over the edge to
+  think. Rumpled red scarf, ink on his fingers, always framing things with them.
+- **Simone and Augie** (Azia, 2026-12-16: "yes, but softer"): the only two of their people
+  who live in the hollow. Not kin by blood; each arrived believing they were the last of
+  their kind. Same people, opposite ends: she's the shimmer, he's the soot under it.
+  **Allies who bicker**, warm underneath: fairy-folk read feeling in each other's wings, so
+  she can always tell what he feels (he pretends to hate it, and keeps them shut); she calls
+  him "cousin" to annoy him, and is the first to sit with him when a show goes wrong. They're
+  each other's proof that their people existed.
+- **Hard rule (Azia, 2026-12-16): Augie and Simone never flirt or date.** No romance,
+  flirting, crushes or will-they-won't-they between them, in any file, line, ambient exchange
+  or Forum item, ever.
 - Role: **the director**, the town's **invention engine** for the image chain (fire →
   painting → glass → lenses → photography → film), host of shadow plays and, later,
   premieres; the hollow's second script doctor (Simone is the first).
@@ -667,7 +697,9 @@ The friend's interest in characters at the edges, translated into the hollow:
   says no forty times.)
 - **The fairy film.** The *dirty depths* of fairy life under the sparkle: the vanity, the
   grime under the wings, the hunger, the competition over dew, the rot that feeds the
-  flowers. Not cruel: true. Simone is furious and secretly wants the lead.
+  flowers. Not cruel: true. It's his own people, which is why he can write it, and why it
+  stings Simone: a friend's misstep, which she scolds him for and forgives. She still
+  secretly wants the lead.
 - **The outsiders.** Creatures who see the world differently, who don't read the room, who
   borrow another species' clothes and slang to belong somewhere. He writes them with
   dignity and deadpan love; the joke is never on them. (Real-world slurs and real groups:
@@ -677,12 +709,12 @@ The friend's interest in characters at the edges, translated into the hollow:
 | Time | Activity |
 |---|---|
 | 05:00 | "golden hour", frames the river with his fingers; won't talk |
-| 07:00–12:00 | sleeps (bat) |
+| 07:00–12:00 | sleeps, curled in his wings in the shut pinhole tent |
 | 12:00–14:00 | breakfast at noon; reads everyone's stories, gives notes |
 | 14:00–17:00 | invention work: sand, glass, pigments, experiments in the pinhole room |
 | 17:00–19:00 | "the light at five": scouting locations; recruiting |
 | 19:00–23:00 | fire: shadow plays, rehearsals, later screenings |
-| 23:00–05:00 | hangs in the palms at Palm Court writing; argues with Bagel about images vs concepts |
+| 23:00–05:00 | lies back high in the palm fronds at Palm Court, writing; argues with Bagel about images vs concepts |
 
 **Mind**
 - Influences: cinema he paraphrases (invented and real directors, never quoted), the
@@ -738,11 +770,13 @@ startling in the air.
   (Code: once told, the next invention step gets a big XP boost and he stops sandbagging.)
   (approved, Azia, 2026-12-15)
 
+**Relationship tells:** how they show where you stand, band by band, with no meter: `specs/relationship-tells.md` (data: `content/cast/tells/`).
+
 **Relationships at start**
 | With | Affinity | Respect | Notes |
 |---|---|---|---|
-| Bagel | 50 | 80 | images vs concepts; nightly argument from the palms |
-| Simone | 65 | 70 | two script doctors: she gives psychology, he gives structure. Rivals and best audience. She's furious about the fairy film |
+| Bagel | 50 | 80 | images vs concepts; nightly argument from up in the palm fronds |
+| Simone | 65 | 70 | the only two fairy-folk in the hollow, allies who bicker (never romance, Azia's rule); two script doctors: she gives psychology, he gives structure; each other's best audience. The fairy film, about their own people, stings her; she forgives it |
 | Hank | 60 | 70 | "perfect face"; Hank refuses the goblin film; Augie keeps asking |
 | Bernardo | 70 | 60 | the Forum is "a film without pictures"; Bernardo lends him the fire every night |
 | Lune | 70 | 60 | she believes in him completely; he wants her songs for the score; he wants to cast her and she's scared to be seen |

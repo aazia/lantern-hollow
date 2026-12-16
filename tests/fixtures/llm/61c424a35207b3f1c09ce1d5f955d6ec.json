@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\":\"Grass is a poor rope and a worse opinion of snares. Hank would tell you the same, with more swearing. Did you tie the knots or just hope they'd hold?\",\"intent\":false,\"thought\":\"Kip is eager and new, trying things with his hands. Worth a word to Hank.\",\"importance\":4,\"scores\":{\"relevance\":2,\"recognition\":1,\"continuity\":1,\"warmth\":2},\"flags\":[],\"reason\":\"Kip shares a small failure in plain words, and Bagel answers it with dry humour and a practical question.\",\"topics\":[\"snares\",\"foraging\",\"Hank\",\"newcomers\"],\"quote_used\":null}",
+  "usage": {
+    "input_tokens": 1268,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 10472,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 212,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}
