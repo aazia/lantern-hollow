@@ -30,7 +30,7 @@ test('the Bag button toggles it; a click outside and Esc close it; a click insid
   await page.click('#bagBtn');
   await expect(bag(page)).toBeHidden();
   await page.click('#bagBtn');
-  await page.mouse.click(30, 30);
+  await page.mouse.click(4, 4); // the very corner: outside the panel even on CI's small window
   await expect(bag(page)).toBeHidden();
   await page.keyboard.press('KeyI');
   await page.keyboard.press('Escape');
@@ -102,4 +102,14 @@ test('typing i or j in chat opens nothing; you can walk with the bag open', asyn
   const b = await page.evaluate(() => ({ x: __h.P.x, z: __h.P.z }));
   expect(Math.hypot(b.x - a.x, b.z - a.z)).toBeGreaterThan(0.3);
   expect(await page.evaluate(() => getComputedStyle(document.querySelector('#inventory')).cursor)).not.toBe('none');
+});
+
+test('on a small window the open bag never covers its own button', async ({ page }) => {
+  await page.setViewportSize({ width: 480, height: 270 });
+  const { step } = await openGame(page);
+  await step(2);
+  await page.click('#bagBtn');
+  await expect(bag(page)).toBeVisible();
+  await page.click('#bagBtn', { timeout: 5000 }); // no force: fails if the panel sits on top of it
+  await expect(bag(page)).toBeHidden();
 });
