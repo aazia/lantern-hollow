@@ -1,0 +1,620 @@
+[
+  {
+    "id": "giant-mushroom-dome-a",
+    "file": "batch-1-giant-mushrooms/giant-mushroom-dome-a.glb",
+    "lod": 0,
+    "triangles": 6020,
+    "height_m": 20,
+    "footprint_m": [
+      13.78721,
+      13.987287
+    ],
+    "markers": [
+      "gill",
+      "light_hook_00",
+      "light_hook_01",
+      "light_hook_02",
+      "light_hook_03",
+      "light_hook_04",
+      "light_hook_05",
+      "light_hook_06",
+      "light_hook_07",
+      "stem"
+    ],
+    "notes": "Fine radial gills. Static. Paint and one 512 x 352 embedded colour detail map. Base origin. Eight light hooks. Decorative Gillfinch box included.",
+    "from_m": 0,
+    "lod1_from_m": 30,
+    "lod2_from_m": 60,
+    "bytes": 229668
+  },
+  {
+    "id": "giant-mushroom-dome-a",
+    "file": "batch-1-giant-mushrooms/giant-mushroom-dome-a_lod1.glb",
+    "lod": 1,
+    "triangles": 2030,
+    "height_m": 20,
+    "footprint_m": [
+      13.78721,
+      13.987287
+    ],
+    "markers": [
+      "gill",
+      "light_hook_00",
+      "light_hook_01",
+      "light_hook_02",
+      "light_hook_03",
+      "light_hook_04",
+      "light_hook_05",
+      "light_hook_06",
+      "light_hook_07",
+      "stem"
+    ],
+    "notes": "Fine radial gills. Static. Paint and one 512 x 352 embedded colour detail map. Base origin. Eight light hooks. Decorative Gillfinch box included.",
+    "from_m": 30,
+    "lod1_from_m": 30,
+    "lod2_from_m": 60,
+    "bytes": 115616
+  },
+  {
+    "id": "giant-mushroom-dome-a",
+    "file": "batch-1-giant-mushrooms/giant-mushroom-dome-a_lod2.glb",
+    "lod": 2,
+    "triangles": 627,
+    "height_m": 20,
+    "footprint_m": [
+      13.78721,
+      13.987287
+    ],
+    "markers": [
+      "gill",
+      "light_hook_00",
+      "light_hook_01",
+      "light_hook_02",
+      "light_hook_03",
+      "light_hook_04",
+      "light_hook_05",
+      "light_hook_06",
+      "light_hook_07",
+      "stem"
+    ],
+    "notes": "Fine radial gills. Static. Paint and one 512 x 352 embedded colour detail map. Base origin. Eight light hooks. Decorative Gillfinch box included.",
+    "from_m": 60,
+    "lod1_from_m": 30,
+    "lod2_from_m": 60,
+    "bytes": 76120
+  },
+  {
+    "id": "giant-mushroom-dome-b",
+    "file": "batch-1-giant-mushrooms/giant-mushroom-dome-b.glb",
+    "lod": 0,
+    "triangles": 6024,
+    "height_m": 20,
+    "footprint_m": [
+      18.987428,
+      18.855316
+    ],
+    "markers": [
+      "gill",
+      "gill.001",
+      "gill.002",
+      "gill.003",
+      "gill.004",
+      "light_hook_00",
+      "light_hook_01",
+      "light_hook_02",
+      "light_hook_03",
+      "light_hook_04",
+      "light_hook_05",
+      "light_hook_06",
+      "light_hook_07",
+      "stem"
+    ],
+    "notes": "Maze ridges on five tiers. Static. Paint and one 512 x 352 embedded colour detail map. Base origin. Eight light hooks.",
+    "from_m": 0,
+    "lod1_from_m": 30,
+    "lod2_from_m": 60,
+    "bytes": 230608
+  },
+  {
+    "id": "giant-mushroom-dome-b",
+    "file": "batch-1-giant-mushrooms/giant-mushroom-dome-b_lod1.glb",
+    "lod": 1,
+    "triangles": 2027,
+    "height_m": 20,
+    "footprint_m": [
+      18.987428,
+      18.855316
+    ],
+    "markers": [
+      "gill",
+      "gill.001",
+      "gill.002",
+      "gill.003",
+      "gill.004",
+      "light_hook_00",
+      "light_hook_01",
+      "light_hook_02",
+      "light_hook_03",
+      "light_hook_04",
+      "light_hook_05",
+      "light_hook_06",
+      "light_hook_07",
+      "stem"
+    ],
+    "notes": "Maze ridges on five tiers. Static. Paint and one 512 x 352 embedded colour detail map. Base origin. Eight light hooks.",
+    "from_m": 30,
+    "lod1_from_m": 30,
+    "lod2_from_m": 60,
+    "bytes": 121300
+  },
+  {
+    "id": "giant-mushroom-dome-b",
+    "file": "batch-1-giant-mushrooms/giant-mushroom-dome-b_lod2.glb",
+    "lod": 2,
+    "triangles": 620,
+    "height_m": 20,
+    "footprint_m": [
+      18.987428,
+      18.855316
+    ],
+    "markers": [
+      "gill",
+      "gill.001",
+      "gill.002",
+      "gill.003",
+      "gill.004",
+      "light_hook_00",
+      "light_hook_01",
+      "light_hook_02",
+      "light_hook_03",
+      "light_hook_04",
+      "light_hook_05",
+      "light_hook_06",
+      "light_hook_07",
+      "stem"
+    ],
+    "notes": "Maze ridges on five tiers. Static. Paint and one 512 x 352 embedded colour detail map. Base origin. Eight light hooks.",
+    "from_m": 60,
+    "lod1_from_m": 30,
+    "lod2_from_m": 60,
+    "bytes": 82536
+  },
+  {
+    "id": "giant-mushroom-dome-c",
+    "file": "batch-1-giant-mushrooms/giant-mushroom-dome-c.glb",
+    "lod": 0,
+    "triangles": 6015,
+    "height_m": 20,
+    "footprint_m": [
+      12.079323,
+      10.870811
+    ],
+    "markers": [
+      "gill",
+      "light_hook_00",
+      "light_hook_01",
+      "light_hook_02",
+      "light_hook_03",
+      "light_hook_04",
+      "light_hook_05",
+      "light_hook_06",
+      "light_hook_07",
+      "stem"
+    ],
+    "notes": "Hanging teeth. Static. Paint and one 512 x 352 embedded colour detail map. Base origin. Eight light hooks.",
+    "from_m": 0,
+    "lod1_from_m": 30,
+    "lod2_from_m": 60,
+    "bytes": 255120
+  },
+  {
+    "id": "giant-mushroom-dome-c",
+    "file": "batch-1-giant-mushrooms/giant-mushroom-dome-c_lod1.glb",
+    "lod": 1,
+    "triangles": 2042,
+    "height_m": 20,
+    "footprint_m": [
+      12.079323,
+      10.870811
+    ],
+    "markers": [
+      "gill",
+      "light_hook_00",
+      "light_hook_01",
+      "light_hook_02",
+      "light_hook_03",
+      "light_hook_04",
+      "light_hook_05",
+      "light_hook_06",
+      "light_hook_07",
+      "stem"
+    ],
+    "notes": "Hanging teeth. Static. Paint and one 512 x 352 embedded colour detail map. Base origin. Eight light hooks.",
+    "from_m": 30,
+    "lod1_from_m": 30,
+    "lod2_from_m": 60,
+    "bytes": 117260
+  },
+  {
+    "id": "giant-mushroom-dome-c",
+    "file": "batch-1-giant-mushrooms/giant-mushroom-dome-c_lod2.glb",
+    "lod": 2,
+    "triangles": 626,
+    "height_m": 20,
+    "footprint_m": [
+      12.079323,
+      10.870811
+    ],
+    "markers": [
+      "gill",
+      "light_hook_00",
+      "light_hook_01",
+      "light_hook_02",
+      "light_hook_03",
+      "light_hook_04",
+      "light_hook_05",
+      "light_hook_06",
+      "light_hook_07",
+      "stem"
+    ],
+    "notes": "Hanging teeth. Static. Paint and one 512 x 352 embedded colour detail map. Base origin. Eight light hooks.",
+    "from_m": 60,
+    "lod1_from_m": 30,
+    "lod2_from_m": 60,
+    "bytes": 72576
+  },
+  {
+    "id": "giant-mushroom-spotted",
+    "file": "batch-1-giant-mushrooms/giant-mushroom-spotted.glb",
+    "lod": 0,
+    "triangles": 6014,
+    "height_m": 20,
+    "footprint_m": [
+      14.809412,
+      14.662777
+    ],
+    "markers": [
+      "gill",
+      "gill.001",
+      "gill.002",
+      "light_hook_00",
+      "light_hook_01",
+      "light_hook_02",
+      "light_hook_03",
+      "light_hook_04",
+      "light_hook_05",
+      "light_hook_06",
+      "light_hook_07",
+      "stem"
+    ],
+    "notes": "Rounded honeycomb pores. Static. Paint and one 512 x 352 embedded colour detail map. Base origin. Eight light hooks.",
+    "from_m": 0,
+    "lod1_from_m": 30,
+    "lod2_from_m": 60,
+    "bytes": 249584
+  },
+  {
+    "id": "giant-mushroom-spotted",
+    "file": "batch-1-giant-mushrooms/giant-mushroom-spotted_lod1.glb",
+    "lod": 1,
+    "triangles": 2045,
+    "height_m": 20,
+    "footprint_m": [
+      14.809412,
+      14.662777
+    ],
+    "markers": [
+      "gill",
+      "gill.001",
+      "gill.002",
+      "light_hook_00",
+      "light_hook_01",
+      "light_hook_02",
+      "light_hook_03",
+      "light_hook_04",
+      "light_hook_05",
+      "light_hook_06",
+      "light_hook_07",
+      "stem"
+    ],
+    "notes": "Rounded honeycomb pores. Static. Paint and one 512 x 352 embedded colour detail map. Base origin. Eight light hooks.",
+    "from_m": 30,
+    "lod1_from_m": 30,
+    "lod2_from_m": 60,
+    "bytes": 140952
+  },
+  {
+    "id": "giant-mushroom-spotted",
+    "file": "batch-1-giant-mushrooms/giant-mushroom-spotted_lod2.glb",
+    "lod": 2,
+    "triangles": 632,
+    "height_m": 20,
+    "footprint_m": [
+      14.809412,
+      14.662777
+    ],
+    "markers": [
+      "gill",
+      "gill.001",
+      "gill.002",
+      "light_hook_00",
+      "light_hook_01",
+      "light_hook_02",
+      "light_hook_03",
+      "light_hook_04",
+      "light_hook_05",
+      "light_hook_06",
+      "light_hook_07",
+      "stem"
+    ],
+    "notes": "Rounded honeycomb pores. Static. Paint and one 512 x 352 embedded colour detail map. Base origin. Eight light hooks.",
+    "from_m": 60,
+    "lod1_from_m": 30,
+    "lod2_from_m": 60,
+    "bytes": 101788
+  },
+  {
+    "id": "giant-mushroom-parasol",
+    "file": "batch-1-giant-mushrooms/giant-mushroom-parasol.glb",
+    "lod": 0,
+    "triangles": 6006,
+    "height_m": 20,
+    "footprint_m": [
+      16.575675,
+      17.041745
+    ],
+    "markers": [
+      "gill",
+      "light_hook_00",
+      "light_hook_01",
+      "light_hook_02",
+      "light_hook_03",
+      "light_hook_04",
+      "light_hook_05",
+      "light_hook_06",
+      "light_hook_07",
+      "stem"
+    ],
+    "notes": "Broad folded fans. Static. Paint and one 512 x 352 embedded colour detail map. Base origin. Eight light hooks.",
+    "from_m": 0,
+    "lod1_from_m": 30,
+    "lod2_from_m": 60,
+    "bytes": 210352
+  },
+  {
+    "id": "giant-mushroom-parasol",
+    "file": "batch-1-giant-mushrooms/giant-mushroom-parasol_lod1.glb",
+    "lod": 1,
+    "triangles": 2030,
+    "height_m": 20,
+    "footprint_m": [
+      16.575675,
+      17.041745
+    ],
+    "markers": [
+      "gill",
+      "light_hook_00",
+      "light_hook_01",
+      "light_hook_02",
+      "light_hook_03",
+      "light_hook_04",
+      "light_hook_05",
+      "light_hook_06",
+      "light_hook_07",
+      "stem"
+    ],
+    "notes": "Broad folded fans. Static. Paint and one 512 x 352 embedded colour detail map. Base origin. Eight light hooks.",
+    "from_m": 30,
+    "lod1_from_m": 30,
+    "lod2_from_m": 60,
+    "bytes": 104628
+  },
+  {
+    "id": "giant-mushroom-parasol",
+    "file": "batch-1-giant-mushrooms/giant-mushroom-parasol_lod2.glb",
+    "lod": 2,
+    "triangles": 632,
+    "height_m": 20,
+    "footprint_m": [
+      16.575675,
+      17.041745
+    ],
+    "markers": [
+      "gill",
+      "light_hook_00",
+      "light_hook_01",
+      "light_hook_02",
+      "light_hook_03",
+      "light_hook_04",
+      "light_hook_05",
+      "light_hook_06",
+      "light_hook_07",
+      "stem"
+    ],
+    "notes": "Broad folded fans. Static. Paint and one 512 x 352 embedded colour detail map. Base origin. Eight light hooks.",
+    "from_m": 60,
+    "lod1_from_m": 30,
+    "lod2_from_m": 60,
+    "bytes": 66352
+  },
+  {
+    "id": "giant-mushroom-bell",
+    "file": "batch-1-giant-mushrooms/giant-mushroom-bell.glb",
+    "lod": 0,
+    "triangles": 6024,
+    "height_m": 20,
+    "footprint_m": [
+      9.457087,
+      7.960043
+    ],
+    "markers": [
+      "gill",
+      "gill.001",
+      "gill.002",
+      "gill.003",
+      "gill.004",
+      "light_hook_00",
+      "light_hook_01",
+      "light_hook_02",
+      "light_hook_03",
+      "light_hook_04",
+      "light_hook_05",
+      "light_hook_06",
+      "light_hook_07",
+      "stem"
+    ],
+    "notes": "Pearl-like bumps. Static. Paint and one 512 x 352 embedded colour detail map. Base origin. Eight light hooks.",
+    "from_m": 0,
+    "lod1_from_m": 30,
+    "lod2_from_m": 60,
+    "bytes": 221480
+  },
+  {
+    "id": "giant-mushroom-bell",
+    "file": "batch-1-giant-mushrooms/giant-mushroom-bell_lod1.glb",
+    "lod": 1,
+    "triangles": 2020,
+    "height_m": 20,
+    "footprint_m": [
+      9.457087,
+      7.960043
+    ],
+    "markers": [
+      "gill",
+      "gill.001",
+      "gill.002",
+      "gill.003",
+      "gill.004",
+      "light_hook_00",
+      "light_hook_01",
+      "light_hook_02",
+      "light_hook_03",
+      "light_hook_04",
+      "light_hook_05",
+      "light_hook_06",
+      "light_hook_07",
+      "stem"
+    ],
+    "notes": "Pearl-like bumps. Static. Paint and one 512 x 352 embedded colour detail map. Base origin. Eight light hooks.",
+    "from_m": 30,
+    "lod1_from_m": 30,
+    "lod2_from_m": 60,
+    "bytes": 114724
+  },
+  {
+    "id": "giant-mushroom-bell",
+    "file": "batch-1-giant-mushrooms/giant-mushroom-bell_lod2.glb",
+    "lod": 2,
+    "triangles": 610,
+    "height_m": 20,
+    "footprint_m": [
+      9.457087,
+      7.960043
+    ],
+    "markers": [
+      "gill",
+      "gill.001",
+      "gill.002",
+      "gill.003",
+      "gill.004",
+      "light_hook_00",
+      "light_hook_01",
+      "light_hook_02",
+      "light_hook_03",
+      "light_hook_04",
+      "light_hook_05",
+      "light_hook_06",
+      "light_hook_07",
+      "stem"
+    ],
+    "notes": "Pearl-like bumps. Static. Paint and one 512 x 352 embedded colour detail map. Base origin. Eight light hooks.",
+    "from_m": 60,
+    "lod1_from_m": 30,
+    "lod2_from_m": 60,
+    "bytes": 76336
+  },
+  {
+    "id": "giant-mushroom-funnel",
+    "file": "batch-1-giant-mushrooms/giant-mushroom-funnel.glb",
+    "lod": 0,
+    "triangles": 6026,
+    "height_m": 20,
+    "footprint_m": [
+      15.478113,
+      15.478113
+    ],
+    "markers": [
+      "gill",
+      "light_hook_00",
+      "light_hook_01",
+      "light_hook_02",
+      "light_hook_03",
+      "light_hook_04",
+      "light_hook_05",
+      "light_hook_06",
+      "light_hook_07",
+      "stem"
+    ],
+    "notes": "Orange radial ribs. Static. Paint and one 512 x 352 embedded colour detail map. Base origin. Eight light hooks.",
+    "from_m": 0,
+    "lod1_from_m": 30,
+    "lod2_from_m": 60,
+    "bytes": 219400
+  },
+  {
+    "id": "giant-mushroom-funnel",
+    "file": "batch-1-giant-mushrooms/giant-mushroom-funnel_lod1.glb",
+    "lod": 1,
+    "triangles": 2049,
+    "height_m": 20,
+    "footprint_m": [
+      15.478113,
+      15.478113
+    ],
+    "markers": [
+      "gill",
+      "light_hook_00",
+      "light_hook_01",
+      "light_hook_02",
+      "light_hook_03",
+      "light_hook_04",
+      "light_hook_05",
+      "light_hook_06",
+      "light_hook_07",
+      "stem"
+    ],
+    "notes": "Orange radial ribs. Static. Paint and one 512 x 352 embedded colour detail map. Base origin. Eight light hooks.",
+    "from_m": 30,
+    "lod1_from_m": 30,
+    "lod2_from_m": 60,
+    "bytes": 115760
+  },
+  {
+    "id": "giant-mushroom-funnel",
+    "file": "batch-1-giant-mushrooms/giant-mushroom-funnel_lod2.glb",
+    "lod": 2,
+    "triangles": 630,
+    "height_m": 20,
+    "footprint_m": [
+      15.478113,
+      15.478113
+    ],
+    "markers": [
+      "gill",
+      "light_hook_00",
+      "light_hook_01",
+      "light_hook_02",
+      "light_hook_03",
+      "light_hook_04",
+      "light_hook_05",
+      "light_hook_06",
+      "light_hook_07",
+      "stem"
+    ],
+    "notes": "Orange radial ribs. Static. Paint and one 512 x 352 embedded colour detail map. Base origin. Eight light hooks.",
+    "from_m": 60,
+    "lod1_from_m": 30,
+    "lod2_from_m": 60,
+    "bytes": 77248
+  }
+]
