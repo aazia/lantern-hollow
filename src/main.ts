@@ -53,6 +53,7 @@ import { notesShown } from './ui/notes.ts';
 import { initSurvival, survivalState } from './ui/survival.ts';
 import { campsState } from './player/camps.ts';
 import { pitchState, spotProblem, updPitch } from './ui/pitch.ts';
+import { forumState, initForum, updForum } from './ui/forum.ts';
 import { initInventory, setInventory, setJournal, showBar } from './ui/inventory.ts';
 import { initFullscreen } from './ui/fullscreen.ts';
 import { initSettings } from './ui/settings.ts';
@@ -97,6 +98,7 @@ function step(dt: number, draw = true): void {
   updTownsfolk(dt);
   updOverheard(dt);
   updPitch();
+  updForum();
   updMap(dt);
   updBubbles(dt); // every mode: underwater they hide instead of hanging on screen
   if (G.mode === 'uw') {
@@ -273,6 +275,8 @@ function initMain2() {
       pushMove: () => updOnline(performance.now()),
       sent: sentState,
       townsfolk: townsfolkState,
+      /** The Forum panel (src/ui/forum.ts). */
+      forum: forumState,
       /** Camps drawn from the server, and choosing a tent spot (src/player/camps.ts, src/ui/pitch.ts). */
       camps: campsState,
       tentPitch: pitchState,
@@ -350,6 +354,7 @@ function build() {
   initQuality1();
   initTuning();
   initInventory();
+  initForum();
   initReport();
   initSurvival();
   initFullscreen();
