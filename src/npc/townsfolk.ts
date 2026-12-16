@@ -168,6 +168,9 @@ export function townsfolkState(): {
   name: string;
   x: number;
   z: number;
+  /** Where they are heading now (route prediction, or the server's pose). */
+  tx: number;
+  tz: number;
   biped: boolean;
   label: boolean;
 }[] {
@@ -176,6 +179,8 @@ export function townsfolkState(): {
     name: t.name,
     x: t.obj.position.x,
     z: t.obj.position.z,
+    tx: target(t.state).x,
+    tz: target(t.state).z,
     biped: !!t.body,
     label: !t.label.hidden,
   }));
