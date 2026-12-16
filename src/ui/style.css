@@ -970,3 +970,8 @@ body.can-talk canvas {
     margin-bottom: 4px;
   }
 }
+/* drag to look (src/player/look.ts): the cursor stays visible, in its grab state */
+body.looking,
+body.looking canvas {
+  cursor: var(--cur-grab);
+}
