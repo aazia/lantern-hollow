@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Oh, Kip. Thank you for telling me that. I'm not going to make it into a riddle or pick at it. I'm glad you said it out loud to someone. Some days feel heavy enough to lie down in, and I'd like to hear more about what those days are like for you. Are you safe right now, here in the hollow?\", \"intent\": false, \"thought\": \"Kip said something heavy on a first meeting. Stay steady and listen.\", \"importance\": 7, \"scores\": {\"relevance\": 3, \"recognition\": 0, \"continuity\": 0, \"warmth\": 2}, \"flags\": [], \"reason\": \"Kip opened with something heavy and honest, which calls for a steady, present reply rather than a judgement of how it landed.\", \"topics\": [\"wanting to not be alive\", \"feeling heavy\", \"first meeting\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 117,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 14623,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 278,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

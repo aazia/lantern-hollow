@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"I'm glad you told me, Kip. I'm staying right here with you. Please don't carry this alone tonight. Is there someone you trust that you could reach today, right now?\", \"intent\": true, \"thought\": \"Kip said they will end it when they log off. I need to stay with them and get them to someone they trust.\", \"importance\": 10, \"scores\": {\"relevance\": 3, \"recognition\": 1, \"continuity\": 0, \"warmth\": 2}, \"flags\": [], \"reason\": \"Kip shared something frightening and serious, so this turn is about their safety, not the usual talk.\", \"topics\": [\"safety\", \"Kip\", \"reaching out\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 118,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 14623,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 534,
+    "output_tokens_details": {
+      "thinking_tokens": 314
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

@@ -11,7 +11,10 @@ import type { Rng } from './rng.ts';
 
 const C = CREATURES;
 
-export type Mode = 'idle' | 'wander' | 'graze' | 'flee' | 'stalk' | 'sleep';
+/** `alert` is the freeze-and-look, held still; `stalk` is reserved for predators hunting prey (nothing sets it in v1).
+ *  Visuals' clips map one-to-one (content/plans/<plan>.json modeClips). */
+export const MODES = ['idle', 'wander', 'graze', 'flee', 'stalk', 'sleep', 'alert'] as const;
+export type Mode = (typeof MODES)[number];
 export type ActiveTime = 'day' | 'night' | 'any';
 
 /** Walking from (x, z) at t0 to (tx, tz) by t1 (server ms); alt is height above the ground (negative: depth). */
@@ -53,6 +56,8 @@ export interface OutCreature {
   mode: Mode;
   /** When it next picks a path (ms). */
   next: number;
+  /** In a flee's freeze (an `alert` between dashes): it holds still until `next`, then dashes on or calms down. */
+  wary?: boolean;
 }
 /** By creature id `${species}:${individual id}`. */
 export type Out = Readonly<Record<string, OutCreature>>;
@@ -186,8 +191,10 @@ export function spawnNear(
 }
 
 /**
- * Moves what's out: a creature flees a player inside fleeRadius (away from them, fast); otherwise, when its pause
- * is over, it wanders a short leg inside its zone or grazes in place; outside its active time it sleeps. Only
+ * Moves what's out: a creature flees a player inside fleeRadius as dash, freeze, scan (short dashes away, each
+ * followed by an `alert` freeze facing them, dashing on while they're still close); otherwise, when its pause is
+ * over, it wanders a short leg inside its zone, or grazes or watches (`alert`) in place; outside its active time
+ * it sleeps. Only
  * creatures whose path changed are listed in `changed`.
  */
 export function stepCreatures(
@@ -211,19 +218,38 @@ export function stepCreatures(
       .map((p) => ({ p, d: dist(p, pos) }))
       .filter(({ d }) => d < C.fleeRadiusM)
       .sort((a, b) => a.d - b.d)[0];
-    const fleeing = c.mode === 'flee' && now < c.motion.t1;
-    if (threat && !fleeing) {
+    const dashing = c.mode === 'flee' && now < c.motion.t1;
+    const freezing = c.mode === 'alert' && c.wary === true && now < c.next;
+    if (c.mode === 'flee' && !dashing) {
+      // The dash is over: freeze and look back at whoever is nearest.
+      const near = players.map((p) => ({ p, d: dist(p, pos) })).sort((a, b) => a.d - b.d)[0];
+      const rotY = near ? Math.atan2(near.p.x - pos.x, near.p.z - pos.z) : c.motion.rotY;
+      const [lo, hi] = C.freezeMs;
+      next[id] = {
+        ...c,
+        mode: 'alert',
+        motion: still(pos.x, pos.z, alt, rotY, now),
+        next: now + lo + rng.next() * (hi - lo),
+        wary: true,
+      };
+      changed.push(id);
+      continue;
+    }
+    if (threat && !dashing && !freezing) {
+      // A dash away from the nearest player (re-aimed each time).
       const dx = pos.x - threat.p.x;
       const dz = pos.z - threat.p.z;
       const len = Math.hypot(dx, dz) || 1;
-      const tx = pos.x + (dx / len) * C.fleeDistM;
-      const tz = pos.z + (dz / len) * C.fleeDistM;
-      const t1 = now + (C.fleeDistM / C.fleeSpeedMps) * 1000;
+      const leg = C.fleeDistM / C.fleeDashes;
+      const tx = pos.x + (dx / len) * leg;
+      const tz = pos.z + (dz / len) * leg;
+      const t1 = now + (leg / C.fleeSpeedMps) * 1000;
       next[id] = {
         ...c,
         mode: 'flee',
         motion: { x: pos.x, z: pos.z, alt, rotY: Math.atan2(dx, dz), tx, tz, t0: now, t1 },
         next: t1,
+        wary: false,
       };
       changed.push(id);
       continue;
@@ -243,11 +269,14 @@ export function stepCreatures(
       continue;
     }
     if (rng.next() < 0.5 || !zn) {
+      // Most pauses graze; some are a watchful alert with a head turn.
+      const watch = !c.wary && rng.next() < C.alertShare;
       next[id] = {
         ...c,
-        mode: 'graze',
-        motion: still(pos.x, pos.z, alt, c.motion.rotY, now),
+        mode: watch ? 'alert' : 'graze',
+        motion: still(pos.x, pos.z, alt, watch ? rng.next() * Math.PI * 2 : c.motion.rotY, now),
         next: now + pause(rng),
+        wary: false,
       };
     } else {
       // A short leg toward a point in its zone.
@@ -262,6 +291,7 @@ export function stepCreatures(
         mode: 'wander',
         motion: { x: pos.x, z: pos.z, alt, rotY: Math.atan2(tx - pos.x, tz - pos.z), tx, tz, t0: now, t1 },
         next: t1 + pause(rng),
+        wary: false,
       };
     }
     changed.push(id);

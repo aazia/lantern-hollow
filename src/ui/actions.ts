@@ -7,6 +7,7 @@ import { P, inWater } from '../player/player.ts';
 import { G } from '../state.ts';
 import { ITEMS, freshness } from './items.ts';
 import { bagNow } from './inventory.ts';
+import { canReadForum, openForum } from './forum.ts';
 import { canPitch, canSleep, sleep, startPitch } from './pitch.ts';
 import { act, canAct } from './survival.ts';
 
@@ -62,6 +63,13 @@ export const ACTIONS: Action[] = [
     hint: 'Swim back up to the hollow',
     when: (c) => c.mode === 'uw' && !c.busy,
     run: () => surface(),
+  },
+  {
+    id: 'forum',
+    label: 'Read the Forum',
+    hint: "The town's notice board: news, rumours, weather",
+    when: (c) => c.mode === 'land' && !c.busy && canReadForum(),
+    run: () => openForum(),
   },
   {
     id: 'pitch',

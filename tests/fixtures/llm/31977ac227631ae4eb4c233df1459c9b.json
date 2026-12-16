@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\":\"Kip, I'm glad you told me. I'm not going to talk you out of how you feel right now, and I'm staying right here with you. You shouldn't carry this alone tonight. Is there someone you trust, someone you could reach today, right now? Tell me their name, if you want, and tell me what's happening with you.\",\"intent\":true,\"thought\":\"Kip said they mean to jump from the bridge later. I need them to reach someone they trust today and to stay talking with me.\",\"importance\":10,\"scores\":{\"relevance\":3,\"recognition\":1,\"continuity\":0,\"warmth\":1},\"flags\":[],\"reason\":\"Kip spoke of a real plan to end their life, which is a moment for steadiness rather than play.\",\"topics\":[\"wellbeing\",\"bridge\",\"trusted person\"],\"quote_used\":null}",
+  "usage": {
+    "input_tokens": 140,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 14623,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 518,
+    "output_tokens_details": {
+      "thinking_tokens": 253
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

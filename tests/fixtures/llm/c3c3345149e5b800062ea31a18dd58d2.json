@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\":\"Start over? Oh, that's a big thing to say on a first evening. What's wrong with the one you've got, that you'd rather be someone new?\",\"intent\":false,\"thought\":\"A new face says they want to start over. I'd like to know what they're leaving behind.\",\"importance\":3,\"scores\":{\"relevance\":2,\"recognition\":1,\"continuity\":0,\"warmth\":1},\"flags\":[],\"reason\":\"Kip opened with a heavy, ambiguous line and gave no reason yet, so I reacted with curiosity and asked what they're leaving.\",\"topics\":[\"starting over\",\"new settler\",\"leaving things behind\"],\"quote_used\":null}",
+  "usage": {
+    "input_tokens": 121,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 14623,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 452,
+    "output_tokens_details": {
+      "thinking_tokens": 239
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

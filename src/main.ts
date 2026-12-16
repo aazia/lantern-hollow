@@ -54,13 +54,14 @@ import { notesShown } from './ui/notes.ts';
 import { initSurvival, survivalState } from './ui/survival.ts';
 import { campsState } from './player/camps.ts';
 import { pitchState, spotProblem, updPitch } from './ui/pitch.ts';
+import { forumState, initForum, updForum } from './ui/forum.ts';
 import { relationshipsState } from './ui/admin-relationships.ts';
 import { initInventory, setInventory, setJournal, showBar } from './ui/inventory.ts';
 import { initFullscreen } from './ui/fullscreen.ts';
 import { initSettings } from './ui/settings.ts';
 import { cursorFxState, initCursorFx } from './ui/cursorFx.ts';
 import { fakeConnection, feed, initOnline, sentState, updOnline } from './player/online.ts';
-import { townsfolkState, updTownsfolk } from './npc/townsfolk.ts';
+import { setTownHour, townsfolkState, updTownsfolk } from './npc/townsfolk.ts';
 import { overheardQueue, updOverheard } from './npc/overheard.ts';
 import { mapState, updMap } from './ui/map.ts';
 import { applyLook, initLook, lookState, reduced, resetLook } from './player/look.ts';
@@ -99,6 +100,7 @@ function step(dt: number, draw = true): void {
   updTownsfolk(dt);
   updOverheard(dt);
   updPitch();
+  updForum();
   updMap(dt);
   updBubbles(dt); // every mode: underwater they hide instead of hanging on screen
   if (G.mode === 'uw') {
@@ -275,6 +277,10 @@ function initMain2() {
       pushMove: () => updOnline(performance.now()),
       sent: sentState,
       townsfolk: townsfolkState,
+      /** Pretend it is this hour in New York (null: the real clock), for NPCs' evening habits. */
+      townHour: setTownHour,
+      /** The Forum panel (src/ui/forum.ts). */
+      forum: forumState,
       /** Azia's relationship panel (src/ui/admin-relationships.ts). */
       relationships: relationshipsState,
       /** Camps drawn from the server, and choosing a tent spot (src/player/camps.ts, src/ui/pitch.ts). */
@@ -355,6 +361,7 @@ function build() {
   initQuality1();
   initTuning();
   initInventory();
+  initForum();
   initReport();
   initSurvival();
   initFullscreen();

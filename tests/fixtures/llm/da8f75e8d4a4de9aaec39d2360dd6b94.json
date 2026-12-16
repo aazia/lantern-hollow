@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Oh, a cave! Listen, nobody in the hollow goes in there without a lantern and a good reason. What's pulling you toward it, the dark or the wanting to know?\", \"intent\": false, \"thought\": \"A newcomer with a question about the cave; the question itself is the interesting part.\", \"importance\": 3, \"scores\": {\"relevance\": 3, \"recognition\": 2, \"continuity\": 0, \"warmth\": 2}, \"flags\": [], \"reason\": \"Kip asked a curious, direct question that fits Simone's love of wanting and the unknown, so the turn lands warmly.\", \"topics\": [\"cave\", \"curiosity\", \"the unknown\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 121,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 14623,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 227,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

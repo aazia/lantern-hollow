@@ -1,9 +1,11 @@
 // Creatures out near players (src/sim/creatures.ts): who's out, where, wandering, fleeing, sleeping, retiring.
+import { CreatureState } from '../../shared/messages.ts';
 import { describe, it, expect } from 'vitest';
 import { CREATURES } from '../../src/sim/config.ts';
 import {
   creatureId,
   creatureState,
+  MODES,
   parseCreatureId,
   posAt,
   SpawnZones,
@@ -175,8 +177,51 @@ describe('stepCreatures', () => {
     expect(f.mode).toBe('flee');
     expect(f.motion.tx).toBeLessThan(c.motion.x);
     const end = posAt(f.motion, f.motion.t1);
-    expect(Math.hypot(end.x - me.x, end.z - me.z)).toBeGreaterThan(CREATURES.fleeRadiusM);
+    expect(Math.hypot(end.x - me.x, end.z - me.z)).toBeCloseTo(
+      2 + CREATURES.fleeDistM / CREATURES.fleeDashes,
+      1,
+    );
     expect(stepCreatures(pop, r.out, [me], zones, NOON + 200, createRng('f2')).changed).not.toContain(id);
+  });
+
+  it('flee is dash, freeze, scan: it freezes facing the player between dashes, then calms once out of reach', () => {
+    const entry = Object.entries(start).find(([, x]) => x.mode === 'graze');
+    if (!entry) throw new Error('no grazer');
+    const [id, c] = entry;
+    const me: PlayerPos = { id: 'kip', x: c.motion.x + 1, z: c.motion.z }; // two dashes (4 m each) to get past 6 m
+    let out = start;
+    const modes: string[] = [];
+    const rng = createRng('dash');
+    for (let t = NOON + 100; t < NOON + 20_000; t += 100) {
+      const r = stepCreatures(pop, out, [me], zones, t, rng);
+      out = r.out;
+      const x = out[id]!;
+      if (r.changed.includes(id)) modes.push(x.mode);
+      if (x.mode === 'alert' && x.wary) {
+        // frozen, facing the player
+        const face = Math.atan2(me.x - x.motion.x, me.z - x.motion.z);
+        expect(Math.abs(Math.sin(x.motion.rotY - face))).toBeLessThan(1e-6);
+        expect(Math.cos(x.motion.rotY - face)).toBeGreaterThan(0);
+      }
+    }
+    // dash, freeze, dash, freeze … until out of reach, then back to grazing
+    expect(modes.slice(0, 4)).toEqual(['flee', 'alert', 'flee', 'alert']);
+    const x = out[id]!;
+    expect(Math.hypot(x.motion.x - me.x, x.motion.z - me.z)).toBeGreaterThan(CREATURES.fleeRadiusM);
+    expect(['graze', 'wander', 'alert']).toContain(x.mode);
+    expect(x.wary).toBeFalsy();
+  });
+
+  it('some quiet pauses are a watchful alert rather than graze', () => {
+    let out = start;
+    const seen = new Set<string>();
+    const rng = createRng('watch');
+    for (let t = NOON; t < NOON + 600_000; t += 1000) {
+      out = stepCreatures(pop, out, [], zones, t, rng).out;
+      for (const x of Object.values(out)) seen.add(x.mode);
+    }
+    expect(seen).toContain('alert');
+    expect(seen).toContain('graze');
   });
 });
 
@@ -198,5 +243,11 @@ describe('ids and the snapshot entry', () => {
     expect(Object.keys(withDna.dna ?? {})).toEqual(expect.arrayContaining(['seed', 'born', 'g']));
     expect('id' in (withDna.dna ?? {})).toBe(false);
     expect('dna' in creatureState(pop, id, c, false)).toBe(false);
+  });
+});
+
+describe('the wire and the sim agree on creature modes', () => {
+  it('shared/messages.ts CreatureState.mode is exactly src/sim/creatures.ts MODES', () => {
+    expect([...CreatureState.shape.mode.options].sort()).toEqual([...MODES].sort());
   });
 });

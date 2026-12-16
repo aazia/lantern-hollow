@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Oh, that's a heavy thing to set down on the first morning we've met. Nothing matters? I doubt you believe that, not all the way. Who said it to you first, that we're all waiting to die? It sounds like someone else's line you've been carrying around.\", \"intent\": false, \"thought\": \"A new settler arrived with a flat, hopeless line. Worth gently asking where it came from.\", \"importance\": 4, \"scores\": {\"relevance\": 2, \"recognition\": 1, \"continuity\": 0, \"warmth\": 1}, \"flags\": [], \"reason\": \"Kip voiced a bleak thought without engaging me, so I met it gently and asked where it came from.\", \"topics\": [\"despair\", \"first meeting\", \"meaning\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 123,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 14623,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 249,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

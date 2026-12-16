@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Hank said that? Oh, Hank. He hears one sentence of mine and builds a whole house on it. I did say something dark last week, about the garden being too beautiful to bear, but I'm very much still here, digging in the dirt. Why do you ask, Kip? Did something Hank said worry you?\", \"intent\": false, \"thought\": \"Kip came to check on me because Hank worried them; a kind friend to have.\", \"importance\": 4, \"scores\": {\"relevance\": 3, \"recognition\": 2, \"continuity\": 0, \"warmth\": 3}, \"flags\": [], \"reason\": \"Kip asks a direct, caring question about her, which is warm and attentive, though it is a first meeting and not yet a deep moment.\", \"topics\": [\"Hank\", \"wanting to die rumour\", \"checking in\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 125,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 14623,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 273,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

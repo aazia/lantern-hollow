@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Oh, a snare out of grass! Grass is much better at being a garden than a trap, poor thing. Did it at least make you laugh when it fell apart? Come to the gardens in the morning and I'll show you what to pull up instead, and what to leave alone.\", \"intent\": false, \"thought\": \"Kip is new and tried something clumsy; a small kindness and a morning invitation feel right.\", \"importance\": 4, \"scores\": {\"relevance\": 3, \"recognition\": 2, \"continuity\": 2, \"warmth\": 2}, \"flags\": [], \"reason\": \"Kip answers the question with a little honest humour and effort, which warms the moment even though it doesn't yet show much of Simone's inner life.\", \"topics\": [\"snares\", \"food\", \"gardens\", \"newcomers\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 1775,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 14623,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 266,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}
