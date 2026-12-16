@@ -66,8 +66,12 @@ wrangler.toml
 ### 13.4 Cost controls (Azia pays for all AI now)
 - Set a monthly spend limit in the Anthropic Console for the key used.
 - **Budget (4–8 players online, a few evenings a week):** expected roughly $40–150/month
-  depending on how much people talk (estimate; measure in the alpha). **Console hard limit:
-  $100/month to start** [Azia can change]. In-game: alerts at 50% and 80% of the monthly
+  depending on how much people talk (estimate; measure in the alpha). **Console spend limits
+  (Azia, 2026-12-16):** production key $120/month, above the in-game $100 month so our own guards always trip first
+  and the Console only catches a bug; staging key $35/month (its $1/day HARD_DAILY_USD × 31); a separate dev/eval key
+  $25/month for judge, voice and record runs, so test spend never eats the game's month. Azia sets these in the
+  Anthropic Console herself. Production also sets `HARD_DAILY_USD = "12"`, the most the 3-day carry-forward can
+  allow in one day (3 × $4). In-game: alerts at 50% and 80% of the monthly
   budget; a daily town budget of about $4/day that carries unused budget forward; a
   per-player hourly cap so one very chatty session can't eat the month. Review after the
   first two weeks of real play.
