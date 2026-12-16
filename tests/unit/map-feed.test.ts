@@ -30,12 +30,12 @@ describe('the map draws from snap and camps', () => {
     expect(last.npcs.map((n) => n.id).sort(), TRIPWIRE).toEqual(CAST.map((n) => n.id).sort());
   });
 
-  it('a player entry is position and name only; an NPC entry adds only its route (never-sent check)', () => {
+  it('a player entry is position and name only; an NPC entry adds only its route, spots and legs (never-sent check)', () => {
     for (const p of last.players)
       expect(Object.keys(p).sort()).toEqual(['id', 'name', 'rotY', 'x', 'y', 'z']);
     for (const n of last.npcs)
       expect(Object.keys(n).sort()).toEqual(
-        ['id', 'name', 'pausedAt', 'routeOffsetMs', 'rotY', 'spots', 'x', 'y', 'z'].sort(),
+        ['id', 'legs', 'name', 'pausedAt', 'routeOffsetMs', 'rotY', 'spots', 'x', 'y', 'z'].sort(),
       );
     expect(JSON.stringify(last)).not.toMatch(/@test|email|bond|affinity|inventory|hunger/i);
   });
