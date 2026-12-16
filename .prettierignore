@@ -1,4 +1,4 @@
-# Until P2 converts the client, Prettier only formats the new TypeScript island.
+# Prettier formats the TypeScript (server, shared, sim, net, and the client since P2); visuals' JS art and assets stay as they are.
 *
 !*/
 !shared/**
@@ -9,5 +9,15 @@
 !tools/sim/**
 !tests/unit/**
 !tests/server/**
+!src/main.ts
+!src/config.ts
+!src/state.ts
+!src/types/**
+!src/world/*.ts
+!src/render/*.ts
+!src/npc/*.ts
+!src/player/*.ts
+!src/ui/*.ts
+!src/audio/*.ts
 src/art/**
 tests/fixtures/**

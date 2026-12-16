@@ -1,4 +1,4 @@
-# CI (engineering.md §19.7). Server/shared/sim checks for now; P2 adds the client.
+# CI (engineering.md §19.7): format, lint, typecheck and tests for the server, shared code, sim and the client.
 name: ci
 on:
   push:
@@ -44,3 +44,15 @@ jobs:
       - run: npx playwright install --with-deps chrome
       - run: printf 'INTERNAL_SECRET=%s\n' "$(openssl rand -hex 32)" > .dev.vars
       - run: npx playwright test -c playwright.server.config.mjs
+  # The game client: the Vite build, then the controls, quality and tuning-panel tests in headless Chrome
+  # (WebGL on SwiftShader, see playwright.config.mjs).
+  client-e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 26, cache: npm }
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps chrome
+      - run: npx playwright test
