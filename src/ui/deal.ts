@@ -448,15 +448,17 @@ function fill(o: Open, s: Suggestion): void {
   }
   o.line = s.line;
   const shown = terms(o);
-  const asked: DealTerms = {
+  const want: DealTerms = {
     kind: t.kind,
     npcId: o.npcId,
     give: t.kind === 'lend' ? [] : [...t.give],
     get: [...t.get],
   };
-  if (t.dueAt !== undefined) asked.dueAt = t.dueAt;
-  if (t.npcId === o.npcId && keyOf(shown) === keyOf(asked)) o.card = { key: keyOf(shown), ok: s.ok };
-  else if (!shaped(shown)) setTimeout(check, 0);
+  if (t.dueAt !== undefined) want.dueAt = t.dueAt;
+  if (t.npcId === o.npcId && keyOf(shown) === keyOf(want)) {
+    o.card = { key: keyOf(shown), ok: s.ok, terms: shown };
+    o.asked = keyOf(shown);
+  } else if (!shaped(shown)) setTimeout(check, 0);
 }
 
 /** The NPC's word on an offer, or a refused agree. Only the latest offer for the current terms counts. */
