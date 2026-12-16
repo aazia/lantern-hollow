@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\":\"Mostly, yeah. Since I came out here, anyway. Before that I was in a town that got too loud.\",\"intent\":false,\"thought\":\"Kip asked about being alone. Easier to say the town line than the rest.\",\"importance\":4,\"scores\":{\"relevance\":3,\"recognition\":2,\"continuity\":2,\"warmth\":2},\"flags\":[],\"reason\":\"Kip asked a personal question about his solitude and it's a fair, curious thing to ask a man who keeps to himself.\",\"topics\":[\"solitude\",\"living alone\",\"the hollow\"],\"quote_used\":null}",
+  "usage": {
+    "input_tokens": 1873,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 11336,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 190,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

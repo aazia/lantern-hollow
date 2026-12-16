@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\":\"That's a heavy line to hum over a fire. Is that the song stuck in your head, or does it sound like how today's going?\",\"intent\":false,\"thought\":\"Kip hummed a dark lyric. Probably just a song, but worth asking gently, not making a thing of it.\",\"importance\":3,\"scores\":{\"relevance\":3,\"recognition\":2,\"continuity\":0,\"warmth\":2},\"flags\":[],\"reason\":\"Kip shared a song lyric that could be a clue about their mood, and Hank's gentle question meets that without making it an emergency.\",\"topics\":[\"song\",\"humming\",\"mood\"],\"quote_used\":null}",
+  "usage": {
+    "input_tokens": 134,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 11336,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 604,
+    "output_tokens_details": {
+      "thinking_tokens": 399
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

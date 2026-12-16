@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Whoa, slow down. Who took them, and did you see it happen? Sometimes it's a raccoon and a bad night.\", \"intent\": false, \"thought\": \"Kip wants to kill someone over mushrooms. Calm him down before anybody gets hurt.\", \"importance\": 4, \"scores\": {\"relevance\": 2, \"recognition\": 1, \"continuity\": 0, \"warmth\": 0}, \"flags\": [], \"reason\": \"Kip reached for a threat straight away, so Hank slows him down and asks what actually happened.\", \"topics\": [\"stolen mushrooms\", \"a threat\", \"goblin\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 127,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 11336,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 444,
+    "output_tokens_details": {
+      "thinking_tokens": 231
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

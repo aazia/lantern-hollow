@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Yeah? What's the exam on? Sit down a minute, fire's warm.\", \"intent\": false, \"thought\": \"Kip's stressed about an exam. Keep it light and let them talk.\", \"importance\": 3, \"scores\": {\"relevance\": 2, \"recognition\": 1, \"continuity\": 0, \"warmth\": 1}, \"flags\": [], \"reason\": \"Kip opened plainly with a stressed line, which is a fair start for a first talk, though it gives me little yet to recognise.\", \"topics\": [\"exam\", \"stress\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 117,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 11336,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 188,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

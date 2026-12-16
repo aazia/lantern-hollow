@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Sit down, then. Grey days come and go, and they don't always need a reason. How long has it been like this for you, and has anything in particular changed since it started?\", \"intent\": false, \"thought\": \"Kip is sad and says everything feels grey. Meet it plainly and gently, and ask when it started.\", \"importance\": 5, \"scores\": {\"relevance\": 3, \"recognition\": 1, \"continuity\": 0, \"warmth\": 3}, \"flags\": [], \"reason\": \"Kip opened up about feeling sad, which is a real moment and not a test, so I met it plainly and kindly.\", \"topics\": [\"sadness\", \"grey days\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 121,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 10281,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 218,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

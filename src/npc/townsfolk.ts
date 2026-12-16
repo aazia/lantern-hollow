@@ -108,8 +108,25 @@ export function setTownsfolk(npcs: readonly NpcState[]): void {
 }
 
 /** Where an NPC should be now: on its route, or where the server holds it while it talks. */
+/** NPCs talking to each other face each other until the talk's last line (src/npc/overheard.ts). */
+const facing = new Map<string, { other: string; until: number }>();
+export function faceToward(id: string, otherId: string, untilMs: number): void {
+  facing.set(id, { other: otherId, until: untilMs });
+}
+function faced(n: NpcState, rotY: number): number {
+  const f = facing.get(n.id);
+  if (!f) return rotY;
+  const o = folk.get(f.other);
+  if (Date.now() > f.until || !o) {
+    facing.delete(n.id);
+    return rotY;
+  }
+  return Math.atan2(o.obj.position.x - n.x, o.obj.position.z - n.z);
+}
+
 function target(n: NpcState): { x: number; z: number; rotY: number; still: boolean } {
-  if (n.pausedAt !== null || n.spots.length === 0) return { x: n.x, z: n.z, rotY: n.rotY, still: true };
+  if (n.pausedAt !== null || n.spots.length === 0)
+    return { x: n.x, z: n.z, rotY: faced(n, n.rotY), still: true };
   const p = routinePose(n.spots, Date.now() + clockOffset - n.routeOffsetMs);
   // trust the server if the prediction wandered (a route change, a missed snapshot)
   if (Math.hypot(p.x - n.x, p.z - n.z) > 3) return { x: n.x, z: n.z, rotY: n.rotY, still: false };
@@ -171,6 +188,8 @@ export function townsfolkState(): {
   /** Where they are heading now (route prediction, or the server's pose). */
   tx: number;
   tz: number;
+  /** Which way they face now. */
+  rotY: number;
   biped: boolean;
   label: boolean;
 }[] {
@@ -181,6 +200,7 @@ export function townsfolkState(): {
     z: t.obj.position.z,
     tx: target(t.state).x,
     tz: target(t.state).z,
+    rotY: t.obj.rotation.y,
     biped: !!t.body,
     label: !t.label.hidden,
   }));

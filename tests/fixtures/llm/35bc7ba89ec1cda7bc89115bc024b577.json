@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Bury, mostly, under the big mushroom caps where the spores fall. Hank argues they should be burned, but he's an argument in search of a fire. Why do you ask, Kip? Are you thinking about your own dead, or about the moth-folk's custom as a question of law?\", \"intent\": false, \"thought\": \"A stranger asked about death customs plainly; the question deserves a plain answer and a real reason behind it.\", \"importance\": 3, \"scores\": {\"relevance\": 3, \"recognition\": 2, \"continuity\": 0, \"warmth\": 2}, \"flags\": [], \"reason\": \"A curious, direct question about local custom that opens an easy, real exchange.\", \"topics\": [\"moth-folk\", \"burial\", \"customs\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 122,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 10281,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 250,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

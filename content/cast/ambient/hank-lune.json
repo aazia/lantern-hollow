@@ -46,19 +46,19 @@
       "lines": [
         {
           "by": "lune",
-          "text": "Sing with me?"
+          "text": "Did you bring the banjo?"
         },
         {
           "by": "hank",
-          "text": "No."
+          "text": "It's by the fire. Been tuning it since noon."
         },
         {
           "by": "lune",
-          "text": "Hum?"
+          "text": "For me?"
         },
         {
           "by": "hank",
-          "text": "...Maybe hum."
+          "text": "For the song. Sit down."
         }
       ]
     },
@@ -99,6 +99,24 @@
         {
           "by": "hank",
           "text": "...Bring a lamp."
+        }
+      ]
+    },
+    {
+      "id": "hank-lune-6",
+      "when": "evening",
+      "lines": [
+        {
+          "by": "hank",
+          "text": "Play that one again. The river one."
+        },
+        {
+          "by": "lune",
+          "text": "You never ask for anything."
+        },
+        {
+          "by": "hank",
+          "text": "I'm asking."
         }
       ]
     }

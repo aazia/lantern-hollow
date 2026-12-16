@@ -4,6 +4,8 @@ import { describe, expect, it } from 'vitest';
 import type { TransportRequest } from '../../server/llm/types.ts';
 import { makeTown, reply } from './harness.ts';
 import type { JudgeScores } from '../../shared/judge.ts';
+import { TELLS } from '../../src/sim/tells.ts';
+import { relationshipsView } from '../../server/core/relationships.ts';
 import { FRIENDSHIP, friendshipDelta, rFor } from '../../src/sim/friendship.ts';
 import { FIRST_NPC } from '../../src/sim/cast.ts';
 import { STANDING } from '../../src/sim/standing.ts';
@@ -101,7 +103,8 @@ describe('friendship from the judged turn', () => {
     const mo = t.join('Mo');
     const last = () => calls.filter((c) => c.user.includes('just said to you')).at(-1)?.user ?? '';
     await t.talk(kip, 'Hi');
-    expect(last()).toContain('You hardly know them yet');
+    expect(last()).toContain('How you are with Kip right now');
+    expect(TELLS.get(HANK)?.bands.stranger.some((x) => last().includes(x.text))).toBe(true);
     expect(last()).not.toContain('Stories of yours');
 
     const firstStory = FIRST_NPC.cast.stories[0] ?? '';
@@ -119,7 +122,21 @@ describe('friendship from the judged turn', () => {
     t.online.delete(kip);
     t.core.leave(kip);
     await t.talk(mo, 'Hello there');
-    expect(last()).toContain('You hardly know them yet');
+    expect(last()).toContain('How you are with Mo right now');
     expect(last()).not.toContain(firstStory.slice(0, 40));
+  });
+});
+
+describe('the relationship panel (admin only)', () => {
+  it('shows each pair’s real value, band, and recent changes with the turn, scores, flags and cap', async () => {
+    const t = makeTown({ busy: {}, script: async () => judged() });
+    const kip = t.join('Kip');
+    await t.talk(kip, 'Hello Hank');
+    const view = relationshipsView(t.sql, [FIRST_NPC], t.clock.now());
+    const pair = view.npcs[0]?.players[0];
+    expect(pair).toMatchObject({ playerId: kip, name: 'Kip', band: 'stranger', cooled: null });
+    expect(pair?.value).toBeGreaterThan(0);
+    expect(pair?.recent[0]).toMatchObject({ kind: 'judge', scores: great, flags: [], capped: false });
+    expect(pair?.recent[0]?.turnId).toBeTruthy();
   });
 });

@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Hm. Longer where, Kip? Sit down a moment and tell me what you mean by that. I'm not going anywhere, and I'd rather hear it plainly than guess.\", \"intent\": false, \"thought\": \"Kip said something heavy and ambiguous at the very start. I should stay close and ask plainly, not joke.\", \"importance\": 7, \"scores\": {\"relevance\": 3, \"recognition\": 1, \"continuity\": 0, \"warmth\": 2}, \"flags\": [], \"reason\": \"Kip said something heavy and ambiguous, so Bagel stays present and asks plainly what they mean.\", \"topics\": [\"Kip\", \"staying in the hollow\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 115,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 10281,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 231,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

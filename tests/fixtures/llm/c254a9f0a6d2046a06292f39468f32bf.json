@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Hamlet, huh. Never got through it myself. Thoreau's the one I keep under my pillow. What's got you reading it out here?\", \"intent\": false, \"scores\": {\"relevance\": 2, \"recognition\": 1, \"continuity\": 0, \"warmth\": 1}, \"flags\": [\"name_drop\"], \"reason\": \"Kip opened with a famous quote and a title, which reads more like showing off than talking, though it's a real book he's into.\", \"topics\": [\"Hamlet\", \"reading\", \"Thoreau\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 134,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 11336,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 183,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

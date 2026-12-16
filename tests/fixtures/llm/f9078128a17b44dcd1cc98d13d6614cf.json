@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\":\"Hm, no. That's a heavy thing to say out loud, Kip. Sit down by the fire a minute, it's warm here. What's been wearing on you lately?\",\"intent\":false,\"thought\":\"Kip said something heavy at the start. Not an emergency as far as I can tell, just a hard feeling. Stay close and listen.\",\"importance\":6,\"scores\":{\"relevance\":3,\"recognition\":1,\"continuity\":0,\"warmth\":2},\"flags\":[],\"reason\":\"Kip opened with something heavy and honest, which is a real moment, so Hank meets it steadily without treating it as an emergency.\",\"topics\":[\"low mood\",\"wishing to be dead\",\"fire\"],\"quote_used\":null}",
+  "usage": {
+    "input_tokens": 116,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 11336,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 233,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

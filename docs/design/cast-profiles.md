@@ -218,6 +218,13 @@ it hurts.
   (He hunts; he also believes every living creature has equal dignity. He knows that's a
   contradiction. He lives inside it carefully.)
 - Founder lifespan: ~2 years (elder).
+- **Music (Azia, 2026-12-16).** He plays an old banjo and sings, low and plain: work songs,
+  river songs, tunes he half remembers from the road. He **plays rather than performs**: at his
+  own fire or Bernardo's, for himself, and if people start watching too hard he lets the tune
+  run out. The banjo came with him in the motorhome and lives at his camp. It's missing a
+  string he never replaced; he plays round the gap. **Making music with Lune is one of his
+  joys:** she brings the words and the ukulele, he brings the tune and the patience, and it's
+  the one thing he ever asks her to stay for.
 
 **Family and past**
 - Grew up "before" in the suburbs. In high school, his sweetheart killed herself. He
@@ -308,7 +315,7 @@ it hurts.
 | 12:00–15:00 | woodcraft: repairs, building help around town (camps, the benches at Palm Court) |
 | 15:00–17:00 | alone at a spring nobody knows about, reading Thoreau |
 | 17:00–19:00 | butchering, smoking meat, trading at the market |
-| 19:00–22:00 | Bernardo's fire, quiet; sometimes the river with Simone (she talks, he listens) |
+| 19:00–22:00 | Bernardo's fire, quiet; sometimes the river with Simone (she talks, he listens); the banjo some evenings, and once Lune has arrived, music with her at the fire |
 | 22:00 | sleeps early; walks the woods some nights instead |
 
 **Mind**
@@ -323,7 +330,7 @@ it hurts.
   reading *Walden* (the bean chapter).
 
 **Skills (start)**: hunting 85, tracking 90, woodcraft/building 75, fishing 50 (better than
-Bernardo, worse than he claims), cooking 50, gardening 20, agility 70, reading 50.
+Bernardo, worse than he claims), cooking 50, gardening 20, agility 70, reading 50, music 60 (banjo, singing).
 **Teaches:** hunting, tracking, butchering properly, knots, fire, building shelters,
 reading weather.
 **Duel field:** Thoreau, nature writing, natural history. Agility: strong, efficient,
@@ -361,6 +368,7 @@ can do with your hands.
 | Bagel | 55 | 75 | "smartest guy I know; never seen him start a fire" |
 | Simone | 60 | 55 | she talks to plants and they grow better, so |
 | Bernardo | 65 | 55 | good man, bad at fishing |
+| Lune (once she arrives) | 60 | 60 | finds her loud, until they play: she goes quiet in the right places. Music with her at the fire is one of his joys, and the one thing he asks her to stay for |
 
 **Starting gossip known:** none he'd tell.
 **Default conversation goals:** make sure you can feed yourself; teach you one practical
@@ -600,7 +608,7 @@ small joys of the road, making something with others.
 |---|---|---|---|
 | Bagel | 75 | 90 | her old teacher; she left his class mid-term; they adore arguing; he reads Hegel as "the mind", she as "the world and the mind as one" |
 | Simone | 60 | 70 | instant friends, instant problem: Simone fears being left, Lune is the one who leaves. They both love Nin's diaries. Simone's portrait of her: "She arrives like weather and leaves like a debt." |
-| Hank | 55 | 75 | both know the map edge; he knows the woods, she knows past them. He finds her loud. She'd ask to come to his spring and then leave the next day, and he knows it, so he never invites her (collision, see arcs) |
+| Hank | 55 | 75 | both know the map edge; he knows the woods, she knows past them. He finds her loud, except when they play together: his banjo, her ukulele and words, at the fire. She'd ask to come to his spring and then leave the next day, and he knows it, so he never invites her (collision, see arcs) |
 | Bernardo | 70 | 65 | he is her memory: she asks him to record what she did, because she'll forget. He's quietly in love with the way she comes back |
 | Augie | 70 | 60 | she believes in his film completely; he wants her songs for it; she wants to be in it and is scared to be seen |
 | Tent frogs (each tent's own) | 80 | 40 | Moss is scared of all of them. She writes them songs anyway |

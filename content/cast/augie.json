@@ -85,13 +85,18 @@
   "spots": [
     {
       "name": "his pinhole tent",
-      "x": 19,
+      "x": 13,
       "z": 98
     },
     {
       "name": "the river at golden hour",
       "x": 14.4,
       "z": 78
+    },
+    {
+      "name": "the river path, walking",
+      "x": 6,
+      "z": 90.3
     },
     {
       "name": "the light at five",
@@ -112,6 +117,11 @@
       "name": "a scouting spot upriver",
       "x": -10.5,
       "z": 122
+    },
+    {
+      "name": "the river bend, on the way back",
+      "x": 15.5,
+      "z": 75.5
     },
     {
       "name": "the goblin plaza, casting",

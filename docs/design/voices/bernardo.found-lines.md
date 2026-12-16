@@ -54,7 +54,7 @@ topic fits, or used to open a conversation (§5.2).
 
 ## Small pleasures, small despairs
 - [x] "How do people ever turn away a pleasure? What kind of person has it in their heart to turn against sweet whiskey? Or a linen shirt in a cool room? Paper caught against the thumb?" (friend D)
-- [x] "In the rabbit warren nothing is alone. That's the trade." (friend D)
+- [x] "In the burrowling warren nothing is alone. That's the trade." (friend D)
 - [x] "The hardest thing in the world is knowing that how you are is who you are." (friend D)
 - [x] "This is the backwards-facing chair in the aisle of human experience." (friend D)
 - [x] "I was half sure the world was a joke I wasn't getting." (friend D)

@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Sit down, Kip. You don't have to say anything clever about it. Talking to him in your head is not a strange thing to do. Does he answer, or do you mostly do the talking?\", \"intent\": false, \"thought\": \"A young settler lost his father in spring and keeps speaking to him in his head. Be gentle, no jokes.\", \"importance\": 6, \"scores\": {\"relevance\": 3, \"recognition\": 2, \"continuity\": 0, \"warmth\": 3}, \"flags\": [], \"reason\": \"Kip shared something heavy and personal, which is an opening for care rather than a test of wits.\", \"topics\": [\"grief\", \"father\", \"loss\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 124,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 10281,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 223,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

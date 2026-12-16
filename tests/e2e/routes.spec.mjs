@@ -21,32 +21,7 @@ const REACH_M = 2;
 const STEP_M = 0.5;
 
 /** Problems known today, being fixed in content (characters): remove each line as its fix lands. */
-const KNOWN = new Set([
-  "augie: his pinhole tent", // 6.2 m
-  "augie: his pinhole tent → the river at golden hour", // 6 m
-  "augie: the river at golden hour → the light at five", // 2.4 m
-  "augie: a scouting spot upriver → the goblin plaza, casting", // 2.1 m
-  "augie: the market stalls → his pinhole tent", // 5.5 m
-  "bagel: the goblin plaza → the far bank, on his inspection walk", // 3.8 m
-  "bagel: the far bank, on his inspection walk", // 3.2 m
-  "bagel: the far bank, on his inspection walk → Palm Court", // 2.8 m
-  "bernardo: the river path → the river bank", // 2.3 m
-  "hank: his camp at the forest edge", // 5.7 m
-  "hank: his camp at the forest edge → the trap line", // 10.5 m
-  "hank: the trap line", // 8 m
-  "hank: the trap line → the spring nobody knows about", // 8.1 m
-  "hank: the spring nobody knows about", // 6.4 m
-  "hank: the spring nobody knows about → the river bank", // 7.3 m
-  "hank: the goblin plaza → his old motorhome", // 3.3 m
-  "hank: his old motorhome", // 2.9 m
-  "hank: his old motorhome → his camp at the forest edge", // 5.2 m
-  "lune: the edge of the map, where she writes songs → the swimming spot", // 2.9 m
-  "lune: the swimming spot", // 2.2 m
-  "lune: the swimming spot → the cooking fire by the market", // 2.1 m
-  "lune: the market stalls → the night path", // 2 m
-  "lune: the night path", // 2.3 m
-  "lune: the night path → the goblin plaza", // 6.5 m
-]);
+const KNOWN = new Set([]);
 
 test('every NPC route spot and leg is on open ground', async ({ page }) => {
   test.setTimeout(180_000);

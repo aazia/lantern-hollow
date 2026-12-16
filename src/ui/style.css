@@ -970,3 +970,151 @@ body.can-talk canvas {
     margin-bottom: 4px;
   }
 }
+/* drag to look (src/player/look.ts): the cursor stays visible, in its grab state */
+body.looking,
+body.looking canvas {
+  cursor: var(--cur-grab);
+}
+/* the map (M, src/ui/map.ts): visuals' painted sheet, as big as the window allows, keeping its shape */
+#map {
+  position: fixed;
+  inset: 0;
+  z-index: 7;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(4, 8, 14, 0.55);
+}
+#map[hidden] {
+  display: none;
+}
+#map .map-sheet {
+  position: relative;
+  height: min(92vh, calc(92vw * 1.5));
+  aspect-ratio: 2 / 3;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6);
+}
+#map .map-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+#map .map-place,
+#map .map-mark,
+#map .map-you {
+  position: absolute;
+  transform: translate(-50%, -50%);
+}
+#map .map-place,
+#map .map-mark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+#map .map-place > i {
+  display: block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #ffe2b8;
+  box-shadow: 0 0 0 2px rgba(20, 14, 36, 0.7);
+}
+#map .map-place.placeholder > i {
+  background: transparent;
+  border: 1.5px dashed #ffe2b8;
+  box-sizing: border-box;
+}
+#map .map-mark img {
+  display: block;
+  width: 18px;
+  height: 18px;
+}
+#map .map-you {
+  width: 26px;
+  height: 26px;
+  pointer-events: none;
+}
+/* a name sits on one side of its dot (src/ui/map.ts layoutLabels picks it) */
+#map .lbl {
+  position: absolute;
+  padding: 0 5px;
+  border-radius: 6px;
+  background: rgba(20, 14, 36, 0.6);
+  color: #ffe2b8;
+  font-size: 12px;
+  line-height: 1.4;
+  white-space: nowrap;
+  pointer-events: none;
+}
+#map .lbl[hidden] {
+  display: none;
+}
+/* place names only on hover (Azia); a little hover margin round the dot (places 2 m apart are ~7 px apart) */
+#map .map-place {
+  padding: 2px;
+  cursor: var(--cur-hover);
+}
+#map .map-place .lbl {
+  display: none;
+}
+#map .map-place:hover {
+  z-index: 5; /* the hovered name sits over people's names */
+}
+#map .map-place:hover .lbl {
+  display: block;
+  background: rgba(20, 14, 36, 0.92);
+}
+#map .map-place.placeholder .lbl {
+  font-style: italic;
+  opacity: 0.8;
+}
+#map .map-mark .lbl {
+  color: #fff;
+}
+#map .map-mark.npc .lbl {
+  color: #ffd38a;
+}
+#map [data-side='below'] > .lbl {
+  top: calc(100% + 2px);
+  left: 50%;
+  transform: translateX(-50%);
+}
+#map [data-side='above'] > .lbl {
+  bottom: calc(100% + 2px);
+  left: 50%;
+  transform: translateX(-50%);
+}
+#map [data-side='right'] > .lbl {
+  left: calc(100% + 4px);
+  top: 50%;
+  transform: translateY(-50%);
+}
+#map [data-side='left'] > .lbl {
+  right: calc(100% + 4px);
+  top: 50%;
+  transform: translateY(-50%);
+}
+@media (max-height: 560px) {
+  #map .lbl {
+    font-size: 8px;
+    padding: 0 2px;
+  }
+  #map .map-mark img {
+    width: 11px;
+    height: 11px;
+  }
+  #map .map-you {
+    width: 15px;
+    height: 15px;
+  }
+  #map .map-place > i {
+    width: 5px;
+    height: 5px;
+  }
+}
+/* an overheard line between two NPCs (src/npc/overheard.ts): their names in the town's gold */
+#bubbles .bubble.npc b {
+  color: #ffd38a;
+}
