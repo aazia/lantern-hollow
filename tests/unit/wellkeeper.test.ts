@@ -4,8 +4,8 @@ import { describe, expect, it } from 'vitest';
 import type { ServerMessage } from '../../shared/messages.ts';
 import { KEEPER } from '../../server/core/wellkeeper.ts';
 import { TransportError, type TransportRequest } from '../../server/llm/types.ts';
-import { github, type Github } from '../../server/github.ts';
-import { makeTown, reply } from './harness.ts';
+import { github, githubFor, type Github } from '../../server/github.ts';
+import { makeTown, memoryFixtures, reply } from './harness.ts';
 
 const near = { x: KEEPER.x - 1, z: KEEPER.z };
 const env = { v: 1, seqAck: 0 };
@@ -335,6 +335,91 @@ describe('github client', () => {
     expect((await g.issue(9)).labels).toEqual(['pr-open']);
     expect(seen[0]?.url).toBe('https://api.github.com/repos/aazia/lantern-hollow/issues');
     expect((seen[0]?.init.headers as Record<string, string>).authorization).toBe('Bearer tok');
+  });
+});
+
+describe('filing guard: only a live game, with a token, after her click, files; never the same prompt twice', () => {
+  /** A fetch that fails the test if anything at all is sent to GitHub. */
+  const noGithubCalls = () => {
+    const calls: string[] = [];
+    const f = (async (url: string) => {
+      calls.push(String(url));
+      throw new Error(`unexpected GitHub call: ${String(url)}`);
+    }) as unknown as typeof fetch;
+    return { f, calls };
+  };
+
+  it('githubFor gives a client only in live mode with a token', () => {
+    const { f, calls } = noGithubCalls();
+    for (const LLM_MODE of ['mock', 'replay', 'record'])
+      expect(githubFor({ LLM_MODE, GITHUB_ISSUES_TOKEN: 'real-looking-token' }, f)).toBeUndefined();
+    expect(githubFor({ LLM_MODE: 'live' }, f)).toBeUndefined();
+    expect(githubFor({ LLM_MODE: 'live', GITHUB_ISSUES_TOKEN: '' }, f)).toBeUndefined();
+    expect(githubFor({ LLM_MODE: 'live', GITHUB_ISSUES_TOKEN: 'tok' }, f)).toBeDefined();
+    expect(calls).toEqual([]);
+  });
+
+  it('mock, record and replay never call GitHub, even when handed a client (the e2e path)', async () => {
+    const fixtures = memoryFixtures();
+    const reached: string[] = [];
+    for (const mode of ['mock', 'record', 'replay'] as const) {
+      const { f, calls } = noGithubCalls();
+      const t = makeTown({
+        mode,
+        fixtures,
+        script: scripted(() => plan([writeIt()])),
+        github: github('tok', f),
+      });
+      const azia = t.joinAt('Azia', near, true);
+      await t.core.adminSay(azia, 'azia@test', say("that's it, write the prompt"));
+      const writeCard = of(t.sent, 'adminReply')(azia).at(-1)?.actions[0];
+      if (writeCard) await t.core.adminConfirm(azia, 'azia@test', confirm(writeCard.id));
+      const review = of(t.sent, 'adminDone')(azia).at(-1)?.actions[0];
+      reached.push(`${mode}:${review?.kind ?? 'none'}`);
+      if (review) {
+        await t.core.adminConfirm(azia, 'azia@test', confirm(review.id));
+        expect(of(t.sent, 'adminDone')(azia).at(-1)?.text).toMatch(/Not filed: this game runs in \w+ mode/);
+      }
+      t.clock.advance(10 * 60_000);
+      await t.core.keeperTick();
+      expect({ mode, calls }).toEqual({ mode, calls: [] });
+    }
+    // every mode got as far as Azia's Approve click (replay from the record run's fixtures)
+    expect(reached).toEqual(['mock:approve_prompt', 'record:approve_prompt', 'replay:approve_prompt']);
+  });
+
+  it('a queued change nobody clicked Approve on is never filed', async () => {
+    const g = fakeGithub();
+    const t = makeTown({ script: scripted(() => plan()), github: g.gh });
+    t.sql.run(
+      "INSERT INTO change_requests (id, title, body, petition_ids, status, prompt_sha, created_at) VALUES ('cr_x', 'X', 'B', '[]', 'queued', 'abc', 0)",
+    );
+    t.clock.advance(10 * 60_000);
+    await t.core.keeperTick();
+    expect(g.issues).toHaveLength(0);
+  });
+
+  it('the same prompt (same sha256) is filed once, even if approved again as a new change', async () => {
+    const g = fakeGithub();
+    const t = makeTown({
+      script: scripted(
+        () => plan([writeIt()]),
+        () => opusPrompt(2),
+      ),
+      github: g.gh,
+    });
+    const azia = t.joinAt('Azia', near, true);
+    await t.core.adminConfirm(azia, 'azia@test', confirm(await toDraft(t, azia)));
+    await t.core.adminConfirm(azia, 'azia@test', confirm(await toDraft(t, azia)));
+    t.clock.advance(10 * 60_000);
+    await t.core.keeperTick();
+    expect(g.issues).toHaveLength(1);
+    const rows = t.sql.all<{ status: string; issue_url: string; approved_by: string }>(
+      'SELECT status, issue_url, approved_by FROM change_requests ORDER BY created_at',
+    );
+    expect(rows.map((r) => r.status)).toEqual(['filed', 'filed']);
+    expect(new Set(rows.map((r) => r.issue_url)).size).toBe(1);
+    expect(rows.every((r) => r.approved_by === 'azia@test')).toBe(true);
   });
 });
 

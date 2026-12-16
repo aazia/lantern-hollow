@@ -9,7 +9,7 @@ import { TownCore } from './core/town-core.ts';
 import type { Env } from './env.ts';
 import { isAdmin, readIdentity } from './identity.ts';
 import { DESIGN_DOCS } from './docs-bundle.ts';
-import { github } from './github.ts';
+import { githubFor } from './github.ts';
 import { anthropicTransport } from './llm/anthropic.ts';
 import { Llm, sqlFixtures } from './llm/llm.ts';
 import { RateLimiter } from './ratelimit.ts';
@@ -51,6 +51,7 @@ export class Town extends DurableObject<Env> {
         onAlert: (f, usd) => log({ ev: 'budget_alert', fraction: f, monthUsd: usd }),
         log,
       });
+      const gh = githubFor(env); // none unless LLM_MODE is live and a token is set
       this.core = new TownCore({
         sql,
         clock,
@@ -58,7 +59,7 @@ export class Town extends DurableObject<Env> {
         tx: this.transmit(),
         worldName: env.WORLD_NAME,
         docs: DESIGN_DOCS,
-        ...(env.GITHUB_ISSUES_TOKEN && { github: github(env.GITHUB_ISSUES_TOKEN) }),
+        ...(gh && { github: gh }),
         log,
       });
       for (const ws of ctx.getWebSockets()) {

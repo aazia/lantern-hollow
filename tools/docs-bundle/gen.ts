@@ -3,11 +3,11 @@
 // no code edit. The output is generated (gitignored) and made before typecheck, lint, tests, the dev server and
 // deploys (package.json). `--check` exits 1 if the file on disk is missing or stale.
 // Never bundled: private writing and character material (docs/design/voices/, docs/design/character-sheets/,
-// docs/design/cast-profiles.md). Only top-level files of docs/design/ are read, so subfolders never come in.
+// docs/design/cast-profiles.md, settler-creation.md, library.md). Only top-level files of docs/design/ are read, so subfolders never come in.
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
-export const EXCLUDED_DESIGN_DOCS: readonly string[] = ['cast-profiles.md'];
+export const EXCLUDED_DESIGN_DOCS: readonly string[] = ['cast-profiles.md', 'settler-creation.md', 'library.md'];
 export const EXCLUDED_DESIGN_FOLDERS: readonly string[] = ['voices/', 'character-sheets/'];
 
 const root = fileURLToPath(new URL('../../', import.meta.url));

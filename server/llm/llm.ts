@@ -44,6 +44,11 @@ export class Llm {
       throw new Error(`LLM_MODE=${d.mode} needs a fixture store`);
   }
 
+  /** live, record, replay or mock. Anything with effects outside the game (GitHub) runs only when live. */
+  get mode(): LlmMode {
+    return this.d.mode;
+  }
+
   circuitOpen(): boolean {
     return this.d.clock.now() < this.openUntil;
   }
