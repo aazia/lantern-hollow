@@ -19,10 +19,10 @@
     "You owe me already. Finish one thing first."
   ],
   "no_lends": [
-    "I don't lend that."
+    "Not to you. A lender who forgets his own history is a fool."
   ],
   "no_deals": [
-    "Not yet. We haven't argued enough."
+    "No. You've given me reasons not to. Give me better ones."
   ],
   "player_lacks": [
     "You're offering what you don't have. Interesting. No."
@@ -37,7 +37,7 @@
     "{items}. {due}. I'm reminding you, not doubting you."
   ],
   "late": [
-    "{items} was due. Explain."
+    "{items} is due. Where is it?"
   ],
   "kept": [
     "Done, and kept. Good. Now I know something about you."
@@ -47,5 +47,8 @@
   ],
   "mended": [
     "Good. A broken promise, mended, is worth more than one never tested."
+  ],
+  "bag_full": [
+    "Your bag is full. Even I can't argue with that."
   ]
 }

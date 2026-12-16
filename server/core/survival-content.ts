@@ -3,6 +3,15 @@
 import items from '../../content/items.json' with { type: 'json' };
 import scavenging from '../../content/rules/scavenging.json' with { type: 'json' };
 import harvests from '../../content/rules/harvests.json' with { type: 'json' };
+import deals from '../../content/rules/deals.json' with { type: 'json' };
+import augieDeals from '../../content/cast/deals/augie.json' with { type: 'json' };
+import bagelDeals from '../../content/cast/deals/bagel.json' with { type: 'json' };
+import bernardoDeals from '../../content/cast/deals/bernardo.json' with { type: 'json' };
+import hankDeals from '../../content/cast/deals/hank.json' with { type: 'json' };
+import luneDeals from '../../content/cast/deals/lune.json' with { type: 'json' };
+import simoneDeals from '../../content/cast/deals/simone.json' with { type: 'json' };
+import { DealLines } from '../../shared/deals.ts';
+import { parseDealRules, type DealRules } from '../../src/sim/deals.ts';
 import { parseSurvivalContent, type SurvivalContent } from '../../src/sim/survival.ts';
 
 let cached: SurvivalContent | undefined;
@@ -13,4 +22,39 @@ export function survivalContent(): SurvivalContent {
   if (!r.content) throw new Error(`survival content: ${r.errors.slice(0, 5).join('; ')}`);
   cached = r.content;
   return cached;
+}
+
+let dealsCached: DealRules | undefined;
+
+/** content/rules/deals.json, checked against the items (src/sim/deals.ts parseDealRules). */
+export function dealRules(): DealRules {
+  if (dealsCached) return dealsCached;
+  const r = parseDealRules(deals, survivalContent().defs);
+  if (!r.rules) throw new Error(`deal rules: ${r.errors.slice(0, 5).join('; ')}`);
+  dealsCached = r.rules;
+  return dealsCached;
+}
+
+/** characters' deal line banks (content/cast/deals/<npc>.json), in voice; a code they lack falls back to plain. */
+export const DEAL_BANK_FILES: Record<string, unknown> = {
+  augie: augieDeals,
+  bagel: bagelDeals,
+  bernardo: bernardoDeals,
+  hank: hankDeals,
+  lune: luneDeals,
+  simone: simoneDeals,
+};
+
+let banksCached: Record<string, DealLines> | undefined;
+
+export function dealBanks(): Record<string, DealLines> {
+  if (banksCached) return banksCached;
+  const out: Record<string, DealLines> = {};
+  for (const [npc, raw] of Object.entries(DEAL_BANK_FILES)) {
+    const r = DealLines.safeParse(raw);
+    if (!r.success) throw new Error(`deal lines ${npc}: ${r.error.issues[0]?.message ?? 'invalid'}`);
+    out[npc] = r.data;
+  }
+  banksCached = out;
+  return out;
 }
