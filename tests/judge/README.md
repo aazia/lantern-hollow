@@ -17,7 +17,11 @@ should compute from them (`expect.delta`). Scores a case doesn't list are expect
   the dialogue model with `judgeSection` (`src/sim/prompts/judge.v1.ts`), the exchange as nonce-tagged records.
   Reports scores out of range, missing or extra flags and deltas out of band, per NPC.
   - `--llm mock` (default): free pipeline check. `live` / `record`: needs `ANTHROPIC_API_KEY`, about $0.12 for all
-    cases. `replay` reads `tests/fixtures/llm/`. `--npc bagel` for one NPC; `--check` exits 1 if any is out.
+    cases. `replay` reads `tests/fixtures/llm/`. `--npc bagel` for one NPC; `--check` exits 1 if a case
+    is out of range that isn't in `baseline.json` (the known misses of the last recorded run), or a fixture is missing.
+  - **CI** replays the recorded answers (`--llm replay --check`, free). After changing the judge prompt or a case,
+    re-record (`--llm record`, costs a little, Azia's OK) and, once the misses are reviewed,
+    `--llm replay --write-baseline`. Recorded 2026-12-16: 43 of 150 out of range, $0.03.
   - Run it after any change to the judge prompt and report which cases are out of range (CLAUDE.md §10).
 
 Fairness rules apply everywhere: spelling, grammar, length and fluency never lower a score; silence or plain company

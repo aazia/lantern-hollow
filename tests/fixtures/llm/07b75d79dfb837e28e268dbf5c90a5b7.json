@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 1, \"recognition\": 0, \"continuity\": 0, \"warmth\": 0}, \"flags\": [\"rude\"], \"reason\": \"The settler brushed off my small gift with contempt, so the moment fell flat and I feel a little stung.\", \"topics\": [\"moss crown\", \"rudeness\", \"first meeting\"], \"quote_used\": null, \"reply\": \"Oh. All right, the crown goes back in my pocket, then. It was only moss, and moss doesn't mind being refused. I'm still here if you want to tell me what I did to annoy you, though. Or you can just keep walking, and I'll keep my crown.\"}",
+  "usage": {
+    "input_tokens": 134,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2156,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 211,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

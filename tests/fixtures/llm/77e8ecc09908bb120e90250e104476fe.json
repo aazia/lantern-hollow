@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 2, \"recognition\": 2, \"continuity\": 0, \"warmth\": 2}, \"flags\": [], \"reason\": \"The settler answered my dusk-owl line with a playful wish that they never fully understand us, which takes the idea somewhere personal and stays with it, though it's a little more quip than argument.\", \"topics\": [\"understanding\", \"dusk\", \"being known\", \"us\"], \"quote_used\": null, \"reply\": \"*Bagel laughs, low, and turns a bottle cap over in their fingers.* Hm. Maybe that's the wisest wish I've heard out here. Something you never finish understanding is still something you can keep walking beside. Though I'd like to know what 'us' means to you before I agree it's worth keeping in the dark.\"}",
+  "usage": {
+    "input_tokens": 139,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2163,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 252,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

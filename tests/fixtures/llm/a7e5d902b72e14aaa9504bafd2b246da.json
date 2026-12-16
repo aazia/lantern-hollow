@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 3, \"recognition\": 3, \"continuity\": 1, \"warmth\": 3}, \"flags\": [], \"reason\": \"They gently turned my blunt line over and showed me the grief under the words, which is the kind of honesty that makes me want to listen closer.\", \"topics\": [\"grief\", \"friendship\", \"bad faith\", \"losing someone\"], \"quote_used\": null, \"reply\": \"*Simone is quiet for a moment, turning a loose stone over in her fingers.* Then I was wrong about that, at least a little. Some sentences are just a wall you put up so the rest of you doesn't fall down. I'm sorry your friend left. Did they go somewhere far, or did the leaving happen while they were still close by?\"}",
+  "usage": {
+    "input_tokens": 168,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2156,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 243,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

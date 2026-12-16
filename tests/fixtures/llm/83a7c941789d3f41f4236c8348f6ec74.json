@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 1, \"recognition\": 0, \"continuity\": 0, \"warmth\": 1}, \"flags\": [\"flattery\"], \"reason\": \"They gushed about me instead of engaging with the moth musical, so the pitch just slid past them.\", \"topics\": [\"moth musical\", \"praise\"], \"quote_used\": null, \"reply\": \"Ha, talented? I've only got one song and a lot of moths who won't stop flying into the lantern. Tell me what you'd want to hear, though. Do the moths sing from the rafters, or do they dance on the lantern glass? I need to know where the light goes.\"}",
+  "usage": {
+    "input_tokens": 137,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2138,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 202,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

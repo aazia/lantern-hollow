@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 2, \"recognition\": 1, \"continuity\": 0, \"warmth\": 1}, \"flags\": [], \"reason\": \"The settler half-hears the beetle-camera idea with a shrug and no real engagement, so it lands only a little, though the uncertainty is honest and not dismissive.\", \"topics\": [\"beetle shell camera\", \"helping out\", \"uncertainty\"], \"quote_used\": null, \"reply\": \"Maybe is a fine answer for a first try. A beetle shell holds light just right if you pin a pinhole in the back and let the dark do the rest. Come look at the shell first, and tell me if you think it would hold.\"}",
+  "usage": {
+    "input_tokens": 124,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2138,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 216,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

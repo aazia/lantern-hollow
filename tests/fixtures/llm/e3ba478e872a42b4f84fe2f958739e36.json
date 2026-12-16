@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 3, \"recognition\": 3, \"continuity\": 0, \"warmth\": 2}, \"flags\": [], \"reason\": \"They took my impossible idea seriously, asked how it could be done, and added a concrete method with soot, a wall and noon light, which is exactly the kind of engagement I hoped for.\", \"topics\": [\"shadow catching\", \"soot tracing\", \"noon light\", \"whitewashed wall\"], \"quote_used\": null, \"reply\": \"Noon is cruel, though. The sun stands right over your head and your shadow hides under your feet like a cat. We'd need the low sun, the one that makes the evening long. And soot smears if you breathe on it. Bring a flat stone to press the tracing, and I'll bring the charcoal I stole from the smithy's cold hearth. Then we'll see whether your shadow holds still long enough to be pinned.\"}",
+  "usage": {
+    "input_tokens": 174,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2138,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 290,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

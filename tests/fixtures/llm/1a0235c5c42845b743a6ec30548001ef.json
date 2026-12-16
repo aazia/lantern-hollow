@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 2, \"recognition\": 0, \"continuity\": 0, \"warmth\": 0}, \"flags\": [\"show_off\"], \"reason\": \"The settler waved off my wandering as running away and gave me a diagnosis instead of listening, which stings a little, though it is at least an answer to what I said.\", \"topics\": [\"leaving\", \"running away\", \"avoidance\"], \"quote_used\": null, \"reply\": \"Running away. Hm. That's a tidy word for it. I didn't say I was hiding from anything. I said I like the road, and that's a different thing, even if it looks the same from your side of the gate. Why does it sound like a problem to you?\"}",
+  "usage": {
+    "input_tokens": 127,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2133,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 217,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}
