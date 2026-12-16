@@ -209,6 +209,16 @@ for sx, s in SIDES:
               ('thigh' + s, 'hip' + s, 'knee' + s, 'hips'), ('shin' + s, 'knee' + s, 'ankle' + s, 'thigh' + s),
               ('foot' + s, 'ankle' + s, 'toe' + s, 'shin' + s)]
 WING = {s: V(.05 * sx, .1, .44) for sx, s in SIDES}
+# Shipped bone names (the rig contract, tools/blender/README.md): humanoid-standard (VRM style), sides ANATOMICAL.
+# The body faces -Y, so working side 'L' (-X) is the character's RIGHT. Socket names keep the working letters
+# (handR, eyeL...): content and the runtime's mirror rule use them, and a socket is a place, not a bone.
+_ANAT = {'L': 'right', 'R': 'left'}
+BONE_NAMES = {}
+for _, s in SIDES:
+    a = _ANAT[s]
+    BONE_NAMES.update({'clav' + s: a + 'Shoulder', 'arm' + s: a + 'UpperArm', 'fore' + s: a + 'LowerArm', 'hand' + s: a + 'Hand',
+                       'thigh' + s: a + 'UpperLeg', 'shin' + s: a + 'LowerLeg', 'foot' + s: a + 'Foot',
+                       'brow' + s: a + 'Brow', 'lid' + s: a + 'Lid', 'lidlo' + s: a + 'LidLower', 'mouth' + s: a + 'MouthCorner', 'wing' + s: a + 'Wing'})
 
 
 def extra_bones():

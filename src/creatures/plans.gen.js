@@ -432,7 +432,7 @@ export const PLANS = {
     "legs": 2,
     "flies": false,
     "swims": false,
-    "faceBones": ["browL", "browR", "lidL", "lidR", "lidloL", "lidloR", "mouthL", "mouthR", "jaw"],
+    "faceBones": ["rightBrow", "leftBrow", "rightLid", "leftLid", "rightLidLower", "leftLidLower", "rightMouthCorner", "leftMouthCorner", "jaw"],
     "about": "people: settlers, goblins, warden fairies and the cast (npcs.md §5.8); designed presets, never random wild species",
     "buildMorph": "girth",
     "wild": false,

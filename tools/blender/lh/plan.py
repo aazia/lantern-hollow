@@ -66,4 +66,4 @@ def build(g):
         o.location = (0, 0, 0)
     L.finish(plan, arm, lo, layers, parts, SK, MORPHS, BONES, S, g['CLIPS'], g['OUT'],
              feet=g.get('FEET', ()), extra=g.get('EXTRA'), free_bones=extra if g.get('MORPH_EXTRA_BONES') else (),
-             free_at=g.get('FREE_BONE_AT'))
+             free_at=g.get('FREE_BONE_AT'), rename=g.get('BONE_NAMES'))
