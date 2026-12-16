@@ -87,7 +87,7 @@
     "id": "giant-mushroom-dome-b",
     "file": "batch-1-giant-mushrooms/giant-mushroom-dome-b.glb",
     "lod": 0,
-    "triangles": 6024,
+    "triangles": 6872,
     "height_m": 20,
     "footprint_m": [
       18.987428,
@@ -109,17 +109,17 @@
       "light_hook_07",
       "stem"
     ],
-    "notes": "Maze ridges on five tiers. Static. Paint and one 512 x 352 embedded colour detail map. Base origin. Eight light hooks.",
+    "notes": "Hanging teeth. Static. Paint and one 512 x 352 embedded colour detail map. Base origin. Eight light hooks.",
     "from_m": 0,
     "lod1_from_m": 30,
     "lod2_from_m": 60,
-    "bytes": 230608
+    "bytes": 253092
   },
   {
     "id": "giant-mushroom-dome-b",
     "file": "batch-1-giant-mushrooms/giant-mushroom-dome-b_lod1.glb",
     "lod": 1,
-    "triangles": 2027,
+    "triangles": 2285,
     "height_m": 20,
     "footprint_m": [
       18.987428,
@@ -141,17 +141,17 @@
       "light_hook_07",
       "stem"
     ],
-    "notes": "Maze ridges on five tiers. Static. Paint and one 512 x 352 embedded colour detail map. Base origin. Eight light hooks.",
+    "notes": "Hanging teeth. Static. Paint and one 512 x 352 embedded colour detail map. Base origin. Eight light hooks.",
     "from_m": 30,
     "lod1_from_m": 30,
     "lod2_from_m": 60,
-    "bytes": 121300
+    "bytes": 114468
   },
   {
     "id": "giant-mushroom-dome-b",
     "file": "batch-1-giant-mushrooms/giant-mushroom-dome-b_lod2.glb",
     "lod": 2,
-    "triangles": 620,
+    "triangles": 686,
     "height_m": 20,
     "footprint_m": [
       18.987428,
@@ -173,11 +173,11 @@
       "light_hook_07",
       "stem"
     ],
-    "notes": "Maze ridges on five tiers. Static. Paint and one 512 x 352 embedded colour detail map. Base origin. Eight light hooks.",
+    "notes": "Hanging teeth. Static. Paint and one 512 x 352 embedded colour detail map. Base origin. Eight light hooks.",
     "from_m": 60,
     "lod1_from_m": 30,
     "lod2_from_m": 60,
-    "bytes": 82536
+    "bytes": 65336
   },
   {
     "id": "giant-mushroom-dome-c",
@@ -287,11 +287,11 @@
       "light_hook_07",
       "stem"
     ],
-    "notes": "Rounded honeycomb pores. Static. Paint and one 512 x 352 embedded colour detail map. Base origin. Eight light hooks.",
+    "notes": "Fine radial gills. Static. Paint and one 512 x 352 embedded colour detail map. Base origin. Eight light hooks.",
     "from_m": 0,
     "lod1_from_m": 30,
     "lod2_from_m": 60,
-    "bytes": 249584
+    "bytes": 241332
   },
   {
     "id": "giant-mushroom-spotted",
@@ -317,11 +317,11 @@
       "light_hook_07",
       "stem"
     ],
-    "notes": "Rounded honeycomb pores. Static. Paint and one 512 x 352 embedded colour detail map. Base origin. Eight light hooks.",
+    "notes": "Fine radial gills. Static. Paint and one 512 x 352 embedded colour detail map. Base origin. Eight light hooks.",
     "from_m": 30,
     "lod1_from_m": 30,
     "lod2_from_m": 60,
-    "bytes": 140952
+    "bytes": 132700
   },
   {
     "id": "giant-mushroom-spotted",
@@ -347,11 +347,11 @@
       "light_hook_07",
       "stem"
     ],
-    "notes": "Rounded honeycomb pores. Static. Paint and one 512 x 352 embedded colour detail map. Base origin. Eight light hooks.",
+    "notes": "Fine radial gills. Static. Paint and one 512 x 352 embedded colour detail map. Base origin. Eight light hooks.",
     "from_m": 60,
     "lod1_from_m": 30,
     "lod2_from_m": 60,
-    "bytes": 101788
+    "bytes": 93536
   },
   {
     "id": "giant-mushroom-parasol",
@@ -375,11 +375,11 @@
       "light_hook_07",
       "stem"
     ],
-    "notes": "Broad folded fans. Static. Paint and one 512 x 352 embedded colour detail map. Base origin. Eight light hooks.",
+    "notes": "Fine radial gills. Static. Paint and one 512 x 352 embedded colour detail map. Base origin. Eight light hooks.",
     "from_m": 0,
     "lod1_from_m": 30,
     "lod2_from_m": 60,
-    "bytes": 210352
+    "bytes": 221256
   },
   {
     "id": "giant-mushroom-parasol",
@@ -403,11 +403,11 @@
       "light_hook_07",
       "stem"
     ],
-    "notes": "Broad folded fans. Static. Paint and one 512 x 352 embedded colour detail map. Base origin. Eight light hooks.",
+    "notes": "Fine radial gills. Static. Paint and one 512 x 352 embedded colour detail map. Base origin. Eight light hooks.",
     "from_m": 30,
     "lod1_from_m": 30,
     "lod2_from_m": 60,
-    "bytes": 104628
+    "bytes": 115532
   },
   {
     "id": "giant-mushroom-parasol",
@@ -431,17 +431,17 @@
       "light_hook_07",
       "stem"
     ],
-    "notes": "Broad folded fans. Static. Paint and one 512 x 352 embedded colour detail map. Base origin. Eight light hooks.",
+    "notes": "Fine radial gills. Static. Paint and one 512 x 352 embedded colour detail map. Base origin. Eight light hooks.",
     "from_m": 60,
     "lod1_from_m": 30,
     "lod2_from_m": 60,
-    "bytes": 66352
+    "bytes": 77256
   },
   {
     "id": "giant-mushroom-bell",
     "file": "batch-1-giant-mushrooms/giant-mushroom-bell.glb",
     "lod": 0,
-    "triangles": 6024,
+    "triangles": 6764,
     "height_m": 20,
     "footprint_m": [
       9.457087,
@@ -463,17 +463,17 @@
       "light_hook_07",
       "stem"
     ],
-    "notes": "Pearl-like bumps. Static. Paint and one 512 x 352 embedded colour detail map. Base origin. Eight light hooks.",
+    "notes": "Hanging teeth. Static. Paint and one 512 x 352 embedded colour detail map. Base origin. Eight light hooks.",
     "from_m": 0,
     "lod1_from_m": 30,
     "lod2_from_m": 60,
-    "bytes": 221480
+    "bytes": 243308
   },
   {
     "id": "giant-mushroom-bell",
     "file": "batch-1-giant-mushrooms/giant-mushroom-bell_lod1.glb",
     "lod": 1,
-    "triangles": 2020,
+    "triangles": 2245,
     "height_m": 20,
     "footprint_m": [
       9.457087,
@@ -495,17 +495,17 @@
       "light_hook_07",
       "stem"
     ],
-    "notes": "Pearl-like bumps. Static. Paint and one 512 x 352 embedded colour detail map. Base origin. Eight light hooks.",
+    "notes": "Hanging teeth. Static. Paint and one 512 x 352 embedded colour detail map. Base origin. Eight light hooks.",
     "from_m": 30,
     "lod1_from_m": 30,
     "lod2_from_m": 60,
-    "bytes": 114724
+    "bytes": 110960
   },
   {
     "id": "giant-mushroom-bell",
     "file": "batch-1-giant-mushrooms/giant-mushroom-bell_lod2.glb",
     "lod": 2,
-    "triangles": 610,
+    "triangles": 670,
     "height_m": 20,
     "footprint_m": [
       9.457087,
@@ -527,11 +527,11 @@
       "light_hook_07",
       "stem"
     ],
-    "notes": "Pearl-like bumps. Static. Paint and one 512 x 352 embedded colour detail map. Base origin. Eight light hooks.",
+    "notes": "Hanging teeth. Static. Paint and one 512 x 352 embedded colour detail map. Base origin. Eight light hooks.",
     "from_m": 60,
     "lod1_from_m": 30,
     "lod2_from_m": 60,
-    "bytes": 76336
+    "bytes": 63664
   },
   {
     "id": "giant-mushroom-funnel",
@@ -555,11 +555,11 @@
       "light_hook_07",
       "stem"
     ],
-    "notes": "Orange radial ribs. Static. Paint and one 512 x 352 embedded colour detail map. Base origin. Eight light hooks.",
+    "notes": "Fine radial gills. Static. Paint and one 512 x 352 embedded colour detail map. Base origin. Eight light hooks.",
     "from_m": 0,
     "lod1_from_m": 30,
     "lod2_from_m": 60,
-    "bytes": 219400
+    "bytes": 217080
   },
   {
     "id": "giant-mushroom-funnel",
@@ -583,11 +583,11 @@
       "light_hook_07",
       "stem"
     ],
-    "notes": "Orange radial ribs. Static. Paint and one 512 x 352 embedded colour detail map. Base origin. Eight light hooks.",
+    "notes": "Fine radial gills. Static. Paint and one 512 x 352 embedded colour detail map. Base origin. Eight light hooks.",
     "from_m": 30,
     "lod1_from_m": 30,
     "lod2_from_m": 60,
-    "bytes": 115760
+    "bytes": 113440
   },
   {
     "id": "giant-mushroom-funnel",
@@ -611,10 +611,10 @@
       "light_hook_07",
       "stem"
     ],
-    "notes": "Orange radial ribs. Static. Paint and one 512 x 352 embedded colour detail map. Base origin. Eight light hooks.",
+    "notes": "Fine radial gills. Static. Paint and one 512 x 352 embedded colour detail map. Base origin. Eight light hooks.",
     "from_m": 60,
     "lod1_from_m": 30,
     "lod2_from_m": 60,
-    "bytes": 77248
+    "bytes": 74928
   }
 ]
