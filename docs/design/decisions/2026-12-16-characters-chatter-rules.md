@@ -13,7 +13,7 @@ Proposals, [DEFAULT, Azia to confirm]:
 - Short replies by default, with a per-voice median (Hank and Lune about 10 words, Bagel
   about 20).
 - React first, and no therapist talk.
-- A question ends about 4 in 10 replies, down from "most". Real chats are nearer 1 in 10;
-  her earlier wish for meaningful questions is kept, at a more human rate.
+- Question rate: the current rule stands (most replies end with a question) until Azia
+  decides. The proposal for her is about 4 in 10, since real chats are nearer 1 in 10.
 - A table of measurable rules for backend's tests.
 - NPC lines stay normally punctuated.

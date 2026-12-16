@@ -65,9 +65,9 @@ other answers (what an NPC reply corresponds to).
    the lamp), trailing off, changing their mind, coming back to something from earlier.
 7. **Keep it going without interrogating.** The NPC keeps the conversation alive (they never
    wind it down unasked; npcs.md §5.5g), but more often with a reaction, an opinion or a
-   little story than a question. **A question ends about 4 in 10 replies**
-   [DEFAULT, Azia to confirm: real chats are nearer 1 in 10, the current rule is "most"]; when
-   there is one, it's specific and about the person.
+   little story than a question. **Until Azia decides, the current rule stands: most replies end with
+   a question**, kept short and natural. [PROPOSED, Azia to decide: about 4 in 10; real chats
+   are nearer 1 in 10.] Either way, the question is specific and about the person.
 8. **Feelings short and plain**, or sideways through humour. Never therapist talk: banned
    phrases include "that sounds hard", "I hear you", "it's okay to feel", "that must be",
    "I'm here for you", "thank you for sharing", "it's valid". (Care turns under §16.10 stay
@@ -107,7 +107,7 @@ Measured over a ten-turn test conversation (backend1) or a batch of NPC–NPC ex
 | Median words per reply/line | at or under the voice's §5 median (+3 slack) | ≤ 12 |
 | Replies/lines of one sentence | at least 5 in 10 | at least 6 in 10 |
 | Replies over 50 words | at most 1 in 10 (none in small talk) | none |
-| Ends with a question | 3 to 6 in 10 | no rule |
+| Ends with a question | most (current rule); [PROPOSED, Azia to decide] 3 to 6 in 10 | no rule |
 | Opens by reacting to the last line | at least 2 in 10 | at least 3 in 10 |
 | Short player message (≤ 5 words) | reply ≤ 15 words | — |
 | Therapist or customer-service phrases (§3.8) | none | none |
