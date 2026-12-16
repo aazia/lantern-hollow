@@ -116,20 +116,3 @@ export function zonesFromSpawns(file: unknown, creatures: readonly CreatureFile[
   }
   return zones;
 }
-
-/**
- * Plants the creatures eat, until the ecosystem rules list them (backend2's content/rules/ecosystem.json):
- * every "plant:<type>" in a diet gets room for all its eaters at their cap, and regrows by a third a day.
- * [DEFAULT] Without plants every grazer starves to its floor within a week.
- */
-export function plantsFor(creatures: readonly CreatureFile[], perEater = 20): Record<string, PlantState> {
-  const need: Record<string, number> = {};
-  for (const c of creatures)
-    for (const d of c.ecology.diet)
-      if (d.startsWith('plant:')) need[d.slice(6)] = (need[d.slice(6)] ?? 0) + c.population.cap * perEater;
-  return Object.fromEntries(
-    Object.entries(need)
-      .sort(([a], [b]) => a.localeCompare(b))
-      .map(([id, cap]) => [id, { biomass: cap, cap, regrow: 0.3 }]),
-  );
-}

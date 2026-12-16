@@ -178,7 +178,7 @@ describe('light selection (§16.4): what settlers hunt gets rarer', () => {
       await import('../../src/sim/population.ts');
     const { parseGeneRules, shownFormId } = await import('../../src/sim/dna.ts');
     const { createRng } = await import('../../src/sim/rng.ts');
-    const { plantsFor } = await import('../../src/sim/species.ts');
+    const { PLANTS } = await import('../../src/sim/plants.ts');
     const GENES = parseGeneRules(
       (await import('../../content/rules/genes.json', { with: { type: 'json' } })).default,
     );
@@ -196,9 +196,9 @@ describe('light selection (§16.4): what settlers hunt gets rarer', () => {
         Math.max(1, 2 * list.length)
       );
     };
-    // The finches alone, with their food (no predators to muddy it), from the same founders either way.
+    // The finches alone, with the hollow's plants (no predators to muddy it), from the same founders either way.
     const run = (seed: string, hunt: boolean) => {
-      let s = enableDna(addSpecies(createState(Date.UTC(2026, 11, 1), plantsFor([finch])), def), seed);
+      let s = enableDna(addSpecies(createState(Date.UTC(2026, 11, 1), PLANTS()), def), seed);
       const rng = createRng(seed);
       s = step(s, 1, rng, { genes: GENES });
       for (let day = 0; day < 56; day++) {
