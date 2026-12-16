@@ -2,8 +2,9 @@
 // sanitised (src/creatures/schema.js), turned into an assembly spec, and built by the shared
 // assembly core (src/assembly), which characters use too. No new model files for new species.
 import { loadKit, san, assemble } from '../assembly/index.js';
-import { bodyMaterial, layerMaterial, partMaterial } from '../assembly/materials.js';
-import { sanitizeGenome } from './schema.js';
+import * as THREE from 'three';
+import { bodyMaterial, layerMaterial, partMaterial, addNick, addIris } from '../assembly/materials.js';
+import { sanitizeGenome, expressGenes } from './schema.js';
 
 export { loadKit };
 
@@ -26,10 +27,40 @@ export function creatureSpec(g) {
   };
 }
 
-/** Build a creature from a genome. Returns { object, mixer, clips, play(name), genome, glowMeshes }. */
+/** Build a creature from a genome. opts.dna: one individual (creature DNA, survival.md §16.4):
+ *  its genes shape colour, size and parts through expressGenes; a missing part is simply not
+ *  attached, a damaged one gets a ragged nick, an odd eye its own colour. No new draw calls.
+ *  Returns { object, mixer, clips, play(name), genome, instance, glowMeshes }. */
 export async function buildCreature(genomeIn, loader, opts = {}) {
-  const g = sanitizeGenome(genomeIn);
+  let g = sanitizeGenome(genomeIn), instance = null;
+  if (opts.dna) ({ genome: g, instance } = expressGenes(g, opts.dna));
   const kit = await loadKit(g.plan, loader, opts.base);
-  const a = assemble(kit, creatureSpec(g));
-  return { object: a.object, mixer: a.mixer, clips: a.clips, play: a.play, genome: g, glowMeshes: a.glowMeshes };
+  const spec = creatureSpec(g);
+  const miss = instance?.missing;
+  if (miss) spec.skip = (i, sname) => i === miss.part && (!miss.side || sname.endsWith(miss.side));
+  const a = assemble(kit, spec);
+  if (instance) applyInstance(a.object, instance);
+  return { object: a.object, mixer: a.mixer, clips: a.clips, play: a.play, genome: g, instance, glowMeshes: a.glowMeshes };
+}
+
+const BOX = new THREE.Box3(), V = new THREE.Vector3();
+/** This mesh's own copy of a material, keeping its shader hooks (clone() drops functions). */
+function own(was) { const m = was.clone(); m.onBeforeCompile = was.onBeforeCompile; m.customProgramCacheKey = was.customProgramCacheKey; return m; }
+/** The per-individual touches that aren't in the genome: the nick and the odd eye. */
+function applyInstance(object, inst) {
+  object.traverse((o) => {
+    const t = o.isMesh && o.userData.part; if (!t || t.glow) return;
+    const dam = inst.damaged;
+    if (dam && t.index === dam.part && (!dam.side || t.side === dam.side)) {
+      // a bite out of the part's outer edge, placed by the individual's seed
+      o.geometry.computeBoundingBox(); BOX.copy(o.geometry.boundingBox);
+      const size = BOX.getSize(V).clone(), a = dam.nick * Math.PI * 2;
+      const centre = BOX.getCenter(new THREE.Vector3()).add(new THREE.Vector3(Math.cos(a) * size.x * .5, Math.sin(a) * size.y * .5, 0));
+      o.material = addNick(own(o.material), centre, Math.max(size.x, size.y) * .16, dam.nick);
+    }
+    const odd = inst.oddEye;
+    if (odd && t.side === odd.side && o.material.userData.slot === 'eye' && o.material.map) {
+      o.material = addIris(own(o.material), odd.colour);
+    }
+  });
 }

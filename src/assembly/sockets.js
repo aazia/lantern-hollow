@@ -19,21 +19,25 @@ export function expandSocket(info, sock) {
 }
 
 /** Attach parts: [{ type, socket, scale, mirror, material(srcMaterial, isGlow) }].
+ *  skip(partIndex, socketName): leave that piece off (an individual missing an antenna).
+ *  Every piece is tagged userData { part, side: 'L' | 'R' | null, glow }.
  *  Returns the glowing meshes (for bloom or LOD). */
-export function attachParts(kit, bones, weights, parts) {
+export function attachParts(kit, bones, weights, parts, skip = null) {
   const { info } = kit, glowMeshes = [];
-  for (const p of parts) {
+  parts.forEach((p, index) => {
     // a part's pieces: 'part:<type>' at the part's socket, 'part:<type>@<socket>' pinned to
     // another socket (a lure's bulb, a hindwing), each with an optional ':glow' twin
     const re = new RegExp('^part' + san(p.type) + '(?:@([A-Za-z0-9_]+?))?(glow)?$');
     const pieces = Object.keys(kit.byName).map((k) => [k, re.exec(k)]).filter(([, m]) => m);
     for (const [key, m] of pieces) for (const sname of expandSocket(info, m[1] || p.socket)) {
       const s = info.sockets[sname]; const bone = bones[s.bone]; if (!bone) continue;
+      if (skip && skip(index, sname)) continue;
+      const side = /L$/.test(sname) ? 'L' : /R$/.test(sname) ? 'R' : null;
       const pos = b2t(s.pos); for (const [mm, w] of Object.entries(weights)) { const d = s.morph?.[mm]; if (d && w) pos.addScaledVector(b2t(d), w); }
       const M = socketMatrix(pos, b2t(s.normal), b2t(s.fwd));
       const glow = !!m[2];
       const inst = kit.byName[key].clone(true);
-      inst.traverse((o) => { if (o.isMesh) { o.material = p.material(o.material, glow); o.frustumCulled = false; if (glow) glowMeshes.push(o); } });
+      inst.traverse((o) => { if (o.isMesh) { o.material = p.material(o.material, glow); o.frustumCulled = false; o.userData.part = { index, side, glow }; if (glow) glowMeshes.push(o); } });
       const holder = new THREE.Object3D();
       bone.updateMatrixWorld(true);
       new THREE.Matrix4().copy(bone.matrixWorld).invert().multiply(M).decompose(holder.position, holder.quaternion, holder.scale);
@@ -41,6 +45,6 @@ export function attachParts(kit, bones, weights, parts) {
       const k = p.scale ?? 1; inst.scale.set(sname.endsWith('L') && p.mirror !== false ? -k : k, k, k);
       holder.add(inst); bone.add(holder);
     }
-  }
+  });
   return glowMeshes;
 }

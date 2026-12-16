@@ -135,13 +135,16 @@ export function expressGenes(genome, dna = {}) {
   const missing = allowed('missing') ? body(q.missing) : -1;
   const damaged = allowed('damaged') ? body(q.damaged) : -1;
   const odd = allowed('oddEye') && Number.isFinite(+q.oddEye) && +q.oddEye ? Math.max(-1, Math.min(1, +q.oddEye / GENE_MAX)) : 0;
-  const eye = out.palette.eye || '#6a4a2a';
+  // the odd eye's iris: the species' own eye colour if it has one, else its accent, turned by the
+  // quirk and made clear and light so it reads against the painted iris (most eyes are white × a map)
+  const eyeBase = (() => { const [, s] = hexToHsl(out.palette.eye || '#ffffff'); return s > .2 ? out.palette.eye : out.palette.accent || '#6a4a2a'; })();
+  const oddColour = (turn) => { const [h, s, l] = hexToHsl(shiftColour(eyeBase, turn)); return hslToHex(h, Math.max(.55, s), Math.min(.72, Math.max(.55, l))); };
   const instance = {
     seed,
     hue: dh, light: dl, scale: out.size / Math.max(1e-6, g.size),
     missing: missing >= 0 ? { part: missing, side: side(missing, 0) } : null,
     damaged: damaged >= 0 && damaged !== missing ? { part: damaged, side: side(damaged, 1), nick: (seed % 997) / 997 } : null,
-    oddEye: odd ? { colour: shiftColour(eye, odd * (GENES.quirks.oddEye.hue ?? 60)), side: (seed >> 2) & 1 ? 'R' : 'L' } : null,
+    oddEye: odd ? { colour: oddColour(odd * (GENES.quirks.oddEye.hue ?? 60)), side: (seed >> 2) & 1 ? 'R' : 'L' } : null,
   };
   return { genome: out, instance };
 }

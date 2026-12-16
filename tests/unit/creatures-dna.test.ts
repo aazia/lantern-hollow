@@ -124,6 +124,15 @@ describe('expressGenes: how an individual looks', () => {
     const i = expressGenes(moth, { q: { damaged: wing, oddEye: 100 }, seed: 3 }).instance;
     expect(i.damaged?.part).toBe(wing - 1);
     expect(i.damaged?.nick).toBeGreaterThanOrEqual(0);
-    expect(i.oddEye?.colour).toBe(shiftColour('#3060c0', 60));
+    // a coloured species eye: turned by the quirk's hue, kept clear and light
+    expect(i.oddEye?.colour).toMatch(/^#[0-9a-f]{6}$/);
+    expect(i.oddEye?.colour).not.toBe('#3060c0');
+  });
+  it('an odd eye reads even when the species eye is white (the iris is in the texture)', () => {
+    const finch = sanitizeGenome(preset('gillfinch'));
+    const c = expressGenes(finch, { q: { oddEye: 100 }, seed: 4 }).instance.oddEye?.colour ?? '';
+    const n = parseInt(c.slice(1), 16), ch = [n >> 16, (n >> 8) & 255, n & 255];
+    expect(Math.max(...ch) - Math.min(...ch)).toBeGreaterThan(60); // clearly coloured, not white or grey
+    expect(c).not.toBe(expressGenes(finch, { q: { oddEye: -100 }, seed: 4 }).instance.oddEye?.colour);
   });
 });

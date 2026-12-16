@@ -9,6 +9,7 @@
 //   parts:    [{type, socket, scale, mirror, material(src, isGlow)}]
 //   size:     body length in game units (kit neutralLength = 1 unit of scale)
 //   speed:    clip speed multiplier
+//   skip:     optional (partIndex, socketName) -> true to leave a piece off (an individual's missing part)
 // }
 // Returns { object, root, mixer, clips, play(name), glowMeshes }.
 import * as THREE from 'three';
@@ -34,7 +35,7 @@ export function assemble(kit, spec) {
     o.material = spec.material(o, o.parent === root ? o : o.parent);
     o.frustumCulled = false;
   });
-  const glowMeshes = attachParts(kit, bones, spec.morphs, spec.parts);
+  const glowMeshes = attachParts(kit, bones, spec.morphs, spec.parts, spec.skip);
   const object = new THREE.Group(); object.add(root); root.position.y = -feetDrop(info, spec.morphs);
   object.scale.setScalar(spec.size / (info.neutralLength || 1.75));  // size = body length
   const clips = rebaseClips(kit.gltf.animations, { bones, restLocal, renamed });
