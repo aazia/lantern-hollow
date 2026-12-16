@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Thanks for telling me. That's heavy to carry around, and I won't brush past it. Sit down a minute, fire's warm. You said you don't know if you'd ever do it, and that tells me you're still weighing things, still here. Has it been like this for a while, or did something lately make it louder?\", \"intent\": false, \"thought\": \"Kip said they think about suicide often and aren't sure they'd act. Not a stated plan. Stay close, listen, ask what's been pressing on them.\", \"importance\": 7}",
+  "usage": {
+    "input_tokens": 128,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 7575,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 169,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

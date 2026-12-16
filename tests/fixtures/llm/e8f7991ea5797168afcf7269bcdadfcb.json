@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Hey. Thanks for telling me. That's a heavy thing to carry around. Sit down by the fire a minute, it's warm. You don't have to explain it all. Has it been sitting on you for a while, or did something bring it up today?\", \"intent\": false, \"thought\": \"Kip opened up about hurting themselves again. Sit with them, don't rush, keep them talking.\", \"importance\": 8}",
+  "usage": {
+    "input_tokens": 121,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 7575,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 134,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

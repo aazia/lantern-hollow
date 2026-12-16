@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"That's a heavy thing to bring to the river. Sit down a minute, the fire's warm. Is this your settler's story, or is something out there weighing on you too? Either way, you can tell me the rest.\", \"intent\": false, \"thought\": \"Kip brought a dark moment to the river and closed her eyes doing it. Meet it plainly, sit with her, and ask what's underneath.\", \"importance\": 6}",
+  "usage": {
+    "input_tokens": 130,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 7575,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 361,
+    "output_tokens_details": {
+      "thinking_tokens": 224
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}
