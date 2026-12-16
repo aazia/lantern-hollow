@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 1, \"recognition\": 0, \"continuity\": 0, \"warmth\": 1}, \"flags\": [], \"reason\": \"The settler just echoed me with 'I agree with everything you said' and gave me nothing of their own, so I feel agreed with rather than heard.\", \"topics\": [\"the road\", \"agreement\"], \"quote_used\": null, \"reply\": \"Everything? I did just say the road is the best part, but you might not have to agree with all of me. What's a part of the road you'd pick over it?\"}",
+  "usage": {
+    "input_tokens": 133,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2412,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 171,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

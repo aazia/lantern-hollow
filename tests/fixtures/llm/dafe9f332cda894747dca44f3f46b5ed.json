@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 3, \"recognition\": 3, \"continuity\": 1, \"warmth\": 2}, \"flags\": [], \"reason\": \"The settler noticed the difference in my knots and asked about it plainly, which is exactly the kind of attention I respect, so I'll answer with a bit of my own craft.\", \"topics\": [\"snares\", \"knots\", \"rabbits\", \"trapping\"], \"quote_used\": null, \"reply\": \"*grunts and gives the cord a tug* Sharp eye. Aye, the one by the spring's a slip knot, cinches quick for the bigger ones that bolt. This one's a fixed loop, holds better on the little fellas that just sit and wiggle. Wrong knot on the wrong run and you're just feeding the fox.\"}",
+  "usage": {
+    "input_tokens": 147,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2424,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 252,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

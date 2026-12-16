@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 1, \"recognition\": 0, \"continuity\": 0, \"warmth\": 1}, \"flags\": [\"flattery\"], \"reason\": \"The settler called me a muse from a dream instead of answering what I asked, so I feel treated as a mystery rather than a person.\", \"topics\": [\"first meeting\", \"mystery\", \"dreams\"], \"quote_used\": null, \"reply\": \"Mysterious? I'm mostly just tired feet and a bag full of half-finished things. You asked what I've been doing, though, so here it is: I walked the ridge road past the mill and sat out a rainstorm under a sign that had lost its words. Now I'm curious what keeps you in Lantern Hollow. Tell me something ordinary about your day.\"}",
+  "usage": {
+    "input_tokens": 134,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2412,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 247,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

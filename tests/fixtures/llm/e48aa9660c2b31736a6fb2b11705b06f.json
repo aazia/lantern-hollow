@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 1, \"recognition\": 0, \"continuity\": 0, \"warmth\": 0}, \"flags\": [], \"reason\": \"The settler gave a quick nod to my skinning and then moved on without really hearing what I'd said, which doesn't land as recognition.\", \"topics\": [\"skinning\", \"small talk\"], \"quote_used\": null, \"reply\": \"Eleven, all this week. Didn't ask for a play-by-play, but you're welcome to sit a spell if you want something to look at besides me.\"}",
+  "usage": {
+    "input_tokens": 126,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2424,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 171,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

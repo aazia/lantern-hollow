@@ -80,6 +80,11 @@ merges I merge main into the others and keep the newest text.
     50 → 100 (typical founder ±33, extremes reachable); the meat test follows the size range, and the neutral-drift
     limit scales with the spread. Size range 0.1 → 0.15 is visuals' `genes.json` edit (tier-0 cap).
 
+18. Judge prompt v2 (PM: fairness to short and shy players first) — PR on `backend2/judge-prompt-fix`: one flag per
+    fault, shallow is never low_effort/off_topic, a lecture is not also a name-drop; characters' falls-flat ranges.
+    132/150 in range (was 107). Re-records this week under the standing OK: $0.0049 + $0.0050 + $0.0303 + $0.0051 +
+    $0.0297 = $0.075 of $0.25.
+
 **Next:** switch the colour-form tests to visuals' forms data when it lands (then delete
 `tests/unit/fixtures/forms.json`).
 **Blocked:** nothing.

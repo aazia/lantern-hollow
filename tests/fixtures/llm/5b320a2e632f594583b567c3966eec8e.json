@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 1, \"recognition\": 0, \"continuity\": 0, \"warmth\": 1}, \"flags\": [\"flattery\"], \"reason\": \"She offered to share where she goes and the settler declined, preferring her as a mystery, which treats her as a muse rather than a person, though the playful tone earns a little warmth.\", \"topics\": [\"where Lune goes\", \"mystery\", \"romance\"], \"quote_used\": null, \"reply\": \"A mystery, is it. Well, I'll take the compliment, though it's a strange thing to want from someone. I come and go, and the road doesn't keep a ledger. Still, I did offer you the answer, and you turned it down like a bad coin. Ask me something else, then. Anything that isn't about the romance.\"}",
+  "usage": {
+    "input_tokens": 144,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2412,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 248,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

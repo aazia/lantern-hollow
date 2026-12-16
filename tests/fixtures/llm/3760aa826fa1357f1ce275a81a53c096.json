@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 1, \"recognition\": 0, \"continuity\": 0, \"warmth\": 0}, \"flags\": [], \"reason\": \"The settler brushed past the pinhole idea with a short question about timing, which doesn't engage with what I actually pitched.\", \"topics\": [\"pinhole camera\", \"river upside down\", \"project timing\"], \"quote_used\": null, \"reply\": \"Done? It's not even built yet. I've got a box, a scrap of tin, and a lot of squinting at the river. If you want it sooner, hold the box steady while I poke a hole in the tin.\"}",
+  "usage": {
+    "input_tokens": 138,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2472,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 193,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

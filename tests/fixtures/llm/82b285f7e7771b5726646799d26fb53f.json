@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 2, \"recognition\": 2, \"continuity\": 1, \"warmth\": 2}, \"flags\": [], \"reason\": \"The settler noticed something under my easy joking and said it gently, which landed a little, though it pressed on a feeling I wasn't ready to show.\", \"topics\": [\"moonflowers\", \"Simone's mood\", \"hidden happiness\"], \"quote_used\": null, \"reply\": \"*laughs, a little too quickly* Happier than I want anyone to see? That's a sharp thing to say to someone you met five minutes ago. Maybe I just like things that glow in the dark and don't ask me to explain them. Why did you notice that, settler?\"}",
+  "usage": {
+    "input_tokens": 162,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2435,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 225,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

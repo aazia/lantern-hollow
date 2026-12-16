@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 1, \"recognition\": 0, \"continuity\": 0, \"warmth\": 0}, \"flags\": [\"show_off\"], \"reason\": \"The settler skipped my thought to lecture me on scholarly splits and the preface, which tells me nothing about what I meant by making.\", \"topics\": [\"Hegel\", \"spirit\", \"making\"], \"quote_used\": null, \"reply\": \"Ah, you've brought the whole library out to the road. I only meant that a person learns what they are by what they build, a loaf, a wall, a bad quarrel mended. Never mind the preface. Tell me, settler, what have you made lately that surprised you?\"}",
+  "usage": {
+    "input_tokens": 195,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2442,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 215,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

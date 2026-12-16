@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 3, \"recognition\": 3, \"continuity\": 1, \"warmth\": 2}, \"flags\": [], \"reason\": \"He admits he's bad at mornings, asks plainly to watch rather than pretend to know, and that's the kind of honest asking that makes me think he might be worth the cold hours.\", \"topics\": [\"trapping\", \"dawn\", \"learning\", \"watching\"], \"quote_used\": null, \"reply\": \"*Hank looks at you a long moment, then nods at the dark line of trees.* Dawn's cold and it won't wait for you to wake up properly. Be at the stone by the creek before the light comes. Don't talk while I'm working, stand where I put you, and if you step on a branch I'll know it was you. Watch, don't touch. That's the whole deal.\"}",
+  "usage": {
+    "input_tokens": 154,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2424,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 262,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

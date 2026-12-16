@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 2, \"recognition\": 0, \"continuity\": 1, \"warmth\": 1}, \"flags\": [], \"reason\": \"They pushed past the no I'd already given about my past, so it landed flat, though they did answer what I'd just said and meant well.\", \"topics\": [\"Hank's past\", \"boundaries\", \"leaving things behind\"], \"quote_used\": null, \"reply\": \"*Hank looks off past the fence line and shrugs.* I said I'd rather not. Some things stay where I left them. Ask me about the road, or the rabbit, and I'll talk till the lantern runs dry.\"}",
+  "usage": {
+    "input_tokens": 141,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2424,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 422,
+    "output_tokens_details": {
+      "thinking_tokens": 220
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}
