@@ -87,7 +87,7 @@
     "id": "giant-mushroom-dome-b",
     "file": "batch-1-giant-mushrooms/giant-mushroom-dome-b.glb",
     "lod": 0,
-    "triangles": 6872,
+    "triangles": 6432,
     "height_m": 20,
     "footprint_m": [
       18.987428,
@@ -109,17 +109,17 @@
       "light_hook_07",
       "stem"
     ],
-    "notes": "Hanging teeth. Static. Paint and one 512 x 352 embedded colour detail map. Base origin. Eight light hooks.",
+    "notes": "Moonbell radial vertex colours. Static. Paint and one 512 x 352 embedded colour detail map. Base origin. Eight light hooks.",
     "from_m": 0,
     "lod1_from_m": 30,
     "lod2_from_m": 60,
-    "bytes": 253092
+    "bytes": 204812
   },
   {
     "id": "giant-mushroom-dome-b",
     "file": "batch-1-giant-mushrooms/giant-mushroom-dome-b_lod1.glb",
     "lod": 1,
-    "triangles": 2285,
+    "triangles": 2051,
     "height_m": 20,
     "footprint_m": [
       18.987428,
@@ -141,17 +141,17 @@
       "light_hook_07",
       "stem"
     ],
-    "notes": "Hanging teeth. Static. Paint and one 512 x 352 embedded colour detail map. Base origin. Eight light hooks.",
+    "notes": "Moonbell radial vertex colours. Static. Paint and one 512 x 352 embedded colour detail map. Base origin. Eight light hooks.",
     "from_m": 30,
     "lod1_from_m": 30,
     "lod2_from_m": 60,
-    "bytes": 114468
+    "bytes": 86288
   },
   {
     "id": "giant-mushroom-dome-b",
     "file": "batch-1-giant-mushrooms/giant-mushroom-dome-b_lod2.glb",
     "lod": 2,
-    "triangles": 686,
+    "triangles": 620,
     "height_m": 20,
     "footprint_m": [
       18.987428,
@@ -173,17 +173,17 @@
       "light_hook_07",
       "stem"
     ],
-    "notes": "Hanging teeth. Static. Paint and one 512 x 352 embedded colour detail map. Base origin. Eight light hooks.",
+    "notes": "Moonbell radial vertex colours. Static. Paint and one 512 x 352 embedded colour detail map. Base origin. Eight light hooks.",
     "from_m": 60,
     "lod1_from_m": 30,
     "lod2_from_m": 60,
-    "bytes": 65336
+    "bytes": 46948
   },
   {
     "id": "giant-mushroom-dome-c",
     "file": "batch-1-giant-mushrooms/giant-mushroom-dome-c.glb",
     "lod": 0,
-    "triangles": 6015,
+    "triangles": 5954,
     "height_m": 20,
     "footprint_m": [
       12.079323,
@@ -201,17 +201,17 @@
       "light_hook_07",
       "stem"
     ],
-    "notes": "Hanging teeth. Static. Paint and one 512 x 352 embedded colour detail map. Base origin. Eight light hooks.",
+    "notes": "Moonbell radial vertex colours. Static. Paint and one 512 x 352 embedded colour detail map. Base origin. Eight light hooks.",
     "from_m": 0,
     "lod1_from_m": 30,
     "lod2_from_m": 60,
-    "bytes": 255120
+    "bytes": 200976
   },
   {
     "id": "giant-mushroom-dome-c",
     "file": "batch-1-giant-mushrooms/giant-mushroom-dome-c_lod1.glb",
     "lod": 1,
-    "triangles": 2042,
+    "triangles": 2014,
     "height_m": 20,
     "footprint_m": [
       12.079323,
@@ -229,17 +229,17 @@
       "light_hook_07",
       "stem"
     ],
-    "notes": "Hanging teeth. Static. Paint and one 512 x 352 embedded colour detail map. Base origin. Eight light hooks.",
+    "notes": "Moonbell radial vertex colours. Static. Paint and one 512 x 352 embedded colour detail map. Base origin. Eight light hooks.",
     "from_m": 30,
     "lod1_from_m": 30,
     "lod2_from_m": 60,
-    "bytes": 117260
+    "bytes": 83084
   },
   {
     "id": "giant-mushroom-dome-c",
     "file": "batch-1-giant-mushrooms/giant-mushroom-dome-c_lod2.glb",
     "lod": 2,
-    "triangles": 626,
+    "triangles": 572,
     "height_m": 20,
     "footprint_m": [
       12.079323,
@@ -257,11 +257,11 @@
       "light_hook_07",
       "stem"
     ],
-    "notes": "Hanging teeth. Static. Paint and one 512 x 352 embedded colour detail map. Base origin. Eight light hooks.",
+    "notes": "Moonbell radial vertex colours. Static. Paint and one 512 x 352 embedded colour detail map. Base origin. Eight light hooks.",
     "from_m": 60,
     "lod1_from_m": 30,
     "lod2_from_m": 60,
-    "bytes": 72576
+    "bytes": 42668
   },
   {
     "id": "giant-mushroom-spotted",
@@ -441,7 +441,7 @@
     "id": "giant-mushroom-bell",
     "file": "batch-1-giant-mushrooms/giant-mushroom-bell.glb",
     "lod": 0,
-    "triangles": 6764,
+    "triangles": 6224,
     "height_m": 20,
     "footprint_m": [
       9.457087,
@@ -463,17 +463,17 @@
       "light_hook_07",
       "stem"
     ],
-    "notes": "Hanging teeth. Static. Paint and one 512 x 352 embedded colour detail map. Base origin. Eight light hooks.",
+    "notes": "Moonbell radial vertex colours. Static. Paint and one 512 x 352 embedded colour detail map. Base origin. Eight light hooks.",
     "from_m": 0,
     "lod1_from_m": 30,
     "lod2_from_m": 60,
-    "bytes": 243308
+    "bytes": 195640
   },
   {
     "id": "giant-mushroom-bell",
     "file": "batch-1-giant-mushrooms/giant-mushroom-bell_lod1.glb",
     "lod": 1,
-    "triangles": 2245,
+    "triangles": 2040,
     "height_m": 20,
     "footprint_m": [
       9.457087,
@@ -495,17 +495,17 @@
       "light_hook_07",
       "stem"
     ],
-    "notes": "Hanging teeth. Static. Paint and one 512 x 352 embedded colour detail map. Base origin. Eight light hooks.",
+    "notes": "Moonbell radial vertex colours. Static. Paint and one 512 x 352 embedded colour detail map. Base origin. Eight light hooks.",
     "from_m": 30,
     "lod1_from_m": 30,
     "lod2_from_m": 60,
-    "bytes": 110960
+    "bytes": 84564
   },
   {
     "id": "giant-mushroom-bell",
     "file": "batch-1-giant-mushrooms/giant-mushroom-bell_lod2.glb",
     "lod": 2,
-    "triangles": 670,
+    "triangles": 610,
     "height_m": 20,
     "footprint_m": [
       9.457087,
@@ -527,11 +527,11 @@
       "light_hook_07",
       "stem"
     ],
-    "notes": "Hanging teeth. Static. Paint and one 512 x 352 embedded colour detail map. Base origin. Eight light hooks.",
+    "notes": "Moonbell radial vertex colours. Static. Paint and one 512 x 352 embedded colour detail map. Base origin. Eight light hooks.",
     "from_m": 60,
     "lod1_from_m": 30,
     "lod2_from_m": 60,
-    "bytes": 63664
+    "bytes": 45696
   },
   {
     "id": "giant-mushroom-funnel",
