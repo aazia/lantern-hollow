@@ -52,19 +52,32 @@ export class Bot {
     );
   }
 
-  /** Where the NPC is, from the latest snapshot's route clock (it stops while talking). */
-  npcNow(): { x: number; z: number } {
+  /**
+   * Where the NPC is (Hank unless another id is given), from the latest snapshot's route clock: it stops while
+   * talking, and walks the server's own path round trees (`legs`, #230), not straight between spots.
+   */
+  npcNow(id = 'hank'): { x: number; z: number } {
     const last = [...this.msgs].reverse().find((m) => m.type === 'snap' || m.type === 'welcome') as
       | { npcs: NpcState[] }
       | undefined;
-    const n = last?.npcs[0];
-    if (!n) throw new Error('no snapshot yet');
-    return n.pausedAt !== null ? n : routinePose(n.spots, Date.now() - n.routeOffsetMs);
+    const n = last?.npcs.find((x) => x.id === id);
+    if (!n) throw new Error(last ? `no ${id} in the snapshot` : 'no snapshot yet');
+    return n.pausedAt !== null ? n : routinePose(n.spots, Date.now() - n.routeOffsetMs, n.legs);
   }
 
   /** Walk toward the NPC at a legal speed until within reach. */
+  /** If the server pulled you back (out of a tree, a correction comes as a snap), take its word for where you are. */
+  private takeCorrection(): void {
+    const last = [...this.msgs].reverse().find((m) => m.type === 'snap') as
+      | { players?: { id: string; x: number; z: number }[] }
+      | undefined;
+    const me = last?.players?.find((p) => p.id === this.id);
+    if (me && Math.hypot(me.x - this.pose.x, me.z - this.pose.z) > 1) this.pose = { ...this.pose, x: me.x, z: me.z };
+  }
+
   async walkToNpc(): Promise<void> {
     for (let i = 0; i < 400; i++) {
+      this.takeCorrection();
       const n = this.npcNow();
       const dx = n.x - this.pose.x, dz = n.z - this.pose.z, d = Math.hypot(dx, dz);
       if (d < 1.5) return;
