@@ -2,7 +2,8 @@
 // to an accumulator and runs whole fixed steps of core time (engineering.md §19.2-8), feeding them the controls as
 // they are at that step (keys held, and one-shots like the double-tap jump or a dive asked for since the last step).
 // It turns the core's events into effects (splashes, the fade card, sounds, building the reef) and draws the camera
-// between the last two steps, so motion stays smooth at any display rate. Controls: CLAUDE.md §3.
+// between the last two steps, so motion stays smooth at any display rate. Controls: CLAUDE.md §3. A ghost
+// (src/ui/ghost.ts) walks through trees and stems: no colliders, only the world's edges.
 import {
   DT,
   type Env,
@@ -22,6 +23,7 @@ import { hungerSlow } from './body.ts';
 import { onMoveEvent } from './dive.ts';
 import { ctl } from './keys.ts';
 import { P, U, collidersData } from './player.ts';
+import { isGhost } from '../ui/ghost.ts';
 import { G } from '../state.ts';
 import { CONFIG } from '../config.ts';
 
@@ -44,7 +46,8 @@ function env(): Env {
     height: H,
     deck: deckAt,
     waterY: WY,
-    colliders: collidersData(),
+    // a ghost passes through solid things (Azia); the world's edges still hold (pushOut keeps you in the world)
+    colliders: isGhost() ? [] : collidersData(),
     slow: hungerSlow(),
     floorUW: uwH,
     surfaceUW: SURF,
