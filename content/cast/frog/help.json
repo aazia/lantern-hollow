@@ -737,9 +737,10 @@
     "settler",
     "body",
     "colour",
-    "color"
+    "color",
+    "keepsake"
    ],
-   "answer": "You choose how you look when you first arrive: your kin, your face, your colours, your clothes, one small thing from home, and your tent. After that you are who you are. Only if this life ends do you choose again. Ribbit. I liked you the first time."
+   "answer": "You choose when you first arrive: your kin, body, face, colours, hair, clothes, one small thing from home, your tent and your name. After that you are who you are. Only a new life starts the choosing again. Ribbit. I liked you the first time."
   }
  ]
 }
