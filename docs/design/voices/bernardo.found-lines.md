@@ -1,4 +1,4 @@
-# Bernardo: found lines from friend D's Messenger chats (candidates, waiting for Azia's ticks)
+# Bernardo: found lines from friend D's Messenger chats (all approved by Azia 2026-12-15)
 
 **Not loaded into the game.** Azia ticks `[x]` the lines Bernardo may say (in these words
 or lightly adapted to the hollow); only ticked lines are copied into
