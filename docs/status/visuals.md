@@ -10,7 +10,7 @@
 
 **Cursors (P4):** branch `visuals-cursors` (pushed). `tools/paint/cursors.py` (asset `ui-cursors`) paints default/hover/talk/grab/busy at 32/64/96/128 px into `assets/src/ui/cursors/` + `cursors.json` (hotspots, fallbacks). Sheet "The cursor set" published for Azia.
 
-**Next:** Bagel, Simone, then colour forms (#68), look.png gaps.
+**Next:** Bagel, Simone, the ancient hall (sealed pink-marble landmark; plan mode, sheet first), colour forms (#68), look.png gaps.
 
 **Requests to other areas:**
 - backend: `package.json` scripts `assets` / `assets:check`.
