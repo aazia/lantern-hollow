@@ -85,6 +85,78 @@ def add_morphs(ob, sk, morphs):
             key.data[i].co = p
 
 
+def follow_morphs(body, ob, sk=None, morphs=None):
+    """Shape keys on a clothing or hair layer that follow the body's own morphed surface: each
+    layer point keeps its place over its nearest body triangle and its height along the body's
+    smooth normal there (rest pose -> each morph), so a shell keeps its distance above the skin
+    however far the body is morphed (a big belly no longer pokes through the coat), without
+    crumpling. Call after add_morphs(body, ...)."""
+    from mathutils.geometry import barycentric_transform
+    keys = body.data.shape_keys.key_blocks
+    bm = bmesh.new(); bm.from_mesh(body.data)
+    bmesh.ops.triangulate(bm, faces=bm.faces[:])
+    bm.verts.ensure_lookup_table(); bm.faces.ensure_lookup_table()
+    tris = [tuple(v.index for v in f.verts) for f in bm.faces]
+    tree = BVHTree.FromBMesh(bm)
+    # points not skinned to an arm (a coat skirt beside a hand) ride only on the rest of the body,
+    # or an arm morph would drag them along
+    ARMY = ('arm', 'fore', 'hand')
+    TORSO = ('hips', 'spine', 'chest')
+
+    def weight(obj, vi, names):
+        gi = {g.index: g.name for g in obj.vertex_groups}
+        return sum(g.weight for g in obj.data.vertices[vi].groups if gi.get(g.group, '') in names or gi.get(g.group, '').startswith(names))
+
+    nb = len(body.data.vertices)
+    body_arm = [weight(body, i, ARMY) > .5 for i in range(nb)]
+    body_torso = [weight(body, i, TORSO) > .5 for i in range(nb)]
+    keep = [fi for fi, t in enumerate(tris) if not any(body_arm[i] for i in t)]
+    tree_noarm = BVHTree.FromPolygons([v.co for v in bm.verts], [tris[fi] for fi in keep])
+    torso = [fi for fi, t in enumerate(tris) if all(body_torso[i] for i in t)]
+    tree_torso = BVHTree.FromPolygons([v.co for v in bm.verts], [tris[fi] for fi in torso])
+    gx = ob.vertex_groups.get('_extra')
+    extra = set()
+    if gx is not None:  # added pieces (skirts) hang from the torso: they ride on it, never on a leg
+        extra = {v.index for v in ob.data.vertices if any(g.group == gx.index and g.weight > .5 for g in v.groups)}
+
+    def normals(coords):
+        for v, c in zip(bm.verts, coords):
+            v.co = c
+        bm.normal_update()
+        return [v.normal.copy() for v in bm.verts]
+
+    rest = [v.co.copy() for v in body.data.vertices]
+    n_rest = normals(rest)
+    E = (Vector((1, 0, 0)), Vector((0, 1, 0)), Vector((0, 0, 1)))
+    bind = []
+    for v in ob.data.vertices:
+        if v.index in extra and torso:
+            loc, _, k, _ = tree_torso.find_nearest(v.co)
+            fi = torso[k]
+        elif weight(ob, v.index, ARMY) > .3:
+            loc, _, fi, _ = tree.find_nearest(v.co)
+        else:
+            loc, _, k, _ = tree_noarm.find_nearest(v.co)
+            fi = keep[k]
+        a, b, c = tris[fi]
+        w = barycentric_transform(loc, rest[a], rest[b], rest[c], *E)
+        n = (n_rest[a] * w.x + n_rest[b] * w.y + n_rest[c] * w.z).normalized()
+        off = v.co - loc
+        h = off.dot(n)
+        bind.append(((a, b, c), w, h, off - n * h))
+    if not ob.data.shape_keys:
+        ob.shape_key_add(name='Basis', from_mix=False)
+    for key in keys[1:]:
+        co = [d.co.copy() for d in key.data]
+        nk = normals(co)
+        kb = ob.shape_key_add(name=key.name, from_mix=False)
+        for i, ((a, b, c), w, h, tan) in enumerate(bind):
+            p = co[a] * w.x + co[b] * w.y + co[c] * w.z
+            n = (nk[a] * w.x + nk[b] * w.y + nk[c] * w.z).normalized()
+            kb.data[i].co = p + n * h + tan
+    bm.free()
+
+
 def point_deltas(sk, morphs, point):
     b = lattice_bind(sk, [point])
     return {n: list(lattice_apply(t, b)[0] - V(point)) for n, t in morphs.items()}
@@ -229,6 +301,23 @@ class Sockets:
 
     def __init__(self, sk, morphs, lo, bones):
         self.sk, self.morphs, self.lo, self.bones, self.d = sk, morphs, lo, bones, {}
+        self.skin = False  # True: surface sockets morph with the skin's shape keys (people), not the lattice
+        self._skin = None
+
+    def skin_deltas(self, p):
+        """Morph deltas of the body's own surface at p: a socket on a wide hip stays on the hip."""
+        if self._skin is None:
+            bm = bmesh.new(); bm.from_mesh(self.lo.data)
+            bmesh.ops.triangulate(bm, faces=bm.faces[:])
+            tris = [tuple(v.index for v in f.verts) for f in bm.faces]
+            self._skin = (BVHTree.FromBMesh(bm), tris, [v.co.copy() for v in bm.verts]); bm.free()
+        tree, tris, rest = self._skin
+        loc, _, fi, _ = tree.find_nearest(V(p))
+        a, b, c = tris[fi]
+        from mathutils.geometry import barycentric_transform
+        w = barycentric_transform(loc, rest[a], rest[b], rest[c], V((1, 0, 0)), V((0, 1, 0)), V((0, 0, 1)))
+        keys = self.lo.data.shape_keys.key_blocks
+        return {n: list(sum(((keys[n].data[i].co - rest[i]) * w[k] for k, i in enumerate((a, b, c))), V((0, 0, 0)))) for n in self.morphs}
 
     def bone_for(self, p):
         b = lattice_bind(self.sk, [p])[0][0]
@@ -244,6 +333,8 @@ class Sockets:
     def surface(self, name, origin, direction, bone=None, fwd=(0, -1, 0)):
         p, n = surface_point(self.lo, V(origin), V(direction))
         self.add(name, p, n, bone or self.bone_for(p), fwd)
+        if self.skin and self.lo.data.shape_keys:
+            self.d[name]['morph'] = self.skin_deltas(p)
 
     def add(self, name, p, n, bone, fwd=(0, -1, 0), at=None):
         """at: where to sample the morph deltas, if not at p (feet: the foot node, not the sole)."""

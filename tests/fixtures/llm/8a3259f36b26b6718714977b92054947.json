@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 2, \"recognition\": 3, \"continuity\": 1, \"warmth\": 2}, \"flags\": [], \"reason\": \"The settler took my 'not today' without pushing and let it stand, which is the kind of respect I notice, so I'll give a nod back.\", \"topics\": [\"boundaries\", \"asking again\", \"not today\"], \"quote_used\": null, \"reply\": \"Good. Some things keep better unsaid for a while. Hand me that rag if you're going to stand there, and we'll call it square.\"}",
+  "usage": {
+    "input_tokens": 128,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2424,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 171,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

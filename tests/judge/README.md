@@ -14,7 +14,7 @@ should compute from them (`expect.delta`). Scores a case doesn't list are expect
   falls inside `expect.delta` for that NPC's r; a beautiful sentence beats a lecture for every NPC; quiet company
   and first conversations always deepen friendship.
 - **The real judge** (`tests/judge/run.ts`; `npm run test:judge` once backend adds the script): each case through
-  the dialogue model with `judgeSection` (`src/sim/prompts/judge.v1.ts`), the exchange as nonce-tagged records.
+  the dialogue model with `judgeSection` (`src/sim/prompts/judge.v2.ts`), the exchange as nonce-tagged records.
   Reports scores out of range, missing or extra flags and deltas out of band, per NPC.
   - `--llm mock` (default): free pipeline check. `live` / `record`: needs `ANTHROPIC_API_KEY`, about $0.12 for all
     cases. `replay` reads `tests/fixtures/llm/`. `--npc bagel` for one NPC; `--check` exits 1 if a case

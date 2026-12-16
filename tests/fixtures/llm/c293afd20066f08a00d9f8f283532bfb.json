@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 1, \"recognition\": 0, \"continuity\": 0, \"warmth\": 1}, \"flags\": [\"flattery\"], \"reason\": \"They heaped praise on me and offered to simply agree with whatever I say, which is flattery rather than talking with me about the roof.\", \"topics\": [\"the school roof\", \"curriculum\", \"flattery\"], \"quote_used\": null, \"reply\": \"Greatest mind? Friend, I've mostly been wrong in front of people who were kinder about it than I deserved. Don't just go with me. Tell me why a roof comes before lessons. If a child can't keep dry, what exactly is the curriculum being taught to?\"}",
+  "usage": {
+    "input_tokens": 154,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2442,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 221,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

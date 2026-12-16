@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 1, \"recognition\": 0, \"continuity\": 0, \"warmth\": 1}, \"flags\": [\"show_off\"], \"reason\": \"He answered my dream by reciting theories about it instead of asking what the seed felt like, so I didn't feel met.\", \"topics\": [\"dreams\", \"seeds\", \"Freud and Jung\", \"the blue flower\"], \"quote_used\": null, \"reply\": \"Hm. You've got a whole library in your pocket, haven't you. I didn't ask what the books say, though. In the dream the soil was cool and I didn't know yet whether I was going to split open or just wait. Is that how it felt for you when you heard it, like something was waiting to see what you'd do?\"}",
+  "usage": {
+    "input_tokens": 189,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2435,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 450,
+    "output_tokens_details": {
+      "thinking_tokens": 214
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 3, \"recognition\": 3, \"continuity\": 3, \"warmth\": 1}, \"flags\": [], \"reason\": \"The settler caught the contradiction between my claim today and what I told him yesterday, and pressed on it without brushing it aside, which is exactly the kind of reasoning I respect.\", \"topics\": [\"freedom\", \"solitude\", \"contradiction\", \"books\", \"the hollow\"], \"quote_used\": null, \"reply\": \"Ha, you've got me by the collar. Yesterday I said I came here to be left alone with my books, and I meant it. So either I was wrong, or I was talking about two different things by the word free. Maybe the books were the freedom I could reach by myself, and the hollow showed me the rest only comes from other people. Or maybe I'm just a drifter who says one thing on Tuesday and another on Wednesday. Which do you think it is?\"}",
+  "usage": {
+    "input_tokens": 174,
+    "cache_creation_input_tokens": 2464,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 2464,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 474,
+    "output_tokens_details": {
+      "thinking_tokens": 181
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

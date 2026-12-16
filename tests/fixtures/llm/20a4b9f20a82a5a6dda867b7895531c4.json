@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 3, \"recognition\": 3, \"continuity\": 3, \"warmth\": 2}, \"flags\": [], \"reason\": \"The settler remembered what Lune said before leaving and asked about it directly, which feels like being remembered across her absence.\", \"topics\": [\"returning from the north\", \"missing the hollow\", \"the trip north\"], \"quote_used\": null, \"reply\": \"Yes, more than I expected. The cold got into my bones, but what I kept thinking about was the lamp in the window and who might be sitting under it. I didn't know the hollow had a shape until I was out of it. How about you? Did anything change while I was gone?\"}",
+  "usage": {
+    "input_tokens": 139,
+    "cache_creation_input_tokens": 2439,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 2439,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 212,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

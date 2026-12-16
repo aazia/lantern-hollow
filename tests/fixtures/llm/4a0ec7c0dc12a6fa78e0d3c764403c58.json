@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 2, \"recognition\": 0, \"continuity\": 1, \"warmth\": 1}, \"flags\": [\"repetition\"], \"reason\": \"The settler asked the same question again without engaging with the answer already given, so it lands flat and reads as pushing for a different reply.\", \"topics\": [\"meaning of life\", \"repeated question\"], \"quote_used\": null, \"reply\": \"You ask it again, same words, like the question might change if you say it twice. Maybe it does. I'm not going to hand you a different answer just because you pushed. Sit down a minute first. What did you want to hear that you didn't hear the first time?\"}",
+  "usage": {
+    "input_tokens": 168,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2442,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 365,
+    "output_tokens_details": {
+      "thinking_tokens": 159
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

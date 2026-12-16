@@ -105,3 +105,23 @@ declare module '*/src/creatures/ecosystem.js' {
   export function tierFor(awakening?: number): VariantTier;
   export function tier(n?: number): VariantTier;
 }
+
+declare module '*/src/assembly/sockets.js' {
+  import type * as THREE from 'three';
+  export function attachParts(
+    kit: unknown,
+    bones: Record<string, THREE.Object3D>,
+    weights: Record<string, number>,
+    parts: unknown[],
+  ): THREE.Mesh[];
+}
+
+declare module '*/src/assembly/merge.js' {
+  import type * as THREE from 'three';
+  export function mergeCharacter(
+    root: THREE.Object3D,
+    body: THREE.SkinnedMesh,
+    worn: Record<string, string>,
+    wornMaterial: (m: THREE.Mesh) => THREE.Material,
+  ): THREE.Mesh[];
+}

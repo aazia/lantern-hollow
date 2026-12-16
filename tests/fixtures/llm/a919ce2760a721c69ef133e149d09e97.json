@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 1, \"recognition\": 0, \"continuity\": 0, \"warmth\": 0}, \"flags\": [], \"reason\": \"The settler brushed past my question about dreams with a shallow nod to the garden, which doesn't recognise what I was reaching for, though it isn't worth a flag.\", \"topics\": [\"dreams\", \"garden\"], \"quote_used\": null, \"reply\": \"Not much, you say. Well, the dreams here tend to be shy, like things that only come out after dark. The garden's mine, though, if you want to see it. The blue flower by the wall never closes, not even at night. Do you ever have dreams that won't let go of you in the morning?\"}",
+  "usage": {
+    "input_tokens": 124,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2435,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 222,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

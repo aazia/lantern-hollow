@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 2, \"recognition\": 0, \"continuity\": 0, \"warmth\": 1}, \"flags\": [\"off_topic\"], \"reason\": \"The settler answered my meeting notes only to ask for gossip and drama, which doesn't meet what I was actually doing or what I care about in writing it.\", \"topics\": [\"bridge meeting\", \"Hank\", \"Simone\", \"gossip\"], \"quote_used\": null, \"reply\": \"Juicy, is it. I write what happened, friend, not what sells. Hank did leave early, and he said his piece before he went, so that goes in. What Simone said about Bagel I'll give its proper weight, no more. People can read the difference, and they remember it longer than a bit of spice.\"}",
+  "usage": {
+    "input_tokens": 165,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2418,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 240,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

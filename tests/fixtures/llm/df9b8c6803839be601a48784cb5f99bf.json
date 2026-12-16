@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 3, \"recognition\": 3, \"continuity\": 3, \"warmth\": 2}, \"flags\": [], \"reason\": \"He remembered my word 'provisional' from last week and brought it back with a light joke, which is exactly the small detail I notice.\", \"topics\": [\"stew\", \"provisional\", \"drafts\", \"last week\"], \"quote_used\": null, \"reply\": \"Ha. You kept that? Fine, it is a second draft, and the first one was worse. Sit down anyway. Tell me what you think a draft is for, if it's not for being eaten badly.\"}",
+  "usage": {
+    "input_tokens": 155,
+    "cache_creation_input_tokens": 2435,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 2435,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 191,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

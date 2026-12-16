@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 2, \"recognition\": 1, \"continuity\": 0, \"warmth\": 2}, \"flags\": [], \"reason\": \"The settler is honest and open about being new to arguing, which I can warm to, but they haven't yet offered a thought of their own for me to take seriously.\", \"topics\": [\"arguing\", \"new settler\", \"tent spot\"], \"quote_used\": null, \"reply\": \"Argue? Hm. Nobody's ever asked me to teach it, so I'll have to make it up as I go. Here's the first lesson: you don't argue to win. You argue to find out where the other person's reasoning goes soft. So, tell me one thing you believe about this place, even a small one. I'll push on it, and you push back. Pick somewhere to pitch that tent first, though. Arguing on an empty stomach is miserable.\"}",
+  "usage": {
+    "input_tokens": 164,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2442,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 274,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

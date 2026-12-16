@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 1, \"recognition\": 0, \"continuity\": 0, \"warmth\": 1}, \"flags\": [\"flattery\"], \"reason\": \"The settler skipped my question about the garden to praise my looks, which is pleasant for a moment but doesn't move me.\", \"topics\": [\"garden\", \"appearance\", \"compliments\"], \"quote_used\": null, \"reply\": \"Oh, you're kind to say so, though I'm no fairy, just a drifter who keeps a patch of stubborn flowers alive out here. The garden is the part I'd rather you looked at. Do you see the blue one near the fence? It opens only when nobody is watching, and I've never worked out why.\"}",
+  "usage": {
+    "input_tokens": 138,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2435,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 225,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

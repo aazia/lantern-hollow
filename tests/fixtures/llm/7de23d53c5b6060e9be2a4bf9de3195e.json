@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 2, \"recognition\": 1, \"continuity\": 0, \"warmth\": 3}, \"flags\": [], \"reason\": \"The settler sat down and shared bread without words, which is warm company that fits the moment, though it doesn't yet engage with the argument Bagel mentioned.\", \"topics\": [\"bread\", \"company\", \"arguing with myself\"], \"quote_used\": null, \"reply\": \"*takes the bread and turns it over in his hands for a while* Thank you. Bread argues less than I do. It just sits there being useful. What were you going to say to me, I wonder, or are you the quiet sort? That's fine too. Quiet company is better than most of the arguments I've had today.\"}",
+  "usage": {
+    "input_tokens": 154,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2442,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 229,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

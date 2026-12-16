@@ -1,6 +1,6 @@
-// The judge section of an NPC's dialogue prompt (src/sim/prompts/judge.v1.ts, npcs.md §5.3).
+// The judge section of an NPC's dialogue prompt (src/sim/prompts/judge.v2.ts, npcs.md §5.3).
 import { describe, it, expect } from 'vitest';
-import { judgeSection, RecognitionCriteria } from '../../src/sim/prompts/judge.v1.ts';
+import { judgeSection, RecognitionCriteria } from '../../src/sim/prompts/judge.v2.ts';
 import { JUDGE_SCORES, JudgeFlag } from '../../shared/judge.ts';
 import recognition from '../../content/cast/friendship/recognition.json' with { type: 'json' };
 

@@ -80,6 +80,11 @@ merges I merge main into the others and keep the newest text.
     50 → 100 (typical founder ±33, extremes reachable); the meat test follows the size range, and the neutral-drift
     limit scales with the spread. Size range 0.1 → 0.15 is visuals' `genes.json` edit (tier-0 cap).
 
+18. Judge prompt v2 (PM: fairness to short and shy players first) — PR #116, **merged**, on `backend2/judge-prompt-fix`: one flag per
+    fault, shallow is never low_effort/off_topic, a lecture is not also a name-drop; characters' falls-flat ranges.
+    132/150 in range (was 107). Re-records this week under the standing OK: $0.0049 + $0.0050 + $0.0303 + $0.0051 +
+    $0.0297 = $0.075 of $0.25.
+
 19. Gate defaults (PM) — PR on `backend2/gate-defaults`: `GATES` in `src/sim/config.ts` [DEFAULT] with pure
     helpers in `src/sim/gates.ts`: conversation depth (deep 3 turns guidance off; journal 4 + friendship 40), the
     Forum's start (involvement 60), hostility (wronged 25, danger 60 held 48 h, wronged visitor 30%);
