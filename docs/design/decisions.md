@@ -838,6 +838,23 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
     lamp light are there even when the model can't load.
   - Contact sheet docs/contact-sheets/forum-board/ with three questions for Azia (roof, lamp, papers that change).
 - 2026-12-16 [visuals]: Rig contract (Azia's standing rule, plan approved by the PM): one small skeleton per body plan, written down in tools/blender/skeletons.json and checked against every built kit by tests/unit/rig-contract.test.ts (bones, parents, clips, sockets, face bones). The biped now ships humanoid-standard bone names (VRM style: hips, spine, chest, neck, head, leftShoulder, leftUpperArm, leftLowerArm, leftHand, leftUpperLeg, leftLowerLeg, leftFoot, right…; face and wing groups leftBrow, leftLid, leftLidLower, leftMouthCorner, leftWing…) with anatomical sides; the old working names put L on the character's right. Socket names (handR, eyeL…) are unchanged: content and the runtime's mirror rule use them; turning them anatomical is a later, separate change. No client code reads bone names, so the client needs no change. Every preset, people included, renders pixel-identical (regress.mjs, now with people baselines). Details and "what we learned from Quaternius" in tools/blender/README.md.
+- 2026-12-16 [visuals]: ---
+  date: 2026-12-16
+  session: visuals
+  topic: Where creatures spawn (content/world/spawns.json)
+  files: [content/world/spawns.json, tests/unit/spawns.test.ts]
+  ---
+  - Spawn zones are data: circles in world x, z, keyed by biome. A species spawns in the zones whose biome is its own
+    (content/creatures/<id>.json `ecology.biome`), so there is no species list to keep in sync. Shape agreed with backend1
+    for the server's spawner: `circle {x, z, r}`, optional `alt` (metres above ground; negative is depth), optional `time`
+    (day, night, any). `avoid` documents what a circle was drawn clear of; the server ignores it.
+  - 134 zones drawn from the world as built: riverbank 2.5–6.5 m from the water, the river itself, open meadow by day,
+    tall grass by the forest edge at night, around the fairy glade (outside the clearing) at night, under the gills of the
+    smaller giant mushrooms, around the caps of the colossal ones at night, and the forest floor at their feet.
+  - tests/unit/spawns.test.ts is the guard (the spawner rejects nothing): every circle inside the world, on land and out
+    of the clearings, river zones wholly in the water, and every land species has a zone. Reef species have none.
+  - When visuals move giant mushrooms or clearings, check the zones (the test catches clearings and water, not
+    mushrooms).
 - 2026-12-16 [visuals]: Tents are one model per shape (ridge, dome, lean-to), built from the settler record's shape and canvas colour. Each tent is two draw calls: the canvas, painted in grey and tinted by the colour, and the wood, pegs, cords and bedroll. Tents of the same colour share materials, so a camp of twenty is 45 draw calls. At night a tent with someone home glows warm from inside in its own colour, with a pool of light at the door. No real light is added. Claiming a spot shows a circle (warm where you can pitch, violet where you can't) with a ghost of your tent. A claimed spot is marked by pegs, a cord and a flag in your colour until dawn. At dawn the plants inside the circle stop being drawn, with no geometry rebuilt. Big cast members get a scaled tent (Bagel's is 1.7×). The claim radius (2.2) and each shape's sleep and sit spots are data in content/rules/tents.json. The contact sheet goes to Azia before tents enter the game (survival.md §16.2, assets §18).
 
   Azia approved the tents contact sheet ("all perfect"), relayed by the PM. All four questions keep the defaults: the three shapes, the six canvas colours, claim radius 2.2, and a tent glows whenever someone is home (not only while asleep).
