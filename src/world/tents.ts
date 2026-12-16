@@ -1,7 +1,9 @@
 // Tents (survival.md §16.2, §16.11): every settler and NPC lives in one. Built from the settler
 // record's `tent: { shape, canvas }` (shared/settler.ts), two draw calls each:
 //   the canvas (greyscale painted detail × the canvas colour) and the gear (poles, pegs, cords,
-//   bedroll). Models: assets/models/tents.glb (tools/blender/tent.py), with a LOD1 of each.
+//   bedroll). Models: assets/models/tents.glb (tools/assets/tents.mjs): the tents repainted by Azia with
+//   Astra (assets/src/astra/tents/, a greyscale cloth map × COLOR_0 × the canvas colour), each with a
+//   LOD1 and LOD2, plus the claim pieces from tools/blender/tent.py.
 // Also the claim flow's visuals: the preview ring while choosing a spot, the marker that stands
 // on a claim until dawn, and clearing the plants inside claimed circles (clearClaims).
 // The client decides when; the server decides whether a spot is valid.
@@ -15,7 +17,10 @@ export interface TentLook {
   shape: string;
   canvas: string;
 }
-/** Mesh geometries from tents.glb, by name (tent_<shape>_canvas, tent_<shape>_gear, *_lod1, claim_*). */
+/**
+ * Mesh geometries from tents.glb, by name (tent_<shape>_canvas, tent_<shape>_gear, *_lod1, *_lod2, claim_*).
+ * A painted tent's geometry carries its paint sheet in userData.map (shared by its canvas and gear).
+ */
 export type TentKit = Record<string, THREE.BufferGeometry>;
 export const TENT_RULES = RULES;
 
@@ -48,7 +53,10 @@ export async function loadTents(
       if (a && !(a.array instanceof Float32Array)) geo.setAttribute(name, floatCopy(a));
     }
     geo.applyMatrix4(m.matrixWorld);
-    if (m.name.startsWith('tent_')) geo.rotateY(Math.PI); // authored door +Y in Blender = −Z here; turn it to +Z
+    // tent.py's tents were authored door +Y in Blender = −Z here, so turn them to +Z; Astra's are already +Z
+    if (m.name.startsWith('tent_') && m.userData.door !== '+z') geo.rotateY(Math.PI);
+    const map = (m.material as THREE.MeshStandardMaterial).map;
+    if (map && m.name.startsWith('tent_')) geo.userData.map = map; // sRGB, as GLTFLoader marks base colour
     kit[m.name.replace(/_\d+$/, '')] = geo;
   });
   return kit;
@@ -77,12 +85,17 @@ export function tentCanvas(hex: string): string {
 
 const WARM = new THREE.Color('#ffa65a');
 const mats = new Map<string, THREE.Material>();
-/** One material per canvas colour and lit state, shared by every tent: a camp stays a few programs. */
-function canvasMaterial(hex: string, lit: boolean): THREE.Material {
-  const key = `${hex}|${lit ? 1 : 0}`;
+const paintOf = (geo?: THREE.BufferGeometry): THREE.Texture | null =>
+  (geo?.userData.map as THREE.Texture) ?? null;
+/**
+ * One material per canvas colour, lit state and paint sheet, shared by every tent: a camp stays a few
+ * programs. The neutral cloth paint (map × vertex colour) is multiplied by the owner's colour.
+ */
+function canvasMaterial(hex: string, lit: boolean, map: THREE.Texture | null = null): THREE.Material {
+  const key = `${hex}|${lit ? 1 : 0}|${map?.uuid ?? ''}`;
   let m = mats.get(key);
   if (!m) {
-    const l = new THREE.MeshLambertMaterial({ vertexColors: true, color: hex, side: THREE.DoubleSide });
+    const l = new THREE.MeshLambertMaterial({ vertexColors: true, color: hex, map, side: THREE.DoubleSide });
     // someone home at night: the canvas glows from inside, warm through the cloth
     if (lit) {
       l.emissive = new THREE.Color(hex).lerp(WARM, 0.35); // keeps the canvas's own colour, warmed
@@ -93,13 +106,21 @@ function canvasMaterial(hex: string, lit: boolean): THREE.Material {
   }
   return m;
 }
-let gearMat: THREE.Material | null = null;
-const gearMaterial = (): THREE.Material =>
-  (gearMat ??= painted(new THREE.MeshLambertMaterial({ vertexColors: true }), {
-    top: 0.35,
-    selfLit: 0.4,
-    rim: 0.2,
-  }));
+const gearMats = new Map<string, THREE.Material>();
+/** The gear keeps its own colours (vertex colour × its paint sheet), one material per sheet. */
+function gearMaterial(map: THREE.Texture | null = null): THREE.Material {
+  const key = map?.uuid ?? '';
+  let m = gearMats.get(key);
+  if (!m) {
+    m = painted(new THREE.MeshLambertMaterial({ vertexColors: true, map }), {
+      top: 0.35,
+      selfLit: 0.4,
+      rim: 0.2,
+    });
+    gearMats.set(key, m);
+  }
+  return m;
+}
 
 let poolGeo: THREE.CircleGeometry | null = null,
   poolMat: THREE.MeshBasicMaterial | null = null;
@@ -147,15 +168,15 @@ export function buildTent(
     gearGeo = kit[`tent_${shape}_gear${sfx}`];
   const g = new THREE.Group();
   g.name = `tent:${shape}`;
-  g.userData.tent = { shape, canvas: hex, lit: false };
+  g.userData.tent = { shape, canvas: hex, lit: false, map: paintOf(canvasGeo) };
   g.scale.setScalar(Math.min(2.2, Math.max(0.8, opts.scale ?? 1))); // the cast's big folk (Bagel) get a bigger tent
   if (canvasGeo) {
-    const c = new THREE.Mesh(canvasGeo, canvasMaterial(hex, false));
+    const c = new THREE.Mesh(canvasGeo, canvasMaterial(hex, false, paintOf(canvasGeo)));
     c.name = 'canvas';
     g.add(c);
   }
   if (gearGeo) {
-    const m = new THREE.Mesh(gearGeo, gearMaterial());
+    const m = new THREE.Mesh(gearGeo, gearMaterial(paintOf(gearGeo)));
     m.name = 'gear';
     g.add(m);
   }
@@ -165,11 +186,11 @@ export function buildTent(
 
 /** Someone is home (or asleep) at night: the canvas glows and a warm pool lies at the door. */
 export function setTentLit(tent: THREE.Group, on: boolean): void {
-  const t = tent.userData.tent as { canvas: string; lit: boolean } | undefined;
+  const t = tent.userData.tent as { canvas: string; lit: boolean; map: THREE.Texture | null } | undefined;
   if (!t || t.lit === on) return;
   t.lit = on;
   const c = tent.getObjectByName('canvas') as THREE.Mesh | undefined;
-  if (c) c.material = canvasMaterial(t.canvas, on);
+  if (c) c.material = canvasMaterial(t.canvas, on, t.map);
   const pool = tent.getObjectByName('tentPool');
   if (on && !pool) tent.add(lightPool());
   if (!on && pool) pool.removeFromParent();

@@ -12,6 +12,7 @@
 // &yaw &pitch &zoom &at=x,y,z as in creatures.html
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
@@ -29,8 +30,9 @@ scene.background = new THREE.Color(NIGHT ? '#050c14' : DUSK ? '#2a2440' : '#0b1c
 const hemi = new THREE.HemisphereLight(DUSK ? '#ffb38a' : '#a9b8f0', '#1a1430', 1.4); scene.add(hemi);
 const key = new THREE.DirectionalLight(DUSK ? '#ffa070' : '#c8dcff', DUSK ? 1.2 : 1.5); key.position.set(-3, DUSK ? 2 : 6, 4); scene.add(key);
 if (NIGHT) { hemi.intensity = .25; key.intensity = .2; }
-const loader = new GLTFLoader();
-const kit = await T.loadTents(loader, '../../assets/src/models/tents.glb');
+const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+// the game's file (Astra's repainted tents + tent.py's claim pieces, tools/assets/tents.mjs)
+const kit = await T.loadTents(loader, '../../assets/models/tents.glb');
 const root = new THREE.Group(); scene.add(root);
 const spots = (q.get('tents') || 'ridge:#d8ccb0').split(',').map((s) => { const [shape, canvas, lit] = s.split(':'); return { shape, canvas, lit: lit === 'lit' || (NIGHT && lit !== 'dark' && q.has('alllit')) }; });
 const cols = +(q.get('cols') || spots.length), GAP = 2.3 * Math.max(1, +(q.get('scale') || 1));
