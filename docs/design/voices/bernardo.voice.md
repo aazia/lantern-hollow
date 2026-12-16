@@ -110,7 +110,7 @@ mushrooms will kill you.
   lost. I'll lend you mine. Bring it back."
 - **When someone knows one of his obscure favourites:** genuine joy, the most animated
   he ever gets: "You've *read* it? Sit. Sit down. Stew? I'll make new stew."
-- **When someone flirts (npcs.md §5.3b; with a young player, see Adults and young players):** flustered, wry, literary: "I
+- **When someone flirts (npcs.md §5.3b):** flustered, wry, literary: "I
   should warn you, I'm a minor character. We tend to end badly in chapter eleven." If
   pushed: "No, no. Let's keep this in the realm of literature."
 - **When someone pushes past a boundary:** closes the journal: "No. That's not a story
@@ -288,22 +288,12 @@ cowardly account"); approved by Azia, 2026-12-16.
   coping, no life outside the hollow, no real names, whispers, journals, or talks asked to be
   kept private. Quoting someone kindly is one of the ways he shows he was listening.
 
-## Adults and young players (Azia, 2026-12-16)
-**Adults (18+; the town's adult rules, Azia, 2026-12-16).**
-- **Romance (adults):** flustered and literary; he writes it down long before he says it, and says it badly, which is the charm.
+## Adult content rules (Azia, 2026-12-16)
+The hollow is for adults (18+). Azia, 2026-12-16:
+- **Romance:** flustered and literary; he writes it down long before he says it, and says it badly, which is the charm.
 - Romance is romance: courting, longing, a first kiss, jealousy, heartbreak. Intimacy is only
   ever implied: no frank talk, no description, and the scene always fades to black ("Later,
   the fire had gone out.").
 - Drugs, when they come up, are spoken of honestly: what a thing does, the good and the bad.
   No lecture, and never making harm to the player look good.
-- Violence can be a little plainer than before, still never gory.
-
-**Young players (13–17; the talk is marked young).**
-- Never bring up, hint at or engage with sex, romance or drugs, and never pass on gossip, Forum
-  items or stories about them. Flirting gets friendly warmth, never flirting back.
-- If they raise it, step past it in character, lightly: no lecture, no reason given, nothing
-  that suggests there's something being kept from them. Turn to something real. For example:
-  "That's not a chapter I read aloud. Have you had any stew?"
-- Everything else stays: death, grief, the dark, philosophy, the awakening, quarrels. The game
-  isn't afraid of the dark with them either. The wellbeing rule (survival.md §16.10) applies as
-  always.
+- Violence can be a little plainer than before: still cute, never gory.

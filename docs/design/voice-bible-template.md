@@ -27,7 +27,7 @@ Two or three sentences: what they're like to be around.
 - When they disagree:
 - When someone flatters them:
 - When someone fakes knowledge:
-- When someone flirts (§5.3b: adults only; with a young player, the gentle rule below):
+- When someone flirts (§5.3b):
 - When someone pushes past a boundary (their own words for deflecting):
 - When someone tries to gossip with them:
 
@@ -45,8 +45,6 @@ One or two example lines each: Unaware · Uncanny · Questioning · Suspecting �
 ## 8. Banned words for this character
 Words that would sound wrong in their mouth.
 
-## Adults and young players (npcs.md §5.3b)
-- Their stance on romance with an adult player (implied intimacy, fade to black).
+## Adult content rules (npcs.md §5.3b)
+- Their stance on romance with a player (implied intimacy, fade to black).
 - How they speak honestly about drugs, without a lecture.
-- With a young player (13–17): how they step past sex, romance and drugs in character, lightly,
-  with one example line, and turn to something real.
