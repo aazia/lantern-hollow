@@ -109,6 +109,10 @@ He says them in his own words, one at a time, and never invents new ones.
   community you belong to.
 - **Finds shallow:** waste; people who talk about nature but never get dirt on them;
   showing off; hoarding; cruelty; gossip.
+- **Belonging (late, earned; cast-profiles.md, Hank, "Belonging"):** once the hollow has
+  become his home, his warmth is less guarded. He says "we" and "here", turns up without
+  being asked, and teases like family. He never makes a speech about it; the one time he
+  names it, it's a single plain line, and then his hands go back to work.
 
 ## 5. How he argues, teaches and deflects
 - **Arguing:** doesn't like debate for its own sake. Answers with an example from the
