@@ -683,6 +683,28 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
 - 2026-12-16 [client]: ---
   date: 2026-12-16
   session: client
+  topic: The player's movement as a pure fixed step (architecture step 3)
+  files: [src/core/move.ts, src/player/move.ts, src/player/dive.ts, src/main.ts]
+  ---
+  - **src/core/move.ts** is the player's movement as a pure step: state and intents in, events out (walking, turning,
+    jumping, crouching, swimming, diving and surfacing). It runs on **fixed steps of 1/60 s of core time**
+    (engineering.md §19.2-8); the frame loop adds real time to an accumulator and runs whole steps (at most 8 a frame).
+  - **The dive and surface switch** happens after **0.65 s of core time (39 steps)**, no longer on a real 650 ms timer:
+    frame-rate independent, and it feels the same. The cool-down after surfacing (1.2 s) and A's menu (no cool-down)
+    are unchanged.
+  - **Intents are read every step:** keys held as they are at that step; one-shots (the double-tap jump, a dive or
+    surfacing asked for) wait for the next step, never longer than one step. The double-tap is still read from the
+    key events' real timestamps (it's input, not simulation).
+  - **Only the camera is interpolated**, between the last two steps (a jump of more than 5 m isn't smoothed). The state
+    everything else reads (P, U, yaw, pitch) is always the last step's.
+  - **The adapter** (src/player/move.ts, dive.ts) turns events into effects: splashes, ripples, the fade card, sounds,
+    building the reef.
+  - **Movement golden:** identical up to the dive. The script now runs the 39 frames of the fade instead of waiting a
+    real second, so those frames appear in the trace and later frame numbers move by 39; underwater values are the
+    same. A new e2e runs the same script at 30 fps and ends within 4 cm of the 60 fps recording.
+- 2026-12-16 [client]: ---
+  date: 2026-12-16
+  session: client
   topic: Architecture step 1, safety tests before moving game logic into src/core/
   files: [tests/e2e/layout.spec.mjs, tests/e2e/movetrace.spec.mjs, tests/e2e/golden/, src/debug/layout.ts]
   ---
@@ -767,6 +789,15 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
 - 2026-12-16 [client]: ---
   date: 2026-12-16
   session: client
+  topic: The game draws NPCs along the server's paths round trees
+  files: [src/npc/townsfolk.ts]
+  ---
+  - The game's prediction of where a walking NPC is passes the server's `legs` (backend1's #205) to `routinePose`, so
+    NPCs walk round trees and big mushrooms exactly as the server moves them, instead of a straight line that cut
+    through them.
+- 2026-12-16 [client]: ---
+  date: 2026-12-16
+  session: client
   topic: Talking with the town's NPCs in the 3D game
   files: [src/npc/townsfolk.ts, src/ui/talk.ts, src/ui/dialogue.ts, src/ui/labels.ts, src/player/online.ts]
   ---
@@ -834,6 +865,24 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   flock of individuals costs the same draw calls as copies of the species; each quirk kind adds one shared
   shader. The odd eye needs the creature-eye UV fix, so the two go to Azia together on the DNA contact sheet
   (survival.md §16.4, assets §18.5).
+- 2026-12-16 [visuals]: ---
+  date: 2026-12-16
+  session: visuals
+  topic: A clip for every server creature mode; hunted creatures curl up and fade
+  files: [content/plans/index.json, content/plans/*.json, src/creatures/modes.js, tools/blender/plans/*.py]
+  ---
+  - Every wild body plan has a clip for each server mode (src/sim/creatures.ts: idle, wander, graze, flee, stalk,
+    sleep, alert), mapped in content/plans/<plan>.json `modeClips` and read with `clipForMode(plan, mode, genome)`
+    (src/creatures/modes.js). New clips: run/dart/shrink (flee), graze/peck, sleep, alert, curl. Agreed with backend2
+    (alert, dash-freeze-scan flee in #225) and backend1 (no hit or death event; gone {why}).
+  - Small animals read as small by quick short steps, a level body and stop-start movement: the slow hexapod gait is a
+    back-to-front ripple, one leg at a time; flee is short dashes with alert freezes (the server's timing). The client
+    turns the head toward the nearest player while alert.
+  - Nothing is ever shown dying (§5.3b, §18): on gone 'hunted' the plan's `goneClip` (curl, a soft fold-down as if at
+    rest) plays once while the creature fades in a puff of spores; 'left' fades as it walks on; 'died' fades in place.
+    Timings in content/plans/index.json `vanish`, read with `vanishFor(plan, why)`.
+  - The slug cannot run: its flee is `shrink` (it draws in). The luna moth rests with its wings spread flat, as real
+    luna moths do.
 - 2026-12-16 [visuals]: Azia approved the cursor set as is (CLAUDE.md §3, assets §18.1b): a leaning lavender mushroom pointer with a
   sparkle at its tip (default; glowing for hover; with a speech bubble for talk), a mitten hand for grab and a
   firefly in a ring of spores for busy. Normal size is 64 px (big 96, huge 128; 32 px also made), with the
