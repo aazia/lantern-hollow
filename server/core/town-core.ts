@@ -24,6 +24,9 @@ import { CampStore } from './camps.ts';
 import { Wildlife } from './wildlife.ts';
 import { ReportStore } from './reports.ts';
 import { BedsideStore } from './bedside.ts';
+import { GhostStore } from './ghosts.ts';
+import { GHOST, GHOST_REFUSAL, onLastDay } from '../../src/sim/ghost.ts';
+import { loseSkills } from '../../src/sim/skills/skills.ts';
 import {
   BEDSIDE,
   BEDSIDE_PLACEHOLDER,
@@ -137,6 +140,7 @@ export class TownCore {
   readonly wildlife: Wildlife;
   readonly reports: ReportStore;
   readonly bedside: BedsideStore;
+  readonly ghosts: GhostStore;
   /** Paces NPC–NPC talk and the rest (living-npcs.md §14.6). */
   readonly director: TownDirector;
   /** NPC–NPC talk, overheard by players near (7b). */
@@ -185,6 +189,7 @@ export class TownCore {
     this.survival = new SurvivalStore(d.sql, d.clock, survivalContent(), this.log);
     this.reports = new ReportStore(d.sql, d.clock);
     this.bedside = new BedsideStore(d.sql, d.clock);
+    this.ghosts = new GhostStore(d.sql, d.clock);
     const creatures = CREATURE_FILES.map((f) => CreatureFile.parse(f));
     this.wildlife = new Wildlife(
       d.sql,
@@ -391,7 +396,7 @@ export class TownCore {
     const v = checkMove(cur, m, now, {
       colliders: COLLIDERS,
       radius: PLAYER_RADIUS,
-      maxSpeed: weakMaxSpeed(this.bedside.weakSince(playerId), now), // weak after the bedside scene
+      maxSpeed: weakMaxSpeed(this.weakSince(playerId), now), // weak after the bedside scene or coming back
     });
     this.live.set(playerId, {
       ...v.pose,
@@ -432,6 +437,7 @@ export class TownCore {
 
   /** Any NPC the player just walked up to may start a conversation. Settles true if one did. */
   private maybeOpen(playerId: string, name: string, pose: Pose, now: number): Promise<boolean> | undefined {
+    if (this.ghosts.isGhost(playerId)) return undefined; // nobody greets a ghost
     const started = [...this.residents.values()]
       .map((r) => this.maybeOpenWith(r, playerId, name, pose, now))
       .filter((p): p is Promise<boolean> => p !== undefined);
@@ -609,6 +615,12 @@ export class TownCore {
     if (firstSocket) this.sql.run('UPDATE players SET asleep_at = NULL WHERE id = ?', playerId);
     if (awayMs > 0) this.outbox.unsequenced(playerId, { type: 'survival', events: [], awayMs });
     // Near death while away: you wake in bed and someone is sitting with you (survival.md §16.2).
+    if (firstSocket && this.ghosts.isGhost(playerId)) {
+      // Still a ghost (survival.md §16.6): the clock and the practice so far.
+      this.ghosts.arrived(playerId);
+      this.sendGhost(playerId);
+      return;
+    }
     if (firstSocket && player.needs.nearDeath && !this.bedside.open(playerId)) this.wakeAtBedside(playerId);
   }
 
@@ -665,6 +677,83 @@ export class TownCore {
     this.log({ ev: 'bedside_fed', player: playerId, from, at: now });
   }
 
+  /** Weak after the bedside scene or after coming back from being a ghost: since when, while it lasts. */
+  private weakSince(playerId: string): number | null {
+    const now = this.clock.now();
+    const back = GHOST.weakAfterReturn ? this.ghosts.lastReturn(playerId) : null;
+    const fromGhost = back !== null && now - back < BEDSIDE.weakMs ? back : null;
+    const fromBed = this.bedside.weakSince(playerId);
+    return fromGhost === null ? fromBed : fromBed === null ? fromGhost : Math.max(fromGhost, fromBed);
+  }
+
+  /** Dying while you play (survival.md §16.6): a ghost where you fell. Talks end; your things stay yours. */
+  private becomeGhost(playerId: string, cause: 'starved'): void {
+    const me = this.live.get(playerId);
+    if (!me || this.ghosts.isGhost(playerId)) return;
+    const now = this.clock.now();
+    for (const r of this.residents.values()) this.finish(r, playerId, now);
+    this.ghosts.die(playerId, cause, me);
+    this.log({ ev: 'died', player: playerId, cause }); // ids only; Azia sees names in /admin/deaths
+    this.sendGhost(playerId);
+    me.dirty = true; // the shimmer goes out with the next snap
+  }
+
+  private sendGhost(
+    playerId: string,
+    practice?: { step: string; stepUp: boolean; progress: number },
+    replyTo?: string,
+  ): void {
+    const g = this.ghosts.of(playerId);
+    if (!g) return;
+    const now = this.clock.now();
+    const clock = { diedAt: g.died_at, spentMs: g.spent_ms, onlineSince: g.online_since };
+    this.outbox.unsequenced(playerId, {
+      type: 'ghost',
+      state: 'ghost',
+      cause: g.cause,
+      diedAt: g.died_at,
+      msLeft: this.ghosts.timeLeft(g),
+      lastDay: onLastDay(clock, now),
+      ...(practice && {
+        step: practice.step as 'touch' | 'nudge' | 'hold' | 'use' | 'embodied',
+        stepUp: practice.stepUp,
+        progress: practice.progress,
+      }),
+      ...(replyTo && { replyTo }),
+    });
+  }
+
+  /** A ghost reaches for something: embodiment practice (rate-limited in the rule). Embodied: back to life. */
+  private reach(playerId: string, msgId: string): void {
+    const r = this.ghosts.practise(playerId);
+    if (!r) return this.refuse(playerId, msgId, 'nothing to practise');
+    if (r.step === 'embodied') return this.returnToLife(playerId, msgId);
+    this.sendGhost(playerId, r, msgId);
+  }
+
+  /** Back in your body (survival.md §16.6): where you stand, weak and hungry, each skill down a fifth. */
+  private returnToLife(playerId: string, msgId: string): void {
+    const now = this.clock.now();
+    this.sql.tx(() => {
+      const p = this.survival.get(playerId);
+      this.survival.save(
+        playerId,
+        {
+          ...p,
+          needs: { hunger: GHOST.returnHunger },
+          skills: loseSkills(p.skills, now, GHOST.skillLoss),
+        },
+        now,
+      );
+      this.ghosts.returned(playerId);
+    });
+    this.log({ ev: 'returned', player: playerId });
+    const me = this.live.get(playerId);
+    if (me) me.dirty = true;
+    this.outbox.unsequenced(playerId, { type: 'ghost', state: 'returned', replyTo: msgId });
+    this.sendBody(playerId, this.survival.get(playerId));
+  }
+
   /** The scene's talk closed (or never started): unfed, they leave the food by your bed with a word. */
   private endBedside(r: Resident, playerId: string): void {
     const visit = this.bedside.open(playerId);
@@ -699,7 +788,7 @@ export class TownCore {
   private sendBody(playerId: string, p: PlayerSurvival): void {
     this.outbox.unsequenced(playerId, { type: 'inventory', ...p.bag });
     const now = this.clock.now();
-    const weakSince = this.bedside.weakSince(playerId);
+    const weakSince = this.weakSince(playerId);
     this.outbox.unsequenced(playerId, {
       type: 'needs',
       hunger: p.needs.hunger,
@@ -719,12 +808,11 @@ export class TownCore {
     if (now - Number(getMeta(this.sql, 'hunger_at') ?? 0) < SURVIVAL_TICK_MS) return;
     setMeta(this.sql, 'hunger_at', String(now));
     for (const playerId of new Set(this.d.tx.connected())) {
-      if (!this.live.has(playerId)) continue;
+      if (!this.live.has(playerId) || this.ghosts.isGhost(playerId)) continue; // a ghost doesn't hunger
       const r = this.survival.tick(playerId);
       if (r.changed)
         this.outbox.unsequenced(playerId, { type: 'needs', hunger: r.player.needs.hunger, stomach: r.band });
-      // Starving to death waits for the ghost system (survival.md §16.6): logged only, nobody dies yet. [DEFAULT]
-      if (r.died) this.log({ ev: 'starved', player: playerId });
+      if (r.died) this.becomeGhost(playerId, 'starved'); // survival.md §16.6: not dead, a ghost
     }
   }
 
@@ -752,6 +840,9 @@ export class TownCore {
       return;
     }
     const a = msg.action;
+    // A ghost can't hold or use anything (survival.md §16.6); reaching for things is how they practise.
+    if (a.type === 'reach') return this.reach(playerId, msg.msgId);
+    if (this.ghosts.isGhost(playerId)) return this.refuse(playerId, msg.msgId, GHOST_REFUSAL);
     if (a.type === 'pitch') return this.pitch(playerId, msg.msgId, a);
     if (a.type === 'sleep') return this.sleep(playerId, msg.msgId);
     if (a.type === 'hunt') return this.hunt(playerId, msg.msgId, a.creatureId);
@@ -923,7 +1014,7 @@ export class TownCore {
 
   /**
    * Sleep in your tent (survival.md §16.2): the safe way to log off. Everything is saved, you're put to bed inside, and
-   * you wake there next time. Near death and the ghost state (§16.6) don't exist yet: TODO refuse or defer then.
+   * you wake there next time. A ghost can't (refused in act()).
    */
   private sleep(playerId: string, msgId: string): void {
     // Before your tent stands (it goes up at dawn), you sleep under the stars at your claim: the same log-off and
@@ -993,7 +1084,7 @@ export class TownCore {
     const online = new Set(this.d.tx.connected());
     const now = this.clock.now();
     return [...this.live.entries()]
-      .filter(([id]) => online.has(id))
+      .filter(([id]) => online.has(id) && !this.ghosts.isGhost(id)) // creatures don't notice ghosts
       .map(([id, p]) => ({
         id,
         x: p.x,
@@ -1150,6 +1241,11 @@ export class TownCore {
       this.outbox.unsequenced(playerId, { type: 'error', code: 'unknown_npc', replyTo: msg.msgId });
       return Promise.resolve();
     }
+    // Most NPCs can't see or hear a ghost (survival.md §16.6; those far along the awakening arc can, after launch).
+    if (this.ghosts.isGhost(playerId)) {
+      this.outbox.unsequenced(playerId, { type: 'error', code: 'ghost', replyTo: msg.msgId });
+      return Promise.resolve();
+    }
     return talk(this.talkDeps(r), {
       playerId,
       playerName: name,
@@ -1221,7 +1317,8 @@ export class TownCore {
     // Conversations end first (episodes written down, nothing lost), then: closed elsewhere = put to bed at your tent.
     for (const r of this.residents.values()) this.finish(r, playerId, now);
     this.savePoses([playerId]);
-    this.putToBed(playerId);
+    if (this.ghosts.isGhost(playerId)) this.ghosts.left(playerId);
+    else this.putToBed(playerId); // a ghost has no body to put to bed
     this.live.delete(playerId);
     this.encounters.forget(`${playerId}:`);
     this.admins.delete(playerId);
@@ -1233,7 +1330,15 @@ export class TownCore {
     const online = new Set(this.d.tx.connected());
     const players = [...this.live.entries()]
       .filter(([id]) => online.has(id))
-      .map(([id, p]) => ({ id, name: p.name, x: p.x, y: p.y, z: p.z, rotY: p.rotY }));
+      .map(([id, p]) => ({
+        id,
+        name: p.name,
+        x: p.x,
+        y: p.y,
+        z: p.z,
+        rotY: p.rotY,
+        ...(this.ghosts.isGhost(id) && { ghost: true as const }),
+      }));
     return {
       players,
       npcs: [...this.residents.values()].map((r) => {

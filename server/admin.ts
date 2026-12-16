@@ -128,6 +128,20 @@ export async function handleAdmin(req: Request, url: URL, who: Identity, c: Admi
       ? json({ ok: true })
       : new Response('not found', { status: 404 });
   }
+  // Deaths (survival.md §16.6): who, when, why and where; names only here (§15).
+  if (req.method === 'GET' && url.pathname === '/admin/deaths')
+    return json(
+      c.core.ghosts.all().map((g) => ({
+        id: g.id,
+        player: { id: g.player_id, name: g.name ?? 'someone' },
+        diedAt: g.died_at,
+        cause: g.cause,
+        at: { x: g.x, z: g.z },
+        state: g.ended ?? 'ghost',
+        endedAt: g.ended_at,
+        embodiment: g.attempts,
+      })),
+    );
   // Reports to the wishing well: names only here, for Azia (§15); wellbeing parts hidden (§16.10).
   if (req.method === 'GET' && url.pathname === '/admin/reports') return json(c.core.reports.list());
   const rm = /^\/admin\/reports\/(r_[a-z0-9_]+)$/.exec(url.pathname);
