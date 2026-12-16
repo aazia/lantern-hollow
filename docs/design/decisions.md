@@ -459,3 +459,8 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   editing decisions.md, so parallel PRs no longer conflict there. After each merge to main a workflow runs
   tools/decisions/join.ts, which writes them in date order below a marker at the end of decisions.md; the
   log above the marker stays as it was. CI fails a PR that edits decisions.md by hand (Azia asked, via the PM).
+- 2026-12-16 [visuals]: Azia approved the cursor set as is (CLAUDE.md §3, assets §18.1b): a leaning lavender mushroom pointer with a
+  sparkle at its tip (default; glowing for hover; with a speech bubble for talk), a mitten hand for grab and a
+  firefly in a ring of spores for busy. Normal size is 64 px (big 96, huge 128; 32 px also made), with the
+  current hover glow. Painted by tools/paint/cursors.py into assets/src/ui/cursors/, hotspots and fallbacks in
+  cursors.json.
