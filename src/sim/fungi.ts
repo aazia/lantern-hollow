@@ -90,6 +90,17 @@ export const FungusSpot = z.strictObject({
   id: slug,
   species: slug,
   place: z.enum(FUNGUS_PLACES),
+  /** Where it is (visuals). `world`: land, or the reef world's own frame. `y` only for spots up a trunk or on a stump
+   *  (else the ground, heightAt). A spot without `at` isn't sent to clients and can't be picked; reef spots wait until
+   *  the server knows who is underwater. */
+  at: z
+    .strictObject({
+      world: z.enum(['land', 'reef']).default('land'),
+      x: z.number().finite().min(-2000).max(2000),
+      z: z.number().finite().min(-2000).max(2000),
+      y: z.number().finite().min(-50).max(200).optional(),
+    })
+    .optional(),
 });
 export type FungusSpot = z.infer<typeof FungusSpot>;
 
