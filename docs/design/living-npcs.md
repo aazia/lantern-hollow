@@ -376,6 +376,18 @@ The world should change slowly and feel earned. Nothing big appears overnight.
   enjoyable: limits how many big events happen per in-game day, nudges quiet NPCs into
   activity, prevents runaway outcomes (the whole town hating one NPC, everyone moving away,
   a single couple consuming all events), and slightly favours events near online players.
+  **Built (v1):** `src/sim/director.ts` (pure, seeded) with the numbers in `DIRECTOR` in `src/sim/config.ts`
+  [DEFAULT, Azia to confirm]; `server/core/director.ts` keeps a 30-day log and runs on the town tick.
+  - NPC–NPC talk: about one an hour while anyone is online, 2–3 overnight for The Forum, each with a reason
+    (tension, repair, confidence, news, catching up). A pair waits 6 h; an NPC is in at most 4 a day; no pair has
+    more than 30% of the last 20.
+  - Evenings (18:00–23:00 New York): one talk players can overhear (within 25 m) and at most one shared moment.
+  - Quiet NPCs (48 h without a talk) are boosted and hinted to seek someone out; if half the town holds a grudge
+    against one NPC, tension with them is damped and turned to repair.
+  - The Forum prints at most 5 notable items, 2 per NPC, nothing from the last 3 issues.
+  - Hooks declared and off until their features ship: duels (1 a week), births (1 in 3 weeks), meetings (1 a week),
+    attacks (1 per player a month, never in the first week), awakening (≤ 30% in the later stages). Big events: at
+    most 3 a day. Until NPC–NPC talk (LAUNCH-PLAN 7b) exists, picks are only logged.
 - Romance between NPCs can be tender or messy (longing, jealousy, heartbreak, love turning
   to hate) but is never explicit (Azia, 2026-12-15: the game is not afraid of the dark).
 
