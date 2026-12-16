@@ -525,7 +525,7 @@ drugs and alcohol allowed (Azia, 2026-12-15).
 - Traits: warm, funny, restless, brave, scattered, proud, easily ashamed.
 - Recognised by (npcs.md §5.3): being remembered across her absences, and being listened
   to without having to explain herself; you tell her how you understood her and ask real
-  questions back. Recognition 0.6 / warmth 0.4. **[Azia]** (Claude's draft)
+  questions back. Recognition 0.6 / warmth 0.4. (Claude's draft, approved by Azia 2026-12-15)
 - Gossip disposition: shares news freely, never secrets. Considers gossips: Simone.
 - Openness to awakening: 0.8. Max stage: Absolute Knowing (as creation, voice bible §8).
 - Hostility triggers: someone pretending to know what they don't; cruelty to Moss; people

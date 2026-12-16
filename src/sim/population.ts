@@ -35,6 +35,7 @@ import {
   type SpeciesDna,
   type Taken,
 } from './dna.ts';
+import { sanitizeForms } from './dnaForms.ts';
 
 export interface Rng {
   next(): number; // [0, 1)
@@ -220,6 +221,8 @@ export function sanitize(def: SpeciesDef): SpeciesDef {
       dna: {
         ...(def.dna.parts && { parts: def.dna.parts.slice(0, 12).map(String) }),
         ...(def.dna.forbid && { forbid: def.dna.forbid.slice(0, 8).map(String) }),
+        ...(def.dna.forms && { forms: sanitizeForms(def.dna.forms) }),
+        ...(def.dna.forbidForms && { forbidForms: def.dna.forbidForms.slice(0, 12).map(String) }),
       },
     }),
     ...(def.tier !== undefined && { tier: variantTier(def.tier).tier }),
@@ -431,7 +434,7 @@ export function takeIndividual(
   if (!sp || !s.dna) return { state: s, reason: 'unknown species' };
   const { allowed, reason } = allowedTake(sp, 1, now);
   if (reason || allowed < 1) return { state: s, reason: reason ?? 'protected' };
-  const taken = huntOne(s.dna, genes, id, individualId);
+  const taken = huntOne(s.dna, genes, id, individualId, sp.def.dna ?? {});
   if (!taken) return { state: s, reason: 'not here' };
   sp.count -= 1;
   sp.takenThisSeason += 1;
