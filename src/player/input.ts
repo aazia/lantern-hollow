@@ -14,6 +14,7 @@ import { MOVE_KEYS } from './controls.ts';
 import { dive } from './dive.ts';
 import { ctl } from './keys.ts';
 import { inWater } from './player.ts';
+import { cancelPitch, confirmPitch } from '../ui/pitch.ts';
 import { closeReport } from '../ui/report.ts';
 import { G } from '../state.ts';
 
@@ -27,7 +28,15 @@ export function initInput1(): void {
       if (e.code === 'KeyF') toggleFullscreen();
       return;
     }
-    if (!G.started) return;
+    if (!G.started || G.ui === 'asleep') return;
+    // choosing a tent spot: walk to choose; Enter or A pitches, Esc puts the kit away
+    if (G.ui === 'pitch' && !e.repeat) {
+      if (e.code === 'Enter' || e.code === 'KeyA') {
+        e.preventDefault();
+        return confirmPitch();
+      }
+      if (e.code === 'Escape') return cancelPitch();
+    }
     if (MOVE_KEYS.has(e.code) || e.code === 'Space') e.preventDefault(); // no page scrolling
     ctl.key(e.code, true, e.repeat, e.timeStamp);
     if (e.repeat) return;

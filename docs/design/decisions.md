@@ -865,6 +865,20 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
 - 2026-12-17 [client]: ---
   date: 2026-12-17
   session: client
+  topic: The reef is built from its own seeded stream
+  files: [src/player/dive.ts, src/world/terrain.ts]
+  ---
+  - The reef is built on your first dive. It used to draw from the world's running random stream, so its layout
+    depended on everything that had happened before you dived and differed every session (found in architecture
+    step 1).
+  - It now builds from its own seed (`REEF_SEED`, src/player/dive.ts) via `withSeed` in src/world/terrain.ts, which
+    runs a build on its own seed and puts the world's stream back. The reef is now the same reef for everyone, every
+    time, and building it no longer shifts what the land draws next.
+  - The reef's layout is now pinned by a golden (tests/e2e/golden/reef.json), taken as built, before the fish start
+    swimming. The land is unchanged.
+- 2026-12-17 [client]: ---
+  date: 2026-12-17
+  session: client
   topic: The report button (v1, specs/trials.md §1–2)
   files: [src/ui/report.ts, src/ui/notes.ts, src/player/others.ts, src/player/input.ts]
   ---
@@ -913,3 +927,20 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
     decides; a refusal shows its reason as a note.
   - **Item definitions** now come from content/items.json, the same file the server loads, instead of the client's
     stand-in.
+- 2026-12-17 [client]: ---
+  date: 2026-12-17
+  session: client
+  topic: Pitching your tent, camps in the world, and sleeping to log off
+  files: [src/ui/pitch.ts, src/player/camps.ts, src/ui/actions.ts, src/player/input.ts]
+  ---
+  - **A → "Pitch your tent here"** (connected, carrying a tent kit): visuals' claim preview stands 2.8 m ahead of you and
+    follows as you walk. It's warm where the spot will do and dim violet where it won't, with the reason at the top
+    of the screen.
+    - Enter or A pitches it (a claim now; the tent goes up at dawn); Esc puts the kit away.
+    - The spot is judged by backend1's own `pitchProblem` (other camps, named places), plus water, the clearings and
+      colliders from src/core. The server decides.
+    - The tent's shape and colour come from settler creation, until accounts keep them.
+  - **Camps** from the server's `camps` are drawn with visuals' kit: standing tents with their doors toward the river,
+    and the claim marker on fresh claims. Plants step aside inside standing camps.
+  - **A → "Sleep in your tent"** (inside your standing tent's circle): the server saves you. The screen says
+    "Goodnight. You sleep in your tent; reload the page to wake." and the connection closes; nothing moves after.
