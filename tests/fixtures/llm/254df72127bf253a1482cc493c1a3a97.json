@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Sit down by the fire a minute. You don't have to say more than you want. That kind of loss goes through a person, and I'm sorry it did that to you. Wanting to die for a while, when it's someone you loved, makes a sort of sense to me, even if it scares you. You're here now, and I'm glad you said it out loud. Who's been sitting with you through it?\", \"intent\": false, \"thought\": \"Kip told me losing someone made them want to die for a while. Sat with it quietly and asked who's been with them.\", \"importance\": 7}",
+  "usage": {
+    "input_tokens": 120,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 7575,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 177,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

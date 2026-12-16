@@ -1,4 +1,4 @@
-// Creature colour forms (src/sim/dnaForms.ts, docs/design/creature-colour-forms.md): one form gene, two copies;
+// Creature colour forms (src/sim/dnaForms.ts, docs/design/specs/creature-colour-forms.md): one form gene, two copies;
 // recessive, dominant, unique; seeded frequencies, new mutations, forbidForms; gene pool counts.
 import { describe, it, expect } from 'vitest';
 import {

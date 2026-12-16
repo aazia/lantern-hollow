@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 2, \"recognition\": 1, \"continuity\": 0, \"warmth\": 3}, \"flags\": [], \"reason\": \"The settler sits and shares bread without words, which is warm company that fits the moment, though it doesn't yet engage with what Bagel said about arguing with himself.\", \"topics\": [\"bread\", \"sitting together\", \"arguing with oneself\"], \"quote_used\": null, \"reply\": \"*takes the bread, turns it over once in his hands before tearing it* Ah. Bread. Somebody who doesn't want an argument, then. Good. Here, I'll give you the first piece of what I was fighting about: I said to myself that a loaf is only ever half made by the baker, the other half is whoever is hungry enough to eat it. Sounds clever, doesn't it? Tell me if it's nonsense.\"}",
+  "usage": {
+    "input_tokens": 154,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2603,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 276,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

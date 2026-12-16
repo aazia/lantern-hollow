@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 2, \"recognition\": 1, \"continuity\": 0, \"warmth\": 2}, \"flags\": [], \"reason\": \"The settler is honest and shy about not knowing what they want, which is a fair opening, but they haven't yet offered a thought of their own for me to take seriously.\", \"topics\": [\"arguing\", \"first meeting\", \"Lantern Hollow\"], \"quote_used\": null, \"reply\": \"Argue? Nobody's ever asked me to teach it. Arguing isn't a trick you learn like knots. You say a thing you believe, and then somebody tells you why you're wrong, and if you can't answer them, you have to think again. So, try it. Tell me one thing you believe about this town, even a small one. I'll tell you where I think you've gone soft on it. Don't worry about being right.\"}",
+  "usage": {
+    "input_tokens": 164,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2603,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 269,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

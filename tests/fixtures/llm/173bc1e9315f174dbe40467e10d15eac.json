@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 3, \"recognition\": 3, \"continuity\": 3, \"warmth\": 2}, \"flags\": [], \"reason\": \"He caught the contradiction between my words yesterday and today and pressed on it, which is exactly the kind of challenge I respect.\", \"topics\": [\"freedom\", \"solitude\", \"books\", \"contradiction\"], \"quote_used\": null, \"reply\": \"Ha, you have a good memory, and you've found the crack in me. Maybe I was wrong yesterday, or maybe I was only half right. Alone with my books I was free of noise, but I was not free of myself. Who decided what I read, or what I kept on the shelf? The hollow gave me quiet, not freedom. Tell me, do you think a man can be free in a place where nobody needs him?\"}",
+  "usage": {
+    "input_tokens": 281,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2625,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 259,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

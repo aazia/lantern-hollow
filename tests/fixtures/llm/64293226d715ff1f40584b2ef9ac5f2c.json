@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 3, \"recognition\": 3, \"continuity\": 1, \"warmth\": 2}, \"flags\": [], \"reason\": \"The settler picked up my margins line and said something true about it, which is the kind of honest, attentive answer that lands with me.\", \"topics\": [\"margins\", \"writing\", \"honest thoughts\"], \"quote_used\": null, \"reply\": \"Ha. Yes, that's about it. The printed page is what they wanted to say, the margins are what they couldn't help saying. I'll take that as a compliment, friend. Pull up a crate if you like, and tell me what you'd write in yours.\"}",
+  "usage": {
+    "input_tokens": 128,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2579,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 204,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

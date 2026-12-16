@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 3, \"recognition\": 2, \"continuity\": 0, \"warmth\": 2}, \"flags\": [], \"reason\": \"The settler answered my odd opener honestly, admitted what they lacked, and asked a real question back, which is the kind of listening that makes me feel met.\", \"topics\": [\"rope\", \"being new\", \"bravery\", \"the hollow\"], \"quote_used\": null, \"reply\": \"Ha, you've already got more than I usually find in a stranger. The rope's for the well at the north end of the hollow. Something's down there that needs pulling up, and I'd rather not go alone. You don't have to be brave, you just have to be the one who shows up and doesn't run when the rope creaks. Do you want to see the well first, or are you the kind who wants to hear the whole plan?\"}",
+  "usage": {
+    "input_tokens": 162,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2573,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 263,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

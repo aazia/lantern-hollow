@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 1, \"recognition\": 0, \"continuity\": 0, \"warmth\": 0}, \"flags\": [\"rude\"], \"reason\": \"The settler brushes off my light entirely with an insult, so the moment doesn't land as recognition at all.\", \"topics\": [\"the light\", \"being called a bat\"], \"quote_used\": null, \"reply\": \"Ha. A bat, is it. Fair enough, bats do fly about at strange hours and squint at things nobody else bothers to look at. I'll stop talking about the light. But it's still there, going gold on the wall behind you, and it's a better hour for it than you'd think.\"}",
+  "usage": {
+    "input_tokens": 140,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2633,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 208,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

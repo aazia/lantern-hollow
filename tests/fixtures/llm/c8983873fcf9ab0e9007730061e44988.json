@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Oil, mostly. Some of them take the sap from the glow-stalks down by the river. Don't go pouring your tea in one to find out. Hm-hm. Where'd you come from, that you're wondering about lamps?\", \"intent\": false, \"thought\": \"A new settler asked a curious question about the lamps; I like people who wonder about things.\", \"importance\": 2}",
+  "usage": {
+    "input_tokens": 112,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 7575,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 124,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

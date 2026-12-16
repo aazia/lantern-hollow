@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 2, \"recognition\": 0, \"continuity\": 1, \"warmth\": 1}, \"flags\": [\"show_off\"], \"reason\": \"The settler decided I was lonely and lectured me about opening up and being rescued, which is exactly the kind of fixing I can't stand, so it didn't land.\", \"topics\": [\"loneliness\", \"being rescued\", \"living out here\"], \"quote_used\": null, \"reply\": \"*Hank leans on his pack and squints at the fire.* Lonely, you say. Maybe. I've had worse company than my own boots. I'm not some stray you picked up on the road, friend. I'm fine out here, and I'll tell you when I'm not. Now, you want to sit a while, or you want to go back to town and tell them what a sad old drifter you found?\"}",
+  "usage": {
+    "input_tokens": 139,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2585,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 263,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

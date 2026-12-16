@@ -92,6 +92,15 @@ merges I merge main into the others and keep the newest text.
     Numbers: `CREATURES` in `src/sim/config.ts` [DEFAULT]. Spawn zones: visuals' `content/world/spawns.json`
     (`{ species: [{ x, z, r, time?, alt? }] }`), a test fixture until then.
 
+20. Judge prompt v3 (characters' lines; PM OK) — PR on `backend2/judge-followup`, stacked on #116: 134/150.
+    Week's re-records: $0.105 of $0.25.
+
+19. Gate defaults (PM) — PR on `backend2/gate-defaults`: `GATES` in `src/sim/config.ts` [DEFAULT] with pure
+    helpers in `src/sim/gates.ts`: conversation depth (deep 3 turns guidance off; journal 4 + friendship 40), the
+    Forum's start (involvement 60), hostility (wronged 25, danger 60 held 48 h, wronged visitor 30%);
+    `FRIENDSHIP.dailyGainCap` 10 with `capDailyGain`. SURVIVAL's [DEFAULT] markers dropped (Azia kept them).
+    Colour-forms paths now point at `docs/design/specs/`. Requests below for npcs.md and arcs.md.
+
 21. Task 13, Well-keeper section lookup (Azia's plan approval) — PR on `backend2/wellkeeper-lookup`: CLAUDE.md +
     index, `read` ids, one round, `DOC_LOOKUP` [DEFAULT]; bundle adds specs/ and hall/. Live check 0.67¢.
 
@@ -180,3 +189,9 @@ merges I merge main into the others and keep the newest text.
   from CastFile; for now the newt fixture uses `{ recognition, warmth }` so it still validates.
 - **characters:** quote schema done (strict: ask before adding fields). npcs.md §5.3 says the judge weights live in
   `src/config.js`; they are in `src/sim/friendship.ts` (#36). Your §14.8a path and §16.11 requests are done.
+
+## Requests to characters (npcs.md, arcs.md)
+- npcs.md §5.3a and arcs.md §6.1: the "deep" and journal thresholds are `GATES.depth` (deep 3, journal 4 on a 0–7
+  scale: recognition + continuity averaged over the last 5 judged turns, +1 for something personal). npcs.md §5.7:
+  the paper starts at `GATES.forum.start` (60; conversations + 3 × gossip + 0.1 × Σ friendship). A one-line pointer
+  in each would keep the docs honest.

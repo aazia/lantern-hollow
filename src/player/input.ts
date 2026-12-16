@@ -20,6 +20,11 @@ export function initInput1(): void {
     // keys typed into a field (chat, the tuning panel) don't move you or open things (CLAUDE.md §3)
     if (typingIn(e.target)) return;
     if (e.code === 'KeyM') toggleSound();
+    // settler creation has its own keys (1–9, Enter); only fullscreen and sound work there
+    if (G.ui === 'creation') {
+      if (e.code === 'KeyF') toggleFullscreen();
+      return;
+    }
     if (!G.started) return;
     if (MOVE_KEYS.has(e.code) || e.code === 'Space') e.preventDefault(); // no page scrolling
     ctl.key(e.code, true, e.repeat, e.timeStamp);

@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 1, \"recognition\": 0, \"continuity\": 0, \"warmth\": 0}, \"flags\": [\"name_drop\"], \"reason\": \"He answered my question with a row of names and German words instead of a thought of his own, so I don't feel met, only shown a bookshelf.\", \"topics\": [\"recognition\", \"philosophy\", \"names\"], \"quote_used\": null, \"reply\": \"Thats a lot of names for one question, settler. Im a drifter, not a library. Tell me what you think recognition is, in your own words, even if its a bad guess. Ive got a bowl of stew going cold and nobody to argue with about it.\"}",
+  "usage": {
+    "input_tokens": 144,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2603,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 211,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

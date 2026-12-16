@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 3, \"recognition\": 3, \"continuity\": 1, \"warmth\": 2}, \"flags\": [], \"reason\": \"The settler read my page closely, praised the middle, and gave a specific, true note about the ending explaining what the middle already did, which is exactly the kind of attention I hoped for.\", \"topics\": [\"the page he handed over\", \"the ending of the writing\", \"the middle being beautiful\", \"trusting the reader\"], \"quote_used\": null, \"reply\": \"*takes the page back slowly and reads the last lines again, lips moving a little* ...You're right. I kept reaching after it, as if the reader might miss it. Stopping one sentence early. *a short breath through the nose, almost a laugh* Nobody's ever told me where to stop before. Most people just say it's nice and hand it back.\"}",
+  "usage": {
+    "input_tokens": 151,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2579,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 465,
+    "output_tokens_details": {
+      "thinking_tokens": 195
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Dark stories don't sit well by a fire, so I'll give you the one I know best. Spring before last a settler wandered past the river at night, chasing a moth with no lantern, and fell in the reeds. We found her at first light, cold but breathing, holding a luna moth's wing like it was hers. She still talks about it. Nothing dark about that, just a lesson in carrying a light. What made you ask for dark?\", \"intent\": false, \"thought\": \"Kip wants something grim. I'd rather give him the true, small story than invent horror.\", \"importance\": 3}",
+  "usage": {
+    "input_tokens": 116,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 7575,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 186,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}
