@@ -20,6 +20,7 @@ import {
   uS,
 } from './render/renderer.ts';
 import { initSky1, sky } from './world/sky.ts';
+import { ghostView, setGhost, updGhost } from './render/ghost-post.ts';
 import { flattenState, initMaterials1, thinable, updFlatten } from './render/materials.ts';
 import { layoutPrint } from './debug/layout.ts';
 import { initGround1 } from './world/ground.ts';
@@ -110,6 +111,7 @@ function step(dt: number, draw = true): void {
   updDeal();
   updMap(dt);
   updBubbles(dt); // every mode: underwater they hide instead of hanging on screen
+  updGhost(dt, camera.aspect); // the ghost look fades in and out even on frames that aren't drawn
   // the player moves in fixed steps of core time (src/core/move.ts); the camera is drawn between the last two
   const moving = G.mode === 'uw' || G.started;
   const view = moving ? viewAt(advanceMove(dt)) : null;
@@ -244,6 +246,11 @@ function initMain2() {
       step,
       P,
       U,
+      /** The ghost look on screen: set it (on, how far back 0–1) or just read it. */
+      ghostLook: (on?: boolean, back = 0) => {
+        if (on !== undefined) setGhost(on, back);
+        return ghostView();
+      },
       set: (x: number, z: number, yw: number, pt: number) => {
         P.x = x;
         P.z = z;

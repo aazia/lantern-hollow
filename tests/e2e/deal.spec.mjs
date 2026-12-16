@@ -71,9 +71,14 @@ test('A → Make a deal: asks Hank what he has; a trade is checked, and Agree se
   expect((await deal(page)).inputs).toBe(0);
   await expect(page.locator('#deal .deal-row[data-item="knife"]')).toHaveCount(0);
   expect((await deal(page)).line).toBe('What will you give, and what would you like?');
-  await row(page, 1, 'glowcap').getByRole('button', { name: 'One more Glowcap' }).click();
-  await row(page, 2, 'twig').getByRole('button', { name: 'One more Twig' }).click();
-  await row(page, 2, 'twig').getByRole('button', { name: 'One more Twig' }).click();
+  // three quick changes, in one go so a busy machine can't space them past the debounce (the card re-renders each time)
+  await page.evaluate(() => {
+    const more = (col, item, name) =>
+      document.querySelector(`#deal .deal-col:nth-child(${col}) .deal-row[data-item="${item}"] button[aria-label="${name}"]`).click();
+    more(1, 'glowcap', 'One more Glowcap');
+    more(2, 'twig', 'One more Twig');
+    more(2, 'twig', 'One more Twig');
+  });
   // debounced: one offer, for the final terms
   await page.waitForTimeout(1200);
   const offers = (await sent(page)).filter((a) => a.type === 'offer');
@@ -249,5 +254,88 @@ test('a card left open past midnight asks again, and Agree sends the terms the N
   await step(1);
   await page.locator('#deal button.agree').click();
   expect((await sent(page)).at(-1)).toEqual({ type: 'agree', terms: t2 });
+  expect(errors).toEqual([]);
+});
+
+// dealSuggest (backend2's #264): the NPC puts a deal forward in talk. It's a button in the talk box, never a card that
+// opens by itself (the PM); the card opens filled in, and Agree still binds only what the NPC said yes to.
+const suggest = (npcId, terms, ok, line) => ({ type: 'dealSuggest', v: 1, seq: 0, npcId, terms, ok, line });
+const talk = (page) => page.evaluate(() => __h.talk());
+
+test('a deal Hank suggests is a button in the talk box; it opens the card filled in, and Agree sends those terms', async ({ page }) => {
+  const { errors, step } = await openGame(page);
+  await step(1);
+  await setup(page, step);
+  await page.keyboard.press('Space');
+  const t = { kind: 'trade', npcId: 'hank', give: [{ item: 'glowcap', qty: 2 }], get: [{ item: 'twig', qty: 1 }] };
+  await page.evaluate((m) => __h.net(m), suggest('hank', t, true, 'Two of those caps for a twig, then.'));
+  await step(1);
+  expect((await talk(page)).suggested).toBe('Two of those caps for a twig, then.');
+  expect((await deal(page)).open).toBe(false); // never opens by itself
+  expect(await sent(page)).toEqual([]);
+  await page.locator('#npcTalk .deal-suggest').click();
+  expect(await sent(page)).toEqual([{ type: 'wares', npcId: 'hank' }]);
+  await page.evaluate((m) => __h.net(m), wares('deal1'));
+  await step(1);
+  const s = await deal(page);
+  expect(s.open).toBe(true);
+  expect(s.terms).toEqual(t);
+  expect(s.line).toBe('Two of those caps for a twig, then.');
+  expect(s.canAgree).toBe(true);
+  await page.locator('#deal button.agree').click();
+  expect((await sent(page)).at(-1)).toEqual({ type: 'agree', terms: t });
+  expect(errors).toEqual([]);
+});
+
+test('a suggestion shows only in the talk box with that NPC: a newer one replaces it, and closing drops it', async ({ page }) => {
+  const { errors, step } = await openGame(page);
+  await step(1);
+  await setup(page, step);
+  const t = (qty) => ({ kind: 'trade', npcId: 'hank', give: [{ item: 'glowcap', qty }], get: [{ item: 'twig', qty: 1 }] });
+  // not talking: dropped
+  await page.evaluate((m) => __h.net(m), suggest('hank', t(1), true, 'Early.'));
+  await page.keyboard.press('Space');
+  await step(1);
+  expect((await talk(page)).suggested).toBe(null);
+  await expect(page.locator('#npcTalk .deal-suggest')).toBeHidden();
+  // someone else's: dropped
+  await page.evaluate((m) => __h.net(m), suggest('bagel', { ...t(1), npcId: 'bagel' }, true, 'Not yours.'));
+  await step(1);
+  expect((await talk(page)).suggested).toBe(null);
+  // a newer one replaces the older
+  await page.evaluate((m) => __h.net(m), suggest('hank', t(1), true, 'One cap.'));
+  await page.evaluate((m) => __h.net(m), suggest('hank', t(2), false, 'Two caps, maybe.'));
+  await step(1);
+  expect((await talk(page)).suggested).toBe('Two caps, maybe.');
+  await expect(page.locator('#npcTalk .deal-suggest')).toBeVisible();
+  // closing drops it
+  await page.keyboard.press('Escape');
+  await step(1);
+  await page.keyboard.press('Space');
+  await step(1);
+  expect((await talk(page)).open).toBe(true);
+  expect((await talk(page)).suggested).toBe(null);
+  await expect(page.locator('#npcTalk .deal-suggest')).toBeHidden();
+  expect(errors).toEqual([]);
+});
+
+test('suggested terms the card cannot show exactly are asked about again, and Agree waits for the answer', async ({ page }) => {
+  const { errors, step } = await openGame(page);
+  await step(1);
+  await setup(page, step);
+  await page.keyboard.press('Space');
+  // twig isn't in your bag, so the card can't put it on your side
+  const t = { kind: 'trade', npcId: 'hank', give: [{ item: 'twig', qty: 1 }, { item: 'glowcap', qty: 1 }], get: [{ item: 'capcrab-cap', qty: 1 }] };
+  await page.evaluate((m) => __h.net(m), suggest('hank', t, true, 'A twig and a cap for my old cap.'));
+  await step(1);
+  await page.locator('#npcTalk .deal-suggest').click();
+  await page.evaluate((m) => __h.net(m), wares('deal1'));
+  await step(1);
+  const shown = { kind: 'trade', npcId: 'hank', give: [{ item: 'glowcap', qty: 1 }], get: [{ item: 'capcrab-cap', qty: 1 }] };
+  expect((await deal(page)).terms).toEqual(shown);
+  expect((await deal(page)).canAgree).toBe(false);
+  await page.waitForTimeout(100);
+  const offers = (await sent(page)).filter((a) => a.type === 'offer');
+  expect(offers.map((o) => o.terms)).toEqual([shown]);
   expect(errors).toEqual([]);
 });

@@ -9,6 +9,8 @@ import { openGame } from './helpers.mjs';
 test('the riverbank looks exactly as recorded', async ({ page }) => {
   const { errors, draw } = await openGame(page);
   await draw(90); // the spawn point, looking downstream (tools/shot.mjs)
+  // alive: the ghost look is off entirely (its shader branch is skipped), so this picture is the alive one
+  expect(await page.evaluate(() => window.__h.ghostLook().amount)).toBe(0);
   // the world only: the HUD, buttons and panels have their own tests
   await page.addStyleTag({ content: 'body > :not(canvas) { visibility: hidden !important; }' });
   // named by window size too, so a Mac can also run the CI-size setup (CI=1) against its own baseline
