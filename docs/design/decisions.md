@@ -328,6 +328,7 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
 - 2026-12-15 [backend]: the Well-keeper's docs bundle (server/docs-bundle.ts) is generated from the folders by tools/docs-bundle/gen.ts (gitignored, made before typecheck/lint/tests/dev/deploy), so new design docs are picked up with no code edit; same exclusions (voices/, character-sheets/, cast-profiles.md); the ~80k cap test stays; the generator is a protected path.
 - 2026-12-15 [backend]: client folder ownership after P2 (PM + Azia): visuals owns src/world/, src/render/, src/art/ (+ src/creatures/, src/assembly/); the client session (P4 on) owns src/player/, src/ui/, src/npc/, src/audio/, src/main.ts, src/config.ts; backend owns src/net/, src/sim/, shared/, build/CI config (tech.md §7).
 - 2026-12-15 [backend]: P2 done. The client is TypeScript strict (no any) in the tech.md §7 folders (37 modules under src/), built with Vite, three.js 0.187.0 from npm. Feel/look values are in src/config.ts with the backquote tuning panel; game keys are ignored while a text field or panel control has focus. Behaviour unchanged: screenshots in six poses at both qualities and a recorded input trace are identical to the pre-P2 baseline. Found and left for P4 (design changes, not restructuring): pointer lock and mouse-look (CLAUDE.md §3 says never), WASD/Space jump instead of arrows and double-tap, goblin houses (§16.11), the Earth river dolphins, the touch joystick, and the canvas catching clicks meant for the Quality button.
+- 2026-12-15 [backend]: the Well-keeper files to GitHub only when LLM_MODE=live AND GITHUB_ISSUES_TOKEN is set AND Azia approved the change with her own click (approved_by recorded); mock, replay and record never call GitHub, and the server tests and e2e run with the token blanked. The same prompt (sha256) is never filed twice (filed_prompts table, migration 7). Cause: local net-e2e runs read the real token from .dev.vars and filed 25 test issues (#7–#32) from the mock Well-keeper reply.
 - 2026-12-15 [backend]: docs/design/settler-creation.md and library.md are kept out of the Well-keeper's docs bundle, like cast-profiles.md (character and personal material; PM + Azia); keeps the bundle under the ~80k cap until section retrieval is planned.
 - 2026-12-15 [pm, Azia asked]: the game is not afraid of the dark. No rule softens dark
   themes: awakening, existential crisis, love and hate, grudges, grief and death land with
@@ -335,3 +336,10 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   safety (nothing sexual or gory, player–NPC flirting only) and wellbeing §16.10 for real
   players. Edited CLAUDE.md §1, survival.md §16.10, npcs.md §5.3b, living-npcs.md §14.6.
   Backstories marked "[Azia: keep, soften or replace]" default to keep.
+- 2026-12-15 [pm, Azia asked]: wellbeing §16.10 narrowed to stated intent only. Sadness,
+  despair, crisis and thoughts of suicide get normal in-character conversation with normal
+  scoring and memory. Only a first-person statement of intent ("I'm going to kill myself")
+  triggers: Azia alerted in the admin view, in-character care reply, exchange kept out of
+  scoring, gossip, memory and Chronicle. Sign-up notice says so. Supersedes the 2026-12-15
+  "signs of distress" rule; no method, no encouragement of self-harm still apply.
+- 2026-12-15 [backend2]: population.ts reads variant tier caps (perWeek, chancePerDay, hybrid) from content/rules/ecosystem.json under hard ceilings equal to visuals' CEILINGS (tested); the caller passes the tier from tierFor(townAwakening(...)), no time gate; hybrids draw extra randomness only where hybrid > 0, so tier 0 replays the pre-tier sim exactly (golden test); variants store parent, seed, tier, mate.

@@ -104,9 +104,9 @@ kept cheap by using the LLM only where judgement is needed and plain code everyw
   the deep forest at dusk, and a tree grows where they were last seen). Never any method,
   never anything violent or graphic, never framed as admirable or as advice, never
   suggested to or discussed with players as something for them, and never shown or talked
-  about near a player who shows signs of distress (survival.md §16.10). If a player asks an
+  about near a player who has just stated intent to kill themselves (survival.md §16.10). If a player asks an
   NPC about it, the NPC speaks of it only as their own character's choice, briefly, and
-  turns to the player's wellbeing if there's any sign of distress. The director allows it
+  turns to the player's wellbeing if the player states intent (§16.10). The director allows it
   rarely.
 - Guardrails: awareness is a theme, not a game breaker. NPCs keep living and stay
   playable. Despair stays philosophical and never graphic or self-harmful. NPCs never
@@ -584,7 +584,9 @@ the test page.
      leaves it as a draft; she talks it over and has it rewritten, and the new draft replaces the old one.
   4. **Approve sends it to be built.** The game files a GitHub issue (labels `azia-change` + `approved`) with the
      prompt between markers and its sha256. A fine-grained `GITHUB_ISSUES_TOKEN` (Issues only, this repo only, set
-     by Azia) is needed. Filing retries by itself every 5 minutes, and without a token the issue waits. The cloud
+     by Azia) is needed. Filing retries by itself every 5 minutes, and without a token the issue waits. **Only a live
+     game files** (`LLM_MODE=live` and a token), only changes Azia approved with her own click, and never the same
+     prompt twice (by sha256); mock, replay and record never call GitHub, and tests never see the token. The cloud
      run builds exactly that prompt: it checks the hash, builds the change, and opens a pull request. It starts
      within minutes once the Claude GitHub App is installed on the repo (a webhook on the `approved` label), and the
      nightly run is the catch-up. If the build has a question, it asks on the issue (`needs-azia`) instead of
@@ -650,6 +652,13 @@ practice and conviction, and with the town's overall awakening):
 | 3. Medium | a new creature species released into the wild; a building appears; weather changed in an area |
 | 4. Large | terrain reshaped; a new area beyond the map edge; local rules altered (gravity, time, day/night) |
 | 5. World | changes everyone notices: the sky, the seasons, the river's course, the economy's rules |
+
+**The ecosystem follows the awakening too** (survival.md §16.4): the creatures' own variants get bolder and more
+frequent by **variant tier**, chosen by the town's awakening alone, never by time
+(`tierFor(townAwakening(npcAwareness, playerAwareness))`, `src/creatures/ecosystem.js`). Each tier's weekly cap,
+daily chance and hybrid chance are data in `content/rules/ecosystem.json`; the sim (`src/sim/population.ts`)
+reads them under hard ceilings, stores each variant's parent, seed, tier and mate, and at tier 0 behaves exactly
+as before tiers existed.
 
 #### How it works technically (still safe, still data)
 - Manifestation is the awakened version of the invention system (§14.5): **it skips the
