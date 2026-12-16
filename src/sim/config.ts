@@ -252,3 +252,30 @@ export const SURVIVAL = {
     xp: 20,
   },
 } as const;
+
+/** Creatures out in the world near players (positions are ephemeral; individuals live in population/DNA state). */
+export const CREATURES = {
+  /** Creatures kept out within each player's interest radius. */
+  outPerPlayer: 10,
+  interestRadiusM: 60,
+  /** All players together. */
+  maxOutTotal: 60,
+  /** A player closer than this makes a creature flee, this far, at this speed. */
+  fleeRadiusM: 6,
+  fleeDistM: 12,
+  fleeSpeedMps: 4,
+  wanderSpeedMps: 0.8,
+  /** A wander leg goes at most this far inside the creature's zone. */
+  wanderLegM: 8,
+  /** Seconds between paths when idle or grazing (seeded within the range). */
+  repathEveryS: [4, 10],
+  /** When each role is out and about (a spawn zone's `time` overrides it); otherwise asleep. */
+  activeByRole: {
+    grazer: 'day',
+    predator: 'any',
+    scavenger: 'day',
+    pollinator: 'night',
+    decomposer: 'any',
+    symbiont: 'day',
+  },
+} as const;

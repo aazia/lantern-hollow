@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Sample sheet: tents</title><link rel="icon" href="data:,">
+<style>html,body{margin:0;background:#06101a;overflow:hidden}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
+</head><body>
+<script type="module">
+// Tents, framed. Needs tools/sheet/_tents.js (src/world/tents.ts bundled by tools/sheet/tentsheet.mjs).
+// ?tents=<shape>:<hex>[:lit],...  laid out in a row (or &cols=N for a grid), doors toward the camera
+// &with=settler,bagel  people standing beside the first tent; &night | &dusk; &lod=1; &scale=1.7 (a big folk's tent)
+// &claim=valid|invalid  the claim preview at the first spot; &marker  the claim marker instead of a tent
+// &meadow  grass and flowers round the spot; &clear  the dawn clearing applied to the claim circle
+// &yaw &pitch &zoom &at=x,y,z as in creatures.html
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { painted } from '../../src/art/painted.js';
+import * as T from './_tents.js';
+const q = new URLSearchParams(location.search), NIGHT = q.has('night'), DUSK = q.has('dusk');
+const yaw = +(q.get('yaw') ?? 25) * Math.PI / 180, pitch = +(q.get('pitch') ?? 16) * Math.PI / 180;
+const W = innerWidth, H = innerHeight;
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(W, H); renderer.setPixelRatio(2); renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.1;
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(NIGHT ? '#050c14' : DUSK ? '#2a2440' : '#0b1c26');
+const hemi = new THREE.HemisphereLight(DUSK ? '#ffb38a' : '#a9b8f0', '#1a1430', 1.4); scene.add(hemi);
+const key = new THREE.DirectionalLight(DUSK ? '#ffa070' : '#c8dcff', DUSK ? 1.2 : 1.5); key.position.set(-3, DUSK ? 2 : 6, 4); scene.add(key);
+if (NIGHT) { hemi.intensity = .25; key.intensity = .2; }
+const loader = new GLTFLoader();
+const kit = await T.loadTents(loader, '../../assets/src/models/tents.glb');
+const root = new THREE.Group(); scene.add(root);
+const spots = (q.get('tents') || 'ridge:#d8ccb0').split(',').map((s) => { const [shape, canvas, lit] = s.split(':'); return { shape, canvas, lit: lit === 'lit' || (NIGHT && lit !== 'dark' && q.has('alllit')) }; });
+const cols = +(q.get('cols') || spots.length), GAP = 2.3 * Math.max(1, +(q.get('scale') || 1));
+const stats = { calls: 0, tris: 0, programs: new Set() };
+const count = (o) => o.traverseVisible((m) => { if (!m.isMesh) return; stats.calls++; stats.programs.add(m.material.uuid); const g = m.geometry; stats.tris += (g.index ? g.index.count : g.attributes.position.count) / 3 * (m.isInstancedMesh ? m.count : 1); });
+spots.forEach((s, i) => {
+  const x = (i % cols - (cols - 1) / 2) * GAP, z = -Math.floor(i / cols) * GAP;
+  let o;
+  if (q.has('marker') && i === 0) o = T.claimMarker(kit, s, 0, 0);
+  else if (q.get('claim') && i === 0) { const p = T.claimPreview(kit, s); p.setValid(q.get('claim') === 'valid'); o = p.object; }
+  else o = T.buildTent(kit, s, { lod: +(q.get('lod') || 0), lit: s.lit, scale: +(q.get('scale') || 1) });
+  o.position.x += x; o.position.z += z; root.add(o);
+});
+// people beside the first tent, at true size
+if (q.get('with')) {
+  const { buildCreature } = await import('../../src/creatures/assemble.js');
+  const k = Math.max(1, +(q.get('scale') || 1));
+  let x = (-(cols - 1) / 2) * GAP + 1.05 * k;
+  for (const id of q.get('with').split(',')) {
+    const c = await buildCreature(await (await fetch(`../../content/creatures/${id}.json`)).json(), loader, { base: '../../assets/src/models/creatures/' });
+    c.play(c.genome.anim.default); c.mixer.update(.3);
+    if (NIGHT) c.showPart?.('lantern.candle', true);
+    c.object.position.set(x, 0, .55); c.object.rotation.y = -.35; root.add(c.object); x += .55 + .25 * c.genome.size;
+  }
+}
+// ground, and a meadow of simple grass tufts and flowers that the dawn clearing can empty
+const ground = new THREE.Mesh(new THREE.CircleGeometry(Math.max(6, cols * GAP), 64).rotateX(-Math.PI / 2), painted(new THREE.MeshLambertMaterial({ color: NIGHT ? '#0e2220' : '#1c3a30' }), { selfLit: NIGHT ? .05 : .2 }));
+ground.position.y = -.002; scene.add(ground);
+if (q.has('meadow')) {
+  const blade = new THREE.ConeGeometry(.018, .22, 3).translate(0, .11, 0), flower = new THREE.SphereGeometry(.035, 6, 4).translate(0, .2, 0);
+  const gm = T.clearable(painted(new THREE.MeshLambertMaterial({ color: '#3f8a5a' }), { selfLit: .3 }));
+  const fm = T.clearable(painted(new THREE.MeshLambertMaterial({ color: '#ff8aa8', emissive: '#a03a5a', emissiveIntensity: .4 }), { selfLit: .4 }));
+  const N = 2600, grass = new THREE.InstancedMesh(blade, gm, N), fl = new THREE.InstancedMesh(flower, fm, 260), m = new THREE.Matrix4();
+  let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  for (let i = 0; i < N; i++) { const a = rnd() * 6.283, r = Math.sqrt(rnd()) * 4.2; m.makeRotationZ((rnd() - .5) * .5).setPosition(Math.cos(a) * r, 0, Math.sin(a) * r); grass.setMatrixAt(i, m); }
+  for (let i = 0; i < 260; i++) { const a = rnd() * 6.283, r = Math.sqrt(rnd()) * 4.2; m.makeTranslation(Math.cos(a) * r, 0, Math.sin(a) * r); fl.setMatrixAt(i, m); }
+  scene.add(grass, fl);
+  if (q.has('clear')) T.clearClaims([{ x: 0, z: 0, r: T.TENT_RULES.claimRadius }]);
+}
+count(root);
+window.__stats = { calls: stats.calls, tris: Math.round(stats.tris), programs: stats.programs.size };
+const box = new THREE.Box3().setFromObject(root), c = box.getCenter(new THREE.Vector3()), sz = box.getSize(new THREE.Vector3());
+const R = Math.max(sz.x, sz.y, sz.z, 1.6) * .95 / +(q.get('zoom') || 1);
+if (q.get('at')) c.fromArray(q.get('at').split(',').map(Number));
+const camera = new THREE.PerspectiveCamera(30, W / H, .01, 200);
+camera.position.set(c.x + Math.sin(yaw) * Math.cos(pitch) * R * 2.1, c.y + Math.sin(pitch) * R * 2.1, c.z + Math.cos(yaw) * Math.cos(pitch) * R * 2.1); camera.lookAt(c);
+const composer = new EffectComposer(renderer); composer.addPass(new RenderPass(scene, camera));
+composer.addPass(new UnrealBloomPass(new THREE.Vector2(W, H), .5, .4, .85)); composer.addPass(new OutputPass()); composer.render();
+window.__ready = 1;
+</script></body></html>
