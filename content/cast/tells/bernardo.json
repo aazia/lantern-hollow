@@ -1,0 +1,158 @@
+{
+  "npc": "bernardo",
+  "bands": {
+    "stranger": [
+      {
+        "kind": "greeting",
+        "text": "Polite, market-stall hello: 'What can I do for you?'"
+      },
+      {
+        "kind": "topic",
+        "text": "Talks prices, mushrooms and the weather."
+      },
+      {
+        "kind": "body",
+        "text": "Behind the stall, pencil behind his ear."
+      },
+      {
+        "kind": "manner",
+        "text": "Writes something down after you leave, not in front of you."
+      },
+      {
+        "kind": "manner",
+        "text": "Offers you stew, because he offers everyone stew."
+      }
+    ],
+    "acquaintance": [
+      {
+        "kind": "greeting",
+        "text": "Remembers your name and what you traded last."
+      },
+      {
+        "kind": "topic",
+        "text": "Asks if you've read today's Forum, and what you made of it.",
+        "leak": true
+      },
+      {
+        "kind": "body",
+        "text": "Comes out from behind the stall to talk."
+      },
+      {
+        "kind": "invite",
+        "text": "Invites you to lunch at the fire."
+      },
+      {
+        "kind": "manner",
+        "text": "Asks for a small story from your day, for collecting."
+      }
+    ],
+    "friend": [
+      {
+        "kind": "greeting",
+        "text": "Greets you with a line he's been saving for you."
+      },
+      {
+        "kind": "topic",
+        "text": "Asks your opinion on something he's writing.",
+        "leak": true
+      },
+      {
+        "kind": "topic",
+        "text": "Tells you a little of what really happened behind a Forum item.",
+        "leak": true
+      },
+      {
+        "kind": "invite",
+        "text": "Saves you the good bowl at the evening fire."
+      },
+      {
+        "kind": "body",
+        "text": "Sits on the steps with you instead of standing at the stall."
+      },
+      {
+        "kind": "manner",
+        "text": "Admits he slanted a piece, with a guilty smile."
+      }
+    ],
+    "close": [
+      {
+        "kind": "greeting",
+        "text": "Quiet, warm hello, sometimes just your name and a bowl."
+      },
+      {
+        "kind": "topic",
+        "text": "Talks about his fear of being seen, a little.",
+        "leak": true
+      },
+      {
+        "kind": "body",
+        "text": "Lets you see a page of his own writing, held so you can't keep it."
+      },
+      {
+        "kind": "invite",
+        "text": "Invites you to the steps where he writes at night.",
+        "leak": true
+      },
+      {
+        "kind": "manner",
+        "text": "Tells you the true version of something before he writes the safe one."
+      }
+    ],
+    "known": [
+      {
+        "kind": "greeting",
+        "text": "No greeting: hands you something he wrote, about you, and looks away."
+      },
+      {
+        "kind": "topic",
+        "text": "Tells you the thing he would never print."
+      },
+      {
+        "kind": "manner",
+        "text": "Stops hedging; says what he thinks in one plain sentence."
+      },
+      {
+        "kind": "invite",
+        "text": "Asks you to read something aloud for him, because he can't."
+      }
+    ]
+  },
+  "cooled": {
+    "neglect": [
+      {
+        "kind": "greeting",
+        "text": "Polite again: 'What can I do for you?', as if you were new."
+      },
+      {
+        "kind": "topic",
+        "text": "Mentions he wrote about the town while you were away, and that you weren't in it."
+      },
+      {
+        "kind": "manner",
+        "text": "Back behind the stall; the pencil stays behind his ear."
+      },
+      {
+        "kind": "manner",
+        "text": "Warms up quickly, a little relieved, if you come back properly."
+      }
+    ],
+    "slight": [
+      {
+        "kind": "greeting",
+        "text": "Too polite. Overly correct."
+      },
+      {
+        "kind": "topic",
+        "text": "Writes a small, slanted item that you'll recognise yourself in."
+      },
+      {
+        "kind": "manner",
+        "text": "Avoids you rather than confronting you."
+      },
+      {
+        "kind": "manner",
+        "text": "Forgives in a P.S., sideways: an extra bowl, a kind line in the next Forum."
+      }
+    ]
+  }
+}
