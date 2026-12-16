@@ -16,6 +16,7 @@ import { Conversation } from './conversation.ts';
 import { Mind } from './mind.ts';
 import { KEEPER, KEEPER_RANGE_M, WELL, Wellkeeper } from './wellkeeper.ts';
 import { TownDirector } from './director.ts';
+import { NpcTalks } from './npc-talk.ts';
 import { MemoryStore } from './memory.ts';
 import { purgeSeenAlerts, recordAlert, unseenAlerts } from './alerts.ts';
 import type { TextRecord } from '../../src/sim/records.ts';
@@ -71,6 +72,8 @@ export class TownCore {
   readonly keeper: Wellkeeper;
   /** Paces NPC–NPC talk and the rest (living-npcs.md §14.6). */
   readonly director: TownDirector;
+  /** NPC–NPC talk, overheard by players near (7b). */
+  readonly talks: NpcTalks;
   /** §16.10 care exchanges, per player, for the current conversation only. Memory, never SQL. */
   private readonly care = new Map<string, TextRecord[]>();
   /** Players whose identity is the admin (Azia). Only they see and hear the Well-keeper. */
@@ -114,6 +117,13 @@ export class TownCore {
       clock: d.clock,
       seed: d.worldName,
       bond: (a, b) => bonds.bond(a, { kind: 'npc', id: b }),
+      log: this.log,
+    });
+    this.talks = new NpcTalks({
+      sql: d.sql,
+      clock: d.clock,
+      outbox: this.outbox,
+      seed: d.worldName,
       log: this.log,
     });
     this.keeper = new Wellkeeper({
@@ -535,7 +545,7 @@ export class TownCore {
 
   /**
    * The director's turn (living-npcs.md §14.6): maybe pick an NPC–NPC talk among NPCs not busy with a player. Until
-   * the npcTalk job exists (7b) a pick is only logged.
+   * AI talk exists (7b-2) a pick plays a pre-written ambient exchange to the players who can overhear it.
    */
   private directorTick(now: number): void {
     const last = Number(getMeta(this.sql, 'director_at') ?? now - SIM_CONFIG.tickMs);
@@ -543,8 +553,18 @@ export class TownCore {
       .filter((r) => !r.conv.row().busy_with)
       .map((r) => ({ id: r.npc.id, x: this.npcPose(r.npc.id).x, z: this.npcPose(r.npc.id).z }));
     const players = this.snapshot().players.map((p) => ({ id: p.id, x: p.x, z: p.z }));
-    this.director.tick(free, players, this.lastWithPlayers(), Math.max(1_000, Math.min(300_000, now - last)));
+    const pick = this.director.tick(
+      free,
+      players,
+      this.lastWithPlayers(),
+      Math.max(1_000, Math.min(300_000, now - last)),
+    );
     setMeta(this.sql, 'director_at', String(now));
+    if (!pick) return;
+    const at = (id: string) => free.find((n) => n.id === id);
+    const a = at(pick.a);
+    const b = at(pick.b);
+    if (a && b) this.talks.playAmbient(pick, a, b, players);
   }
 
   /** The NPC ends conversations itself (npcs.md §5.5g): lease expired, walked away, a lull, or busy. */
