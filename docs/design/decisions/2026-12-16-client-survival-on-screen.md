@@ -1,5 +1,5 @@
 ---
-date: 2026-12-17
+date: 2026-12-16
 session: client
 topic: How hunger, meals, finds and gifts show on screen
 files: [src/ui/survival.ts, src/player/body.ts, src/ui/inventory.ts, src/ui/items.ts, src/config.ts]

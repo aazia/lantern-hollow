@@ -1,5 +1,5 @@
 ---
-date: 2026-12-17
+date: 2026-12-16
 session: client
 topic: You arrive at shared/places.ts ARRIVAL
 files: [src/player/player.ts, content/world/places.json]

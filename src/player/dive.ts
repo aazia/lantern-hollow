@@ -11,7 +11,7 @@ import { ripple, splash } from '../world/riverLife.ts';
 import { withSeed } from '../world/terrain.ts';
 import { G } from '../state.ts';
 
-/** The reef's own seed: it's built on the first dive, the same every session (decisions 2026-12-17-client-reef-seed). */
+/** The reef's own seed: it's built on the first dive, the same every session (decisions 2026-12-16-client-reef-seed). */
 export const REEF_SEED = 20261216;
 /** The reef world, built on first need from its own seeded stream. */
 export function reef(): NonNullable<typeof G.UW> {
