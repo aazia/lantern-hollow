@@ -74,8 +74,9 @@ describe('survival state on the server', () => {
     const after = t.core.survival.get(kip);
     expect(after.bag.items[0]?.qty).toBe(2);
     expect(after.needs.hunger).toBeGreaterThan(before - 1);
-    expect(t.to(kip, 'survival').filter((m) => m.replyTo === 'eat-0001')).toHaveLength(1);
-    expect(t.to(kip, 'survival').at(-1)?.events[0]).toMatchObject({ kind: 'ate', item: 'glowcap' });
+    const answers = t.to(kip, 'survival').filter((m) => m.replyTo === 'eat-0001');
+    expect(answers.map((m) => m.events.length)).toEqual([1, 0]); // the retry is answered, with nothing new
+    expect(answers[0]?.events[0]).toMatchObject({ kind: 'ate', item: 'glowcap' });
   });
 
   it('refusals come back with a reason: nothing in that slot; no tent yet for the pantry', () => {

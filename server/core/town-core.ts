@@ -537,7 +537,12 @@ export class TownCore {
       );
       return false;
     });
-    if (seen) return this.sendBody(playerId, this.survival.get(playerId));
+    if (seen) {
+      // Already done: resend the state, and answer the msgId so the client stops retrying.
+      this.sendBody(playerId, this.survival.get(playerId));
+      this.outbox.unsequenced(playerId, { type: 'survival', replyTo: msg.msgId, events: [] });
+      return;
+    }
     // The pantry is in the tent: until tents are on the server there is no tent to be at.
     if (msg.action.type === 'pantryPut' || msg.action.type === 'pantryTake')
       return this.refuse(playerId, msg.msgId, 'not at your tent');
