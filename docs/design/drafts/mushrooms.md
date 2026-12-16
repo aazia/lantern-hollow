@@ -1,6 +1,7 @@
 # Mushrooms of the hollow: field guide and picking loop (DRAFT)
 
-Status: a draft for Azia to cut, rename and approve. Lead: backend2. Names: characters. Look: visuals.
+Status: answered by Azia (2026-12-16). Lead: backend2. Names and lines: characters (#294,
+`docs/design/drafts/mushroom-lines.md`). Look: visuals.
 Nothing here is in the game yet. Data (`content/rules/fungi.json`, items in `content/items.json`), the A-key wiring
 and the tent frog's help come after approval, as separate changes.
 
@@ -49,9 +50,9 @@ marked **[adult]**. Each [adult] item names what young players get instead. The 
 | 7 | Bluewart (poison) | 12.37.59 | under giant mushrooms | uncommon | autumn | poison, blue-green dye | Good |
 | 8 | Jellylamp | 12.35.57 | rotting wood, wet | uncommon | all year, nights | light, mild food | Good |
 | 9 | Violet shelf | 12.37.50 | living giant stems | common in season | autumn–early winter | big food harvest, violet dye | Good |
-| 10 | Drip-shelf | 12.36.55 | dark grove trunks | rare | winter, foggy days | cord, wicks | Okay |
+| 10 | Waxshelf | 12.36.55 | dark grove trunks | rare | winter, foggy days | cord, wicks | Okay |
 | 11 | Stumpwisp | 12.35.30 | red stumps, dark grove | uncommon | all year, night | light | Good |
-| 12 | Climbing greenlight | 12.36.37 | dark grove trunks | uncommon | summer–autumn nights | light, green dye | Okay |
+| 12 | Stairlight | 12.36.37 | dark grove trunks | uncommon | summer–autumn nights | light, green dye | Okay |
 | 13 | Thinking gourd | 12.36.28 | deep dark grove | very rare | late winter | knowledge, medicine | Weak |
 | 14 | Veil lace | 2f1d54 | moss on high stones | rare | spring mornings | lace, rainbow dye | Good |
 | 15 | Lantern giant (variety) | 12.33.12 | among the giants | rare (as a new giant) | grows over years | building wood, light | Good |
@@ -63,7 +64,7 @@ marked **[adult]**. Each [adult] item names what young players get instead. The 
 | 21 | Pockmark | sheet 6 | cap litter, shade | common | all year | food | Good |
 | 22 | Candleflame | sheet 7 | warm stones, near fires | rare | winter | warmth, light | Good |
 | 23 | Speckled sweetcap (edible twin) | sheet 8 | under giant mushrooms | uncommon | autumn | good food | Good |
-| 24 | Melting hat (poison twin) | sheet 9 | sunny meadow | uncommon | summer | danger | Weak |
+| 24 | ~~Melting hat~~ (cut) | sheet 9 | — | — | — | — | — |
 | 25 | Ghostbulb | sheet 10 | dark grove, by the well | rare | winter nights | light, unease | Good |
 
 The four existing mushrooms not tied to an image (lanterngill, pillowcap, bittercap, freckled-shelf) stay as they are.
@@ -71,12 +72,10 @@ The four existing mushrooms not tied to an image (lanterngill, pillowcap, bitter
 **Lookalike pairs** (the core of the risk):
 - Bluewart (#7, poison) and Speckled sweetcap (#23, good food) grow in the same place in the same months. You tell
   them apart by the spots: white warts versus pink spots, which is hard to see at night.
-- Melting hat (#24, poison) and Honey spire (#16, sweet food) are both glossy cones in the summer meadow. Honey spire
-  stands upright with a pink skirt; melting hat droops and is orange.
 - Hushcap (#2) and Pockmark (#21): both violet. Pockmark is safe; hushcap is not always kind.
 
 **Every month has something.** Winter (now) has glowcap, hushcap, velvet trumpet, jellylamp, violet shelf (early),
-drip-shelf, stumpwisp, the thinking gourd (late), weeping knob, pockmark, candleflame and ghostbulb.
+waxshelf, stumpwisp, the thinking gourd (late), weeping knob, pockmark, candleflame and ghostbulb.
 
 ## The species
 
@@ -123,11 +122,12 @@ Tall pale-blue pipes with a lace-like net skin, each with a golden scalloped cup
 - **How rare:** rare.
 - **How many:** a stand of 5–12 pipes, packed close (a pipe's width apart); one stand in the glade at a time.
 - **When:** summer nights (Jun–Aug). The cups open after dusk and glow gold until sunrise. Stands 3 nights.
-  Picked, it keeps 12 hours and stops glowing when it stales.
-- **For:** a good light. Not food: eaten alone it tastes of nothing and fills nothing. Eaten with Simone at the
-  glade pond, it is how her dream begins (R2). Later: the net skin peels into **lace**
+  Picked, it glows for 12 hours, then dries and **keeps for 30 days** (dark, papery, still good for Simone later).
+- **For:** a good light. Not food: eaten alone it tastes of nothing and fills nothing. One of Simone's dream mushrooms:
+  **[adult]** pickable and keepable in v1, for her dream later (R2, after launch); young players can't pick it. Later: the net skin peels into **lace**
   (for clothes and lanterns) and gives a pale blue dye.
-- **Wanted by:** Simone, for the dream by the pond (R2). Picking a whole stand annoys her.
+- **Wanted by:** Simone, for the dream by the pond (R2, after launch). In v1 she mentions she'll want some someday.
+  Picking a whole stand annoys her.
 - **Fits look.png:** Good.
 
 ### 5. Nettlecrown — 12.36.09
@@ -159,9 +159,9 @@ A teal-blue cap covered in white warts, with a pale stem, a ring and a cup at th
 - **How rare:** uncommon.
 - **How many:** 1–3 together, often growing right beside sweetcaps.
 - **When:** autumn (Sep–Nov). Stands 7 days (it lasts suspiciously well). Keeps 5 days.
-- **For:** **poison.** Eating one makes you very ill (a large hunger and health hit); eating more than one, or eating
-  one when already weak, can bring you near death (§16.6). Cooking does not help. [DEFAULT, Azia to confirm how
-  dangerous.] Later: a blue-green dye (safe to handle), and trap bait.
+- **For:** **poison, and it can kill** (Azia). Eating one makes you very ill (a large hunger and health hit). It
+  kills (§16.6) if you eat **3** (counted over a day), or if you eat **one while already weak** (near death or low
+  health). Cooking does not help. Later: a blue-green dye (safe to handle), and trap bait.
 - **Wanted by:** nobody. Hank will ask if you've been picking near the sweetcaps.
 - **Fits look.png:** Good.
 
@@ -188,7 +188,7 @@ Tier after tier of lavender shelves, layered up a living trunk.
 - **Wanted by:** Bagel, for the reading-circle supper (R5); Bernardo, for Forum ink (later, R7).
 - **Fits look.png:** Good (it is the lavender of the caps).
 
-### 10. Drip-shelf — 12.36.55
+### 10. Waxshelf — 12.36.55
 Wide white shelves on a trunk, hung with long white strands like candle wax.
 - **Where:** the dark grove only, on old trunks, in fog.
 - **How rare:** rare.
@@ -211,7 +211,7 @@ Thin teal stems rising from a coral-red stump, ending in clear blue-green bulbs 
 - **Wanted by:** Lune, for the lantern evening (R1).
 - **Fits look.png:** Good (teal glow on red is the whole palette).
 
-### 12. Climbing greenlight — 12.36.37
+### 12. Stairlight — 12.36.37
 Small bright-green glowing caps climbing a dark trunk in a winding line.
 - **Where:** the dark grove, on dead standing trunks.
 - **How rare:** uncommon.
@@ -241,10 +241,11 @@ Bent pale stalks, fringed with fine hairs, each topped by a cap that is only an 
 - **Where:** on moss on high stones and the tops of old logs: places that catch the first sun.
 - **How rare:** rare.
 - **How many:** 2–4 from one mossy patch.
-- **When:** spring (Mar–May) mornings. The lace opens at dawn and collapses by noon. Picked lace keeps a few hours.
-- **For:** a gift: NPCs love being given one (Simone above all). With Simone at the pond, eaten, it starts her
-  dream (R2). Later: **lace** for clothes, and a rainbow dye. Not food.
-- **Wanted by:** Simone, for the dream by the pond (R2).
+- **When:** spring (Mar–May) mornings. The lace opens at dawn and collapses by noon. Picked lace,
+  pressed flat, **keeps for 30 days**.
+- **For:** a gift: NPCs love being given one (Simone above all). One of Simone's dream mushrooms: **[adult]**
+  pickable and keepable in v1, for her dream later (R2, after launch); young players can't pick it. Later: **lace** for clothes, and a rainbow dye. Not food.
+- **Wanted by:** Simone, for the dream by the pond (R2, after launch); in v1 she mentions she'll want some someday.
 - **Fits look.png:** Good.
 
 ### 15. Lantern giant (a giant variety) — 12.33.12
@@ -269,7 +270,7 @@ A tall glossy yellow cone on a pink, skirted foot.
 - **How rare:** uncommon.
 - **How many:** one or two, standing apart.
 - **When:** summer (Jun–Aug), opening at noon. Stands 3 days. Keeps 2 days.
-- **For:** sweet food (hunger 14); cooked with berries, it's a treat (gift value). Its twin is the poison melting hat (#24).
+- **For:** sweet food (hunger 14); cooked with berries, it's a treat (gift value).
 - **Wanted by:** Bagel, for the reading-circle supper (R5).
 - **Fits look.png:** Okay (the yellow wants to be amber).
 
@@ -345,16 +346,9 @@ A teal cap with pink spots on a striped, swollen, pink-orange foot.
 - **Wanted by:** Bernardo buys them, but only after Hank has named them for you.
 - **Fits look.png:** Good.
 
-#### 24. Melting hat (the poison twin) — sheet bottom row, 4th (orange drooping cones)
-Glossy orange cones that droop and melt over blue stems.
-- **Where:** the sunny meadow, among honey spires (#16).
-- **How rare:** uncommon.
-- **How many:** 2–3.
-- **When:** summer (Jun–Aug). Stands 2 days. Keeps 1 day.
-- **For:** **danger:** eating one turns your stomach hard (hunger loss, illness for a few hours; not deadly).
-- **Wanted by:** nobody. Bagel will tell you, at length, why it exists.
-- **Fits look.png:** Weak (loud orange on blue; its melting candy-orange reads "cartoon sheet"). Painted salmon-orange
-  with darker drips would lift it to Okay, if Azia keeps a poison twin here (visuals).
+#### 24. Melting hat (characters: slumphat) — CUT (sheet bottom row, 4th)
+Cut by Azia's choice to shorten the list (2026-12-16). The honey spire (#16) has no poison twin. The number stays
+unused so the other numbers don't move.
 
 #### 25. Ghostbulb — sheet bottom row, 5th (blue bulbs with faces)
 Pale blue bulbs with dark hollows like faces, on a twisting purple trunk.
@@ -392,12 +386,14 @@ to talk to the people who know.
   - **Eat one and live:** you don't learn its name, only a hunch: "this one didn't hurt you" (or did). The name and
     the whole story still come from Hank. Lookalikes make a hunch dangerous: you might have eaten the sweetcap.
   - **Picking three times: dropped.** It would let players skip Hank, which is the point of him.
-- **Knowledge is per player** and **dies with you** (§16.6): your next life has to go back to Hank. He notices.
+- **Knowledge is per player.** It stays through near death and the ghost (same person). When you **die for good**
+  (§16.6), a **faint hunch** stays with your new settler (Azia): for each species your old life knew, the new one
+  gets a feeling, safe or not, but never the name. The name still comes from Hank. He notices.
 - A known poison shows a small warning on pick.
 - Later: a field-guide page in the journal, in Hank's words, that fills in as he names things for you.
 
 ### 3. Pick (v1)
-- A-key: **Pick** at a mushroom spot. Some need the knife (nettlecrown, drip-shelf strands) or sting without it.
+- A-key: **Pick** at a mushroom spot. Some need the knife (nettlecrown, waxshelf strands) or sting without it.
 - Later: a **woven basket** (slows spoilage, holds more).
 
 ### 4. Spoil (v1)
@@ -441,14 +437,14 @@ shape and the mechanics.
 
 | # | Who | Asks for | Why | What happens on delivery | Kind | v1? |
 |---|---|---|---|---|---|---|
-| R1 | Lune and Augie | 12 lights: jellylamps (#8) or stumpwisp bulbs (#11); Augie adds 5 dusk rockets (#19) and climbing greenlight caps (#12) to mark the path; in winter, a ghostbulb (#25) for the last verse | A song: Lune's lantern evening, with Augie staging it | At dusk by the river the lights people brought are set out; Lune and Augie perform their song (pre-written by characters, with a spoken dedication naming who helped). The Forum reports it. | town (town project step) | **v1** |
-| R2 | Simone | 3 lacepipes (#4) in summer, or 2 veil lace (#14) in spring; **eaten, together** | To take you into a dream with her: a drug experience (Azia). **[adult]**: never offered to young players | At night at the fairy-glade pond you both eat them, and the hollow changes: colours run, sound slows, the screen swims; she leads you through the dream as you lie by the water, and you wake at the pond at dawn. She remembers it and may bring it up later. Walking away ends it at any time. | personal, needs some friendship | [Azia to confirm: v1 scene or later] |
+| R1 | Lune and Augie | 12 lights: jellylamps (#8) or stumpwisp bulbs (#11); Augie adds 5 dusk rockets (#19) and stairlight caps (#12) to mark the path; in winter, a ghostbulb (#25) for the last verse | A song: Lune's lantern evening, with Augie staging it | At dusk by the river the lights people brought are set out; Lune and Augie perform their song (pre-written by characters, with a spoken dedication naming who helped). The Forum reports it. | town (town project step) | **v1** |
+| R2 | Simone | 3 lacepipes (#4) in summer, or 2 veil lace (#14) in spring; **eaten, together** | To take you into a dream with her: a drug experience (Azia). **[adult]**: never offered to young players. **After launch** (Azia); in v1 the mushrooms can already be picked and kept for it | At night at the fairy-glade pond you both eat them, and the hollow changes: colours run, sound slows, the screen swims; she leads you through the dream as you lie by the water, and you wake at the pond at dawn. She remembers it and may bring it up later. Walking away ends it at any time. | personal, needs some friendship | **later** |
 | R3 | Bernardo | 6 candleflames (#22), winter | Something on public ground: a warm ring around the communal cooking fire | The candleflames are set around the market fire and glow there for the rest of the winter, for everyone. | town | **v1** (visuals: placed lights from a list in world state are cheap) |
 | R3b | Bagel | 4 spore-pinches (exist) | A commons mushroom bed on public ground by the well that anyone may pick ("property is a stage of spirit") | A shared glowcap bed appears (the existing garden crop, on a public plot). | town | **v1** (gardens exist) |
-| R4 | Hank | 6 drip-shelf strands (#10, cord), 3 weeping-knob sap (#18, glue), 2 lantern-giant gill-flakes (#15, light) | **Repair the old wooden bridge** (Azia's example) | Hank and whoever helps mend bridge B2 (`b2-planks`): broken, it is a slow scramble (planks missing, about 40% speed, a wobble; nobody is stranded or dropped in the river); mended, it has cord lashings with glowing flakes. The Forum names the helpers. | town (repair) | **v1** (visuals: two looks swapped by a world flag; a small movement change in client and the server's move check) |
+| R4 | Hank | 6 waxshelf strands (#10, cord), 3 weeping-knob sap (#18, glue), 2 lantern-giant gill-flakes (#15, light) | **Repair the old wooden bridge** (Azia's example) | Hank and whoever helps mend bridge B2 (`b2-planks`): broken, it is a slow scramble (planks missing, about 40% speed, a wobble; nobody is stranded or dropped in the river); mended, it has cord lashings with glowing flakes. The Forum names the helpers. | town (repair) | **v1** (visuals: two looks swapped by a world flag; a small movement change in client and the server's move check) |
 | R4b | Hank or Bernardo | strands and sap again | **Other repairs of the same shape:** the well's rope, The Forum board, a tent wall after a storm | The place goes from worn to mended. Repairs wear out over a season and can be asked for again. | town (repair) | the well rope and the board in v1 (same flag mechanism); the rest later |
 | R5 | Bagel | 6 velvet trumpets (#6), 1 violet-shelf flush share (#9), 3 honey spires (#16) in season (whichever is in season) | The reading-circle supper (v1 chain step) | Bernardo cooks what was brought at the communal fire; Bagel reads; people talk. | town (town project step) | **v1** |
-| R6 | Hank | drip-shelf strands (#10) | To teach you cordmaking: a skill | You gain the skill. | personal | later (skills) |
+| R6 | Hank | waxshelf strands (#10) | To teach you cordmaking: a skill | You gain the skill. | personal | later (skills) |
 | R7 | Bernardo | violet shelves (#9) | Violet ink for The Forum | That week's issue is printed in violet. | personal | later (dyes) |
 | R8 | Bagel | the thinking gourd (#13), brought whole | He wants to know what it thinks | A Bagel story arc; the director can make it a town moment. | personal | later |
 | R9 | Hank | a fallen lantern giant's capwood (#15) | Building: a shelter, a table, a house | The structure goes up. | town | later (building) |
@@ -472,12 +468,13 @@ shape and the mechanics.
 - Mushrooms with DNA, like creatures (§16.4): varieties drifting over seasons.
 - Mushroom gardens beyond glowcap.
 
-## Open questions for Azia
-1. Cut any species? (Weak fits: #13 thinking gourd, #24 melting hat; okay fits: #5, #10, #12, #16, #17, #18.)
-2. How dangerous is the bluewart: very ill, or able to kill? [DEFAULT: near death possible, if you eat more than one
-   or are already weak.]
-3. Should knowledge really die with you, or should a little survive as a hunch?
-4. Simone's dream (R2): a v1 scene, or after launch?
+## Azia's answers (2026-12-16)
+1. Cuts: keep the thinking gourd (she loves it); the melting hat is cut. The list must stay open: adding a species
+   later is data only (`content/rules/fungi.json` + an item), no code.
+2. The bluewart can kill: eat 3, or eat one while already weak.
+3. When you die for good, a faint hunch of your mushroom knowledge stays with your new settler (no names).
+4. Simone's dream (R2) is after launch. In v1, lacepipe and veil lace are pickable and keepable (adults only), and
+   Simone mentions she'll want them someday.
 
 Settled (following Azia's decision that Hank is the identifier): "pick it three times" is dropped, eating one
 gives only a hunch, and the bittercap's item text ("Bernardo can tell the bad ones") becomes Hank in the data
