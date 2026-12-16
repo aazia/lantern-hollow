@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"That's a heavy grey to be carrying. Sit by the fire a while, it's warm here. Nothing out here is in a hurry, and you don't have to explain it all at once. How long has it been feeling like this?\", \"intent\": false, \"thought\": \"Kip opened up about sadness and grey days. Better to sit with them than rush to fix it.\", \"importance\": 6}",
+  "usage": {
+    "input_tokens": 120,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 8336,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 124,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

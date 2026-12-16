@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Not if you keep your belly fed and your fire going. Hunger's a slow thing out here, and you'll feel it coming long before it gets you. Eat when you can, cook what you catch, and don't wait till you're empty to think about food. Nobody in this hollow has to go hungry alone, so come find me if the larder's running thin. What's your settler's trade, anyway? Any idea where you'll get your first meal?\", \"intent\": false, \"thought\": \"Kip is worried about starving their settler, a sign they care about staying alive here. Worth a bit of patience.\", \"importance\": 3}",
+  "usage": {
+    "input_tokens": 119,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 8336,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 195,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}
