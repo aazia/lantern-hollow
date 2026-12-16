@@ -2,7 +2,10 @@
 import { describe, expect, it } from 'vitest';
 import { decideOpener, Encounters, OPENER, type Temperament } from '../../src/sim/openers.ts';
 import { createRng } from '../../src/sim/rng.ts';
-import { LINES } from '../../src/sim/testNpc.ts';
+import { linesFor } from '../../src/sim/npcTurn.ts';
+import { FIRST_NPC } from '../../src/sim/cast.ts';
+
+const LINES = linesFor(FIRST_NPC);
 import { TransportError } from '../../server/llm/types.ts';
 import { makeTown, reply } from './harness.ts';
 

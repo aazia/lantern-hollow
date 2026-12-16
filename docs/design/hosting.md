@@ -44,6 +44,9 @@ wrangler.toml
 ```
 
 ### 13.3 Security and access
+- **Address: `lantern.aziiia.com`** (Azia, 2026-12-16), a subdomain of aziiia.com, which is already on her
+  Cloudflare account (zone active), so there's nothing to buy. Staging and Azia's tests are served there behind
+  Access; production deploys only on her click.
 - **Private preview (until Access, P5):** `https://lantern-hollow-staging.aziiia.workers.dev`, the
   `[env.staging]` Worker (its own Durable Objects and data, never production's). A shared password page
   (`server/gate.ts`, the `STAGING_PASSWORD` secret) covers every request, the game's files included; behind it the

@@ -1,6 +1,5 @@
 // The Town: authoritative state and rules for one world (§13.1, §20). Platform-free; the Durable Object in
 // server/town.ts feeds it sockets and alarms, and tools/sim/run.ts feeds it a fake clock.
-import { z } from 'zod';
 import type { ClientMessage, EntityState, NpcState } from '../../shared/messages.ts';
 import { PRIORITY, SIM_CONFIG } from '../../src/sim/config.ts';
 import { hollowTime, type Clock } from '../../src/sim/clock.ts';
@@ -8,8 +7,8 @@ import { checkMove, distance2d, type Pose } from '../../src/sim/movement.ts';
 import { CONVERSATION, shouldWrapUp, type BusyWith } from '../../src/sim/conversation.ts';
 import { decideOpener, Encounters, OPENER, type Temperament } from '../../src/sim/openers.ts';
 import { createRng, type Rng, type RngState } from '../../src/sim/rng.ts';
-import { TEST_NPC, TEST_NPC_TEMPERAMENT } from '../../src/sim/testNpc.ts';
-import { NOTE_SYSTEM, noteUser } from '../../src/sim/prompts/lamplighterNote.v1.ts';
+import { temperamentOf } from '../../src/sim/npcTurn.ts';
+import { CAST, FIRST_NPC, type Npc } from '../../src/sim/cast.ts';
 import type { Llm } from '../llm/llm.ts';
 import { getMeta, migrate, setMeta } from '../migrations/index.ts';
 import type { Sql } from '../sql.ts';
@@ -37,7 +36,7 @@ export interface TownDeps {
   llm: Llm;
   tx: Transmit;
   worldName: string;
-  /** Override the NPC's temperament (tests). */
+  /** Override every NPC's temperament (tests). */
   temperament?: Temperament;
   /** The design docs, for the Well-keeper (bundled by the DO; empty in Node). */
   docs?: string;
@@ -51,7 +50,13 @@ export interface TownDeps {
 type Live = Pose & { atMs: number; name: string; dirty: boolean };
 
 const POSE_SAVE_MS = 60_000;
-const NoteOutput = z.object({ note: z.string().min(1).max(400) });
+
+/** One cast NPC living in the town: who it is, its conversation state, its inner life. */
+export interface Resident {
+  npc: Npc;
+  conv: Conversation;
+  mind: Mind;
+}
 
 export class TownCore {
   readonly sql: Sql;
@@ -59,8 +64,8 @@ export class TownCore {
   readonly outbox: Outbox;
   readonly jobs: JobQueue;
   readonly rng: Rng;
-  readonly conv: Conversation;
-  readonly mind: Mind;
+  /** Every cast NPC, by id (src/sim/cast.ts). */
+  readonly residents: ReadonlyMap<string, Resident>;
   readonly keeper: Wellkeeper;
   /** §16.10 care exchanges, per player, for the current conversation only. Memory, never SQL. */
   private readonly care = new Map<string, TextRecord[]>();
@@ -77,34 +82,61 @@ export class TownCore {
     migrate(d.sql);
     const saved = getMeta(d.sql, 'rng');
     this.rng = createRng(saved ? (JSON.parse(saved) as RngState) : `${d.worldName}:${d.clock.now()}`);
-    d.sql.run('INSERT OR IGNORE INTO npc_state (id, name) VALUES (?, ?)', TEST_NPC.id, TEST_NPC.name);
     this.outbox = new Outbox(d.sql, d.tx);
-    this.conv = new Conversation(d.sql, TEST_NPC.id, () => {
+    const routeChanged = () => {
       if (this.d.tx.connected().length > 0)
         this.outbox.unsequenced(null, {
           type: 'snap',
           tick: this.tickNo(this.clock.now()),
           ...this.snapshot(),
         });
-    });
-    this.mind = new Mind(d.sql, d.clock, this.rng, TEST_NPC.id, TEST_NPC.name);
+    };
+    this.residents = new Map(
+      CAST.map((npc): [string, Resident] => {
+        d.sql.run('INSERT OR IGNORE INTO npc_state (id, name) VALUES (?, ?)', npc.id, npc.name);
+        return [
+          npc.id,
+          {
+            npc,
+            conv: new Conversation(d.sql, npc.id, npc.cast.spots, routeChanged),
+            mind: new Mind(d.sql, d.clock, this.rng, npc),
+          },
+        ];
+      }),
+    );
     this.keeper = new Wellkeeper({
       sql: d.sql,
       clock: d.clock,
       rng: this.rng,
       llm: d.llm,
-      mind: this.mind,
+      minds: () => [...this.residents.values()].map((r) => r.mind),
       docs: d.docs ?? '',
       ...(d.github && { github: d.github }),
       facts: () => ({ online: this.d.tx.connected().length, jobs: this.jobs.depth() }),
       log: this.log,
     });
     this.jobs = new JobQueue(d.sql, d.clock, this.rng, {
-      plan: this.mind.planHandler(d.llm) as JobHandler<never, never>,
-      reflect: this.mind.reflectHandler(d.llm) as JobHandler<never, never>,
-      lamplighterNote: this.noteHandler() as JobHandler<never, never>,
+      plan: this.perNpc((r) => r.mind.planHandler(d.llm)) as JobHandler<never, never>,
+      reflect: this.perNpc((r) => r.mind.reflectHandler(d.llm)) as JobHandler<never, never>,
       farewell: this.farewellHandler() as JobHandler<never, never>,
     });
+  }
+
+  /** A cast NPC by id (the first one when none is named: tests, the dev page). Throws for an unknown id. */
+  resident(npcId: string = FIRST_NPC.id): Resident {
+    const r = this.residents.get(npcId);
+    if (!r) throw new Error(`unknown npc ${npcId}`);
+    return r;
+  }
+
+  /** A job handler per NPC: the payload names which NPC (jobs queued before P8 name none: the first NPC). */
+  private perNpc<P, R>(make: (r: Resident) => JobHandler<P, R>): JobHandler<P & { npcId?: string }, R> {
+    const h = (p: P & { npcId?: string }) => make(this.resident(p.npcId));
+    return {
+      run: (p, job) => h(p).run(p, job),
+      apply: (out, p) => h(p).apply(out, p),
+      fallback: (p, e) => h(p).fallback(p, e),
+    };
   }
 
   /** A verified identity opens a connection: find or create the player. */
@@ -120,7 +152,7 @@ export class TownCore {
         return { playerId: p.id, pose: { x: p.x, y: p.y, z: p.z, rotY: p.rot_y } };
       }
       const id = `p_${now.toString(36)}${this.rng.int(2 ** 30).toString(36)}`;
-      // New arrivals appear near the Lamplighter's first lamp until onboarding (P6) places them properly.
+      // New arrivals appear by the arrival area until onboarding (P6) places them properly.
       const pose = { x: -4 + this.rng.next() * 2, y: 0, z: -12 + this.rng.next() * 2, rotY: 0 };
       this.sql.run(
         'INSERT INTO players (id, email, name, x, y, z, rot_y, created_at, last_seen) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
@@ -202,26 +234,42 @@ export class TownCore {
     return opener ? { pose: v.pose, opener } : { pose: v.pose };
   }
 
-  /** Where the NPC is now (stands still facing its partner while talking). */
-  npcPose(): Pose {
+  /** Where an NPC is now (stands still facing its partner while talking). */
+  npcPose(npcId: string = FIRST_NPC.id): Pose {
     const now = this.clock.now();
-    const partner = this.conv.with(now);
-    return this.conv.pose(now, partner ? this.live.get(partner) : undefined);
+    const { conv } = this.resident(npcId);
+    const partner = conv.with(now);
+    return conv.pose(now, partner ? this.live.get(partner) : undefined);
   }
 
-  /** What the NPC is busy with right now, if anything: from its plan (tests may override by phase). */
-  busyWith(): string | undefined {
+  /** What an NPC is busy with right now, if anything: from its plan (tests may override by phase). */
+  busyWith(npcId: string = FIRST_NPC.id): string | undefined {
     if (this.d.busy) return this.d.busy[hollowTime(this.clock.now()).phase];
-    return this.mind.current().busy ?? undefined;
+    return this.resident(npcId).mind.current().busy ?? undefined;
   }
 
+  /** Any NPC the player just walked up to may start a conversation. Settles true if one did. */
   private maybeOpen(playerId: string, name: string, pose: Pose, now: number): Promise<boolean> | undefined {
-    const npcAt = () => this.npcPose();
-    if (!this.encounters.entered(`${playerId}:${TEST_NPC.id}`, distance2d(pose, npcAt()))) return undefined;
-    const talkingWith = this.conv.with(now);
-    const last = lastContact(this.sql, TEST_NPC.id, playerId);
+    const started = [...this.residents.values()]
+      .map((r) => this.maybeOpenWith(r, playerId, name, pose, now))
+      .filter((p): p is Promise<boolean> => p !== undefined);
+    if (started.length === 0) return undefined;
+    return Promise.all(started).then((xs) => xs.some(Boolean));
+  }
+
+  private maybeOpenWith(
+    r: Resident,
+    playerId: string,
+    name: string,
+    pose: Pose,
+    now: number,
+  ): Promise<boolean> | undefined {
+    const npcAt = () => this.npcPose(r.npc.id);
+    if (!this.encounters.entered(`${playerId}:${r.npc.id}`, distance2d(pose, npcAt()))) return undefined;
+    const talkingWith = r.conv.with(now);
+    const last = lastContact(this.sql, r.npc.id, playerId);
     const verdict = decideOpener(
-      this.d.temperament ?? TEST_NPC_TEMPERAMENT,
+      this.d.temperament ?? temperamentOf(r.npc),
       {
         phase: hollowTime(now).phase,
         npcBusyWithOther: !!talkingWith && talkingWith !== playerId,
@@ -232,6 +280,7 @@ export class TownCore {
     );
     this.log({
       ev: 'encounter',
+      npc: r.npc.id,
       player: playerId,
       open: verdict.open,
       ...(!verdict.open && { why: verdict.why }),
@@ -241,25 +290,26 @@ export class TownCore {
       const p = this.live.get(playerId);
       return !!p && distance2d(p, npcAt()) <= OPENER.resetRange;
     };
-    return open(this.talkDeps(), { playerId, playerName: name }, stillNear).catch((e: unknown) => {
+    return open(this.talkDeps(r), { playerId, playerName: name }, stillNear).catch((e: unknown) => {
       this.log({ ev: 'opener_error', error: e instanceof Error ? e.message : String(e) });
       return false;
     });
   }
 
-  private talkDeps(): TalkDeps {
+  private talkDeps(r: Resident): TalkDeps {
     return {
+      npc: r.npc,
       sql: this.sql,
       clock: this.clock,
       rng: this.rng,
       llm: this.d.llm,
       outbox: this.outbox,
-      conv: this.conv,
+      conv: r.conv,
       poseOf: (id) => this.live.get(id),
-      busyWith: () => this.busyWith(),
-      life: (playerId) => this.mind.context(playerId),
+      busyWith: () => this.busyWith(r.npc.id),
+      life: (playerId) => r.mind.context(playerId),
       remember: (playerId, thought, importance) =>
-        this.mind.remember('thought', thought, importance, playerId, true),
+        r.mind.remember('thought', thought, importance, playerId, true),
       alert: ({ lineId, ...a }) => {
         const alert = recordAlert(this.sql, this.clock, this.rng, a, lineId);
         // Reliable, to every one of Azia's sockets; if she is offline she gets it with adminWelcome on arrival.
@@ -313,7 +363,12 @@ export class TownCore {
 
   talk(playerId: string, msg: Extract<ClientMessage, { type: 'talk' }>): Promise<void> {
     const name = this.live.get(playerId)?.name ?? 'someone';
-    return talk(this.talkDeps(), {
+    const r = this.residents.get(msg.npcId);
+    if (!r) {
+      this.outbox.unsequenced(playerId, { type: 'error', code: 'unknown_npc', replyTo: msg.msgId });
+      return Promise.resolve();
+    }
+    return talk(this.talkDeps(r), {
       playerId,
       playerName: name,
       msgId: msg.msgId,
@@ -385,7 +440,7 @@ export class TownCore {
     this.live.delete(playerId);
     this.encounters.forget(`${playerId}:`);
     this.admins.delete(playerId);
-    this.conv.end(playerId, now);
+    for (const r of this.residents.values()) r.conv.end(playerId, now);
     this.outbox.reliable(null, { type: 'left', playerId }, now);
   }
 
@@ -394,18 +449,19 @@ export class TownCore {
     const players = [...this.live.entries()]
       .filter(([id]) => online.has(id))
       .map(([id, p]) => ({ id, name: p.name, x: p.x, y: p.y, z: p.z, rotY: p.rotY }));
-    const route = this.conv.route();
     return {
       players,
-      npcs: [
-        {
-          id: TEST_NPC.id,
-          name: TEST_NPC.name,
-          ...this.npcPose(),
+      npcs: [...this.residents.values()].map((r) => {
+        const route = r.conv.route();
+        return {
+          id: r.npc.id,
+          name: r.npc.name,
+          ...this.npcPose(r.npc.id),
           routeOffsetMs: route.offsetMs,
           pausedAt: route.pausedAt,
-        },
-      ],
+          spots: r.npc.cast.spots.map(({ x, z }) => ({ x, z })),
+        };
+      }),
     };
   }
 
@@ -430,18 +486,14 @@ export class TownCore {
 
     const t = hollowTime(now);
     this.sql.tx(() => {
-      this.endOrWrapUp(now);
-      this.followPlan(now, t);
+      for (const r of this.residents.values()) {
+        this.endOrWrapUp(r, now);
+        this.followPlan(r, now, t);
+      }
       if (now - Number(getMeta(this.sql, 'last_pose_save') ?? 0) >= POSE_SAVE_MS) {
         this.savePoses([...this.live.keys()]);
         setMeta(this.sql, 'last_pose_save', String(now));
       }
-      if (t.hour >= 18)
-        this.jobs.enqueue(
-          'lamplighterNote',
-          { dayKey: t.dayKey },
-          { priority: PRIORITY.chronicle, dedupeKey: `note:${t.dayKey}` },
-        );
       this.outbox.trim();
       this.sql.run('DELETE FROM idempotency WHERE at < ?', now - 86_400_000);
       setMeta(this.sql, 'last_tick', String(n));
@@ -452,20 +504,26 @@ export class TownCore {
   }
 
   /** The NPC ends conversations itself (npcs.md §5.5g): lease expired, walked away, a lull, or busy. */
-  private endOrWrapUp(now: number): void {
-    const r = this.conv.row();
+  private endOrWrapUp(res: Resident, now: number): void {
+    const { conv, npc } = res;
+    const r = conv.row();
     if (!r.busy_with) {
-      if (r.paused_at !== null && r.plan_still === 0) this.conv.resume(now); // a pause nobody holds (e.g. a crash)
+      if (r.paused_at !== null && r.plan_still === 0) conv.resume(now); // a pause nobody holds (e.g. a crash)
       return;
     }
     const partner = this.live.get(r.busy_with);
-    if (r.busy_until <= now || !partner || distance2d(partner, this.npcPose()) > CONVERSATION.walkAwayM) {
+    if (
+      r.busy_until <= now ||
+      !partner ||
+      distance2d(partner, this.npcPose(npc.id)) > CONVERSATION.walkAwayM
+    ) {
       this.log({
         ev: 'conversation_end',
+        npc: npc.id,
         player: r.busy_with,
         why: r.busy_until <= now ? 'lease' : 'walked_away',
       });
-      this.conv.end(r.busy_with, now);
+      conv.end(r.busy_with, now);
       return;
     }
     const turnInFlight = !!this.sql.one(
@@ -476,11 +534,12 @@ export class TownCore {
       now,
       lastActivity: r.last_activity,
       exchanges: r.exchanges,
-      busy: !!this.busyWith(),
+      busy: !!this.busyWith(npc.id),
       turnInFlight,
     });
     if (!wrap) return;
     const payload: FarewellPayload = {
+      npcId: npc.id,
       playerId: r.busy_with,
       playerName: partner.name,
       lastActivity: r.last_activity,
@@ -488,33 +547,34 @@ export class TownCore {
     };
     this.jobs.enqueue('farewell', payload, {
       priority: PRIORITY.overhear,
-      dedupeKey: `bye:${r.busy_with}:${r.last_activity}`,
+      dedupeKey: `bye:${npc.id}:${r.busy_with}:${r.last_activity}`,
     });
   }
 
   /** The day runs on the NPC's own plan (§14.1): write it in the morning, reflect at night, move by it. */
-  private followPlan(now: number, t: ReturnType<typeof hollowTime>): void {
+  private followPlan(r: Resident, now: number, t: ReturnType<typeof hollowTime>): void {
+    const npcId = r.npc.id;
     if (t.hour >= 5)
       this.jobs.enqueue(
         'plan',
-        { dayKey: t.dayKey },
-        { priority: PRIORITY.reflection, dedupeKey: `plan:${t.dayKey}` },
+        { npcId, dayKey: t.dayKey },
+        { priority: PRIORITY.reflection, dedupeKey: `plan:${npcId}:${t.dayKey}` },
       );
     if (t.hour >= 22)
       this.jobs.enqueue(
         'reflect',
-        { dayKey: t.dayKey },
-        { priority: PRIORITY.reflection, dedupeKey: `reflect:${t.dayKey}` },
+        { npcId, dayKey: t.dayKey },
+        { priority: PRIORITY.reflection, dedupeKey: `reflect:${npcId}:${t.dayKey}` },
       );
-    this.conv.hold(this.d.busy ? false : this.mind.current(now).still, now);
+    r.conv.hold(this.d.busy ? false : r.mind.current(now).still, now);
   }
 
   private farewellHandler(): JobHandler<FarewellPayload, { text: string; fallback: boolean }> {
     return {
-      run: (f) => writeFarewell(this.talkDeps(), f),
+      run: (f) => writeFarewell(this.talkDeps(this.resident(f.npcId)), f),
       apply: (out, f) => {
-        if (applyFarewell(this.talkDeps(), f, out))
-          this.log({ ev: 'farewell', player: f.playerId, why: f.reason });
+        if (applyFarewell(this.talkDeps(this.resident(f.npcId)), f, out))
+          this.log({ ev: 'farewell', npc: f.npcId, player: f.playerId, why: f.reason });
       },
       fallback: () => {}, // writeFarewell never throws for AI trouble; a crash just means no goodbye this time
     };
@@ -534,52 +594,5 @@ export class TownCore {
           id,
         );
     }
-  }
-
-  private noteHandler(): JobHandler<{ dayKey: string }, { text: string; fallback: boolean }> {
-    return {
-      run: async ({ dayKey }) => {
-        const talked =
-          this.sql.one<{ n: number }>(
-            'SELECT COUNT(DISTINCT player_id) AS n FROM lines WHERE npc_id = ? AND at > ?',
-            TEST_NPC.id,
-            this.clock.now() - 86_400_000,
-          )?.n ?? 0;
-        const res = await this.d.llm.call({
-          job: 'chronicle',
-          system: NOTE_SYSTEM,
-          user: noteUser(dayKey, hollowTime(this.clock.now()).phase, talked),
-          schema: NoteOutput,
-          priority: PRIORITY.chronicle,
-          npcId: TEST_NPC.id,
-          mock: () => ({
-            note: `${dayKey}: the third lamp by the reeds burned blue for a while. ${talked} settler(s) stopped to talk.`,
-          }),
-        });
-        if (res.ok) return { text: res.value.note, fallback: false };
-        if (res.reason === 'budget')
-          return { text: 'No note tonight. The Lamplighter is resting.', fallback: true };
-        throw new Error(`note: ${res.reason}`); // retried with backoff, then the fallback below
-      },
-      apply: (r, { dayKey }) =>
-        this.sql.run(
-          'INSERT OR IGNORE INTO notes (id, npc_id, day_key, text, fallback, at) VALUES (?, ?, ?, ?, ?, ?)',
-          `note:${dayKey}`,
-          TEST_NPC.id,
-          dayKey,
-          r.text,
-          r.fallback ? 1 : 0,
-          this.clock.now(),
-        ),
-      fallback: ({ dayKey }) =>
-        this.sql.run(
-          'INSERT OR IGNORE INTO notes (id, npc_id, day_key, text, fallback, at) VALUES (?, ?, ?, ?, 1, ?)',
-          `note:${dayKey}`,
-          TEST_NPC.id,
-          dayKey,
-          "The Lamplighter's note is only a smudge of soot tonight.",
-          this.clock.now(),
-        ),
-    };
   }
 }

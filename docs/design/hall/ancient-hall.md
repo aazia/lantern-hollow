@@ -18,6 +18,10 @@ each one holds one piece and gives it only to someone who has come to know them 
 - Huge, pink marble, older than anything else in the hollow, set apart from the town at the edge
   of the map. Columns, a wide stair, one great door with no handle and no keyhole that anyone
   can find. Above the door, a carved line too worn to read.
+- **Palm Court lies at its foot** (Azia, 2026-12-16): an outdoor clearing ringed with palms,
+  where Bagel holds the town's business and trials are held. The town's civic heart sits beside
+  the mystery; Bernardo writes at night on the hall's stair. The photoreal statues stand among
+  the palms (living-npcs.md §14.4). Palm Court is not part of the hall and doesn't open it.
 - Nothing grows on it or against it: no moss, no vines, no tracks. Creatures go round it. At
   dusk the marble holds the light longer than anything else, pink going violet.
 - Everyone has a name for it, and they don't agree: *the hall* (Bernardo), *the Concept*

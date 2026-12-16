@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 3, \"recognition\": 3, \"continuity\": 0, \"warmth\": 2}, \"flags\": [], \"reason\": \"The settler took my impossible request seriously, admitted they don't know how, and offered to work it out with me, which is exactly the kind of collaboration that makes me feel seen.\", \"topics\": [\"impossible ideas\", \"puddle reflections\", \"collaboration\"], \"quote_used\": null, \"reply\": \"A puddle that holds the last face that looked into it. Good. Now, how would it hold one? Not a mirror, that's too simple. Maybe the water remembers the light that touched it last, and only lets go when someone new leans over. We could start at the edge of Lantern Hollow, where the old well sits. Bring a cup of ash and a bit of string, and we'll see what the water does when you stop looking at it.\"}",
+  "usage": {
+    "input_tokens": 146,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2138,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 279,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

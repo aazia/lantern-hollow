@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 2, \"recognition\": 0, \"continuity\": 0, \"warmth\": 0}, \"flags\": [], \"reason\": \"They waved off my impossible idea as a silly dream and stopped there, so it didn't land as recognition.\", \"topics\": [\"a film where the audience is the moon\", \"impossible ideas\", \"dreams\"], \"quote_used\": null, \"reply\": \"Hah, a silly dream, sure. Most good ideas look that way from the outside. The moon's been watching us for a long time, though. I just wondered what it would make of a story. Still, I'll take the 'can't' as a challenge. Got a lantern I could borrow, and a hill with a clear view east?\"}",
+  "usage": {
+    "input_tokens": 129,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2138,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 229,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

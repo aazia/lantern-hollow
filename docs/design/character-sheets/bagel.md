@@ -97,13 +97,13 @@ need): `back #8c9a72`, `belly #a3ad86`, `pattern #5d6b55`, `accent #c98670`, `gl
 ## 4. Props
 | Prop | Where | Notes |
 |---|---|---|
-| **Town Hall key ring** | belt, right hip, under the coat hem | 5 big brass keys of different shapes; jingles when he walks (sound cue) |
+| **Palm Court key ring** | belt, right hip, under the coat hem | 5 big brass keys of different shapes; jingles when he walks (sound cue) |
 | **Snuff box** | left waistcoat pocket | tiny in his hand; used in an idle |
 | **Huge book** | carried, or under the arm | oxblood leather, as big as a settler's torso; opens for the "thinking beat" |
 | **Reading candle-lantern** | carried at night, or set beside him | small brass lantern, warm glow; his night light pool |
 | **Pencil stub** | behind one ear, sometimes | shared with the `write` clip |
 | **Playing cards** | evenings only, at whist | fan of cards, tiny in his hands |
-| **Armchair** (set dressing, not carried) | his Town Hall rooms | the one good chair; his `sit` clip is tuned to it |
+| **Armchair** (set dressing, not carried) | his record-house | the one good chair; his `sit` clip is tuned to it |
 
 ## 5. Three signature poses
 1. **"Again. Slower."** Standing, weight back on his heels, one huge hand raised with the index
@@ -186,7 +186,7 @@ skeleton.
   "name": "Bagel",
   "plan": "biped",
   "size": 1.7,
-  "about": "Hegel as an ogre: keeper of the Town Hall",
+  "about": "Hegel as an ogre: keeper of Palm Court",
   "morphs": { "head": -0.4, "girth": 1.0, "belly": 1.0, "shoulders": 0.9, "arm_length": 0.7,
               "hand_size": 0.9, "leg_length": -0.4, "stoop": 0.4, "brow": 1.0, "jowls": 0.6,
               "nose_length": 0.5, "forehead": 0.8, "age": 0 },
@@ -239,7 +239,7 @@ code from game state; nothing is modelled per event.
   his most important memories that have an item attached: a gift from a player he likes, a
   token from a town event, something from a friend who died. A keepsake stays while the
   memory is important to him and is taken off if the friendship sours (players notice).
-  Likely for Bagel: a quill from the first player who argued him round; a brass Town Hall
+  Likely for Bagel: a quill from the first player who argued him round; a brass Palm Court
   medal after the first council; a pressed flower from Simone that he'd never admit to
   keeping (in his book, visible when it falls open).
 - **Ageing** (founder, ~2 real years): the `age` morph (§1), plus a
@@ -253,7 +253,7 @@ code from game state; nothing is modelled per event.
   different, steadier colour (`glow` hue shift, small).
 - **Mood over days** (from the sim): tired (slower clips, coat unbuttoned), happy (walk
   speed up 10%, humming idle), grieving (dark armband part, `arm_l`).
-- **Home stage** (cast-profiles.md, Homes over time): his tent, the Town Hall rooms and the
+- **Home stage** (cast-profiles.md, Homes over time): his tent, the record-house and the
   armchair change where his evening clips play. No change to the body.
 - **Death and his tree** (§14.10, §16.6): an elder's death leaves a tree shaped like him. For
   the tree-maker: a broad, heavy trunk with a domed crown and two low branches like long
@@ -265,7 +265,7 @@ a settler (1.0), Simone (1.0) and one of the Upper Years (2.0); a night shot wit
 lit (he must still read as a shape against the teal haze).
 **Sound hooks** (for the audio pass): key jingle on walk, heavy footfalls, coat rustle, the
 book's thump, snuff sniff, his "Hm." on idle at most every few minutes.
-**Don'ts:** no Animal Crossing features (§5.8); not a photoreal Hegel (the Town Hall statues
+**Don'ts:** no Animal Crossing features (§5.8); not a photoreal Hegel (Palm Court statues
 are the only photoreal things, on purpose); never menacing (he's an old scholar, not a
 monster); no tusks bigger than his front teeth.
 

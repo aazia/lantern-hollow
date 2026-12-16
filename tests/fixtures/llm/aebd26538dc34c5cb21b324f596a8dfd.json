@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Not if you're careful. Hunger's slow out here, and you'll see it coming. Eat when you can, keep some dried meat in your pack, and don't wander far past the river without something in your belly. Come find me at the forest edge if you're short. I'll show you where the rabbits run and how to set a snare that doesn't hurt more than it has to.\", \"intent\": false, \"thought\": \"A new settler asked if hunger could kill them. I want them to live. Show them the food, not just tell them.\", \"importance\": 5}",
+  "usage": {
+    "input_tokens": 119,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 7082,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 170,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 2, \"recognition\": 1, \"continuity\": 0, \"warmth\": 2}, \"flags\": [], \"reason\": \"They answered the question I asked and asked one back, which is a real opening, though it's early for me to feel truly understood.\", \"topics\": [\"passing through\", \"new arrivals\", \"where to next\"], \"quote_used\": null, \"reply\": \"Oh, you're new too? Then we're two strangers at the edge of the hollow. Where I'm headed, I couldn't tell you. The road usually decides that after I've stopped thinking about it. Where did you come from, before the lanterns?\"}",
+  "usage": {
+    "input_tokens": 150,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2133,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 203,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

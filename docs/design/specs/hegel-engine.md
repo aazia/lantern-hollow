@@ -33,10 +33,10 @@ turn that output into speech; they never add Hegelian claims of their own.
         verified quotes, and what the passages leave open;
      d. **code verifies the quotes** against the passages (port the engine's check);
         unverified quotes are dropped;
-     e. **the dialogue call:** Hegel's voice bible + game context (Town Hall business,
+     e. **the dialogue call:** Hegel's voice bible + game context (Palm Court business,
         the player, memories) + the grounded answer as his *only* source of philosophical
         content. Output: a short, in-character reply that may quote a verified line.
-  - Steps a–d can be skipped when the topic isn't philosophical (small talk, Town Hall
+  - Steps a–d can be skipped when the topic isn't philosophical (small talk, Palm Court
     logistics); the dialogue call is then told to make no claims about Hegel's
     philosophy.
 - **Latency:** two AI calls per philosophical reply, so Hegel gets pre-written thinking
@@ -45,7 +45,7 @@ turn that output into speech; they never add Hegelian claims of their own.
 - **His positions on town life** (property, work, the state, recognition, punishment,
   marriage, the corporation/guild) are pre-computed offline by asking the engine
   questions drawn from the Philosophy of Right (Dyde translation) and stored with
-  citations, so his Town Hall and mayor conversations are grounded without a live
+  citations, so his Palm Court and mayor conversations are grounded without a live
   retrieval each time.
 - **Tests:** a set of Hegel questions with expected cited sources; check that every
   Hegelian claim in his reply traces to a passage, quotes verify, and nothing from

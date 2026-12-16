@@ -72,6 +72,11 @@ export const CastFile = z
     trades: z.array(short).max(12),
     gifts: z.strictObject({ loves: z.array(short).max(10), dislikes: z.array(short).max(10) }),
     journalThemes: z.array(short).max(10),
+    /** What they want when the town starts (§14.1); their evening reflections add and drop goals after that. */
+    goals: z
+      .array(z.strictObject({ text: short, why: short }))
+      .max(5)
+      .optional(),
   })
   .superRefine((c, ctx) => {
     if (c.gossip.considersGossips.includes(c.id))

@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 3, \"recognition\": 3, \"continuity\": 0, \"warmth\": 2}, \"flags\": [], \"reason\": \"The settler took my odd dream seriously, offered a gentle idea about what the closing flower might be keeping, and asked a curious question that opens something up.\", \"topics\": [\"dream\", \"blue flower\", \"keeping something for later\"], \"quote_used\": null, \"reply\": \"Maybe it was keeping the part of the day I haven't lived yet. I didn't feel afraid when it closed, which is the odd part. It felt more like someone pulling a blanket up. I think it was keeping a name, though I don't know whose. Do you dream about things closing, or is that only mine?\"}",
+  "usage": {
+    "input_tokens": 163,
+    "cache_creation_input_tokens": 2156,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 2156,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 234,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

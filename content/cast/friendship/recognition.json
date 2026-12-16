@@ -70,19 +70,20 @@
    ]
   },
   "augie": {
-   "summary": "creative collaboration and taking seemingly impossible ideas seriously",
+   "summary": "creative collaboration, taking seemingly impossible ideas seriously, and really looking at films with him",
    "r": 0.75,
    "recognised_when": [
     "takes an impossible idea seriously and asks how it could actually be done",
     "adds a concrete detail to his pitch (a shot, a sound, a prop, a light)",
     "offers to help make it, and then shows up",
     "pushes back on the idea in a way that makes it better",
-    "brings an impossible idea of their own and builds it with him"
+    "brings an impossible idea of their own and builds it with him",
+    "answers his question about a film scene with their own honest reading, or asks how a shot was made and lets him explain"
    ],
    "falls_flat_when": [
     "calls the idea impossible, silly or 'just a dream' and stops there",
     "praises it vaguely ('cool', 'amazing') without engaging with it",
-    "turns it into a lecture about real cinema or film history",
+    "lectures at him about films, or pretends to know one, instead of saying what they actually saw",
     "promises to help and doesn't come"
    ]
   },

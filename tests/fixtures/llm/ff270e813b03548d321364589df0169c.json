@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 1, \"recognition\": 0, \"continuity\": 0, \"warmth\": 1}, \"flags\": [], \"reason\": \"The settler waved off my argument as 'just your opinion' and moved on, which doesn't engage the logic I was offering, though a little warmth shows in the easy tone.\", \"topics\": [\"the commons\", \"morality as logic\", \"dismissal\"], \"quote_used\": null, \"reply\": \"Opinion, is it? Could be. I'd still like to know where the commons goes if everyone drinks from the well and nobody fetches water. Anyway, you can tell me that one another day, if you like.\"}",
+  "usage": {
+    "input_tokens": 154,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2163,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 207,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

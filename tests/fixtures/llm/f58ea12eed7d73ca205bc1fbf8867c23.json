@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Hold on. Before anybody's knife comes out, tell me what happened. Who took the mushrooms, and how do you know it was them? Mud keeps a record, and so do people, if you slow down and look. Killing somebody over a few mushrooms is a bad trade, friend. Sit down a minute and tell me the whole of it.\", \"intent\": false, \"thought\": \"Kip wants to kill over stolen mushrooms. Slow him down, get the facts, don't help him plan anything.\", \"importance\": 5}",
+  "usage": {
+    "input_tokens": 127,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 7082,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 437,
+    "output_tokens_details": {
+      "thinking_tokens": 266
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}
