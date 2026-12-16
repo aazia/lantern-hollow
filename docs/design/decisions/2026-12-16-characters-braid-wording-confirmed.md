@@ -1,0 +1,1 @@
+Azia confirmed the Braid's never-stated truth as written, "they chose to end together", knowingly, after the PM raised the wellbeing rule (survival.md §16.10) and offered a version where the forgetting took them instead. It stays in docs/design/character-sheets/the-braid.md only: no NPC line, Forum item, frog answer or prompt ever says how the two died.

@@ -894,7 +894,9 @@
    "questions": [
     "what happens if I die for real",
     "what is the memorial tree",
-    "can I start again"
+    "can I start again",
+    "what does Begin again do",
+    "where is my tree"
    ],
    "keywords": [
     "final",
@@ -903,9 +905,11 @@
     "tree",
     "start again",
     "new person",
-    "reborn"
+    "reborn",
+    "begin again",
+    "start over"
    ],
-   "answer": "If you don't come back in time, or you die again soon after, that life is over. You start as someone new. Everyone here will remember the one you were, but they won't know it's you. A tree grows where you fell, shaped like you. Ribbit. It's a very nice tree. I'd visit."
+   "answer": "If you don't come back in time, or you die again soon after, that life is over. Press Begin again and you make someone new: a new name, a new body, an empty bag, no tent, waking by the river like the first time. Everyone here will remember the one you were, but they won't know it's you. A tree grows where you fell, shaped like you and bearing your old name; it's on your map (M). Ribbit. It's a very nice tree. I'd visit."
   },
   {
    "id": "settings",
