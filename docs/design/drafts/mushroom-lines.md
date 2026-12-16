@@ -258,3 +258,23 @@ and the wellbeing rule (§16.10) overrides everything.
   film the light through it; the director can make that a quarrel.)
 - **R9, capwood building (Hank):** "A lantern giant came down by the grove. That's a house in
   there, if we cut it right. Need hands." / "Stand back. Good. Now we've a roof."
+
+## 4. The mycelium (v1: over-picking and flushes; Azia, 2026-12-16)
+Draft lines ahead of backend2's plan; the keys and placeholders follow whatever they build.
+`{place}` is a named place near the flush; `{days}` a small number. Nothing here is adult content,
+so young players get the same lines, with one rule: **never point a young player toward an
+adult-only species** (lacepipe, veil lace).
+
+**Hank, when a player over-picks** (said once, then it shows in how the ground behaves):
+- "You stripped the whole stand. The ground'll remember that."
+- "Leave some. They talk to each other under there. You just told them something."
+- "That patch won't come back for a while. Nor will its neighbours."
+- Picking the last one: "Last one? Leave the last one."
+- Later, when it's recovering: "Those caps by the river are coming back. Pick lighter this time."
+
+**Hank, hinting where a flush is heading:**
+- "Flush is moving toward {place}. Give it {days} days."
+- "Ground's warm by {place}. Something's coming up."
+- "They came up by the bank yesterday. Today they'll be further along."
+- "After rain they run. Try {place} tomorrow."
+- "Follow the stairlight up the trunks. The rest come after."
