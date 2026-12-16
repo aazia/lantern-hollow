@@ -151,6 +151,24 @@ test('solo (no connection): no townsfolk, and Space still gives the old pre-writ
   expect(errors).toEqual([]);
 });
 
+test('a walking NPC follows the server\'s path round trees (legs), not a straight line', async ({ page }) => {
+  const { errors, step } = await openGame(page);
+  await step(1);
+  // halfway along a leg from (0,100) to (10,100) whose waypoint is (5,104): the path's midpoint is the waypoint
+  await page.evaluate(() =>
+    __h.net({
+      type: 'welcome', v: 1, seq: 1, playerId: 'p_me', serverTime: Date.now(), tick: 0, resumed: false, players: [],
+      npcs: [{ id: 'hank', name: 'Hank Walden', x: 5, y: 0, z: 102, rotY: 0, routeOffsetMs: Date.now() - 30_000, pausedAt: null,
+        spots: [{ x: 0, z: 100 }, { x: 10, z: 100 }], legs: [[{ x: 5, z: 104 }], []] }],
+    }),
+  );
+  await step(120);
+  const h = await page.evaluate(() => __h.townsfolk().find((t) => t.id === 'hank'));
+  expect(h.z).toBeGreaterThan(103); // a straight walk would be at z 100
+  expect(Math.abs(h.x - 5)).toBeLessThan(1.5);
+  expect(errors).toEqual([]);
+});
+
 test("Hank's banjo: on his back walking in the evening, played standing still, put away to talk and by day", async ({ page }) => {
   const { errors, step } = await openGame(page);
   await step(1);
