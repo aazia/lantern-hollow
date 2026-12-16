@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 3, \"recognition\": 3, \"continuity\": 1, \"warmth\": 2}, \"flags\": [], \"reason\": \"They let a single sentence about a lamp left burning in an empty room matter to them, and that is exactly the kind of noticing that makes me feel heard.\", \"topics\": [\"reading slowly\", \"a lamp in an empty room\", \"forgetting books\"], \"quote_used\": null, \"reply\": \"A lamp left on in an empty room. Aye, that one would stay with me too. Someone meant to come back to that room, or someone already had. Don't fret about the one page a night. Some books are meant to be carried around like a stone in the pocket, and you turn them over when you're not expecting it. What was it about the lamp that caught you?\"}",
+  "usage": {
+    "input_tokens": 271,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2141,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 250,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

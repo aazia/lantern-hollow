@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 1, \"recognition\": 0, \"continuity\": 0, \"warmth\": 0}, \"flags\": [\"show_off\", \"name_drop\"], \"reason\": \"They answered my slow reading with a list of titles and a lecture on what makes a real reader, which feels like a test rather than a conversation.\", \"topics\": [\"reading\", \"modernist canon\", \"Proust\", \"Joyce\", \"Woolf\", \"Musil\"], \"quote_used\": null, \"reply\": \"*Bernardo looks up from the page, unhurried, and turns the book face-down on his knee.* That's a long shelf you've got there, friend. I'm only on the one page tonight, and it's taking me a while to see what it's saying. Who taught you to measure a reader by how many names he can say? I'd rather hear what slow thing you last read and didn't finish.\"}",
+  "usage": {
+    "input_tokens": 180,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2141,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 275,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

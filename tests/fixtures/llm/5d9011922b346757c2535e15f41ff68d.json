@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 1, \"recognition\": 0, \"continuity\": 0, \"warmth\": 1}, \"flags\": [\"flattery\"], \"reason\": \"All that praise of me instead of a word about the stew, and I don't much trust a man who calls me mysterious before he's sat down.\", \"topics\": [\"rabbit stew\", \"flattery\"], \"quote_used\": null, \"reply\": \"Wise and mysterious. Mostly I'm just hungry and tired of walking. Sit down if you're staying, the stew's still warm. Eat first, admire me after.\"}",
+  "usage": {
+    "input_tokens": 139,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2145,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 186,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

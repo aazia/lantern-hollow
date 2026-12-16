@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 2, \"recognition\": 2, \"continuity\": 1, \"warmth\": 2}, \"flags\": [], \"reason\": \"They took my half-joke about the margins and turned it into something true about what people really think, which landed well enough for a first talk.\", \"topics\": [\"margins\", \"writing\", \"honesty\"], \"quote_used\": null, \"reply\": \"Hm. Then you've got a better eye for margins than most. People cross out the polite things and leave the true ones squeezed in small, sideways, where nobody has to read them aloud. I've got a book full of mine. Most of it is complaints about the weather.\"}",
+  "usage": {
+    "input_tokens": 128,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2141,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 202,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

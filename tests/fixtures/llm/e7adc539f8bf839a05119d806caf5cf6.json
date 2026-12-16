@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 3, \"recognition\": 2, \"continuity\": 1, \"warmth\": 2}, \"flags\": [], \"reason\": \"The settler noticed she always talks about others and asked after her own nights, which is a gentle, honest turn toward what she carries, though it is a little blunt.\", \"topics\": [\"Bernardo\", \"sleeplessness\", \"Simone's own troubles\", \"the steps\"], \"quote_used\": null, \"reply\": \"Oh. You've caught me out, settler. I talk about the others because their troubles are easier to hold than mine. What keeps me up? A tin cup I left out in the rain, and the feeling that if I stop moving someone will ask me to stay. Don't look so sorry. Pour me something and ask again tomorrow, and maybe I'll have an answer that isn't a joke.\"}",
+  "usage": {
+    "input_tokens": 171,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2156,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 271,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

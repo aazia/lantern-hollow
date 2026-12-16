@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 1, \"recognition\": 0, \"continuity\": 0, \"warmth\": 1}, \"flags\": [\"flattery\"], \"reason\": \"Heaping praise on me like that is nice to hear, but it skips past the Chronicle I'm actually bent over and doesn't tell me anything about what I wrote.\", \"topics\": [\"the Chronicle\", \"praise\"], \"quote_used\": null, \"reply\": \"Ha. Put the ink down before you drown in it, settler. Genius is a word people use when they haven't read the page yet. The Chronicle is a stack of small things: who lost a goat, who found a coin, who is sleeping badly. If you want to help, tell me one thing you noticed in town today that nobody else would think to write down.\"}",
+  "usage": {
+    "input_tokens": 140,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2141,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 248,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

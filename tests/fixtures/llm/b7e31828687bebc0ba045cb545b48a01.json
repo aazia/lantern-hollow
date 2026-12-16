@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 3, \"recognition\": 3, \"continuity\": 1, \"warmth\": 2}, \"flags\": [], \"reason\": \"They took my small remark seriously, noticed something true about how my pages end, and turned it into a kindness rather than a lecture, which lands well.\", \"topics\": [\"endings\", \"beginnings\", \"journal pages\", \"questions\"], \"quote_used\": null, \"reply\": \"*Bernardo turns a cup in his hands for a while.* Huh. Nobody's read the pages that closely before. A question at the end, yes... I suppose I do leave the door open. Maybe I don't trust the last word. *He gives a short, crooked smile.* You're a sharp one for a settler. Don't tell the others, they'll want me to finish something.\"}",
+  "usage": {
+    "input_tokens": 157,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2141,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 253,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 3, \"recognition\": 3, \"continuity\": 3, \"warmth\": 2}, \"flags\": [], \"reason\": \"He remembered my 'provisional' remark from last week and turned it back into a playful question, which is exactly the small detail I hoped someone would keep.\", \"topics\": [\"the stew\", \"provisional\", \"drafts\", \"memory\"], \"quote_used\": null, \"reply\": \"Ha. So the word stuck to you as well as the stew did. Second draft, third, I've stopped counting. Today it's mostly onion and regret. Sit, though. A draft is still warm, and you're letting the steam out of the pot.\"}",
+  "usage": {
+    "input_tokens": 155,
+    "cache_creation_input_tokens": 2158,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 2158,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 214,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

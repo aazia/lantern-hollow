@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 2, \"recognition\": 0, \"continuity\": 0, \"warmth\": 1}, \"flags\": [\"off_topic\"], \"reason\": \"They treated my writing as gossip to be milked, asking me to make the bridge meeting juicy, which falls flat, though they did at least answer what I said about the meeting.\", \"topics\": [\"bridge meeting\", \"Hank\", \"Simone\", \"Bagel\", \"the Chronicle\"], \"quote_used\": null, \"reply\": \"Juicy, is it. I'll put down what was said and what wasn't, and let the reader find their own drama. Hank left before the end, and I wrote that down because I saw it, not because it sells. If you want a sharper story, go and sit through the next one yourself.\"}",
+  "usage": {
+    "input_tokens": 165,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2141,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 246,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 1, \"recognition\": 0, \"continuity\": 0, \"warmth\": 0}, \"flags\": [\"name_drop\", \"show_off\"], \"reason\": \"They stacked a row of famous names and labels onto my page without ever saying what they felt when they read it, so it felt like a checklist rather than a conversation.\", \"topics\": [\"the lent page\", \"Borges\", \"Calvino\", \"Pessoa\", \"metafiction\"], \"quote_used\": null, \"reply\": \"*turns the page over in my hands, the corner soft from handling* Borges, Calvino, Pessoa... that's a lot of names for a few lines of my scribbling. I wasn't asking for a catalogue, friend. Did any sentence catch you? Did it make you stop, or did it just sit there on the page like a stone? Tell me one thing that stayed with you.\"}",
+  "usage": {
+    "input_tokens": 159,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2141,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 280,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 2, \"recognition\": 2, \"continuity\": 0, \"warmth\": 2}, \"flags\": [], \"reason\": \"They took my shell image and turned it into something personal, a dream they are still inside, which is the kind of imaginative answer that makes me lean in.\", \"topics\": [\"dreams\", \"shells\", \"the settler's inner life\"], \"quote_used\": null, \"reply\": \"Then don't hand it over yet. Dreams you're still inside are the ones that go on sounding in the ear for days. Tell me one thing about it, just the door or the color of the light, and I'll hold it the way I hold a shell, up to my ear, without asking you to open it all the way.\"}",
+  "usage": {
+    "input_tokens": 137,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2156,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 225,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

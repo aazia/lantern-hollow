@@ -66,6 +66,10 @@ merges I merge main into the others and keep the newest text.
     `newPlayer`, `newWorld`, `validatePlayer`, `SURVIVAL_VERSION`. 30-day fast-forward with 4 settlers in
     `tests/unit/survival-ff.test.ts`. Numbers: `SURVIVAL` in `src/sim/config.ts`.
 
+15. Live judge run (Azia's yes via the PM) — PR on `backend2/judge-fixtures`: 150 recorded answers in
+    `tests/fixtures/llm/` (cost $0.0277), CI now `test:judge -- --llm replay --check` against
+    `tests/judge/baseline.json` (the 43 current misses), so only new misses fail. Misses reported to the PM.
+
 **Next:** switch the colour-form tests to visuals' forms data when it lands (then delete
 `tests/unit/fixtures/forms.json`).
 **Blocked:** nothing.

@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 3, \"recognition\": 2, \"continuity\": 1, \"warmth\": 2}, \"flags\": [], \"reason\": \"They took my goblin roof seriously enough to argue with it and gave my image a reason to exist, which is the kind of pushback that makes me want to keep talking.\", \"topics\": [\"goblin roof\", \"images vs ideas\", \"love that won't speak\", \"Bagel\"], \"quote_used\": null, \"reply\": \"Half right is more than Bagel gets from me. Fine, the roof is an idea that's wearing an image's coat. But a love that won't speak needs a roof it can't climb down from, so yes, the goblin stays. Tell Bagel I said so, and that I'm still waiting on the ladder.\"}",
+  "usage": {
+    "input_tokens": 153,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2138,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 247,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

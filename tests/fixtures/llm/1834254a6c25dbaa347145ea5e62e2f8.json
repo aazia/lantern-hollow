@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 3, \"recognition\": 3, \"continuity\": 3, \"warmth\": 3}, \"flags\": [], \"reason\": \"She came back with the sprouted seed and followed the stairs dream into its new ending, which is exactly the kind of image Simone wants carried forward, so it landed warmly.\", \"topics\": [\"the seed\", \"the stairs dream\", \"reaching the top\", \"growing things\"], \"quote_used\": null, \"reply\": \"Oh, you brought it back green. Look at that, it has been listening to you. And the top of the stairs, you actually reached it this time? Tell me what was up there. Was there a door, or only the sky, or did you just stand still and feel how high you'd gotten?\"}",
+  "usage": {
+    "input_tokens": 158,
+    "cache_creation_input_tokens": 2177,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 2177,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 235,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 2, \"recognition\": 0, \"continuity\": 0, \"warmth\": 1}, \"flags\": [\"show_off\", \"name_drop\"], \"reason\": \"They reached for a stack of names and terms instead of the thing I actually said about the sentence being hunted, so it landed like a lecture read over my shoulder.\", \"topics\": [\"Eltit\", \"neobarroco\", \"sentences\", \"reading\"], \"quote_used\": null, \"reply\": \"*turns the cup slowly in my hands* Hm. All those names, and I could not tell you which of them ever stood at a table like this one. I said the sentence looked hunted. Does it look that way to you, or was that just me being strange at dusk? Tell me what you saw when you read her, the plain part, before the big words came along.\"}",
+  "usage": {
+    "input_tokens": 177,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2141,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 488,
+    "output_tokens_details": {
+      "thinking_tokens": 231
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}
