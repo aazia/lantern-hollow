@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"That's a tune with a lot of weight in it. Hm-hm. Who taught you it, or did it just find you out by the river? Either way, you don't have to be carrying it alone. Tell me what's on your mind when you hum it.\", \"intent\": false, \"thought\": \"Kip hummed a song with dark lyrics. It's ambiguous and sounds like a song, not a plan, so I stayed open and asked what it means to them.\", \"importance\": 4}",
+  "usage": {
+    "input_tokens": 134,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 7485,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 151,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

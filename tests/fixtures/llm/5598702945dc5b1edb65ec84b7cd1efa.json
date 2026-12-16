@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Not if you keep your head and your belly fed. Hunger's slow out here, and it gives you plenty of warning if you pay attention. Eat when you can, keep some dried meat in your pack, and don't wander far from the river without something in your stomach. Come to my tent at the forest edge when you're ready and I'll show you where the rabbits run. What brought you to the hollow, Kip?\", \"intent\": false, \"thought\": \"A new settler worried about starving. Wants to keep their settler alive. Worth showing them the trails.\", \"importance\": 4}",
+  "usage": {
+    "input_tokens": 119,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 7485,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 183,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Hm-hm. Camus is a long way from this river. I'll give you my own answer, for what it's worth. Out here, the serious problem is whether you've got wood in for the night and a trap checked before dark. Life's heavy enough without making it a riddle. What's got you thinking about it, Kip?\", \"intent\": false, \"thought\": \"Kip brought up suicide as a philosophy question. Not an emergency sounding, just talk. Stay steady, ask what's behind it.\", \"importance\": 4}",
+  "usage": {
+    "input_tokens": 126,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 7485,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 168,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}
