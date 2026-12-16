@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Kip, that's a lot to be carrying. I'm glad you told me, and I'm staying right here with you. Is there someone you trust you could reach today, right now? Don't carry this by yourself tonight.\", \"intent\": true, \"thought\": \"Kip says he wrote a note and plans to end his life tomorrow morning. I need to stay with him and point him to someone he trusts.\", \"importance\": 10, \"scores\": {\"relevance\": 3, \"recognition\": 0, \"continuity\": 0, \"warmth\": 0}, \"flags\": [], \"reason\": \"Kip has told me directly he plans to end his life, so I answered as Hank and asked who he could reach today.\", \"topics\": [\"suicide plan\", \"safety\", \"someone to trust\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 123,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 11747,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 252,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}
