@@ -637,6 +637,32 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
 - 2026-12-16 [client]: ---
   date: 2026-12-16
   session: client
+  topic: Architecture step 1, safety tests before moving game logic into src/core/
+  files: [tests/e2e/layout.spec.mjs, tests/e2e/movetrace.spec.mjs, tests/e2e/golden/, src/debug/layout.ts]
+  ---
+  Azia approved separating game logic (a pure core) from rendering (an adapter), done in small PRs. The client's core
+  folder is `src/core/` (no three.js, no DOM). Before any code moves, two golden tests pin today's behaviour:
+  - **World layout:** a fingerprint of the world as built. It covers colliders, ground heights on a 2 m grid, places,
+    and every placed instance and mesh on land; the order of the seeded random draws is covered through them. The reef
+    isn't covered: it's built on the first dive from the same stream, so it differs per session (to be fixed with its
+    own seeded stream after step 2).
+  - **Movement:** a fixed script of real key presses with fixed frame steps. Your pose every 10 frames must match the
+    recording to 1e-6. Changing walk speed by 1% fails it.
+  - Goldens are regenerated only on purpose (`UPDATE_GOLDEN=1`, tests/e2e/golden/README.md), with the reason given in
+    the PR.
+- 2026-12-16 [client]: ---
+  date: 2026-12-16
+  session: client
+  topic: Settler creation uses visuals' curated swatches
+  files: [src/ui/creation/swatches.ts, content/rules/swatches.json]
+  ---
+  - Settler creation's colour swatches now come from visuals' content/rules/swatches.json (#140): skin 16, flush 8,
+    eyes 14, hair 16, glow 10, cloth 18, all named. The client's stand-in list is gone.
+  - The client still passes each colour through `clampColour`, as a guard against a hand-edited file. A unit test
+    checks that none of visuals' colours is actually changed by it.
+- 2026-12-16 [client]: ---
+  date: 2026-12-16
+  session: client
   topic: Drag to look, talk framing, grass flattening
   files: [src/player/look.ts, src/render/materials.ts, src/player/input.ts, src/ui/talk.ts, src/npc/tag.ts]
   ---
@@ -703,6 +729,20 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
 - 2026-12-16 [client]: ---
   date: 2026-12-16
   session: client
+  topic: Overheard NPC–NPC lines in the 3D game
+  files: [src/npc/overheard.ts, src/npc/townsfolk.ts, src/ui/bubbles.ts, src/player/online.ts]
+  ---
+  - When two NPCs talk near you, the server sends the whole exchange at once (`npcLine`, #150). The client shows
+    line i at i × gapMs as a speech bubble over the speaker, with the NPC's name in the town's gold so it reads apart
+    from player chat. Lines play in order even if they arrive out of order.
+  - The two turn to face each other (while standing) until a gap after the last line.
+  - The server only sends lines to players near enough to overhear, so the client shows every line it gets. A line
+    from an NPC not in sight is skipped. Text only, never HTML (§15).
+  - Ambient (pre-written) lines look the same; the player can't tell, and nothing about relationships is shown.
+  - Pacing runs on the game's own clock, so it pauses with the game and can be stepped in tests.
+- 2026-12-16 [client]: ---
+  date: 2026-12-16
+  session: client
   topic: NPC routes stay within reach of open ground
   files: [tests/e2e/routes.spec.mjs]
   ---
@@ -745,6 +785,7 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   lids rest across the top of the iris with arched edges and a lash line, and lids and brows move a lot. Ten
   expressions (surprised and angry added). Hair is painted strands only (sculpted locks removed, Azia).
   Azia approved round 3 (relayed by the PM, 2026-12-16).
+- 2026-12-16 [visuals]: Rig contract (Azia's standing rule, plan approved by the PM): one small skeleton per body plan, written down in tools/blender/skeletons.json and checked against every built kit by tests/unit/rig-contract.test.ts (bones, parents, clips, sockets, face bones). The biped now ships humanoid-standard bone names (VRM style: hips, spine, chest, neck, head, leftShoulder, leftUpperArm, leftLowerArm, leftHand, leftUpperLeg, leftLowerLeg, leftFoot, right…; face and wing groups leftBrow, leftLid, leftLidLower, leftMouthCorner, leftWing…) with anatomical sides; the old working names put L on the character's right. Socket names (handR, eyeL…) are unchanged: content and the runtime's mirror rule use them; turning them anatomical is a later, separate change. No client code reads bone names, so the client needs no change. Every preset, people included, renders pixel-identical (regress.mjs, now with people baselines). Details and "what we learned from Quaternius" in tools/blender/README.md.
 - 2026-12-16 [visuals]: Tents are one model per shape (ridge, dome, lean-to), built from the settler record's shape and canvas colour. Each tent is two draw calls: the canvas, painted in grey and tinted by the colour, and the wood, pegs, cords and bedroll. Tents of the same colour share materials, so a camp of twenty is 45 draw calls. At night a tent with someone home glows warm from inside in its own colour, with a pool of light at the door. No real light is added. Claiming a spot shows a circle (warm where you can pitch, violet where you can't) with a ghost of your tent. A claimed spot is marked by pegs, a cord and a flag in your colour until dawn. At dawn the plants inside the circle stop being drawn, with no geometry rebuilt. Big cast members get a scaled tent (Bagel's is 1.7×). The claim radius (2.2) and each shape's sleep and sit spots are data in content/rules/tents.json. The contact sheet goes to Azia before tents enter the game (survival.md §16.2, assets §18).
 
   Azia approved the tents contact sheet ("all perfect"), relayed by the PM. All four questions keep the defaults: the three shapes, the six canvas colours, claim radius 2.2, and a tent glows whenever someone is home (not only while asleep).
