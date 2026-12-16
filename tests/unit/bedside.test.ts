@@ -15,6 +15,10 @@ import {
   weakMaxSpeed,
 } from '../../src/sim/bedside.ts';
 import { makeTown, reply } from './harness.ts';
+import { npcById } from '../../src/sim/cast.ts';
+
+/** The visitor's own bedside words (characters' cast file), or the placeholders while it has none. */
+const wordsOf = (npcId: string | undefined) => npcById(npcId ?? '')?.cast.bedside ?? BEDSIDE_PLACEHOLDER;
 import { NearDeathWords } from '../../shared/cast.ts';
 import words from '../../content/cast/near-death/words.json' with { type: 'json' };
 
@@ -134,7 +138,7 @@ describe('the bedside scene on the server', () => {
     // Their first line, as written (no AI call for it).
     const first = t.sent.find((s) => s.to === t.kip && s.m.type === 'npcSay')?.m as Of<'npcSay'>;
     expect(first.npcId).toBe(npcId);
-    expect(first.text).toBe(BEDSIDE_PLACEHOLDER.lines[0]);
+    expect(first.text).toBe(wordsOf(npcId).lines[0]);
     // Sitting by the bed (the arrival bank: Kip has no tent).
     expect(
       Math.hypot(
@@ -198,7 +202,7 @@ describe('the bedside scene on the server', () => {
     const said = t.sent
       .filter((s) => s.to === t.kip && s.m.type === 'npcSay')
       .map((s) => (s.m as Of<'npcSay'>).text);
-    expect(said).toContain(BEDSIDE_PLACEHOLDER.leave);
+    expect(said).toContain(wordsOf(npcId).leave);
     // They go back to their day.
     expect(t.core.bedside.sittingWith(npcId)).toBeUndefined();
   });
@@ -211,7 +215,7 @@ describe('the bedside scene on the server', () => {
     const said = t.sent
       .filter((s) => s.to === t.kip && s.m.type === 'npcSay')
       .map((s) => (s.m as Of<'npcSay'>).text);
-    expect(said).toContain(BEDSIDE_PLACEHOLDER.lines[1]);
+    expect(said).toContain(wordsOf(t.visit?.npcId).lines[1]);
     await t.say('I am here');
     await t.say('thank you');
     expect(t.gifts()).toHaveLength(1);
