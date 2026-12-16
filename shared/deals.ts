@@ -49,6 +49,7 @@ export const REFUSALS = [
   'not_in_stock',
   'not_lendable',
   'player_lacks',
+  'bag_full',
   'too_little',
   'too_long',
   'too_many_open',
@@ -57,3 +58,33 @@ export const REFUSALS = [
   'out_of_range',
 ] as const;
 export type Refusal = (typeof REFUSALS)[number];
+
+/** What an NPC says about a deal: yes, each refusal, and the due-date moments. */
+export const DEAL_LINE_CODES = ['accept', ...REFUSALS, 'remind', 'late', 'kept', 'broken', 'mended'] as const;
+export type DealLineCode = (typeof DEAL_LINE_CODES)[number];
+
+/**
+ * characters' line bank, content/cast/deals/<npc>.json: 1–3 lines per code, in voice. `{items}` and `{due}` are filled
+ * by code; no other braces. A missing file or code falls back to plain lines.
+ */
+export const DealLines = z.partialRecord(
+  z.enum(DEAL_LINE_CODES),
+  z
+    .array(
+      z
+        .string()
+        .trim()
+        .min(1)
+        .max(160)
+        .refine((s) => !/[{}]/.test(s.replace(/\{(items|due)\}/g, '')), 'only {items} and {due}'),
+    )
+    .min(1)
+    .max(3),
+);
+export type DealLines = z.infer<typeof DealLines>;
+
+/** Agreements for the journal's "Promises" and the frog (no AI): the player's open, late and broken deals. */
+export const DealEvent = z.strictObject({
+  dealId: z.string().max(64),
+  kind: z.enum(['remind', 'late', 'broken']),
+});
