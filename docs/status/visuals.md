@@ -1,16 +1,16 @@
 # Visuals status (branch `visuals-biped`, pushed; `visuals` merged as PR #5)
 
-**Done:** main merged into visuals-biped. CI is green (typecheck, lint, format, 138 unit tests) and the 12 creatures match. The biped kit is built: 25.6k tris, face bones, 8 expressions, clothes, hair and keepsake sockets. People merge into 6–12 draw calls each. The settler and 3 goblin + 3 warden presets are on the contact sheet "People of the hollow" (`docs/contact-sheets/biped/`, published).
+**Done:** main merged (incl. P2 #33 and #42); CI green (typecheck, lint, format, 221 unit tests, assets); the 12 creatures match. Azia's people-sheet changes are built: animated expression loops (upper and lower lids, brow lift and tilt, mouth, a blink; 4 s a loop), elegant wardens (neck_length morph), wing flutter and night-glow eyespots, sculpted hair locks. Sheet "People of the hollow" round 2 published (`docs/contact-sheets/biped/`), with the creature-eye before/after.
 
-**Azia's answers (sheet):** biped approved with changes: wardens more elegant; wings idle flutter + night glow; better hair; much stronger expressions (eyes, lids, animated brows); creature-eye fix with before/after for her OK; budget 4 ms / 28 people confirmed. Next: these changes, then Bagel and Simone, then cursors.
+**Creature-eye fix:** on branch `visuals-creature-eyes` (pushed, no PR). It rebuilds 6 creature kits; baselines get updated only after Azia's OK.
 
-**Performance (measured, MacBook Air M2):** 28 people take about 4.8 ms on High (3.4 ms with LOD1), 3.2 ms at Low settings. On Intel Low the estimate is 10–16 ms, so LOD2, impostors and a cap are needed. LOD1–3 are not built yet.
+**Performance (MacBook Air M2, quiet machine, round 1):** 28 people take 4.8 ms on High (3.4 ms with LOD1), 3.2 ms on Low. Round 2 A/B on a busy machine: no change within noise; re-time when quiet. LOD1–3 still to build; Intel Low needs LOD2, impostors and a cap.
 
-**P2 merged** (#33) into visuals-biped: typecheck, lint, format, assets and the 12 creature baselines pass. One unit test fails: the docs-bundle cap. It fails on main itself (80,258 tokens), flagged to PM. After the biped sheet: look.png gaps (scene too bright and flat, cap tops salmon instead of lavender, no mossy banks or amber light pools). I now also own src/world/, src/render/, src/art/.
+**Next:** creature DNA: `content/rules/genes.json` + `expressGenes` + test as a small PR (shape agreed with PM and Backend-2: 7 genes, quirk `{missing, damaged, oddEye}`, `buildMorph` per plan, `dna.forbid` per species); edit backend2's §16.4 paragraph rather than add one. Then the DNA rendering plan (plan mode, Azia), Bagel, Simone, cursors, then look.png gaps (scene too bright and flat, cap tops salmon not lavender, no mossy banks or amber pools).
 
 **Requests to other areas:**
-- backend: `package.json` scripts `assets` / `assets:check`; tier wiring in `src/sim/population.ts` with `tierFor(townAwakening(...))`, and store `tier` / `mate` with each variant.
-- backend: `server-e2e` (multiplayer talk test) failed once on PR #5 and passed on rerun, so it looks flaky.
-- characters: biped socket names: `ear` (earL/R), `jaw`, `eye`, `brow`, `head_top`, `scalp`, `neck`, `back`, `wing`, `hand`, `hip`, `pocket`, `arm_tuck`, `ground`. Keepsakes go on `lapel`, `belt`, `neck_pin`, `keepsake_wrist`. The sheets' `ear_l` becomes `earL`.
+- backend: `package.json` scripts `assets` / `assets:check`.
+- backend: `server-e2e` failed once on PR #5, passed on rerun (flaky?).
+- characters: biped socket names: `ear` (earL/R), `jaw`, `eye`, `brow`, `head_top`, `scalp`, `neck`, `back`, `wing`, `hand`, `hip`, `pocket`, `arm_tuck`, `ground`; keepsakes on `lapel`, `belt`, `neck_pin`, `keepsake_wrist`. The sheets' `ear_l` becomes `earL`.
 
-**Needs from Azia ([Azia] items, not decided):** OK on the creature-eye before/after (coming); variant tier thresholds and rates.
+**Needs from Azia ([Azia] items, not decided):** OK on the creature-eye fix (sheet round 2); variant tier thresholds and rates; the CLAUDE.md §0 creature-DNA line (PM asking her).
