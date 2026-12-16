@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The cursor set</title>
+<meta name="claude:search" content="A contact sheet of a hand-painted, big, cute mouse cursor set for a cosy night-forest browser game: a leaning lavender mushroom pointer with a sparkle at its tip, a glowing hover version, a talk version with a speech bubble, a chunky mitten hand for grabbing, and a firefly with a ring of spores for busy. Shown at every size, over the game at night and over its UI, with a live area to try each cursor and questions for approval.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito+Sans:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b1c26;--deep:#06121a;--card:#10283a;--ink:#e9f1f4;--dim:#a9bcc6;--sal:#ff9a7a;--lav:#b9a6ff;--teal:#7fe8e0;--line:#1f3d50;--cream:#f4ead8}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip;
+  cursor:url(img/cur/default-64.png) 5 5,default}
+h1,h2{font-family:"Baloo 2",system-ui,sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(36px,6vw,56px);font-weight:800}
+h2{font-size:clamp(26px,4vw,38px);font-weight:800;margin-bottom:6px}
+p{margin:0}
+img{max-width:100%;display:block}
+.band{padding-block:clamp(28px,4vw,52px);padding-inline:max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:radial-gradient(120% 90% at 60% 30%,#123a52 0%,var(--deep) 70%)}
+header .lead{font-size:18px;margin-top:14px;max-width:70ch}
+.sub{color:var(--dim);max-width:72ch;margin-bottom:18px}
+.shot{background:var(--card);border-radius:16px;overflow:hidden}
+.shot img{width:100%;background:var(--deep)}
+.shot p{padding:12px 18px 16px;color:var(--dim);font-size:15px}
+.stack{display:grid;gap:20px}
+.jump{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.jump a{color:var(--deep);background:var(--teal);text-decoration:none;font-weight:700;padding:10px 16px;border-radius:999px;min-height:44px;display:inline-flex;align-items:center}
+.jump a:nth-child(2n){background:var(--lav)}
+.names{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:16px}
+.names div{background:var(--card);border-radius:12px;padding:12px 14px}
+.names b{display:block;font-family:"Baloo 2",system-ui,sans-serif;font-size:20px;color:var(--teal)}
+.names span{color:var(--dim);font-size:14px}
+.sizes{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.sizes button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:10px 18px;min-height:44px;background:var(--card);color:var(--ink);cursor:inherit}
+.sizes button[aria-pressed=true]{background:var(--sal);color:var(--deep)}
+.try{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+.pad{border-radius:16px;min-height:200px;display:flex;align-items:flex-end;justify-content:center;padding:14px;font-weight:700;
+  background:radial-gradient(90% 90% at 50% 20%,#1d4a5c,#08161f)}
+.try.light .pad{background:var(--cream);color:#3a2a48}
+.pad[data-s=default]{cursor:var(--c-default)}
+.pad[data-s=hover]{cursor:var(--c-hover)}
+.pad[data-s=talk]{cursor:var(--c-talk)}
+.pad[data-s=grab]{cursor:var(--c-grab)}
+.pad[data-s=busy]{cursor:var(--c-busy)}
+ol.q{display:grid;gap:14px;padding-left:22px;max-width:76ch}
+ol.q li::marker{color:var(--sal);font-weight:800}
+ol.q b{color:var(--teal)}
+ul.notes{display:grid;gap:8px;padding-left:20px;max-width:80ch;color:var(--dim)}
+code{font-size:14px;color:var(--lav)}
+footer{color:var(--dim);font-size:14px}
+@media (max-width:760px){.names,.try{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <h1>The cursor set</h1>
+  <p class="lead">A big, hand-painted cursor for each thing the mouse can do: pointing, hovering over something you can use, talking, grabbing an item, and waiting. Each one has a soft dark outline so it shows up on night scenes and on light panels alike. On this page the mouse already uses the default cursor.</p>
+  <nav class="jump"><a href="#set">The set</a><a href="#game">In the game</a><a href="#try">Try them</a><a href="#questions">Questions</a></nav>
+</div></header>
+
+<section class="band" id="set"><div class="wrap">
+  <h2>Five cursors, four sizes</h2>
+  <p class="sub">Shown at real size: 32, 64 (normal), 96 (big) and 128 px (huge). The size setting picks 64, 96 or 128; 32 is there for small screens.</p>
+  <div class="stack">
+    <div class="shot"><img src="img/set-night.webp" alt="The five cursors at four sizes on dark blue: mushroom pointer, glowing mushroom, mushroom with a speech bubble, mitten hand, firefly with a ring of spores"></div>
+    <div class="shot"><img src="img/set-light.webp" alt="The same five cursors at four sizes on a cream background"></div>
+  </div>
+  <div class="names">
+    <div><b>Default</b><span>A leaning mushroom with a lavender cap and salmon gills. The click lands on the sparkle at its tip.</span></div>
+    <div><b>Hover</b><span>The same mushroom, glowing, with extra sparkles: "you can use this".</span></div>
+    <div><b>Talk</b><span>The mushroom with a little speech bubble, over someone you can talk to.</span></div>
+    <div><b>Grab</b><span>A chunky closed mitten, for picking up and moving items.</span></div>
+    <div><b>Busy</b><span>A firefly with a ring of fading spores, while something loads.</span></div>
+  </div>
+</div></section>
+
+<section class="band" id="game"><div class="wrap">
+  <h2>In the game</h2>
+  <p class="sub">The normal size (64 px), pasted at true size onto 1280×720 shots of the game.</p>
+  <div class="stack">
+    <div class="shot"><img src="img/riverbank.webp" alt="The riverbank at night with the default cursor near a mushroom, the hover cursor over the river and the busy firefly at the top right"><p>Riverbank: default (left), hover (middle), busy (right).</p></div>
+    <div class="shot"><img src="img/glade.webp" alt="The fairy glade at night with the talk cursor, the grab hand and the default cursor"><p>Glade: talk, grab and default over grass and dark water.</p></div>
+    <div class="shot"><img src="img/ui.webp" alt="The game with the actions panel open at the bottom and the default cursor over it"><p>Over the UI: the default cursor on the actions panel.</p></div>
+  </div>
+</div></section>
+
+<section class="band" id="try"><div class="wrap">
+  <h2>Try them</h2>
+  <p class="sub">Move the mouse over each box to use that cursor. The buttons switch between the three size settings.</p>
+  <div class="sizes" role="group" aria-label="Cursor size">
+    <button type="button" data-size="64" aria-pressed="true">Normal</button>
+    <button type="button" data-size="96" aria-pressed="false">Big</button>
+    <button type="button" data-size="128" aria-pressed="false">Huge</button>
+  </div>
+  <div class="try" id="try-dark">
+    <div class="pad" data-s="default">Default</div><div class="pad" data-s="hover">Hover</div><div class="pad" data-s="talk">Talk</div><div class="pad" data-s="grab">Grab</div><div class="pad" data-s="busy">Busy</div>
+  </div>
+  <div class="try light" style="margin-top:14px">
+    <div class="pad" data-s="default">Default</div><div class="pad" data-s="hover">Hover</div><div class="pad" data-s="talk">Talk</div><div class="pad" data-s="grab">Grab</div><div class="pad" data-s="busy">Busy</div>
+  </div>
+</div></section>
+
+<section class="band" id="questions"><div class="wrap">
+  <h2>Questions for Azia</h2>
+  <ol class="q">
+    <li><b>Is the mushroom pointer the right idea?</b> The alternative from the design notes is a firefly. The firefly is used for busy here, so it still appears.</li>
+    <li><b>Is the grab hand cute enough?</b> It is a soft mitten, not a realistic hand. It could be a little paw instead.</li>
+    <li><b>Is 64 px right for normal?</b> In the game it reads well, but it is big next to the text.</li>
+    <li><b>Hover glow:</b> is it strong enough to notice? The client's effects layer adds a glow pulse and sparkle trail on top, so the image itself stays fairly calm.</li>
+  </ol>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>Notes for the client</h2>
+  <ul class="notes">
+    <li>Files: <code>assets/src/ui/cursors/&lt;state&gt;-&lt;size&gt;.png</code> (32, 64, 96, 128) and <code>cursors.json</code> with each hotspot per size and the system fallback (default, pointer, pointer, grab, wait).</li>
+    <li>CSS: <code>--cur-default: url(default-64.png) 5 5, default</code>. The values for each state and size are in <code>cursors.json</code>. The cursor is never <code>none</code>.</li>
+    <li>Painted by <code>tools/paint/cursors.py</code> in about 5 seconds. A change to the art is a change to that script.</li>
+  </ul>
+</div></section>
+
+<footer class="band"><div class="wrap">
+  <p>Original art for Lantern Hollow. Rendered with tools/sheet/cursorsheet.mjs.</p>
+</div></footer>
+<script>
+const HOT = { default: [5, 5], hover: [5, 5], talk: [5, 5], grab: [32, 35], busy: [32, 32] };
+const FALL = { default: 'default', hover: 'pointer', talk: 'pointer', grab: 'grab', busy: 'wait' };
+function setSize(s) {
+  for (const [k, [x, y]] of Object.entries(HOT)) {
+    const f = s / 64;
+    document.documentElement.style.setProperty(`--c-${k}`, `url(img/cur/${k}-${s}.png) ${Math.min(s - 1, Math.round(x * f))} ${Math.min(s - 1, Math.round(y * f))}, ${FALL[k]}`);
+  }
+  document.querySelectorAll('.sizes button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.size === String(s))));
+}
+document.querySelectorAll('.sizes button').forEach((b) => b.addEventListener('click', () => setSize(+b.dataset.size)));
+setSize(64);
+</script>
+</body>
+</html>
