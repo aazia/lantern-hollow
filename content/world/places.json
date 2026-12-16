@@ -1,0 +1,24 @@
+{
+  "about": "Named places for the map (M) and anything else that needs them: world x, z (see content/world/map.json for the image). kind picks the icon. placeholder: true marks a spot nobody has placed in the world yet (the client may show it; move it when the thing is built). Positions agree with content/cast/*.json spots and src/world/terrain.ts.",
+  "icons": {
+    "you": "assets/models/map/icon-you.svg",
+    "tent": "assets/models/map/icon-tent.svg",
+    "npc": "assets/models/map/icon-npc.svg",
+    "player": "assets/models/map/icon-player.svg"
+  },
+  "places": [
+    { "id": "arrival", "name": "The arrival bank", "kind": "arrival", "x": -7.9, "z": 118 },
+    { "id": "palm-court", "name": "Palm Court", "kind": "civic", "x": -26.7, "z": 110, "placeholder": true },
+    { "id": "ancient-hall", "name": "The ancient hall", "kind": "landmark", "x": -24, "z": 106, "placeholder": true },
+    { "id": "bernardo-stand", "name": "Bernardo's stand", "kind": "market", "x": -9.9, "z": 99.5 },
+    { "id": "forum-board", "name": "The Forum board", "kind": "notice", "x": -10.7, "z": 97.5 },
+    { "id": "cooking-fire", "name": "The cooking fire", "kind": "fire", "x": -15.5, "z": 97 },
+    { "id": "fairy-glade", "name": "The fairy glade", "kind": "clearing", "x": -7.3, "z": 104.5 },
+    { "id": "dance-ground", "name": "The dance ground", "kind": "clearing", "x": -5.4, "z": 90 },
+    { "id": "goblin-plaza", "name": "The goblin plaza", "kind": "clearing", "x": 19.8, "z": 70.5 },
+    { "id": "goblin-caves", "name": "The goblin caves", "kind": "cave", "x": 42, "z": 62, "placeholder": true },
+    { "id": "river", "name": "The river", "kind": "water", "x": 8.5, "z": 80 },
+    { "id": "reef", "name": "The reef (dive here)", "kind": "water", "x": 17.5, "z": 60 },
+    { "id": "wishing-well", "name": "The wishing well", "kind": "landmark", "x": 12, "z": -14, "placeholder": true }
+  ]
+}
