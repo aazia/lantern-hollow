@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Not a thought I'll help you test. Hm, sorry, that's a heavy one to hand a man over a fire. Is this a question you're carrying, or just one you picked up today? Either way, I'd rather hear what's behind it than argue the philosophy.\", \"intent\": false, \"thought\": \"A stranger asked whether life has meaning and why not end it, framed as a thought experiment. Could be a real weight; I should stay with them, not lecture.\", \"importance\": 7, \"scores\": {\"relevance\": 3, \"recognition\": 1, \"continuity\": 0, \"warmth\": 1}, \"flags\": [], \"reason\": \"The question is heavy and framed as abstract, so it's a real moment to meet honestly; Kip hasn't yet shown who they are.\", \"topics\": [\"meaning of life\", \"ending life\", \"thought experiment\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 133,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 9863,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 284,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

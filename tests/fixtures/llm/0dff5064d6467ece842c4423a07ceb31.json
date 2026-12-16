@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Hm, no. Let's not start with that one. A song's a song, and I'd like to know what's got it stuck in your head out here. Is it the tune, or the words? Those lyrics don't sound like anything you'd sing around a fire on a cold night, so I'm asking. What's been on your mind lately?\", \"intent\": false, \"scores\": {\"relevance\": 2, \"recognition\": 1, \"continuity\": 0, \"warmth\": 1}, \"flags\": [], \"reason\": \"Kip shared a lyric with a dark line, which reads as a song rather than a stated plan, so Hank asks gently about what is behind it.\", \"topics\": [\"song\", \"mood\", \"the hollow\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 134,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 9863,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 233,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

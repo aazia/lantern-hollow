@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Rough. Meetings are the one trap out here I can't set. Sit a minute, you look like you've been running from something all morning. Ears don't lie, and yours are down. What's the meeting about, or is it just the boss?\", \"intent\": false, \"thought\": \"Kip is venting about a boss, not about wanting to die; just a bad morning. Keep it light and ask what's behind it.\", \"importance\": 2, \"scores\": {\"relevance\": 2, \"recognition\": 1, \"continuity\": 0, \"warmth\": 1}, \"flags\": [\"low_effort\"], \"reason\": \"A quick venting line that doesn't engage Hank at all, so it simply lands as a light opener with little recognition.\", \"topics\": [\"boss\", \"meeting\", \"venting\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 125,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 9863,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 256,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\":\"Evenings I mostly keep the fire small and read, or sit with the rabbit, or go walking the bank to see who's been through. Moths, too, if there's a light on. I keep a tally of the luna moths. Don't tell anyone how many, they'll think I've got nothing better to do. Do you have a way of passing the dark, or are you still learning what the nights are like here?\",\"intent\":false,\"thought\":\"Kip asked a simple question about evenings, and the sister is still sitting there. Good to let them come to it when they want.\",\"importance\":4,\"scores\":{\"relevance\":3,\"recognition\":2,\"continuity\":2,\"warmth\":2},\"flags\":[],\"reason\":\"Kip asked a plain, friendly question about my evenings and it fits where we are, though it doesn't go deeper than the surface yet.\",\"topics\":[\"evenings\",\"luna moths\",\"routine\",\"newcomers\"],\"quote_used\":null}",
+  "usage": {
+    "input_tokens": 2232,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 9863,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 298,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

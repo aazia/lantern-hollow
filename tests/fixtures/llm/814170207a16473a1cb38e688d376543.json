@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Embarrassed about what? Nobody's watching but the mushrooms, and they've seen worse. Sit down a minute before you fall over. Fire's warm.\", \"intent\": false, \"thought\": \"Kip came in already flustered. Better to give them a seat and some time than ask them to explain.\", \"importance\": 3, \"scores\": {\"relevance\": 2, \"recognition\": 0, \"continuity\": 0, \"warmth\": 1}, \"flags\": [], \"reason\": \"Kip opens with a dramatic line that gives me nothing concrete to meet, so recognition is minimal, though the remark is honest and not hostile.\", \"topics\": [\"embarrassment\", \"first meeting\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 114,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 9863,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 233,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

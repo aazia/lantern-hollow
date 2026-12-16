@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Hamlet, huh. Good play, from what I hear. Never saw it performed. I've got a worn-out copy of a different book, though. Thoreau. Simpler stuff, mostly about beans. What got you reading Shakespeare out here?\", \"intent\": false, \"thought\": \"A newcomer quoting Hamlet at the river. Curious what brought him to the hollow with a play in his pack.\", \"importance\": 3, \"scores\": {\"relevance\": 2, \"recognition\": 1, \"continuity\": 0, \"warmth\": 2}, \"flags\": [], \"reason\": \"He opened with a famous line and a reading note, which is honest and a little earnest, but it doesn't yet show who he is or what he cares about.\", \"topics\": [\"Hamlet\", \"reading\", \"Thoreau\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 134,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 9863,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 269,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

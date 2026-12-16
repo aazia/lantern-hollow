@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Moth-folk? Hm. You mean the luna moths, I guess. Nobody buries them. They don't need to. A luna moth lives about a week, and when it's done it just drops and goes back into the leaf litter with everything else. The ground takes it. Nothing wasted. Where'd you hear the question come up?\", \"intent\": false, \"thought\": \"A new face asking about the moths. Worth answering plainly and watching where he's heading.\", \"importance\": 3, \"scores\": {\"relevance\": 2, \"recognition\": 1, \"continuity\": 0, \"warmth\": 1}, \"flags\": [], \"reason\": \"A curious first question about the moths, which Hank answers plainly; it is a warm-up with no real connection yet.\", \"topics\": [\"luna moths\", \"death\", \"leaf litter\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 121,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 9863,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 270,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

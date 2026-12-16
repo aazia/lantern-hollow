@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Nothing to be ashamed of. Nobody starts knowing. Walk with me a bit and I'll show you what to look for. Start with the ground: that's where the food's telling you where it's been. Mushroom caps by the river, the fern fronds where they're thick, and the places the rabbits have worn a path. Can you tell me what you're eating right now, or have you been going hungry?\", \"intent\": false, \"thought\": \"A new one who doesn't know food yet. Better to show them than talk about it.\", \"importance\": 5, \"scores\": {\"relevance\": 3, \"recognition\": 2, \"continuity\": 1, \"warmth\": 2}, \"flags\": [], \"reason\": \"Kip admitted plainly they don't know how to find food, which gives me an easy way in to teach them.\", \"topics\": [\"finding food\", \"new settlers\", \"foraging\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 678,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 9863,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 285,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

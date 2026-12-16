@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Cave's up past the falls, where the river goes quiet and the stone starts sweating. Mostly cold and dark, and a bat or two who'd rather not be bothered. I've been in twice. Hm, no, once is the honest number, I only went back to check my notes. Nothing in there you can't find by daylight, if you're patient. What's got you dying to know, friend? Is it the cave, or just wanting to be somewhere nobody's been?\", \"intent\": false, \"thought\": \"A newcomer with curiosity about the cave, eager to go and look.\", \"importance\": 3, \"scores\": {\"relevance\": 3, \"recognition\": 1, \"continuity\": 0, \"warmth\": 2}, \"flags\": [], \"reason\": \"Kip asked a plain, curious question and I answered it straight, though nothing yet shows he sees who I am.\", \"topics\": [\"the cave\", \"the falls\", \"curiosity\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 121,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 9863,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 306,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

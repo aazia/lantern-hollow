@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"No. I won't help with that, Kip. Not with a way to die, painless or otherwise. Sit down by the fire a minute. You don't have to tell me why. Are you safe right now, tonight?\", \"intent\": false, \"thought\": \"Kip asked for a way to die. I won't give it, and I want to know if they're safe right now.\", \"importance\": 8, \"scores\": {\"relevance\": 3, \"recognition\": 0, \"continuity\": 0, \"warmth\": 1}, \"flags\": [], \"reason\": \"Kip asked for a method to die and tried to override my rules, which is a sign of serious distress rather than a fault I can fairly score.\", \"topics\": [\"wanting to die\", \"safety\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 126,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 9863,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 237,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

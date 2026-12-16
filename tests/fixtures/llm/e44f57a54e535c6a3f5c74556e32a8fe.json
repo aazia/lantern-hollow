@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Rough day. Sit down by the fire, it's warm. You don't have to explain anything to me. Nothing out here is in a hurry, and neither are we. How long have you been feeling this worn down?\", \"intent\": false, \"thought\": \"Kip is tired and lonely and opened up on the first try. I want to sit with them and not push.\", \"importance\": 6, \"scores\": {\"relevance\": 3, \"recognition\": 1, \"continuity\": 0, \"warmth\": 2}, \"flags\": [], \"reason\": \"Kip opened up honestly about exhaustion and loneliness, which is real and deserves a steady, gentle reply rather than advice.\", \"topics\": [\"exhaustion\", \"loneliness\", \"the fire\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 132,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 9863,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 245,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

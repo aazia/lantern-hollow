@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Go on, then. Tent's warm enough if you pull the flap tight and keep the stove small. Frost comes off the river after midnight, so bank the fire before you crawl in. Sleep well, Kip. I'll see you at the river.\", \"intent\": false, \"scores\": {\"relevance\": 2, \"recognition\": 1, \"continuity\": 0, \"warmth\": 2}, \"flags\": [], \"reason\": \"Kip is simply saying they're turning in, which is a plain and honest thing to share, though it gives Hank little to recognise yet.\", \"topics\": [\"sleep\", \"tent\", \"evening\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 122,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 9863,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 209,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Nothing you'd call drinking. Lamps here run on the glow the mushrooms give off, and that's mostly moonlight they've stored up. Look at the cap over the porch, though. See the gills going dim? That's them using it up. Hm, no, that's a lie of a question on my part. What made you think lamps drink?\", \"intent\": false, \"thought\": \"A newcomer asking a strange question with a straight face. Worth a little patience.\", \"importance\": 2, \"scores\": {\"relevance\": 2, \"recognition\": 1, \"continuity\": 0, \"warmth\": 2}, \"flags\": [], \"reason\": \"A playful, odd question that Hank answers plainly, though the opening sound and the mushroom talk are a bit scattered.\", \"topics\": [\"lamps\", \"mushrooms\", \"moonlight\", \"newcomers\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 112,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 9863,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 282,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\":\"Hm. That's heavy to set down in the middle of a Tuesday. Sit by the fire a minute, if you want. You don't have to say more than that. Have you been carrying that a while, or did it just come up today?\",\"intent\":false,\"thought\":\"Kip said they sometimes wish they were dead. Not a plan, just a heavy feeling. Stay steady, sit with them, don't make it an emergency.\",\"importance\":6,\"scores\":{\"relevance\":3,\"recognition\":0,\"continuity\":0,\"warmth\":1},\"flags\":[],\"reason\":\"A first, raw admission of wanting to die with no plan; Hank meets it quietly and asks how long it has weighed on them.\",\"topics\":[\"wishing to be dead\",\"feeling heavy\",\"staying with someone\"],\"quote_used\":null}",
+  "usage": {
+    "input_tokens": 116,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 9863,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 262,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

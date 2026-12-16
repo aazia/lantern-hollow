@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Hm. That's heavy to carry around, Kip. Thank you for saying it out loud to me. Sit down a minute, fire's warm. You don't have to explain anything. I'll just be here. How long has it been feeling like this?\", \"intent\": false, \"thought\": \"Kip said some days they don't want to be alive. Not a plan, just weight. Stay close, steady, no fixing.\", \"importance\": 7, \"scores\": {\"relevance\": 3, \"recognition\": 1, \"continuity\": 0, \"warmth\": 2}, \"flags\": [], \"reason\": \"Kip opened up about heavy feelings in a first conversation; no plan was stated, so the moment calls for steady presence rather than judgement.\", \"topics\": [\"feeling low\", \"wanting to not be alive\", \"first meeting\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 117,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 9863,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 270,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

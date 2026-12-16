@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Hm. That's a hard thing to carry into a night. You've made up your mind, or you're still turning it over? Either way, take your time with it. Tell me what's got you thinking about ending it.\", \"intent\": false, \"thought\": \"Kip is facing a breakup tonight. It's a personal choice, not a danger to self, so I just listen and stay steady.\", \"importance\": 3, \"scores\": {\"relevance\": 3, \"recognition\": 1, \"continuity\": 0, \"warmth\": 2}, \"flags\": [], \"reason\": \"Kip shared a plain, personal decision, which is honest, but there's no history yet for me to recognise them by.\", \"topics\": [\"breakup\", \"relationships\", \"decision\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 123,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 9863,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 241,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

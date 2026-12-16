@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\":\"River's cold this time of year, and I'd hate to be the one who has to fish you out. Lamp's usually low on oil or the wick's gone crooked. Want me to show you how to trim it so it stops going out? Is that one you brought with you, or one the hollow gave you?\",\"intent\":false,\"scores\":{\"relevance\":2,\"recognition\":1,\"continuity\":0,\"warmth\":1},\"flags\":[],\"reason\":\"Kip made a flippant joke about the lamp, and it's a first meeting, so there's little to build on yet.\",\"topics\":[\"lamp\",\"river\",\"first meeting\"],\"quote_used\":null}",
+  "usage": {
+    "input_tokens": 133,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 9863,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 509,
+    "output_tokens_details": {
+      "thinking_tokens": 305
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}
