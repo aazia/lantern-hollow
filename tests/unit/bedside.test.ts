@@ -87,6 +87,15 @@ describe('the bedside rules (pure)', () => {
     expect(NearDeathWords.safeParse(words).success).toBe(true);
   });
 
+  it('the ghost lines keep their blanks: daysLeft {days}, unheard {name}', () => {
+    const ok = (extra: Record<string, string>) => NearDeathWords.safeParse({ ...words, ...extra }).success;
+    expect(
+      ok({ daysLeft: '{days} days to find your way back.', unheard: '{name} looks right through you.' }),
+    ).toBe(true);
+    expect(ok({ daysLeft: 'A few days to find your way back.' })).toBe(false);
+    expect(ok({ unheard: 'They look right through you.' })).toBe(false);
+  });
+
   it('the scene note never asks for reassurance or a promise (§16.10)', () => {
     expect(BEDSIDE_SCENE).toMatch(/Never press for reassurance/);
     expect(BEDSIDE_SCENE).toMatch(/never ask them to promise/);

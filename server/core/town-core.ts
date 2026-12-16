@@ -943,20 +943,43 @@ export class TownCore {
    * you wake there next time. Near death and the ghost state (§16.6) don't exist yet: TODO refuse or defer then.
    */
   private sleep(playerId: string, msgId: string): void {
-    if (!this.atOwnTent(playerId)) return this.refuse(playerId, msgId, 'sleep in your own tent');
+    // Before your tent stands (it goes up at dawn), you sleep under the stars at your claim: the same log-off and
+    // save, without the tent's comforts (pantry). [DEFAULT, Azia to confirm]
+    const underStars = !this.atOwnTent(playerId) && this.atOwnClaim(playerId);
+    if (!this.atOwnTent(playerId) && !underStars)
+      return this.refuse(playerId, msgId, 'sleep in your own tent');
     this.survival.tick(playerId);
     this.putToBed(playerId);
-    this.outbox.unsequenced(playerId, { type: 'slept', replyTo: msgId });
+    this.outbox.unsequenced(playerId, {
+      type: 'slept',
+      replyTo: msgId,
+      ...(underStars && { underStars: true }),
+    });
+  }
+
+  /** Inside the circle of your own claim that hasn't stood yet. */
+  private atOwnClaim(playerId: string): boolean {
+    const claim = this.camps.of(playerId)?.claim;
+    const me = this.live.get(playerId);
+    return !!claim && !!me && atCamp(claim, me, TENT_RULES);
   }
 
   /** Into the tent and asleep: the pose moves to the bedroll, and asleep_at marks it. No tent standing: nothing. */
   private putToBed(playerId: string): boolean {
-    const tent = this.camps.of(playerId)?.tent;
-    if (!tent) return false;
-    const spot = TENT_RULES.shapes[tent.shape]?.sleep ?? { x: 0, z: 0, heading: 0 };
-    const now = this.clock.now();
-    const pose = { x: tent.x + spot.x, y: 0, z: tent.z + spot.z, rotY: (spot.heading * Math.PI) / 180 };
+    const camp = this.camps.of(playerId);
+    const tent = camp?.tent;
     const cur = this.live.get(playerId);
+    // No tent yet: on the ground at the middle of your claim (under the stars).
+    const pose = tent
+      ? (() => {
+          const spot = TENT_RULES.shapes[tent.shape]?.sleep ?? { x: 0, z: 0, heading: 0 };
+          return { x: tent.x + spot.x, y: 0, z: tent.z + spot.z, rotY: (spot.heading * Math.PI) / 180 };
+        })()
+      : camp?.claim
+        ? { x: camp.claim.x, y: 0, z: camp.claim.z, rotY: cur?.rotY ?? 0 }
+        : null;
+    if (!pose) return false;
+    const now = this.clock.now();
     if (cur) this.live.set(playerId, { ...cur, ...pose, atMs: now, dirty: true });
     this.sql.run(
       'UPDATE players SET x = ?, y = ?, z = ?, rot_y = ?, asleep_at = ?, last_seen = ? WHERE id = ?',

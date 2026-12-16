@@ -391,7 +391,13 @@ export const ServerMessage = z.discriminatedUnion('type', [
     ),
   }),
   /** You're asleep in your tent: everything is saved. The client says goodnight and closes the connection. */
-  z.object({ type: z.literal('slept'), ...serverEnvelope, replyTo: z.string() }),
+  /** You're asleep (logged off safely). `underStars`: at your claim, before the tent stands at dawn. */
+  z.object({
+    type: z.literal('slept'),
+    ...serverEnvelope,
+    replyTo: z.string(),
+    underStars: z.literal(true).optional(),
+  }),
   z.object({ type: z.literal('pong'), ...serverEnvelope, serverTime: z.number() }),
   // Admin only: sent to Azia's sockets alone.
   z.object({

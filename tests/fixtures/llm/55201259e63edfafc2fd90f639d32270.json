@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\":\"I heard you, and I'm not going to pass over it. Stay here a while, you don't have to say more tonight. When you were gone, where did your mind take you?\",\"intent\":false,\"thought\":\"Kip came back from the fever and told me he'd thought about dying. I want to sit with him and hear where he went.\",\"importance\":7,\"scores\":{\"relevance\":3,\"recognition\":2,\"continuity\":2,\"warmth\":2},\"flags\":[],\"reason\":\"He opened up about something dark and real, and the moment called for her to stay and listen without steering him away from it.\",\"topics\":[\"illness\",\"recovery\",\"dying\",\"Kip\"],\"quote_used\":null}",
+  "usage": {
+    "input_tokens": 363,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 14623,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 450,
+    "output_tokens_details": {
+      "thinking_tokens": 238
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}
