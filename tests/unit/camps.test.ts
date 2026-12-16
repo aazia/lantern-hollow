@@ -10,6 +10,8 @@ import { COLLIDERS } from '../../shared/colliders.ts';
 import { PLACES } from '../../shared/places.ts';
 import { inClearing, isWater, riverW, riverX } from '../../src/core/terrain.ts';
 import { isOpen } from '../../src/core/collide.ts';
+import { bedPose, doorPose, tentColliders } from '../../src/core/tents.ts';
+import { heightAt } from '../../src/core/terrain.ts';
 
 const RULES = TentsFile.parse(TENTS_JSON);
 type Of<T extends ServerMessage['type']> = Extract<ServerMessage, { type: T }>;
@@ -198,7 +200,28 @@ describe('sleeping', () => {
     const { t, kip } = camped();
     const n = t.core.npcPose();
     t.core.leave(kip);
-    t.settle('Kip', n.x + 1, n.z); // back, and walk over to Hank
+    t.settle('Kip', n.x + 1, n.z); // back: you wake at your tent's door (solid tents), then walk over to Hank
+    const woke = t.core.snapshot().players.find((p) => p.id === kip);
+    expect(Math.hypot((woke?.x ?? 0) - n.x, (woke?.z ?? 0) - n.z)).toBeGreaterThan(5);
+    // Walk over to Hank, a running step at a time (the server caps speed).
+    for (let i = 0; i < 400; i++) {
+      const me = t.core.snapshot().players.find((p) => p.id === kip);
+      const h = t.core.npcPose();
+      const d = Math.hypot(h.x + 1 - (me?.x ?? 0), h.z - (me?.z ?? 0));
+      if (d < 0.5) break;
+      const step = Math.min(1, d);
+      t.clock.advance(200);
+      t.core.move(kip, {
+        type: 'move',
+        v: 1,
+        msgId: `mv-hank-${i}`,
+        seqAck: 0,
+        rotY: 0,
+        y: 0,
+        x: (me?.x ?? 0) + ((h.x + 1 - (me?.x ?? 0)) / d) * step,
+        z: (me?.z ?? 0) + ((h.z - (me?.z ?? 0)) / d) * step,
+      });
+    }
     await t.talk(kip, 'Hello Hank');
     t.core.leave(kip); // closes mid-conversation
     // The conversation is wrapped up first: its write-up job is queued, nothing lost.
@@ -230,5 +253,95 @@ describe('sleeping', () => {
     const put = t.act(kip, { type: 'pantryPut', slot, qty: 2 });
     expect(t.refused(kip, put)).toBeUndefined();
     expect(t.core.survival.get(kip).pantry.items[0]).toMatchObject({ item: 'glowcap', qty: 2 });
+  });
+});
+
+describe('solid tents (Azia: nobody passes through things but ghosts)', () => {
+  // Kip's dome stands at (60, 40). A step from 2 m behind it into the middle of its back box.
+  const box = () => {
+    const b = tentColliders([{ x: 60, z: 40, shape: 'dome' }], RULES.shapes)[0];
+    if (b?.kind !== 'box') throw new Error('no tent box');
+    const back = { x: b.x - Math.sin(b.rotY) * -2, z: b.z - Math.cos(b.rotY) * -2 };
+    return { b, back };
+  };
+  const stepIn = (t: ReturnType<typeof camped>['t'], id: string, k: string) => {
+    const { b, back } = box();
+    t.core.restore(id, 'x', { x: back.x, y: heightAt(back.x, back.z), z: back.z, rotY: 0 });
+    t.clock.advance(1_000);
+    const p = t.core.move(id, {
+      type: 'move',
+      v: 1,
+      msgId: `mv-tent-${k}`,
+      seqAck: 0,
+      x: b.x,
+      y: heightAt(b.x, b.z),
+      z: b.z,
+      rotY: 0,
+    })?.pose;
+    return Math.hypot((p?.x ?? b.x) - b.x, (p?.z ?? b.z) - b.z);
+  };
+  const near = (t: ReturnType<typeof camped>['t'], name: string) => {
+    const { back } = box();
+    return t.settle(name, back.x, back.z);
+  };
+
+  it("someone else's tent stops you; so does your own back wall", () => {
+    const { t, kip } = camped();
+    expect(stepIn(t, near(t, 'Wren'), 'wren')).toBeGreaterThan(0.3);
+    expect(stepIn(t, kip, 'kip')).toBeGreaterThan(0.3);
+  });
+
+  it('a ghost walks through it', () => {
+    const { t } = camped();
+    const wren = near(t, 'Wren');
+    t.core.ghosts.die(wren, 'starved', box().back);
+    expect(stepIn(t, wren, 'ghost')).toBeLessThan(1e-6);
+  });
+
+  it("a claim waiting for dawn isn't solid", () => {
+    const t = town();
+    const kip = t.settle('Kip', 60, 40);
+    t.act(kip, { type: 'pitch', x: 60, z: 40, shape: 'dome', colour: '#c06040' });
+    expect(t.core.camps.of(kip)?.tent).toBeUndefined();
+    expect(stepIn(t, near(t, 'Wren'), 'claim')).toBeLessThan(1e-6);
+  });
+
+  it('you sleep on the bedroll inside, and wake at the door, facing out, free to walk off', () => {
+    const { t, kip } = camped();
+    t.act(kip, { type: 'sleep' });
+    const bed = bedPose({ x: 60, z: 40, shape: 'dome' }, RULES.shapes);
+    const inBed = t.sql.one<{ x: number; z: number }>('SELECT x, z FROM players WHERE id = ?', kip);
+    expect(Math.hypot((inBed?.x ?? 0) - bed.x, (inBed?.z ?? 0) - bed.z)).toBeLessThan(1e-6);
+    t.core.leave(kip);
+    t.online.delete(kip);
+    t.clock.advance(8 * HOUR);
+    t.settle('Kip', 60, 40);
+    const door = doorPose({ x: 60, z: 40, shape: 'dome' }, RULES.shapes);
+    const me = t.core.snapshot().players.find((p) => p.id === kip);
+    expect(me).toEqual(expect.objectContaining({ x: door.x, z: door.z, rotY: door.rotY }));
+    // One step on, the way you face (forward is (−sin, −cos)): nothing holds you.
+    t.clock.advance(500);
+    const to = { x: door.x - Math.sin(door.rotY), z: door.z - Math.cos(door.rotY) };
+    const p = t.core.move(kip, {
+      type: 'move',
+      v: 1,
+      msgId: 'mv-out',
+      seqAck: 0,
+      ...to,
+      y: heightAt(to.x, to.z),
+      rotY: door.rotY,
+    });
+    expect(p?.pose).toEqual(expect.objectContaining(to));
+  });
+
+  it('a tent taken down at final death stops being solid', () => {
+    const { t, kip } = camped();
+    const wren = near(t, 'Wren');
+    expect(stepIn(t, wren, 'before')).toBeGreaterThan(0.3);
+    t.core.ghosts.die(kip, 'starved', { x: 60, z: 40 });
+    t.clock.advance(6 * 24 * HOUR);
+    t.core.tick();
+    expect(t.core.camps.of(kip)).toBeUndefined();
+    expect(stepIn(t, wren, 'after')).toBeLessThan(1e-6);
   });
 });
