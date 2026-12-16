@@ -6,11 +6,13 @@ import type { ClientMessage, ServerMessage } from '../../shared/messages.ts';
 import { GHOST, LIVES } from '../../src/sim/ghost.ts';
 import { CAST, FIRST_NPC } from '../../src/sim/cast.ts';
 import { FUNGI, SURVIVAL } from '../../src/sim/config.ts';
-import { UNNAMED_LINE, type FungusSpot } from '../../src/sim/fungi.ts';
+import { buildLinks, UNNAMED_LINE, type Fungi, type FungusSpot } from '../../src/sim/fungi.ts';
+import { OVERPICK_NOTE } from '../../src/sim/mycelium.ts';
 import type { PlayerSurvival } from '../../src/sim/survival.ts';
 import { defaultLook } from '../../shared/settler.ts';
 import { hankFungiLines, survivalContent } from '../../server/core/survival-content.ts';
 import { makeTown, reply } from './harness.ts';
+import { posAt } from '../../src/sim/creatures.ts';
 
 type Of<T extends ServerMessage['type']> = Extract<ServerMessage, { type: T }>;
 const MIN = 60_000;
@@ -19,19 +21,23 @@ const JULY_NIGHT = Date.UTC(2026, 6, 10, 3, 0); // 9 July, 23:00 in New York
 const warm = { relevance: 2, recognition: 1, continuity: 1, warmth: 2 };
 
 // Each test places its own spots: before each, every real spot (visuals' positions, #313) is set aside, and after it
-// they come back as they were. So these tests don't depend on where the world puts mushrooms.
+// they come back as they were, with the links built from them.
 const FG = survivalContent().fungi!;
 const realAt = new Map(FG.spots.map((s) => [s.id, s.at]));
+const relink = () => ((FG as { links: Fungi['links'] }).links = buildLinks(FG.spots, FG.network));
 beforeEach(() => {
   for (const s of FG.spots) delete (s as { at?: unknown }).at;
+  relink();
 });
 afterEach(() => {
   for (const s of FG.spots) (s as { at?: FungusSpot['at'] }).at = realAt.get(s.id);
+  relink();
 });
 function place(species: string, at: { x: number; z: number }): string {
   const spot = FG.spots.find((s) => s.species === species && !s.at);
   if (!spot) throw new Error(`no more ${species} spots to place`);
   (spot as { at?: FungusSpot['at'] }).at = { world: 'land', ...at };
+  relink();
   return spot.id;
 }
 
@@ -99,7 +105,7 @@ describe('the spots you see', () => {
 });
 
 describe('picking', () => {
-  it('within reach only; then the bag shows the label, not the name, and the spot is gone until it regrows', () => {
+  it('within reach only; then the bag shows the label, not the name, and a stripped spot is gone until it regrows', () => {
     const t = town();
     const kip = t.join('Kip');
     const me = t.core.npcPose();
@@ -114,6 +120,10 @@ describe('picking', () => {
     expect(inv.items.some((s) => s.item === 'hushcap')).toBe(true);
     expect(inv.labels).toEqual({ hushcap: { label: 'a violet mushroom with three caps' } });
     expect(JSON.stringify(inv)).not.toMatch(/Hushcap/);
+    // Caps left: still there. Picked bare (hushcap holds 3): gone until it regrows.
+    expect(t.last('fungi', kip)!.spots.map((s) => s.id)).toContain(near);
+    t.act(kip, { type: 'pick', spotId: near });
+    t.act(kip, { type: 'pick', spotId: near });
     expect(t.last('fungi', kip)!.spots.map((s) => s.id)).not.toContain(near);
   });
 
@@ -294,5 +304,55 @@ describe('a faint hunch survives a final death (Azia)', () => {
     expect(now.fungi).toEqual({ known: [], hunch: { bluewart: 'unsafe', pockmark: 'safe' } });
     expect(now.needs.hunger).toBeGreaterThan(SURVIVAL.hunger.max - 5);
     expect(now.bag.items.map((s) => s.item)).toEqual(['tent-kit']);
+  });
+});
+
+describe('the mycelium on the server', () => {
+  it('stripping a patch dims its links for everyone; Hank remarks once a day, then his talk turn gets the note once', async () => {
+    const t = town();
+    const kip = t.join('Kip');
+    const me = t.core.npcPose();
+    const a = place('pockmark', { x: me.x + 2, z: me.z });
+    const b = place('pockmark', { x: me.x + 2, z: me.z + 10 });
+    const mo = t.join('Mo');
+    for (let i = 0; i < 3; i++) t.act(kip, { type: 'pick', spotId: a });
+    const seen = t.last('fungi', mo)!.spots;
+    expect(seen.map((s) => s.id)).not.toContain(a);
+    expect(seen.find((s) => s.id === b)?.stressed).toBe(1); // one hop: level 0.5 of a possible 3
+    t.setBag(kip, [{ item: 'pockmark', qty: 1, madeAt: t.clock.now() }]);
+    const lines = hankFungiLines();
+    const first = (t.ask(kip, 'pockmark') as Of<'npcSay'>).text;
+    expect(lines.overpick.last.some((l) => first.endsWith(l))).toBe(true);
+    const second = (t.ask(kip, 'pockmark') as Of<'npcSay'>).text;
+    expect(lines.overpick.last.some((l) => second.endsWith(l))).toBe(false);
+    await t.talk(kip, 'Long day picking. Look at all these!');
+    const prompt = `${t.calls.at(-1)!.system}\n${t.calls.at(-1)!.user}`;
+    expect(prompt).toContain(OVERPICK_NOTE);
+    expect(prompt.toLowerCase()).not.toContain('pockmark');
+    await t.talk(kip, 'And these too.');
+    expect(`${t.calls.at(-1)!.system}\n${t.calls.at(-1)!.user}`).not.toContain(OVERPICK_NOTE);
+  });
+  it('a creature hunted by a patch starts a flush there; Hank says where it began', () => {
+    const t = town();
+    const scout = t.joinAt('Scout', { x: 0, z: 0 });
+    const snap = t.sent
+      .filter((x) => x.to === scout && x.m.type === 'snap' && x.m.creatures)
+      .map((x) => x.m as Of<'snap'>)
+      .at(-1);
+    const huntable = ['capcrab', 'gillfinch', 'mossback', 'puffhopper', 'thistlehound', 'whistlewhorl'];
+    const c = snap?.creatures?.find((x) => huntable.includes(x.species));
+    expect(c, 'something huntable is out').toBeDefined();
+    const at = posAt(c!.motion, t.clock.now());
+    const spot = place('pockmark', { x: at.x + 2, z: at.z });
+    const mo = t.joinAt('Mo', { x: at.x + 1, z: at.z });
+    t.core.survival.give('hank', mo, 'knife');
+    expect(t.act(mo, { type: 'hunt', creatureId: c!.id })).toMatchObject({ type: 'survival' });
+    expect(t.last('fungi', mo)!.spots.find((s) => s.id === spot)?.flush).toBe(true);
+    // Hank, asked about one: where it began (the nearest named place), and when.
+    const kip = t.join('Kip');
+    t.setBag(kip, [{ item: 'pockmark', qty: 1, madeAt: t.clock.now() }]);
+    const text = (t.ask(kip, 'pockmark') as Of<'npcSay'>).text;
+    expect(text).toMatch(/ today[. ]/);
+    expect(text).not.toMatch(/[{}]/);
   });
 });

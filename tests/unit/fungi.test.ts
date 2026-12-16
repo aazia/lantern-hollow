@@ -255,14 +255,28 @@ describe('when and where', () => {
 });
 
 describe('picking', () => {
-  it('picks a mushroom in season and it regrows on its own timer', () => {
-    const r = ok(pick(spotOf('hushcap'), DEC_DAY));
+  it('picks a mushroom in season; a patch holds a few caps, and picked bare it regrows on its own timer', () => {
+    const spot = spotOf('hushcap');
+    let r = ok(pick(spot, DEC_DAY));
     expect(r.player.bag.items[0]).toMatchObject({ item: 'hushcap', qty: 1 });
-    expect(r.world.refills[spotOf('hushcap')]).toBe(DEC_DAY + sp('hushcap').regrowH * H);
+    expect(r.world.refills[spot]).toBeUndefined(); // caps left: not bare
+    for (let i = 1; i < sp('hushcap').cluster.max; i++) {
+      const next = apply(
+        r.player,
+        r.world,
+        { type: 'pick', spotId: spot },
+        { now: DEC_DAY, rng: createRng(`p${i}`), content: C },
+      );
+      r = ok(next);
+    }
+    expect(r.events).toContainEqual({ kind: 'bare', spotId: spot });
+    // Bare, and the picked patch itself is the most stressed: slower than its plain regrow time.
+    expect(r.world.refills[spot]).toBeGreaterThan(DEC_DAY + sp('hushcap').regrowH * H);
+    expect(r.player.fungi?.stripped).toEqual([DEC_DAY]);
     const again = apply(
       r.player,
       r.world,
-      { type: 'pick', spotId: spotOf('hushcap') },
+      { type: 'pick', spotId: spot },
       {
         now: DEC_DAY + H,
         rng: createRng('again'),

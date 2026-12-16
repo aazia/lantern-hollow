@@ -5,6 +5,8 @@ living thing rather than a set of separate pickups. It builds on the mushroom fi
 server wiring (#306). It's hollow biology, loosely inspired by real fungal networks. It's fiction, and it never
 teaches real-world foraging.
 
+**Built (v1):** `src/sim/mycelium.ts`, the `network` block in `content/rules/fungi.json`, Hank's `overpick` and `flush` lines in `content/cast/mushrooms/hank.json`, and the `fungi` message's `stressed` and `flush` fields. Flushes start at a season's opening and at hunts (the only creature deaths with a place for now).
+
 **v1 = (1) over-picking warnings + a small part of (3) flushes.** Later: (2) memory, (4) fungal DNA, and the rest of
 (3). Decision: `docs/design/decisions/2026-12-16-backend2-mycelium.md`.
 

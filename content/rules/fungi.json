@@ -1,5 +1,32 @@
 {
-  "$comment": "Mushrooms as data (docs/design/drafts/mushrooms.md; Azia's answers 2026-12-16). Adding a species is data only: a row here plus its item in content/items.json (no code). unknown: what a player sees before Hank names it (characters). months: New York months. time: any/dawn/day/dusk/night. hank.minFriendship: friendship with Hank needed for him to name it (0 commons, 15 rares, 40 the thinking gourd). adult: young players can't pick it, and its items can't be traded. effect: what eating it does beyond hunger, adult and young versions (shown later). rainFlush: shows only after rain; none set until the server passes the weather. Spots have no positions yet (visuals adds them). [DEFAULT, Azia to confirm] numbers, backend2. The melting hat (slumphat) was cut by Azia. glowcap, lanterngill, pillowcap, bittercap and freckled-shelf keep their gather nodes and search tables in scavenging.json, so they have no spots here.",
+  "$comment": "Mushrooms as data (docs/design/drafts/mushrooms.md; Azia's answers 2026-12-16). Adding a species is data only: a row here plus its item in content/items.json (no code). unknown: what a player sees before Hank names it (characters). months: New York months. time: any/dawn/day/dusk/night. hank.minFriendship: friendship with Hank needed for him to name it (0 commons, 15 rares, 40 the thinking gourd). adult: young players can't pick it, and its items can't be traded. effect: what eating it does beyond hunger, adult and young versions (shown later). rainFlush: shows only after rain; none set until the server passes the weather. Spots have no positions yet (visuals adds them). [DEFAULT, Azia to confirm] numbers, backend2. The melting hat (slumphat) was cut by Azia. glowcap, lanterngill, pillowcap, bittercap and freckled-shelf keep their gather nodes and search tables in scavenging.json, so they have no spots here. network: the mycelium (docs/design/drafts/mycelium.md): spots of one species link to their nearest maxLinks within linkM metres (links.add/cut for hand fixes); a patch holds cluster.max caps and a pick takes one; picked bare, it and its links within stress.hops are stressed for stress.hours (regrow up to regrowX slower, hold down to capsX of their caps); a flush spreads one link per flush.hopH hours. [DEFAULT, Azia to confirm].",
+  "network": {
+    "linkM": 35,
+    "maxLinks": 4,
+    "stress": {
+      "hours": 48,
+      "hops": 2,
+      "perHop": 0.5,
+      "maxStack": 3,
+      "regrowX": 2,
+      "capsX": 0.5
+    },
+    "flush": {
+      "hopH": 12,
+      "maxHops": 4,
+      "extraCaps": 2,
+      "refillX": 0.25,
+      "perSpeciesMax": 1,
+      "hollowMax": 4,
+      "seasonDays": 3,
+      "deathM": 15,
+      "cooldownH": 72
+    },
+    "links": {
+      "add": [],
+      "cut": []
+    }
+  },
   "species": [
     {
       "id": "glowcap",

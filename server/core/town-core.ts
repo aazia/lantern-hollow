@@ -36,8 +36,22 @@ import {
   spotsFor,
   unnamedItems,
   UNNAMED_LINE,
+  hankExtra,
   type AskOutcome,
 } from '../../src/sim/fungi.ts';
+import {
+  creatureFell,
+  daysWord,
+  flushOf,
+  noteDue,
+  OVERPICK_NOTE,
+  overpickDue,
+  placeWord,
+  seasonFlushes,
+  spotState,
+  stressLevel,
+  tidy,
+} from '../../src/sim/mycelium.ts';
 import type { GhostCause } from '../../shared/messages.ts';
 import { giftDue, giftFallback, giftLine } from '../../src/sim/gifts.ts';
 import { SurvivalStore } from './survival-store.ts';
@@ -647,7 +661,7 @@ export class TownCore {
             deals: this.deals.notes(r.npc.id, playerId, (id) => this.residents.get(id)?.npc.name ?? id),
           }),
           // Hank names mushrooms only through `ask`; in talk he's told they carry some he mustn't name.
-          ...(r.npc.id === 'hank' && this.unnamed(playerId).size > 0 && { mushrooms: UNNAMED_LINE }),
+          ...(r.npc.id === 'hank' && this.hankMushroomNote(playerId)),
         };
       },
       remember: (playerId, thought, importance) =>
@@ -1091,7 +1105,12 @@ export class TownCore {
     // Mushrooms come and go with the hour (night ones, dawn ones): everyone's spots, once an hour.
     const hourKey = `${hollowTime(now).dayKey}T${hollowTime(now).hour}`;
     const newHour = getMeta(this.sql, 'fungi_hour') !== hourKey;
-    if (newHour) setMeta(this.sql, 'fungi_hour', hourKey);
+    if (newHour) {
+      setMeta(this.sql, 'fungi_hour', hourKey);
+      // The mycelium: a species' season opening starts a flush; what's over is dropped.
+      const fg = survivalContent().fungi ?? noFungi();
+      this.survival.updateMycelium((m, t) => tidy(seasonFlushes(m, fg, t), fg, t));
+    }
     for (const playerId of new Set(this.d.tx.connected())) {
       if (newHour && this.live.has(playerId) && !this.notAlive(playerId)) this.sendFungi(playerId);
       if (!this.live.has(playerId) || this.notAlive(playerId)) continue; // a ghost doesn't hunger
@@ -1148,7 +1167,11 @@ export class TownCore {
     if ('error' in r) return this.refuse(playerId, msg.msgId, r.error);
     this.sendBody(playerId, r.player);
     this.outbox.unsequenced(playerId, { type: 'survival', replyTo: msg.msgId, events: r.events });
-    if (a.type === 'pick') this.sendFungi(playerId);
+    if (a.type === 'pick') {
+      // Bare: the patch goes and its links dim, for everyone who can see them.
+      if (r.events.some((e) => e.kind === 'bare')) this.sendFungiAll();
+      else this.sendFungi(playerId);
+    }
     // A lethal meal (the bluewart): a ghost, as starving is (survival.md §16.6).
     if (r.events.some((e) => e.kind === 'ate' && e.died)) this.becomeGhost(playerId, 'poisoned');
   }
@@ -1168,14 +1191,38 @@ export class TownCore {
   /** The mushroom spots this player sees now (`fungi`). */
   private sendFungi(playerId: string): void {
     const p = this.survival.get(playerId);
+    const m = this.survival.mycelium();
+    const now = this.clock.now();
     const spots = spotsFor(
       survivalContent().fungi ?? noFungi(),
       this.clock.now(),
       { adult: this.adult(), knowledge: p.fungi },
       survivalContent().defs,
       (id) => this.survival.ready(id),
+      {},
+      (id) => spotState(m, survivalContent().fungi ?? noFungi(), id, now),
     );
     this.outbox.unsequenced(playerId, { type: 'fungi', spots });
+  }
+
+  private sendFungiAll(): void {
+    for (const id of new Set(this.d.tx.connected()))
+      if (this.live.has(id) && !this.notAlive(id)) this.sendFungi(id);
+  }
+
+  /**
+   * Hank's trusted, code-made notes for a talk turn (§15; no names, no ids): they carry mushrooms they can't name;
+   * they've been stripping patches (once a day, marked as given).
+   */
+  private hankMushroomNote(playerId: string): { mushrooms?: string } {
+    const now = this.clock.now();
+    const notes: string[] = [];
+    if (this.unnamed(playerId).size > 0) notes.push(UNNAMED_LINE);
+    if (noteDue(this.survival.get(playerId).fungi, now)) {
+      notes.push(OVERPICK_NOTE);
+      this.survival.learn(playerId, (k) => ({ known: [], hunch: {}, ...k, notedAt: now }));
+    }
+    return notes.length ? { mushrooms: notes.join(' ') } : {};
   }
 
   /** Recent asks per player (for Hank's "a whole sack" line): times in ms, memory only. */
@@ -1215,12 +1262,34 @@ export class TownCore {
       }
       outcome = r.named ? { kind: 'named', species: f.id } : { kind: 'notYet', species: f.id };
     }
-    const text = hankLine(
-      hankFungiLines(),
-      outcome,
-      !this.adult(),
-      createRng(`${playerId}:${msg.msgId}`).next(),
-    );
+    const rng = createRng(`${playerId}:${msg.msgId}`);
+    const lines = hankFungiLines();
+    let text = hankLine(lines, outcome, !this.adult(), rng.next());
+    // The mycelium (one extra at most): he noticed you stripping patches; or this kind is resting near here; or a
+    // flush of it is on, and where it began.
+    if (f && outcome.kind !== 'sack') {
+      const k = this.survival.get(playerId).fungi;
+      const due = overpickDue(k, now);
+      const m = this.survival.mycelium();
+      const flush = flushOf(m, fg, f.id, now);
+      const origin = flush && fg.spots.find((s) => s.id === flush.origin)?.at;
+      const resting = fg.spots.some(
+        (s) =>
+          s.species === f.id &&
+          s.at?.world === 'land' &&
+          stressLevel(m, s.id, now) > 0 &&
+          distance2d(me, s.at) <= fg.network.linkM,
+      );
+      if (due) {
+        text += ` ${hankExtra(lines, due, rng.next())}`;
+        this.survival.learn(playerId, (cur) => ({ known: [], hunch: {}, ...cur, toldAt: now }));
+      } else if (resting) text += ` ${hankExtra(lines, 'recovering', rng.next())}`;
+      else if (flush && origin)
+        text += ` ${hankExtra(lines, 'flush', rng.next(), {
+          place: placeWord(origin, PLACES),
+          days: daysWord(now - flush.startedAt),
+        })}`;
+    }
     this.outbox.reliable(
       playerId,
       {
@@ -1512,6 +1581,14 @@ export class TownCore {
     this.sendBody(playerId, result.player);
     this.outbox.unsequenced(playerId, { type: 'survival', replyTo: msgId, events: result.events });
     if (gone) this.outbox.reliable(null, { type: 'gone', gone: [gone] }, this.clock.now());
+    // A creature fell here: the ground may flush (the mycelium). Hunts are the only deaths with a place for now.
+    const fg = survivalContent().fungi ?? noFungi();
+    const now = this.clock.now();
+    const after = this.survival.updateMycelium((m, t) => creatureFell(m, fg, me, t));
+    if (after?.flushes.some((f) => f.cause === 'creature' && f.startedAt === now)) {
+      this.log({ ev: 'flush', cause: 'creature', player: playerId });
+      this.sendFungiAll();
+    }
   }
 
   /** Online players where they stand, for the creatures. */

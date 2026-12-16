@@ -21,6 +21,7 @@ import {
   type Fungi,
   type FungusKnowledge,
 } from './fungi.ts';
+import { recordStrip, takeCap, type Mycelium } from './mycelium.ts';
 import { addItems, removeAt, type Defs } from './inventory.ts';
 import {
   catchUp,
@@ -73,6 +74,8 @@ export interface WorldSurvival {
   drops: WorldDrops;
   /** Garden plots by id (the server creates them when a plot is claimed). */
   plots: Record<string, Plot>;
+  /** The mushrooms' network: caps per patch, stress, flushes (src/sim/mycelium.ts). Missing: quiet. */
+  mycelium?: Mycelium;
 }
 
 /** Content the rules read (validated at load: checkItems, ScavengingData, GatherNode, CropDef, HuntYield). */
@@ -116,7 +119,9 @@ export type SurvivalEvent =
   | { kind: 'plot'; plot: Plot }
   | { kind: 'hunted'; species: string; individualId: number; form?: string }
   /** A planting that failed (the seed is used up). */
-  | { kind: 'failed'; item: string };
+  | { kind: 'failed'; item: string }
+  /** You took the last cap: the patch is bare, and its network felt it (the mycelium). */
+  | { kind: 'bare'; spotId: string };
 
 export interface ActionCtx {
   now: number;
@@ -410,9 +415,12 @@ export function apply(p: PlayerSurvival, w: WorldSurvival, a: SurvivalAction, ct
       const hasKnife = p.bag.items.some((x) => defs.get(x.item)?.tool?.actions.includes('cut'));
       const why = cannotPick(f, now, { adult: ctx.adult, hasKnife }, ctx.conditions);
       if (why) return { error: why };
+      // A patch holds caps; picking takes one (the mycelium). The day's world limit still applies (gather).
+      const cap = takeCap(w.mycelium, fg, f, spot.id, w.refills, now);
+      if ('error' in cap) return { error: cap.error };
       const r = gather(
         { id: spot.id, item: f.item, qty: f.pick, regrowH: f.regrowH },
-        w.refills,
+        {},
         w.drops,
         defs,
         now,
@@ -421,7 +429,15 @@ export function apply(p: PlayerSurvival, w: WorldSurvival, a: SurvivalAction, ct
       if (f.knife === 'or-sting' && !hasKnife) events.push({ kind: 'stung', item: f.item });
       let player = receive(p, [...r.found, ...f.also.map((x) => ({ ...x, madeAt: now }))], defs, events);
       player = practise(player, 'scavenging', r.xp, now, events);
-      return { player, world: { ...w, refills: r.refills, drops: r.world }, events };
+      if (cap.bare) {
+        events.push({ kind: 'bare', spotId: spot.id });
+        player = { ...player, fungi: recordStrip(player.fungi, now) };
+      }
+      return {
+        player,
+        world: { ...w, refills: cap.refills, drops: r.world, mycelium: cap.mycelium },
+        events,
+      };
     }
     case 'plant': {
       const plot = w.plots[a.plotId];
