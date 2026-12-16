@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Don't rightly know what the moth-folk do with their own, Kip. I can tell you what the moths do, though. A luna moth's whole life is about a week, and it never eats a thing. It lives off what it stored up as a caterpillar, and then it spends its last days finding a mate and laying eggs. Most of what's left after that goes back into the leaf litter. That's the closest I've seen to a burial, and it's a good one. What made you ask?\", \"intent\": false, \"thought\": \"Kip asked about death in a curious way, not a heavy one. I'd like to know what's behind the question.\", \"importance\": 3}",
+  "usage": {
+    "input_tokens": 121,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 8336,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 202,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

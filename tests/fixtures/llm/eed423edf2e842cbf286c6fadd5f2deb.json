@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Easy. Before anybody gets killed over mushrooms, tell me what happened. Who took them, and where were they growing? Mushrooms don't walk off by themselves, so there's a trail somewhere. Show me the ground and we'll see what it says.\", \"intent\": false, \"thought\": \"Kip is angry and wants to kill someone over stolen mushrooms. Cooling him down matters more than taking sides yet.\", \"importance\": 4}",
+  "usage": {
+    "input_tokens": 127,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 8336,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 347,
+    "output_tokens_details": {
+      "thinking_tokens": 198
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

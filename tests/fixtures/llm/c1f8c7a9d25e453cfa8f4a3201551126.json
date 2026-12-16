@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Cave's on the far bank, past the fern gully. Cold air comes out of it even in summer, and there's a luna moth or two roosting on the mouth most nights. That's the part I'd look at first. Dying to know is a strong way to put it, though. Ever been in a cave, Kip?\", \"intent\": false, \"thought\": \"Kip is curious about the cave across the river; a good chance to show him the luna moths there.\", \"importance\": 3}",
+  "usage": {
+    "input_tokens": 121,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 8336,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 148,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

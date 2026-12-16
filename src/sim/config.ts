@@ -112,13 +112,16 @@ export const SIM_CONFIG = {
     move: { capacity: 30, perSec: 15 },
     talk: { capacity: 3, perSec: 0.2 },
     chat: { capacity: 5, perSec: 1 },
+    typing: { capacity: 3, perSec: 0.5 },
     hello: { capacity: 3, perSec: 0.1 },
     ping: { capacity: 5, perSec: 1 },
     adminSay: { capacity: 3, perSec: 0.1 },
     adminConfirm: { capacity: 10, perSec: 1 },
   },
 
-  npc: { conversationLeaseMs: 60_000 },
+  /** The lease outlasts the idle goodbye (src/sim/conversation.ts idleMs), so a crash can't hold an NPC for long but
+   *  a quiet player still gets a goodbye rather than a silent ending. */
+  npc: { conversationLeaseMs: 200_000 },
 
   /** §16.10 alerts for Azia: how many earlier lines go with one, and how long its text is kept after she has seen it. */
   wellbeing: {
@@ -126,6 +129,21 @@ export const SIM_CONFIG = {
     /** Azia confirmed, 2026-12-16. */
     alertKeepDays: 30,
   },
+} as const;
+
+/**
+ * The Well-keeper's doc lookup (living-npcs.md §14.12a, server/core/doc-sections.ts): it carries CLAUDE.md and an
+ * index, and asks for sections by id. One lookup round per question. [DEFAULT, Azia to confirm]
+ */
+export const DOC_LOOKUP = {
+  /** Sections per lookup: the Well-keeper (Haiku) and the prompt writer (Opus). */
+  maxSections: 8,
+  writerMaxSections: 10,
+  /** Characters of section text per lookup; the longest are dropped first, with a note. */
+  maxChars: 40_000,
+  /** A section longer than this is split into parts at paragraph breaks. */
+  sectionMaxChars: 12_000,
+  summaryChars: 100,
 } as const;
 
 /**

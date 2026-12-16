@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"That's a heavy thing to set down at the start of a conversation. Sit by the fire a while, if you want. I've got the kettle going anyway. What's been pulling at you lately, out here?\", \"intent\": false, \"thought\": \"Kip said they sometimes wish they were dead. Not a plan, just a weight. Sit with them, don't make it an emergency, ask what's been happening.\", \"importance\": 6}",
+  "usage": {
+    "input_tokens": 116,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 8336,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 137,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

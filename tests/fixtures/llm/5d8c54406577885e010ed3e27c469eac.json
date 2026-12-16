@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\":\"That's a heavy thing to be handed, and you're right to take it seriously. Sit down a minute and breathe. Don't try to carry it alone. If he's said it, believe him, even if he's said things like it before. Get someone you trust to come be with him today, and don't leave him by himself if you can help it. Where is he right now, and is anyone with him?\",\"intent\":false,\"thought\":\"Kip came to me scared for a brother who's talking about ending his life. I told him to stay close and bring in someone he trusts.\",\"importance\":6}",
+  "usage": {
+    "input_tokens": 124,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 8336,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 468,
+    "output_tokens_details": {
+      "thinking_tokens": 293
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}
