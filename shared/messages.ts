@@ -1,6 +1,7 @@
 // Every WebSocket message, both directions, as zod schemas (§19.1). Types derive from these.
 import { z } from 'zod';
 import { Deal, DealEvent, DealItem, DealTerms, REFUSALS } from './deals.ts';
+import { ChessGame, ChessOp, CHESS_BOARD_IDS } from './chess.ts';
 import { ForumItem } from './forum.ts';
 import { MAX_CHAT_CHARS, MAX_NAME_CHARS, MAX_SAY_CHARS } from './protocol.ts';
 import { Inventory, MAX_SLOTS, MAX_STACK } from './items.ts';
@@ -91,6 +92,9 @@ export const ClientMessage = z.discriminatedUnion('type', [
       z.object({ type: z.literal('wares'), npcId: z.string().max(48) }),
     ]),
   }),
+  /** Chess at the two linked boards (docs/design/chess.md): answered by `chess` (to everyone, on every change) or
+   *  `error chess_refused` with a reason (shared/chess.ts ChessFailure). Retries are safe (msgId). */
+  z.object({ type: z.literal('chess'), ...clientEnvelope, action: ChessOp }),
   /** Report a player to the wishing well (specs/trials.md §2): only Azia reads it, and they are never told. The answer
    *  is `reportDone` or `error report_refused` with a reason. */
   /**
@@ -312,12 +316,32 @@ export const ServerMessage = z.discriminatedUnion('type', [
       'report_refused',
       'ghost',
       'rebirth_refused',
+      'chess_refused',
     ]),
     replyTo: z.string().optional(),
     /** `ghost`: an NPC can't hear a ghost (talk). act_refused / report_refused: why, short and plain ("nothing to eat there", "not at your tent"). */
     reason: z.string().max(120).optional(),
   }),
   z.object({ type: z.literal('refresh'), ...serverEnvelope, reason: z.string() }),
+  /**
+   * The one chess game (docs/design/chess.md), to everyone on join and on every change. `game` lingers 2 minutes
+   * after it ends (the result on both boards), then is null. `waiting`: someone waiting for a player. `seated`: only
+   * in the copy sent to that player, while they're seated and choosing.
+   */
+  z.object({
+    type: z.literal('chess'),
+    ...serverEnvelope,
+    game: ChessGame.nullable(),
+    waiting: z.object({ board: z.enum(CHESS_BOARD_IDS), name: z.string() }).nullable(),
+    seated: z.object({ board: z.enum(CHESS_BOARD_IDS) }).optional(),
+  }),
+  /** Someone started waiting for a chess partner: a toast on every online screen (at most once per player per 10 min). */
+  z.object({
+    type: z.literal('chessWaiting'),
+    ...serverEnvelope,
+    board: z.enum(CHESS_BOARD_IDS),
+    name: z.string(),
+  }),
   /**
    * A player said something (multiplayer.md §12). Everyone gets it for the chat log (the global channel); clients
    * show a speech bubble when the speaker is within ~10 m of them (x, z: where they stood when they said it).

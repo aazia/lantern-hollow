@@ -56,7 +56,8 @@ they differ from the lore she pasted.
   The NPC's move is computed in the seated player's browser (a Web Worker, never on the frame) and sent as
   `npcMove`; the server checks it like any move.
 - **Server (backend1):** one shared game in the Town Durable Object (SQLite), matching, the lock, the waiting
-  announcement, moves validated with the same chess.js, resume on reconnect.
+  announcement, moves validated with the same chess.js, resume on reconnect. Details: server/core/chess.ts and
+  decisions/2026-12-16-backend1-chess-server.md (ply on moves, seats with boards, timings, endings).
 - **NPC walk (backend2):** an errand on the NPC's state: walk a path to the board's seat, sit, walk home.
 - **Client (UI):** the board overlay, the 3D boards and pieces, the reach and arc, the view toggle, the
   announcement, the frog's help.
