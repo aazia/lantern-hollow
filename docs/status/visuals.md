@@ -8,7 +8,7 @@
 - Simone + Augie design sheet https://claude.ai/artifact/QKwsV9Nn6SMc7qVxwp91gF (branch `visuals-fairies`): 5 questions (wings, how held, colours, flowers, scarf).
 - The board's 3 questions; the clips' 2 (ours or library sit/talk/crouch; lean); style sheet (`visuals-style`) and walk/idle; a four-legged species in v1 (rig Step B).
 
-**Ghost look** (branch `visuals-ghost-look`, sheet https://claude.ai/artifact/SkXKUMW4Jn5sNMWEr4UR6u): Azia chose all three effects, frost retreats + glow brightens, other ghosts keep the fade; strength soft [DEFAULT, Azia to confirm]. Plan approved (inside compM, no extra pass). Done: sheet, decision, survival.md line, frog help (voiced by characters). Waiting: client OK on ghost-look.ts renames; code after 10:50 ET; PR after #263 is on main.
+**Ghost look** (branch `visuals-ghost-look`, sheet https://claude.ai/artifact/SkXKUMW4Jn5sNMWEr4UR6u): Azia chose all three effects, frost retreats + glow brightens, other ghosts keep the fade; strength soft [DEFAULT, Azia to confirm]. Plan approved (inside compM, no extra pass). Done: sheet, decision, survival.md line, frog help (voiced by characters). Client OK on renames. Code written (frost texture tools/paint/fx_tex.py, src/render/ghost-post.ts + ghost-frame.ts, compM, unit test passes); after 10:50 ET: typecheck, renders, e2e, ms. PR after #263 is on main (then ghost.ts + style.css edits).
 
 **Next:** rig Step B/C (quadruped if yes, swimmer, flutter), wild creature LOD if needed, hall + Palm Court.
 
