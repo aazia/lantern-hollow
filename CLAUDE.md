@@ -56,6 +56,10 @@ Build v1 first and nothing else. Everything not listed waits until after launch.
   notable ones. Azia turns the rate up if the town feels empty.
 - Survival basics: hunger (online/offline), gathering, scavenging, gardening, eating,
   the knife, 4–6 original creatures, simple hunting, food spoilage.
+- **Creature DNA** (creatures only; plants after launch): every creature is an individual
+  with small inherited genes and quirks (colour, size, a missing antenna, an odd eye),
+  babies take traits from both parents with small mutations, and light selection from
+  hunting and predators makes species drift and, in time, become new varieties (§16.4).
 - Simple deals with NPCs (trade, lend/return, one promise with a due date) via the deal
   card, with trust and consequences (§21.7).
 - Multiplayer: chat, proximity bubbles, whisper, overhearing (approach and eavesdrop),
