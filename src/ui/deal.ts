@@ -19,6 +19,8 @@ type Wares = Extract<ServerMessage, { type: 'dealWares' }>;
 type Card = Extract<ServerMessage, { type: 'dealCard' }>;
 type Done = Extract<ServerMessage, { type: 'dealDone' }>;
 type Agreements = Extract<ServerMessage, { type: 'agreements' }>;
+/** The NPC put a deal forward in talk (backend2's #264): the card opens with these terms when you choose to look. */
+export type Suggestion = Pick<Extract<ServerMessage, { type: 'dealSuggest' }>, 'terms' | 'ok' | 'line'>;
 
 /** Face to face: the server's DEALS.rangeM. */
 export const DEAL_RANGE_M = 5;
@@ -103,7 +105,7 @@ interface Open {
 }
 let card: HTMLElement | null = null;
 let cur: Open | null = null;
-let waiting: { id: string; npcId: string; name: string } | null = null;
+let waiting: { id: string; npcId: string; name: string; suggest?: Suggestion } | null = null;
 let checkTimer: ReturnType<typeof setTimeout> | undefined;
 let lastOfferAt = -Infinity;
 
@@ -159,15 +161,15 @@ function shaped(t: DealTerms): string | null {
   return null;
 }
 
-/** Ask the NPC what it has; the card opens when it answers. */
-export function openDeal(npcId: string, name = npcName(npcId)): void {
+/** Ask the NPC what it has; the card opens when it answers, filled in with `suggest` if the NPC put a deal forward. */
+export function openDeal(npcId: string, name = npcName(npcId), suggest?: Suggestion): void {
   if (!send || G.mode !== 'land') return;
   if (distTo(npcId) > DEAL_RANGE_M) {
     note(`${name} is too far away to make a deal. Walk closer.`);
     return;
   }
   const id = send({ type: 'wares', npcId });
-  if (id) waiting = { id, npcId, name };
+  if (id) waiting = suggest ? { id, npcId, name, suggest } : { id, npcId, name };
 }
 
 function el(): HTMLElement {
@@ -407,9 +409,48 @@ export function onDealWares(m: Wares): void {
     offerId: null,
     agreeId: null,
   };
+  if (w.suggest) fill(cur, w.suggest);
   el().hidden = false;
   G.ui = 'deal';
   render();
+}
+
+/**
+ * The NPC's suggested terms on the card, as far as the card can show them: what you give from your bag (or, on a
+ * promise, anything), what you get from its shelf. Its yes counts for Agree only if the card then shows exactly those
+ * terms, due day included; otherwise the card asks the NPC about what it shows. Agree re-checks either way.
+ */
+function fill(o: Open, s: Suggestion): void {
+  const t = s.terms;
+  o.kind = t.kind;
+  const bag = bagTradable();
+  const shelf = new Set(t.kind === 'lend' ? o.wares.lends : o.wares.stock.map((i) => i.item));
+  if (t.kind !== 'lend')
+    for (const { item, qty } of t.give) {
+      if (t.kind === 'promise') {
+        if (!bag.has(item) && !o.extra.includes(item)) o.extra.push(item);
+      } else if (!bag.has(item)) continue;
+      o.give.set(item, qty);
+    }
+  for (const { item, qty } of t.get) if (shelf.has(item)) o.get.set(item, qty);
+  if (t.kind !== 'trade' && t.dueAt !== undefined) {
+    const due = t.dueAt;
+    const choices = dueChoices(serverNow());
+    o.days =
+      (choices.find((c) => c.dueAt === due) ?? choices.find((c) => c.dueAt >= due) ?? choices.at(-1))?.days ??
+      1;
+  }
+  o.line = s.line;
+  const shown = terms(o);
+  const asked: DealTerms = {
+    kind: t.kind,
+    npcId: o.npcId,
+    give: t.kind === 'lend' ? [] : [...t.give],
+    get: [...t.get],
+  };
+  if (t.dueAt !== undefined) asked.dueAt = t.dueAt;
+  if (t.npcId === o.npcId && keyOf(shown) === keyOf(asked)) o.card = { key: keyOf(shown), ok: s.ok };
+  else if (!shaped(shown)) setTimeout(check, 0);
 }
 
 /** The NPC's word on an offer, or a refused agree. Only the latest offer for the current terms counts. */
