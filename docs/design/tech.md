@@ -3,16 +3,20 @@
 Part of the design docs. Section numbers (§) match across all files; CLAUDE.md has the map.
 
 ## 7. Tech and structure
-- Three.js (current release, ES modules), Vite for dev/build.
+- Three.js (current release, ES modules, from npm), Vite for dev/build, TypeScript strict (since P2).
 - Folder layout:
   ```
   src/
-    main.js              boot, game loop
-    config.js            all tunable values (see tuning panel)
-    world/               terrain, river, vegetation, mushrooms, areas, reef world
-    render/              renderer, post-processing chain, materials/shaders, quality
-    player/              controls, movement, camera, collision, avatar
-    npc/                 npc entities, routines, animation, dialogue UI glue
+    main.ts              boot (init order = the seeded world's call order), game loop, ?shot test hooks
+    state.ts             game state shared by several modules (G)
+    config.ts            all tunable feel/look values (see tuning panel)
+    types/               declarations for the JS art modules and window globals
+    world/               terrain.ts (seeded random, noise, river, clearings), ground, water, sky, mushrooms,
+                         trees, plants, flowers, riverPlants, glade, village, particles, riverLife, fauna,
+                         models (Blender kits), reef (the water world)
+    render/              renderer, post (bloom, god rays, composite), materials, textures, lights, quality
+    player/              player (state, collision), input (keys, mouse, touch), dive (dive, surface, swim)
+    npc/                 goblins, goblinUpdate, fairies, fae, faeUpdate, anim (shared walk), tag (name tags)
     sim/                 PURE game logic, no DOM, no platform calls (see §13):
                            npc turns, prompt building, judge scoring, friendship,
                            overhearing, gossip log, unlocks, schema + migrations
@@ -20,7 +24,8 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
       cast/              hand-written core character JSON
       quotes/            quote banks (public-domain, with sources)
     items/               inventory, items, unlock logic glue
-    ui/                  HUD, inventory, journal, dialogue, player chat, debug panel
+    ui/                  dom (page elements), hud, intro, tuning (debug panel), style.css; later inventory,
+                         journal, dialogue, player chat
     audio/
     net/                 WebSocket client (see §13); the client never calls the AI
   server/                Cloudflare Worker + Town Durable Object (§13)
@@ -33,11 +38,16 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   CREDITS.md             every asset with source + licence
   ```
 - Keep files under ~400 lines; split when they grow.
+- **Who owns which client folder (after P2; PM + Azia, 2026-12-15):** visuals: `src/world/`, `src/render/`,
+  `src/art/`, `src/creatures/`, `src/assembly/`. Client session (P4 onwards): `src/player/`, `src/ui/`, `src/npc/`,
+  `src/audio/`, `src/main.ts`, `src/config.ts`. Backend: `src/net/`, `src/sim/`, `shared/`, build and CI config.
 - **Tuning panel:** all feel, look and scoring values (walk/run/turn speed, jump
   height/time, crouch, camera bob, fog, bloom, exposure, god rays, friendship
   weights, penalties, thresholds, overhearing radius and cooldown) live in
-  `src/config.js` and can be edited live in a debug panel toggled with backquote (`).
-  It has a "copy values" button so Azia can paste values back.
+  `src/config.ts` and can be edited live in a debug panel toggled with backquote (`).
+  It has a "copy values" button so Azia can paste values back. (Friendship, overhearing and other
+  server-side values live with their systems in `src/sim/config.ts`; they join the panel when the
+  client shows them.)
 
 ## 8. Constraints
 - **Devices:** desktop browsers (Chrome, Safari, Firefox) on laptops. Mobile isn't a target

@@ -286,6 +286,10 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   wild, in the glade) (Azia: "tents are perfect
   for users and npcs"). No buildings yet. The tent-to-house growth below is **on hold**
   until Azia brings it back.
+- **NPC homes come back after launch** (Azia confirmed the timeline, 2026-12-15): once the
+  barter economy and slow world change are live, each NPC saves up and pays Hank to help
+  build, one house at a time, in visible stages (cast-profiles.md, Homes over time). This is
+  for NPC homes only: **players' houses stay on hold** (the tent-to-house growth below).
 - **Goblins live in caves**, not houses: hollows in the rock and under roots along the
   bank, lit by their lanterns (original designs, made by us).
 - **Tent first, house over months.** You start with a tent and a few cosy upgrades
