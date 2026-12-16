@@ -3,8 +3,7 @@
 Part of Hank's tribute (cast-profiles.md, Hank). Decided by Azia, 2026-12-15: before the
 hollow, Hank lived in a motorhome and travelled; it is **a real motorhome**, broken down
 somewhere in the hollow, with plants growing in and around it. Details below are Claude's
-draft unless marked; (approved, Azia, 2026-12-15) items can be used until she says
-otherwise.
+draft, approved by Azia on 2026-12-15 where marked.
 
 ## 1. What it is
 - An old motorhome from "before": the only machine of its kind in the hollow, a relic
