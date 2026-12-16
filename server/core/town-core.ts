@@ -1,11 +1,20 @@
 // The Town: authoritative state and rules for one world (§13.1, §20). Platform-free; the Durable Object in
 // server/town.ts feeds it sockets and alarms, and tools/sim/run.ts feeds it a fake clock.
 import type { ClientMessage, EntityState, NpcState, ServerPayload } from '../../shared/messages.ts';
-import { CREATURES, DEALS, PRIORITY, SIM_CONFIG } from '../../src/sim/config.ts';
+import { CREATURES, DEALS, PRIORITY, SIM_CONFIG, TURN_EXTRAS } from '../../src/sim/config.ts';
 import type { DealProposal, DealTerms, Refusal } from '../../shared/deals.ts';
 import { hollowTime, startOfHollowDay, type Clock } from '../../src/sim/clock.ts';
 import { checkMove, distance2d, type Pose } from '../../src/sim/movement.ts';
-import { CONVERSATION, shouldWrapUp, type BusyWith } from '../../src/sim/conversation.ts';
+import {
+  CONVERSATION,
+  nudgeLine,
+  shouldNudge,
+  shouldWrapUp,
+  type BusyWith,
+} from '../../src/sim/conversation.ts';
+import { coin } from '../../src/sim/guidance.ts';
+import { onMindToday } from '../../src/sim/mind.ts';
+import { sharesGossip } from '../../src/sim/gossip.ts';
 import { decideOpener, Encounters, OPENER, type Temperament } from '../../src/sim/openers.ts';
 import { createRng, type Rng, type RngState } from '../../src/sim/rng.ts';
 import { temperamentOf } from '../../src/sim/npcTurn.ts';
@@ -64,7 +73,8 @@ import { BANK_LINES } from './quote-bank.ts';
 import { capDailyGain, friendshipDelta, rFor } from '../../src/sim/friendship.ts';
 import type { Judgement } from '../../shared/judge.ts';
 import { MemoryStore, type Person, type SummariseJob } from './memory.ts';
-import { conversationStart } from './dialogue.ts';
+import { conversationStart, insertLine } from './dialogue.ts';
+import type { LifeContext } from '../../src/sim/npcTurn.ts';
 import { ARRIVAL } from '../../shared/places.ts';
 import { KEEPER, KEEPER_RANGE_M, WELL, Wellkeeper } from './wellkeeper.ts';
 import { TownDirector } from './director.ts';
@@ -149,6 +159,8 @@ export class TownCore {
   readonly forum: ForumDesk;
   /** §16.10 care exchanges, per player, for the current conversation only. Memory, never SQL. */
   private readonly care = new Map<string, TextRecord[]>();
+  /** When each player last used a deal (an act or a suggested card): a card may be open, so no silence nudge. */
+  private readonly dealAt = new Map<string, number>();
   private readonly depth = new Map<string, number[]>();
   /** Players whose identity is the admin (Azia). Only they see and hear the Well-keeper. */
   private readonly admins = new Set<string>();
@@ -540,6 +552,7 @@ export class TownCore {
             TELLS.get(r.npc.id),
           ),
           remembered: this.memory.context(this.npcPerson(r.npc), player),
+          ...(TURN_EXTRAS.enabled ? this.turnExtrasFor(r.npc, playerId, player) : {}),
         };
       },
       judged: (playerId, j, lineId) => this.befriend(r.npc, playerId, j, lineId),
@@ -551,6 +564,7 @@ export class TownCore {
         return lines[Math.min(v.said + 1, lines.length - 1)];
       },
       proposed: (playerId, p) => this.suggestDeal(playerId, r.npc.id, p),
+      mindRaised: (playerId) => this.mindHeard(r.npc, playerId),
       turnDone: (playerId, j: Judgement | null) => {
         const v = this.bedside.open(playerId);
         if (!v || v.npc_id !== r.npc.id) return;
@@ -862,6 +876,7 @@ export class TownCore {
    * player's agreements and nothing else.
    */
   deal(playerId: string, msg: Extract<ClientMessage, { type: 'deal' }>): void {
+    this.dealAt.set(playerId, this.clock.now());
     const me = this.live.get(playerId);
     if (!me) return;
     const now = this.clock.now();
@@ -955,6 +970,7 @@ export class TownCore {
 
   /** A deal suggested in the talk (phase B): checked in code, then the card opens pre-filled; nothing binds. */
   private suggestDeal(playerId: string, npcId: string, p: DealProposal): void {
+    this.dealAt.set(playerId, this.clock.now());
     // Never while someone lies near death with a visitor feeding them (bedside, survival.md §16.6; §16.10 in tone).
     if (this.bedside.open(playerId))
       return this.log({ ev: 'deal_suggestion_bedside', npc: npcId, player: playerId });
@@ -1491,6 +1507,21 @@ export class TownCore {
       "SELECT 1 AS x FROM idempotency WHERE player_id = ? AND status = 'pending'",
       r.busy_with,
     );
+    const bedside = this.bedside.open(r.busy_with);
+    if (
+      shouldNudge({
+        now,
+        lastActivity: r.last_activity,
+        turnInFlight,
+        nudges: r.nudges,
+        lastNudgeAt: r.last_nudge,
+        quiet:
+          (this.care.get(r.busy_with)?.length ?? 0) > 0 || // §16.10: they said something hard; no prodding
+          (!!bedside && bedside.npc_id === npc.id) ||
+          now - (this.dealAt.get(r.busy_with) ?? 0) < CONVERSATION.idleMs,
+      })
+    )
+      return this.nudge(res, r.busy_with, now);
     const wrap = shouldWrapUp({
       now,
       lastActivity: r.last_activity,
@@ -1508,6 +1539,108 @@ export class TownCore {
       priority: PRIORITY.overhear,
       dedupeKey: `bye:${npc.id}:${r.busy_with}:${r.last_activity}`,
     });
+  }
+
+  /** A quiet settler (Azia, 2026-12-16): a line from the NPC's `nudges` bank, first beat then second, as written. */
+  private nudge(res: Resident, playerId: string, now: number): void {
+    const { conv, npc } = res;
+    const bank = npc.cast.nudges;
+    const r = conv.row();
+    const text = bank
+      ? nudgeLine(bank, r.nudges, coin(`nudge:${npc.id}:${playerId}:${r.version}:${r.nudges}`))
+      : null;
+    if (text === null) return;
+    this.sql.tx(() => {
+      conv.nudged(playerId, now);
+      insertLine(
+        this.sql,
+        npc.id,
+        playerId,
+        {
+          id: `n_${playerId}_${now.toString(36)}`,
+          source: 'npc',
+          speakerId: npc.id,
+          speakerName: npc.name,
+          kind: 'said',
+          taint: false, // the NPC's own bank line
+          flagged: false,
+          text,
+        },
+        now,
+      );
+      this.outbox.reliable(
+        playerId,
+        {
+          type: 'npcSay',
+          npcId: npc.id,
+          toPlayerId: playerId,
+          replyTo: `nudge:${now}`,
+          text,
+          fallback: false,
+          care: false,
+        },
+        now,
+      );
+    });
+    this.log({ ev: 'nudge', npc: npc.id, player: playerId });
+  }
+
+  /** What's on the NPC's mind today for this settler, and the town news it would pass on to them (TURN_EXTRAS). */
+  private turnExtrasFor(npc: Npc, playerId: string, player: Person): Pick<LifeContext, 'onMind' | 'news'> {
+    const now = this.clock.now();
+    const mind = onMindToday(npc.cast, hollowTime(now).dayKey, this.heardMind(npc.id, playerId));
+    const friendship = this.memory.bond(npc.id, player);
+    const news = this.sql
+      .all<{ id: string; about: string; text: string }>(
+        'SELECT id, about, text FROM gossip WHERE taint = 0 AND at > ? ORDER BY at DESC LIMIT 20',
+        now - TURN_EXTRAS.newsMaxAgeMs,
+      )
+      .filter((g) => {
+        const about: unknown = JSON.parse(g.about);
+        const ids = Array.isArray(about) ? about.filter((x): x is string => typeof x === 'string') : [];
+        return ids.every((id) => sharesGossip(npc.cast, { kind: 'npc', id }, friendship));
+      })
+      .slice(0, TURN_EXTRAS.news)
+      .map((g): TextRecord => ({
+        id: g.id,
+        source: 'system',
+        speakerId: 'town',
+        speakerName: 'town talk',
+        kind: 'reflection',
+        taint: false,
+        flagged: false,
+        text: g.text,
+      }));
+    return {
+      ...(mind && { onMind: { text: mind.text, why: mind.why } }),
+      ...(news.length && { news }),
+    };
+  }
+
+  private heardMind(npcId: string, playerId: string): Set<string> {
+    return new Set(
+      this.sql
+        .all<{ item_key: string }>(
+          'SELECT item_key FROM npc_mind_heard WHERE npc_id = ? AND player_id = ?',
+          npcId,
+          playerId,
+        )
+        .map((r) => r.item_key),
+    );
+  }
+
+  /** It told this settler what's on its mind today: not offered to them again. */
+  private mindHeard(npc: Npc, playerId: string): void {
+    const now = this.clock.now();
+    const item = onMindToday(npc.cast, hollowTime(now).dayKey, this.heardMind(npc.id, playerId));
+    if (item)
+      this.sql.run(
+        'INSERT OR IGNORE INTO npc_mind_heard (npc_id, player_id, item_key, at) VALUES (?, ?, ?, ?)',
+        npc.id,
+        playerId,
+        item.key,
+        now,
+      );
   }
 
   /**

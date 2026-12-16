@@ -61,6 +61,8 @@ export interface TalkDeps {
   turnDone?(playerId: string, j: Judgement | null): void;
   /** The turn suggested a deal (phase B): a pre-fill for the card, checked in code before anything is shown. */
   proposed?(playerId: string, p: DealProposal): void;
+  /** The NPC brought up what's on its mind (src/sim/mind.ts): this settler has heard it. Never on care turns. */
+  mindRaised?(playerId: string): void;
   /** The NPC judged the player's turn (npcs.md §5.3): code turns it into friendship. Never for care turns. */
   judged?(playerId: string, j: Judgement, lineId: string): void;
   /**
@@ -253,6 +255,7 @@ export async function talk(d: TalkDeps, t: TalkIntent): Promise<void> {
 
   let judged: Judgement | null = null;
   let proposal: DealProposal | undefined;
+  let raisedMind = false;
   const answered = sql.tx(() => {
     const npc = d.conv.row();
     const stillOurs = npc.busy_with === t.playerId && npc.version === lease;
@@ -276,6 +279,7 @@ export async function talk(d: TalkDeps, t: TalkIntent): Promise<void> {
       judged = j;
       const pp = res.ok ? DealProposal.safeParse((res.value as { proposal?: unknown }).proposal) : null;
       proposal = pp?.success ? pp.data : undefined;
+      raisedMind = res.ok && (res.value as { raisedMind?: unknown }).raisedMind === true && !!life?.onMind;
     }
     if (out.care) {
       // Kept out of the game (§16.10): no line, no thought, so no gossip or Chronicle (they read lines and memories).
@@ -304,6 +308,7 @@ export async function talk(d: TalkDeps, t: TalkIntent): Promise<void> {
   say(d, t, out);
   if (answered) d.turnDone?.(t.playerId, judged);
   if (answered && proposal) d.proposed?.(t.playerId, proposal);
+  if (answered && raisedMind) d.mindRaised?.(t.playerId);
 }
 
 function say(d: TalkDeps, t: TalkIntent, out: Stored): void {
@@ -314,7 +319,7 @@ function say(d: TalkDeps, t: TalkIntent, out: Stored): void {
   );
 }
 
-function insertLine(sql: Sql, npcId: string, playerId: string, r: TextRecord, at: number): void {
+export function insertLine(sql: Sql, npcId: string, playerId: string, r: TextRecord, at: number): void {
   sql.run(
     `INSERT OR IGNORE INTO lines (id, npc_id, player_id, source, speaker_id, speaker_name, kind, taint, flagged, text, at)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,

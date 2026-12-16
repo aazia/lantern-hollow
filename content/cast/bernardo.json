@@ -58,7 +58,14 @@
     "disposition": "discreet",
     "considersGossips": [
       "simone"
-    ]
+    ],
+    "shareAt": 15,
+    "subjects": {
+      "players": -5,
+      "simone": -10,
+      "hank": 10,
+      "self": 20
+    }
   },
   "temperament": {
     "sociability": 0.45,
@@ -191,5 +198,15 @@
       "The town asked about you every day. I told them the truth: not yet."
     ],
     "leave": "I've left you something warm. I'll come back for the bowl."
-  }
+  },
+  "onMind": [
+    {
+      "text": "whether writing about people is a way of loving them or of keeping them at a distance",
+      "why": "He writes about everyone and lets almost no one read about him."
+    },
+    {
+      "text": "which small thing this week deserves to be remembered",
+      "why": "The Forum only holds so much, and he hates choosing what's forgotten."
+    }
+  ]
 }

@@ -9,6 +9,11 @@ export const CONVERSATION = {
    * with a kind "let's pick this up later". [DEFAULT, Azia to confirm: 3 minutes]
    */
   idleMs: 180_000,
+  /** After this much silence the NPC tries to get the settler talking again (Azia, 2026-12-16): a line from its cast
+   *  `nudges.first`, then after as long once more one from `nudges.second`; at most `maxNudges` a talk. They don't
+   *  reset the idle clock. */
+  nudgeAfterMs: 75_000,
+  maxNudges: 2,
   /** Walk further than this and the conversation is over; the NPC just gets back to what it was doing. */
   walkAwayM: 6,
 } as const;
@@ -42,6 +47,36 @@ export type WrapUp = 'idle' | null;
 export function shouldWrapUp(c: WrapUpCheck): WrapUp {
   if (c.turnInFlight) return null;
   return c.now - c.lastActivity >= CONVERSATION.idleMs ? 'idle' : null;
+}
+
+export interface NudgeCheck {
+  now: number;
+  lastActivity: number;
+  turnInFlight: boolean;
+  /** Nudges said in this talk so far, and when the last one was. */
+  nudges: number;
+  lastNudgeAt: number;
+  /** Things that rule a nudge out: a care turn last (§16.10), the bedside scene, a deal card open. */
+  quiet: boolean;
+}
+
+/** Time to nudge: silence since the last thing said (or the last nudge), before the idle goodbye, within the cap. */
+export function shouldNudge(c: NudgeCheck): boolean {
+  if (c.turnInFlight || c.quiet || c.nudges >= CONVERSATION.maxNudges) return false;
+  if (c.now - c.lastActivity >= CONVERSATION.idleMs) return false; // the goodbye's turn
+  return c.now - Math.max(c.lastActivity, c.lastNudgeAt) >= CONVERSATION.nudgeAfterMs;
+}
+
+/** Which line for the next nudge: the first nudge of a talk from `first`, the second from `second`, picked by `roll`
+ *  (0–1). Null past the second, or when that beat has no lines. */
+export function nudgeLine(
+  bank: { first: readonly string[]; second: readonly string[] },
+  nudgesSoFar: number,
+  roll: number,
+): string | null {
+  const beat = nudgesSoFar === 0 ? bank.first : nudgesSoFar === 1 ? bank.second : [];
+  if (!beat.length) return null;
+  return beat[Math.min(beat.length - 1, Math.floor(roll * beat.length))] ?? null;
 }
 
 /** What the NPC is busy with at this time of day, if anything. */
