@@ -24,6 +24,8 @@ import { onMoveEvent } from './dive.ts';
 import { ctl } from './keys.ts';
 import { P, U, collidersData } from './player.ts';
 import { isGhost } from '../ui/ghost.ts';
+import { tentSolids } from './camps.ts';
+import type { Collider } from '../core/collide.ts';
 import { G } from '../state.ts';
 import { CONFIG } from '../config.ts';
 
@@ -41,13 +43,24 @@ type Eye = { x: number; y: number; z: number; yaw: number; pitch: number };
 let prev: Eye | null = null,
   curr: Eye | null = null;
 
+/** The world's colliders and the standing tents', joined only when either list changes. */
+let joined: { world: readonly Collider[]; tents: readonly Collider[]; all: readonly Collider[] } | null =
+  null;
+function solids(): readonly Collider[] {
+  const world = collidersData(),
+    tents = tentSolids();
+  if (!tents.length) return world;
+  if (joined?.world !== world || joined.tents !== tents) joined = { world, tents, all: [...world, ...tents] };
+  return joined.all;
+}
+
 function env(): Env {
   return {
     height: H,
     deck: deckAt,
     waterY: WY,
     // a ghost passes through solid things (Azia); the world's edges still hold (pushOut keeps you in the world)
-    colliders: isGhost() ? [] : collidersData(),
+    colliders: isGhost() ? [] : solids(),
     slow: hungerSlow(),
     floorUW: uwH,
     surfaceUW: SURF,

@@ -96,6 +96,7 @@ test('camps are drawn; in your own tent A → Sleep says goodnight, closes, and 
   expect((await page.evaluate(() => __h.sent())).act).toEqual([{ type: 'sleep' }]);
   await feed(page, { type: 'slept', v: 1, seq: 5, replyTo: 'act1' });
   await expect(page.locator('#fadeT')).toHaveText('Goodnight. You sleep in your tent; reload the page to wake.');
+  await step(5); // this test stands you 1 m from your tent's middle: its (solid) back has pushed you out by now
   const before = await page.evaluate(() => [__h.P.x, __h.P.z]);
   await page.keyboard.down('ArrowUp');
   await step(30);
@@ -138,5 +139,54 @@ test('far from your claim there is no Sleep', async ({ page }) => {
   });
   await page.keyboard.press('KeyA');
   expect((await menu()(page)).some((l) => l.startsWith('Sleep'))).toBe(false);
+  expect(errors).toEqual([]);
+});
+
+test('a standing tent is solid, your own too; a claim is not; a ghost walks through; the server says where you wake', async ({ page }) => {
+  const { errors, step } = await openGame(page);
+  await step(1);
+  await page.evaluate(() => __h.fakeOnline());
+  const at = await faceGoodSpot(page);
+  // the door faces the river: +x on the left bank, −x on the right
+  const dir = await page.evaluate(({ x, z }) => (x < __h.rx(z) ? 1 : -1), at);
+  const me = { x: at.x + dir * 3, z: at.z };
+  const yaw = Math.atan2(dir, 0); // facing the tent: forward is (−sin, −cos)
+  const welcome = (players) => ({ type: 'welcome', v: 1, seq: 1, playerId: 'p_me', serverTime: Date.now(), tick: 0, resumed: false, players, npcs: [] });
+  // waking: the server has you 3 m in front of your door (more than 2 m from here), facing the tent
+  await feed(page, welcome([{ id: 'p_me', name: 'Me', x: me.x, y: 0, z: me.z, rotY: yaw }]));
+  expect(await page.evaluate(() => ({ x: __h.P.x, z: __h.P.z }))).toEqual(me);
+  const camps = (standing) => ({
+    type: 'camps',
+    v: 1,
+    seq: 0,
+    camps: [
+      {
+        playerId: 'p_me',
+        name: 'Me',
+        ...(standing
+          ? { tent: { x: at.x, z: at.z, shape: 'ridge', colour: 'moss' } }
+          : { claim: { x: at.x, z: at.z, shape: 'ridge', colour: 'moss', standsAt: Date.now() + 3600e3 } }),
+      },
+    ],
+  });
+  /** Walk at the tent for 2 s from 3 m in front of its door; the closest you came to its middle. */
+  const walk = async () => {
+    await page.evaluate(({ me, yaw }) => __h.set(me.x, me.z, yaw, 0), { me, yaw });
+    let closest = Infinity;
+    await page.keyboard.down('ArrowUp');
+    for (let k = 0; k < 40; k++) {
+      await step(3);
+      const p = await page.evaluate(() => ({ x: __h.P.x, z: __h.P.z }));
+      closest = Math.min(closest, Math.hypot(p.x - at.x, p.z - at.z));
+    }
+    await page.keyboard.up('ArrowUp');
+    return closest;
+  };
+  await feed(page, camps(false));
+  expect(await walk()).toBeLessThan(0.3); // a claim: you walk right over it
+  await feed(page, camps(true));
+  expect(await walk()).toBeGreaterThan(0.4); // your own standing tent: in at the door, stopped by the back
+  await feed(page, { type: 'ghost', v: 1, seq: 0, state: 'ghost', diedAt: Date.now() - 86_400_000, msLeft: 86_400_000 });
+  expect(await walk()).toBeLessThan(0.3); // a ghost: straight through
   expect(errors).toEqual([]);
 });
