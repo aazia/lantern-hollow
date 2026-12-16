@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\":\"Then that is not a small thing to carry, Kip, and you said it plainly, which I respect. Do you write to her, or does the distance make letters feel like shouting into a well? Tell me what she would say about you being out here with a snare that falls apart.\",\"intent\":false,\"thought\":\"Kip misses his sister. He said it plainly; I should let the silence sit before I push.\",\"importance\":5,\"scores\":{\"relevance\":3,\"recognition\":2,\"continuity\":2,\"warmth\":3},\"flags\":[],\"reason\":\"Kip shared something real about his sister, and Bagel meets it honestly and warmly with a question about her.\",\"topics\":[\"missing family\",\"sister\",\"homesickness\"],\"quote_used\":null}",
+  "usage": {
+    "input_tokens": 2165,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 9389,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 233,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

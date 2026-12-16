@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\":\"Hank says a great many things, and most of them are the froth on the river. Who is Kip, and why does this trouble you? If Simone is in pain, that is not a rumour to pass along. I would rather hear what you have seen with your own eyes, and then we can decide what to do about it.\",\"intent\":false,\"thought\":\"Kip brought a grave rumour about Simone secondhand. Better to slow it down and ask what they actually saw.\",\"importance\":5,\"scores\":{\"relevance\":3,\"recognition\":1,\"continuity\":0,\"warmth\":2},\"flags\":[],\"reason\":\"Kip passes on a serious rumour without knowing its source, so Bagel slows it down and asks for what was actually seen.\",\"topics\":[\"Simone\",\"rumour\",\"Hank\"],\"quote_used\":null}",
+  "usage": {
+    "input_tokens": 126,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 9389,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 258,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

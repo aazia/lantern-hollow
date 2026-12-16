@@ -494,7 +494,28 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   - part sockets and the moth-kin ruff's part name, `ruff.small` (visuals may rename once the biped plan exists).
 - 2026-12-16 [backend]: Azia gets a private preview of the current build before Access exists. The staging Worker (`lantern-hollow-staging.aziiia.workers.dev`) keeps its own Durable Objects and data, separate from production. A shared password page covers everything on it, and behind it players join with a typed name (`?as=Name`). AI is live, with a hard cap of $1 per New York day on all spend; past the cap, NPCs use their fallback lines and wellbeing falls back to the keyword check. The preview files nothing to GitHub. Once Access is set up (P5), it replaces the password and the typed names.
 - 2026-12-16 [backend]: The Worker now serves the game itself: its static files are the Vite build (`dist/`), with the server test page copied in at `/net`, and `npm run dev:server` builds both first, so the game runs against the real server at `/index.html?as=Name`. A new `tests/game-e2e/` folder (client's) tests the game against `wrangler dev` with mock AI and blank secrets, in the server-e2e CI job; that job now also runs when game files change.
+- 2026-12-16 [backend1]: # Relationship values are never shown: how the server keeps them hidden (backend1, 2026-12-16)
+
+  Azia decided relationship values are never shown to players (PM, #161). How the server does that:
+
+  - **Never sent.** No server message carries friendship, affinity, trust, respect, a band or the judge's scores.
+    tests/unit/never-sent.test.ts checks every server message schema for such field names, and a town scenario's
+    outgoing messages to players.
+  - **Behaviour, not numbers.** The turn gets 3–4 of the NPC's tells (content/cast/tells/<npc>.json, characters') for
+    the current band, as behaviour to show, never a band name or a number. NPCs without a tells file keep the old
+    plain wording.
+  - **Bands (internal names only):** stranger <20, acquaintance 20–39, friend 40–59, close 60–99, known 100. Home (80)
+    stays an unlock inside close. [DEFAULT, Azia to confirm]
+  - **Gradual unlocks:** stories, secrets and next-band `leak` tells start appearing 10 points before their threshold,
+    with a chance rising from 0 to 1 (ramp width 10, [DEFAULT]). The roll is seeded per conversation, so it holds for a
+    whole talk and differs between talks.
+  - **Cooled states:** `slight` = a judged loss in the last 3 days [DEFAULT]; `neglect` = now a band below the highest
+    ever reached. Both fade on their own: the slight after 3 days, neglect once warmth climbs back to that band.
+  - **Admin only:** bond_events is the change log (migration 14: kind, turn id, scores, flags, daily-cap hit).
+    `GET /admin/relationships` shows every player × NPC's value, highest, band, cooled state and last 20 changes.
+    Non-admins get 403, like the other admin routes.
 - 2026-12-16 [backend2]: NPC–NPC talk starts with the ambient bank (7b-1). When the director picks a pair, the server sends the talk line by line as a new `npcLine` message to the players who can overhear it: within 25 m of either NPC, and 6 m for a confidence [DEFAULT]. The client shows line i after i × 3.5 s. Until AI talk exists (7b-2), and later whenever the budget is tight, the lines come from characters' ambient bank. An ambient exchange changes nothing (no affinity, memory, gossip or Forum), isn't played when nobody is near, and isn't repeated to the same listener within 7 days, tracked in `ambient_heard` (migration 11). While players are online, the director now picks only pairs within 20 m of each other [DEFAULT]; real routines put each pair that close for 26–72% of the day. Overnight, distance doesn't matter.
+- 2026-12-16 [backend2]: Bagel is the second founder in the town (`src/sim/cast.ts` FILES), the first of the five joining one PR each, in the PM's order: Bagel, Simone, Bernardo, Augie, then Lune, who is wired but disabled until she arrives. Players can now talk to him with his own voice, guidance, stories and secrets, and with a pair the director starts NPC–NPC talk (7b) in the town. `test:talk` gains `--npc <id>`; Hank's default run is unchanged. Bagel's wellbeing cases (12/12 intents alert, 0/50 false alarms) and his ten-turn talk are recorded ($0.0205). His talk ends 5 of 10 replies with a question (Hank's gate is 7); that's a voice and prompt matter for characters and backend1, and CI's talk gate still runs Hank only.
 - 2026-12-16 [backend2]: Creature colour forms (docs/design/specs/creature-colour-forms.md) are one form gene per individual with two copies, inherited one from each parent: a dominant copy shows on its own, a recessive form needs both copies, carriers look wild. One 1-based numbering over each preset's whole forms list, append only (agreed with visuals). Starting allele frequencies come from the target visible share of each rarity (recessive √share, dominant 1 − √(1 − share)); each copy mutates 1 in 500 per birth; a unique form is at most one alive per species and never inherited; age and season forms are computed by visuals from born, sx (0 female, 1 male) and the New York date. Forms have their own random stream, so the genes and counts are unchanged, and they don't affect selection for now. Code: src/sim/dnaForms.ts and src/sim/dna.ts.
 - 2026-12-16 [backend2]: Conversation depth (npcs.md §5.3a, arcs.md §6.1: when the journal is offered and when guidance switches off) is the average of recognition + continuity over the last ~5 player turns, plus intimacy (the player sharing something personal and genuine), replacing insight + specificity + curiosity, which the judge no longer returns. Azia approved this default on 2026-12-16; characters updates §6.1 and §5.3a.
 - 2026-12-16 [backend2]: The director (living-npcs.md §14.6) is built early as a pure, seeded module (src/sim/director.ts) with its numbers in `DIRECTOR` (src/sim/config.ts, [DEFAULT]) and a thin server adapter (server/core/director.ts, a 30-day director_log, its own random stream per tick so it never shifts other systems). It paces NPC–NPC talk (about one an hour while anyone is online, 2–3 overnight for The Forum, each with a reason), keeps the evening slot (one talk players can overhear, at most one shared moment), keeps pairs fair (6 h cooldown, 4 talks per NPC a day, no pair over 30% of the last 20), boosts quiet NPCs, damps a whole-town grudge into repair, and picks The Forum's items (5 notable, 2 per NPC, no repeats from the last 3 issues). Duels, births, meetings, attacks and awakening are declared as budgets and off until their features ship; big events are capped at 3 a day. It decides and never writes: NPC–NPC talk and The Forum writer (LAUNCH-PLAN 7b) call it, and until then picks are only logged. A 30-day fast-forward with 6 NPCs and 4 players gave about 6 talks a day, all 15 pairs, the busiest at 10%, and an overhearable talk on every played evening.
@@ -574,6 +595,29 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
 - 2026-12-16 [characters]: Trials, Azia's answers ("yes, yes, yes"; docs/design/specs/trials.md): there is an AI judge that presides, keeps order, checks every claim against the evidence pack, rules evidence out and sums up, but never votes or chooses the sentence (code does); in-world it is the Eldest of the Upper Years (Azia's choice), the one Upper Year who speaks, and only at trials; when she dies of age she becomes a palm of Palm Court and goes on judging from there forever (Azia), echoing the memorial-tree rule: at a trial the wind drops except in her crown, her voice comes in the rattle of the fronds, and at the verdict one frond falls. The statues stay silent. NPCs may sit on a jury even when they love or hate the accused, and the judge declares it openly. NPCs can be put on trial for their public doings (never their private thoughts or reflections), defend themselves in character, and face restitution, a public mark with a role lost for 7 days, or 30 days' exile from Palm Court, never death, deletion or memory loss; the trial becomes a core memory, adds a goal and nudges awareness. Still post-launch; v1 is the report button. Numbers are technical defaults.
 - 2026-12-16 [characters]: Trials have a spec, docs/design/specs/trials.md (post-launch; v1 is only the report button). Only Azia opens a trial; the Upper Years state facts checked against an evidence pack built by code from what the town saw (never whispers, journals or anything under wellbeing §16.10); the accused always sees the evidence first, speaks, and can appeal; a jury of 12 (up to 6 players, NPCs voting in character) needs 8 votes; code, not the AI, sets the sentence from a fixed list by the severity Azia chose (restitution, a public mark, exile only with 10 votes and her confirmation). No AI judge by default. Every number is [DEFAULT, Azia to confirm]. The spec lives in specs/ for the docs-bundle cap, while CLAUDE.md §0 still names docs/design/trials.md (only Azia edits CLAUDE.md).
 - 2026-12-16 [client]: Player chat goes through the server when connected (`?as=<name>` for now): Enter sends with NetClient.chat, and the server's `chat` comes back to everyone, the sender included (shown as "You"), so a line shows once. Every line goes in the chat log; a line said within CONFIG.chat.bubbleRange (10 m, tunable in the new `chat` group) of you also floats as a bubble for CONFIG.chat.bubbleSec (6 s). Other settlers aren't drawn yet, so the bubble sits over where the speaker stood when they said it, not over a head; it hides underwater and never takes a click. While reconnecting, a sent line isn't queued: the log says it wasn't sent. Solo, chat stays local as before. The server's `inventory` message fills the bag (nothing sends it yet; the `?dev` stand-in stays for solo).
+- 2026-12-16 [client]: ---
+  date: 2026-12-16
+  session: client
+  topic: Drag to look, talk framing, grass flattening
+  files: [src/player/look.ts, src/render/materials.ts, src/player/input.ts, src/ui/talk.ts, src/npc/tag.ts]
+  ---
+  Azia's answers (via the PM):
+  - **Drag to look:**
+    - hold the right button anywhere on the world, or the left on the bare world (never from UI), and drag;
+    - the view follows the mouse: left looks left, down looks down. Pitch is clamped at ±1.3 rad, so you see the sky
+      and your feet without flipping.
+    - Letting go eases the view back. ←/→ still turn you, and walking always follows where you face, never the drag.
+    - The cursor stays visible, in its grab state; no pointer lock. The browser menu is suppressed only on the game
+      canvas.
+  - **A click-outside is now a plain click** (press and release within 6 px). A drag never closes a talk, chat or
+    panel.
+  - **Talking frames the NPC:** the view eases to their face and zooms in a little (FOV ×0.85), then eases back when
+    the talk ends. The look-at card hides during a talk.
+  - **Grass and flowers flatten** within 1.5 m of you and the NPC while you talk, and spring back after. The settler-sized
+    cast are never hidden. This is `setFlatten` in `sway()` (visuals' shader, a one-off OK from the PM; visuals to
+    review): uniforms for two points, with only two strengths eased on the CPU each frame. Hanging plants don't
+    flatten.
+  - **Reduced motion:** framing and flattening snap with no easing, and there's no zoom.
 - 2026-12-16 [client]: ---
   date: 2026-12-16
   session: client

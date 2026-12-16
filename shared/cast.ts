@@ -144,3 +144,28 @@ export function checkCast(casts: readonly CastFile[], voices: readonly VoiceFile
   for (const v of voices) if (!ids.has(v.id)) errors.push(`${v.id}.voice.json: no ${v.id}.json`);
   return errors;
 }
+
+/** How an NPC shows a relationship through behaviour (content/cast/tells/<npc>.json, characters'). Relationship values
+ *  are never shown to players (decision #161): the prompt gets these behaviours, never a band name or a number. */
+export const Tell = z.strictObject({
+  kind: z.enum(['greeting', 'body', 'topic', 'invite', 'manner']),
+  text: text.max(200),
+  /** May show now and then just below this band, ramping in (src/sim/standing.ts). */
+  leak: z.literal(true).optional(),
+});
+export type Tell = z.infer<typeof Tell>;
+
+const tells = (min: number, max: number) => z.array(Tell).min(min).max(max);
+export const TellsFile = z.strictObject({
+  npc: npcId,
+  bands: z.strictObject({
+    stranger: tells(3, 8),
+    acquaintance: tells(3, 8),
+    friend: tells(3, 8),
+    close: tells(3, 8),
+    known: tells(3, 8),
+  }),
+  cooled: z.strictObject({ neglect: tells(2, 6), slight: tells(2, 6) }),
+});
+export type TellsFile = z.infer<typeof TellsFile>;
+export type Band = keyof TellsFile['bands'];
