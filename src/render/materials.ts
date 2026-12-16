@@ -4,6 +4,7 @@ import type * as THREE from 'three';
 import { painted, type PaintedOptions } from '../art/painted.js';
 import { C, T, V, lerp, pick } from '../world/terrain.ts';
 import { scene, uT } from './renderer.ts';
+import { clearable } from '../world/tents.ts';
 
 /** A light anchor: a glowing thing the pool of point lights may light from (render/lights.ts). */
 export interface Anchor {
@@ -153,6 +154,11 @@ export function inst(
   layer?: number,
   sc: THREE.Object3D = scene,
 ): THREE.InstancedMesh {
+  // land plants (not the reef's own scene) vanish inside claimed tent circles at dawn (§16.2)
+  if (sc === scene && !mat.userData.clearable) {
+    clearable(mat);
+    mat.userData.clearable = true;
+  }
   const m = new T.InstancedMesh(geo, mat, items.length);
   items.forEach((it, i) => {
     dummy.position.set(it.x, it.y, it.z);
