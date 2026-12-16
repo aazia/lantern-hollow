@@ -21,7 +21,8 @@ export type ChessBoards = z.infer<typeof ChessBoards>;
 export const CHESS_BOARDS: ChessBoards = ChessBoards.parse(FILE);
 
 /**
- * A seat at a board: light (white) sits along the board's +z, dark along −z, `seatOffset` from the centre. `rotY` is
+ * A seat at a board: the board's +z points from the light (white) seat to the dark one (Astra's chess brief: rank 8
+ * toward +z), so white sits along −z and black along +z, `seatOffset` from the centre. `rotY` is
  * the body's facing (three's rotation.y, the model facing +z, as NPC routines use): toward the board's centre.
  */
 export function seatPose(
@@ -30,7 +31,7 @@ export function seatPose(
   b: ChessBoards = CHESS_BOARDS,
 ): { x: number; z: number; rotY: number } {
   const c = b.boards[board];
-  const d = side === 'w' ? b.seatOffset : -b.seatOffset;
+  const d = side === 'w' ? -b.seatOffset : b.seatOffset;
   const x = c.x + Math.sin(c.rotY) * d,
     zz = c.z + Math.cos(c.rotY) * d;
   return { x, z: zz, rotY: Math.atan2(c.x - x, c.z - zz) };
