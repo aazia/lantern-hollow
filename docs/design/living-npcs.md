@@ -35,6 +35,15 @@ kept cheap by using the LLM only where judgement is needed and plain code everyw
   summarised weekly into a compact "life so far".
 - Per-player memory (what this NPC knows about each player) is a separate summary,
   updated after each conversation, and always included in dialogue with that player.
+- **Built (P8 step 2, server/core/memory.ts, src/sim/memory.ts):** every conversation becomes an
+  **episode** (who, when, where, a neutral summary, topics, `notable` 0–3), written by one Haiku job
+  after it ends, which also rewrites the NPC's **notes** on the player and keeps up to 12 **facts**
+  they told it, each dated. Dialogue gets the notes, the facts and the last 3 episodes, dated in the
+  NPC's terms ("on Tuesday, by the river"). Memories carry tags and their episode; retrieval is
+  recency × importance × keyword relevance. **Bonds** hold relationships (friendship with a player
+  0–100; NPC–NPC affinity −100…100 for P10), moved only by bond events with a reason, so falling out
+  and making up can be told in the Chronicle, which reads notable episodes. Without a model, the
+  episode is still recorded (date and place, no summary). Care turns (§16.10) never reach any of it.
 
 ### 14.3 Changing minds: evolving idols and opinions
 - Each NPC has an **influences** map: thinker → weight (e.g. Schelling 0.8, Böhme 0.2).

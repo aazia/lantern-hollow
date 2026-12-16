@@ -415,3 +415,4 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   understood in its own way (npcs.md §5.3 to be rewritten by characters; judge reworked by
   backend2); silence, ordinary companionship and imperfect language welcome; one beautiful
   sentence can earn more than a lecture. (4) At most 50 accounts, on purpose. Six AI NPCs stay.
+- 2026-12-16 [backend]: P8 step 2, memory that lasts (living-npcs.md §14.2): conversations become episodes with a neutral summary and a notable score; NPCs keep notes and dated facts per player; bonds with reasoned bond events hold friendship now and NPC–NPC affinity in P10. Not yet wired into the town (step 3). Migration 8 here; #46 also uses 8, so whichever merges second renumbers to 9.
