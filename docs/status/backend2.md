@@ -76,6 +76,12 @@ merges I merge main into the others and keep the newest text.
     `tests/fixtures/llm/` (cost $0.0277), CI now `test:judge -- --llm replay --check` against
     `tests/judge/baseline.json` (the 43 current misses), so only new misses fail. Misses reported to the PM. Bernardo re-recorded after the Forum rename ($0.0049; one new miss, `bernardo-repetitive`); 27 stale recordings removed. Standing rule: decision file `2026-12-16-backend2-judge-rerecording.md` (≤ $0.25 a week).
 
+19. Gate defaults (PM) — PR on `backend2/gate-defaults`: `GATES` in `src/sim/config.ts` [DEFAULT] with pure
+    helpers in `src/sim/gates.ts`: conversation depth (deep 3 turns guidance off; journal 4 + friendship 40), the
+    Forum's start (involvement 60), hostility (wronged 25, danger 60 held 48 h, wronged visitor 30%);
+    `FRIENDSHIP.dailyGainCap` 10 with `capDailyGain`. SURVIVAL's [DEFAULT] markers dropped (Azia kept them).
+    Colour-forms paths now point at `docs/design/specs/`. Requests below for npcs.md and arcs.md.
+
 **Next:** switch the colour-form tests to visuals' forms data when it lands (then delete
 `tests/unit/fixtures/forms.json`).
 **Blocked:** nothing.
@@ -161,3 +167,9 @@ merges I merge main into the others and keep the newest text.
   from CastFile; for now the newt fixture uses `{ recognition, warmth }` so it still validates.
 - **characters:** quote schema done (strict: ask before adding fields). npcs.md §5.3 says the judge weights live in
   `src/config.js`; they are in `src/sim/friendship.ts` (#36). Your §14.8a path and §16.11 requests are done.
+
+## Requests to characters (npcs.md, arcs.md)
+- npcs.md §5.3a and arcs.md §6.1: the "deep" and journal thresholds are `GATES.depth` (deep 3, journal 4 on a 0–7
+  scale: recognition + continuity averaged over the last 5 judged turns, +1 for something personal). npcs.md §5.7:
+  the paper starts at `GATES.forum.start` (60; conversations + 3 × gossip + 0.1 × Σ friendship). A one-line pointer
+  in each would keep the docs honest.

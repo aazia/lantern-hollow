@@ -38,7 +38,7 @@ export const GeneRules = z.object({
     .max(16),
   quirks: z.object({ missing: QuirkRule, damaged: QuirkRule, oddEye: QuirkRule }).loose(),
   defaultAllowedQuirks: z.array(z.enum(['missing', 'damaged', 'oddEye'])),
-  /** Colour forms (creature-colour-forms.md): absent → no forms anywhere. */
+  /** Colour forms (docs/design/specs/creature-colour-forms.md): absent → no forms anywhere. */
   forms: FormRules.optional(),
 });
 export type GeneRules = z.infer<typeof GeneRules>;
