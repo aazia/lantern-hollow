@@ -39,7 +39,7 @@ export function attachParts(kit, bones, weights, parts, skip = null) {
       const M = socketMatrix(pos, b2t(s.normal), b2t(s.fwd));
       const glow = !!m[2];
       const inst = kit.byName[key].clone(true);
-      inst.traverse((o) => { if (o.isMesh) { o.material = p.material(o.material, glow, side); o.frustumCulled = false; o.userData.part = { index, side, glow, ...(stub ? { stub: true } : {}) }; if (glow) glowMeshes.push(o); } });
+      inst.traverse((o) => { if (o.isMesh) { o.material = p.material(o.material, glow, side); o.frustumCulled = false; o.userData.part = { index, type: p.type, side, glow, ...(stub ? { stub: true } : {}) }; if (glow) glowMeshes.push(o); } });
       const holder = new THREE.Object3D();
       bone.updateMatrixWorld(true);
       new THREE.Matrix4().copy(bone.matrixWorld).invert().multiply(M).decompose(holder.position, holder.quaternion, holder.scale);

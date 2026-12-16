@@ -63,8 +63,7 @@ describe('props shown only during a clip', () => {
     const merged = root.children.filter((c) => c.name === 'parts') as THREE.SkinnedMesh[];
     expect(merged).toHaveLength(1);
     const [only] = merged;
-    expect(only?.geometry.getAttribute('position').count).toBe(
-      new THREE.BoxGeometry().toNonIndexed().getAttribute('position').count,
-    );
+    // one box's triangles (the merged mesh is welded and indexed: 24 corners, 12 triangles)
+    expect((only?.geometry.index?.count ?? 0) / 3).toBe(12);
   });
 });
