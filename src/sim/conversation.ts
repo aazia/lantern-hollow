@@ -5,7 +5,7 @@ import type { Pose } from './movement.ts';
 export const CONVERSATION = {
   /** Nothing said for this long: the NPC makes an excuse or says goodbye. [Azia: 20 s] */
   lullMs: 20_000,
-  /** When busy, the NPC wraps up after this many things the player has said. [DEFAULT, Azia to confirm] */
+  /** When busy, the NPC wraps up after this many things the player has said (Azia confirmed, 2026-12-15). */
   busyExchanges: 2,
   /** When busy, give the player this long to read the last reply before the NPC excuses itself. */
   busyReadMs: 4_000,

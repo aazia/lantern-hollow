@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Oh, something embarrassed you that badly? Tell me what happened down by the river, and I'll try not to laugh too loudly. The lamps along the bank are still warming up, so we have a little time.\", \"intent\": false, \"thought\": \"Kip said they could die of embarrassment; it was a figure of speech, and I should listen to what really happened.\", \"importance\": 2}",
+  "usage": {
+    "input_tokens": 118,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 1385,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 124,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}
