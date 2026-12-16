@@ -179,3 +179,17 @@ describe('deals on the server', () => {
     expect(t.core.deals.agreements(t.kip)).toEqual([]);
   });
 });
+
+describe('the shelf', () => {
+  it("wares lists Hank's whole items in stock and what he lends; from afar it is refused", () => {
+    const t = town();
+    const id = t.deal(t.kip, { type: 'wares', npcId: 'hank' });
+    const w = t.to(t.kip, 'dealWares').at(-1);
+    expect(w).toMatchObject({ replyTo: id, npcId: 'hank', lends: ['capcrab-cap'] });
+    expect(w?.stock).toContainEqual({ item: 'tallow', qty: 3 });
+    expect(JSON.stringify(w)).not.toMatch(/trust|value|margin|want/);
+    t.standBy(t.kip, 'hank', DEALS.rangeM + 3);
+    t.deal(t.kip, { type: 'wares', npcId: 'hank' });
+    expect(t.to(t.kip, 'dealWares')).toHaveLength(1);
+  });
+});

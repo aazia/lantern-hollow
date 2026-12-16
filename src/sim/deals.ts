@@ -5,6 +5,7 @@
 import { z } from 'zod';
 import type { Deal, DealItem, DealLineCode, DealLines, DealTerms, Refusal } from '../../shared/deals.ts';
 import { RARITIES, type ItemDef } from '../../shared/items.ts';
+import { startOfHollowDay } from './clock.ts';
 import { DEALS } from './config.ts';
 import type { Defs } from './inventory.ts';
 
@@ -90,6 +91,20 @@ export function maxTermDays(kind: 'lend' | 'promise', npc: NpcDealRules, trust: 
 }
 
 /**
+ * The end of the New York day `days` from now (0 = tonight): what a card's "by Friday" means. Due dates are whole days,
+ * so the card offers days and sends this. (+2 h keeps a clock-change day from landing on the wrong side of midnight.)
+ */
+export const dueBy = (now: number, days: number): number =>
+  startOfHollowDay(startOfHollowDay(now) + (Math.max(0, Math.floor(days)) + 1) * DAY + 2 * HOUR) - 1;
+
+/** What an NPC has on the shelf to offer now: whole items only. */
+export const wares = (stock: Stock): DealItem[] =>
+  Object.entries(stock)
+    .map(([item, n]) => ({ item, qty: Math.min(99, Math.floor(n)) }))
+    .filter((i) => i.qty > 0)
+    .sort((a, b) => a.item.localeCompare(b.item));
+
+/**
  * Trust as this NPC sees it: its own, plus a share of what it heard from other NPCs when gossip about deals is on
  * (DEALS.gossip, off until Azia decides; until then only the NPC who was wronged gets stricter).
  */
@@ -171,7 +186,7 @@ export function evaluate(o: Offer): Verdict {
 
   if (t.dueAt !== undefined && t.kind !== 'trade') {
     if (t.dueAt <= o.now) return no('bad_terms');
-    if (t.dueAt - o.now > maxTermDays(t.kind, npc, o.trust) * DAY) return no('too_long');
+    if (t.dueAt > dueBy(o.now, maxTermDays(t.kind, npc, o.trust))) return no('too_long');
   }
   if (t.kind !== 'lend' && t.get.length > 0) {
     const back = worth(t.give, defs, rules, npc);

@@ -629,7 +629,12 @@ export class TownCore {
     });
     if (seen) return this.sendAgreements(playerId);
     const a = msg.action;
-    const npcId = a.type === 'settle' ? (this.deals.deal(a.dealId)?.npcId ?? '') : a.terms.npcId;
+    const npcId =
+      a.type === 'settle'
+        ? (this.deals.deal(a.dealId)?.npcId ?? '')
+        : a.type === 'wares'
+          ? a.npcId
+          : a.terms.npcId;
     const card = (terms: DealTerms, why: Refusal | null, line: string) =>
       this.outbox.unsequenced(playerId, {
         type: 'dealCard',
@@ -640,6 +645,16 @@ export class TownCore {
         line,
       });
     const near = this.residents.has(npcId) && distance2d(me, this.npcPose(npcId)) <= DEALS.rangeM;
+    if (a.type === 'wares') {
+      if (!this.deals.deals(npcId) || !near)
+        return this.refuse(playerId, msg.msgId, this.deals.line(npcId, near ? 'bad_terms' : 'out_of_range'));
+      return this.outbox.unsequenced(playerId, {
+        type: 'dealWares',
+        replyTo: msg.msgId,
+        npcId,
+        ...this.deals.shelf(npcId),
+      });
+    }
     if (a.type !== 'settle') {
       if (!this.deals.deals(npcId)) return card(a.terms, 'bad_terms', this.deals.line(npcId, 'bad_terms'));
       if (!near) return card(a.terms, 'out_of_range', this.deals.line(npcId, 'out_of_range'));

@@ -6,12 +6,14 @@ import raw from '../../content/rules/deals.json' with { type: 'json' };
 import harvests from '../../content/rules/harvests.json' with { type: 'json' };
 import scavenging from '../../content/rules/scavenging.json' with { type: 'json' };
 import type { Deal, DealTerms } from '../../shared/deals.ts';
+import { hollowTime } from '../../src/sim/clock.ts';
 import { DEALS } from '../../src/sim/config.ts';
 import {
   agree,
   brokenFact,
   checkDue,
   clampTrust,
+  dueBy,
   effectiveTrust,
   evaluate,
   initialStock,
@@ -316,5 +318,31 @@ describe('30 days: a reliable settler and a flaky one', () => {
     expect(trust.flaky).toBeLessThan(DEALS.noLends);
     expect(lastRefusal.flaky).toMatch(/no_lends|no_deals|too_many_open/);
     expect(deals.filter((d) => d.playerId === 'good' && d.status === 'kept').length).toBeGreaterThan(5);
+  });
+});
+
+describe('due dates are whole New York days', () => {
+  it('dueBy is the last moment of that day in New York', async () => {
+    const tonight = dueBy(NOW, 0);
+    expect(hollowTime(tonight)).toMatchObject({ hour: 23, minute: 59, dayKey: hollowTime(NOW).dayKey });
+    expect(hollowTime(tonight + 1)).toMatchObject({ hour: 0, minute: 0 });
+    expect(hollowTime(dueBy(NOW, 3)).dayKey).toBe(hollowTime(NOW + 3 * DAY).dayKey);
+    // across the March clock change
+    const march = Date.UTC(2027, 2, 13, 15);
+    expect(hollowTime(dueBy(march, 1))).toMatchObject({ dayKey: '2027-03-14', hour: 23, minute: 59 });
+  });
+  it('"by" the last allowed day is never too long', () => {
+    const lend: DealTerms = {
+      kind: 'lend',
+      npcId: 'hank',
+      give: [],
+      get: [{ item: 'capcrab-cap', qty: 1 }],
+      dueAt: 0,
+    };
+    for (let h = 0; h < 24; h++) {
+      const now = NOW + h * 3_600_000;
+      expect(why(offer({ ...lend, dueAt: dueBy(now, 3) }, { now }))).toBe('ok');
+      expect(why(offer({ ...lend, dueAt: dueBy(now, 4) }, { now }))).toBe('too_long');
+    }
   });
 });

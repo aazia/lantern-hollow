@@ -15,6 +15,7 @@ import {
   owed,
   restock,
   settle,
+  wares,
   type DealRules,
   type DueEvent,
   type Outcome,
@@ -48,6 +49,14 @@ export class DealStore {
     private readonly banks: Readonly<Record<string, DealLines>> = {},
     private readonly log: (e: Record<string, unknown>) => void = () => {},
   ) {}
+
+  /** The NPC's shelf for the card: whole items in stock now, and what it lends. */
+  shelf(npcId: string): { stock: DealItem[]; lends: string[] } {
+    return {
+      stock: wares(this.stock(npcId, this.clock.now())),
+      lends: [...(this.rules.npcs[npcId]?.lends ?? [])],
+    };
+  }
 
   /** Does this NPC deal at all (has a row in deals.json)? */
   deals(npcId: string): boolean {

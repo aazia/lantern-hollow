@@ -1,6 +1,6 @@
 // Every WebSocket message, both directions, as zod schemas (§19.1). Types derive from these.
 import { z } from 'zod';
-import { Deal, DealEvent, DealTerms, REFUSALS } from './deals.ts';
+import { Deal, DealEvent, DealItem, DealTerms, REFUSALS } from './deals.ts';
 import { ForumItem } from './forum.ts';
 import { MAX_CHAT_CHARS, MAX_NAME_CHARS, MAX_SAY_CHARS } from './protocol.ts';
 import { Inventory, MAX_SLOTS, MAX_STACK } from './items.ts';
@@ -75,6 +75,8 @@ export const ClientMessage = z.discriminatedUnion('type', [
       z.object({ type: z.literal('offer'), terms: DealTerms }),
       z.object({ type: z.literal('agree'), terms: DealTerms }),
       z.object({ type: z.literal('settle'), dealId: z.string().max(64) }),
+      /** What the NPC has to offer, before building a card: answered with `dealWares`. */
+      z.object({ type: z.literal('wares'), npcId: z.string().max(48) }),
     ]),
   }),
   /** A survival action on the player's own things (survival.md §16.3–16.5). The server decides; it answers with
@@ -288,6 +290,16 @@ export const ServerMessage = z.discriminatedUnion('type', [
     ok: z.boolean(),
     why: z.enum(REFUSALS).optional(),
     line: z.string().max(200),
+  }),
+  /** What an NPC has on the shelf now (whole items) and which of them it lends. No prices: the NPC's line on a card is
+   *  the feedback. */
+  z.object({
+    type: z.literal('dealWares'),
+    ...serverEnvelope,
+    replyTo: z.string(),
+    npcId: z.string(),
+    stock: z.array(DealItem).max(32),
+    lends: z.array(z.string()).max(8),
   }),
   /** A deal agreed or settled: the deal as stored now; `outcome` on a settle. The bag follows as `inventory`. */
   z.object({
