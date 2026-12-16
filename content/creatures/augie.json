@@ -1,0 +1,22 @@
+{
+  "id": "augie",
+  "name": "Augie Obscura",
+  "plan": "biped",
+  "size": 1.0,
+  "about": "the Director: fairy-folk, Simone's people; stooped, scarf, wings folded tight (DRAFT for the design sheet)",
+  "morphs": { "slender": 0.6, "girth": -0.3, "stoop": 0.6, "arm_length": 0.6, "hand_size": 0.4, "leg_length": -0.1, "age": 0 },
+  "palette": { "back": "#cfc4cc", "belly": "#d8ced4", "pattern": "#4a4048", "accent": "#a83a32", "glow": "#ffb060", "glow2": "#e0a060", "eye": "#e8c860", "metal": "#8a8070" },
+  "cloth": { "outer": "#6a5a70", "mid": "#d8ccb4", "lower": "#3a3a48", "feet": "#2e2e38", "neck": "#a83a32", "lining": "#e0a060" },
+  "clothes": [{ "type": "tunic", "colour": "mid" }, { "type": "waistcoat", "colour": "lower" }, { "type": "trousers", "colour": "feet" }, { "type": "neckcloth", "colour": "neck" }],
+  "hair": { "type": "short", "colour": "#2e2a34" },
+  "parts": [
+    { "type": "eye.almond", "socket": "eye", "scale": 1.15 },
+    { "type": "ear.fae", "socket": "ear", "scale": 0.75 },
+    { "type": "wings.dragonfly", "socket": "wing", "scale": 1.0 },
+    { "type": "pencil", "socket": "handR", "scale": 1, "mirror": false }
+  ],
+  "keepsakes": [],
+  "pattern": { "type": "freckles", "scale": 4, "contrast": 0.15 },
+  "glow": { "strength": 0.2 },
+  "anim": { "speed": 0.9, "default": "idle" }
+}

@@ -160,6 +160,11 @@ def luna_wing(spec, name, px=900, pal=LUNA_PAL):
     # wing veins: radiating lines with gentle curve, slightly yellow
     vein = np.exp(-((np.sin(ang * 11 + r * 6) ) / .09) ** 2) * np.clip(r / .05, 0, 1)
     vein = np.maximum(vein, np.exp(-((r - .19) / .005) ** 2) * .7)  # a cross vein
+    if spec.get('net'):  # dragonfly: long veins running out along the blade, laced with a fine net of cross veins
+        warp = cv2.resize(rng.random((max(2, H // 24), max(2, W // 24))).astype(np.float32), (W, H), interpolation=cv2.INTER_CUBIC)
+        lon = np.exp(-(np.sin((Y + .004 * np.sin(X * 30)) * 170) / .14) ** 2)
+        cross = np.exp(-(np.sin((X + .006 * warp + .02 * Y) * 330) / .1) ** 2) * .7
+        vein = np.maximum(lon, cross) * (.7 + .3 * warp)
     img = img * (1 - .6 * vein[..., None]) + hexc(pal['vein'])[None, None] * .6 * vein[..., None]
     # yellow-pink margin along the outer edge
     marg = np.exp(-(edge_d / .007) ** 2)
@@ -174,6 +179,11 @@ def luna_wing(spec, name, px=900, pal=LUNA_PAL):
     # eyespot: maroon outer ring, yellow ring, dark crescent, clear pale window
     sx, sy, sr = spec['spot']
     d = np.hypot((X - sx) / 1.0, (Y - sy) / 1.25) / sr
+    if spec.get('net') and pal['rings']:  # a solid dark pterostigma near the tip, long along the blade, instead of eyespot rings
+        st = np.clip((1 - np.hypot((X - sx) / 2.2, Y - sy) / sr) / .15, 0, 1) * mask
+        img = img * (1 - st[..., None] * .95) + hexc(pal['rings'][0][0])[None, None] * st[..., None] * .95
+    if spec.get('net'):
+        d = d + 99
     for col, rad in pal['rings']:
         ring = np.exp(-((d - rad) / .13) ** 2) * .92
         img = img * (1 - ring[..., None]) + hexc(col)[None, None] * ring[..., None]
@@ -266,3 +276,13 @@ wing_mask(LUNA_FORE, 'wingmask_luna_fore.png')
 wing_mask(LUNA_HIND, 'wingmask_luna_hind.png')
 wing_mask(LAMP_FORE, 'wingmask_round_fore.png', rings=((1.45, .8), (1.0, 1.0)), blot=.4, scales=.1)
 wing_mask(LAMP_HIND, 'wingmask_round_hind.png', rings=((1.0, 1.0),), blot=.4, scales=.1)
+# fairy-folk wings (Simone, Augie): two long narrow dragonfly blades a side, the forewing slimmer, the hindwing broad
+# at the root; a dark pterostigma near each tip (the "ring" channel), fine veins running out along the blade
+DRAGON_FORE = dict(box=(0, -.07, .6, .05), outline=[(.02, -.012), (.12, -.03), (.32, -.045), (.5, -.05), (.57, -.038), (.585, -.018),
+                                                    (.56, -.002), (.42, .004), (.22, .008), (.06, .01), (.02, .006)],
+                   spot=(.53, -.04, .009), veins_from=(.0, -.01), net=True)
+DRAGON_HIND = dict(box=(0, -.02, .56, .1), outline=[(.02, .0), (.16, -.008), (.36, -.012), (.5, -.01), (.55, .0), (.54, .016),
+                                                    (.44, .03), (.26, .05), (.1, .07), (.04, .06), (.02, .03)],
+                   spot=(.5, -.004, .009), veins_from=(.0, .01), net=True)
+wing_mask(DRAGON_FORE, 'wingmask_dragon_fore.png', rings=((1.0, .9),), blot=.15)
+wing_mask(DRAGON_HIND, 'wingmask_dragon_hind.png', rings=((1.0, .9),), blot=.15)

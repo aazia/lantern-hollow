@@ -963,6 +963,19 @@ def parts(P):
         w.data.materials.clear(); w.data.materials.append(L.slot_material('wing', os.path.join(TEX, f'wingmask_round_{kind}.png'), alpha=True))
         wl.append(w)
     P.append(join(wl, 'part:wings.fae'))
+    # fairy-folk wings (Simone, Augie): two long narrow glassy blades a side, dragonfly-like, the forewing raised a little
+    # and the hindwing lowered, on the same wing bone as the wardens' (so every wing clip drives them)
+    dl = []
+    for kind, box, rot, dz in (('fore', (0, -.07, .6, .05), -.24, .004), ('hind', (0, -.02, .56, .1), .2, -.004)):
+        tex = os.path.join(TEX, f'wingmask_dragon_{kind}.png')
+        w = L.wing_plane(kind, box, 1, tex, lambda x, y, dz=dz: .05 * x + dz, nx=16)
+        w.data.materials.clear(); w.data.materials.append(L.slot_material('wing', tex, alpha=True))
+        c, s_ = math.cos(rot), math.sin(rot)
+        for v in w.data.vertices:
+            x, y = v.co.x, v.co.y
+            v.co.x, v.co.y = c * x - s_ * y, s_ * x + c * y
+        dl.append(w)
+    P.append(join(dl, 'part:wings.dragonfly'))
     spots = []  # eyespots that glow at night (glow2: per warden)
     for (x, y, rr), dz in (((.38, -.13, .05), 0), ((.25, .22, .032), -.006)):
         z = .06 * x + dz
