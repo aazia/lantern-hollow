@@ -440,14 +440,15 @@
    "id": "tent-pitch",
    "menu": "Your tent",
    "feature": "tent.pitch",
-   "source": "survival.md §16.2; backend1 #198",
+   "source": "survival.md §16.2; backend1 #198, #200",
    "questions": [
     "how do I pitch my tent",
     "where can I put my tent",
     "how do I make a home",
     "where's my tent",
     "can I move my tent",
-    "why is there no tent yet"
+    "why is there no tent yet",
+    "why can't I pitch here"
    ],
    "keywords": [
     "tent",
@@ -460,9 +461,14 @@
     "tent kit",
     "move",
     "dawn",
-    "marker"
+    "marker",
+    "river",
+    "clearing",
+    "tree",
+    "room",
+    "can't pitch"
    ],
-   "answer": "Your tent kit's in your bag. Find a spot you love, press A, choose Pitch tent here. Not right next to someone's camp or a named place. A marker goes up now; the tent itself stands at dawn, so your first night is under the caps. One camp each: pitch somewhere else and it moves at dawn. And I come with it. Lucky you."
+   "answer": "Your tent kit's in your bag. Find a spot you love, press A, choose Pitch tent here. Not in the water, not in a clearing everyone shares, not squeezed against a tree or a big cap, not right next to someone's camp. If a spot won't do, the game points you to room nearby. A marker goes up now; the tent stands at dawn, so your first night is under the caps. One camp each: pitch somewhere else and it moves at dawn. Ribbit. I come with it. Lucky you."
   },
   {
    "id": "sleep",
