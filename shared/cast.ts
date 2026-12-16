@@ -185,6 +185,10 @@ export const NearDeathWords = z.strictObject({
   returned: Screen,
   returnedWarning: short,
   lastDay: short,
+  /** The small steady line while you're a ghost; `{days}` is filled in (lastDay takes over on the last day). */
+  daysLeft: short.refine((t) => t.includes('{days}'), 'needs {days}').optional(),
+  /** When an NPC can't hear a ghost (`error ghost`); `{name}` is the NPC's name. */
+  unheard: short.refine((t) => t.includes('{name}'), 'needs {name}').optional(),
   final: Screen.extend({ button: short }),
 });
 export type NearDeathWords = z.infer<typeof NearDeathWords>;

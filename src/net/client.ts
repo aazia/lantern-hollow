@@ -27,7 +27,7 @@ export class NetClient {
   private lastMoveAt = 0;
   private readonly typingThrottle = new TypingThrottle();
   /** Talk and survival actions not yet answered: resent with the same msgId after a reconnect (applied once). */
-  private pending = new Map<string, Outgoing & { type: 'talk' | 'act' | 'report' }>();
+  private pending = new Map<string, Outgoing & { type: 'talk' | 'act' | 'report' | 'deal' }>();
   private heartbeat: ReturnType<typeof setInterval> | undefined;
   private stopped = false;
 
@@ -66,6 +66,9 @@ export class NetClient {
         m.type === 'npcSay' ||
         m.type === 'survival' ||
         m.type === 'reportDone' ||
+        m.type === 'dealDone' ||
+        m.type === 'dealCard' ||
+        m.type === 'dealWares' ||
         (m.type === 'error' && m.replyTo)
       )
         this.pending.delete(m.replyTo ?? '');
@@ -121,6 +124,16 @@ export class NetClient {
     const msgId = crypto.randomUUID();
     const m = { type: 'report' as const, playerId, reason };
     this.pending.set(msgId, m);
+    this.raw(m, msgId);
+    return msgId;
+  }
+
+  /** The deal card (#245). agree and settle bind, so they're retried with the same msgId after a reconnect (applied
+   *  once); offer and wares only ask, so a lost one is simply asked again. */
+  deal(action: Extract<ClientMessage, { type: 'deal' }>['action']): string {
+    const msgId = crypto.randomUUID();
+    const m = { type: 'deal' as const, action };
+    if (action.type === 'agree' || action.type === 'settle') this.pending.set(msgId, m);
     this.raw(m, msgId);
     return msgId;
   }

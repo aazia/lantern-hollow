@@ -6,8 +6,9 @@
 <script type="module">
 // The busiest likely scene, timed: ?npcs=6&players=12&goblins=6&wardens=4&quality=high|low&frames=240
 // Everyone animated, the game's post (bloom on High). Each frame is synced to the GPU (1-pixel
-// readback), so the times are real frame costs, not vsync. Result in window.__result.
-// &anim=0 freezes the clips (separates animation cost from drawing).
+// readback), so the times are real frame costs, not vsync. Result in window.__result (peopleMs: the people's
+// own cost, measured against the same scene without them; withinBudget: 4 ms or less).
+// &anim=0 freezes the clips (separates animation cost from drawing). &lod=1: levels of detail on.
 // Characters only: the world (mushrooms, river, grass) is not in the scene.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -21,7 +22,7 @@ const q = new URLSearchParams(location.search), HIGH = (q.get('quality') || 'hig
 const n = (k, d) => +(q.get(k) ?? d);
 const W = innerWidth, H = innerHeight;
 const renderer = new THREE.WebGLRenderer({ antialias: HIGH, preserveDrawingBuffer: true });
-renderer.setSize(W, H); renderer.setPixelRatio(HIGH ? 2 : 1); renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.setSize(W, H); renderer.setPixelRatio(HIGH ? Math.min(devicePixelRatio || 1, 1.5) : 1);  // as the game (src/render/quality.ts) renderer.toneMapping = THREE.ACESFilmicToneMapping;
 document.body.appendChild(renderer.domElement);
 const scene = new THREE.Scene(); scene.background = new THREE.Color('#0b1c26'); scene.fog = new THREE.Fog('#0b1c26', 8, 30);
 scene.add(new THREE.HemisphereLight('#a9b8f0', '#1a1430', 1.4));
@@ -49,23 +50,35 @@ for (const [i, id] of cast.entries()) {
   scene.add(c.object); people.push(c);
 }
 const camera = new THREE.PerspectiveCamera(50, W / H, .05, 80); camera.position.set(0, 1.2, 4); camera.lookAt(0, .6, -6);
-// &lod=<metres>: a stand-in for LOD1, people further than this keep body, clothes and glow only
-const LOD = +(q.get('lod') || 0);
-if (LOD) for (const c of people) if (c.object.position.distanceTo(camera.position) > LOD)
-  c.object.traverse((o) => { if (o.isMesh && o.name === 'parts' && !o.material.isMeshBasicMaterial) o.visible = false; });
-const composer = new EffectComposer(renderer); composer.addPass(new RenderPass(scene, camera));
+// &lod=1: people's levels of detail as in the game (c.update(dt, camera): distances in content/plans/index.json)
+const LOD = q.get('lod') === '1';
+if (!LOD) for (const c of people) c.setLod(+(q.get('force') || 0));  // &force=<level>: everyone at one level
+// the game draws into a 4x multisampled target on High (src/render/renderer.ts rtMain)
+const PR = renderer.getPixelRatio(), rt = new THREE.WebGLRenderTarget(W * PR, H * PR, { type: THREE.HalfFloatType, samples: HIGH ? 4 : 0 });
+const composer = new EffectComposer(renderer, rt); composer.addPass(new RenderPass(scene, camera));
 if (HIGH) composer.addPass(new UnrealBloomPass(new THREE.Vector2(W, H), .5, .4, .85));
 composer.addPass(new OutputPass());
 const gl = renderer.getContext(), px = new Uint8Array(4), clock = new THREE.Clock();
 const ANIM = q.get('anim') !== '0';
-const frame = () => { const dt = 1 / 60; if (ANIM) for (const c of people) c.mixer.update(dt); renderer.info.reset(); composer.render(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); };
+const frame = () => { const dt = 1 / 60; if (ANIM || LOD) for (const c of people) { if (LOD) c.update(ANIM ? dt : 0, camera); else c.mixer.update(dt); } renderer.info.reset(); composer.render(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); };
 renderer.info.autoReset = false;
 for (let i = 0; i < 30; i++) frame();  // warm up: shader compiles
-const times = [];
-for (let i = 0; i < n('frames', 240); i++) { const t0 = performance.now(); frame(); times.push(performance.now() - t0); }
-times.sort((x, y) => x - y);
-let tris = 0, meshes = 0; for (const c of people) c.object.traverse((o) => { if (o.isMesh && o.visible) { meshes++; tris += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; } });
-window.__result = { quality: HIGH ? 'high' : 'low', people: people.length, size: [W, H], characterMeshes: meshes, characterTris: Math.round(tris),
-  drawCallsLastFrame: renderer.info.render.calls, medianMs: +times[times.length >> 1].toFixed(2), p95Ms: +times[Math.floor(times.length * .95)].toFixed(2) };
+// frames alternate with the people shown and hidden, so the machine's drift (heat, background work) cancels
+// out of peopleMs, their own cost: the median with them minus the median without (budget: 4 ms, assets §18)
+const times = [], empty = [];
+for (let i = 0; i < n('frames', 240); i++) {
+  const t0 = performance.now(); frame(); times.push(performance.now() - t0);
+  for (const c of people) c.object.visible = false;
+  const t1 = performance.now(); frame(); empty.push(performance.now() - t1);
+  for (const c of people) c.object.visible = true;
+}
+frame();  // a last frame with everyone, for the draw-call count below
+times.sort((x, y) => x - y); empty.sort((x, y) => x - y);
+const peopleMs = +(times[times.length >> 1] - empty[empty.length >> 1]).toFixed(2);
+let tris = 0, meshes = 0; for (const c of people) c.object.traverse((o) => { if (o.isMesh && o.visible) { const dr = o.geometry.drawRange, all = o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count, k = Math.min(all - dr.start, dr.count) / 3; if (k > 0) { meshes++; tris += k; } } });
+const levels = [0, 0, 0, 0]; for (const c of people) levels[c.lod]++;
+window.__result = { quality: HIGH ? 'high' : 'low', people: people.length, lod: LOD, levels, size: [W, H], characterMeshes: meshes, characterTris: Math.round(tris),
+  drawCallsLastFrame: renderer.info.render.calls, medianMs: +times[times.length >> 1].toFixed(2), p95Ms: +times[Math.floor(times.length * .95)].toFixed(2),
+  emptyMs: +empty[empty.length >> 1].toFixed(2), peopleMs, withinBudget: peopleMs <= 4 };
 window.__ready = 1;
 </script></body></html>

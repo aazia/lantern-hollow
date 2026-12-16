@@ -31,6 +31,7 @@ export interface GameState {
   ui:
     | 'none'
     | 'talk'
+    | 'deal'
     | 'chat'
     | 'actions'
     | 'inventory'

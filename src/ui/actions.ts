@@ -9,6 +9,7 @@ import { G } from '../state.ts';
 import { ITEMS, freshness } from './items.ts';
 import { bagNow } from './inventory.ts';
 import { canReadForum, openForum } from './forum.ts';
+import { canDeal, dealPartner, openDeal } from './deal.ts';
 import { canPitch, canSleep, sleep, startPitch, underStars } from './pitch.ts';
 import { act, canAct } from './survival.ts';
 
@@ -119,6 +120,18 @@ export const ACTIONS: Action[] = [
     run: () => {
       const f = bestFood();
       if (f) act({ type: 'eat', slot: f.slot });
+    },
+  },
+  {
+    id: 'deal',
+    get label() {
+      return `Make a deal with ${dealPartner()?.name ?? 'them'}`;
+    },
+    hint: 'Trade, borrow, or promise something',
+    when: (c) => c.mode === 'land' && !c.busy && canDeal() && dealPartner() !== null,
+    run: () => {
+      const p = dealPartner();
+      if (p) openDeal(p.id, p.name);
     },
   },
 ];

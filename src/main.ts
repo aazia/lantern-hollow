@@ -55,6 +55,7 @@ import { initSurvival, survivalState } from './ui/survival.ts';
 import { campsState } from './player/camps.ts';
 import { pitchState, spotProblem, updPitch } from './ui/pitch.ts';
 import { forumState, initForum, updForum } from './ui/forum.ts';
+import { dealState, updDeal } from './ui/deal.ts';
 import { relationshipsState } from './ui/admin-relationships.ts';
 import { updWild, wildState } from './npc/wild.ts';
 import { initInventory, setInventory, setJournal, showBar } from './ui/inventory.ts';
@@ -103,6 +104,7 @@ function step(dt: number, draw = true): void {
   updOverheard(dt);
   updPitch();
   updForum();
+  updDeal();
   updMap(dt);
   updBubbles(dt); // every mode: underwater they hide instead of hanging on screen
   // the player moves in fixed steps of core time (src/core/move.ts); the camera is drawn between the last two
@@ -291,6 +293,8 @@ function initMain2() {
       townHour: setTownHour,
       /** The Forum panel (src/ui/forum.ts). */
       forum: forumState,
+      /** The deal card and the journal's Promises (src/ui/deal.ts). */
+      deal: dealState,
       /** Azia's relationship panel (src/ui/admin-relationships.ts). */
       relationships: relationshipsState,
       /** Camps drawn from the server, and choosing a tent spot (src/player/camps.ts, src/ui/pitch.ts). */
