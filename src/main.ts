@@ -26,7 +26,7 @@ import { layoutPrint } from './debug/layout.ts';
 import { initGround1 } from './world/ground.ts';
 import { initWater1, texM, water } from './world/water.ts';
 import { initTextures1 } from './render/textures.ts';
-import { initMushrooms1, shroomTops } from './world/mushrooms.ts';
+import { giantShrinks, initMushrooms1, shroomTops } from './world/mushrooms.ts';
 import { initTrees1, trees, roots } from './world/trees.ts';
 import { initPlants1 } from './world/plants.ts';
 import { initFlowers1 } from './world/flowers.ts';
@@ -396,6 +396,8 @@ function initMain2() {
       Q: () => G.Q,
       setQuality,
       thinable,
+      /** Batch 1 giants' solid circles shrunk to keep routes clear (the review lists them). */
+      giantShrinks: () => giantShrinks,
     };
     window.__ready = 1;
   } else requestAnimationFrame(loop);

@@ -4,15 +4,19 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import * as THREE_ from 'three';
 import { painted } from '../art/painted.js';
-import type { GLTF } from 'three/addons/loaders/GLTFLoader.js';
+import type { GLTF, GLTFLoader as GLTFLoaderT } from 'three/addons/loaders/GLTFLoader.js';
 import { G } from '../state.ts';
 
 /** One giant-mushroom model: its scene, cap radius, where its gills are, and its stem radius. */
 export interface ModelInfo {
-  root: THREE_.Group;
+  root: THREE_.Object3D;
   gill?: THREE_.Vector3;
   capR?: number;
   stemR: number;
+  /** Batch 1 giants: the other caps' undersides, and extra solid circles [x, z, r] where side stems and small
+   * mushrooms meet the ground. All in the model's own 1 m-tall space, like gill and stemR. */
+  gills?: THREE_.Vector3[];
+  feet?: [number, number, number][];
 }
 /** The loaded mushroom models by name ('a', 'b', 'c', 'parasol', 'spotted', 'bell', 'funnel'). */
 export type Models = Record<string, ModelInfo>;
@@ -142,6 +146,9 @@ export async function loadModels(): Promise<Models | null> {
       const n = names[i];
       if (n) models[n] = info;
     });
+    // Astra's batch 1 giants replace them unless ?giants=old asks for the Blender set (Azia compares, and it is the
+    // rollback). Same names, same 1 m-tall space, so every placement, height and draw of the seeded world is unchanged.
+    if (!/[?&]giants=old\b/.test(location.search)) Object.assign(models, await loadGiants(L));
     return models;
   } catch (e) {
     console.warn('Mushroom models unavailable, using procedural ones:', errMsg(e));
@@ -149,6 +156,150 @@ export async function loadModels(): Promise<Models | null> {
     return null;
   }
 }
+/** Our names for the giants → Astra's batch 1 ids (assets/models/giants/giant-mushroom-<id>[_lod1|_lod2].glb). */
+const GIANT_IDS: Record<string, string> = {
+  a: 'dome-a',
+  b: 'dome-b',
+  c: 'dome-c',
+  parasol: 'parasol',
+  spotted: 'spotted',
+  bell: 'bell',
+  funnel: 'funnel',
+};
+/** Camera distances (m) where the giants switch to their lighter levels (Astra's contract). */
+export const GIANT_LOD_AT = [0, 30, 60] as const;
+/** Astra models are 20 m tall; ours live in a 1 m-tall space. */
+const ASTRA_H = 20;
+/** Below this fraction of the height, mesh that reaches outside the stem's circle is solid ground contact. */
+const FOOT_H = 0.08;
+
+/** The night look for a batch 1 giant: painted (map × vertex colour, violet shade, teal rim), and its undersides
+ * self-lit, the warm glow under every cap; stems and cap tops stay lit by the scene (no glow over the trunk). */
+function giantMat(map: THREE_.Texture | null): THREE_.MeshLambertMaterial {
+  const m = painted(new THREE_.MeshLambertMaterial({ map, vertexColors: true }), {
+    top: 0.45,
+    selfLit: 0.4,
+    rim: 0.35,
+    rimColor: lin('#b8c8ff'),
+    shade: lin('#2a2350'),
+  });
+  const prev = m.onBeforeCompile,
+    prevKey = m.customProgramCacheKey();
+  m.customProgramCacheKey = () => prevKey + 'under';
+  m.onBeforeCompile = (sh, r) => {
+    prev.call(m, sh, r);
+    sh.fragmentShader = sh.fragmentShader.replace(
+      '#include <opaque_fragment>',
+      `outgoingLight += diffuseColor.rgb * 0.55 * smoothstep(-0.15, -0.75, vWN.y);
+        #include <opaque_fragment>`,
+    );
+  };
+  return m;
+}
+
+/** What a batch 1 giant offers, from its level-0 mesh and markers, in its 1 m-tall space. */
+function measureGiant(scene: THREE_.Object3D): Omit<ModelInfo, 'root'> {
+  scene.updateMatrixWorld(true);
+  const k = 1 / ASTRA_H;
+  const marks: Record<string, THREE_.Object3D> = {};
+  scene.traverse((o) => {
+    const n = String(o.userData.name ?? o.name);
+    if (/^(stem|gill)/.test(n)) marks[n] = o;
+  });
+  const stem = marks.stem,
+    gill0 = marks.gill;
+  if (!stem || !gill0) throw new Error('giant: no stem or gill marker');
+  const stemR = stem.scale.x * k;
+  const gill = gill0.getWorldPosition(new THREE_.Vector3()).multiplyScalar(k);
+  const gills = Object.entries(marks)
+    .filter(([n]) => n.startsWith('gill') && n !== 'gill')
+    .map(([, o]) => o.getWorldPosition(new THREE_.Vector3()).multiplyScalar(k));
+  // the cap: how far the mesh reaches at and above the main underside
+  let capR = 0;
+  const feetPts: [number, number][] = [];
+  const v = new THREE_.Vector3();
+  scene.traverse((o) => {
+    if (!(o instanceof THREE_.Mesh)) return;
+    const p = o.geometry.getAttribute('position');
+    for (let i = 0; i < p.count; i++) {
+      v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld).multiplyScalar(k);
+      if (v.y >= gill.y - 0.01) capR = Math.max(capR, Math.hypot(v.x - gill.x, v.z - gill.z));
+      if (v.y < FOOT_H && Math.hypot(v.x, v.z) > stemR * 1.8) feetPts.push([v.x, v.z]);
+    }
+  });
+  // ground contact outside the stem's circle: cluster on a 0.05 grid, one circle per cluster (at most 6, biggest)
+  const cell = new Map<string, [number, number][]>();
+  for (const q of feetPts) {
+    const key = `${Math.floor(q[0] / 0.05)},${Math.floor(q[1] / 0.05)}`;
+    const c = cell.get(key) ?? [];
+    c.push(q);
+    cell.set(key, c);
+  }
+  const seen = new Set<string>(),
+    clusters: [number, number][][] = [];
+  for (const key of cell.keys()) {
+    if (seen.has(key)) continue;
+    const grp: [number, number][] = [],
+      stack = [key];
+    seen.add(key);
+    while (stack.length) {
+      const c = stack.pop() as string;
+      grp.push(...(cell.get(c) ?? []));
+      const [cx, cz] = c.split(',').map(Number) as [number, number];
+      for (let dx = -1; dx <= 1; dx++)
+        for (let dz = -1; dz <= 1; dz++) {
+          const n = `${cx + dx},${cz + dz}`;
+          if (cell.has(n) && !seen.has(n)) {
+            seen.add(n);
+            stack.push(n);
+          }
+        }
+    }
+    if (grp.length >= 12) clusters.push(grp);
+  }
+  const feet = clusters
+    .sort((a, b) => b.length - a.length)
+    .slice(0, 6)
+    .map((g): [number, number, number] => {
+      const x = g.reduce((s, q) => s + q[0], 0) / g.length,
+        z = g.reduce((s, q) => s + q[1], 0) / g.length;
+      return [x, z, Math.max(0.01, ...g.map((q) => Math.hypot(q[0] - x, q[1] - z)))];
+    });
+  return { gill, gills, capR, stemR, feet };
+}
+
+/** Astra's batch 1 giants: three levels of detail each (switching at GIANT_LOD_AT), measured from level 0. */
+async function loadGiants(L: GLTFLoaderT): Promise<Models> {
+  const out: Models = {};
+  const lods = ['', '_lod1', '_lod2'];
+  await Promise.all(
+    Object.entries(GIANT_IDS).map(async ([name, id]) => {
+      const gl = await Promise.all(
+        lods.map((l) => L.loadAsync(`assets/models/giants/giant-mushroom-${id}${l}.glb`)),
+      );
+      const first = gl[0];
+      if (!first) throw new Error(`giant ${id}: no level 0`);
+      // measured before it is wrapped and scaled, so the 1/20 applies once
+      const info = measureGiant(first.scene);
+      const lod = new THREE_.LOD();
+      gl.forEach((g, i) => {
+        g.scene.traverse((o) => {
+          if (!(o instanceof THREE_.Mesh)) return;
+          const m = o.material as GltfMaterial;
+          o.material = giantMat(m.map);
+        });
+        const w = new THREE_.Group();
+        w.add(g.scene);
+        w.scale.setScalar(1 / ASTRA_H);
+        // LOD distances are world metres from the camera (three measures between world positions, not scaled)
+        lod.addLevel(w, GIANT_LOD_AT[i] ?? 0);
+      });
+      out[name] = { root: lod, ...info };
+    }),
+  );
+  return out;
+}
+
 export function initModels1(): void {
   // hand-painted models made in Blender (tools/blender, assets/). If they can't load (offline, opened as a file),
   // the procedural mushrooms are used instead so the game always works.

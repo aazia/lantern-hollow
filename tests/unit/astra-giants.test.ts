@@ -4,6 +4,7 @@
 // markers the game uses; 20 m tall from a foot at the origin; markers identical across levels.
 import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
+// @ts-expect-error plain ES module tool
 import { glbJson } from '../../tools/assets/kits.mjs';
 
 const DIR = 'assets/models/giants';

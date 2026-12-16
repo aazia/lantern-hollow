@@ -8,6 +8,8 @@ import { C, H, R, T, V, bankPt, lerp, pick, rand, rw, rx, sstep } from './terrai
 import { G } from '../state.ts';
 import type { Models } from './models.ts';
 import type { Pt } from './terrain.ts';
+import PLACES from '../../content/world/places.json' with { type: 'json' };
+import { PATHS, onPath } from '../core/paths.ts';
 
 /** The underside of a giant mushroom's cap, where fairies gather: its centre and radius. */
 export interface ShroomTop {
@@ -50,6 +52,37 @@ function capStd(
     }),
   );
 }
+/** Solid circles that would reach a trail (0.3 m margin), within 2 m of a bridge's end or 3 m of a place: shrunk
+ * until they don't, but never below `rMin` (today's stem circle). Batch 1 giants are wider at the foot than the old
+ * models; this keeps their new solids off the routes. Each shrink is kept for the review (__h.giantShrinks). */
+export const giantShrinks: { x: number; z: number; from: number; to: number }[] = [];
+const ENDS = PATHS.bridges.flatMap((b) => [b.a, b.b]);
+const SPOTS = PLACES.places.filter((p) => p.id !== 'river');
+function clear(x: number, z: number, r: number): boolean {
+  for (let k = 0; k < 16; k++) {
+    const a = (k / 16) * 6.283,
+      px = x + Math.cos(a) * r,
+      pz = z + Math.sin(a) * r;
+    if (onPath(px, pz, 0.3)) return false;
+  }
+  if (onPath(x, z, 0.3)) return false;
+  return (
+    ENDS.every(([ex, ez]) => Math.hypot(ex - x, ez - z) >= r + 2) &&
+    SPOTS.every((p) => Math.hypot(p.x - x, p.z - z) >= r + 3)
+  );
+}
+function fit(x: number, z: number, r: number, rMin: number): number {
+  if (clear(x, z, r)) return r;
+  let lo = rMin,
+    hi = r;
+  for (let i = 0; i < 12; i++) {
+    const m = (lo + hi) / 2;
+    if (clear(x, z, m)) lo = m;
+    else hi = m;
+  }
+  giantShrinks.push({ x, z, from: r, to: lo });
+  return lo;
+}
 function shroomModel(models: Models, x: number, z: number, s: number, type: ShroomType): void {
   const M = models[pick(MODEL_FOR[type] || MODEL_FOR.dome)];
   if (!M || !M.gill || M.capR === undefined) throw new Error(`mushroom model for ${type} is incomplete`);
@@ -78,7 +111,20 @@ function shroomModel(models: Models, x: number, z: number, s: number, type: Shro
     capR * 2.2,
   ]);
   shroomTops.push({ p: under, r: capR });
-  colliders.push([x, z, M.stemR * sc * 1.8]);
+  // today's models: the stem circle as it always was; batch 1 giants: their own, kept off routes (fit)
+  const r0 = 0.07 * sc * 1.8;
+  colliders.push([x, z, M.feet ? fit(x, z, M.stemR * sc * 1.8, r0) : M.stemR * sc * 1.8]);
+  // batch 1 giants: the other caps glow too, and side stems and small mushrooms are solid where they meet the ground
+  // (no draws from the seeded stream here, so nothing else in the world moves)
+  for (const g of M.gills ?? []) {
+    const u = g.clone().applyMatrix4(o.matrixWorld);
+    glowPts.push([u.x, u.y, u.z, glowC.r * 0.6, glowC.g * 0.34, glowC.b * 0.27, capR * 0.9]);
+  }
+  for (const [fx, fz, fr] of M.feet ?? []) {
+    const f = new T.Vector3(fx, 0, fz).applyMatrix4(o.matrixWorld);
+    const r = fit(f.x, f.z, fr * sc, 0);
+    if (r > 0.05) colliders.push([f.x, f.z, r]);
+  }
 }
 function stemGeo(
   sh: number,
@@ -317,6 +363,7 @@ export function initMushrooms1(): void {
   spotM = [];
   spotW = [];
   shroomTops = [];
+  giantShrinks.length = 0;
   // a painted giant mushroom from the Blender set; s = its height in metres
   MODEL_FOR = {
     dome: ['a', 'b', 'c'],
