@@ -150,7 +150,8 @@ function shroomModel(models: Models, x: number, z: number, s: number, type: Shro
     capR0 = M.capR,
     o = M.root.clone(),
     y = H(x, z),
-    sc = s * rand(0.85, 1.05);
+    j = rand(0.85, 1.05),
+    sc = M.fixedH ? M.fixedH * (1 + (j - 0.95) * 0.5) : s * j; // the Moonbell keeps its own 5.5 m (±5%)
   o.scale.setScalar(sc);
   o.position.set(x, y - sc * 0.02, z);
   o.rotation.y = R() * 6.28;
@@ -159,7 +160,14 @@ function shroomModel(models: Models, x: number, z: number, s: number, type: Shro
   const under = gill.clone().applyMatrix4(o.matrixWorld),
     capR = capR0 * sc,
     col = C('#ff9a6a');
-  const glowC = type === 'bell' ? C('#5fe0d8') : type === 'funnel' ? C('#ffc060') : col;
+  // the Moonbell's pale lavender gills glow cool
+  const glowC = M.fixedH
+    ? C('#a8b4ff')
+    : type === 'bell'
+      ? C('#5fe0d8')
+      : type === 'funnel'
+        ? C('#ffc060')
+        : col;
   anchors.push({ p: under, r: capR * 4.5, i: 2.6, c: glowC });
   glowPts.push([
     under.x,

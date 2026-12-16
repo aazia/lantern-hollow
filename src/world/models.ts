@@ -19,6 +19,8 @@ export interface ModelInfo {
   feet?: [number, number, number][];
   /** Batch 1 giants: this type's stalk colour at the top and at the base (linear), before place and age shift it. */
   stalk?: [THREE_.Color, THREE_.Color];
+  /** Drawn at its own height in metres (with a little jitter), not the height its place asks for: the Moonbell. */
+  fixedH?: number;
 }
 /** The loaded mushroom models by name ('a', 'b', 'c', 'parasol', 'spotted', 'bell', 'funnel'). */
 export type Models = Record<string, ModelInfo>;
@@ -164,7 +166,6 @@ const GIANT_IDS: Record<string, string> = {
   b: 'dome-b',
   c: 'dome-c',
   parasol: 'parasol',
-  spotted: 'spotted',
   bell: 'bell',
   funnel: 'funnel',
 };
@@ -410,7 +411,56 @@ async function loadGiants(L: GLTFLoaderT): Promise<Models> {
       out[name] = { root: lod, ...info, stalk: [lin(st[0]), lin(st[1])] };
     }),
   );
+  out.spotted = await loadMoonbell(L);
   return out;
+}
+
+/** Astra's Moonbell (her first package, 2026-12-16 style test) stands where the red spotted giants stood (Azia): a
+ * squat blue giant, 5.5 m, two levels of detail, its own paint (no stalk tint). It has no markers, so they are set
+ * here, measured from the model (the flared foot 1.6 m out, gills 3.1 m up, under a 2.3 m cap), in Astra's 20 m
+ * space so measureGiant reads it like the batch 1 giants. */
+export const MOONBELL_H = 5.5;
+const MB_SRC_H = 5.51, // the model's own height (metres)
+  MB_STEM_R = 0.89, // collider radius = stemR × height × 1.8 ≈ 1.6 m: the flared foot, side caps within it
+  MB_GILL_Y = 3.1;
+async function loadMoonbell(L: GLTFLoaderT): Promise<ModelInfo> {
+  const gl = await Promise.all(
+    ['', '_lod1'].map((l) => L.loadAsync(`assets/models/moonbell/moonbell${l}.glb`)),
+  );
+  const k = ASTRA_H / MB_SRC_H,
+    lod = new THREE_.LOD();
+  let info: Omit<ModelInfo, 'root'> | null = null;
+  gl.forEach((g, i) => {
+    g.scene.traverse((o) => {
+      if (!(o instanceof THREE_.Mesh)) return;
+      o.geometry.setAttribute(
+        'aStalk',
+        new THREE_.BufferAttribute(new Float32Array(o.geometry.getAttribute('position').count), 1),
+      );
+      o.material = giantMat(null);
+    });
+    // in Astra's 20 m space: the model scaled up, the markers beside it (unscaled, so their numbers are 20 m ones)
+    const a20 = new THREE_.Group(),
+      w = new THREE_.Group();
+    g.scene.scale.setScalar(k);
+    a20.add(g.scene);
+    if (i === 0) {
+      const stem = new THREE_.Object3D(),
+        gill = new THREE_.Object3D();
+      stem.name = 'stem';
+      stem.scale.setScalar(MB_STEM_R * k);
+      gill.name = 'gill';
+      gill.position.set(0, MB_GILL_Y * k, 0);
+      a20.add(stem, gill);
+      // one circle for the whole foot: the flare is one piece, not separate feet
+      info = { ...measureGiant(a20), feet: [], fixedH: MOONBELL_H };
+    }
+    w.add(a20);
+    w.scale.setScalar(1 / ASTRA_H);
+    lod.addLevel(w, GIANT_LOD_AT[i] ?? 0);
+  });
+  if (!info) throw new Error('moonbell: no level 0');
+  return { root: lod, ...(info as Omit<ModelInfo, 'root'>) };
 }
 
 export function initModels1(): void {
