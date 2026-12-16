@@ -738,6 +738,21 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   - **Closing the browser elsewhere:** conversations end first (their write-up is queued, no turn lost), then you are put to bed in your tent if one stands; otherwise you stay where you were.
   - **Pantry:** only inside your standing tent's claim circle.
   - Migration 16: `camps`, `players.asleep_at`.
+- 2026-12-16 [backend1]: ---
+  date: 2026-12-16
+  session: backend1
+  topic: Three lives before final death (survival.md §16.6)
+  files: [src/sim/ghost.ts, server/core/town-core.ts, server/migrations/0026_lives.ts, shared/messages.ts]
+  ---
+  - **Each settler has three lives** (Azia). A death nobody saves you from at the bedside costs one and makes you a
+    ghost, as before; losing the third is final death at once, with no ghost, and the memorial tree.
+  - **The 5-day ghost clock stays:** a ghost not back in time dies for good, whatever lives are left.
+  - **The 7-day re-death rule is gone** (it guarded against cheap deaths; three lives does that now).
+  - **Lives never come back.** A new person after final death starts with three.
+  - **Protocol:** `welcome.you.lives {left, of}`; `ghost.livesLeft`. Only the player sees theirs (client: three
+    lanterns on the HUD). Migration 26 (`players.lives_left`, default 3).
+  - **Mushroom knowledge** goes only at final death, leaving a hunch (backend2's `finalDeath` in src/sim/fungi.ts),
+    never on a death that leaves lives.
 - 2026-12-16 [backend2]: NPC–NPC talk starts with the ambient bank (7b-1). When the director picks a pair, the server sends the talk line by line as a new `npcLine` message to the players who can overhear it: within 25 m of either NPC, and 6 m for a confidence [DEFAULT]. The client shows line i after i × 3.5 s. Until AI talk exists (7b-2), and later whenever the budget is tight, the lines come from characters' ambient bank. An ambient exchange changes nothing (no affinity, memory, gossip or Forum), isn't played when nobody is near, and isn't repeated to the same listener within 7 days, tracked in `ambient_heard` (migration 11). While players are online, the director now picks only pairs within 20 m of each other [DEFAULT]; real routines put each pair that close for 26–72% of the day. Overnight, distance doesn't matter.
 - 2026-12-16 [backend2]: Bagel is the second founder in the town (`src/sim/cast.ts` FILES), the first of the five joining one PR each, in the PM's order: Bagel, Simone, Bernardo, Augie, then Lune, who is wired but disabled until she arrives. Players can now talk to him with his own voice, guidance, stories and secrets, and with a pair the director starts NPC–NPC talk (7b) in the town. `test:talk` gains `--npc <id>`; Hank's default run is unchanged. Bagel's wellbeing cases (12/12 intents alert, 0/50 false alarms) and his ten-turn talk are recorded ($0.0205). His talk ends 5 of 10 replies with a question (Hank's gate is 7); that's a voice and prompt matter for characters and backend1, and CI's talk gate still runs Hank only.
 - 2026-12-16 [backend2]: Creature colour forms (docs/design/specs/creature-colour-forms.md) are one form gene per individual with two copies, inherited one from each parent: a dominant copy shows on its own, a recessive form needs both copies, carriers look wild. One 1-based numbering over each preset's whole forms list, append only (agreed with visuals). Starting allele frequencies come from the target visible share of each rarity (recessive √share, dominant 1 − √(1 − share)); each copy mutates 1 in 500 per birth; a unique form is at most one alive per species and never inherited; age and season forms are computed by visuals from born, sx (0 female, 1 male) and the New York date. Forms have their own random stream, so the genes and counts are unchanged, and they don't affect selection for now. Code: src/sim/dnaForms.ts and src/sim/dna.ts.
@@ -1316,6 +1331,20 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
 - 2026-12-16 [client]: ---
   date: 2026-12-16
   session: client
+  topic: The game takes your position from the server when they disagree
+  files: [src/player/online.ts, src/player/move.ts, src/player/camps.ts]
+  ---
+  - **Until now the game never took its own position from the server.** Every load started you at the arrival bank,
+    wherever the server had you (asleep in your tent, say), and the server's corrections to your position were
+    ignored. With solid tents, waking happens at your tent's door (the server's `doorPose`), so this matters.
+  - **Now:** when the server has you more than 2 m from where the game does, the game moves you there. On arrival
+    (`welcome`) it also takes your facing; on a correction snapshot it doesn't. A newcomer is already where the game
+    put them, so nothing changes for them; ordinary lag is a few tenths of a metre and is left alone. Only on land.
+  - **Standing tents are solid in the game's movement too** (src/core/tents.ts, from the `camps` the game already
+    has), for everyone including the owner; claims aren't, and a ghost has no colliders at all.
+- 2026-12-16 [client]: ---
+  date: 2026-12-16
+  session: client
   topic: The reef is built from its own seeded stream
   files: [src/player/dive.ts, src/world/terrain.ts]
   ---
@@ -1533,6 +1562,15 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   - It is drawn inside the existing final composite (no extra pass); when alive it is off and the picture is
     pixel-identical (the riverbank golden checks it). Cost while a ghost, measured in paired 6-frame blocks at
     1280×720, device pixel ratio 2: about 0.3 ms at High, 0.15 ms at Low. Reduced motion stills the waver and the creeping frost. Every value is in src/ui/ghost-look.ts.
+- 2026-12-16 [visuals]: Hills and dells (landscape PR 1; Azia: more ups and downs, slopes walkable; the shapes are the visuals session's call).
+
+  The ground now has 15 hand-placed hills and dells (content/world/terrain.json): smooth bumps from −1.5 m to +3.6 m (a settler is 1 m), 7–12 m across. Each one adds h·(1 − t²)² to the ground, in core heightAt (src/core/terrain.ts `lift`, its data generated into src/core/terrain-data.ts by tools/world/terrain.mjs), so the server and the client share one ground. They sit on the walkable valley floor, about 20 m from the river line, not on the valley's sides, which already rise steeply.
+
+  What stays as it was: the river and its banks (the lift is 0 within 3 m of the water and full by 9 m), so the bridges, deck ends and swimming don't change; every place in places.json (0 within 6 m, full by 12 m), so the village, market, glade, Palm Court, the well and the arrival stay flat. A unit test pins both promises to 1e-9 (tests/unit/hills.test.ts). Slopes stay under about 0.55 (29°), so every hill is walkable; no new water anywhere. Tents: pitchProblem already refuses steep spots when pitching.
+
+  Why hills like this (references, as Azia asked): A Short Hike (gentle, walkable rises that reward climbing with a view), The Legend of Zelda: Breath of the Wild (its "triangle rule": rises that hide what's behind them until you top them), and Journey (soft rolling dunes that you crest to see the next place). From the hilltops you look out over the river and the caps.
+
+  The pond (landscape PR 3) stays wade-only; diving from the pond into a new world is post-launch (Azia).
 - 2026-12-16 [visuals]: ---
   date: 2026-12-16
   session: visuals

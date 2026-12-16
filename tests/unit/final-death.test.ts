@@ -1,10 +1,10 @@
 // Final death (survival.md §16.6; Azia, 2026-12-16): a ghost not back within 5 days (the clock runs while away), or
-// a settler who dies again within 7 days of coming back, dies for good. The settler stays as a row so the NPCs who
+// a settler who loses the last of their three lives, dies for good. The settler stays as a row so the NPCs who
 // knew them remember someone who died; tent, things and skills go; open promises lapse; a memorial tree grows where
 // they fell, for good. "Begin again" makes the next arrival a new person, a stranger to everyone.
 import { describe, expect, it } from 'vitest';
 import type { ClientMessage, ServerMessage } from '../../shared/messages.ts';
-import { GHOST, deathIsFinal, plainName } from '../../src/sim/ghost.ts';
+import { GHOST, LIVES, loseLife, plainName } from '../../src/sim/ghost.ts';
 import { MEMORIAL, memorialGrowth } from '../../src/sim/memorial.ts';
 import { SURVIVAL } from '../../src/sim/config.ts';
 import { FIRST_NPC } from '../../src/sim/cast.ts';
@@ -54,10 +54,15 @@ async function ghostWhoWasKnown() {
 }
 
 describe('final death (pure)', () => {
-  it('dying again within 7 days of coming back is final; a tree grows from a sapling over four weeks', () => {
-    expect(deathIsFinal(null, 10 * DAY)).toBe(false);
-    expect(deathIsFinal(0, 6 * DAY)).toBe(true);
-    expect(deathIsFinal(0, GHOST.redeathMs)).toBe(false);
+  it('three lives, the last one final; a tree grows from a sapling over four weeks', () => {
+    expect(LIVES).toBe(3);
+    expect([3, 2, 1].map(loseLife)).toEqual([
+      { livesLeft: 2, final: false },
+      { livesLeft: 1, final: false },
+      { livesLeft: 0, final: true },
+    ]);
+    expect(loseLife(0)).toEqual({ livesLeft: 0, final: true });
+    expect(loseLife(99)).toEqual({ livesLeft: 2, final: false });
     expect(memorialGrowth(0, 0)).toBe(MEMORIAL.sapling);
     expect(memorialGrowth(0, 14 * DAY)).toBeGreaterThan(0.5);
     expect(memorialGrowth(0, 28 * DAY)).toBe(1);
@@ -125,21 +130,33 @@ describe('the town remembers (Azia)', () => {
   });
 });
 
-describe('dying again soon after coming back', () => {
-  it('within 7 days of returning: final at once; after 7 days: a ghost again', async () => {
-    const t = await ghostWhoWasKnown();
+describe('three lives (Azia)', () => {
+  it('each unsaved death costs one; coming back soon after is no longer final; the third is final, with no ghost', async () => {
+    const t = await ghostWhoWasKnown(); // the first death
+    expect(t.core.livesLeft(t.kip)).toBe(2);
+    expect(t.last('ghost')).toEqual(expect.objectContaining({ state: 'ghost', livesLeft: 2 }));
     t.core.ghosts.returned(t.kip);
-    t.clock.advance(2 * DAY);
+    t.clock.advance(1 * DAY); // dying again a day after coming back: a ghost again (the 7-day rule is gone)
     t.starve();
+    expect(t.diedAt()).toBeNull();
+    expect(t.core.ghosts.isGhost(t.kip)).toBe(true);
+    expect(t.last('ghost')).toEqual(expect.objectContaining({ state: 'ghost', livesLeft: 1 }));
+    t.core.ghosts.returned(t.kip);
+    t.clock.advance(1 * DAY);
+    t.starve(); // the third
+    expect(t.core.livesLeft(t.kip)).toBe(0);
     expect(t.diedAt()).not.toBeNull();
     expect(t.last('ghost')?.state).toBe('final');
+  });
 
-    const u = await ghostWhoWasKnown();
-    u.core.ghosts.returned(u.kip);
-    u.clock.advance(8 * DAY);
-    u.starve();
-    expect(u.diedAt()).toBeNull();
-    expect(u.core.ghosts.isGhost(u.kip)).toBe(true);
+  it('the welcome shows your lives; a new person after final death starts with three', async () => {
+    const t = await ghostWhoWasKnown();
+    t.core.hello(t.kip, 'Kip', { x: 0, y: 0, z: 0, rotY: 0 }, 0, false);
+    expect(t.last('welcome')?.you?.lives).toEqual({ left: 2, of: 3 });
+    t.sql.run(
+      "INSERT INTO players (id, email, name, x, y, z, rot_y, created_at, last_seen) VALUES ('p_new', 'n@test', 'Wren', 0, 0, 0, 0, 0, 0)",
+    );
+    expect(t.core.livesLeft('p_new')).toBe(3);
   });
 });
 
