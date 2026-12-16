@@ -9,14 +9,14 @@ should compute from them (`expect.delta`). Scores a case doesn't list are expect
   as the recognised case, in broken English: `twin`, and it must expect exactly the same), falls flat, beautiful
   sentence, lecture (`show_off`), silence, flattery, thoughtful disagreement. Plus two extra kinds each (shallow,
   name-drop, off-topic, rude, repetitive, first conversation), every extra kind at least twice across the cast.
-  10 per NPC now; §5.3 asks for about 25.
+  25 per NPC (150): the first 10 each by backend2, 15 more each by characters, from the same recognition lines.
 - **The maths** (`tests/unit/friendship.test.ts`): for every case the delta at both corners of its score ranges
   falls inside `expect.delta` for that NPC's r; a beautiful sentence beats a lecture for every NPC; quiet company
   and first conversations always deepen friendship.
 - **The real judge** (`tests/judge/run.ts`; `npm run test:judge` once backend adds the script): each case through
   the dialogue model with `judgeSection` (`src/sim/prompts/judge.v1.ts`), the exchange as nonce-tagged records.
   Reports scores out of range, missing or extra flags and deltas out of band, per NPC.
-  - `--llm mock` (default): free pipeline check. `live` / `record`: needs `ANTHROPIC_API_KEY`, about $0.05 for all
+  - `--llm mock` (default): free pipeline check. `live` / `record`: needs `ANTHROPIC_API_KEY`, about $0.12 for all
     cases. `replay` reads `tests/fixtures/llm/`. `--npc bagel` for one NPC; `--check` exits 1 if any is out.
   - Run it after any change to the judge prompt and report which cases are out of range (CLAUDE.md §10).
 

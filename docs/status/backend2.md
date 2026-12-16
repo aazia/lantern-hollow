@@ -43,7 +43,11 @@ merges I merge main into the others and keep the newest text.
    cases (10 per NPC); `tests/judge/run.ts` (mock by default, live ~$0.05 on the dialogue model; not run live).
    Conversation depth = recognition + continuity (+ intimacy): Azia approved; decision file in the PR.
 
-**Next:** task 10, colour forms (characters' #68): plan first, the form gene's shape agreed with visuals.
+11. Judge cases to 150 — PR on `backend2/judge-cases-150`: characters' 90 drafts (#82, reviewed: schema, ids, bands,
+    twins) appended to `tests/judge/calibration.jsonl` (25 per NPC); draft folder deleted.
+
+**Next:** task 10 colour forms is PR #83 (in the PM's queue); then switch its tests to visuals' forms data when it
+lands, and run `test:judge` in mock once backend adds the script.
 **Blocked:** nothing.
 **Found:** `tests/unit/openers.test.ts` fixed 5 ms wait fails now and then under load; PM passed it to backend1
 (cause: it assumes Wren's turn holds the lease within 5 ms; fix: wait for an observable signal).
