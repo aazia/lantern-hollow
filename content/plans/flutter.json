@@ -1,6 +1,7 @@
 {
   "about": "moths and lamp-bearers (lunamoth, lampwing, veilwing)",
   "size": [0.35,0.8],
+  "buildMorph": "plump",
   "startClips": ["rest", "fly"],
   "coatChance": 1,
   "partRecipes": [

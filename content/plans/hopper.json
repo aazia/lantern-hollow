@@ -1,6 +1,7 @@
 {
   "about": "round hoppers on big hind feet (puffhopper)",
   "size": [0.5,1.1],
+  "buildMorph": "round",
   "startClips": ["idle", "hop"],
   "coatChance": 0.45,
   "partRecipes": [
