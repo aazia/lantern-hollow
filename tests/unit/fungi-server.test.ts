@@ -1,7 +1,7 @@
 // Mushrooms on the server (docs/design/drafts/mushrooms.md): the `fungi` spots each player sees, picking within reach,
 // labels instead of names for what Hank hasn't named, asking Hank, the lethal meal, the `unnamed` deal refusal, the
 // Hank prompt never naming what the settler can't, and a faint hunch carried to the next life.
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { ClientMessage, ServerMessage } from '../../shared/messages.ts';
 import { GHOST, LIVES } from '../../src/sim/ghost.ts';
 import { CAST, FIRST_NPC } from '../../src/sim/cast.ts';
@@ -20,19 +20,26 @@ const HOUR = 3_600_000;
 const JULY_NIGHT = Date.UTC(2026, 6, 10, 3, 0); // 9 July, 23:00 in New York
 const warm = { relevance: 2, recognition: 1, continuity: 1, warmth: 2 };
 
-// The real fungi.json has no positions yet (visuals places them): tests place spots and take them away again.
-const placed: FungusSpot[] = [];
+// Each test places its own spots: before each, every real spot (visuals' positions, #313) is set aside, and after it
+// they come back as they were, with the links built from them.
+const FG = survivalContent().fungi!;
+const realAt = new Map(FG.spots.map((s) => [s.id, s.at]));
+const relink = () => ((FG as { links: Fungi['links'] }).links = buildLinks(FG.spots, FG.network));
+beforeEach(() => {
+  for (const s of FG.spots) delete (s as { at?: unknown }).at;
+  relink();
+});
+afterEach(() => {
+  for (const s of FG.spots) (s as { at?: FungusSpot['at'] }).at = realAt.get(s.id);
+  relink();
+});
 function place(species: string, at: { x: number; z: number }): string {
-  const spot = survivalContent().fungi!.spots.find((s) => s.species === species && !s.at) as FungusSpot;
+  const spot = FG.spots.find((s) => s.species === species && !s.at);
+  if (!spot) throw new Error(`no more ${species} spots to place`);
   (spot as { at?: FungusSpot['at'] }).at = { world: 'land', ...at };
-  placed.push(spot);
+  relink();
   return spot.id;
 }
-const linksAtLoad = survivalContent().fungi!.links;
-afterEach(() => {
-  for (const s of placed.splice(0)) delete (s as { at?: unknown }).at;
-  (survivalContent().fungi as { links: Fungi['links'] }).links = linksAtLoad;
-});
 
 function town(start?: number) {
   const t = makeTown({
@@ -314,9 +321,6 @@ describe('the mycelium on the server', () => {
     const me = t.core.npcPose();
     const a = place('pockmark', { x: me.x + 2, z: me.z });
     const b = place('pockmark', { x: me.x + 2, z: me.z + 10 });
-    // place() changes the parsed content after load: rebuild the links the way parseFungi does.
-    const fg = survivalContent().fungi!;
-    (fg as { links: Fungi['links'] }).links = buildLinks(fg.spots, fg.network);
     const mo = t.join('Mo');
     for (let i = 0; i < 3; i++) t.act(kip, { type: 'pick', spotId: a });
     const seen = t.last('fungi', mo)!.spots;
