@@ -26,8 +26,10 @@ import { layoutPrint } from './debug/layout.ts';
 import { initGround1 } from './world/ground.ts';
 import { initWater1, texM, water } from './world/water.ts';
 import { initTextures1 } from './render/textures.ts';
+import { initFairyLights1, bulbs as fairyBulbs } from './world/fairylights.ts';
 import {
   giantHeights,
+  giantHooks,
   giantMoves,
   giantOverhangs,
   giantShrinks,
@@ -416,6 +418,25 @@ function initMain2() {
       giantHeights: () => giantHeights,
       giantOverhangs,
       giantMoves: () => giantMoves,
+      /** Fairy lights: every giant's rim hooks in the world (tools/world/fairy-lights.ts picks pairs from them), and
+       * every bulb placed (the tests check clearances). */
+      giantHooks: () =>
+        giantHooks.map((g) => ({
+          x: g.x,
+          z: g.z,
+          h: g.h,
+          hooks: Object.fromEntries(Object.entries(g.hooks).map(([n, v]) => [n, [v.x, v.y, v.z]])),
+        })),
+      fairyBulbs: () => fairyBulbs,
+      /** The giant trees' trunks as centreline points and radius (fairy-light cords keep clear of them). */
+      treeTrunks: () =>
+        trees.map((t) => ({
+          r: t.r,
+          pts: Array.from({ length: 13 }, (_, i) => {
+            const v = t.at(i / 12);
+            return [v.x, v.y, v.z];
+          }),
+        })),
     };
     window.__ready = 1;
   } else requestAnimationFrame(loop);
@@ -435,6 +456,7 @@ function build() {
   initFlowers1();
   initRiverPlants1();
   initFungiSpots1();
+  initFairyLights1();
   initGlade1();
   initVillage1();
   initParticles1();

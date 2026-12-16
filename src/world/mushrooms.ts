@@ -122,6 +122,8 @@ function routeDistance(x: number, z: number): { trail: number; place: number } {
 }
 const lerpR = (r: readonly number[], t: number): number => (r[0] ?? 0) + ((r[1] ?? 0) - (r[0] ?? 0)) * t;
 const DANCE = PLACES.places.find((p) => p.id === GIANTS.ring.place) ?? { x: 0, z: 0 };
+/** Every placed batch 1 giant: where it stands, its height, and its fairy-light hooks in the world (fairylights.ts). */
+export const giantHooks: { x: number; z: number; h: number; hooks: Record<string, THREE.Vector3> }[] = [];
 /** Every giant's height and the zone it reads as, for the review and the tests (__h.giantHeights). */
 const OLD_HEIGHTS = typeof location !== 'undefined' && /[?&]heights=old\b/.test(location.search);
 export const giantHeights: { x: number; z: number; h: number; zone: string; was: number; type: string }[] =
@@ -348,6 +350,11 @@ function shroomModel(models: Models, x: number, z: number, s: number, type: Shro
       m.userData.stalk = st;
       m.onBeforeRender = stalkTint;
     });
+  }
+  if (M.hooks) {
+    const hooks: Record<string, THREE.Vector3> = {};
+    for (const [n, v] of Object.entries(M.hooks)) hooks[n] = v.clone().applyMatrix4(o.matrixWorld);
+    giantHooks.push({ x, z, h: sc, hooks });
   }
   for (const [fx, fz, fr] of M.feet ?? []) {
     const f = new T.Vector3(fx, 0, fz).applyMatrix4(o.matrixWorld);
@@ -595,6 +602,7 @@ export function initMushrooms1(): void {
   giantShrinks.length = 0;
   giantHeights.length = 0;
   giantMoves.length = 0;
+  giantHooks.length = 0;
   // a painted giant mushroom from the Blender set; s = its height in metres
   MODEL_FOR = {
     dome: ['a', 'b', 'c'],

@@ -2,6 +2,7 @@
 // and 60 m from the camera, one level shown at a time, the same giants and solids whatever level shows; the old
 // Blender set still loads with ?giants=old (Azia's comparison, and the rollback).
 import { test, expect } from '@playwright/test';
+import { readFileSync } from 'node:fs';
 import { openGame } from './helpers.mjs';
 
 /** The giants (LOD objects) and, for each, which level is visible. */
@@ -101,5 +102,50 @@ test('?heights=old keeps the old random heights', async ({ page }) => {
   const { errors, draw } = await openGame(page, '&heights=old');
   await draw(2);
   expect(await page.evaluate(() => __h.giantHeights().length)).toBe(0);
+  expect(errors).toEqual([]);
+});
+
+test('fairy lights (content/world/fairy-lights.json): every strand built, bulbs high enough, three draw calls in all', async ({ page }) => {
+  const { errors, draw } = await openGame(page);
+  await draw(2);
+  const FL = JSON.parse(readFileSync(new URL('../../content/world/fairy-lights.json', import.meta.url), 'utf8'));
+  const PL = JSON.parse(readFileSync(new URL('../../content/world/places.json', import.meta.url), 'utf8')).places;
+  const r = await page.evaluate(() => {
+    const g = __h.scene.getObjectByName('fairyLights');
+    return {
+      meshes: g ? g.children.filter((o) => o.isMesh).length : 0,
+      bulbs: __h.fairyBulbs().map(([x, y, z]) => [x, y, z, __h.H(x, z)]),
+    };
+  });
+  expect(r.meshes).toBe(3); // one cord, one set of drops, one set of bulbs, for every strand together
+  expect(r.bulbs.length).toBeGreaterThan(FL.pairs.length * 10);
+  for (const [x, y, z, ground] of r.bulbs) {
+    const overPlace = PL.some((p) => p.id !== 'river' && p.id !== 'reef' && Math.hypot(p.x - x, p.z - z) < 4);
+    expect(y - ground, `bulb at ${x.toFixed(1)},${z.toFixed(1)}`).toBeGreaterThanOrEqual(
+      (overPlace ? FL.clear.routes : FL.clear.ground) - 0.05,
+    );
+  }
+  expect(errors).toEqual([]);
+});
+
+test('?fairylights=off and ?giants=old: no strands', async ({ page }) => {
+  for (const q of ['&fairylights=off', '&giants=old']) {
+    const { errors, draw } = await openGame(page, q);
+    await draw(2);
+    expect(await page.evaluate(() => !!__h.scene.getObjectByName('fairyLights')), q).toBe(false);
+    expect(errors).toEqual([]);
+  }
+});
+
+test('fairy lights hold steady with reduced motion (no twinkle)', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const { errors, draw } = await openGame(page);
+  await draw(2);
+  const key = await page.evaluate(() => {
+    const g = __h.scene.getObjectByName('fairyLights');
+    const lamps = g?.children.find((o) => o.isInstancedMesh && o.material.customProgramCacheKey().startsWith('fairy-bulb'));
+    return lamps?.material.customProgramCacheKey();
+  });
+  expect(key).toBe('fairy-bulb0.000');
   expect(errors).toEqual([]);
 });
