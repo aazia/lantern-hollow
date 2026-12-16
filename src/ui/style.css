@@ -1,5 +1,12 @@
 :root {
   color-scheme: dark;
+  /* The cursor per state (CLAUDE.md §3). The hand-painted set (assets §18.1b) goes in as
+     url(...) x y, <fallback> once Azia approves it. Never 'none': the cursor is never hidden. */
+  --cur-default: default;
+  --cur-hover: pointer;
+  --cur-talk: pointer;
+  --cur-grab: grab;
+  --cur-busy: wait;
 }
 * {
   box-sizing: border-box;
@@ -8,6 +15,7 @@
 html,
 body {
   margin: 0;
+  cursor: var(--cur-default);
   height: 100%;
   background: #040814;
   color: #e8f1ff;
@@ -24,7 +32,7 @@ canvas {
   width: 100%;
   height: 100%;
   touch-action: none;
-  cursor: grab;
+  cursor: var(--cur-default);
 }
 #intro {
   position: fixed;
@@ -70,12 +78,12 @@ button {
   border-radius: 999px;
   padding: 14px 32px;
   min-height: 48px;
-  cursor: pointer;
+  cursor: var(--cur-hover);
   box-shadow: 0 0 44px rgba(255, 170, 90, 0.55);
 }
 button:disabled {
   opacity: 0.6;
-  cursor: wait;
+  cursor: var(--cur-busy);
 }
 button:focus-visible {
   outline: 3px solid #9fe3ff;
@@ -123,27 +131,6 @@ button:focus-visible {
 #tag span {
   font-size: 14px;
   color: #b6c9e6;
-}
-#joy {
-  position: fixed;
-  width: 116px;
-  height: 116px;
-  border-radius: 50%;
-  border: 2px solid rgba(180, 220, 255, 0.35);
-  display: none;
-  z-index: 2;
-  pointer-events: none;
-  transform: translate(-50%, -50%);
-}
-#joy i {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 46px;
-  height: 46px;
-  margin: -23px;
-  border-radius: 50%;
-  background: rgba(255, 190, 120, 0.55);
 }
 #snd {
   position: fixed;
@@ -250,4 +237,64 @@ button:focus-visible {
   height: 160px;
   margin-top: 6px;
   font: 12px/1.4 ui-monospace, monospace;
+}
+#talk {
+  position: fixed;
+  left: 50%;
+  bottom: 70px;
+  transform: translateX(-50%);
+  z-index: 3;
+  width: min(560px, calc(100% - 32px));
+  padding: 14px 20px;
+  border-radius: 16px;
+  background: rgba(8, 16, 34, 0.86);
+  border: 1px solid rgba(255, 190, 120, 0.3);
+  box-shadow: 0 0 40px rgba(255, 170, 90, 0.18);
+}
+#talk[hidden],
+#chat[hidden] {
+  display: none;
+}
+#talk b {
+  display: block;
+  font:
+    400 20px/1.2 Marcellus,
+    Georgia,
+    serif;
+  color: #ffe3c4;
+}
+#talk p {
+  margin: 6px 0 0;
+  color: #d6e2f5;
+}
+#chat {
+  position: fixed;
+  left: 16px;
+  bottom: 44px;
+  z-index: 3;
+  width: min(420px, calc(100% - 32px));
+}
+#chat input {
+  width: 100%;
+  font: inherit;
+  color: #e8f1ff;
+  background: rgba(8, 16, 34, 0.86);
+  border: 1px solid rgba(150, 190, 255, 0.35);
+  border-radius: 999px;
+  padding: 10px 16px;
+  cursor: text;
+}
+#chat-log {
+  position: fixed;
+  left: 16px;
+  bottom: 96px;
+  z-index: 2;
+  width: min(420px, calc(100% - 32px));
+  pointer-events: none;
+  font-size: 14px;
+  color: #d6e2f5;
+  text-shadow: 0 1px 4px #000;
+}
+#chat-log p {
+  margin: 2px 0;
 }

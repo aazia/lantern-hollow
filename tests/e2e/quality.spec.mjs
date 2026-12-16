@@ -19,3 +19,15 @@ test('quality button is shown after starting and toggles the label', async ({ pa
   await page.click('#qual'); await step(2);
   await expect(page.locator('#qual')).toHaveText('Quality: Low');
 });
+
+test('a real click reaches the Quality button, even after clicking the forest', async ({ page }) => {
+  const { errors, step } = await openGame(page, '&q=high');
+  await page.evaluate(() => { document.getElementById('qual').hidden = false });
+  await page.mouse.click(400, 300); // the canvas
+  await step(2);
+  await page.click('#qual'); // no force: fails if anything sits on top of it
+  await step(2);
+  await expect(page.locator('#qual')).toHaveText('Quality: Low');
+  expect(await page.evaluate(() => document.pointerLockElement)).toBeNull();
+  expect(errors).toEqual([]);
+});

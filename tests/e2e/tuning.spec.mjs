@@ -7,7 +7,7 @@ test('backquote shows and hides the tuning panel; it starts hidden', async ({ pa
   await expect(panel).toBeHidden();
   await page.keyboard.press('Backquote');
   await expect(panel).toBeVisible();
-  await expect(panel.locator('legend')).toHaveText(['move', 'jump', 'camera', 'look']);
+  await expect(panel.locator('legend')).toHaveText(['move', 'controls', 'jump', 'camera', 'look']);
   await page.keyboard.press('Backquote');
   await expect(panel).toBeHidden();
   expect(errors).toEqual([]);
@@ -39,6 +39,6 @@ test('Copy values gives the current values as JSON', async ({ page, context }) =
   await expect(page.locator('#tuning button', { hasText: 'Copied' })).toBeVisible();
   const json = JSON.parse(await page.evaluate(() => navigator.clipboard.readText()));
   expect(json.move.walk).toBe(2.6);
-  expect(Object.keys(json)).toEqual(['move', 'jump', 'camera', 'look']);
+  expect(Object.keys(json)).toEqual(['move', 'controls', 'jump', 'camera', 'look']);
   expect(errors).toEqual([]);
 });
