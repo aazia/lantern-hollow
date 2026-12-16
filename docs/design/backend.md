@@ -142,7 +142,7 @@ Browser ──HTTPS──▶ Worker (edge router)
   atomic ledger write after it (tokens, cost, job, NPC, player). Over budget → degrade by
   priority (§20.6), never a surprise bill.
 - **Output validation:** parse against the job's zod schema; one repair retry with the
-  error; then fallback. Quote verification for Bagel (§5.6) and quote banks.
+  error; then fallback. Quote verification for the quote banks (Bagel has none in v1, npcs.md §5.6).
 - **Prompt assembly** always follows §15 (trusted/untrusted separation, nonce tags) and
   §16.10 (wellbeing checks first).
 - **Model per job from config**, prompt caching for stable prefixes, and a hard cap on
