@@ -1,5 +1,5 @@
 ---
-date: 2026-12-17
+date: 2026-12-16
 session: backend1
 topic: Reports to the wishing well on the server (specs/trials.md §1–2)
 files: [src/sim/reports.ts, server/core/reports.ts, server/migrations/0018_reports.ts, server/admin.ts, shared/messages.ts, src/net/client.ts]
@@ -25,7 +25,7 @@ files: [src/sim/reports.ts, server/core/reports.ts, server/migrations/0018_repor
   audit log by id only (no names, no reason). Logs carry report ids only; chat text is never logged.
   - **warn:** her words, shown once on their next arrival as a `notice` from **The Upper Years**.
     [DEFAULT, Azia to confirm the sender and wording]
-  - **ban:** account off; open connections close and connecting is refused with "this settler has left the hollow".
+  - **ban:** account off; open connections close with code 4003 "this settler has left the hollow", and connecting again opens and closes at once the same way.
     No leaving-at-night scene in v1. [DEFAULT, Azia to confirm the wording]
   - **dismiss_bad_faith:** the reporter can't report for 30 days (trials §8).
 - **Migrations:** ids must run 1..N with no gaps (a test now checks it): a skipped id would never run once a later
