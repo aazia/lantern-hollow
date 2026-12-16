@@ -31,7 +31,17 @@ import { onActRefused, onNeeds, onSurvival, setActSender } from '../ui/survival.
 import { setServerClock, setTownsfolk, townsfolk } from '../npc/townsfolk.ts';
 import { creaturesGone, setCreatures } from '../npc/wild.ts';
 import { npcLine } from '../npc/overheard.ts';
-import { dealSuggested, npcSaid, npcThinking, setTalkSender, talkError } from '../ui/talk.ts';
+import {
+  askRefused,
+  dealSuggested,
+  npcSaid,
+  npcThinking,
+  setTalkSender,
+  talkBagChanged,
+  talkError,
+} from '../ui/talk.ts';
+import { setFungi } from './fungi.ts';
+import { setItemLabels } from '../ui/items.ts';
 import { devIdentity } from './identity.ts';
 import { askAdult, saidAdult } from '../ui/adults.ts';
 import { P } from './player.ts';
@@ -116,7 +126,8 @@ export function route(m: ServerMessage): void {
       break;
     case 'error':
       if (m.code === 'act_refused') {
-        if (!onDealRefused(m.replyTo, m.reason)) onActRefused(m.reason);
+        if (m.replyTo && asks.delete(m.replyTo)) askRefused(m.reason);
+        else if (!onDealRefused(m.replyTo, m.reason)) onActRefused(m.reason);
       } else if (m.code === 'report_refused') reportRefused(m.reason);
       else if (m.code === 'ghost') talkError('ghost', talkingName() ?? 'They');
       else if (m.code === 'rebirth_refused') onRebirthRefused(m.replyTo, m.reason);
@@ -135,7 +146,13 @@ export function route(m: ServerMessage): void {
       break;
     }
     case 'inventory':
+      // labels first: nothing is drawn with a name you haven't earned, even for a frame
+      setItemLabels(m.labels);
       setInventory({ capacity: m.capacity, items: m.items });
+      talkBagChanged();
+      break;
+    case 'fungi':
+      setFungi(m.spots);
       break;
     case 'forum':
       setForum(m);
@@ -201,6 +218,12 @@ export function fakeConnection(): void {
       return true;
     },
     typing: () => void typedForTests++,
+    ask: (itemId) => {
+      asksForTests.push(itemId);
+      talkingTo = 'hank';
+      asks.add(`ask${asksForTests.length}`);
+      return true;
+    },
   });
   setActSender((a) => {
     actsForTests.push(a);
@@ -220,6 +243,7 @@ export function fakeConnection(): void {
   });
 }
 const rebirthsForTests: unknown[] = [];
+const asksForTests: string[] = [];
 const dealsForTests: unknown[] = [];
 const actsForTests: unknown[] = [];
 const reportsForTests: { playerId: string; reason: string }[] = [];
@@ -230,6 +254,7 @@ export const sentState = () => ({
   report: [...reportsForTests],
   deal: [...dealsForTests],
   rebirth: [...rebirthsForTests],
+  ask: [...asksForTests],
 });
 
 /** For tests: feed a message as if it came from the server (parsed the same way the client parses). */
@@ -265,6 +290,9 @@ function status(s: Status): void {
 /** The socket's address, with or without `adult=1` (set by initOnline). */
 let adultUrl: ((adultOk: boolean) => string) | null = null;
 
+/** "What is this?" asks waiting for an answer: their refusals go to the talk box, not the notes. */
+const asks = new Set<string>();
+
 export function initOnline(): void {
   const as = devIdentity(location.search);
   if (!as) return; // solo
@@ -290,6 +318,12 @@ export function initOnline(): void {
     // throttled in NetClient (src/net/typing.ts), so every keystroke can call it
     typing: (npcId) => {
       if (net && online) net.typing(npcId, Date.now());
+    },
+    ask: (itemId) => {
+      if (!net || !online) return false;
+      talkingTo = 'hank';
+      asks.add(net.ask(itemId));
+      return true;
     },
   });
   setActSender((a) => (net && online ? net.act(a) : ''));

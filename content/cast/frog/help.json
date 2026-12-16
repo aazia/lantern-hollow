@@ -1077,6 +1077,82 @@
     "keepsake"
    ],
    "answer": "You choose when you first arrive: your kin, body, face, colours, hair, clothes, one small thing from home, your tent and your name. After that you are who you are. Only a new life starts the choosing again. Ribbit. I liked you the first time."
+  },
+  {
+   "id": "mushrooms-pick",
+   "menu": "Survival and food",
+   "feature": "fungi.pick",
+   "source": "drafts/mushrooms.md",
+   "questions": [
+    "how do I pick mushrooms",
+    "where do mushrooms grow",
+    "why can't I find any mushrooms"
+   ],
+   "keywords": [
+    "mushroom",
+    "mushrooms",
+    "pick",
+    "forage",
+    "picking",
+    "season"
+   ],
+   "answer": "Mushrooms grow all over: the riverbank, the meadow, under the caps, on old logs and stumps. Stand by one and press A: Pick. A few need Hank's knife, and some only come up in their season, or at night, or after rain. Ribbit. They go off, so eat or trade them while they're fresh."
+  },
+  {
+   "id": "mushrooms-name",
+   "menu": "Survival and food",
+   "feature": "fungi.identify",
+   "source": "drafts/mushrooms.md",
+   "questions": [
+    "what is this mushroom",
+    "how do I know what a mushroom is",
+    "who knows about mushrooms"
+   ],
+   "keywords": [
+    "identify",
+    "name",
+    "what is",
+    "hank",
+    "which mushroom"
+   ],
+   "answer": "Show it to Hank. Carry it while you talk to him and ask. He'll tell you what it is and whether it's safe, and once he knows you better he'll name the rarer ones too. Ribbit. Ask him nicely. He notices."
+  },
+  {
+   "id": "mushrooms-unnamed",
+   "menu": "Survival and food",
+   "feature": "fungi.identify",
+   "source": "drafts/mushrooms.md",
+   "questions": [
+    "why doesn't my mushroom have a name",
+    "why is it just a blue mushroom"
+   ],
+   "keywords": [
+    "no name",
+    "unnamed",
+    "unknown",
+    "nameless"
+   ],
+   "answer": "It has no name because you haven't asked Hank about it yet. Until you do, it's just what it looks like. Ribbit. Names are earned here."
+  },
+  {
+   "id": "mushrooms-poison",
+   "menu": "Survival and food",
+   "feature": "fungi.risk",
+   "source": "drafts/mushrooms.md",
+   "questions": [
+    "are any mushrooms poisonous",
+    "can a mushroom kill me",
+    "I ate a mushroom and got sick"
+   ],
+   "keywords": [
+    "poison",
+    "poisonous",
+    "sick",
+    "bluewart",
+    "toxic",
+    "lookalike"
+   ],
+   "answer": "Some will make you very ill, and the bluewart can kill you. Two can look alike, one good and one bad, and at night they're hard to tell apart. Eat one and live, and you've got a hunch, not a name. Ribbit. Ask Hank first. Always ask Hank first."
   }
  ]
 }

@@ -3,10 +3,11 @@
 // click outside closes it. Later prompts add entries (pitch tent P6, plant, scavenge, trap, harvest, cook); once the
 // server is in, `run` sends an intent through src/net/ and the server decides (§19.2), it never changes state itself.
 import { nearestWild, speciesName } from '../npc/wild.ts';
+import { nearestFungus } from '../player/fungi.ts';
 import { askDive, askSurface } from '../player/move.ts';
 import { P, inWater } from '../player/player.ts';
 import { G } from '../state.ts';
-import { ITEMS, freshness } from './items.ts';
+import { ITEMS, freshness, theItem, withThe } from './items.ts';
 import { bagNow } from './inventory.ts';
 import { canReadForum, openForum } from './forum.ts';
 import { canDeal, dealPartner, openDeal } from './deal.ts';
@@ -35,7 +36,7 @@ export function bestFood(now = Date.now()): { slot: number; name: string } | nul
     const r = rank[freshness(def, s, now)];
     const meal = def.food.hunger ?? 0;
     if (r === 9 || (best && (r > best.r || (r === best.r && meal <= best.meal)))) return;
-    best = { slot, name: def.name.toLowerCase(), r, meal };
+    best = { slot, name: theItem(s.item), r, meal };
   });
   const b = best as { slot: number; name: string } | null;
   return b ? { slot: b.slot, name: b.name } : null;
@@ -119,9 +120,29 @@ export const ACTIONS: Action[] = [
     },
   },
   {
+    id: 'pick',
+    get label() {
+      const f = nearestFungus(P.x, P.z);
+      return `Pick ${f ? withThe(f.label) : 'it'}`;
+    },
+    get hint() {
+      const h = nearestFungus(P.x, P.z)?.hunch;
+      return h === 'safe'
+        ? 'You ate one of these once and were fine'
+        : h === 'unsafe'
+          ? 'The last one of these made you ill'
+          : 'A mushroom growing here';
+    },
+    when: (c) => c.mode === 'land' && !c.busy && canAct() && nearestFungus(c.x, c.z) !== null,
+    run: (c) => {
+      const f = nearestFungus(c.x, c.z);
+      if (f) act({ type: 'pick', spotId: f.id });
+    },
+  },
+  {
     id: 'eat',
     get label() {
-      return `Eat the ${bestFood()?.name ?? 'food'}`;
+      return `Eat ${bestFood()?.name ?? 'something'}`;
     },
     hint: 'From your bag',
     when: (c) => c.mode === 'land' && !c.busy && canAct() && bestFood() !== null,

@@ -1490,8 +1490,37 @@ body.looking canvas {
   border-color: #ffd9a0;
 }
 #npcTalk .deal-open[hidden],
-#npcTalk .deal-suggest[hidden] {
+#npcTalk .deal-suggest[hidden],
+#npcTalk .ask-open[hidden],
+#npcTalk .ask-list[hidden] {
   display: none;
+}
+/* "Ask what this is" (Hank names mushrooms): the button, then the mushrooms you carry */
+#npcTalk .ask-open {
+  float: right;
+  margin: -2px 6px 0 0;
+  font: inherit;
+  font-size: 13px;
+  color: inherit;
+  background: rgba(255, 220, 170, 0.08);
+  border: 1px solid rgba(255, 200, 140, 0.3);
+  border-radius: 8px;
+}
+#npcTalk .ask-list {
+  clear: both;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 6px 0;
+}
+#npcTalk .ask-list button {
+  font: inherit;
+  font-size: 13px;
+  color: inherit;
+  background: rgba(255, 220, 170, 0.12);
+  border: 1px solid rgba(255, 200, 140, 0.35);
+  border-radius: 8px;
+  padding: 2px 8px;
 }
 #journal .promises {
   padding-left: 18px;
