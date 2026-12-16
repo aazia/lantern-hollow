@@ -200,3 +200,28 @@ declare module '*/creatures/modes.js' {
     why: string,
   ): { clip: string | null; fadeMs: number; spores: number };
 }
+
+declare module '*/creatures/lod.js' {
+  export const LOD: {
+    distances: number[];
+    hysteresis: number;
+    keep: number[];
+    keepWorn?: number[];
+    error: number[];
+    dropBelow: number[];
+    eyes: boolean[];
+  };
+  export function lodFor(distance: number, current?: number, cfg?: typeof LOD): number;
+}
+
+declare module '*/assembly/lod.js' {
+  import type { Object3D } from 'three';
+  export function keepsPiece(
+    src: { type: string; tris: number; r: number },
+    level: number,
+    cfg: { dropBelow: number[]; eyes: boolean[] },
+    bodyR: number,
+  ): boolean;
+  export function buildLods(root: Object3D, cfg: unknown): Promise<void>;
+  export function setLod(root: Object3D, level: number, shown?: boolean): void;
+}

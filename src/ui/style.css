@@ -1353,6 +1353,144 @@ body.looking canvas {
   color: #ff9a8a;
 }
 
+/* The deal card (src/ui/deal.ts): beside the talk box, in its colours; buttons only, never a text field. */
+#deal {
+  position: fixed;
+  left: 50%;
+  bottom: 64px;
+  transform: translateX(-50%);
+  z-index: 7;
+  width: min(600px, calc(100% - 24px));
+  max-height: 72vh;
+  overflow-y: auto;
+  padding: 10px 14px 12px;
+  border-radius: 14px;
+  background: rgba(14, 20, 32, 0.92);
+  border: 1px solid rgba(255, 200, 140, 0.35);
+  color: #f3ead8;
+  font-size: 15px;
+}
+#deal[hidden] {
+  display: none;
+}
+#deal > b {
+  display: block;
+  margin-bottom: 6px;
+  color: #ffd9a0;
+}
+#deal button {
+  font: inherit;
+  color: inherit;
+  background: rgba(255, 220, 170, 0.08);
+  border: 1px solid rgba(255, 200, 140, 0.3);
+  border-radius: 8px;
+  padding: 2px 8px;
+}
+#deal button:disabled {
+  opacity: 0.4;
+}
+#deal .deal-tabs {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+#deal .deal-tabs [aria-selected='true'],
+#deal .deal-due [aria-pressed='true'] {
+  background: rgba(255, 200, 140, 0.3);
+  border-color: #ffd9a0;
+}
+#deal .deal-line {
+  min-height: 1.4em;
+  margin: 4px 0 8px;
+  font-style: italic;
+  color: #ffe9c8;
+}
+#deal .deal-cols {
+  display: flex;
+  gap: 14px;
+}
+#deal .deal-col {
+  flex: 1;
+  min-width: 0;
+}
+#deal .deal-col h4 {
+  margin: 0 0 4px;
+  font-size: 13px;
+  font-weight: normal;
+  color: #c9b99c;
+}
+#deal .deal-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 2px 0;
+}
+#deal .deal-row span {
+  flex: 1;
+}
+#deal .deal-row.in span {
+  color: #ffd9a0;
+}
+#deal .deal-row b {
+  min-width: 1.2em;
+  text-align: center;
+}
+#deal .deal-col select {
+  margin-top: 4px;
+  font: inherit;
+  max-width: 100%;
+}
+#deal .deal-due {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+  margin-top: 8px;
+}
+#deal .deal-due span {
+  margin-right: 4px;
+  color: #c9b99c;
+}
+#deal .deal-foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 10px;
+}
+#deal .deal-foot .agree:not(:disabled) {
+  background: rgba(255, 200, 140, 0.35);
+}
+#npcTalk .deal-open {
+  float: right;
+  margin-top: -2px;
+  font: inherit;
+  font-size: 13px;
+  color: inherit;
+  background: rgba(255, 220, 170, 0.08);
+  border: 1px solid rgba(255, 200, 140, 0.3);
+  border-radius: 8px;
+}
+#npcTalk .deal-open[hidden] {
+  display: none;
+}
+#journal .promises {
+  padding-left: 18px;
+}
+#journal .promises li {
+  margin: 4px 0;
+}
+#journal .promises li.late span,
+#journal .promises li.broken span {
+  color: #9b3b2a;
+}
+#journal .promises button {
+  margin-left: 8px;
+}
+#deal .deal-row button {
+  min-width: 28px;
+  padding: 0 6px;
+  line-height: 1.5;
+}
 /* Being a ghost (src/ui/ghost.ts): a PLACEHOLDER look; every value comes from src/ui/ghost-look.ts (visuals own it). */
 #ghostVeil {
   position: fixed;

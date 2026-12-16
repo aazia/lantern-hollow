@@ -49,6 +49,7 @@ export const REFUSALS = [
   'not_in_stock',
   'not_lendable',
   'player_lacks',
+  'bag_full',
   'too_little',
   'too_long',
   'too_many_open',
@@ -57,3 +58,47 @@ export const REFUSALS = [
   'out_of_range',
 ] as const;
 export type Refusal = (typeof REFUSALS)[number];
+
+/** What an NPC says about a deal: yes, each refusal, and the due-date moments. */
+export const DEAL_LINE_CODES = ['accept', ...REFUSALS, 'remind', 'late', 'kept', 'broken', 'mended'] as const;
+export type DealLineCode = (typeof DEAL_LINE_CODES)[number];
+
+/**
+ * characters' line bank, content/cast/deals/<npc>.json: 1–3 lines per code, in voice. `{items}` and `{due}` are filled
+ * by code; no other braces. A missing file or code falls back to plain lines.
+ */
+export const DealLines = z.partialRecord(
+  z.enum(DEAL_LINE_CODES),
+  z
+    .array(
+      z
+        .string()
+        .trim()
+        .min(1)
+        .max(160)
+        .refine((s) => !/[{}]/.test(s.replace(/\{(items|due)\}/g, '')), 'only {items} and {due}'),
+    )
+    .min(1)
+    .max(3),
+);
+export type DealLines = z.infer<typeof DealLines>;
+
+/** Agreements for the journal's "Promises" and the frog (no AI): the player's open, late and broken deals. */
+export const DealEvent = z.strictObject({
+  dealId: z.string().max(64),
+  kind: z.enum(['remind', 'late', 'broken']),
+});
+
+/**
+ * What a dialogue turn may suggest (agreements.md §21.3, phase B): only ever a pre-fill for the deal card. The NPC is
+ * always the one talking (never named here); `due` is days (code turns it into a time: 'tonight' = until dawn), so the
+ * model never writes timestamps. Code drops anything not real, not tradable, not in the player's bag or the NPC's
+ * stock (src/sim/deals.ts fromProposal), then the NPC's rules decide; only the player's Agree binds.
+ */
+export const DealProposal = z.object({
+  kind: z.enum(DEAL_KINDS),
+  give: z.array(z.object({ item: z.string().max(48), qty: z.number().int().min(1).max(99) })).max(8),
+  get: z.array(z.object({ item: z.string().max(48), qty: z.number().int().min(1).max(99) })).max(8),
+  due: z.union([z.literal('tonight'), z.number().int().min(1).max(7)]).optional(),
+});
+export type DealProposal = z.infer<typeof DealProposal>;

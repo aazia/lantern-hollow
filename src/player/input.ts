@@ -16,6 +16,7 @@ import { ctl } from './keys.ts';
 import { inWater } from './player.ts';
 import { cancelPitch, confirmPitch } from '../ui/pitch.ts';
 import { closeForum } from '../ui/forum.ts';
+import { closeDeal } from '../ui/deal.ts';
 import { closeRelationships } from '../ui/admin-relationships.ts';
 import { closeReport } from '../ui/report.ts';
 import { G } from '../state.ts';
@@ -57,6 +58,7 @@ export function initInput1(): void {
     } else if (e.code === 'Escape') {
       closeMap();
       closeForum();
+      closeDeal();
       closeRelationships();
       closeReport();
       closeTalk();
@@ -85,6 +87,7 @@ export function initInput1(): void {
     if (G.ui === 'map') closeMap(t);
     if (G.ui === 'report') closeReport(t);
     if (G.ui === 'forum') closeForum(t);
+    if (G.ui === 'deal') closeDeal(t);
     if (G.ui === 'relationships') closeRelationships(t);
     if (G.ui === 'talk') closeTalk(t);
     if (G.ui === 'chat') closeChat(t);

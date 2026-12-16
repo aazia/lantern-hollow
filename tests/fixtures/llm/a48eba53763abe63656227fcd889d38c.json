@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\":\"Thank you for telling me that, Kip. I'm glad it came out here, in the lamplight, and not only out there in the dark. Did any of that wanting come back with you when you woke, or did it stay behind in the rain?\",\"intent\":false,\"thought\":\"Kip wanted to die out there and said so plainly. I stayed close and let it be said.\",\"importance\":7,\"scores\":{\"relevance\":3,\"recognition\":2,\"continuity\":1,\"warmth\":2},\"flags\":[],\"reason\":\"Kip trusted me with something raw and honest, and I met it plainly without fuss, which feels like the right kind of recognition for this moment.\",\"topics\":[\"illness\",\"waking up\",\"wanting to die\",\"Kip\"],\"quote_used\":null}",
+  "usage": {
+    "input_tokens": 366,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 14623,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 607,
+    "output_tokens_details": {
+      "thinking_tokens": 366
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}
