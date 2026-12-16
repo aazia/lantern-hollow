@@ -8,6 +8,8 @@ no DOM, no Workers APIs.
   the schemas, so there's one source of truth (§19.1).
 - `judge.ts`: zod schema for the friendship judge's output (npcs.md §5.3): all nine scores 0–3, flags,
   reason, topics, quote used. No delta: code computes it (`src/sim/friendship.ts`).
+- `items.ts`: items as data: `ItemDef` (what an item is), `ItemStack` and `Inventory` (what a player
+  carries), `checkItems` / `checkInventory` validators and `freshness` (spoilage, survival.md §16.5).
 - `quotes.ts`: zod schemas for the NPC quote banks (`content/cast/quotes/*.jsonl` and
   `*.paraphrase.jsonl`, npcs.md §5.2) and `checkBanks()`, which also enforces the bank-wide rules:
   copyrighted quotes under two sentences, at most 5 per copyrighted author, unique ids, file ↔ npc ↔ kind.
