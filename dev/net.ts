@@ -55,6 +55,7 @@ function start(myName: string): void {
           online: `online as ${myName}`,
           reconnecting: 'Reconnecting…',
           refresh: 'The hollow has changed. Refresh to continue.',
+          left: 'this settler has left the hollow',
         }[s];
       },
       message: (m: ServerMessage) => {

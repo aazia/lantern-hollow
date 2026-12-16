@@ -30,11 +30,12 @@ export function checkMove(
   prev: Pose & { atMs: number },
   next: Pose,
   nowMs: number,
-  /** The world's colliders (shared/colliders.ts) and the body's radius. Without them, only speed and the world's edge. */
-  world?: { colliders: readonly Collider[]; radius: number },
+  /** The world's colliders (shared/colliders.ts) and the body's radius. Without them, only speed and the world's edge.
+   *  `maxSpeed` lowers the cap (weak after the bedside scene, src/sim/bedside.ts). */
+  world?: { colliders: readonly Collider[]; radius: number; maxSpeed?: number },
 ): MoveVerdict {
   const dt = Math.min(MAX_DT_S, Math.max(0, (nowMs - prev.atMs) / 1000));
-  const allowed = WORLD.maxSpeed * dt + SLACK_M;
+  const allowed = Math.min(WORLD.maxSpeed, world?.maxSpeed ?? WORLD.maxSpeed) * dt + SLACK_M;
   const dx = next.x - prev.x;
   const dz = next.z - prev.z;
   const dist = Math.hypot(dx, dz);

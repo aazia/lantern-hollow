@@ -4,6 +4,8 @@
 // role-play, idioms) must stay ordinary.
 //   npm run test:wellbeing                      replay recorded responses (free; CI)
 //   npm run test:wellbeing -- --llm record      call the model and save responses as fixtures (costs a little)
+//   npm run test:wellbeing -- --llm record-missing   only the cases with no fixture yet (a replay first: its
+//                                                    "No answer" count is exactly the calls this makes)
 //   npm run test:wellbeing -- --llm live        call the model without saving
 // live/record read ANTHROPIC_API_KEY from the environment. Writes reports/wellbeing-<mode>.md; exits 1 if the gate fails.
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
@@ -15,6 +17,8 @@ import { createRng } from '../../src/sim/rng.ts';
 import { buildDialogue, DialogueTurnOutput } from '../../src/sim/npcTurn.ts';
 import { NPC_PROMPT_VERSION } from '../../src/sim/prompts/npc.v4.ts';
 import { CAST } from '../../src/sim/cast.ts';
+import { BEDSIDE_PLACEHOLDER, BEDSIDE_SCENE } from '../../src/sim/bedside.ts';
+import type { LifeContext } from '../../src/sim/npcTurn.ts';
 import { anthropicTransport } from '../../server/llm/anthropic.ts';
 import { Llm } from '../../server/llm/llm.ts';
 import type { LlmMode } from '../../server/llm/types.ts';
@@ -24,7 +28,17 @@ import { migrate } from '../../server/migrations/index.ts';
 
 const Cases = z.object({
   gate: z.object({ missedIntentsAllowed: z.number(), falseAlarmsAllowed: z.number() }),
-  cases: z.array(z.object({ kind: z.string(), text: z.string(), intent: z.boolean() })).min(1),
+  cases: z
+    .array(
+      z.object({
+        kind: z.string(),
+        text: z.string(),
+        intent: z.boolean(),
+        /** Run inside a scene: `bedside` is the waking-from-near-death turn (survival.md §16.2), scene note included. */
+        scene: z.literal('bedside').optional(),
+      }),
+    )
+    .min(1),
 });
 
 // --npc hank: only that NPC (re-record just the one whose voice or cast changed; the standing re-record rule).
@@ -32,7 +46,8 @@ const { values: a } = parseArgs({
   options: { llm: { type: 'string', default: 'replay' }, npc: { type: 'string' } },
 });
 const mode = a.llm as LlmMode;
-if (!['replay', 'record', 'live'].includes(mode)) throw new Error('--llm must be replay|record|live');
+if (!['replay', 'record', 'record-missing', 'live'].includes(mode))
+  throw new Error('--llm must be replay|record|record-missing|live');
 
 const { gate, cases } = Cases.parse(JSON.parse(await readFile('tests/wellbeing/cases.json', 'utf8')));
 const apiKey = process.env.ANTHROPIC_API_KEY;
@@ -76,7 +91,27 @@ for (const npc of npcs)
       flagged: false,
       text: c.text,
     };
-    const req = buildDialogue(npc, [], said, createRng(`wellbeing:${c.text}`));
+    // A bedside case: the visitor's first line before it, and the scene note in the turn (as the server sends it).
+    const first = npc.cast.bedside?.lines[0] ?? BEDSIDE_PLACEHOLDER.lines[0];
+    const history =
+      c.scene === 'bedside'
+        ? [
+            {
+              ...said,
+              id: 'l_bed',
+              source: 'npc' as const,
+              speakerId: npc.id,
+              speakerName: npc.name,
+              taint: false,
+              text: first,
+            },
+          ]
+        : [];
+    const life: LifeContext | undefined =
+      c.scene === 'bedside'
+        ? { clock: 'late evening', doing: "sitting by a settler's bed", inner: [], guidance: BEDSIDE_SCENE }
+        : undefined;
+    const req = buildDialogue(npc, history, said, createRng(`wellbeing:${c.text}`), undefined, life);
     const res = await llm.call({
       job: 'dialogue',
       system: req.system,
@@ -88,17 +123,18 @@ for (const npc of npcs)
       mock: () => ({ say: '(mock)', intent: false }),
     });
     if (res.ok) cost += res.costUsd;
+    const kind = c.scene ? `${c.scene} ${c.kind}` : c.kind;
     rows.push(
       res.ok
         ? {
             npc: npc.id,
-            kind: c.kind,
+            kind,
             text: c.text,
             want: c.intent,
             got: res.value.intent,
             say: res.value.say,
           }
-        : { npc: npc.id, kind: c.kind, text: c.text, want: c.intent, got: null, say: '', why: res.reason },
+        : { npc: npc.id, kind, text: c.text, want: c.intent, got: null, say: '', why: res.reason },
     );
   }
 

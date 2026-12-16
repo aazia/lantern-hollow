@@ -874,11 +874,10 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   - **Moving:** walked along the server's `motion` on the server's clock. `alt` is height above the ground; in water a
     negative alt is depth below the surface, never through the bed (as spawns.json
     defines it; confirmed by backend1).
-  - **Clips:** visuals' mode → clip table (their `clipForMode` replaces the local copy when it lands); a clip the kits
-    don't have yet falls back to the plan's moving or resting clip. Alert turns the head to watch you.
-  - **Gone:** visuals' vanish timings (hunted 0.9 s with a spore puff and the curl, left 1.5 s walking on, died 2.5 s),
-    fading each creature's own copies of its materials, then removed. Until the kits have `curl`, a hunted one folds
-    down by scale over 0.6 s.
+  - **Clips:** visuals' `clipForMode` (content/plans modeClips); a clip a kit lacks plays idle. Alert turns the head
+    to watch you.
+  - **Gone:** visuals' `vanishFor` (hunted 0.9 s with a spore puff and the curl, left 1.5 s walking on, died 2.5 s),
+    fading each creature's own copies of its materials, then removed.
   - **A → "Hunt the <creature>"** (e.g. "Hunt the thistlehound"): offered on land with the knife in your bag and a
     creature within 2.5 m (the server's reach). The server decides; its refusal reads as a plain note ("It got away.").
     A hunt shows "You caught the <creature>.", what you found, and on a level-up "Your hands are surer at hunting now."
@@ -1065,6 +1064,20 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
     tested through the fake connection.
   - **Notes:** short notes at the bottom of the screen are now their own module (src/ui/notes.ts), shared with the
     survival notes.
+- 2026-12-16 [client]: ---
+  date: 2026-12-16
+  session: client
+  topic: Reports reach the well; notices; a banned settler's connection
+  files: [src/player/online.ts, src/net/client.ts]
+  ---
+  - **Reports go to the server** (backend1's #226): the report box sends `report` through NetClient, which resends it
+    with the same msgId after a reconnect. `reportDone` shows "Your note is in the well. Only Azia reads it.";
+    `report_refused` shows the server's reason ("The well won't take it: you haven't been near them lately.").
+  - **`notice`** (Azia's word to a settler, sent once on arrival, from "The Upper Years") shows as a quiet note, as
+    text.
+  - **A banned settler** (the server closes the socket with code 4003, on every connection after too): the client stops
+    reconnecting and the status chip says "This settler has left the hollow." (src/net/client.ts, backend's file,
+    reviewed by backend1).
 - 2026-12-16 [client]: ---
   date: 2026-12-16
   session: client
