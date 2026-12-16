@@ -60,7 +60,7 @@ test('A → Pitch: the spot follows you, says why not, and Enter pitches it wher
   expect(sent.x).toBeCloseTo(at.x, 1);
   expect(sent.colour).toMatch(/^#[0-9a-f]{6}$/i);
   expect(await page.evaluate(() => __h.tentPitch())).toMatchObject({ ui: 'none', choosing: false, hint: null });
-  expect(await page.evaluate(() => __h.notes())).toContain('You mark out your spot. The tent goes up at dawn.');
+  expect(await page.evaluate(() => __h.survival().notes)).toContain('You mark out your spot. The tent goes up at dawn.');
   // another camp right there now makes it a bad spot
   await feed(page, {
     type: 'camps', v: 1, seq: 3,
