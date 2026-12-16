@@ -15,6 +15,9 @@ export interface NpcRow {
   last_activity: number;
   exchanges: number;
   plan_still: number;
+  /** Silence nudges in this talk (src/sim/conversation.ts shouldNudge): how many, and when the last was. */
+  nudges: number;
+  last_nudge: number;
 }
 
 export class Conversation {
@@ -32,7 +35,7 @@ export class Conversation {
 
   row(): NpcRow {
     this.cache ??= this.sql.one<NpcRow>(
-      'SELECT busy_with, busy_until, version, route_offset_ms, paused_at, last_activity, exchanges, plan_still FROM npc_state WHERE id = ?',
+      'SELECT busy_with, busy_until, version, route_offset_ms, paused_at, last_activity, exchanges, plan_still, nudges, last_nudge FROM npc_state WHERE id = ?',
       this.npcId,
     );
     if (!this.cache) throw new Error(`no npc_state for ${this.npcId}`);
@@ -54,6 +57,7 @@ export class Conversation {
     if (r.busy_with && r.busy_with !== playerId && r.busy_until > now) return 'busy';
     const version = r.version + 1;
     const fresh = r.busy_with !== playerId || r.busy_until <= now;
+    if (fresh) this.sql.run('UPDATE npc_state SET nudges = 0, last_nudge = 0 WHERE id = ?', this.npcId);
     this.sql.run(
       `UPDATE npc_state SET busy_with = ?, busy_until = ?, version = ?, paused_at = COALESCE(paused_at, ?),
          last_activity = ?, exchanges = ? WHERE id = ?`,
@@ -80,6 +84,13 @@ export class Conversation {
       this.npcId,
       playerId,
     );
+    this.cache = undefined;
+  }
+
+  /** A silence nudge was said. Doesn't touch last_activity: the idle goodbye still comes. */
+  nudged(playerId: string, now: number): void {
+    if (this.row().busy_with !== playerId) return;
+    this.sql.run('UPDATE npc_state SET nudges = nudges + 1, last_nudge = ? WHERE id = ?', now, this.npcId);
     this.cache = undefined;
   }
 
