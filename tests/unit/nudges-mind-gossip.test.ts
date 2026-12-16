@@ -195,3 +195,19 @@ describe('passing town news on', () => {
     expect(CastFile.safeParse({ ...base, nudges: BANK }).success).toBe(true);
   });
 });
+
+describe("NPCs' dream banks (content/cast/dreams, characters')", () => {
+  it('every file fits its schema and is named after a real NPC', async () => {
+    const { readdirSync, readFileSync } = await import('node:fs');
+    const { DreamsFile } = await import('../../shared/cast.ts');
+    const { npcById } = await import('../../src/sim/cast.ts');
+    const dir = new URL('../../content/cast/dreams/', import.meta.url);
+    const files = readdirSync(dir).filter((f) => f.endsWith('.json'));
+    expect(files.length).toBeGreaterThan(0);
+    for (const f of files) {
+      const d = DreamsFile.parse(JSON.parse(readFileSync(new URL(f, dir), 'utf8')));
+      expect(d.npc).toBe(f.replace(/\.json$/, ''));
+      expect(npcById(d.npc)).toBeDefined();
+    }
+  });
+});

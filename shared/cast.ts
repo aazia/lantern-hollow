@@ -169,7 +169,8 @@ export const TOWN_BANNED = [
  *  invents (Simone's dreams of the woman). */
 export const DreamsFile = z.strictObject({
   npc: npcId,
-  about: short,
+  /** What the dreams are, for the model (who the woman is to her, what to never add). */
+  about: text.max(600),
   dreams: z.array(text.max(300)).min(1).max(20),
 });
 export type DreamsFile = z.infer<typeof DreamsFile>;
