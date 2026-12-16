@@ -431,7 +431,9 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
 - 2026-12-15 [characters]: Bernardo from Messenger (npcs.md §5.2a): 43 candidate found lines from friend D's own messages in his chat with Azia, in the new voices/bernardo.found-lines.md, for Azia (and D) to tick; a style guide in bernardo.voice.md §10. His found lines are his own words, not bank quotes.
 
   Azia approved all 43 of Bernardo's Messenger found lines.
+- 2026-12-15 [characters]: Creatures get colour forms from Earth's real mutations (Azia): each species takes the most common colour and pattern mutations of the Earth animals it most resembles (axolotl, lobster, Gouldian finch, peppered moth, luna moth broods, turtles, angelfish, rabbits and hares, Arion and banana slugs, big cats and wolves, manta rays, river dolphins). Forms are a two-copy gene (recessive, dominant), or follow age, the real season, or are unique; rarities are scaled so a small population shows them. Spec in creature-colour-forms.md; visuals and backend implement; rates and colours are tunable defaults.
 - 2026-12-15 [characters]: Hank's arc leads to belonging (Azia): in the hollow he finally finds a community and people who understand him, NPCs and players alike. It grows slowly out of his spiral, shows in small signs (he stops eating alone, joins gatherings, says "we"), and is named once to someone close: "I think I found my people. ... Took me long enough." (approved). Code: a `stay` goal and a `belongs` flag (affinity ≥ 60 with three NPCs, or one settler at friendship 90); then gatherings and visits to friends in his routine (cast-profiles.md, Hank, Belonging).
+- 2026-12-15 [characters]: Hank's cast files written for P8 (content/cast/hank.json and hank.voice.json, against shared/cast.ts): values recognition 0.6 / warmth 0.4; his secrets at 60 (poems), 80 (the fire; and why he really left, never the method) and 100 (the spring); spots placed on the far bank from the terrain's own coordinates (placeholders until the world map); voice sections from his bible in order, structured examples, awakening, banned words, runaway lines, and only Azia-ticked found lines (18). considersGossips stays empty until Simone has a cast file.
 - 2026-12-15 [characters]: Hank from Messenger (npcs.md §5.2a): friend C's lines come from Azia's college group chats (a first match on the wrong account was caught and nothing from it was used). 16 candidate lines added to hank.found-lines.md for Azia to tick, plus style notes in hank.voice.md §10. The source is thin (about 67 messages).
 
   Azia approved all 16 of Hank's friend C Messenger lines.
@@ -458,3 +460,8 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   editing decisions.md, so parallel PRs no longer conflict there. After each merge to main a workflow runs
   tools/decisions/join.ts, which writes them in date order below a marker at the end of decisions.md; the
   log above the marker stays as it was. CI fails a PR that edits decisions.md by hand (Azia asked, via the PM).
+- 2026-12-16 [visuals]: Azia approved the cursor set as is (CLAUDE.md §3, assets §18.1b): a leaning lavender mushroom pointer with a
+  sparkle at its tip (default; glowing for hover; with a speech bubble for talk), a mitten hand for grab and a
+  firefly in a ring of spores for busy. Normal size is 64 px (big 96, huge 128; 32 px also made), with the
+  current hover glow. Painted by tools/paint/cursors.py into assets/src/ui/cursors/, hotspots and fallbacks in
+  cursors.json.
