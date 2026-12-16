@@ -20,3 +20,21 @@ declare module '*/creatures/assemble.js' {
     opts?: { base?: string; merge?: boolean },
   ): Promise<BuiltCreature>;
 }
+
+declare module '*/creatures/modes.js' {
+  /** The server's creature modes (content/plans/index.json). */
+  export const MODES: string[];
+  /** How a creature leaves, by the server's gone why (content/plans/index.json vanish). */
+  export const VANISH: Record<string, unknown>;
+  /** The clip for a server creature mode (content/plans/<plan>.json modeClips). */
+  export function clipForMode(
+    plan: string,
+    mode: string,
+    genome?: { anim?: { default?: string } },
+  ): string | undefined;
+  /** Leaving: play clip once and hold (null: keep the current one), fade over fadeMs, puff spores. */
+  export function vanishFor(
+    plan: string,
+    why: string,
+  ): { clip: string | null; fadeMs: number; spores: number };
+}
