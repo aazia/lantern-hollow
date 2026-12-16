@@ -1,5 +1,5 @@
 ---
-date: 2026-12-17
+date: 2026-12-16
 session: client
 topic: Hank wears his own model, and his evening banjo
 files: [src/npc/townsfolk.ts]

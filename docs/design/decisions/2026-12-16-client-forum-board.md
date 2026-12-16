@@ -1,5 +1,5 @@
 ---
-date: 2026-12-17
+date: 2026-12-16
 session: client
 topic: Reading the Forum at its board
 files: [src/ui/forum.ts, src/ui/actions.ts, src/player/online.ts]

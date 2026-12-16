@@ -3,7 +3,7 @@
 // push them while placing things, from the seeded stream), so after visuals move or add anything solid, run:
 //   node tools/world/colliders.mjs
 // tests/e2e/layout.spec.mjs fails until the file matches the game again. Later, placement itself becomes data and
-// this file stops being generated (architecture plan, decisions 2026-12-17-client-core-world).
+// this file stops being generated (architecture plan, decisions 2026-12-16-client-core-world).
 import { chromium } from '@playwright/test';
 import fs from 'node:fs';
 import { serve } from '../server.mjs';
