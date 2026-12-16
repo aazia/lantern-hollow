@@ -48,3 +48,27 @@ describe('movement sanity check', () => {
     expect(v.pose).toMatchObject({ x: o.x, z: o.z });
   });
 });
+
+describe('height bands on the server (a bridge rail)', () => {
+  // A rail post at the river with a band at deck height (feet 1.5–4 m): the deck is stopped, the river under it isn't.
+  const rail = { kind: 'circle' as const, x: riverX(0), z: 0, r: 0.6, y0: 1.5, y1: 4 };
+  const banded = { colliders: [rail], radius: PLAYER_RADIUS };
+  const into = (y: number) =>
+    checkMove(
+      { x: rail.x + 1.5, y, z: 0, rotY: 0, atMs: 0 },
+      { x: rail.x + 0.3, y, z: 0, rotY: 0 },
+      400,
+      banded,
+    );
+  it('walking into it on the deck is blocked', () => {
+    const v = into(2);
+    expect(v.corrected).toBe(true);
+    expect(Math.hypot(v.pose.x - rail.x, v.pose.z - rail.z)).toBeGreaterThanOrEqual(
+      rail.r + PLAYER_RADIUS - 1e-6,
+    );
+  });
+  it('swimming under it is allowed, as is passing above it', () => {
+    expect(into(-1).corrected).toBe(false);
+    expect(into(6).corrected).toBe(false);
+  });
+});
