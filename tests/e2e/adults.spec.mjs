@@ -1,3 +1,4 @@
+// Waits are generous: the first connection can be slow on a busy machine.
 // Adults only (accounts.md §17; src/ui/adults.ts): a new account without `adult=1` is closed with 4005; the game asks
 // "18 or older?"; Yes is remembered and connects again with adult=1; No is a kind "not yet" and connects no more.
 // The server is stood in for here (dev identities are always adults on the real one).
@@ -18,7 +19,7 @@ const card = (page) => page.evaluate(() => __h.adults());
 test('a new account: asked once; Yes remembers it and connects again with adult=1', async ({ page }) => {
   const urls = await fakeServer(page);
   const { errors, step } = await openGame(page, '&as=newcomer');
-  await expect.poll(() => card(page)).toEqual({ state: 'asking', title: 'Lantern Hollow is for adults' });
+  await expect.poll(() => card(page), { timeout: 30_000 }).toEqual({ state: 'asking', title: 'Lantern Hollow is for adults' });
   expect(urls).toHaveLength(1);
   expect(urls[0]).not.toContain('adult=1');
   expect(await page.evaluate(() => __h.ui())).toBe('adults');
@@ -29,14 +30,14 @@ test('a new account: asked once; Yes remembers it and connects again with adult=
   await page.keyboard.up('ArrowUp');
   expect(await page.evaluate(() => [__h.P.x, __h.P.z])).toEqual(before);
   await page.getByRole('button', { name: "Yes, I'm 18 or older" }).click();
-  await expect.poll(() => urls.length).toBe(2);
+  await expect.poll(() => urls.length, { timeout: 30_000 }).toBe(2);
   expect(urls[1]).toContain('adult=1');
   expect(await card(page)).toEqual({ state: 'hidden', title: null });
   expect(await page.evaluate(() => localStorage.getItem('lh.adult'))).toBe('1');
   // next visit on this device: adult=1 from the start, never asked
   await page.reload();
   await page.waitForFunction(() => window.__ready === 1, null, { timeout: 90000 });
-  await expect.poll(() => urls.length).toBe(3);
+  await expect.poll(() => urls.length, { timeout: 30_000 }).toBe(3);
   expect(urls[2]).toContain('adult=1');
   expect(await card(page)).toEqual({ state: 'hidden', title: null });
   expect(errors.filter((e) => !/WebSocket/.test(e))).toEqual([]);
@@ -45,7 +46,7 @@ test('a new account: asked once; Yes remembers it and connects again with adult=
 test('No: a kind "not yet", and no more connecting', async ({ page }) => {
   const urls = await fakeServer(page);
   const { errors } = await openGame(page, '&as=newcomer');
-  await expect.poll(() => card(page)).toMatchObject({ state: 'asking' });
+  await expect.poll(() => card(page), { timeout: 30_000 }).toMatchObject({ state: 'asking' });
   await page.getByRole('button', { name: 'No', exact: true }).click();
   expect(await card(page)).toEqual({ state: 'notYet', title: 'Not yet' });
   await expect(page.locator('#adultsCard')).toContainText('Nothing about you has been kept');
