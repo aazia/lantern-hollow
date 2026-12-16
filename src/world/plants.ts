@@ -4,6 +4,7 @@ import type * as THREE from 'three';
 import { colorize, glowPts, inst, merge, plantMat, sway, tints, type InstItem } from '../render/materials.ts';
 import { scene } from '../render/renderer.ts';
 import { fernTex, vineTex } from '../render/textures.ts';
+import { thin } from './foliage.ts';
 import { KIT } from './models.ts';
 import { C, H, R, SX, SZ, T, V, WY, bankPt, inClear, pick, rand, rw, rx } from './terrain.ts';
 import type { RGB } from './terrain.ts';
@@ -160,7 +161,7 @@ export function initPlants1(): void {
         0.9,
         true,
       ),
-      items,
+      thin(items, 'vines'),
     );
   }
   // grass (tall to a tiny person)
@@ -215,7 +216,8 @@ export function initPlants1(): void {
           c: C(pick(['#4d8a34', '#3a7a3a', '#5f9a3a', '#2f6a44', '#6aa04a', '#3a8a6a'])),
         });
     }
-    if (KIT) inst(KIT.grass, plantMat('grassK', 0.12), items, 1);
+    const kept = thin(items, 'grass');
+    if (KIT) inst(KIT.grass, plantMat('grassK', 0.12), kept, 1);
     else
       inst(
         merge(bl),
@@ -224,7 +226,7 @@ export function initPlants1(): void {
           'grass',
           0.12,
         ),
-        items,
+        kept,
         1,
       );
   }
@@ -255,7 +257,11 @@ export function initPlants1(): void {
       inst(
         KIT.fern,
         plantMat('fernK', 0.05),
-        items.map((it) => ({ ...it, sx: it.sx * 0.9, c: tints(['#ffffff', '#e6f2ea', '#f0fff4']) })),
+        thin(items, 'ferns').map((it) => ({
+          ...it,
+          sx: it.sx * 0.9,
+          c: tints(['#ffffff', '#e6f2ea', '#f0fff4']),
+        })),
         1,
       );
     else
@@ -271,7 +277,7 @@ export function initPlants1(): void {
           'fern',
           0.05,
         ),
-        items,
+        thin(items, 'ferns'),
         1,
       );
   }

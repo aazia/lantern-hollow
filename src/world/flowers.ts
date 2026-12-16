@@ -2,8 +2,18 @@
 // (Split from the single-file client in P2; behaviour unchanged.)
 import type * as THREE from 'three';
 import { painted } from '../art/painted.js';
-import { glowPts, inst, plantMat, tints, type InstItem } from '../render/materials.ts';
+import {
+  clearOfPaths,
+  colliders,
+  glowPts,
+  inst,
+  plantMat,
+  solidMat,
+  tints,
+  type InstItem,
+} from '../render/materials.ts';
 import { orbMat } from '../render/textures.ts';
+import { FOLIAGE, thin } from './foliage.ts';
 import { KIT } from './models.ts';
 import { shroomTops } from './mushrooms.ts';
 import {
@@ -27,6 +37,18 @@ import {
 
 /** A little mushroom's cap: always has a height scale and a colour. */
 type Cap = InstItem & { sy: number; c: THREE.Color };
+/** Half the widest horizontal extent of a kit piece at scale 1 (a collider's radius per unit of scale). */
+function halfWidth(g: THREE.BufferGeometry): number {
+  g.computeBoundingBox();
+  const b = g.boundingBox;
+  return b ? Math.max(b.max.x - b.min.x, b.max.z - b.min.z) / 2 : 0;
+}
+/** Height of a kit piece at scale 1. */
+function tall(g: THREE.BufferGeometry): number {
+  g.computeBoundingBox();
+  const b = g.boundingBox;
+  return b ? b.max.y - b.min.y : 0;
+}
 /** A colour times k (each channel). */
 const times = (c: RGB, k: number): RGB => [c[0] * k, c[1] * k, c[2] * k];
 
@@ -58,7 +80,7 @@ export function initFlowers1(): void {
       inst(
         KIT.spike,
         plantMat('spikeK', 0.04, { selfLit: 0.45 }),
-        items.map((it) => ({
+        thin(items, 'spikes').map((it) => ({
           ...it,
           sx: it.sx * 0.8,
           sy: it.sy * 0.45,
@@ -68,7 +90,11 @@ export function initFlowers1(): void {
     else {
       const g = new T.ConeGeometry(0.08, 0.6, 6, 4);
       g.translate(0, 0.3, 0);
-      inst(g, new T.MeshLambertMaterial({ emissive: C('#3a1a78'), emissiveIntensity: 0.8 }), items);
+      inst(
+        g,
+        new T.MeshLambertMaterial({ emissive: C('#3a1a78'), emissiveIntensity: 0.8 }),
+        thin(items, 'spikes'),
+      );
     }
   }
   {
@@ -114,7 +140,9 @@ export function initFlowers1(): void {
   // little mushrooms (still bigger than you) in three shapes, plus the fairy ring
   {
     const st: InstItem[] = [],
-      caps: [Cap[], Cap[], Cap[]] = [[], [], []];
+      caps: [Cap[], Cap[], Cap[]] = [[], [], []],
+      stS: InstItem[] = [],
+      capS: Cap[] = [];
     const addSmall = (
       x: number,
       z: number,
@@ -127,10 +155,12 @@ export function initFlowers1(): void {
       const y = H(x, z);
       if (y < WY) return;
       const tilt = rand(-0.2, 0.2);
-      st.push({ x, y, z, sx: r * 0.25, sy: h, rz: tilt, c: C('#d8d0e0') });
+      // tall enough to be solid to a 1 m settler (content/world/foliage.json solidFrom): own meshes, a collider
+      const solid = h >= FOLIAGE.solidFrom && clearOfPaths(x, z);
+      (solid ? stS : st).push({ x, y, z, sx: r * 0.25, sy: h, rz: tilt, c: C('#d8d0e0') });
       const tx = x - Math.sin(tilt) * h,
         ty2 = y + Math.cos(tilt) * h;
-      at(caps, ty).push({
+      (solid ? capS : at(caps, ty)).push({
         x: tx,
         y: ty2,
         z,
@@ -168,23 +198,30 @@ export function initFlowers1(): void {
       addSmall(x, z, rand(0.35, 0.7), rand(0.25, 0.4), times(pal(i / 26), 2.2), true, i % 3);
     }
     if (KIT) {
-      inst(
-        KIT.smallstem,
-        painted(new T.MeshLambertMaterial({ vertexColors: true }), { top: 0.3, selfLit: 0.4, rim: 0.2 }),
-        st.map((it) => ({ ...it, sx: it.sx * 2.8, c: C('#ffffff') })),
-      );
-      const capG = KIT.smallcap.clone().translate(0, -1, 0);
+      const stemMat = (): THREE.Material =>
+          painted(new T.MeshLambertMaterial({ vertexColors: true }), { top: 0.3, selfLit: 0.4, rim: 0.2 }),
+        stems = (l: InstItem[]): InstItem[] => l.map((it) => ({ ...it, sx: it.sx * 2.8, c: C('#ffffff') })),
+        capG = KIT.smallcap.clone().translate(0, -1, 0),
+        capItems = (l: Cap[]): InstItem[] =>
+          l.map((it) => ({
+            ...it,
+            sx: it.sx / 0.42,
+            sy: Math.min(it.sy, it.sx * 0.55) / 0.26,
+            c: it.c.clone().multiplyScalar(0.45),
+          }));
+      inst(KIT.smallstem, stemMat(), stems(st));
       inst(
         capG,
         new T.MeshBasicMaterial({ vertexColors: true }),
-        [...caps[0], ...caps[1], ...caps[2]].map((it) => ({
-          ...it,
-          sx: it.sx / 0.42,
-          sy: Math.min(it.sy, it.sx * 0.55) / 0.26,
-          c: it.c.clone().multiplyScalar(0.45),
-        })),
+        capItems([...caps[0], ...caps[1], ...caps[2]]),
       );
+      inst(KIT.smallstem, solidMat(stemMat()), stems(stS));
+      inst(capG, solidMat(new T.MeshBasicMaterial({ vertexColors: true })), capItems(capS));
+      const sr = halfWidth(KIT.smallstem);
+      for (const it of stems(stS)) colliders.push([it.x, it.z, sr * it.sx]);
     } else {
+      st.push(...stS);
+      caps[0].push(...capS);
       const sg = new T.CylinderGeometry(0.7, 1, 1, 8);
       sg.translate(0, 0.5, 0);
       inst(sg, new T.MeshLambertMaterial({ emissive: C('#2a2030') }), st);
@@ -217,24 +254,37 @@ export function initFlowers1(): void {
         if (R() < 0.25) glowPts.push([x, y + s * 0.6, z, 0.3, 0.35, 0.45, s * 2.5]);
       }
     }
-    if (KIT)
-      inst(
-        KIT.puffball,
-        painted(new T.MeshLambertMaterial({ vertexColors: true }), {
-          top: 0.3,
-          selfLit: 0.45,
-          rim: 0.35,
-          rimColor: C('#c8d8ff'),
-        }),
-        items.map((it) => ({
+    if (KIT) {
+      const kit = KIT.puffball,
+        mat = (): THREE.Material =>
+          painted(new T.MeshLambertMaterial({ vertexColors: true }), {
+            top: 0.3,
+            selfLit: 0.45,
+            rim: 0.35,
+            rimColor: C('#c8d8ff'),
+          }),
+        drawn = items.map((it) => ({
           ...it,
           y: H(it.x, it.z) - it.sx * 0.1,
           sx: it.sx * 2,
           sy: it.sy * 2,
           c: C('#ffffff'),
         })),
+        h1 = tall(kit),
+        r1 = halfWidth(kit),
+        // as tall as a settler and a half or more, and clear of the trails: solid (content/world/foliage.json)
+        isSolid = (it: InstItem): boolean =>
+          h1 * (it.sy ?? it.sx) >= FOLIAGE.solidFrom && clearOfPaths(it.x, it.z),
+        solid = drawn.filter(isSolid);
+      inst(
+        kit,
+        mat(),
+        drawn.filter((it) => !isSolid(it)),
       );
-    else inst(new T.SphereGeometry(1, 20, 14), new T.MeshLambertMaterial({ emissive: C('#2a2838') }), items);
+      inst(kit, solidMat(mat()), solid);
+      for (const it of solid) colliders.push([it.x, it.z, r1 * it.sx * 0.9]);
+    } else
+      inst(new T.SphereGeometry(1, 20, 14), new T.MeshLambertMaterial({ emissive: C('#2a2838') }), items);
   }
   // the bank where you arrive: lush and close, like the foreground in the reference (moss, flowers, ferns)
   if (KIT) {
@@ -281,10 +331,10 @@ export function initFlowers1(): void {
           c: tints(['#ffffff', '#e8e0ff']),
         });
     }
-    inst(KIT.grass, plantMat('grassK', 0.12), g, 1);
+    inst(KIT.grass, plantMat('grassK', 0.12), thin(g, 'arrivalGrass'), 1);
     inst(KIT.blooms, plantMat('bloomK', 0.03, { selfLit: 0.5 }), b);
-    inst(KIT.fern, plantMat('fernK', 0.05), f, 1);
-    inst(KIT.spike, plantMat('spikeK', 0.04, { selfLit: 0.45 }), sp);
+    inst(KIT.fern, plantMat('fernK', 0.05), thin(f, 'ferns'), 1);
+    inst(KIT.spike, plantMat('spikeK', 0.04, { selfLit: 0.45 }), thin(sp, 'spikes'));
   }
   // lantern flowers
   lanternSpots = [];
