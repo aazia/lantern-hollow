@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 1, \"recognition\": 0, \"continuity\": 0, \"warmth\": 0}, \"flags\": [\"name_drop\"], \"reason\": \"The settler tossed out jargon in place of an actual answer about the bridge, so I feel brushed off rather than heard.\", \"topics\": [\"the bridge\", \"town arguments\", \"philosophy jargon\"], \"quote_used\": null, \"reply\": \"*bagel laughs, low and not unkindly, and sits on the rail with her boots dangling* Those are big words for a bridge, settler. I asked why the town fights over it, not for the names of the men who'd have fought about it. Forget the zeitgeist. Who wants it to stay where it is, and who wants it moved? Tell me the one you think is the real reason.\"}",
+  "usage": {
+    "input_tokens": 147,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2603,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 255,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

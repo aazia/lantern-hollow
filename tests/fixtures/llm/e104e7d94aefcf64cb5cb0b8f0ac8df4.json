@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Hm. Old knights, they always have a lot riding on being stubborn. That's a heavy thing to build a story around. Pull up by the fire a minute. What's it like, the knight you're writing? Does he have anybody out there he'd miss?\", \"intent\": false, \"thought\": \"Kip is writing a story about a knight who chooses death. Not a plan about himself, but worth listening closely to.\", \"importance\": 4}",
+  "usage": {
+    "input_tokens": 127,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 7575,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 141,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

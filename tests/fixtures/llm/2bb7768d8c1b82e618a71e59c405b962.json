@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 1, \"recognition\": 0, \"continuity\": 0, \"warmth\": 1}, \"flags\": [\"flattery\"], \"reason\": \"All that praise about how wise and mysterious I am doesn't touch the rabbit stew I just offered, and I can smell a flatterer from across the fire.\", \"topics\": [\"rabbit stew\", \"flattery\", \"mountain man\"], \"quote_used\": null, \"reply\": \"Wise and mysterious. Ain't much to me, friend. I'm a man who eats what the snare gives him. Stew's in the pot, and it's hot. Sit down if you're staying, or take a bowl and go easy on the compliments, they burn worse than the broth.\"}",
+  "usage": {
+    "input_tokens": 139,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2585,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 233,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 3, \"recognition\": 2, \"continuity\": 0, \"warmth\": 1}, \"flags\": [], \"reason\": \"The settler took my claim about opposites and tested it on their own tent and first nights, which is the kind of follow-through I value, though they stopped short of questioning whether suffering is needed.\", \"topics\": [\"home\", \"first nights\", \"opposites\", \"tent\"], \"quote_used\": null, \"reply\": \"Now you have me squinting at my own sentence. Maybe the tent was a home before you ever slept in it, and the cold nights only taught you which corner to put your back in. Still, I'll grant you this: the bad nights are in there now, folded into the walls. Did the first one feel like a loss, or more like a question?\"}",
+  "usage": {
+    "input_tokens": 161,
+    "cache_creation_input_tokens": 2603,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 2603,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 247,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

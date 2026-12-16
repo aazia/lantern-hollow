@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Where'd you hear that? ... I won't say whether it's mine to say. Simone's been carrying a lot, and that's between her and the people she trusts. Are you asking because you're worried about her?\", \"intent\": false, \"thought\": \"Kip repeated a rumour that I supposedly spoke about Simone. I don't gossip, and I need to be careful about what's private.\", \"importance\": 5}",
+  "usage": {
+    "input_tokens": 125,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 7575,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 132,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

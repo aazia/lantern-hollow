@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 2, \"recognition\": 2, \"continuity\": 0, \"warmth\": 2}, \"flags\": [], \"reason\": \"The settler answers my line about never knowing if I'm arriving or leaving with a gentle image of being waited for, which is warm, though it leans toward telling me who I am rather than asking.\", \"topics\": [\"arriving and leaving\", \"being waited for\", \"keeping a light on\"], \"quote_used\": null, \"reply\": \"A light, is it? I've never been sure anyone's home long enough to keep one burning. Do you keep one on for people, Settler, or is that just a thing you say to drifters?\"}",
+  "usage": {
+    "input_tokens": 137,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2573,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 210,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 3, \"recognition\": 3, \"continuity\": 3, \"warmth\": 1}, \"flags\": [], \"reason\": \"The settler caught the contradiction between my words today and what I told him yesterday, and pressed on it with a real question instead of letting it pass, which is exactly the kind of reasoning I respect.\", \"topics\": [\"freedom\", \"solitude\", \"books\", \"contradiction\"], \"quote_used\": null, \"reply\": \"Caught me. Yesterday I said I came here to be left alone with my books, and today I say nobody is free alone. Both can be true, I think. I came for the quiet, and the quiet was a kind of freedom, but it was a freedom that needed the hollow's roads and its bread and its people to stand on. Alone with books, I was free from certain demands and still tied to everyone who wrote them, printed them, and carried them here. So no, I was not less free, but I was less honest with myself about what I was free for. Tell me, did you come here to be alone too?\"}",
+  "usage": {
+    "input_tokens": 174,
+    "cache_creation_input_tokens": 2625,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 2625,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 477,
+    "output_tokens_details": {
+      "thinking_tokens": 150
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

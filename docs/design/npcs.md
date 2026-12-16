@@ -364,6 +364,11 @@ whether it feels like talking; the player must walk ~6 m away before it decides 
 - **Busy:** when it's in the middle of something (the Lamplighter at dusk: the lamps; later,
   its morning plan, §14.1), it says so kindly early on and wraps up after a couple of
   exchanges.
+- **Keep it going; the player ends it** (Azia, 2026-12-16): most replies end with one specific
+  question that follows what the player just said (about them, never a quiz). NPCs never wind
+  the talk down themselves unless the player is leaving, they're busy (above), or §16.10 applies.
+- **Signature bits** (Hank's hush and his rabbit, Bagel's "Again. Slower.", any tic): at most
+  once per conversation, rarely across them (each voice file's "Conversation manners").
 - If the player walks away (> ~6 m) or logs off, the conversation simply ends.
 - Values in `src/sim/conversation.ts`.
 

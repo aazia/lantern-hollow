@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 2, \"recognition\": 0, \"continuity\": 0, \"warmth\": 0}, \"flags\": [\"show_off\"], \"reason\": \"The settler buried a dream I offered under a lecture on Freud, Jung and Novalis instead of asking what it was like to be a seed, so I feel talked at rather than met.\", \"topics\": [\"dreams\", \"seeds\", \"Freud and Jung\", \"Novalis\"], \"quote_used\": null, \"reply\": \"*I turn a pebble over in my fingers and look at you sideways.* Freud and Jung, and a poet dead two hundred years. You've brought a whole library to a dream about dirt. Never mind. Tell me, though: when you were the seed, did you feel the cold, or only the waiting?\"}",
+  "usage": {
+    "input_tokens": 189,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2596,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 254,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

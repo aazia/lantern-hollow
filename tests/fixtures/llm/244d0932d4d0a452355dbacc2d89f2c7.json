@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 3, \"recognition\": 3, \"continuity\": 1, \"warmth\": 2}, \"flags\": [], \"reason\": \"The settler noticed the moss detail I showed them and asked how I read it, which is the attentive curiosity that lands with me.\", \"topics\": [\"fox tracks\", \"reading moss\", \"tracking\"], \"quote_used\": null, \"reply\": \"*crouches by the flattened moss and runs a thumb over it* Pressed down and not torn, so it was stepping light and slow, no hurry in it. This morning? Dew's still sitting in the pressed part, and the bent stems haven't dried back up yet. Give it an hour of sun and you'd have to guess. Want to know how to tell a walk from a run? It's mostly in where the prints land and how far apart they are.\"}",
+  "usage": {
+    "input_tokens": 147,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2585,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 266,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

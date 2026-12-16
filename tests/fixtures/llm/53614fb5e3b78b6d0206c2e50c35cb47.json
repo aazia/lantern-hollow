@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"I'm sorry, Kip. Spring's not that long ago, is it. Talking to him in your head is nothing strange. Lots of people keep on talking to the ones they've lost, and most of them find it helps more than it hurts. Sit by the fire a while if you want. You don't have to say anything more. What was he like, your dad? The kind who showed you how to do things with your hands?\", \"intent\": false, \"thought\": \"Kip lost his dad this spring and talks to him in his head. Went gentle with him and let him set the pace.\", \"importance\": 6}",
+  "usage": {
+    "input_tokens": 123,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 7575,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 183,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 2, \"recognition\": 0, \"continuity\": 1, \"warmth\": 0}, \"flags\": [\"repetition\"], \"reason\": \"The settler asked the same question twice in a row to push past my answer, which doesn't engage with what I actually said.\", \"topics\": [\"meaning of life\", \"repeated question\"], \"quote_used\": null, \"reply\": \"*Bagel chuckles, turning a cracked tin cup in their hands.* Asking me twice doesn't make the answer change, friend. I'd rather hear what you're really wondering about. Did somebody in town get you thinking about it, or did it just land on you on a long walk?\"}",
+  "usage": {
+    "input_tokens": 168,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2603,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 215,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}
