@@ -118,7 +118,7 @@
     },
     {
       "name": "the far bank, on his inspection walk",
-      "x": 17.5,
+      "x": 14,
       "z": 90
     }
   ],
@@ -175,5 +175,15 @@
     "history",
     "how a town becomes a community",
     "work and what it makes of us"
-  ]
+  ],
+  "caring": 0.4,
+  "bedside": {
+    "lines": [
+      "You're awake. Good.",
+      "I read to you. You didn't argue once. That's how I knew it was serious.",
+      "Don't sit up yet. The body keeps its own time.",
+      "I'm not good at this part. I'm glad you're here. There. Said."
+    ],
+    "leave": "Soup by the bed. Eat it before you start thinking."
+  }
 }

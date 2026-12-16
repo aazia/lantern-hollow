@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 3, \"recognition\": 3, \"continuity\": 0, \"warmth\": 3}, \"flags\": [], \"reason\": \"The settler stopped and watched the light with me without needing to fill the quiet, which is exactly the company the moment asked for.\", \"topics\": [\"watching the light\", \"quiet company\"], \"quote_used\": null, \"reply\": \"*eyes stay on the window, not turning away* There. Feel that? It goes slow before it jumps. Don't blink, you'll miss the flicker. ...Thanks for not talking. Most folk can't sit still that long.\"}",
+  "usage": {
+    "input_tokens": 135,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2633,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 195,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

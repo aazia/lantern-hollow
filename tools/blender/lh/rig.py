@@ -14,7 +14,8 @@ import lh as L  # other modules, looked up at call time
 def rig(name, bones, meshes, actions, rigid=None):
     """bones: [(bone_name, head, tail, parent_name|None)]. meshes are parented with automatic
     weights. rigid: {mesh: fn(co) -> bone name} for loose parts (cards, eyes) that should simply
-    ride one bone each (or return {bone: weight} to blend). actions: {action_name: fn(pose_bones, t)} keyed over one loop."""
+    ride one bone each (or return {bone: weight} to blend). actions: {action_name: fn(pose_bones, t)} keyed over one loop: 25 frames,
+    or fn.frames (clips baked from another rig keep their own length)."""
     arm = bpy.data.armatures.new(name + '_rig'); ao = bpy.data.objects.new(name + '_rig', arm)
     bpy.context.collection.objects.link(ao)
     bpy.ops.object.select_all(action='DESELECT'); ao.select_set(True); bpy.context.view_layer.objects.active = ao
@@ -46,10 +47,11 @@ def rig(name, bones, meshes, actions, rigid=None):
     for an, fn in actions.items():
         act = bpy.data.actions.new(an); act.use_fake_user = True
         ao.animation_data.action = act
-        for f in range(1, 26):
+        n = getattr(fn, 'frames', 25)  # 25 frames (one second at 24 fps) unless the clip says otherwise
+        for f in range(1, n + 1):
             for pb in ao.pose.bones:
                 pb.rotation_mode = 'XYZ'; pb.rotation_euler = (0, 0, 0); pb.location = (0, 0, 0); pb.scale = (1, 1, 1)
-            fn(ao.pose.bones, (f - 1) / 24)
+            fn(ao.pose.bones, (f - 1) / (n - 1))
             for pb in ao.pose.bones:
                 pb.keyframe_insert('rotation_euler', frame=f); pb.keyframe_insert('location', frame=f); pb.keyframe_insert('scale', frame=f)
         made.append(act)

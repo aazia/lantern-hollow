@@ -1,0 +1,84 @@
+{
+  "pair": [
+    "augie",
+    "lune"
+  ],
+  "exchanges": [
+    {
+      "id": "augie-lune-1",
+      "when": "any",
+      "lines": [
+        {
+          "by": "lune",
+          "text": "Make a show with me."
+        },
+        {
+          "by": "augie",
+          "text": "Songs?"
+        },
+        {
+          "by": "lune",
+          "text": "And shadows."
+        },
+        {
+          "by": "augie",
+          "text": "...Okay. Yes. Okay."
+        }
+      ]
+    },
+    {
+      "id": "augie-lune-2",
+      "when": "day",
+      "lines": [
+        {
+          "by": "augie",
+          "text": "When you leave, which way do you go?"
+        },
+        {
+          "by": "lune",
+          "text": "Whichever way's prettiest."
+        },
+        {
+          "by": "augie",
+          "text": "Tell me next time. I want to see it."
+        }
+      ]
+    },
+    {
+      "id": "augie-lune-3",
+      "when": "evening",
+      "lines": [
+        {
+          "by": "lune",
+          "text": "Your hands are doing the little rectangle again."
+        },
+        {
+          "by": "augie",
+          "text": "You were in it."
+        },
+        {
+          "by": "lune",
+          "text": "Was I good?"
+        },
+        {
+          "by": "augie",
+          "text": "You were perfect. You left."
+        }
+      ]
+    },
+    {
+      "id": "augie-lune-4",
+      "when": "night",
+      "lines": [
+        {
+          "by": "augie",
+          "text": "I'm counting days."
+        },
+        {
+          "by": "lune",
+          "text": "Count songs instead. They last longer."
+        }
+      ]
+    }
+  ]
+}

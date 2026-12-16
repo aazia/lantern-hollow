@@ -1,0 +1,220 @@
+{
+  "$comment": "Simple deals with NPCs (agreements.md \u00a721.3, \u00a721.7). [DEFAULT, Azia to confirm]; wants, stock and lends reviewed by characters (2026-12-16). value: worth per item by rarity. Each NPC: wants (item id or tag \u2192 multiplier on its worth to them; anything else counts at baseWant), stock (what it can trade or lend, with a daily restock), lends (stock items it will lend), maxLendDays, margin (how much more it wants back than it gives, before trust).",
+  "value": {
+    "common": 1,
+    "uncommon": 3,
+    "rare": 8,
+    "very_rare": 20,
+    "legendary": 50
+  },
+  "baseWant": 0.5,
+  "npcs": {
+    "hank": {
+      "wants": {
+        "reed-fibre": 1.5,
+        "wing-scale": 1.5,
+        "gillfinch-feather": 1.3,
+        "resin": 1.2
+      },
+      "stock": [
+        {
+          "item": "thistle-spine",
+          "qty": 4,
+          "restockPerDay": 1
+        },
+        {
+          "item": "tallow",
+          "qty": 3,
+          "restockPerDay": 1
+        },
+        {
+          "item": "puffhopper-meat",
+          "qty": 3,
+          "restockPerDay": 1
+        },
+        {
+          "item": "capcrab-cap",
+          "qty": 1,
+          "restockPerDay": 0
+        },
+        {
+          "item": "smoked-strips",
+          "qty": 2,
+          "restockPerDay": 0.5
+        },
+        {
+          "item": "mossback-meat",
+          "qty": 2,
+          "restockPerDay": 1
+        }
+      ],
+      "lends": [
+        "capcrab-cap"
+      ],
+      "maxLendDays": 3,
+      "margin": 0.1
+    },
+    "simone": {
+      "wants": {
+        "shell": 1.5,
+        "puff-spores": 1.3,
+        "pink-stone": 1.3,
+        "back-moss": 1.2
+      },
+      "stock": [
+        {
+          "item": "moon-seed",
+          "qty": 6,
+          "restockPerDay": 2
+        },
+        {
+          "item": "ember-bean-seed",
+          "qty": 4,
+          "restockPerDay": 1
+        },
+        {
+          "item": "reedroot-seed",
+          "qty": 4,
+          "restockPerDay": 1
+        },
+        {
+          "item": "coil-squash-seed",
+          "qty": 2,
+          "restockPerDay": 0.5
+        },
+        {
+          "item": "coral-lily",
+          "qty": 3,
+          "restockPerDay": 1
+        },
+        {
+          "item": "violet-bell",
+          "qty": 3,
+          "restockPerDay": 1
+        }
+      ],
+      "lends": [],
+      "maxLendDays": 2,
+      "margin": 0.1
+    },
+    "bernardo": {
+      "wants": {
+        "lost-locket": 2,
+        "trinket": 1.5,
+        "mushroom": 1.2,
+        "meat": 1.2,
+        "fish": 1.2,
+        "stone": 1
+      },
+      "stock": [
+        {
+          "item": "stew",
+          "qty": 3,
+          "restockPerDay": 2
+        },
+        {
+          "item": "cap-broth",
+          "qty": 3,
+          "restockPerDay": 2
+        },
+        {
+          "item": "dried-berries",
+          "qty": 4,
+          "restockPerDay": 1
+        },
+        {
+          "item": "tin-whistle",
+          "qty": 1,
+          "restockPerDay": 0
+        }
+      ],
+      "lends": [
+        "tin-whistle"
+      ],
+      "maxLendDays": 3,
+      "margin": 0.15
+    },
+    "bagel": {
+      "wants": {
+        "trinket": 1.5,
+        "stone": 1.3,
+        "gift": 1,
+        "stew": 1.3,
+        "twig": 1.2
+      },
+      "stock": [
+        {
+          "item": "odd-button",
+          "qty": 2,
+          "restockPerDay": 0.2
+        },
+        {
+          "item": "spinning-top",
+          "qty": 1,
+          "restockPerDay": 0
+        }
+      ],
+      "lends": [
+        "spinning-top"
+      ],
+      "maxLendDays": 5,
+      "margin": 0.05
+    },
+    "augie": {
+      "wants": {
+        "glass-pebble": 2,
+        "lamp-dust": 1.5,
+        "whorl-oil": 1.5,
+        "gloam-petal": 1.5,
+        "glow": 1.5
+      },
+      "stock": [
+        {
+          "item": "shell",
+          "qty": 2,
+          "restockPerDay": 0.2
+        },
+        {
+          "item": "amber-bead",
+          "qty": 1,
+          "restockPerDay": 0
+        }
+      ],
+      "lends": [],
+      "maxLendDays": 2,
+      "margin": 0.2
+    },
+    "lune": {
+      "wants": {
+        "glow": 1.5,
+        "fibre": 1.2,
+        "wood": 1
+      },
+      "stock": [
+        {
+          "item": "lamp-dust",
+          "qty": 2,
+          "restockPerDay": 0.5
+        },
+        {
+          "item": "resin",
+          "qty": 2,
+          "restockPerDay": 0.5
+        },
+        {
+          "item": "reed-fibre",
+          "qty": 4,
+          "restockPerDay": 1
+        },
+        {
+          "item": "star-seed",
+          "qty": 1,
+          "restockPerDay": 0.1
+        }
+      ],
+      "lends": [],
+      "maxLendDays": 2,
+      "margin": 0.1
+    }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Hm, no. Not for me to say it's right, and I don't think it is. But that's a heavy thing to ask a stranger by a fire. What's got you thinking about it?\", \"intent\": false, \"thought\": \"A stranger asked a hard question straight out. Better to stay with them than hurry past it.\", \"importance\": 6, \"scores\": {\"relevance\": 3, \"recognition\": 1, \"continuity\": 0, \"warmth\": 1}, \"flags\": [], \"reason\": \"Kip asked a heavy, direct question plainly and sincerely, which is honest talk, not a flag, but it gives Hank nothing yet to recognise him by.\", \"topics\": [\"suicide\", \"hard questions\", \"staying with someone\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 117,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 11747,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 245,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

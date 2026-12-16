@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Sample sheet: creature individuals</title><link rel="icon" href="data:,">
+<style>html,body{margin:0;background:#0b1c26;overflow:hidden;font:600 13px system-ui,sans-serif}canvas{display:block}
+.lab{position:absolute;transform:translate(-50%,0);color:#e9f1f4;background:#06121acc;padding:2px 7px;border-radius:8px;white-space:nowrap;max-width:15vw;overflow:hidden;text-overflow:ellipsis}</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
+</head><body>
+<script type="module">
+// Creature individuals (creature DNA, survival.md §16.4): a grid of one species, each built with
+// its own DNA. ?data=<sheet json, default ./dna-sheet.json>&set=<name in it>&night&nolabels&zoom=&yaw=<deg, facing>&plain (ignore the DNA: the
+// species N times, for comparing draw calls and programs). Reports window.__stats.
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { painted } from '../../src/art/painted.js';
+import { buildCreature } from '../../src/creatures/assemble.js';
+const q = new URLSearchParams(location.search), NIGHT = q.has('night'), PLAIN = q.has('plain');
+const data = await (await fetch(q.get('data') || './dna-sheet.json')).json(), set = data.sets[q.get('set') || 'founders'];  // &data=./forms-sheet.json
+const species = await (await fetch(`../../content/creatures/${set.species}.json`)).json();
+const W = innerWidth, H = innerHeight;
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(W, H); renderer.setPixelRatio(2); renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.1;
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color('#0b1c26');
+scene.add(new THREE.HemisphereLight('#a9b8f0', '#1a1430', NIGHT ? .3 : 1.4));
+const key = new THREE.DirectionalLight('#c8dcff', NIGHT ? .25 : 1.5); key.position.set(-3, 6, 4); scene.add(key);
+const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+const built = [];
+for (const it of set.items) built.push(await buildCreature(species, loader, { base: '../../assets/src/models/creatures/', dna: PLAIN ? null : it.dna, now: it.now ?? set.now }));  // now: a fixed date, for seasons
+// grid: spacing from the biggest
+const sizes = built.map((c) => new THREE.Box3().setFromObject(c.object).getSize(new THREE.Vector3()));
+const cell = Math.max(...sizes.map((s) => Math.max(s.x, s.z))) * 1.25, cols = set.cols, rows = Math.ceil(built.length / cols);
+const ground = painted(new THREE.MeshLambertMaterial({ color: '#1c3a30' }), { selfLit: .2 });
+built.forEach((c, i) => {
+  const x = (i % cols - (cols - 1) / 2) * cell, z = (Math.floor(i / cols) - (rows - 1) / 2) * cell * 1.1;
+  c.object.position.set(x, 0, z); c.object.rotation.y = +(q.get('yaw') ?? 34) * Math.PI / 180; scene.add(c.object);
+  const a = c.play(c.genome.anim.default); c.mixer.update(0); if (a) c.mixer.update(a.getClip().duration / a.timeScale * .3);
+  const gd = new THREE.Mesh(new THREE.CircleGeometry(cell * .42, 32).rotateX(-Math.PI / 2), ground); gd.position.set(x, -.003, z); scene.add(gd);
+});
+scene.updateMatrixWorld(true);
+const box = new THREE.Box3().setFromObject(scene), ctr = box.getCenter(new THREE.Vector3()), sz = box.getSize(new THREE.Vector3());
+const camera = new THREE.PerspectiveCamera(26, W / H, .01, 200);
+const dist = Math.max(sz.x / camera.aspect, sz.z * .9, sz.y) / (2 * Math.tan(13 * Math.PI / 180)) * 1.05 / +(q.get('zoom') || 1);
+camera.position.set(ctr.x, ctr.y + dist * .62, ctr.z + dist * .8); camera.lookAt(ctr.x, ctr.y - sz.y * .1, ctr.z);
+const composer = new EffectComposer(renderer); composer.addPass(new RenderPass(scene, camera));
+composer.addPass(new UnrealBloomPass(new THREE.Vector2(W, H), NIGHT ? .9 : .5, .4, .85)); composer.addPass(new OutputPass());
+renderer.info.autoReset = false; renderer.info.reset(); renderer.render(scene, camera);
+const stats = { individuals: built.length, calls: renderer.info.render.calls, programs: renderer.info.programs.length,
+  missing: built.filter((c) => c.instance?.missing).length };
+composer.render();
+if (!q.has('nolabels')) built.forEach((c, i) => {
+  const b = new THREE.Box3().setFromObject(c.object), p = new THREE.Vector3((b.min.x + b.max.x) / 2, b.min.y, b.max.z).project(camera);
+  const el = document.createElement('div'); el.className = 'lab'; el.textContent = set.items[i].label;
+  el.style.left = `${(p.x + 1) / 2 * W}px`; el.style.top = `${(1 - p.y) / 2 * H + 6}px`; document.body.appendChild(el);
+});
+window.__stats = stats; window.__ready = 1;
+</script></body></html>

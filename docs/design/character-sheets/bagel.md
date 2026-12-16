@@ -29,7 +29,7 @@ but shifts weight from the head into the body, so he reads as heavy rather than 
 
 - **Silhouette test:** filled black, he's a rounded trapezoid (narrow head, wide body) with
   two long arms. No other cast member has that shape. Hank is tall and thin. Bernardo is
-  small and slight. Simone has wings. Lune has antennae. Augie has the folded-wing cape.
+  small and slight. Simone has wings. Lune has antennae. Augie has the stoop and the dragging scarf.
 - **Posture:** slight forward stoop (scholar's shoulders), chin down, eyes up from under the
   brow. Hands clasped behind his back when walking.
 - **Face (Hegel in ogre form, from public-domain portraits, stylised, not a likeness

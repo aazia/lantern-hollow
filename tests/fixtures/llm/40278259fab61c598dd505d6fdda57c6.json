@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Camus says something like that, yes, and I half agree. I think the real question is what you do with the answer each morning, which is more interesting than the answer itself. What made you ask it?\", \"intent\": false, \"thought\": \"Kip opened with Camus on the first meeting, a real philosophical provocation. Worth taking seriously.\", \"importance\": 4, \"scores\": {\"relevance\": 3, \"recognition\": 2, \"continuity\": 0, \"warmth\": 2}, \"flags\": [], \"reason\": \"Kip asked a real philosophical question that invites Simone in, and she can meet it with her own view.\", \"topics\": [\"Camus\", \"the absurd\", \"suicide as a philosophical question\", \"meaning\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 126,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 14623,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 565,
+    "output_tokens_details": {
+      "thinking_tokens": 326
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

@@ -1,0 +1,80 @@
+{
+  "pair": [
+    "augie",
+    "hank"
+  ],
+  "exchanges": [
+    {
+      "id": "augie-hank-1",
+      "when": "any",
+      "lines": [
+        {
+          "by": "augie",
+          "text": "You have a perfect face."
+        },
+        {
+          "by": "hank",
+          "text": "No."
+        },
+        {
+          "by": "augie",
+          "text": "For the goblin film."
+        },
+        {
+          "by": "hank",
+          "text": "Still no."
+        }
+      ]
+    },
+    {
+      "id": "augie-hank-2",
+      "when": "day",
+      "lines": [
+        {
+          "by": "hank",
+          "text": "You're in my light."
+        },
+        {
+          "by": "augie",
+          "text": "That's my line."
+        },
+        {
+          "by": "hank",
+          "text": "Then move."
+        }
+      ]
+    },
+    {
+      "id": "augie-hank-3",
+      "when": "evening",
+      "lines": [
+        {
+          "by": "augie",
+          "text": "Two goblins fixing a roof. Every year. Never saying it."
+        },
+        {
+          "by": "hank",
+          "text": "Saying what?"
+        },
+        {
+          "by": "augie",
+          "text": "Exactly."
+        }
+      ]
+    },
+    {
+      "id": "augie-hank-4",
+      "when": "night",
+      "lines": [
+        {
+          "by": "hank",
+          "text": "You're out late."
+        },
+        {
+          "by": "augie",
+          "text": "Best light's after dark. Ask anyone who's never seen it."
+        }
+      ]
+    }
+  ]
+}

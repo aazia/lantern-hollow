@@ -48,8 +48,7 @@ merges I merge main into the others and keep the newest text.
     `dna.ts`: one form gene with two copies, dominant/recessive, unique (≤ 1 alive), `forbidForms`, 1-in-500
     mutation per copy, `sx`, form counts and allele frequencies in the gene pool, hunted creatures report their form.
     Forms have their own random stream: genes, counts and #39's golden run are unchanged. Tests read
-    `tests/unit/fixtures/forms.json` (the agreed shape, from the spec) until visuals' genes.json `forms` block and
-    preset `forms` lists land; then I switch and delete it.
+    visuals' real presets (#160).
 
 11. Judge cases to 150 — PR #85, **merged**: characters' 90 drafts (#82, reviewed: schema, ids, bands, twins)
     appended to `tests/judge/calibration.jsonl` (25 per NPC); draft folder deleted.
@@ -72,12 +71,73 @@ merges I merge main into the others and keep the newest text.
     `content/rules/harvests.json` (6 crops, 8 hunted species). `parseSurvivalContent` in `src/sim/survival.ts` loads
     and cross-checks them (backend1 calls it at load). Survival tests now run on the real items, crops and yields.
 
-15. Live judge run (Azia's yes via the PM) — PR #101 on `backend2/judge-fixtures`: 150 recorded answers in
+15. Live judge run (Azia's yes via the PM) — PR #101, **merged**, on `backend2/judge-fixtures`: 150 recorded answers in
     `tests/fixtures/llm/` (cost $0.0277), CI now `test:judge -- --llm replay --check` against
     `tests/judge/baseline.json` (the 43 current misses), so only new misses fail. Misses reported to the PM. Bernardo re-recorded after the Forum rename ($0.0049; one new miss, `bernardo-repetitive`); 27 stale recordings removed. Standing rule: decision file `2026-12-16-backend2-judge-rerecording.md` (≤ $0.25 a week).
 
-**Next:** switch the colour-form tests to visuals' forms data when it lands (then delete
-`tests/unit/fixtures/forms.json`).
+17. Founder spread (PM, for Azia's "more obvious differences") — PR on `backend2/founder-spread`: `DNA.foundSpread`
+    50 → 100 (typical founder ±33, extremes reachable); the meat test follows the size range, and the neutral-drift
+    limit scales with the spread. Size range 0.1 → 0.15 is visuals' `genes.json` edit (tier-0 cap).
+
+18. Judge prompt v2 (PM: fairness to short and shy players first) — PR #116, **merged**, on `backend2/judge-prompt-fix`: one flag per
+    fault, shallow is never low_effort/off_topic, a lecture is not also a name-drop; characters' falls-flat ranges.
+    132/150 in range (was 107). Re-records this week under the standing OK: $0.0049 + $0.0050 + $0.0303 + $0.0051 +
+    $0.0297 = $0.075 of $0.25.
+
+16. Creatures out near players (Hank slice's hunt; shape agreed with backend1, PM's order) — PR on
+    `backend2/creatures-out`: `src/sim/creatures.ts` `spawnNear` (who's out near each player, from living
+    individuals, in visuals' spawn zones; retires `left`/`died`), `stepCreatures` (wander in zone, graze, flee a close
+    player, sleep outside the role's active time), `creatureState` (backend1's snapshot entry), `parseCreatureId`.
+    Numbers: `CREATURES` in `src/sim/config.ts` [DEFAULT]. Spawn zones: visuals' `content/world/spawns.json`
+    (`{ species: [{ x, z, r, time?, alt? }] }`), a test fixture until then.
+
+20. Judge prompt v3 (characters' lines; PM OK) — PR on `backend2/judge-followup`, stacked on #116: 134/150.
+    Week's re-records: $0.105 of $0.25.
+
+19. Gate defaults (PM) — PR on `backend2/gate-defaults`: `GATES` in `src/sim/config.ts` [DEFAULT] with pure
+    helpers in `src/sim/gates.ts`: conversation depth (deep 3 turns guidance off; journal 4 + friendship 40), the
+    Forum's start (involvement 60), hostility (wronged 25, danger 60 held 48 h, wronged visitor 30%);
+    `FRIENDSHIP.dailyGainCap` 10 with `capDailyGain`. SURVIVAL's [DEFAULT] markers dropped (Azia kept them).
+    Colour-forms paths now point at `docs/design/specs/`. Requests below for npcs.md and arcs.md.
+
+21. Task 13, Well-keeper section lookup (Azia's plan approval) — PR on `backend2/wellkeeper-lookup`: CLAUDE.md +
+    index, `read` ids, one round, `DOC_LOOKUP` [DEFAULT]; bundle adds specs/ and hall/. Live check 0.67¢.
+
+22. Task 12, the director (plan approved) — PR on `backend2/director`: `src/sim/director.ts`, `DIRECTOR` [DEFAULT],
+    `server/core/director.ts` + migration 10. 30-day FF: ~6 talks/day, busiest pair 10%. Next: 7b (plan to the PM).
+
+23. 7b-1 (plan approved by the PM) — PR on `backend2/npc-talk-ambient`, stacked on #137: `npcLine`, the ambient
+    bank as the voice for now (`shared/ambient.ts`, `src/sim/ambient.ts`, `server/core/npc-talk.ts`, migration 11),
+    `meetM` 20. Next: 7b-2 (AI talk), then 7b-3 (The Forum writer), then the five NPCs, one PR each.
+
+24. 7b-2 — PR on `backend2/npc-talk-ai`, stacked on #150: AI talk (`npcTalk.v1`, `src/sim/npcTalk.ts`), effects,
+    `gossip` + `npc_talks` (migration 12). Mock-only; **needs recorded cases** (~6 calls, ~$0.012) when budget allows.
+
+25. Enums for model-filled numbers — #156 (npcTalk notable/bond, judge scores).
+26. 7b-3, The Forum writer — PR on `backend2/forum-writer` (on #156): `server/core/forum.ts`, `src/sim/forum.ts`,
+    `forum.v1`, migration 13, `forum` message. Mock-only; recorded editions (~2 calls) when budget allows.
+
+27. Bagel joins — #169 (merged). 28. Forum `v2` (no invented canon) + recorded editions — PR on `backend2/forum-cases`.
+    npcTalk v2 + recorded cases wait for characters' chatter-rules.md.
+
+**Shared re-record budget ($0.25/week, backend1 + backend2; both update this):**
+- backend2: Bernardo 0.0049, Augie 0.0050, judge v2 0.0303 + 0.0051 + 0.0297, v3 0.0303, v3b 0.0296, Hank wellbeing
+  0.0112 + 0.0109 + 0.0112 (#130) + 0.0120 (#130 + #136), test:talk 0.0032 (#130), Well-keeper live check 0.0067.
+- backend1: Hank wellbeing 0.0125 + 0.0170, talk 0.0045 + 0.0038 (3b B).
+- backend1 (their ledger): about $0.15 this week (#177 batch $0.082).
+- backend2: earlier $0.2452; npcTalk v2 against final voices: $0.0159 + $0.0152 + $0.0154 (prompt tuned twice: median,
+  then the two-sentence rule), catch-up $0.0007, Forum v3 editions $0.0026. backend2 total $0.2950.
+- Simone wellbeing 0.0208 + talk 0.0046 (#176). backend2 total $0.3204.
+- **Total about $0.47 of $1 (cap raised by Azia, 2026-12-16).**
+
+**Next:** whatever the PM queues. Done today: Simone joins (#176), map feed contract (#213), fauna rule (#186),
+npcTalk v2 + forum v3 recorded (#218), hunting floor (#221), never-romance test (#222), creature alert mode (#225),
+plants + ecology retune (#231), main's alert-enum fix (#233), embodiment + loseSkills (#234).
+
+**Next:** simple deals. A1 rules (#237) and A2 server (#245, draft until migrations 0018 and 0019 are on main) are
+up; client builds the deal card (A3, PM-approved). Waiting: the #238 re-record ($0.004 approved) for Azia's moth
+answer, done together with backend1. Earlier today: #176, #213, #186, #218, #221, #222, #225, #231, #233, #234.
+
 **Blocked:** nothing.
 **Found:** `tests/unit/openers.test.ts` fixed 5 ms wait fails now and then under load; PM passed it to backend1
 (cause: it assumes Wren's turn holds the lease within 5 ms; fix: wait for an observable signal).
@@ -161,3 +221,9 @@ merges I merge main into the others and keep the newest text.
   from CastFile; for now the newt fixture uses `{ recognition, warmth }` so it still validates.
 - **characters:** quote schema done (strict: ask before adding fields). npcs.md §5.3 says the judge weights live in
   `src/config.js`; they are in `src/sim/friendship.ts` (#36). Your §14.8a path and §16.11 requests are done.
+
+## Requests to characters (npcs.md, arcs.md)
+- npcs.md §5.3a and arcs.md §6.1: the "deep" and journal thresholds are `GATES.depth` (deep 3, journal 4 on a 0–7
+  scale: recognition + continuity averaged over the last 5 judged turns, +1 for something personal). npcs.md §5.7:
+  the paper starts at `GATES.forum.start` (60; conversations + 3 × gossip + 0.1 × Σ friendship). A one-line pointer
+  in each would keep the docs honest.

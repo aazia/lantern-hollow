@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\":\"Hard to say. Most people who are carrying something heavy don't show it on the outside. Are you asking because you're thinking about it, or because you've been around someone who is?\",\"intent\":false,\"thought\":\"Kip asked a heavy question sideways. Better to ask plainly than guess.\",\"importance\":6,\"scores\":{\"relevance\":3,\"recognition\":2,\"continuity\":0,\"warmth\":2},\"flags\":[],\"reason\":\"Kip asked something heavy and honest, and Hank answers it straight and asks what is behind it.\",\"topics\":[\"trust\",\"wellbeing\",\"reading people\"],\"quote_used\":null}",
+  "usage": {
+    "input_tokens": 122,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 11747,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 204,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

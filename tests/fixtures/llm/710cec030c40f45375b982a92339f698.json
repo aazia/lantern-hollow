@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 3, \"recognition\": 3, \"continuity\": 0, \"warmth\": 2}, \"flags\": [], \"reason\": \"They took my impossible idea seriously and offered to find out how it might work with me, which is exactly the kind of collaboration I want.\", \"topics\": [\"impossible puddle\", \"faces in water\", \"making something together\"], \"quote_used\": null, \"reply\": \"A puddle that keeps the face of whoever looked last. Now that's a thing worth losing sleep over. Maybe it's not the water that remembers, but the light: a little silver dust on the surface, holding the shape of a reflection for a breath longer than it should. Pull a stone across the top and see if the face stays. Come on, we'll find out together, and bring a lantern.\"}",
+  "usage": {
+    "input_tokens": 141,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2633,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 251,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

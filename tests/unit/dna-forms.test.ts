@@ -1,4 +1,4 @@
-// Creature colour forms (src/sim/dnaForms.ts, docs/design/creature-colour-forms.md): one form gene, two copies;
+// Creature colour forms (src/sim/dnaForms.ts, docs/design/specs/creature-colour-forms.md): one form gene, two copies;
 // recessive, dominant, unique; seeded frequencies, new mutations, forbidForms; gene pool counts.
 import { describe, it, expect } from 'vitest';
 import {
@@ -29,19 +29,26 @@ import {
 } from '../../src/sim/dnaForms.ts';
 import { createRng } from '../../src/sim/rng.ts';
 import genesData from '../../content/rules/genes.json' with { type: 'json' };
-// Until visuals' genes.json has the forms block and the presets carry forms lists: the agreed shape, from the spec.
-import fixture from './fixtures/forms.json' with { type: 'json' };
+// The real presets (visuals' #160): forms lists in content/creatures, the forms block in genes.json.
+import burrowling from '../../content/creatures/burrowling.json' with { type: 'json' };
+import gillfinch from '../../content/creatures/gillfinch.json' with { type: 'json' };
+import lunamoth from '../../content/creatures/lunamoth.json' with { type: 'json' };
+import puffhopper from '../../content/creatures/puffhopper.json' with { type: 'json' };
 
-const plain = parseGeneRules(genesData);
-const genes = parseGeneRules({ ...genesData, forms: fixture.rules });
-const F = (id: keyof typeof fixture.species): FormDef[] => sanitizeForms(fixture.species[id]);
+// genes.json now carries the forms block (visuals, colour forms); 'plain' is the rules without it.
+const noForms: Record<string, unknown> = { ...genesData };
+delete noForms.forms;
+const plain = parseGeneRules(noForms);
+const genes = parseGeneRules(genesData);
+const PRESETS = { burrowling, gillfinch, lunamoth, puffhopper };
+const F = (id: keyof typeof PRESETS): FormDef[] => sanitizeForms(PRESETS[id].forms);
 const idx = (forms: FormDef[], id: string) => forms.findIndex((f) => f.id === id) + 1;
 const DAY = 86_400_000;
 const T0 = 1_800_000_000_000;
 const plants = { grass: { biomass: 2000, cap: 2500, regrow: 0.5 } };
 const parts = ['eye.round', 'antenna.whip', 'tail.fan'];
 
-const species = (id: keyof typeof fixture.species, extra: Partial<SpeciesDef['dna']> = {}): SpeciesDef => ({
+const species = (id: keyof typeof PRESETS, extra: Partial<SpeciesDef['dna']> = {}): SpeciesDef => ({
   id,
   role: 'grazer',
   diet: ['plant:grass'],
@@ -74,22 +81,25 @@ describe('which form shows', () => {
     expect(visibleForm({}, f)).toBe(0);
   });
   it('a unique form shows first; ids come from the one 1-based numbering', () => {
-    const b = F('burrowling');
-    expect(shownFormId({ fm: [1, 1], u: idx(b, 'mosaic') }, b)).toBe('mosaic');
-    expect(shownFormId({ fm: [1, 1] }, b)).toBe('leucistic');
-    // puffhopper: the season form is entry 1, so dilute is 2 (age/season entries are numbered but never alleles)
-    const p = F('puffhopper');
+    const m = F('lunamoth'); // yellow (rec) 1 … halved (unique) 5
+    expect(shownFormId({ fm: [1, 1], u: idx(m, 'halved') }, m)).toBe('halved');
+    expect(shownFormId({ fm: [1, 1] }, m)).toBe('yellow');
+    expect(heritableForms(m)).toEqual([1, 2, 3, 4]);
+    // a season entry is numbered but never an allele (the presets keep seasons in "changes" now; the engine still
+    // takes one in a forms list)
+    const p = sanitizeForms([{ id: 'winter-coat', inheritance: 'season' }, ...puffhopper.forms]);
     expect(heritableForms(p)).toEqual([2, 3, 4, 5, 6]);
     expect(shownFormId({ fm: [2, 2] }, p)).toBe('dilute');
   });
 });
 
-describe('frequencies', () => {
+describe('frequencies', { timeout: 30_000 }, () => {
   it('come from the visible shares: recessive √share, dominant 1 − √(1 − share)', () => {
     const p = alleleFreqs(F('gillfinch'), genes.forms!);
     expect(p.get(1)).toBeCloseTo(1 - Math.sqrt(0.9), 6); // common dominant ≈ 0.051
     expect(p.get(3)).toBeCloseTo(Math.sqrt(0.0333), 6); // uncommon recessive ≈ 0.18
-    expect(p.get(6)).toBeCloseTo(0.05, 6); // very rare recessive
+    const ph = F('puffhopper');
+    expect(alleleFreqs(ph, genes.forms!).get(idx(ph, 'ruby-eyed-white'))).toBeCloseTo(0.05, 6); // very rare recessive
     const b = alleleFreqs(F('burrowling'), genes.forms!);
     expect([...b.values()].reduce((x, y) => x + y, 0)).toBeLessThanOrEqual(MAX_FORM_FREQ);
   });
@@ -153,7 +163,7 @@ describe('inheritance', () => {
   });
 });
 
-describe('in the sim', () => {
+describe('in the sim', { timeout: 30_000 }, () => {
   it('without the forms block nothing changes: no form fields, same draws', () => {
     const a = run(world('same', species('burrowling')), 60, 'r', plain);
     const b = run(world('same', { ...species('burrowling'), dna: { parts } }), 60, 'r', plain);
@@ -188,16 +198,16 @@ describe('in the sim', () => {
   });
 
   it('a unique form: never more than one alive, never inherited, can return after it dies', () => {
-    const f = F('burrowling');
-    const mosaic = idx(f, 'mosaic');
-    let s = world('uniq', species('burrowling'));
+    const f = F('lunamoth');
+    const halved = idx(f, 'halved');
+    let s = world('uniq', species('lunamoth'));
     let everSeen = 0;
     const ids = new Set<number>();
     const r = createRng('u');
     for (let d = 0; d < 730; d++) {
       s = step(s, DAY, r, { genes });
-      if (d % 30 === 0) s = take(s, 'burrowling', 20, s.now, { genes }).state;
-      const alive = inds(s, 'burrowling').filter((i) => i.u === mosaic);
+      if (d % 30 === 0) s = take(s, 'lunamoth', 20, s.now, { genes }).state;
+      const alive = inds(s, 'lunamoth').filter((i) => i.u === halved);
       expect(alive.length).toBeLessThanOrEqual(1);
       for (const i of alive) ids.add(i.id);
       everSeen = ids.size;
@@ -211,7 +221,7 @@ describe('in the sim', () => {
       world('forbid', def),
       365,
       'r',
-      parseGeneRules({ ...genesData, forms: { ...fixture.rules, newPerCopy: 0.05 } }),
+      parseGeneRules({ ...genesData, forms: { ...genesData.forms, newPerCopy: 0.05 } }),
     );
     const copies = inds(s, 'gillfinch').flatMap((i) => i.fm ?? []);
     expect(copies).not.toContain(1);

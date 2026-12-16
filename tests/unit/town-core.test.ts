@@ -45,8 +45,8 @@ describe('dialogue', () => {
     const p = hang.join('Kip');
     void hang.talk(p, 'hello', 'crash-msg-01');
     await new Promise((r) => setTimeout(r, 10));
-    // The DO is evicted here. A new instance starts on the same storage, 2 minutes later.
-    const t = makeTown({ sql, script: ok, start: T0 + 120_000 });
+    // The DO is evicted here. A new instance starts on the same storage, after the conversation lease.
+    const t = makeTown({ sql, script: ok, start: T0 + 240_000 });
     t.core.tick(); // expires the NPC lease
     expect(t.sql.one<{ busy_with: string | null }>('SELECT busy_with FROM npc_state')?.busy_with).toBeNull();
     const p2 = t.join('Kip');

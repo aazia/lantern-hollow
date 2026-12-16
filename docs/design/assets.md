@@ -130,6 +130,9 @@ instead of starting a new pipeline:
   materials, parts at sockets, size, speed) into a living, animated object.
   `src/creatures/` maps a genome to that spec; characters will map a character sheet to
   it the same way.
+  An *individual* (creature DNA, §16.4) is the same path plus `{ dna }`: its genes change the
+  spec's colours and sizes, and its quirks are a stub for a lost part, a torn edge or an odd iris on that
+  one mesh (`tools/sheet/individuals.html`, contact sheet in `docs/contact-sheets/dna/`).
 - **Rules are data.** Ecosystem numbers and variant tiers are in
   `content/rules/ecosystem.json`, validated by `src/creatures/ecosystem.js` (§16.4).
 - **One build command.** `assets/manifest.json` lists every asset (how it is built, from
@@ -138,6 +141,14 @@ instead of starting a new pipeline:
 - **Safety net.** `node tools/sheet/regress.mjs` renders every creature preset and compares
   it with the approved images in `tests/visual/creatures/`; a refactor must not change
   them. After an approved look change, `--update` stores the new images.
+- **Tents** (survival.md §16.2, §16.11): `tools/blender/tent.py` → `assets/src/models/tents.glb`
+  (asset `tents`): ridge, dome and lean-to, each a canvas mesh (greyscale painted detail in
+  vertex colours, tinted by the settler's canvas colour) and a gear mesh, so two draw calls a
+  tent, plus a LOD1. `src/world/tents.ts` builds them from the settler record (`buildTent`,
+  `setTentLit`), and draws the claim flow (`claimPreview`, `claimMarker`); `clearClaims` empties
+  instanced plants inside claimed circles at dawn (in their shaders, up to 64 circles). Shape
+  data (footprint, collision, sleep and sit spots, claim radius): `content/rules/tents.json`.
+  Contact sheet `docs/contact-sheets/tents/`; approved by Azia as is.
 - **People are the same framework (the biped plan).** Settlers, goblins, the Upper Years and
   the cast are presets of `tools/blender/plans/biped.py` (plan data marked `"wild": false`,
   so random species never roll a person). On top of a creature genome a person has a cloth
@@ -146,6 +157,12 @@ instead of starting a new pipeline:
   `expression` (face-only clips `expr_*`, played over any body clip). Face bones and wings
   follow the morphs. After assembly a person is merged into 6–12 meshes
   (`src/assembly/merge.js`): drawing costs per mesh, not per triangle.
+  Clothes and hair ride on the body's own morphed surface (`follow_morphs`), and so do the
+  surface sockets (hip, pocket, belt, lapel), so very wide or tall people stay dressed. Props a
+  person carries only now and then (`"hidden": true` in the preset: a snuff box, cards, a
+  lantern by night) stay out of the merge and are switched with `showPart(type, on)`.
+  The cast: Bagel is the first (`content/creatures/bagel.json`, sheet in
+  `docs/contact-sheets/bagel/`, approved by Azia as is, 2026-12-16).
   Budget (Azia, confirmed): people take at most 4 ms of the 16.7 ms frame with 28 on screen;
   LOD1–3 to build.
   Contact sheet: `docs/contact-sheets/biped/`; crowd test: `tools/sheet/crowd.html`.

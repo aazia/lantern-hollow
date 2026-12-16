@@ -1,0 +1,359 @@
+// Simple deals with NPCs (agreements.md §21.3, §21.7), pure and code-only: what an item is worth to an NPC, whether
+// it agrees to a deal card's terms, what moves when the player clicks Agree, due dates, keeping and breaking, and
+// trust. The AI never decides any of this (security.md §15: words can't change what matters; code does). The NPC's
+// words for yes, no, reminders and broken promises come from characters' line bank, keyed by the codes here.
+import { z } from 'zod';
+import type { Deal, DealItem, DealLineCode, DealLines, DealTerms, Refusal } from '../../shared/deals.ts';
+import { RARITIES, type ItemDef } from '../../shared/items.ts';
+import { startOfHollowDay } from './clock.ts';
+import { DEALS } from './config.ts';
+import { nextDawn } from './tents.ts';
+import type { Defs } from './inventory.ts';
+
+const DAY = 86_400_000;
+const HOUR = 3_600_000;
+const slug = z.string().regex(/^[a-z][a-z0-9-]*$/);
+
+const NpcDealRules = z.strictObject({
+  wants: z.record(slug, z.number().min(0).max(5)),
+  stock: z
+    .array(
+      z.strictObject({ item: slug, qty: z.number().int().min(0).max(99), restockPerDay: z.number().min(0) }),
+    )
+    .max(16),
+  lends: z.array(slug).max(8),
+  maxLendDays: z.number().int().min(1).max(14),
+  margin: z.number().min(0).max(1),
+});
+export type NpcDealRules = z.infer<typeof NpcDealRules>;
+
+const DealRulesFile = z.object({
+  value: z.strictObject(
+    Object.fromEntries(RARITIES.map((r) => [r, z.number().positive()])) as Record<
+      (typeof RARITIES)[number],
+      z.ZodNumber
+    >,
+  ),
+  baseWant: z.number().min(0).max(5),
+  npcs: z.record(slug, NpcDealRules),
+});
+export type DealRules = z.infer<typeof DealRulesFile>;
+
+/** Validates content/rules/deals.json against the items: stock and lends name real, tradable items. */
+export function parseDealRules(raw: unknown, defs: Defs): { rules?: DealRules; errors: string[] } {
+  const r = DealRulesFile.safeParse(raw);
+  if (!r.success) return { errors: r.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`) };
+  const errors: string[] = [];
+  for (const [npc, n] of Object.entries(r.data.npcs)) {
+    for (const s of n.stock) {
+      const def = defs.get(s.item);
+      if (!def) errors.push(`${npc}: stock item ${s.item} isn't in items.json`);
+      else if (!def.tradable) errors.push(`${npc}: stock item ${s.item} isn't tradable`);
+    }
+    for (const l of n.lends)
+      if (!n.stock.some((s) => s.item === l)) errors.push(`${npc}: lends ${l}, which isn't in its stock`);
+  }
+  return errors.length ? { errors } : { rules: r.data, errors };
+}
+
+/** What one item is worth to this NPC: its rarity value times the NPC's best-matching want (item id or tag). */
+export function wantOf(def: ItemDef, npc: NpcDealRules, rules: DealRules): number {
+  let w = npc.wants[def.id];
+  for (const t of def.tags) {
+    const v = npc.wants[t];
+    if (v !== undefined && (w === undefined || v > w)) w = v;
+  }
+  return w ?? rules.baseWant;
+}
+
+/** Plain worth (by rarity), or worth to an NPC when it's given. Unknown items are worth nothing. */
+export function worth(items: readonly DealItem[], defs: Defs, rules: DealRules, npc?: NpcDealRules): number {
+  let sum = 0;
+  for (const { item, qty } of items) {
+    const def = defs.get(item);
+    if (!def) continue;
+    sum += qty * rules.value[def.rarity] * (npc ? wantOf(def, npc, rules) : 1);
+  }
+  return sum;
+}
+
+export const clampTrust = (t: number): number => Math.min(DEALS.trust.max, Math.max(DEALS.trust.min, t));
+
+/** How much more an NPC wants back than it gives: its own margin, plus more as trust falls below 0. */
+export const marginFor = (npc: NpcDealRules, trust: number): number =>
+  npc.margin + (DEALS.strictness * Math.max(0, -trust)) / 100;
+
+/** Longest term in days for a lend or a promise: full at trust ≥ 0, shrinking to shortestTermShare at trust −20. */
+export function maxTermDays(kind: 'lend' | 'promise', npc: NpcDealRules, trust: number): number {
+  const base = kind === 'lend' ? npc.maxLendDays : DEALS.maxPromiseDays;
+  const fall = Math.min(1, Math.max(0, -trust) / -DEALS.noLends);
+  const share = 1 - (1 - DEALS.shortestTermShare) * fall;
+  return Math.max(1, Math.floor(base * share));
+}
+
+/**
+ * The end of the New York day `days` from now (0 = tonight): what a card's "by Friday" means. Due dates are whole days,
+ * so the card offers days and sends this. (+2 h keeps a clock-change day from landing on the wrong side of midnight.)
+ */
+export const dueBy = (now: number, days: number): number =>
+  startOfHollowDay(startOfHollowDay(now) + (Math.max(0, Math.floor(days)) + 1) * DAY + 2 * HOUR) - 1;
+
+/**
+ * "Tonight" on a card: until the next dawn (05:30 New York, the tent rule): the next morning in the evening, this
+ * morning before 05:30. Always within a one-day term, so no NPC finds it too long.
+ */
+export const dueTonight = (now: number): number => nextDawn(now);
+
+/** What an NPC has on the shelf to offer now: whole items only. */
+export const wares = (stock: Stock): DealItem[] =>
+  Object.entries(stock)
+    .map(([item, n]) => ({ item, qty: Math.min(99, Math.floor(n)) }))
+    .filter((i) => i.qty > 0)
+    .sort((a, b) => a.item.localeCompare(b.item));
+
+/**
+ * Trust as this NPC sees it: its own, plus a share of what it heard from other NPCs when gossip about deals is on
+ * (DEALS.gossip, off until Azia decides; until then only the NPC who was wronged gets stricter).
+ */
+export const effectiveTrust = (own: number, heard = 0): number =>
+  clampTrust(own + (DEALS.gossip ? heard * DEALS.heardShare : 0));
+
+/** The NPC's tradable stock: item → how many (restock makes fractions; only whole ones can change hands). */
+export type Stock = Record<string, number>;
+
+export const initialStock = (npc: NpcDealRules): Stock =>
+  Object.fromEntries(npc.stock.map((s) => [s.item, s.qty]));
+
+/** Restocks configured items toward their base qty over `days`. Items players traded in stay as they are. */
+export function restock(stock: Stock, npc: NpcDealRules, days: number): Stock {
+  const out = { ...stock };
+  for (const s of npc.stock) {
+    const cur = out[s.item] ?? 0;
+    if (cur < s.qty) out[s.item] = Math.min(s.qty, cur + s.restockPerDay * Math.max(0, days));
+  }
+  return out;
+}
+
+const has = (pool: Readonly<Record<string, number>>, items: readonly DealItem[]): boolean =>
+  items.every(({ item, qty }) => Math.floor(pool[item] ?? 0) >= qty);
+
+function shift(pool: Stock, items: readonly DealItem[], sign: 1 | -1): Stock {
+  const out = { ...pool };
+  for (const { item, qty } of items) out[item] = (out[item] ?? 0) + sign * qty;
+  return Object.fromEntries(Object.entries(out).filter(([, n]) => n > 0));
+}
+
+export interface Offer {
+  terms: DealTerms;
+  rules: DealRules;
+  defs: Defs;
+  /** This NPC's trust in the player (effectiveTrust). */
+  trust: number;
+  stock: Stock;
+  /** What the player carries: item → qty. */
+  playerHas: Readonly<Record<string, number>>;
+  /** The player's open (unsettled) deals with this NPC. */
+  openWithNpc: number;
+  now: number;
+}
+
+export type Verdict = { ok: true } | { ok: false; why: Refusal };
+
+/** Whether the NPC agrees to the card's terms. A refusal is a code; nothing here reads text. */
+export function evaluate(o: Offer): Verdict {
+  const { terms: t, rules, defs } = o;
+  const no = (why: Refusal): Verdict => ({ ok: false, why });
+  const npc = rules.npcs[t.npcId];
+  if (!npc) return no('bad_terms');
+  if (o.trust < DEALS.noDeals) return no('no_deals');
+  if (t.kind !== 'trade' && o.openWithNpc >= DEALS.maxOpenPerNpc) return no('too_many_open');
+  // Who you are comes before what's on the shelf: a settler it won't lend to hears that, not "I'm out of it".
+  if (t.kind === 'lend' && o.trust < DEALS.noLends) return no('no_lends');
+
+  const shapeOk =
+    t.kind === 'trade'
+      ? t.give.length > 0 && t.get.length > 0 && t.dueAt === undefined
+      : t.kind === 'lend'
+        ? t.get.length > 0 && t.give.length === 0 && t.dueAt !== undefined
+        : t.give.length > 0 && t.dueAt !== undefined;
+  const sides = [t.give, t.get];
+  const dupes = sides.some((s) => new Set(s.map((i) => i.item)).size !== s.length);
+  if (!shapeOk || dupes || sides.some((s) => s.length > DEALS.maxStacks)) return no('bad_terms');
+
+  for (const { item } of [...t.give, ...t.get]) {
+    const def = defs.get(item);
+    if (!def) return no('unknown_item');
+    if (!def.tradable) return no('untradable');
+  }
+  if (!has(o.stock, t.get)) return no('not_in_stock');
+  if (t.kind === 'lend') {
+    if (t.get.some((i) => !npc.lends.includes(i.item))) return no('not_lendable');
+  }
+  if (t.kind === 'trade' && !has(o.playerHas, t.give)) return no('player_lacks');
+
+  if (t.dueAt !== undefined && t.kind !== 'trade') {
+    if (t.dueAt <= o.now) return no('bad_terms');
+    if (t.dueAt > dueBy(o.now, maxTermDays(t.kind, npc, o.trust))) return no('too_long');
+  }
+  if (t.kind !== 'lend' && t.get.length > 0) {
+    const back = worth(t.give, defs, rules, npc);
+    if (back < worth(t.get, defs, rules) * (1 + marginFor(npc, o.trust))) return no('too_little');
+  }
+  return { ok: true };
+}
+
+/** The player clicked Agree on a card the NPC accepted: the stored deal, and the NPC's stock after the hand-over. */
+export function agree(
+  terms: DealTerms,
+  stock: Stock,
+  ids: { id: string; playerId: string },
+  now: number,
+): { deal: Deal; stock: Stock } {
+  // Trade: the player's give arrives now. Lend and promise: the NPC's get leaves now; what's owed arrives at settle.
+  const after = shift(terms.kind === 'trade' ? shift(stock, terms.give, 1) : stock, terms.get, -1);
+  const deal: Deal = {
+    ...terms,
+    ...ids,
+    status: terms.kind === 'trade' ? 'done' : 'open',
+    createdAt: now,
+    ...(terms.kind === 'trade' && { settledAt: now }),
+  };
+  return { deal, stock: after };
+}
+
+/** What the player still owes on an open, late or broken deal: the lent items back, or what they promised. */
+export const owed = (d: Deal): DealItem[] => (d.kind === 'lend' ? d.get : d.kind === 'promise' ? d.give : []);
+
+/** Trust earned by keeping a deal: in full once it's worth keptFullValue, less for tiny ones. */
+export const keptTrust = (d: Deal, defs: Defs, rules: DealRules): number =>
+  DEALS.trust.kept * Math.min(1, worth(owed(d), defs, rules) / DEALS.trust.keptFullValue);
+
+export type Outcome = 'kept' | 'late' | 'mended';
+
+/** How a settled deal ended, from what's stored (to answer a retried settle); null if it isn't settled. */
+export function outcomeOf(d: Deal): Outcome | null {
+  if (d.status === 'mended') return 'mended';
+  if (d.status !== 'kept' || d.kind === 'trade' || d.settledAt === undefined) return null;
+  return d.dueAt !== undefined && d.settledAt > d.dueAt ? 'late' : 'kept';
+}
+
+/** The player hands over what they owe, at the NPC. Before the due date it's kept; after it, late; after broken, mended. */
+export function settle(
+  d: Deal,
+  playerHas: Readonly<Record<string, number>>,
+  stock: Stock,
+  defs: Defs,
+  rules: DealRules,
+  now: number,
+):
+  | { ok: false; why: Refusal }
+  | { ok: true; deal: Deal; stock: Stock; outcome: Outcome; trust: number; bond: number } {
+  if (d.status !== 'open' && d.status !== 'late' && d.status !== 'broken')
+    return { ok: false, why: 'bad_terms' };
+  const items = owed(d);
+  if (!has(playerHas, items)) return { ok: false, why: 'player_lacks' };
+  const full = keptTrust(d, defs, rules);
+  const outcome: Outcome =
+    d.status === 'broken' ? 'mended' : d.dueAt !== undefined && now > d.dueAt ? 'late' : 'kept';
+  const trust =
+    outcome === 'kept' ? full : outcome === 'late' ? DEALS.trust.late : full * DEALS.trust.mendedShare;
+  return {
+    ok: true,
+    deal: { ...d, status: outcome === 'mended' ? 'mended' : 'kept', settledAt: now },
+    stock: shift(stock, items, 1),
+    outcome,
+    trust,
+    bond: outcome === 'kept' ? DEALS.bond.kept : 0,
+  };
+}
+
+export interface DueEvent {
+  dealId: string;
+  npcId: string;
+  playerId: string;
+  kind: 'remind' | 'late' | 'broken';
+  /** Trust change for this NPC (only on broken). */
+  trust: number;
+  bond: number;
+}
+
+/** The sim's due-date check, run on the town tick: reminders a day before, late at the due date, broken after grace. */
+export function checkDue(deals: readonly Deal[], now: number): { deals: Deal[]; events: DueEvent[] } {
+  const events: DueEvent[] = [];
+  const out = deals.map((d) => {
+    if ((d.status !== 'open' && d.status !== 'late') || d.dueAt === undefined) return d;
+    const ev = (kind: DueEvent['kind'], trust = 0, bond = 0): void => {
+      events.push({ dealId: d.id, npcId: d.npcId, playerId: d.playerId, kind, trust, bond });
+    };
+    if (now >= d.dueAt + DEALS.graceH * HOUR) {
+      ev('broken', DEALS.trust.broken, DEALS.bond.broken);
+      return { ...d, status: 'broken' as const };
+    }
+    if (d.status === 'open' && now >= d.dueAt) {
+      ev('late');
+      return { ...d, status: 'late' as const };
+    }
+    if (d.status === 'open' && d.remindedAt === undefined && now >= d.dueAt - DEALS.remindBeforeH * HOUR) {
+      ev('remind');
+      return { ...d, remindedAt: now };
+    }
+    return d;
+  });
+  return { deals: out, events };
+}
+
+/**
+ * The neutral fact other NPCs may hear about a broken deal, made by code, never by a model. Only when DEALS.gossip is
+ * on; the settler's name is player-chosen, so the record is tainted (security.md §15).
+ */
+export function brokenFact(
+  who: string,
+  npcName: string,
+  d: Deal,
+  itemName: (id: string) => string,
+): { text: string; taint: true } | null {
+  if (!DEALS.gossip) return null;
+  const what = owed(d)
+    .map((i) => `${i.qty} ${itemName(i.item)}`)
+    .join(', ');
+  const verb =
+    d.kind === 'lend'
+      ? `didn't return what ${npcName} lent them`
+      : `didn't bring ${npcName} what they promised`;
+  return { text: `${who} ${verb} (${what}).`, taint: true };
+}
+
+/** Plain lines when characters' bank has none for this NPC or code. */
+export const PLAIN_LINES: Record<DealLineCode, string> = {
+  accept: 'All right. Agreed?',
+  bad_terms: "I don't follow. Put it to me plainly.",
+  unknown_item: "I don't know what that is.",
+  untradable: "That's not something to trade.",
+  not_in_stock: "I haven't got that to spare.",
+  not_lendable: "That's not something I lend.",
+  player_lacks: "You haven't got that with you.",
+  bag_full: "You've no room to carry it.",
+  too_little: "That's not enough for what you're asking.",
+  too_long: 'Not for that long.',
+  too_many_open: "Let's settle what's between us first.",
+  no_lends: "I won't lend to you. Not now.",
+  no_deals: 'No. Not with you.',
+  out_of_range: 'Come closer if you want to deal.',
+  remind: '{items}, by {due}. Remember.',
+  late: 'You owe me {items}. It was due.',
+  kept: 'Good. We are square.',
+  broken: 'You never brought {items}.',
+  mended: 'Late. But you came.',
+};
+
+/** A line for this code, from the bank (picked by `pick`, 0..1) or plain, with {items} and {due} filled in. */
+export function dealLine(
+  code: DealLineCode,
+  bank: DealLines | undefined,
+  fill: { items?: string; due?: string },
+  pick = 0,
+): string {
+  const lines = bank?.[code];
+  const raw = lines?.length ? (lines[Math.floor(pick * lines.length)] ?? lines[0] ?? '') : PLAIN_LINES[code];
+  return raw.replace('{items}', fill.items ?? 'it').replace('{due}', fill.due ?? 'the day we said');
+}

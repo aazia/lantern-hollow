@@ -1,0 +1,55 @@
+{
+  "accept": [
+    "Deal! {items}. I'm writing a song about this.",
+    "Done. Shake on it."
+  ],
+  "too_little": [
+    "Ha, no. {items} came a long way. Try again."
+  ],
+  "not_in_stock": [
+    "Don't have any. Next time I'm back from the road."
+  ],
+  "not_lendable": [
+    "Not that one. That one comes with me."
+  ],
+  "too_long": [
+    "That's too long. I might not even be here."
+  ],
+  "too_many_open": [
+    "You've still got some of mine. Bring those first."
+  ],
+  "no_lends": [
+    "Not to you. Not right now. I'm still sore about it."
+  ],
+  "no_deals": [
+    "No deals. I like you, I just can't right now."
+  ],
+  "player_lacks": [
+    "You don't have that. Check your bag?"
+  ],
+  "out_of_range": [
+    "Come over! I can't trade with you from there."
+  ],
+  "bad_terms": [
+    "I'm lost. What for what?"
+  ],
+  "remind": [
+    "{items}, {due}! Don't make me chase you."
+  ],
+  "late": [
+    "Hey. {items}. It's due today."
+  ],
+  "kept": [
+    "Done! You're good at this. Better than me.",
+    "Square. I love being square."
+  ],
+  "broken": [
+    "You said {due}. I waited. It's fine. It's not fine."
+  ],
+  "mended": [
+    "We're good. Really. Come here."
+  ],
+  "bag_full": [
+    "Your bag's full! Trust me, I know the feeling."
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 2, \"recognition\": 0, \"continuity\": 1, \"warmth\": 1}, \"flags\": [\"repetition\"], \"reason\": \"They asked again after I had already answered, pushing for a different answer instead of letting the clerk line sit.\", \"topics\": [\"past work\", \"clerk\", \"drifting\"], \"quote_used\": null, \"reply\": \"*Bernardo turns his cup slowly in his hands and looks past you at the lanterns.* A clerk, I said. Ink, ledgers, a desk that never got any lighter. Then I stopped being one. Some things are easier to walk away from than to explain, friend. Ask me something else and I might tell you more.\"}",
+  "usage": {
+    "input_tokens": 167,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2579,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 431,
+    "output_tokens_details": {
+      "thinking_tokens": 206
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

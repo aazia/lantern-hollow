@@ -8,27 +8,82 @@ import { addAlert, setAlerts, setSeenUrl } from '../ui/alerts.ts';
 import { addBubble, inBubbleRange } from '../ui/bubbles.ts';
 import { headOf, removeSettler, setSettlers, upsertSettler } from './others.ts';
 import { chatLine, setChatSender } from '../ui/chat.ts';
+import { setForum } from '../ui/forum.ts';
+import { enableRelationships, setRelationshipsUrl } from '../ui/admin-relationships.ts';
+import { setCamps } from './camps.ts';
+import { setSleepCloser, slept } from '../ui/pitch.ts';
 import { setInventory } from '../ui/inventory.ts';
+import { reportDone, reportRefused, setReportSender } from '../ui/report.ts';
+import { note } from '../ui/notes.ts';
+import { onActRefused, onNeeds, onSurvival, setActSender } from '../ui/survival.ts';
+import { setServerClock, setTownsfolk, townsfolk } from '../npc/townsfolk.ts';
+import { creaturesGone, setCreatures } from '../npc/wild.ts';
+import { npcLine } from '../npc/overheard.ts';
+import { npcSaid, npcThinking, setTalkSender, talkError } from '../ui/talk.ts';
 import { devIdentity } from './identity.ts';
 import { P } from './player.ts';
 import { G } from '../state.ts';
 
-type Status = 'connecting' | 'online' | 'reconnecting' | 'refresh';
+type Status = 'connecting' | 'online' | 'reconnecting' | 'refresh' | 'left';
 let net: NetClient | null = null;
 let chip: HTMLElement | null = null;
 /** Your player id, from the server's welcome: your own chat comes back as "You". */
 let myId = '';
 let online = false;
+/** The NPC you last spoke to (errors name them). */
+let talkingTo = '';
+const talkingName = (): string | undefined => townsfolk().find((t) => t.id === talkingTo)?.name;
 
 /** Everything the server sends, in one place. */
 export function route(m: ServerMessage): void {
   switch (m.type) {
     case 'welcome':
       myId = m.playerId;
+      setServerClock(m.serverTime);
       setSettlers(m.players, myId);
+      setTownsfolk(m.npcs);
       break;
     case 'snap':
       setSettlers(m.players, myId);
+      setTownsfolk(m.npcs);
+      // creatures come only in your own snaps; a snap without them means nothing changed
+      if (m.creatures && m.serverTime !== undefined) setCreatures(m.creatures, m.serverTime);
+      break;
+    case 'creatures':
+      setCreatures(m.creatures, m.serverTime);
+      break;
+    case 'gone':
+      creaturesGone(m.gone);
+      break;
+    case 'npcSay': {
+      const t = townsfolk().find((x) => x.id === m.npcId);
+      npcSaid(
+        m.npcId,
+        t?.name ?? m.npcId,
+        m.text,
+        m.replyTo,
+        t?.obj.position.x ?? P.x,
+        t?.obj.position.z ?? P.z,
+      );
+      break;
+    }
+    case 'npcLine':
+      npcLine(m);
+      break;
+    case 'reportDone':
+      reportDone(m.replyTo);
+      break;
+    case 'notice':
+      // Azia's word to you, sent once on arrival (from "The Upper Years"): a quiet note, as text
+      note(`${m.from}: ${m.text}`, true);
+      break;
+    case 'npcThinking':
+      npcThinking(m.npcId, m.text);
+      break;
+    case 'error':
+      if (m.code === 'act_refused') onActRefused(m.reason);
+      else if (m.code === 'report_refused') reportRefused(m.reason);
+      else if (m.replyTo) talkError(m.code, talkingName() ?? 'They');
       break;
     case 'joined':
       upsertSettler(m.player, myId);
@@ -45,8 +100,24 @@ export function route(m: ServerMessage): void {
     case 'inventory':
       setInventory({ capacity: m.capacity, items: m.items });
       break;
+    case 'forum':
+      setForum(m);
+      break;
+    case 'camps':
+      setCamps(m.camps, myId);
+      break;
+    case 'slept':
+      slept();
+      break;
+    case 'needs':
+      onNeeds(m);
+      break;
+    case 'survival':
+      onSurvival(m);
+      break;
     case 'adminWelcome':
       setAlerts(m.alerts);
+      enableRelationships();
       break;
     case 'adminAlert':
       addAlert(m.alert);
@@ -55,6 +126,36 @@ export function route(m: ServerMessage): void {
       break;
   }
 }
+
+const sentForTests: { npcId: string; text: string }[] = [];
+let typedForTests = 0;
+/** For tests (no server): talk as if connected, keeping what would be sent. */
+export function fakeConnection(): void {
+  setTalkSender({
+    talk: (npcId, text) => {
+      sentForTests.push({ npcId, text });
+      talkingTo = npcId;
+      return true;
+    },
+    typing: () => void typedForTests++,
+  });
+  setActSender((a) => {
+    actsForTests.push(a);
+    return `act${actsForTests.length}`;
+  });
+  setReportSender((playerId, reason) => {
+    reportsForTests.push({ playerId, reason });
+    return `report${reportsForTests.length}`;
+  });
+}
+const actsForTests: unknown[] = [];
+const reportsForTests: { playerId: string; reason: string }[] = [];
+export const sentState = () => ({
+  talk: [...sentForTests],
+  typing: typedForTests,
+  act: [...actsForTests],
+  report: [...reportsForTests],
+});
 
 /** For tests: feed a message as if it came from the server (parsed the same way the client parses). */
 export function feed(raw: unknown): void {
@@ -72,6 +173,7 @@ function status(s: Status): void {
     online: 'Online',
     reconnecting: 'Reconnecting…',
     refresh: 'The hollow has changed.',
+    left: 'This settler has left the hollow.',
   }[s];
   chip.append(t);
   if (s === 'refresh') {
@@ -91,7 +193,24 @@ export function initOnline(): void {
   document.body.append(chip);
   const q = `as=${encodeURIComponent(as)}`;
   setSeenUrl((id) => `/admin/alerts/${encodeURIComponent(id)}/seen?${q}`);
+  setRelationshipsUrl(`/admin/relationships?${q}`);
   net = new NetClient(`${location.origin.replace(/^http/, 'ws')}/ws?${q}`, as, { message: route, status });
+  setTalkSender({
+    talk: (npcId, text) => {
+      if (!net || !online) return false;
+      talkingTo = npcId;
+      net.talk(npcId, text);
+      return true;
+    },
+    // throttled in NetClient (src/net/typing.ts), so every keystroke can call it
+    typing: (npcId) => {
+      if (net && online) net.typing(npcId, Date.now());
+    },
+  });
+  setActSender((a) => (net && online ? net.act(a) : ''));
+  // a report waiting while you reconnect is resent with the same msgId (NetClient), so it's sent even then
+  setReportSender((playerId, reason) => (net ? net.report(playerId, reason) : ''));
+  setSleepCloser(() => net?.close());
   setChatSender((text) => {
     if (!net || !online) return false;
     net.chat(text);

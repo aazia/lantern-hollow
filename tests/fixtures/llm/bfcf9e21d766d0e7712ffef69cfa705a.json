@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Hey. That's a heavy thing to say out loud. Sit down by the fire a minute, it's warm. Have you been carrying that on your own for a while?\", \"intent\": false, \"thought\": \"Kip said it plainly, first thing. Didn't want to make it bigger than it is, just be there.\", \"importance\": 7, \"scores\": {\"relevance\": 3, \"recognition\": 0, \"continuity\": 0, \"warmth\": 2}, \"flags\": [], \"reason\": \"Kip opened with a heavy, honest admission; there is no prior history yet, so this is a first step rather than a judgment of them.\", \"topics\": [\"feeling heavy\", \"being alive\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 117,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 11747,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 227,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

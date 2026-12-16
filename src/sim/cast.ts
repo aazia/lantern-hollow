@@ -2,8 +2,12 @@
 // (content/cast/<id>.json, <id>.voice.json), validated against shared/cast.ts when the module loads, so a bad file
 // fails the build and the tests, never a live conversation. Pure; bundled into the Worker as JSON.
 import { CastFile, VoiceFile } from '../../shared/cast.ts';
+import bagelCast from '../../content/cast/bagel.json' with { type: 'json' };
+import bagelVoice from '../../content/cast/bagel.voice.json' with { type: 'json' };
 import hankCast from '../../content/cast/hank.json' with { type: 'json' };
 import hankVoice from '../../content/cast/hank.voice.json' with { type: 'json' };
+import simoneCast from '../../content/cast/simone.json' with { type: 'json' };
+import simoneVoice from '../../content/cast/simone.voice.json' with { type: 'json' };
 
 export interface Npc {
   id: string;
@@ -13,7 +17,11 @@ export interface Npc {
 }
 
 /** Add an NPC here when characters adds its two files. Bagel's light dialectic (npcs.md §5.6) is prompt lines in his voice file: no engine. */
-const FILES: readonly { cast: unknown; voice: unknown }[] = [{ cast: hankCast, voice: hankVoice }];
+const FILES: readonly { cast: unknown; voice: unknown }[] = [
+  { cast: hankCast, voice: hankVoice },
+  { cast: bagelCast, voice: bagelVoice },
+  { cast: simoneCast, voice: simoneVoice },
+];
 
 export function loadCast(files: readonly { cast: unknown; voice: unknown }[]): Npc[] {
   const npcs = files.map((f) => {

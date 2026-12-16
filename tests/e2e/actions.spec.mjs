@@ -27,13 +27,13 @@ test('A in the river offers Dive here; 1 picks it', async ({ page }) => {
   expect(await items(page)).toEqual(['Dive here']);
   await page.keyboard.press('Digit1');
   await expect(menu(page)).toBeHidden();
-  await page.waitForTimeout(900); await step(2);
+  await step(41); // a whole fade (39 steps of game time) and then some: long enough for any switch to show
   expect(await page.evaluate(() => __h.mode())).toBe('uw');
   // underwater: Surface, picked with the mouse
   await page.keyboard.press('KeyA');
   expect(await items(page)).toEqual(['Surface']);
   await page.locator('#actions button', { hasText: 'Surface' }).click();
-  await page.waitForTimeout(900); await step(2);
+  await step(41); // a whole fade (39 steps of game time) and then some: long enough for any switch to show
   expect(await page.evaluate(() => __h.mode())).toBe('land');
   expect(errors).toEqual([]);
 });
@@ -47,7 +47,7 @@ test('the open menu follows you: walking out of the river takes Dive away', asyn
   expect(await items(page)).toEqual([]);
   await expect(menu(page)).toContainText('Nothing to do here… yet.');
   await page.keyboard.press('Digit1'); // nothing listed: nothing happens
-  await page.waitForTimeout(900); await step(2);
+  await step(41); // a whole fade (39 steps of game time) and then some: long enough for any switch to show
   expect(await page.evaluate(() => __h.mode())).toBe('land');
 });
 
@@ -68,7 +68,7 @@ test('number keys do nothing while the menu is closed, and typing "a" in chat do
   const { step } = await openGame(page);
   await inRiver(page); await step(2);
   await page.keyboard.press('Digit1');
-  await page.waitForTimeout(900); await step(2);
+  await step(41); // a whole fade (39 steps of game time) and then some: long enough for any switch to show
   expect(await page.evaluate(() => __h.mode())).toBe('land');
   await page.keyboard.press('Enter');
   await page.keyboard.type('a');

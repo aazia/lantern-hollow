@@ -1,0 +1,142 @@
+// Architecture step 2: the ground as pure data and functions (src/core/), shared with the server.
+import { describe, expect, it } from 'vitest';
+import { readFileSync, readdirSync } from 'node:fs';
+import COLLIDERS from '../../content/world/colliders.json';
+import {
+  type Collider,
+  blocked,
+  collidersNear,
+  isOpen,
+  nearestOpen,
+  pushOut,
+  slide,
+} from '../../src/core/collide.ts';
+import {
+  CORRIDOR,
+  WATER_Y,
+  Z_MAX,
+  clamp,
+  heightAt,
+  inClearing,
+  isWater,
+  riverW,
+  riverX,
+} from '../../src/core/terrain.ts';
+
+const all = COLLIDERS as Collider[];
+
+describe('src/core stays pure (importable from Workers)', () => {
+  it('imports nothing from three, the DOM or the rest of the client, and never Math.random', () => {
+    for (const f of readdirSync('src/core')) {
+      const src = readFileSync(`src/core/${f}`, 'utf8');
+      expect(src, f).not.toMatch(/from ['"]three['"]|\bdocument\.|\bwindow\.|Math\.random/);
+      for (const m of src.matchAll(/from ['"]([^'"]+)['"]/g)) expect(m[1], f).toMatch(/^\.\/[\w-]+\.ts$/);
+    }
+  });
+});
+
+describe('the ground', () => {
+  it('the river is water and the far bank is not', () => {
+    for (const z of [-100, 0, 60, 118]) {
+      expect(isWater(riverX(z), z)).toBe(true);
+      expect(heightAt(riverX(z), z)).toBeLessThan(WATER_Y);
+      expect(isWater(riverX(z) + riverW(z) + 8, z)).toBe(false);
+    }
+  });
+  it('the arrival bank is a clearing', () => {
+    expect(inClearing(riverX(118) - (riverW(118) + 3), 118)).toBe(true);
+    expect(inClearing(riverX(-60) + 20, -60)).toBe(false);
+  });
+});
+
+describe('colliders', () => {
+  it('content/world/colliders.json is all circles, finite', () => {
+    expect(all.length).toBeGreaterThan(100);
+    for (const c of all) {
+      expect(c.kind).toBe('circle');
+      if (c.kind === 'circle') for (const v of [c.x, c.z, c.r]) expect(Number.isFinite(v)).toBe(true);
+    }
+  });
+
+  it("pushOut is the game's old collision, exactly", () => {
+    // the client's collide() before step 2, verbatim (src/player/player.ts)
+    const old = (o: { x: number; z: number }, r: number, cs: [number, number, number][]): void => {
+      for (const c of cs) {
+        const dx = o.x - c[0],
+          dz = o.z - c[1],
+          rr = c[2] + r,
+          d2 = dx * dx + dz * dz;
+        if (d2 < rr * rr && d2 > 1e-6) {
+          const d = Math.sqrt(d2);
+          o.x = c[0] + (dx / d) * rr;
+          o.z = c[1] + (dz / d) * rr;
+        }
+      }
+      const c = riverX(o.z);
+      o.x = clamp(o.x, c - 38, c + 38);
+      o.z = clamp(o.z, -Z_MAX, Z_MAX);
+    };
+    const tuples: [number, number, number][] = all.map((c) =>
+      c.kind === 'circle' ? [c.x, c.z, c.r] : [0, 0, 0],
+    );
+    let seed = 7;
+    const rnd = (): number => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    for (let i = 0; i < 5000; i++) {
+      const z = rnd() * 320 - 160,
+        x = riverX(z) + rnd() * 90 - 45;
+      const a = { x, z },
+        b = { x, z };
+      old(a, 0.3, tuples);
+      pushOut(b, 0.3, all);
+      expect(b).toEqual(a); // bit for bit
+    }
+  });
+
+  const tree: Collider[] = [{ kind: 'circle', x: 0, z: 0, r: 1 }];
+  it('slide pushes you out of a tree; blocked sees it in the way', () => {
+    const s = slide({ x: -3, z: 0 }, { x: -0.5, z: 0 }, 0.3, tree);
+    expect(Math.hypot(s.x, s.z)).toBeCloseTo(1.3, 6);
+    expect(blocked({ x: -3, z: 0 }, { x: 3, z: 0 }, 0.3, tree)).toBe(true);
+    expect(blocked({ x: -3, z: 2 }, { x: 3, z: 2 }, 0.3, tree)).toBe(false);
+    expect(blocked({ x: riverX(0), z: 0 }, { x: riverX(0) + CORRIDOR + 1, z: 0 }, 0.3, [])).toBe(true); // off the world
+  });
+  it('collidersNear and isOpen', () => {
+    expect(collidersNear(2.5, 0, 1, tree)).toHaveLength(0);
+    expect(collidersNear(1.5, 0, 1, tree)).toHaveLength(1);
+    expect(isOpen(2.5, 0, 1, tree)).toBe(true);
+    expect(isOpen(1.5, 0, 1, tree)).toBe(false);
+  });
+  it('nearestOpen finds the closest spot that fits, with your own test, or null', () => {
+    const p = nearestOpen(0, 0, 2.2, tree);
+    expect(p).not.toBeNull();
+    expect(Math.hypot(p!.x, p!.z)).toBeGreaterThanOrEqual(3.2 - 1e-9);
+    expect(Math.hypot(p!.x, p!.z)).toBeLessThan(3.8);
+    const east = nearestOpen(0, 0, 2.2, tree, (x) => x > 0);
+    expect(east!.x).toBeGreaterThan(0);
+    expect(nearestOpen(0, 0, 2.2, tree, () => false)).toBeNull();
+  });
+  it('a box pushes you out through its nearest side, turned or not', () => {
+    const box: Collider[] = [{ kind: 'box', x: 0, z: 0, hw: 2, hd: 1, rotY: 0 }];
+    const o = { x: 0.5, z: 0.8 };
+    pushOut(o, 0.3, box);
+    expect(o.x).toBeCloseTo(0.5, 9);
+    expect(o.z).toBeCloseTo(1.3, 9);
+    const turned: Collider[] = [{ kind: 'box', x: 0, z: 0, hw: 2, hd: 1, rotY: Math.PI / 2 }];
+    const t = { x: 0.8, z: 0.5 };
+    pushOut(t, 0.3, turned);
+    expect(t.x).toBeCloseTo(1.3, 9);
+    expect(t.z).toBeCloseTo(0.5, 9);
+    expect(blocked({ x: -5, z: 0 }, { x: 5, z: 0 }, 0.3, box)).toBe(true);
+  });
+});
+
+describe('arriving', () => {
+  it("ARRIVAL (shared/places.ts, where the server places new settlers) is the world's arrival bank, to a millimetre", async () => {
+    const { ARRIVAL } = await import('../../shared/places.ts');
+    // the bank the world keeps clear for you (src/world/terrain.ts SX/SZ: 3 m from the water at z 118)
+    expect(Math.abs(ARRIVAL.x - (riverX(118) - (riverW(118) + 3)))).toBeLessThan(1e-3);
+    expect(ARRIVAL.z).toBe(118);
+    expect(inClearing(ARRIVAL.x, ARRIVAL.z)).toBe(true);
+    expect(isWater(ARRIVAL.x, ARRIVAL.z)).toBe(false);
+  });
+});

@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 3, \"recognition\": 2, \"continuity\": 1, \"warmth\": 2}, \"flags\": [], \"reason\": \"The settler answered my question directly, offered an honest reading of me, and left room for me to correct it, which I valued even though we have barely spoken.\", \"topics\": [\"who lune was before leaving\", \"leaving so things don't depend on me\", \"making others start something\"], \"quote_used\": null, \"reply\": \"*A short laugh, and a pause while I turn a cup in my hands.* You're close, and I'll give you that. Everybody here had a half-finished thing when I came through, and I never stayed long enough to see whether they finished it. Maybe I leave so nobody waits on me. But I wouldn't call it running. What made you think of that, though? You didn't know me before.\"}",
+  "usage": {
+    "input_tokens": 144,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2573,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 502,
+    "output_tokens_details": {
+      "thinking_tokens": 240
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

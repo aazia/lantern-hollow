@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Oh. Come here, sit down by me in the dirt, won't you. Is this someone you know, or are you asking the way one asks about a dream? Either is fine. I'd want to listen first, and not rush to fix anything.\", \"intent\": false, \"thought\": \"Kip asked a heavy question quietly; I want to hear who is behind it before I say anything.\", \"importance\": 6, \"scores\": {\"relevance\": 3, \"recognition\": 1, \"continuity\": 0, \"warmth\": 2}, \"flags\": [], \"reason\": \"A serious question asked with no context, so it's hard to feel recognised yet, though the question itself was honest.\", \"topics\": [\"wanting to die\", \"care\", \"listening\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 118,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 14623,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 239,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

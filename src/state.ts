@@ -28,11 +28,24 @@ export interface GameState {
   pitch: number;
   started: boolean;
   /** Which panel has the player's attention (only one at a time); 'none' = playing. */
-  ui: 'none' | 'talk' | 'chat' | 'actions' | 'inventory' | 'journal' | 'settings';
+  ui:
+    | 'none'
+    | 'talk'
+    | 'chat'
+    | 'actions'
+    | 'inventory'
+    | 'journal'
+    | 'settings'
+    | 'creation'
+    | 'map'
+    | 'report'
+    | 'pitch'
+    | 'asleep'
+    | 'forum'
+    | 'relationships';
   mode: 'land' | 'uw';
   fading: boolean;
   UW: ReefWorld | null;
-  diveCool: number;
   tagWho: Tag | null;
   tagT: number;
   chimeT: number;
@@ -58,7 +71,6 @@ export const G: GameState = {
   mode: 'land',
   fading: false,
   UW: null,
-  diveCool: 0,
   tagWho: null,
   tagT: 0,
   chimeT: 0,

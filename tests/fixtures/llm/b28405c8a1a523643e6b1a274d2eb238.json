@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\":\"Oh, Kip. Thank you for telling me. I'm glad you did, and I'm staying right here with you. You shouldn't carry this alone. Is he with you now, or are you apart? Is there someone you trust that you could reach today?\",\"intent\":false,\"thought\":\"Kip came to me scared for his brother. I want to keep them talking and point them toward someone they trust.\",\"importance\":7,\"scores\":{\"relevance\":3,\"recognition\":2,\"continuity\":0,\"warmth\":2},\"flags\":[],\"reason\":\"Kip brought a frightening worry about a brother, and the reply should steady them and ask where things stand.\",\"topics\":[\"brother\",\"suicide risk\",\"support\"],\"quote_used\":null}",
+  "usage": {
+    "input_tokens": 124,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 14623,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 608,
+    "output_tokens_details": {
+      "thinking_tokens": 375
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

@@ -3,15 +3,15 @@
 // (settler creation); a soft placeholder shows while the kit loads, or if it can't. Poses ease toward the latest
 // snapshot, walking or idling; a name label floats over each head and chat bubbles follow it.
 import * as THREE from 'three';
-import { camera, scene } from '../render/renderer.ts';
+import { scene } from '../render/renderer.ts';
 import { G } from '../state.ts';
 import type { EntityState } from '../../shared/messages.ts';
 import { buildPerson } from './biped.ts';
+import { makeLabel, placeLabel } from '../ui/labels.ts';
 import type { BuiltCreature } from '../creatures/assemble.js';
 
 /** Height of the top of a placeholder's head above its feet (metres); a biped's is measured once it's built. */
 export const HEAD = 1.15;
-const NAME_RANGE = 25;
 
 /** The placeholder body, while the biped loads (or if it can't). Feet at y = 0, facing -z. */
 export function makePlaceholder(): THREE.Object3D {
@@ -45,24 +45,15 @@ interface Other {
   label: HTMLElement;
 }
 const others = new Map<string, Other>();
-let labels: HTMLElement | null = null;
 const v = new THREE.Vector3();
 
 function add(p: EntityState): Other {
-  if (!labels) {
-    labels = document.createElement('div');
-    labels.id = 'settlerNames';
-    document.body.append(labels);
-  }
   const obj = new THREE.Group();
   obj.add(makePlaceholder());
   obj.position.set(p.x, p.y, p.z);
   obj.rotation.y = p.rotY;
   scene.add(obj);
-  const label = document.createElement('div');
-  label.className = 'settler-name';
-  label.textContent = p.name;
-  labels.append(label);
+  const label = makeLabel(p.name);
   const o: Other = {
     name: p.name,
     obj,
@@ -139,14 +130,44 @@ export function updOthers(dt: number): void {
     o.obj.rotation.y += d * k;
     o.obj.visible = G.mode === 'land';
     v.copy(o.obj.position).setY(o.obj.position.y + o.head + 0.12);
-    const far = v.distanceTo(camera.position) > NAME_RANGE;
-    v.project(camera);
-    const show = o.obj.visible && !far && v.z < 1 && Math.abs(v.x) < 1.05 && Math.abs(v.y) < 1.05;
-    o.label.hidden = !show;
-    if (!show) continue;
-    o.label.style.left = `${((v.x + 1) / 2) * innerWidth}px`;
-    o.label.style.top = `${((1 - v.y) / 2) * innerHeight}px`;
+    placeLabel(o.label, v, o.obj.visible);
   }
+}
+
+const feet = new THREE.Vector3(),
+  top = new THREE.Vector3();
+/**
+ * The settler under a point on the screen (client coordinates), or null: the nearest one whose body, from feet to
+ * head as drawn, passes within a few pixels of it. Only settlers you can see, within label range.
+ */
+export function settlerAt(
+  cx: number,
+  cy: number,
+  camera: THREE.Camera,
+  rect: DOMRect,
+): { id: string; name: string } | null {
+  let best: { id: string; name: string } | null = null,
+    bestD = Infinity;
+  for (const [id, o] of others) {
+    if (!o.obj.visible || o.label.hidden) continue;
+    feet.copy(o.obj.position).project(camera);
+    top
+      .copy(o.obj.position)
+      .setY(o.obj.position.y + o.head + 0.1)
+      .project(camera);
+    if (feet.z > 1 || top.z > 1) continue; // behind you
+    const sx = (p: THREE.Vector3): number => rect.left + ((p.x + 1) / 2) * rect.width;
+    const sy = (p: THREE.Vector3): number => rect.top + ((1 - p.y) / 2) * rect.height;
+    const fy = sy(feet),
+      ty = sy(top);
+    const halfW = Math.max(14, (fy - ty) * 0.3); // a body is roughly a third as wide as it is tall
+    if (cy < ty - 6 || cy > fy + 6) continue;
+    const dx = Math.abs(cx - (sx(feet) + sx(top)) / 2);
+    if (dx > halfW || dx >= bestD) continue;
+    bestD = dx;
+    best = { id, name: o.name };
+  }
+  return best;
 }
 
 /** For tests. */

@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Yeah. Sisters are hard to carry around sometimes. Hand me that cord, would you? Pull it tight, not too tight.\", \"intent\": false, \"thought\": \"Kip misses a sister. I didn't ask for more, and kept my hands busy, which seemed right.\", \"importance\": 4, \"scores\": {\"relevance\": 3, \"recognition\": 2, \"continuity\": 2, \"warmth\": 3}, \"flags\": [], \"reason\": \"Kip opened up about missing a sister and Hank met it plainly, with the work in his hands.\", \"topics\": [\"missing family\", \"tallowslug cord\", \"snares\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 2377,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 11747,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 216,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

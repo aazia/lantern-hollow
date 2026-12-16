@@ -1,0 +1,80 @@
+{
+  "pair": [
+    "augie",
+    "simone"
+  ],
+  "exchanges": [
+    {
+      "id": "augie-simone-1",
+      "when": "any",
+      "lines": [
+        {
+          "by": "simone",
+          "text": "You never finished the shadow play."
+        },
+        {
+          "by": "augie",
+          "text": "It finished itself. Differently."
+        },
+        {
+          "by": "simone",
+          "text": "Augie."
+        },
+        {
+          "by": "augie",
+          "text": "It's fine."
+        }
+      ]
+    },
+    {
+      "id": "augie-simone-2",
+      "when": "day",
+      "lines": [
+        {
+          "by": "augie",
+          "text": "Your wings, from the back. Hold still. That's the fairy film's first shot."
+        },
+        {
+          "by": "simone",
+          "text": "I'm always lit from the back, darling."
+        }
+      ]
+    },
+    {
+      "id": "augie-simone-3",
+      "when": "evening",
+      "lines": [
+        {
+          "by": "simone",
+          "text": "Read me your fairy script."
+        },
+        {
+          "by": "augie",
+          "text": "No. You'd give notes."
+        },
+        {
+          "by": "simone",
+          "text": "Good notes."
+        },
+        {
+          "by": "augie",
+          "text": "Worse."
+        }
+      ]
+    },
+    {
+      "id": "augie-simone-4",
+      "when": "night",
+      "lines": [
+        {
+          "by": "augie",
+          "text": "Can't sleep."
+        },
+        {
+          "by": "simone",
+          "text": "Nobody here can. Tell me your dream instead."
+        }
+      ]
+    }
+  ]
+}

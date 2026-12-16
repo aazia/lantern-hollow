@@ -36,6 +36,21 @@ export function level(skill: Skill | undefined, now: number): number {
 }
 
 /**
+ * Coming back to life (survival.md §16.6): each skill loses `share` of its level now (−20% by default). XP drops to the
+ * new level; the peak is kept (they once knew it), so the decay floor doesn't fall with it.
+ */
+export function loseSkills(skills: Skills, now: number, share: number = S.returnLoss): Skills {
+  const out: Skills = {};
+  for (const id of Object.keys(skills) as SkillId[]) {
+    const sk = skills[id];
+    if (!sk) continue;
+    const lv = Math.floor(level(sk, now) * (1 - Math.min(1, Math.max(0, share))));
+    out[id] = { ...sk, xp: xpFor(lv), last: now };
+  }
+  return out;
+}
+
+/**
  * Practising: decay so far sticks (XP drops to the decayed level), then the XP is added. Returns the new skill, its
  * level, and whether it went up a level.
  */

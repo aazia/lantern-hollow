@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 3, \"recognition\": 2, \"continuity\": 0, \"warmth\": 2}, \"flags\": [], \"reason\": \"The settler gently corrected my line with something honest about their own fear and asked a real question back, which is the kind of turn that makes me feel seen.\", \"topics\": [\"leaving home\", \"fear\", \"love of elsewhere\", \"drifting\"], \"quote_used\": null, \"reply\": \"Maybe my line was just a story I tell so leaving sounds like a romance. Fear is quieter than that, and it does wear love's coat from a distance. I've walked out of more than one town with my heart in my fists, and from the road it looked like longing. Up close it was mostly wanting to be somewhere nothing could find me. What were you afraid of, back there? You don't have to say if it's still raw.\"}",
+  "usage": {
+    "input_tokens": 163,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2596,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 388,
+    "output_tokens_details": {
+      "thinking_tokens": 120
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

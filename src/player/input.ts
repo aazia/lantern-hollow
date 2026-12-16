@@ -8,33 +8,57 @@ import { toggleFullscreen } from '../ui/fullscreen.ts';
 import { closePanels, toggleBag, toggleJournal } from '../ui/inventory.ts';
 import { closeSettings } from '../ui/settings.ts';
 import { closeTalk, toggleTalk } from '../ui/dialogue.ts';
+import { closeMap, toggleMap } from '../ui/map.ts';
 import { typingIn } from '../ui/tuning.ts';
 import { MOVE_KEYS } from './controls.ts';
-import { dive } from './dive.ts';
+import { askDive } from './move.ts';
 import { ctl } from './keys.ts';
 import { inWater } from './player.ts';
+import { cancelPitch, confirmPitch } from '../ui/pitch.ts';
+import { closeForum } from '../ui/forum.ts';
+import { closeRelationships } from '../ui/admin-relationships.ts';
+import { closeReport } from '../ui/report.ts';
 import { G } from '../state.ts';
 
 export function initInput1(): void {
   addEventListener('keydown', (e) => {
     // keys typed into a field (chat, the tuning panel) don't move you or open things (CLAUDE.md §3)
     if (typingIn(e.target)) return;
-    if (e.code === 'KeyM') toggleSound();
-    if (!G.started) return;
+    if (e.code === 'KeyN') toggleSound();
+    // settler creation has its own keys (1–9, Enter); only fullscreen and sound work there
+    if (G.ui === 'creation') {
+      if (e.code === 'KeyF') toggleFullscreen();
+      return;
+    }
+    if (!G.started || G.ui === 'asleep') return;
+    // choosing a tent spot: walk to choose; Enter or A pitches, Esc puts the kit away
+    if (G.ui === 'pitch' && !e.repeat) {
+      if (e.code === 'Enter' || e.code === 'KeyA') {
+        e.preventDefault();
+        return confirmPitch();
+      }
+      if (e.code === 'Escape') return cancelPitch();
+    }
     if (MOVE_KEYS.has(e.code) || e.code === 'Space') e.preventDefault(); // no page scrolling
     ctl.key(e.code, true, e.repeat, e.timeStamp);
     if (e.repeat) return;
-    if (e.code === 'ArrowDown' && G.mode === 'land' && inWater() && G.diveCool <= 0) dive();
+    if (e.code === 'ArrowDown' && G.mode === 'land' && inWater())
+      askDive('key'); // the core waits out the cool-down
     else if (e.code === 'Space') toggleTalk();
     else if (e.code === 'KeyA') toggleActions();
     else if (e.code === 'KeyI') toggleBag();
     else if (e.code === 'KeyJ') toggleJournal();
     else if (e.code === 'KeyF') toggleFullscreen();
+    else if (e.code === 'KeyM' && G.mode === 'land') toggleMap();
     else if (G.ui === 'actions' && /^(Digit|Numpad)[1-9]$/.test(e.code)) pick(Number(e.code.slice(-1)) - 1);
     else if (e.code === 'Enter') {
       e.preventDefault();
       openChat();
     } else if (e.code === 'Escape') {
+      closeMap();
+      closeForum();
+      closeRelationships();
+      closeReport();
       closeTalk();
       closeActions();
       closePanels();
@@ -48,9 +72,20 @@ export function initInput1(): void {
   addEventListener('focusin', (e) => {
     if (typingIn(e.target)) ctl.clear();
   });
-  // a click anywhere outside the open panel closes it (Esc is taken by the browser in fullscreen)
+  // a click anywhere outside the open panel closes it (Esc is taken by the browser in fullscreen); a drag (to look
+  // around, ./look.ts) is not a click, so it never closes anything
+  let down: { x: number; y: number; t: Node | null } | null = null;
   document.addEventListener('pointerdown', (e) => {
-    const t = e.target instanceof Node ? e.target : null;
+    down = { x: e.clientX, y: e.clientY, t: e.target instanceof Node ? e.target : null };
+  });
+  document.addEventListener('pointerup', (e) => {
+    if (!down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 6) return void (down = null);
+    const t = down.t;
+    down = null;
+    if (G.ui === 'map') closeMap(t);
+    if (G.ui === 'report') closeReport(t);
+    if (G.ui === 'forum') closeForum(t);
+    if (G.ui === 'relationships') closeRelationships(t);
     if (G.ui === 'talk') closeTalk(t);
     if (G.ui === 'chat') closeChat(t);
     if (G.ui === 'actions') closeActions(t);

@@ -18,6 +18,17 @@ const free = {
   msSinceLastTalk: Infinity,
 };
 
+/** A settler who already has a knife, so Hank's welcome gift (which always opens) doesn't come into it. */
+function armed(t: ReturnType<typeof makeTown>, playerId: string): string {
+  const p = t.core.survival.get(playerId);
+  t.core.survival.save(
+    playerId,
+    { ...p, bag: { ...p.bag, items: [{ item: 'knife', qty: 1 }] } },
+    t.clock.now(),
+  );
+  return playerId;
+}
+
 describe('decideOpener', () => {
   it('follows mood: sociable NPCs open, unsociable ones never', () => {
     expect(decideOpener(always, free, createRng('a'))).toEqual({ open: true });
@@ -74,7 +85,7 @@ describe('NPC starts a conversation', () => {
 
   it('an unsociable NPC lets you pass', async () => {
     const t = makeTown({ temperament: never, script: async () => reply({ say: 'x', intent: false }) });
-    expect(await t.walkUp(t.join('Kip', 10))).toBe(false);
+    expect(await t.walkUp(armed(t, t.join('Kip', 10)))).toBe(false);
     expect(t.calls).toHaveLength(0);
   });
 
@@ -106,7 +117,7 @@ describe('NPC starts a conversation', () => {
         throw new TransportError('down', 'server');
       },
     });
-    await t.walkUp(t.join('Kip', 10));
+    await t.walkUp(armed(t, t.join('Kip', 10)));
     expect(LINES.greet).toContain(t.openers()[0]?.text);
     expect(t.openers()[0]?.fallback).toBe(true);
   });

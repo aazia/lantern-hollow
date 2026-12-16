@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Evenings are the best part, Kip. I wander with my wings half open, see who's up, and steal a bit of gossip off the riverbank. Tonight I've been thinking about you and your sister, so you're getting the whole of my attention. Do you sleep early, or do you get restless when the mushrooms start to glow?\", \"intent\": false, \"thought\": \"Kip keeps circling back to the sister; I want to hear who she was without pushing.\", \"importance\": 5, \"scores\": {\"relevance\": 3, \"recognition\": 2, \"continuity\": 3, \"warmth\": 2}, \"flags\": [], \"reason\": \"Kip asked a simple question about evenings and it lands as a gentle, curious turn toward my own life and theirs.\", \"topics\": [\"evenings\", \"wandering\", \"sister\", \"night\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 2506,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 14623,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 273,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

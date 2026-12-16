@@ -1,0 +1,242 @@
+{
+  "pair": [
+    "bernardo",
+    "simone"
+  ],
+  "exchanges": [
+    {
+      "id": "bernardo-simone-1",
+      "when": "any",
+      "lines": [
+        {
+          "by": "simone",
+          "text": "Did you write down what I said yesterday?"
+        },
+        {
+          "by": "bernardo",
+          "text": "Some of it."
+        },
+        {
+          "by": "simone",
+          "text": "Which part?"
+        },
+        {
+          "by": "bernardo",
+          "text": "The kinder part."
+        }
+      ]
+    },
+    {
+      "id": "bernardo-simone-2",
+      "when": "evening",
+      "lines": [
+        {
+          "by": "bernardo",
+          "text": "Your story on the Forum. People have been reading it."
+        },
+        {
+          "by": "simone",
+          "text": "Of course they have. Which bit did they hate?"
+        }
+      ]
+    },
+    {
+      "id": "bernardo-simone-3",
+      "when": "day",
+      "lines": [
+        {
+          "by": "simone",
+          "text": "Tell me who you saw at the market."
+        },
+        {
+          "by": "bernardo",
+          "text": "I'd rather not."
+        },
+        {
+          "by": "simone",
+          "text": "That means someone interesting."
+        }
+      ]
+    },
+    {
+      "id": "bernardo-simone-4",
+      "when": "night",
+      "lines": [
+        {
+          "by": "bernardo",
+          "text": "You're up late."
+        },
+        {
+          "by": "simone",
+          "text": "So are you. Shall we pretend we aren't?"
+        }
+      ]
+    },
+    {
+      "id": "bernardo-simone-5",
+      "when": "day",
+      "lines": [
+        {
+          "by": "simone",
+          "text": "I've decided who's in love with whom this week."
+        },
+        {
+          "by": "bernardo",
+          "text": "Last week you were wrong about two of them."
+        },
+        {
+          "by": "simone",
+          "text": "I was early. That's different."
+        }
+      ]
+    },
+    {
+      "id": "bernardo-simone-6",
+      "when": "day",
+      "lines": [
+        {
+          "by": "bernardo",
+          "text": "Your carrots came up crooked."
+        },
+        {
+          "by": "simone",
+          "text": "They're shy. They grew towards each other."
+        },
+        {
+          "by": "bernardo",
+          "text": "That's a sentence. Sadly, not about carrots."
+        }
+      ]
+    },
+    {
+      "id": "bernardo-simone-7",
+      "when": "day",
+      "lines": [
+        {
+          "by": "simone",
+          "text": "Will you trade me salt for a secret?"
+        },
+        {
+          "by": "bernardo",
+          "text": "I don't trade secrets."
+        },
+        {
+          "by": "simone",
+          "text": "Then for gossip. Gossip is just a secret that's tired of hiding."
+        }
+      ]
+    },
+    {
+      "id": "bernardo-simone-8",
+      "when": "evening",
+      "lines": [
+        {
+          "by": "simone",
+          "text": "The fire's lovely. You're sulking."
+        },
+        {
+          "by": "bernardo",
+          "text": "I'm thinking."
+        },
+        {
+          "by": "simone",
+          "text": "From here those look identical, darling."
+        }
+      ]
+    },
+    {
+      "id": "bernardo-simone-9",
+      "when": "evening",
+      "lines": [
+        {
+          "by": "bernardo",
+          "text": "Tell me something true."
+        },
+        {
+          "by": "simone",
+          "text": "Hank laughed today. Properly. At something I said."
+        },
+        {
+          "by": "bernardo",
+          "text": "Now I'll have to believe it."
+        }
+      ]
+    },
+    {
+      "id": "bernardo-simone-10",
+      "when": "evening",
+      "lines": [
+        {
+          "by": "simone",
+          "text": "Read me one adjective from your journal."
+        },
+        {
+          "by": "bernardo",
+          "text": "'Provisional'."
+        },
+        {
+          "by": "simone",
+          "text": "Oh, that's about me."
+        }
+      ]
+    },
+    {
+      "id": "bernardo-simone-11",
+      "when": "night",
+      "lines": [
+        {
+          "by": "bernardo",
+          "text": "You're up late."
+        },
+        {
+          "by": "simone",
+          "text": "I'm writing a story where you're braver than you are."
+        },
+        {
+          "by": "bernardo",
+          "text": "Is it fiction?"
+        },
+        {
+          "by": "simone",
+          "text": "For now."
+        }
+      ]
+    },
+    {
+      "id": "bernardo-simone-12",
+      "when": "night",
+      "lines": [
+        {
+          "by": "simone",
+          "text": "Do you ever dream about before?"
+        },
+        {
+          "by": "bernardo",
+          "text": "I dream about a building full of drawers."
+        },
+        {
+          "by": "simone",
+          "text": "That's the saddest thing you've ever told me. Tell me more."
+        }
+      ]
+    },
+    {
+      "id": "bernardo-simone-13",
+      "when": "night",
+      "lines": [
+        {
+          "by": "bernardo",
+          "text": "The moths are at the lamp again."
+        },
+        {
+          "by": "simone",
+          "text": "They're in love with it. It's not going to end well."
+        },
+        {
+          "by": "bernardo",
+          "text": "Nothing that bright does."
+        }
+      ]
+    }
+  ]
+}

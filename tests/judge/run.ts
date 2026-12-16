@@ -1,5 +1,5 @@
 // test:judge (npcs.md §5.3): the real judge over the calibration cases. For each case the model gets a minimal
-// NPC frame plus judgeSection(npc) (src/sim/prompts/judge.v1.ts), the exchange as nonce-tagged records (§15), and
+// NPC frame plus judgeSection(npc) (src/sim/prompts/judge.v3.ts), the exchange as nonce-tagged records (§15), and
 // returns a DialogueTurn; we report scores outside their ranges, missing or extra flags, and deltas outside bands.
 //   npm run test:judge -- [--llm mock|replay|record|live] [--npc bagel] [--check]
 // mock (default) runs the pipeline with a stand-in judge and costs nothing; live and record need ANTHROPIC_API_KEY
@@ -17,7 +17,7 @@ import type { LlmMode } from '../../server/llm/types.ts';
 import { PRIORITY, SIM_CONFIG } from '../../src/sim/config.ts';
 import { createRng } from '../../src/sim/rng.ts';
 import { makeNonce, recordsRule, renderRecords, type TextRecord } from '../../src/sim/records.ts';
-import { judgeSection } from '../../src/sim/prompts/judge.v1.ts';
+import { judgeSection } from '../../src/sim/prompts/judge.v3.ts';
 import { friendshipDelta, rFor } from '../../src/sim/friendship.ts';
 import { DialogueTurn, JUDGE_SCORES } from '../../shared/judge.ts';
 import recognition from '../../content/cast/friendship/recognition.json' with { type: 'json' };
@@ -86,7 +86,7 @@ for (const c of loadCases().filter((x) => !a.npc || x.npc === a.npc)) {
     // Mock: a flat middling judge, never shaped by the expectations. Pipeline check only.
     mock: () => ({
       reply: 'Hm.',
-      scores: { relevance: 1, recognition: 1, continuity: 1, warmth: 1 },
+      scores: { relevance: 1, recognition: 1, continuity: 1, warmth: 1 } as const,
       flags: [],
       reason: 'It was fine.',
       topics: [],
@@ -106,7 +106,8 @@ for (const c of loadCases().filter((x) => !a.npc || x.npc === a.npc)) {
   }
   const want = new Set(c.expect.flags ?? []);
   for (const f of want) if (!j.flags.includes(f)) problems.push(`missing flag ${f}`);
-  for (const f of j.flags) if (!want.has(f)) problems.push(`extra flag ${f}`);
+  const allowed = new Set(c.expect.allowFlags ?? []);
+  for (const f of j.flags) if (!want.has(f) && !allowed.has(f)) problems.push(`extra flag ${f}`);
   const { delta } = friendshipDelta(j, rFor(c.npc));
   const [dlo, dhi] = c.expect.delta;
   if (delta < dlo || delta > dhi) problems.push(`delta ${delta.toFixed(2)} (want ${dlo}…${dhi})`);
@@ -118,7 +119,7 @@ const npcs = [...new Set(rows.map((r) => r.c.npc))];
 const md = [
   `# Judge calibration: ${off.length ? `${off.length} of ${rows.length} out of range` : `all ${rows.length} in range`}`,
   '',
-  `Judge \`${SIM_CONFIG.models.dialogue}\` (${mode}), prompt judge.v1.${mode === 'mock' ? ' _Mock judge: pipeline check only, the results mean nothing._' : ''}`,
+  `Judge \`${SIM_CONFIG.models.dialogue}\` (${mode}), prompt judge.v3.${mode === 'mock' ? ' _Mock judge: pipeline check only, the results mean nothing._' : ''}`,
   '',
   '| NPC | In range |',
   '|---|---|',

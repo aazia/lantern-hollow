@@ -2,8 +2,11 @@
 // the last seq seen, retry unanswered talk messages with the same msgId (the server answers each msgId once).
 import { ServerMessage, type ClientMessage } from '../../shared/messages.ts';
 import { MOVE_SEND_HZ, PROTOCOL_VERSION } from '../../shared/protocol.ts';
+import { TypingThrottle } from './typing.ts';
 
-type Status = 'connecting' | 'online' | 'reconnecting' | 'refresh';
+type Status = 'connecting' | 'online' | 'reconnecting' | 'refresh' | 'left';
+/** The server's close code for a settler who has been banned (backend1's #226): never reconnect. */
+export const CLOSE_LEFT = 4003;
 type Outgoing = ClientMessage extends infer M
   ? M extends ClientMessage
     ? Omit<M, 'v' | 'msgId' | 'seqAck'>
@@ -22,7 +25,9 @@ export class NetClient {
   private seqAck = 0;
   private attempt = 0;
   private lastMoveAt = 0;
-  private pendingTalk = new Map<string, Outgoing & { type: 'talk' }>();
+  private readonly typingThrottle = new TypingThrottle();
+  /** Talk and survival actions not yet answered: resent with the same msgId after a reconnect (applied once). */
+  private pending = new Map<string, Outgoing & { type: 'talk' | 'act' | 'report' }>();
   private heartbeat: ReturnType<typeof setInterval> | undefined;
   private stopped = false;
 
@@ -39,7 +44,7 @@ export class NetClient {
     ws.onopen = () => {
       this.attempt = 0;
       this.raw({ type: 'hello', name: this.name });
-      for (const [msgId, m] of this.pendingTalk) this.raw(m, msgId); // same msgId: applied once
+      for (const [msgId, m] of this.pending) this.raw(m, msgId); // same msgId: applied once
       this.heartbeat = setInterval(() => ws.readyState === WebSocket.OPEN && ws.send('ping'), HEARTBEAT_MS);
     };
     ws.onmessage = (e) => {
@@ -57,16 +62,28 @@ export class NetClient {
         this.seqAck = m.seq;
       }
       if (m.type === 'welcome') this.h.status('online');
-      if (m.type === 'npcSay' || (m.type === 'error' && m.replyTo)) this.pendingTalk.delete(m.replyTo ?? '');
+      if (
+        m.type === 'npcSay' ||
+        m.type === 'survival' ||
+        m.type === 'reportDone' ||
+        (m.type === 'error' && m.replyTo)
+      )
+        this.pending.delete(m.replyTo ?? '');
       if (m.type === 'refresh') {
         this.stopped = true;
         this.h.status('refresh');
       }
       this.h.message(m);
     };
-    ws.onclose = () => {
+    ws.onclose = (e) => {
       clearInterval(this.heartbeat);
       if (this.stopped) return;
+      if (e.code === CLOSE_LEFT) {
+        // banned: "this settler has left the hollow", on every connection after too, so stop trying
+        this.stopped = true;
+        this.h.status('left');
+        return;
+      }
       // Exponential backoff with full jitter, capped at 15 s.
       const delay = Math.random() * Math.min(15_000, 500 * 2 ** this.attempt++);
       this.h.status('reconnecting');
@@ -84,9 +101,33 @@ export class NetClient {
   talk(npcId: string, text: string): string {
     const msgId = crypto.randomUUID();
     const m = { type: 'talk' as const, npcId, text };
-    this.pendingTalk.set(msgId, m);
+    this.pending.set(msgId, m);
     this.raw(m, msgId);
     return msgId;
+  }
+
+  /** A survival action (eat, drop, pantry). Answered by `survival` or `error` with this msgId; retried until then. */
+  act(action: Extract<ClientMessage, { type: 'act' }>['action']): string {
+    const msgId = crypto.randomUUID();
+    const m = { type: 'act' as const, action };
+    this.pending.set(msgId, m);
+    this.raw(m, msgId);
+    return msgId;
+  }
+
+  /** Report a player to the wishing well (specs/trials.md §2). Answered by `reportDone` or `error report_refused`;
+   *  retried with the same msgId after a reconnect. */
+  report(playerId: string, reason: string): string {
+    const msgId = crypto.randomUUID();
+    const m = { type: 'report' as const, playerId, reason };
+    this.pending.set(msgId, m);
+    this.raw(m, msgId);
+    return msgId;
+  }
+
+  /** "Still typing to this NPC" keeps the conversation open; throttled here (src/net/typing.ts), so call it freely. */
+  typing(npcId: string, nowMs: number): void {
+    if (this.typingThrottle.shouldSend(npcId, nowMs)) this.raw({ type: 'typing', npcId });
   }
 
   /** Chat to other players (multiplayer.md §12). Not retried: a lost line is re-typed, never sent twice. */

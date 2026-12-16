@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Go on, then. The frog keeps the tent warm, so ask it nicely. Sleep well, Kip.\", \"intent\": false, \"thought\": \"Kip is heading to bed; a small, ordinary goodnight.\", \"importance\": 2, \"scores\": {\"relevance\": 2, \"recognition\": 1, \"continuity\": 0, \"warmth\": 2}, \"flags\": [], \"reason\": \"Kip is simply saying goodnight, which is fine, but it gives me little to take up.\", \"topics\": [\"sleep\", \"tent\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 123,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 10472,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 186,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

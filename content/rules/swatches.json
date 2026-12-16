@@ -1,0 +1,343 @@
+{
+  "about": "Curated settler-creation swatches (settler-creation.md §6), drawn from docs/reference/look.png by visuals. Each is already inside shared/settler.ts COLOUR_CLAMP (glow: the warm range). Named for screen readers and colour-blind players. Append or rename freely; the client loads this file.",
+  "skin": [
+    {
+      "name": "pale warm",
+      "hex": "#ecc9a8"
+    },
+    {
+      "name": "peach",
+      "hex": "#e8b090"
+    },
+    {
+      "name": "sand",
+      "hex": "#d4b48a"
+    },
+    {
+      "name": "honey",
+      "hex": "#c89a64"
+    },
+    {
+      "name": "rose",
+      "hex": "#d89a98"
+    },
+    {
+      "name": "umber",
+      "hex": "#8c5a40"
+    },
+    {
+      "name": "deep brown",
+      "hex": "#5e3e30"
+    },
+    {
+      "name": "olive",
+      "hex": "#98925e"
+    },
+    {
+      "name": "sage",
+      "hex": "#9cb08a"
+    },
+    {
+      "name": "lichen",
+      "hex": "#b0b88a"
+    },
+    {
+      "name": "goblin green",
+      "hex": "#7c9a56"
+    },
+    {
+      "name": "moss green",
+      "hex": "#5c7c48"
+    },
+    {
+      "name": "lavender",
+      "hex": "#ac9ccc"
+    },
+    {
+      "name": "lilac grey",
+      "hex": "#a49cb8"
+    },
+    {
+      "name": "blue-grey",
+      "hex": "#8c9cae"
+    },
+    {
+      "name": "moth grey",
+      "hex": "#b4aa9c"
+    }
+  ],
+  "flush": [
+    {
+      "name": "coral",
+      "hex": "#e8806a"
+    },
+    {
+      "name": "rose",
+      "hex": "#d8708a"
+    },
+    {
+      "name": "salmon",
+      "hex": "#ec9478"
+    },
+    {
+      "name": "peach blush",
+      "hex": "#f0a088"
+    },
+    {
+      "name": "apricot",
+      "hex": "#e89a60"
+    },
+    {
+      "name": "berry",
+      "hex": "#b0506a"
+    },
+    {
+      "name": "mauve",
+      "hex": "#b07a9a"
+    },
+    {
+      "name": "plum blush",
+      "hex": "#9a5a8a"
+    }
+  ],
+  "eye": [
+    {
+      "name": "amber",
+      "hex": "#c88a34"
+    },
+    {
+      "name": "honey gold",
+      "hex": "#d4a440"
+    },
+    {
+      "name": "hazel",
+      "hex": "#8a7a40"
+    },
+    {
+      "name": "leaf green",
+      "hex": "#5a9a4a"
+    },
+    {
+      "name": "moss",
+      "hex": "#4a7a3a"
+    },
+    {
+      "name": "sea glass",
+      "hex": "#6ab0a0"
+    },
+    {
+      "name": "teal",
+      "hex": "#3a8a8a"
+    },
+    {
+      "name": "slate",
+      "hex": "#5a6a7a"
+    },
+    {
+      "name": "storm blue",
+      "hex": "#4a6a9a"
+    },
+    {
+      "name": "violet",
+      "hex": "#7a5aa8"
+    },
+    {
+      "name": "lilac",
+      "hex": "#a080c8"
+    },
+    {
+      "name": "rose quartz",
+      "hex": "#c07a90"
+    },
+    {
+      "name": "copper",
+      "hex": "#b8683a"
+    },
+    {
+      "name": "near-black",
+      "hex": "#2e282e"
+    }
+  ],
+  "hair": [
+    {
+      "name": "black",
+      "hex": "#2e282e"
+    },
+    {
+      "name": "soft black",
+      "hex": "#3a3236"
+    },
+    {
+      "name": "dark brown",
+      "hex": "#4a3226"
+    },
+    {
+      "name": "brown",
+      "hex": "#6a4a30"
+    },
+    {
+      "name": "chestnut",
+      "hex": "#7a4028"
+    },
+    {
+      "name": "auburn",
+      "hex": "#8a4a2a"
+    },
+    {
+      "name": "copper",
+      "hex": "#b0683a"
+    },
+    {
+      "name": "ginger",
+      "hex": "#c87a3a"
+    },
+    {
+      "name": "honey blonde",
+      "hex": "#c8a060"
+    },
+    {
+      "name": "straw",
+      "hex": "#d8c08a"
+    },
+    {
+      "name": "ash",
+      "hex": "#9a9088"
+    },
+    {
+      "name": "silver",
+      "hex": "#b8b0c8"
+    },
+    {
+      "name": "white",
+      "hex": "#e8ddcc"
+    },
+    {
+      "name": "moss green",
+      "hex": "#5a7a3a"
+    },
+    {
+      "name": "lavender",
+      "hex": "#a08ac0"
+    },
+    {
+      "name": "teal",
+      "hex": "#3a7a7a"
+    }
+  ],
+  "glow": [
+    {
+      "name": "amber",
+      "hex": "#ffb050"
+    },
+    {
+      "name": "candle",
+      "hex": "#ffc870"
+    },
+    {
+      "name": "honey",
+      "hex": "#ffd060"
+    },
+    {
+      "name": "pale gold",
+      "hex": "#ffe090"
+    },
+    {
+      "name": "buttercup",
+      "hex": "#fff080"
+    },
+    {
+      "name": "green-gold",
+      "hex": "#e8e070"
+    },
+    {
+      "name": "peach",
+      "hex": "#ffb890"
+    },
+    {
+      "name": "apricot",
+      "hex": "#ffa870"
+    },
+    {
+      "name": "ember",
+      "hex": "#ff9a50"
+    },
+    {
+      "name": "rose gold",
+      "hex": "#ffb898"
+    }
+  ],
+  "cloth": [
+    {
+      "name": "undyed",
+      "hex": "#d8ccb0"
+    },
+    {
+      "name": "cream",
+      "hex": "#e8dcc0"
+    },
+    {
+      "name": "oat",
+      "hex": "#c8b48a"
+    },
+    {
+      "name": "brown",
+      "hex": "#6a5a40"
+    },
+    {
+      "name": "bark",
+      "hex": "#4a3a2e"
+    },
+    {
+      "name": "moss",
+      "hex": "#6a8a5a"
+    },
+    {
+      "name": "fern",
+      "hex": "#4a6a3a"
+    },
+    {
+      "name": "rust",
+      "hex": "#a85a3a"
+    },
+    {
+      "name": "terracotta",
+      "hex": "#c0704a"
+    },
+    {
+      "name": "ochre",
+      "hex": "#c0903a"
+    },
+    {
+      "name": "wine",
+      "hex": "#7a3040"
+    },
+    {
+      "name": "rose",
+      "hex": "#b06a7a"
+    },
+    {
+      "name": "plum",
+      "hex": "#6a4a6a"
+    },
+    {
+      "name": "heather",
+      "hex": "#8a6a9a"
+    },
+    {
+      "name": "teal",
+      "hex": "#3a7a7a"
+    },
+    {
+      "name": "sky",
+      "hex": "#6a8ab0"
+    },
+    {
+      "name": "slate",
+      "hex": "#4a5a6a"
+    },
+    {
+      "name": "ink",
+      "hex": "#3a3a5a"
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 2, \"recognition\": 2, \"continuity\": 0, \"warmth\": 2}, \"flags\": [], \"reason\": \"The settler simply sat with me and watched the light on the water, which fits the quiet moment, though it doesn't yet reach for anything I feel underneath.\", \"topics\": [\"light on water\", \"quiet company\"], \"quote_used\": null, \"reply\": \"*Simone keeps her eyes on the shifting light for a while, then glances sideways at you.* It does that every evening, as if it has somewhere to be and keeps almost getting there. I like sitting with it. You don't have to say anything back.\"}",
+  "usage": {
+    "input_tokens": 126,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2596,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 209,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

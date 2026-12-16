@@ -1,20 +1,19 @@
-# Visuals status (branch `visuals-biped`, pushed; `visuals` merged as PR #5)
+# Visuals status (2026-12-16, overnight)
 
-**Done:** main merged (incl. #60; decisions now in `docs/design/decisions/` files). local checks green (295 unit tests; GitHub CI blocked by billing), the 12 creatures match. Faces round 3 after Azia's feedback: painted mouths swapped per expression (`src/assembly/mouths.js`), eyes set deep in the head and following the face through morphs, arched lids with lash lines, big lid and brow motion, 10 expressions (surprised, angry added), hair back to painted strands. Sheet "People of the hollow" round 3 published.
+**Open PRs:** #204 runtime tents.glb (for client's tents UI); the Forum board (sheet https://claude.ai/artifact/L5EtSHGTwv8FuNs86PWAQw). Reviewed client's #197, #206, #211 (OK).
 
-**Performance (MacBook Air M2, quiet machine, round 1):** 28 people take 4.8 ms on High (3.4 ms with LOD1), 3.2 ms on Low. Round 2 A/B on a busy machine: no change within noise; re-time when quiet. LOD1–3 still to build; Intel Low needs LOD2, impostors and a cap.
+**Merged:** #179 Hank + rig contract (standard biped bone names, `tools/blender/skeletons.json`, contract test).
 
-**Creature DNA data:** PR #55 (genes.json, buildMorph per plan, expressGenes, tests, §16.4, decision file); first in PM's merge queue.
+**Merged:** #190 and #194 Hank's banjo (`play_banjo`, `stop_banjo`), hip sockets on the hip, props merged by colour (people 5 draw calls each). Later face pass: an ear bone (Hank's ears twitch at sounds).
 
-**DNA rendering:** built on `visuals-dna-render` (stacked on #55; carries the creature-eye UV fix, since odd eyes need it). `buildCreature(g, loader, { dna })`: missing part left off (−1 call), nick shader, odd iris; individuals cost the same draw calls as copies. Contact sheet "Creatures as individuals" published for Azia (4 questions). PR after #55 merges and Azia OKs.
+**Style sheet** (branch `visuals-style`, no PR yet): https://claude.ai/artifact/2sYydE2rTAsHSNiQfdz191, waiting for Azia's direction, walk/idle choice and 4 other questions.
 
-**Cursors (P4):** branch `visuals-cursors` (pushed). `tools/paint/cursors.py` (asset `ui-cursors`) paints default/hover/talk/grab/busy at 32/64/96/128 px into `assets/src/ui/cursors/` + `cursors.json` (hotspots, fallbacks). Sheet "The cursor set" published for Azia.
+**Rig plan (PM approved):** 1b+1c done (retarget.py, ten library clips; UAL download deleted) → spawns.json for backend1 → quadruped from Ultimate Animated Animals (gait/state names with backend2 first) → swimmer from Animated Fish → flutter. Remaining Quaternius downloads (animals, fish, monsters) stay in scratch until those are baked.
 
-**Next:** Bagel, Simone, the ancient hall (sealed pink-marble landmark; plan mode, sheet first), colour forms (#68), look.png gaps.
+**Later:** Simone + Augie together (fairy-folk bipeds with the wing group), modeClips, `content/world/spawns.json`, `G.serverCreatures` skip, scene budget, people LOD1–3, crowd re-timing, hall + Palm Court.
 
-**Requests to other areas:**
-- backend: `package.json` scripts `assets` / `assets:check`.
-- backend2: after #55 merges, `tests/unit/dna.test.ts` can read `content/rules/genes.json` instead of the fixture.
-- characters: biped socket names: `ear` (earL/R), `jaw`, `eye`, `brow`, `head_top`, `scalp`, `neck`, `back`, `wing`, `hand`, `hip`, `pocket`, `arm_tuck`, `ground`; keepsakes on `lapel`, `belt`, `neck_pin`, `keepsake_wrist`. The sheets' `ear_l` becomes `earL`.
+**Requests to other areas:** characters: socket names stay as in `content/plans/biped.json`. backend2: quadruped gait and state names (coming).
 
-**Needs from Azia ([Azia] items, not decided):** OK on the creature-eye fix (now also on `visuals-dna-render`) and the DNA sheet's 4 questions; variant tier thresholds and rates; GitHub billing (Actions jobs not starting).
+**Needs from Azia:** style sheet questions; walk/idle (ours vs library); the board's 3 questions (roof, lamp, papers).
+
+**For visuals:** after moving or adding anything solid, run `node tools/world/colliders.mjs` and regenerate the layout golden.

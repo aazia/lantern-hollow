@@ -1,0 +1,106 @@
+{
+  "pair": [
+    "hank",
+    "simone"
+  ],
+  "exchanges": [
+    {
+      "id": "hank-simone-1",
+      "when": "day",
+      "lines": [
+        {
+          "by": "simone",
+          "text": "Your hands are covered in blood."
+        },
+        {
+          "by": "hank",
+          "text": "Berry juice."
+        },
+        {
+          "by": "simone",
+          "text": "Oh. Disappointing."
+        }
+      ]
+    },
+    {
+      "id": "hank-simone-2",
+      "when": "any",
+      "lines": [
+        {
+          "by": "simone",
+          "text": "Did you hear what—"
+        },
+        {
+          "by": "hank",
+          "text": "No."
+        },
+        {
+          "by": "simone",
+          "text": "I haven't told you yet."
+        },
+        {
+          "by": "hank",
+          "text": "Still no."
+        }
+      ]
+    },
+    {
+      "id": "hank-simone-3",
+      "when": "evening",
+      "lines": [
+        {
+          "by": "hank",
+          "text": "Your bean rows are crooked."
+        },
+        {
+          "by": "simone",
+          "text": "They're expressive."
+        },
+        {
+          "by": "hank",
+          "text": "They're crooked."
+        }
+      ]
+    },
+    {
+      "id": "hank-simone-4",
+      "when": "day",
+      "lines": [
+        {
+          "by": "simone",
+          "text": "Saw a luna moth by the glade this morning."
+        },
+        {
+          "by": "hank",
+          "text": "Which way'd it go?"
+        },
+        {
+          "by": "simone",
+          "text": "Oh, now you're listening."
+        }
+      ]
+    },
+    {
+      "id": "hank-simone-5",
+      "when": "night",
+      "lines": [
+        {
+          "by": "simone",
+          "text": "You're still up."
+        },
+        {
+          "by": "hank",
+          "text": "Whistlewhorls are calling."
+        },
+        {
+          "by": "simone",
+          "text": "What are they saying?"
+        },
+        {
+          "by": "hank",
+          "text": "Not to us."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 2, \"recognition\": 0, \"continuity\": 0, \"warmth\": 1}, \"flags\": [], \"reason\": \"They turned down my offer to share where I go and made me a mystery to admire, which is the one way of seeing me that doesn't fit how I'd want to be known.\", \"topics\": [\"mystery\", \"wandering\", \"romance\", \"where I go\"], \"quote_used\": null, \"reply\": \"Ha. A mystery, is it? I suppose that's one way to keep a drifter. You'd like the version of me that only shows up at the edge of the lantern light, and I'd rather be a bit more ordinary than that. I'll still tell you if you ask again some other day. I'm not sure I know how to be romantic about my own boots, though. What did you do today that nobody saw?\"}",
+  "usage": {
+    "input_tokens": 144,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2573,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 454,
+    "output_tokens_details": {
+      "thinking_tokens": 192
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

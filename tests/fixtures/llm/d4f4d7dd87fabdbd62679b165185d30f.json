@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 3, \"recognition\": 2, \"continuity\": 1, \"warmth\": 2}, \"flags\": [], \"reason\": \"The settler took my admission about finishing and turned it into a small, concrete invitation, which is a kind of creative help I can actually feel.\", \"topics\": [\"finishing things\", \"small projects\", \"courage\"], \"quote_used\": null, \"reply\": \"Small. Yes. A thing that's done before I can get scared of it. What would we make, a bent spoon with a tune in it, a lantern that only lights for one breath? Pick the smallest impossible thing you can think of and I'll tell you how I'd cheat it.\"}",
+  "usage": {
+    "input_tokens": 134,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2633,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 215,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

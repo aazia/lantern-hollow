@@ -55,6 +55,7 @@ function start(myName: string): void {
           online: `online as ${myName}`,
           reconnecting: 'Reconnecting…',
           refresh: 'The hollow has changed. Refresh to continue.',
+          left: 'this settler has left the hollow',
         }[s];
       },
       message: (m: ServerMessage) => {
@@ -187,6 +188,11 @@ function start(myName: string): void {
     text.blur();
     say.hidden = true;
   }
+  // Typing to the NPC keeps the conversation open (the server ends it only after minutes of real silence).
+  text.addEventListener('input', () => {
+    if (talkingTo === 'npc' && npc && text.value.trim()) net.typing(npc.id, Date.now());
+  });
+
   // Clicking outside the text box also closes it (§3).
   addEventListener('mousedown', (e) => {
     if (!say.hidden && !say.contains(e.target as Node)) closeSay();

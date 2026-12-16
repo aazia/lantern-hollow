@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Moth-folk? Don't know any. Only luna moths I've seen, and they don't last long enough to need burying. Who told you about moth-folk?\", \"intent\": false, \"thought\": \"A stranger asking about moth-folk, a question with no answer I know. Curious where that came from.\", \"importance\": 2, \"scores\": {\"relevance\": 2, \"recognition\": 1, \"continuity\": 0, \"warmth\": 1}, \"flags\": [], \"reason\": \"Kip asks an odd question at the start; it doesn't really land on what Hank knows, but it's a real question and not a brush-off.\", \"topics\": [\"moth-folk\", \"burial\", \"luna moths\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 121,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 11747,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 228,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Yesterday! Then you've had about a day to get lost, which is the best way to start here. I'm Simone. Have you found a patch of ground yet, or are you still staring at the mushrooms?\", \"intent\": false, \"thought\": \"A newcomer, yesterday's arrival, bright and a little nervous. Worth getting to know.\", \"importance\": 4, \"scores\": {\"relevance\": 2, \"recognition\": 1, \"continuity\": 0, \"warmth\": 2}, \"flags\": [], \"reason\": \"Kip gave a simple greeting and their arrival, which is a fine opening, though it doesn't yet show who they are.\", \"topics\": [\"arrival\", \"newcomers\", \"the hollow\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 549,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 14623,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 240,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

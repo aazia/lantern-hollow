@@ -15,5 +15,15 @@
   "glow": { "strength": 0.6 },
   "anim": { "speed": 1.0, "default": "idle" },
   "ecology": { "role": "grazer", "biome": "meadow", "diet": ["plant:flower", "plant:seedling"], "danger": 0, "drops": ["fluff", "meat"], "liveUses": ["startled, it puffs and scatters spores"] },
-  "population": { "start": 24, "growth": 0.09, "cap": 60, "minViable": 6 }
+  "population": { "start": 24, "growth": 0.09, "cap": 60, "minViable": 6 },
+  "forms": [
+    {"id": "dilute", "inheritance": "recessive", "rarity": "common", "look": {"palette": {"back": "#a8a8c8", "coat": "#b8b8d4"}}},
+    {"id": "broken", "inheritance": "dominant", "rarity": "uncommon", "look": {"palette": {"back": "#fbf6fa", "coat": "#fbf6fa", "pattern": "#b89ae0"}, "pattern": {"type": "patches", "scale": 2.2, "contrast": 0.95}}},
+    {"id": "chocolate", "inheritance": "recessive", "rarity": "uncommon", "look": {"palette": {"back": "#8a6050", "coat": "#9a7060", "belly": "#f4e4cc"}}},
+    {"id": "pointed", "inheritance": "recessive", "rarity": "rare", "look": {"palette": {"back": "#f4f0f8", "coat": "#f4f0f8", "accent": "#4a3a68", "pattern": "#4a3a68"}}},
+    {"id": "ruby-eyed-white", "inheritance": "recessive", "rarity": "veryRare", "look": {"palette": {"back": "#fff8f8", "coat": "#fff8f8", "belly": "#fffafa"}, "eyes": "pink"}}
+  ],
+  "changes": [
+    {"kind": "season", "months": [12, 1, 2], "look": {"palette": {"back": "#f4eefc", "coat": "#f4eefc"}}}
+  ]
 }

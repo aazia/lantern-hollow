@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 2, \"recognition\": 2, \"continuity\": 1, \"warmth\": 2}, \"flags\": [], \"reason\": \"The settler noticed the feeling under my self-deprecating word, which is a gentle read, though it lands a little too pointedly on something I wasn't ready to show.\", \"topics\": [\"moonflowers\", \"self-image\", \"happiness\"], \"quote_used\": null, \"reply\": \"*laughs, a bit startled, and looks down at the moonflowers* Well. Happier than I want seen. That's a rude thing to say to a woman who's trying to be dignified about flowers. But maybe. The blue ones open right when I'm least expecting them to, and I can't seem to stay sour about that for long.\"}",
+  "usage": {
+    "input_tokens": 162,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2596,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 242,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

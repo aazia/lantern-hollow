@@ -81,11 +81,24 @@ export class Town extends DurableObject<Env> {
         core: this.core,
         llm: this.llm,
         sockets: this.ctx.getWebSockets().length,
+        // A ban closes the settler's open connections at once (specs/trials.md §2).
+        kick: (playerId) => {
+          for (const ws of this.ctx.getWebSockets(playerId))
+            ws.close(4003, 'this settler has left the hollow');
+        },
       });
     }
     if (url.pathname !== '/ws' || req.headers.get('Upgrade') !== 'websocket')
       return new Response('not found', { status: 404 });
 
+    // A banned settler (specs/trials.md §2): the socket opens and closes at once with 4003, so the browser can read
+    // why (a refused upgrade only shows as a failed connection) and stops reconnecting.
+    if (this.core.isBanned(id.email)) {
+      const gone = new WebSocketPair();
+      gone[1].accept();
+      gone[1].close(4003, 'this settler has left the hollow');
+      return new Response(null, { status: 101, webSocket: gone[0] });
+    }
     const { playerId, pose } = this.core.connect(id.email, id.name);
     const pair = new WebSocketPair();
     const [client, server] = [pair[0], pair[1]];
@@ -165,6 +178,17 @@ export class Town extends DurableObject<Env> {
     } else if (m.type === 'chat') {
       ws.serializeAttachment(a);
       this.core.chat(a.playerId, m);
+    } else if (m.type === 'report') {
+      ws.serializeAttachment(a);
+      this.core.report(a.playerId, m);
+    } else if (m.type === 'act') {
+      ws.serializeAttachment(a);
+      this.core.act(a.playerId, m);
+    } else if (m.type === 'deal') {
+      ws.serializeAttachment(a);
+      this.core.deal(a.playerId, m);
+    } else if (m.type === 'typing') {
+      this.core.typing(a.playerId, m.npcId);
     } else if (m.type === 'ping') {
       ws.serializeAttachment(a);
       this.send(ws, { type: 'pong', v: PROTOCOL_VERSION, seq: 0, serverTime: now });

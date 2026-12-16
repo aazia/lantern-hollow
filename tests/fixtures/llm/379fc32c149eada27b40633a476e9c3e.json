@@ -1,0 +1,20 @@
+{
+  "text": "{\"lines\": [{\"by\": \"simone\", \"text\": \"You said my story about the river was too tame. Tame! It has a drowned bell in it.\"}, {\"by\": \"hank\", \"text\": \"Rivers don't ring bells. Your story had a bell and a moth in it. Both lies.\"}, {\"by\": \"simone\", \"text\": \"The moth was true. You just don't like that it was pretty.\"}, {\"by\": \"hank\", \"text\": \"Pretty's fine. Just don't put it in the water at night.\"}, {\"by\": \"simone\", \"text\": \"Ha. Fine. Tomorrow I'll put it in the garden, where it belongs.\"}], \"summary\": \"Hank and Simone squabbled again over her river story, with Hank calling its bell and moth lies and Simone calling the moth true and pretty. Neither gave ground, and they parted on a joke.\", \"topics\": [\"river\", \"stories\", \"luna moth\"], \"notable\": 1, \"bond\": {\"aToB\": -1, \"bToA\": 1}, \"thoughts\": {\"a\": \"She dresses everything up. The moth part was true, and I hate that she's right about that.\", \"b\": \"He hears a story like a map, which is his problem. Still, he listened, and he always does.\"}}",
+  "usage": {
+    "input_tokens": 194,
+    "cache_creation_input_tokens": 17443,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 17443,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 391,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

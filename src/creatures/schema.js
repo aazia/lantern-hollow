@@ -15,7 +15,7 @@ export const LIMITS = {
   size: [0.05, 5],          // body length, game units
   morph: [-1, 1.2],
   partScale: [0.3, 2.2],
-  maxParts: 12,
+  maxParts: 16,             // NPCs carry hidden clip props (Hank: knife, whittle, bow, banjo); hidden ones cost nothing until shown
   coatDensity: [0, 1],
   coatLength: [0.4, 2],
   patternScale: [0.5, 12],
@@ -26,7 +26,7 @@ export const LIMITS = {
 const clamp = (x, [a, b], d) => (Number.isFinite(+x) ? Math.min(b, Math.max(a, +x)) : d);
 const HEX = /^#[0-9a-f]{6}$/i;
 const col = (c, d) => (typeof c === 'string' && HEX.test(c) ? c.toLowerCase() : d);
-const PATTERN_TYPES = ['none', 'stripes', 'spots', 'rosettes', 'bands', 'freckles', 'plates'];
+const PATTERN_TYPES = ['none', 'stripes', 'spots', 'rosettes', 'bands', 'freckles', 'plates', 'marble', 'patches'];
 
 // People (plans whose kit offers clothes: the biped). Cloth colours are slots a garment names.
 export const CLOTH_SLOTS = ['outer', 'mid', 'lower', 'feet', 'neck', 'lining'];
@@ -48,6 +48,92 @@ function dressed(g, P) {
   return { cloth, clothes, hair, keepsakes, expression: faces.includes(g.expression) ? g.expression : 'neutral' };
 }
 
+// ---------- colour forms (docs/design/specs/creature-colour-forms.md) ----------
+// A form's look: palette overrides, a pattern change, eyes ('pink', 'dark' or a hex), a glow colour, a halved animal's
+// other side, belly marks. Numbering is 1-based over the preset's forms list, append-only (src/sim/dnaForms.ts).
+const FORM_INHERIT = ['recessive', 'dominant', 'age', 'season', 'unique'];
+const FORM_RARITY = ['common', 'uncommon', 'rare', 'veryRare'];
+const PALETTE_SLOTS = ['back', 'belly', 'pattern', 'accent', 'coat', 'glow', 'glow2', 'eyeGlow'];
+export const PINK_EYE = '#e05a74';
+function sanitizeLook(l = {}) {
+  const palette = {};
+  for (const k of PALETTE_SLOTS) if (col(l.palette?.[k], null)) palette[k] = col(l.palette[k], null);
+  const p = l.pattern || {}, pattern = {};
+  if (PATTERN_TYPES.includes(p.type)) pattern.type = p.type;
+  if (Number.isFinite(+p.scale) && p.scale !== undefined) pattern.scale = clamp(p.scale, LIMITS.patternScale, 3);
+  if (Number.isFinite(+p.contrast) && p.contrast !== undefined) pattern.contrast = clamp(p.contrast, [0, 1], .5);
+  const eyes = l.eyes === 'pink' || l.eyes === 'dark' ? l.eyes : col(l.eyes, null);
+  return {
+    ...(Object.keys(palette).length ? { palette } : {}), ...(Object.keys(pattern).length ? { pattern } : {}),
+    ...(eyes ? { eyes } : {}), ...(col(l.glow, null) ? { glow: col(l.glow, null) } : {}),
+    ...(col(l.split?.back, null) ? { split: { back: col(l.split.back, null) } } : {}), ...(l.bellyMarks === true ? { bellyMarks: true } : {}),
+  };
+}
+function sanitizeForm(f = {}) {
+  return {
+    id: String(f.id ?? '').slice(0, 32), inheritance: FORM_INHERIT.includes(f.inheritance) ? f.inheritance : 'recessive',
+    ...(FORM_RARITY.includes(f.rarity) ? { rarity: f.rarity } : {}),
+    ...(f.sex === 0 || f.sex === 1 ? { sex: f.sex } : {}), ...(Number.isFinite(+f.days) && f.days !== undefined ? { days: clamp(f.days, [1, 3650], 365) } : {}),
+    look: sanitizeLook(f.look),
+  };
+}
+function sanitizeChange(c = {}) {
+  if (c.kind === 'season' && Array.isArray(c.months)) return { kind: 'season', months: c.months.filter((m) => Number.isInteger(m) && m >= 1 && m <= 12), look: sanitizeLook(c.look) };
+  if (c.kind === 'age') return { kind: 'age', days: clamp(c.days, [1, 3650], 365), ...(c.sex === 0 || c.sex === 1 ? { sex: c.sex } : {}), look: sanitizeLook(c.look) };
+  return null;
+}
+/** JS twin of src/sim/dnaForms.ts visibleForm (tests/unit/creatures-forms.test.ts keeps them equal). */
+export function visibleFormJs(ind, forms) {
+  const [a = 0, b = 0] = ind.fm ?? [];
+  const dom = [a, b].filter((k) => forms[k - 1]?.inheritance === 'dominant').sort((x, y) => x - y)[0];
+  if (dom) return dom;
+  return a === b && forms[a - 1]?.inheritance === 'recessive' ? a : 0;
+}
+const DAY_MS = 86400000;
+const nyMonth = (now) => +new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', month: 'numeric' }).format(new Date(now));
+function mixHex(a, b, t) {
+  if (t <= 0) return a; if (t >= 1) return b;
+  const pa = parseInt(a.slice(1), 16), pb = parseInt(b.slice(1), 16);
+  return '#' + [16, 8, 0].map((s) => Math.round(((pa >> s) & 255) * (1 - t) + ((pb >> s) & 255) * t).toString(16).padStart(2, '0')).join('');
+}
+/** Apply a look to a palette and pattern, blended by t (0 none, 1 whole). */
+function applyLook(g, look, t = 1) {
+  const palette = { ...g.palette };
+  for (const [k, c] of Object.entries(look.palette || {})) palette[k] = mixHex(palette[k] || palette.back, c, t);
+  if (look.glow) { palette.glow = mixHex(palette.glow, look.glow, t); if (palette.glow2) palette.glow2 = mixHex(palette.glow2, look.glow, t); }
+  const lp = look.pattern || {}, pattern = { ...g.pattern };
+  if (lp.type && t >= .5) pattern.type = lp.type;
+  if (lp.scale !== undefined) pattern.scale = pattern.scale + (lp.scale - pattern.scale) * t;
+  if (lp.contrast !== undefined) pattern.contrast = pattern.contrast + (lp.contrast - pattern.contrast) * t;
+  return { ...g, palette, pattern };
+}
+
+/**
+ * The colour form an individual shows, with its season and age changes: { genome, form, eyes, split, bellyMarks }.
+ * Order (plan): species → form → age and season changes; the DNA hue and light shift goes on top in expressGenes.
+ */
+export function applyForms(g, dna = {}, now = Date.now()) {
+  const forms = g.forms || [], forbid = g.dna?.forbidForms || [];
+  let k = Number.isInteger(dna.u) && forms[dna.u - 1]?.inheritance === 'unique' ? dna.u : visibleFormJs(dna, forms);
+  if (forbid.includes(forms[k - 1]?.id)) k = 0;
+  const ageDays = Number.isFinite(+dna.born) && dna.born !== undefined ? Math.max(0, Math.floor(now / DAY_MS) - dna.born) : 0;
+  const sexOk = (x) => x.sex === undefined || x.sex === dna.sx;
+  let out = g, form = forms[k - 1] ?? null, look = form?.look ?? {};
+  if (form) out = applyLook(out, look);
+  // age forms (not inherited): blend in over their days for the sex they affect (mossback: old males darken)
+  forms.forEach((f) => { if (f.inheritance === 'age' && !forbid.includes(f.id) && sexOk(f) && ageDays > 0) {
+    const t = Math.min(1, ageDays / (f.days ?? 1095)); out = applyLook(out, f.look, t); if (t >= .5) form = f; } });
+  // changes every animal goes through: seasons (New York month), age
+  const month = nyMonth(now);
+  for (const c of g.changes || []) {
+    if (c.kind === 'season' && c.months.includes(month)) out = applyLook(out, c.look);
+    if (c.kind === 'age' && sexOk(c)) out = applyLook(out, c.look, Math.min(1, ageDays / c.days));
+  }
+  const eyes = look.eyes === 'pink' ? PINK_EYE : look.eyes && look.eyes !== 'dark' ? look.eyes : null;
+  if (eyes && out.palette.eyeGlow) out = { ...out, palette: { ...out.palette, eyeGlow: eyes } };
+  return { genome: out, form: form?.id ?? null, eyes: eyes && !out.palette.eyeGlow ? eyes : null, split: look.split ?? null, bellyMarks: !!look.bellyMarks };
+}
+
 /** Defaults + clamps. Unknown parts, coats, layers, sockets and morphs are dropped. */
 export function sanitizeGenome(g = {}) {
   const plan = PLANS[g.plan] ? g.plan : 'hexapod';
@@ -65,7 +151,7 @@ export function sanitizeGenome(g = {}) {
   const parts = (Array.isArray(g.parts) ? g.parts : [])
     .filter((p) => p && P.parts.includes(p.type) && typeof p.socket === 'string' && sockOk(p.socket))
     .slice(0, LIMITS.maxParts)
-    .map((p) => ({ type: p.type, socket: p.socket, scale: clamp(p.scale, LIMITS.partScale, 1), mirror: p.mirror !== false,
+    .map((p) => ({ type: p.type, socket: p.socket, scale: clamp(p.scale, LIMITS.partScale, 1), mirror: p.mirror !== false, ...(p.hidden === true ? { hidden: true } : {}),
       ...(col(p.colour, null) ? { colour: col(p.colour, null) } : {}) }));  // optional own colour for the part's main slot
   const coats = (Array.isArray(g.coats) ? g.coats : []).filter((c) => c && P.coats.includes(c.type)).slice(0, 2)
     .map((c) => ({ type: c.type, density: clamp(c.density, LIMITS.coatDensity, .7), length: clamp(c.length, LIMITS.coatLength, 1), regionMin: clamp(c.regionMin, [-1, 1], -1) }));
@@ -82,7 +168,11 @@ export function sanitizeGenome(g = {}) {
     tier: clamp(g.tier, [0, 9], 0) | 0,  // the variant tier it was made at (§16.4), for the admin view
     ...(typeof g.mate === 'string' ? { mate: g.mate.slice(0, 64) } : {}),
     ...(P.clothes?.length ? dressed(g, P) : {}),
-    ...(Array.isArray(g.dna?.forbid) ? { dna: { forbid: g.dna.forbid.filter((q) => QUIRKS.includes(q)) } } : {}),
+    ...(Array.isArray(g.dna?.forbid) || Array.isArray(g.dna?.forbidForms) ? { dna: {
+      ...(Array.isArray(g.dna?.forbid) ? { forbid: g.dna.forbid.filter((q) => QUIRKS.includes(q)) } : {}),
+      ...(Array.isArray(g.dna?.forbidForms) ? { forbidForms: g.dna.forbidForms.filter((x) => typeof x === 'string').slice(0, 12) } : {}) } } : {}),
+    ...(Array.isArray(g.forms) ? { forms: g.forms.slice(0, 12).map(sanitizeForm) } : {}),
+    ...(Array.isArray(g.changes) ? { changes: g.changes.slice(0, 4).map(sanitizeChange).filter(Boolean) } : {}),
   };
 }
 
@@ -92,7 +182,8 @@ export function sanitizeGenome(g = {}) {
 /** Quirk kinds an individual can carry; a species may forbid some (genome.dna.forbid). */
 export const QUIRKS = ['missing', 'damaged', 'oddEye'];
 const GENE_MAX = 100;
-const NO_SHIFT = ['eye', 'eyeGlow'];  // eyes keep the species colour (oddEye is a quirk of its own)
+const NO_SHIFT = ['eye', 'eyeGlow'];
+const ODD_EYES = ['#7fd0ff', '#ffa424', '#8fe05a'];  // ice blue, amber, leaf green  // eyes keep the species colour (oddEye is a quirk of its own)
 
 function hexToHsl(hex) {
   const n = parseInt(hex.slice(1), 16), r = (n >> 16) / 255, g = ((n >> 8) & 255) / 255, b = (n & 255) / 255;
@@ -133,8 +224,8 @@ export function geneValues(dna = {}) {
  * draw calls: tint (hue and lightness shift), scale, the hidden and damaged part (index into
  * genome.parts, and which side of a mirrored pair), and an odd eye colour.
  */
-export function expressGenes(genome, dna = {}) {
-  const g = sanitizeGenome(genome);
+export function expressGenes(genome, dna = {}, { now = Date.now() } = {}) {
+  const fx = applyForms(sanitizeGenome(genome), dna, now), g = fx.genome;
   const v = geneValues(dna), R = Object.fromEntries(GENES.genes.map((x) => [x.id, x.range]));
   const at = (id) => (v[id] ?? 0) * (R[id] ?? 0);
   const dh = at('hue'), dl = at('light');
@@ -157,13 +248,21 @@ export function expressGenes(genome, dna = {}) {
   const missing = allowed('missing') ? body(q.missing) : -1;
   const damaged = allowed('damaged') ? body(q.damaged) : -1;
   const odd = allowed('oddEye') && Number.isFinite(+q.oddEye) && +q.oddEye ? Math.max(-1, Math.min(1, +q.oddEye / GENE_MAX)) : 0;
-  const eye = out.palette.eye || '#6a4a2a';
+  // the odd eye must be obvious at a glance (Azia: "pale blue against amber"): a big, clear iris in
+  // whichever of ice blue, amber or leaf green sits furthest in hue from the body, nudged by the quirk
+  const oddColour = (turn) => {
+    const [bh] = hexToHsl(out.palette.back || '#808080');
+    const far = (h) => Math.min(Math.abs(h - bh), 360 - Math.abs(h - bh));
+    const pick = ODD_EYES.reduce((a, c) => (far(hexToHsl(c)[0]) > far(hexToHsl(a)[0]) ? c : a));
+    return shiftColour(pick, turn);
+  };
   const instance = {
     seed,
     hue: dh, light: dl, scale: out.size / Math.max(1e-6, g.size),
     missing: missing >= 0 ? { part: missing, side: side(missing, 0) } : null,
     damaged: damaged >= 0 && damaged !== missing ? { part: damaged, side: side(damaged, 1), nick: (seed % 997) / 997 } : null,
-    oddEye: odd ? { colour: shiftColour(eye, odd * (GENES.quirks.oddEye.hue ?? 60)), side: (seed >> 2) & 1 ? 'R' : 'L' } : null,
+    oddEye: odd ? { colour: oddColour(odd * (GENES.quirks.oddEye.hue ?? 60)), side: (seed >> 2) & 1 ? 'R' : 'L' } : null,
+    form: fx.form, eyes: fx.eyes, split: fx.split ? { back: shiftColour(fx.split.back, dh, dl) } : null, bellyMarks: fx.bellyMarks,
   };
   return { genome: out, instance };
 }
