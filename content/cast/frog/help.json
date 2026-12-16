@@ -142,7 +142,7 @@
     "down",
     "dive"
    ],
-   "answer": "↓ crouches on land. In the river, ↓ dives into the reef below. Crouching is good for looking at small things. Like me."
+   "answer": "↓ crouches on land and on bridges. In the river, ↓ dives into the reef below. Crouching is good for looking at small things. Like me."
   },
   {
    "id": "swim",
@@ -317,9 +317,10 @@
     "board",
     "bernardo",
     "happening",
-    "gossip"
+    "gossip",
+    "palm court"
    ],
-   "answer": "The Forum is Bernardo's paper, pinned to the notice board by the river. Press A there and Read the Forum; what's new since you last looked comes first. Ribbit. Believe about half. Which half is the fun part."
+   "answer": "The Forum is Bernardo's paper, pinned to the notice board at Palm Court, by the old pink hall. Press A there and Read the Forum; what's new since you last looked comes first. Ribbit. Believe about half. Which half is the fun part."
   },
   {
    "id": "friendship",
@@ -961,6 +962,37 @@
     "names"
    ],
    "answer": "Press M for the map. It shows the whole hollow from the start: you and which way you're facing, your tent, the townsfolk, and whoever else is awake. The places are dots; point at one to see its name. M again, Esc or a click outside puts it away. Ribbit."
+  },
+  {
+   "id": "paths",
+   "menu": "The map",
+   "feature": "world.paths",
+   "source": "visuals paths PR",
+   "questions": [
+    "how do I cross the river",
+    "is there a bridge",
+    "where do the paths go",
+    "where is the wishing well",
+    "why do the paths glow"
+   ],
+   "keywords": [
+    "bridge",
+    "bridges",
+    "cross",
+    "crossing",
+    "path",
+    "paths",
+    "trail",
+    "trails",
+    "wishing well",
+    "well",
+    "loop",
+    "glow",
+    "root arch",
+    "plank",
+    "lanterns"
+   ],
+   "answer": "Cleared trails link every place, and at night tiny mushrooms light their edges. Three ways over the river: the fallen mushroom stem by the arrival bank and the market, the goblins' lantern bridge by the plaza, and the high root arch by the wishing well, which you can swim under. Walk down one bank to the well and back up the other: it's a good long loop. On a bridge, ↓ only crouches; step off onto the bank to dive. Ribbit. Or just swim. I do."
   },
   {
    "id": "cursor",

@@ -1,0 +1,348 @@
+{
+ "about": "Paths and bridges (Azia, 2026-12-16; decisions/2026-12-16-visuals-paths.md; sheet docs/contact-sheets/paths/). Each path is a list of [x, z] waypoints, joined by a Catmull-Rom curve (src/core/paths.ts), `width` metres wide: no plants grow on it and nobody camps on it. Bridges span the river from a to b: `width` of deck, `rise` metres above a straight line between the banks at the middle (an arch; negative sags). Glow: tiny mushrooms along the edges at night, `spacing` metres apart. The well moved off the river's edge with this change.",
+ "width": 1.4,
+ "glow": {
+  "spacing": 3.2
+ },
+ "paths": [
+  {
+   "id": "village",
+   "name": "The village walk",
+   "points": [
+    [
+     -7.86,
+     118
+    ],
+    [
+     -7.6,
+     111
+    ],
+    [
+     -7.3,
+     104.5
+    ],
+    [
+     -9.4,
+     100.8
+    ],
+    [
+     -12.6,
+     98.2
+    ],
+    [
+     -15.5,
+     97
+    ]
+   ]
+  },
+  {
+   "id": "market-dance",
+   "name": "Market to the dance ground",
+   "points": [
+    [
+     -9.4,
+     100.8
+    ],
+    [
+     -8.2,
+     95
+    ],
+    [
+     -5.4,
+     90
+    ]
+   ]
+  },
+  {
+   "id": "hall",
+   "name": "To the hall and Palm Court",
+   "points": [
+    [
+     -7.3,
+     104.5
+    ],
+    [
+     -13.5,
+     106.6
+    ],
+    [
+     -19.5,
+     107.2
+    ],
+    [
+     -24,
+     106
+    ],
+    [
+     -26.7,
+     110
+    ]
+   ]
+  },
+  {
+   "id": "b1-west",
+   "name": "To the fallen stem",
+   "points": [
+    [
+     -7.6,
+     111
+    ],
+    [
+     -6.01,
+     108
+    ]
+   ]
+  },
+  {
+   "id": "b1-east",
+   "name": "Down the right bank",
+   "points": [
+    [
+     7.04,
+     108
+    ],
+    [
+     9.0,
+     100
+    ],
+    [
+     10.6,
+     92
+    ],
+    [
+     13.0,
+     84
+    ],
+    [
+     15.6,
+     78
+    ],
+    [
+     19.8,
+     70.5
+    ]
+   ]
+  },
+  {
+   "id": "b2-west",
+   "name": "Dance ground to the plank bridge",
+   "points": [
+    [
+     -5.4,
+     90
+    ],
+    [
+     -0.5,
+     85
+    ],
+    [
+     4.8,
+     80
+    ],
+    [
+     6.8,
+     76
+    ]
+   ]
+  },
+  {
+   "id": "b2-east",
+   "name": "Plank bridge to the plaza",
+   "points": [
+    [
+     13.85,
+     76
+    ],
+    [
+     16.5,
+     73.5
+    ],
+    [
+     19.8,
+     70.5
+    ]
+   ]
+  },
+  {
+   "id": "caves",
+   "name": "To the goblin caves",
+   "points": [
+    [
+     19.8,
+     70.5
+    ],
+    [
+     27,
+     67.5
+    ],
+    [
+     34.5,
+     64
+    ],
+    [
+     42,
+     62
+    ]
+   ]
+  },
+  {
+   "id": "reef",
+   "name": "To the reef bank",
+   "points": [
+    [
+     19.8,
+     70.5
+    ],
+    [
+     22.6,
+     65
+    ],
+    [
+     22.0,
+     60.5
+    ]
+   ]
+  },
+  {
+   "id": "long-walk",
+   "name": "The long walk to the wishing well",
+   "points": [
+    [
+     27,
+     67.5
+    ],
+    [
+     31,
+     56
+    ],
+    [
+     33,
+     44
+    ],
+    [
+     33.2,
+     30
+    ],
+    [
+     32,
+     18
+    ],
+    [
+     26.5,
+     6
+    ],
+    [
+     21.5,
+     -4
+    ],
+    [
+     15.27,
+     -14
+    ]
+   ]
+  },
+  {
+   "id": "well-b3",
+   "name": "Wishing well to the root arch",
+   "points": [
+    [
+     15.27,
+     -14
+    ],
+    [
+     14.85,
+     -11
+    ]
+   ]
+  },
+  {
+   "id": "left-bank",
+   "name": "Back up the left bank",
+   "points": [
+    [
+     -2.24,
+     -11
+    ],
+    [
+     -3.5,
+     -2
+    ],
+    [
+     0.5,
+     10
+    ],
+    [
+     6.5,
+     24
+    ],
+    [
+     11.5,
+     38
+    ],
+    [
+     12.5,
+     52
+    ],
+    [
+     9,
+     64
+    ],
+    [
+     3.5,
+     74
+    ],
+    [
+     -0.5,
+     85
+    ]
+   ]
+  }
+ ],
+ "bridges": [
+  {
+   "id": "b1-stem",
+   "name": "The fallen mushroom stem",
+   "kind": "stem",
+   "a": [
+    -6.01,
+    108
+   ],
+   "b": [
+    7.04,
+    108
+   ],
+   "width": 1.8,
+   "rise": 0.5
+  },
+  {
+   "id": "b2-planks",
+   "name": "The goblin plank bridge",
+   "kind": "planks",
+   "a": [
+    6.8,
+    76
+   ],
+   "b": [
+    13.85,
+    76
+   ],
+   "width": 1.5,
+   "rise": -0.15
+  },
+  {
+   "id": "b3-root",
+   "name": "The root arch",
+   "kind": "root",
+   "a": [
+    -2.24,
+    -11
+   ],
+   "b": [
+    14.85,
+    -11
+   ],
+   "width": 1.7,
+   "rise": 2.6
+  }
+ ]
+}
