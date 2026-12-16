@@ -391,16 +391,6 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   triggers: Azia alerted in the admin view, in-character care reply, exchange kept out of
   scoring, gossip, memory and Chronicle. Sign-up notice says so. Supersedes the 2026-12-15
   "signs of distress" rule; no method, no encouragement of self-harm still apply.
-- 2026-12-15 [visuals]: people (settler, goblins, warden fairies, then the cast) are presets of
-  one biped body plan on the asset framework (assets §18.5), merged to 6-12 draw calls each;
-  proposed budget: people at most 4 ms of the frame with LOD1-3 still to build [DEFAULT,
-  Azia to confirm]. Contact sheet sent; nothing in the game until she approves.
-- 2026-12-15 [visuals]: Azia on the people sheet: shared face for everyone; warden fairies more
-  elegant (smaller head, longer neck and limbs); goblin colours kept; warden wings get a gentle
-  idle flutter and glow at night; better hair now (hands later); people budget confirmed (at
-  most 4 ms of the frame, 28 people on screen); expressions need much more in the eyes, lids
-  and animated brows (smiling and delighted must read); fix the creature eyes with a
-  before/after for her OK. Biped approved with these changes; go on to Bagel and Simone.
 - 2026-12-15 [characters]: The held request to remove the player-safety rule is dropped; settled by PR #38 (survival.md §16.10, stated intent only).
 - 2026-12-15 [characters]: Azia approved Simone's new 100 secret (borrowed dreams), Hank's "They know" line, and the market trader Pip Wickfern with his five lines (content/cast/goblins/pip.json). Being seen sends Hank into a psychoanalytic spiral (via Simone) that ends in growth: he lets people closer (cast-profiles.md; steps are Claude's draft).
 - 2026-12-15 [backend2]: docs follow Azia's §14.13 decisions: per-NPC and town-wide weekly manifestation caps alongside "one or two at once" (config, checked in code; numbers DEFAULT 1 and 2, Azia to confirm); camera rule (short, warned 2 s ahead, can be turned off). §14.8a voice bible path is content/cast/. survival.md §16.11: NPC homes return after launch per cast-profiles.md, players' houses stay on hold.
