@@ -8,9 +8,9 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
 - There are as many journals as players. **Every player gets exactly one**, from whichever
   NPC they connect with best.
 - **Trigger:** the journal is offered *during a conversation*, when that conversation
-  reaches real depth: the running "conversation depth" (average of insight + specificity +
-  curiosity over the last ~5 player turns, plus intimacy: the player sharing something
-  personal and genuine) crosses a threshold (tunable), AND friendship with that NPC is at
+  reaches real depth: the running "conversation depth" (average of recognition + continuity
+  over the last ~5 player turns, plus intimacy: the player sharing something personal and
+  genuine; Azia, 2026-12-15) crosses a threshold (tunable), AND friendship with that NPC is at
   least 40. The NPC offers it in character, in the moment ("Here. You should be writing
   these thoughts down."). The first NPC to reach this moment with a player is the one.
   The player can't decline-and-shop; the moment is the point.

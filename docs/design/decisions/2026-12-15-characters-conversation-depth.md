@@ -1,0 +1,1 @@
+Conversation depth (journal trigger, arcs.md §6.1; guidance switch-off, npcs.md §5.3a) is now the average of recognition + continuity over the last ~5 player turns, plus intimacy, replacing insight + specificity + curiosity. Backend2's default, approved by Azia via the PM; it matches the recognition-based friendship scoring.
