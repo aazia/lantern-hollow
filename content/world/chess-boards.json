@@ -1,0 +1,20 @@
+{
+ "$comment": "The two linked chess boards (docs/design/chess.md). PLACEHOLDER spots on dry land until visuals places them with Azia after Astra's renders. x, z: the board's centre; rotY: its turn (three's rotation.y). seatOffset: metres from the centre to each seat, light (white) along the board's +z, dark along -z (src/core/chess/boards.ts seatPose). sitReach: how near a seat you must stand to sit; npcNear: an NPC this near a board plays you there. Read by the game and the server.",
+ "sitReach": 2.5,
+ "npcNear": 6,
+ "seatOffset": 0.9,
+ "boards": {
+  "heartwood": {
+   "name": "the Heartwood board",
+   "x": -12,
+   "z": 112,
+   "rotY": 0
+  },
+  "bone": {
+   "name": "the Bone Garden",
+   "x": 22,
+   "z": -24,
+   "rotY": 0
+  }
+ }
+}
