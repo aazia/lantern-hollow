@@ -166,5 +166,43 @@ test('a walking NPC follows the server\'s path round trees (legs), not a straigh
   const h = await page.evaluate(() => __h.townsfolk().find((t) => t.id === 'hank'));
   expect(h.z).toBeGreaterThan(103); // a straight walk would be at z 100
   expect(Math.abs(h.x - 5)).toBeLessThan(1.5);
+
+test("Hank's banjo: on his back walking in the evening, played standing still, put away to talk and by day", async ({ page }) => {
+  const { errors, step } = await openGame(page);
+  await step(1);
+  const me = await page.evaluate(() => [__h.P.x, __h.P.z]);
+  const hank = () => page.evaluate(() => __h.townsfolk().find((t) => t.id === 'hank'));
+  const welcome = (over) =>
+    page.evaluate(
+      ([me, over]) =>
+        __h.net({
+          type: 'welcome', v: 1, seq: 1, playerId: 'p_me', serverTime: Date.now(), tick: 0, resumed: false, players: [],
+          npcs: [{ id: 'hank', name: 'Hank Walden', x: me[0] + 3, y: 0, z: me[1], rotY: 0, routeOffsetMs: 0, pausedAt: null, spots: [], ...over }],
+        }),
+      [me, over],
+    );
+  await page.evaluate(() => __h.townHour(20));
+  await welcome({});
+  await expect.poll(async () => (await hank())?.biped, { timeout: 20000 }).toBe(true);
+  await step(90);
+  // evening, standing still: he plays
+  expect(await hank()).toMatchObject({ clip: 'play_banjo', parts: expect.arrayContaining(['banjo.held']) });
+  expect((await hank()).parts).not.toContain('banjo');
+  // walking: on his back
+  await page.evaluate(([x, z]) => __h.net({ type: 'snap', v: 1, seq: 2, tick: 1, players: [], npcs: [{ id: 'hank', name: 'Hank Walden', x: x + 9, y: 0, z, rotY: 0, routeOffsetMs: 0, pausedAt: null, spots: [] }] }), me);
+  await step(5);
+  expect(await hank()).toMatchObject({ clip: 'walk' });
+  expect((await hank()).parts).toContain('banjo');
+  expect((await hank()).parts).not.toContain('banjo.held');
+  // talking: put away
+  await page.evaluate(([x, z]) => __h.net({ type: 'snap', v: 1, seq: 3, tick: 2, players: [], npcs: [{ id: 'hank', name: 'Hank Walden', x: x + 9, y: 0, z, rotY: 0, routeOffsetMs: 0, pausedAt: 1, spots: [] }] }), me);
+  await step(120);
+  expect(await hank()).toMatchObject({ clip: 'talk' });
+  expect((await hank()).parts).not.toContain('banjo.held');
+  // by day: no banjo at all
+  await page.evaluate(() => __h.townHour(11));
+  await step(5);
+  expect((await hank()).parts.filter((p) => p.startsWith('banjo'))).toEqual([]);
+  await page.evaluate(() => __h.townHour(null));
   expect(errors).toEqual([]);
 });

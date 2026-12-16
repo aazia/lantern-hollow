@@ -12,10 +12,18 @@ import { makeLabel, placeLabel } from '../ui/labels.ts';
 import type { BuiltCreature } from '../creatures/assemble.js';
 import type { NpcState } from '../../shared/messages.ts';
 import bagel from '../../content/creatures/bagel.json';
-import goblinA from '../../content/creatures/goblin-a.json';
+import hank from '../../content/creatures/hank.json';
 
 /** Which body each NPC wears. Anyone not listed wears the plain settler until visuals makes theirs. */
-const PRESETS: Record<string, Record<string, unknown>> = { bagel, hank: goblinA };
+const PRESETS: Record<string, Record<string, unknown>> = { bagel, hank };
+
+/**
+ * What an NPC carries in the evening (visuals' #190, characters' hank.md §4): from `from` to `to` o'clock New York
+ * time they carry `carry` while walking and, standing still (not talking), show `held` and play `play`.
+ */
+const EVENING: Record<string, { from: number; to: number; carry: string; held: string; play: string }> = {
+  hank: { from: 19, to: 22, carry: 'banjo', held: 'banjo.held', play: 'play_banjo' },
+};
 const HEAD = 1.15;
 
 export interface Townsperson {
@@ -38,15 +46,26 @@ export function setServerClock(serverTime: number): void {
   clockOffset = serverTime - Date.now();
 }
 
-/** Evening and night in the hollow are evening and night in New York (CLAUDE.md, Time). */
-export function isNight(d = new Date()): boolean {
-  const h = Number(
+let hourOverride: number | null = null;
+/** For tests: pretend it is this hour in New York (null: the real clock). */
+export function setTownHour(h: number | null): void {
+  hourOverride = h;
+  nightChecked = 0;
+}
+/** The hour in New York now (the hollow's clock, CLAUDE.md Time). */
+export function townHour(d = new Date()): number {
+  if (hourOverride !== null) return hourOverride;
+  return Number(
     new Intl.DateTimeFormat('en-US', {
       hour: 'numeric',
       hourCycle: 'h23',
       timeZone: 'America/New_York',
     }).format(d),
   );
+}
+/** Evening and night in the hollow are evening and night in New York (CLAUDE.md, Time). */
+export function isNight(d = new Date()): boolean {
+  const h = townHour(d);
   return h >= 18 || h < 6;
 }
 
@@ -147,6 +166,7 @@ export function updTownsfolk(dt: number): void {
     }
   }
   const k = 1 - Math.exp(-6 * dt);
+  const hour = townHour();
   for (const t of folk.values()) {
     const g = target(t.state);
     want.set(g.x, H(g.x, g.z), g.z);
@@ -157,10 +177,18 @@ export function updTownsfolk(dt: number): void {
     t.obj.rotation.y += d * k;
     t.obj.visible = G.mode === 'land';
     if (t.body) {
-      const clip = t.state.pausedAt !== null ? 'talk' : moving ? 'walk' : 'idle';
+      const ev = EVENING[t.id];
+      const evening = !!ev && hour >= ev.from && hour < ev.to;
+      const talking = t.state.pausedAt !== null;
+      const playing = evening && !talking && !moving;
+      const clip = talking ? 'talk' : moving ? 'walk' : playing && ev ? ev.play : 'idle';
       if (clip !== t.clip) {
-        if (!t.body.play(clip) && clip === 'talk') t.body.play('idle');
+        if (!t.body.play(clip)) t.body.play('idle');
         t.clip = clip;
+      }
+      if (ev) {
+        t.body.showPart?.(ev.carry, evening && !playing);
+        t.body.showPart?.(ev.held, playing);
       }
       t.body.mixer.update(dt);
     }
@@ -192,6 +220,9 @@ export function townsfolkState(): {
   rotY: number;
   biped: boolean;
   label: boolean;
+  /** The clip playing now, and the props shown (hidden-until-shown parts that are visible). */
+  clip: string;
+  parts: string[];
 }[] {
   return [...folk.values()].map((t) => ({
     id: t.id,
@@ -202,6 +233,15 @@ export function townsfolkState(): {
     tz: target(t.state).z,
     rotY: t.obj.rotation.y,
     biped: !!t.body,
+    clip: t.clip,
+    parts: (() => {
+      const on: string[] = [];
+      t.body?.object.traverse((o) => {
+        const type = o.userData.hiddenPart as string | undefined;
+        if (type && o.visible && !on.includes(type)) on.push(type);
+      });
+      return on.sort();
+    })(),
     label: !t.label.hidden,
   }));
 }

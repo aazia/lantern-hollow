@@ -1,6 +1,8 @@
 // Survival state on the server (survival.md §16.2–16.5): stores what backend2's pure rules (src/sim/survival.ts)
 // return, never decides a rule itself. One row per player (migration 15); `updated_at` is when the state was last
 // brought up to date, so the time since then, on coming back, is the time away.
+import type { PopulationState } from '../../src/sim/population.ts';
+import type { GeneRules } from '../../src/sim/dna.ts';
 import { addItems, countOf } from '../../src/sim/inventory.ts';
 import type { HungerBand } from '../../src/sim/needs.ts';
 import { createRng } from '../../src/sim/rng.ts';
@@ -88,7 +90,13 @@ export class SurvivalStore {
   }
 
   /** One player action through the rules, in one transaction; rng seeded by the message so a retry is the same. */
-  act(playerId: string, msgId: string, action: SurvivalAction): ActResult {
+  act(
+    playerId: string,
+    msgId: string,
+    action: SurvivalAction,
+    /** For a hunt: the creature population, and where to save it (same transaction). */
+    hunt?: { population: PopulationState; genes: GeneRules; save(p: PopulationState): void },
+  ): ActResult {
     const now = this.clock.now();
     return this.sql.tx(() => {
       const had = this.read(playerId);
@@ -98,8 +106,10 @@ export class SurvivalStore {
         now,
         rng: createRng(`${playerId}:${msgId}`),
         content: this.content,
+        ...(hunt && { population: hunt.population, genes: hunt.genes }),
       });
       if ('error' in r) return { error: r.error };
+      if (r.population) hunt?.save(r.population);
       this.save(playerId, r.player, now);
       this.saveWorld(r.world);
       return { player: r.player, events: r.events };
