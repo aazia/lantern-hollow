@@ -45,6 +45,12 @@ describe('the design docs bundle', () => {
     expect(bundled).toContain('CLAUDE.md');
   });
 
+  it('the whole bundle stays a sensible size (it is compiled into the Worker)', () => {
+    expect(
+      render(bundled).length + bundled.reduce((n, f) => n + readFileSync(new URL(f, root), 'utf8').length, 0),
+    ).toBeLessThan(1_500_000);
+  });
+
   it('carries no secrets', () => {
     const all = bundled.map((f) => readFileSync(new URL(f, root), 'utf8')).join('\n');
     expect(all).not.toMatch(/sk-ant-[A-Za-z0-9]/);
