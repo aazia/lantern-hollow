@@ -14,6 +14,7 @@ import { MOVE_KEYS } from './controls.ts';
 import { dive } from './dive.ts';
 import { ctl } from './keys.ts';
 import { inWater } from './player.ts';
+import { closeReport } from '../ui/report.ts';
 import { G } from '../state.ts';
 
 export function initInput1(): void {
@@ -43,6 +44,7 @@ export function initInput1(): void {
       openChat();
     } else if (e.code === 'Escape') {
       closeMap();
+      closeReport();
       closeTalk();
       closeActions();
       closePanels();
@@ -67,6 +69,7 @@ export function initInput1(): void {
     const t = down.t;
     down = null;
     if (G.ui === 'map') closeMap(t);
+    if (G.ui === 'report') closeReport(t);
     if (G.ui === 'talk') closeTalk(t);
     if (G.ui === 'chat') closeChat(t);
     if (G.ui === 'actions') closeActions(t);

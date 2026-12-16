@@ -48,6 +48,8 @@ import { CONFIG } from './config.ts';
 import { initInput1 } from './player/input.ts';
 import { setHud } from './ui/hud.ts';
 import { updActions } from './ui/actions.ts';
+import { initReport, reportDone, reportRefused, reportState } from './ui/report.ts';
+import { notesShown } from './ui/notes.ts';
 import { initSurvival, survivalState } from './ui/survival.ts';
 import { initInventory, setInventory, setJournal, showBar } from './ui/inventory.ts';
 import { initFullscreen } from './ui/fullscreen.ts';
@@ -273,6 +275,12 @@ function initMain2() {
       pushMove: () => updOnline(performance.now()),
       sent: sentState,
       townsfolk: townsfolkState,
+      /** The report menu and box (src/ui/report.ts); what the server would answer, until it can. */
+      report: reportState,
+      reportDone,
+      reportRefused,
+      /** The short notes on screen (src/ui/notes.ts). */
+      notes: notesShown,
       /** The stomach, its cue strength and the notes on screen (src/ui/survival.ts). */
       survival: survivalState,
       /** Overheard NPC–NPC lines still waiting for their moment (src/npc/overheard.ts). */
@@ -340,6 +348,7 @@ function build() {
   initQuality1();
   initTuning();
   initInventory();
+  initReport();
   initSurvival();
   initFullscreen();
   initCursorFx();
