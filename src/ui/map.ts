@@ -1,5 +1,5 @@
 // The map (M, CLAUDE.md §3): visuals' painted map of the hollow, whole from the start (no fog of war), with the named
-// places, you (where you are and which way you face), your tent, the town's NPCs and the other settlers online.
+// places (dots; each name shows when you hover its dot), you (where you are and which way you face), your tent, the town's NPCs and the other settlers online.
 // Solo or offline it shows only you and the places. The cursor stays visible; it closes on M, on Esc (outside
 // fullscreen) or on a click outside it. Text only, never HTML (§15).
 import MAP from '../../content/world/map.json';
@@ -57,7 +57,7 @@ function el(): HTMLElement {
     const d = document.createElement('div');
     d.className = 'map-place' + (p.placeholder ? ' placeholder' : '');
     d.dataset.place = p.id;
-    d.title = p.name;
+    d.dataset.side = 'below';
     d.append(document.createElement('i'), label(p.name));
     place(d, p.x, p.z);
     places.append(d);
@@ -104,16 +104,15 @@ type Rect = { l: number; t: number; r: number; b: number };
 const hits = (a: Rect, b: Rect): boolean => a.l < b.r && b.l < a.r && a.t < b.b && b.t < a.b;
 const rect = (r: DOMRect): Rect => ({ l: r.left, t: r.top, r: r.right, b: r.bottom });
 
-/** The town is small on a big map, so names would pile up: people first, then places, each name goes on the first
- * side of its dot (below, above, right, left) that overlaps nothing placed so far, or hides (its dot stays, and
- * hovering it still names it). */
+/** People's names (and your tent's) go on the first side of their mark (below, above, right, left) that overlaps
+ * nothing placed so far, or hide. Places show their names only on hover (Azia), so here they are only dots. */
 function layoutLabels(): void {
   if (!box || box.hidden) return;
-  const items = [
-    ...marks.querySelectorAll<HTMLElement>('.map-mark'),
-    ...box.querySelectorAll<HTMLElement>('.map-place'),
+  const items = [...marks.querySelectorAll<HTMLElement>('.map-mark')];
+  const taken: Rect[] = [
+    rect(you.getBoundingClientRect()),
+    ...[...box.querySelectorAll<HTMLElement>('.map-place > i')].map((d) => rect(d.getBoundingClientRect())),
   ];
-  const taken: Rect[] = [rect(you.getBoundingClientRect())];
   for (const it of items) taken.push(rect((it.firstElementChild as HTMLElement).getBoundingClientRect()));
   for (const it of items) {
     const lbl = it.querySelector<HTMLElement>('.lbl');
@@ -179,7 +178,11 @@ export function mapState(): {
 } {
   return {
     open: !!box && !box.hidden,
-    places: box ? [...box.querySelectorAll<HTMLElement>('.map-place')].map((p) => p.title) : [],
+    places: box
+      ? [...box.querySelectorAll<HTMLElement>('.map-place')].map(
+          (p) => p.querySelector('.lbl')?.textContent ?? '',
+        )
+      : [],
     marks: box
       ? [...marks.children].map((m) => ({
           kind: (m as HTMLElement).className.replace('map-mark ', ''),

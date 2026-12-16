@@ -1051,6 +1051,21 @@ body.looking canvas {
 #map .lbl[hidden] {
   display: none;
 }
+/* place names only on hover (Azia); a little hover margin round the dot (places 2 m apart are ~7 px apart) */
+#map .map-place {
+  padding: 2px;
+  cursor: var(--cur-hover);
+}
+#map .map-place .lbl {
+  display: none;
+}
+#map .map-place:hover {
+  z-index: 5; /* the hovered name sits over people's names */
+}
+#map .map-place:hover .lbl {
+  display: block;
+  background: rgba(20, 14, 36, 0.92);
+}
 #map .map-place.placeholder .lbl {
   font-style: italic;
   opacity: 0.8;

@@ -18,6 +18,10 @@ test('M opens the whole map with every named place and you; M closes it', async 
   const m = await map(page);
   expect(m.places).toEqual(PLACES.map((p) => p.name));
   expect(m.marks).toEqual([]); // solo: nobody else
+  // place names only on hover (Azia)
+  await expect(page.locator('#map .map-place .lbl:visible')).toHaveCount(0);
+  await page.locator('#map .map-place[data-place="goblin-plaza"]').hover();
+  await expect(page.locator('#map .map-place .lbl:visible')).toHaveText(['The goblin plaza']);
   // you, where you stand (x right, z up the image) and facing where you face
   const exp = await page.evaluate(() => ({ x: __h.P.x, z: __h.P.z, yaw: __h.yaw() }));
   expect(parseFloat(m.you.left)).toBeCloseTo(((exp.x + 60) / 120) * 100, 3);
@@ -64,7 +68,7 @@ test('online: the town NPCs and other settlers are on it; Esc and a click outsid
   // the town is crowded on the map: no two visible names overlap, and the world's own name labels hide behind it
   await step(1);
   const overlaps = await page.evaluate(() => {
-    const r = [...document.querySelectorAll('#map .lbl:not([hidden])')].map((e) => e.getBoundingClientRect());
+    const r = [...document.querySelectorAll('#map .lbl')].filter((e) => e.getClientRects().length > 0).map((e) => e.getBoundingClientRect());
     let n = 0;
     for (let i = 0; i < r.length; i++)
       for (let j = i + 1; j < r.length; j++)
@@ -72,7 +76,7 @@ test('online: the town NPCs and other settlers are on it; Esc and a click outsid
     return { n, shown: r.length };
   });
   expect(overlaps.n).toBe(0);
-  expect(overlaps.shown).toBeGreaterThan(8);
+  expect(overlaps.shown).toBe(2); // the two people; place names show only on hover
   await expect(page.locator('#settlerNames .settler-name:not([hidden])')).toHaveCount(0);
   await page.keyboard.press('Escape');
   await expect(page.locator('#map')).toBeHidden();
