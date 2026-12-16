@@ -65,6 +65,9 @@ jobs:
       - run: npm run test:server
       - run: npm run test:sim
       - run: npm run test:wellbeing # §16.10 calibration, replayed from tests/fixtures/llm (free)
+      # §5.3 judge calibration, 150 cases (~2 s). Mock = pipeline check only, until a live `--llm record` run (Azia's OK)
+      # saves fixtures; then this becomes `npm run test:judge -- --llm replay --check`.
+      - run: npm run test:judge
       - run: npm audit --audit-level=high
 
   # The Worker and multiplayer in Chrome (about 1.5 minutes). Only when server-side files changed.

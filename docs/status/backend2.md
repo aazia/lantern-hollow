@@ -51,11 +51,15 @@ merges I merge main into the others and keep the newest text.
     `tests/unit/fixtures/forms.json` (the agreed shape, from the spec) until visuals' genes.json `forms` block and
     preset `forms` lists land; then I switch and delete it.
 
-11. Judge cases to 150 — PR on `backend2/judge-cases-150`: characters' 90 drafts (#82, reviewed: schema, ids, bands,
-    twins) appended to `tests/judge/calibration.jsonl` (25 per NPC); draft folder deleted.
+11. Judge cases to 150 — PR #85, **merged**: characters' 90 drafts (#82, reviewed: schema, ids, bands, twins)
+    appended to `tests/judge/calibration.jsonl` (25 per NPC); draft folder deleted.
+12. `test:judge` script — PR #86 on `backend2/test-judge-script` (PM asked me to, so backend1 needn't): the npm
+    script (mock by default), `tests/judge` in tsconfig's include, and a CI step (mock, ~2 s, a pipeline check).
+    It becomes `--llm replay --check` once a live `--llm record` run (~$0.12) saves fixtures: **PM is asking Azia;
+    not run until her yes.**
 
 **Next:** switch the colour-form tests to visuals' forms data when it lands (then delete
-`tests/unit/fixtures/forms.json`); run `test:judge` in mock once backend adds the script.
+`tests/unit/fixtures/forms.json`).
 **Blocked:** nothing.
 **Found:** `tests/unit/openers.test.ts` fixed 5 ms wait fails now and then under load; PM passed it to backend1
 (cause: it assumes Wren's turn holds the lease within 5 ms; fix: wait for an observable signal).
@@ -121,8 +125,6 @@ merges I merge main into the others and keep the newest text.
 - **characters:** when creatures show their individual looks in game, the tent frog may want a help line about
   why no two puffhoppers look the same (npcs.md §5.9).
 - **(in hand: backend1's #54)** `"test:voice": "tsx tests/voice/run.ts"` and `tests/voice` in tsconfig's `include`.
-- **backend:** `"test:judge": "tsx tests/judge/run.ts"` in package.json and `tests/judge` in tsconfig's `include`
-  (the runner exists now; I typechecked it with a temporary config: clean).
 - **backend (P8):** append `judgeSection(npcId, recognition)` to each NPC's dialogue system prompt, parse with
   `DialogueTurn`, and compute the change with `friendshipDelta(judgement, rFor(npcId))`. `shared/cast.ts` `values`
   now duplicates r from `content/cast/friendship/recognition.json` (the single source): you may want to drop it
