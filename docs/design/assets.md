@@ -142,9 +142,13 @@ instead of starting a new pipeline:
   it with the approved images in `tests/visual/creatures/`; a refactor must not change
   them. After an approved look change, `--update` stores the new images.
 - **Tents** (survival.md §16.2, §16.11): `tools/blender/tent.py` → `assets/src/models/tents.glb`
-  (asset `tents`): ridge, dome and lean-to, each a canvas mesh (greyscale painted detail in
-  vertex colours, tinted by the settler's canvas colour) and a gear mesh, so two draw calls a
-  tent, plus a LOD1. `src/world/tents.ts` builds them from the settler record (`buildTent`,
+  (asset `tents`) makes the shapes and the claim pieces; Astra repainted the shapes
+  (`assets/src/astra/tents/`, made by Azia with Astra, 2026-12, same geometry, door +Z), and
+  `tools/assets/tents.mjs` (asset `game-tents`) merges her tents with tent.py's claim pieces into
+  `assets/models/tents.glb`. Ridge, dome and lean-to, each a canvas mesh (a greyscale cloth map ×
+  greyscale vertex colours, tinted by the settler's canvas colour) and a gear mesh in its own colours,
+  so two draw calls a tent, at three levels (LOD1, LOD2). `?props=old` loads the pre-repaint build
+  (`assets/models/tents-old.glb`) for comparing. `src/world/tents.ts` builds them from the settler record (`buildTent`,
   `setTentLit`), and draws the claim flow (`claimPreview`, `claimMarker`); `clearClaims` empties
   instanced plants inside claimed circles at dawn (in their shaders, up to 64 circles). Shape
   data (footprint, collision, sleep and sit spots, claim radius): `content/rules/tents.json`.

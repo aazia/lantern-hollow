@@ -18,6 +18,12 @@ Changes: restyled to fit the game (repainted colours, simplified, rescaled) when
 - **Free Pack - Wood Logs** by PolyOne Studio (`wood-logs`): https://sketchfab.com/3d-models/0d4e1fca88e9470f81041901c5f16683, licence [CC Attribution](http://creativecommons.org/licenses/by/4.0/)
 - **Stylized Fence** by Mr. Compotchino (`fence`): https://sketchfab.com/3d-models/9d8ce953d9414a07b974af8629dda93a, licence [CC Attribution](http://creativecommons.org/licenses/by/4.0/)
 
+## Made for the game
+
+- Tent repaints: made by Azia with Astra (ChatGPT), 2026-12. The ridge, dome and lean-to (each at three levels of
+  detail) in `assets/src/astra/tents/`, repainted on the game's own tent shapes (tools/blender/tent.py);
+  merged into `assets/models/tents.glb` by `tools/assets/tents.mjs`.
+
 ## Animation (CC0)
 
 - **Universal Animation Library [Standard]** by Quaternius (https://quaternius.com), CC0 (public domain; credit

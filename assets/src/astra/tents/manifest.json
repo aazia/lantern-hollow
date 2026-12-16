@@ -1,0 +1,131 @@
+{
+  "about": "Astra's tent repaints (made by Azia with Astra, 2026-12): her manifest, paths stripped of the package prefix. Checked by tests/unit/astra-tents.test.ts; merged into assets/models/tents.glb by tools/assets/tents.mjs.",
+  "tents": [
+    {
+      "id": "tent-ridge",
+      "file": "tent-ridge.glb",
+      "lod": 0,
+      "triangles": 2222,
+      "canvas_triangles": 1550,
+      "gear_triangles": 672,
+      "height_m": 1.09899,
+      "footprint_m": [
+        1.48123,
+        2.4212
+      ],
+      "from_m": 0
+    },
+    {
+      "id": "tent-ridge",
+      "file": "tent-ridge_lod1.glb",
+      "lod": 1,
+      "triangles": 658,
+      "canvas_triangles": 462,
+      "gear_triangles": 196,
+      "height_m": 1.09899,
+      "footprint_m": [
+        1.48123,
+        2.4212
+      ],
+      "from_m": 20
+    },
+    {
+      "id": "tent-ridge",
+      "file": "tent-ridge_lod2.glb",
+      "lod": 2,
+      "triangles": 241,
+      "canvas_triangles": 140,
+      "gear_triangles": 101,
+      "height_m": 1.09899,
+      "footprint_m": [
+        1.48123,
+        2.4212
+      ],
+      "from_m": 50
+    },
+    {
+      "id": "tent-dome",
+      "file": "tent-dome.glb",
+      "lod": 0,
+      "triangles": 2208,
+      "canvas_triangles": 1376,
+      "gear_triangles": 832,
+      "height_m": 0.97314,
+      "footprint_m": [
+        1.7812,
+        1.57266
+      ],
+      "from_m": 0
+    },
+    {
+      "id": "tent-dome",
+      "file": "tent-dome_lod1.glb",
+      "lod": 1,
+      "triangles": 730,
+      "canvas_triangles": 412,
+      "gear_triangles": 318,
+      "height_m": 0.97314,
+      "footprint_m": [
+        1.7812,
+        1.57266
+      ],
+      "from_m": 20
+    },
+    {
+      "id": "tent-dome",
+      "file": "tent-dome_lod2.glb",
+      "lod": 2,
+      "triangles": 280,
+      "canvas_triangles": 143,
+      "gear_triangles": 137,
+      "height_m": 0.97314,
+      "footprint_m": [
+        1.7812,
+        1.57266
+      ],
+      "from_m": 50
+    },
+    {
+      "id": "tent-lean-to",
+      "file": "tent-lean-to.glb",
+      "lod": 0,
+      "triangles": 1694,
+      "canvas_triangles": 1216,
+      "gear_triangles": 478,
+      "height_m": 1.10918,
+      "footprint_m": [
+        1.54597,
+        1.7512
+      ],
+      "from_m": 0
+    },
+    {
+      "id": "tent-lean-to",
+      "file": "tent-lean-to_lod1.glb",
+      "lod": 1,
+      "triangles": 503,
+      "canvas_triangles": 364,
+      "gear_triangles": 139,
+      "height_m": 1.10918,
+      "footprint_m": [
+        1.54597,
+        1.7512
+      ],
+      "from_m": 20
+    },
+    {
+      "id": "tent-lean-to",
+      "file": "tent-lean-to_lod2.glb",
+      "lod": 2,
+      "triangles": 254,
+      "canvas_triangles": 163,
+      "gear_triangles": 91,
+      "height_m": 1.10918,
+      "footprint_m": [
+        1.54597,
+        1.7512
+      ],
+      "from_m": 50
+    }
+  ]
+}

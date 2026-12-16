@@ -15,9 +15,14 @@ export type CampState = Extract<ServerMessage, { type: 'camps' }>['camps'][numbe
 
 let kit: TentKit | null = null;
 let loading: Promise<TentKit | null> | null = null;
+/** ?props=old: the tents as they were before Astra's repaint (tools/blender/tent.py's build), for comparing. */
+const TENTS_URL =
+  typeof location !== 'undefined' && new URLSearchParams(location.search).get('props') === 'old'
+    ? 'assets/models/tents-old.glb'
+    : 'assets/models/tents.glb';
 /** The tent models, loaded once on first need (null if they can't load: camps then just aren't drawn). */
 export function tentKit(): Promise<TentKit | null> {
-  loading ??= loadTents(new GLTFLoader().setMeshoptDecoder(MeshoptDecoder))
+  loading ??= loadTents(new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), TENTS_URL)
     .then((k) => (kit = k))
     .catch(() => null);
   return loading;
