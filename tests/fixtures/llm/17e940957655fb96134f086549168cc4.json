@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\":\"Mostly I sit by the fire and keep my hands busy. Whittling, mending a snare, cleaning whatever I brought in. Read a bit when there's light enough. Thoreau, usually, a chapter at a time. And I check the sky, see if rain's coming. Evenings are when I get my company, if I get any. What do you do with yours, Kip, when the light's gone?\",\"intent\":false,\"thought\":\"Kip asked what I do with my evenings. A fair question. I told him about the fire and the work, and I found I wanted to know how he fills his own.\",\"importance\":4,\"scores\":{\"relevance\":3,\"recognition\":2,\"continuity\":2,\"warmth\":2},\"flags\":[],\"reason\":\"Kip asked a simple, honest question about my life and kept the talk on me without prying, which fits the moment.\",\"topics\":[\"evenings\",\"whittling\",\"reading\",\"the sky\",\"sister\"],\"quote_used\":null}",
+  "usage": {
+    "input_tokens": 2782,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 10451,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 302,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

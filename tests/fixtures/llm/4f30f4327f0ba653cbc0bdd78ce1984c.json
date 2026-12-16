@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\":\"Grass won't hold much tension, it stretches and lets go. Use something with give but strength to it, like green sinew or braided fibre, and tie it off to a peg you've set firm. Show me what you tried, if you've got it. Where did you set it?\",\"intent\":false,\"thought\":\"Kip is trying, and getting his hands dirty. Good to see.\",\"importance\":4,\"scores\":{\"relevance\":3,\"recognition\":2,\"continuity\":2,\"warmth\":2},\"flags\":[],\"reason\":\"Kip shares a concrete failure and a bit of effort, which is the kind of learning Hank respects, though it's early and small.\",\"topics\":[\"snares\",\"grass cordage\",\"learning to trap\"],\"quote_used\":null}",
+  "usage": {
+    "input_tokens": 1930,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 10451,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 238,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

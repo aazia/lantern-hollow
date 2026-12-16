@@ -5,7 +5,10 @@
 import { MAX_SAY_CHARS } from '../../shared/protocol.ts';
 import { G } from '../state.ts';
 import { addBubble } from './bubbles.ts';
-import { npcHead } from '../npc/townsfolk.ts';
+import { npcHead, townsfolk } from '../npc/townsfolk.ts';
+import { frameOn } from '../player/look.ts';
+import { P } from '../player/player.ts';
+import { setFlatten } from '../render/materials.ts';
 
 export interface TalkSender {
   talk(npcId: string, text: string): boolean;
@@ -87,6 +90,22 @@ export function openNpcTalk(id: string, name: string): void {
   }
   (box as HTMLElement).hidden = false;
   G.ui = 'talk';
+  // look at their face (a little below the top of the head)
+  frameOn(() => {
+    const face = npcHead(id);
+    if (face) face.y -= 0.12;
+    return face;
+  });
+  // the grass and flowers around you both bend down, so tiny people are never hidden in it
+  setFlatten(() => {
+    const t = townsfolk().find((x) => x.id === id);
+    return t
+      ? [
+          { x: P.x, z: P.z },
+          { x: t.obj.position.x, z: t.obj.position.z },
+        ]
+      : [{ x: P.x, z: P.z }];
+  });
   input.focus();
 }
 
@@ -160,6 +179,8 @@ export function closeNpcTalk(): void {
   if (!box || box.hidden) return;
   clearTimeout(byeTimer);
   box.hidden = true;
+  frameOn(null);
+  setFlatten(null);
   input.disabled = false;
   input.blur();
   thinking?.remove();
