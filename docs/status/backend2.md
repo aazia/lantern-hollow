@@ -136,9 +136,11 @@ calibration set (tests/deals, 21–42 calls) is held on `backend2/deal-calibrati
 (deals B1 + injection corpus + CI junit), deals A1 #237, A2 #245, stalking #252, plants #231, embodiment #234.
 
 **Mushrooms:** field guide #290/#291/#296, data #299, spot `at` #304, server wiring #306: all merged. Mycelium draft
-#309 merged. Mycelium v1 PR on `backend2/mycelium`: caps per patch, over-picking stress along links, flushes (season
-openings, hunts), Hank's banked lines and one talk note a day (its recorded case is in backend1's v5 batch). Next: chess
-hook (client leads the plan).
+#309 and mycelium v1 #319 merged: caps per patch, over-picking stress along links, flushes (season openings, hunts),
+Hank's banked lines and one talk note a day (its recorded case is in backend1's v5 batch).
+
+**Chess NPC errands:** PR on `backend2/npc-errands` (migration 27): nearestFreeNpc, sendNpc, npcArrived, errandOf,
+releaseNpc for backend1's chess PR B; bedside wins.
 
 **Unreproduced flake (2026-12-16):** one test:unit failure in ~41 runs on the deals branches, output not kept. 35 reruns
 (20 serial, 15 under 3x load) all passed; no real clock, unseeded randomness or near-timeout test found. CI now
