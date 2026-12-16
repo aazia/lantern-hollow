@@ -426,6 +426,7 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
 
 <!-- Joined from docs/design/decisions/ by tools/decisions/join.ts after each merge. Do not edit below this line by hand. -->
 - 2026-12-15 [client]: Inventory (I) and journal (J) are panels with on-screen buttons (Bag, Journal); one panel at a time; close by the same key, Esc or a click outside; a mouse click leaves no focus on a button, so Space/Enter never press it twice. The bag shows the server's `inventory { capacity, items }` (shared/items.ts types, #49); spoilage shows as stale/rotten from `madeAt`. The journal button appears only once you have one (empty until arcs.md §6.1). Until the server sends inventories, `?dev` shows a tent kit and the journal.
+- 2026-12-15 [pm]: CLAUDE.md's rule for logging decisions now points to one file per decision under docs/design/decisions/ (the mechanism from #60), joined into decisions.md by a workflow. Azia asked.
 - 2026-12-15 [visuals]: Creature DNA genes are data in `content/rules/genes.json` (visuals'), the single source for
   `src/creatures/schema.js` and `src/sim/dna.ts`. Agreed with Backend-2 via the PM: the 7 genes as proposed;
   `build` goes on each plan's `buildMorph`; quirks are an object `{ missing, damaged, oddEye }` (odd eye added
