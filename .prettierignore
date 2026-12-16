@@ -10,7 +10,6 @@
 !tools/wellbeing/**
 !tests/unit/**
 !tests/server/**
-!tests/voice/**
 !src/main.ts
 !src/config.ts
 !src/state.ts
