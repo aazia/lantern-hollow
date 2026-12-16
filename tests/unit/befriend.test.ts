@@ -3,12 +3,13 @@
 import { describe, expect, it } from 'vitest';
 import type { TransportRequest } from '../../server/llm/types.ts';
 import { makeTown, reply } from './harness.ts';
+import type { JudgeScores } from '../../shared/judge.ts';
 import { FRIENDSHIP, friendshipDelta, rFor } from '../../src/sim/friendship.ts';
 import { FIRST_NPC } from '../../src/sim/cast.ts';
 import { STANDING } from '../../src/sim/standing.ts';
 
 const HANK = FIRST_NPC.id;
-const great = { relevance: 3, recognition: 3, continuity: 2, warmth: 3 };
+const great: JudgeScores = { relevance: 3, recognition: 3, continuity: 2, warmth: 3 };
 const judged = (scores = great, flags: string[] = []) =>
   reply({
     say: 'You read that track right. Where did you learn it?',
