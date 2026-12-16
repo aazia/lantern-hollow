@@ -538,6 +538,35 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
 - 2026-12-16 [backend1]: ---
   date: 2026-12-16
   session: backend1
+  topic: Final death on the server (survival.md §16.6), PR C of near death, with Azia's answers
+  files: [src/sim/ghost.ts, src/sim/memorial.ts, server/core/ghosts.ts, server/core/town-core.ts, server/migrations/0023_final_death.ts, shared/messages.ts]
+  ---
+  - **When:** a ghost not back in their body within 5 days (the clock runs while they're away; Azia), or a settler who
+    dies again **within 7 days of coming back** (Azia). The town's tick sweeps expired ghosts whether or not they're
+    online, so the tree grows for someone who never returns.
+  - **What goes:** the tent (camp removed), the bag, pantry and skills (survival state removed), open and late
+    promises (they lapse, with no trust penalty and nothing for gossip). Broken ones already stand.
+  - **The town remembers (Azia):** the settler's row stays, with `died_at`, so every bond, episode, note and memory about
+    them stays theirs. Each NPC who knew them (a bond or a talk together) gets a lasting memory, "{name} died near
+    {place}. A tree is growing where they fell.", about nobody in particular so it can come up anywhere (grief, stories,
+    NPC–NPC talk). A name is player text: unless it's plainly a name, the memory is an untrusted record (§15). How each
+    NPC grieves, and meets the new stranger, is characters' to write.
+  - **Between lives and the new person:** the final card is `ghost {state:'final', name, diedAt, at}` (characters'
+    words, "everyone here will remember you"), sent again on every reconnect until a new life is made; `welcome` carries
+    `between: true`. Nobody sees them and they can do nothing. "Begin again" opens settler creation, which sends
+    `rebirth {settler}` (shared/settler.ts SettlerDraft). The server checks it, refuses a name a living settler has or
+    the old life's name (`error rebirth_refused`: not_between, bad_settler, name_taken), moves the account to a **new
+    row with a new id** (`archived_email` on the old one, `settler` on the new), answers `reborn {playerId}` and closes
+    the socket with 4004 so the client reconnects as the new person: a stranger to everyone, with a tent kit.
+    A created settler keeps their own name on later connects. No wait before beginning again. [DEFAULT]
+  - **The memorial tree:** where they fell, from a sapling to full size over 28 days, never cleared
+    (`memorials` message on arrival and to everyone when one appears; client and visuals draw it).
+  - **Not yet:** a respectful Forum item about the death waits for the town-news PR (a code-made `death` item, never
+    the cause). Journals aren't on the server yet; when they are, they archive with the row.
+  - Migration 24 (23 is backend2's deals-gossip, #273).
+- 2026-12-16 [backend1]: ---
+  date: 2026-12-16
+  session: backend1
   topic: The ghost state on the server (survival.md §16.6), PR B of near death
   files: [src/sim/ghost.ts, server/core/ghosts.ts, server/migrations/0021_ghost.ts, server/core/town-core.ts, server/admin.ts, shared/messages.ts]
   ---
@@ -861,6 +890,7 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   - The frog's friendship answer already fits, and no doc implies a visible meter.
 - 2026-12-16 [characters]: Renames from Azia's design review, in player-facing text and docs only (code ids unchanged): the town paper is the Forum (was the Hollow Chronicle; Bernardo keeps the epithet "the Chronicler"); the warden fairies are the Upper Years, with one onboarding line saying they dislike "warden fairies" though that is what they are; the market is Bernardo's stand, so the goblin trader now trades there instead of beside Simone; Lune and Augie are founders with about 2-year lives (Augie still counts his days and is sure he has fewer than the others). The river dolphins had no mentions left in the design docs or cast content outside CLAUDE.md. Four Winds is not mentioned anywhere, so nothing was added.
 - 2026-12-16 [characters]: Simone tells stories and dreams, and her dreams are always about the same person (Azia): dates, places and situations, never a name. The dream bank is content/cast/dreams/simone.json. Privacy defaults, [DEFAULT, Azia to confirm]: only Azia's own side and experiences are used, transposed into dream; nothing a friend could recognise as being about them, and no friends' words or details; no names, Azia's included; the raw material stays in the private folder and only the finished lines go in the repo. Azia said she doesn't need to review the lines; the PM reads them in the PR before merging.
+- 2026-12-16 [characters]: The entrance to Palm Court is the Braid (Azia: the name and the idea), place id the-braid: two memorial trees of lovers from before anyone remembers, grown into each other over the path, hung with charms and lanterns. The Upper Years hang the charms, light the lanterns and bow beneath it, never saying why. The never-stated truth (they refused the forgetting and chose to end together) is in docs/design/character-sheets/the-braid.md, outside the docs bundle. Each NPC's reading and the frog's answer are drafted there and ship with visuals' Astra work. Settlers tying their own charms (A → "Tie a charm") is a later feature, not built.
 - 2026-12-16 [characters]: The v1 town project is a chain of three social events Lune proposes after her arrival (docs/design/specs/town-project-v1.md): a lantern evening, a reading circle over three evenings, and a dawn river swim. Code runs them as world.events announced on the Forum two days ahead, with a player steward because Lune may leave; each needs two players or it fizzles (which is a story too); about one every 7–10 real days, then the chain repeats with the season. They give shared NPC memories, a non-tradable keepsake and a Forum write-up, not friendship points. Numbers are [DEFAULT, Azia to confirm].
 - 2026-12-16 [characters]: Trials, Azia's answers ("yes, yes, yes"; docs/design/specs/trials.md): there is an AI judge that presides, keeps order, checks every claim against the evidence pack, rules evidence out and sums up, but never votes or chooses the sentence (code does); in-world it is the Eldest of the Upper Years (Azia's choice), the one Upper Year who speaks, and only at trials; when she dies of age she becomes a palm of Palm Court and goes on judging from there forever (Azia), echoing the memorial-tree rule: at a trial the wind drops except in her crown, her voice comes in the rattle of the fronds, and at the verdict one frond falls. The statues stay silent. NPCs may sit on a jury even when they love or hate the accused, and the judge declares it openly. NPCs can be put on trial for their public doings (never their private thoughts or reflections), defend themselves in character, and face restitution, a public mark with a role lost for 7 days, or 30 days' exile from Palm Court, never death, deletion or memory loss; the trial becomes a core memory, adds a goal and nudges awareness. Still post-launch; v1 is the report button. Numbers are technical defaults.
 - 2026-12-16 [characters]: Trials have a spec, docs/design/specs/trials.md (post-launch; v1 is only the report button). Only Azia opens a trial; the Upper Years state facts checked against an evidence pack built by code from what the town saw (never whispers, journals or anything under wellbeing §16.10); the accused always sees the evidence first, speaks, and can appeal; a jury of 12 (up to 6 players, NPCs voting in character) needs 8 votes; code, not the AI, sets the sentence from a fixed list by the severity Azia chose (restitution, a public mark, exile only with 10 votes and her confirmation). No AI judge by default. Every number is [DEFAULT, Azia to confirm]. The spec lives in specs/ for the docs-bundle cap, while CLAUDE.md §0 still names docs/design/trials.md (only Azia edits CLAUDE.md).
@@ -1425,6 +1455,15 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   - Library clips keep their own length (lh.rig honours fn.frames); our clips stay one 25-frame loop, unchanged.
   - Our walk, idle, sit, talk and crouch are unchanged. The library's sit, talk and crouch are baked alongside for Azia
     to compare (contact sheet docs/contact-sheets/clips/); switching one is a one-line change in plans/biped.py.
+- 2026-12-16 [visuals]: Paths and bridges (Azia approved the layout sheet, docs/contact-sheets/paths/). Cleared trails, 1.4 m wide, link every place: the arrival bank, the glade, the market and cooking fire, the dance ground, the hall and Palm Court, the goblin plaza, the caves and the reef bank, plus Azia's long loop down one bank to the wishing well and back up the other. Three bridges cross the river: B1, a fallen mushroom stem near the arrival bank and the market; B2, the goblins' plank bridge with two lanterns by the plaza; B3, a high root arch by the wishing well, high enough to swim under. The data is content/world/paths.json. The pure functions are in src/core/paths.ts (onPath, deckAt, deckTop); tools/world/paths.mjs copies the data in, because core imports only its own modules.
+
+  How it looks: plants don't grow on a trail and are shorter near its edge. They are filtered after the seeded draw, so nothing else in the world moves. The trail is worn into the ground through a baked mask in the ground shader, with no extra draw. Small glow mushrooms line the edges at night (Azia: yes), as one instanced mesh. The map shows the trails and bridges.
+
+  The bridge decks are PLACEHOLDERS: plain, readable boxes along the walking height, one merged mesh for all three. The final models wait on Azia's Astra style test and will replace them where they stand.
+
+  Walking: on a deck you are on dry ground. ↓ crouches and never dives, and a deck is only stepped onto from no more than 0.45 m below, so swimming under B3 never snaps you up. With stacked decks you land on the highest one within a step. Client agreed the exact move.ts lines, and the movement golden is unchanged off the bridges. Rails along the bridge sides are colliders with a height band, so they don't wall off the river below them. They need client's banded colliders (#274) and backend's checkMove with y; this PR merges after both.
+
+  Moved with this change: the wishing well, 3.6 m in from the river's edge (15.27, -14). The Forum board went to Palm Court, by the ancient hall (-28.4, 111), facing the trail in (Azia). Its roof and lamp stay. After launch, the papers pinned to the board will follow the real Forum issues; that is not built now. Characters updated the frog help, npcs.md and Bernardo's spot to match.
 - 2026-12-16 [visuals]: ---
   date: 2026-12-16
   session: visuals

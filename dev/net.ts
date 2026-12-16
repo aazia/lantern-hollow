@@ -2,6 +2,8 @@
 // client (index.html is being reworked by the P1 art pass). Every server/AI string goes in via textContent.
 import type { EntityState, NpcState, ServerMessage, WellbeingAlert } from '../shared/messages.ts';
 import { WORLD } from '../shared/world.ts';
+import { COLLIDERS, PLAYER_RADIUS } from '../shared/colliders.ts';
+import { pushOut } from '../src/core/collide.ts';
 import { routinePose } from '../src/sim/routine.ts';
 import { NetClient } from '../src/net/client.ts';
 
@@ -303,8 +305,9 @@ function start(myName: string): void {
       me.x += Math.sin(me.rotY) * v * dt;
       me.z += Math.cos(me.rotY) * v * dt;
     }
-    me.x = Math.max(-WORLD.halfWidth, Math.min(WORLD.halfWidth, me.x));
-    me.z = Math.max(-WORLD.halfLength, Math.min(WORLD.halfLength, me.z));
+    // The game's own collision (trees, mushrooms, the river corridor, rails by height), as the server checks it, so the
+    // two agree and the server never has to pull this tab back (src/sim/movement.ts checkMove).
+    pushOut(me, PLAYER_RADIUS, COLLIDERS);
     net.move(me.x, me.y, me.z, me.rotY, Date.now());
     const range = talkingTo === 'keeper' ? KEEPER_RANGE : WORLD.talkRange;
     if (!say.hidden && (talkingTo === 'keeper' ? keeperDistance() : npcDistance()) > range + 2) closeSay(); // walking away closes it (§3)
