@@ -38,6 +38,9 @@ interface BodyPlan {
   coats: string[];
   layers: string[];
   clips: string[];
+  clothes: string[];
+  hair: string[];
+  faceBones?: string[];
 }
 interface VariantTier {
   tier: number;
@@ -51,6 +54,13 @@ interface EcosystemRules {
   awakening: { npcWeight: number; playerWeight: number };
   variantTiers: { tiers: VariantTier[] };
 }
+interface Genome {
+  clothes?: { type: string; colour: string }[];
+  hair?: { type: string; colour: string } | null;
+  keepsakes?: { type: string; socket: string; scale: number }[];
+  cloth?: Record<string, string>;
+  expression?: string;
+}
 interface Limits {
   size: [number, number];
   morph: [number, number];
@@ -62,6 +72,7 @@ interface Limits {
 declare module '*/src/creatures/schema.js' {
   export const PLANS: Record<string, BodyPlan>;
   export const LIMITS: Limits;
+  export const KEEPSAKE_SOCKETS: string[];
   export function sanitizeGenome(g?: unknown): Genome;
   export const GENES: {
     genes: { id: string; range: number }[];
@@ -81,6 +92,7 @@ declare module '*/src/creatures/variant.js' {
     tier?: number,
     opts?: { mate?: Genome | null },
   ): Genome;
+  export const WILD_PLANS: string[];
   export function randomGenome(seed: number, plan?: string): Genome;
   export function spawnSpecies(genome: unknown, existingIds?: Set<string>): Genome;
 }

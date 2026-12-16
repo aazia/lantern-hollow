@@ -465,6 +465,14 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   `build` goes on each plan's `buildMorph`; quirks are an object `{ missing, damaged, oddEye }` (odd eye added
   from Azia's list, ±60°); a species may forbid quirks. `expressGenes(genome, dna)` turns an individual into its
   look (survival.md §16.4).
+- 2026-12-15 [visuals]: People (settler, goblins, warden fairies, then the cast) are presets of one biped body plan on the asset
+  framework (assets §18.5), merged to 6–12 draw calls each. People take at most 4 ms of the frame, with LOD1–3
+  still to build. Contact sheet sent; nothing goes into the game until Azia approves.
+- 2026-12-15 [visuals]: Azia on the people sheet: one shared face for everyone; warden fairies more elegant (smaller head, longer neck
+  and limbs); goblin colours kept; warden wings get a gentle idle flutter and glow at night; better hair now
+  (hands later); people budget confirmed (at most 4 ms of the frame, 28 people on screen); expressions need much
+  more in the eyes, lids and animated brows; fix the creature eyes with a before/after for her OK. Biped approved
+  with these changes; then Bagel and Simone.
 - 2026-12-16 [backend]: CI is trimmed for a small GitHub Actions budget (about $20/month, Azia): it runs on pull requests and pushes to
   main only (no second run for every branch push), a newer push cancels the older run, the browser suites run only
   when their inputs change and only after the fast checks pass, and every job has a timeout. A typical PR push
@@ -477,8 +485,15 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
 - 2026-12-16 [backend2]: Creature colour forms (creature-colour-forms.md) are one form gene per individual with two copies, inherited one from each parent: a dominant copy shows on its own, a recessive form needs both copies, carriers look wild. One 1-based numbering over each preset's whole forms list, append only (agreed with visuals). Starting allele frequencies come from the target visible share of each rarity (recessive √share, dominant 1 − √(1 − share)); each copy mutates 1 in 500 per birth; a unique form is at most one alive per species and never inherited; age and season forms are computed by visuals from born, sx (0 female, 1 male) and the New York date. Forms have their own random stream, so the genes and counts are unchanged, and they don't affect selection for now. Code: src/sim/dnaForms.ts and src/sim/dna.ts.
 - 2026-12-16 [backend2]: Conversation depth (npcs.md §5.3a, arcs.md §6.1: when the journal is offered and when guidance switches off) is the average of recognition + continuity over the last ~5 player turns, plus intimacy (the player sharing something personal and genuine), replacing insight + specificity + curiosity, which the judge no longer returns. Azia approved this default on 2026-12-16; characters updates §6.1 and §5.3a.
 - 2026-12-16 [backend2]: The friendship judge follows npcs.md §5.3 (friendship by recognition): four scores (relevance, recognition, continuity, warmth), a new `show_off` flag, and delta = (relevance + 3·value + 2·continuity) / 4 − 1 with value = r·recognition + (1 − r)·warmth, r from content/cast/friendship/recognition.json; −2 per flag, clamped −3…+5, computed in code (src/sim/friendship.ts), never by the AI. The judge's prompt section is src/sim/prompts/judge.v1.ts (this NPC's recognition lines plus the fairness rules), for P8 to append to each NPC's dialogue prompt. Calibration: 60 cases, 10 per NPC, run live with test:judge on the dialogue model. The tunables stay in FRIENDSHIP in the sim (the tuning panel can read them) rather than src/config.js.
+- 2026-12-16 [backend2]: Survival basics, sim side (survival.md §16.2–16.5, living-npcs.md §14.5e; plan approved by Azia): hunger 0–100 empties in 7.2 h of play and falls at 10% while away, so a full stomach lasts 3 real days; 30 minutes at 0 while playing kills (→ ghost), time away never does: it stops at near death (→ the bedside scene). The tent pantry feeds you while away whenever hunger is under 40, safe food first, then the most filling, oldest batch on ties; stale food is worth half and twice as risky, rotten is never eaten. Scavenging rolls tiers 70/22/6/1.8/0.2% (rarer tiers ×3 at level 100), +1 item per 25 levels, gardeners find more seeds and mushrooms, spots refill in 6 h ± 25%, and each day (New York) the world drops at most 20 rare, 4 very rare and 1 legendary item. Skills decay after a week idle, never below half the peak. All numbers in SURVIVAL (src/sim/config.ts), defaults for Azia to confirm. Split agreed with backend1: the rules are pure code in src/sim/survival.ts (apply(player, world, action, ctx)); storage, transactions, idempotency and messages are the server's.
 - 2026-12-16 [visuals]: Azia approved the cursor set as is (CLAUDE.md §3, assets §18.1b): a leaning lavender mushroom pointer with a
   sparkle at its tip (default; glowing for hover; with a speech bubble for talk), a mitten hand for grab and a
   firefly in a ring of spores for busy. Normal size is 64 px (big 96, huge 128; 32 px also made), with the
   current hover glow. Painted by tools/paint/cursors.py into assets/src/ui/cursors/, hotspots and fallbacks in
   cursors.json.
+- 2026-12-16 [visuals]: Faces, after Azia's feedback (lids and brows not moving enough, mouths "terrible", lids standing off the face):
+  mouths are painted shapes the runtime swaps per expression (src/assembly/mouths.js), not skin pushed by bones;
+  eyes are big balls set deep in the head so only a cap shows, following the face surface through the morphs;
+  lids rest across the top of the iris with arched edges and a lash line, and lids and brows move a lot. Ten
+  expressions (surprised and angry added). Hair is painted strands only (sculpted locks removed, Azia).
+  Azia approved round 3 (relayed by the PM, 2026-12-16).

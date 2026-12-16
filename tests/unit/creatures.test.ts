@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import { sanitizeGenome, LIMITS, PLANS } from '../../src/creatures/schema.js';
-import { variant, randomGenome, spawnSpecies } from '../../src/creatures/variant.js';
+import { variant, randomGenome, spawnSpecies, WILD_PLANS } from '../../src/creatures/variant.js';
 
 const preset = (id: string) => JSON.parse(fs.readFileSync(`content/creatures/${id}.json`, 'utf8'));
 const presets = fs
@@ -69,7 +69,8 @@ describe('creature genomes', () => {
       seen.add(g.palette.back);
     }
     expect(seen.size).toBeGreaterThan(150);
-    expect(plans.size).toBe(Object.keys(PLANS).length); // every body plan gets new species
+    expect(plans.size).toBe(WILD_PLANS.length); // every wild body plan gets new species
+    expect(plans.has('biped')).toBe(false); // people are designed, never rolled
     expect(randomGenome(5)).toEqual(randomGenome(5));
   });
 

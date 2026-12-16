@@ -53,10 +53,18 @@ merges I merge main into the others and keep the newest text.
 
 11. Judge cases to 150 — PR #85, **merged**: characters' 90 drafts (#82, reviewed: schema, ids, bands, twins)
     appended to `tests/judge/calibration.jsonl` (25 per NPC); draft folder deleted.
-12. `test:judge` script — PR #86 on `backend2/test-judge-script` (PM asked me to, so backend1 needn't): the npm
+12. `test:judge` script — PR #86, **merged**, on `backend2/test-judge-script` (PM asked me to, so backend1 needn't): the npm
     script (mock by default), `tests/judge` in tsconfig's include, and a CI step (mock, ~2 s, a pipeline check).
     It becomes `--llm replay --check` once a live `--llm record` run (~$0.12) saves fixtures: **PM is asking Azia;
     not run until her yes.**
+
+13. Survival basics, sim side (PM's task 11; plan approved by Azia) — PR on `backend2/survival-sim`. Pure rules:
+    `src/sim/needs.ts` (hunger online/offline at 10%, near death not death, the pantry), `inventory.ts` (stacking,
+    batches, best food, spoilage value), `skills/` (skills, scavenging with world caps, gathering, gardening hook,
+    hunting hook) and `survival.ts`, the seam backend1 builds storage on (split agreed with backend1 and PM):
+    `apply(player, world, action, ctx) → { player, world, events } | { error }`, `tick`, `returnFromAway`,
+    `newPlayer`, `newWorld`, `validatePlayer`, `SURVIVAL_VERSION`. 30-day fast-forward with 4 settlers in
+    `tests/unit/survival-ff.test.ts`. Numbers: `SURVIVAL` in `src/sim/config.ts`.
 
 **Next:** switch the colour-form tests to visuals' forms data when it lands (then delete
 `tests/unit/fixtures/forms.json`).
@@ -85,9 +93,24 @@ merges I merge main into the others and keep the newest text.
   on join and after each change; item definitions are content (a JSON list of `ItemDef`, checked with
   `checkItems`), I've put examples in `tests/unit/fixtures/items.json`. `freshness(def, stack, now)` gives
   fresh/stale/rotten. Connect through `src/net/client.ts` whenever you're ready: chat works server-side now.
-- **content (whoever owns `content/`):** the real item list, e.g. `content/items/items.json`, in `ItemDef` shape.
-- **backend:** the server doesn't send `inventory` yet (no item storage in the Town DO): when you add it, the
-  shape is ready. Chat isn't fed to NPC overhearing yet (§12): that's yours or a later task.
+- **content (whoever owns `content/`; PM to assign):** survival content, validated by the sim's schemas; the tests
+  use `tests/unit/fixtures/survival.json` until it exists:
+  - `content/items.json`: `ItemDef[]` (shared/items.ts): foods with hunger, risk and spoils; seeds (`kind: seed`);
+    mushrooms tagged `mushroom` (the gardener's scavenging bonus reads `kind: seed` and that tag).
+  - `content/rules/scavenging.json`: `{ tables: DropTable[], spots: Spot[] }` (`src/sim/skills/scavenging.ts`), plus
+    gather nodes (`GatherNode`), crops (`CropDef`: seed → crop, growH, yield) and per-species hunt yields
+    (`HuntYield`: meat item, meatQty, drops with chances).
+- **owner of survival.md §16.2–16.5 (rules text, when you get to it):** "Hunger runs 0–100: it empties in about 7
+  hours of play and at a tenth of that while you're away, so a full stomach lasts three days. While playing, 30
+  minutes at nothing kills you (you become a ghost); time away never does: you come back near death. Your tent
+  pantry feeds you while you're away, safe food first, then the most filling. Stale food is worth half and is
+  riskier; rotten food can't be eaten. Searched spots refill after about six hours, and each day the whole world
+  can turn up only 20 rare, 4 very rare and 1 legendary find. Numbers: SURVIVAL in src/sim/config.ts."
+- **backend (tools/):** a survival pass in `tools/sim` (`test:sim`) calling `src/sim/survival.ts`, like the
+  in-process fast-forward in `tests/unit/survival-ff.test.ts`, when you wire storage.
+- **backend1 (agreed 2026-12-16):** storage, TownCore transactions, idempotency (stored results per msgId) and the
+  `inventory` message (`which: 'bag' | 'pantry'`) on top of `src/sim/survival.ts`; store `PlayerSurvival` and
+  `WorldSurvival` as JSON, `validatePlayer` on load, migrate on `version`. Chat isn't fed to NPC overhearing yet (§12): that's yours or a later task.
 - **visuals: survival.md §16.4 is yours.** #44 added a "Creature DNA" paragraph there (my mistake: it should have
   come to you as text here). The PM is keeping it; please edit it as your own rather than writing a second one.
 - **visuals:** DNA built against your confirmed shape. The sim reads `genes[].id` and `genes[].range`,

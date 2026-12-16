@@ -6,6 +6,7 @@
 <script type="module">
 // One creature, framed: ?species=<preset id> (default mossback)&yaw=<deg>&pitch=<deg>&water (under-water light)
 // ?variant=<preset>:<seed>[:<tier 0-5>[:<mate preset>]] an ecosystem variant (tiers: content/rules/ecosystem.json)
+// People: ?lineup=<id>,<id>,... side by side at true size; &expr=<expression>; &night (lantern light only)
 // New pipeline models: &file=<path to .glb> (textured, rigged) &anim=<clip>&t=<0..1 of the loop>&hide=<material prefixes>&zoom=&at=x,y,z
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -26,22 +27,45 @@ const bg = WATER ? '#06344c' : '#0b1c26'; scene.background = new THREE.Color(bg)
 scene.add(new THREE.HemisphereLight(WATER ? '#8fe0ff' : '#a9b8f0', WATER ? '#2a1a40' : '#1a1430', 1.4));
 const key = new THREE.DirectionalLight(WATER ? '#c8f0ff' : '#c8dcff', 1.5); key.position.set(-3, 6, 4); scene.add(key);
 const warm = new THREE.PointLight('#ff9a6a', 4, 6, 1.5); warm.position.set(1.6, .8, 1.2); scene.add(warm);
-const FILE = q.get('file') || q.get('src'), SPECIES = q.get('species') || (FILE || q.has('genome') || q.has('variant') || q.has('random') ? null : q.get('c') || 'mossback'), GENOME = q.get('genome'), VARIANT = q.get('variant'), RANDOM = q.get('random');
+const FILE = q.get('file') || q.get('src'), SPECIES = q.get('species') || (FILE || q.has('genome') || q.has('variant') || q.has('random') || q.has('lineup') ? null : q.get('c') || 'mossback'), GENOME = q.get('genome'), VARIANT = q.get('variant'), RANDOM = q.get('random');
+const LINEUP = q.get('lineup'), NIGHT = q.has('night');
+if (NIGHT) scene.traverse((o) => { if (o.isLight) o.intensity *= .18; });
+/** What a character costs to draw: visible meshes (draw calls), triangles, distinct materials. */
+const statsOf = (obj) => { let calls = 0, tris = 0; const mats = new Set();
+  obj.traverse((o) => { if (!o.isMesh || !o.visible) return; calls++; mats.add(o.material.customProgramCacheKey?.() + o.material.uuid);
+    const gm = o.geometry; tris += (gm.index ? gm.index.count : gm.attributes.position.count) / 3; });
+  return { calls, tris: Math.round(tris), materials: mats.size }; };
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-const g = SPECIES || GENOME || VARIANT || RANDOM ? null : await loader.loadAsync(FILE);
+const g = SPECIES || GENOME || VARIANT || RANDOM || LINEUP ? null : await loader.loadAsync(FILE);
 const root = new THREE.Group(); scene.add(root);
-if (SPECIES || GENOME || VARIANT || RANDOM) {
+if (LINEUP) {
+  // several presets side by side at their true sizes (settler = 1.0), feet on one ground line
+  const { buildCreature } = await import('../../src/creatures/assemble.js');
+  let x = 0; window.__stats = {};
+  for (const id of LINEUP.split(',')) {
+    const c = await buildCreature(await (await fetch(`../../content/creatures/${id}.json`)).json(), loader, { base: '../../assets/src/models/creatures/' });
+    c.play(q.get('anim') || c.genome.anim.default); if (q.get('expr')) c.expression(q.get('expr')); c.mixer.update(+(q.get('t') || 0) * 2);
+    c.object.updateMatrixWorld(true);
+    const bb = new THREE.Box3().setFromObject(c.object), w = Math.max(.35, bb.max.x - bb.min.x);
+    c.object.position.x = x + w / 2 - (bb.min.x + bb.max.x) / 2; x += w + .12;
+    root.add(c.object); window.__stats[id] = statsOf(c.object);
+    if (NIGHT) for (const m of c.glowMeshes.slice(0, 1)) { const l = new THREE.PointLight('#ffb060', 3, 1.6 * c.genome.size, 1.5); m.add(l); }
+  }
+  root.position.x = -x / 2; root.updateMatrixWorld(true);
+}
+else if (SPECIES || GENOME || VARIANT || RANDOM) {
   // generator: a genome (content/creatures/<id>.json, or inline base64 JSON) assembled from its body-plan kit
   const { buildCreature } = await import('../../src/creatures/assemble.js');
   const V = await import('../../src/creatures/variant.js');
   const fetchG = async (id) => (await fetch(`../../content/creatures/${id}.json`)).json();
   const genome = GENOME ? JSON.parse(atob(GENOME)) : RANDOM ? V.randomGenome(RANDOM)
     : VARIANT ? await (async ([id, seed, t, mate]) => V.variant(await fetchG(id), seed, +(t || 0), { mate: mate ? await fetchG(mate) : null }))(VARIANT.split(':')) : await fetchG(SPECIES);
-  const c = await buildCreature(genome, loader, { base: '../../assets/src/models/creatures/' });
+  const c = await buildCreature(genome, loader, { base: '../../assets/src/models/creatures/', merge: !q.has('nomerge') });
   root.add(c.object);
-  const a = c.play(q.get('anim') || c.genome.anim.default); c.mixer.update(0);
+  const a = c.play(q.get('anim') || c.genome.anim.default); if (q.get('expr')) c.expression(q.get('expr')); c.mixer.update(0);
   window.__poseAtT = () => { if (a) c.mixer.update(a.getClip().duration / a.timeScale * +(q.get('t') || 0)); root.updateMatrixWorld(true) };
-  window.__creature = c;
+  window.__creature = c; window.__stats = { [c.genome.id]: statsOf(c.object) };
+  if (NIGHT) for (const m of c.glowMeshes.slice(0, 1)) m.add(new THREE.PointLight('#ffb060', 3, 1.6 * c.genome.size, 1.5));
   root.updateMatrixWorld(true);
 }
 else if (FILE) {
