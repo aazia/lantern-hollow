@@ -1,0 +1,18 @@
+{
+  "about": "Creature DNA (survival.md §16.4): the individual genes every creature carries on top of its species genome, and its quirks. The single source: read by src/creatures/schema.js (expressGenes: how an individual looks) and src/sim/dna.ts (breeding, mutation, light selection). Genes are ints −100…100 in this order; ±100 means ±range; 0 is the species genome exactly. All ranges stay inside awakening tier 0 (hue 25°, size 15%). Quirks: missing and damaged hold a non-eye part's index + 1 (eyes never); oddEye holds −100…100, an eye hue shift of ±hue degrees at ±100. A species can forbid quirks in its preset: \"dna\": { \"forbid\": [\"damaged\"] }.",
+  "genes": [
+    { "id": "hue", "range": 12, "applies": "palette hue, every slot but eye and eyeGlow (degrees)" },
+    { "id": "light", "range": 0.08, "applies": "palette lightness, every slot but eye and eyeGlow" },
+    { "id": "contrast", "range": 0.15, "applies": "pattern.contrast offset" },
+    { "id": "size", "range": 0.1, "applies": "size × (1 + x)" },
+    { "id": "build", "range": 0.12, "applies": "offset on the plan's buildMorph (else its first morph)" },
+    { "id": "patternScale", "range": 0.15, "applies": "pattern.scale × (1 + x)" },
+    { "id": "partScale", "range": 0.1, "applies": "every part's scale × (1 + x)" }
+  ],
+  "quirks": {
+    "missing": { "newPerBirth": 0.02, "inherit": 0.25 },
+    "damaged": { "acquired": true },
+    "oddEye": { "newPerBirth": 0.01, "inherit": 0.5, "hue": 60 }
+  },
+  "defaultAllowedQuirks": ["missing", "damaged", "oddEye"]
+}

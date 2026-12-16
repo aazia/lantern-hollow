@@ -59,6 +59,7 @@ export function checkPlanData(d, data) {
   }
   for (const l of data.layerRecipes || []) if (!d.layers.includes(l.type)) errs.push(`layer recipe ${l.type} is not in kit-${d.plan}`);
   for (const c of data.startClips || []) if (!d.clips.includes(c)) errs.push(`clip ${c} is not in kit-${d.plan}`);
+  if (data.buildMorph !== undefined && !d.morphs.includes(data.buildMorph)) errs.push(`buildMorph ${data.buildMorph} is not a morph of kit-${d.plan}`);
   return errs;
 }
 
