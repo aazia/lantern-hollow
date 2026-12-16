@@ -16,7 +16,7 @@ merges I merge main into the others and keep the newest text.
    once"; camera rule), §14.8a path `content/cast/`, survival.md §16.11 (NPC homes after launch; players' houses on
    hold).
 
-7. Creature DNA — PR #44 (reviewed by PM; tuning with Azia) on `backend2/creature-dna` (shape confirmed by visuals). `src/sim/dna.ts` + hooks in
+7. Creature DNA — PR #44 (reviewed by PM; tuning defaults accepted by Azia) on `backend2/creature-dna` (shape confirmed by visuals). `src/sim/dna.ts` + hooks in
    `population.ts`; DNA is off unless the state has it and the caller passes the gene rules, so counts and #39's
    golden run are unchanged. Tests read `tests/unit/fixtures/genes.json` (same shape as visuals' file) until
    `content/rules/genes.json` is on main: then I switch the import and delete the fixture.

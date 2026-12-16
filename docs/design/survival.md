@@ -154,7 +154,7 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
     weeks, the next ecosystem variant may be that drift: the most-drifted animals split off as a new
     variety that the town names, through the same weekly caps and awakening tiers as any variant.
   - The gene pool of each species is kept over time (daily, then weekly) for the admin view. All the
-    numbers are tunable (`src/sim/dna.ts`, `DNA`) [DEFAULT, Azia to confirm the tuning].
+    numbers live in `DNA` in `src/sim/dna.ts` (defaults accepted by Azia 2026-12-15, tunable).
 - **Fireflies (glowmotes)** fill the hollow at dusk and night, warm amber pools of
   moving light (they are a big part of the "warm light" in the look, §4):
   - Most of the time they just drift, rise from the grass at dusk and gather around
