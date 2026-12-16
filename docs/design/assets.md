@@ -77,6 +77,13 @@ a speech bubble for talk), a mitten hand (grab) and a firefly in a ring of spore
 - Restyle where needed so everything matches: repaint or tint textures toward the
   palette, simplify geometry, unify lighting and outline treatment.
 - Every asset is logged in CREDITS.md: name, source URL, author, licence, what we changed.
+- **AI-made assets** (only once Azia has approved a tool and its account): logged in
+  CREDITS.md under their own heading with the tool and its version or plan, the prompt or
+  input image, the date, the output licence on that plan (e.g. Meshy free tier: CC BY 4.0,
+  credit "Meshy"), and what we changed. They are a base only: re-meshed to budget and
+  repainted through our painted bake and palette like any other asset, so the library keeps
+  one style. Never for rigged characters or the parametric creatures; never prompts naming
+  another company's characters or art style.
 - Store originals in `assets/src/` and optimised versions in `assets/`.
 
 ### 18.3 Making assets with free tools

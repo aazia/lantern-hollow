@@ -127,7 +127,7 @@ def giant():
         L.apply_mods(o)
         bpy.context.view_layer.objects.active = o; o.select_set(True); bpy.ops.object.transform_apply(location=True, rotation=True, scale=True); o.select_set(False)
     for o, bev in ((stem, .03), (ring, .01), (cap, .04), (bstem, .01), (bcap, .015)):
-        chunky(o, bev, 2, 3)  # dense enough that vertex paint holds brush-sized detail
+        chunky(o, bev, 2, 2)  # dense enough that vertex paint holds brush-sized detail
     # pits in the stems, cracks in the cap lip
     pits = [V(math.cos(a) * .3, math.sin(a) * .3, z) for a, z in ((random.uniform(0, 6.28), random.uniform(.06, .9)) for _ in range(22))]
     pits = [p + V(lean(p.z), 0, 0) for p in pits]
@@ -136,10 +136,6 @@ def giant():
     def crack_at(co):
         a = math.atan2(co.y, co.x)
         return max(math.exp(-((math.remainder(a - c, 2 * math.pi)) / .022) ** 2) for c in cracks)
-    for v in cap.data.vertices:
-        if .9 < v.co.z < 1.2 and math.hypot(v.co.x, v.co.y) > .8:
-            v.co -= v.normal * .02 * crack_at(v.co)
-    cap.data.update()
 
     pitmask = lambda co: max((1 - min(1, (co - p).length / .07)) for p in pits)
     def stem_extra(co, n, i, c):
@@ -152,13 +148,11 @@ def giant():
     paint(bstem, painter('#5a4a9a', '#9a82d8', '#d8c0f8', '#fff0ff', '#2a1e58', .3, .65, strokes=(14, 14, 4), ob=bstem), idx=True)
 
     def cap_extra(co, n, i, c):
-        r = math.hypot(co.x, co.y)
         if n.z > -.1:  # blotches on the top: darker cells with a lighter painted rim
             d = noise.voronoi(Vector((co.x * 2.6, co.y * 2.6, co.z * 2.6)))[0]
             c = mix(c, hexc('#3a3a96'), sst(.4, .36, d[0]) * .7)
-            c = mix(c, hexc('#e8fbff'), sst(.37, .4, d[0]) * sst(.45, .41, d[0]) * .55)
-        k = crack_at(co) * sst(.85, .9, r)
-        return mix(c, hexc('#1e1648'), sst(.2, .6, k) * .85)
+            c = mix(c, hexc('#bfe8ff'), sst(.5, .7, d[0]) * .25)  # cells lighten softly toward their edges (no rim line: it scribbles)
+        return c
     capp = painter('#34307e', '#5a7ed0', '#9fd8f0', '#f0ffff', '#221a58', .95, 1.42, strokes=(7, 7, 2), ob=cap, extra=cap_extra)
     paint(cap, capp, idx=True)
     paint(bcap, painter('#3a3a8a', '#6a8ad8', '#bff0ff', '#f0ffff', '#221a58', .55, .8, ob=bcap), idx=True)
@@ -227,9 +221,8 @@ def stump():
     st.data.update()
     # the cut face: a recessed disc inside the rim
     face = lathe('face', [(.0, .43), (.3, .43), (.33, .45)], 28, closed_top=False)
-    chunky(st, .012, 1, 3); chunky(face, .01, 1, 3)
-    chips = [V(math.cos(a) * .37, math.sin(a) * .37, z) for a, z in ((random.uniform(0, 6.28), random.uniform(.1, .45)) for _ in range(6))]
-    dents(st, chips, .045, .012)  # small, shallow chips (deep paired ones read as eyes)
+    chunky(st, .012, 1, 2); chunky(face, .01, 1, 2)
+    # no chips: at play distance any pair of dents reads as eyes
 
     def wood_extra(co, n, i, c):
         r = math.hypot(co.x, co.y)
@@ -238,7 +231,7 @@ def stump():
             c = mix(c, hexc('#6a3a24'), sst(.85, 1, ring) * .55)
             a = math.atan2(co.y, co.x)
             c = mix(c, hexc('#3a1e18'), math.exp(-(math.remainder(a - 1.1, 2 * math.pi) / .03) ** 2) * sst(.04, .12, r) * .8)
-        if n.z > .55 and co.z > .3:  # moss on the teeth
+        if n.z > .55 and co.z > .3 and r > .36:  # moss on the rim teeth only (on the cut face it smears)
             m = sst(.1, .4, noise.noise(co * 5) + .2)
             c = mix(c, hexc('#5aa84a'), m * .8)
         return c

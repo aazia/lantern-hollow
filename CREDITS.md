@@ -19,3 +19,15 @@ Changes: restyled to fit the game (repainted colours, simplified, rescaled) when
 - **Stylized Fence** by Mr. Compotchino (`fence`): https://sketchfab.com/3d-models/9d8ce953d9414a07b974af8629dda93a, licence [CC Attribution](http://creativecommons.org/licenses/by/4.0/)
 
 No CC-BY-NC assets so far (they would be flagged here, to replace if the game ever becomes commercial).
+
+## Reference images on contact sheets (not in the game)
+
+Real-life photos shown only on `docs/contact-sheets/*/ref/` as "what this is drawn from" boards
+(assets.md §18.1a). Inspiration only; nothing in the game copies them. All from Wikimedia
+Commons, licences checked on each file page on 2026-12-16.
+
+- **Lepista nuda** by FNeill (style): [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)
+- **Russula emetica** gills by Amadej Trnkoczy / Mushroom Observer (style): [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)
+- **Baumstumpf mit Moos und Flechten** by Sciencia58 (style): CC0
+- **Laetiporus on a stump**, NPS photo (style): public domain
+- **Hypholoma fasciculare** by Kreuzschnabel (style): [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)

@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why the hollow looks different from its references</title>
+<meta name="claude:search" content="An art-direction comparison for a cosy night-forest game: why the in-game mushrooms and stumps look different from hand-painted references, a painted-pipeline style test shown in-game and in a studio, hand-painted asset packs with licences, the AI-asset route, and questions.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito+Sans:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b1c26;--deep:#06121a;--card:#10283a;--ink:#e9f1f4;--dim:#a9bcc6;--sal:#ff9a7a;--lav:#b9a6ff;--teal:#7fe8e0;--line:#1f3d50;--ok:#9fe0a0;--warn:#ffcf7a}
+:root[data-theme=light]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2",system-ui,sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(36px,6vw,56px);font-weight:800}
+h2{font-size:clamp(28px,4vw,40px);font-weight:800;margin-bottom:6px}
+h3{font-size:28px;font-weight:800}
+p{margin:0}
+img{max-width:100%;display:block}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:radial-gradient(120% 90% at 60% 30%,#123a52 0%,var(--deep) 70%)}
+header .lead{font-size:18px;margin-top:14px;max-width:70ch}
+header p+p{color:var(--dim);margin-top:10px;max-width:70ch}
+.hero{margin-top:24px;border-radius:16px;overflow:hidden;background:var(--deep)}
+.hero img{width:100%}
+.cap{color:var(--dim);font-size:14px;margin-top:8px}
+.jump{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.jump a{color:var(--deep);background:var(--teal);text-decoration:none;font-weight:700;padding:10px 16px;border-radius:999px;min-height:44px;display:inline-flex;align-items:center}
+.jump a:nth-child(2n){background:var(--lav)}
+.sec p.sub{color:var(--dim);max-width:72ch;margin-bottom:22px}
+.people{display:grid;gap:26px}
+.card{background:var(--card);border-radius:18px;overflow:hidden}
+.card img{width:100%;background:var(--deep)}
+.card img+img{border-top:2px solid var(--deep)}
+.body{padding:18px 20px 22px;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:14px 28px}
+.top{grid-column:1/-1;display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.size{font-weight:700;color:var(--deep);background:var(--sal);border-radius:999px;padding:2px 12px;font-size:14px}
+.warden .size{background:var(--lav)}
+.settler .size{background:var(--teal)}
+dl{display:grid;grid-template-columns:7em minmax(0,1fr);gap:6px 12px;margin:0}
+dt{color:var(--dim)}
+dd{margin:0}
+.perf{background:var(--deep);border-radius:12px;padding:12px 14px;font-size:15px}
+.perf b{color:var(--teal);font-size:20px;font-family:"Baloo 2",system-ui,sans-serif}
+.perf div{display:flex;justify-content:space-between;gap:10px;padding:3px 0}
+.perf span{color:var(--dim)}
+.poses{color:var(--dim);font-size:14px;padding:6px 20px 0}
+.expr{display:grid;gap:14px}
+.expr figure{margin:0;background:var(--card);border-radius:14px;overflow:hidden}
+.expr figcaption{padding:10px 16px;color:var(--dim);font-size:14px}
+.labels{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));text-align:center;font-size:13px;color:var(--dim);padding:6px 4px 0}
+.budget{display:grid;gap:22px;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr))}
+.panel{background:var(--card);border-radius:18px;padding:20px}
+.panel h3{font-size:24px;margin-bottom:12px}
+.bars{display:grid;gap:10px}
+.brow{display:grid;grid-template-columns:10.5em minmax(0,1fr) 4.2em;gap:10px;align-items:center;font-size:15px}
+.track{height:16px;border-radius:8px;background:#0a1a24;position:relative;overflow:hidden}
+.track i{position:absolute;inset:0 auto 0 0;border-radius:8px}
+.track i.w{background:#3a5a70}
+.track i.p{background:var(--teal)}
+.track i.p.over{background:var(--sal)}
+.track::after{content:"";position:absolute;top:0;bottom:0;left:calc(var(--line-at) * 1%);border-left:2px dashed var(--ink);opacity:.6}
+.brow span:last-child{text-align:right;color:var(--dim)}
+.key{display:flex;gap:16px;flex-wrap:wrap;color:var(--dim);font-size:14px;margin-top:12px}
+.key i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:6px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line)}
+th{color:var(--dim);font-weight:700}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+.lod{display:grid;gap:8px;margin-top:4px}
+.lod div{display:grid;grid-template-columns:4.5em minmax(0,1fr);gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.lod b{color:var(--teal)}
+.lod em{font-style:normal;color:var(--warn)}
+.note{color:var(--dim);font-size:14px;margin-top:12px}
+.loops{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));margin-bottom:22px}
+.loops figure,.pair{margin:0;background:var(--card);border-radius:14px;overflow:hidden}
+.pair+.pair{margin-top:14px}
+.loops figcaption,.pair figcaption{padding:10px 14px;color:var(--dim);font-size:14px}
+.loops img{width:100%;aspect-ratio:1;object-fit:cover}
+.r3{font-size:22px;margin:18px 0 10px}
+.changes{display:grid;gap:10px;max-width:80ch;padding-left:1.2em;margin:0}
+.qs{display:grid;gap:12px;max-width:80ch;padding-left:1.2em;margin:0}
+.qs li::marker{color:var(--sal);font-weight:700}
+footer{color:var(--dim);font-size:14px}
+.scroll{overflow-x:auto}
+@media(max-width:760px){.body{grid-template-columns:minmax(0,1fr)}.brow{grid-template-columns:7.5em minmax(0,1fr) 3.6em}.labels{font-size:11px}}
+  figure.wide{margin:14px 0}figure.wide img{width:100%;max-width:880px;display:block;border-radius:10px}
+</style>
+<style>
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.shot{background:var(--card);border-radius:16px;overflow:hidden}
+.shot img{width:100%;background:var(--deep)}
+.shot p{padding:10px 14px 14px;color:var(--dim);font-size:15px}
+.labels{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;color:var(--dim);font-size:13px;text-align:center;margin-top:6px}
+.labels4{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;color:var(--dim);font-size:13px;text-align:center;margin-top:6px}
+table{border-collapse:collapse;width:100%;max-width:720px}
+td,th{padding:8px 12px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--dim);font-weight:700}
+ol.q li{margin:10px 0;max-width:75ch}
+.note{margin-top:14px;color:var(--warn);max-width:75ch}
+.refs{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}.refs figure{margin:0;background:var(--card);border-radius:14px;overflow:hidden}.refs img{width:100%;aspect-ratio:4/3;object-fit:cover}.refs figcaption{padding:10px 14px;color:var(--dim);font-size:13px}.refs figcaption b{color:var(--ink)}
+.pair2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:16px}.pair2 figure,.refs figure{margin:0;background:var(--card);border-radius:14px;overflow:hidden}.pair2 img{width:100%}.pair2 figcaption{padding:10px 14px;color:var(--dim);font-size:14px}.pair2 figcaption b,.refs figcaption b{color:var(--ink)}
+.diag{display:grid;gap:12px;max-width:80ch;padding-left:1.2em;margin:0}.diag li::marker{color:var(--teal);font-weight:700}
+.tw{overflow-x:auto;background:var(--card);border-radius:14px;padding:8px}.tw table{max-width:none;min-width:900px;font-size:14px}.tw td{vertical-align:top}
+.flag{color:var(--warn)}.good{color:var(--ok)}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <h1>Why the hollow looks different from its references</h1>
+  <p class="lead">Azia asked why the game doesn't look like the hand-painted references (the Melongena mushroom, the stump with mushrooms, the witch's wagon), and what would close the gap: our own painted pipeline, ready-made packs, AI tools, or an artist. This sheet has an honest diagnosis, a style test in the painted pipeline shown in-game next to today's look, the packs and AI tools checked with their licences, and the questions to decide on.</p>
+  <p>Nothing here changes the game yet: existing assets stay as they are until a direction is picked.</p>
+  <nav class="jump"><a href="#diagnosis">Diagnosis</a><a href="#ingame">In game</a><a href="#studio">Next to the references</a><a href="#packs">Packs</a><a href="#ai">AI route</a><a href="#people">Artists</a><a href="#refs">Drawn from</a><a href="#questions">Questions</a></nav>
+</div></header>
+
+<section class="band sec" id="diagnosis"><div class="wrap">
+  <h2>Diagnosis</h2>
+  <p class="sub">Most of the difference is not the models' shapes but where the colour and light come from, and how big the detail is.</p>
+  <ol class="diag">
+    <li><b>The references paint light into the texture; we light the scene.</b> In the Melongena mushroom and the stump, every highlight, shadow, edge glint and cavity is painted on, so each piece looks finished under any light. Ours are smooth colour gradients lit by the night scene, which reads as soft CG.</li>
+    <li><b>Value structure.</b> The references have three or four clear value bands per form (dark, mid, light, a bright edge). Ours blend smoothly from dark to light, so forms look rubbery rather than carved.</li>
+    <li><b>Chunky bevelled forms.</b> The references are low-poly shapes with bevelled, slightly faceted edges that catch a painted highlight. Ours are round and smooth, so there's no edge for light to land on.</li>
+    <li><b>Detail size.</b> The references' detail is big and few: a handful of pits, bold cracks, a few big strokes. Ours is fine and many (thin gill lines, small pores, thin grass blades), which turns to noise at play distance.</li>
+    <li><b>Too many competing glows.</b> The references keep glow for a few accents. The riverbank has glow on caps, flowers, jellies, lamps and particles at once, so nothing leads.</li>
+    <li><b>Camera and distance.</b> The references are close studio shots of one hero object on a plinth. The game is a low, wide view of hundreds of objects at night. Some of the gap is simply that; the test below shows both views.</li>
+    <li><b>Grass.</b> Theirs is a few thick, tapered, two-tone blades. Ours is many thin dark blades.</li>
+  </ol>
+  <p class="note">What the test showed about our pipeline: painted vertex colour baked to a texture does reproduce the look, but only when the paint mesh is dense enough. At first the paint smeared (too few vertices for brush-sized detail), and a self-lit material is needed so the painted light isn't washed out by the scene light.</p>
+</div></section>
+
+<section class="band sec" id="ingame"><div class="wrap">
+  <h2>In game, from the riverbank</h2>
+  <p class="sub">The same riverbank camera, today and with the style test's giant mushroom and stump-and-mushrooms cluster placed in it (dev only, not in the game).</p>
+  <div class="pair2">
+    <figure><img src="img/river-now.webp" alt="The riverbank today: smooth glowing mushrooms by a dark river"><figcaption><b>Today</b></figcaption></figure>
+    <figure><img src="img/river-test.webp" alt="The same riverbank with a chunky painted giant mushroom and a painted stump added"><figcaption><b>Style test placed in</b>: the painted giant (left) and stump cluster (front)</figcaption></figure>
+    <figure><img src="img/giant-close.webp" alt="Close view of the painted giant mushroom in game"><figcaption><b>The giant mushroom, close</b></figcaption></figure>
+    <figure><img src="img/stump-close.webp" alt="Close view of the painted stump with mushrooms in game"><figcaption><b>The stump cluster, close</b></figcaption></figure>
+  </div>
+</div></section>
+
+<section class="band sec" id="studio"><div class="wrap">
+  <h2>Next to the references</h2>
+  <p class="sub">The style test in a studio view like the references' (same materials as in game), next to them.</p>
+  <div class="pair2">
+    <figure><img src="ref/melongena-mushroom.webp" alt="Reference: a hand-painted giant blue mushroom"><figcaption><b>Reference</b>: Melongena mushroom (docs/reference)</figcaption></figure>
+    <figure><img src="img/studio-giant.webp" alt="Style test: our painted giant mushroom in a studio view"><figcaption><b>Style test</b>: our giant mushroom, painted pipeline</figcaption></figure>
+    <figure><img src="ref/stump-handpainted.webp" alt="Reference: a hand-painted stump with red mushrooms"><figcaption><b>Reference</b>: hand-painted stump (docs/reference)</figcaption></figure>
+    <figure><img src="img/studio-stump.webp" alt="Style test: our painted stump with mushrooms"><figcaption><b>Style test</b>: our stump and mushrooms</figcaption></figure>
+  </div>
+  <p class="note"><b>Honest note:</b> closer to the references in shape (chunky, bevelled, big blotches, value bands, painted edge light) than anything in the game today, but not there yet. The paint is still soft and smeary where the references have crisp, deliberate strokes; the cap reads more glossy than painted; the stump's top is plain. In game, the pits in the purple stem read as a face (eyes and a mouth): the next pass drops them, as it already did for the stump's chips. A hand-painted texture pass on a hero piece is where an artist would lift this most.</p>
+</div></section>
+
+<section class="band sec" id="packs"><div class="wrap">
+  <h2>Ready-made packs</h2>
+  <p class="sub">Checked on the sellers' own pages (itch.io, Sketchfab, Fab, Quaternius, Kenney). Closeness is to the references, 1–5. Budgets: our props run about 1–5k triangles and 1024 px textures.</p>
+  <div class="tw"><table>
+    <tr><th>Pack</th><th>Price</th><th>Licence</th><th>Covers</th><th>Close</th><th>Format, budget</th><th>Artist needed?</th></tr>
+    <tr><td><a href="https://riclmbr.itch.io/low-poly-forest-pack-v3">Low Poly Forest Pack V3</a> (Riclmbr, itch.io)</td><td>$4.99+</td><td class="good">CC0 (stated "no generative AI")</td><td>250 assets: mushrooms incl. giant ones, stumps, grass, rocks, props</td><td>3</td><td>FBX/OBJ/GLB, 1024 atlases, ~46k tris for the whole pack: fits easily</td><td>No; restyle with our shader and palette</td></tr>
+    <tr><td><a href="https://quaternius.com/packs/stylizednaturemegakit.html">Stylized Nature MegaKit</a> (Quaternius)</td><td>free</td><td class="good">CC0</td><td>116 trees, plants, rocks, grass; no mushrooms or stumps listed</td><td>2</td><td>FBX/OBJ/glTF, low poly: fits</td><td>No</td></tr>
+    <tr><td><a href="https://kaylousberg.itch.io/kaykit-forest">KayKit Forest Nature Pack</a> (itch.io)</td><td>free</td><td class="good">CC0</td><td>trees, rocks, bushes; no mushrooms or stumps</td><td>2</td><td>gradient-atlas, low poly: fits</td><td>No</td></tr>
+    <tr><td>Sketchfab "Mushroom tree" (mrrobot)</td><td>free</td><td class="good">CC BY 4.0 (credit)</td><td>one giant mushroom tree</td><td>3</td><td>5.7k tris: fits</td><td>No</td></tr>
+    <tr><td>Fab "Fantasy Mushrooms AssetPack"</td><td>$3.99</td><td class="flag">licence not shown on the listing</td><td>mushrooms</td><td>3</td><td>GLB/FBX</td><td>—</td></tr>
+    <tr><td>Fab "Fantasy Mushroom Vol.1"</td><td>$19.99</td><td class="flag">licence not shown; Unreal only</td><td>mushrooms</td><td>4</td><td>Unreal only: would need conversion</td><td>—</td></tr>
+    <tr><td>CozyGameArt "Hand Painted Fantasy Mushrooms"</td><td>—</td><td class="flag">no licence stated</td><td>2D sprites only</td><td>—</td><td>not 3D</td><td>—</td></tr>
+  </table></div>
+  <p class="note">Others turned up only in search results on sites outside the agreed list (not opened): "soresa-assets" ($6.99, reportedly no redistribution), CreatorISD ($2.99), KID_00 ($6.99), Flojuhu (pay what you want). One "Enchanted Forest" listing was reportedly AI-generated. Left for the morning list. Buying anything waits for Azia's yes.</p>
+</div></section>
+
+<section class="band sec" id="anim"><div class="wrap">
+  <h2>Ready-made animation (Quaternius, all CC0)</h2>
+  <p class="sub">Downloaded free from Quaternius's own links (no account, no payment), studied in Blender, and tried on our own characters. They are used for skeletons and motion only, never for their looks.</p>
+  <div class="tw"><table>
+    <tr><th>Pack</th><th>Skeleton</th><th>Clips</th><th>Use for us</th></tr>
+    <tr><td>Universal Animation Library (Standard)</td><td>65 bones, Unreal-mannequin names (pelvis, spine_01, upperarm_l…)</td><td>43: walk, jog, sprint, idle, talk, sit enter/idle/talk/exit, crouch, interact, pick up, kneel and fix, push, roll, swim, torch idle, dance, jump, hit, death</td><td class="good">Biped clip library: the actions we lack (sit, talk, interact, swim…), baked into our skeleton</td></tr>
+    <tr><td>Ultimate Animated Animals</td><td>46–51 bones: body, torso, neck and tail chains, legs</td><td>walk, gallop, idle ×3, eating, jump, attack, hit, death</td><td class="good">Base for a new four-legged plan (thistlehound, mossback)</td></tr>
+    <tr><td>Farm Animals</td><td>39 bones</td><td>walk, run, idle, jump, death</td><td>Cross-check for the four-legged plan</td></tr>
+    <tr><td>Animated Fish</td><td>8–17 bones: spine, tail, flipper pairs</td><td>swim</td><td class="good">Base for the swimmer plan (petalfish, gillfinch)</td></tr>
+    <tr><td>Ultimate Monsters</td><td>Big: 43-bone chibi biped; Flying: wing chains; Blob: 4 bones</td><td>14 each</td><td>Flying for moths and birds, Blob for slugs and hoppers; Big for timing reference</td></tr>
+    <tr><td>Animated Alien</td><td>58 bones</td><td>14 (sit, swim are also in the library)</td><td>Not needed</td></tr>
+    <tr><td>Animated Monster (bat)</td><td>28 bones, wing chains</td><td>flying, attack, hit, death</td><td>Reference only for wing timing</td></tr>
+  </table></div>
+  <h3 class="r3">Walk: ours vs the library's, on our characters</h3>
+  <p class="sub">Rows in pairs: settler, goblin, Bagel. In each pair, the top row is our own walk and the bottom row is the library's walk retargeted onto our skeleton. Four moments of one step cycle.</p>
+  <figure class="wide"><img src="img/retarget-walk.webp" alt="Walk cycles: our clip above, the library clip below, for a settler, a goblin and Bagel"></figure>
+  <h3 class="r3">Idle: ours vs the library's</h3>
+  <figure class="wide"><img src="img/retarget-idle.webp" alt="Idle poses: our clip above, the library clip below, for a settler, a goblin and Bagel"></figure>
+  <ul class="changes">
+    <li><b>What reads:</b> the library's motion is realistic and adult. On our big-headed little people its walk has a short stride and less swing, and its idle turns the body three-quarters and drops the head. Ours are broader and more open, which reads better from the play camera.</li>
+    <li><b>Recommendation:</b> keep our own walk and idle (a game-feel call, yours to make); take the library's long tail (sitting and talking, interacting, picking up, kneeling, crouching, swimming) baked into our skeleton, with the body lean damped for big heads (an undamped crouch tips a goblin onto its face).</li>
+    <li><b>What we learned:</b> one small skeleton per body plan with standard bone names makes every clip reusable; Quaternius keeps faces simple, puts props on bones, and stores clips separately from looks. Our rig contract now follows the same rules.</li>
+  </ul>
+</div></section>
+
+<section class="band sec" id="ai">
+<div class="wrap">
+  <h2>The AI route</h2>
+  <p class="sub">Image- or text-to-3D, and AI texturing. None could be tried tonight without an account or a much bigger machine (this Mac has 24 GB of memory and about 23 GB free disk).</p>
+  <div class="tw"><table>
+    <tr><th>Tool</th><th>Runs</th><th>Price</th><th>Output licence</th><th>Notes</th></tr>
+    <tr><td>Meshy</td><td>hosted</td><td>free tier (no card): ~10 assets a month; Pro $20/month</td><td>free tier: CC BY 4.0, credit Meshy; paid: you own it</td><td>Also AI-textures our own meshes on the free plan. Needs an account: waits for Azia.</td></tr>
+    <tr><td>Tripo</td><td>hosted</td><td>free tier</td><td class="flag">not verified (its pages refused automated reading); sources say free outputs are non-commercial</td><td>Needs an account.</td></tr>
+    <tr><td>Rodin (Hyper3D)</td><td>hosted</td><td>Creator $30/month</td><td class="flag">free-tier rights unclear</td><td>High quality; paid.</td></tr>
+    <tr><td>Hunyuan3D 2.1</td><td>local (GPU) or hosted</td><td>free</td><td class="flag">Tencent community licence: does not apply in the EU, UK or South Korea</td><td>Risky for EU players; too heavy for this Mac.</td></tr>
+    <tr><td>TRELLIS.2</td><td>local</td><td>free</td><td class="good">MIT</td><td>Needs ~24–32 GB and NVIDIA tooling; a Metal port exists but is community-made.</td></tr>
+    <tr><td>Stable Fast 3D</td><td>local</td><td>free under $1M revenue</td><td>Stability community licence</td><td>Gated download (needs a Hugging Face account).</td></tr>
+  </table></div>
+  <h3 class="r3">Where AI fits, and where it doesn't</h3>
+  <ul class="changes">
+    <li><b>Fits:</b> static props, mushroom and stump variations, rocks, and textures for meshes we already made. Best used as a <i>base</i>: we re-mesh to our budget, then repaint with our own painted bake and palette, so everything shares one style.</li>
+    <li><b>Doesn't fit:</b> rigged characters and our parametric creatures. AI meshes come unrigged, with messy topology and baked-in lighting, and our creatures are built from kits so DNA, forms and clips work on them.</li>
+    <li><b>One style:</b> whatever the source (ours, a pack, AI), every asset goes through the same last step: our shader, palette and painted bake. That's what makes a mixed library look like one game.</li>
+    <li><b>Logging:</b> AI-made assets go in CREDITS.md with the tool, the prompt or input image, the date, and the output licence (assets.md §18.2).</li>
+  </ul>
+</div></section>
+
+<section class="band sec" id="people"><div class="wrap">
+  <h2>Do we need an artist?</h2>
+  <ul class="changes">
+    <li><b>Not to reach the look for environment props.</b> The style test shows our scripted pipeline can get close: chunky bevelled shapes, posterised value bands, painted edge highlights and cavities, big detail. Ready-made CC0 packs (Quaternius, the Riclmbr forest pack), restyled through the same pipeline, can fill volume.</li>
+    <li><b>Where an artist would help most:</b> a small set of hero pieces (the giant mushrooms, the ancient hall, the Palm Court statues' surroundings), a hand-painted texture pass on those, and a style guide sheet the pipeline then follows. A few days of a hand-painted 3D artist's time would set the bar for everything else.</li>
+  </ul>
+</div></section>
+
+<section class="band sec" id="refs"><div class="wrap">
+  <h2>What this is drawn from</h2>
+  <p class="sub">Stylised references (Azia's, in docs/reference) and real photos of the real things, for shape, structure and colour. Inspiration only.</p>
+  <div class="refs">
+    <figure><img src="ref/melongena-mushroom.webp" alt="Hand-painted giant blue mushroom"><figcaption><b>Stylised:</b> Melongena mushroom (Sketchfab, docs/reference)</figcaption></figure>
+    <figure><img src="ref/stump-handpainted.webp" alt="Hand-painted stump with mushrooms"><figcaption><b>Stylised:</b> hand-painted stump (Sketchfab, docs/reference)</figcaption></figure>
+    <figure><img src="ref/witchs-wagon.webp" alt="Hand-painted witch's wagon"><figcaption><b>Stylised:</b> witch's wagon (Sketchfab, docs/reference)</figcaption></figure>
+    <figure><img src="ref/photo-blewit.webp" alt="A violet blewit mushroom"><figcaption><b>Real:</b> <i>Lepista nuda</i>, FNeill. CC BY-SA 3.0, via Wikimedia Commons.</figcaption></figure>
+    <figure><img src="ref/photo-gills.webp" alt="The gills under a red mushroom cap"><figcaption><b>Real:</b> <i>Russula emetica</i> gills, Amadej Trnkoczy / Mushroom Observer. CC BY-SA 3.0, via Wikimedia Commons.</figcaption></figure>
+    <figure><img src="ref/photo-stump.webp" alt="A mossy stump with lichen"><figcaption><b>Real:</b> stump with moss and lichens, Sciencia58. CC0, via Wikimedia Commons.</figcaption></figure>
+    <figure><img src="ref/photo-bracket.webp" alt="Orange bracket fungus on a stump"><figcaption><b>Real:</b> <i>Laetiporus</i> on a stump, NPS photo. Public domain, via Wikimedia Commons.</figcaption></figure>
+    <figure><img src="ref/photo-cluster.webp" alt="A cluster of small yellow mushrooms"><figcaption><b>Real:</b> <i>Hypholoma fasciculare</i>, Kreuzschnabel. CC BY-SA 3.0, via Wikimedia Commons.</figcaption></figure>
+  </div>
+</div></section>
+
+<section class="band sec" id="questions"><div class="wrap">
+  <h2>Questions for Azia</h2>
+  <ol class="q">
+    <li><b>Direction:</b> is the style test's look (chunky, banded, painted edges, big detail) the direction to take the whole hollow?</li>
+    <li><b>Packs:</b> may we buy the Riclmbr Low Poly Forest Pack V3 ($4.99, CC0) as a base for mushrooms and stumps, restyled to our look?</li>
+    <li><b>AI:</b> would you like a Meshy account (free tier, no card) to test AI texturing on our own meshes? Free-tier outputs need a "Meshy" credit.</li>
+    <li><b>Glow:</b> may we cut back how many things glow at once, so a few accents lead (as in the references)?</li>
+    <li><b>Walk and idle:</b> keep our own (recommended), or switch to the library's?</li>
+    <li><b>An artist:</b> worth a few paid days for hero pieces and a style guide, or stay fully in-house?</li>
+  </ol>
+</div></section>
+
+<footer class="band"><div class="wrap">
+  <p class="cap">Style test: tools/blender/styletest.py (models), src/world/styletest.ts (dev-only loader, ?styletest), tools/sheet/style.html (studio view). Reference photos credited above and in CREDITS.md.</p>
+</div></footer>
+</body>
+</html>
