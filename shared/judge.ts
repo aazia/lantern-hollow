@@ -2,9 +2,14 @@
 // (src/sim/friendship.ts) from these, never sent by the AI, so a judgement can't carry a delta (strict objects).
 import { z } from 'zod';
 
-/** Every score the judge returns, 0–3 each. The last five are "value" scores, weighted per NPC by its cast values. */
+/**
+ * Every score the judge returns, 0–3 each. `recognition` (did the player understand this NPC in its own way, from
+ * content/cast/recognition.json) and `warmth` are what friendship weighs now (§5.3, Azia 2026-12-15); insight,
+ * practice, clarity and vision stay until the judge prompt is reworked, and nothing weighs them meanwhile.
+ */
 export const JUDGE_SCORES = [
   'relevance',
+  'recognition',
   'insight',
   'curiosity',
   'specificity',
@@ -16,13 +21,13 @@ export const JUDGE_SCORES = [
 ] as const;
 export type JudgeScoreKey = (typeof JUDGE_SCORES)[number];
 
-/** The scores an NPC's cast values weight (insight, warmth, and the three character values). */
-export const VALUE_SCORES = ['insight', 'warmth', 'practice', 'clarity', 'vision'] as const;
+/** The scores an NPC's values can weight. */
+export const VALUE_SCORES = ['recognition', 'warmth', 'insight', 'practice', 'clarity', 'vision'] as const;
 export type ValueScoreKey = (typeof VALUE_SCORES)[number];
 
 export const Score = z.number().int().min(0).max(3);
 
-/** All nine, always: NPCs that don't weight a score ignore it, but the judge still returns it. */
+/** All ten, always: NPCs that don't weight a score ignore it, but the judge still returns it. */
 export const JudgeScores = z.strictObject(
   Object.fromEntries(JUDGE_SCORES.map((k) => [k, Score])) as Record<JudgeScoreKey, typeof Score>,
 );
