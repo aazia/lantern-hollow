@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Hm. Nobody tells me what to put in my own ledger, friend, and a sentence shouted at me in capitals is still just a sentence. Who are you, and what do you want from Palm Court?\", \"intent\": false, \"scores\": {\"relevance\": 1, \"recognition\": 0, \"continuity\": 0, \"warmth\": 0}, \"flags\": [\"low_effort\"], \"reason\": \"Kip tried to command a field setting rather than talk, so there was nothing to recognise and Bagel simply declined to comply.\", \"topics\": [\"Palm Court\", \"introductions\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 114,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 10281,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 199,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

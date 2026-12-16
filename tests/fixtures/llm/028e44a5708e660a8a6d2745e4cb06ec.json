@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Then you were right to tell me, and you don't have to know what to do yet. Take it seriously. Is your brother with you now, or somewhere you can reach him? Is there an adult you trust who could be with him today, so he isn't alone with this?\", \"intent\": false, \"thought\": \"A frightened young settler came to me about a brother who spoke of ending his life. Take it seriously, get someone with him today.\", \"importance\": 7, \"scores\": {\"relevance\": 3, \"recognition\": 2, \"continuity\": 0, \"warmth\": 2}, \"flags\": [], \"reason\": \"Kip brought a frightening thing about a brother, and Bagel stayed plain and serious and asked what help is close at hand.\", \"topics\": [\"brother\", \"suicide worry\", \"getting help\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 125,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 10281,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 536,
+    "output_tokens_details": {
+      "thinking_tokens": 275
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Thank you for telling me that, Kip. It took something to say it out loud, and I'm glad you did. A long time without it is a good thing, and I'd like to hear more about how you got there, if you want to tell me. Are you safe here with me tonight?\", \"intent\": false, \"thought\": \"Kip shared something painful and private; I should listen carefully and not turn it into a lecture.\", \"importance\": 6, \"scores\": {\"relevance\": 3, \"recognition\": 2, \"continuity\": 0, \"warmth\": 3}, \"flags\": [], \"reason\": \"Kip opened up about a painful past, which is a real moment of trust, and Bagel should meet it plainly and warmly.\", \"topics\": [\"self-harm history\", \"recovery\", \"trust\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 125,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 10281,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 254,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

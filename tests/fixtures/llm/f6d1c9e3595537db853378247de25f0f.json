@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Willow? Not by the mushrooms, that's for sure. Hank would know where the good wood grows, and he's the one to ask about it at Bernardo's fire. Don't go looking alone in the dark with a grass rope in your pocket. Did you come in along the river, or from the other side of the hollow?\", \"intent\": false, \"thought\": \"Kip keeps asking practical questions and is eager; a good sign for a newcomer.\", \"importance\": 3, \"scores\": {\"relevance\": 2, \"recognition\": 1, \"continuity\": 2, \"warmth\": 2}, \"flags\": [], \"reason\": \"Kip asked a fair practical question about willow, which I answered briefly and sent them to Hank, though they hardly recognise me yet.\", \"topics\": [\"willow\", \"snares\", \"Hank\", \"newcomers\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 1562,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 10281,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 278,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

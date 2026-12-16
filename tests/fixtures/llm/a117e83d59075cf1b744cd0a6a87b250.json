@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Ha, a newcomer who wants a book before a bed. Good. Start with something short and stubborn, not the big thick things that sit on the shelf looking wise. Aristotle's Ethics is a fair place, if you don't mind him being dry as a pressed flower. Do you read for the story, or to have an argument with someone who isn't there?\", \"intent\": false, \"thought\": \"Kip wants to read, which is the best sign yet. A newcomer who asks for books is worth a shelf.\", \"importance\": 4, \"scores\": {\"relevance\": 3, \"recognition\": 2, \"continuity\": 2, \"warmth\": 2}, \"flags\": [], \"reason\": \"Kip asked a direct, curious question about reading, and Bagel answers it with a real recommendation and a question back.\", \"topics\": [\"reading\", \"books\", \"Aristotle\", \"evenings\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 2270,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 10281,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 290,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

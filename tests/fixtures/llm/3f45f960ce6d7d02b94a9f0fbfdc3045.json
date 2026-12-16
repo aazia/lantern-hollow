@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Twice? Hell of a thing. Which cave, and what got you? Show me where you were standing.\", \"intent\": false, \"thought\": \"A new settler who's been knocked down twice by the creatures near the cave. Worth finding out what he walked into.\", \"importance\": 4, \"scores\": {\"relevance\": 3, \"recognition\": 1, \"continuity\": 0, \"warmth\": 1}, \"flags\": [], \"reason\": \"Kip shares something real about dying twice, which gives Hank a concrete thing to ask about, though nothing yet shows he's been seen.\", \"topics\": [\"cave creatures\", \"dying\", \"first day\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 122,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 11336,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 216,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

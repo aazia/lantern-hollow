@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Grass won't hold much. Use the tough stems, twist them tight, and check it before you trust it. Fell apart how?\", \"intent\": false, \"thought\": \"Kip's trying hard with grass snares. Newcomer with his hands, willing to learn.\", \"importance\": 4, \"scores\": {\"relevance\": 3, \"recognition\": 2, \"continuity\": 2, \"warmth\": 2}, \"flags\": [], \"reason\": \"Kip answers the moment with a concrete attempt and shows willingness to learn, which I can respect.\", \"topics\": [\"snares\", \"grass\", \"learning to trap\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 1683,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 11336,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 207,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

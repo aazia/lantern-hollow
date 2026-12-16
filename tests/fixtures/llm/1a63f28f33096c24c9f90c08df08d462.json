@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Honestly? Nobody agrees, and most folks don't say much. I figure the river keeps going, and so do the moths. Where'd the question come from?\", \"intent\": false, \"thought\": \"A new settler asked something heavy but open; I gave a plain answer and turned it back to him.\", \"importance\": 3, \"scores\": {\"relevance\": 3, \"recognition\": 2, \"continuity\": 0, \"warmth\": 2}, \"flags\": [], \"reason\": \"A direct, sincere question about belief that invites a plain answer, with no flattery or performance.\", \"topics\": [\"death\", \"belief\", \"the hollow\", \"the river\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 117,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 11336,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 214,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}
