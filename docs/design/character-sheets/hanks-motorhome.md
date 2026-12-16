@@ -14,8 +14,7 @@ otherwise.
 
 ## 2. Where
 - At the forest edge, a short walk from Hank's tent and later his hut, half off a track
-  that leads nowhere any more, nose tipped down where a wheel sank. **[DEFAULT, Azia to
-  confirm]**
+  that leads nowhere any more, nose tipped down where a wheel sank. (approved, Azia, 2026-12-15)
 - A fixed landmark (world data, not random): players find it while exploring; it is a
   good place to overhear Hank.
 
