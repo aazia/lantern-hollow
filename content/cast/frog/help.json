@@ -36,6 +36,53 @@
    "answer": "Arrow keys move you: ← → turn, ↑ walks, tap ↑ twice to jump, ↓ crouches or dives. A shows what you can do, Space talks, Enter chats, M opens the map, N for sound. The mouse only clicks things. Ask me about any of them."
   },
   {
+   "id": "look-around",
+   "menu": "Controls",
+   "feature": "controls.drag-look",
+   "source": "CLAUDE.md §3; PM #133; client PR #162 (drag to look)",
+   "questions": [
+    "how do I look around",
+    "how do I look up",
+    "can I use the mouse to look",
+    "how do I look down",
+    "why does the view spring back"
+   ],
+   "keywords": [
+    "look",
+    "look up",
+    "look down",
+    "mouse",
+    "right mouse",
+    "drag",
+    "camera",
+    "view",
+    "sky"
+   ],
+   "answer": "Drag with the right mouse button to look around, up at the caps or down at your feet; the left button works too on open ground. Let go and the view eases back. The arrows still turn you. Ribbit. Look up sometimes. Most people forget."
+  },
+  {
+   "id": "talk-camera",
+   "menu": "Talking to people",
+   "feature": "npc.talk-framing",
+   "source": "PM #133; client PR #162 (talk framing)",
+   "questions": [
+    "why did the camera move",
+    "why does the view change when I talk",
+    "the camera moved when I talked"
+   ],
+   "keywords": [
+    "camera",
+    "view",
+    "moved",
+    "zoom",
+    "framing",
+    "face",
+    "talk",
+    "grass"
+   ],
+   "answer": "When you talk to someone, the view turns to their face, and the grass and flowers lie down so they're not hidden. Walk away and it all springs back. Ribbit. Faces matter. Mine especially."
+  },
+  {
    "id": "move",
    "menu": "Controls",
    "feature": "controls.movement",
