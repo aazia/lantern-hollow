@@ -70,12 +70,13 @@ jobs:
       - run: npm run test:judge
       - run: npm audit --audit-level=high
 
-  # The Worker and multiplayer in Chrome (about 1.5 minutes). Only when server-side files changed.
+  # The Worker and multiplayer in Chrome, then the real game against the Worker (tests/game-e2e, client's).
+  # Only when server-side or game files changed.
   server-e2e:
     needs: checks
     if: needs.checks.outputs.server == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -85,6 +86,7 @@ jobs:
       - run: command -v google-chrome || npx playwright install --with-deps chrome
       - run: printf 'INTERNAL_SECRET=%s\n' "$(openssl rand -hex 32)" > .dev.vars
       - run: npx playwright test -c playwright.server.config.mjs
+      - run: npx playwright test -c playwright.game.config.mjs
 
   # The game client: the Vite build, then the controls, quality and tuning-panel tests in headless Chrome
   # (WebGL on SwiftShader, see playwright.config.mjs; about 12 minutes). Only when client files changed.
