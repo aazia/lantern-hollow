@@ -10,6 +10,8 @@ population tiers, §16.11, judge fields); P5.
 **Needs from Azia:** review the wellbeing PR. [Azia] alert text kept 30 days after she marks it seen.
 
 ## Requests to other areas
+- **whoever wires the friendship judge (src/sim/friendship.ts, from #36):** §16.10 care turns (`npcSay.care: true`) must
+  never be judged or scored. They are not in `lines`, so judging from `lines` keeps them out; please add a test.
 - **client session:** the game's admin view needs the §16.10 alert banner (`adminAlert`, `adminWelcome.alerts`, POST
   `/admin/alerts/:id/seen`); dev/net.ts has a reference version. Top of the screen, Azia only, never hidden by menus.
 - **visuals: P2 is ready for review; once it merges, client edits are open again.** What changed for you:
