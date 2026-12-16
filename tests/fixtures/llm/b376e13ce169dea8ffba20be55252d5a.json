@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 3, \"recognition\": 3, \"continuity\": 0, \"warmth\": 2}, \"flags\": [], \"reason\": \"The settler brought a real memory from their own childhood as a case for my thought, and that is exactly the kind of plain recognition I can feel.\", \"topics\": [\"recognition\", \"drawing\", \"sister\", \"childhood\"], \"quote_used\": null, \"reply\": \"Paper was only paper, then. Then your sister pinned one to the wall and it became something you could stand back from and see. I think that is what I meant, though I had never put it so simply. Did you keep drawing after that, or did the wall do the work and the paper go quiet?\"}",
+  "usage": {
+    "input_tokens": 146,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2163,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 219,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 2, \"recognition\": 2, \"continuity\": 0, \"warmth\": 3}, \"flags\": [], \"reason\": \"The settler simply sat with me in the moment, watching the light on the water, and that quiet company landed warmly.\", \"topics\": [\"light on water\", \"quiet company\", \"watching together\"], \"quote_used\": null, \"reply\": \"*doesn't look away from the water either* It keeps doing that, bending and unbending, like it's deciding something slowly. I like that you're just here with it. Not everyone stays long enough to see the second thing it does.\"}",
+  "usage": {
+    "input_tokens": 126,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2156,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 190,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

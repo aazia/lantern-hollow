@@ -33,18 +33,20 @@ export async function handleAdmin(req: Request, url: URL, who: Identity, c: Admi
       callsByJob: sql.all(
         'SELECT job, mode, COUNT(*) AS calls, SUM(cost_usd) AS usd FROM ledger GROUP BY job, mode',
       ),
-      notes: sql.all('SELECT day_key, text, fallback FROM notes ORDER BY day_key DESC LIMIT 7'),
-      mind: (() => {
-        const now = c.core.mind.current();
+      npcs: [...c.core.residents.values()].map(({ npc, mind }) => {
+        const now = mind.current();
         return {
+          id: npc.id,
+          name: npc.name,
           doing: { ...now.block, still: now.still, busy: now.busy },
-          goals: c.core.mind.goals(),
-          plan: c.core.mind.plan(now.t.dayKey),
+          goals: mind.goals(),
+          plan: mind.plan(now.t.dayKey),
           memories: sql.all(
-            'SELECT kind, text, importance, about_player, at FROM npc_memories ORDER BY at DESC LIMIT 15',
+            'SELECT kind, text, importance, about_player, at FROM npc_memories WHERE npc_id = ? ORDER BY at DESC LIMIT 15',
+            npc.id,
           ),
         };
-      })(),
+      }),
     });
   }
   if (req.method === 'GET' && url.pathname === '/admin/fixtures') {

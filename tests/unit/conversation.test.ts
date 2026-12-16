@@ -2,7 +2,10 @@
 import { describe, expect, it } from 'vitest';
 import type { ServerMessage } from '../../shared/messages.ts';
 import { CONVERSATION, shouldWrapUp } from '../../src/sim/conversation.ts';
-import { LINES } from '../../src/sim/testNpc.ts';
+import { linesFor } from '../../src/sim/npcTurn.ts';
+import { FIRST_NPC } from '../../src/sim/cast.ts';
+
+const LINES = linesFor(FIRST_NPC);
 import { TransportError } from '../../server/llm/types.ts';
 import { makeTown, reply } from './harness.ts';
 
@@ -77,7 +80,7 @@ describe('the NPC holds a conversation', () => {
     await wait(t, 10_000);
     expect(byes(t.sent)).toHaveLength(1);
     expect(byes(t.sent)[0]?.text).toBe('Well, the river calls. Goodnight, Kip.');
-    expect(t.core.conv.with(t.clock.now())).toBeNull();
+    expect(t.core.resident().conv.with(t.clock.now())).toBeNull();
     await wait(t, 30_000);
     expect(byes(t.sent)).toHaveLength(1);
   });
@@ -131,7 +134,7 @@ describe('the NPC holds a conversation', () => {
       t.core.move(kip, { type: 'move', v: 1, msgId: `w${d}`, seqAck: 0, x: n.x + d, y: 0, z: n.z, rotY: 0 });
     }
     await wait(t, 5_000);
-    expect(t.core.conv.with(t.clock.now())).toBeNull();
+    expect(t.core.resident().conv.with(t.clock.now())).toBeNull();
     expect(byes(t.sent)).toHaveLength(0);
     expect(t.core.snapshot().npcs[0]?.pausedAt).toBeNull();
   });

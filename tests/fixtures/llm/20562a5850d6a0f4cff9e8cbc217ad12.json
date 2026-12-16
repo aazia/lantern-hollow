@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 3, \"recognition\": 2, \"continuity\": 0, \"warmth\": 2}, \"flags\": [], \"reason\": \"The settler picked up what I said about the knife and answered it thoughtfully instead of prying, which lands well for a first talk.\", \"topics\": [\"knife sharpening\", \"readiness\", \"unknown days\"], \"quote_used\": null, \"reply\": \"Hm. Maybe. Most days come and go like weather. A blade keeps me honest, though. Gives my hands something to do while the mind wanders off. You're quicker with words than most who come up the trail, I'll give you that.\"}",
+  "usage": {
+    "input_tokens": 136,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2145,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 203,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

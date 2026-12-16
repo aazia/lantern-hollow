@@ -2,7 +2,7 @@
 // client (index.html is being reworked by the P1 art pass). Every server/AI string goes in via textContent.
 import type { EntityState, NpcState, ServerMessage, WellbeingAlert } from '../shared/messages.ts';
 import { WORLD } from '../shared/world.ts';
-import { routinePose, TEST_NPC } from '../src/sim/testNpc.ts';
+import { routinePose } from '../src/sim/routine.ts';
 import { NetClient } from '../src/net/client.ts';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -117,17 +117,17 @@ function start(myName: string): void {
             line('sys', m.text);
             break;
           case 'npcSay':
-            line('npc', `Lamplighter: ${m.text}`);
+            line('npc', `${npcName()}: ${m.text}`);
             if (m.replyTo.startsWith('opener:')) line('sys', '(press Space to answer, or walk on)');
-            if (m.replyTo.startsWith('bye:')) line('sys', '(the Lamplighter goes back to the lamps)');
+            if (m.replyTo.startsWith('bye:')) line('sys', `(${npcName()} goes back to what they were doing)`);
             break;
           case 'error':
             if (m.code === 'too_far' && talkingTo === 'keeper')
               line('sys', `The Well-keeper is ${Math.round(keeperDistance())} m away. Walk closer.`);
             else if (m.code === 'too_far')
-              line('sys', `The Lamplighter is ${Math.round(npcDistance())} m away. Walk closer.`);
+              line('sys', `${npcName()} is ${Math.round(npcDistance())} m away. Walk closer.`);
             else if (m.code === 'npc_busy')
-              line('sys', 'The Lamplighter is talking with someone else. Try again in a moment.');
+              line('sys', `${npcName()} is talking with someone else. Try again in a moment.`);
             else if (m.code === 'rate_limited')
               line('sys', 'Slow down a little: one message every few seconds.');
             else line('sys', `(${m.code.replace('_', ' ')})`);
@@ -161,11 +161,11 @@ function start(myName: string): void {
         text.focus();
       } else if (npcDistance() <= WORLD.talkRange - 0.5) {
         talkingTo = 'npc';
-        text.placeholder = 'Say something to the Lamplighter…';
+        text.placeholder = `Say something to ${npcName()}…`;
         text.maxLength = 500;
         say.hidden = false;
         text.focus();
-      } else line('sys', `The Lamplighter is ${Math.round(npcDistance())} m away. Follow the amber arrow.`);
+      } else line('sys', `${npcName()} is ${Math.round(npcDistance())} m away. Follow the amber arrow.`);
       return;
     }
     keys.add(e.key);
@@ -179,7 +179,7 @@ function start(myName: string): void {
     if (talkingTo === 'keeper') {
       net.adminSay(t);
       line('sys', '(the Well-keeper is thinking…)');
-    } else net.talk(TEST_NPC.id, t);
+    } else if (npc) net.talk(npc.id, t);
     text.value = '';
     closeSay(); // Enter sends and hands the arrow keys straight back; Space opens it again
   };
@@ -192,11 +192,13 @@ function start(myName: string): void {
     if (!say.hidden && !say.contains(e.target as Node)) closeSay();
   });
 
+  const npcName = (): string => npc?.name ?? 'the NPC';
+
   // Predict the NPC from its route clock; while it's talking (pausedAt set) it stands still facing its partner.
   const npcPose = () => {
-    if (!npc) return { ...routinePose(Date.now() + clockOffset), name: TEST_NPC.name };
+    if (!npc) return { x: 0, y: 0, z: 0, rotY: 0, name: '(no NPC yet)' };
     if (npc.pausedAt !== null) return npc;
-    const p = routinePose(Date.now() + clockOffset - npc.routeOffsetMs);
+    const p = routinePose(npc.spots, Date.now() + clockOffset - npc.routeOffsetMs);
     return Math.hypot(npc.x - p.x, npc.z - p.z) > 3 ? npc : { ...p, name: npc.name };
   };
 
@@ -346,7 +348,7 @@ function start(myName: string): void {
     ctx.beginPath();
     ctx.arc(nx, ny, WORLD.talkRange * s, 0, Math.PI * 2);
     ctx.fill();
-    dot(n, '#ffb347', TEST_NPC.name, 0.7);
+    dot(n, '#ffb347', n.name, 0.7);
     if (well && keeper) {
       const [wx, wy] = P(well.x, well.z);
       ctx.strokeStyle = '#7fb8ff';
@@ -362,7 +364,7 @@ function start(myName: string): void {
     }
     for (const o of others) dot(o, '#c69cff', o.name);
     dot(me, '#6ff0c8', `${myName} (you)`);
-    // Off-screen: an arrow at the edge pointing to the Lamplighter, with the distance.
+    // Off-screen: an arrow at the edge pointing to the NPC, with the distance.
     const margin = 40 * devicePixelRatio;
     if (nx < margin || nx > w - margin || ny < margin || ny > h - margin) {
       const ang = Math.atan2(ny - h / 2, nx - w / 2);
@@ -384,7 +386,7 @@ function start(myName: string): void {
       ctx.font = `${12 * k}px system-ui`;
       const right = ax > w / 2;
       ctx.textAlign = right ? 'right' : 'left';
-      ctx.fillText(`Lamplighter ${Math.round(npcDistance())} m`, ax + (right ? -20 : 20) * k, ay + 4 * k);
+      ctx.fillText(`${npcName()} ${Math.round(npcDistance())} m`, ax + (right ? -20 : 20) * k, ay + 4 * k);
       ctx.textAlign = 'left';
     }
   }

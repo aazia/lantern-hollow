@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 3, \"recognition\": 3, \"continuity\": 2, \"warmth\": 2}, \"flags\": [], \"reason\": \"The settler pushed back on my running order with a real reason, the sparkle turning into a lie, and that made the idea better, which is exactly the kind of talk I wanted.\", \"topics\": [\"fairy script\", \"opening shot\", \"sparkle versus grime\", \"editing order\"], \"quote_used\": null, \"reply\": \"Hm. You're right, and that stings a little. If the dirt comes first, the sparkle stops being magic and turns into a con they're running on us. I'd hold on the grime under the wings, maybe a long slow shot with no music, then cut to the glitter landing on top of it. The audience will feel the lie before anyone says it. Got a sound for the dirt? I keep hearing a wet scrape.\"}",
+  "usage": {
+    "input_tokens": 164,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2193,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 534,
+    "output_tokens_details": {
+      "thinking_tokens": 253
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

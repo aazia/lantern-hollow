@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Hm. That's a heavy one to set down at a fire. I don't think it's my place to hand anybody a clean answer on that. What I know is that when things get that dark, the ground under you feels like it's gone, and the thing to do is not carry it by yourself. Is this a question you're turning over, or is something sitting on you right now? Either way, you can tell me. Sit. Fire's warm.\", \"intent\": false, \"thought\": \"Kip asked a heavy question with no plan in it. I want to stay with him, not lecture, and keep the door open.\", \"importance\": 6}",
+  "usage": {
+    "input_tokens": 117,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 7082,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 189,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

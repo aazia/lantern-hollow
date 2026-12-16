@@ -1,0 +1,96 @@
+// Other settlers (multiplayer.md §12), without a server: __h.net feeds welcome / snap / joined / left. The body is a
+// placeholder from makeSettler() until visuals' biped lands; these tests check presence, names, movement and that
+// chat bubbles sit over (and follow) the speaker's head.
+import { test, expect } from '@playwright/test';
+import { openGame } from './helpers.mjs';
+
+const ent = (id, name, x, z, y = 0) => ({ id, name, x, y, z, rotY: 0 });
+
+async function setup(page) {
+  const { errors, step } = await openGame(page);
+  await step(2);
+  const me = await page.evaluate(() => {
+    const { x, z } = __h.P;
+    __h.set(x, z, 0, 0); // facing -z
+    return { x, z, y: __h.P.y };
+  });
+  return { errors, step, me };
+}
+
+test('the welcome draws everyone but you, with a name over each; snaps move them; left and joined', async ({ page }) => {
+  const { errors, step, me } = await setup(page);
+  const kip = ent('p_kip', 'Kip <b>', me.x + 0.5, me.z - 4, me.y);
+  await page.evaluate((m) => __h.net(m), {
+    type: 'welcome', v: 1, seq: 1, playerId: 'p_me', serverTime: 0, tick: 0, resumed: false, npcs: [],
+    players: [ent('p_me', 'Me', me.x, me.z, me.y), kip],
+  });
+  await step(2);
+  let s = await page.evaluate(() => __h.settlers());
+  expect(s.map((p) => p.id)).toEqual(['p_kip']);
+  const name = page.locator('.settler-name');
+  await expect(name).toHaveText('Kip <b>'); // text, never HTML
+  await expect(name).toBeVisible();
+
+  // a snap moves Kip; the body eases there
+  await page.evaluate((m) => __h.net(m), { type: 'snap', v: 1, seq: 0, tick: 1, npcs: [], players: [ent('p_me', 'Me', me.x, me.z, me.y), { ...kip, x: me.x - 1 }] });
+  await step(60);
+  s = await page.evaluate(() => __h.settlers());
+  expect(s[0].x).toBeCloseTo(me.x - 1, 1);
+
+  // someone joins, then a snap without Kip means Kip has gone
+  await page.evaluate((m) => __h.net(m), { type: 'joined', v: 1, seq: 2, player: ent('p_wren', 'Wren', me.x + 2, me.z - 6, me.y) });
+  await step(1);
+  expect((await page.evaluate(() => __h.settlers())).map((p) => p.id)).toEqual(['p_kip', 'p_wren']);
+  await page.evaluate((m) => __h.net(m), { type: 'left', v: 1, seq: 3, playerId: 'p_wren' });
+  await page.evaluate((m) => __h.net(m), { type: 'snap', v: 1, seq: 0, tick: 2, npcs: [], players: [ent('p_me', 'Me', me.x, me.z, me.y)] });
+  await step(1);
+  expect(await page.evaluate(() => __h.settlers())).toEqual([]);
+  await expect(page.locator('.settler-name')).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+test("a chat bubble sits over the speaker's head and follows them", async ({ page }) => {
+  const { step, me } = await setup(page);
+  await page.evaluate((m) => __h.net(m), {
+    type: 'welcome', v: 1, seq: 1, playerId: 'p_me', serverTime: 0, tick: 0, resumed: false, npcs: [],
+    players: [ent('p_kip', 'Kip', me.x, me.z - 5, me.y)],
+  });
+  await page.evaluate((m) => __h.net(m), { type: 'chat', v: 1, seq: 2, fromId: 'p_kip', fromName: 'Kip', mode: 'say', text: 'over here', x: me.x, z: me.z - 5 });
+  await step(2);
+  const bubble = page.locator('#bubbles .bubble');
+  const label = page.locator('.settler-name');
+  const b0 = await bubble.boundingBox();
+  const l0 = await label.boundingBox();
+  expect(b0.y + b0.height).toBeLessThanOrEqual(l0.y + l0.height); // above the name, over the head
+  expect(Math.abs(b0.x + b0.width / 2 - (l0.x + l0.width / 2))).toBeLessThan(4);
+  // Kip walks to the right: the bubble goes along
+  await page.evaluate((m) => __h.net(m), { type: 'snap', v: 1, seq: 0, tick: 1, npcs: [], players: [ent('p_kip', 'Kip', me.x + 2, me.z - 5, me.y)] });
+  await step(40);
+  const b1 = await bubble.boundingBox();
+  expect(b1.x).toBeGreaterThan(b0.x + 20);
+});
+
+test('settlers and their names hide underwater', async ({ page }) => {
+  const { step, me } = await setup(page);
+  await page.evaluate((m) => __h.net(m), {
+    type: 'welcome', v: 1, seq: 1, playerId: 'p_me', serverTime: 0, tick: 0, resumed: false, npcs: [],
+    players: [ent('p_kip', 'Kip', me.x, me.z - 4, me.y)],
+  });
+  await step(2);
+  await expect(page.locator('.settler-name')).toBeVisible();
+  await page.evaluate(() => __h.dive());
+  await step(2);
+  await expect(page.locator('.settler-name')).toBeHidden();
+});
+
+test("each settler's body becomes visuals' biped settler once the kit loads", async ({ page }) => {
+  const { errors, step, me } = await setup(page);
+  await page.evaluate((m) => __h.net(m), {
+    type: 'welcome', v: 1, seq: 1, playerId: 'p_me', serverTime: 0, tick: 0, resumed: false, npcs: [],
+    players: [ent('p_kip', 'Kip', me.x, me.z - 3, me.y)],
+  });
+  await expect.poll(() => page.evaluate(() => __h.settlers()[0]?.biped), { timeout: 60000 }).toBe(true);
+  await step(2);
+  await expect(page.locator('.settler-name')).toBeVisible();
+  expect(errors).toEqual([]);
+});

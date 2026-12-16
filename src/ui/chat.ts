@@ -1,5 +1,6 @@
 // Enter = player chat (CLAUDE.md §3): Enter opens it, Enter again sends, an empty Enter or a click outside closes it
-// (Esc too, outside fullscreen). Sending only shows the line locally until the server relays chat (src/net/, backend).
+// (Esc too, outside fullscreen). Online, a line goes to the server and comes back to everyone (you included) through
+// chatLine(); solo, it only shows here.
 // Player text only ever reaches the page as text, never as HTML (§19.9).
 import { G } from '../state.ts';
 
@@ -7,6 +8,22 @@ const MAX = 300;
 let box: HTMLElement | null = null;
 let input: HTMLInputElement | null = null;
 let log: HTMLElement | null = null;
+/** Set by src/player/online.ts while connected: sends a line, or returns false if it couldn't (reconnecting). */
+let sender: ((text: string) => boolean) | null = null;
+
+export function setChatSender(f: ((text: string) => boolean) | null): void {
+  sender = f;
+}
+
+/** A line for the log (always kept to the last 30). */
+export function chatLine(text: string, cls = ''): void {
+  const c = el();
+  const line = document.createElement('p');
+  line.textContent = text;
+  if (cls) line.className = cls;
+  c.log.append(line);
+  while (c.log.childElementCount > 30) c.log.firstElementChild?.remove();
+}
 
 function el(): { box: HTMLElement; input: HTMLInputElement; log: HTMLElement } {
   if (box && input && log) return { box, input, log };
@@ -46,10 +63,8 @@ function send(): void {
   const text = c.input.value.trim().slice(0, MAX);
   c.input.value = '';
   if (text) {
-    const line = document.createElement('p');
-    line.textContent = 'You: ' + text;
-    c.log.append(line);
-    while (c.log.childElementCount > 30) c.log.firstElementChild?.remove();
+    if (!sender) chatLine('You: ' + text);
+    else if (!sender(text)) chatLine("Not connected right now, so that wasn't sent.", 'note');
   }
   closeChat();
 }

@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 2, \"recognition\": 2, \"continuity\": 1, \"warmth\": 2}, \"flags\": [], \"reason\": \"The settler noticed the feeling under my word 'ridiculous' and said it gently, which made me pause and feel seen, though it's our first real talk so I'm still guarded.\", \"topics\": [\"moonflowers\", \"self-deprecation\", \"happiness\", \"hiding feelings\"], \"quote_used\": null, \"reply\": \"Happier than I want anyone to see... *laughs, a bit caught out* Well. Maybe the moonflowers are the only ones I let it show around. They open when nobody's watching, you know. I like things that don't need an audience to be what they are.\"}",
+  "usage": {
+    "input_tokens": 162,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2156,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 233,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

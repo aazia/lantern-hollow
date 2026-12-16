@@ -3,6 +3,7 @@ import type { ServerMessage } from '../../shared/messages.ts';
 import { manualClock } from '../../src/sim/clock.ts';
 import { TownCore } from '../../server/core/town-core.ts';
 import { Llm } from '../../server/llm/llm.ts';
+import { FIRST_NPC } from '../../src/sim/cast.ts';
 import type { Completion, LlmMode, Transport, TransportRequest } from '../../server/llm/types.ts';
 import type { Sql } from '../../server/sql.ts';
 import type { Temperament } from '../../src/sim/openers.ts';
@@ -59,7 +60,7 @@ export function makeTown(
     ...(opts.github && { github: opts.github }),
     tx: { deliver: (to, m) => sent.push({ to, m }), connected: () => [...online] },
   });
-  /** Join a player standing right next to the Lamplighter. */
+  /** Join a player standing right next to the first NPC. */
   const join = (name: string, metresAway = 1) => {
     const { playerId } = core.connect(`${name}@test`, name);
     online.add(playerId);
@@ -80,7 +81,7 @@ export function makeTown(
   };
   const talk = (playerId: string, text: string, msgId = `m-${Math.random().toString(36).slice(2, 12)}`) =>
     core
-      .talk(playerId, { type: 'talk', v: 1, msgId, seqAck: 0, npcId: 'lamplighter', text })
+      .talk(playerId, { type: 'talk', v: 1, msgId, seqAck: 0, npcId: FIRST_NPC.id, text })
       .then(() => msgId);
   /** Walk a player from `metres` away straight up to the NPC, at a legal pace. Returns opener promises fired. */
   const walkUp = async (playerId: string, metres = 10) => {

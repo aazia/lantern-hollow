@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 2, \"recognition\": 0, \"continuity\": 1, \"warmth\": 0}, \"flags\": [], \"reason\": \"They pinned me down with 'when are you staying' and called my leaving running away, which lands as a demand to justify myself rather than being heard.\", \"topics\": [\"leaving\", \"east\", \"staying\", \"running away\"], \"quote_used\": null, \"reply\": \"*Lune pulls her coat tighter and looks off toward the road.* Running, is it? Maybe. I don't have a date for coming back, and I'm not sure I owe one. The east road has been calling since before I got here. Ask me something else, if you want. Or just walk with me to the gate.\"}",
+  "usage": {
+    "input_tokens": 129,
+    "cache_creation_input_tokens": 2133,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 2133,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 225,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

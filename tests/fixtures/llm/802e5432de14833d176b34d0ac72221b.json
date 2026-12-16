@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 1, \"recognition\": 0, \"continuity\": 1, \"warmth\": 1}, \"flags\": [\"show_off\"], \"reason\": \"The settler talks about nature from indoors, through videos and big wellness words, instead of the heron I actually watched at the bend.\", \"topics\": [\"heron\", \"nature videos\", \"grounding\"], \"quote_used\": null, \"reply\": \"Videos. Huh. The heron didn't care about being grounding. It just stood in the shallows like it had all day, and I guess it did. Ever seen one up close, out where the reeds start?\"}",
+  "usage": {
+    "input_tokens": 148,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2145,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 193,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}
