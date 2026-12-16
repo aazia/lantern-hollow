@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 3, \"recognition\": 3, \"continuity\": 0, \"warmth\": 3}, \"flags\": [], \"reason\": \"They took my impossible idea seriously, admitted they don't know how, and offered to work it out with me, which is exactly the kind of thing that makes me feel met.\", \"topics\": [\"impossible ideas\", \"puddle reflections\", \"collaboration\"], \"quote_used\": null, \"reply\": \"*Augie grins and crouches at the edge of the road, tapping a boot against the wet ground.* A puddle that remembers faces. Now that's a thing worth losing sleep over. Let's say the water holds onto the last reflection the way a cold window holds breath. So what would we need? Still water, a lamp, maybe a wall of old glass tilted just so. Tell me, which would you try first, the water or the mirror?\"}",
+  "usage": {
+    "input_tokens": 146,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2193,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 281,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

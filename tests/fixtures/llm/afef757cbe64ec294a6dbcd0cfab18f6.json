@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 2, \"recognition\": 1, \"continuity\": 0, \"warmth\": 1}, \"flags\": [], \"reason\": \"They gave a noncommittal 'maybe, idk' to my beetle-shell camera pitch, neither engaging with the idea nor brushing it off, so it landed lukewarm.\", \"topics\": [\"beetle shell camera\", \"building together\"], \"quote_used\": null, \"reply\": \"Maybe is a fine start, friend. Beetle shells make a better lens than you'd think, if you don't mind the smell. Tell me what you'd want the camera to see first, and we'll see whether the maybe turns into a yes.\"}",
+  "usage": {
+    "input_tokens": 132,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2193,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 219,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

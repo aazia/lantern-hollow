@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 1, \"recognition\": 0, \"continuity\": 0, \"warmth\": 1}, \"flags\": [\"name_drop\", \"show_off\"], \"reason\": \"They tossed out a handful of film names and terms without saying what opening shot they would actually want, so it reads as a vocabulary list rather than a thought.\", \"topics\": [\"opening shot\", \"film terms\", \"Kubrick\", \"Kurosawa\"], \"quote_used\": null, \"reply\": \"*scratches the back of my neck and grins* Those are big words for a settler with a campfire and a lantern. I asked about the opening shot, not for a list of names to nod along to. So tell me plainly: what do you see when the screen first lights up? A door creaking open? Rain on a window? Just the empty road from up high? Pick one and tell me why, and I'll tell you what I'd do with it.\"}",
+  "usage": {
+    "input_tokens": 136,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2193,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 444,
+    "output_tokens_details": {
+      "thinking_tokens": 161
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}
