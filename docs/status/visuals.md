@@ -4,7 +4,7 @@
 
 **Merged:** #179 Hank + rig contract (standard biped bone names, `tools/blender/skeletons.json`, contract test).
 
-**Open:** #190 Hank's banjo (`play_banjo`, `stop_banjo`; round 2 pose from characters' notes), hip sockets on the hip, props merged by colour (people 5 draw calls each). Later face pass: an ear bone (Hank's ears twitch at sounds).
+**Merged:** #190 Hank's banjo (`play_banjo`, `stop_banjo`; round 2 pose from characters' notes), hip sockets on the hip, props merged by colour (people 5 draw calls each). **Open:** #194 banjo pose round 2. Later face pass: an ear bone (Hank's ears twitch at sounds).
 
 **Style sheet** (branch `visuals-style`, no PR yet): https://claude.ai/artifact/2sYydE2rTAsHSNiQfdz191, waiting for Azia's direction, walk/idle choice and 4 other questions.
 
