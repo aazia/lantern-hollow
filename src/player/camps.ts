@@ -4,7 +4,8 @@
 import type * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
-import { doorToRiver } from '../core/tents.ts';
+import { doorToRiver, tentColliders, type TentShapes } from '../core/tents.ts';
+import type { Collider } from '../core/collide.ts';
 import { scene } from '../render/renderer.ts';
 import { type TentKit, buildTent, claimMarker, clearClaims, loadTents, TENT_RULES } from '../world/tents.ts';
 import { H } from '../world/terrain.ts';
@@ -81,9 +82,18 @@ function redraw(): void {
 export function setCamps(list: readonly CampState[], me: string): void {
   camps = [...list];
   mine = me;
+  // standing tents are solid for everyone, their owners too; claims aren't (src/core/tents.ts, as the server does)
+  solid = tentColliders(
+    camps.flatMap((c) => (c.tent ? [{ x: c.tent.x, z: c.tent.z, shape: c.tent.shape }] : [])),
+    TENT_RULES.shapes as unknown as TentShapes,
+  );
   if (kit) redraw();
   else void tentKit().then(() => redraw());
 }
+
+let solid: Collider[] = [];
+/** The standing tents' boxes, for movement (src/player/move.ts). */
+export const tentSolids = (): readonly Collider[] => solid;
 
 export const allCamps = (): readonly CampState[] => camps;
 export const myCamp = (): CampState | undefined => camps.find((c) => c.playerId === mine);
