@@ -554,7 +554,7 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   date: 2026-12-16
   session: backend1
   topic: Final death on the server (survival.md §16.6), PR C of near death, with Azia's answers
-  files: [src/sim/ghost.ts, src/sim/memorial.ts, server/core/ghosts.ts, server/core/town-core.ts, server/migrations/0023_final_death.ts, shared/messages.ts]
+  files: [src/sim/ghost.ts, src/sim/memorial.ts, server/core/ghosts.ts, server/core/town-core.ts, server/migrations/0024_final_death.ts, shared/messages.ts]
   ---
   - **When:** a ghost not back in their body within 5 days (the clock runs while they're away; Azia), or a settler who
     dies again **within 7 days of coming back** (Azia). The town's tick sweeps expired ghosts whether or not they're
@@ -693,6 +693,22 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
     the tent: the same log-off and save, and you wake on the ground at the middle of your claim. `slept` carries
     `underStars: true` so the client can say so. The tent's comforts (the pantry) wait until it stands. Closing the tab
     at night also puts you to bed at your claim now.
+- 2026-12-16 [backend1]: ---
+  date: 2026-12-16
+  session: backend1
+  topic: Solid tents on the server (the movement check, waking at the door, NPC routes)
+  files: [server/core/town-core.ts, server/core/conversation.ts, src/sim/tents.ts]
+  ---
+  - **The server's movement check includes every standing tent's box** (src/core/tents.ts, shared with the game),
+    for everyone, the owner included; a ghost gets no colliders at all (Azia). Claims waiting for dawn aren't solid.
+    The boxes are rebuilt when tents change: at dawn, and when a final death takes a tent down.
+  - **Waking at the door (Azia, the PM):** coming back after sleeping in your tent puts you just outside its doorway,
+    facing out, so the walls don't hold you in. Sleeping still puts you on the bedroll inside, now turned with the tent
+    (`bedPose`; before, the sleep spot wasn't turned to the tent's facing). Feet are set on the ground, inside the
+    box's height band.
+  - **NPC routes go round tents:** when the boxes change, each resident's route is replanned with them (same timing,
+    new paths), and clients get the new routes in the next snapshot.
+  - `content/rules/tents.json`'s `collide.half` is now read and validated by the rules schema (src/sim/tents.ts).
 - 2026-12-16 [backend1]: # Survival on the server; Hank's welcome knife (backend1, 2026-12-16)
 
   PM-approved plan; backend2's rules (src/sim/survival.ts) are called as written.
