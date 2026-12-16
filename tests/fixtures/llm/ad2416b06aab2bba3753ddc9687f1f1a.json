@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 3, \"recognition\": 2, \"continuity\": 1, \"warmth\": 2}, \"flags\": [], \"reason\": \"The settler picked up my idea about minds between people and turned it into a real question about my road-alone time, which I find genuinely curious, though they haven't yet heard what the road is like for me.\", \"topics\": [\"minds between people\", \"solitude on the road\", \"walking back to people\"], \"quote_used\": null, \"reply\": \"Smaller, I think, at first. Out there nobody answers me, so the thoughts go thin and strange, like a voice in an empty barn. Then about the second day something turns over and I start talking to people who aren't there, and they answer, mostly in my own voice. By the time the lanterns show over the ridge I'm full again, but of a crowd, not of anything I'd call mine. What about you? When you're out past the fences, who do you find yourself talking to?\"}",
+  "usage": {
+    "input_tokens": 164,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2573,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 296,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 3, \"recognition\": 2, \"continuity\": 0, \"warmth\": 2}, \"flags\": [], \"reason\": \"They took my idea seriously and asked a real question back about what the road does to a mind, which I like.\", \"topics\": [\"solitude\", \"the road\", \"minds between people\", \"walking back\"], \"quote_used\": null, \"reply\": \"*turns the question over slowly, like a stone from the road* I think it gets quieter at first, and then the people start walking beside me. Some nights I can't tell which of my thoughts are mine and which I picked up from somebody's kitchen table. What about you? When you're out past the gate, does your head go to the hollow, or does it wander off somewhere else?\"}",
+  "usage": {
+    "input_tokens": 271,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2573,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 369,
+    "output_tokens_details": {
+      "thinking_tokens": 135
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

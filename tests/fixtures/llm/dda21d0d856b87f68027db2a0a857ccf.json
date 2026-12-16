@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 3, \"recognition\": 3, \"continuity\": 0, \"warmth\": 2}, \"flags\": [], \"reason\": \"The settler took my opposites idea and tested it on their own tent and bad nights, following the argument to a concrete place, which is exactly the kind of recognition I'm listening for.\", \"topics\": [\"tent\", \"home\", \"bad nights\", \"opposites\"], \"quote_used\": null, \"reply\": \"Now you're walking it onto the ground, and I like that. A tent means little to a man who has never slept without one. Those cold first nights are in the walls now, whether you wanted them or not. Though I'd ask: is a bad night wasted only if you forget it? Some of mine I keep on purpose.\"}",
+  "usage": {
+    "input_tokens": 157,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2603,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 240,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 1, \"recognition\": 0, \"continuity\": 0, \"warmth\": 0}, \"flags\": [\"show_off\"], \"reason\": \"The settler buried my one line under a lecture on the Hegelian schools and never touched what I actually said, so I don't feel met.\", \"topics\": [\"Geist\", \"Hegel\", \"the Phenomenology\"], \"quote_used\": null, \"reply\": \"Hm. You've walked a long way round my sentence without once stepping on it. I said spirit learns itself through what it makes, and you handed me a list of who split with whom. Do you think a thing you made can tell you something about yourself, or is that just the kind of thing people say over bread?\"}",
+  "usage": {
+    "input_tokens": 195,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2603,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 227,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

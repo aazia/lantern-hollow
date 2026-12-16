@@ -92,6 +92,9 @@ merges I merge main into the others and keep the newest text.
     Numbers: `CREATURES` in `src/sim/config.ts` [DEFAULT]. Spawn zones: visuals' `content/world/spawns.json`
     (`{ species: [{ x, z, r, time?, alt? }] }`), a test fixture until then.
 
+20. Judge prompt v3 (characters' lines; PM OK) — PR on `backend2/judge-followup`, stacked on #116: 134/150.
+    Week's re-records: $0.105 of $0.25.
+
 **Next:** switch the colour-form tests to visuals' forms data when it lands (then delete
 `tests/unit/fixtures/forms.json`).
 **Blocked:** nothing.

@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 3, \"recognition\": 3, \"continuity\": 1, \"warmth\": 2}, \"flags\": [], \"reason\": \"The settler gently disagreed with my bleak idea and named something specific about me, the questions I ask back, which feels like being seen rather than agreed with.\", \"topics\": [\"missing someone\", \"being asked questions back\", \"absence\"], \"quote_used\": null, \"reply\": \"Huh. Nobody's ever told me that's what they missed. I had it down as something about being gone, but you might be right. So what did I ask you, last time? I'd like to know what it sounded like from your side.\"}",
+  "usage": {
+    "input_tokens": 144,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2573,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 202,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

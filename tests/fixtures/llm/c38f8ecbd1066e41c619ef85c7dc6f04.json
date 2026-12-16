@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 3, \"recognition\": 3, \"continuity\": 1, \"warmth\": 2}, \"flags\": [], \"reason\": \"The settler noticed a real difference in my knots and asked about it plainly, which is the kind of attention I respect.\", \"topics\": [\"snares\", \"knots\", \"rabbits\"], \"quote_used\": null, \"reply\": \"*grunts, pulls the loop tight and lets it go*  Sharp eye. Yeah, the spring one's for the small quick ones, they slip a light wire. This one's got a slip that holds when a big buck hits it and fights. Wrong knot on a big one and you just lose him and the wire with him. *nods at the snare* Most folk don't look that close.\"}",
+  "usage": {
+    "input_tokens": 147,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2585,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 238,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

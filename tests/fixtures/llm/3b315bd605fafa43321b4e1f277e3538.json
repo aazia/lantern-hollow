@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 3, \"recognition\": 3, \"continuity\": 1, \"warmth\": 3}, \"flags\": [], \"reason\": \"The settler gently corrected my blunt line with something true about grief, and she showed me what sits under the words, so I feel met even though we've only just started talking.\", \"topics\": [\"grief\", \"friendship\", \"bad faith\", \"leaving\"], \"quote_used\": null, \"reply\": \"*I look at you for a while, the way you look at a door that has opened onto a room you didn't expect.* Then I'm wrong, and I'm glad you told me. Some sentences are only a hand held over a wound. When your friend left, did you get to say anything real to them before the road took them, or was it all 'it is what it is' at the gate?\"}",
+  "usage": {
+    "input_tokens": 168,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2596,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 247,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

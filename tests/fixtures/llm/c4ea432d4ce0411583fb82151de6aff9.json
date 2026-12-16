@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 3, \"recognition\": 3, \"continuity\": 3, \"warmth\": 2}, \"flags\": [], \"reason\": \"He noticed something real I do without thinking, remembered it from before, and said he likes it plainly without prying or performing, which lands well with me.\", \"topics\": [\"cleaning the knife\", \"habits\", \"remembering\"], \"quote_used\": null, \"reply\": \"*grunts and turns the blade to the light* Twice is how my father taught me. Once is for the hurry, twice is for keeping. You remembered from last time. Figured nobody in this hollow was watching that closely.*sets the knife down on his knee and looks at the trees a while* Pass me that water, if you're thirsty.\"}",
+  "usage": {
+    "input_tokens": 146,
+    "cache_creation_input_tokens": 2603,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 2603,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 238,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Hm. Goodbye's early, Kip, and you haven't said a word about where you're headed. Going somewhere, or just saying it because it sounds right? Either way, take your knife with you and keep your fire small.\", \"intent\": false}",
+  "usage": {
+    "input_tokens": 126,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 7485,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 82,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

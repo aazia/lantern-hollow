@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\":{\"relevance\":3,\"recognition\":3,\"continuity\":1,\"warmth\":2},\"flags\":[],\"reason\":\"The settler noticed how Bernardo's journal pages end, a small true observation about his writing, and turned his self-deprecating line into something gentle and specific.\",\"topics\":[\"endings\",\"beginnings\",\"journal\",\"writing habits\"],\"quote_used\":null,\"reply\":\"*He turns the cup in his hands and is quiet a while.* Hm. Nobody has read the pages close enough to see that. A question at the bottom of each one, yes. I suppose I never wanted to close the door on whoever might come after. Maybe that's not a fault. Maybe it's just how I keep the lamp lit.\"}",
+  "usage": {
+    "input_tokens": 157,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2579,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 445,
+    "output_tokens_details": {
+      "thinking_tokens": 209
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

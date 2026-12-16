@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 3, \"recognition\": 3, \"continuity\": 3, \"warmth\": 2}, \"flags\": [], \"reason\": \"He answers my own principle with a fair counter-point about the line he remembers, which is exactly the sort of attention to a sentence that makes me feel heard.\", \"topics\": [\"tired lamps\", \"sentences drawing attention\", \"craft of writing\"], \"quote_used\": null, \"reply\": \"Ha. So you kept it, the tired lamps. I said a sentence shouldn't show off, and you caught me doing it anyway. Maybe that's the only honest way a line gets noticed: it wanted to be looked at a little, and I let it. Tell me what it was about them that stuck. I'd like to know which part you heard.\"}",
+  "usage": {
+    "input_tokens": 152,
+    "cache_creation_input_tokens": 2598,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 2598,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 250,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

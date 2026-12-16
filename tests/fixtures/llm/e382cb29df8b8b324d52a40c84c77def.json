@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 1, \"recognition\": 0, \"continuity\": 0, \"warmth\": 1}, \"flags\": [\"name_drop\"], \"reason\": \"The settler tossed out a few film words and dropped the question about the opening shot, so it didn't land with me.\", \"topics\": [\"opening shot\", \"film terms\", \"Kubrick\", \"Kurosawa\"], \"quote_used\": null, \"reply\": \"*scratches the back of my neck and grins* Those are big names to be carrying around, friend. But I didn't ask what the words are called, I asked what you'd see. Close your eyes and tell me the first thing on the screen. Is it a empty road in the dust, or a lantern swinging in a dark doorway? Just that. Whatever you picture first is the one I want.\"}",
+  "usage": {
+    "input_tokens": 142,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2633,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 455,
+    "output_tokens_details": {
+      "thinking_tokens": 201
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

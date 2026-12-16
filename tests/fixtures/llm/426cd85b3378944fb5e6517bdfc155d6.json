@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 3, \"recognition\": 3, \"continuity\": 1, \"warmth\": 3}, \"flags\": [], \"reason\": \"The settler kneels down and works beside her without prying, which is exactly the quiet company this moment invites, and it lands warmly.\", \"topics\": [\"weeding\", \"quiet company\", \"Lantern Hollow garden\"], \"quote_used\": null, \"reply\": \"*keeps her hands moving for a while, not looking up* ...Thanks. Some days the weeds are the only thing that answers back when you ask them something. *tugs a stubborn root free and drops it in the pile* You don't have to pull them with me, you know. But I'm glad you did.\"}",
+  "usage": {
+    "input_tokens": 132,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2596,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 227,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Hm-hm. Cave's got a cold draft and a bad smell, and that's about all I'll tell you for free. Stay on the path a minute. Look at the mud by the entrance, all those little prints going in and none coming out. Something's in there or it was. Are you thinking of going in, or just wondering?\", \"intent\": false, \"thought\": \"Kip is curious about the cave. Careful with a newcomer near a place with unknown tracks.\", \"importance\": 3}",
+  "usage": {
+    "input_tokens": 121,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 7485,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 156,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}
