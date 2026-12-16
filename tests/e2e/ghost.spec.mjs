@@ -1,7 +1,10 @@
 // Being a ghost (survival.md §16.6, backend1's #257), without a server: __h.net feeds what the server would send.
 // The words are characters' (content/cast/near-death/words.json); progress is never shown as a number.
 import { test, expect } from '@playwright/test';
+import { readFileSync } from 'node:fs';
 import { openGame } from './helpers.mjs';
+
+const WORDS = JSON.parse(readFileSync(new URL('../../content/cast/near-death/words.json', import.meta.url), 'utf8'));
 
 const DAY = 86_400_000;
 const welcome = (players = []) => ({ type: 'welcome', v: 1, seq: 1, playerId: 'p_me', serverTime: Date.now(), tick: 0, resumed: false, players, npcs: [] });
@@ -19,7 +22,11 @@ test('dying: a quiet card, then the pale world, the days left, and A offers only
   const s = await ghost(page);
   expect(s.ghost).toBe(true);
   expect(s.card[0]).toBe('You died here.');
-  expect(s.card[1]).toBe('Your body is gone. You are still here.');
+  // the cause's own words (characters' deathBy.starved) when present, else the plain death words
+  const want = WORDS.deathBy?.starved ?? WORDS.death;
+  expect(s.card[0]).toBe(want.title);
+  expect(s.card[1]).toBe(want.text);
+  expect(s.card[1]).toMatch(/Your body is gone\. You are still here\.$/);
   expect(s.card[2]).toContain('5 days');
   // the look comes on (drawn by the render, src/render/ghost-post.ts)
   expect(await page.evaluate(() => window.__h.ghostLook())).toMatchObject({ on: true, progress: 0 });
