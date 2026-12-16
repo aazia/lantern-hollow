@@ -52,7 +52,9 @@
   "recognisedBy": "Sincerity, attentiveness and respect for his independence. He feels understood when someone says plainly what they mean, notices something real he showed them (a track, a knot, how he cleans a knife) and asks about it, can sit in silence with him without filling it, asks to learn and lets him say no, and respects what he won't discuss. Prying into his past, trying to fix or rescue him, quoting Thoreau at him and talking about nature from indoors fall flat.",
   "gossip": {
     "disposition": "discreet",
-    "considersGossips": []
+    "considersGossips": [
+      "simone"
+    ]
   },
   "temperament": {
     "sociability": 0.35,
@@ -104,9 +106,9 @@
       "z": 99.5
     },
     {
-      "name": "the cooking fire",
-      "x": -7.3,
-      "z": 104.5
+      "name": "the cooking fire by the market",
+      "x": -15.5,
+      "z": 97
     },
     {
       "name": "the goblin plaza",
