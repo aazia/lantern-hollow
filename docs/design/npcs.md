@@ -161,7 +161,7 @@ data, in `content/cast/friendship/recognition.json`; the judge gets the current 
     "topics": ["..."]
   }
   ```
-- **The LLM gives scores; code computes the friendship change.** Weights, flag penalties
+- **The LLM gives scores; code computes the friendship change.** Weights and flag penalties
   live in `FRIENDSHIP` in `src/sim/friendship.ts` and the unlock thresholds in `UNLOCKS` in
   `shared/cast.ts` (tuning panel later). Default:
   `delta = (relevance + 3·value + 2·continuity) / 4 − 1`, minus 2 for each flag,
