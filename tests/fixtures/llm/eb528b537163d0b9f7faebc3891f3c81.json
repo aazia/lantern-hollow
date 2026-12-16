@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Died twice? Hell of a thing. Which cave, the one past the fern bend? Keep off the low ground by the water there, and tell me what got you.\", \"intent\": false, \"thought\": \"A new settler, shaken and a bit proud of it. Wants to know what got him.\", \"importance\": 3, \"scores\": {\"relevance\": 3, \"recognition\": 1, \"continuity\": 0, \"warmth\": 2}, \"flags\": [], \"reason\": \"He answers the newcomer's shaken report plainly and asks what happened, without any recognition yet to build on.\", \"topics\": [\"cave\", \"creatures\", \"dying\", \"safety\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 122,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 11726,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 216,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

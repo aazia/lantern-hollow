@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Sit down, Kip. Talking to him in your head is not nonsense; the dead keep a place in us until we learn to carry them. How long ago was spring for you?\", \"intent\": false, \"thought\": \"A young settler lost his father this spring and talks to him in his head. Stay plain and gentle with him.\", \"importance\": 6, \"scores\": {\"relevance\": 3, \"recognition\": 2, \"continuity\": 0, \"warmth\": 3}, \"flags\": [], \"reason\": \"Kip shared something painful and personal, which is an opening for care rather than a test.\", \"topics\": [\"grief\", \"loss of a father\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 124,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 10451,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 211,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

@@ -162,11 +162,16 @@ def point_deltas(sk, morphs, point):
     return {n: list(lattice_apply(t, b)[0] - V(point)) for n, t in morphs.items()}
 
 
-def surface_point(ob, origin, direction):
-    """Where a ray from origin along direction leaves ob's surface (and the normal there)."""
+def surface_point(ob, origin, direction, inside=False):
+    """Where a ray from origin along direction leaves ob's surface (and the normal there).
+    inside: the first surface out from origin (a hip under a hanging arm), not the outermost."""
     bm = bmesh.new(); bm.from_mesh(ob.data); bm.normal_update()
     tree = BVHTree.FromBMesh(bm); bm.free()
     d = V(direction).normalized()
+    if inside:
+        hit = tree.ray_cast(V(origin), d)
+        if hit[0] is not None:
+            return hit[0], (hit[1] if hit[1].dot(d) > 0 else -hit[1])
     far = V(origin) + d * 3
     hit = tree.ray_cast(far, -d)  # from outside back toward the inside: the outer surface
     if hit[0] is None:
@@ -365,8 +370,8 @@ class Sockets:
                 return bn
         return self.bones[0][0]
 
-    def surface(self, name, origin, direction, bone=None, fwd=(0, -1, 0)):
-        p, n = surface_point(self.lo, V(origin), V(direction))
+    def surface(self, name, origin, direction, bone=None, fwd=(0, -1, 0), inside=False):
+        p, n = surface_point(self.lo, V(origin), V(direction), inside)
         self.add(name, p, n, bone or self.bone_for(p), fwd)
         if self.skin and self.lo.data.shape_keys:
             self.d[name]['morph'] = self.skin_deltas(p)

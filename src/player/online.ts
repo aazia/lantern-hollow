@@ -11,6 +11,7 @@ import { chatLine, setChatSender } from '../ui/chat.ts';
 import { setInventory } from '../ui/inventory.ts';
 import { setReportSender } from '../ui/report.ts';
 import { setServerClock, setTownsfolk, townsfolk } from '../npc/townsfolk.ts';
+import { npcLine } from '../npc/overheard.ts';
 import { npcSaid, npcThinking, setTalkSender, talkError } from '../ui/talk.ts';
 import { devIdentity } from './identity.ts';
 import { P } from './player.ts';
@@ -51,6 +52,9 @@ export function route(m: ServerMessage): void {
       );
       break;
     }
+    case 'npcLine':
+      npcLine(m);
+      break;
     case 'npcThinking':
       npcThinking(m.npcId, m.text);
       break;

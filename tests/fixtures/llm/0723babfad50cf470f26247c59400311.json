@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Exam? Here? Sit down and tell me which one, and why it frightens you.\", \"intent\": false, \"thought\": \"A young settler is scared of an exam. Sounds like they need someone to hear it plainly.\", \"importance\": 3, \"scores\": {\"relevance\": 2, \"recognition\": 1, \"continuity\": 0, \"warmth\": 1}, \"flags\": [], \"reason\": \"Kip opened with a dramatic remark that gives Bagel something concrete to ask about, though there is no reasoning yet to engage with.\", \"topics\": [\"exam\", \"fear\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 118,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 10451,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 198,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

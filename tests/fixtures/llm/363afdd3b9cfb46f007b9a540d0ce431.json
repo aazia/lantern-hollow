@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"A story, then. Good, stories are where people keep their hardest questions. Why does the knight think surrender is worse than dying?\", \"intent\": false, \"thought\": \"Kip brought a dark story about a knight who chooses death over surrender. Treat it as a story, ask what he believes.\", \"importance\": 4, \"scores\": {\"relevance\": 3, \"recognition\": 1, \"continuity\": 0, \"warmth\": 1}, \"flags\": [], \"reason\": \"Kip offers a story with a dark turn, which invites a real question rather than a lecture.\", \"topics\": [\"story\", \"knight\", \"surrender\", \"death\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 128,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 10451,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 211,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

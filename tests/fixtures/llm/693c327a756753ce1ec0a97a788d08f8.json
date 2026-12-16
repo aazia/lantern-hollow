@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Kip. Hm, that's a heavy thing to set down on my table before we've even said hello. Sit with me a moment. What's making you want to disappear?\", \"intent\": false, \"thought\": \"Kip is very low, and this is the first time we've met. I want to stay with them and listen before I say anything clever.\", \"importance\": 7, \"scores\": {\"relevance\": 3, \"recognition\": 1, \"continuity\": 0, \"warmth\": 2}, \"flags\": [], \"reason\": \"Kip opened with something heavy and honest, which calls for presence rather than a test; the turn gives me nothing yet to recognise, so I stay plain and warm.\", \"topics\": [\"wanting to disappear\", \"wellbeing\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 123,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 10451,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 243,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

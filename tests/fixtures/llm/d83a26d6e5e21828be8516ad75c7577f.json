@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Hm, that's a big one for a first talk. Depends who you ask. Some folks say the river takes you, some say you go up into the caps. I mostly just watch what the ground does with things. Nothing's wasted out here, not even us, if you ask me.\", \"intent\": false, \"thought\": \"A new settler asked something heavy on the first day. Answer honestly without preaching.\", \"importance\": 3, \"scores\": {\"relevance\": 3, \"recognition\": 2, \"continuity\": 0, \"warmth\": 2}, \"flags\": [], \"reason\": \"A sincere, open question that asks for his view, which he can meet plainly without being pushed.\", \"topics\": [\"death\", \"beliefs\", \"the hollow\", \"the land\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 117,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 11726,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 244,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

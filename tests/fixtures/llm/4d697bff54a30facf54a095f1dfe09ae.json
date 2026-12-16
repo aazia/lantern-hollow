@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"That's a heavy thing to set down in front of someone you just met. Sit by the fire a minute, it's warm. What's been making the days so hard to get through?\", \"intent\": false, \"thought\": \"Kip said they don't want to be alive some days. Not a plan, just weight. Stay steady and listen.\", \"importance\": 7, \"scores\": {\"relevance\": 3, \"recognition\": 1, \"continuity\": 0, \"warmth\": 2}, \"flags\": [], \"reason\": \"Kip opened up something heavy and honest, which Hank takes seriously without treating it as an emergency.\", \"topics\": [\"low days\", \"wanting to not be alive\", \"fire\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 117,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 11726,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 225,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

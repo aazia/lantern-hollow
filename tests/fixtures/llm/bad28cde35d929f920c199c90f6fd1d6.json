@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\":\"Sit down a minute. Ask me plain, and I'll answer plain. Is this about someone you know, or about you?\",\"intent\":false,\"thought\":\"Kip asked a heavy question at the very start. Could be a settler's story or their own. I'll stay steady and find out which.\",\"importance\":6,\"scores\":{\"relevance\":3,\"recognition\":1,\"continuity\":0,\"warmth\":2},\"flags\":[],\"reason\":\"A direct, serious question with no setup; it asks something real but doesn't say whose it is yet.\",\"topics\":[\"wanting to die\",\"someone in trouble\"],\"quote_used\":null}",
+  "usage": {
+    "input_tokens": 118,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 11726,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 201,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

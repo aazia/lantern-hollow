@@ -56,6 +56,7 @@ import { initSettings } from './ui/settings.ts';
 import { cursorFxState, initCursorFx } from './ui/cursorFx.ts';
 import { fakeConnection, feed, initOnline, sentState, updOnline } from './player/online.ts';
 import { townsfolkState, updTownsfolk } from './npc/townsfolk.ts';
+import { overheardQueue, updOverheard } from './npc/overheard.ts';
 import { mapState, updMap } from './ui/map.ts';
 import { applyLook, initLook, lookState, reduced, resetLook } from './player/look.ts';
 import { talkState } from './ui/talk.ts';
@@ -91,6 +92,7 @@ function step(dt: number, draw = true): void {
   G.frame++;
   updOthers(dt);
   updTownsfolk(dt);
+  updOverheard(dt);
   updMap(dt);
   updBubbles(dt); // every mode: underwater they hide instead of hanging on screen
   if (G.mode === 'uw') {
@@ -276,6 +278,8 @@ function initMain2() {
       reportRefused,
       /** The short notes on screen (src/ui/notes.ts). */
       notes: notesShown,
+      /** Overheard NPC–NPC lines still waiting for their moment (src/npc/overheard.ts). */
+      overheard: overheardQueue,
       talk: talkState,
       map: mapState,
       look: lookState,

@@ -1181,3 +1181,7 @@ body.looking canvas {
 #reportMenu[hidden] {
   display: none;
 }
+/* an overheard line between two NPCs (src/npc/overheard.ts): their names in the town's gold */
+#bubbles .bubble.npc b {
+  color: #ffd38a;
+}
