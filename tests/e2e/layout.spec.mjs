@@ -20,3 +20,14 @@ test(`the world is built exactly as recorded${q ? ' (low quality draws less, but
   expect(print).toEqual(JSON.parse(readFileSync(GOLDEN, 'utf8')));
   expect(errors).toEqual([]);
 });
+
+test("content/world/colliders.json is exactly the game's colliders (the server's copy of the ground)", async ({ page }) => {
+  const { errors } = await openGame(page);
+  const round = (list) =>
+    list.map((c) => Object.fromEntries(Object.entries(c).map(([k, v]) => [k, typeof v === 'number' ? Math.round(v * 1e4) / 1e4 : v])));
+  const game = round(await page.evaluate(() => __h.colliders()));
+  const file = JSON.parse(readFileSync('content/world/colliders.json', 'utf8'));
+  // if this fails after a world change: node tools/world/colliders.mjs, and say why in the PR
+  expect(game).toEqual(file);
+  expect(errors).toEqual([]);
+});

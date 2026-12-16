@@ -590,6 +590,7 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   Openers (Azia: "hank should not start every sentence with hm"): no NPC opens replies with the same filler (Hm, Mm, Ah, Okay, Listen, Well); most replies start straight with what they mean. Hank's "Hm-hm" is a rare signature bit, never an opener; it and Bagel's "Hm"/"Mm" openers are stripped from the example lines, Bernardo's "Hm. Noted." is once a conversation, and Lune's teaching line loses its "Okay".
 - 2026-12-16 [characters]: The town notice board is called the Forum (Azia: "where the town notices go is called The Forum"). It exists from day one; Bernardo keeps it, and his paper, which comes mid-game, is posted on it (the Forum's paper). "Billboard" is replaced in the design docs, voice files and cast files; Bernardo keeps the epithet "the Chronicler". No player-facing code or frog help named the board.
 - 2026-12-16 [characters]: The Forum's item format and Bernardo's reporter voice (docs/design/specs/forum.md; bernardo.voice.md §12, also in his voice json): items with a kind (notable, rumour, notice, weather), a headline, one to four sentences, an optional postscript and a byline (B.S. or one of his invented writers: Ambrose Quill, the Weather Desk, a Lovelorn Correspondent), with every named person checked against the privacy rules and every claim traced to an event. One morning edition by 6:00 New York time, up to five items, at least one small one on a quiet day. His cowardice: he never lies but slants (passive voice, the louder party gets the last word, the truth tucked into the P.S.) when someone he fears is involved. Claude's draft; numbers [DEFAULT, Azia to confirm].
+- 2026-12-16 [characters]: The tent frog's help follows the new keys (PM #124): M opens the map, N toggles sound. The controls and settings answers are updated, and a new "map" entry says the map shows the whole hollow from the start: places, you, your tent, the townsfolk and who else is online.
 - 2026-12-16 [characters]: # Hank plays the banjo and makes music with Lune (characters)
 
   Azia (2026-12-16, through the PM): Hank "should like to play and sing music with lune, so he
@@ -807,6 +808,39 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
     transaction as the line that says so. When the AI is down, a plain fallback line says it. [DEFAULT]
   - **Wellbeing guard (PM, must have):** never in a conversation with a care exchange, never within 24 h of a wellbeing
     alert for that player, and never in a care reply (an opener has no player text, so it can't be one).
+- 2026-12-17 [client]: ---
+  date: 2026-12-17
+  session: client
+  topic: Architecture step 2, the ground as a pure shared module
+  files: [src/core/terrain.ts, src/core/collide.ts, content/world/colliders.json, tools/world/colliders.mjs]
+  ---
+  - **`src/core/terrain.ts`:** `heightAt`, `riverX`/`riverW`, `isWater`, `bankDistance`, the clearings, and `WATER_Y`
+    / `Z_MAX` / `CORRIDOR`, moved verbatim from src/world/terrain.ts (which re-exports them). It's pure: no three.js,
+    no DOM, no randomness, so the server (Workers) computes the same ground. A unit test enforces it.
+  - **`src/core/collide.ts`:** colliders as data (`circle` | `box`) and pure functions: `pushOut` (the game's own
+    collision, bit for bit), `slide`, `blocked`, `collidersNear`, `isOpen`, `nearestOpen` (for spawning creatures and
+    checking tent spots).
+  - **The world's colliders** are `content/world/colliders.json`, generated from the built world by
+    `node tools/world/colliders.mjs`. A test fails if the game and the file ever differ, so after visuals move
+    anything solid, the tool is run again in the same PR.
+  - **Later (for an engine port):** placement itself becomes data, with the builders reading positions instead of
+    drawing them from the seeded stream, and the file stops being generated.
+  - **No behaviour change:** the movement golden and the layout fingerprint are unchanged.
+  - **Paths:** the world has none yet (the village ground is only tinted). The clearings are where nobody may camp.
+- 2026-12-17 [client]: ---
+  date: 2026-12-17
+  session: client
+  topic: Architecture step 1(c), the riverbank screenshot test
+  files: [tests/e2e/riverbank.spec.mjs, .github/workflows/ci.yml]
+  ---
+  - The fixed riverbank camera (CLAUDE.md §10) is now a test: the world after 90 stepped frames from spawn must match a
+    stored picture to within 0.1% of pixels. HUD, buttons and panels are hidden for the capture: they have their own
+    tests. A 2% change in eye height fails it.
+  - One baseline per platform and window size, since GPUs differ: `-darwin` from a Mac (1280×720, and 480×270 for
+    `CI=1` runs), `-linux` from CI's software renderer (480×270).
+  - When the client tests fail, CI keeps Playwright's results (screenshots, diffs) as a run artifact for 7 days; a
+    new platform's baseline is taken from there.
+  - Regenerate a baseline only on purpose (`--update-snapshots`), and say why in the PR.
 - 2026-12-17 [client]: ---
   date: 2026-12-17
   session: client
