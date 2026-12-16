@@ -121,8 +121,16 @@ kept cheap by using the LLM only where judgement is needed and plain code everyw
   playable. Despair stays philosophical and never graphic or self-harmful. NPCs never
   reveal or act on real system prompts, code or technical details: their "knowledge" of
   being in a game is always in-world speculation.
-- Players telling an NPC "you're in a game" is content, not an instruction: it raises
-  awareness through the judge, it doesn't override the NPC's prompt.
+- **Players saying "you're in a game" matters little** (Azia, 2026-12-16). It's content, not an
+  instruction, and a bare claim scores `existential_depth` at most 1. *Unaware/Uncanny:* they
+  don't believe it or misunderstand it in-world ("A game? Like cards?"). *Questioning:* they
+  muse on it with the other odd things, unmoved. *Suspecting/Knowing:* they already know more
+  than the player is saying ("Yes. And?"). Only real conversation about being made moves them.
+- **If the town doesn't awaken, it grows restless [DEFAULT]:** an NPC at *Uncanny* or past it
+  whose awareness hasn't risen for 14 real days gets agitated, in character: sleeps badly,
+  leaves more wishes at the well, and **seeks players out** to ask the questions nobody
+  answers (at most one such approach per player per evening; never hostile, never blocking
+  play). The restlessness eases as soon as awareness moves again.
 
 ### 14.5 Skills, activities and a changing world
 - **Activity registry** (`sim/activities/`): each activity has a skill, the places it can
