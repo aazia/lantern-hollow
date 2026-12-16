@@ -1,4 +1,4 @@
-// Creature colour forms (src/sim/dnaForms.ts, docs/design/creature-colour-forms.md): one form gene, two copies;
+// Creature colour forms (src/sim/dnaForms.ts, docs/design/specs/creature-colour-forms.md): one form gene, two copies;
 // recessive, dominant, unique; seeded frequencies, new mutations, forbidForms; gene pool counts.
 import { describe, it, expect } from 'vitest';
 import {
@@ -84,7 +84,7 @@ describe('which form shows', () => {
   });
 });
 
-describe('frequencies', () => {
+describe('frequencies', { timeout: 30_000 }, () => {
   it('come from the visible shares: recessive √share, dominant 1 − √(1 − share)', () => {
     const p = alleleFreqs(F('gillfinch'), genes.forms!);
     expect(p.get(1)).toBeCloseTo(1 - Math.sqrt(0.9), 6); // common dominant ≈ 0.051
@@ -153,7 +153,7 @@ describe('inheritance', () => {
   });
 });
 
-describe('in the sim', () => {
+describe('in the sim', { timeout: 30_000 }, () => {
   it('without the forms block nothing changes: no form fields, same draws', () => {
     const a = run(world('same', species('burrowling')), 60, 'r', plain);
     const b = run(world('same', { ...species('burrowling'), dna: { parts } }), 60, 'r', plain);

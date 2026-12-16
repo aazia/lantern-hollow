@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Depends who you ask. Some folks figure there's a light on the other side, some figure nothing, and most just don't say. Me, I watch the river. It goes on past the bend whether anyone's standing there or not, and I find that more comfort than I can explain. What's got you asking? Somebody you lost, or just the dark making you think?\", \"intent\": false, \"thought\": \"Kip asked about death on a first meeting; it is a question worth taking seriously and not hurrying past.\", \"importance\": 4}",
+  "usage": {
+    "input_tokens": 117,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 7748,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 164,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

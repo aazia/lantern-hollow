@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Mostly rabbit, deer when the season's right, and birds if the traps give me any. Never more than I'll eat or use, and I thank whatever I take. Rabbit's the easiest to start on, and you'll learn the ground from it. You've got a knife yet, or are we fixing that first?\", \"intent\": false, \"thought\": \"Kip is new and doesn't know how to find food. Start with the ground, then the knife.\", \"importance\": 4}",
+  "usage": {
+    "input_tokens": 927,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 7748,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 149,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

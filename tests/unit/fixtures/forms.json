@@ -1,5 +1,5 @@
 {
-  "_note": "Stand-in for task 10 until visuals' genes.json carries the forms block and the presets carry forms lists (shapes agreed 2026-12-16). From docs/design/creature-colour-forms.md §2.",
+  "_note": "Stand-in for task 10 until visuals' genes.json carries the forms block and the presets carry forms lists (shapes agreed 2026-12-16). From docs/design/specs/creature-colour-forms.md §2.",
   "rules": {
     "newPerCopy": 0.002,
     "visible": { "common": 0.1, "uncommon": 0.0333, "rare": 0.01, "veryRare": 0.0025 }

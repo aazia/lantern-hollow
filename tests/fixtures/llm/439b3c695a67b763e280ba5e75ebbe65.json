@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Not if you're careful. Hunger's slow out here, and it gives you warning if you're paying attention. Eat when you can, keep some dried meat put by, and don't wander off the trail without a full pack. Nobody starves in the hollow if they ask for help before the last day. Are you already running short, or just worried about the winter?\", \"intent\": false, \"thought\": \"Kip is worried about starving. Gave him the plain truth and a way to ask for help.\", \"importance\": 3}",
+  "usage": {
+    "input_tokens": 119,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 7748,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 158,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

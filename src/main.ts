@@ -56,6 +56,7 @@ import { townsfolkState, updTownsfolk } from './npc/townsfolk.ts';
 import { talkState } from './ui/talk.ts';
 import { bubbleTexts, updBubbles } from './ui/bubbles.ts';
 import { settlersState, updOthers } from './player/others.ts';
+import { creationResult, creationState, openCreation, setSurpriseSeed } from './ui/creation/flow.ts';
 import { initAudio1 } from './audio/audio.ts';
 import { initQuality1, setQuality } from './render/quality.ts';
 import { initIntro1 } from './ui/intro.ts';
@@ -193,6 +194,7 @@ function loop(now: number): void {
   requestAnimationFrame(loop);
   const dt = Math.min(0.05, (now - last) / 1000);
   last = now;
+  if (G.ui === 'creation') return; // the world waits behind settler creation (it has its own small preview)
   step(dt);
   updOnline(now);
 }
@@ -261,6 +263,7 @@ function initMain2() {
       talk: talkState,
       bubbles: bubbleTexts,
       settlers: settlersState,
+      creation: { state: creationState, result: creationResult, seed: setSurpriseSeed },
       /** Show the intro card again, so a test can press the real start button (a user gesture). */
       intro: () => {
         G.started = false;
@@ -321,6 +324,8 @@ function build() {
   initCursorFx();
   initSettings();
   initOnline();
+  // settler creation (accounts.md §17 step 5): ?create until accounts open it for a player with no living settler
+  if (new URLSearchParams(location.search).has('create')) openCreation();
   initIntro1();
   initAnim1();
   initReef1();

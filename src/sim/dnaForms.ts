@@ -1,4 +1,4 @@
-// Creature colour forms (docs/design/creature-colour-forms.md, Azia 2026-12-15): each species has a few colour forms
+// Creature colour forms (docs/design/specs/creature-colour-forms.md, Azia 2026-12-15): each species has a few colour forms
 // from its Earth look-alikes' common mutations. One form gene per individual, two copies (one from each parent):
 // a dominant copy shows on its own, a recessive form needs both copies, and carriers look wild and pass it on.
 // Age and season forms aren't inherited (visuals computes them from `born`, `sx` and the New York date); a unique

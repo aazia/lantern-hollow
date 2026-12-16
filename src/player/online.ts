@@ -140,8 +140,10 @@ export function initOnline(): void {
       net.talk(npcId, text);
       return true;
     },
-    // backend1's NetClient.typing (throttled there); a no-op until it lands
-    typing: (npcId) => (net as (NetClient & { typing?: (id: string) => void }) | null)?.typing?.(npcId),
+    // throttled in NetClient (src/net/typing.ts), so every keystroke can call it
+    typing: (npcId) => {
+      if (net && online) net.typing(npcId, Date.now());
+    },
   });
   setChatSender((text) => {
     if (!net || !online) return false;

@@ -8,7 +8,7 @@
 
 **Done (other settlers, branch `client-others`, stacked on #89):** other players drawn from welcome/snap/joined/left as visuals' biped settler (src/player/biped.ts → buildCreature), walking or idling, with a placeholder while the kit loads. They ease toward each snapshot, have a name over the head (text only, within 25 m) and hide underwater. Chat bubbles sit over the speaker's head and follow them. Tests: `tests/e2e/settlers.spec.mjs` (3), live check in `tests/game-e2e/chat.spec.ts` (each game sees the other, never itself).
 
-**Done (settler creation, PR #126):** ten steps on shared/settler.ts with a live biped preview; `?create`; stand-in swatches until visuals' curated sets.
+**Done (settler creation, PR #126):** the ten-step flow (src/ui/creation/) on shared/settler.ts: kin and its parts, body, face, colours (stand-in swatches + clamped picker), hair, clothes, accessory, tent, name/drifted/leaving behind, look at yourself; Surprise me, Skip, 1–9 and Enter, cursor size on screen 1, live biped preview (daylight/dusk, no turntable under reduced motion). `?create` opens it; the result waits in memory for accounts. Tests: `tests/unit/creation.test.ts` (7; 1000 surprises all accepted by parseSettler), `tests/e2e/creation.spec.mjs` (7). Frog: new `appearance` answer.
 
 **Done (3D NPC talk, branch `client-npc-talk`):** the town's NPCs drawn from the server (routine prediction, biped presets: Bagel's own with his evening lantern, Hank as a goblin for now). Space within 3 m opens a real talk box (thinking line, answer, `bye:` closes it; walk-away/click-outside/Esc). Town NPCs win Space over the world's goblins and fae. Opener bubbles say "Space to answer". Typing goes through NetClient.typing once backend1's helper lands. Tests: e2e 7, live Hank talk against wrangler dev.
 
@@ -17,6 +17,7 @@
 **Blocked:** nothing (#87 merged).
 
 **Requests to other areas:**
+- Visuals: the curated swatch sets for settler creation (skin, flush, eyes, hair, glow, cloth; named, from look.png). src/ui/creation/swatches.ts is a stand-in from §6 to replace.
 - Backend: send `inventory` on welcome and on change, when the server keeps bags.
 - Characters: please check my edit to the frog's `chat` answer (content/cast/frog/help.json).
 

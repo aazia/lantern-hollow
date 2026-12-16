@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Grass won't hold much. It's too soft and it stretches. Try a bit of sinew or thin cord, or even a strip of old cloth twisted tight. Keep the loop small and set it where the rabbit trail runs through a gap, not out in the open. And don't go building it in the dark, you'll only lose the pieces. Did you get the knot to hold at all, or did the whole thing come apart in your hands?\", \"intent\": false, \"thought\": \"Kip is keen and making mistakes with their hands. Better to show them a proper snare than lecture about it.\", \"importance\": 4}",
+  "usage": {
+    "input_tokens": 1257,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 7748,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 193,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

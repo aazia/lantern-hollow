@@ -188,7 +188,9 @@ kept cheap by using the LLM only where judgement is needed and plain code everyw
   per tier on the New York day), `gathering.ts` (nodes that regrow; v1 gives scavenging XP, no skill of its
   own), `gardening.ts` (plant, water, wilt, die, harvest; level per seed rarity) and `hunting.ts` (the knife,
   through the population model). `src/sim/survival.ts` is the one seam the server calls. Numbers:
-  `SURVIVAL` in `src/sim/config.ts` [DEFAULT, Azia to confirm].
+  `SURVIVAL` in `src/sim/config.ts` (Azia kept the defaults, 2026-12-16; tuned in the alpha). Gate
+  numbers (conversation depth, the Forum's start, hostility levels): `GATES` in the same file, used by
+  `src/sim/gates.ts` [DEFAULT, Azia to confirm].
 
 ### 14.5a Invention tree: a skill can only be invented once what it needs exists
 - **Invented vs learned:** an *invention* (e.g. fire, pottery, painting) is town-level
@@ -599,8 +601,11 @@ the test page.
   1. **Plan together.** Space by the well opens a plain-language chat (not in character) on Claude Haiku 5.5
      (`JobKind 'admin'`, effort low). It asks what's needed to pin the change down: what should happen, when, for
      whom, what must not change, and how she'll know it works. It reads her request back and gives no design
-     opinions unless asked. It knows CLAUDE.md and every design doc (bundled into the Worker, cached for an hour),
-     the live config, and the live state: the wishing-well petitions, each NPC's mind (goals, plan, reflections), spend, and her
+     opinions unless asked. It carries CLAUDE.md and an index of every design-doc section (cached for an hour)
+     and looks up the sections it needs by id: one lookup round per question, at most 8 sections (`DOC_LOOKUP`,
+     `server/core/doc-sections.ts`; task 13). The Opus prompt writer gets the sections it read, and may look up once
+     more. Bundled: CLAUDE.md, the top-level design docs, `specs/` and `hall/`, LAUNCH-PLAN; never drafts, the
+     decisions log or private writing. It also knows the live config, and the live state: the wishing-well petitions, each NPC's mind (goals, plan, reflections), spend, and her
      requests and where each stands. Petition and NPC text reach it only as nonce-tagged records (§15).
   2. **Opus writes the prompt.** When she's ready it offers a card, **Write the prompt**. One Opus 5.5 call
      (`JobKind 'adminPrompt'`, effort high) turns the planning conversation (verbatim) into a self-contained
