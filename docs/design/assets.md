@@ -151,7 +151,7 @@ instead of starting a new pipeline:
   person carries only now and then (`"hidden": true` in the preset: a snuff box, cards, a
   lantern by night) stay out of the merge and are switched with `showPart(type, on)`.
   The cast: Bagel is the first (`content/creatures/bagel.json`, sheet in
-  `docs/contact-sheets/bagel/`, awaiting Azia's OK).
+  `docs/contact-sheets/bagel/`, approved by Azia as is, 2026-12-16).
   Budget (Azia, confirmed): people take at most 4 ms of the 16.7 ms frame with 28 on screen;
   LOD1–3 to build.
   Contact sheet: `docs/contact-sheets/biped/`; crowd test: `tools/sheet/crowd.html`.
