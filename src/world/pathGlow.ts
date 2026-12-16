@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { curve, PATHS, pathDistance } from '../core/paths.ts';
 import { glowPts, inst, type InstItem } from '../render/materials.ts';
 import { KIT } from './models.ts';
+import { addGrowth, growthOn, type GrowthItem } from './growth.ts';
 import { C, H, WY } from './terrain.ts';
 
 const COLS = ['#7ff0e0', '#8fd8ff', '#b9a4ff', '#7fffc0'];
@@ -16,6 +17,7 @@ const hash = (x: number, z: number, k: number): number => {
 export function initPathGlow1(): void {
   if (!KIT) return;
   const items: InstItem[] = [];
+  const clusters: GrowthItem[] = [];
   const half = PATHS.width / 2;
   for (const path of PATHS.paths) {
     const c = curve(path.points);
@@ -54,12 +56,25 @@ export function initPathGlow1(): void {
               c: col.clone().multiplyScalar(0.9),
             });
           }
+          if (n > 0 && H(cx, cz) >= WY)
+            // Astra's path glow: one four-colour cluster per spot, about as wide as the old one with its halo (0.7–0.9 m)
+            clusters.push({
+              x: cx,
+              y: H(cx, cz),
+              z: cz,
+              s: 3.5 + hash(x, z, 21) * 1.2,
+              ry: hash(x, z, 22) * 6.28,
+            });
           if (n > 0) glowPts.push([cx, H(cx, cz) + 0.12, cz, col.r * 0.18, col.g * 0.18, col.b * 0.18, 0.55]);
         }
         next += PATHS.glow.spacing * (0.7 + hash(x, z, 20) * 0.6);
       }
       walked += len;
     }
+  }
+  if (growthOn()) {
+    addGrowth('path-glow', clusters, { glow: 2.4, selfLit: 0.9 });
+    return;
   }
   const capG = KIT.smallcap.clone().translate(0, -1, 0);
   const m = inst(capG, new THREE.MeshBasicMaterial({ vertexColors: true }), items);

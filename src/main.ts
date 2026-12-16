@@ -35,6 +35,7 @@ import { initFungiSpots1 } from './world/fungi.ts';
 import { initGlade1 } from './world/glade.ts';
 import { initBoard1 } from './world/board.ts';
 import { initPathGlow1 } from './world/pathGlow.ts';
+import { flushGrowth, growthStats, initGrowth1, updateGrowth } from './world/growth.ts';
 import { initBridges1 } from './world/bridges.ts';
 import { initVillage1 } from './world/village.ts';
 import { initParticles1, dynN, DA } from './world/particles.ts';
@@ -147,6 +148,7 @@ function step(dt: number, draw = true): void {
     applyLook(dt, view ?? undefined);
     updFlatten(dt, reduced());
     camera.updateMatrixWorld();
+    updateGrowth(camera.position);
     G.dk = 0;
     updGoblins(dt, t);
     updFairies(dt, t);
@@ -401,6 +403,8 @@ function initMain2() {
       Q: () => G.Q,
       setQuality,
       thinable,
+      /** Astra's small growth: each set's plants and how many each level of detail draws now. */
+      growthStats,
     };
     window.__ready = 1;
   } else requestAnimationFrame(loop);
@@ -416,6 +420,7 @@ function build() {
   initTextures1();
   initMushrooms1();
   initTrees1();
+  initGrowth1();
   initPlants1();
   initFlowers1();
   initRiverPlants1();
@@ -430,6 +435,7 @@ function build() {
   initFauna1();
   initBoard1();
   initPathGlow1();
+  flushGrowth();
   initBridges1();
   initLights1();
   initPost1();

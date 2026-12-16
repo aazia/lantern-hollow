@@ -2,6 +2,7 @@
 // (Split from the single-file client in P2; behaviour unchanged.)
 import { glowPts, inst, sph } from '../render/materials.ts';
 import { keeps } from './foliage.ts';
+import { addGrowth, growth, growthOn, scaleFor } from './growth.ts';
 import { C, H, R, T, WY, inClear, lerp, pick, rand, rw, rx } from './terrain.ts';
 
 /** A lily pad: where it floats and its radius. */
@@ -38,9 +39,24 @@ export function initRiverPlants1(): void {
         glowPts.push([x, WY + 0.3, z, 0.55, 0.2, 0.38, ls * 2.2]);
       }
     }
+    if (growthOn()) {
+      // Astra's lily pads and lotus: the same footprint on the same waterline
+      const padW = growth('river-plants-lily-pad')?.foot ?? 1.2,
+        lotusW = growth('river-plants-lotus')?.foot ?? 1.1;
+      addGrowth(
+        'river-plants-lily-pad',
+        pi.map((it) => ({ x: it.x, y: it.y, z: it.z, s: (2 * it.sx) / padW, ry: it.ry, thin: true })),
+      );
+      addGrowth(
+        'river-plants-lotus',
+        lo.map((it) => ({ x: it.x, y: WY + 0.01, z: it.z, s: (2 * it.sx) / lotusW, ry: it.ry, thin: true })),
+        { glow: 0.9 },
+      );
+    }
     const pg = new T.CircleGeometry(1, 24, 0.25, 5.9);
     pg.rotateX(-Math.PI / 2);
-    inst(pg, new T.MeshLambertMaterial({ emissive: C('#06220e'), side: T.DoubleSide }), pi, 1);
+    if (!growthOn())
+      inst(pg, new T.MeshLambertMaterial({ emissive: C('#06220e'), side: T.DoubleSide }), pi, 1);
     const cp = [];
     for (let i = 0; i <= 10; i++) {
       const a = i / 10;
@@ -61,7 +77,7 @@ export function initRiverPlants1(): void {
       c.push(lerp(1.6, 2.4, tt), lerp(1.4, 0.6, tt), lerp(1.5, 1.3, tt));
     }
     lg.setAttribute('color', new T.Float32BufferAttribute(c, 3));
-    inst(lg, new T.MeshBasicMaterial({ vertexColors: true, side: T.DoubleSide }), lo, 1);
+    if (!growthOn()) inst(lg, new T.MeshBasicMaterial({ vertexColors: true, side: T.DoubleSide }), lo, 1);
   }
   {
     const st = [],
@@ -96,10 +112,27 @@ export function initRiverPlants1(): void {
           glowPts.push([x - Math.sin(rzz) * h, y + h * 0.93, z + Math.sin(rxx) * h, 0.15, 0.9, 0.8, 0.9]);
       }
     }
-    const sg = new T.CylinderGeometry(0.02, 0.035, 1, 4);
-    sg.translate(0, 0.5, 0);
-    inst(sg, new T.MeshLambertMaterial({ emissive: C('#081808') }), st, 1);
-    inst(sph, new T.MeshLambertMaterial({ emissive: C('#140a08') }), hd, 1);
+    if (growthOn())
+      // Astra's reeds: a clump per old stem, as tall, leaning the same way
+      addGrowth(
+        'river-plants-reeds',
+        st.map((it) => ({
+          x: it.x,
+          y: it.y,
+          z: it.z,
+          s: scaleFor('river-plants-reeds', it.sy),
+          rx: it.rx,
+          rz: it.rz,
+          ry: (it.x * 7.1 + it.z * 3.3) % 6.28,
+          thin: true,
+        })),
+      );
+    else {
+      const sg = new T.CylinderGeometry(0.02, 0.035, 1, 4);
+      sg.translate(0, 0.5, 0);
+      inst(sg, new T.MeshLambertMaterial({ emissive: C('#081808') }), st, 1);
+      inst(sph, new T.MeshLambertMaterial({ emissive: C('#140a08') }), hd, 1);
+    }
   }
 }
 export { pads };

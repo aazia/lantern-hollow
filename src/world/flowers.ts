@@ -16,6 +16,7 @@ import { orbMat } from '../render/textures.ts';
 import { FOLIAGE, thin } from './foliage.ts';
 import { KIT } from './models.ts';
 import { shroomTops } from './mushrooms.ts';
+import { addGrowth, growthOn, hash01, scaleFor, type GrowthItem } from './growth.ts';
 import {
   C,
   DANCE,
@@ -51,6 +52,27 @@ function tall(g: THREE.BufferGeometry): number {
 }
 /** A colour times k (each channel). */
 const times = (c: RGB, k: number): RGB => [c[0] * k, c[1] * k, c[2] * k];
+/** Kit plants as Astra's (batch 2): the same foot, tilt and turn, one uniform scale from the old plant's height. */
+function asGrowth(
+  items: InstItem[],
+  id: Parameters<typeof scaleFor>[0],
+  kitH: number,
+  thin = false,
+): GrowthItem[] {
+  return items.map((it) => ({
+    x: it.x,
+    y: it.y,
+    z: it.z,
+    s: scaleFor(id, kitH * (it.sy ?? it.sx)),
+    rx: it.rx,
+    ry: it.ry ?? hash01(it.x, it.z, 5) * 6.28,
+    rz: it.rz,
+    c: it.c,
+    thin,
+  }));
+}
+/** The scattered small mushrooms' cap tints (never red: the pickable lantern-giant is red; Azia via the PM). */
+const CAP_TINTS = ['#c8a8ff', '#ffc8a0', '#8fe0d8', '#f4e8d2'];
 
 let lanternSpots: THREE.Vector3[];
 export function initFlowers1(): void {
@@ -76,18 +98,19 @@ export function initFlowers1(): void {
         });
       }
     }
-    if (KIT)
-      inst(
-        KIT.spike,
-        plantMat('spikeK', 0.04, { selfLit: 0.45 }),
-        thin(items, 'spikes').map((it) => ({
-          ...it,
-          sx: it.sx * 0.8,
-          sy: it.sy * 0.45,
-          c: tints(['#ffffff', '#e8e0ff', '#ffe8f8']),
-        })),
-      );
-    else {
+    if (KIT) {
+      const drawn = thin(items, 'spikes').map((it) => ({
+        ...it,
+        sx: it.sx * 0.8,
+        sy: it.sy * 0.45,
+        c: tints(['#ffffff', '#e8e0ff', '#ffe8f8']),
+      }));
+      if (growthOn())
+        addGrowth('lavender-spike', asGrowth(drawn, 'lavender-spike', tall(KIT.spike)), {
+          sway: tall(KIT.spike) * 0.04,
+        });
+      else inst(KIT.spike, plantMat('spikeK', 0.04, { selfLit: 0.45 }), drawn);
+    } else {
       const g = new T.ConeGeometry(0.08, 0.6, 6, 4);
       g.translate(0, 0.3, 0);
       inst(
@@ -116,21 +139,22 @@ export function initFlowers1(): void {
         });
       }
     }
-    if (KIT)
-      inst(
-        KIT.blooms,
-        plantMat('bloomK', 0.03, { selfLit: 0.5 }),
-        items
-          .filter((_, i) => i % 6 === 0)
-          .map((it) => ({
-            ...it,
-            y: H(it.x, it.z) - 0.02,
-            sx: it.sx * 0.85,
-            ry: R() * 6,
-            c: tints(['#ffffff', '#fff0f4', '#ffe4ec']),
-          })),
-      );
-    else
+    if (KIT) {
+      const drawn = items
+        .filter((_, i) => i % 6 === 0)
+        .map((it) => ({
+          ...it,
+          y: H(it.x, it.z) - 0.02,
+          sx: it.sx * 0.85,
+          ry: R() * 6,
+          c: tints(['#ffffff', '#fff0f4', '#ffe4ec']),
+        }));
+      if (growthOn())
+        addGrowth('coral-bloom', asGrowth(drawn, 'coral-bloom', tall(KIT.blooms)), {
+          sway: tall(KIT.blooms) * 0.03,
+        });
+      else inst(KIT.blooms, plantMat('bloomK', 0.03, { selfLit: 0.5 }), drawn);
+    } else
       inst(
         new T.IcosahedronGeometry(0.12, 1),
         new T.MeshLambertMaterial({ emissive: C('#6a1030'), emissiveIntensity: 0.9 }),
@@ -143,6 +167,19 @@ export function initFlowers1(): void {
       caps: [Cap[], Cap[], Cap[]] = [[], [], []],
       stS: InstItem[] = [],
       capS: Cap[] = [];
+    // each little mushroom whole (for Astra's embercaps): foot, height, cap radius, tilt, shape, solid, in the ring
+    const smalls: {
+      x: number;
+      y: number;
+      z: number;
+      h: number;
+      r: number;
+      tilt: number;
+      ty: number;
+      solid: boolean;
+    }[] = [];
+    let ring = false;
+    const ringIdx = new Set<number>();
     const addSmall = (
       x: number,
       z: number,
@@ -158,6 +195,8 @@ export function initFlowers1(): void {
       // tall enough to be solid to a 1 m settler (content/world/foliage.json solidFrom): own meshes, a collider
       const solid = h >= FOLIAGE.solidFrom && clearOfPaths(x, z);
       (solid ? stS : st).push({ x, y, z, sx: r * 0.25, sy: h, rz: tilt, c: C('#d8d0e0') });
+      if (ring) ringIdx.add(smalls.length);
+      smalls.push({ x, y, z, h, r, tilt, ty, solid });
       const tx = x - Math.sin(tilt) * h,
         ty2 = y + Math.cos(tilt) * h;
       (solid ? capS : at(caps, ty)).push({
@@ -191,13 +230,40 @@ export function initFlowers1(): void {
       const h = rand(0.4, 3.2);
       addSmall(x, z, h, rand(0.25, 0.25 + h * 0.35), pick(cols), R() < 0.35, Math.floor(R() * 3));
     }
+    ring = true;
     for (let i = 0; i < 26; i++) {
       const a = (i / 26) * 6.283,
         x = DANCE[0] + Math.cos(a) * 3.4,
         z = DANCE[1] + Math.sin(a) * 3.4;
       addSmall(x, z, rand(0.35, 0.7), rand(0.25, 0.4), times(pal(i / 26), 2.2), true, i % 3);
     }
-    if (KIT) {
+    ring = false;
+    if (KIT && growthOn()) {
+      // Astra's embercaps: single, button and spire for the three shapes; the dance ring's 26 keep Astra's red, the
+      // scattered ones are tinted (a white tint keeps the red); colliders exactly as before (from the kit's stem)
+      const ids = ['embercaps-single', 'embercaps-button', 'embercaps-spire'] as const;
+      for (let ty = 0; ty < 3; ty++)
+        for (const solid of [false, true]) {
+          const id = ids[ty] ?? 'embercaps-single';
+          const list = smalls
+            .map((m, i) => ({ m, i }))
+            .filter(({ m }) => m.ty === ty && m.solid === solid)
+            .map(({ m, i }) => ({
+              x: m.x,
+              y: m.y,
+              z: m.z,
+              s: scaleFor(id, m.h + m.r * 0.45),
+              ry: hash01(m.x, m.z, 6) * 6.28,
+              rz: m.tilt,
+              c: ringIdx.has(i)
+                ? C('#ffffff')
+                : C(CAP_TINTS[Math.floor(hash01(m.x, m.z, 7) * CAP_TINTS.length)] ?? '#c8a8ff'),
+            }));
+          addGrowth(id, list, { solid, capTint: true, glow: 0.7 });
+        }
+      const sr = halfWidth(KIT.smallstem);
+      for (const it of stS) colliders.push([it.x, it.z, sr * it.sx * 2.8]);
+    } else if (KIT) {
       const stemMat = (): THREE.Material =>
           painted(new T.MeshLambertMaterial({ vertexColors: true }), { top: 0.3, selfLit: 0.4, rim: 0.2 }),
         stems = (l: InstItem[]): InstItem[] => l.map((it) => ({ ...it, sx: it.sx * 2.8, c: C('#ffffff') })),
@@ -277,12 +343,20 @@ export function initFlowers1(): void {
         isSolid = (it: InstItem): boolean =>
           h1 * (it.sy ?? it.sx) >= FOLIAGE.solidFrom && clearOfPaths(it.x, it.z),
         solid = drawn.filter(isSolid);
-      inst(
-        kit,
-        mat(),
-        drawn.filter((it) => !isSolid(it)),
-      );
-      inst(kit, solidMat(mat()), solid).name = 'solidPuffballs';
+      if (growthOn()) {
+        // Astra's puffball: the same foot and height, one uniform scale
+        const g = (l: InstItem[]): GrowthItem[] =>
+          l.map((it) => ({ x: it.x, y: it.y, z: it.z, s: scaleFor('puffball', h1 * (it.sy ?? it.sx)) }));
+        addGrowth('puffball', g(drawn.filter((it) => !isSolid(it))));
+        addGrowth('puffball', g(solid), { solid: true });
+      } else {
+        inst(
+          kit,
+          mat(),
+          drawn.filter((it) => !isSolid(it)),
+        );
+        inst(kit, solidMat(mat()), solid).name = 'solidPuffballs';
+      }
       for (const it of solid) colliders.push([it.x, it.z, r1 * it.sx * 0.9]);
     } else
       inst(new T.SphereGeometry(1, 20, 14), new T.MeshLambertMaterial({ emissive: C('#2a2838') }), items);
@@ -332,16 +406,31 @@ export function initFlowers1(): void {
           c: tints(['#ffffff', '#e8e0ff']),
         });
     }
-    inst(KIT.grass, plantMat('grassK', 0.12), thin(g, 'arrivalGrass'), 1);
-    inst(KIT.blooms, plantMat('bloomK', 0.03, { selfLit: 0.5 }), b);
-    inst(KIT.fern, plantMat('fernK', 0.05), thin(f, 'ferns'), 1);
-    inst(KIT.spike, plantMat('spikeK', 0.04, { selfLit: 0.45 }), thin(sp, 'spikes'));
+    if (growthOn()) {
+      addGrowth('grass', asGrowth(thin(g, 'arrivalGrass'), 'grass', tall(KIT.grass), true), {
+        sway: tall(KIT.grass) * 0.12,
+      });
+      addGrowth('coral-bloom', asGrowth(b, 'coral-bloom', tall(KIT.blooms)), {
+        sway: tall(KIT.blooms) * 0.03,
+      });
+      addGrowth('fern', asGrowth(thin(f, 'ferns'), 'fern', tall(KIT.fern), true), {
+        sway: tall(KIT.fern) * 0.05,
+      });
+      addGrowth('lavender-spike', asGrowth(thin(sp, 'spikes'), 'lavender-spike', tall(KIT.spike)), {
+        sway: tall(KIT.spike) * 0.04,
+      });
+    } else {
+      inst(KIT.grass, plantMat('grassK', 0.12), thin(g, 'arrivalGrass'), 1);
+      inst(KIT.blooms, plantMat('bloomK', 0.03, { selfLit: 0.5 }), b);
+      inst(KIT.fern, plantMat('fernK', 0.05), thin(f, 'ferns'), 1);
+      inst(KIT.spike, plantMat('spikeK', 0.04, { selfLit: 0.45 }), thin(sp, 'spikes'));
+    }
   }
   // lantern flowers
   lanternSpots = [];
   {
-    const st = [],
-      bu = [];
+    const st: (InstItem & { sy: number })[] = [],
+      bu: InstItem[] = [];
     for (let k = 0; k < 110; k++) {
       const [cx, cz] = k < 12 ? bankPt(1.5, 9, rand(110, 126), k % 2 ? 1 : -1) : bankPt(1.5, 18);
       for (let i = 0; i < rand(1, 5); i++) {
@@ -360,10 +449,26 @@ export function initFlowers1(): void {
         if (i === 0) lanternSpots.push(V(bx, by, z));
       }
     }
-    const sg = new T.CylinderGeometry(0.025, 0.04, 1, 5);
-    sg.translate(0, 0.5, 0);
-    inst(sg, new T.MeshLambertMaterial(), st);
-    inst(new T.SphereGeometry(1, 12, 8), new T.MeshBasicMaterial(), bu);
+    if (growthOn())
+      // Astra's lantern flower: stem and bulb in one, as tall as the old stem plus its bulb, leaning the same way
+      addGrowth(
+        'lantern-flower',
+        st.map((it, i) => ({
+          x: it.x,
+          y: it.y,
+          z: it.z,
+          s: scaleFor('lantern-flower', it.sy + (bu[i]?.sx ?? 0.2)),
+          ry: hash01(it.x, it.z, 8) * 6.28,
+          rz: it.rz,
+        })),
+        { glow: 1.2 },
+      );
+    else {
+      const sg = new T.CylinderGeometry(0.025, 0.04, 1, 5);
+      sg.translate(0, 0.5, 0);
+      inst(sg, new T.MeshLambertMaterial(), st);
+      inst(new T.SphereGeometry(1, 12, 8), new T.MeshBasicMaterial(), bu);
+    }
   }
   // dandelion puffs of glowing seeds
   {
@@ -391,14 +496,28 @@ export function initFlowers1(): void {
       }
       glowPts.push([x, y + h + 0.45, z, 0.3, 0.35, 0.5, 1.2]);
     }
-    const sg = new T.CylinderGeometry(0.025, 0.04, 1, 5);
-    sg.translate(0, 0.5, 0);
-    inst(sg, new T.MeshLambertMaterial(), st);
+    if (growthOn())
+      // Astra's dandelion: stem and seed head in one (the glowing seeds stay the world's own glow points)
+      addGrowth(
+        'dandelion',
+        st.map((it) => ({
+          x: it.x,
+          y: it.y,
+          z: it.z,
+          s: scaleFor('dandelion', it.sy + 0.95),
+          ry: hash01(it.x, it.z, 9) * 6.28,
+        })),
+      );
+    else {
+      const sg = new T.CylinderGeometry(0.025, 0.04, 1, 5);
+      sg.translate(0, 0.5, 0);
+      inst(sg, new T.MeshLambertMaterial(), st);
+    }
   }
   // rainbow orb pods
   {
-    const st = [],
-      orbs = [];
+    const st: (InstItem & { sy: number })[] = [],
+      orbs: InstItem[] = [];
     for (let k = 0; k < 55; k++) {
       const [x, z] = bankPt(2, 24);
       const y = H(x, z);
@@ -412,10 +531,24 @@ export function initFlowers1(): void {
         orbs.push({ x: ox, y: y + h + r * 0.8, z: oz, sx: r });
       }
     }
-    const sg = new T.CylinderGeometry(0.025, 0.04, 1, 5);
-    sg.translate(0, 0.5, 0);
-    inst(sg, new T.MeshLambertMaterial(), st);
-    inst(new T.SphereGeometry(1, 20, 14), orbMat(), orbs);
+    if (growthOn())
+      addGrowth(
+        'dandelion-orb-pod',
+        st.map((it, i) => ({
+          x: it.x,
+          y: it.y,
+          z: it.z,
+          s: scaleFor('dandelion-orb-pod', it.sy + (orbs[i]?.sx ?? 0.4) * 1.8),
+          ry: hash01(it.x, it.z, 10) * 6.28,
+          rz: it.rz,
+        })),
+      );
+    else {
+      const sg = new T.CylinderGeometry(0.025, 0.04, 1, 5);
+      sg.translate(0, 0.5, 0);
+      inst(sg, new T.MeshLambertMaterial(), st);
+      inst(new T.SphereGeometry(1, 20, 14), orbMat(), orbs);
+    }
   }
 }
 export { lanternSpots };
