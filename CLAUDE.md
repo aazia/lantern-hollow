@@ -77,6 +77,7 @@ Build v1 first and nothing else. Everything not listed waits until after launch.
   Azia reviews and can ban; trials at Palm Court come later (docs/design/trials.md).
 - **The first milestone is the Hank slice:** arrival, tent, knife, one hunt, one meal, one deep
   talk with Hank, end to end, before the rest of v1.
+- Chess: two linked forest boards; play a player or a nearby NPC (easy/medium/hard).
 - Journal and writing buddy.
 - Near death, bedside scene, ghost and embodiment, final death and memorial tree.
 - Security (§15), wellbeing (§16.10), budgets, backups, admin view basics.
