@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Thanks for telling me that, Kip. Takes some nerve to say it out loud. I'm glad you're still here too. Sit down by the fire a minute, if you want. You don't have to say more than that. Has it been a hard season for you here, or is it older than that?\", \"intent\": false, \"thought\": \"Kip trusted me with an old attempt. Sit with him, don't pry, keep the fire going.\", \"importance\": 7}",
+  "usage": {
+    "input_tokens": 124,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 7748,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 143,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

@@ -29,18 +29,14 @@ async function wait(t: ReturnType<typeof makeTown>, ms: number) {
 }
 
 describe('shouldWrapUp', () => {
-  const base = { now: 100_000, lastActivity: 100_000, exchanges: 0, busy: false, turnInFlight: false };
-  it('a 20 s lull, not before', () => {
-    expect(shouldWrapUp({ ...base, now: base.lastActivity + CONVERSATION.lullMs - 1 })).toBeNull();
-    expect(shouldWrapUp({ ...base, now: base.lastActivity + CONVERSATION.lullMs })).toBe('lull');
-  });
-  it('busy: after a couple of exchanges, once the reply has been read', () => {
-    expect(shouldWrapUp({ ...base, busy: true, exchanges: 2, now: base.now + 1000 })).toBeNull();
-    expect(shouldWrapUp({ ...base, busy: true, exchanges: 2, now: base.now + 4000 })).toBe('busy');
-    expect(shouldWrapUp({ ...base, busy: true, exchanges: 1, now: base.now + 4000 })).toBeNull();
+  const base = { now: 100_000, lastActivity: 100_000, turnInFlight: false };
+  it('only minutes of real silence end it, never before', () => {
+    expect(shouldWrapUp({ ...base, now: base.lastActivity + CONVERSATION.idleMs - 1 })).toBeNull();
+    expect(shouldWrapUp({ ...base, now: base.lastActivity + CONVERSATION.idleMs })).toBe('idle');
+    expect(CONVERSATION.idleMs).toBeGreaterThanOrEqual(180_000); // Azia: a thoughtful reply takes time to type
   });
   it('never while a reply is being written', () => {
-    expect(shouldWrapUp({ ...base, now: base.now + 60_000, turnInFlight: true })).toBeNull();
+    expect(shouldWrapUp({ ...base, now: base.now + 10 * 60_000, turnInFlight: true })).toBeNull();
   });
 });
 
@@ -58,56 +54,80 @@ describe('the NPC holds a conversation', () => {
     expect(still.rotY).toBeCloseTo(Math.atan2(me.x - still.x, me.z - still.z));
     expect(t.core.snapshot().npcs[0]?.pausedAt).not.toBeNull();
 
-    await wait(t, 25_000); // lull: goodbye, then walking again
+    await wait(t, CONVERSATION.idleMs + 10_000); // minutes of silence: goodbye, then walking again
     expect(t.core.snapshot().npcs[0]?.pausedAt).toBeNull();
     // resumed from the same spot, not teleported ahead along the route
     const after = t.core.npcPose();
     expect(Math.hypot(after.x - stopped.x, after.z - stopped.z)).toBeLessThan(6);
   });
 
-  it('after a 20 s lull it says one goodbye (AI-written) and the conversation is over', async () => {
+  const IDLE = CONVERSATION.idleMs;
+
+  it('after minutes of real silence it says one goodbye (AI-written) and the conversation is over', async () => {
     const t = makeTown({
       busy: notBusy,
       script: async (req) =>
-        req.user.includes('gone quiet')
-          ? reply({ say: 'Well, the river calls. Goodnight, Kip.', intent: false })
-          : reply({ say: 'Mm, yes.', intent: false }),
+        req.user.includes('said nothing for a few minutes')
+          ? reply({ say: "Let's pick this up another time, Kip.", intent: false })
+          : reply({ say: 'Mm, yes. What brought you out tonight?', intent: false }),
     });
     const kip = t.join('Kip');
     await t.talk(kip, 'Nice night');
-    await wait(t, 15_000);
+    await wait(t, IDLE - 10_000);
     expect(byes(t.sent)).toHaveLength(0);
-    await wait(t, 10_000);
+    await wait(t, 20_000);
     expect(byes(t.sent)).toHaveLength(1);
-    expect(byes(t.sent)[0]?.text).toBe('Well, the river calls. Goodnight, Kip.');
+    expect(byes(t.sent)[0]?.text).toBe("Let's pick this up another time, Kip.");
     expect(t.core.resident().conv.with(t.clock.now())).toBeNull();
     await wait(t, 30_000);
     expect(byes(t.sent)).toHaveLength(1);
   });
 
-  it('saying something at 15 s resets the lull', async () => {
+  it('saying something restarts the silence clock', async () => {
     const t = makeTown({ script: ok, busy: notBusy });
     const kip = t.join('Kip');
     await t.talk(kip, 'Nice night');
-    await wait(t, 15_000);
+    await wait(t, IDLE - 10_000);
     await t.talk(kip, 'Still here');
-    await wait(t, 15_000);
+    await wait(t, IDLE - 10_000);
     expect(byes(t.sent)).toHaveLength(0);
-    await wait(t, 10_000);
+    await wait(t, 20_000);
     expect(byes(t.sent)).toHaveLength(1);
   });
 
-  it('when busy it says so and wraps up after a couple of exchanges', async () => {
-    const t = makeTown({ script: ok, busy: { dawn: 'x', day: 'mending a wick', dusk: 'x', night: 'x' } });
+  it('typing keeps the conversation open, however long the reply takes to write (Azia)', async () => {
+    const t = makeTown({ script: ok, busy: notBusy });
     const kip = t.join('Kip');
-    await t.talk(kip, 'Hi!');
-    expect(t.calls[0]?.user).toContain('You are busy right now: mending a wick');
-    await wait(t, 5_000);
+    await t.talk(kip, 'Nice night');
+    for (let i = 0; i < 10; i++) {
+      await wait(t, IDLE - 30_000); // a very slow typist: nothing sent for minutes, but still typing
+      t.core.typing(kip, FIRST_NPC.id);
+    }
     expect(byes(t.sent)).toHaveLength(0);
-    await t.talk(kip, 'What are you doing?');
-    await wait(t, 5_000);
-    expect(byes(t.sent)).toHaveLength(1);
-    expect(t.calls.at(-1)?.user).toContain('get back to what you were doing');
+    expect(t.core.resident().conv.with(t.clock.now())).toBe(kip);
+    await t.talk(kip, 'Sorry, that took a while to put into words.');
+    expect(t.core.resident().conv.with(t.clock.now())).toBe(kip);
+  });
+
+  it("typing to an NPC you aren't talking with changes nothing", () => {
+    const t = makeTown({ script: ok, busy: notBusy });
+    const kip = t.join('Kip');
+    t.core.typing(kip, FIRST_NPC.id);
+    t.core.typing(kip, 'nobody');
+    expect(t.core.resident().conv.with(t.clock.now())).toBeNull();
+  });
+
+  it('when busy it may mention it, but it stays and talks: being busy never ends a conversation', async () => {
+    const t = makeTown({ script: ok, busy: { dawn: 'x', day: 'checking snares', dusk: 'x', night: 'x' } });
+    const kip = t.join('Kip');
+    for (let i = 0; i < 6; i++) {
+      await t.talk(kip, `Tell me more, part ${i}`);
+      await wait(t, 30_000);
+    }
+    expect(t.calls[0]?.user).toContain('middle of something (checking snares)');
+    expect(t.calls[0]?.user).not.toMatch(/wrap/i);
+    expect(byes(t.sent)).toHaveLength(0);
+    expect(t.core.resident().conv.with(t.clock.now())).toBe(kip);
   });
 
   it('AI down: a pre-written goodbye', async () => {
@@ -120,7 +140,7 @@ describe('the NPC holds a conversation', () => {
       },
     });
     await t.talk(t.join('Kip'), 'Hello');
-    await wait(t, 25_000);
+    await wait(t, IDLE + 10_000);
     expect(LINES.bye).toContain(byes(t.sent)[0]?.text);
   });
 

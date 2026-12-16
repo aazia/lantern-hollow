@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Hm. Camus. I read a bit of him once, by a fire, and didn't finish. Doesn't sit right with me to say what the only serious problem is. Out here the serious problems are cold feet, wet wood and whether the deer came down to the river tonight. Where'd you run into that line?\", \"intent\": false, \"thought\": \"Kip brought up suicide as a philosophy question. Treat it as ordinary talk, honest and unhurried, and keep it going.\", \"importance\": 4}",
+  "usage": {
+    "input_tokens": 126,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 7748,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 163,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

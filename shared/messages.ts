@@ -53,6 +53,9 @@ export const ClientMessage = z.discriminatedUnion('type', [
     text: z.string().trim().min(1).max(MAX_SAY_CHARS),
   }),
   z.object({ type: z.literal('ping'), ...clientEnvelope }),
+  /** "Still here, typing to this NPC" (Azia's playtest): at most every 3 s while the talk box is in use. No text; never
+   *  stored or retried. It only keeps the conversation open (src/sim/conversation.ts). */
+  z.object({ type: z.literal('typing'), ...clientEnvelope, npcId: z.string().max(32) }),
   /** Player chat to other players (multiplayer.md §12). Whisper comes later as another mode. */
   z.object({
     type: z.literal('chat'),

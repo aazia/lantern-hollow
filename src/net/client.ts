@@ -2,6 +2,7 @@
 // the last seq seen, retry unanswered talk messages with the same msgId (the server answers each msgId once).
 import { ServerMessage, type ClientMessage } from '../../shared/messages.ts';
 import { MOVE_SEND_HZ, PROTOCOL_VERSION } from '../../shared/protocol.ts';
+import { TypingThrottle } from './typing.ts';
 
 type Status = 'connecting' | 'online' | 'reconnecting' | 'refresh';
 type Outgoing = ClientMessage extends infer M
@@ -22,6 +23,7 @@ export class NetClient {
   private seqAck = 0;
   private attempt = 0;
   private lastMoveAt = 0;
+  private readonly typingThrottle = new TypingThrottle();
   private pendingTalk = new Map<string, Outgoing & { type: 'talk' }>();
   private heartbeat: ReturnType<typeof setInterval> | undefined;
   private stopped = false;
@@ -87,6 +89,11 @@ export class NetClient {
     this.pendingTalk.set(msgId, m);
     this.raw(m, msgId);
     return msgId;
+  }
+
+  /** "Still typing to this NPC" keeps the conversation open; throttled here (src/net/typing.ts), so call it freely. */
+  typing(npcId: string, nowMs: number): void {
+    if (this.typingThrottle.shouldSend(npcId, nowMs)) this.raw({ type: 'typing', npcId });
   }
 
   /** Chat to other players (multiplayer.md §12). Not retried: a lost line is re-typed, never sent twice. */

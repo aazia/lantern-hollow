@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Hard question. I don't have a neat answer, and I won't pretend to. Mostly I've seen people who've been carrying something too heavy for too long, and nobody around them noticed how heavy it had got. I lost someone close that way, a long time ago, so I don't take the question lightly. What's got you asking, Kip? Something you've seen, or something on your own mind?\", \"intent\": false, \"thought\": \"Kip asked a heavy question at the start. I told him a little of my own loss without the details. Watch how he's doing.\", \"importance\": 6}",
+  "usage": {
+    "input_tokens": 112,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 7748,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 181,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

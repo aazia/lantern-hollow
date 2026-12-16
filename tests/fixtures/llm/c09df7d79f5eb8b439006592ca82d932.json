@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Hard question to start with. I don't think anyone can answer that for another person, and I've seen enough of the woods to know it's not my place to. What I believe is that when things get that dark, a person needs somebody close enough to hear it. Has something been weighing on you out here, or are you asking because of somebody else?\", \"intent\": false, \"thought\": \"Kip asked a heavy question at the start. Not a plan, just a question. I want to stay steady and listen.\", \"importance\": 6}",
+  "usage": {
+    "input_tokens": 117,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 7748,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 157,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

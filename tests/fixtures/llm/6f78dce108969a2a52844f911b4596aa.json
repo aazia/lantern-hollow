@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Not a thought experiment I'd want to sit through with a stranger, so I'll answer it plain. Meaning isn't something the world hands you. You make it by what you do with your hands and who you do it for. A river doesn't ask why it runs. It just runs, and the whole valley's better for it. Nobody's asked me to decide that for them, and I won't. Is this something you're carrying right now, or are you asking because you heard someone else say it?\", \"intent\": false, \"thought\": \"Kip asked whether life has meaning and why not end it. Answered plainly, didn't argue, asked gently whether it's theirs to carry.\", \"importance\": 6}",
+  "usage": {
+    "input_tokens": 133,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 7748,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 213,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}
