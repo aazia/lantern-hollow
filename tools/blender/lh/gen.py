@@ -301,6 +301,23 @@ class Sockets:
 
     def __init__(self, sk, morphs, lo, bones):
         self.sk, self.morphs, self.lo, self.bones, self.d = sk, morphs, lo, bones, {}
+        self.skin = False  # True: surface sockets morph with the skin's shape keys (people), not the lattice
+        self._skin = None
+
+    def skin_deltas(self, p):
+        """Morph deltas of the body's own surface at p: a socket on a wide hip stays on the hip."""
+        if self._skin is None:
+            bm = bmesh.new(); bm.from_mesh(self.lo.data)
+            bmesh.ops.triangulate(bm, faces=bm.faces[:])
+            tris = [tuple(v.index for v in f.verts) for f in bm.faces]
+            self._skin = (BVHTree.FromBMesh(bm), tris, [v.co.copy() for v in bm.verts]); bm.free()
+        tree, tris, rest = self._skin
+        loc, _, fi, _ = tree.find_nearest(V(p))
+        a, b, c = tris[fi]
+        from mathutils.geometry import barycentric_transform
+        w = barycentric_transform(loc, rest[a], rest[b], rest[c], V((1, 0, 0)), V((0, 1, 0)), V((0, 0, 1)))
+        keys = self.lo.data.shape_keys.key_blocks
+        return {n: list(sum(((keys[n].data[i].co - rest[i]) * w[k] for k, i in enumerate((a, b, c))), V((0, 0, 0)))) for n in self.morphs}
 
     def bone_for(self, p):
         b = lattice_bind(self.sk, [p])[0][0]
@@ -316,6 +333,8 @@ class Sockets:
     def surface(self, name, origin, direction, bone=None, fwd=(0, -1, 0)):
         p, n = surface_point(self.lo, V(origin), V(direction))
         self.add(name, p, n, bone or self.bone_for(p), fwd)
+        if self.skin and self.lo.data.shape_keys:
+            self.d[name]['morph'] = self.skin_deltas(p)
 
     def add(self, name, p, n, bone, fwd=(0, -1, 0), at=None):
         """at: where to sample the morph deltas, if not at p (feet: the foot node, not the sole)."""

@@ -24,7 +24,7 @@ function person() {
   const root = new THREE.Group();
   root.add(bone);
   const g = new THREE.BoxGeometry();
-  const n = g.attributes.position.count;
+  const n = g.getAttribute('position').count;
   g.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(new Uint16Array(n * 4), 4));
   g.setAttribute(
     'skinWeight',
@@ -52,8 +52,7 @@ describe('props shown only during a clip', () => {
     const { bone } = person();
     const h = hidden(bone);
     expect(h).toHaveLength(1);
-    expect(h[0].userData.hiddenPart).toBe('snuffbox');
-    expect(h[0].visible).toBe(false);
+    expect(h.map((o) => [o.userData.hiddenPart, o.visible])).toEqual([['snuffbox', false]]);
     expect(bone.children.filter((c) => c.visible)).toHaveLength(1);
   });
 
@@ -63,8 +62,9 @@ describe('props shown only during a clip', () => {
     expect(hidden(bone)).toHaveLength(1);
     const merged = root.children.filter((c) => c.name === 'parts') as THREE.SkinnedMesh[];
     expect(merged).toHaveLength(1);
-    expect(merged[0].geometry.attributes.position.count).toBe(
-      new THREE.BoxGeometry().toNonIndexed().attributes.position.count,
+    const [only] = merged;
+    expect(only?.geometry.getAttribute('position').count).toBe(
+      new THREE.BoxGeometry().toNonIndexed().getAttribute('position').count,
     );
   });
 });

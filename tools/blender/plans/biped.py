@@ -668,6 +668,7 @@ def layers():
 
 # ---------- sockets ----------
 def sockets(S):
+    S.skin = True  # hip, pocket, belt, lapel... stay on the skin however wide the morphs make the body
     for sx, s in SIDES:
         # the eye rides the face surface (sampled at its front), not its deep centre
         S.add('eye' + s, EYE[s], (.3 * sx, -1, .05), 'head', fwd=(0, 0, -1), at=EYE_FRONT[s])
@@ -675,7 +676,8 @@ def sockets(S):
         S.add('lidlo' + s, EYE[s], (.3 * sx, -1, .05), 'lidlo' + s, fwd=(0, 0, -1), at=EYE_FRONT[s])
         S.surface('brow' + s, V(.085 * sx, -.1, .758), (.2 * sx, -1, 0), bone='brow' + s, fwd=(0, 0, -1))
         S.surface('ear' + s, SK['head'] + V(0, .01, 0), (sx, .05, .1), bone='head', fwd=(0, -1, 0))
-        S.add('jaw' + s, V(.035 * sx, -.2, .6), (0, 0, 1), 'jaw', fwd=(0, -1, 0))
+        jp, _ = L.surface_point(lo, V(.04 * sx, -.1, .598), (0, -1, 0))  # on the face at the mouth corner, pointing up
+        S.add('jaw' + s, jp + V(0, .003, 0), (0, 0, 1), 'jaw', fwd=(0, -1, 0))
         S.add('hand' + s, SK['hand' + s] + V(0, 0, -.02), (0, 0, -1), 'hand' + s, fwd=(0, -1, 0))  # +Z down along the fingers
         S.surface('hip' + s, SK['pelvis'] + V(0, 0, .01), (sx, 0, 0), bone='hips', fwd=(0, -1, 0))
         S.surface('pocket' + s, SK['belly'] + V(.06 * sx, 0, -.02), (0, -1, 0), bone='spine', fwd=(0, 0, 1))
@@ -750,7 +752,7 @@ def parts(P):
         return solid(e, 'back')
     P += [join([ear(.06, .032, .0, .01)], 'part:ear.round'), join([ear(.2, .05, .06, .07)], 'part:ear.goblin'),
           join([ear(.075, .04, -.015, .015)], 'part:ear.ogre'), join([ear(.13, .032, .07, .04)], 'part:ear.fae')]
-    tusk = T('tusk', L.curve_pts((0, 0, -.005), (0, -.004, .025), (0, -.006, 0), 4), [.008, .007, .005, .002], seg=8)
+    tusk = T('tusk', L.curve_pts((0, 0, -.006), (0, -.006, .034), (0, -.008, 0), 4), [.01, .009, .006, .002], seg=8)
     P.append(join([solid(tusk, 'bone')], 'part:tusk.small'))
 
     # warden wings: two painted wing planes on the wing bone (tinted like moth wings)

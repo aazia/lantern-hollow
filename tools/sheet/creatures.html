@@ -33,7 +33,7 @@ const LINEUP = q.get('lineup'), NIGHT = q.has('night');
 if (NIGHT) scene.traverse((o) => { if (o.isLight) o.intensity *= .18; });
 /** What a character costs to draw: visible meshes (draw calls), triangles, distinct materials. */
 const statsOf = (obj) => { let calls = 0, tris = 0; const mats = new Set();
-  obj.traverse((o) => { if (!o.isMesh || !o.visible) return; calls++; mats.add(o.material.customProgramCacheKey?.() + o.material.uuid);
+  obj.traverseVisible((o) => { if (!o.isMesh) return; calls++; mats.add(o.material.customProgramCacheKey?.() + o.material.uuid);
     const gm = o.geometry; tris += (gm.index ? gm.index.count : gm.attributes.position.count) / 3; });
   return { calls, tris: Math.round(tris), materials: mats.size }; };
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
@@ -46,6 +46,7 @@ if (LINEUP) {
   for (const id of LINEUP.split(',')) {
     const c = await buildCreature(await (await fetch(`../../content/creatures/${id}.json`)).json(), loader, { base: '../../assets/src/models/creatures/' });
     c.play(q.get('anim') || c.genome.anim.default); if (q.get('expr')) c.expression(q.get('expr')); c.mixer.update(+(q.get('t') || 0) * 2);
+    for (const t of (q.get('show') || '').split(',').filter(Boolean)) c.showPart?.(t, true);
     c.object.updateMatrixWorld(true);
     const bb = new THREE.Box3().setFromObject(c.object), w = Math.max(.35, bb.max.x - bb.min.x);
     c.object.position.x = x + w / 2 - (bb.min.x + bb.max.x) / 2; x += w + .12;
