@@ -2,7 +2,8 @@
 // (Split from the single-file client in P2; behaviour unchanged.)
 import { colliders } from '../render/materials.ts';
 import { type Collider, fromCircles, pushOut } from '../core/collide.ts';
-import { H, WY, rw, rx } from '../world/terrain.ts';
+import { H, WY, rx } from '../world/terrain.ts';
+import { ARRIVAL } from '../../shared/places.ts';
 import { G } from '../state.ts';
 import { CONFIG } from '../config.ts';
 
@@ -39,8 +40,8 @@ function worldColliders(): Collider[] {
 export const collidersData = (): Collider[] => worldColliders();
 export function initPlayer1(): void {
   // player
-  P = { x: 0, z: 118, y: 0, vx: 0, vz: 0, vy: 0, ground: true, bob: 0, eye: CONFIG.camera.eye };
-  P.x = rx(118) - (rw(118) + 3);
+  // you arrive where the server places new settlers (shared/places.ts ARRIVAL), the bank the world keeps clear
+  P = { x: ARRIVAL.x, z: ARRIVAL.z, y: 0, vx: 0, vz: 0, vy: 0, ground: true, bob: 0, eye: CONFIG.camera.eye };
   P.y = H(P.x, P.z);
   G.yaw = Math.atan2(-(rx(80) - P.x), -(80 - P.z));
   G.pitch = 0.08;
