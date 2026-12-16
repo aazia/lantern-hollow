@@ -1,5 +1,6 @@
 # Backend status
 
+**2026-12-17 (later):** survival #184 merged; preview redeployed (knife slice works). Rabbit/hay-room fix #196 open. **Tents + sleep: PR open** (migration 16; claims stand at dawn, sleep to log off, put to bed on close, pantry at the tent). Next: wire #197 (terrain + colliders) into movement, routes and tent spots; then creatures + hunt.
 **2026-12-17:** survival on the server (bags, hunger, eat, Hank's welcome knife with a wellbeing guard): PR open, migration 15. #177 (npc v4 + Hank/Bagel re-record) green; #183 re-record next.
 **2026-12-16:** 3b A (#146) merged; **B+C (#153) in the merge queue** (judge, friendship, closeness, quotes, guidance, banned phrases; Hank re-recorded). **Relationship values never shown (#161): PR open** (tells in the turn, ramps, cooled states, never-sent test, /admin/relationships, migration 14). Next: bags + eat + knife gift.
 **P8, the NPC conversation core** (plan approved by Azia; Hank first). One PR per step:
