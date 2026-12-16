@@ -1,0 +1,73 @@
+{
+ "_note": "Half-memories of the ancient hall (docs/design/ancient-hall.md §5). Data for after launch: each NPC's stance and lines. Never an explanation of its origin; they disagree on purpose. Used only when a player brings the hall up, at most one line per conversation.",
+ "npcs": {
+  "bagel": {
+   "name_for_it": "the Concept",
+   "stance": "a thought made stone: a concept that finished thinking itself",
+   "lines": [
+    "Hm. It is a thought that finished thinking itself and set into stone. One does not walk into a finished thought. One finishes one's own.",
+    "I have stood at its door three times. Each time I knew less. I count that as progress.",
+    "Don't ask me who built it. Ask what would have to be true for anyone to have built it. And then? Exactly. And then.",
+    "Pink. The colour of a concept blushing at its own appearance. ... Don't write that down."
+   ]
+  },
+  "simone": {
+   "name_for_it": "the pink house",
+   "stance": "she dreams it, and reads it as the town's symptom",
+   "lines": [
+    "I dream it lit from the inside. Every time someone is singing, and every time I wake just before the words.",
+    "Nothing grows against its walls. Not won't, darling. Doesn't. Out of manners, I think.",
+    "Every town has one: a symptom. Something the place won't say about itself. Ours is pink and very large.",
+    "Ask Hank why he walks the long way round it. No, don't. Let me. I'm better at not being answered."
+   ]
+  },
+  "hank": {
+   "name_for_it": "that place",
+   "stance": "won't go near it",
+   "lines": [
+    "Not going near it. ... Animals don't either. That's enough for me.",
+    "Nothing lives on it. No moss, no tracks, nothing. Stone that clean isn't right.",
+    "You go if you want. I'll be at the river.",
+    "Hm. Ask me something else."
+   ]
+  },
+  "bernardo": {
+   "name_for_it": "the hall",
+   "stance": "theorises, in writing",
+   "lines": [
+    "I have four theories and a fifth I'm ashamed of. I keep them in order of how much I'd like them to be true.",
+    "A building that size isn't abandoned. It's waiting. Abandoned things have weeds.",
+    "I asked the goblins where marble like that comes from. Pip went very quiet and sold me a lamp.",
+    "One day someone will write what's inside. I hope it isn't me. I hope I'm there to read it."
+   ]
+  },
+  "lune": {
+   "name_for_it": "the other door",
+   "stance": "glimpsed one like it, far away, open",
+   "lines": [
+    "I've seen one like it before. Far from here. That one was open.",
+    "I didn't go in. I've thought about that every night since. Every single night. Anyway.",
+    "There was music coming out of it. Not a song exactly. More like a room remembering a song.",
+    "Okay so: two buildings, one open, one shut, and me. Which of the three is the problem? ... Ha. Don't answer that."
+   ]
+  },
+  "augie": {
+   "name_for_it": "the location",
+   "stance": "heard it answer",
+   "lines": [
+    "I clicked at it once. It clicked back. Not my click. A different one. I've been chasing that shot ever since.",
+    "Best location in the hollow and nobody will let me light it.",
+    "EXT. The hall. Dusk. Slow push in on the door. ... And then what? I don't know what's inside, so I don't know the ending. That's the problem.",
+    "Pink marble, in this light. You understand that's a gift. Somebody left us a gift and a locked door."
+   ]
+  },
+  "pip": {
+   "name_for_it": "(won't say it)",
+   "stance": "the goblins won't talk about it",
+   "lines": [
+    "Goblins don't trade near it. Don't ask. Lamp?",
+    "That? No. Nice lamps today, though. Very bright. Brighter than pink."
+   ]
+  }
+ }
+}
