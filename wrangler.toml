@@ -36,6 +36,9 @@ WORLD_NAME = "local"
 LLM_MODE = "mock"
 DEV_IDENTITY = "true"
 ADMIN_EMAIL = "admin@dev.local"
+# Chess (docs/design/chess.md) is on only where this says "on": dev and the tests. Off on staging and production until
+# Azia places Astra's boards (then add CHESS = "on" to their vars).
+CHESS = "on"
 # INTERNAL_SECRET and ANTHROPIC_API_KEY come from .dev.vars locally (gitignored).
 
 [env.staging]

@@ -13,8 +13,9 @@ const HW = CHESS_BOARDS.boards.heartwood;
 const BONE = CHESS_BOARDS.boards.bone;
 const C = SIM_CONFIG.chess;
 
-function town() {
-  const t = makeTown({ busy: {}, script: async () => reply({ say: 'Evening.', intent: false }) });
+/** A town; with `sql` and `start`, the same town after a restart (a new TownCore over the same database). */
+function town(again?: { sql?: ReturnType<typeof makeTown>['sql']; start?: number; chess?: boolean }) {
+  const t = makeTown({ busy: {}, script: async () => reply({ say: 'Evening.', intent: false }), ...again });
   let n = 0;
   const act = (
     playerId: string,
@@ -107,6 +108,15 @@ describe('chess: moves', () => {
     expect(t.act(white, { op: 'move', uci: 'e2e4', ply: 0 }, 'same-id')).toBe('ok'); // ignored, not refused
     expect(t.shown()!.game!.moves).toEqual(['e2e4']);
     expect(t.act(black, { op: 'npcMove', uci: 'e7e5', ply: 1 })).toBe('not_your_turn'); // no NPC in this game
+  });
+
+  it('an op naming another game (one that ended while you were away) is never applied to this one', () => {
+    const { t, white } = pvp();
+    const id = t.shown()!.game!.id;
+    expect(t.act(white, { op: 'move', uci: 'e2e4', ply: 0, game: 'cg_older' })).toBe('stale');
+    expect(t.act(white, { op: 'resign', game: 'cg_older' })).toBe('stale');
+    expect(t.shown()!.game).toMatchObject({ status: 'playing', moves: [] });
+    expect(t.act(white, { op: 'move', uci: 'e2e4', ply: 0, game: id })).toBe('ok');
   });
 
   it("fool's mate ends it: black wins by mate, and the result stays on the boards a while", () => {
@@ -228,5 +238,65 @@ describe('chess: against an NPC', () => {
     const { t } = vsNpc();
     t.ticks(C.npcIdleMs + SIM_CONFIG.tickMs);
     expect(t.shown()!.game).toMatchObject({ status: 'abandoned', reason: 'timeout' });
+  });
+});
+
+describe('chess: restarts and the walk', () => {
+  it('a restart mid-game loses nothing: the board, the turn and both players come back; play goes on', () => {
+    const { t, white, black } = pvp();
+    expect(t.act(white, { op: 'move', uci: 'e2e4', ply: 0 })).toBe('ok');
+    const t2 = town({ sql: t.sql, start: t.clock.now() + 5_000 }); // the Durable Object starts again
+    for (const [id, name, at] of [
+      [white, 'W', HW],
+      [black, 'B', BONE],
+    ] as const)
+      t2.core.hello(id, name, { x: at.x + 1, y: 0, z: at.z, rotY: 0 }, 0, true);
+    const mine = t2.sent.filter((s) => s.to === black && s.m.type === 'chess').at(-1)?.m as Chess;
+    expect(mine.game).toMatchObject({ status: 'playing', moves: ['e2e4'] });
+    expect(t2.act(black, { op: 'move', uci: 'e7e5', ply: 1 })).toBe('ok');
+    expect(t2.shown()!.game!.moves).toEqual(['e2e4', 'e7e5']);
+  });
+
+  it('a restart while an NPC sits at the board: it is still there, and the game goes on', () => {
+    const t = town();
+    const kip = t.joinAt('Kip', { x: HW.x + 1, z: HW.z });
+    t.act(kip, { op: 'sit', board: 'heartwood' });
+    t.act(kip, { op: 'choose', vs: 'npc', level: 'medium' });
+    const npc = t.shown()!.game!.black.id;
+    for (let i = 0; i < 100 && t.core.errandOf(npc)?.state !== 'seated'; i++) t.ticks(SIM_CONFIG.tickMs);
+    const t2 = town({ sql: t.sql, start: t.clock.now() + 5_000 });
+    t2.core.hello(kip, 'Kip', { x: HW.x + 1, y: 0, z: HW.z, rotY: 0 }, 0, true);
+    t2.ticks(SIM_CONFIG.tickMs);
+    expect(t2.core.errandOf(npc)?.state).toBe('seated');
+    expect(t2.core.chessTable.view(null).game).toMatchObject({ status: 'playing' });
+    expect(t2.act(kip, { op: 'move', uci: 'd2d4', ply: 0 })).toBe('ok');
+  });
+
+  it('an NPC that has not arrived in three minutes: the game is called off ("npc_left") and it walks home', () => {
+    const t = town();
+    const kip = t.joinAt('Kip', { x: HW.x + 1, z: HW.z });
+    t.act(kip, { op: 'sit', board: 'heartwood' });
+    t.act(kip, { op: 'choose', vs: 'npc', level: 'easy' });
+    const npc = t.shown()!.game!.black.id;
+    // A walk that can't make it in time (as a path stuck round the trees would): sent to a seat far down the hollow.
+    t.core.sendNpc(npc, { x: HW.x, z: HW.z - 340 }, HW);
+    t.ticks(C.arriveMs - 2 * SIM_CONFIG.tickMs);
+    expect(t.core.chessTable.view(null).game).toMatchObject({ status: 'playing', comingNpc: npc });
+    t.ticks(3 * SIM_CONFIG.tickMs);
+    expect(t.shown()!.game).toMatchObject({ status: 'abandoned', reason: 'npc_left' });
+    expect(t.core.errandOf(npc)?.state).toBe('home');
+  });
+});
+
+describe('chess switched off (staging and production until the boards are placed)', () => {
+  it('every action is refused, nothing is sent on join, and no NPC is called over', () => {
+    const t = town({ chess: false });
+    const kip = t.joinAt('Kip', { x: HW.x + 1, z: HW.z });
+    expect(t.sent.some((s) => s.m.type === 'chess')).toBe(false);
+    expect(t.act(kip, { op: 'sit', board: 'heartwood' })).toBe('busy');
+    expect(t.act(kip, { op: 'choose', vs: 'npc', level: 'easy' })).toBe('busy');
+    expect(t.act(kip, { op: 'wait' })).toBe('busy');
+    expect(t.sent.some((s) => s.m.type === 'chessWaiting' || s.m.type === 'chess')).toBe(false);
+    expect(t.core.chessTable.view(null)).toMatchObject({ game: null, waiting: null });
   });
 });

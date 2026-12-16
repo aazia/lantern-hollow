@@ -9,6 +9,9 @@ export const CHESS_LEVELS = ['easy', 'medium', 'hard'] as const;
 const Level = z.enum(CHESS_LEVELS);
 const Uci = z.string().regex(/^[a-h][1-8][a-h][1-8][qrbn]?$/);
 const Ply = z.number().int().min(0).max(2000);
+/** The game an op is for (`ChessGame.id`): a move resent after a reconnect never lands in a newer game. Optional for
+ *  older clients; when given and not the game now playing, the op is refused 'stale'. */
+const GameId = z.string().max(40).optional();
 
 /** What a player does at a board. `ply`: how many moves they saw (a stale move is refused, never misapplied). */
 export const ChessOp = z.discriminatedUnion('op', [
@@ -20,12 +23,12 @@ export const ChessOp = z.discriminatedUnion('op', [
   /** Seated and choosing: wait for a player (everyone online hears it once). */
   z.object({ op: z.literal('wait') }),
   z.object({ op: z.literal('stopWaiting') }),
-  z.object({ op: z.literal('move'), uci: Uci, ply: Ply }),
+  z.object({ op: z.literal('move'), uci: Uci, ply: Ply, game: GameId }),
   /** The NPC's move, computed in the seated player's browser: only from them, only on the NPC's turn. */
-  z.object({ op: z.literal('npcMove'), uci: Uci, ply: Ply }),
+  z.object({ op: z.literal('npcMove'), uci: Uci, ply: Ply, game: GameId }),
   /** The opponent has sat on their turn past the limit: end it ("timeout"). The server checks the time. */
-  z.object({ op: z.literal('claim') }),
-  z.object({ op: z.literal('resign') }),
+  z.object({ op: z.literal('claim'), game: GameId }),
+  z.object({ op: z.literal('resign'), game: GameId }),
   /** Leave the board: mid-game it ends it ('left'); waiting or choosing it frees the seat. */
   z.object({ op: z.literal('stand') }),
 ]);
