@@ -1,0 +1,1 @@
+Chess is in v1 (CLAUDE.md §0): two linked forest boards, the Heartwood and the Bone Garden, sharing one real-time game. A player plays another player or a nearby NPC at Easy, Medium or Hard, using Azia's engine. The details are in docs/design/chess.md.
