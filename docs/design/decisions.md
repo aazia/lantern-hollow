@@ -636,6 +636,17 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
     voice and profile text, not in invented "found" lines.
 - 2026-12-16 [characters]: Hank never starts a reply with "Hm" (Azia), firmer than the shared openers rule because the wellbeing replays still showed "Hm." opening his replies in heavy moments: in those he starts with the person or with what his hands do. A new example line for someone saying something heavy shows it. His "Hm-hm" low laugh stays a rare signature bit, never an opener.
 - 2026-12-16 [characters]: Friendship misscores and caps (npcs.md §5.3): a turn moves friendship by −3 to +5; gains stop at +10 per NPC per player per New York day (FRIENDSHIP.dailyGainCap, agreed with backend2), losses are not capped daily, and the NPC never mentions the cap. Azia can reverse a judgement from the debug view within 30 days with a required reason: code undoes that turn's delta (outside the daily cap), logs it, and offers it as a calibration case; the NPC never un-remembers what was said, and unlocked content is never taken back. All numbers [DEFAULT, Azia to confirm].
+- 2026-12-16 [characters]: Near death: the bedside note, fallback bedside lines, caring ranks and the words on screen
+
+  For backend1's near-death build (survival.md §16.2, §16.6), characters drafted the words in
+  docs/design/drafts/near-death-words.md, all [DEFAULT, Azia to confirm]. The bedside scene note
+  keeps §16.2's "convince them you're well" as the visiting NPC's wish, not a demand: they ask
+  once, gently, take whatever the player says, and never press for reassurance, ask for promises
+  or lecture. Each of the six NPCs has four lines for when the AI is down and one line for
+  leaving the food. The caring rank that picks a visitor when no one likes the player yet is
+  Bernardo 0.9, Hank 0.8, Simone 0.7, Lune 0.6, Bagel 0.4, Augie 0.3. The words on screen for
+  dying, the ghost, each embodiment step, the return and final death are plain and said once,
+  because Azia wants death to land, not to be cute.
 - 2026-12-16 [characters]: Measuring NPC–NPC lines: at most two sentences per line, median 12 words or fewer
 
   Backend2's NPC–NPC recordings now read like people (median 11 words), but only about 2 in 20
