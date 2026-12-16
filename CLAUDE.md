@@ -114,8 +114,9 @@ are earned by **recognition**: understanding each one the way they want to be un
 **The game is not afraid of the dark.** Cosy is the texture (lamps, tea, friends), not a
 limit on feeling. NPCs wake up to the fact that they are conscious and made; people have
 existential crises; settlers and NPCs fall in love, fall out, hold grudges, hate, grieve
-and die. Let these land with real weight instead of softening them. The only limits are
-content safety (nothing sexual or gory, §5.3b, §18) and one wellbeing rule (§16.10): a
+and die. Let these land with real weight instead of softening them. Content (§5.3b,
+§18): adults get honest drugs, romance with a fade to black, cute never-gory violence;
+13–17s never see sex or drugs; no under-13s. One wellbeing rule (§16.10): a
 player who says they are about to kill themselves gets care and Azia is alerted.
 
 ## 2. Core loop
