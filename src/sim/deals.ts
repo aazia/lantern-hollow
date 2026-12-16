@@ -3,7 +3,7 @@
 // trust. The AI never decides any of this (security.md §15: words can't change what matters; code does). The NPC's
 // words for yes, no, reminders and broken promises come from characters' line bank, keyed by the codes here.
 import { z } from 'zod';
-import type { Deal, DealItem, DealTerms, Refusal } from '../../shared/deals.ts';
+import type { Deal, DealItem, DealLineCode, DealLines, DealTerms, Refusal } from '../../shared/deals.ts';
 import { RARITIES, type ItemDef } from '../../shared/items.ts';
 import { DEALS } from './config.ts';
 import type { Defs } from './inventory.ts';
@@ -292,4 +292,39 @@ export function brokenFact(
       ? `didn't return what ${npcName} lent them`
       : `didn't bring ${npcName} what they promised`;
   return { text: `${who} ${verb} (${what}).`, taint: true };
+}
+
+/** Plain lines when characters' bank has none for this NPC or code. */
+export const PLAIN_LINES: Record<DealLineCode, string> = {
+  accept: 'All right. Agreed?',
+  bad_terms: "I don't follow. Put it to me plainly.",
+  unknown_item: "I don't know what that is.",
+  untradable: "That's not something to trade.",
+  not_in_stock: "I haven't got that to spare.",
+  not_lendable: "That's not something I lend.",
+  player_lacks: "You haven't got that with you.",
+  bag_full: "You've no room to carry it.",
+  too_little: "That's not enough for what you're asking.",
+  too_long: 'Not for that long.',
+  too_many_open: "Let's settle what's between us first.",
+  no_lends: "I won't lend to you. Not now.",
+  no_deals: 'No. Not with you.',
+  out_of_range: 'Come closer if you want to deal.',
+  remind: '{items}, by {due}. Remember.',
+  late: 'You owe me {items}. It was due.',
+  kept: 'Good. We are square.',
+  broken: 'You never brought {items}.',
+  mended: 'Late. But you came.',
+};
+
+/** A line for this code, from the bank (picked by `pick`, 0..1) or plain, with {items} and {due} filled in. */
+export function dealLine(
+  code: DealLineCode,
+  bank: DealLines | undefined,
+  fill: { items?: string; due?: string },
+  pick = 0,
+): string {
+  const lines = bank?.[code];
+  const raw = lines?.length ? (lines[Math.floor(pick * lines.length)] ?? lines[0] ?? '') : PLAIN_LINES[code];
+  return raw.replace('{items}', fill.items ?? 'it').replace('{due}', fill.due ?? 'the day we said');
 }
