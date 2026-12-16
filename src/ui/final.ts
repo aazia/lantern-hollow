@@ -67,7 +67,7 @@ function rebirth(draft: SettlerDraft): void {
   if (!id) {
     // not connected right now: back to the card, and the button works again once we are
     show();
-    note('Not connected right now. Try again in a moment.', true);
+    note("You're not connected right now. Try again in a moment.", true);
     return;
   }
   asked = { id, draft };
@@ -113,9 +113,10 @@ export function onReborn(m: { replyTo: string }): void {
   reborn = true;
 }
 
+/** characters' wording, [DEFAULT, Azia to confirm]. */
 const WHY: Record<string, { name: boolean; text: string }> = {
-  name_taken: { name: true, text: 'Name: someone in the hollow already goes by that name.' },
-  bad_settler: { name: false, text: "Something about this settler didn't come through. Try once more." },
+  name_taken: { name: true, text: 'Someone in the hollow already goes by that name. Try another.' },
+  bad_settler: { name: false, text: "That didn't quite come through. Try once more." },
 };
 
 /** The server turned the new settler down: back into creation, on its last step, with the reason. */
