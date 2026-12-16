@@ -51,5 +51,10 @@
   ],
   "bag_full": [
     "Your bag's full! Trust me, I know the feeling."
-  ]
+  ],
+  "wronged": [
+    "You said {due}. It's fine. It's not fine. Okay. It's said.",
+    "Hey. {items}. I waited. Anyway."
+  ],
+  "wrongedHow": "You say it's fine, then admit once that it isn't, lightly, and move on; you stay warm but a bit careful."
 }

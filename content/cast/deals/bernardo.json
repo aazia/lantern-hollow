@@ -50,5 +50,10 @@
   ],
   "bag_full": [
     "You've no room for it. I'll keep it here till you do."
-  ]
+  ],
+  "wronged": [
+    "You said {due}. I wrote it down, and I've closed that page.",
+    "I had a page for you. I've closed it."
+  ],
+  "wrongedHow": "You are courteous and a little distant; you say once that you wrote it down and closed the page, and don't raise it again."
 }
