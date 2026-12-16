@@ -364,6 +364,7 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
 - 2026-12-15 [characters]: the tent frog's scripted content lives in content/cast/frog/
   (help.json, personality.json, awakening.json); each help answer names the feature it
   describes, so it's changed in the same commit as that feature (CLAUDE.md §10).
+- 2026-12-15 [backend]: the Well-keeper files to GitHub only when LLM_MODE=live AND GITHUB_ISSUES_TOKEN is set AND Azia approved the change with her own click (approved_by recorded); mock, replay and record never call GitHub, and the server tests and e2e run with the token blanked. The same prompt (sha256) is never filed twice (filed_prompts table, migration 7). Cause: local net-e2e runs read the real token from .dev.vars and filed 25 test issues (#7–#32) from the mock Well-keeper reply.
 - 2026-12-15 [backend]: docs/design/settler-creation.md and library.md are kept out of the Well-keeper's docs bundle, like cast-profiles.md (character and personal material; PM + Azia); keeps the bundle under the ~80k cap until section retrieval is planned.
 - 2026-12-15 [characters]: Azia approved all of Lune's found lines (docs/design/voices/lune.found-lines.md); none are deleted before launch. They go into lune.voice.json when backend builds it.
 - 2026-12-15 [characters]: Azia's answers on the cast-profiles [Azia] items: Bagel's 60 and 100 secrets kept; Simone's past kept, her 100 secret replaced (Claude's draft about borrowed dreams, Azia to check); a little crush from Simone on Hank; Hank's 60, 80 and 100 secrets kept; Bernardo's past and 100 secret kept; Lune's 100 secret and its expedition effect kept; Augie's 100 secret approved; names Lune, Moss and Augie confirmed.
@@ -380,3 +381,9 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
 - 2026-12-15 [characters]: The request to backend to remove the player-safety care path (survival.md §16.10) is on hold until Azia confirms it with the PM; PR #37 already set the tone (dark themes welcome, real players protected).
 - 2026-12-15 [characters]: Hank's past keeps the suburbs and the high-school sweetheart (Azia, overriding the PM's suggestion to change place and age). Still no name, town, school or date in the repo; the telling is invented.
 - 2026-12-15 [characters]: Once Hank tells anyone about his sweetheart, the town gossips about it behind his back out of empathy (Azia): Simone first, softly, never to him or in his earshot, never the method; they treat him more gently and he notices. Hank's reaction line is Claude's default, Azia to check.
+- 2026-12-15 [pm, Azia asked]: wellbeing §16.10 narrowed to stated intent only. Sadness,
+  despair, crisis and thoughts of suicide get normal in-character conversation with normal
+  scoring and memory. Only a first-person statement of intent ("I'm going to kill myself")
+  triggers: Azia alerted in the admin view, in-character care reply, exchange kept out of
+  scoring, gossip, memory and Chronicle. Sign-up notice says so. Supersedes the 2026-12-15
+  "signs of distress" rule; no method, no encouragement of self-harm still apply.
