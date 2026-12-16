@@ -135,6 +135,9 @@ calibration set (tests/deals, 21–42 calls) is held on `backend2/deal-calibrati
 (a broken deal raised once by the wronged NPC; NPC-to-NPC by gossip thresholds; migration 23). Merged today: #264
 (deals B1 + injection corpus + CI junit), deals A1 #237, A2 #245, stalking #252, plants #231, embodiment #234.
 
+**Mushroom field guide (PM, Azia's board):** draft `docs/design/drafts/mushrooms.md` (25 species, picking loop, requests;
+Hank identifies) for Azia; local contact sheet on her Desktop. Data (`content/rules/fungi.json`) after her approval.
+
 **Unreproduced flake (2026-12-16):** one test:unit failure in ~41 runs on the deals branches, output not kept. 35 reruns
 (20 serial, 15 under 3x load) all passed; no real clock, unseeded randomness or near-timeout test found. CI now
 uploads a JUnit report on failure (#264): if it recurs, the artifact names the test.
