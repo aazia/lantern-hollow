@@ -218,6 +218,10 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   your tent, inventory and relationships are kept for now.
 - As a ghost you can move and look, but you can't hold or use objects. Most NPCs can't see
   or hear you. **NPCs far along the awakening arc (§14.4) can**, and other players can see you as a faint shimmer and chat with you.
+- **How it looks:** the hollow keeps its full colour but turns cooler, warm lamps go pale, and frost
+  creeps in from the edges of your view, which waver like heat haze. As embodiment grows the frost
+  draws back and a soft glow at the edges brightens. Never greyed out
+  (decisions/2026-12-16-visuals-ghost-look.md).
 - **Embodiment** is a skill (code-only, §14.5e). You practise physical things you can't
   yet do: at first your hand passes through the shovel; with practice you can nudge it,
   then lift it, then dig. Each practice attempt gives embodiment XP. Steps: touch →

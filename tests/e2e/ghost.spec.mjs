@@ -21,7 +21,8 @@ test('dying: a quiet card, then the pale world, the days left, and A offers only
   expect(s.card[0]).toBe('You died here.');
   expect(s.card[1]).toBe('Your body is gone. You are still here.');
   expect(s.card[2]).toContain('5 days');
-  await expect(page.locator('#ghostVeil')).toBeVisible();
+  // the look comes on (drawn by the render, src/render/ghost-post.ts)
+  expect(await page.evaluate(() => window.__h.ghostLook())).toMatchObject({ on: true, progress: 0 });
   // the cursor stays visible over the card (CLAUDE.md §3)
   expect(await page.locator('#ghostCard').evaluate((e) => getComputedStyle(e).cursor)).not.toBe('none');
   await page.waitForTimeout(450);
@@ -88,7 +89,7 @@ test("as a ghost an NPC that can't hear you says so in the talk box; other ghost
     "It aches. It's yours. Some of what you knew has slipped away; it will come back with use.",
     'Be careful for a while. If you die again soon, it will be the last time.',
   ]);
-  await expect(page.locator('#ghostVeil')).toBeHidden();
+  expect((await page.evaluate(() => window.__h.ghostLook())).on).toBe(false);
   await page.waitForTimeout(450);
   await page.keyboard.press('KeyX');
   expect((await ghost(page)).card).toBeNull();

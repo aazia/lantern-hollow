@@ -845,6 +845,34 @@
    "answer": "As a ghost you can walk and look but not hold things. Practise anyway: your hand goes through things at first, then it nudges them, then holds, then uses. Get all the way back within five days and you're alive again, weaker but you. Most folk can't see you. Your friends can."
   },
   {
+   "id": "ghost-look",
+   "menu": "Death and ghosts",
+   "feature": "death.ghost-look",
+   "source": "survival.md §16.6; visuals ghost look",
+   "questions": [
+    "why is everything cold and frosty",
+    "why does the screen look strange",
+    "why are the lamps pale",
+    "is the frost getting smaller",
+    "who are the faint flickering people"
+   ],
+   "keywords": [
+    "frost",
+    "frosty",
+    "cold",
+    "pale",
+    "edges",
+    "blurry",
+    "wavy",
+    "shimmer",
+    "glow",
+    "lamps",
+    "faint",
+    "breath"
+   ],
+   "answer": "That's the cold of being a ghost. The lamps still shine, they just don't warm you. Each time you practise, the frost draws back and the edges glow a little brighter. Other ghosts look faint and pulse slowly. Ribbit. I keep a blanket for when you're back."
+  },
+  {
    "id": "final-death",
    "menu": "Death and ghosts",
    "feature": "death.final",

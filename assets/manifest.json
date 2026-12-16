@@ -11,6 +11,8 @@
       "inputs": ["tools/paint/creature_tex.py", "tools/paint/brush.py"] },
     { "id": "ui-cursors", "kind": "textures", "run": [".venv/bin/python", "tools/paint/cursors.py", "assets/src/ui/cursors"],
       "inputs": ["tools/paint/cursors.py"] },
+    { "id": "tex-fx", "kind": "textures", "run": [".venv/bin/python", "tools/paint/fx_tex.py", "assets/src/textures/fx"],
+      "inputs": ["tools/paint/fx_tex.py"], "outputs": ["assets/src/textures/fx/frost.png"] },
 
     { "id": "mushrooms", "kind": "model", "blender": "tools/blender/mushroom.py", "args": ["assets/src/textures", "assets/src/models"],
       "inputs": ["tools/blender/mushroom.py"], "after": ["tex-mushroom"] },

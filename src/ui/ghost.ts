@@ -1,13 +1,14 @@
 // Being a ghost (survival.md §16.6; backend1's #257): when you would die, your body is gone but you are still here.
-// A quiet card says so (only on dying, not on logging in as one); the world goes pale; a line says how many days are
+// A quiet card says so (only on dying, not on logging in as one); the world turns cold (cooler colours, frost at the edges); a line says how many days are
 // left; A offers only "Reach for it", the practice that brings you back. Each step's words come as a note, and how far
 // you've come shows only as a brightening glow, never a number (skill numbers are never shown). Returning shows its
-// own card. All the words are characters' (content/cast/near-death/words.json); the look is ./ghost-look.ts.
+// own card. All the words are characters' (content/cast/near-death/words.json); the look is ./ghost-look.ts, drawn by src/render/ghost-post.ts.
 // Final death (PR C) waits for Azia's answers and isn't here.
 import type { ServerMessage } from '../../shared/messages.ts';
 import WORDS from '../../content/cast/near-death/words.json';
 import { serverNow } from '../npc/townsfolk.ts';
 import { GHOST_LOOK } from './ghost-look.ts';
+import { setGhost } from '../render/ghost-post.ts';
 import { note } from './notes.ts';
 
 type Ghost = Extract<ServerMessage, { type: 'ghost' }>;
@@ -19,7 +20,6 @@ const fill = (s: string, k: string, v: string): string => s.split(`{${k}}`).join
 
 let ghost = false;
 let progress = 0;
-let veil: HTMLElement | null = null;
 let line: HTMLElement | null = null;
 let card: HTMLElement | null = null;
 
@@ -36,11 +36,7 @@ function daysText(m: Ghost): string {
 }
 
 function els(): void {
-  if (veil) return;
-  veil = document.createElement('div');
-  veil.id = 'ghostVeil';
-  veil.hidden = true;
-  veil.setAttribute('aria-hidden', 'true');
+  if (line) return;
   line = document.createElement('div');
   line.id = 'ghostLine';
   line.hidden = true;
@@ -49,18 +45,13 @@ function els(): void {
   card.id = 'ghostCard';
   card.hidden = true;
   card.setAttribute('role', 'dialog');
-  document.body.append(veil, line, card);
+  document.body.append(line, card);
 }
 
+/** The look on screen (src/render/ghost-post.ts): it fades in and follows how far back you are. */
 function paint(): void {
-  if (!veil) return;
-  const L = GHOST_LOOK;
-  const glow = L.glowMin + (L.glowMax - L.glowMin) * progress;
-  veil.style.setProperty('--ghost-tint', L.tint);
-  veil.style.setProperty('--ghost-tint-strength', String(L.tintStrength));
-  veil.style.setProperty('--ghost-desaturate', String(L.desaturate));
-  veil.style.setProperty('--ghost-glow', L.glow);
-  veil.style.setProperty('--ghost-glow-strength', glow.toFixed(3));
+  if (!ghost) return;
+  setGhost(true, progress);
 }
 
 let dismiss: (() => void) | null = null;
@@ -94,7 +85,7 @@ export function onGhost(m: Ghost): void {
   if (m.state === 'returned') {
     ghost = false;
     progress = 0;
-    (veil as HTMLElement).hidden = true;
+    setGhost(false, 0);
     (line as HTMLElement).hidden = true;
     showCard(W.returned.title, W.returned.text, W.returnedWarning);
     return;
@@ -109,7 +100,6 @@ export function onGhost(m: Ghost): void {
       W.death.text,
       fill(W.ghost, 'days', String(Math.max(1, Math.ceil((m.msLeft ?? 0) / DAY)))),
     );
-  (veil as HTMLElement).hidden = false;
   (line as HTMLElement).hidden = false;
   (line as HTMLElement).textContent = daysText(m);
   paint();
@@ -125,6 +115,6 @@ export function ghostState(): { ghost: boolean; line: string | null; card: strin
     ghost,
     line: line && !line.hidden ? line.textContent : null,
     card: card && !card.hidden ? [...card.children].map((c) => c.textContent ?? '') : null,
-    glow: veil?.style.getPropertyValue('--ghost-glow-strength') ?? '',
+    glow: ghost ? (GHOST_LOOK.glowMin + (GHOST_LOOK.glowMax - GHOST_LOOK.glowMin) * progress).toFixed(3) : '',
   };
 }
