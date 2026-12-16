@@ -20,7 +20,7 @@ import {
   uS,
 } from './render/renderer.ts';
 import { initSky1, sky } from './world/sky.ts';
-import { updGhost } from './render/ghost-post.ts';
+import { ghostView, setGhost, updGhost } from './render/ghost-post.ts';
 import { flattenState, initMaterials1, thinable, updFlatten } from './render/materials.ts';
 import { layoutPrint } from './debug/layout.ts';
 import { initGround1 } from './world/ground.ts';
@@ -241,6 +241,11 @@ function initMain2() {
       step,
       P,
       U,
+      /** The ghost look on screen: set it (on, how far back 0–1) or just read it. */
+      ghostLook: (on?: boolean, back = 0) => {
+        if (on !== undefined) setGhost(on, back);
+        return ghostView();
+      },
       set: (x: number, z: number, yw: number, pt: number) => {
         P.x = x;
         P.z = z;

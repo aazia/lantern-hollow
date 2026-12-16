@@ -23,13 +23,13 @@ describe('ghost look (survival.md §16.6)', () => {
     expect(steps[4]!.reach).toBeGreaterThan(0); // a thin rim stays until you're alive again
   });
 
-  it('starts at about a quarter of the view at middle strength, less at soft', () => {
+  it('starts at about a quarter of the view at middle strength, more at strong', () => {
     expect(at(0, 1, false, { ...L, strength: 1 }).reach).toBeCloseTo(L.frostNew, 5);
-    expect(at(0).reach).toBeLessThan(L.frostNew);
+    expect(at(0).reach).toBeGreaterThan(L.frostNew);
   });
 
-  it('strength scales every effect; soft is the default', () => {
-    expect(L.strength).toBe(0.6);
+  it("strength scales every effect; strong is Azia's choice", () => {
+    expect(L.strength).toBe(1.4);
     const soft = at(0, 1, false, { ...L, strength: 0.6 });
     const strong = at(0, 1, false, { ...L, strength: 1.4 });
     for (const k of ['amount', 'cool', 'reach', 'waver', 'split'] as const)

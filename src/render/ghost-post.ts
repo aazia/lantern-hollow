@@ -3,14 +3,13 @@
 // haze. As you find your way back the frost draws back, warmth returns and the edge glow brightens. Drawn inside the
 // final composite (post.ts compM) from these uniforms; when alive uG is 0 and the shader skips it all, so the alive
 // picture is untouched. The UI says when (setGhost); every value is in src/ui/ghost-look.ts.
-import type * as THREE from 'three';
-import { T } from '../world/terrain.ts';
+import * as THREE from 'three';
 import { GHOST_LOOK } from '../ui/ghost-look.ts';
 import { ghostFrame, stepFade } from './ghost-frame.ts';
 
 const FROST_URL = new URL('../../assets/src/textures/fx/frost.png', import.meta.url).href;
 
-const v3 = (hex: string): THREE.IUniform<THREE.Color> => ({ value: new T.Color(hex) });
+const v3 = (hex: string): THREE.IUniform<THREE.Color> => ({ value: new THREE.Color(hex) });
 /** The ghost uniforms, shared with compM (post.ts spreads them into its own). */
 export const ghostU = {
   uG: { value: 0 },
@@ -18,11 +17,11 @@ export const ghostU = {
   uGR: { value: 0 },
   uGFA: { value: 0 },
   /** cool, drain, waver, split */
-  uGC: { value: new T.Vector4() },
+  uGC: { value: new THREE.Vector4() },
   uGMoon: v3(GHOST_LOOK.moon),
   uGF1: v3(GHOST_LOOK.frostTint),
   uGF2: v3(GHOST_LOOK.frostTint2),
-  uGGlow: { value: new T.Vector4() },
+  uGGlow: { value: new THREE.Vector4() },
   uAsp: { value: 16 / 9 },
   tF: { value: null as THREE.Texture | null },
 };
@@ -41,27 +40,27 @@ uv+=vec2(sin(vUv.y*23.+uGT*1.1)+sin(vUv.y*9.-uGT*.7),cos(vUv.x*19.-uGT*.9)+sin(v
 ca+=uGC.w*gw;}`;
 
 /** GLSL: breath on glass, a soft blur ahead of the frost (an average, so it never lifts the blacks). Needs c, uv. */
-export const GHOST_HAZE = `if(uG>0.){float hz=(1.-smoothstep(uGR,uGR+.22,gd))*min(uG*1.6,1.);
+export const GHOST_HAZE = `if(uG>0.){float hz=(1.-smoothstep(uGR*.8,uGR+.1,gd))*min(uG,1.);
 vec2 o=vec2(.004,.007)*hz;vec3 s=texture2D(t,uv+o).rgb+texture2D(t,uv-o).rgb+texture2D(t,uv+vec2(o.y,-o.x)).rgb+texture2D(t,uv+vec2(-o.y,o.x)).rgb;
 c=mix(c,s*.25,hz*.7);}`;
 
 /** GLSL: moonlit, on the HDR colour: hues turn cooler with saturation kept, warm lamps drain to the moon colour,
  * shadows lean blue by multiplying (black stays black). Needs c. */
 export const GHOST_GRADE = `if(uG>0.){vec3 h=g2hsv(max(c,0.));
-float w=smoothstep(.03,.07,h.x)*(1.-smoothstep(.15,.2,h.x))*smoothstep(.2,.45,h.y)*smoothstep(.6,1.4,h.z);
-float sh=-(1.-smoothstep(.08,.16,h.x))+smoothstep(.1,.2,h.x)*(1.-smoothstep(.33,.45,h.x))-.4*smoothstep(.9,.97,h.x);
+float w=smoothstep(.02,.06,h.x)*(1.-smoothstep(.16,.21,h.x))*smoothstep(.25,.5,h.y)*smoothstep(.15,.5,h.z);
+float sh=(-(1.-smoothstep(.08,.16,h.x))+smoothstep(.1,.2,h.x)*(1.-smoothstep(.33,.45,h.x))-.4*smoothstep(.9,.97,h.x))*(1.-w);
 h.x=fract(h.x+sh*uGC.x);c=g2rgb(h);
 float gL=dot(c,vec3(.2126,.7152,.0722));c=mix(c,uGMoon*gL*.8,w*uGC.y);
 c*=mix(vec3(1.),vec3(.9,.98,1.1),(1.-smoothstep(0.,.3,gL))*min(uG,1.));}`;
 
 /** GLSL: the frost and the edge glow, on the final display colour. The frost is saturated cool colour with dark
  * detail between its needles, and lets some of the scene through, so it never reads milky. Needs c. */
-export const GHOST_FROST = `if(uG>0.){vec4 f=texture2D(tF,vUv*vec2(uAsp,1.)*1.6);
-float fe=gd+(f.r-.5)*.18;
+export const GHOST_FROST = `if(uG>0.){vec4 f=texture2D(tF,vUv*vec2(uAsp,1.)*3.2);
+float fe=gd+(f.g-.5)*.22+f.r*.05;
 float fm=(1.-smoothstep(uGR-.03,uGR+.01,fe))*(.35+.65*(1.-smoothstep(0.,uGR+.001,gd)));
-vec3 fc=mix(uGF1,uGF2,f.g)*(.45+.75*f.r)*(1.-.55*f.b);fc=mix(fc,fc*c*2.,.35);
+vec3 fc=mix(uGF1,uGF2,f.g)*(.22+1.1*f.r)*(1.-.6*f.b);fc=mix(fc,fc*c*2.5,.3);
 c=mix(c,fc,fm*uGFA);
-c+=uGGlow.rgb*uGGlow.a*(1.-smoothstep(0.,.3,gd));}`;
+c+=uGGlow.rgb*uGGlow.a*.45*(1.-smoothstep(0.,.12,fe));}`;
 
 let on = false;
 let progress = 0;
@@ -75,9 +74,9 @@ export function setGhost(isGhost: boolean, back: number): void {
   progress = Math.min(1, Math.max(0, back));
   if (on && !loading) {
     loading = true;
-    new T.TextureLoader().load(FROST_URL, (tex) => {
-      tex.wrapS = tex.wrapT = T.RepeatWrapping;
-      tex.colorSpace = T.NoColorSpace; // a mask, not a picture
+    new THREE.TextureLoader().load(FROST_URL, (tex) => {
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      tex.colorSpace = THREE.NoColorSpace; // a mask, not a picture
       ghostU.tF.value = tex;
     });
   }
@@ -91,7 +90,7 @@ export const ghostView = (): { on: boolean; progress: number; fade: number; amou
   amount: ghostU.uG.value,
 });
 
-const glowC = new T.Color();
+const glowC = new THREE.Color();
 const stillQuery = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
 
 /** Each frame, before the final composite. */

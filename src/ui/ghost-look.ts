@@ -4,8 +4,8 @@
 // find your way back the frost draws back and the edge glow brightens. Drawn by src/render/ghost-post.ts; other
 // ghosts' faint pulsing fade is drawn by src/player/others.ts.
 export const GHOST_LOOK = {
-  /** How strong the whole look is: soft 0.6, middle 1, strong 1.4. [DEFAULT soft, Azia to confirm] */
-  strength: 0.6,
+  /** How strong the whole look is: soft 0.6, middle 1, strong 1.4 (Azia chose strong, 2026-12-16). */
+  strength: 1.4,
   /** Moonlit: how far hues turn cooler (degrees, at strength 1), how much warm lamp light drains, and to what. */
   coolShift: 22,
   warmDrain: 0.9,
@@ -21,7 +21,7 @@ export const GHOST_LOOK = {
   waverPx: 6,
   split: 0.006,
   /** The glow at the screen's edges: dim at first, brighter as embodiment comes back (never a number on screen). */
-  glow: '#dcecff',
+  glow: '#7fd8ff',
   glowMin: 0.08,
   glowMax: 0.55,
   /** Seconds to fade in on dying and out on returning. */
