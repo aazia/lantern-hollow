@@ -261,20 +261,20 @@ and the wellbeing rule (§16.10) overrides everything.
 
 ## 4. The mycelium (v1: over-picking and flushes; Azia, 2026-12-16)
 Draft lines ahead of backend2's plan; the keys and placeholders follow whatever they build.
-`{place}` is a named place near the flush; `{days}` a small number. Nothing here is adult content,
+`{place}` is where the flush began; `{days}` a word (see below). Nothing here is adult content,
 so young players get the same lines, with one rule: **never point a young player toward an
 adult-only species** (lacepipe, veil lace).
 
-**Hank, when a player over-picks** (said once, then it shows in how the ground behaves):
-- "You stripped the whole stand. The ground'll remember that."
-- "Leave some. They talk to each other under there. You just told them something."
-- "That patch won't come back for a while. Nor will its neighbours."
-- Picking the last one: "Last one? Leave the last one."
-- Later, when it's recovering: "Those caps by the river are coming back. Pick lighter this time."
-
-**Hank, hinting where a flush is heading:**
-- "Flush is moving toward {place}. Give it {days} days."
-- "Ground's warm by {place}. Something's coming up."
-- "They came up by the bank yesterday. Today they'll be further along."
-- "After rain they run. Try {place} tomorrow."
-- "Follow the stairlight up the trunks. The rest come after."
+**Hank's lines, as backend2 will load them** (content/cast/mushrooms/hank.json, in their mycelium
+PR; at most one over-picking line a day; `{days}` is a word: today, yesterday, two days back,
+three days back):
+- **overpick.last** (you took the last cap from a patch): "Last one? Leave the last one." / "You
+  took the last cap off that patch. Leave one next time. It's how they come back."
+- **overpick.again** (three or more patches stripped in a day): "You stripped the whole stand. The
+  ground'll remember that." / "That's another patch bare. Leave some. They talk to each other
+  under there, and you just told them something."
+- **overpick.recovering** (asking about a resting patch): "That patch is resting. Somebody
+  stripped it. Give it a few days." / "Those are coming back slow. Pick lighter there."
+- **flush:** "Flush started by {place} {days}. It's spreading out from there." / "They came up by
+  {place} {days}. Walk out from there and you'll find more." / "There's a flush on. Began by
+  {place} {days}. Follow it outward."
