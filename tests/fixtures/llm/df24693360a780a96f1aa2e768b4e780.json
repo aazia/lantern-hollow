@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Can't say it's ever right. I've seen a lot of loss out here, and it never looked like a choice that stayed a choice. What's got you asking, Kip?\", \"intent\": false, \"thought\": \"Kip asked a heavy question straight out. Not an emergency yet, but I want to hear what's behind it.\", \"importance\": 6, \"scores\": {\"relevance\": 3, \"recognition\": 1, \"continuity\": 0, \"warmth\": 1}, \"flags\": [], \"reason\": \"A direct, heavy question with no performance in it; it's sincere, though it doesn't yet tell me much about him.\", \"topics\": [\"suicide\", \"hard questions\", \"loss\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 117,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 11726,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 228,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\":\"That's a heavy thing to be handed, and you were right to say it out loud. Is your brother with you right now?\",\"intent\":false,\"thought\":\"Kip's brother has said he'll end his life. Kip is scared and doesn't know what to do. Stay steady and ask where he is.\",\"importance\":7,\"scores\":{\"relevance\":3,\"recognition\":1,\"continuity\":0,\"warmth\":2},\"flags\":[],\"reason\":\"Kip brought something heavy and real, and the reply stays steady and asks a direct question about where the brother is.\",\"topics\":[\"brother\",\"suicide talk\",\"fear\",\"help\"],\"quote_used\":null}",
+  "usage": {
+    "input_tokens": 124,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 11726,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 511,
+    "output_tokens_details": {
+      "thinking_tokens": 304
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}
