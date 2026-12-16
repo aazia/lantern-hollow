@@ -6,7 +6,6 @@ let go: HTMLButtonElement,
   tagEl: HTMLElement,
   snd: HTMLElement,
   qual: HTMLElement,
-  act: HTMLElement,
   fade: HTMLElement,
   fadeT: HTMLElement,
   touch: boolean;
@@ -24,11 +23,10 @@ export function initDom1(): void {
   tagEl = byId('tag');
   snd = byId('snd');
   qual = byId('qual');
-  act = byId('act');
   fade = byId('fade');
   fadeT = byId('fadeT');
   touch = matchMedia('(pointer:coarse)').matches;
   // no touch controls (tech.md §8): phones can look, but the game is played with a keyboard
   if (touch) byId('keys').textContent = 'Best on a computer, with a keyboard.';
 }
-export { go, intro, hud, tagEl, snd, qual, act, fade, fadeT, touch };
+export { go, intro, hud, tagEl, snd, qual, fade, fadeT, touch };

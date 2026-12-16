@@ -1,7 +1,8 @@
 // Keyboard input (CLAUDE.md §3). Movement keys go to the controls state machine (./controls.ts via ./keys.ts);
-// Space, Enter and Esc go to the UI. The mouse is a free cursor for the UI only: no pointer lock, no mouse-look,
+// Space, Enter, A, 1–9 and Esc go to the UI. The mouse is a free cursor for the UI only: no pointer lock, no mouse-look,
 // never hidden. Touch has no controls (desktop only, tech.md §8): phones get a "best on desktop" note.
 import { toggleSound } from '../audio/audio.ts';
+import { closeActions, pick, toggleActions } from '../ui/actions.ts';
 import { closeChat, openChat } from '../ui/chat.ts';
 import { closeTalk, toggleTalk } from '../ui/dialogue.ts';
 import { typingIn } from '../ui/tuning.ts';
@@ -22,10 +23,15 @@ export function initInput1(): void {
     if (e.repeat) return;
     if (e.code === 'ArrowDown' && G.mode === 'land' && inWater() && G.diveCool <= 0) dive();
     else if (e.code === 'Space') toggleTalk();
+    else if (e.code === 'KeyA') toggleActions();
+    else if (G.ui === 'actions' && /^(Digit|Numpad)[1-9]$/.test(e.code)) pick(Number(e.code.slice(-1)) - 1);
     else if (e.code === 'Enter') {
       e.preventDefault();
       openChat();
-    } else if (e.code === 'Escape') closeTalk();
+    } else if (e.code === 'Escape') {
+      closeTalk();
+      closeActions();
+    }
   });
   // releases always count, even inside a field, so no key stays stuck down
   addEventListener('keyup', (e) => ctl.key(e.code, false, false, e.timeStamp));
@@ -39,5 +45,6 @@ export function initInput1(): void {
     const t = e.target instanceof Node ? e.target : null;
     if (G.ui === 'talk') closeTalk(t);
     if (G.ui === 'chat') closeChat(t);
+    if (G.ui === 'actions') closeActions(t);
   });
 }
