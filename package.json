@@ -26,6 +26,8 @@
     "test:sim": "tsx tools/sim/run.ts --days 7 --llm mock --check",
     "deploy:staging": "npm run build:dev && wrangler deploy --env staging",
     "petitions:file": "tsx tools/petitions/file.ts",
+    "decisions": "node tools/decisions/join.ts",
+    "decisions:check": "node tools/decisions/join.ts --check",
     "docs:bundle": "tsx tools/docs-bundle/gen.ts",
     "docs:bundle:check": "tsx tools/docs-bundle/gen.ts --check"
   },

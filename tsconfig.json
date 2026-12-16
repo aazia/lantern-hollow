@@ -29,6 +29,7 @@
     "tools/sim",
     "tools/petitions",
     "tools/docs-bundle",
+    "tools/decisions",
     "tools/wellbeing",
     "tests/unit",
     "tests/voice",
