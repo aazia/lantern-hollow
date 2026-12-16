@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Drink? Lamps don't drink, they burn what they're given, which is more than most of my guests manage. Are you asking because you're thirsty, or because you're the sort who wonders about things nobody else bothered to ask? Either is useful to me, but I'd like to know which.\", \"intent\": false, \"thought\": \"A small stranger asked a strange question about the lamps. I liked that it was odd.\", \"importance\": 3, \"scores\": {\"relevance\": 2, \"recognition\": 1, \"continuity\": 0, \"warmth\": 1}, \"flags\": [], \"reason\": \"Kip asked a playful, odd question that Bagel answers with dry humour and a probing question; it's a warming-up exchange with little depth yet.\", \"topics\": [\"lamps\", \"first meeting\", \"curiosity\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 113,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 9389,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 268,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

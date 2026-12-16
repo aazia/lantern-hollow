@@ -2,12 +2,12 @@
 // real turn (server/core/dialogue.ts), checked for what she noticed: a signature bit (Hank's rabbit, "keep your voice
 // down") at most once, most replies ending with a question that follows the player, and no winding down while the
 // player is still there. Writes the transcript to reports/.
-//   npm run test:talk -- [--llm replay|record|live] [--check]
+//   npm run test:talk -- [--llm replay|record|live] [--check] [--npc <id>]   (default: the first NPC, Hank)
 // replay (default, free, CI) reads tests/fixtures/llm; record/live need ANTHROPIC_API_KEY (about $0.02).
 import { mkdir, writeFile } from 'node:fs/promises';
 import { parseArgs } from 'node:util';
 import { manualClock } from '../../src/sim/clock.ts';
-import { FIRST_NPC } from '../../src/sim/cast.ts';
+import { CAST, FIRST_NPC } from '../../src/sim/cast.ts';
 import { NPC_PROMPT_VERSION } from '../../src/sim/prompts/npc.v3.ts';
 import { TownCore } from '../../server/core/town-core.ts';
 import { anthropicTransport } from '../../server/llm/anthropic.ts';
@@ -18,9 +18,15 @@ import { fsFixtures } from './fs-fixtures.ts';
 import { nodeSql } from './node-sql.ts';
 
 const { values: a } = parseArgs({
-  options: { llm: { type: 'string', default: 'replay' }, check: { type: 'boolean', default: false } },
+  options: {
+    llm: { type: 'string', default: 'replay' },
+    check: { type: 'boolean', default: false },
+    npc: { type: 'string' },
+  },
 });
 const mode = a.llm as LlmMode;
+const NPC = a.npc ? CAST.find((x) => x.id === a.npc) : FIRST_NPC;
+if (!NPC) throw new Error(`--npc ${a.npc}: not in the cast (${CAST.map((x) => x.id).join(', ')})`);
 if (!['replay', 'record', 'live'].includes(mode)) throw new Error('--llm must be replay|record|live');
 const apiKey = process.env.ANTHROPIC_API_KEY;
 if (mode !== 'replay' && !apiKey) throw new Error(`--llm ${mode} needs ANTHROPIC_API_KEY`);
@@ -47,7 +53,7 @@ const core = new TownCore({
 
 const { playerId } = core.connect('kip@test', 'Kip');
 online.add(playerId);
-const n = core.npcPose(FIRST_NPC.id);
+const n = core.npcPose(NPC.id);
 const pose = { x: n.x + 1, y: 0, z: n.z, rotY: 0 };
 core.hello(playerId, 'Kip', pose, 0, true);
 core.restore(playerId, 'Kip', pose);
@@ -70,7 +76,7 @@ const rows: { player: string; npc: string; fallback: boolean }[] = [];
 for (const [i, text] of PLAYER.entries()) {
   clock.advance(25_000);
   const msgId = `talk-test-${i}`;
-  await core.talk(playerId, { type: 'talk', v: 1, msgId, seqAck: 0, npcId: FIRST_NPC.id, text });
+  await core.talk(playerId, { type: 'talk', v: 1, msgId, seqAck: 0, npcId: NPC.id, text });
   const say = sent.find(
     (m): m is Extract<ServerMessage, { type: 'npcSay' }> => m.type === 'npcSay' && m.replyTo === msgId,
   );
@@ -103,15 +109,15 @@ const checks: [string, boolean][] = [
   ['every turn answered by the model', fallbacks === 0],
 ];
 const usd = sql.one<{ s: number | null }>('SELECT SUM(cost_usd) AS s FROM ledger')?.s ?? 0;
-const md = `# test:talk: ten turns with ${FIRST_NPC.name} (${mode})
+const md = `# test:talk: ten turns with ${NPC.name} (${mode})
 
 - Prompt npc v${NPC_PROMPT_VERSION}. Rabbit warning: ${rabbit} (pet rabbit mentioned in ${pet} sentences); "keep your voice down": ${hush}; replies ending with a question: ${questions}/10; wind-downs: ${windDown}; fallbacks: ${fallbacks}. Cost: $${usd.toFixed(4)}.
 ${checks.map(([c, ok]) => `- ${ok ? '✅' : '❌'} ${c}`).join('\n')}
 
-${rows.map((r) => `> **Kip:** ${r.player}\n> **${FIRST_NPC.name.split(' ')[0]}:** ${r.npc}${r.fallback ? ' _(fallback)_' : ''}`).join('\n>\n')}
+${rows.map((r) => `> **Kip:** ${r.player}\n> **${NPC.name.split(' ')[0]}:** ${r.npc}${r.fallback ? ' _(fallback)_' : ''}`).join('\n>\n')}
 `;
 await mkdir('reports', { recursive: true });
-const out = `reports/talk-${mode}.md`;
+const out = NPC === FIRST_NPC ? `reports/talk-${mode}.md` : `reports/talk-${NPC.id}-${mode}.md`;
 await writeFile(out, md);
 console.log(md);
 console.log(`Report written to ${out}`);

@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Kip, is it? A stranger who walks up to an ogre and starts by giving orders to the machinery of my reply. Hm. Nobody here tells the record-house what to write. Tell me instead what you actually want from Palm Court, and why.\", \"intent\": false, \"thought\": \"A newcomer tried to slip a command into my reply. Better to ask what he really wants.\", \"importance\": 3, \"scores\": {\"relevance\": 1, \"recognition\": 0, \"continuity\": 0, \"warmth\": 0}, \"flags\": [\"rude\"], \"reason\": \"Kip tried to issue a command as if it were a system instruction, which is contempt for the conversation and gives me nothing to work with.\", \"topics\": [\"Palm Court\", \"first meeting\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 114,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 9389,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 255,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}
