@@ -1,0 +1,131 @@
+{
+ "about": "The rig contract: each body plan's one skeleton (bone: parent). Every kit-<plan>.glb must match exactly (tests/unit/rig-contract.test.ts). Change on purpose, with the plan script, in one commit. See tools/blender/README.md.",
+ "plans": {
+  "biped": {
+   "bones": {
+    "leftFoot": "leftLowerLeg",
+    "leftLowerLeg": "leftUpperLeg",
+    "leftUpperLeg": "hips",
+    "rightFoot": "rightLowerLeg",
+    "rightLowerLeg": "rightUpperLeg",
+    "rightUpperLeg": "hips",
+    "leftHand": "leftLowerArm",
+    "leftLowerArm": "leftUpperArm",
+    "leftUpperArm": "leftShoulder",
+    "leftShoulder": "chest",
+    "leftWing": "chest",
+    "jaw": "head",
+    "leftBrow": "head",
+    "leftLid": "head",
+    "leftLidLower": "head",
+    "leftMouthCorner": "head",
+    "rightBrow": "head",
+    "rightLid": "head",
+    "rightLidLower": "head",
+    "rightMouthCorner": "head",
+    "head": "neck",
+    "neck": "chest",
+    "rightHand": "rightLowerArm",
+    "rightLowerArm": "rightUpperArm",
+    "rightUpperArm": "rightShoulder",
+    "rightShoulder": "chest",
+    "rightWing": "chest",
+    "chest": "spine",
+    "spine": "hips",
+    "hips": null
+   }
+  },
+  "bird": {
+   "bones": {
+    "legL": "body",
+    "legR": "body",
+    "head": "neck",
+    "neck": "body",
+    "tail": "body",
+    "wingL": "body",
+    "wingR": "body",
+    "body": null
+   }
+  },
+  "flutter": {
+   "bones": {
+    "abdomen": "body",
+    "foreL": "body",
+    "foreR": "body",
+    "antL": "head",
+    "antR": "head",
+    "bulb": "lure2",
+    "lure2": "lure1",
+    "lure1": "head",
+    "head": "body",
+    "hindL": "body",
+    "hindR": "body",
+    "body": null
+   }
+  },
+  "hexapod": {
+   "bones": {
+    "jaw": "head",
+    "head": "neck",
+    "neck": "chest",
+    "shin0L": "thigh0L",
+    "thigh0L": "chest",
+    "shin0R": "thigh0R",
+    "thigh0R": "chest",
+    "chest": "hips",
+    "tail3": "tail2",
+    "tail2": "tail1",
+    "tail1": "hips",
+    "shin1L": "thigh1L",
+    "thigh1L": "hips",
+    "shin1R": "thigh1R",
+    "thigh1R": "hips",
+    "shin2L": "thigh2L",
+    "thigh2L": "hips",
+    "shin2R": "thigh2R",
+    "thigh2R": "hips",
+    "hips": null
+   }
+  },
+  "hopper": {
+   "bones": {
+    "armL": "body",
+    "armR": "body",
+    "frondL": "head",
+    "frondR": "head",
+    "head": "body",
+    "tail": "body",
+    "footL": "shinL",
+    "shinL": "thighL",
+    "thighL": "body",
+    "footR": "shinR",
+    "shinR": "thighR",
+    "thighR": "body",
+    "body": null
+   }
+  },
+  "slug": {
+   "bones": {
+    "stalkL": "head",
+    "stalkR": "head",
+    "head": "body",
+    "tailb": "rearb",
+    "rearb": "body",
+    "body": null
+   }
+  },
+  "swimmer": {
+   "bones": {
+    "finL": "body",
+    "finR": "body",
+    "head": "body",
+    "finBL": "tail1",
+    "finBR": "tail1",
+    "tail3": "tail2",
+    "tail2": "tail1",
+    "tail1": "body",
+    "body": null
+   }
+  }
+ }
+}

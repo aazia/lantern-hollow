@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hank Walden, the goblin</title>
+<meta name="claude:search" content="A character contact sheet for Hank Walden, a slim goblin hunter in a cosy night-forest game: tall ears, a short dark crop, a cream tunic under a rust waistcoat, a bow and quiver on his back, a sheathed knife. Turnaround, three signature poses, clips, faces, lineup, night, loops, and a reference board.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito+Sans:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b1c26;--deep:#06121a;--card:#10283a;--ink:#e9f1f4;--dim:#a9bcc6;--sal:#ff9a7a;--lav:#b9a6ff;--teal:#7fe8e0;--line:#1f3d50;--ok:#9fe0a0;--warn:#ffcf7a}
+:root[data-theme=light]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2",system-ui,sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(36px,6vw,56px);font-weight:800}
+h2{font-size:clamp(28px,4vw,40px);font-weight:800;margin-bottom:6px}
+h3{font-size:28px;font-weight:800}
+p{margin:0}
+img{max-width:100%;display:block}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:radial-gradient(120% 90% at 60% 30%,#123a52 0%,var(--deep) 70%)}
+header .lead{font-size:18px;margin-top:14px;max-width:70ch}
+header p+p{color:var(--dim);margin-top:10px;max-width:70ch}
+.hero{margin-top:24px;border-radius:16px;overflow:hidden;background:var(--deep)}
+.hero img{width:100%}
+.cap{color:var(--dim);font-size:14px;margin-top:8px}
+.jump{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.jump a{color:var(--deep);background:var(--teal);text-decoration:none;font-weight:700;padding:10px 16px;border-radius:999px;min-height:44px;display:inline-flex;align-items:center}
+.jump a:nth-child(2n){background:var(--lav)}
+.sec p.sub{color:var(--dim);max-width:72ch;margin-bottom:22px}
+.people{display:grid;gap:26px}
+.card{background:var(--card);border-radius:18px;overflow:hidden}
+.card img{width:100%;background:var(--deep)}
+.card img+img{border-top:2px solid var(--deep)}
+.body{padding:18px 20px 22px;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:14px 28px}
+.top{grid-column:1/-1;display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.size{font-weight:700;color:var(--deep);background:var(--sal);border-radius:999px;padding:2px 12px;font-size:14px}
+.warden .size{background:var(--lav)}
+.settler .size{background:var(--teal)}
+dl{display:grid;grid-template-columns:7em minmax(0,1fr);gap:6px 12px;margin:0}
+dt{color:var(--dim)}
+dd{margin:0}
+.perf{background:var(--deep);border-radius:12px;padding:12px 14px;font-size:15px}
+.perf b{color:var(--teal);font-size:20px;font-family:"Baloo 2",system-ui,sans-serif}
+.perf div{display:flex;justify-content:space-between;gap:10px;padding:3px 0}
+.perf span{color:var(--dim)}
+.poses{color:var(--dim);font-size:14px;padding:6px 20px 0}
+.expr{display:grid;gap:14px}
+.expr figure{margin:0;background:var(--card);border-radius:14px;overflow:hidden}
+.expr figcaption{padding:10px 16px;color:var(--dim);font-size:14px}
+.labels{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));text-align:center;font-size:13px;color:var(--dim);padding:6px 4px 0}
+.budget{display:grid;gap:22px;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr))}
+.panel{background:var(--card);border-radius:18px;padding:20px}
+.panel h3{font-size:24px;margin-bottom:12px}
+.bars{display:grid;gap:10px}
+.brow{display:grid;grid-template-columns:10.5em minmax(0,1fr) 4.2em;gap:10px;align-items:center;font-size:15px}
+.track{height:16px;border-radius:8px;background:#0a1a24;position:relative;overflow:hidden}
+.track i{position:absolute;inset:0 auto 0 0;border-radius:8px}
+.track i.w{background:#3a5a70}
+.track i.p{background:var(--teal)}
+.track i.p.over{background:var(--sal)}
+.track::after{content:"";position:absolute;top:0;bottom:0;left:calc(var(--line-at) * 1%);border-left:2px dashed var(--ink);opacity:.6}
+.brow span:last-child{text-align:right;color:var(--dim)}
+.key{display:flex;gap:16px;flex-wrap:wrap;color:var(--dim);font-size:14px;margin-top:12px}
+.key i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:6px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line)}
+th{color:var(--dim);font-weight:700}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+.lod{display:grid;gap:8px;margin-top:4px}
+.lod div{display:grid;grid-template-columns:4.5em minmax(0,1fr);gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.lod b{color:var(--teal)}
+.lod em{font-style:normal;color:var(--warn)}
+.note{color:var(--dim);font-size:14px;margin-top:12px}
+.loops{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));margin-bottom:22px}
+.loops figure,.pair{margin:0;background:var(--card);border-radius:14px;overflow:hidden}
+.pair+.pair{margin-top:14px}
+.loops figcaption,.pair figcaption{padding:10px 14px;color:var(--dim);font-size:14px}
+.loops img{width:100%;aspect-ratio:1;object-fit:cover}
+.r3{font-size:22px;margin:18px 0 10px}
+.changes{display:grid;gap:10px;max-width:80ch;padding-left:1.2em;margin:0}
+.qs{display:grid;gap:12px;max-width:80ch;padding-left:1.2em;margin:0}
+.qs li::marker{color:var(--sal);font-weight:700}
+footer{color:var(--dim);font-size:14px}
+.scroll{overflow-x:auto}
+@media(max-width:760px){.body{grid-template-columns:minmax(0,1fr)}.brow{grid-template-columns:7.5em minmax(0,1fr) 3.6em}.labels{font-size:11px}}
+</style>
+<style>
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.shot{background:var(--card);border-radius:16px;overflow:hidden}
+.shot img{width:100%;background:var(--deep)}
+.shot p{padding:10px 14px 14px;color:var(--dim);font-size:15px}
+.labels{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;color:var(--dim);font-size:13px;text-align:center;margin-top:6px}
+.labels4{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;color:var(--dim);font-size:13px;text-align:center;margin-top:6px}
+table{border-collapse:collapse;width:100%;max-width:720px}
+td,th{padding:8px 12px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--dim);font-weight:700}
+ol.q li{margin:10px 0;max-width:75ch}
+.note{margin-top:14px;color:var(--warn);max-width:75ch}
+.refs{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}.refs figure{margin:0;background:var(--card);border-radius:14px;overflow:hidden}.refs img{width:100%;aspect-ratio:4/3;object-fit:cover}.refs figcaption{padding:10px 14px;color:var(--dim);font-size:13px}.refs figcaption b{color:var(--ink)}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <h1>Hank Walden, the goblin</h1>
+  <p class="lead">Hank is the hollow's hunter and the first friend most settlers make: a slim, quiet goblin with tall ears, a short dark crop, a cream tunic under a rust waistcoat, a bow and quiver on his back and a knife at his hip. He is built from the same body as everyone else, a head taller than the cave goblins and a bit taller than a settler.</p>
+  <p>Everything below is rendered live from the game's own models and animations. The knife in his hand, the whittling stick and the held bow stay hidden until a moment needs them.</p>
+  <nav class="jump"><a href="#turn">Turnaround</a><a href="#poses">Signature poses</a><a href="#clips">What he does</a><a href="#faces">Faces</a><a href="#lineup">Next to the others</a><a href="#night">Night</a><a href="#loops">Moving</a><a href="#refs">Drawn from</a><a href="#questions">Questions</a></nav>
+</div></header>
+
+<section class="band sec" id="turn"><div class="wrap">
+  <h2>Turnaround</h2>
+  <p class="sub">Front, three-quarter, side and back. The bow rides diagonally across his back beside a quiver of four arrows; the knife hangs at his right hip in a leather sheath, a coil of cord at his left, and <i>Walden</i> sits in his waistcoat pocket.</p>
+  <div class="shot"><img src="img/turn.webp" alt="Hank from the front, three-quarter, side and back: olive-green skin, tall pointed ears, short dark hair, cream tunic, rust waistcoat, dark trousers and boots, a bow and quiver on his back"></div>
+</div></section>
+
+<section class="band sec" id="poses"><div class="wrap">
+  <h2>Signature poses</h2>
+  <p class="sub">The knife offered handle first ("Don't thank me."). "Look.": crouched low by a track. And at the spring: sitting with one knee up and <i>Walden</i> open on it.</p>
+  <div class="shot"><img src="img/signature.webp" alt="Three poses: holding out a knife, crouching low, sitting with one knee up reading"></div>
+  <div class="labels4" style="grid-template-columns:repeat(3,1fr)"><span>the knife, handle first</span><span>"Look."</span><span>at the spring</span></div>
+</div></section>
+
+<section class="band sec" id="clips"><div class="wrap">
+  <h2>What he does</h2>
+  <p class="sub">Eight of his clips, each caught mid-move.</p>
+  <div class="shot"><img src="img/clips.webp" alt="Eight poses: whittling, drawing the bow, loosing an arrow, counting a moth overhead, slipping away, butchering, giving the knife, walking"></div>
+  <div class="labels4"><span>whittle</span><span>draw the bow</span><span>loose</span><span>count a moth</span><span>slip away</span><span>butcher (no gore)</span><span>give the knife</span><span>walk</span></div>
+</div></section>
+
+<section class="band sec" id="faces"><div class="wrap">
+  <h2>Faces</h2>
+  <p class="sub">The shared face rig, with his heavy-lidded almond eyes. His ears' little twitch is added in the game, not shown here.</p>
+  <div class="shot"><img src="img/expr.webp" alt="Eight close-ups of Hank's face: neutral, interested, sceptical, pleased, delighted, surprised, tender, hurt"></div>
+  <div class="labels"><span>neutral</span><span>interested</span><span>sceptical</span><span>pleased</span><span>delighted</span><span>surprised</span><span>tender</span><span>hurt</span></div>
+</div></section>
+
+<section class="band sec" id="lineup"><div class="wrap">
+  <h2>Next to the others</h2>
+  <p class="sub">At true size: a settler (1.0), the three cave goblins, Hank (1.3) and Bagel (1.7).</p>
+  <div class="shot"><img src="img/lineup.webp" alt="Lineup: a settler, three small cave goblins, Hank taller and slimmer, and the wide ogre Bagel"></div>
+</div></section>
+
+<section class="band sec" id="night"><div class="wrap">
+  <h2>Night</h2>
+  <p class="sub">Night lighting. The spring and its glowmotes aren't built yet; the small glow at his feet is the viewer's stand-in light, not part of Hank.</p>
+  <div class="shot" style="max-width:700px"><img src="img/night.webp" alt="Hank at night, lit softly from below"></div>
+</div></section>
+
+<section class="band sec" id="loops"><div class="wrap">
+  <h2>Moving</h2>
+  <div class="grid3">
+    <div class="shot"><img src="img/loop-walk.webp" alt="Hank walking"><p>Walking: light and quiet.</p></div>
+    <div class="shot"><img src="img/loop-whittle.webp" alt="Hank whittling a stick"><p>Whittling.</p></div>
+    <div class="shot"><img src="img/loop-bow.webp" alt="Hank drawing his bow"><p>Drawing the bow.</p></div>
+  </div>
+</div></section>
+
+<section class="band sec" id="refs"><div class="wrap">
+  <h2>What this is drawn from</h2>
+  <p class="sub">Inspiration only; nothing here is copied. On the stylised side Hank follows the game's own look and base body rather than any other game's goblin, so he can't resemble someone else's character. On the real side: how a knife hangs in a sheath, what a plain wooden bow looks like, how people sit to whittle, and a real track in mud for the crouch.</p>
+  <div class="refs">
+    <figure><img src="ref/look.webp" alt="The game's target look: glowing mushrooms by a moonlit river"><figcaption><b>Stylised:</b> the game's target look (docs/reference/look.png): palette and light.</figcaption></figure>
+    <figure><img src="ref/base.webp" alt="The game's base character body"><figcaption><b>Stylised:</b> the game's own base body: proportions and chunky soft forms.</figcaption></figure>
+    <figure><img src="ref/sheath.webp" alt="A historic knife in a sheath hanging from a belt"><figcaption><b>Real:</b> knife with sheath and belt, The Met 36.25.1007a–d. CC0, via Wikimedia Commons.</figcaption></figure>
+    <figure><img src="ref/longbows.webp" alt="Plain wooden longbows leaning in a tent"><figcaption><b>Real:</b> "Longbows", Richard Webb, geograph.org.uk. CC BY-SA 2.0, via Wikimedia Commons.</figcaption></figure>
+    <figure><img src="ref/whittling.webp" alt="A painting of two men at a camp fire, one whittling"><figcaption><b>Real (painted):</b> Eastman Johnson, "At the Camp: Spinning Yarns and Whittling", The Met. CC0, via Wikimedia Commons.</figcaption></figure>
+    <figure><img src="ref/tracks.webp" alt="A wild boar track pressed into mud"><figcaption><b>Real:</b> "Sus scrofa tracks", James Lindsey. CC BY-SA 3.0, via Wikimedia Commons.</figcaption></figure>
+  </div>
+</div></section>
+
+<section class="band sec" id="cost"><div class="wrap">
+  <h2>Cost</h2>
+  <table>
+    <tr><th></th><th>draw calls</th><th>triangles</th></tr>
+    <tr><td>Hank</td><td>15</td><td>13,947</td></tr>
+    <tr><td>cave goblins, for comparison</td><td>8–10</td><td>13,427–14,666</td></tr>
+    <tr><td>settler</td><td>6</td><td>12,929</td></tr>
+  </table>
+  <p class="note">Known rough spots: the knife sheath and the cord coil stand a little out from his hips; his props aren't merged yet, which is why he costs 15 draw calls (merging them should bring him near 9); the night shot has no spring yet.</p>
+</div></section>
+
+<section class="band sec" id="questions"><div class="wrap">
+  <h2>Questions for Azia</h2>
+  <ol class="q">
+    <li><b>Is this Hank?</b> Height, slimness, the ears, the dark crop, the tunic and rust waistcoat.</li>
+    <li><b>The ears:</b> big and tall (1.35× a goblin's). Bigger, smaller, or right?</li>
+    <li><b>His face:</b> heavy-lidded, calm, a half smile. Right for him?</li>
+    <li><b>Props:</b> bow and quiver on his back, knife at the hip, cord coil, <i>Walden</i> in his pocket. Too much, or right?</li>
+  </ol>
+</div></section>
+
+<footer class="band"><div class="wrap">
+  <p class="cap">Rendered with tools/sheet/hanksheet.mjs from content/creatures/hank.json on the shared biped kit. Reference photos are credited above; they live only on this sheet.</p>
+</div></footer>
+</body>
+</html>
