@@ -5,7 +5,7 @@
    "id": "controls",
    "menu": "Controls",
    "feature": "controls.overview",
-   "source": "CLAUDE.md §3; client PR #43",
+   "source": "CLAUDE.md §3; client PR #43; PM #124 (map on M, sound on N)",
    "questions": [
     "what are the controls",
     "what keys do I use",
@@ -30,9 +30,10 @@
     "keys",
     "controls",
     "sound",
-    "quality"
+    "quality",
+    "map"
    ],
-   "answer": "Arrow keys move you: ← → turn, ↑ walks, tap ↑ twice to jump, ↓ crouches or dives. A shows what you can do, Space talks, Enter chats, M for sound. The mouse only clicks things. Ask me about any of them."
+   "answer": "Arrow keys move you: ← → turn, ↑ walks, tap ↑ twice to jump, ↓ crouches or dives. A shows what you can do, Space talks, Enter chats, M opens the map, N for sound. The mouse only clicks things. Ask me about any of them."
   },
   {
    "id": "move",
@@ -639,7 +640,7 @@
    "id": "settings",
    "menu": "Settings",
    "feature": "settings.basics",
-   "source": "CLAUDE.md §3; client PR #43, #77",
+   "source": "CLAUDE.md §3; client PR #43, #77; PM #124 (sound on N)",
    "questions": [
     "how do I turn off the sound",
     "how do I change the quality",
@@ -648,7 +649,7 @@
    "keywords": [
     "sound",
     "mute",
-    "m key",
+    "n key",
     "quality",
     "settings",
     "slow",
@@ -658,7 +659,33 @@
     "gear",
     "⚙"
    ],
-   "answer": "M turns the sound on or off. The Quality button (bottom right) switches High and Low. The ⚙ in the top corner has the cursor size and the sparkles. Ribbit. I recommend the sound on. My croak is excellent."
+   "answer": "N turns the sound on or off. The Quality button (bottom right) switches High and Low. The ⚙ in the top corner has the cursor size and the sparkles. Ribbit. I recommend the sound on. My croak is excellent."
+  },
+  {
+   "id": "map",
+   "menu": "The map",
+   "feature": "map",
+   "source": "PM #124 (M opens the map)",
+   "questions": [
+    "how do I open the map",
+    "where am I",
+    "is there a map",
+    "where is my tent",
+    "where is everyone"
+   ],
+   "keywords": [
+    "map",
+    "m key",
+    "where",
+    "lost",
+    "find",
+    "tent",
+    "places",
+    "people",
+    "friends",
+    "online"
+   ],
+   "answer": "Press M for the map. It shows the whole hollow from the start: the places, you, your tent, the townsfolk, and whoever else is awake right now. Press M again to put it away. Ribbit. Maps are for people who leave their tents."
   },
   {
    "id": "cursor",
