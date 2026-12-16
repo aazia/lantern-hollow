@@ -1,4 +1,4 @@
-# Character sheet: the warden fairies
+# Character sheet: the Upper Years
 
 Visual design for the wardens (npcs.md §5.8, survival.md §16.4). They are **not** AI NPCs:
 3–5 wordless fairies on scripted routines who look after the wild.

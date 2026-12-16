@@ -85,7 +85,7 @@ merges I merge main into the others and keep the newest text.
   `u`, `born`. `visibleForm(ind, forms)` (1-based index or 0) and `shownFormId` are exported from
   `src/sim/dnaForms.ts`, which has no Node imports.
   - Rules text for survival.md §16.4 (yours) when you get to it: "Colour forms: each species has a few colour forms
-    from its Earth look-alikes' common mutations (creature-colour-forms.md). A form is one gene with two copies:
+    from its Earth look-alikes' common mutations (docs/design/specs/creature-colour-forms.md). A form is one gene with two copies:
     recessive forms show with two copies, dominant with one; carriers look ordinary and pass them on. Each copy has
     a 1-in-500 chance to mutate per birth; species start with carriers so forms appear in the first week. Unique
     forms (one alive at a time) are never inherited; age and season forms follow the animal's age and the real

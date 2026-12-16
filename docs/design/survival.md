@@ -62,7 +62,7 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
     one of the biggest amends opportunities in the game. If you're dismissive, they still
     feed you (they came to help, not to bargain), but leave hurt, and the grievance
     stays.
-  - The Chronicle and gossip NPCs may notice ("Lune sat by Kip's bed all night, after
+  - The Forum and gossip NPCs may notice ("Lune sat by Kip's bed all night, after
     everything"). They talk to you as if you've been very ill and bedridden for a
   long time ("There you are. We thought we'd lost you. You've been burning up for days.").
 - **You have to convince them you're well:** show you're lucid, explain your absence
@@ -119,7 +119,7 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
     assembled at runtime from one parts kit (assets §18.3a), so new species can appear
     without new code or art (§14.13).
   - **Ecosystem variants:** the sim introduces variants of existing species on its own,
-    capped per real week, logged, and reversible in the admin view. A warden fairy is seen
+    capped per real week, logged, and reversible in the admin view. One of the Upper Years is seen
     bringing each one. **How bold they may be follows how far the NPCs have developed, not
     time** (Azia, 2026-12-15): variant tiers open on the town's awakening alone, the
     weighted mean of NPC awareness (§14.4, weight 1) and player awareness (§16.9, weight
@@ -258,6 +258,8 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
 6. **Early survival:** soon after, **the goblin** finds the player, gives them a
    **knife** and offers to teach hunting; the fairy offers gardening. The player follows
    whichever interests them.
+- The first time the Upper Years pass by, the guiding NPC says (pre-written): "The Upper
+  Years. Don't call them warden fairies. That's what they are, but don't." (Azia, 2026-12-16)
 - The onboarding uses pre-written lines for instructions (so they're reliable and fast)
   and the AI for the conversational parts.
 
@@ -268,7 +270,7 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   creatures they protect. Gossip and lies about a player can raise it too.
 - **Murder is the end of a long, visible escalation, never sudden or random.** Before
   anything happens: coldness, refusing to trade, public insults, warnings, threats, other
-  NPCs and the Chronicle noticing ("Mossbeard has been sharpening his knife and muttering
+  NPCs and the Forum noticing ("Mossbeard has been sharpening his knife and muttering
   your name"). Friendly NPCs warn you. There are ways to make amends (apology, gifts,
   making things right), and they work.
 - **Two ways it can happen:**
@@ -311,7 +313,7 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   §5.3). NPCs listen, care, and respond in character without lecturing.
 
 ### 16.11 Camps and houses
-- **For now everyone lives in tents: players and NPCs alike** (the warden fairies live
+- **For now everyone lives in tents: players and NPCs alike** (the Upper Years live
   wild, in the glade) (Azia: "tents are perfect
   for users and npcs"). No buildings yet. The tent-to-house growth below is **on hold**
   until Azia brings it back.
@@ -363,7 +365,7 @@ and memory go on as normal.
      of the world or mentions phone numbers (no crisis panel). It stays with the player
      and gently encourages them to reach someone they trust.
   3. That exchange is kept out of the game: no scoring, no friendship change, no gossip,
-     no shared memory, never in the Chronicle, never repeated or joked about.
+     no shared memory, never in the Forum, never repeated or joked about.
 - Detection: model-side flag calibrated in `tests/wellbeing/` with positive cases (stated
   intent) and many negative ones (thoughts, wishes, questions, quotes, role-play, other
   people); keywords alone may only pre-filter. False alarms to Azia are better than
