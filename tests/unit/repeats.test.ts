@@ -9,6 +9,7 @@ import {
   sentences,
 } from '../../src/sim/repeats.ts';
 import { makeTown, reply } from './harness.ts';
+import { FIRST_NPC } from '../../src/sim/cast.ts';
 import type { TransportRequest } from '../../server/llm/types.ts';
 
 const rabbit = "Keep your voice down, the rabbit's asleep by the fire.";
@@ -106,21 +107,35 @@ describe('filler openers (Conversation manners; Azia: "annoying")', () => {
     expect(dropFillerOpener('Hm.', ['Mm. Hi.']).text).toBe('Hm.');
   });
 
-  it('in the turn: the second "Hm." opener in a conversation is gone', async () => {
+  it('in the turn: the second "Mm." opener in a conversation is gone (a filler no voice rules out)', async () => {
     const t = makeTown({
       busy: {},
       script: async (req) =>
         reply({
           say: req.user.includes('east bank')
-            ? 'Hm. The east bank floods. Did your tent stay dry?'
-            : 'Hm. Where did you walk in from?',
+            ? 'Mm. The east bank floods. Did your tent stay dry?'
+            : 'Mm. Where did you walk in from?',
           intent: false,
         }),
     });
     const kip = t.join('Kip');
     const a = await t.talk(kip, 'Hello');
     const b = await t.talk(kip, 'From the east bank');
-    expect(t.said(a)[0]?.text).toBe('Hm. Where did you walk in from?');
+    expect(t.said(a)[0]?.text).toBe('Mm. Where did you walk in from?');
     expect(t.said(b)[0]?.text).toBe('The east bank floods. Did your tent stay dry?');
   });
+
+  // Data-driven: runs once the NPC's voice file lists a filler it never opens with (Hank: "Hm-hm", "Hm"; #148).
+  const never = FIRST_NPC.voice.neverOpensWith[0];
+  it.skipIf(!never)(
+    `in the turn: ${FIRST_NPC.id}'s "${never}" is stripped even from the first reply`,
+    async () => {
+      const t = makeTown({
+        busy: {},
+        script: async () => reply({ say: `${never}. Where did you walk in from?`, intent: false }),
+      });
+      const id = await t.talk(t.join('Kip'), 'Hello');
+      expect(t.said(id)[0]?.text).toBe('Where did you walk in from?');
+    },
+  );
 });
