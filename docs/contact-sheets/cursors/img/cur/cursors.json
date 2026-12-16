@@ -1,0 +1,115 @@
+{
+ "about": "Cursor set (CLAUDE.md \u00a73, assets \u00a718.1b), painted by tools/paint/cursors.py. CSS: cursor: url(<state>-<size>.png) x y, <fallback>; hotspot [x, y] in pixels per size.",
+ "sizes": {
+  "normal": 64,
+  "big": 96,
+  "huge": 128
+ },
+ "states": {
+  "default": {
+   "fallback": "default",
+   "hotspot": {
+    "32": [
+     2,
+     2
+    ],
+    "64": [
+     5,
+     5
+    ],
+    "128": [
+     10,
+     10
+    ],
+    "96": [
+     7,
+     7
+    ]
+   }
+  },
+  "hover": {
+   "fallback": "pointer",
+   "hotspot": {
+    "32": [
+     2,
+     2
+    ],
+    "64": [
+     5,
+     5
+    ],
+    "128": [
+     10,
+     10
+    ],
+    "96": [
+     7,
+     7
+    ]
+   }
+  },
+  "talk": {
+   "fallback": "pointer",
+   "hotspot": {
+    "32": [
+     2,
+     2
+    ],
+    "64": [
+     5,
+     5
+    ],
+    "128": [
+     10,
+     10
+    ],
+    "96": [
+     7,
+     7
+    ]
+   }
+  },
+  "grab": {
+   "fallback": "grab",
+   "hotspot": {
+    "32": [
+     16,
+     18
+    ],
+    "64": [
+     32,
+     35
+    ],
+    "128": [
+     64,
+     70
+    ],
+    "96": [
+     48,
+     53
+    ]
+   }
+  },
+  "busy": {
+   "fallback": "wait",
+   "hotspot": {
+    "32": [
+     16,
+     16
+    ],
+    "64": [
+     32,
+     32
+    ],
+    "128": [
+     64,
+     64
+    ],
+    "96": [
+     48,
+     48
+    ]
+   }
+  }
+ }
+}

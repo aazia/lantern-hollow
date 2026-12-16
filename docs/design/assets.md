@@ -39,6 +39,11 @@ Part of the first asset batch: an original, super cute, big cursor set (CLAUDE.m
 in the hand-painted style, for each state (default, hover, talk, grab, busy), in 64 px
 with 32 px and 128 px variants for the size setting. Shown to Azia on a contact sheet
 over a night scene and over the UI before going in.
+Painted by `tools/paint/cursors.py` (asset `ui-cursors`) into `assets/src/ui/cursors/`:
+a leaning lavender mushroom pointer with a sparkle at its tip (default, glowing for hover, with
+a speech bubble for talk), a mitten hand (grab) and a firefly in a ring of spores (busy), at 32,
+64, 96 and 128 px (normal / big / huge = 64 / 96 / 128), hotspots and fallbacks in
+`cursors.json`. Contact sheet in `docs/contact-sheets/cursors/`; approved by Azia as is (2026-12-16).
 
 ### 18.2 Sourcing (free only)
 - Allowed: CC0 first (Poly Haven, ambientCG, Kenney, Quaternius, Freesound CC0,

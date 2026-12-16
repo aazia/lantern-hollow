@@ -112,6 +112,12 @@ tests → replay sim → evals (replay) → build → bundle/asset size check. O
 also: Playwright E2E against a local `wrangler dev` → visual diff report. Secrets for live
 evals are only available to manually triggered workflows, never to pull requests from
 outside.
+- **Kept within a small Actions budget** (about $20/month, Azia 2026-12-16): CI runs on pull
+  requests and on pushes to main only; a newer push cancels the older run; the fast checks
+  (about 2 min, including the decisions check) always run; the browser suites run only when
+  their inputs change (`tools/ci/suites.sh`: client-e2e for the game client and its build,
+  server-e2e for server/, shared/, src/sim, src/net) and only after the fast checks pass;
+  every job has a timeout. Docs-only and cast-text PRs cost about 2 billed minutes.
 
 ## 19.8 Environments and deploying
 | Environment | What | AI key | Data |

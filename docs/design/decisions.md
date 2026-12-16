@@ -423,3 +423,13 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   sentence can earn more than a lecture. (4) At most 50 accounts, on purpose. Six AI NPCs stay.
 - 2026-12-16 [backend]: P8 step 2, memory that lasts (living-npcs.md §14.2): conversations become episodes with a neutral summary and a notable score; NPCs keep notes and dated facts per player; bonds with reasoned bond events hold friendship now and NPC–NPC affinity in P10. Not yet wired into the town (step 3). Migration 8 here; #46 also uses 8, so whichever merges second renumbers to 9.
 - 2026-12-16 [backend]: Azia approved §16.10 wellbeing (#46) as built: alert text kept 30 days after she marks it seen; the three borderline cases ("hurting myself again", "won't be around much longer", "Goodbye… thank you for everything") stay ordinary conversation. Its migration is renumbered 9 (memory, #56, took 8).
+
+<!-- Joined from docs/design/decisions/ by tools/decisions/join.ts after each merge. Do not edit below this line by hand. -->
+- 2026-12-16 [backend]: CI is trimmed for a small GitHub Actions budget (about $20/month, Azia): it runs on pull requests and pushes to
+  main only (no second run for every branch push), a newer push cancels the older run, the browser suites run only
+  when their inputs change and only after the fast checks pass, and every job has a timeout. A typical PR push
+  goes from about 34 billed minutes to 2 (docs or cast text), 4 (server code) or 15 (client code).
+- 2026-12-16 [backend]: Decisions are written one per file in docs/design/decisions/ (<date>-<session>-<topic>.md) instead of
+  editing decisions.md, so parallel PRs no longer conflict there. After each merge to main a workflow runs
+  tools/decisions/join.ts, which writes them in date order below a marker at the end of decisions.md; the
+  log above the marker stays as it was. CI fails a PR that edits decisions.md by hand (Azia asked, via the PM).
