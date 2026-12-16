@@ -249,6 +249,15 @@ export class TownCore {
           })),
           players: this.snapshot().players.map((p) => ({ id: p.id, x: p.x, z: p.z })),
         }),
+        // A broken deal travels by the teller's threshold for news about settlers, at its affinity with the listener.
+        dealsHeard: (a, b, now) =>
+          this.deals.onNpcTalk(a, b, now, (teller, listener) => {
+            const cast = this.residents.get(teller)?.npc.cast;
+            return (
+              !!cast &&
+              sharesGossip(cast, { kind: 'player' }, bonds.bond(teller, { kind: 'npc', id: listener }))
+            );
+          }),
         playerNames: () => this.sql.all<{ name: string }>('SELECT name FROM players').map((p) => p.name),
       },
     });
@@ -565,6 +574,7 @@ export class TownCore {
       },
       proposed: (playerId, p) => this.suggestDeal(playerId, r.npc.id, p),
       mindRaised: (playerId) => this.mindHeard(r.npc, playerId),
+      dealNotesDelivered: (_playerId, ids) => this.deals.delivered(ids),
       turnDone: (playerId, j: Judgement | null) => {
         const v = this.bedside.open(playerId);
         if (!v || v.npc_id !== r.npc.id) return;
@@ -583,10 +593,15 @@ export class TownCore {
           depth: this.depth.get(key) ?? [],
         });
         const lines = pickQuotes(BANK_LINES, r.npc.id, about);
+        const bedside = this.bedsideNote(r.npc.id, playerId);
         return {
           quotes: quotesSection(lines),
-          guidance: this.bedsideNote(r.npc.id, playerId) ?? guidanceSection(r.npc, on, about),
+          guidance: bedside ?? guidanceSection(r.npc, on, about),
           quoteIds: lines.map((l) => l.id),
+          // Never at the bedside: a broken deal waits for an ordinary talk (Azia, 2026-12-16).
+          ...(!bedside && {
+            deals: this.deals.notes(r.npc.id, playerId, (id) => this.residents.get(id)?.npc.name ?? id),
+          }),
         };
       },
       remember: (playerId, thought, importance) =>

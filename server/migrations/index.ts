@@ -22,6 +22,7 @@ import m0019 from './0019_bedside.ts';
 import m0020 from './0020_deals.ts';
 import m0021 from './0021_ghost.ts';
 import m0022 from './0022_nudges_mind.ts';
+import m0023 from './0023_deal_gossip.ts';
 
 export const MIGRATIONS = [
   m0001,
@@ -46,6 +47,7 @@ export const MIGRATIONS = [
   m0020,
   m0021,
   m0022,
+  m0023,
 ] as const;
 export const SCHEMA_VERSION = MIGRATIONS[MIGRATIONS.length - 1]?.id ?? 0;
 

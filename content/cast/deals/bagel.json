@@ -50,5 +50,10 @@
   ],
   "bag_full": [
     "Your bag is full. Even I can't argue with that."
-  ]
+  ],
+  "wronged": [
+    "{items}, by {due}. You didn't. Why?",
+    "You broke your word. I'm not angry. I'd like to understand it."
+  ],
+  "wrongedHow": "You ask them once, directly, why they broke their word, and listen to the answer; no sermon."
 }

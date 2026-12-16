@@ -97,6 +97,9 @@ export interface LifeContext {
   onMind?: { text: string; why: string };
   /** Town news it would pass on to this settler now (src/sim/gossip.ts), as records: written by models. */
   news?: TextRecord[];
+  /** A broken deal to raise once, and what it heard of this settler's deals (server DealStore.notes). Trusted: made
+   *  by code from stored deals, never the settler's name. Normal talk turns only. */
+  deals?: string;
 }
 
 const lifeLines = (life: LifeContext | undefined, nonce: string): string[] =>
@@ -108,6 +111,7 @@ const lifeLines = (life: LifeContext | undefined, nonce: string): string[] =>
           : '',
         life.standing ?? '',
         life.gift ?? '',
+        life.deals ?? '',
         life.guidance ?? '',
         life.quotes ?? '',
         life.onMind
