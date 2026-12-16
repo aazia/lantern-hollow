@@ -44,6 +44,12 @@ kept cheap by using the LLM only where judgement is needed and plain code everyw
   0–100; NPC–NPC affinity −100…100 for P10), moved only by bond events with a reason, so falling out
   and making up can be told in the Forum, which reads notable episodes. Without a model, the
   episode is still recorded (date and place, no summary). Care turns (§16.10) never reach any of it.
+- **Wired into the town (P8 step 3b):** a conversation is written down when it ends (quiet for 3 minutes, walked
+  away, or left); a talk resumed soon after is a new episode. Hank's turn carries what he remembers about *that*
+  player. **Private to the pair:** what one player told an NPC never reaches another player's conversation. The
+  morning plan and the evening reflection, whose results reach every conversation, read only the NPC's own memories,
+  never memories about a player (a test checks this). The Forum and gossip (P10) will need their own rule for what
+  can be retold.
 
 ### 14.3 Changing minds: evolving idols and opinions
 - Each NPC has an **influences** map: thinker → weight (e.g. Schelling 0.8, Böhme 0.2).

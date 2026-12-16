@@ -169,7 +169,7 @@ export class Mind {
         const nonce = makeNonce(this.rng);
         const inner = this.context('').inner.filter((r) => r.id !== 'why');
         const ids = new Set(inner.map((r) => r.id));
-        const recent = topMemories(this.memories('1 = 1'), this.clock.now(), 8)
+        const recent = topMemories(this.memories('about_player IS NULL'), this.clock.now(), 8)
           .filter((m) => !ids.has(m.id))
           .map((m): TextRecord => ({
             id: m.id,
@@ -226,7 +226,9 @@ export class Mind {
     return {
       run: async ({ dayKey }) => {
         const since = this.clock.now() - 86_400_000;
-        const today = this.memories('at > ?', since).reverse();
+        // Only the NPC's own memories: what a player said stays between them (§16.10 privacy), and reflections,
+        // conduct and plans reach every conversation.
+        const today = this.memories('at > ? AND about_player IS NULL', since).reverse();
         const nonce = makeNonce(this.rng);
         const goalLines = this.goals()
           .map((g) => `- ${g.id}: ${g.text}`)
