@@ -20,8 +20,7 @@ merges I merge main into the others and keep the newest text.
 (it's on `characters-design`, not main yet). After each merge: merge main into my open PRs (this file).
 **Blocked:** task 6 waits for characters to merge.
 **Needs from Azia:** merge #41 (docs, ready) and #36 (review judge weights and the sample exchanges in its
-description); confirm the weekly
-manifestation cap numbers (default 1 per NPC, 2 town-wide).
+description).
 
 ## Requests to other areas
 - **visuals:** population request done (#39, merged); caller passes `{ tier: tierFor(townAwakening(npc, players)).tier }`.

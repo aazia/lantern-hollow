@@ -626,7 +626,7 @@ Each milestone needs real conversations and time (weeks, not days). The director
 it rare: at most one or two NPCs manifesting at once, early on, **plus two weekly caps**
 (Azia, 2026-12-15): a **per-NPC** cap (manifestations one NPC may make in a real week) and a
 **town-wide** cap (all NPCs together in a real week). Both live in config and are checked in
-code before any manifestation runs [DEFAULT, Azia to confirm the numbers: 1 per NPC, 2 town-wide].
+code before any manifestation runs: 1 per NPC per real week, 2 town-wide (Azia confirmed 2026-12-15).
 
 #### Manifestation: what they do
 Each NPC reshapes the world **according to their character, desires and flaws**:
