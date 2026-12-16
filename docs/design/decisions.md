@@ -494,6 +494,18 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   - part sockets and the moth-kin ruff's part name, `ruff.small` (visuals may rename once the biped plan exists).
 - 2026-12-16 [backend]: Azia gets a private preview of the current build before Access exists. The staging Worker (`lantern-hollow-staging.aziiia.workers.dev`) keeps its own Durable Objects and data, separate from production. A shared password page covers everything on it, and behind it players join with a typed name (`?as=Name`). AI is live, with a hard cap of $1 per New York day on all spend; past the cap, NPCs use their fallback lines and wellbeing falls back to the keyword check. The preview files nothing to GitHub. Once Access is set up (P5), it replaces the password and the typed names.
 - 2026-12-16 [backend]: The Worker now serves the game itself: its static files are the Vite build (`dist/`), with the server test page copied in at `/net`, and `npm run dev:server` builds both first, so the game runs against the real server at `/index.html?as=Name`. A new `tests/game-e2e/` folder (client's) tests the game against `wrangler dev` with mock AI and blank secrets, in the server-e2e CI job; that job now also runs when game files change.
+- 2026-12-16 [backend1]: # Creatures and hunting on the server (backend1, 2026-12-16)
+
+  survival.md §16.4, approved by the PM. backend2's rules (population.ts, dna.ts, creatures.ts, survival hunt) are used
+  as they are; this is storage and wiring. [DEFAULT, Azia to confirm] where marked.
+  - **Species from the creature files** (src/sim/species.ts): ecology.role, diet and population map onto the population's species. Roles it doesn't have: seed eater and filter feeder → grazer, flier → pollinator, hunter → predator. Every species with a hunt entry in harvests.json is a food source (never dies out); no hunting seasons yet. [DEFAULT, agreed with backend2]
+  - **Storage:** migration 17, one `population` row (counts and every individual's DNA). Saved by the hourly ecology step (catching up after gaps) and by every hunt, in the hunt's transaction. Which creatures are out, and where, is in memory and rebuilt as players come.
+  - **Plants:** no plant data exists yet, so each plant in a diet gets room for its eaters at their cap (20× their caps), regrowing a third a day. [DEFAULT, stopgap] Without it every grazer starved to its floor in a week. backend2 to supply real plants and look at four species that still crash (gillfinch, luna moth, petalfish, puffhopper).
+  - **Out near players:** spawned and moved by backend2's rules in visuals' content/world/spawns.json zones (by biome), at most once a second and on every tick. Each player's snapshot has `serverTime` and the creatures within 60 m (DNA on first sight); changed paths between snapshots come as `creatures`; losses as reliable `gone {id, why: hunted|left|died}`. Reef creatures stay in the population but never come out on land.
+  - **Hunt:** `act {hunt {creatureId}}`, within **2.5 m** (server poses) [DEFAULT], with the knife. Refusals: "it got away", "too far", "no knife", or the population's own reason. The creature vanishes for everyone and you get its meat: no carcass, nothing gory (§5.3b, §18). No hit or death events.
+  - **Light selection:** what settlers hunt gets rarer (test: hunting ember-crested gillfinches takes that form's gene from 2.1% to 0 over 8 weeks, 6 seeds).
+  - **Hunting floor:** backend2 is moving food sources' floor up to minViable in population.ts.
+  - **Dangerous creatures** (thistlehound danger 3, whistlewhorl 1): no damage yet; TODO with near death (§16.6).
 - 2026-12-16 [backend1]: # Relationship values are never shown: how the server keeps them hidden (backend1, 2026-12-16)
 
   Azia decided relationship values are never shown to players (PM, #161). How the server does that:
@@ -546,6 +558,35 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
     - **dismiss_bad_faith:** the reporter can't report for 30 days (trials §8).
   - **Migrations:** ids must run 1..N with no gaps (a test now checks it): a skipped id would never run once a later
     one had.
+- 2026-12-16 [backend1]: # Survival on the server; Hank's welcome knife (backend1, 2026-12-16)
+
+  PM-approved plan; backend2's rules (src/sim/survival.ts) are called as written.
+
+  - **Stored per player** (migration 15, `survival_players`): bag, pantry, hunger, skills, as JSON with its shape
+    version. Coming back catches up the time away (offline hunger, the pantry, spoilage) from `updated_at`.
+  - **Online hunger** is brought up to date every 10 s. The client gets `needs {hunger, stomach}` when the band changes.
+    The UI shows the band and body cues (slower, blurred edges), never the number (PM, in the spirit of #161).
+  - **Starving to death** waits for the ghost system (§16.6): logged, nobody dies yet. [DEFAULT]
+  - **Actions:** `act {eat | drop | pantryPut | pantryTake}`, idempotent on msgId, rng seeded by the message.
+    Refusals return `error act_refused` with a short reason. The pantry needs a tent, so it refuses until tents are
+    on the server.
+  - **The knife** (§16.7 step 6: "soon after, the goblin finds the player, gives them a knife and offers to teach
+    hunting"): given in code, once ever (`gifts` table), with Hank's opener. Hank opens with a newcomer who has no
+    knife, mood or not; his turn is told he is handing it over and offering a hunting lesson. Given in the same
+    transaction as the line that says so. When the AI is down, a plain fallback line says it. [DEFAULT]
+  - **Wellbeing guard (PM, must have):** never in a conversation with a care exchange, never within 24 h of a wellbeing
+    alert for that player, and never in a care reply (an opener has no player text, so it can't be one).
+- 2026-12-16 [backend1]: # Tents and sleep on the server (backend1, 2026-12-16)
+
+  survival.md §16.2, approved by the PM. [DEFAULT, Azia to confirm] where marked.
+  - **Tent kit:** a new settler finds one in the bag on arrival (recorded once, as a gift from `arrival`). The onboarding welcomer hands it over when §16.7 lands. [DEFAULT]
+  - **Pitching:** `act {pitch {x, z, shape, colour}}` where you stand. Refused: no kit, not a shape in content/rules/tents.json, within **6 units** of another camp [DEFAULT], or within 4 of a named place (water places aside). Also refused: in the river or shallows, in a clearing (the glade, the goblins' village, the arrival bank are shared ground, like paths in §16.2; the world has no paths) [DEFAULT, PM], or where the tent's footprint would touch a tree or big mushroom (content/world/colliders.json). A refusal names a spot with room nearby ("there's room a few steps north-east"). A test packs 50 camps on the real map (342 fit).
+  - **One camp per player.** Pitching elsewhere moves the claim; the old tent stays until that dawn, then the new one stands. [DEFAULT]
+  - **Dawn:** a claim stands at the next 05:30 New York (the clock's dawn; an hour off on clock-change days). The first night is tentless, as Azia accepted. Everyone gets `camps` on join and on every change.
+  - **Sleep:** `act {sleep}` only inside your own standing tent's claim circle: saved, put on the bedroll, `slept` sent, the client closes. Near death and the ghost (§16.6) don't exist yet; sleep will refuse or defer there (TODO).
+  - **Closing the browser elsewhere:** conversations end first (their write-up is queued, no turn lost), then you are put to bed in your tent if one stands; otherwise you stay where you were.
+  - **Pantry:** only inside your standing tent's claim circle.
+  - Migration 16: `camps`, `players.asleep_at`.
 - 2026-12-16 [backend2]: NPC–NPC talk starts with the ambient bank (7b-1). When the director picks a pair, the server sends the talk line by line as a new `npcLine` message to the players who can overhear it: within 25 m of either NPC, and 6 m for a confidence [DEFAULT]. The client shows line i after i × 3.5 s. Until AI talk exists (7b-2), and later whenever the budget is tight, the lines come from characters' ambient bank. An ambient exchange changes nothing (no affinity, memory, gossip or Forum), isn't played when nobody is near, and isn't repeated to the same listener within 7 days, tracked in `ambient_heard` (migration 11). While players are online, the director now picks only pairs within 20 m of each other [DEFAULT]; real routines put each pair that close for 26–72% of the day. Overnight, distance doesn't matter.
 - 2026-12-16 [backend2]: Bagel is the second founder in the town (`src/sim/cast.ts` FILES), the first of the five joining one PR each, in the PM's order: Bagel, Simone, Bernardo, Augie, then Lune, who is wired but disabled until she arrives. Players can now talk to him with his own voice, guidance, stories and secrets, and with a pair the director starts NPC–NPC talk (7b) in the town. `test:talk` gains `--npc <id>`; Hank's default run is unchanged. Bagel's wellbeing cases (12/12 intents alert, 0/50 false alarms) and his ten-turn talk are recorded ($0.0205). His talk ends 5 of 10 replies with a question (Hank's gate is 7); that's a voice and prompt matter for characters and backend1, and CI's talk gate still runs Hank only.
 - 2026-12-16 [backend2]: Creature colour forms (docs/design/specs/creature-colour-forms.md) are one form gene per individual with two copies, inherited one from each parent: a dominant copy shows on its own, a recessive form needs both copies, carriers look wild. One 1-based numbering over each preset's whole forms list, append only (agreed with visuals). Starting allele frequencies come from the target visible share of each rarity (recessive √share, dominant 1 − √(1 − share)); each copy mutates 1 in 500 per birth; a unique form is at most one alive per species and never inherited; age and season forms are computed by visuals from born, sx (0 female, 1 male) and the New York date. Forms have their own random stream, so the genes and counts are unchanged, and they don't affect selection for now. Code: src/sim/dnaForms.ts and src/sim/dna.ts.
@@ -727,6 +768,41 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
 - 2026-12-16 [characters]: The v1 town project is a chain of three social events Lune proposes after her arrival (docs/design/specs/town-project-v1.md): a lantern evening, a reading circle over three evenings, and a dawn river swim. Code runs them as world.events announced on the Forum two days ahead, with a player steward because Lune may leave; each needs two players or it fizzles (which is a story too); about one every 7–10 real days, then the chain repeats with the season. They give shared NPC memories, a non-tradable keepsake and a Forum write-up, not friendship points. Numbers are [DEFAULT, Azia to confirm].
 - 2026-12-16 [characters]: Trials, Azia's answers ("yes, yes, yes"; docs/design/specs/trials.md): there is an AI judge that presides, keeps order, checks every claim against the evidence pack, rules evidence out and sums up, but never votes or chooses the sentence (code does); in-world it is the Eldest of the Upper Years (Azia's choice), the one Upper Year who speaks, and only at trials; when she dies of age she becomes a palm of Palm Court and goes on judging from there forever (Azia), echoing the memorial-tree rule: at a trial the wind drops except in her crown, her voice comes in the rattle of the fronds, and at the verdict one frond falls. The statues stay silent. NPCs may sit on a jury even when they love or hate the accused, and the judge declares it openly. NPCs can be put on trial for their public doings (never their private thoughts or reflections), defend themselves in character, and face restitution, a public mark with a role lost for 7 days, or 30 days' exile from Palm Court, never death, deletion or memory loss; the trial becomes a core memory, adds a goal and nudges awareness. Still post-launch; v1 is the report button. Numbers are technical defaults.
 - 2026-12-16 [characters]: Trials have a spec, docs/design/specs/trials.md (post-launch; v1 is only the report button). Only Azia opens a trial; the Upper Years state facts checked against an evidence pack built by code from what the town saw (never whispers, journals or anything under wellbeing §16.10); the accused always sees the evidence first, speaks, and can appeal; a jury of 12 (up to 6 players, NPCs voting in character) needs 8 votes; code, not the AI, sets the sentence from a fixed list by the severity Azia chose (restitution, a public mark, exile only with 10 votes and her confirmation). No AI judge by default. Every number is [DEFAULT, Azia to confirm]. The spec lives in specs/ for the docs-bundle cap, while CLAUDE.md §0 still names docs/design/trials.md (only Azia edits CLAUDE.md).
+- 2026-12-16 [client]: ---
+  date: 2026-12-16
+  session: client
+  topic: A → Eat
+  files: [src/ui/actions.ts, src/ui/inventory.ts]
+  ---
+  - The A menu offers **Eat the {food}** when you're connected and carry food (survival.md §16.2, "A → Eat"). It
+    picks for you: what's going stale first, then the biggest fresh meal.
+  - Rotten food is never offered there; it stays in the bag, where you can still choose to eat it.
+  - The bag's own Eat stays for choosing something else. The server decides what eating does.
+- 2026-12-16 [client]: ---
+  date: 2026-12-16
+  session: client
+  topic: Azia's relationship panel in the game
+  files: [src/ui/admin-relationships.ts, src/player/online.ts]
+  ---
+  - A "Relationships" button appears only after the server's `adminWelcome` (the server decides who is Azia;
+    `GET /admin/relationships` answers 403 to anyone else). Players never get the button or the request.
+  - **Always closed on load,** opened only by a click, never remembered open across reloads (PM: it must never show in
+    screenshots or recordings shown to players).
+  - **Fetched only when opened** (and by Refresh), never stored or logged.
+  - **What it shows:** per NPC, each player's value, highest, band and cooled state; each row expands to the recent
+    changes (time, delta → value, kind, scores, flags, capped, reason). Text only (§15).
+  - Closes with the button, Esc or a click outside.
+- 2026-12-16 [client]: ---
+  date: 2026-12-16
+  session: client
+  topic: You arrive at shared/places.ts ARRIVAL
+  files: [src/player/player.ts, content/world/places.json]
+  ---
+  - The game places you at `ARRIVAL` (shared/places.ts, from content/world/places.json), the same point the server
+    uses for new settlers, instead of computing its own.
+  - places.json's arrival x is now the world's exact arrival bank (−7.8626, was rounded to −7.9), so nothing moved:
+    the spawn, the riverbank screenshot and the movement golden are unchanged.
+  - A unit test keeps `ARRIVAL` on the clear bank the world keeps for you, to a millimetre.
 - 2026-12-16 [client]: Player chat goes through the server when connected (`?as=<name>` for now): Enter sends with NetClient.chat, and the server's `chat` comes back to everyone, the sender included (shown as "You"), so a line shows once. Every line goes in the chat log; a line said within CONFIG.chat.bubbleRange (10 m, tunable in the new `chat` group) of you also floats as a bubble for CONFIG.chat.bubbleSec (6 s). Other settlers aren't drawn yet, so the bubble sits over where the speaker stood when they said it, not over a head; it hides underwater and never takes a click. While reconnecting, a sent line isn't queued: the log says it wasn't sent. Solo, chat stays local as before. The server's `inventory` message fills the bag (nothing sends it yet; the `?dev` stand-in stays for solo).
 - 2026-12-16 [client]: ---
   date: 2026-12-16
@@ -769,6 +845,25 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
 - 2026-12-16 [client]: ---
   date: 2026-12-16
   session: client
+  topic: Architecture step 2, the ground as a pure shared module
+  files: [src/core/terrain.ts, src/core/collide.ts, content/world/colliders.json, tools/world/colliders.mjs]
+  ---
+  - **`src/core/terrain.ts`:** `heightAt`, `riverX`/`riverW`, `isWater`, `bankDistance`, the clearings, and `WATER_Y`
+    / `Z_MAX` / `CORRIDOR`, moved verbatim from src/world/terrain.ts (which re-exports them). It's pure: no three.js,
+    no DOM, no randomness, so the server (Workers) computes the same ground. A unit test enforces it.
+  - **`src/core/collide.ts`:** colliders as data (`circle` | `box`) and pure functions: `pushOut` (the game's own
+    collision, bit for bit), `slide`, `blocked`, `collidersNear`, `isOpen`, `nearestOpen` (for spawning creatures and
+    checking tent spots).
+  - **The world's colliders** are `content/world/colliders.json`, generated from the built world by
+    `node tools/world/colliders.mjs`. A test fails if the game and the file ever differ, so after visuals move
+    anything solid, the tool is run again in the same PR.
+  - **Later (for an engine port):** placement itself becomes data, with the builders reading positions instead of
+    drawing them from the seeded stream, and the file stops being generated.
+  - **No behaviour change:** the movement golden and the layout fingerprint are unchanged.
+  - **Paths:** the world has none yet (the village ground is only tinted). The clearings are where nobody may camp.
+- 2026-12-16 [client]: ---
+  date: 2026-12-16
+  session: client
   topic: Settler creation uses visuals' curated swatches
   files: [src/ui/creation/swatches.ts, content/rules/swatches.json]
   ---
@@ -776,6 +871,31 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
     eyes 14, hair 16, glow 10, cloth 18, all named. The client's stand-in list is gone.
   - The client still passes each colour through `clampColour`, as a guard against a hand-edited file. A unit test
     checks that none of visuals' colours is actually changed by it.
+- 2026-12-16 [client]: ---
+  date: 2026-12-16
+  session: client
+  topic: Reading the Forum at its board
+  files: [src/ui/forum.ts, src/ui/actions.ts, src/player/online.ts]
+  ---
+  - The Forum is read **at its board** (content/world/places.json `forum-board`): within 3 m, A → "Read the Forum"
+    opens Bernardo's paper. It closes with A's menu, Esc, a click outside, or walking more than 5 m away.
+  - Items newer than your last visit come first under "Since you were last here", older ones under "Earlier" (7 days,
+    as the server sends them). A first visit shows them all without headings. An empty edition says "Nothing pinned up
+    yet."
+  - Text only (§15): headlines, bodies and P.S. lines are set as text, never HTML.
+  - **Not yet:** a board model in the world (visuals), and a sign on the map that there's something new.
+- 2026-12-16 [client]: ---
+  date: 2026-12-16
+  session: client
+  topic: Hank wears his own model, and his evening banjo
+  files: [src/npc/townsfolk.ts]
+  ---
+  - Hank now wears his own model (content/creatures/hank.json, visuals) instead of the goblin stand-in.
+  - **His evening banjo** (visuals' #190, characters' hank.md §4): from 19:00 to 22:00 New York time he carries it on
+    his back while walking, and plays it (`play_banjo`, the banjo in hand) when he stands still. He puts it away to
+    talk with you, and by day it's not shown.
+  - It's data: a small per-NPC table of evening props (hours, carried part, held part, clip), so others can join.
+  - **Not yet:** the banjo as camp set dressing by day (needs his camp's spot), and `stop_banjo` when the tune ends.
 - 2026-12-16 [client]: ---
   date: 2026-12-16
   session: client
@@ -799,6 +919,18 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
     review): uniforms for two points, with only two strengths eased on the CPU each frame. Hanging plants don't
     flatten.
   - **Reduced motion:** framing and flattening snap with no easing, and there's no zoom.
+- 2026-12-16 [client]: ---
+  date: 2026-12-16
+  session: client
+  topic: The map is town-wide from snapshots and camps; your own tent on it
+  files: [src/ui/map.ts]
+  ---
+  - No `mapFeed`: snapshots already carry every NPC and every online settler with no distance filter (backend2, PM).
+    The map draws from the game's own townsfolk and settlers, so it is town-wide and follows each snapshot while open.
+    Backend2's contract test (#213) fails if snapshots ever get a distance filter.
+  - **Your tent** comes from `camps` (your own entry): the claim before dawn, then the standing tent. Other settlers'
+    tents are not drawn (CLAUDE.md §3, "you and your tent") [DEFAULT].
+  - Asleep settlers aren't online, so they aren't on the map [DEFAULT].
 - 2026-12-16 [client]: ---
   date: 2026-12-16
   session: client
@@ -882,6 +1014,52 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
 - 2026-12-16 [client]: ---
   date: 2026-12-16
   session: client
+  topic: The reef is built from its own seeded stream
+  files: [src/player/dive.ts, src/world/terrain.ts]
+  ---
+  - The reef is built on your first dive. It used to draw from the world's running random stream, so its layout
+    depended on everything that had happened before you dived and differed every session (found in architecture
+    step 1).
+  - It now builds from its own seed (`REEF_SEED`, src/player/dive.ts) via `withSeed` in src/world/terrain.ts, which
+    runs a build on its own seed and puts the world's stream back. The reef is now the same reef for everyone, every
+    time, and building it no longer shifts what the land draws next.
+  - The reef's layout is now pinned by a golden (tests/e2e/golden/reef.json), taken as built, before the fish start
+    swimming. The land is unchanged.
+- 2026-12-16 [client]: ---
+  date: 2026-12-16
+  session: client
+  topic: The report button (v1, specs/trials.md §1–2)
+  files: [src/ui/report.ts, src/ui/notes.ts, src/player/others.ts, src/player/input.ts]
+  ---
+  - **Opening:** a right-click on a settler (one that stays put; a right-drag is looking around) opens a small menu
+    with their name and **Report to the wishing well**.
+  - **The box:** "Say what happened. Only Azia reads this; the other player is never told." A required reason, at
+    most 500 characters; "Drop it in the well" / "Never mind". Esc and a click outside close it.
+  - **Replies:** the only one is a quiet note to you: "Your note is in the well. Only Azia reads it.", or the well's
+    reason for refusing. Nothing shows in the world.
+  - **Who:** solo there is nobody to send it to, so no menu. The server decides who may report whom and how often.
+  - **Server side:** proposed to backend1: `report {playerId, reason}` → `reportDone` or
+    `error report_refused {reason}`. The client's real connection is wired once that lands. Until then the UI is
+    tested through the fake connection.
+  - **Notes:** short notes at the bottom of the screen are now their own module (src/ui/notes.ts), shared with the
+    survival notes.
+- 2026-12-16 [client]: ---
+  date: 2026-12-16
+  session: client
+  topic: Architecture step 1(c), the riverbank screenshot test
+  files: [tests/e2e/riverbank.spec.mjs, .github/workflows/ci.yml]
+  ---
+  - The fixed riverbank camera (CLAUDE.md §10) is now a test: the world after 90 stepped frames from spawn must match a
+    stored picture to within 0.1% of pixels. HUD, buttons and panels are hidden for the capture: they have their own
+    tests. A 2% change in eye height fails it.
+  - One baseline per platform and window size, since GPUs differ: `-darwin` from a Mac (1280×720, and 480×270 for
+    `CI=1` runs), `-linux` from CI's software renderer (480×270).
+  - When the client tests fail, CI keeps Playwright's results (screenshots, diffs) as a run artifact for 7 days; a
+    new platform's baseline is taken from there.
+  - Regenerate a baseline only on purpose (`--update-snapshots`), and say why in the PR.
+- 2026-12-16 [client]: ---
+  date: 2026-12-16
+  session: client
   topic: NPC routes stay within reach of open ground
   files: [tests/e2e/routes.spec.mjs]
   ---
@@ -893,6 +1071,42 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
     problem, and also on a known one that has been fixed, so each fix removes its line. Characters own the fixes (moving
     spots); visuals could instead shrink colliders where a spot is right.
 - 2026-12-16 [client]: Settler creation (settler-creation.md, accounts.md §17 step 5) is a full-screen flow in src/ui/creation/: ten steps, one per screen, a step rail, Back / Skip / Next, "Surprise me", and a live biped preview on the right in its own small canvas (the world pauses behind it). The rules are shared/settler.ts only: options come from its lists ("new" ones shown disabled as "coming soon"), every change goes through clampSettler, names through nameProblem, and "Enter the hollow" parses the whole SettlerDraft (problems are listed, with a link back to the name). 1–9 pick the step's first row of options and Enter goes on; the game's own keys sleep while it's open (only F and M work). Cursor size is on the first screen; the preview has a daylight / dusk toggle and stops turning under reduced motion. Swatches (src/ui/creation/swatches.ts) are a stand-in from §6's lists, clamped, until visuals supplies the curated sets from look.png. Opened with `?create` until accounts (P5) open it for a player with no living settler; the result is kept in memory only (nothing stored on the device) until the server takes it. Step 10 shows the settler in the preview at dusk; placing it at the riverbank in the real world comes with that.
+- 2026-12-16 [client]: ---
+  date: 2026-12-16
+  session: client
+  topic: How hunger, meals, finds and gifts show on screen
+  files: [src/ui/survival.ts, src/player/body.ts, src/ui/inventory.ts, src/ui/items.ts, src/config.ts]
+  ---
+  - **Hunger is never a number** (Azia via the PM). The stomach shows in words only when it isn't fed ("Peckish",
+    "Hungry", "Starving: eat soon"). Below `CONFIG.hunger.cuesBelow` (30, the server's 0–100 value), the body shows
+    it: the screen edges blur and desaturate, and walking and running slow, down to 60% at zero (survival.md §16.3).
+    Both are tunable.
+  - **What happened shows as short notes** at the bottom: a meal (and when it sits badly), finds, a full bag, an NPC's
+    gift (with a small chime: Hank's welcome knife), and on arrival after an hour or more away, how long you were gone
+    (with "eat soon" if you're hungry). Skill xp isn't shown here: skills never show as numbers either.
+  - **Item names** in content are singular, plural or mass nouns, so lists have no articles ("Found: duskberries
+    (3)."). If characters want "a twig" / "some stew", items need an article field; until then, plain lists.
+  - **The bag** offers Eat (food) and Drop (anything tradable) when connected. Solo, it only shows. The server
+    decides; a refusal shows its reason as a note.
+  - **Item definitions** now come from content/items.json, the same file the server loads, instead of the client's
+    stand-in.
+- 2026-12-16 [client]: ---
+  date: 2026-12-16
+  session: client
+  topic: Pitching your tent, camps in the world, and sleeping to log off
+  files: [src/ui/pitch.ts, src/player/camps.ts, src/ui/actions.ts, src/player/input.ts]
+  ---
+  - **A → "Pitch your tent here"** (connected, carrying a tent kit): visuals' claim preview stands 2.8 m ahead of you and
+    follows as you walk. It's warm where the spot will do and dim violet where it won't, with the reason at the top
+    of the screen.
+    - Enter or A pitches it (a claim now; the tent goes up at dawn); Esc puts the kit away.
+    - The spot is judged by backend1's own `pitchProblem` (other camps, named places), plus water, the clearings and
+      colliders from src/core. The server decides.
+    - The tent's shape and colour come from settler creation, until accounts keep them.
+  - **Camps** from the server's `camps` are drawn with visuals' kit: standing tents with their doors toward the river,
+    and the claim marker on fresh claims. Plants step aside inside standing camps.
+  - **A → "Sleep in your tent"** (inside your standing tent's circle): the server saves you. The screen says
+    "Goodnight. You sleep in your tent; reload the page to wake." and the connection closes; nothing moves after.
 - 2026-12-16 [client]: The game's admin view shows the §16.10 wellbeing alerts as a red banner at the top centre (src/ui/alerts.ts): one card per unseen alert, newest first, with the player, local time, NPC, the lines before and the message itself (text only, never HTML), plus "AI unavailable: keyword match only, may be a false alarm" for keyword alerts. It never closes by itself: Esc, clicks outside and other panels leave it, "−" only shrinks it to a red "N alerts" pill, and only Seen (POST /admin/alerts/:id/seen) removes a card; if that fails the card stays and says so. While any is unseen the tab title starts "(!) " and a new one chimes if sound is on. The client never decides who is admin (only Azia's sockets get adminWelcome/adminAlert) and keeps nothing about an alert (no storage, no logs). This is also the game's first connection to the server (src/player/online.ts): it connects only with the dev identity `?as=<name>` until accounts (P5), and with no `?as` the game is solo exactly as before.
 - 2026-12-16 [pm]: Architecture: content / core / adapter (Azia, after the PM's Phase 0 audit). Goal: a future Godot, Unity or Unreal client rewrites only the adapter. The server side (src/sim, server/core, shared) already follows it; the browser client is mixed. Option B: new code follows the rules now, and old client code moves over in small PRs from the client session (not one long branch), with no gameplay, visual or feature changes: safety tests first (world-layout snapshot, movement golden trace, riverbank screenshot), then world layout and colliders into a pure shared module (also used by server movement), player movement as a pure step function with commands in and events out, hard-coded client content into content/, and an ESLint import rule over all of src/. Goblin and fairy behaviour move when next touched. Recorded in CLAUDE.md §8a.
 - 2026-12-16 [pm]: Azia: Augie Obscura is no longer a bat. He is a winged fairy-folk person, the same people as Simone (shared fairy body and wings, his own look). Everything else about him stands (founder with a ~2-year life, the film obsession, the director). Characters rewrites the bat details in his cast and voice files (hanging upside down in the palms becomes a fairy habit); visuals builds him on the biped kit with fairy wings.
@@ -991,217 +1205,3 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
 - 2026-12-16 [visuals]: Tents are one model per shape (ridge, dome, lean-to), built from the settler record's shape and canvas colour. Each tent is two draw calls: the canvas, painted in grey and tinted by the colour, and the wood, pegs, cords and bedroll. Tents of the same colour share materials, so a camp of twenty is 45 draw calls. At night a tent with someone home glows warm from inside in its own colour, with a pool of light at the door. No real light is added. Claiming a spot shows a circle (warm where you can pitch, violet where you can't) with a ghost of your tent. A claimed spot is marked by pegs, a cord and a flag in your colour until dawn. At dawn the plants inside the circle stop being drawn, with no geometry rebuilt. Big cast members get a scaled tent (Bagel's is 1.7×). The claim radius (2.2) and each shape's sleep and sit spots are data in content/rules/tents.json. The contact sheet goes to Azia before tents enter the game (survival.md §16.2, assets §18).
 
   Azia approved the tents contact sheet ("all perfect"), relayed by the PM. All four questions keep the defaults: the three shapes, the six canvas colours, claim radius 2.2, and a tent glows whenever someone is home (not only while asleep).
-- 2026-12-17 [backend1]: # Creatures and hunting on the server (backend1, 2026-12-17)
-
-  survival.md §16.4, approved by the PM. backend2's rules (population.ts, dna.ts, creatures.ts, survival hunt) are used
-  as they are; this is storage and wiring. [DEFAULT, Azia to confirm] where marked.
-  - **Species from the creature files** (src/sim/species.ts): ecology.role, diet and population map onto the population's species. Roles it doesn't have: seed eater and filter feeder → grazer, flier → pollinator, hunter → predator. Every species with a hunt entry in harvests.json is a food source (never dies out); no hunting seasons yet. [DEFAULT, agreed with backend2]
-  - **Storage:** migration 17, one `population` row (counts and every individual's DNA). Saved by the hourly ecology step (catching up after gaps) and by every hunt, in the hunt's transaction. Which creatures are out, and where, is in memory and rebuilt as players come.
-  - **Plants:** no plant data exists yet, so each plant in a diet gets room for its eaters at their cap (20× their caps), regrowing a third a day. [DEFAULT, stopgap] Without it every grazer starved to its floor in a week. backend2 to supply real plants and look at four species that still crash (gillfinch, luna moth, petalfish, puffhopper).
-  - **Out near players:** spawned and moved by backend2's rules in visuals' content/world/spawns.json zones (by biome), at most once a second and on every tick. Each player's snapshot has `serverTime` and the creatures within 60 m (DNA on first sight); changed paths between snapshots come as `creatures`; losses as reliable `gone {id, why: hunted|left|died}`. Reef creatures stay in the population but never come out on land.
-  - **Hunt:** `act {hunt {creatureId}}`, within **2.5 m** (server poses) [DEFAULT], with the knife. Refusals: "it got away", "too far", "no knife", or the population's own reason. The creature vanishes for everyone and you get its meat: no carcass, nothing gory (§5.3b, §18). No hit or death events.
-  - **Light selection:** what settlers hunt gets rarer (test: hunting ember-crested gillfinches takes that form's gene from 2.1% to 0 over 8 weeks, 6 seeds).
-  - **Hunting floor:** backend2 is moving food sources' floor up to minViable in population.ts.
-  - **Dangerous creatures** (thistlehound danger 3, whistlewhorl 1): no damage yet; TODO with near death (§16.6).
-- 2026-12-17 [backend1]: # Survival on the server; Hank's welcome knife (backend1, 2026-12-17)
-
-  PM-approved plan; backend2's rules (src/sim/survival.ts) are called as written.
-
-  - **Stored per player** (migration 15, `survival_players`): bag, pantry, hunger, skills, as JSON with its shape
-    version. Coming back catches up the time away (offline hunger, the pantry, spoilage) from `updated_at`.
-  - **Online hunger** is brought up to date every 10 s. The client gets `needs {hunger, stomach}` when the band changes.
-    The UI shows the band and body cues (slower, blurred edges), never the number (PM, in the spirit of #161).
-  - **Starving to death** waits for the ghost system (§16.6): logged, nobody dies yet. [DEFAULT]
-  - **Actions:** `act {eat | drop | pantryPut | pantryTake}`, idempotent on msgId, rng seeded by the message.
-    Refusals return `error act_refused` with a short reason. The pantry needs a tent, so it refuses until tents are
-    on the server.
-  - **The knife** (§16.7 step 6: "soon after, the goblin finds the player, gives them a knife and offers to teach
-    hunting"): given in code, once ever (`gifts` table), with Hank's opener. Hank opens with a newcomer who has no
-    knife, mood or not; his turn is told he is handing it over and offering a hunting lesson. Given in the same
-    transaction as the line that says so. When the AI is down, a plain fallback line says it. [DEFAULT]
-  - **Wellbeing guard (PM, must have):** never in a conversation with a care exchange, never within 24 h of a wellbeing
-    alert for that player, and never in a care reply (an opener has no player text, so it can't be one).
-- 2026-12-17 [backend1]: # Tents and sleep on the server (backend1, 2026-12-17)
-
-  survival.md §16.2, approved by the PM. [DEFAULT, Azia to confirm] where marked.
-  - **Tent kit:** a new settler finds one in the bag on arrival (recorded once, as a gift from `arrival`). The onboarding welcomer hands it over when §16.7 lands. [DEFAULT]
-  - **Pitching:** `act {pitch {x, z, shape, colour}}` where you stand. Refused: no kit, not a shape in content/rules/tents.json, within **6 units** of another camp [DEFAULT], or within 4 of a named place (water places aside). Also refused: in the river or shallows, in a clearing (the glade, the goblins' village, the arrival bank are shared ground, like paths in §16.2; the world has no paths) [DEFAULT, PM], or where the tent's footprint would touch a tree or big mushroom (content/world/colliders.json). A refusal names a spot with room nearby ("there's room a few steps north-east"). A test packs 50 camps on the real map (342 fit).
-  - **One camp per player.** Pitching elsewhere moves the claim; the old tent stays until that dawn, then the new one stands. [DEFAULT]
-  - **Dawn:** a claim stands at the next 05:30 New York (the clock's dawn; an hour off on clock-change days). The first night is tentless, as Azia accepted. Everyone gets `camps` on join and on every change.
-  - **Sleep:** `act {sleep}` only inside your own standing tent's claim circle: saved, put on the bedroll, `slept` sent, the client closes. Near death and the ghost (§16.6) don't exist yet; sleep will refuse or defer there (TODO).
-  - **Closing the browser elsewhere:** conversations end first (their write-up is queued, no turn lost), then you are put to bed in your tent if one stands; otherwise you stay where you were.
-  - **Pantry:** only inside your standing tent's claim circle.
-  - Migration 16: `camps`, `players.asleep_at`.
-- 2026-12-17 [client]: ---
-  date: 2026-12-17
-  session: client
-  topic: A → Eat
-  files: [src/ui/actions.ts, src/ui/inventory.ts]
-  ---
-  - The A menu offers **Eat the {food}** when you're connected and carry food (survival.md §16.2, "A → Eat"). It
-    picks for you: what's going stale first, then the biggest fresh meal.
-  - Rotten food is never offered there; it stays in the bag, where you can still choose to eat it.
-  - The bag's own Eat stays for choosing something else. The server decides what eating does.
-- 2026-12-17 [client]: ---
-  date: 2026-12-17
-  session: client
-  topic: Azia's relationship panel in the game
-  files: [src/ui/admin-relationships.ts, src/player/online.ts]
-  ---
-  - A "Relationships" button appears only after the server's `adminWelcome` (the server decides who is Azia;
-    `GET /admin/relationships` answers 403 to anyone else). Players never get the button or the request.
-  - **Always closed on load,** opened only by a click, never remembered open across reloads (PM: it must never show in
-    screenshots or recordings shown to players).
-  - **Fetched only when opened** (and by Refresh), never stored or logged.
-  - **What it shows:** per NPC, each player's value, highest, band and cooled state; each row expands to the recent
-    changes (time, delta → value, kind, scores, flags, capped, reason). Text only (§15).
-  - Closes with the button, Esc or a click outside.
-- 2026-12-17 [client]: ---
-  date: 2026-12-17
-  session: client
-  topic: You arrive at shared/places.ts ARRIVAL
-  files: [src/player/player.ts, content/world/places.json]
-  ---
-  - The game places you at `ARRIVAL` (shared/places.ts, from content/world/places.json), the same point the server
-    uses for new settlers, instead of computing its own.
-  - places.json's arrival x is now the world's exact arrival bank (−7.8626, was rounded to −7.9), so nothing moved:
-    the spawn, the riverbank screenshot and the movement golden are unchanged.
-  - A unit test keeps `ARRIVAL` on the clear bank the world keeps for you, to a millimetre.
-- 2026-12-17 [client]: ---
-  date: 2026-12-17
-  session: client
-  topic: Architecture step 2, the ground as a pure shared module
-  files: [src/core/terrain.ts, src/core/collide.ts, content/world/colliders.json, tools/world/colliders.mjs]
-  ---
-  - **`src/core/terrain.ts`:** `heightAt`, `riverX`/`riverW`, `isWater`, `bankDistance`, the clearings, and `WATER_Y`
-    / `Z_MAX` / `CORRIDOR`, moved verbatim from src/world/terrain.ts (which re-exports them). It's pure: no three.js,
-    no DOM, no randomness, so the server (Workers) computes the same ground. A unit test enforces it.
-  - **`src/core/collide.ts`:** colliders as data (`circle` | `box`) and pure functions: `pushOut` (the game's own
-    collision, bit for bit), `slide`, `blocked`, `collidersNear`, `isOpen`, `nearestOpen` (for spawning creatures and
-    checking tent spots).
-  - **The world's colliders** are `content/world/colliders.json`, generated from the built world by
-    `node tools/world/colliders.mjs`. A test fails if the game and the file ever differ, so after visuals move
-    anything solid, the tool is run again in the same PR.
-  - **Later (for an engine port):** placement itself becomes data, with the builders reading positions instead of
-    drawing them from the seeded stream, and the file stops being generated.
-  - **No behaviour change:** the movement golden and the layout fingerprint are unchanged.
-  - **Paths:** the world has none yet (the village ground is only tinted). The clearings are where nobody may camp.
-- 2026-12-17 [client]: ---
-  date: 2026-12-17
-  session: client
-  topic: Reading the Forum at its board
-  files: [src/ui/forum.ts, src/ui/actions.ts, src/player/online.ts]
-  ---
-  - The Forum is read **at its board** (content/world/places.json `forum-board`): within 3 m, A → "Read the Forum"
-    opens Bernardo's paper. It closes with A's menu, Esc, a click outside, or walking more than 5 m away.
-  - Items newer than your last visit come first under "Since you were last here", older ones under "Earlier" (7 days,
-    as the server sends them). A first visit shows them all without headings. An empty edition says "Nothing pinned up
-    yet."
-  - Text only (§15): headlines, bodies and P.S. lines are set as text, never HTML.
-  - **Not yet:** a board model in the world (visuals), and a sign on the map that there's something new.
-- 2026-12-17 [client]: ---
-  date: 2026-12-17
-  session: client
-  topic: Hank wears his own model, and his evening banjo
-  files: [src/npc/townsfolk.ts]
-  ---
-  - Hank now wears his own model (content/creatures/hank.json, visuals) instead of the goblin stand-in.
-  - **His evening banjo** (visuals' #190, characters' hank.md §4): from 19:00 to 22:00 New York time he carries it on
-    his back while walking, and plays it (`play_banjo`, the banjo in hand) when he stands still. He puts it away to
-    talk with you, and by day it's not shown.
-  - It's data: a small per-NPC table of evening props (hours, carried part, held part, clip), so others can join.
-  - **Not yet:** the banjo as camp set dressing by day (needs his camp's spot), and `stop_banjo` when the tune ends.
-- 2026-12-17 [client]: ---
-  date: 2026-12-17
-  session: client
-  topic: The map is town-wide from snapshots and camps; your own tent on it
-  files: [src/ui/map.ts]
-  ---
-  - No `mapFeed`: snapshots already carry every NPC and every online settler with no distance filter (backend2, PM).
-    The map draws from the game's own townsfolk and settlers, so it is town-wide and follows each snapshot while open.
-    Backend2's contract test (#213) fails if snapshots ever get a distance filter.
-  - **Your tent** comes from `camps` (your own entry): the claim before dawn, then the standing tent. Other settlers'
-    tents are not drawn (CLAUDE.md §3, "you and your tent") [DEFAULT].
-  - Asleep settlers aren't online, so they aren't on the map [DEFAULT].
-- 2026-12-17 [client]: ---
-  date: 2026-12-17
-  session: client
-  topic: The reef is built from its own seeded stream
-  files: [src/player/dive.ts, src/world/terrain.ts]
-  ---
-  - The reef is built on your first dive. It used to draw from the world's running random stream, so its layout
-    depended on everything that had happened before you dived and differed every session (found in architecture
-    step 1).
-  - It now builds from its own seed (`REEF_SEED`, src/player/dive.ts) via `withSeed` in src/world/terrain.ts, which
-    runs a build on its own seed and puts the world's stream back. The reef is now the same reef for everyone, every
-    time, and building it no longer shifts what the land draws next.
-  - The reef's layout is now pinned by a golden (tests/e2e/golden/reef.json), taken as built, before the fish start
-    swimming. The land is unchanged.
-- 2026-12-17 [client]: ---
-  date: 2026-12-17
-  session: client
-  topic: The report button (v1, specs/trials.md §1–2)
-  files: [src/ui/report.ts, src/ui/notes.ts, src/player/others.ts, src/player/input.ts]
-  ---
-  - **Opening:** a right-click on a settler (one that stays put; a right-drag is looking around) opens a small menu
-    with their name and **Report to the wishing well**.
-  - **The box:** "Say what happened. Only Azia reads this; the other player is never told." A required reason, at
-    most 500 characters; "Drop it in the well" / "Never mind". Esc and a click outside close it.
-  - **Replies:** the only one is a quiet note to you: "Your note is in the well. Only Azia reads it.", or the well's
-    reason for refusing. Nothing shows in the world.
-  - **Who:** solo there is nobody to send it to, so no menu. The server decides who may report whom and how often.
-  - **Server side:** proposed to backend1: `report {playerId, reason}` → `reportDone` or
-    `error report_refused {reason}`. The client's real connection is wired once that lands. Until then the UI is
-    tested through the fake connection.
-  - **Notes:** short notes at the bottom of the screen are now their own module (src/ui/notes.ts), shared with the
-    survival notes.
-- 2026-12-17 [client]: ---
-  date: 2026-12-17
-  session: client
-  topic: Architecture step 1(c), the riverbank screenshot test
-  files: [tests/e2e/riverbank.spec.mjs, .github/workflows/ci.yml]
-  ---
-  - The fixed riverbank camera (CLAUDE.md §10) is now a test: the world after 90 stepped frames from spawn must match a
-    stored picture to within 0.1% of pixels. HUD, buttons and panels are hidden for the capture: they have their own
-    tests. A 2% change in eye height fails it.
-  - One baseline per platform and window size, since GPUs differ: `-darwin` from a Mac (1280×720, and 480×270 for
-    `CI=1` runs), `-linux` from CI's software renderer (480×270).
-  - When the client tests fail, CI keeps Playwright's results (screenshots, diffs) as a run artifact for 7 days; a
-    new platform's baseline is taken from there.
-  - Regenerate a baseline only on purpose (`--update-snapshots`), and say why in the PR.
-- 2026-12-17 [client]: ---
-  date: 2026-12-17
-  session: client
-  topic: How hunger, meals, finds and gifts show on screen
-  files: [src/ui/survival.ts, src/player/body.ts, src/ui/inventory.ts, src/ui/items.ts, src/config.ts]
-  ---
-  - **Hunger is never a number** (Azia via the PM). The stomach shows in words only when it isn't fed ("Peckish",
-    "Hungry", "Starving: eat soon"). Below `CONFIG.hunger.cuesBelow` (30, the server's 0–100 value), the body shows
-    it: the screen edges blur and desaturate, and walking and running slow, down to 60% at zero (survival.md §16.3).
-    Both are tunable.
-  - **What happened shows as short notes** at the bottom: a meal (and when it sits badly), finds, a full bag, an NPC's
-    gift (with a small chime: Hank's welcome knife), and on arrival after an hour or more away, how long you were gone
-    (with "eat soon" if you're hungry). Skill xp isn't shown here: skills never show as numbers either.
-  - **Item names** in content are singular, plural or mass nouns, so lists have no articles ("Found: duskberries
-    (3)."). If characters want "a twig" / "some stew", items need an article field; until then, plain lists.
-  - **The bag** offers Eat (food) and Drop (anything tradable) when connected. Solo, it only shows. The server
-    decides; a refusal shows its reason as a note.
-  - **Item definitions** now come from content/items.json, the same file the server loads, instead of the client's
-    stand-in.
-- 2026-12-17 [client]: ---
-  date: 2026-12-17
-  session: client
-  topic: Pitching your tent, camps in the world, and sleeping to log off
-  files: [src/ui/pitch.ts, src/player/camps.ts, src/ui/actions.ts, src/player/input.ts]
-  ---
-  - **A → "Pitch your tent here"** (connected, carrying a tent kit): visuals' claim preview stands 2.8 m ahead of you and
-    follows as you walk. It's warm where the spot will do and dim violet where it won't, with the reason at the top
-    of the screen.
-    - Enter or A pitches it (a claim now; the tent goes up at dawn); Esc puts the kit away.
-    - The spot is judged by backend1's own `pitchProblem` (other camps, named places), plus water, the clearings and
-      colliders from src/core. The server decides.
-    - The tent's shape and colour come from settler creation, until accounts keep them.
-  - **Camps** from the server's `camps` are drawn with visuals' kit: standing tents with their doors toward the river,
-    and the claim marker on fresh claims. Plants step aside inside standing camps.
-  - **A → "Sleep in your tent"** (inside your standing tent's circle): the server saves you. The screen says
-    "Goodnight. You sleep in your tent; reload the page to wake." and the connection closes; nothing moves after.
