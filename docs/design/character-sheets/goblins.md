@@ -110,7 +110,7 @@ menace); not Tolkien or Warcraft goblins; never shown as less than the settlers.
 - The market trader (`goblin-a`) becomes a named background character later: not an AI
   NPC, scripted lines only, like the tent frog (§11).
 
-## 11. The market trader: Pip Wickfern **[Claude's draft, Azia to check name and lines]**
+## 11. The market trader: Pip Wickfern (name and lines approved by Azia 2026-12-15)
 `goblin-a`, the lamp-keeper. Minds the goblin side of the market next to Simone and keeps
 the cave lanterns lit. Quick, chatty, haggles for fun and always gives in at the end.
 Never an AI NPC: a handful of scripted lines, picked at random, no memory.
@@ -119,4 +119,4 @@ Never an AI NPC: a handful of scripted lines, picked at random, no memory.
 - Closing up: "Lanterns first, then the stall. Lanterns are the important bit."
 - About Simone: "She sells flowers. I sell what's under the flowers. We get on."
 - At dusk: "Off to the caves. Mind the dark, it's bigger than it looks."
-- Data later: `content/cast/goblins/pip.json` (lines with ids), once Azia approves.
+- Data: `content/cast/goblins/pip.json` (lines with ids).

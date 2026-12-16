@@ -28,7 +28,10 @@ Thoreau by firelight and thinks the forest is the only church worth going to.
   plain words, the loss named, no softening; never the method. To everyone else, he left
   because it got too loud. Once he's told one person, the town finds out and talks about it
   kindly behind his back; he notices people being gentler and knows why. He doesn't
-  confront anyone.
+  confront anyone. Being seen sends him into a psychoanalytic spiral (he goes to Simone,
+  of all people) that ends in growth: he lets people a little closer (cast-profiles.md).
+  During it he's more halting, asks himself questions out loud, and sometimes stops
+  mid-sentence: "No. That's not why. ... I don't know why."
   Hunting, for him, is respect: you take what you need, you thank it, you use all of it.
 - Found Thoreau in an old trunk as a teenager and felt *recognised* for the first time.
   *Walden* is his bible: simplicity, self-reliance, living deliberately. He's read his

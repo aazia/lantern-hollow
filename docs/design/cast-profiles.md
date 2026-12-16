@@ -167,7 +167,7 @@ screenplays (she prompts scenes and talks through your script).
 - **100:** She hasn't had a dream of her own since she came to the hollow. The dreams she
   tells everyone are borrowed, other people's, retold as hers, and she's started to wonder
   if that means she's the one being dreamt. When she tells you: "Tell me one of yours. I'll
-  give it back, I promise." **[Claude's draft, Azia to check]** (Azia replaced the old
+  give it back, I promise." (approved, Azia, 2026-12-15; she replaced the old
   secret, about being left, 2026-12-15; it echoed Lune.)
 
 **Relationships at start**
@@ -235,7 +235,28 @@ it hurts.
     him to supper, the goblins go quiet when he passes. Never the method, in anyone's mouth.
   - Hank notices. He's not angry; it's worse, he's seen. To the player he told, once, not
     looking up: "They know. ... It's all right. I'd have told them myself, eventually.
-    Probably not." **[Claude's default, Azia to check]**
+    Probably not." (approved, Azia, 2026-12-15)
+  - **The spiral, and his growth** (Azia, 2026-12-15; the steps are Claude's draft). Being
+    seen sends Hank into a psychoanalytic spiral, the first time he has turned his
+    attention on himself instead of the woods:
+    1. **Digging** (the first days): he can't stop going over it. Why the woods, really.
+       Whether living off the land was self-reliance or just a way never to be left again.
+       He sleeps badly, hunts badly, comes back with nothing. His evening reflections turn
+       inward.
+    2. **Simone** (the town's reader of dreams and the unconscious, and sweet on him): he
+       goes to her, which he has never done. She doesn't tease him. They talk about what
+       he doesn't say, slips, the dream he keeps having about a porch light. Players can
+       overhear some of it, gently, never the method.
+    3. **Turning it over** (a week or two): he names it to himself: "I didn't go into the
+       woods to be free. I went so nobody could leave first." He's ashamed, then less.
+    4. **Growth:** he lets people a little closer. He accepts Bagel's supper invitation;
+       he shows someone a poem (his 60 secret becomes easier to reach); his 100 hope, the
+       spring, becomes more likely to be said. He still hunts and still goes quiet, but
+       he's someone who stays.
+    - Code (living-npcs.md §14.1–14.2, light v1): one new goal ("understand why I left"),
+      a few days of inward evening reflections, a planned morning visit to Simone; after
+      it, his friendship thresholds for the 60 and 100 secrets drop by 10 and Hank–Simone
+      and Hank–Bagel affinity rise. Backend request in docs/status/characters.md.
   - Code: the first telling (to any player) seeds one entry in the shared gossip log, tone
     `tender`, carrier Simone, with an `away_from: hank` flag (backend request in
     docs/status/characters.md).

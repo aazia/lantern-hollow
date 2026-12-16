@@ -388,3 +388,4 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   scoring, gossip, memory and Chronicle. Sign-up notice says so. Supersedes the 2026-12-15
   "signs of distress" rule; no method, no encouragement of self-harm still apply.
 - 2026-12-15 [characters]: The held request to remove the player-safety rule is dropped; settled by PR #38 (survival.md §16.10, stated intent only).
+- 2026-12-15 [characters]: Azia approved Simone's new 100 secret (borrowed dreams), Hank's "They know" line, and the market trader Pip Wickfern with his five lines (content/cast/goblins/pip.json). Being seen sends Hank into a psychoanalytic spiral (via Simone) that ends in growth: he lets people closer (cast-profiles.md; steps are Claude's draft).

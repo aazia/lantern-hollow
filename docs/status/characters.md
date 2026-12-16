@@ -3,6 +3,7 @@
 **Next:** PR open; merge it after #34 (quote schema) so its test runs on the banks.
 **Blocked:** nothing.
 **Requests to other areas:**
+- Backend: Hank's spiral after the town learns his past (cast-profiles.md): a new goal, a few days of inward evening reflections, a morning visit to Simone; then his 60/100 thresholds drop by 10 and Hank–Simone, Hank–Bagel affinity rise. Load content/cast/goblins/pip.json (scripted, no AI).
 - Backend: when Hank first tells any player his past (his 80 secret moment), seed one shared gossip-log entry: tone `tender`, carrier Simone, flag `away_from: hank` (NPCs never say it to him or within his earshot); a gossip-log `tone` and `away_from` field may be needed generally (cast-profiles.md, Hank).
 - Visuals: goblin-b's tusks at scale 0.8 or below of Bagel's (goblins.md §7, Azia); settler tent at creation is shape + canvas colour only (settler-creation.md §10).
 - Backend: wire content/cast/eval/voice-attribution.jsonl (+ .key.json, never shown to the judge) into `npm run test:voice` as the baseline blind test (≥ 85% per NPC); load the frog from content/cast/frog/*.json (npcs.md §5.9) and add zod schemas for both.
@@ -13,4 +14,4 @@
 - Backend (survival.md §16.11): NPC homes come back after launch (cast-profiles.md, Homes over time); players' houses stay on hold.
 - Visuals: Simone needs new parts `wings.dragonfly`, `flowers.scatter`, `gloves.garden`, `patches.leaf`, `trowel`, `can.water`, `seedling`; clips `wings_buzz`, `wings_still`, `write` and others (simone.md §7); Bagel: `snuffbox`, `pencil`, `stick` (bagel.md §7).
 **Needs from Azia:**
-- Check Claude drafts: Hank's line when he notices the town knows (cast-profiles.md); Simone's new 100 secret (cast-profiles.md) and the market trader Pip Wickfern's name and lines (goblins.md §11).
+- Nothing open on the cast.

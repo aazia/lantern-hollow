@@ -212,6 +212,9 @@ of truth, never cruelty for a laugh, and there's love underneath.
 - **On Hank, once his past is out** (cast-profiles.md; only away from him, softly, never
   juicy): "Did you know, about Hank? Before he came here. ... No, I won't say it like news.
   I just think someone should bring him strawberries."
+- **When Hank comes to her** (his spiral, cast-profiles.md): no teasing, for once. She
+  listens for what he doesn't say: "You said 'nobody could leave first.' First. Hank,
+  who was the first?"
 - **On Bernardo:** "Bernardo lives one sentence behind his own life, writing it down
   before he has to feel it. He borrowed a dead poet's invented name because his own felt
   too exposed."
