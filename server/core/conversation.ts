@@ -23,8 +23,9 @@ export class Conversation {
   constructor(
     private readonly sql: Sql,
     readonly npcId: string,
-    /** The spots its routine walks between (cast file). */
-    private readonly spots: readonly Spot[],
+    /** The spots its routine walks between (cast file, nudged onto open ground) and the ways round trees between them
+     *  (src/sim/paths.ts). */
+    readonly routes: { spots: readonly Spot[]; legs: readonly (readonly Spot[])[] },
     /** Called when the NPC stops or starts walking, so clients can be told straight away. */
     private readonly onRouteChange: () => void = () => {},
   ) {}
@@ -131,7 +132,7 @@ export class Conversation {
   /** Where the NPC is now; while talking it stands still and faces the player. */
   pose(now: number, partner?: { x: number; z: number }): Pose {
     const route = this.route();
-    const p = routinePose(this.spots, routeTime(now, route));
+    const p = routinePose(this.routes.spots, routeTime(now, route), this.routes.legs);
     return route.pausedAt !== null && partner ? { ...p, rotY: facing(p, partner) } : p;
   }
 }

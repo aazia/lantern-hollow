@@ -121,6 +121,9 @@ export const NpcState = EntityState.extend({
   pausedAt: z.number().nullable(),
   /** The spots its routine walks between, so clients can predict where it is between snapshots (src/sim/routine.ts). */
   spots: z.array(z.object({ x: z.number(), z: z.number() })),
+  /** legs[i]: the waypoints around trees between spots[i] and the next spot (src/sim/paths.ts). Pass both to
+   *  routinePose(spots, ms, legs) to walk the server's own path. */
+  legs: z.array(z.array(z.object({ x: z.number(), z: z.number() }))).optional(),
 });
 export type NpcState = z.infer<typeof NpcState>;
 
