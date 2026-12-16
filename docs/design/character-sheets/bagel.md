@@ -99,7 +99,7 @@ need): `back #8c9a72`, `belly #a3ad86`, `pattern #5d6b55`, `accent #c98670`, `gl
 |---|---|---|
 | **Town Hall key ring** | belt, right hip, under the coat hem | 5 big brass keys of different shapes; jingles when he walks (sound cue) |
 | **Snuff box** | left waistcoat pocket | tiny in his hand; used in an idle |
-| **Huge book** | carried, or under the arm | oxblood leather, as big as a settler's torso; opens for the "thinking beat" (§5.6) |
+| **Huge book** | carried, or under the arm | oxblood leather, as big as a settler's torso; opens for the "thinking beat" |
 | **Reading candle-lantern** | carried at night, or set beside him | small brass lantern, warm glow; his night light pool |
 | **Pencil stub** | behind one ear, sometimes | shared with the `write` clip |
 | **Playing cards** | evenings only, at whist | fan of cards, tiny in his hands |
@@ -110,8 +110,7 @@ need): `back #8c9a72`, `belly #a3ad86`, `pattern #5d6b55`, `accent #c98670`, `gl
    finger up, the other hand behind his back, head tilted down, eyes up from under the brow.
    The pose for listening hard to a reason.
 2. **The thinking beat.** The huge book open on one forearm, the other hand turning a page,
-   candle-lantern hooked on a finger, brow knotted. Used while the Hegel engine works (§5.6
-   latency cover).
+   candle-lantern hooked on a finger, brow knotted. Used as a pause while he thinks.
 3. **The ogre joke.** Leaning down toward a tiny settler, hands on knees, one tusk showing in a
    one-sided dry smile. ("Children expect me to eat them. I prefer to examine them.")
 

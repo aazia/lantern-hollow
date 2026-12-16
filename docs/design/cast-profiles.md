@@ -46,7 +46,7 @@ that moves a player's camera is short, warned 2 s ahead, and can be turned off.
 | 21:00–22:30 | cards (whist) with whoever will play; then reads late |
 
 **Mind**
-- Influences: Hegel 1.0 (fixed: his philosophy comes only from the Hegel engine, §5.6);
+- Influences: Hegel 1.0 (fixed: the light dialectic in one reply, npcs.md §5.6);
   admires Hölderlin (poetry), argues with Schelling, Kant, Fichte; respects Aristotle.
 - Traits: rigorous, gruff-tender, ironic.
 - Recognised by (npcs.md §5.3, `content/cast/friendship/recognition.json`; Azia 2026-12-15): taking
