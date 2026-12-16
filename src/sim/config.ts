@@ -137,3 +137,86 @@ export const PRIORITY = {
   reflection: 20,
   background: 0,
 } as const;
+
+/**
+ * Survival basics (survival.md §16.2–16.5, living-npcs.md §14.5e), all in code, no AI.
+ * [DEFAULT, Azia to confirm] every number below (approved plan, 2026-12-16).
+ */
+export const SURVIVAL = {
+  /** Slots in a new settler's bag and in the tent pantry (inventions may raise them later). */
+  bag: { capacity: 16, pantryCapacity: 24 },
+  hunger: {
+    max: 100,
+    /** Online, a full stomach empties in this many real hours. */
+    onlineEmptyH: 7.2,
+    /** Offline hunger runs at this fraction of the online rate: full lasts 7.2 / 0.1 = 72 h (§16.2). */
+    offlineFactor: 0.1,
+    /** Warning bands (the client draws slowing and blur; NPCs notice). */
+    bands: { peckish: 40, hungry: 20, starving: 5 },
+    /** Online at 0 for this long: death (→ the ghost state, §16.6). Offline never kills. */
+    starveAfterMin: 30,
+  },
+  pantry: {
+    /** Offline, the tent pantry feeds you whenever hunger drops below this. */
+    eatBelow: 40,
+    /** Catch-up step for time away. */
+    stepH: 1,
+  },
+  food: {
+    /** Stale food restores this fraction of its hunger; rotten is never eaten. */
+    staleValue: 0.5,
+    /** Stale food is this many times as risky. */
+    staleRisk: 2,
+  },
+  skills: {
+    maxLevel: 100,
+    /** XP for level L is xpBase · L^xpExp (level 10 ≈ 560 XP, 50 ≈ 7,000, 100 ≈ 20,000). */
+    xpBase: 20,
+    xpExp: 1.45,
+    /** Decay starts after this many days without practice, at decayPerDay levels a day... */
+    decayAfterDays: 7,
+    decayPerDay: 0.5,
+    /** ...and never below this fraction of the peak level (§14.5c). */
+    decayFloor: 0.5,
+  },
+  scavenging: {
+    /** Base chance of each tier for a level-0 scavenger (sums to 1). */
+    tierOdds: { common: 0.7, uncommon: 0.22, rare: 0.06, very_rare: 0.018, legendary: 0.002 },
+    /** At level 100, the non-common tiers' weights are multiplied by (1 + levelBoost) (linear in level). */
+    levelBoost: 2,
+    /** Items per search: 1 + floor(level / extraItemEvery). */
+    extraItemEvery: 25,
+    /** Gardening level 100 multiplies seed and mushroom entry weights by (1 + gardenBoost). */
+    gardenBoost: 1,
+    gardenTags: ['seed', 'mushroom'],
+    respawnH: 6,
+    /** ±jitter on the respawn, seeded. */
+    respawnJitter: 0.25,
+    /** Daily world-wide limits per tier (New York day, all players); a capped tier falls to the next one down. */
+    dailyCap: { rare: 20, very_rare: 4, legendary: 1 },
+    xp: { search: 10, perTier: { common: 0, uncommon: 5, rare: 15, very_rare: 40, legendary: 100 } },
+  },
+  gathering: { regrowH: 12, xp: 4 },
+  gardening: {
+    waterEveryH: 24,
+    /** Untended this long after the last watering: wilting; this long again: dead. */
+    wiltAfterH: 48,
+    deadAfterH: 96,
+    /** Gardening level needed per seed rarity; below it, planting may fail. */
+    levelFor: { common: 0, uncommon: 10, rare: 30, very_rare: 55, legendary: 80 },
+    /** Failure chance per level missing (capped at 0.9). */
+    failPerLevel: 0.05,
+    /** Chance a harvest gives a seed back. */
+    seedBack: 0.5,
+    xp: {
+      tend: 3,
+      harvest: 15,
+      perTier: { common: 0, uncommon: 10, rare: 30, very_rare: 60, legendary: 120 },
+    },
+  },
+  hunting: {
+    /** The tool action a knife has (shared/items.ts). */
+    action: 'butcher',
+    xp: 20,
+  },
+} as const;
