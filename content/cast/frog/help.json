@@ -1,0 +1,568 @@
+{
+ "_note": "Tent frog help entries (npcs.md §5.9; no AI). One entry per topic. 'feature' names the feature the answer describes: when that feature changes, change the answer in the same commit (CLAUDE.md §10). Search matches the player's question against 'questions' and 'keywords'.",
+ "entries": [
+  {
+   "id": "move",
+   "menu": "Controls",
+   "feature": "controls.movement",
+   "source": "CLAUDE.md §3",
+   "questions": [
+    "how do I move",
+    "how do I walk",
+    "how do I turn",
+    "how do I run"
+   ],
+   "keywords": [
+    "move",
+    "walk",
+    "turn",
+    "run",
+    "arrow",
+    "keys",
+    "shift"
+   ],
+   "answer": "Up arrow walks you forward. Left and right turn you. Hold Shift to run. Ribbit. Your mouse is only for menus, not for steering."
+  },
+  {
+   "id": "jump",
+   "menu": "Controls",
+   "feature": "controls.jump",
+   "source": "CLAUDE.md §3",
+   "questions": [
+    "how do I jump",
+    "jump"
+   ],
+   "keywords": [
+    "jump",
+    "hop",
+    "double"
+   ],
+   "answer": "Tap the up arrow twice, quickly. Holding it won't jump you, and slow taps won't either. I do it all day. Show-off, I know."
+  },
+  {
+   "id": "crouch",
+   "menu": "Controls",
+   "feature": "controls.crouch",
+   "source": "CLAUDE.md §3",
+   "questions": [
+    "how do I crouch",
+    "how do I sneak"
+   ],
+   "keywords": [
+    "crouch",
+    "duck",
+    "sneak",
+    "down"
+   ],
+   "answer": "Down arrow crouches when you're on land. Good for looking at small things. Like me."
+  },
+  {
+   "id": "swim",
+   "menu": "Controls",
+   "feature": "controls.swim",
+   "source": "CLAUDE.md §3",
+   "questions": [
+    "how do I swim",
+    "how do I dive",
+    "how do I get out of the water"
+   ],
+   "keywords": [
+    "swim",
+    "dive",
+    "water",
+    "river",
+    "underwater",
+    "surface"
+   ],
+   "answer": "Down arrow in the water dives you under. Up swims forward, a quick double tap rises, down sinks. Swim up to the top to surface. Ribbit. You're welcome in my element."
+  },
+  {
+   "id": "fullscreen",
+   "menu": "Controls",
+   "feature": "controls.fullscreen",
+   "source": "CLAUDE.md §3",
+   "questions": [
+    "how do I go fullscreen",
+    "fullscreen"
+   ],
+   "keywords": [
+    "fullscreen",
+    "full",
+    "screen",
+    "f key"
+   ],
+   "answer": "Press F, or the button in the corner. Esc gets you out. Bigger hollow, same frog."
+  },
+  {
+   "id": "close",
+   "menu": "Controls",
+   "feature": "controls.close-windows",
+   "source": "CLAUDE.md §3",
+   "questions": [
+    "how do I close this",
+    "how do I leave a conversation",
+    "how do I close chat"
+   ],
+   "keywords": [
+    "close",
+    "exit",
+    "leave",
+    "esc",
+    "escape",
+    "window"
+   ],
+   "answer": "Click outside the window, or just walk away. Esc works too, when you're not in fullscreen."
+  },
+  {
+   "id": "talk-npc",
+   "menu": "Talking to people",
+   "feature": "npc.dialogue",
+   "source": "CLAUDE.md §3; npcs.md §5",
+   "questions": [
+    "how do I talk to someone",
+    "how do I talk to an npc",
+    "how do I start a conversation"
+   ],
+   "keywords": [
+    "talk",
+    "speak",
+    "npc",
+    "conversation",
+    "space",
+    "chat with"
+   ],
+   "answer": "Walk up close, face them, press Space. Then type whatever you like. Ribbit. They remember what you say, so say something worth remembering."
+  },
+  {
+   "id": "friendship",
+   "menu": "Talking to people",
+   "feature": "npc.friendship",
+   "source": "npcs.md §5.3",
+   "questions": [
+    "how do I make friends",
+    "how does friendship work",
+    "why don't they like me"
+   ],
+   "keywords": [
+    "friend",
+    "friendship",
+    "like",
+    "trust",
+    "relationship"
+   ],
+   "answer": "Talk well. Be curious, be kind, say something real, remember what they told you last time. Flattery doesn't work. I've tried it on flies."
+  },
+  {
+   "id": "deals",
+   "menu": "Talking to people",
+   "feature": "npc.deals",
+   "source": "agreements.md §21.7",
+   "questions": [
+    "how do I trade",
+    "can I borrow something",
+    "how do promises work"
+   ],
+   "keywords": [
+    "trade",
+    "deal",
+    "barter",
+    "borrow",
+    "lend",
+    "promise",
+    "owe"
+   ],
+   "answer": "You can trade with people, borrow and lend, and make a promise with a date on it. A card shows the deal before you agree. Ribbit. Keep your promises. People notice. So do I."
+  },
+  {
+   "id": "chat",
+   "menu": "Multiplayer and chat",
+   "feature": "multiplayer.chat",
+   "source": "multiplayer.md §12",
+   "questions": [
+    "how do I talk to other players",
+    "how do I chat",
+    "how do I send a message"
+   ],
+   "keywords": [
+    "chat",
+    "player",
+    "players",
+    "message",
+    "enter",
+    "friends",
+    "type"
+   ],
+   "answer": "Press Enter, type, press Enter again. People nearby see it in a bubble over your head; it also goes in the chat log. Careful: anyone close can hear. Including people who aren't people."
+  },
+  {
+   "id": "whisper",
+   "menu": "Multiplayer and chat",
+   "feature": "multiplayer.whisper",
+   "source": "multiplayer.md §12",
+   "questions": [
+    "how do I whisper",
+    "how do I talk privately"
+   ],
+   "keywords": [
+    "whisper",
+    "private",
+    "secret",
+    "/w"
+   ],
+   "answer": "Type /w before your message. Only someone right next to you hears it. Ribbit. Mostly. Check the ferns for nosy fairies."
+  },
+  {
+   "id": "eavesdrop",
+   "menu": "Multiplayer and chat",
+   "feature": "multiplayer.overhearing",
+   "source": "multiplayer.md §12",
+   "questions": [
+    "can npcs hear me",
+    "is someone listening",
+    "who's hiding in the ferns"
+   ],
+   "keywords": [
+    "overhear",
+    "eavesdrop",
+    "listening",
+    "hiding",
+    "spy",
+    "gossip"
+   ],
+   "answer": "The town folk can overhear you chatting. Some come over and join in. Some hide and listen, then gossip. If you spot one peeking, walk up to them. Very embarrassing for them. Very funny for me."
+  },
+  {
+   "id": "actions",
+   "menu": "The basics",
+   "feature": "actions.a-menu",
+   "source": "CLAUDE.md §3",
+   "questions": [
+    "what can I do here",
+    "what does A do",
+    "how do I do things"
+   ],
+   "keywords": [
+    "a key",
+    "action",
+    "actions",
+    "do",
+    "use",
+    "menu"
+   ],
+   "answer": "Press A. It shows what you can do right where you're standing: pitch a tent, gather, scavenge, plant, cook, sleep. Pick with the mouse or a number key."
+  },
+  {
+   "id": "inventory",
+   "menu": "The basics",
+   "feature": "inventory",
+   "source": "CLAUDE.md §3",
+   "questions": [
+    "how do I see my stuff",
+    "where are my items",
+    "inventory"
+   ],
+   "keywords": [
+    "inventory",
+    "items",
+    "bag",
+    "stuff",
+    "things",
+    "i key",
+    "carry"
+   ],
+   "answer": "Press I, or click the bag on screen. Everything you're carrying is in there. Mine is one fly. It's enough."
+  },
+  {
+   "id": "tent-pitch",
+   "menu": "Your tent",
+   "feature": "tent.pitch",
+   "source": "survival.md §16.2",
+   "questions": [
+    "how do I pitch my tent",
+    "where can I put my tent",
+    "how do I make a home"
+   ],
+   "keywords": [
+    "tent",
+    "pitch",
+    "camp",
+    "home",
+    "spot",
+    "claim"
+   ],
+   "answer": "Find a spot you love, press A, choose Pitch tent here. Not on a path, not in the river, not too close to anyone else. The tent goes up at the next dawn. And I come with it. Lucky you."
+  },
+  {
+   "id": "sleep",
+   "menu": "Your tent",
+   "feature": "tent.sleep",
+   "source": "survival.md §16.2",
+   "questions": [
+    "how do I log off",
+    "how do I sleep",
+    "how do I save",
+    "how do I quit"
+   ],
+   "keywords": [
+    "sleep",
+    "log off",
+    "logout",
+    "quit",
+    "save",
+    "bed",
+    "rest",
+    "leave the game"
+   ],
+   "answer": "Go into your tent, press A, choose Sleep. That's the proper way to leave. If you just close the window, you'll be carried home and put to bed anyway, but it's rude to the frog."
+  },
+  {
+   "id": "pantry",
+   "menu": "Your tent",
+   "feature": "tent.pantry",
+   "source": "survival.md §16.2",
+   "questions": [
+    "what happens while I'm away",
+    "will I starve offline",
+    "what's the pantry"
+   ],
+   "keywords": [
+    "away",
+    "offline",
+    "pantry",
+    "store",
+    "starve",
+    "absence",
+    "trip"
+   ],
+   "answer": "While you're away you get hungry much more slowly, and you eat from the food stored in your tent, best first. Going away for a few days? Stock the pantry. Ribbit. Being away can't kill you, but you'll come back very weak."
+  },
+  {
+   "id": "hunger",
+   "menu": "Survival and food",
+   "feature": "survival.hunger",
+   "source": "survival.md §16.3",
+   "questions": [
+    "how do I eat",
+    "I'm hungry",
+    "why is my screen blurry",
+    "how does hunger work"
+   ],
+   "keywords": [
+    "hunger",
+    "hungry",
+    "eat",
+    "starving",
+    "blurry",
+    "slow",
+    "energy",
+    "food bar"
+   ],
+   "answer": "You get hungry slowly as you play. Very hungry and you slow down and the edges go blurry. Eat something: open your inventory and eat, or cook first. Ribbit. Don't let it reach zero."
+  },
+  {
+   "id": "food-find",
+   "menu": "Survival and food",
+   "feature": "survival.gathering",
+   "source": "survival.md §16.3–16.5",
+   "questions": [
+    "where do I find food",
+    "how do I get food",
+    "what can I eat"
+   ],
+   "keywords": [
+    "food",
+    "find",
+    "gather",
+    "forage",
+    "scavenge",
+    "garden",
+    "plant",
+    "seeds",
+    "harvest"
+   ],
+   "answer": "Gather what grows, scavenge, plant a garden, hunt, or trade. Press A wherever you are to see what's possible there. Some mushrooms feed you and some don't. You'll learn which. Hopefully in that order."
+  },
+  {
+   "id": "cooking",
+   "menu": "Survival and food",
+   "feature": "survival.cooking",
+   "source": "survival.md §16.3",
+   "questions": [
+    "how do I cook",
+    "is raw food bad"
+   ],
+   "keywords": [
+    "cook",
+    "cooking",
+    "fire",
+    "raw",
+    "meal"
+   ],
+   "answer": "Cooked food does more for you than raw. Find a fire, press A, cook. I eat my flies raw. I'm a frog."
+  },
+  {
+   "id": "spoilage",
+   "menu": "Survival and food",
+   "feature": "survival.spoilage",
+   "source": "survival.md §16.5",
+   "questions": [
+    "why is my food rotten",
+    "does food go off"
+   ],
+   "keywords": [
+    "rotten",
+    "spoil",
+    "stale",
+    "fresh",
+    "old food",
+    "go off"
+   ],
+   "answer": "Food goes fresh, then stale, then rotten. Eat the old stuff first. Rotten food is a bad idea even by frog standards."
+  },
+  {
+   "id": "hunting",
+   "menu": "Survival and food",
+   "feature": "survival.hunting",
+   "source": "survival.md §16.4",
+   "questions": [
+    "how do I hunt",
+    "are the creatures dangerous",
+    "what's the knife for"
+   ],
+   "keywords": [
+    "hunt",
+    "hunting",
+    "creature",
+    "creatures",
+    "knife",
+    "danger",
+    "dangerous",
+    "animal"
+   ],
+   "answer": "Every creature here has its reasons. Some are food, some are useful, some will hurt you. Watch them before you get close. Hank knows the most about this. He'll tell you. At length."
+  },
+  {
+   "id": "journal",
+   "menu": "The journal",
+   "feature": "journal",
+   "source": "arcs.md §6.1",
+   "questions": [
+    "how do I get a journal",
+    "what's the journal",
+    "how do I write"
+   ],
+   "keywords": [
+    "journal",
+    "write",
+    "writing",
+    "j key",
+    "diary",
+    "buddy",
+    "prompt"
+   ],
+   "answer": "You don't get one from me. Talk properly with someone, really talk, and when the moment's right they'll give you a journal. They become your writing buddy, with a new prompt every day. Press J to write. Ribbit. I've never been given one. I'm not bitter."
+  },
+  {
+   "id": "journal-share",
+   "menu": "The journal",
+   "feature": "journal.sharing",
+   "source": "arcs.md §6.1",
+   "questions": [
+    "how do I show my writing",
+    "how do I hand in my writing"
+   ],
+   "keywords": [
+    "share",
+    "hand in",
+    "finished",
+    "piece",
+    "read my"
+   ],
+   "answer": "Paste your piece into a conversation with your writing buddy, or tell them it's ready next time you see them. They remember what they asked for."
+  },
+  {
+   "id": "death",
+   "menu": "Death and ghosts",
+   "feature": "death.near-death",
+   "source": "survival.md §16.6",
+   "questions": [
+    "what happens if I die",
+    "can I die",
+    "what kills you"
+   ],
+   "keywords": [
+    "die",
+    "death",
+    "dead",
+    "killed",
+    "starve",
+    "poison"
+   ],
+   "answer": "Hunger, poison, dangerous creatures and dangerous places can kill you. You'll get warnings first. And the first time, you don't really die. You become a ghost. Ribbit. Don't make a habit of it."
+  },
+  {
+   "id": "ghost",
+   "menu": "Death and ghosts",
+   "feature": "death.ghost",
+   "source": "survival.md §16.6",
+   "questions": [
+    "I'm a ghost what do I do",
+    "how do I come back to life",
+    "how does embodiment work"
+   ],
+   "keywords": [
+    "ghost",
+    "embodiment",
+    "embody",
+    "come back",
+    "alive",
+    "revive",
+    "see through"
+   ],
+   "answer": "As a ghost you can walk and look but not hold things. Practise anyway: your hand goes through things at first, then it nudges them, then holds, then uses. Get all the way back within five days and you're alive again, weaker but you. Most folk can't see you. Your friends can."
+  },
+  {
+   "id": "final-death",
+   "menu": "Death and ghosts",
+   "feature": "death.final",
+   "source": "survival.md §16.6",
+   "questions": [
+    "what happens if I die for real",
+    "what is the memorial tree",
+    "can I start again"
+   ],
+   "keywords": [
+    "final",
+    "forever",
+    "memorial",
+    "tree",
+    "start again",
+    "new person",
+    "reborn"
+   ],
+   "answer": "If you don't come back in time, or you die again soon after, that life is over. You start as someone new, and nobody here remembers you. A tree grows where you fell, shaped like you. Ribbit. It's a very nice tree. I'd visit."
+  },
+  {
+   "id": "settings",
+   "menu": "Settings",
+   "feature": "settings.basics",
+   "source": "CLAUDE.md §3, §9",
+   "questions": [
+    "how do I turn off the sound",
+    "how do I change the quality",
+    "can I make the cursor bigger"
+   ],
+   "keywords": [
+    "sound",
+    "mute",
+    "m key",
+    "quality",
+    "settings",
+    "cursor",
+    "bigger",
+    "motion"
+   ],
+   "answer": "M turns the sound on and off. Quality, cursor size and reduced motion are in the settings. Ribbit. I recommend the sound on. My croak is excellent."
+  }
+ ]
+}
