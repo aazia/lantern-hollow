@@ -456,9 +456,9 @@ describe('dealContextLines (for the B2 prompt)', () => {
       () => 'Friday',
     );
     expect(lines).toEqual([
-      'You have to trade: 3 tallow.',
-      "You'd lend: outgrown cap.",
-      "They have your 1 outgrown cap, to return by Friday. It's late.",
+      'You have to trade: 3 × tallow [tallow].',
+      "You'd lend: outgrown cap [capcrab-cap].",
+      "They have your 1 × outgrown cap [capcrab-cap], to return by Friday. It's late.",
     ]);
     expect(lines.join(' ')).not.toMatch(/trust|value|margin/i);
   });

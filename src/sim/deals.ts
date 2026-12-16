@@ -428,10 +428,12 @@ export function dealContextLines(
   itemName: (id: string) => string,
   weekday: (ms: number) => string,
 ): string[] {
-  const list = (items: readonly DealItem[]) => items.map((i) => `${i.qty} ${itemName(i.item)}`).join(', ');
+  // Always `name [id]`: the model proposes with the ids in brackets, and says the names (backend1, npc v5).
+  const named = (id: string) => `${itemName(id)} [${id}]`;
+  const list = (items: readonly DealItem[]) => items.map((i) => `${i.qty} × ${named(i.item)}`).join(', ');
   const lines = [
     shelf.stock.length ? `You have to trade: ${list(shelf.stock)}.` : 'You have nothing to spare right now.',
-    shelf.lends.length ? `You'd lend: ${shelf.lends.map(itemName).join(', ')}.` : "You don't lend things.",
+    shelf.lends.length ? `You'd lend: ${shelf.lends.map(named).join(', ')}.` : "You don't lend things.",
   ];
   for (const d of agreements) {
     const what = list(owed(d));
