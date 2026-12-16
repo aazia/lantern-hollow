@@ -1,0 +1,51 @@
+{
+  "accept": [
+    "Deal. {items}. Don't tell anyone how bad I am at this.",
+    "Yes. Fine. Done."
+  ],
+  "too_little": [
+    "No. Even I know that's too little."
+  ],
+  "not_in_stock": [
+    "I don't have any. I'd tell you if I did. Probably."
+  ],
+  "not_lendable": [
+    "Not that one. That one's for the film."
+  ],
+  "too_long": [
+    "Too long. Things get lost. Shorter."
+  ],
+  "too_many_open": [
+    "You've still got my things. I counted."
+  ],
+  "no_lends": [
+    "I don't lend. Everything I own is for the film."
+  ],
+  "no_deals": [
+    "Not yet. I don't know what you are in a scene."
+  ],
+  "player_lacks": [
+    "You don't have that. I'd have seen it."
+  ],
+  "out_of_range": [
+    "Come closer. I can't see you properly from there."
+  ],
+  "bad_terms": [
+    "Wait. What are we trading? Say it again, slower."
+  ],
+  "remind": [
+    "{items}. {due}. I'm counting."
+  ],
+  "late": [
+    "{items}. It's late. I counted."
+  ],
+  "kept": [
+    "You brought it back. People don't. Thank you."
+  ],
+  "broken": [
+    "You said {due}. I counted the days. You didn't come."
+  ],
+  "mended": [
+    "All right. Take two. We're fine."
+  ]
+}

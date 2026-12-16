@@ -1,0 +1,51 @@
+{
+  "accept": [
+    "Done. I'll write it down.",
+    "Agreed. {items}."
+  ],
+  "too_little": [
+    "Not for that. Try a little more."
+  ],
+  "not_in_stock": [
+    "Sold out. It happens more than I'd like."
+  ],
+  "not_lendable": [
+    "I don't lend that one."
+  ],
+  "too_long": [
+    "That's a long time. Make it shorter."
+  ],
+  "too_many_open": [
+    "You've a few of mine already. One thing at a time."
+  ],
+  "no_lends": [
+    "I don't lend that."
+  ],
+  "no_deals": [
+    "Not yet. Give it a little while."
+  ],
+  "player_lacks": [
+    "You don't have that with you."
+  ],
+  "out_of_range": [
+    "Come to the stall."
+  ],
+  "bad_terms": [
+    "I didn't follow. Once more, slowly?"
+  ],
+  "remind": [
+    "Just so you know: {items}, {due}."
+  ],
+  "late": [
+    "{items}. It was due. I've written that down too."
+  ],
+  "kept": [
+    "Thank you. I'll cross it out."
+  ],
+  "broken": [
+    "You said {due}. I wrote it down. I've closed that page now."
+  ],
+  "mended": [
+    "I'll start a new page."
+  ]
+}

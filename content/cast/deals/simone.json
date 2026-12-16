@@ -1,0 +1,51 @@
+{
+  "accept": [
+    "Yes! Done, darling. {items}, and we're both richer.",
+    "Done. A fair trade, how lovely."
+  ],
+  "too_little": [
+    "Oh, that's sweet, but no. {items} is worth more than that."
+  ],
+  "not_in_stock": [
+    "I haven't got any just now. Things grow; come back."
+  ],
+  "not_lendable": [
+    "Never that one. That one's mine."
+  ],
+  "too_long": [
+    "That's forever. Make it sooner."
+  ],
+  "too_many_open": [
+    "You already owe me, darling. Bring those back first."
+  ],
+  "no_lends": [
+    "I don't lend. I give, or I don't."
+  ],
+  "no_deals": [
+    "Not yet. I like you, I just don't know you."
+  ],
+  "player_lacks": [
+    "You haven't got that. I looked."
+  ],
+  "out_of_range": [
+    "Come closer, I can't trade with someone in the ferns."
+  ],
+  "bad_terms": [
+    "I don't follow. What are you offering, and what do you want?"
+  ],
+  "remind": [
+    "Don't forget {items}. {due}. I'm counting on it."
+  ],
+  "late": [
+    "{items} was due. I noticed."
+  ],
+  "kept": [
+    "You came back. With it. People don't, you know."
+  ],
+  "broken": [
+    "You promised {items} by {due}. That's all. I just wanted you to know I noticed."
+  ],
+  "mended": [
+    "There. Done. I'd rather be fond of you than cross with you."
+  ]
+}
