@@ -16,13 +16,13 @@ merges I merge main into the others and keep the newest text.
    once"; camera rule), §14.8a path `content/cast/`, survival.md §16.11 (NPC homes after launch; players' houses on
    hold).
 
-7. Creature DNA — PR #44 (reviewed by PM; tuning with Azia) on `backend2/creature-dna` (shape confirmed by visuals). `src/sim/dna.ts` + hooks in
+7. Creature DNA — PR #44, **merged** (tuning defaults accepted by Azia) on `backend2/creature-dna` (shape confirmed by visuals). `src/sim/dna.ts` + hooks in
    `population.ts`; DNA is off unless the state has it and the caller passes the gene rules, so counts and #39's
    golden run are unchanged. Tests read `tests/unit/fixtures/genes.json` (same shape as visuals' file) until
    `content/rules/genes.json` is on main: then I switch the import and delete the fixture.
    After a year of daily hunting (4 seeds): size −13…−31 and visibility −8…−27 vs ≈0 unhunted; hue ±4.
 
-8. Items + chat (client's request) — PR on `backend2/items-chat`. `shared/items.ts`: ItemDef (kind, rarity, stack,
+8. Items + chat (client's request) — PR #49 on `backend2/items-chat`. `shared/items.ts`: ItemDef (kind, rarity, stack,
    tags, tradable, food {hunger, energy, risk, spoils}, tool {actions}), ItemStack {item, qty, madeAt}, Inventory
    {capacity, items}, `checkItems`, `checkInventory`, `freshness`. `chat` client message (≤ 300, trimmed) and
    `chat` + `inventory` server messages in `shared/messages.ts` (additive: protocol stays 1). The Town relays chat
