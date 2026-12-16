@@ -2,7 +2,7 @@
 
 **Done (PR 1, controls):** CLAUDE.md §3 controls. Arrows only. Double-tap ↑ jumps (rises underwater when held). ↓ crouches on land and dives in the river. Pointer lock, mouse-look, WASD, Space-jump, C, E and the touch joystick are gone. Space opens a talk stub for the nearest person in front within 3 m; it closes on a click outside, walking away, Space or Esc. Enter opens a local chat box. The cursor states are CSS variables with system fallbacks (never `none`). Real clicks reach the Quality button. Tests: 12 unit (`tests/unit/controls.test.ts`), 12 new Playwright in `tests/e2e/controls.spec.mjs` + 1 in `quality.spec.mjs`. The riverbank screenshot is pixel-identical to main.
 
-**Done (PR 2, A-key actions, branch `client-p4-actions`, stacked on `client`):** `src/ui/actions.ts` registry + menu (Dive here, Surface; "Nothing to do here… yet." otherwise), mouse or 1–9, closes on A/Esc/click outside, follows you while open. 6 Playwright tests in `tests/e2e/actions.spec.mjs`. Waiting for #43 to merge before opening it.
+**Done (PR 2, A-key actions, branch `client-p4-actions`, stacked on `client`):** `src/ui/actions.ts` registry + menu (Dive here, Surface; "Nothing to do here… yet." otherwise), mouse or 1–9, closes on A/Esc/click outside, follows you while open. 6 Playwright tests in `tests/e2e/actions.spec.mjs`. Opened after #43 merged.
 
 **Next:** PR 3 inventory (I) + journal (J), PR 4 fullscreen + cursor art + effects layer.
 
@@ -21,4 +21,4 @@
   - Remove any WASD / mouse-look / Space-jump answers if you drafted them.
 - Visuals: the cursor sheet (default, hover, talk, grab, busy; 32/64/128 px) for PR 4.
 
-**Needs from Azia:** confirm two defaults: touch controls removed (phones see "best on a computer"), and underwater rise = double-tap ↑ and hold.
+**Needs from Azia:** nothing right now (both controls defaults accepted, #43 merged).
