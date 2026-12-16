@@ -138,13 +138,17 @@ describe('camps on the server', () => {
   });
 });
 
-/** Kip with a standing tent where he stands (pitched, then a dawn passes). */
+/** Kip with a standing tent where he stands (pitched, then away until a dawn passes, then back). Waiting a night
+ *  online would starve him into a ghost (survival.md §16.6), so he waits offline, as a player would. */
 function camped() {
   const t = town();
   const kip = t.settle('Kip', 60, 40);
   t.act(kip, { type: 'pitch', x: 60, z: 40, shape: 'dome', colour: '#c06040' });
+  t.core.leave(kip);
+  t.online.delete(kip);
   t.clock.advance(nextDawn(t.clock.now()) - t.clock.now() + 60_000);
   t.core.tick();
+  t.settle('Kip', 60, 40);
   return { t, kip };
 }
 
@@ -165,6 +169,23 @@ describe('sleeping', () => {
     expect(
       t.sql.one<{ a: number | null }>('SELECT asleep_at AS a FROM players WHERE id = ?', kip)?.a,
     ).toBeNull();
+  });
+
+  it('the first night, before the tent stands: sleep under the stars at your claim (no pantry yet)', () => {
+    const t = town();
+    const kip = t.settle('Kip', 60, 40);
+    t.act(kip, { type: 'pitch', x: 60, z: 40, shape: 'dome', colour: '#c06040' });
+    expect(t.core.camps.of(kip)?.tent).toBeUndefined(); // still a claim
+    expect(t.refused(kip, t.act(kip, { type: 'pantryPut', slot: 0, qty: 1 }))).toBe('not at your tent');
+    const id = t.act(kip, { type: 'sleep' });
+    expect(t.to(kip, 'slept').at(-1)).toEqual(expect.objectContaining({ replyTo: id, underStars: true }));
+    t.core.leave(kip);
+    const row = t.sql.one<{ x: number; z: number; asleep_at: number | null }>(
+      'SELECT x, z, asleep_at FROM players WHERE id = ?',
+      kip,
+    );
+    expect(row?.asleep_at).not.toBeNull();
+    expect(Math.hypot((row?.x ?? 0) - 60, (row?.z ?? 0) - 40)).toBeLessThan(1);
   });
 
   it("you can't sleep away from your tent, or without one", () => {
