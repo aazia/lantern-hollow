@@ -1,14 +1,12 @@
 # Status: characters
-**Done:** cast files for all six NPCs (#69 Hank, #73 Simone, #74 Bernardo, #78 Bagel, #79 Lune, #81 Augie; stacked on #53, merge in that order); the ancient hall with its never-stated truth (#70); creature colour forms (#68); conversation depth docs (#75); Messenger found lines for Lune, Simone, Bernardo, Augie and Hank, with Hank's belonging arc and motorhome (#59–#64).
-**Next:** draft 15 more judge calibration cases per NPC in #76's format, under docs/ for backend2 to move into tests/judge/.
+**Done:** cast files for all six NPCs; ancient hall (#70); judge case drafts (#82); items draft (#93); renames, Palm Court and the Forum board (#98, #100, #107); colour forms, 5 researched per species (#102); Bagel's light dialectic (#103); Augie's film interest (#106); trials spec (#108).
+**In review:** #109 misscores and caps; #110 awakening; #112 ambient chatter bank; #114 v1 town project.
+**Next:** Hank's rare-form lines; the frog's hall entry when the exterior ships.
 **Blocked:** nothing.
 **Requests to other areas:**
-- Backend: place the Town Hall; cast spots at (-26.7, 110) are placeholders for it (Bagel, Bernardo's steps, Lune, Augie's rafters).
-- Backend: enforce Augie's invention-gated words (camera, film, movie, photo, lens, footage, screen) against world.inventions; they are a voice section, not in `banned`.
-- Backend: Hank's spiral and his tender gossip seed (cast-profiles.md, Hank); load content/cast/goblins/pip.json.
-- Backend: wire content/cast/eval/voice-attribution.jsonl into `npm run test:voice`; a zod schema for content/cast/quotes/*.jsonl.
-- Visuals: new parts and clips in §7 of each character sheet; recolours of warden-b and Moss; exclude the tent frog from glitch effects.
-- Secret designs live in subfolders of docs/design/ (hall/), kept out of the admin docs bundle.
-**Needs from Azia:**
-- Lune: 29 more ticked found lines than the cap of 60 allows; swap any in.
-- Bagel's quoted tics wait for the Hegel engine export.
+- Backend: place Palm Court; cast spots at (-26.7, 110) are placeholders.
+- Backend: Augie's gated words apply only to pitches and building, not to films he remembers (voice §10, §12); a code check must allow both.
+- Backend2: existential_depth ≤ 1 for a bare "you're in a game" (#110); a zod schema for content/cast/ambient/ (#112); simone-dont-dream stays at recognition 0.
+- Backend: wire content/cast/eval/voice-attribution.jsonl into `npm run test:voice`; a zod schema for quotes.
+- Visuals: palettes from specs/creature-colour-forms.md §2; new parts in each character sheet §7.
+**Needs from Azia:** Lune's 29 extra found lines (swap any in); the open questions in trials.md §10 and town-project-v1.md §6; CLAUDE.md §0 still links docs/design/trials.md (now specs/trials.md).
