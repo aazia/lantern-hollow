@@ -115,6 +115,9 @@ export const VoiceFile = z.strictObject({
   banned: z.array(text.max(60)).max(60),
   /** What they say when the AI is unavailable, in character (§20 degradation). */
   runaway: z.array(text.max(200)).min(1).max(6),
+  /** Filler sounds this NPC never opens a reply with, e.g. Hank's "Hm-hm" (Conversation manners). Code strips
+   *  them from the start of a reply (src/sim/repeats.ts). Any filler opener is also allowed only once a conversation. */
+  neverOpensWith: z.array(text.max(20)).max(12).default([]),
   /** Found lines Azia ticked [x] in voices/<id>.found-lines.md (§5.2a). Unticked lines never appear here. */
   foundLines: z.array(text.max(400)).max(60).default([]),
 });
@@ -141,3 +144,28 @@ export function checkCast(casts: readonly CastFile[], voices: readonly VoiceFile
   for (const v of voices) if (!ids.has(v.id)) errors.push(`${v.id}.voice.json: no ${v.id}.json`);
   return errors;
 }
+
+/** How an NPC shows a relationship through behaviour (content/cast/tells/<npc>.json, characters'). Relationship values
+ *  are never shown to players (decision #161): the prompt gets these behaviours, never a band name or a number. */
+export const Tell = z.strictObject({
+  kind: z.enum(['greeting', 'body', 'topic', 'invite', 'manner']),
+  text: text.max(200),
+  /** May show now and then just below this band, ramping in (src/sim/standing.ts). */
+  leak: z.literal(true).optional(),
+});
+export type Tell = z.infer<typeof Tell>;
+
+const tells = (min: number, max: number) => z.array(Tell).min(min).max(max);
+export const TellsFile = z.strictObject({
+  npc: npcId,
+  bands: z.strictObject({
+    stranger: tells(3, 8),
+    acquaintance: tells(3, 8),
+    friend: tells(3, 8),
+    close: tells(3, 8),
+    known: tells(3, 8),
+  }),
+  cooled: z.strictObject({ neglect: tells(2, 6), slight: tells(2, 6) }),
+});
+export type TellsFile = z.infer<typeof TellsFile>;
+export type Band = keyof TellsFile['bands'];

@@ -124,7 +124,7 @@ disagree, and that's the point. In `content/cast/hall/half-memories.json`.
 - **Bagel thinks it is a thought made stone**: a concept that finished thinking itself.
 - **Simone dreams it** and reads it as the town's symptom: what the place won't say about itself.
 - **Hank won't go near it.** Nothing lives on it; animals go round; that's enough for him.
-- **Augie heard it:** he clicked at it once and it clicked back, not his click.
+- **Augie saw it the right way up:** he framed it with his fingers once, and for a moment it was the only thing he's ever seen that wasn't upside down. He hasn't framed it since.
 - **The goblins** won't trade near it or talk about it (Pip changes the subject to lamps).
 They may come up in conversation only when a player mentions the hall; never more than one
 line per conversation; never as an explanation.

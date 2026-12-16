@@ -1,0 +1,20 @@
+{
+  "text": "{\"items\": [{\"kind\": \"notable\", \"headline\": \"A disagreement about Thoreau by the river\", \"body\": \"Hank Walden and Bagel stood by the river while the water rose, and argued, mildly, about whether Thoreau is enough reading for a life. Neither raised their voice. The river did not take a position.\", \"ps\": \"Thoreau is not enough reading for a life. This paper has its own shelf of reasons, and most of them are damp.\", \"byline\": \"B.S.\", \"names\": [\"Hank Walden\", \"Bagel\"], \"sources\": [\"talk_thin_1\"]}]}",
+  "usage": {
+    "input_tokens": 183,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 7291,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 651,
+    "output_tokens_details": {
+      "thinking_tokens": 456
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

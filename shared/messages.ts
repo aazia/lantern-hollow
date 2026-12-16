@@ -1,7 +1,8 @@
 // Every WebSocket message, both directions, as zod schemas (§19.1). Types derive from these.
 import { z } from 'zod';
+import { ForumItem } from './forum.ts';
 import { MAX_CHAT_CHARS, MAX_NAME_CHARS, MAX_SAY_CHARS } from './protocol.ts';
-import { Inventory } from './items.ts';
+import { Inventory, MAX_SLOTS, MAX_STACK } from './items.ts';
 
 const finite = z.number().finite();
 
@@ -61,6 +62,30 @@ export const ClientMessage = z.discriminatedUnion('type', [
     type: z.literal('chat'),
     ...clientEnvelope,
     text: z.string().trim().min(1).max(MAX_CHAT_CHARS),
+  }),
+  /** A survival action on the player's own things (survival.md §16.3–16.5). The server decides; it answers with
+   *  `inventory`, `needs` and `survival`, or `error` (act_refused, with a reason). Retries are safe (msgId). */
+  z.object({
+    type: z.literal('act'),
+    ...clientEnvelope,
+    action: z.discriminatedUnion('type', [
+      z.object({ type: z.literal('eat'), slot: z.number().int().min(0).max(MAX_SLOTS) }),
+      z.object({
+        type: z.literal('drop'),
+        slot: z.number().int().min(0).max(MAX_SLOTS),
+        qty: z.number().int().min(1).max(MAX_STACK),
+      }),
+      z.object({
+        type: z.literal('pantryPut'),
+        slot: z.number().int().min(0).max(MAX_SLOTS),
+        qty: z.number().int().min(1).max(MAX_STACK),
+      }),
+      z.object({
+        type: z.literal('pantryTake'),
+        slot: z.number().int().min(0).max(MAX_SLOTS),
+        qty: z.number().int().min(1).max(MAX_STACK),
+      }),
+    ]),
   }),
   // Admin only (the Well-keeper, §14.12a). The server drops these from anyone else.
   z.object({ type: z.literal('adminSay'), ...clientEnvelope, text: z.string().trim().min(1).max(2000) }),
@@ -131,8 +156,18 @@ export const ServerMessage = z.discriminatedUnion('type', [
   z.object({
     type: z.literal('error'),
     ...serverEnvelope,
-    code: z.enum(['bad_message', 'rate_limited', 'too_far', 'npc_busy', 'unknown_npc', 'not_joined']),
+    code: z.enum([
+      'bad_message',
+      'rate_limited',
+      'too_far',
+      'npc_busy',
+      'unknown_npc',
+      'not_joined',
+      'act_refused',
+    ]),
     replyTo: z.string().optional(),
+    /** act_refused: why, short and plain ("nothing to eat there", "not at your tent"). */
+    reason: z.string().max(120).optional(),
   }),
   z.object({ type: z.literal('refresh'), ...serverEnvelope, reason: z.string() }),
   /**
@@ -152,6 +187,27 @@ export const ServerMessage = z.discriminatedUnion('type', [
   }),
   /** The player's own inventory, whole (sent on join and after any change). Item definitions are content. */
   z.object({ type: z.literal('inventory'), ...serverEnvelope, ...Inventory.shape }),
+  /**
+   * The player's own body (survival.md §16.3): sent on join and whenever the band changes. The UI shows the band and
+   * body cues (slower, blurred edges when low), never the number; `hunger` (0–100) is for the client to map cues.
+   */
+  z.object({
+    type: z.literal('needs'),
+    ...serverEnvelope,
+    hunger: finite,
+    /** How their stomach feels: the UI shows this (and body cues), never the number. */
+    stomach: z.enum(['fed', 'peckish', 'hungry', 'starving']),
+  }),
+  /** What a survival action or a gift did (ate, found, full, xp…), for messages and sounds. `from`: an NPC's gift. */
+  z.object({
+    type: z.literal('survival'),
+    ...serverEnvelope,
+    replyTo: z.string().optional(),
+    from: z.string().optional(),
+    events: z.array(z.looseObject({ kind: z.string() })),
+    /** Time away just caught up on arrival (ms), when there was any. */
+    awayMs: z.number().optional(),
+  }),
   z.object({ type: z.literal('pong'), ...serverEnvelope, serverTime: z.number() }),
   // Admin only: sent to Azia's sockets alone.
   z.object({
@@ -182,6 +238,36 @@ export const ServerMessage = z.discriminatedUnion('type', [
     text: z.string(),
     /** New cards this click produced (a written prompt to review). */
     actions: z.array(ActionCard),
+  }),
+  /**
+   * One line of an NPC–NPC talk, to each player close enough to overhear it (living-npcs.md §14.6, npcs.md §5.5).
+   * A talk's lines arrive together; the client shows line `i` of `n` after `i × gapMs`. `ambient`: a pre-written
+   * exchange stood in (no AI; it changes nothing).
+   */
+  z.object({
+    type: z.literal('npcLine'),
+    ...serverEnvelope,
+    talkId: z.string(),
+    npcId: z.string(),
+    toNpcId: z.string(),
+    text: z.string(),
+    i: z.number().int().nonnegative(),
+    n: z.number().int().positive(),
+    gapMs: z.number().int().nonnegative(),
+    ambient: z.boolean(),
+  }),
+  /**
+   * The Forum (living-npcs.md §14.7), after `welcome`: the last 7 days of items, newest edition first.
+   * `lastVisit`: when this player last got the Forum (null the first time); items posted after it go under
+   * "Since you were last here".
+   */
+  z.object({
+    type: z.literal('forum'),
+    ...serverEnvelope,
+    masthead: z.string(),
+    tagline: z.string(),
+    lastVisit: z.number().nullable(),
+    items: z.array(ForumItem),
   }),
   /** News about her approved changes (e.g. the pull request is up). */
   z.object({ type: z.literal('adminNews'), ...serverEnvelope, text: z.string() }),

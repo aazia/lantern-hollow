@@ -16,6 +16,13 @@ export const CONFIG = {
     swim: 2.4,
     swimFast: 5.5,
   },
+  /** How hunger shows in your body (survival.md §16.3): never a number, only slower legs and blurred edges. */
+  hunger: {
+    /** Below this (0–100, the server's value) you start to slow and the screen edges blur. */
+    cuesBelow: 30,
+    /** Your speed at zero, as a share of normal. */
+    slowest: 0.6,
+  },
   controls: {
     /** ←/→ turning speed, radians per second, and how quickly turning eases in and out. */
     turnSpeed: 1.9,

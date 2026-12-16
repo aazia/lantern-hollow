@@ -65,7 +65,7 @@ jobs:
       - run: npm run test:server
       - run: npm run test:sim
       - run: npm run test:wellbeing # §16.10 calibration, replayed from tests/fixtures/llm (free)
-      - run: npm run test:talk -- --check # ten turns: no repeated bits, questions, no winding down (replayed, free)
+      - run: npm run test:talk -- --check # ten turns: no repeated bits, no therapist talk, no winding down; style targets reported (replayed, free)
       # §5.3 judge calibration, 150 cases replayed from tests/fixtures/llm (free, ~2 s). Fails on a case out of range
       # that isn't in tests/judge/baseline.json, or on a missing fixture (the judge prompt changed: re-record).
       - run: npm run test:judge -- --llm replay --check

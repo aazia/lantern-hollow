@@ -66,7 +66,53 @@ else if (SPECIES || GENOME || VARIANT || RANDOM) {
   root.add(c.object);
   const a = c.play(q.get('anim') || c.genome.anim.default); if (q.get('expr')) c.expression(q.get('expr')); c.mixer.update(0);
   for (const t of (q.get('show') || '').split(',').filter(Boolean)) c.showPart?.(t, true);  // &show=snuffbox,cards: props a clip needs
-  window.__poseAtT = () => { if (a) c.mixer.update(a.getClip().duration / a.timeScale * +(q.get('t') || 0)); root.updateMatrixWorld(true) };
+  // &clips=<glb>&clip=<name>: retarget a clip from another humanoid rig at runtime (rig evaluation; Quaternius UAL
+  // names), by each bone's world rotation change from its own rest pose; the hips' motion scaled by leg length.
+  let ext = null;
+  if (q.get('clips')) {
+    const ga = await loader.loadAsync(q.get('clips'));
+    const src = ga.animations.find((x) => x.name === q.get('clip')) || ga.animations[0];
+    const MAP = { hips: 'pelvis', spine: 'spine_01', chest: 'spine_03', neck: 'neck_01', head: 'Head' };
+    for (const [s, u] of [['left', 'l'], ['right', 'r']]) Object.assign(MAP, { [s + 'Shoulder']: 'clavicle_' + u, [s + 'UpperArm']: 'upperarm_' + u, [s + 'LowerArm']: 'lowerarm_' + u,
+      [s + 'Hand']: 'hand_' + u, [s + 'UpperLeg']: 'thigh_' + u, [s + 'LowerLeg']: 'calf_' + u, [s + 'Foot']: 'foot_' + u });
+    const ours = {}; c.object.traverse((o) => { if (o.isBone && MAP[o.name] && !ours[o.name]) ours[o.name] = o; });
+    const theirs = {}; ga.scene.traverse((o) => { if (o.isBone && !theirs[o.name]) theirs[o.name] = o; });
+    c.mixer.stopAllAction(); c.object.traverse((o) => { if (o.isSkinnedMesh) o.skeleton.pose(); }); // our bind pose, not the last clip's
+    c.object.updateMatrixWorld(true); ga.scene.updateMatrixWorld(true);
+    const wq = (o) => o.getWorldQuaternion(new THREE.Quaternion()), wp = (o) => o.getWorldPosition(new THREE.Vector3());
+    const order = Object.keys(MAP).filter((n) => ours[n] && theirs[MAP[n]]);
+    const rest = Object.fromEntries(order.map((n) => [n, { a: wq(ours[n]), b: wq(theirs[MAP[n]]), q: ours[n].quaternion.clone(), p: ours[n].position.clone() }]));
+    // their rest is a T-pose, ours an A-pose: per limb, the turn that lays their rest bone along ours; their motion is
+    // expressed in that turned frame (d' = align·d·align⁻¹)
+    const CHILD = {};
+    for (const s of ['left', 'right']) Object.assign(CHILD, { [s + 'Shoulder']: s + 'UpperArm', [s + 'UpperArm']: s + 'LowerArm', [s + 'LowerArm']: s + 'Hand', [s + 'UpperLeg']: s + 'LowerLeg', [s + 'LowerLeg']: s + 'Foot' });
+    for (const n of order) {
+      const ch = CHILD[n]; rest[n].align = new THREE.Quaternion();
+      if (!ch || !ours[ch] || !theirs[MAP[ch]]) continue;
+      const da = wp(ours[ch]).sub(wp(ours[n])).normalize(), db = wp(theirs[MAP[ch]]).sub(wp(theirs[MAP[n]])).normalize();
+      rest[n].align.setFromUnitVectors(db, da);
+    }
+    const leg = (o, f) => wp(o).y - wp(f).y, k = leg(ours.hips, ours.leftFoot) / leg(theirs.pelvis, theirs.foot_l);
+    const hipB = wp(theirs.pelvis);
+    const mx = new THREE.AnimationMixer(ga.scene), act = mx.clipAction(src); act.play();
+    ext = { getClip: () => src, timeScale: 1 };
+    const pose = (time) => {
+      mx.setTime(time); ga.scene.updateMatrixWorld(true);
+      for (const n of order) {
+        const b = ours[n], r = rest[n];
+        const d = wq(theirs[MAP[n]]).multiply(r.b.clone().invert());            // their world change from rest
+        d.premultiply(r.align).multiply(r.align.clone().invert());
+        const target = d.multiply(r.a);                                          // applied to our world rest
+        const pw = b.parent.getWorldQuaternion(new THREE.Quaternion());
+        b.quaternion.copy(pw.invert().multiply(target)); b.updateMatrixWorld(true);
+      }
+      const dh = wp(theirs.pelvis).sub(hipB).multiplyScalar(k);                  // hips motion, world -> hips parent space
+      const hp = ours.hips.parent; const base = hp.localToWorld(rest.hips.p.clone()).add(dh);
+      ours.hips.position.copy(hp.worldToLocal(base)); c.object.updateMatrixWorld(true);
+    };
+    window.__poseExt = pose; pose(0);
+  }
+  window.__poseAtT = () => { if (ext) window.__poseExt(ext.getClip().duration * +(q.get('t') || 0)); else if (a) c.mixer.update(a.getClip().duration / a.timeScale * +(q.get('t') || 0)); root.updateMatrixWorld(true) };
   window.__creature = c; window.__stats = { [c.genome.id]: statsOf(c.object) };
   if (NIGHT) for (const m of c.glowMeshes.slice(0, 1)) m.add(new THREE.PointLight('#ffb060', 3, 1.6 * c.genome.size, 1.5));
   root.updateMatrixWorld(true);

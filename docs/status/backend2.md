@@ -48,8 +48,7 @@ merges I merge main into the others and keep the newest text.
     `dna.ts`: one form gene with two copies, dominant/recessive, unique (≤ 1 alive), `forbidForms`, 1-in-500
     mutation per copy, `sx`, form counts and allele frequencies in the gene pool, hunted creatures report their form.
     Forms have their own random stream: genes, counts and #39's golden run are unchanged. Tests read
-    `tests/unit/fixtures/forms.json` (the agreed shape, from the spec) until visuals' genes.json `forms` block and
-    preset `forms` lists land; then I switch and delete it.
+    visuals' real presets (#160).
 
 11. Judge cases to 150 — PR #85, **merged**: characters' 90 drafts (#82, reviewed: schema, ids, bands, twins)
     appended to `tests/judge/calibration.jsonl` (25 per NPC); draft folder deleted.
@@ -104,8 +103,35 @@ merges I merge main into the others and keep the newest text.
 21. Task 13, Well-keeper section lookup (Azia's plan approval) — PR on `backend2/wellkeeper-lookup`: CLAUDE.md +
     index, `read` ids, one round, `DOC_LOOKUP` [DEFAULT]; bundle adds specs/ and hall/. Live check 0.67¢.
 
-**Next:** switch the colour-form tests to visuals' forms data when it lands (then delete
-`tests/unit/fixtures/forms.json`).
+22. Task 12, the director (plan approved) — PR on `backend2/director`: `src/sim/director.ts`, `DIRECTOR` [DEFAULT],
+    `server/core/director.ts` + migration 10. 30-day FF: ~6 talks/day, busiest pair 10%. Next: 7b (plan to the PM).
+
+23. 7b-1 (plan approved by the PM) — PR on `backend2/npc-talk-ambient`, stacked on #137: `npcLine`, the ambient
+    bank as the voice for now (`shared/ambient.ts`, `src/sim/ambient.ts`, `server/core/npc-talk.ts`, migration 11),
+    `meetM` 20. Next: 7b-2 (AI talk), then 7b-3 (The Forum writer), then the five NPCs, one PR each.
+
+24. 7b-2 — PR on `backend2/npc-talk-ai`, stacked on #150: AI talk (`npcTalk.v1`, `src/sim/npcTalk.ts`), effects,
+    `gossip` + `npc_talks` (migration 12). Mock-only; **needs recorded cases** (~6 calls, ~$0.012) when budget allows.
+
+25. Enums for model-filled numbers — #156 (npcTalk notable/bond, judge scores).
+26. 7b-3, The Forum writer — PR on `backend2/forum-writer` (on #156): `server/core/forum.ts`, `src/sim/forum.ts`,
+    `forum.v1`, migration 13, `forum` message. Mock-only; recorded editions (~2 calls) when budget allows.
+
+27. Bagel joins — #169 (merged). 28. Forum `v2` (no invented canon) + recorded editions — PR on `backend2/forum-cases`.
+    npcTalk v2 + recorded cases wait for characters' chatter-rules.md.
+
+**Shared re-record budget ($0.25/week, backend1 + backend2; both update this):**
+- backend2: Bernardo 0.0049, Augie 0.0050, judge v2 0.0303 + 0.0051 + 0.0297, v3 0.0303, v3b 0.0296, Hank wellbeing
+  0.0112 + 0.0109 + 0.0112 (#130) + 0.0120 (#130 + #136), test:talk 0.0032 (#130), Well-keeper live check 0.0067.
+- backend1: Hank wellbeing 0.0125 + 0.0170, talk 0.0045 + 0.0038 (3b B).
+- backend1 (their ledger): about $0.15 this week (#177 batch $0.082).
+- backend2 since the cap went to $1: Bagel wellbeing 0.0165 + talk 0.0040 (#169), npcTalk v1 cases 0.0158 (found
+  invented canon; discarded), Forum editions 0.0023 (#173), npcTalk v2 trial 0.0141 (discarded: voices moving in
+  #174), Forum editions re-record on #177 0.0024. backend2 total $0.2452.
+- **Total about $0.40 of $1 (cap raised by Azia, 2026-12-16).**
+
+**Next:** npcTalk v2 + forum v3 (chatter rules, no Earth animals) recorded once #177 merges; then Simone's
+recordings (#176).
 **Blocked:** nothing.
 **Found:** `tests/unit/openers.test.ts` fixed 5 ms wait fails now and then under load; PM passed it to backend1
 (cause: it assumes Wren's turn holds the lease within 5 ms; fix: wait for an observable signal).

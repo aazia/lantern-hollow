@@ -20,7 +20,8 @@ import {
   uS,
 } from './render/renderer.ts';
 import { initSky1, sky } from './world/sky.ts';
-import { initMaterials1, thinable } from './render/materials.ts';
+import { flattenState, initMaterials1, thinable, updFlatten } from './render/materials.ts';
+import { layoutPrint } from './debug/layout.ts';
 import { initGround1 } from './world/ground.ts';
 import { initWater1, texM, water } from './world/water.ts';
 import { initTextures1 } from './render/textures.ts';
@@ -47,11 +48,17 @@ import { CONFIG } from './config.ts';
 import { initInput1 } from './player/input.ts';
 import { setHud } from './ui/hud.ts';
 import { updActions } from './ui/actions.ts';
+import { initSurvival, survivalState } from './ui/survival.ts';
 import { initInventory, setInventory, setJournal, showBar } from './ui/inventory.ts';
 import { initFullscreen } from './ui/fullscreen.ts';
 import { initSettings } from './ui/settings.ts';
 import { cursorFxState, initCursorFx } from './ui/cursorFx.ts';
-import { feed, initOnline, updOnline } from './player/online.ts';
+import { fakeConnection, feed, initOnline, sentState, updOnline } from './player/online.ts';
+import { townsfolkState, updTownsfolk } from './npc/townsfolk.ts';
+import { overheardQueue, updOverheard } from './npc/overheard.ts';
+import { mapState, updMap } from './ui/map.ts';
+import { applyLook, initLook, lookState, reduced, resetLook } from './player/look.ts';
+import { talkState } from './ui/talk.ts';
 import { bubbleTexts, updBubbles } from './ui/bubbles.ts';
 import { settlersState, updOthers } from './player/others.ts';
 import { creationResult, creationState, openCreation, setSurpriseSeed } from './ui/creation/flow.ts';
@@ -83,9 +90,13 @@ function step(dt: number, draw = true): void {
   const t = uT.value;
   G.frame++;
   updOthers(dt);
+  updTownsfolk(dt);
+  updOverheard(dt);
+  updMap(dt);
   updBubbles(dt); // every mode: underwater they hide instead of hanging on screen
   if (G.mode === 'uw') {
     swim(dt, t);
+    resetLook();
     camera.rotation.set(G.pitch, G.yaw, Math.sin(t * 0.5) * 0.02);
     camera.updateMatrixWorld();
     const uw = G.UW;
@@ -105,7 +116,8 @@ function step(dt: number, draw = true): void {
       camera.position.set(P.x + Math.sin(t * 0.15) * 0.4, P.y + CONFIG.camera.eye + 0.1, P.z);
       G.yaw += Math.sin(t * 0.2) * 0.0006;
     }
-    camera.rotation.set(G.pitch, G.yaw, 0);
+    applyLook(dt);
+    updFlatten(dt, reduced());
     camera.updateMatrixWorld();
     G.dk = 0;
     updGoblins(dt, t);
@@ -250,8 +262,23 @@ function initMain2() {
       setInventory,
       setJournal,
       fx: cursorFxState,
+      /** A fingerprint of the world as built (tests/e2e/layout.spec.mjs). */
+      layout: layoutPrint,
       /** Feed a server message to the game, as if it had arrived (tests run without a server). */
       net: feed,
+      fakeOnline: fakeConnection,
+      /** Send your pose now (shot mode has no real-time loop to send it). */
+      pushMove: () => updOnline(performance.now()),
+      sent: sentState,
+      townsfolk: townsfolkState,
+      /** The stomach, its cue strength and the notes on screen (src/ui/survival.ts). */
+      survival: survivalState,
+      /** Overheard NPC–NPC lines still waiting for their moment (src/npc/overheard.ts). */
+      overheard: overheardQueue,
+      talk: talkState,
+      map: mapState,
+      look: lookState,
+      flatten: flattenState,
       bubbles: bubbleTexts,
       settlers: settlersState,
       creation: { state: creationState, result: creationResult, seed: setSurpriseSeed },
@@ -311,10 +338,12 @@ function build() {
   initQuality1();
   initTuning();
   initInventory();
+  initSurvival();
   initFullscreen();
   initCursorFx();
   initSettings();
   initOnline();
+  initLook();
   // settler creation (accounts.md §17 step 5): ?create until accounts open it for a player with no living settler
   if (new URLSearchParams(location.search).has('create')) openCreation();
   initIntro1();

@@ -7,6 +7,8 @@ declare module '*/creatures/assemble.js' {
     clips: unknown[];
     play(name: string): AnimationAction | undefined;
     expression(name: string): AnimationAction | undefined;
+    /** Hidden props (Bagel's lantern, snuff box...): show or hide one. */
+    showPart?(type: string, on: boolean): void;
     genome: Record<string, unknown>;
   }
   export interface KitLoader {

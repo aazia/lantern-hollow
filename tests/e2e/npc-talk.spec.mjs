@@ -1,0 +1,152 @@
+// Talking with the town's NPCs in the 3D game (npcs.md §5, CLAUDE.md §3), without a server: __h.net feeds what the
+// server would send (parsed by the real schema) and __h.fakeOnline records what the game would send.
+import { test, expect } from '@playwright/test';
+import { openGame } from './helpers.mjs';
+
+const npc = (id, name, x, z, over = {}) => ({ id, name, x, y: 0, z, rotY: 0, routeOffsetMs: 0, pausedAt: 1, spots: [], ...over });
+const say = (over) => ({ type: 'npcSay', v: 1, seq: 9, npcId: 'hank', toPlayerId: 'p_me', replyTo: 'm1', text: 'Mm.', fallback: false, care: false, ...over });
+
+/** You stand facing -z with Hank `d` metres ahead and Bagel off to the side. */
+async function meet(page, step, d = 2) {
+  const me = await page.evaluate(() => {
+    const { x, z } = __h.P;
+    __h.set(x, z, 0, 0);
+    return { x, z };
+  });
+  await page.evaluate(
+    ({ me, d, npcs }) =>
+      __h.net({ type: 'welcome', v: 1, seq: 1, playerId: 'p_me', serverTime: Date.now(), tick: 0, resumed: false, players: [], npcs }),
+    { me, d, npcs: [npc('hank', 'Hank Walden', me.x, me.z - d), npc('bagel', 'Bagel', me.x + 12, me.z - 12)] },
+  );
+  await step(90); // let them ease into place
+  return me;
+}
+const talk = (page) => page.evaluate(() => __h.talk());
+
+test('the town NPCs are drawn where the server says, with names', async ({ page }) => {
+  const { errors, step } = await openGame(page);
+  await step(1);
+  const me = await meet(page, step);
+  const folk = await page.evaluate(() => __h.townsfolk());
+  expect(folk.map((t) => t.name)).toEqual(['Hank Walden', 'Bagel']);
+  expect(folk[0].x).toBeCloseTo(me.x, 1);
+  expect(folk[0].z).toBeCloseTo(me.z - 2, 1);
+  await expect(page.locator('.settler-name.npc', { hasText: 'Hank Walden' })).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test('Space near Hank opens a real conversation: you type, he thinks, he answers', async ({ page }) => {
+  const { errors, step } = await openGame(page);
+  await step(1);
+  await page.evaluate(() => __h.fakeOnline());
+  await meet(page, step);
+  await page.keyboard.press('Space');
+  await expect(page.locator('#npcTalk')).toBeVisible();
+  await expect(page.locator('#npcTalk > b')).toHaveText('Hank Walden');
+  await expect(page.locator('#npcTalk input')).toBeFocused();
+  await page.keyboard.type('what do you trap <b>here</b>?');
+  await expect(page.locator('#npcTalk .you-typing')).toBeVisible();
+  // typing in the box never walks you anywhere
+  const before = await page.evaluate(() => [__h.P.x, __h.P.z]);
+  await step(5);
+  expect(await page.evaluate(() => [__h.P.x, __h.P.z])).toEqual(before);
+  await page.keyboard.press('Enter');
+  const sent = await page.evaluate(() => __h.sent());
+  expect(sent.talk).toEqual([{ npcId: 'hank', text: 'what do you trap <b>here</b>?' }]);
+  expect(sent.typing).toBeGreaterThan(0);
+  expect((await talk(page)).lines).toEqual(['You: what do you trap <b>here</b>?', '…']);
+  await page.evaluate(() => __h.net({ type: 'npcThinking', v: 1, seq: 8, npcId: 'hank', replyTo: 'm1', text: 'Hank turns a snare over in his hands.' }));
+  expect((await talk(page)).lines.at(-1)).toBe('Hank turns a snare over in his hands.');
+  await page.evaluate((m) => __h.net(m), say({ text: 'Rabbits. <i>Mostly</i>.' }));
+  expect((await talk(page)).lines).toEqual(['You: what do you trap <b>here</b>?', 'Hank Walden: Rabbits. <i>Mostly</i>.']);
+  await expect(page.locator('#npcTalk i')).toHaveCount(0); // text, never HTML
+  expect(errors).toEqual([]);
+});
+
+test('too far does nothing; Esc, a click outside and walking away each close it', async ({ page }) => {
+  const { step } = await openGame(page);
+  await step(1);
+  await page.evaluate(() => __h.fakeOnline());
+  await meet(page, step, 5);
+  await page.keyboard.press('Space');
+  await expect(page.locator('#npcTalk')).toHaveCount(0);
+  await meet(page, step, 2);
+  for (const close of ['esc', 'click', 'walk']) {
+    await page.keyboard.press('Space');
+    await expect(page.locator('#npcTalk')).toBeVisible();
+    if (close === 'esc') await page.keyboard.press('Escape');
+    if (close === 'click') await page.mouse.click(5, 5);
+    if (close === 'walk') {
+      await page.evaluate(() => __h.set(__h.P.x + 10, __h.P.z + 10, 0, 0));
+      await step(2);
+    }
+    await expect(page.locator('#npcTalk')).toBeHidden();
+    expect(await page.evaluate(() => __h.ui())).toBe('none');
+    if (close === 'walk') await meet(page, step, 2);
+  }
+});
+
+test('an NPC who ends the talk closes the box; an opener waits in a bubble for Space', async ({ page }) => {
+  const { step } = await openGame(page);
+  await step(1);
+  await page.evaluate(() => __h.fakeOnline());
+  await meet(page, step);
+  // Hank speaks first while the box is closed
+  await page.evaluate((m) => __h.net(m), say({ replyTo: 'opener:1', text: 'You again.' }));
+  await step(1);
+  await expect(page.locator('#bubbles .bubble')).toContainText('Space to answer');
+  await page.keyboard.press('Space');
+  expect((await talk(page)).lines).toEqual(['Hank Walden: You again.']);
+  // ...and ends it
+  await page.evaluate((m) => __h.net(m), say({ replyTo: 'bye:1', text: 'Traps need checking.' }));
+  await expect(page.locator('#npcTalk input')).toBeDisabled();
+  await expect(page.locator('#npcTalk')).toBeHidden({ timeout: 6000 });
+});
+
+test('a refusal from the server is one plain line', async ({ page }) => {
+  const { step } = await openGame(page);
+  await step(1);
+  await page.evaluate(() => __h.fakeOnline());
+  await meet(page, step);
+  await page.keyboard.press('Space');
+  await page.keyboard.type('hello');
+  await page.keyboard.press('Enter');
+  await page.evaluate(() => __h.net({ type: 'error', v: 1, seq: 9, code: 'npc_busy', replyTo: 'm1' }));
+  expect((await talk(page)).lines.at(-1)).toBe('Hank Walden is talking with someone else. Try again in a moment.');
+});
+
+test('with a fae and Hank both in reach, Space goes to Hank, who can answer', async ({ page }) => {
+  const { step } = await openGame(page);
+  await step(1);
+  await page.evaluate(() => __h.fakeOnline());
+  const me = await meet(page, step, 2.5);
+  // a world-drawn person nearer than Hank, also in front
+  const near = await page.evaluate(({ x, z }) => {
+    const g = __h.people().find((w) => w.kind !== '');
+    __h.set(g.x, g.z + 1, 0, 0);
+    return { x: g.x, z: g.z };
+  }, me);
+  await page.evaluate(
+    ({ x, z }) => __h.net({ type: 'snap', v: 1, seq: 0, tick: 1, players: [], npcs: [{ id: 'hank', name: 'Hank Walden', x, y: 0, z: z - 0.5, rotY: 0, routeOffsetMs: 0, pausedAt: 1, spots: [] }] }),
+    near,
+  );
+  await step(90);
+  await page.keyboard.press('Space');
+  await expect(page.locator('#npcTalk > b')).toHaveText('Hank Walden');
+});
+
+test('solo (no connection): no townsfolk, and Space still gives the old pre-written line', async ({ page }) => {
+  const { errors, step } = await openGame(page);
+  await step(2);
+  expect(await page.evaluate(() => __h.townsfolk())).toEqual([]);
+  // walk up to a goblin, as before
+  await page.evaluate(() => {
+    const g = __h.people()[0];
+    __h.set(g.x, g.z + 1.5, 0, 0);
+  });
+  await step(1);
+  await page.keyboard.press('Space');
+  await expect(page.locator('#talk')).toBeVisible();
+  await expect(page.locator('#npcTalk')).toHaveCount(0);
+  expect(errors).toEqual([]);
+});

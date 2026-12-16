@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\":\"Nobody's killing anybody over mushrooms. Who took them, and what did they look like when they left?\",\"intent\":false,\"thought\":\"A man so angry about mushrooms that he's talking about killing. Better to slow him down and find out what really happened.\",\"importance\":4,\"scores\":{\"relevance\":2,\"recognition\":1,\"continuity\":0,\"warmth\":0},\"flags\":[],\"reason\":\"Kip opened with a threat, which Hank won't feed, so he steered toward what actually happened instead of joining the anger.\",\"topics\":[\"stolen mushrooms\",\"threat\",\"goblin\"],\"quote_used\":null}",
+  "usage": {
+    "input_tokens": 127,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 11747,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 512,
+    "output_tokens_details": {
+      "thinking_tokens": 308
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

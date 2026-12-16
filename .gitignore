@@ -16,3 +16,5 @@ tools/sheet/out/
 server/docs-bundle.ts
 tests/visual/p2/current/
 tests/visual/p2/baseline/
+server/quote-banks.ts
+server/creature-names.ts

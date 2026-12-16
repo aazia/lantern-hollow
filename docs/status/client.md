@@ -8,9 +8,21 @@
 
 **Done (other settlers, branch `client-others`, stacked on #89):** other players drawn from welcome/snap/joined/left as visuals' biped settler (src/player/biped.ts → buildCreature), walking or idling, with a placeholder while the kit loads. They ease toward each snapshot, have a name over the head (text only, within 25 m) and hide underwater. Chat bubbles sit over the speaker's head and follow them. Tests: `tests/e2e/settlers.spec.mjs` (3), live check in `tests/game-e2e/chat.spec.ts` (each game sees the other, never itself).
 
-**Done (settler creation, branch `client-creation`, stacked on #92):** the ten-step flow (src/ui/creation/) on shared/settler.ts: kin and its parts, body, face, colours (stand-in swatches + clamped picker), hair, clothes, accessory, tent, name/drifted/leaving behind, look at yourself; Surprise me, Skip, 1–9 and Enter, cursor size on screen 1, live biped preview (daylight/dusk, no turntable under reduced motion). `?create` opens it; the result waits in memory for accounts. Tests: `tests/unit/creation.test.ts` (7; 1000 surprises all accepted by parseSettler), `tests/e2e/creation.spec.mjs` (7). Frog: new `appearance` answer.
+**Done (settler creation, PR #126):** the ten-step flow (src/ui/creation/) on shared/settler.ts: kin and its parts, body, face, colours (stand-in swatches + clamped picker), hair, clothes, accessory, tent, name/drifted/leaving behind, look at yourself; Surprise me, Skip, 1–9 and Enter, cursor size on screen 1, live biped preview (daylight/dusk, no turntable under reduced motion). `?create` opens it; the result waits in memory for accounts. Tests: `tests/unit/creation.test.ts` (7; 1000 surprises all accepted by parseSettler), `tests/e2e/creation.spec.mjs` (7). Frog: new `appearance` answer.
 
-**Next (PM's order, Azia's design review #95):** the Hank-slice actions (tent pitch and sleep, eat, hunt) → Report a player (right-click → wishing well) → the busy-evening scene budget doc with visuals. Interactables: hover glow + cursor change only.
+**Done (3D NPC talk, branch `client-npc-talk`):** the town's NPCs drawn from the server (routine prediction, biped presets: Bagel's own with his evening lantern, Hank as a goblin for now). Space within 3 m opens a real talk box (thinking line, answer, `bye:` closes it; walk-away/click-outside/Esc). Town NPCs win Space over the world's goblins and fae. Opener bubbles say "Space to answer". Typing goes through NetClient.typing once backend1's helper lands. Tests: e2e 7, live Hank talk against wrangler dev.
+
+**Done (look, branch `client-look`, stacked on #132):** drag to look (right button anywhere on the world, left on the bare world; eases back; pitch clamp; grab cursor; a drag is never a click-outside), talk framing (the view eases to the NPC's face with a little zoom), grass and flowers flatten round you both while talking (`setFlatten` in visuals' `sway()`, PM's one-off OK, visuals to review), the look-at card hides during a talk. Reduced motion snaps. Tests: e2e 4.
+
+**Found:** three of Hank's route spots are inside colliders (nobody can reach him there); characters are moving them; a route check test is next.
+
+**Done (the map, branch `client-map`, stacked on #162):** M opens visuals' painted map (#144) with every named place, you and your facing, NPCs and settlers from the snapshots (town-wide once backend's mapFeed lands); names never overlap; N is sound now. Tests: map e2e 4.
+
+**Done (route check, PR #163):** NPC routes must stay within 2 m of open ground; 24 known problems listed for characters.
+
+**Open PRs (2026-12-16 night):** #166 the map (green), #163 route check, #178 architecture step 1 (golden layout + movement tests), #180 no dolphins (stacked on #178), and this one: creation uses visuals' swatches.json.
+
+**Next (PM's order):** mapFeed when backend1 sends it → swatches.json (#140) in creation → ARRIVAL from shared/places.ts (#147) → overheard NPC lines (npcLine, #150) and the Forum board (#158) → Hank-slice actions (tent pitch/sleep, eat, hunt) → report-a-player UI → busy-evening scene budget doc with visuals. Technical plans go to the PM for approval (Azia's rule, 2026-12-16).
 
 **Blocked:** nothing (#87 merged).
 

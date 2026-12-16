@@ -63,6 +63,17 @@ export interface SummariseJob {
   place: string | null;
 }
 
+/** What moved a bond, for Azia's relationship panel (migration 14). Never sent to players (decision #161). */
+export interface BondDetail {
+  kind?: 'judge' | 'deal' | 'decay' | 'admin' | 'talk' | 'other';
+  /** The player's line that was judged. */
+  turnId?: string;
+  scores?: Record<string, number>;
+  flags?: readonly string[];
+  /** The daily gain cap cut this change. */
+  capped?: boolean;
+}
+
 export class MemoryStore {
   constructor(
     private readonly sql: Sql,
@@ -215,12 +226,28 @@ export class MemoryStore {
   }
 
   /** Move a bond, with a reason (the Chronicle and the debug view read the events). Returns the new value. */
+  /** The closest this pair has ever been, and when the NPC last lost warmth through a judged turn (cooled states). */
+  bondHistory(
+    npcId: string,
+    other: Pick<Person, 'kind' | 'id'>,
+  ): { highest: number; lastLossAt: number | null } {
+    const r = this.sql.one<{ hi: number | null; loss: number | null }>(
+      `SELECT MAX(value) AS hi, MAX(CASE WHEN delta < 0 AND kind = 'judge' THEN at END) AS loss
+       FROM bond_events WHERE npc_id = ? AND other_kind = ? AND other_id = ?`,
+      npcId,
+      other.kind,
+      other.id,
+    );
+    return { highest: Math.max(r?.hi ?? 0, this.bond(npcId, other)), lastLossAt: r?.loss ?? null };
+  }
+
   nudgeBond(
     npcId: string,
     other: Pick<Person, 'kind' | 'id'>,
     delta: number,
     reason: string,
     episodeId: string | null,
+    detail: BondDetail = {},
   ): number {
     const now = this.clock.now();
     const before = this.bond(npcId, other);
@@ -235,7 +262,8 @@ export class MemoryStore {
       now,
     );
     this.sql.run(
-      'INSERT INTO bond_events (id, npc_id, other_kind, other_id, delta, value, reason, episode_id, at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+      `INSERT INTO bond_events (id, npc_id, other_kind, other_id, delta, value, reason, episode_id, at, kind, turn_id, scores, flags, capped)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       this.id('be'),
       npcId,
       other.kind,
@@ -245,6 +273,11 @@ export class MemoryStore {
       reason.slice(0, 300),
       episodeId,
       now,
+      detail.kind ?? (other.kind === 'npc' ? 'talk' : 'other'),
+      detail.turnId ?? null,
+      detail.scores ? JSON.stringify(detail.scores) : null,
+      detail.flags ? JSON.stringify(detail.flags) : null,
+      detail.capped ? 1 : 0,
     );
     return value;
   }
@@ -354,7 +387,7 @@ export class MemoryStore {
           mock: () => ({
             summary: `${j.player.name} and ${j.npc.name} talked (${lines.length} lines).`,
             topics: [],
-            notable: 0,
+            notable: 0 as const,
             notes: old?.notes ?? `${j.player.name} is a settler ${j.npc.name} has talked with.`,
             facts: [],
             memories: [],

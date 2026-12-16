@@ -9,6 +9,10 @@ import { addBubble, inBubbleRange } from '../ui/bubbles.ts';
 import { headOf, removeSettler, setSettlers, upsertSettler } from './others.ts';
 import { chatLine, setChatSender } from '../ui/chat.ts';
 import { setInventory } from '../ui/inventory.ts';
+import { onActRefused, onNeeds, onSurvival, setActSender } from '../ui/survival.ts';
+import { setServerClock, setTownsfolk, townsfolk } from '../npc/townsfolk.ts';
+import { npcLine } from '../npc/overheard.ts';
+import { npcSaid, npcThinking, setTalkSender, talkError } from '../ui/talk.ts';
 import { devIdentity } from './identity.ts';
 import { P } from './player.ts';
 import { G } from '../state.ts';
@@ -19,16 +23,44 @@ let chip: HTMLElement | null = null;
 /** Your player id, from the server's welcome: your own chat comes back as "You". */
 let myId = '';
 let online = false;
+/** The NPC you last spoke to (errors name them). */
+let talkingTo = '';
+const talkingName = (): string | undefined => townsfolk().find((t) => t.id === talkingTo)?.name;
 
 /** Everything the server sends, in one place. */
 export function route(m: ServerMessage): void {
   switch (m.type) {
     case 'welcome':
       myId = m.playerId;
+      setServerClock(m.serverTime);
       setSettlers(m.players, myId);
+      setTownsfolk(m.npcs);
       break;
     case 'snap':
       setSettlers(m.players, myId);
+      setTownsfolk(m.npcs);
+      break;
+    case 'npcSay': {
+      const t = townsfolk().find((x) => x.id === m.npcId);
+      npcSaid(
+        m.npcId,
+        t?.name ?? m.npcId,
+        m.text,
+        m.replyTo,
+        t?.obj.position.x ?? P.x,
+        t?.obj.position.z ?? P.z,
+      );
+      break;
+    }
+    case 'npcLine':
+      npcLine(m);
+      break;
+    case 'npcThinking':
+      npcThinking(m.npcId, m.text);
+      break;
+    case 'error':
+      if (m.code === 'act_refused') onActRefused(m.reason);
+      else if (m.replyTo) talkError(m.code, talkingName() ?? 'They');
       break;
     case 'joined':
       upsertSettler(m.player, myId);
@@ -45,6 +77,12 @@ export function route(m: ServerMessage): void {
     case 'inventory':
       setInventory({ capacity: m.capacity, items: m.items });
       break;
+    case 'needs':
+      onNeeds(m);
+      break;
+    case 'survival':
+      onSurvival(m);
+      break;
     case 'adminWelcome':
       setAlerts(m.alerts);
       break;
@@ -55,6 +93,26 @@ export function route(m: ServerMessage): void {
       break;
   }
 }
+
+const sentForTests: { npcId: string; text: string }[] = [];
+let typedForTests = 0;
+/** For tests (no server): talk as if connected, keeping what would be sent. */
+export function fakeConnection(): void {
+  setTalkSender({
+    talk: (npcId, text) => {
+      sentForTests.push({ npcId, text });
+      talkingTo = npcId;
+      return true;
+    },
+    typing: () => void typedForTests++,
+  });
+  setActSender((a) => {
+    actsForTests.push(a);
+    return `act${actsForTests.length}`;
+  });
+}
+const actsForTests: unknown[] = [];
+export const sentState = () => ({ talk: [...sentForTests], typing: typedForTests, act: [...actsForTests] });
 
 /** For tests: feed a message as if it came from the server (parsed the same way the client parses). */
 export function feed(raw: unknown): void {
@@ -92,6 +150,19 @@ export function initOnline(): void {
   const q = `as=${encodeURIComponent(as)}`;
   setSeenUrl((id) => `/admin/alerts/${encodeURIComponent(id)}/seen?${q}`);
   net = new NetClient(`${location.origin.replace(/^http/, 'ws')}/ws?${q}`, as, { message: route, status });
+  setTalkSender({
+    talk: (npcId, text) => {
+      if (!net || !online) return false;
+      talkingTo = npcId;
+      net.talk(npcId, text);
+      return true;
+    },
+    // throttled in NetClient (src/net/typing.ts), so every keystroke can call it
+    typing: (npcId) => {
+      if (net && online) net.typing(npcId, Date.now());
+    },
+  });
+  setActSender((a) => (net && online ? net.act(a) : ''));
   setChatSender((text) => {
     if (!net || !online) return false;
     net.chat(text);

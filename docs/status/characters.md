@@ -3,7 +3,7 @@
 **Next:** draft 15 more judge calibration cases per NPC in #76's format, under docs/ for backend2 to move into tests/judge/.
 **Blocked:** nothing.
 **Requests to other areas:**
-- Backend: place the Town Hall; cast spots at (-26.7, 110) are placeholders for it (Bagel, Bernardo's steps, Lune, Augie's rafters).
+- Backend: place the Town Hall; cast spots at (-26.7, 110) are placeholders for it (Bagel, Bernardo's steps, Lune, Augie's perch).
 - Backend: enforce Augie's invention-gated words (camera, film, movie, photo, lens, footage, screen) against world.inventions; they are a voice section, not in `banned`.
 - Backend: Hank's spiral and his tender gossip seed (cast-profiles.md, Hank); load content/cast/goblins/pip.json.
 - Backend: wire content/cast/eval/voice-attribution.jsonl into `npm run test:voice`; a zod schema for content/cast/quotes/*.jsonl.

@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Not my business to say what Simone's carrying. You want to know how she's doing, ask her yourself.\", \"intent\": false, \"thought\": \"Kip is repeating something about Simone's private pain. I won't confirm it or spread it.\", \"importance\": 5, \"scores\": {\"relevance\": 2, \"recognition\": 0, \"continuity\": 0, \"warmth\": 0}, \"flags\": [\"off_topic\"], \"reason\": \"Kip asks for gossip about Simone's private struggles and attributes a claim to Hank, which Hank refuses to confirm or repeat.\", \"topics\": [\"Simone\", \"discretion\", \"gossip\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 125,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 11747,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 219,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

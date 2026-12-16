@@ -131,12 +131,12 @@ test('a remembered fullscreen also comes back on the first key press; F itself s
   await step(1);
   expect(await fs(page)).toBe(false);
   await expect(page.locator('#fsBtn')).toHaveText('⤢');
-  await page.keyboard.press('KeyM'); // any key
+  await page.keyboard.press('KeyN'); // any key
   await expect.poll(() => fs(page)).toBe(true);
   await page.keyboard.press('KeyF');
   await expect.poll(() => fs(page)).toBe(false);
   // after leaving, the next press doesn't bring it back
-  await page.keyboard.press('KeyM');
+  await page.keyboard.press('KeyN');
   await page.waitForTimeout(300);
   expect(await fs(page)).toBe(false);
 });

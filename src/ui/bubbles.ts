@@ -31,6 +31,7 @@ export function addBubble(
   x: number,
   z: number,
   follow: (() => THREE.Vector3 | null) | null = null,
+  cls = '',
 ): void {
   if (!layer) {
     layer = document.createElement('div');
@@ -38,7 +39,7 @@ export function addBubble(
     document.body.append(layer);
   }
   const el = document.createElement('div');
-  el.className = 'bubble';
+  el.className = cls ? `bubble ${cls}` : 'bubble';
   const who = document.createElement('b');
   who.textContent = name;
   const said = document.createElement('span');

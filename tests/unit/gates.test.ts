@@ -12,7 +12,7 @@ import {
   type DepthTurn,
 } from '../../src/sim/gates.ts';
 
-const t = (recognition: number, continuity: number, intimate = false): DepthTurn => ({
+const t = (recognition: 0 | 1 | 2 | 3, continuity: 0 | 1 | 2 | 3, intimate = false): DepthTurn => ({
   scores: { recognition, continuity },
   intimate,
 });

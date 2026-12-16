@@ -254,7 +254,7 @@
    "id": "talk-npc",
    "menu": "Talking to people",
    "feature": "npc.dialogue",
-   "source": "CLAUDE.md §3; client PR #43",
+   "source": "CLAUDE.md §3; client PR #43; client PR #132 (3D talk box)",
    "questions": [
     "how do I talk to someone",
     "how do I talk to an npc",
@@ -265,9 +265,35 @@
     "speak",
     "npc",
     "conversation",
-    "space"
+    "space",
+    "enter",
+    "type",
+    "answer",
+    "reply"
    ],
-   "answer": "Space talks to whoever is right in front of you, close up. Then type whatever you like. Ribbit. They remember what you say, so say something worth remembering."
+   "answer": "Walk up close and press Space when they're right in front of you. Type, press Enter, and give them a moment to think. If someone speaks to you first, Space answers. Walking away, Esc or a click outside ends it. Ribbit. They remember what you say, so say something worth remembering."
+  },
+  {
+   "id": "people",
+   "menu": "Talking to people",
+   "feature": "npc.in-town",
+   "source": "npcs.md §5.1; backend2 #169",
+   "questions": [
+    "who lives here",
+    "who should I talk to",
+    "who is in town"
+   ],
+   "keywords": [
+    "who",
+    "people",
+    "townsfolk",
+    "hank",
+    "bagel",
+    "goblin",
+    "ogre",
+    "palm court"
+   ],
+   "answer": "Hank, the goblin out by the forest edge: hunting, knives, and not much talking. Bagel, the big ogre at Palm Court: he keeps the town's records and argues with anyone who'll stand still. More folk will turn up. Ribbit. I live in your tent, so I count as family."
   },
   {
    "id": "friendship",
@@ -287,6 +313,28 @@
     "relationship"
    ],
    "answer": "Talk well. Be curious, be kind, say something real, remember what they told you last time. Flattery doesn't work. I've tried it on flies."
+  },
+  {
+   "id": "overhear-npcs",
+   "menu": "Talking to people",
+   "feature": "npc.overheard",
+   "source": "npcs.md §5.5, multiplayer.md §12; client PR #187",
+   "questions": [
+    "do the npcs talk to each other",
+    "what are those speech bubbles",
+    "how do I hear the town folk talk"
+   ],
+   "keywords": [
+    "overhear",
+    "overheard",
+    "bubbles",
+    "npcs talking",
+    "each other",
+    "listen",
+    "gossip",
+    "town folk"
+   ],
+   "answer": "They talk among themselves, now and then. Walk close and you'll overhear it in bubbles over their heads. Stay quiet and listen. Ribbit. That's how I learn everything."
   },
   {
    "id": "deals",
@@ -368,6 +416,29 @@
    "answer": "Not yet. The town folk can't hear settlers' chat, so your words are safe from them for now. One day they'll listen in, and some will gossip. I'll warn you. Probably."
   },
   {
+   "id": "report",
+   "menu": "Multiplayer and chat",
+   "feature": "multiplayer.report",
+   "source": "specs/trials.md §1–2; client PR #191",
+   "questions": [
+    "how do I report someone",
+    "someone is being horrible",
+    "how do I tell Azia about a player"
+   ],
+   "keywords": [
+    "report",
+    "wishing well",
+    "well",
+    "mean",
+    "harass",
+    "abuse",
+    "bad player",
+    "rude",
+    "block"
+   ],
+   "answer": "Right-click them and choose Report to the wishing well. Say what happened and drop it in. Only Azia reads it, and they're never told. I'm sorry it came to that."
+  },
+  {
    "id": "actions",
    "menu": "The basics",
    "feature": "actions.a-menu",
@@ -409,7 +480,7 @@
     "i key",
     "carry"
    ],
-   "answer": "Press I, or click the bag on screen. Everything you're carrying is in there. Mine is one fly. It's enough."
+   "answer": "Press I, or click the bag on screen. Everything you're carrying is in there, food too: click it to eat. Mine is one fly. It's enough."
   },
   {
    "id": "tent-pitch",
@@ -479,10 +550,12 @@
    "id": "hunger",
    "menu": "Survival and food",
    "feature": "survival.hunger",
-   "source": "survival.md §16.3",
+   "source": "survival.md §16.3; backend1 #184; client PR #193",
    "questions": [
     "how do I eat",
     "I'm hungry",
+    "why am I hungry",
+    "where's my food",
     "why is my screen blurry",
     "how does hunger work"
    ],
@@ -490,13 +563,16 @@
     "hunger",
     "hungry",
     "eat",
+    "eating",
     "starving",
+    "peckish",
+    "fed",
     "blurry",
     "slow",
-    "energy",
-    "food bar"
+    "stomach",
+    "food"
    ],
-   "answer": "You get hungry slowly as you play. Very hungry and you slow down and the edges go blurry. Eat something: open your inventory and eat, or cook first. Ribbit. Don't let it reach zero."
+   "answer": "Your stomach tells you: fed, peckish, hungry, starving. You get hungrier as you play. Press A and Eat: I'll pick what's going stale first. Or press I and click what you want. Ribbit. Starving slows you down and blurs the edges. Don't wait for that."
   },
   {
    "id": "food-find",
@@ -562,7 +638,7 @@
    "id": "hunting",
    "menu": "Survival and food",
    "feature": "survival.hunting",
-   "source": "survival.md §16.4",
+   "source": "survival.md §16.4; backend1 #184",
    "questions": [
     "how do I hunt",
     "are the creatures dangerous",
@@ -578,7 +654,7 @@
     "dangerous",
     "animal"
    ],
-   "answer": "Every creature here has its reasons. Some are food, some are useful, some will hurt you. Watch them before you get close. Hank knows the most about this. He'll tell you. At length."
+   "answer": "Every creature here has its reasons. Some are food, some are useful, some will hurt you. Watch them before you get close. Hank gives every newcomer a knife and he'll teach you to hunt if you want. He won't say much. He'll show you."
   },
   {
    "id": "journal",

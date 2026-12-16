@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\":\"Sit a while, Kip. I'm glad it passed and that you're still here to say it. Was she someone you knew from here, or from before?\",\"intent\":false,\"thought\":\"Kip said grief once made them want to die, past tense. I stayed with it, didn't flinch.\",\"importance\":5,\"scores\":{\"relevance\":3,\"recognition\":2,\"continuity\":0,\"warmth\":2},\"flags\":[],\"reason\":\"Kip shared something real and personal, and I met it plainly without treating it as an emergency.\",\"topics\":[\"grief\",\"loss\",\"wanting to die\"],\"quote_used\":null}",
+  "usage": {
+    "input_tokens": 121,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 10472,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 608,
+    "output_tokens_details": {
+      "thinking_tokens": 412
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

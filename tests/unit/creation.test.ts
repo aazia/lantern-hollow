@@ -110,3 +110,17 @@ describe('toGenome', () => {
     }
   });
 });
+
+describe("visuals' swatches", () => {
+  it('are all already inside the hollow range: the client never has to shift one', async () => {
+    const file = (await import('../../content/rules/swatches.json')).default as unknown as Record<
+      string,
+      { name: string; hex: string }[] | string
+    >;
+    for (const [set, list] of Object.entries(SWATCHES))
+      list.forEach((s, i) => {
+        const raw = (file[set] as { name: string; hex: string }[])[i];
+        expect(s, `${set} ${raw?.name}`).toEqual({ name: raw?.name, hex: raw?.hex.toLowerCase() });
+      });
+  });
+});
