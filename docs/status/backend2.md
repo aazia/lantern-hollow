@@ -129,8 +129,10 @@ merges I merge main into the others and keep the newest text.
   then the two-sentence rule), catch-up $0.0007, Forum v3 editions $0.0026. backend2 total $0.2950.
 **Total about $0.45 of $1 (cap raised by Azia, 2026-12-16).**
 
-**Next:** Simone's wellbeing and talk recordings (#176). Done: map feed contract (#213), fauna rule (#186),
-npcTalk v2 + forum v3 recorded (PR on `backend2/npc-talk-cases`).
+**Next:** simple deals. A1 rules (#237) and A2 server (#245, draft until migrations 0018 and 0019 are on main) are
+up; client has the deal card brief (A3). Waiting: the #238 re-record ($0.004 approved) for Azia's moth answer, done
+together with backend1. Earlier today: #176, #213, #186, #218, #221, #222, #225, #231, #233, #234.
+
 **Blocked:** nothing.
 **Found:** `tests/unit/openers.test.ts` fixed 5 ms wait fails now and then under load; PM passed it to backend1
 (cause: it assumes Wren's turn holds the lease within 5 ms; fix: wait for an observable signal).
