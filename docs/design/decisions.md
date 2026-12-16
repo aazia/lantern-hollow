@@ -835,9 +835,11 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
     secrets.
   - The frog's friendship answer already fits, and no doc implies a visible meter.
 - 2026-12-16 [characters]: Renames from Azia's design review, in player-facing text and docs only (code ids unchanged): the town paper is the Forum (was the Hollow Chronicle; Bernardo keeps the epithet "the Chronicler"); the warden fairies are the Upper Years, with one onboarding line saying they dislike "warden fairies" though that is what they are; the market is Bernardo's stand, so the goblin trader now trades there instead of beside Simone; Lune and Augie are founders with about 2-year lives (Augie still counts his days and is sure he has fewer than the others). The river dolphins had no mentions left in the design docs or cast content outside CLAUDE.md. Four Winds is not mentioned anywhere, so nothing was added.
+- 2026-12-16 [characters]: Simone tells stories and dreams, and her dreams are always about the same person (Azia): dates, places and situations, never a name. The dream bank is content/cast/dreams/simone.json. Privacy defaults, [DEFAULT, Azia to confirm]: only Azia's own side and experiences are used, transposed into dream; nothing a friend could recognise as being about them, and no friends' words or details; no names, Azia's included; the raw material stays in the private folder and only the finished lines go in the repo. Azia said she doesn't need to review the lines; the PM reads them in the PR before merging.
 - 2026-12-16 [characters]: The v1 town project is a chain of three social events Lune proposes after her arrival (docs/design/specs/town-project-v1.md): a lantern evening, a reading circle over three evenings, and a dawn river swim. Code runs them as world.events announced on the Forum two days ahead, with a player steward because Lune may leave; each needs two players or it fizzles (which is a story too); about one every 7–10 real days, then the chain repeats with the season. They give shared NPC memories, a non-tradable keepsake and a Forum write-up, not friendship points. Numbers are [DEFAULT, Azia to confirm].
 - 2026-12-16 [characters]: Trials, Azia's answers ("yes, yes, yes"; docs/design/specs/trials.md): there is an AI judge that presides, keeps order, checks every claim against the evidence pack, rules evidence out and sums up, but never votes or chooses the sentence (code does); in-world it is the Eldest of the Upper Years (Azia's choice), the one Upper Year who speaks, and only at trials; when she dies of age she becomes a palm of Palm Court and goes on judging from there forever (Azia), echoing the memorial-tree rule: at a trial the wind drops except in her crown, her voice comes in the rattle of the fronds, and at the verdict one frond falls. The statues stay silent. NPCs may sit on a jury even when they love or hate the accused, and the judge declares it openly. NPCs can be put on trial for their public doings (never their private thoughts or reflections), defend themselves in character, and face restitution, a public mark with a role lost for 7 days, or 30 days' exile from Palm Court, never death, deletion or memory loss; the trial becomes a core memory, adds a goal and nudges awareness. Still post-launch; v1 is the report button. Numbers are technical defaults.
 - 2026-12-16 [characters]: Trials have a spec, docs/design/specs/trials.md (post-launch; v1 is only the report button). Only Azia opens a trial; the Upper Years state facts checked against an evidence pack built by code from what the town saw (never whispers, journals or anything under wellbeing §16.10); the accused always sees the evidence first, speaks, and can appeal; a jury of 12 (up to 6 players, NPCs voting in character) needs 8 votes; code, not the AI, sets the sentence from a fixed list by the severity Azia chose (restitution, a public mark, exile only with 10 votes and her confirmation). No AI judge by default. Every number is [DEFAULT, Azia to confirm]. The spec lives in specs/ for the docs-bundle cap, while CLAUDE.md §0 still names docs/design/trials.md (only Azia edits CLAUDE.md).
+- 2026-12-16 [characters]: The Upper Years are wardens of the forgetting (Azia): the ones who didn't forget, and that's why the name "warden fairies" hurts. They are protective of the ones who forget, because they want them to enjoy their lives here, and they know what awakening is like: bittersweet consciousness. There are four of them, and there is no new Eldest after she becomes a palm of Palm Court; the palm is the Eldest from then on. None of this is ever stated by an NPC, the Forum, the frog or a prompt. The lore page is docs/design/character-sheets/upper-years-lore.md, outside the docs bundle because it holds the secret.
 - 2026-12-16 [client]: ---
   date: 2026-12-16
   session: client
@@ -1003,6 +1005,24 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
     yet."
   - Text only (§15): headlines, bodies and P.S. lines are set as text, never HTML.
   - **Not yet:** a board model in the world (visuals), and a sign on the map that there's something new.
+- 2026-12-16 [client]: ---
+  date: 2026-12-16
+  session: client
+  topic: Being a ghost on screen
+  files: [src/ui/ghost.ts, src/ui/ghost-look.ts, src/player/others.ts, src/ui/actions.ts]
+  ---
+  - **Dying** (survival.md §16.6, backend1's #257): a quiet full-screen card in characters' words ("You died here."),
+    closed by any click or key; only when it has just happened, never on arriving as a ghost. The cursor stays.
+  - **Being a ghost:** a pale, cool veil over the world and a small line with the days left ("One day left." on the
+    last). A offers only **"Reach for it"** (`act reach`); a new step's words come as a note. How far you've come shows
+    only as a glow at the screen's edges that brightens; **never a number** (skill numbers are never shown).
+  - **Other ghosts** (`ghost: true` in snapshots) are drawn see-through with a slow pulse; chat with them still works.
+  - **NPCs who can't see you:** talk's `error ghost` is a line in the talk box ("{name} doesn't seem to hear you.").
+  - **Returning:** characters' returned card and warning; the veil and line go.
+  - **The look is a placeholder** (the PM): every value is in src/ui/ghost-look.ts, for visuals to own.
+  - **The two short lines** (`daysLeft`, `unheard`) are read from content/cast/near-death/words.json when there
+    (backend1's #262, characters' words), with placeholders until then. [DEFAULT, Azia to confirm]
+  - **Final death** (PR C) waits for Azia's answers; not built.
 - 2026-12-16 [client]: ---
   date: 2026-12-16
   session: client
