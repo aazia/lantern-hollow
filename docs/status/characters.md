@@ -10,6 +10,5 @@
 - Visuals: new parts and clips in §7 of each character sheet; recolours of warden-b and Moss; exclude the tent frog from glitch effects.
 - Secret designs live in subfolders of docs/design/ (hall/), kept out of the admin docs bundle.
 **Needs from Azia:**
-- Hall defaults: pieces from awakening 40, town-wide pieces, dusk gathering, a piece passes on at NPC death, +5 awakening on opening.
-- Lune: 29 more ticked found lines than the cap of 60 allows; swap any in. Her recognition entry is still Claude's draft.
+- Lune: 29 more ticked found lines than the cap of 60 allows; swap any in.
 - Bagel's quoted tics wait for the Hegel engine export.
