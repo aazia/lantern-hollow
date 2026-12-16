@@ -1,5 +1,7 @@
 // A headless player speaking the real protocol over a WebSocket, for server tests.
 import { routinePose } from '../../src/sim/routine.ts';
+import { planRoutes } from '../../src/sim/paths.ts';
+import { COLLIDERS, PLAYER_RADIUS } from '../../shared/colliders.ts';
 import type { NpcState } from '../../shared/messages.ts';
 import { PROTOCOL_VERSION } from '../../shared/protocol.ts';
 
@@ -75,13 +77,21 @@ export class Bot {
     if (me && Math.hypot(me.x - this.pose.x, me.z - this.pose.z) > 1) this.pose = { ...this.pose, x: me.x, z: me.z };
   }
 
+  /**
+   * Walk to the NPC at a legal speed, round the stems on the server's own path planner (a gap narrower than you is a
+   * wall, #333, so a straight line can stall against one). Re-planned every couple of seconds: the NPC walks on.
+   */
   async walkToNpc(id = 'hank'): Promise<void> {
+    let via: { x: number; z: number }[] = [];
     for (let i = 0; i < 400; i++) {
       this.takeCorrection();
       const n = this.npcNow(id);
-      const dx = n.x - this.pose.x, dz = n.z - this.pose.z, d = Math.hypot(dx, dz);
-      if (d < 1.5) return;
-      const step = Math.min(d - 1, 0.8); // 0.8 m per 100 ms = 8 m/s
+      if (Math.hypot(n.x - this.pose.x, n.z - this.pose.z) < 1.5) return;
+      if (i % 20 === 0) via = [...(planRoutes([this.pose, n], COLLIDERS, PLAYER_RADIUS).legs[0] ?? [])];
+      while (via[0] && Math.hypot(via[0].x - this.pose.x, via[0].z - this.pose.z) < 0.5) via.shift();
+      const to = via[0] ?? n;
+      const dx = to.x - this.pose.x, dz = to.z - this.pose.z, d = Math.hypot(dx, dz) || 1;
+      const step = Math.min(via[0] ? d : d - 1, 0.8); // 0.8 m per 100 ms = 8 m/s
       this.pose = { ...this.pose, x: this.pose.x + (dx / d) * step, z: this.pose.z + (dz / d) * step };
       this.send({ type: 'move', ...this.pose });
       await new Promise((r) => setTimeout(r, 100));
