@@ -1,0 +1,103 @@
+{
+ "$comment": "Hank names mushrooms (docs/design/drafts/mushroom-lines.md §2; characters). Said as written when the AI is down, and his seed when it isn't. young: the line for young players (13-17) where it differs. [DEFAULT, Azia to confirm].",
+ "named": {
+  "glowcap": {
+   "adult": "Glowcap. Safe. Raw's fine if you're hungry in the dark."
+  },
+  "hushcap": {
+   "adult": "Hushcap. Eat it and the hollow goes quiet. Not always kindly. Your call.",
+   "young": "Hushcap. Leave it. Makes you sleepy and sick."
+  },
+  "beadtuft": {
+   "adult": "Beadtuft. Safe. Pick the orange beads, leave the tuft to grow."
+  },
+  "lacepipe": {
+   "adult": "Lacepipe. Not for supper. Simone's got her uses for it. Ask her, not me.",
+   "young": "Lacepipe. Not food. Simone makes lace and blue dye from it."
+  },
+  "nettlecrown": {
+   "adult": "Nettlecrown. Don't touch it bare. Knife. It's medicine, if you know how."
+  },
+  "velvet-trumpet": {
+   "adult": "Velvet trumpet. Good. Cook it slow and it's better than meat."
+  },
+  "bluewart": {
+   "adult": "Bluewart. Don't. White warts. At night you look twice."
+  },
+  "jellylamp": {
+   "adult": "Jellylamp. Safe, tastes of nothing. Better as a light than a meal."
+  },
+  "violet-shelf": {
+   "adult": "Violet shelf. Safe. Take a few tiers. Leave the rest on the tree."
+  },
+  "waxshelf": {
+   "adult": "Waxshelf. Not food. The strands make good cord. Good wicks too."
+  },
+  "stumpwisp": {
+   "adult": "Stumpwisp. Don't eat the bulbs. Hang them up. They glow for days."
+  },
+  "stairlight": {
+   "adult": "Stairlight. Safe, sour. Follow them up a trunk at night. They know the way."
+  },
+  "thinking-gourd": {
+   "adult": "Thinking gourd. Where'd you find that? Don't eat it. Bagel will want to see it."
+  },
+  "veil-lace": {
+   "adult": "Veil lace. Not food. Simone knows what it's for. I'll leave that to her.",
+   "young": "Veil lace. Not food. Makes a dye like a rainbow, though."
+  },
+  "lantern-giant": {
+   "adult": "Lantern giant. Too big to eat. When one falls, it's the best wood there is."
+  },
+  "honey-spire": {
+   "adult": "Honey spire. Safe, sweet. Sticky fingers for an hour."
+  },
+  "curlwisp": {
+   "adult": "Curlwisp. Safe to handle. The tendrils twist into cord."
+  },
+  "weeping-knob": {
+   "adult": "Weeping knob. Safe. The sap's glue. Mind your fingers."
+  },
+  "dusk-rockets": {
+   "adult": "Dusk rockets. Safe. Purple fingers for a day after."
+  },
+  "glass-garden": {
+   "adult": "Glass garden. Don't eat it. Just look. Little things live in there."
+  },
+  "pockmark": {
+   "adult": "Pockmark. Safe, holes and all. Don't mix it up with hushcap."
+  },
+  "candleflame": {
+   "adult": "Candleflame. Not food. Warm in your hand on a cold night."
+  },
+  "speckled-sweetcap": {
+   "adult": "Sweetcap. Good eating. Pink spots, not white. Check twice."
+  },
+  "ghostbulb": {
+   "adult": "Ghostbulb. Not food. Good light. Some folk don't like the faces."
+  },
+  "lanterngill": {
+   "adult": "Lanterngill. Safe. Filling. Tastes a bit of smoke."
+  },
+  "pillowcap": {
+   "adult": "Pillowcap. Safe. Better cooked."
+  },
+  "bittercap": {
+   "adult": "Bittercap. This one's fine. Show me the next one first."
+  },
+  "freckled-shelf": {
+   "adult": "Freckled shelf. Usually fine. This one is."
+  }
+ },
+ "bittercapBad": "Bittercap. Don't.",
+ "notYet": [
+  "Not sure I know you well enough to tell you about that one. Come back."
+ ],
+ "notYetGourd": "Ask me again when we've had a few more talks.",
+ "sack": [
+  "That's a whole sack. Pick two you're curious about.",
+  "I'm not a sorting table. Two. Go on.",
+  "Tip the rest back where you found them. They'll grow again."
+ ],
+ "notMushroom": "That's not a mushroom. That's a rock."
+}

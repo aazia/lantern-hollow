@@ -6,14 +6,14 @@ real-world identification, dosing or preparation. Young players (13–17) share 
 (npcs.md §5.3b): where a line differs for them, it's marked **young**.
 
 ## 1. Names
-The working names are good hollow names, so most stay. Three renames, for sound and for what the
+The working names are good hollow names, so most stay. Two renames (a third, slumphat, went with
+the melting hat, which Azia cut), for sound and for what the
 mushroom does:
 
 | # | Working name | Name | Why |
 |---|---|---|---|
 | 10 | Drip-shelf | **Waxshelf** | the strands look like candle wax, and they make wicks |
 | 12 | Climbing greenlight | **Stairlight** | it climbs a trunk like steps, and you follow it at night |
-| 24 | Melting hat | **Slumphat** | shorter; the droop is the tell against the honey spire |
 
 All the others keep their working names (glowcap and hushcap keep their ids). The looks in the
 guide are right as written; I have nothing to add.
@@ -49,7 +49,7 @@ his seed when it isn't.
 14. **Veil lace:** "Veil lace. Not food. Simone knows what it's for. I'll leave that to her."
     **Young:** "Veil lace. Not food. Makes a dye like a rainbow, though."
 15. **Lantern giant:** "Lantern giant. Too big to eat. When one falls, it's the best wood there is."
-16. **Honey spire:** "Honey spire. Safe, sweet. Stands up straight. If it droops, it's the other one."
+16. **Honey spire:** "Honey spire. Safe, sweet. Sticky fingers for an hour."
 17. **Curlwisp:** "Curlwisp. Safe to handle. The tendrils twist into cord."
 18. **Weeping knob:** "Weeping knob. Safe. The sap's glue. Mind your fingers."
 19. **Dusk rockets:** "Dusk rockets. Safe. Purple fingers for a day after."
@@ -57,7 +57,6 @@ his seed when it isn't.
 21. **Pockmark:** "Pockmark. Safe, holes and all. Don't mix it up with hushcap."
 22. **Candleflame:** "Candleflame. Not food. Warm in your hand on a cold night."
 23. **Speckled sweetcap:** "Sweetcap. Good eating. Pink spots, not white. Check twice."
-24. **Slumphat:** "Slumphat. Don't. Droops and orange. The honey spire stands up straight."
 25. **Ghostbulb:** "Ghostbulb. Not food. Good light. Some folk don't like the faces."
 
 The four that already exist:
@@ -66,6 +65,41 @@ The four that already exist:
 - **Bittercap**, a good one: "Bittercap. This one's fine. Show me the next one first."
   A bad one: "Bittercap. Don't."
 - **Freckled shelf:** "Freckled shelf. Usually fine. This one is."
+
+**Before Hank names it** (what a player sees for an unknown mushroom; lookalikes stay close on
+purpose, so bluewart and sweetcap differ only in the spots, and hushcap and pockmark are both
+violet):
+
+| Species | Unknown name |
+|---|---|
+| glowcap | a small glowing blue mushroom |
+| hushcap | a violet mushroom with three caps |
+| beadtuft | a green tuft with orange beads |
+| lacepipe | a tall blue pipe with a gold cup |
+| nettlecrown | a hairy pink stalk with purple feelers |
+| velvet trumpet | a pair of fuzzy mauve trumpets |
+| bluewart | a teal mushroom with white warts |
+| jellylamp | a cluster of glowing jelly caps |
+| violet shelf | lavender shelves on a trunk |
+| waxshelf | white shelves hung with waxy strands |
+| stumpwisp | glowing bulbs on a red stump |
+| stairlight | small green lights climbing a trunk |
+| thinking gourd | a yellow-green gourd with pink heads |
+| veil lace | a rainbow lace cap on a bent stalk |
+| lantern giant | a giant red-capped mushroom with glowing gills |
+| honey spire | a glossy yellow cone with a pink skirt |
+| curlwisp | blue caps curling into tendrils |
+| weeping knob | pink caps dripping sap from old wood |
+| dusk rockets | tall crimson-purple cones |
+| glass garden | a bubble with tiny mushrooms inside |
+| pockmark | a violet mushroom pitted with holes |
+| candleflame | flame-shaped orange tips |
+| speckled sweetcap | a teal mushroom with pink spots |
+| ghostbulb | pale blue bulbs with faces |
+| lanterngill | a mushroom with glowing salmon gills |
+| pillowcap | a soft pale lavender cap |
+| bittercap | a grey mushroom |
+| freckled shelf | a spotted bracket on an old stem |
 
 **Not ready yet** (gated by friendship, guide §2): "Not sure I know you well enough to tell you
 about that one. Come back." For the thinking gourd: "Ask me again when we've had a few more
