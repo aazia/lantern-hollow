@@ -16,7 +16,11 @@
 
 **Found:** three of Hank's route spots are inside colliders (nobody can reach him there); characters are moving them; a route check test is next.
 
-**Next (PM's order):** route check test → the map (M; sound moves to N; visuals' #144 image and places.json; mapOpen/mapFeed from backend1) → swatches.json (#140) in creation → ARRIVAL from shared/places.ts (#147) → overheard NPC lines (npcLine, #150) and the Forum board (#158) → Hank-slice actions (tent pitch/sleep, eat, hunt) → report-a-player UI → busy-evening scene budget doc with visuals. Technical plans go to the PM for approval (Azia's rule, 2026-12-16).
+**Done (the map, branch `client-map`, stacked on #162):** M opens visuals' painted map (#144) with every named place, you and your facing, NPCs and settlers from the snapshots (town-wide once backend's mapFeed lands); names never overlap; N is sound now. Tests: map e2e 4.
+
+**Done (route check, PR #163):** NPC routes must stay within 2 m of open ground; 24 known problems listed for characters.
+
+**Next (PM's order):** mapFeed when backend1 sends it → swatches.json (#140) in creation → ARRIVAL from shared/places.ts (#147) → overheard NPC lines (npcLine, #150) and the Forum board (#158) → Hank-slice actions (tent pitch/sleep, eat, hunt) → report-a-player UI → busy-evening scene budget doc with visuals. Technical plans go to the PM for approval (Azia's rule, 2026-12-16).
 
 **Blocked:** nothing (#87 merged).
 

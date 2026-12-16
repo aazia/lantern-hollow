@@ -54,6 +54,7 @@ import { initSettings } from './ui/settings.ts';
 import { cursorFxState, initCursorFx } from './ui/cursorFx.ts';
 import { fakeConnection, feed, initOnline, sentState, updOnline } from './player/online.ts';
 import { townsfolkState, updTownsfolk } from './npc/townsfolk.ts';
+import { mapState, updMap } from './ui/map.ts';
 import { applyLook, initLook, lookState, reduced, resetLook } from './player/look.ts';
 import { talkState } from './ui/talk.ts';
 import { bubbleTexts, updBubbles } from './ui/bubbles.ts';
@@ -88,6 +89,7 @@ function step(dt: number, draw = true): void {
   G.frame++;
   updOthers(dt);
   updTownsfolk(dt);
+  updMap(dt);
   updBubbles(dt); // every mode: underwater they hide instead of hanging on screen
   if (G.mode === 'uw') {
     swim(dt, t);
@@ -262,6 +264,7 @@ function initMain2() {
       sent: sentState,
       townsfolk: townsfolkState,
       talk: talkState,
+      map: mapState,
       look: lookState,
       flatten: flattenState,
       bubbles: bubbleTexts,

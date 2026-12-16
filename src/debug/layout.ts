@@ -37,8 +37,10 @@ function sceneSide(root: THREE.Object3D): { instanced: string; meshes: string; n
     const m = o as THREE.InstancedMesh;
     if (m.isInstancedMesh) {
       nInst++;
-      inst.add(m.count);
-      inst.addAll(m.instanceMatrix.array, m.count * 16);
+      // everything built, not what the quality setting draws (low quality draws half the grass: src/render/quality.ts)
+      const built = m.instanceMatrix.count;
+      inst.add(built);
+      inst.addAll(m.instanceMatrix.array, built * 16);
     } else if ((o as THREE.Mesh).isMesh) {
       nMesh++;
       const e = o.matrixWorld.elements;

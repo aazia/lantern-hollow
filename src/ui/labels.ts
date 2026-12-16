@@ -25,7 +25,13 @@ export function placeLabel(el: HTMLElement, at: THREE.Vector3, visible: boolean,
   const far = at.distanceTo(camera.position) > range;
   v.copy(at).project(camera);
   const show =
-    visible && G.mode === 'land' && !far && v.z < 1 && Math.abs(v.x) < 1.05 && Math.abs(v.y) < 1.05;
+    visible &&
+    G.mode === 'land' &&
+    G.ui !== 'map' &&
+    !far &&
+    v.z < 1 &&
+    Math.abs(v.x) < 1.05 &&
+    Math.abs(v.y) < 1.05;
   el.hidden = !show;
   if (show) {
     el.style.left = `${((v.x + 1) / 2) * innerWidth}px`;

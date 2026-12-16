@@ -9,13 +9,14 @@ import { openGame } from './helpers.mjs';
 
 const GOLDEN = new URL('./golden/layout.json', import.meta.url);
 
-test('the world is built exactly as recorded', async ({ page }) => {
-  const { errors } = await openGame(page);
+for (const q of ['', '&q=low'])
+test(`the world is built exactly as recorded${q ? ' (low quality draws less, but builds the same)' : ''}`, async ({ page }) => {
+  const { errors } = await openGame(page, q);
   const print = await page.evaluate(() => {
     const p = __h.layout();
     return { colliders: p.colliders, heights: p.heights, places: p.places, land: p.land };
   });
-  if (process.env.UPDATE_GOLDEN || !existsSync(GOLDEN)) writeFileSync(GOLDEN, JSON.stringify(print, null, 2) + '\n');
+  if (!q && (process.env.UPDATE_GOLDEN || !existsSync(GOLDEN))) writeFileSync(GOLDEN, JSON.stringify(print, null, 2) + '\n');
   expect(print).toEqual(JSON.parse(readFileSync(GOLDEN, 'utf8')));
   expect(errors).toEqual([]);
 });
