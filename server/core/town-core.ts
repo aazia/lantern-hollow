@@ -14,6 +14,7 @@ import { getMeta, migrate, setMeta } from '../migrations/index.ts';
 import type { Sql } from '../sql.ts';
 import { Conversation } from './conversation.ts';
 import { Mind } from './mind.ts';
+import { ARRIVAL } from '../../shared/places.ts';
 import { KEEPER, KEEPER_RANGE_M, WELL, Wellkeeper } from './wellkeeper.ts';
 import { TownDirector } from './director.ts';
 import { MemoryStore } from './memory.ts';
@@ -169,7 +170,13 @@ export class TownCore {
       }
       const id = `p_${now.toString(36)}${this.rng.int(2 ** 30).toString(36)}`;
       // New arrivals appear by the arrival area until onboarding (P6) places them properly.
-      const pose = { x: -4 + this.rng.next() * 2, y: 0, z: -12 + this.rng.next() * 2, rotY: 0 };
+      // The arrival bank (content/world/places.json), within a metre or so, so arrivals don't stack.
+      const pose = {
+        x: ARRIVAL.x - 1 + this.rng.next() * 2,
+        y: 0,
+        z: ARRIVAL.z - 1 + this.rng.next() * 2,
+        rotY: 0,
+      };
       this.sql.run(
         'INSERT INTO players (id, email, name, x, y, z, rot_y, created_at, last_seen) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
         id,
