@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Creatures as individuals</title>
+<meta name="claude:search" content="A contact sheet for a cosy night-forest game showing creatures as individuals: twelve gillfinch birds bred by the game's own genetics, a family tree over two generations, the full range of each gene, and luna moths with a missing antenna, a nicked wing and one odd-coloured eye. Ends with draw costs and questions for approval.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito+Sans:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b1c26;--deep:#06121a;--card:#10283a;--ink:#e9f1f4;--dim:#a9bcc6;--sal:#ff9a7a;--lav:#b9a6ff;--teal:#7fe8e0;--line:#1f3d50}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Baloo 2",system-ui,sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(36px,6vw,56px);font-weight:800}
+h2{font-size:clamp(26px,4vw,38px);font-weight:800;margin-bottom:6px}
+p{margin:0}
+img{max-width:100%;display:block}
+.band{padding-block:clamp(28px,4vw,52px);padding-inline:max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:radial-gradient(120% 90% at 60% 30%,#123a52 0%,var(--deep) 70%)}
+header .lead{font-size:18px;margin-top:14px;max-width:70ch}
+.sub{color:var(--dim);max-width:72ch;margin-bottom:18px}
+.shot{background:var(--card);border-radius:16px;overflow:hidden}
+.shot img{width:100%;background:var(--deep)}
+.shot p{padding:12px 18px 16px;color:var(--dim);font-size:15px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:20px}
+.jump{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.jump a{color:var(--deep);background:var(--teal);text-decoration:none;font-weight:700;padding:10px 16px;border-radius:999px;min-height:44px;display:inline-flex;align-items:center}
+.jump a:nth-child(2n){background:var(--lav)}
+table{border-collapse:collapse;width:100%;max-width:760px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line)}
+th{color:var(--dim);font-weight:700;font-size:14px}
+td.n{text-align:right}
+ol.q{display:grid;gap:14px;padding-left:22px;max-width:76ch}
+ol.q li::marker{color:var(--sal);font-weight:800}
+ol.q b{color:var(--teal)}
+footer{color:var(--dim);font-size:14px}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <h1>Creatures as individuals</h1>
+  <p class="lead">Every creature now carries a little DNA on top of its species: a slightly different colour, size and build, and now and then a quirk such as a missing antenna, a nicked wing or one odd eye. Babies get their traits from both parents, with small mutations. These pictures come from the game's own breeding code, not hand-picked values.</p>
+  <nav class="jump"><a href="#founders">Twelve gillfinches</a><a href="#family">A family</a><a href="#range">How far a gene goes</a><a href="#quirks">Quirks</a><a href="#cost">Cost</a><a href="#questions">Questions</a></nav>
+</div></header>
+
+<section class="band" id="founders"><div class="wrap">
+  <h2>Twelve gillfinches</h2>
+  <p class="sub">Twelve founders, as the game would start a flock. The labels name any gene that is pushed far from the species. Most look close to the species on purpose: differences are small, so a flock still reads as one kind of bird.</p>
+  <div class="shot"><img src="img/founders.webp" alt="Twelve blue gillfinch birds in two rows, each a little different in size and shade"></div>
+  <div class="shot" style="margin-top:20px"><img src="img/founders-night.webp" alt="The same twelve gillfinches at night, their crest and tail tips glowing"><p>The same flock at night.</p></div>
+</div></section>
+
+<section class="band" id="family"><div class="wrap">
+  <h2>A family over two generations</h2>
+  <p class="sub">Row 1: parents 1 and 2 with their four chicks. Row 2: parents 3 and 4 with theirs. Row 3: chick A1 and chick B1 grew up and had four chicks of their own. Each chick lands between its parents, with a small random nudge.</p>
+  <div class="shot"><img src="img/family.webp" alt="Eighteen gillfinches in three rows: two pairs of parents with four chicks each, then one chick from each brood with four grandchicks"></div>
+</div></section>
+
+<section class="band" id="range"><div class="wrap">
+  <h2>How far each gene goes</h2>
+  <p class="sub">Each of the seven genes pushed to its limit, one at a time (top row all the way down, bottom row all the way up). An individual is a blend of these, nearly always much closer to the middle.</p>
+  <div class="shot"><img src="img/extremes.webp" alt="Fourteen gillfinches, each with one gene at its lowest or highest: hue, lightness, contrast, size, build, pattern scale and part scale"></div>
+</div></section>
+
+<section class="band" id="quirks"><div class="wrap">
+  <h2>Quirks</h2>
+  <p class="sub">Rare marks that make one animal recognisable: one antenna missing (born that way, and it can be passed on), a nick out of a wing (picked up in life, not inherited), and one eye in a different colour.</p>
+  <div class="shot"><img src="img/moths.webp" alt="Four luna moths: the plain species, one missing an antenna, one with a bite out of its lower left wing, one with an odd eye"></div>
+  <div class="two" style="margin-top:20px;grid-template-columns:1fr">
+    <div class="shot"><img src="img/moth-faces.webp" alt="Three luna moths seen from the front: the species, one with only one antenna, and one with one amber eye"><p>Closer: the middle moth has only its right antenna; the right moth has one amber eye.</p></div>
+    <div class="shot"><img src="img/oddeyes.webp" alt="Three gillfinches face on: normal eyes, then one with a pink odd eye and one with a pale blue odd eye"><p>Odd eyes on gillfinches: the colour comes from the species' own colours, turned one way or the other.</p></div>
+  </div>
+</div></section>
+
+<section class="band" id="cost"><div class="wrap">
+  <h2>What it costs to draw</h2>
+  <p class="sub">An individual draws with the same meshes as its species. Only the colours and sizes it is drawn with change, so a flock of individuals costs what a flock of copies costs.</p>
+  <table>
+    <thead><tr><th>Scene</th><th>Draw calls</th><th>Shaders</th></tr></thead>
+    <tbody>
+      <tr><td>12 gillfinch individuals</td><td class="n">420</td><td class="n">7</td></tr>
+      <tr><td>12 copies of the species</td><td class="n">420</td><td class="n">7</td></tr>
+      <tr><td>4 luna moths with quirks</td><td class="n">115</td><td class="n">10</td></tr>
+      <tr><td>4 copies of the species</td><td class="n">116</td><td class="n">8</td></tr>
+    </tbody>
+  </table>
+  <p class="sub" style="margin-top:14px">A missing antenna is one draw call fewer. A nick and an odd eye each add one shader the first time they appear, shared by every creature with the same quirk after that.</p>
+</div></section>
+
+<section class="band" id="questions"><div class="wrap">
+  <h2>Questions for Azia</h2>
+  <ol class="q">
+    <li><b>Are the differences big enough?</b> In the flock of twelve, mostly size and colour show; build and pattern are subtle. I can widen how far founders spread, or make some genes stronger.</li>
+    <li><b>Does the nick read?</b> It is a ragged bite out of the wing's edge. It could be bigger, or show as a tear line instead.</li>
+    <li><b>Should a missing part leave a stub?</b> Right now it is simply gone. A small stub would say "lost" rather than "never had".</li>
+    <li><b>Is the odd eye right?</b> One eye takes a clear colour from the species' palette. It needs the creature-eye fix (painted irises, the before/after you saw on the people sheet), which this change brings with it.</li>
+  </ol>
+</div></section>
+
+<footer class="band"><div class="wrap">
+  <p>Rendered with tools/sheet/dnasheet.mjs from individuals made by the game's breeding code (src/sim/dna.ts) and the genes in content/rules/genes.json.</p>
+</div></footer>
+</body>
+</html>
