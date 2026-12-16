@@ -138,5 +138,16 @@ instead of starting a new pipeline:
 - **Safety net.** `node tools/sheet/regress.mjs` renders every creature preset and compares
   it with the approved images in `tests/visual/creatures/`; a refactor must not change
   them. After an approved look change, `--update` stores the new images.
+- **People are the same framework (the biped plan).** Settlers, goblins, warden fairies and
+  the cast are presets of `tools/blender/plans/biped.py` (plan data marked `"wild": false`,
+  so random species never roll a person). On top of a creature genome a person has a cloth
+  palette, `clothes` and `hair` (skinned layers that follow the body's morphs), up to 3
+  `keepsakes` on the keepsake sockets (`lapel`, `belt`, `neck_pin`, `keepsake_wrist`), and an
+  `expression` (face-only clips `expr_*`, played over any body clip). Face bones and wings
+  follow the morphs. After assembly a person is merged into 6–12 meshes
+  (`src/assembly/merge.js`): drawing costs per mesh, not per triangle.
+  Budget (Azia, confirmed): people take at most 4 ms of the 16.7 ms frame with 28 on screen;
+  LOD1–3 to build.
+  Contact sheet: `docs/contact-sheets/biped/`; crowd test: `tools/sheet/crowd.html`.
 - How-tos (add a creature, a part, a body plan) are in `tools/blender/README.md` and
   `content/README.md`.

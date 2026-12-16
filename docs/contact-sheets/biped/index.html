@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>People of the hollow</title>
+<meta name="claude:search" content="A contact sheet of the first people for a cosy night-forest game, all built from one shared character body: a player settler, three cave goblins and three tall warden fairies, shown at true size side by side, in turnarounds, key poses and facial expressions. Ends with a performance budget for a crowded scene and questions for approval. Like a character model sheet or lineup.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito+Sans:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b1c26;--deep:#06121a;--card:#10283a;--ink:#e9f1f4;--dim:#a9bcc6;--sal:#ff9a7a;--lav:#b9a6ff;--teal:#7fe8e0;--line:#1f3d50;--ok:#9fe0a0;--warn:#ffcf7a}
+:root[data-theme=light]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2",system-ui,sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(36px,6vw,56px);font-weight:800}
+h2{font-size:clamp(28px,4vw,40px);font-weight:800;margin-bottom:6px}
+h3{font-size:28px;font-weight:800}
+p{margin:0}
+img{max-width:100%;display:block}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:radial-gradient(120% 90% at 60% 30%,#123a52 0%,var(--deep) 70%)}
+header .lead{font-size:18px;margin-top:14px;max-width:70ch}
+header p+p{color:var(--dim);margin-top:10px;max-width:70ch}
+.hero{margin-top:24px;border-radius:16px;overflow:hidden;background:var(--deep)}
+.hero img{width:100%}
+.cap{color:var(--dim);font-size:14px;margin-top:8px}
+.jump{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.jump a{color:var(--deep);background:var(--teal);text-decoration:none;font-weight:700;padding:10px 16px;border-radius:999px;min-height:44px;display:inline-flex;align-items:center}
+.jump a:nth-child(2n){background:var(--lav)}
+.sec p.sub{color:var(--dim);max-width:72ch;margin-bottom:22px}
+.people{display:grid;gap:26px}
+.card{background:var(--card);border-radius:18px;overflow:hidden}
+.card img{width:100%;background:var(--deep)}
+.card img+img{border-top:2px solid var(--deep)}
+.body{padding:18px 20px 22px;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:14px 28px}
+.top{grid-column:1/-1;display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.size{font-weight:700;color:var(--deep);background:var(--sal);border-radius:999px;padding:2px 12px;font-size:14px}
+.warden .size{background:var(--lav)}
+.settler .size{background:var(--teal)}
+dl{display:grid;grid-template-columns:7em minmax(0,1fr);gap:6px 12px;margin:0}
+dt{color:var(--dim)}
+dd{margin:0}
+.perf{background:var(--deep);border-radius:12px;padding:12px 14px;font-size:15px}
+.perf b{color:var(--teal);font-size:20px;font-family:"Baloo 2",system-ui,sans-serif}
+.perf div{display:flex;justify-content:space-between;gap:10px;padding:3px 0}
+.perf span{color:var(--dim)}
+.poses{color:var(--dim);font-size:14px;padding:6px 20px 0}
+.expr{display:grid;gap:14px}
+.expr figure{margin:0;background:var(--card);border-radius:14px;overflow:hidden}
+.expr figcaption{padding:10px 16px;color:var(--dim);font-size:14px}
+.labels{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));text-align:center;font-size:13px;color:var(--dim);padding:6px 4px 0}
+.budget{display:grid;gap:22px;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr))}
+.panel{background:var(--card);border-radius:18px;padding:20px}
+.panel h3{font-size:24px;margin-bottom:12px}
+.bars{display:grid;gap:10px}
+.brow{display:grid;grid-template-columns:10.5em minmax(0,1fr) 4.2em;gap:10px;align-items:center;font-size:15px}
+.track{height:16px;border-radius:8px;background:#0a1a24;position:relative;overflow:hidden}
+.track i{position:absolute;inset:0 auto 0 0;border-radius:8px}
+.track i.w{background:#3a5a70}
+.track i.p{background:var(--teal)}
+.track i.p.over{background:var(--sal)}
+.track::after{content:"";position:absolute;top:0;bottom:0;left:calc(var(--line-at) * 1%);border-left:2px dashed var(--ink);opacity:.6}
+.brow span:last-child{text-align:right;color:var(--dim)}
+.key{display:flex;gap:16px;flex-wrap:wrap;color:var(--dim);font-size:14px;margin-top:12px}
+.key i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:6px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line)}
+th{color:var(--dim);font-weight:700}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+.lod{display:grid;gap:8px;margin-top:4px}
+.lod div{display:grid;grid-template-columns:4.5em minmax(0,1fr);gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.lod b{color:var(--teal)}
+.lod em{font-style:normal;color:var(--warn)}
+.note{color:var(--dim);font-size:14px;margin-top:12px}
+.loops{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));margin-bottom:22px}
+.loops figure,.pair{margin:0;background:var(--card);border-radius:14px;overflow:hidden}
+.pair+.pair{margin-top:14px}
+.loops figcaption,.pair figcaption{padding:10px 14px;color:var(--dim);font-size:14px}
+.loops img{width:100%;aspect-ratio:1;object-fit:cover}
+.r3{font-size:22px;margin:18px 0 10px}
+.changes{display:grid;gap:10px;max-width:80ch;padding-left:1.2em;margin:0}
+.qs{display:grid;gap:12px;max-width:80ch;padding-left:1.2em;margin:0}
+.qs li::marker{color:var(--sal);font-weight:700}
+footer{color:var(--dim);font-size:14px}
+.scroll{overflow-x:auto}
+@media(max-width:760px){.body{grid-template-columns:minmax(0,1fr)}.brow{grid-template-columns:7.5em minmax(0,1fr) 3.6em}.labels{font-size:11px}}
+</style>
+</head>
+<body>
+<header class="band">
+ <div class="wrap">
+  <h1>People of the hollow</h1>
+  <p class="lead"><b>Round 3: new faces.</b> The first people built from the one shared body: the player settler, three cave goblins and three warden fairies, all at true size next to the player.</p>
+  <p>Every person is the same rigged body with different proportions, clothes, hair, ears and things they carry, so new characters (Bagel, Simone and the cast next) are data, not new models. Each one can wear any expression over any movement. None of this is in the game yet: tell me what to keep or change first.</p>
+  <figure class="hero"><img src="img/lineup.webp" alt="Lineup at true size: the settler at 1.0, three small goblins at about 0.85, and three warden fairies at 2.0 with wings and staffs"></figure>
+  <p class="cap">Left to right: settler 1.0 (the player), goblins 0.85, 0.80 and 0.82, warden fairies 2.0.</p>
+  <nav class="jump" aria-label="Sections"><a href="#changes">What changed</a><a href="#eyes">Creature eyes</a><a href="#people">The seven</a><a href="#faces">Faces</a><a href="#night">At night</a><a href="#cost">Performance</a><a href="#questions">Questions</a></nav>
+ </div>
+</header>
+<section class="band sec" id="changes">
+ <div class="wrap">
+  <h2>What changed</h2>
+  <p class="sub">Your answers: one shared face for everyone, more elegant wardens, goblin colours kept, wings that flutter and glow at night, better hair now (hands later), the 4 ms budget for 28 people, more feeling in the eyes and lids, and brows that move with the expression.</p>
+  <h3 class="r3">Round 3: faces rebuilt</h3>
+  <ul class="changes">
+   <li><b>Mouths are painted now.</b> No more skin pushed around by bones (that made the V creases and smudges). Each expression shows one of a dozen hand-drawn mouth shapes: a resting line, a smile, an open grin, a surprised "oh", a frown, a smirk, a wobbly hurt mouth, gritted teeth, a small sleeping mouth, and open shapes for talking.</li>
+   <li><b>Eyes sit in the head.</b> They no longer stick out past the face, and the lids hug them, so nothing stands off the face from any angle.</li>
+   <li><b>Lids and brows really move.</b> At rest the upper lid crosses the top of the iris. Surprised pulls it right back (white all round) and lifts the brows high. Angry drives the inner brows down over pressing lids. Hurt lifts the inner brows. Happy faces roll the lower lid up into a crescent, and delighted closes the eyes along an arch. Each lid edge has a dark lash line so it reads from a distance.</li>
+   <li><b>Two new expressions:</b> surprised and angry (ten in all).</li>
+   <li><b>Hair</b> is back to painted strands only, as you asked.</li>
+  </ul>
+  <h3 class="r3">Round 2</h3>
+  <div class="loops">
+   <figure><img src="img/loop-settler-surprised.webp" alt="Animated: the settler surprised, eyes wide with white showing all round, brows high, mouth a round oh"><figcaption><b>Surprised.</b> Lids pulled right back, brows high, a round "oh".</figcaption></figure>
+   <figure><img src="img/loop-settler-delighted.webp" alt="Animated: the settler delighted, lower lids pushed up into happy eyes, brows lifting and settling, a blink"><figcaption><b>Delighted.</b> Eyes closed along an arch, brows up, an open grin.</figcaption></figure>
+   <figure><img src="img/loop-goblin-sceptical.webp" alt="Animated: a goblin sceptical, one eye narrowed with that brow pulled down, the other brow raised"><figcaption><b>Sceptical.</b> One eye narrows under a lowered brow, the other brow goes up, the mouth tilts.</figcaption></figure>
+   <figure><img src="img/loop-warden-hurt.webp" alt="Animated: a warden hurt, inner brow ends raised in worry, heavy lids, mouth corners down"><figcaption><b>Hurt.</b> The inner ends of the brows rise, lids get heavy, mouth corners fall.</figcaption></figure>
+   <figure><img src="img/loop-warden-wings.webp" alt="Animated: a warden from behind at night, wings fluttering gently with four glowing eyespots"><figcaption><b>Wings at night.</b> A slow idle flutter on every clip, and eyespots that glow after dark.</figcaption></figure>
+  </div>
+  <ul class="changes">
+   <li><b>Faces.</b> Every expression is now a gentle loop of about four seconds instead of a frozen pose: brows rise, fall and tilt (worried or cross), upper and lower lids move, the mouth corners curve, and there is one blink each loop. New lower lids make the happy-eye shape. Same face for everyone, as you chose.</li>
+   <li><b>Wardens.</b> Smaller head, a new longer-neck shape, and longer arms and legs.</li>
+   <li><b>Hair.</b> (Round 2 tried sculpted locks; round 3 is back to painted strands, as you asked.) Hands are unchanged for now.</li>
+   <li><b>Cost.</b> The wing glow is one more draw call per warden; the painted mouth costs nothing extra (it is in the body's own shader). Measured side by side against round 1 on the same machine: no difference in frame time within the noise (the machine was busy, so the 28-person timings below are still round 1's quiet-machine numbers; I'll re-time when it's quiet).</li>
+  </ul>
+ </div>
+</section>
+<section class="band sec" id="eyes">
+ <div class="wrap">
+  <h2>Creature eyes: before and after</h2>
+  <p class="sub">The old bug from round 1: the creature eyes never showed their painted irises and read as black balls. The fix gives the eyeballs their texture coordinates; nothing else changes. Six of the twelve creatures have painted eyes (the crab, slug and others use glowing stalk eyes, unchanged). <b>This needs your OK</b> before it goes in, because it changes creatures you already approved.</p>
+  <figure class="pair"><img src="img/eyes-before.webp" alt="Before: twelve approved creatures, their eyes black balls with a white highlight" loading="lazy"><figcaption>Before (in the game now)</figcaption></figure>
+  <figure class="pair"><img src="img/eyes-after.webp" alt="After: the same twelve creatures, eyes now show painted amber, white and dark irises with pupils" loading="lazy"><figcaption>After: painted irises show (burrowling, gillfinch, moths, petalfish, puffhopper, whistlewhorl)</figcaption></figure>
+ </div>
+</section>
+
+<section class="band sec" id="people">
+ <div class="wrap">
+  <h2>The seven</h2>
+  <p class="sub">Each card shows front, three-quarter, side and back, then four key poses from the shared set. The performance line is measured in the browser on a MacBook Air M2.</p>
+  <div class="people" id="cards"></div>
+ </div>
+</section>
+
+<section class="band sec" id="faces">
+ <div class="wrap">
+  <h2>Faces</h2>
+  <p class="sub">Ten expressions, played on the face only, so a person can be pleased while walking or sceptical while sitting. Each is a slow loop: brows lift and tilt, upper and lower lids move, mouth corners curve, with a blink; one frame of each is shown here. The eyes have painted irises with a catch-light, coloured per person.</p>
+  <div class="expr" id="expr"></div>
+ </div>
+</section>
+
+<section class="band sec" id="night">
+ <div class="wrap">
+  <h2>At night</h2>
+  <p class="sub">The same lineup with the ambient light turned down to a fifth and each lantern, staff and flower crown casting its own light.</p>
+  <figure class="hero"><img src="img/lineup-night.webp" alt="The same lineup at night, lit mostly by goblin lanterns and glowing warden staffs" loading="lazy"></figure>
+ </div>
+</section>
+
+<section class="band sec" id="cost">
+ <div class="wrap">
+  <h2>Performance: the busy-square test</h2>
+  <p class="sub">The busiest likely scene: 6 NPCs, 12 players, 6 goblins and 4 wardens on screen at once (28 people, all animated), with the game's bloom on High. Timed frame by frame on a MacBook Air M2, the High target, middle of three runs. The world itself (mushrooms, river, grass) is not in this scene, so people should take no more than about a quarter of the frame.</p>
+  <div class="budget">
+   <div class="panel">
+    <h3>28 people against the 60 fps frame</h3>
+    <div class="bars" id="bars"></div>
+    <div class="key"><span><i style="background:#3a5a70"></i>empty scene, bloom</span><span><i style="background:var(--teal)"></i>people within budget</span><span><i style="background:var(--sal)"></i>people over budget</span><span>dashed line: 16.7 ms (60 fps)</span></div>
+    <p class="note">Proposed budget: people take at most 4 ms of the 16.7 ms frame on each quality level [DEFAULT, Azia to confirm]. High fits once LOD1 is in. The Low row is an estimate for older Intel graphics: measured Low settings on the M2, multiplied by 3 to 5. Low needs LOD2, impostors and a cap on full-detail people before it fits.</p>
+   </div>
+   <div class="panel">
+    <h3>What was fixed to get here</h3>
+    <div class="lod">
+     <div><b>Before</b><span>About 22 draw calls and 20,000 triangles per person: 615 meshes for 28 people, about 8.5 ms on High. Drawing costs about 17 µs per mesh here, so the count of meshes, not triangles, was the limit.</span></div>
+     <div><b>Now</b><span>Each person is merged into 6 to 12 meshes (clothes and hair into one, parts into one per material) and the body is lighter: 238 meshes and 334,000 triangles for 28 people.</span></div>
+     <div><b>LOD1</b><span>Beyond 7 m, small details drop (lids, brows, props, keepsakes). Measured as a stand-in: 139 meshes, people about 3.4 ms on High. <em>To build.</em></span></div>
+     <div><b>LOD2</b><span>Beyond about 18 m: body and clothes as one mesh of about 2,500 triangles. <em>To build.</em></span></div>
+     <div><b>LOD3</b><span>Beyond about 30 m: a painted card that turns to the camera. <em>To build.</em></span></div>
+    </div>
+   </div>
+  </div>
+  <div class="panel" style="margin-top:22px">
+   <h3>Per person (closest level, LOD0)</h3>
+   <div class="scroll"><table><thead><tr><th>Person</th><th>Size</th><th class="n">Triangles</th><th class="n">Draw calls</th><th class="n">Materials</th><th>LOD levels</th></tr></thead><tbody id="perfRows"></tbody></table></div>
+   <p class="note">Draw calls and materials are the same number because each merged mesh has one material. One shared kit file serves everyone: 26,800 triangles, 4.8 MB before compression.</p>
+  </div>
+ </div>
+</section>
+
+<section class="band sec" id="questions">
+ <div class="wrap">
+  <h2>Questions for you</h2>
+  <p class="sub">You said to carry on without another stop, so I'm going ahead. Only the first answer blocks anything.</p>
+  <ol class="qs">
+   <li><b>Creature eyes.</b> OK to put the fix in (the "after" picture)? Until you say so the creatures stay as they are.</li>
+   <li><b>Faces.</b> Do the new eyes, lids, brows and painted mouths carry the feeling? Any expression too strong, too weak, or missing?</li>
+   <li><b>Wardens and hair.</b> Elegant enough, and is the hair the right direction before the cast?</li>
+  </ol>
+ </div>
+</section>
+
+<footer class="band"><div class="wrap">Built with tools/blender/plans/biped.py on the shared framework; images by tools/sheet/peoplesheet.mjs; the crowd test is tools/sheet/crowd.html. Branch visuals-biped. Not in the game.</div></footer>
+
+<script>
+{
+const P=[
+ {id:'settler',kind:'settler',name:'Settler (the player)',size:'1.0',tag:'The base every person is measured against: what a new player looks like before they change anything.',
+  wears:'Tunic, trousers, boots; short hair.',carries:'Nothing yet.',ears:'Round.',poses:'walk, sit, think, wave',calls:6,tris:12929},
+ {id:'goblin-a',kind:'goblin',name:'Cave goblin: lamp-keeper',size:'0.85',tag:'Keeps the cave lanterns lit. Moss-green skin, a big hooded head and a long nose.',
+  wears:'Hood, apron over a tunic, trousers.',carries:'A goblin lantern; a key ring at the hip.',ears:'Long goblin ears.',poses:'walk, talk, carry, crouch',calls:8,tris:13564},
+ {id:'goblin-b',kind:'goblin',name:'Cave goblin: digger',size:'0.80',tag:'Short and wiry, with heavy brows and two small tusks.',
+  wears:'Tunic, trousers, boots, a neckcloth; short dark hair.',carries:'A candle lantern; a knife at the hip.',ears:'Long goblin ears, larger.',poses:'walk, talk, carry, crouch',calls:10,tris:13427},
+ {id:'goblin-c',kind:'goblin',name:'Cave goblin: elder',size:'0.82',tag:'Stooped and old, with jowls, a long nose and a white bun.',
+  wears:'Cloak, waistcoat, tunic, boots.',carries:'A goblin lantern; a medal on the lapel (a keepsake).',ears:'Long goblin ears.',poses:'walk, talk, carry, crouch',calls:9,tris:14746},
+ {id:'warden-a',kind:'warden',name:'Warden fairy: moth-lantern',size:'2.0',tag:'Twice the player\'s height, slender, with long silver hair and a glowing flower crown.',
+  wears:'Wrap dress, cloak.',carries:'A warden staff with a glowing tip; a seed pouch; a feather pin (a keepsake).',ears:'Fae ears.',poses:'plant, hover, dance, walk',calls:12,tris:16449},
+ {id:'warden-b',kind:'warden',name:'Warden fairy: ring-planter',size:'2.0',tag:'Plants the ghost-mushroom rings. Copper bun, rose dress.',
+  wears:'Wrap dress, neckcloth.',carries:'A candle lantern; a large seed pouch.',ears:'Fae ears.',poses:'plant, hover, dance, walk',calls:12,tris:14364},
+ {id:'warden-c',kind:'warden',name:'Warden fairy: pathfinder',size:'2.0',tag:'Walks the paths at night. Dusk-blue skin, white hair, ranger clothes.',
+  wears:'Tunic, trousers, boots, cloak.',carries:'A warden staff; a knife at the hip.',ears:'Fae ears, larger.',poses:'plant, hover, dance, walk',calls:13,tris:15803}];
+const EX=['neutral','interested','surprised','sceptical','pleased','delighted','hurt','tender','angry','asleep'];
+const FACES=[['settler','Settler'],['goblin-b','Goblin digger'],['warden-b','Warden ring-planter']];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>n.toLocaleString('en-GB');
+document.getElementById('cards').innerHTML=P.map(c=>`<article class="card ${c.kind}" id="${c.id}">
+ <img src="img/${c.id}-turn.webp" alt="${esc(c.name)}: front, three-quarter, side and back" loading="lazy">
+ <img src="img/${c.id}-poses.webp" alt="${esc(c.name)} in four poses: ${esc(c.poses)}" loading="lazy">
+ <p class="poses">Poses: ${esc(c.poses)}</p>
+ <div class="body">
+  <div class="top"><h3>${esc(c.name)}</h3><span class="size">size ${esc(c.size)}</span></div>
+  <div><p>${esc(c.tag)}</p><dl style="margin-top:12px"><dt>Wears</dt><dd>${esc(c.wears)}</dd><dt>Carries</dt><dd>${esc(c.carries)}</dd><dt>Ears</dt><dd>${esc(c.ears)}</dd></dl></div>
+  <div class="perf"><div><span>Triangles</span><b>${fmt(c.tris)}</b></div><div><span>Draw calls / materials</span><b>${c.calls}</b></div><div><span>LOD levels</span><span>LOD0 now; LOD1–3 planned</span></div></div>
+ </div></article>`).join('');
+document.getElementById('expr').innerHTML=FACES.map(([id,n])=>`<figure><img src="img/${id}-expr.webp" alt="${esc(n)}: ${EX.join(', ')}" loading="lazy"><div class="labels">${EX.map(e=>`<span>${e}</span>`).join('')}</div><figcaption>${esc(n)}</figcaption></figure>`).join('');
+const B=[['High, today',7.5,4.8],['High, with LOD1',7.5,3.4],['Low settings, M2',0.8,3.2],['Low, Intel (estimate)',1.5,12]];
+const max=22,line=16.7/max*100;
+document.getElementById('bars').innerHTML=B.map(([n,w,p])=>{const t=w+p;return `<div class="brow"><span>${esc(n)}</span><div class="track" style="--line-at:${line}"><i class="p${p>4?' over':''}" style="width:${Math.min(100,t/max*100)}%"></i><i class="w" style="width:${w/max*100}%"></i></div><span>${t.toFixed(1)} ms</span></div>`}).join('');
+document.getElementById('perfRows').innerHTML=P.map(c=>`<tr><td>${esc(c.name)}</td><td>${esc(c.size)}</td><td class="n">${fmt(c.tris)}</td><td class="n">${c.calls}</td><td class="n">${c.calls}</td><td>LOD0 (1–3 planned)</td></tr>`).join('');
+}
+</script>
+</body>
+</html>

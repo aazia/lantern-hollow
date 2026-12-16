@@ -212,12 +212,34 @@ luna_wing(LAMP_FORE, 'lamp_fore.png', pal=LAMP_PAL)
 luna_wing(LAMP_HIND, 'lamp_hind.png', pal=dict(LAMP_PAL, rings=(('#1a2a3a', 1.0), ('#7ff0e0', .8)), window='#e0fff8'))
 antenna(96, 384, 'antenna_feather.png')
 feather(128, 256, 'feather.png')
+def eye_mask(name, size=256, k=1.0):
+    """Tintable eye for characters: R = value (sclera light, iris fibres, dark limbal ring,
+    pupil black), G = iris mask (the runtime colours it with the palette's eye colour), so
+    one painting serves every character without tinting the whites. k scales the iris and
+    pupil (people's eyes are big balls set deep, so only a small cap shows: k < 1)."""
+    yy, xx = np.mgrid[0:size, 0:size].astype(np.float32)
+    v = 1 - yy / size
+    u = xx / size
+    r = np.minimum(v, 1 - v) * 2 / k
+    t = np.clip(r / .4, 0, 1)
+    fib = .88 + .12 * np.sin(u * 2 * np.pi * 34 + np.sin(u * 2 * np.pi * 6) * 2)
+    iris_v = (.8 + .45 * t) * fib * (1 - .55 * np.exp(-((r - .4) / .035) ** 2))
+    white = .97 * (1 - .18 * np.clip((r - .4) / .6, 0, 1))
+    inside = (r < .42)
+    val = np.clip(np.where(inside, iris_v, white), 0, 1)
+    pup = np.clip((.16 - r) / .02, 0, 1)
+    val = val * (1 - pup)
+    img = np.dstack([val, inside.astype(np.float32), np.zeros_like(val)])
+    cv2.imwrite(os.path.join(OUT, name), np.dstack([(img[..., ::-1] * 255).astype(np.uint8), np.full((size, size), 255, np.uint8)]))
+
+
 feather(96, 512, 'flight.png', slim=1.6)
 fur(128, 256, 'fur.png')
 moss(256, 256, 'moss.png')
 eye('eye_mossback.png', '#e0a050', '#6a3a1a')
 eye('eye_gillfinch.png', '#8a6ad8', '#2a1850')
 eye('eye_moth.png', '#4a3a52', '#161220')
+eye_mask('eye_mask.png', size=512, k=.44)
 print('PAINTED', sorted(os.listdir(OUT)))
 
 

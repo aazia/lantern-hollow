@@ -1,0 +1,86 @@
+{
+  "$comment": "Test scenarios only (a small table with a town-tier entry, a node that regrows hourly). Items, crops and hunt yields are the real content.",
+  "scavenging": {
+    "tables": [
+      {
+        "id": "litter",
+        "entries": [
+          {
+            "item": "twig",
+            "tier": "common",
+            "weight": 3,
+            "qty": [1, 3]
+          },
+          {
+            "item": "glowcap",
+            "tier": "common",
+            "weight": 1
+          },
+          {
+            "item": "moon-seed",
+            "tier": "uncommon",
+            "weight": 1
+          },
+          {
+            "item": "shell",
+            "tier": "uncommon",
+            "weight": 1
+          },
+          {
+            "item": "star-seed",
+            "tier": "rare",
+            "weight": 1
+          },
+          {
+            "item": "starfruit",
+            "tier": "rare",
+            "weight": 1
+          },
+          {
+            "item": "amber-bead",
+            "tier": "very_rare"
+          },
+          {
+            "item": "lost-locket",
+            "tier": "legendary"
+          },
+          {
+            "item": "bittercap",
+            "tier": "rare",
+            "minTownTier": 2
+          }
+        ]
+      }
+    ],
+    "spots": [
+      {
+        "id": "cap-1",
+        "kind": "cap-litter",
+        "table": "litter"
+      },
+      {
+        "id": "log-1",
+        "kind": "hollow-log",
+        "table": "litter",
+        "respawnH": 12
+      },
+      {
+        "id": "bank-1",
+        "kind": "riverbank",
+        "table": "litter"
+      }
+    ]
+  },
+  "nodes": [
+    {
+      "id": "glowcap-patch",
+      "item": "glowcap",
+      "qty": 2
+    },
+    {
+      "id": "star-bush",
+      "item": "starfruit",
+      "regrowH": 1
+    }
+  ]
+}

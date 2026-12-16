@@ -1,21 +1,20 @@
-# Visuals status (branch `visuals`, pushed to origin)
+# Visuals status (branch `visuals-biped`, pushed; `visuals` merged as PR #5)
 
-**READY TO MERGE.** origin/main (PR #1) is merged in. decisions.md kept both sides, with visuals appended at the end. typecheck, lint, format:check and test:unit (134) pass. `assets --check` is ok. Visual regression: all 12 presets match.
+**Done:** main merged (incl. #60; decisions now in `docs/design/decisions/` files). local checks green (295 unit tests; GitHub CI blocked by billing), the 12 creatures match. Faces round 3 after Azia's feedback: painted mouths swapped per expression (`src/assembly/mouths.js`), eyes set deep in the head and following the face through morphs, arched lids with lash lines, big lid and brow motion, 10 expressions (surprised, angry added), hair back to painted strands. Sheet "People of the hollow" round 3 published.
 
-**Done:** one asset framework (assets §18.5); ecosystem variant tiers that open on town awakening alone; tests typed for the new CI. `tests/unit/creatures-js.d.ts` is kept until P2, and now declares the real variant/ecosystem API.
+**Performance (MacBook Air M2, quiet machine, round 1):** 28 people take 4.8 ms on High (3.4 ms with LOD1), 3.2 ms on Low. Round 2 A/B on a busy machine: no change within noise; re-time when quiet. LOD1–3 still to build; Intel Low needs LOD2, impostors and a cap.
 
-**Parked, not in this merge:** the biped body plan (approved plan), on branch `visuals-biped` (7e0e99c, pushed). It has the kit (37.7k tris), people fields, the settler, and 3 goblin and 3 warden presets. Next: the contact sheet for Azia, then rebase onto main. The P4 cursor set comes after that.
+**Creature DNA data:** PR #55 (genes.json, buildMorph per plan, expressGenes, tests, §16.4, decision file); first in PM's merge queue.
 
-**On hold:** client rendering (Part C) until Azia says P2 has merged.
+**DNA rendering:** built on `visuals-dna-render` (stacked on #55; carries the creature-eye UV fix, since odd eyes need it). `buildCreature(g, loader, { dna })`: missing part left off (−1 call), nick shader, odd iris; individuals cost the same draw calls as copies. Contact sheet "Creatures as individuals" published for Azia (4 questions). PR after #55 merges and Azia OKs.
 
-**Requests to backend:**
-- `package.json` scripts: `"assets": "node tools/assets/build.mjs"`, `"assets:check": "node tools/assets/build.mjs --check"` (CI).
-- `src/sim/population.ts`:
-  - read the variant caps from `content/rules/ecosystem.json` (`variantTiers.tiers[n].perWeek / chancePerDay / hybrid`);
-  - `proposeVariant(state, rng, now, { tier })` → `{ parent, seed, tier, mate? }`;
-  - `addVariant(..., { tier })` logs the tier;
-  - the tier comes from `tierFor(townAwakening(npcAwareness, playerAwareness))`, with no days;
-  - tier 0 keeps today's draws;
-  - store `tier` and `mate` with `{ parent, seed }`.
+**Cursors (P4):** branch `visuals-cursors` (pushed). `tools/paint/cursors.py` (asset `ui-cursors`) paints default/hover/talk/grab/busy at 32/64/96/128 px into `assets/src/ui/cursors/` + `cursors.json` (hotspots, fallbacks). Sheet "The cursor set" published for Azia.
 
-**Needs from Azia ([Azia] items, not decided):** variant tier awakening thresholds (20/40/60/80/95, tunable), sizes and weekly rates.
+**Next:** Bagel, Simone, the ancient hall (sealed pink-marble landmark; plan mode, sheet first), colour forms (#68), look.png gaps.
+
+**Requests to other areas:**
+- backend: `package.json` scripts `assets` / `assets:check`.
+- backend2: after #55 merges, `tests/unit/dna.test.ts` can read `content/rules/genes.json` instead of the fixture.
+- characters: biped socket names: `ear` (earL/R), `jaw`, `eye`, `brow`, `head_top`, `scalp`, `neck`, `back`, `wing`, `hand`, `hip`, `pocket`, `arm_tuck`, `ground`; keepsakes on `lapel`, `belt`, `neck_pin`, `keepsake_wrist`. The sheets' `ear_l` becomes `earL`.
+
+**Needs from Azia ([Azia] items, not decided):** OK on the creature-eye fix (now also on `visuals-dna-render`) and the DNA sheet's 4 questions; variant tier thresholds and rates; GitHub billing (Actions jobs not starting).

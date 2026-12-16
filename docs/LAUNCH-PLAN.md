@@ -94,11 +94,13 @@ checks the result before moving on. Rough effort is in focused sessions with Cla
    runner + one NPC talking through the server. *(3–5 sessions)*
 
 ### Stage B — The first playable evening (v1)
+**First milestone (Azia, 2026-12-16): the Hank slice.** Arrival, tent, knife, one hunt, one
+meal and one deep talk with Hank, end to end, before the rest of Stage B.
 5. **Controls + A-key actions + inventory UI + cursor rules.** *(1–2 sessions)*
 6. **Sign-up and onboarding:** title screen, Access login, invite codes, notices, settler
    creation (CLAUDE.md §17), then arrival, welcome NPC, tent claiming and dawn clearing, sleeping to
    log off, the second NPC. *(2–3 sessions)*
-7. **The 4 starting NPCs (Hegel, fairy, goblin, Chronicler) with memory, continuity, friendship scoring, voice bibles, quote
+7. **The 6 NPCs (Bagel, Simone, Hank, Bernardo, Lune, Augie; Lune arrives a few weeks after launch) with memory, continuity, friendship scoring, voice bibles, quote
    banks.** *(4–6 sessions + Azia writing the voice bibles)*
 7a. **Hegel engine export** (in `~/code/oldprojects/hegel-engine`): `git init`, fix the
    TODO §1 problem (Wallace's essays and translators' prefaces indexed as Hegel), add an
@@ -106,7 +108,7 @@ checks the result before moving on. Rough effort is in focused sessions with Cla
    (CLAUDE.md §5.6). *(2–3 sessions)*
 7a2. **NPCs' own lives (light):** goals, morning plans driving their day, thoughts from
     conversations, evening reflection; conversation manners. Started on the P3 test NPC.
-7b. **NPC–NPC conversations + the Hollow Chronicle:** NPCs meet on their routines, talk
+7b. **NPC–NPC conversations + The Forum** (the town paper, formerly the Hollow Chronicle): NPCs meet on their routines, talk
    (one AI call per exchange), remember it, gain or lose affinity, gossip about it, and the
    notice board shows what happened. *(2–3 sessions)*
 8. **Survival basics:** hunger (online and offline), gathering, scavenging, gardening,

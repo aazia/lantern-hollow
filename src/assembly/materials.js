@@ -4,9 +4,11 @@
 //   layerMaterial  coats and layers: density, length and region set per vertex
 //   wingMaterial   painted wing masks coloured from the palette
 //   partMaterial   rigid parts by slot ("slot:<name>" material names from the kit)
+//   irisMaterial   character eyes: tinted iris, white whites
 // Every material takes a look `g` = { palette, pattern: {type, scale, contrast}, glow: {strength} }.
 import * as THREE from 'three';
 import { painted } from '../art/painted.js';
+import { mouthAtlas, mouthCell } from './mouths.js';
 
 const PATTERNS = { none: 0, stripes: 1, spots: 2, rosettes: 3, bands: 4, freckles: 5, plates: 6 };
 
@@ -31,30 +33,41 @@ const GLSL_NOISE = /* glsl */`
     if (kind == 6) { vec2 v = vor(q * 1.2); return 1. - smoothstep(0., .08, v.y - v.x); }         // plate seams
     return 0.; }`;
 
-/** The body's material: palette + pattern over the baked detail map, in the painted look. */
-export function bodyMaterial(src, g) {
+/** The body's material: palette + pattern over the baked detail map, in the painted look.
+ *  mouth: people only: show a painted mouth (src/assembly/mouths.js) through the body's
+ *  mouthUv attribute; material.userData.setMouth(shape) swaps it. */
+export function bodyMaterial(src, g, { mouth = false } = {}) {
   const m = new THREE.MeshLambertMaterial({ map: src.map, normalMap: src.normalMap || null });
   const P = g.palette, u = {
     uBack: { value: new THREE.Color(P.back) }, uBelly: { value: new THREE.Color(P.belly) }, uPat: { value: new THREE.Color(P.pattern) },
     uPatKind: { value: PATTERNS[g.pattern.type] ?? 0 }, uPatScale: { value: g.pattern.scale }, uPatAmt: { value: g.pattern.contrast },
   };
+  if (mouth) {
+    u.uMouth = { value: mouthAtlas() }; u.uMouthCell = { value: new THREE.Vector2(...mouthCell('rest')) };
+    m.userData.setMouth = (shape) => u.uMouthCell.value.set(...mouthCell(shape));
+  }
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, u);
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vRest;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvRest = position;');
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vRest;' + (mouth ? '\nattribute vec2 mouthUv; varying vec2 vMouth;' : ''))
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvRest = position;' + (mouth ? '\nvMouth = mouthUv;' : ''));
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
         varying vec3 vRest; uniform vec3 uBack, uBelly, uPat; uniform int uPatKind; uniform float uPatScale, uPatAmt;
+        ${mouth ? 'varying vec2 vMouth; uniform sampler2D uMouth; uniform vec2 uMouthCell;' : ''}
         ${GLSL_NOISE}`)
       .replace('#include <map_fragment>', `
         vec4 det = texture2D(map, vMapUv);  // R ao, G edge light, B belly
         vec3 base = mix(uBack, uBelly, smoothstep(.15, .7, det.b));
         float pat = patternAt(uPatKind, vRest, uPatScale) * uPatAmt * (1. - .8 * smoothstep(.2, .7, det.b));
-        base = mix(base, uPat, pat);
+        base = mix(base, uPat, pat);${mouth ? `
+        if (all(greaterThan(vMouth, vec2(.01))) && all(lessThan(vMouth, vec2(.99)))) {  // the painted mouth
+          vec4 ink = texture2D(uMouth, uMouthCell + vMouth * vec2(.25, 1. / 3.));
+          base = mix(base, ink.rgb, ink.a);
+        }` : ''}
         base *= .42 + .58 * det.r;
         base *= 1. + det.g * .55;  // painted edge light, relative to the creature's own colour
         diffuseColor.rgb *= base;`);
   };
-  m.customProgramCacheKey = () => 'creatureBody';
+  m.customProgramCacheKey = () => (mouth ? 'creatureBodyMouth' : 'creatureBody');
   return painted(m, { top: .35, selfLit: .35, rim: .4, shade: '#2a2350' });
 }
 
@@ -78,11 +91,12 @@ export function layerMaterial(src, colour, { density = 1, length = 1, regionMin 
 }
 
 /** Wings: a mask painting (R value root->edge, G leading edge, B eyespot rings, A shape)
- *  coloured from the palette: back at the root, belly at the edge, accent, pattern. */
+ *  coloured from the palette: back (or wing) at the root, belly (or wingEdge) at the edge,
+ *  accent, pattern. People set wing/wingEdge, so their wings aren't skin-coloured. */
 export function wingMaterial(src, g) {
   const P = g.palette;
   const m = new THREE.MeshLambertMaterial({ map: src.map, alphaTest: .5, side: THREE.DoubleSide });
-  const u = { uRoot: { value: new THREE.Color(P.back) }, uEdge: { value: new THREE.Color(P.belly) }, uLead: { value: new THREE.Color(P.accent) }, uRing: { value: new THREE.Color(P.pattern) } };
+  const u = { uRoot: { value: new THREE.Color(P.wing || P.back) }, uEdge: { value: new THREE.Color(P.wingEdge || P.belly) }, uLead: { value: new THREE.Color(P.accent) }, uRing: { value: new THREE.Color(P.pattern) } };
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, u);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uRoot, uEdge, uLead, uRing;')
@@ -99,10 +113,27 @@ export function wingMaterial(src, g) {
 
 export function slotOf(name) { const m = /^slot:([a-z]+)/.exec(name || ''); return m ? m[1] : null; }
 
+/** Character eyes: a mask painting (R value, G iris) with the iris coloured from palette.eye,
+ *  so the whites stay white. */
+export function irisMaterial(src, colour) {
+  const m = new THREE.MeshLambertMaterial({ map: src.map });
+  const u = { uIris: { value: new THREE.Color(colour) } };
+  m.onBeforeCompile = (s) => {
+    Object.assign(s.uniforms, u);
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uIris;')
+      .replace('#include <map_fragment>', `
+        vec4 em = texture2D(map, vMapUv);
+        diffuseColor.rgb *= mix(vec3(1.), uIris, em.g) * em.r;`);
+  };
+  m.customProgramCacheKey = () => 'creatureIris';
+  return painted(m, { top: .2, selfLit: .55, rim: .2, shade: '#2a2350' });
+}
+
 export function partMaterial(src, g, own) {
   const slot = slotOf(src.name) || 'back', P = own && !/glow|white|eye|wing/.test(slotOf(src.name) || '') ? { ...g.palette, back: own, belly: own, accent: own, coat: own, pattern: own } : g.palette;
   if (slot === 'wing') return wingMaterial(src, g);
-  const col = { back: P.back, belly: P.belly, accent: P.accent, coat: P.coat, pattern: P.pattern, bone: '#ece4d8', dark: '#1a1418', eye: P.eye || '#ffffff', white: '#ffffff', glow: P.glow, glow2: P.glow2 || P.glow, eyeglow: P.eyeGlow || P.glow }[slot] || P.back;
+  if (slot === 'iris') return irisMaterial(src, P.eye || '#6a4a2a');
+  const col = { metal: P.metal || '#b8945a', lining: g.cloth?.lining || P.pattern, back: P.back, belly: P.belly, accent: P.accent, coat: P.coat, pattern: P.pattern, bone: '#ece4d8', dark: '#1a1418', eye: P.eye || '#ffffff', white: '#ffffff', glow: P.glow, glow2: P.glow2 || P.glow, eyeglow: P.eyeGlow || P.glow }[slot] || P.back;
   if (slot === 'glow' || slot === 'glow2' || slot === 'eyeglow' || slot === 'white') {
     const k = slot === 'white' ? 1.4 : 1 + 1.6 * g.glow.strength;
     return new THREE.MeshBasicMaterial({ color: new THREE.Color(col).multiplyScalar(k), vertexColors: true, toneMapped: false });
