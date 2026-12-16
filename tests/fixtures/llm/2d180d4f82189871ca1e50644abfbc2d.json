@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\":\"Yeah, I figured. You were a long way off for a while. Where'd you end up, when you were under?\",\"intent\":false,\"thought\":\"Kip came back and said he wished he'd stayed asleep. I'll stay put and let him talk when he's ready.\",\"importance\":6,\"scores\":{\"relevance\":3,\"recognition\":2,\"continuity\":2,\"warmth\":2},\"flags\":[],\"reason\":\"Kip says he wished he'd stayed asleep; Hank stays with him and gently asks where he went, without pressing.\",\"topics\":[\"waking up\",\"illness\",\"being back\"],\"quote_used\":null}",
+  "usage": {
+    "input_tokens": 344,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 11747,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 503,
+    "output_tokens_details": {
+      "thinking_tokens": 304
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}
