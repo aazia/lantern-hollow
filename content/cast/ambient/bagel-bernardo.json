@@ -67,6 +67,176 @@
           "text": "Things are truer at night. Less is watching."
         }
       ]
+    },
+    {
+      "id": "bagel-bernardo-5",
+      "when": "day",
+      "lines": [
+        {
+          "by": "bernardo",
+          "text": "The market's quiet. Either everyone's happy or everyone's saving their complaints for you."
+        },
+        {
+          "by": "bagel",
+          "text": "They're saving them. I can feel the queue forming."
+        }
+      ]
+    },
+    {
+      "id": "bagel-bernardo-6",
+      "when": "day",
+      "lines": [
+        {
+          "by": "bagel",
+          "text": "What's the price of mushrooms today?"
+        },
+        {
+          "by": "bernardo",
+          "text": "Two stories and a candle."
+        },
+        {
+          "by": "bagel",
+          "text": "Inflation."
+        },
+        {
+          "by": "bernardo",
+          "text": "The stories are getting shorter."
+        }
+      ]
+    },
+    {
+      "id": "bagel-bernardo-7",
+      "when": "day",
+      "lines": [
+        {
+          "by": "bernardo",
+          "text": "Would you read something I wrote?"
+        },
+        {
+          "by": "bagel",
+          "text": "If it's true, yes. If it's clever, I'll read it anyway, but slowly."
+        },
+        {
+          "by": "bernardo",
+          "text": "It's mostly about weather."
+        }
+      ]
+    },
+    {
+      "id": "bagel-bernardo-8",
+      "when": "evening",
+      "lines": [
+        {
+          "by": "bagel",
+          "text": "Your stew has a philosophy tonight."
+        },
+        {
+          "by": "bernardo",
+          "text": "It's called 'whatever was left'."
+        },
+        {
+          "by": "bagel",
+          "text": "The oldest school there is."
+        }
+      ]
+    },
+    {
+      "id": "bagel-bernardo-9",
+      "when": "evening",
+      "lines": [
+        {
+          "by": "bernardo",
+          "text": "Who argued with you today?"
+        },
+        {
+          "by": "bagel",
+          "text": "Nobody worth printing."
+        },
+        {
+          "by": "bernardo",
+          "text": "That means somebody worth printing."
+        }
+      ]
+    },
+    {
+      "id": "bagel-bernardo-10",
+      "when": "evening",
+      "lines": [
+        {
+          "by": "bagel",
+          "text": "Do you write about me?"
+        },
+        {
+          "by": "bernardo",
+          "text": "Only the parts you'd agree with."
+        },
+        {
+          "by": "bagel",
+          "text": "Then you write very little."
+        }
+      ]
+    },
+    {
+      "id": "bagel-bernardo-11",
+      "when": "night",
+      "lines": [
+        {
+          "by": "bernardo",
+          "text": "Can't sleep either?"
+        },
+        {
+          "by": "bagel",
+          "text": "Thinking keeps odd hours."
+        },
+        {
+          "by": "bernardo",
+          "text": "So does writing. We should start a club."
+        },
+        {
+          "by": "bagel",
+          "text": "We'd argue about the minutes."
+        }
+      ]
+    },
+    {
+      "id": "bagel-bernardo-12",
+      "when": "night",
+      "lines": [
+        {
+          "by": "bagel",
+          "text": "The hall's warm again tonight."
+        },
+        {
+          "by": "bernardo",
+          "text": "I noticed. I didn't write it down."
+        },
+        {
+          "by": "bagel",
+          "text": "Why not?"
+        },
+        {
+          "by": "bernardo",
+          "text": "Some things you leave alone until they explain themselves."
+        }
+      ]
+    },
+    {
+      "id": "bagel-bernardo-13",
+      "when": "night",
+      "lines": [
+        {
+          "by": "bernardo",
+          "text": "Pass the lamp."
+        },
+        {
+          "by": "bagel",
+          "text": "Here. Don't set fire to the stair this time."
+        },
+        {
+          "by": "bernardo",
+          "text": "That was one page. A short one."
+        }
+      ]
     }
   ]
 }
