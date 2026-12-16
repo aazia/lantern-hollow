@@ -1,7 +1,7 @@
 // The Town: authoritative state and rules for one world (§13.1, §20). Platform-free; the Durable Object in
 // server/town.ts feeds it sockets and alarms, and tools/sim/run.ts feeds it a fake clock.
 import type { ClientMessage, EntityState, NpcState, ServerPayload } from '../../shared/messages.ts';
-import { CREATURES, DEALS, FUNGI, PRIORITY, SIM_CONFIG, TURN_EXTRAS } from '../../src/sim/config.ts';
+import { CREATURES, DEALS, ERRAND, FUNGI, PRIORITY, SIM_CONFIG, TURN_EXTRAS } from '../../src/sim/config.ts';
 import type { DealProposal, DealTerms, Refusal } from '../../shared/deals.ts';
 import { hollowTime, startOfHollowDay, type Clock } from '../../src/sim/clock.ts';
 import { checkMove, distance2d, type Pose } from '../../src/sim/movement.ts';
@@ -88,6 +88,15 @@ import { PLACES } from '../../shared/places.ts';
 import { COLLIDERS, PLAYER_RADIUS } from '../../shared/colliders.ts';
 import { WORLD } from '../../shared/world.ts';
 import { planRoutes } from '../../src/sim/paths.ts';
+import {
+  errandPose,
+  errandState,
+  etaMs,
+  setOut,
+  type Errand,
+  type ErrandState,
+} from '../../src/sim/errand.ts';
+import { ErrandStore } from './errands.ts';
 
 /** Visuals' tent shapes and claim radius (content/rules/tents.json), validated once. */
 const TENT_RULES = TentsFile.parse(TENTS_JSON);
@@ -183,6 +192,10 @@ export class TownCore {
   readonly wildlife: Wildlife;
   readonly reports: ReportStore;
   readonly bedside: BedsideStore;
+  /** NPC errands (chess): walking to a seat, sitting, walking home. */
+  readonly errands: ErrandStore;
+  /** The last errand state each NPC was sent in (a change sends a fresh snap). Memory only. */
+  private readonly errandSeen = new Map<string, ErrandState>();
   readonly ghosts: GhostStore;
   /** Paces NPC–NPC talk and the rest (living-npcs.md §14.6). */
   readonly director: TownDirector;
@@ -234,6 +247,7 @@ export class TownCore {
     this.survival = new SurvivalStore(d.sql, d.clock, survivalContent(), this.log);
     this.reports = new ReportStore(d.sql, d.clock);
     this.bedside = new BedsideStore(d.sql, d.clock);
+    this.errands = new ErrandStore(d.sql);
     this.ghosts = new GhostStore(d.sql, d.clock);
     const creatures = CREATURE_FILES.map((f) => CreatureFile.parse(f));
     this.wildlife = new Wildlife(
@@ -278,11 +292,14 @@ export class TownCore {
         cast: () => [...this.residents.values()].map((r) => r.npc),
         mind: (id) => this.residents.get(id)?.mind,
         where: () => ({
-          npcs: [...this.residents.keys()].map((id) => ({
-            id,
-            x: this.npcPose(id).x,
-            z: this.npcPose(id).z,
-          })),
+          // An NPC on an errand (sitting at a board) doesn't meet others.
+          npcs: [...this.residents.keys()]
+            .filter((id) => !this.errands.get(id))
+            .map((id) => ({
+              id,
+              x: this.npcPose(id).x,
+              z: this.npcPose(id).z,
+            })),
           players: this.snapshot().players.map((p) => ({ id: p.id, x: p.x, z: p.z })),
         }),
         // A broken deal travels by the teller's threshold for news about settlers, at its affinity with the listener.
@@ -504,8 +521,164 @@ export class TownCore {
         z: visit.seat_z,
         rotY: Math.atan2(visit.bed_x - visit.seat_x, visit.bed_z - visit.seat_z),
       };
+    const errand = this.errands.get(npcId);
+    if (errand) return errandPose(errand, now);
     const partner = conv.with(now);
     return conv.pose(now, partner ? this.live.get(partner) : undefined);
+  }
+
+  // ---- Errands (chess: backend1's matching calls these; src/sim/errand.ts) ---------------------------------------
+
+  /**
+   * The NPC nearest `at` that is free to come: not in a conversation, not at a bedside, not on any errand, not in
+   * `skip` (the caller's own leases). With how long the walk would take.
+   */
+  nearestFreeNpc(
+    at: { x: number; z: number },
+    skip: ReadonlySet<string> = new Set(),
+  ): { npcId: string; distM: number; etaMs: number } | null {
+    const now = this.clock.now();
+    const free = [...this.residents.values()]
+      .filter(
+        (r) =>
+          !skip.has(r.npc.id) &&
+          !r.conv.with(now) &&
+          !this.bedside.sittingWith(r.npc.id) &&
+          !this.errands.get(r.npc.id),
+      )
+      .map((r) => ({ npcId: r.npc.id, pose: this.npcPose(r.npc.id) }))
+      .map((x) => ({ ...x, distM: distance2d(x.pose, at) }))
+      .sort((a, b) => a.distM - b.distM || (a.npcId < b.npcId ? -1 : 1))[0];
+    if (!free) return null;
+    return {
+      npcId: free.npcId,
+      distM: free.distM,
+      etaMs: etaMs(free.pose, at, COLLIDERS, ERRAND.speedMps),
+    };
+  }
+
+  /**
+   * Send an NPC to sit at `seat` facing `faceTo` (a board). Its route pauses as for a talk. Asking again for the same
+   * seat while it's on its way or seated changes nothing (restarts re-ask). Returns when it arrives.
+   */
+  sendNpc(
+    npcId: string,
+    seat: { x: number; z: number },
+    faceTo: { x: number; z: number },
+  ): { arriveAt: number } {
+    const r = this.resident(npcId);
+    const now = this.clock.now();
+    const had = this.errands.get(npcId);
+    const same = (a: { x: number; z: number }, b: { x: number; z: number }) =>
+      Math.abs(a.x - b.x) < 0.01 && Math.abs(a.z - b.z) < 0.01;
+    if (had?.leg === 'out' && same(had.seat, seat) && same(had.face, faceTo))
+      return { arriveAt: had.arriveAt };
+    const from = this.npcPose(npcId);
+    const pausedRoute = had ? had.pausedRoute : r.conv.pauseRoute(now);
+    const e = setOut(
+      { npcId, leg: 'out', speedMps: ERRAND.speedMps, seat, face: faceTo, pausedRoute },
+      from,
+      seat,
+      COLLIDERS,
+      now,
+    );
+    this.errands.put(e);
+    this.errandSeen.set(npcId, 'walking');
+    this.log({ ev: 'errand', npc: npcId, leg: 'out', arriveAt: e.arriveAt });
+    this.routeChangedNow();
+    return { arriveAt: e.arriveAt };
+  }
+
+  npcArrived(npcId: string): boolean {
+    const e = this.errands.get(npcId);
+    return !!e && errandState(e, this.clock.now()) === 'seated';
+  }
+
+  /** The NPC's errand now, if any: walking out, seated, or walking home. */
+  errandOf(
+    npcId: string,
+  ): { seat: { x: number; z: number }; arriveAt: number; state: ErrandState } | undefined {
+    const e = this.errands.get(npcId);
+    return e && { seat: e.seat, arriveAt: e.arriveAt, state: errandState(e, this.clock.now()) };
+  }
+
+  /** Done (game over, abandoned, the player stood up): walk back to where the route paused. Safe to call twice. */
+  releaseNpc(npcId: string): void {
+    const e = this.errands.get(npcId);
+    if (!e || e.leg === 'home') return;
+    const r = this.resident(npcId);
+    const now = this.clock.now();
+    const home = r.conv.pose(now); // the route, paused where it was
+    const back = setOut(
+      { npcId, leg: 'home', speedMps: e.speedMps, seat: home, face: home, pausedRoute: e.pausedRoute },
+      errandPose(e, now),
+      home,
+      COLLIDERS,
+      now,
+    );
+    this.errands.put(back);
+    this.errandSeen.set(npcId, 'home');
+    this.log({ ev: 'errand', npc: npcId, leg: 'home' });
+    this.routeChangedNow();
+  }
+
+  /** The bedside needs this NPC (bedside wins over chess): the errand just ends, and the NPC sits by the bed. */
+  private dropErrand(npcId: string): void {
+    if (!this.errands.get(npcId)) return;
+    this.errands.delete(npcId);
+    this.errandSeen.delete(npcId);
+    this.log({ ev: 'errand', npc: npcId, leg: 'dropped' });
+  }
+
+  /** On the tick: arrivals (seated, or home: the route walks on) go out as a fresh snapshot. */
+  private stepErrands(now: number): void {
+    let changed = false;
+    for (const e of this.errands.all()) {
+      const r = this.residents.get(e.npcId);
+      if (!r) {
+        this.errands.delete(e.npcId);
+        continue;
+      }
+      if (e.leg === 'home' && now >= e.arriveAt) {
+        this.errands.delete(e.npcId);
+        this.errandSeen.delete(e.npcId);
+        // Walk on, unless something else holds it still now (a talk, its plan): that resumes it in its own time.
+        if (e.pausedRoute && !r.conv.with(now) && r.conv.row().plan_still !== 1) r.conv.resume(now);
+        changed = true;
+        continue;
+      }
+      const state = errandState(e, now);
+      if (this.errandSeen.get(e.npcId) !== state) {
+        this.errandSeen.set(e.npcId, state);
+        changed = true;
+      }
+    }
+    if (changed) this.routeChangedNow();
+  }
+
+  /** For NpcState: the walk and the seat, so clients draw it (agreed with client). */
+  private errandView(npcId: string): { errand?: NonNullable<NpcState['errand']> } {
+    const e = this.errands.get(npcId);
+    if (!e) return {};
+    return {
+      errand: {
+        path: e.path.map((p) => ({ x: p.x, z: p.z })),
+        startedAt: e.startedAt,
+        speedMps: e.speedMps,
+        ...(e.leg === 'out' && {
+          seat: { x: e.seat.x, z: e.seat.z, rotY: Math.atan2(e.face.x - e.seat.x, e.face.z - e.seat.z) },
+        }),
+      },
+    };
+  }
+
+  private routeChangedNow(): void {
+    if (this.d.tx.connected().length > 0)
+      this.outbox.unsequenced(null, {
+        type: 'snap',
+        tick: this.tickNo(this.clock.now()),
+        ...this.snapshot(),
+      });
   }
 
   /** What an NPC is busy with right now, if anything: from its plan (tests may override by phase). */
@@ -531,6 +704,7 @@ export class TownCore {
     pose: Pose,
     now: number,
   ): Promise<boolean> | undefined {
+    if (this.errands.get(r.npc.id)) return undefined; // on an errand (a chess game): it doesn't come over
     const npcAt = () => this.npcPose(r.npc.id);
     if (!this.encounters.entered(`${playerId}:${r.npc.id}`, distance2d(pose, npcAt()))) return undefined;
     const talkingWith = r.conv.with(now);
@@ -739,7 +913,8 @@ export class TownCore {
       [...this.residents.values()].map((r) => ({
         id: r.npc.id,
         bond: this.memory.bond(r.npc.id, person),
-        free: !r.conv.with(now) && !this.bedside.sittingWith(r.npc.id),
+        // Bedside wins over an errand (PM): an NPC at a chess board can still be the one who comes.
+        free: (!!this.errands.get(r.npc.id) || !r.conv.with(now)) && !this.bedside.sittingWith(r.npc.id),
         ...(r.npc.cast.caring !== undefined && { caring: r.npc.cast.caring }),
       })),
     );
@@ -754,6 +929,7 @@ export class TownCore {
       return;
     }
     const seat = nearestOpen(sitSpot(bed).x, sitSpot(bed).z, PLAYER_RADIUS, COLLIDERS) ?? sitSpot(bed);
+    this.dropErrand(r.npc.id); // the game's owner sees errandOf go and ends it (npc_left)
     this.bedside.start(playerId, r.npc.id, bed, seat);
     this.outbox.unsequenced(playerId, { type: 'bedside', npcId: r.npc.id });
     this.log({ ev: 'bedside', npc: r.npc.id, player: playerId });
@@ -1871,6 +2047,7 @@ export class TownCore {
           ...this.npcPose(r.npc.id),
           routeOffsetMs: route.offsetMs,
           pausedAt: route.pausedAt,
+          ...this.errandView(r.npc.id),
           spots: [...r.conv.routes.spots],
           legs: r.conv.routes.legs.map((l) => [...l]),
         };
@@ -1908,6 +2085,7 @@ export class TownCore {
         setMeta(this.sql, 'last_pose_save', String(now));
       }
       this.directorTick(now);
+      this.stepErrands(now);
       this.hungerTick(now);
       this.dealTick();
       this.wildlife.ecology();
@@ -2258,7 +2436,8 @@ export class TownCore {
         { npcId, dayKey: t.dayKey },
         { priority: PRIORITY.reflection, dedupeKey: `reflect:${npcId}:${t.dayKey}` },
       );
-    r.conv.hold(this.d.busy ? false : r.mind.current(now).still, now);
+    // On an errand its plan waits: the errand pauses and resumes the route itself.
+    if (!this.errands.get(r.npc.id)) r.conv.hold(this.d.busy ? false : r.mind.current(now).still, now);
   }
 
   private farewellHandler(): JobHandler<FarewellPayload, { text: string; fallback: boolean }> {

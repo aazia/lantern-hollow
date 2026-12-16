@@ -131,6 +131,14 @@ export class Conversation {
     } else if (!still && r.paused_at !== null && !(r.busy_with && r.busy_until > now)) this.resume(now);
   }
 
+  /** Stop the route where it is (an errand: src/sim/errand.ts). True if it was walking. */
+  pauseRoute(now: number): boolean {
+    if (this.row().paused_at !== null) return false;
+    this.sql.run('UPDATE npc_state SET paused_at = ? WHERE id = ?', now, this.npcId);
+    this.cache = undefined;
+    return true;
+  }
+
   /** Walking again (also repairs a pause nobody holds, e.g. after a crash). */
   resume(now: number): void {
     const r = this.row();

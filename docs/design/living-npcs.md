@@ -17,6 +17,10 @@ kept cheap by using the LLM only where judgement is needed and plain code everyw
 - **Acting (code, no LLM):** routine movement, animations and activity progress run in
   code from the plan. An NPC can re-plan mid-day when something important happens
   (a challenge, a confession, a player bringing news): one call, rate-limited.
+  **Errands (built, v1):** something in the world can borrow an NPC for a while, such as a chess board with
+  a player waiting (`src/sim/errand.ts`). The NPC's route pauses; it walks around trees to a seat at a brisk
+  pace, sits facing the board until released, then walks back and its route picks up where it stopped. While
+  it's away, its plan, openers and NPC–NPC meetings leave it alone. A bedside visit outranks an errand.
 - **Conversations:** NPC–NPC conversations happen when plans or chance put two NPCs
   together. One LLM call produces the whole short exchange (4–8 lines) as JSON plus its
   consequences: memories for each, relationship changes, opinions changed, gossip,

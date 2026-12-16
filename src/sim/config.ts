@@ -445,6 +445,9 @@ export const CREATURES = {
  * Mushrooms on the server (docs/design/drafts/mushrooms.md) [DEFAULT]: how close you must be to pick, and how many asks
  * Hank answers in a window before "that's a whole sack".
  */
+/** NPC errands (chess; src/sim/errand.ts) [DEFAULT]: a brisk walk, a little faster than the routine's stroll. */
+export const ERRAND = { speedMps: 1.8 } as const;
+
 export const FUNGI = {
   pickM: 3,
   ask: { windowMs: 10 * 60_000, max: 2 },
