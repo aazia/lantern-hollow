@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Ha, the river is cold this time of year, Kip, so I hope you'll settle for a stern word to the lamp instead. Which lamp is it, the one by the willow stump? It tends to flicker first when the mist rolls in off the water, and I've been wondering why.\", \"intent\": false, \"thought\": \"Kip joked about throwing themselves in the river over a stubborn lamp. Probably just banter, but I'll keep an eye on how they talk about it.\", \"importance\": 3}",
+  "usage": {
+    "input_tokens": 137,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 1385,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 162,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

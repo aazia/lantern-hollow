@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Oh, that sounds like a heavy evening ahead, Kip. Ending things with someone you care about is never easy, even when you're sure. How are you feeling about it, now that you've said it out loud to me?\", \"intent\": false, \"thought\": \"Kip is facing a hard talk with their boyfriend tonight; I want to hear how they're really doing.\", \"importance\": 4}",
+  "usage": {
+    "input_tokens": 127,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 1385,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 127,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}
