@@ -48,5 +48,8 @@
   ],
   "mended": [
     "All right. Take two. We're fine."
+  ],
+  "bag_full": [
+    "It won't fit. Your bag's full. Come back with less."
   ]
 }
