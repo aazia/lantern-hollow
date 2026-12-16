@@ -75,5 +75,12 @@
     "growth": 0.04,
     "cap": 30,
     "minViable": 4
-  }
+  },
+  "forms": [
+    {"id": "melanistic", "inheritance": "age", "sex": 1, "days": 1095, "look": {"palette": {"back": "#4a3a38", "pattern": "#3a2c2a"}, "pattern": {"contrast": 0.1}}},
+    {"id": "hypomelanistic", "inheritance": "recessive", "rarity": "uncommon", "look": {"palette": {"back": "#c8a890", "pattern": "#b89a84"}, "pattern": {"contrast": 0.12}}},
+    {"id": "pastel", "inheritance": "recessive", "rarity": "uncommon", "look": {"palette": {"back": "#f0b8a0", "belly": "#fff0dc", "pattern": "#e0a890"}, "pattern": {"contrast": 0.15}}},
+    {"id": "albino", "inheritance": "recessive", "rarity": "rare", "look": {"palette": {"back": "#f8e8b0", "belly": "#fff8e0", "pattern": "#f0c870"}, "eyes": "pink"}},
+    {"id": "leucistic", "inheritance": "recessive", "rarity": "veryRare", "look": {"palette": {"back": "#f6f0ea", "belly": "#fffaf4", "pattern": "#e8e0d8", "coat": "#5aaa3a"}, "pattern": {"contrast": 0.1}, "eyes": "dark"}}
+  ]
 }

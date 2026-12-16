@@ -1,0 +1,1 @@
+Azia approved the colour forms contact sheet as shown ("these are all good"): the gillfinch forms stay as they are (no wider wild hue range); about 1 in 4 animals of a species shows a form (the rarity defaults in genes.json stand); the king thistlehound and patchy-pale veilwing stay as drawn; mossback forms colour the skin and head only, and the moss is never tinted.

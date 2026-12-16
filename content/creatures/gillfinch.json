@@ -16,5 +16,12 @@
   "glow": { "strength": 0.7 },
   "anim": { "speed": 1.0, "default": "idle" },
   "ecology": { "role": "seed eater", "biome": "cap gills", "diet": ["plant:grass_seed", "plant:flower_seed", "plant:fern_spores", "lampwing"], "danger": 0, "drops": ["feathers", "eggs", "meat"], "liveUses": ["nests in the gills of the giant caps"] },
-  "population": { "start": 20, "growth": 0.06, "cap": 50, "minViable": 4 }
+  "population": { "start": 20, "growth": 0.06, "cap": 50, "minViable": 4 },
+  "forms": [
+    {"id": "ember-crested", "inheritance": "dominant", "rarity": "common", "look": {"palette": {"accent": "#e84a3a", "pattern": "#c83a2a"}}},
+    {"id": "gold-crested", "inheritance": "recessive", "rarity": "rare", "look": {"palette": {"accent": "#ffc840", "pattern": "#e8a830"}}},
+    {"id": "cinnamon", "inheritance": "recessive", "rarity": "uncommon", "look": {"palette": {"back": "#8a5a48", "coat": "#9a6a54", "pattern": "#5a3a2a", "accent": "#b8806a"}}},
+    {"id": "pied", "inheritance": "dominant", "rarity": "uncommon", "look": {"palette": {"pattern": "#ffcfb0"}, "pattern": {"type": "patches", "scale": 2.5, "contrast": 0.95}}},
+    {"id": "ino", "inheritance": "recessive", "rarity": "rare", "look": {"palette": {"back": "#ffe070", "coat": "#ffe680", "belly": "#fff4c8", "pattern": "#fff8e8", "accent": "#fff0c0"}, "pattern": {"contrast": 0.15}, "eyes": "pink"}}
+  ]
 }
