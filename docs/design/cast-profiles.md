@@ -852,7 +852,7 @@ Hank, and building skill. Every stage is gossip and a Forum line.
   while she's away; coming back to a finished house is her best return in the game (and
   she'll still sleep in the hammock "for now").
 - **Generic goblins** extend their caves (shelves, doors in the rock, more lanterns), never
-  houses. **The Upper Years** stay wild.
+  houses. **The Upper Years** keep to their bottle homes in the fairy glade; they never build.
 
 ## Shared starting facts (the town on day one)
 - The six founders arrived first, by different paths, and know each other only a few
