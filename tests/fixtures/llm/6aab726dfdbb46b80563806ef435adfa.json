@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Darkest one? Hm. Don't have a dark story about the hollow. Plenty of hard days, though. Last winter the river came up over the low bank and took two of the drying racks and a week of somebody's firewood. Nobody got hurt. That's the story I tell when I want to be honest about it. What's got you asking for dark?\", \"intent\": false, \"thought\": \"Kip wants a dark story. Better to give a true hard day than invent gloom.\", \"importance\": 2}",
+  "usage": {
+    "input_tokens": 116,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 7748,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 158,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

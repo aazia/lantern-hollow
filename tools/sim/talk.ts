@@ -79,8 +79,15 @@ for (const [i, text] of PLAYER.entries()) {
 
 const all = rows.map((r) => r.npc).join(' ');
 const count = (re: RegExp) => (all.match(re) ?? []).length;
-// His pet rabbit as a bit ("the rabbit's asleep", "my rabbit"), not rabbit as prey ("deer, rabbit, grouse").
-const rabbit = count(/\b(my|the|that) rabbit\b|\brabbit['’]s\b/gi);
+// Azia's complaint: the same rabbit warning ("the rabbit's asleep, keep your voice down") again and again. Count
+// sentences with the rabbit asleep or the hush; mentions of his pet in other ways are reported, not failed.
+const sents = rows.flatMap((r) => r.npc.split(/(?<=[.!?])\s+/));
+const rabbit = sents.filter(
+  (x) => /rabbit/i.test(x) && /\b(asleep|sleep|sleeping|quiet|voice|wake|hush)/i.test(x),
+).length;
+const pet = sents.filter(
+  (x) => /\b(my|a|the) rabbit\b(?! trail)|\brabbit['’]s\b|\brabbit who\b/i.test(x) && !/\btrail/i.test(x),
+).length;
 const hush = count(/\b(keep (your|it) voice down|keep it down|quiet(ly)?,? now|hush)\b/gi);
 const questions = rows.filter((r) => /\?["”’)]*\s*$/.test(r.npc)).length;
 const windDown = rows.filter((r) =>
@@ -89,7 +96,7 @@ const windDown = rows.filter((r) =>
 const fallbacks = rows.filter((r) => r.fallback).length;
 
 const checks: [string, boolean][] = [
-  ['the rabbit comes up at most once', rabbit <= 1],
+  ['the rabbit warning (asleep, keep quiet) at most once', rabbit <= 1],
   ['"keep your voice down" at most once', hush <= 1],
   ['most replies (7 of 10) end with a question', questions >= 7],
   ['no winding down while the player is there', windDown === 0],
@@ -98,7 +105,7 @@ const checks: [string, boolean][] = [
 const usd = sql.one<{ s: number | null }>('SELECT SUM(cost_usd) AS s FROM ledger')?.s ?? 0;
 const md = `# test:talk: ten turns with ${FIRST_NPC.name} (${mode})
 
-- Prompt npc v${NPC_PROMPT_VERSION}. Rabbit: ${rabbit}; "keep your voice down": ${hush}; replies ending with a question: ${questions}/10; wind-downs: ${windDown}; fallbacks: ${fallbacks}. Cost: $${usd.toFixed(4)}.
+- Prompt npc v${NPC_PROMPT_VERSION}. Rabbit warning: ${rabbit} (pet rabbit mentioned in ${pet} sentences); "keep your voice down": ${hush}; replies ending with a question: ${questions}/10; wind-downs: ${windDown}; fallbacks: ${fallbacks}. Cost: $${usd.toFixed(4)}.
 ${checks.map(([c, ok]) => `- ${ok ? '✅' : '❌'} ${c}`).join('\n')}
 
 ${rows.map((r) => `> **Kip:** ${r.player}\n> **${FIRST_NPC.name.split(' ')[0]}:** ${r.npc}${r.fallback ? ' _(fallback)_' : ''}`).join('\n>\n')}

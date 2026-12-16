@@ -18,6 +18,11 @@ export const FRIENDSHIP = {
   max: 5,
   /** r for an NPC not in recognition.json: recognition and warmth count equally. */
   defaultR: 0.5,
+  /**
+   * Gains stop at this much per NPC per player per New York day (npcs.md §5.3); losses are never capped. Silent: the
+   * NPC talks and remembers as usual. [DEFAULT, Azia to confirm] (agreed with characters, 2026-12-16)
+   */
+  dailyGainCap: 10,
 } as const;
 
 /** The part of content/cast/friendship/recognition.json (characters') the formula reads: each NPC's `r`. */
@@ -63,6 +68,12 @@ export interface FriendshipChange {
   value: number;
   /** Before flags and clamping, for the debug view. */
   raw: number;
+}
+
+/** A delta after the daily cap, given what this player already gained with this NPC today (New York day). */
+export function capDailyGain(delta: number, gainedToday: number): number {
+  if (delta <= 0) return delta;
+  return Math.max(0, Math.min(delta, FRIENDSHIP.dailyGainCap - Math.max(0, gainedToday)));
 }
 
 export function friendshipDelta(j: Pick<Judgement, 'scores' | 'flags'>, r: number): FriendshipChange {
