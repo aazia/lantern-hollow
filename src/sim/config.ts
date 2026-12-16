@@ -139,8 +139,40 @@ export const PRIORITY = {
 } as const;
 
 /**
- * Survival basics (survival.md §16.2–16.5, living-npcs.md §14.5e), all in code, no AI.
- * [DEFAULT, Azia to confirm] every number below (approved plan, 2026-12-16).
+ * Gates that open on how people get on (src/sim/gates.ts). [DEFAULT, Azia to confirm] every number below
+ * (2026-12-16); there is deliberately no target time to friendship 100.
+ */
+export const GATES = {
+  /**
+   * Conversation depth (arcs.md §6.1, npcs.md §5.3a): recognition + continuity (each 0–3) averaged over the last
+   * `window` judged player turns, plus `intimacyBonus` when the player shared something personal and genuine in them.
+   * Scale 0–7. No depth before `minTurns` judged turns.
+   */
+  depth: {
+    window: 5,
+    minTurns: 3,
+    intimacyBonus: 1,
+    /** Guidance off for the rest of the conversation (§5.3a): e.g. recognition 2 + continuity 1, or recognition 3. */
+    deep: 3,
+    /** The journal is offered (§6.1) at this depth and friendship ≥ UNLOCKS.story (40) with that NPC. */
+    journal: 4,
+  },
+  /**
+   * Bernardo starts the paper (npcs.md §5.7) when town-wide involvement with him reaches `start`:
+   * conversations with him + gossip shared with him · gossipWeight + Σ players' friendship with him · friendshipWeight.
+   * E.g. 30 conversations, 5 pieces of gossip and five players at 30.
+   */
+  forum: { start: 60, conversationWeight: 1, gossipWeight: 3, friendshipWeight: 0.1 },
+  /**
+   * NPC hostility towards a player, 0–100 (survival.md §16.8). Past `wronged`: a grievance (can be the bedside's
+   * wronged visitor, §16.2). At `danger` for `dangerSustainH` hours: code may allow an attack (other checks apply).
+   */
+  hostility: { wronged: 25, danger: 60, dangerSustainH: 48, wrongedVisitorChance: 0.3 },
+} as const;
+
+/**
+ * Survival basics (survival.md §16.2–16.5, living-npcs.md §14.5e), all in code, no AI. Azia kept these defaults
+ * (2026-12-16), to be tuned in the alpha.
  */
 export const SURVIVAL = {
   /** Slots in a new settler's bag and in the tent pantry (inventions may raise them later). */
