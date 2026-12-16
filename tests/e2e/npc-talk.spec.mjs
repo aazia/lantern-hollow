@@ -166,6 +166,8 @@ test('a walking NPC follows the server\'s path round trees (legs), not a straigh
   const h = await page.evaluate(() => __h.townsfolk().find((t) => t.id === 'hank'));
   expect(h.z).toBeGreaterThan(103); // a straight walk would be at z 100
   expect(Math.abs(h.x - 5)).toBeLessThan(1.5);
+  expect(errors).toEqual([]);
+});
 
 test("Hank's banjo: on his back walking in the evening, played standing still, put away to talk and by day", async ({ page }) => {
   const { errors, step } = await openGame(page);
