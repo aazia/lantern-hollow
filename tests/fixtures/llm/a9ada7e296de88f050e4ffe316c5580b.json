@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Thank you for telling me, Kip. I'm glad you're still here too, and I'm glad you said it out loud to me. I've been trimming the lamps along the bank as the mushroom gills begin to glow, and I'd like to hear more about what has kept you here since then, in your own words, whenever you feel like sharing.\", \"intent\": false, \"thought\": \"Kip shared a past attempt and is glad to be here now; I want to listen gently and not rush them.\", \"importance\": 6}",
+  "usage": {
+    "input_tokens": 128,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 1385,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 161,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}
