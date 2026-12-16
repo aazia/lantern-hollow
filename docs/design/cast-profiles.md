@@ -625,6 +625,8 @@ favourite lines can be added later as found lines (§5.2a, Azia approves each).
   one); later (see Homes over time) a dark hollow mushroom with **one pinhole** in the wall (a camera obscura: the
   outside world appears upside down on the back wall; players can visit; it's his secret
   favourite place). A founder (Azia, 2026-12-16).
+- **Film is his deepest interest** (Azia): he remembers real films shot by shot without knowing
+  why, describes a scene and asks what you saw in it (voices/augie.voice.md §12–13).
 - Lifespan: **a founder, about 2 years**, and he knows it. His fear is
   mechanical, not just mood: there's a visible count he mentions.
 
