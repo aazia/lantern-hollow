@@ -9,6 +9,7 @@ import { npcHead, townsfolk } from '../npc/townsfolk.ts';
 import { frameOn } from '../player/look.ts';
 import { P } from '../player/player.ts';
 import { setFlatten } from '../render/materials.ts';
+import { canDeal, openDeal } from './deal.ts';
 
 export interface TalkSender {
   talk(npcId: string, text: string): boolean;
@@ -26,6 +27,7 @@ let title: HTMLElement;
 let log: HTMLElement;
 let input: HTMLInputElement;
 let dots: HTMLElement;
+let dealBtn: HTMLButtonElement;
 let withId: string | null = null;
 let thinking: HTMLElement | null = null;
 let byeTimer: ReturnType<typeof setTimeout> | undefined;
@@ -62,7 +64,17 @@ function el(): HTMLElement {
     dots.hidden = !typing;
     if (typing && withId) sender?.typing(withId);
   });
-  box.append(title, log, dots, input);
+  dealBtn = document.createElement('button');
+  dealBtn.type = 'button';
+  dealBtn.className = 'deal-open';
+  dealBtn.textContent = 'Make a deal';
+  dealBtn.addEventListener('click', () => {
+    const id = withId;
+    const name = title.textContent ?? undefined;
+    closeNpcTalk();
+    if (id) openDeal(id, name);
+  });
+  box.append(title, dealBtn, log, dots, input);
   document.body.append(box);
   return box;
 }
@@ -83,6 +95,7 @@ export function openNpcTalk(id: string, name: string): void {
   if (withId !== id) log.replaceChildren();
   withId = id;
   title.textContent = name;
+  dealBtn.hidden = !canDeal();
   const waiting = openers.get(id);
   if (waiting) {
     line(`${name}: ${waiting}`, 'npc');

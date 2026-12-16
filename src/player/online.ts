@@ -15,6 +15,14 @@ import { setSleepCloser, slept } from '../ui/pitch.ts';
 import { setInventory } from '../ui/inventory.ts';
 import { reportDone, reportRefused, setReportSender } from '../ui/report.ts';
 import { note } from '../ui/notes.ts';
+import {
+  onAgreements,
+  onDealCard,
+  onDealDone,
+  onDealRefused,
+  onDealWares,
+  setDealSender,
+} from '../ui/deal.ts';
 import { onActRefused, onNeeds, onSurvival, setActSender } from '../ui/survival.ts';
 import { setServerClock, setTownsfolk, townsfolk } from '../npc/townsfolk.ts';
 import { creaturesGone, setCreatures } from '../npc/wild.ts';
@@ -81,8 +89,9 @@ export function route(m: ServerMessage): void {
       npcThinking(m.npcId, m.text);
       break;
     case 'error':
-      if (m.code === 'act_refused') onActRefused(m.reason);
-      else if (m.code === 'report_refused') reportRefused(m.reason);
+      if (m.code === 'act_refused') {
+        if (!onDealRefused(m.replyTo, m.reason)) onActRefused(m.reason);
+      } else if (m.code === 'report_refused') reportRefused(m.reason);
       else if (m.replyTo) talkError(m.code, talkingName() ?? 'They');
       break;
     case 'joined':
@@ -122,6 +131,18 @@ export function route(m: ServerMessage): void {
     case 'adminAlert':
       addAlert(m.alert);
       break;
+    case 'dealWares':
+      onDealWares(m);
+      break;
+    case 'dealCard':
+      onDealCard(m);
+      break;
+    case 'dealDone':
+      onDealDone(m);
+      break;
+    case 'agreements':
+      onAgreements(m);
+      break;
     default:
       break;
   }
@@ -147,7 +168,12 @@ export function fakeConnection(): void {
     reportsForTests.push({ playerId, reason });
     return `report${reportsForTests.length}`;
   });
+  setDealSender((a) => {
+    dealsForTests.push(a);
+    return `deal${dealsForTests.length}`;
+  });
 }
+const dealsForTests: unknown[] = [];
 const actsForTests: unknown[] = [];
 const reportsForTests: { playerId: string; reason: string }[] = [];
 export const sentState = () => ({
@@ -155,6 +181,7 @@ export const sentState = () => ({
   typing: typedForTests,
   act: [...actsForTests],
   report: [...reportsForTests],
+  deal: [...dealsForTests],
 });
 
 /** For tests: feed a message as if it came from the server (parsed the same way the client parses). */
@@ -208,6 +235,7 @@ export function initOnline(): void {
     },
   });
   setActSender((a) => (net && online ? net.act(a) : ''));
+  setDealSender((a) => (net && online ? net.deal(a) : ''));
   // a report waiting while you reconnect is resent with the same msgId (NetClient), so it's sent even then
   setReportSender((playerId, reason) => (net ? net.report(playerId, reason) : ''));
   setSleepCloser(() => net?.close());

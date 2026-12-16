@@ -45,6 +45,8 @@ let night = false;
 export function setServerClock(serverTime: number): void {
   clockOffset = serverTime - Date.now();
 }
+/** Now, on the server's clock (due days are the server's New York days, never the player's own clock). */
+export const serverNow = (): number => Date.now() + clockOffset;
 
 let hourOverride: number | null = null;
 /** For tests: pretend it is this hour in New York (null: the real clock). */
