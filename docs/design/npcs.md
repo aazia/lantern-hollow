@@ -310,7 +310,7 @@ Forum).
   map fragments as journal items, a rumour). **After launch** (with the economy, world
   changes and inventions, CLAUDE.md §0): area unlocks, and community projects that build
   things. Until then her "projects" are social events that need no building (a lantern
-  evening, a reading circle, a river swim).
+  evening, a reading circle, a river swim; specs/town-project-v1.md).
 
 ### 5.5e Augie's pitches, shows and premieres
 - **Pitches adapt to the world:** every Augie prompt includes `world.inventions`; banned-word
