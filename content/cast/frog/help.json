@@ -267,7 +267,7 @@
    "id": "chat",
    "menu": "Multiplayer and chat",
    "feature": "multiplayer.chat",
-   "source": "CLAUDE.md §3; client PR #43",
+   "source": "CLAUDE.md §3, multiplayer.md §12; client PR #43, #89",
    "questions": [
     "how do I talk to other players",
     "how do I chat",
