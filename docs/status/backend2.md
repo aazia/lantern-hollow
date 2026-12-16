@@ -72,6 +72,10 @@ merges I merge main into the others and keep the newest text.
     `content/rules/harvests.json` (6 crops, 8 hunted species). `parseSurvivalContent` in `src/sim/survival.ts` loads
     and cross-checks them (backend1 calls it at load). Survival tests now run on the real items, crops and yields.
 
+17. Founder spread (PM, for Azia's "more obvious differences") — PR on `backend2/founder-spread`: `DNA.foundSpread`
+    50 → 100 (typical founder ±33, extremes reachable); the meat test follows the size range, and the neutral-drift
+    limit scales with the spread. Size range 0.1 → 0.15 is visuals' `genes.json` edit (tier-0 cap).
+
 **Next:** switch the colour-form tests to visuals' forms data when it lands (then delete
 `tests/unit/fixtures/forms.json`).
 **Blocked:** nothing.

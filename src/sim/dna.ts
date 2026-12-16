@@ -50,8 +50,11 @@ const SELECTED = ['light', 'contrast', 'size'] as const;
 /** Sim tunables for breeding and selection. */
 export const DNA = {
   geneMax: 100,
-  /** Founders: genes drawn around 0 (triangular, ±foundSpread). */
-  foundSpread: 50,
+  /**
+   * Founders: genes drawn around 0, triangular over ±foundSpread. At 100 a typical founder sits about ±33 from its
+   * species' look and the extremes are reachable (Azia, 2026-12-16: individuals should differ visibly).
+   */
+  foundSpread: 100,
   /** Chance a gene is the parents' average instead of one parent's. */
   blend: 0.3,
   mutationChance: 0.05,
