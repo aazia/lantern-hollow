@@ -2,7 +2,7 @@
 
 ## Chess
 
-Two linked boards, one real-time game. Azia's design (2026-12-16), the plan approved by the PM; her rules win where
+Two linked boards. Azia's design (2026-12-16), the plan approved by the PM; her rules win where
 they differ from the lore she pasted.
 
 **The two boards**
