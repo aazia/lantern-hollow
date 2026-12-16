@@ -406,3 +406,4 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   size preference, variety threshold 25 for 14 days) accepted as defaults. Client P4
   defaults accepted: touch controls removed (phones see "best on a computer"); underwater
   rise = double-tap ↑ and hold.
+- 2026-12-15 [characters]: Friendship becomes recognition (Azia's concept note, npcs.md §5.3): each NPC deepens friendship when the player understands them in their own way; the judge scores relevance, recognition, continuity and warmth against per-NPC criteria in content/cast/recognition.json (insight, curiosity, specificity, practice, clarity, vision folded in). New `show_off` flag; flattery penalty and fairness rules kept; silence and plain company welcome. Lune's criteria are Claude's draft, [Azia].
