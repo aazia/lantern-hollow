@@ -19,10 +19,10 @@
     "You've still got my things. I counted."
   ],
   "no_lends": [
-    "I don't lend. Everything I own is for the film."
+    "Not to you. Things go missing around you."
   ],
   "no_deals": [
-    "Not yet. I don't know what you are in a scene."
+    "No. I counted the last times. All of them."
   ],
   "player_lacks": [
     "You don't have that. I'd have seen it."
@@ -37,7 +37,7 @@
     "{items}. {due}. I'm counting."
   ],
   "late": [
-    "{items}. It's late. I counted."
+    "{items}. It's due. I counted."
   ],
   "kept": [
     "Done. Thank you. That went better than most things.",
@@ -48,5 +48,8 @@
   ],
   "mended": [
     "All right. Take two. We're fine."
+  ],
+  "bag_full": [
+    "It won't fit. Your bag's full. Come back with less."
   ]
 }

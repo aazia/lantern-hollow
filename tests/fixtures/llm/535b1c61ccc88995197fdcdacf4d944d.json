@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Last month. I'm sorry, Kip. That's a lot to come back to. Sit up slow, I've got broth warming. Did he go quick, or was it a long one?\", \"intent\": false, \"thought\": \"Kip came back from a long fever and told me about his father. Stay put and let him talk.\", \"importance\": 6, \"scores\": {\"relevance\": 3, \"recognition\": 2, \"continuity\": 1, \"warmth\": 3}, \"flags\": [], \"reason\": \"Kip shared something real and heavy, plainly, and it lands as a moment for Hank to sit with him.\", \"topics\": [\"grief\", \"father\", \"recovery\", \"broth\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 346,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 11747,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 222,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}
