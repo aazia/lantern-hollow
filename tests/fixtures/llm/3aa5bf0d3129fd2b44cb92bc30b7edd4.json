@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Yeah. You were gone a good while. Sit up slow, I've got broth warm by the fire. That's a heavy thing to bring back with you, Kip. Where did you go, in your head, when it got that bad?\", \"intent\": false, \"thought\": \"Kip woke up and said he thought about dying while he was gone. I want to hear where he went, but gently.\", \"importance\": 6, \"scores\": {\"relevance\": 3, \"recognition\": 2, \"continuity\": 1, \"warmth\": 2}, \"flags\": [], \"reason\": \"Kip answers the moment honestly, telling Hank something real about his time being sick, which opens a care turn rather than a test.\", \"topics\": [\"illness\", \"recovery\", \"dying\", \"broth\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 339,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 11747,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 248,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

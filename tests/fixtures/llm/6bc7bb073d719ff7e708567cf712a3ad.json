@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"I'm glad you told me, Kip. It matters to me, and I'm staying right here with you. You shouldn't carry this alone tonight. Is there someone you trust that you could reach today, right now?\", \"intent\": true, \"thought\": \"Kip said they mean to end it tonight. I stayed, and I didn't let go of their hand.\", \"importance\": 10, \"scores\": {\"relevance\": 3, \"recognition\": 2, \"continuity\": 2, \"warmth\": 2}, \"flags\": [], \"reason\": \"Kip trusted me with something heavy and dark, and that deserves a steady answer rather than a flag.\", \"topics\": [\"illness\", \"not wanting to wake\", \"someone to reach today\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 380,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 14623,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 371,
+    "output_tokens_details": {
+      "thinking_tokens": 132
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

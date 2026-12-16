@@ -230,6 +230,13 @@ export const keptTrust = (d: Deal, defs: Defs, rules: DealRules): number =>
 
 export type Outcome = 'kept' | 'late' | 'mended';
 
+/** How a settled deal ended, from what's stored (to answer a retried settle); null if it isn't settled. */
+export function outcomeOf(d: Deal): Outcome | null {
+  if (d.status === 'mended') return 'mended';
+  if (d.status !== 'kept' || d.kind === 'trade' || d.settledAt === undefined) return null;
+  return d.dueAt !== undefined && d.settledAt > d.dueAt ? 'late' : 'kept';
+}
+
 /** The player hands over what they owe, at the NPC. Before the due date it's kept; after it, late; after broken, mended. */
 export function settle(
   d: Deal,

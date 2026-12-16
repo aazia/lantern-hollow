@@ -185,5 +185,15 @@
     "light",
     "fear of time",
     "the faces of the town"
-  ]
+  ],
+  "caring": 0.3,
+  "bedside": {
+    "lines": [
+      "You were gone for days. I counted. I always count.",
+      "I kept thinking: this is the scene where they wake up. And then you did.",
+      "Don't do that again. There isn't enough time as it is.",
+      "I kept framing you with my fingers. In case. I'm glad I didn't need to."
+    ],
+    "leave": "I've left food by the bed. Eat it. I'll know if you don't."
+  }
 }

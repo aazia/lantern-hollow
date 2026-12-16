@@ -1,7 +1,7 @@
 // The Town: authoritative state and rules for one world (§13.1, §20). Platform-free; the Durable Object in
 // server/town.ts feeds it sockets and alarms, and tools/sim/run.ts feeds it a fake clock.
 import type { ClientMessage, EntityState, NpcState, ServerPayload } from '../../shared/messages.ts';
-import { DEALS, PRIORITY, SIM_CONFIG } from '../../src/sim/config.ts';
+import { CREATURES, DEALS, PRIORITY, SIM_CONFIG } from '../../src/sim/config.ts';
 import type { DealTerms, Refusal } from '../../shared/deals.ts';
 import { hollowTime, startOfHollowDay, type Clock } from '../../src/sim/clock.ts';
 import { checkMove, distance2d, type Pose } from '../../src/sim/movement.ts';
@@ -99,9 +99,20 @@ export interface TownDeps {
   log?: (e: Record<string, unknown>) => void;
 }
 
-type Live = Pose & { atMs: number; name: string; dirty: boolean };
+/** `speed`: metres per second from accepted moves, smoothed (creatures flee sooner from a fast player). */
+type Live = Pose & { atMs: number; name: string; dirty: boolean; speed?: number };
 
 const POSE_SAVE_MS = 60_000;
+
+/** Speed from the last accepted pose to this one, smoothed over moves (their timing jitters). Very close moves keep
+ *  the last value. After standing still for a while (CREATURES.stillAfterMs) it starts from zero. */
+function measuredSpeed(prev: Live, next: Pose, now: number): number {
+  const dt = (now - prev.atMs) / 1000;
+  const before = now - prev.atMs > CREATURES.stillAfterMs ? 0 : (prev.speed ?? 0);
+  if (dt < 0.03) return before;
+  const inst = Math.hypot(next.x - prev.x, next.z - prev.z) / dt;
+  return before * 0.5 + inst * 0.5;
+}
 
 /** One cast NPC living in the town: who it is, its conversation state, its inner life. */
 export interface Resident {
@@ -382,7 +393,13 @@ export class TownCore {
       radius: PLAYER_RADIUS,
       maxSpeed: weakMaxSpeed(this.bedside.weakSince(playerId), now), // weak after the bedside scene
     });
-    this.live.set(playerId, { ...v.pose, name: cur.name, atMs: now, dirty: true });
+    this.live.set(playerId, {
+      ...v.pose,
+      name: cur.name,
+      atMs: now,
+      dirty: true,
+      speed: measuredSpeed(cur, v.pose, now),
+    });
     if (v.corrected)
       this.outbox.unsequenced(playerId, { type: 'snap', tick: this.tickNo(now), ...this.snapshot() });
     this.creatureStep(false);
@@ -756,21 +773,41 @@ export class TownCore {
     const me = this.live.get(playerId);
     if (!me) return;
     const now = this.clock.now();
-    const seen = this.sql.tx(() => {
-      if (
-        this.sql.one('SELECT 1 AS x FROM idempotency WHERE player_id = ? AND msg_id = ?', playerId, msg.msgId)
-      )
-        return true;
-      this.sql.run(
-        "INSERT INTO idempotency (player_id, msg_id, status, at) VALUES (?, ?, 'done', ?)",
-        playerId,
-        msg.msgId,
-        now,
-      );
-      return false;
-    });
-    if (seen) return this.sendAgreements(playerId);
     const a = msg.action;
+    // agree and settle bind, so a retry (same msgId after a reconnect) is answered from what's stored and never applied
+    // twice; if the first try changed nothing, it runs. offer and wares only ask: no record needed.
+    if (a.type === 'agree' || a.type === 'settle') {
+      const seen = this.sql.tx(() => {
+        if (
+          this.sql.one(
+            'SELECT 1 AS x FROM idempotency WHERE player_id = ? AND msg_id = ?',
+            playerId,
+            msg.msgId,
+          )
+        )
+          return true;
+        this.sql.run(
+          "INSERT INTO idempotency (player_id, msg_id, status, at) VALUES (?, ?, 'done', ?)",
+          playerId,
+          msg.msgId,
+          now,
+        );
+        return false;
+      });
+      const again = seen
+        ? this.deals.replay(playerId, a.type === 'agree' ? { type: 'agree', msgId: msg.msgId } : a)
+        : null;
+      if (again) {
+        this.outbox.unsequenced(playerId, {
+          type: 'dealDone',
+          replyTo: msg.msgId,
+          deal: again.deal,
+          ...(again.outcome && { outcome: again.outcome }),
+          line: again.line,
+        });
+        return this.sendAgreements(playerId);
+      }
+    }
     const npcId =
       a.type === 'settle'
         ? (this.deals.deal(a.dealId)?.npcId ?? '')
@@ -931,9 +968,15 @@ export class TownCore {
   /** Online players where they stand, for the creatures. */
   private creaturePlayers(): PlayerPos[] {
     const online = new Set(this.d.tx.connected());
+    const now = this.clock.now();
     return [...this.live.entries()]
       .filter(([id]) => online.has(id))
-      .map(([id, p]) => ({ id, x: p.x, z: p.z }));
+      .map(([id, p]) => ({
+        id,
+        x: p.x,
+        z: p.z,
+        speed: now - p.atMs > CREATURES.stillAfterMs ? 0 : (p.speed ?? 0),
+      }));
   }
 
   /**

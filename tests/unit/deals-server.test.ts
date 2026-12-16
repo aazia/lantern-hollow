@@ -63,10 +63,11 @@ describe('deals on the server', () => {
     expect(has(t, 'tallow')).toBe(0);
 
     const id = t.deal(t.kip, { type: 'agree', terms: trade });
-    t.deal(t.kip, { type: 'agree', terms: trade }, id); // a retry
+    t.deal(t.kip, { type: 'agree', terms: trade }, id); // a retry after a reconnect: answered again, applied once
     expect(has(t, 'reed-fibre')).toBe(0);
     expect(has(t, 'tallow')).toBe(2);
-    expect(t.to(t.kip, 'dealDone')).toHaveLength(1);
+    expect(t.to(t.kip, 'dealDone').map((m) => m.replyTo)).toEqual([id, id]);
+    expect(t.core.deals.stock('hank', t.clock.now())['tallow']).toBe(1);
     expect(t.to(t.kip, 'dealDone')[0]?.deal).toMatchObject({ status: 'done', kind: 'trade' });
     expect(t.core.deals.stock('hank', t.clock.now())['reed-fibre']).toBe(3);
   });
@@ -203,5 +204,28 @@ describe("characters' line banks", () => {
     const line = t.to(t.kip, 'dealCard').at(-1)?.line ?? '';
     expect(dealBanks().hank?.not_in_stock).toContain(line);
     expect(line).not.toMatch(/[{}]/);
+  });
+});
+
+describe('retries after a reconnect (the client resends agree and settle with the same msgId)', () => {
+  it('a settle retried is answered with its outcome and settles once', () => {
+    const t = town();
+    t.deal(t.kip, { type: 'agree', terms: lend(t.clock.now() + 2 * DAY) });
+    const d = t.core.deals.agreements(t.kip)[0];
+    const id = t.deal(t.kip, { type: 'settle', dealId: d?.id ?? '' });
+    const trust = t.core.deals.trust('hank', t.kip);
+    t.deal(t.kip, { type: 'settle', dealId: d?.id ?? '' }, id);
+    const done = t.to(t.kip, 'dealDone').filter((m) => m.replyTo === id);
+    expect(done.map((m) => m.outcome)).toEqual(['kept', 'kept']);
+    expect(t.core.deals.trust('hank', t.kip)).toBe(trust);
+  });
+  it('an agree that was refused the first time simply runs again', () => {
+    const t = town();
+    const id = t.deal(t.kip, { type: 'agree', terms: trade }); // no fibre yet: refused, nothing bound
+    expect(t.to(t.kip, 'dealCard').at(-1)).toMatchObject({ replyTo: id, ok: false, why: 'player_lacks' });
+    t.bag(t.kip, [{ item: 'reed-fibre', qty: 3 }]);
+    t.deal(t.kip, { type: 'agree', terms: trade }, id);
+    expect(t.to(t.kip, 'dealDone').at(-1)).toMatchObject({ replyTo: id, deal: { status: 'done' } });
+    expect(has(t, 'tallow')).toBe(2);
   });
 });
