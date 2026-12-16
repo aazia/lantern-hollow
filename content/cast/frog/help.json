@@ -846,8 +846,7 @@
     "how many lives do I have",
     "what happens when I run out of lives",
     "do lives come back",
-    "what does the bedside do",
-    "what are the three lanterns"
+    "what does the bedside do"
    ],
    "keywords": [
     "lives",
@@ -856,11 +855,9 @@
     "three",
     "bedside",
     "saved",
-    "rescue",
-    "lanterns",
-    "count"
+    "rescue"
    ],
-   "answer": "You get three lives. If you fall and someone sits with you till you wake, that one's free. If nobody comes, it costs a life and you walk as a ghost until you find your way back. The third one is the last. Lives don't come back. The three little lanterns by your hunger bar are your count; one goes dark for each life lost. Ribbit. Only you can see them."
+   "answer": "You get three lives. If you fall and someone sits with you till you wake, that one's free. If nobody comes, it costs a life and you walk as a ghost until you find your way back. The third one is the last. Lives don't come back; only a new person starts with three again. Ribbit. I keep count. You don't have to."
   },
   {
    "id": "ghost",
