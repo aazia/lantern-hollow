@@ -324,6 +324,17 @@ export const ServerMessage = z.discriminatedUnion('type', [
     stock: z.array(DealItem).max(32),
     lends: z.array(z.string()).max(8),
   }),
+  /** A deal the NPC and player seemed to settle on in the talk (phase B), already checked in code: open the card
+   *  pre-filled with `terms`. `ok`/`why`/`line` are the NPC's rules on them, as for `dealCard`. Nothing is bound. */
+  z.object({
+    type: z.literal('dealSuggest'),
+    ...serverEnvelope,
+    npcId: z.string(),
+    terms: DealTerms,
+    ok: z.boolean(),
+    why: z.enum(REFUSALS).optional(),
+    line: z.string().max(200),
+  }),
   /** A deal agreed or settled: the deal as stored now; `outcome` on a settle. The bag follows as `inventory`. */
   z.object({
     type: z.literal('dealDone'),
