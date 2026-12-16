@@ -1,4 +1,5 @@
-// The Forum board (npcs.md §5.7): a noticeboard by Bernardo's stand, where A → "Read the Forum" opens the paper
+// The Forum board (npcs.md §5.7): a noticeboard in Palm Court, by the ancient hall (Azia 2026-12-16; it stood by
+// Bernardo's stand before), where A → "Read the Forum" opens the paper
 // (src/ui, at content/world/places.json 'forum-board'). Model: assets/models/board.glb (tools/blender/board.py):
 // forum_board (painted vertex colours), forum_board_lod1, and forum_board_glow, the lamp's core.
 // The board stands even when the model can't load (opened as a file): its collider and lamp light are always there.
@@ -8,7 +9,7 @@ import { painted } from '../art/painted.js';
 import { anchors, colliders, glowB, glowPts } from '../render/materials.ts';
 import { scene } from '../render/renderer.ts';
 import { BOARD } from './models.ts';
-import { C, H, rw, rx } from './terrain.ts';
+import { C, H } from './terrain.ts';
 
 /** Its collider: inside the posts, so you can stand close enough to read (the menu offers it within 3 m). */
 export const BOARD_R = 0.55;
@@ -20,9 +21,10 @@ export function initBoard1(): void {
   if (!at) return;
   const { x, z } = at;
   const y = H(x, z);
-  // face the riverside path, a little downstream, where people walk past
-  const fx = rx(z + 3) - rw(z + 3) - 1.5 - x,
-    fz = 3;
+  // face the end of the trail into Palm Court, where people arrive (content/world/paths.json)
+  const pc = placeById('palm-court') ?? { x: x + 1, z };
+  const fx = pc.x - x,
+    fz = pc.z - z;
   const g = new THREE.Group();
   g.name = 'forumBoard';
   g.position.set(x, y, z);

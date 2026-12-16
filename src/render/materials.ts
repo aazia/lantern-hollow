@@ -1,6 +1,7 @@
 // Geometry and material helpers shared by the world: canvas textures, merging, tubes, instancing, sway, painted materials.
 // (Split from the single-file client in P2; behaviour unchanged.)
 import type * as THREE from 'three';
+import { PATHS, pathDistance } from '../core/paths.ts';
 import { painted, type PaintedOptions } from '../art/painted.js';
 import { C, T, V, lerp, pick } from '../world/terrain.ts';
 import { scene, uT } from './renderer.ts';
@@ -147,6 +148,20 @@ export function limb(
   g.translate(a.x, a.y, a.z);
   return g;
 }
+/** Plants on a path go; plants within a metre and a bit of its edge are shorter (a trail reads from a distance). */
+function offPaths(items: InstItem[]): InstItem[] {
+  const half = PATHS.width / 2;
+  const out: InstItem[] = [];
+  for (const it of items) {
+    const d = pathDistance(it.x, it.z) - half;
+    if (d < 0.3) continue;
+    if (d < 1.5) {
+      const k = 0.55 + 0.45 * ((d - 0.3) / 1.2);
+      out.push({ ...it, sy: (it.sy ?? it.sx) * k });
+    } else out.push(it);
+  }
+  return out;
+}
 export function inst(
   geo: THREE.BufferGeometry,
   mat: THREE.Material,
@@ -159,6 +174,9 @@ export function inst(
     clearable(mat);
     mat.userData.clearable = true;
   }
+  // land plants never grow on a path (content/world/paths.json), and are shorter near its edge; filtered here, after
+  // the world's random stream has drawn them, so nothing else in the seeded world moves
+  if (sc === scene) items = offPaths(items);
   const m = new T.InstancedMesh(geo, mat, items.length);
   items.forEach((it, i) => {
     dummy.position.set(it.x, it.y, it.z);

@@ -390,7 +390,7 @@ outlines. The full engine (retrieval over Hegel's texts, verified quotes) is pos
 - **At the start he's just a guy with a journal**, wandering around writing about the
   town. Quiet, observant, a bit odd, always scribbling. He listens more than he talks,
   but gossip makes him light up. (The **fairy** is the town's gossip; he's its recorder.)
-- **The Forum comes early:** the town notice board by the river where anyone (NPCs,
+- **The Forum comes early:** the town notice board at Palm Court, near the ancient hall where anyone (NPCs,
   players) pins notes: trades, lost items, events, warnings. He reads it obsessively.
 - **Its paper comes mid-game, through him.** The more players (and NPCs) talk and
   gossip with him, the more he becomes part of the town. When his involvement crosses a

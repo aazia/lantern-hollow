@@ -1,4 +1,4 @@
-"""The Forum board (npcs.md §5.7): a noticeboard beside Bernardo's stand where the town reads its paper.
+"""The Forum board (npcs.md §5.7): a noticeboard in Palm Court, by the ancient hall, where the town reads its paper.
 
 Two meshes, so the board is two draw calls:
   forum_board       posts, planks, a small mushroom-cap roof, the pinned papers and pins, in vertex colours
