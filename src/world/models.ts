@@ -45,7 +45,7 @@ function groundKit(k: Kit): GroundKit {
     fern: get('fern'),
   };
 }
-let KIT: GroundKit | null, REEF: Kit | null;
+let KIT: GroundKit | null, REEF: Kit | null, BOARD: Kit | null;
 function lin(h: THREE_.ColorRepresentation): THREE_.Color {
   return new THREE_.Color(h).convertSRGBToLinear();
 }
@@ -133,6 +133,10 @@ export async function loadModels(): Promise<Models | null> {
       console.warn('Reef kit unavailable:', errMsg(e));
       return null;
     });
+    BOARD = await L.loadAsync('assets/models/board.glb').then(bakeKit, (e: unknown) => {
+      console.warn('Forum board model unavailable:', errMsg(e));
+      return null;
+    });
     const models: Models = {};
     infos.forEach((info, i) => {
       const n = names[i];
@@ -151,6 +155,7 @@ export function initModels1(): void {
   G.MODELS = null;
   KIT = null;
   REEF = null;
+  BOARD = null;
   G.REEFM = [];
 }
-export { KIT, REEF };
+export { KIT, REEF, BOARD };
