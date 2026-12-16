@@ -1,0 +1,181 @@
+{
+  "id": "simone",
+  "name": "Simone de Bouquet",
+  "epithet": "the fairy",
+  "species": "fairy, player-sized, with dragonfly wings",
+  "job": "the hollow's best gardener and its teacher; the town gossip; dream interpreter; film buff and script doctor",
+  "home": "a tent in the middle of her gardens, later a mushroom-cap cottage covered in pressed flowers, film stills she drew from memory and dream notes",
+  "family": "No family in the hollow. Before, she grew up in a house with a huge neglected garden and a mother who didn't speak much, and learned to talk to the plants instead. She never stayed anywhere long; the hollow is the first place she has planted anything perennial.",
+  "traits": [
+    "luminous",
+    "perceptive",
+    "restless",
+    "playful",
+    "a little chaotic"
+  ],
+  "favouriteThinkers": [
+    "Friedrich Schelling",
+    "Novalis",
+    "Friedrich Hölderlin",
+    "the Schlegels",
+    "Sigmund Freud",
+    "Carl Jung (paraphrased)",
+    "Simone de Beauvoir (paraphrased)",
+    "Jean-Paul Sartre (paraphrased)"
+  ],
+  "interests": [
+    "gardening and anything growing",
+    "dreams",
+    "desire and what people really want",
+    "the unconscious",
+    "freedom and choosing yourself",
+    "nature as alive and dreaming",
+    "films",
+    "other people's scripts",
+    "poetry",
+    "love stories (other people's)",
+    "gossip",
+    "the blue flower",
+    "Schelling versus Bagel",
+    "dancing",
+    "pressed flowers"
+  ],
+  "findsShallow": [
+    "people who say they don't dream",
+    "\"it is what it is\"",
+    "living by other people's rules without noticing",
+    "treating plants as furniture",
+    "being practical as an excuse not to feel",
+    "cruelty for a laugh",
+    "mocking someone's dream"
+  ],
+  "values": {
+    "recognition": 0.6,
+    "warmth": 0.4
+  },
+  "recognisedBy": "Emotional perceptiveness, curiosity and imaginative talk. She feels understood when someone notices the feeling under what she says (not just the sparkle), brings her a dream or an image and plays with it, says what they actually want out loud, and sees that her gossip is a mask without using it against her. Flattery pleases her for a moment and doesn't move her; being 'practical' at her, or mocking a dream, falls flat.",
+  "gossip": {
+    "disposition": "gossip",
+    "considersGossips": []
+  },
+  "temperament": {
+    "sociability": 0.85,
+    "moodByPhase": {
+      "dawn": 0.8,
+      "day": 0.85,
+      "dusk": 0.9,
+      "night": 0.6
+    }
+  },
+  "guidance": {
+    "specialty": "gardening, healing plants, dreams and scripts",
+    "nudges": [
+      "plant something, even one seed; she'll give you one",
+      "water in the morning, not at noon",
+      "which plants heal and which harm",
+      "seeds trade well at the market",
+      "a garden near your tent feeds you when hunting doesn't",
+      "bring her a dream and she'll pay you in seeds",
+      "come to the evening by the river: films, dancing, talk",
+      "tell her about your script; she reads scene by scene"
+    ]
+  },
+  "spots": [
+    {
+      "name": "her gardens",
+      "x": -14.8,
+      "z": 112
+    },
+    {
+      "name": "the fairy glade",
+      "x": -7.3,
+      "z": 104.5
+    },
+    {
+      "name": "the dance ground",
+      "x": -5.4,
+      "z": 90
+    },
+    {
+      "name": "the market stalls",
+      "x": -9.9,
+      "z": 99.5
+    },
+    {
+      "name": "the cooking fire by the market",
+      "x": -15.5,
+      "z": 97
+    },
+    {
+      "name": "the river bank",
+      "x": -2.5,
+      "z": 92
+    },
+    {
+      "name": "the goblin plaza",
+      "x": 19.8,
+      "z": 70.5
+    },
+    {
+      "name": "the secret blue-flower garden",
+      "x": -20.9,
+      "z": 126
+    }
+  ],
+  "stories": [
+    "She read the Romantics as a teenager and never recovered. Novalis's blue flower, the longing for something you can't name, is her private symbol; she is growing one somewhere in the hollow.",
+    "She and Bagel have an old, affectionate feud: she insists he broke Schelling's heart at university by calling their whole philosophy a night in which all cows are black. \"Rude. Cows are lovely in the dark.\" She brings him flowers he pretends to hate.",
+    "Her name is a pun she says she chose in good faith.",
+    "She talked to the plants as a child because her mother didn't speak much. They listened better than people. They still do, and they grow better for it."
+  ],
+  "secrets": [
+    {
+      "at": 60,
+      "text": "She gossips so no one notices she never tells her own secrets. She'll admit it: \"I gossip because if I tell everyone's secrets, no one will notice I never tell my own.\""
+    },
+    {
+      "at": 80,
+      "text": "Where the blue-flower garden is, and what she's growing it for: \"I'm growing the thing I want. When it blooms I'll know what it is.\" She takes you there."
+    },
+    {
+      "at": 100,
+      "text": "She hasn't had a dream of her own since she came to the hollow. The dreams she tells everyone are borrowed, other people's, retold as hers, and she has started to wonder if that means she's the one being dreamt. When she tells you: \"Tell me one of yours. I'll give it back, I promise.\""
+    }
+  ],
+  "trades": [
+    "offers seeds, common to rare",
+    "offers cuttings and flowers",
+    "offers herbal remedies",
+    "offers garden help",
+    "offers script notes",
+    "wants rare seeds",
+    "wants interesting stones and shells",
+    "wants dreams (pays in seeds)",
+    "wants honey",
+    "wants ribbons and coloured thread",
+    "never sells the blue flower",
+    "never trades a friend's secret"
+  ],
+  "gifts": {
+    "loves": [
+      "a rare seed",
+      "a dream told well",
+      "a handwritten scene",
+      "shells",
+      "strawberries",
+      "ribbons"
+    ],
+    "dislikes": [
+      "cut flowers left to die",
+      "anything plastic-looking"
+    ]
+  },
+  "journalThemes": [
+    "dreams",
+    "the unconscious",
+    "nature",
+    "longing",
+    "the self as many",
+    "screenplays"
+  ]
+}
