@@ -1,0 +1,1189 @@
+{
+  "$comment": "Mushrooms as data (docs/design/drafts/mushrooms.md; Azia's answers 2026-12-16). Adding a species is data only: a row here plus its item in content/items.json (no code). unknown: what a player sees before Hank names it (characters). months: New York months. time: any/dawn/day/dusk/night. hank.minFriendship: friendship with Hank needed for him to name it (0 commons, 15 rares, 40 the thinking gourd). adult: young players can't pick it, and its items can't be traded. effect: what eating it does beyond hunger, adult and young versions (shown later). rainFlush: shows only after rain; none set until the server passes the weather. Spots have no positions yet (visuals adds them). [DEFAULT, Azia to confirm] numbers, backend2. The melting hat (slumphat) was cut by Azia. glowcap, lanterngill, pillowcap, bittercap and freckled-shelf keep their gather nodes and search tables in scavenging.json, so they have no spots here.",
+  "species": [
+    {
+      "id": "glowcap",
+      "item": "glowcap",
+      "unknown": "a small glowing blue mushroom",
+      "places": [
+        "cap-litter",
+        "logs"
+      ],
+      "substrate": "wood",
+      "rarity": "common",
+      "cluster": {
+        "min": 3,
+        "max": 8,
+        "spacingM": 0.1
+      },
+      "months": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "time": "any",
+      "pick": 2,
+      "standsH": 96,
+      "regrowH": 24,
+      "hank": {
+        "minFriendship": 0
+      }
+    },
+    {
+      "id": "hushcap",
+      "item": "hushcap",
+      "unknown": "a violet mushroom with three caps",
+      "places": [
+        "giants",
+        "dark-grove"
+      ],
+      "substrate": "moss",
+      "rarity": "uncommon",
+      "cluster": {
+        "min": 1,
+        "max": 3,
+        "spacingM": 0.3
+      },
+      "months": [
+        10,
+        11,
+        12,
+        1,
+        2
+      ],
+      "time": "any",
+      "pick": 1,
+      "standsH": 72,
+      "regrowH": 48,
+      "hank": {
+        "minFriendship": 0
+      },
+      "lookalike": "pockmark",
+      "effect": {
+        "adult": "hush",
+        "young": "sleepy"
+      }
+    },
+    {
+      "id": "beadtuft",
+      "item": "beadtuft",
+      "unknown": "a green tuft with orange beads",
+      "places": [
+        "riverbank",
+        "reef"
+      ],
+      "substrate": "wet-stone",
+      "rarity": "uncommon",
+      "cluster": {
+        "min": 1,
+        "max": 3,
+        "spacingM": 0.5
+      },
+      "months": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "time": "any",
+      "pick": 2,
+      "standsH": 120,
+      "regrowH": 24,
+      "hank": {
+        "minFriendship": 0
+      }
+    },
+    {
+      "id": "lacepipe",
+      "item": "lacepipe",
+      "unknown": "a tall blue pipe with a gold cup",
+      "places": [
+        "glade-pond"
+      ],
+      "substrate": "moss",
+      "rarity": "rare",
+      "cluster": {
+        "min": 5,
+        "max": 12,
+        "spacingM": 0.05
+      },
+      "months": [
+        6,
+        7,
+        8
+      ],
+      "time": "night",
+      "pick": 1,
+      "standsH": 72,
+      "regrowH": 72,
+      "hank": {
+        "minFriendship": 15
+      },
+      "adult": true
+    },
+    {
+      "id": "nettlecrown",
+      "item": "nettlecrown",
+      "unknown": "a hairy pink stalk with purple feelers",
+      "places": [
+        "meadow"
+      ],
+      "substrate": "ground",
+      "rarity": "uncommon",
+      "cluster": {
+        "min": 2,
+        "max": 5,
+        "spacingM": 1
+      },
+      "months": [
+        5,
+        6,
+        7,
+        8
+      ],
+      "time": "day",
+      "pick": 1,
+      "standsH": 96,
+      "regrowH": 48,
+      "hank": {
+        "minFriendship": 0
+      },
+      "knife": "or-sting"
+    },
+    {
+      "id": "velvet-trumpet",
+      "item": "velvet-trumpet",
+      "unknown": "a pair of fuzzy mauve trumpets",
+      "places": [
+        "logs",
+        "b2-planks"
+      ],
+      "substrate": "wood",
+      "rarity": "uncommon",
+      "cluster": {
+        "min": 2,
+        "max": 3,
+        "spacingM": 0.1
+      },
+      "months": [
+        10,
+        11,
+        12,
+        1,
+        2
+      ],
+      "time": "any",
+      "pick": 1,
+      "standsH": 144,
+      "regrowH": 48,
+      "hank": {
+        "minFriendship": 0
+      }
+    },
+    {
+      "id": "bluewart",
+      "item": "bluewart",
+      "unknown": "a teal mushroom with white warts",
+      "places": [
+        "giants",
+        "cap-litter"
+      ],
+      "substrate": "ground",
+      "rarity": "uncommon",
+      "cluster": {
+        "min": 1,
+        "max": 3,
+        "spacingM": 0.3
+      },
+      "months": [
+        9,
+        10,
+        11
+      ],
+      "time": "any",
+      "pick": 1,
+      "standsH": 168,
+      "regrowH": 48,
+      "hank": {
+        "minFriendship": 0
+      },
+      "lookalike": "speckled-sweetcap"
+    },
+    {
+      "id": "jellylamp",
+      "item": "jellylamp",
+      "unknown": "a cluster of glowing jelly caps",
+      "places": [
+        "logs",
+        "b2-planks"
+      ],
+      "substrate": "wood",
+      "rarity": "uncommon",
+      "cluster": {
+        "min": 2,
+        "max": 4,
+        "spacingM": 2
+      },
+      "months": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "time": "night",
+      "pick": 1,
+      "standsH": 72,
+      "regrowH": 36,
+      "hank": {
+        "minFriendship": 0
+      }
+    },
+    {
+      "id": "violet-shelf",
+      "item": "violet-shelf",
+      "unknown": "lavender shelves on a trunk",
+      "places": [
+        "giants",
+        "dark-grove"
+      ],
+      "substrate": "trunk",
+      "rarity": "common",
+      "cluster": {
+        "min": 20,
+        "max": 60,
+        "spacingM": 0.15
+      },
+      "months": [
+        9,
+        10,
+        11,
+        12
+      ],
+      "time": "any",
+      "pick": 3,
+      "standsH": 192,
+      "regrowH": 24,
+      "hank": {
+        "minFriendship": 0
+      }
+    },
+    {
+      "id": "waxshelf",
+      "item": "waxshelf-strand",
+      "unknown": "white shelves hung with waxy strands",
+      "places": [
+        "dark-grove"
+      ],
+      "substrate": "trunk",
+      "rarity": "rare",
+      "cluster": {
+        "min": 8,
+        "max": 15,
+        "spacingM": 0.3
+      },
+      "months": [
+        12,
+        1,
+        2
+      ],
+      "time": "any",
+      "pick": 2,
+      "standsH": 240,
+      "regrowH": 72,
+      "hank": {
+        "minFriendship": 15
+      },
+      "knife": "required"
+    },
+    {
+      "id": "stumpwisp",
+      "item": "stumpwisp-bulb",
+      "unknown": "glowing bulbs on a red stump",
+      "places": [
+        "dark-grove",
+        "cap-litter"
+      ],
+      "substrate": "stump",
+      "rarity": "uncommon",
+      "cluster": {
+        "min": 4,
+        "max": 8,
+        "spacingM": 0.2
+      },
+      "months": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "time": "night",
+      "pick": 1,
+      "standsH": 2160,
+      "regrowH": 48,
+      "hank": {
+        "minFriendship": 0
+      }
+    },
+    {
+      "id": "stairlight",
+      "item": "stairlight",
+      "unknown": "small green lights climbing a trunk",
+      "places": [
+        "dark-grove"
+      ],
+      "substrate": "trunk",
+      "rarity": "uncommon",
+      "cluster": {
+        "min": 20,
+        "max": 40,
+        "spacingM": 0.1
+      },
+      "months": [
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "time": "night",
+      "pick": 2,
+      "standsH": 96,
+      "regrowH": 24,
+      "hank": {
+        "minFriendship": 0
+      }
+    },
+    {
+      "id": "thinking-gourd",
+      "item": "thinking-gourd-head",
+      "unknown": "a yellow-green gourd with pink heads",
+      "places": [
+        "dark-grove"
+      ],
+      "substrate": "ground",
+      "rarity": "very_rare",
+      "cluster": {
+        "min": 1,
+        "max": 1,
+        "spacingM": 1
+      },
+      "months": [
+        2,
+        3
+      ],
+      "time": "any",
+      "pick": 1,
+      "standsH": 720,
+      "regrowH": 168,
+      "hank": {
+        "minFriendship": 40
+      },
+      "effect": {
+        "adult": "gourd",
+        "young": "stomach"
+      }
+    },
+    {
+      "id": "veil-lace",
+      "item": "veil-lace",
+      "unknown": "a rainbow lace cap on a bent stalk",
+      "places": [
+        "logs"
+      ],
+      "substrate": "moss",
+      "rarity": "rare",
+      "cluster": {
+        "min": 2,
+        "max": 4,
+        "spacingM": 0.1
+      },
+      "months": [
+        3,
+        4,
+        5
+      ],
+      "time": "dawn",
+      "pick": 1,
+      "standsH": 6,
+      "regrowH": 24,
+      "hank": {
+        "minFriendship": 15
+      },
+      "adult": true
+    },
+    {
+      "id": "lantern-giant",
+      "item": "gill-flake",
+      "unknown": "a giant red-capped mushroom with glowing gills",
+      "places": [
+        "giants"
+      ],
+      "substrate": "ground",
+      "rarity": "rare",
+      "cluster": {
+        "min": 1,
+        "max": 1,
+        "spacingM": 1
+      },
+      "months": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "time": "any",
+      "pick": 2,
+      "standsH": 2880,
+      "regrowH": 72,
+      "hank": {
+        "minFriendship": 15
+      }
+    },
+    {
+      "id": "honey-spire",
+      "item": "honey-spire",
+      "unknown": "a glossy yellow cone with a pink skirt",
+      "places": [
+        "meadow"
+      ],
+      "substrate": "ground",
+      "rarity": "uncommon",
+      "cluster": {
+        "min": 1,
+        "max": 2,
+        "spacingM": 1
+      },
+      "months": [
+        6,
+        7,
+        8
+      ],
+      "time": "day",
+      "pick": 1,
+      "standsH": 72,
+      "regrowH": 48,
+      "hank": {
+        "minFriendship": 0
+      }
+    },
+    {
+      "id": "curlwisp",
+      "item": "curlwisp",
+      "unknown": "blue caps curling into tendrils",
+      "places": [
+        "riverbank"
+      ],
+      "substrate": "ground",
+      "rarity": "uncommon",
+      "cluster": {
+        "min": 3,
+        "max": 5,
+        "spacingM": 0.05
+      },
+      "months": [
+        3,
+        4,
+        5
+      ],
+      "time": "any",
+      "pick": 1,
+      "standsH": 96,
+      "regrowH": 48,
+      "hank": {
+        "minFriendship": 0
+      }
+    },
+    {
+      "id": "weeping-knob",
+      "item": "weeping-knob",
+      "unknown": "pink caps dripping sap from old wood",
+      "places": [
+        "logs",
+        "dark-grove"
+      ],
+      "substrate": "stump",
+      "rarity": "rare",
+      "cluster": {
+        "min": 3,
+        "max": 4,
+        "spacingM": 0.1
+      },
+      "months": [
+        10,
+        11,
+        12,
+        1
+      ],
+      "time": "any",
+      "pick": 1,
+      "standsH": 240,
+      "regrowH": 72,
+      "hank": {
+        "minFriendship": 15
+      },
+      "also": [
+        {
+          "item": "weeping-sap",
+          "qty": 1
+        }
+      ]
+    },
+    {
+      "id": "dusk-rockets",
+      "item": "dusk-rocket",
+      "unknown": "tall crimson-purple cones",
+      "places": [
+        "cap-litter"
+      ],
+      "substrate": "ground",
+      "rarity": "uncommon",
+      "cluster": {
+        "min": 3,
+        "max": 5,
+        "spacingM": 0.1
+      },
+      "months": [
+        9,
+        10,
+        11
+      ],
+      "time": "dusk",
+      "pick": 2,
+      "standsH": 48,
+      "regrowH": 48,
+      "hank": {
+        "minFriendship": 0
+      }
+    },
+    {
+      "id": "glass-garden",
+      "item": "glass-garden",
+      "unknown": "a bubble with tiny mushrooms inside",
+      "places": [
+        "glade-pond"
+      ],
+      "substrate": "moss",
+      "rarity": "very_rare",
+      "cluster": {
+        "min": 1,
+        "max": 1,
+        "spacingM": 1
+      },
+      "months": [
+        6,
+        7
+      ],
+      "time": "any",
+      "pick": 1,
+      "standsH": 120,
+      "regrowH": 1440,
+      "hank": {
+        "minFriendship": 15
+      }
+    },
+    {
+      "id": "pockmark",
+      "item": "pockmark",
+      "unknown": "a violet mushroom pitted with holes",
+      "places": [
+        "cap-litter",
+        "giants"
+      ],
+      "substrate": "ground",
+      "rarity": "common",
+      "cluster": {
+        "min": 2,
+        "max": 3,
+        "spacingM": 0.2
+      },
+      "months": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "time": "any",
+      "pick": 2,
+      "standsH": 96,
+      "regrowH": 24,
+      "hank": {
+        "minFriendship": 0
+      },
+      "lookalike": "hushcap"
+    },
+    {
+      "id": "candleflame",
+      "item": "candleflame",
+      "unknown": "flame-shaped orange tips",
+      "places": [
+        "market"
+      ],
+      "substrate": "stone",
+      "rarity": "rare",
+      "cluster": {
+        "min": 5,
+        "max": 7,
+        "spacingM": 0.05
+      },
+      "months": [
+        12,
+        1,
+        2
+      ],
+      "time": "any",
+      "pick": 1,
+      "standsH": 144,
+      "regrowH": 72,
+      "hank": {
+        "minFriendship": 15
+      }
+    },
+    {
+      "id": "speckled-sweetcap",
+      "item": "speckled-sweetcap",
+      "unknown": "a teal mushroom with pink spots",
+      "places": [
+        "giants",
+        "cap-litter"
+      ],
+      "substrate": "ground",
+      "rarity": "uncommon",
+      "cluster": {
+        "min": 1,
+        "max": 3,
+        "spacingM": 0.3
+      },
+      "months": [
+        9,
+        10,
+        11
+      ],
+      "time": "any",
+      "pick": 1,
+      "standsH": 96,
+      "regrowH": 48,
+      "hank": {
+        "minFriendship": 0
+      },
+      "lookalike": "bluewart"
+    },
+    {
+      "id": "ghostbulb",
+      "item": "ghostbulb",
+      "unknown": "pale blue bulbs with faces",
+      "places": [
+        "dark-grove"
+      ],
+      "substrate": "trunk",
+      "rarity": "rare",
+      "cluster": {
+        "min": 4,
+        "max": 6,
+        "spacingM": 0.2
+      },
+      "months": [
+        12,
+        1,
+        2
+      ],
+      "time": "night",
+      "pick": 1,
+      "standsH": 2160,
+      "regrowH": 48,
+      "hank": {
+        "minFriendship": 15
+      }
+    },
+    {
+      "id": "lanterngill",
+      "item": "lanterngill",
+      "unknown": "a mushroom with glowing salmon gills",
+      "places": [
+        "giants"
+      ],
+      "substrate": "trunk",
+      "rarity": "common",
+      "cluster": {
+        "min": 1,
+        "max": 3,
+        "spacingM": 0.3
+      },
+      "months": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "time": "any",
+      "pick": 1,
+      "standsH": 96,
+      "regrowH": 24,
+      "hank": {
+        "minFriendship": 0
+      }
+    },
+    {
+      "id": "pillowcap",
+      "item": "pillowcap",
+      "unknown": "a soft pale lavender cap",
+      "places": [
+        "cap-litter"
+      ],
+      "substrate": "ground",
+      "rarity": "common",
+      "cluster": {
+        "min": 2,
+        "max": 4,
+        "spacingM": 0.2
+      },
+      "months": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "time": "any",
+      "pick": 1,
+      "standsH": 96,
+      "regrowH": 18,
+      "hank": {
+        "minFriendship": 0
+      }
+    },
+    {
+      "id": "bittercap",
+      "item": "bittercap",
+      "unknown": "a grey mushroom",
+      "places": [
+        "cap-litter"
+      ],
+      "substrate": "ground",
+      "rarity": "common",
+      "cluster": {
+        "min": 1,
+        "max": 3,
+        "spacingM": 0.3
+      },
+      "months": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "time": "any",
+      "pick": 1,
+      "standsH": 96,
+      "regrowH": 24,
+      "hank": {
+        "minFriendship": 0
+      }
+    },
+    {
+      "id": "freckled-shelf",
+      "item": "freckled-shelf",
+      "unknown": "a spotted bracket on an old stem",
+      "places": [
+        "giants"
+      ],
+      "substrate": "trunk",
+      "rarity": "uncommon",
+      "cluster": {
+        "min": 2,
+        "max": 6,
+        "spacingM": 0.2
+      },
+      "months": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "time": "any",
+      "pick": 1,
+      "standsH": 168,
+      "regrowH": 48,
+      "hank": {
+        "minFriendship": 0
+      }
+    }
+  ],
+  "spots": [
+    {
+      "id": "fungus-hushcap-1",
+      "species": "hushcap",
+      "place": "giants"
+    },
+    {
+      "id": "fungus-hushcap-2",
+      "species": "hushcap",
+      "place": "dark-grove"
+    },
+    {
+      "id": "fungus-hushcap-3",
+      "species": "hushcap",
+      "place": "giants"
+    },
+    {
+      "id": "fungus-beadtuft-1",
+      "species": "beadtuft",
+      "place": "riverbank"
+    },
+    {
+      "id": "fungus-beadtuft-2",
+      "species": "beadtuft",
+      "place": "reef"
+    },
+    {
+      "id": "fungus-beadtuft-3",
+      "species": "beadtuft",
+      "place": "riverbank"
+    },
+    {
+      "id": "fungus-lacepipe-1",
+      "species": "lacepipe",
+      "place": "glade-pond"
+    },
+    {
+      "id": "fungus-lacepipe-2",
+      "species": "lacepipe",
+      "place": "glade-pond"
+    },
+    {
+      "id": "fungus-nettlecrown-1",
+      "species": "nettlecrown",
+      "place": "meadow"
+    },
+    {
+      "id": "fungus-nettlecrown-2",
+      "species": "nettlecrown",
+      "place": "meadow"
+    },
+    {
+      "id": "fungus-nettlecrown-3",
+      "species": "nettlecrown",
+      "place": "meadow"
+    },
+    {
+      "id": "fungus-velvet-trumpet-1",
+      "species": "velvet-trumpet",
+      "place": "logs"
+    },
+    {
+      "id": "fungus-velvet-trumpet-2",
+      "species": "velvet-trumpet",
+      "place": "b2-planks"
+    },
+    {
+      "id": "fungus-velvet-trumpet-3",
+      "species": "velvet-trumpet",
+      "place": "logs"
+    },
+    {
+      "id": "fungus-bluewart-1",
+      "species": "bluewart",
+      "place": "giants"
+    },
+    {
+      "id": "fungus-bluewart-2",
+      "species": "bluewart",
+      "place": "cap-litter"
+    },
+    {
+      "id": "fungus-bluewart-3",
+      "species": "bluewart",
+      "place": "giants"
+    },
+    {
+      "id": "fungus-jellylamp-1",
+      "species": "jellylamp",
+      "place": "logs"
+    },
+    {
+      "id": "fungus-jellylamp-2",
+      "species": "jellylamp",
+      "place": "b2-planks"
+    },
+    {
+      "id": "fungus-jellylamp-3",
+      "species": "jellylamp",
+      "place": "logs"
+    },
+    {
+      "id": "fungus-violet-shelf-1",
+      "species": "violet-shelf",
+      "place": "giants"
+    },
+    {
+      "id": "fungus-violet-shelf-2",
+      "species": "violet-shelf",
+      "place": "dark-grove"
+    },
+    {
+      "id": "fungus-violet-shelf-3",
+      "species": "violet-shelf",
+      "place": "giants"
+    },
+    {
+      "id": "fungus-violet-shelf-4",
+      "species": "violet-shelf",
+      "place": "dark-grove"
+    },
+    {
+      "id": "fungus-waxshelf-1",
+      "species": "waxshelf",
+      "place": "dark-grove"
+    },
+    {
+      "id": "fungus-waxshelf-2",
+      "species": "waxshelf",
+      "place": "dark-grove"
+    },
+    {
+      "id": "fungus-stumpwisp-1",
+      "species": "stumpwisp",
+      "place": "dark-grove"
+    },
+    {
+      "id": "fungus-stumpwisp-2",
+      "species": "stumpwisp",
+      "place": "cap-litter"
+    },
+    {
+      "id": "fungus-stumpwisp-3",
+      "species": "stumpwisp",
+      "place": "dark-grove"
+    },
+    {
+      "id": "fungus-stairlight-1",
+      "species": "stairlight",
+      "place": "dark-grove"
+    },
+    {
+      "id": "fungus-stairlight-2",
+      "species": "stairlight",
+      "place": "dark-grove"
+    },
+    {
+      "id": "fungus-stairlight-3",
+      "species": "stairlight",
+      "place": "dark-grove"
+    },
+    {
+      "id": "fungus-thinking-gourd-1",
+      "species": "thinking-gourd",
+      "place": "dark-grove"
+    },
+    {
+      "id": "fungus-veil-lace-1",
+      "species": "veil-lace",
+      "place": "logs"
+    },
+    {
+      "id": "fungus-veil-lace-2",
+      "species": "veil-lace",
+      "place": "logs"
+    },
+    {
+      "id": "fungus-lantern-giant-1",
+      "species": "lantern-giant",
+      "place": "giants"
+    },
+    {
+      "id": "fungus-lantern-giant-2",
+      "species": "lantern-giant",
+      "place": "giants"
+    },
+    {
+      "id": "fungus-honey-spire-1",
+      "species": "honey-spire",
+      "place": "meadow"
+    },
+    {
+      "id": "fungus-honey-spire-2",
+      "species": "honey-spire",
+      "place": "meadow"
+    },
+    {
+      "id": "fungus-honey-spire-3",
+      "species": "honey-spire",
+      "place": "meadow"
+    },
+    {
+      "id": "fungus-curlwisp-1",
+      "species": "curlwisp",
+      "place": "riverbank"
+    },
+    {
+      "id": "fungus-curlwisp-2",
+      "species": "curlwisp",
+      "place": "riverbank"
+    },
+    {
+      "id": "fungus-curlwisp-3",
+      "species": "curlwisp",
+      "place": "riverbank"
+    },
+    {
+      "id": "fungus-weeping-knob-1",
+      "species": "weeping-knob",
+      "place": "logs"
+    },
+    {
+      "id": "fungus-weeping-knob-2",
+      "species": "weeping-knob",
+      "place": "dark-grove"
+    },
+    {
+      "id": "fungus-dusk-rockets-1",
+      "species": "dusk-rockets",
+      "place": "cap-litter"
+    },
+    {
+      "id": "fungus-dusk-rockets-2",
+      "species": "dusk-rockets",
+      "place": "cap-litter"
+    },
+    {
+      "id": "fungus-dusk-rockets-3",
+      "species": "dusk-rockets",
+      "place": "cap-litter"
+    },
+    {
+      "id": "fungus-glass-garden-1",
+      "species": "glass-garden",
+      "place": "glade-pond"
+    },
+    {
+      "id": "fungus-pockmark-1",
+      "species": "pockmark",
+      "place": "cap-litter"
+    },
+    {
+      "id": "fungus-pockmark-2",
+      "species": "pockmark",
+      "place": "giants"
+    },
+    {
+      "id": "fungus-pockmark-3",
+      "species": "pockmark",
+      "place": "cap-litter"
+    },
+    {
+      "id": "fungus-pockmark-4",
+      "species": "pockmark",
+      "place": "giants"
+    },
+    {
+      "id": "fungus-candleflame-1",
+      "species": "candleflame",
+      "place": "market"
+    },
+    {
+      "id": "fungus-candleflame-2",
+      "species": "candleflame",
+      "place": "market"
+    },
+    {
+      "id": "fungus-speckled-sweetcap-1",
+      "species": "speckled-sweetcap",
+      "place": "giants"
+    },
+    {
+      "id": "fungus-speckled-sweetcap-2",
+      "species": "speckled-sweetcap",
+      "place": "cap-litter"
+    },
+    {
+      "id": "fungus-speckled-sweetcap-3",
+      "species": "speckled-sweetcap",
+      "place": "giants"
+    },
+    {
+      "id": "fungus-ghostbulb-1",
+      "species": "ghostbulb",
+      "place": "dark-grove"
+    },
+    {
+      "id": "fungus-ghostbulb-2",
+      "species": "ghostbulb",
+      "place": "dark-grove"
+    }
+  ]
+}

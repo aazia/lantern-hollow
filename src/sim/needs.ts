@@ -16,6 +16,8 @@ export interface Needs {
   zeroSince?: number;
   /** Came back from time away at 0: the bedside scene runs on the next login (§16.2). */
   nearDeath?: boolean;
+  /** Recent meals of lethal food (the bluewart), kept only within their window. */
+  lethal?: { item: string; at: number }[];
 }
 
 export type HungerBand = 'fed' | 'peckish' | 'hungry' | 'starving';
@@ -53,6 +55,8 @@ export interface Ate {
   gained: number;
   /** Alien biology (§16.3): it disagreed with you. Effects come later. */
   ill: boolean;
+  /** Lethal food killed you (too many in its window, or one while weak): the server starts the ghost state. */
+  died?: boolean;
 }
 
 /** Eats one of this stack now; null if it isn't food or has rotted. Eating stops the starve timer. */
@@ -64,7 +68,21 @@ export function eat(n: Needs, defs: Defs, stack: ItemStack, now: number, rng: Rn
   const ill = v.risk > 0 && rng.next() < v.risk;
   const needs: Needs = { hunger };
   if (n.nearDeath && hunger <= H.bands.hungry) needs.nearDeath = true;
-  return { needs, gained: hunger - n.hunger, ill };
+  const lethal = def.food?.lethal;
+  // Keep only lethal meals still inside some window (a week at most), then add this one.
+  const recent = (n.lethal ?? []).filter((m) => now - m.at < 7 * 24 * HOUR);
+  if (!lethal) {
+    if (recent.length) needs.lethal = recent;
+    return { needs, gained: hunger - n.hunger, ill };
+  }
+  needs.lethal = [...recent, { item: stack.item, at: now }];
+  const inWindow = needs.lethal.filter(
+    (m) => m.item === stack.item && now - m.at < lethal.windowH * HOUR,
+  ).length;
+  // Weak: near death, or starving before this meal.
+  const weak = !!n.nearDeath || band(n.hunger) === 'starving';
+  const died = inWindow >= lethal.count || (lethal.whenWeak && weak);
+  return { needs, gained: hunger - n.hunger, ill, ...(died && { died: true }) };
 }
 
 export interface Away {
