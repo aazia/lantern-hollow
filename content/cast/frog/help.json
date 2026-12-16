@@ -2,15 +2,46 @@
  "_note": "Tent frog help entries (npcs.md §5.9; no AI). One entry per topic. 'feature' names the feature the answer describes: when that feature changes, change the answer in the same commit (CLAUDE.md §10). Search matches the player's question against 'questions' and 'keywords'.",
  "entries": [
   {
+   "id": "controls",
+   "menu": "Controls",
+   "feature": "controls.overview",
+   "source": "CLAUDE.md §3; client PR #43",
+   "questions": [
+    "what are the controls",
+    "what keys do I use",
+    "how do I play",
+    "help with controls"
+   ],
+   "keywords": [
+    "walk",
+    "move",
+    "turn",
+    "jump",
+    "crouch",
+    "dive",
+    "swim",
+    "surface",
+    "talk",
+    "chat",
+    "mouse",
+    "keys",
+    "controls",
+    "sound",
+    "quality"
+   ],
+   "answer": "Arrow keys move you: ← → turn, ↑ walks, tap ↑ twice to jump, ↓ crouches or dives. Space talks, Enter chats, M for sound. The mouse only clicks things. Ask me about any of them."
+  },
+  {
    "id": "move",
    "menu": "Controls",
    "feature": "controls.movement",
-   "source": "CLAUDE.md §3",
+   "source": "CLAUDE.md §3; client PR #43",
    "questions": [
     "how do I move",
     "how do I walk",
     "how do I turn",
-    "how do I run"
+    "how do I run",
+    "how do I look around"
    ],
    "keywords": [
     "move",
@@ -18,53 +49,61 @@
     "turn",
     "run",
     "arrow",
+    "arrows",
     "keys",
-    "shift"
+    "shift",
+    "look"
    ],
-   "answer": "Up arrow walks you forward. Left and right turn you. Hold Shift to run. Ribbit. Your mouse is only for menus, not for steering."
+   "answer": "← and → turn you. ↑ walks forward; hold Shift to run. Tap ↑ twice quickly to jump. ↓ crouches, and in the river ↓ dives into the reef below. Ribbit. Arrows only. Your mouse doesn't steer."
   },
   {
    "id": "jump",
    "menu": "Controls",
    "feature": "controls.jump",
-   "source": "CLAUDE.md §3",
+   "source": "CLAUDE.md §3; client PR #43",
    "questions": [
     "how do I jump",
-    "jump"
+    "jump",
+    "why won't I jump"
    ],
    "keywords": [
     "jump",
     "hop",
-    "double"
+    "double",
+    "tap"
    ],
-   "answer": "Tap the up arrow twice, quickly. Holding it won't jump you, and slow taps won't either. I do it all day. Show-off, I know."
+   "answer": "Tap ↑ twice quickly. Holding it won't jump you, and slow taps won't either. Underwater, tap twice and keep holding to rise. I do it all day. Show-off, I know."
   },
   {
    "id": "crouch",
    "menu": "Controls",
    "feature": "controls.crouch",
-   "source": "CLAUDE.md §3",
+   "source": "CLAUDE.md §3; client PR #43",
    "questions": [
     "how do I crouch",
-    "how do I sneak"
+    "how do I sneak",
+    "how do I dive"
    ],
    "keywords": [
     "crouch",
     "duck",
     "sneak",
-    "down"
+    "down",
+    "dive"
    ],
-   "answer": "Down arrow crouches when you're on land. Good for looking at small things. Like me."
+   "answer": "↓ crouches on land. In the river, ↓ dives into the reef below. Crouching is good for looking at small things. Like me."
   },
   {
    "id": "swim",
    "menu": "Controls",
    "feature": "controls.swim",
-   "source": "CLAUDE.md §3",
+   "source": "CLAUDE.md §3; client PR #43",
    "questions": [
     "how do I swim",
     "how do I dive",
-    "how do I get out of the water"
+    "how do I get out of the water",
+    "how do I go up underwater",
+    "how do I surface"
    ],
    "keywords": [
     "swim",
@@ -72,9 +111,54 @@
     "water",
     "river",
     "underwater",
-    "surface"
+    "surface",
+    "reef",
+    "rise",
+    "sink"
    ],
-   "answer": "Down arrow in the water dives you under. Up swims forward, a quick double tap rises, down sinks. Swim up to the top to surface. Ribbit. You're welcome in my element."
+   "answer": "Underwater: ↑ swims forward, ← → turn, ↓ sinks. Tap ↑ twice and keep holding to rise. Swim up to the top to surface. Ribbit. You're welcome in my element."
+  },
+  {
+   "id": "mouse",
+   "menu": "Controls",
+   "feature": "controls.mouse",
+   "source": "CLAUDE.md §3; client PR #43",
+   "questions": [
+    "how do I look around with the mouse",
+    "why doesn't the mouse turn me",
+    "what is the mouse for",
+    "where is wasd"
+   ],
+   "keywords": [
+    "mouse",
+    "look",
+    "camera",
+    "wasd",
+    "click",
+    "cursor",
+    "view"
+   ],
+   "answer": "The mouse is only for clicking things. It never turns your view. Use ← and → for that. Ribbit. WASD won't do anything either. Arrows only."
+  },
+  {
+   "id": "phone",
+   "menu": "Controls",
+   "feature": "controls.keyboard-only",
+   "source": "CLAUDE.md §3; client PR #43",
+   "questions": [
+    "can I play on my phone",
+    "how do I play on a tablet",
+    "where are the touch controls"
+   ],
+   "keywords": [
+    "phone",
+    "mobile",
+    "tablet",
+    "touch",
+    "joystick",
+    "ipad"
+   ],
+   "answer": "The hollow needs a keyboard. It's best on a computer. Ribbit. I don't have thumbs either."
   },
   {
    "id": "fullscreen",
@@ -97,7 +181,7 @@
    "id": "close",
    "menu": "Controls",
    "feature": "controls.close-windows",
-   "source": "CLAUDE.md §3",
+   "source": "CLAUDE.md §3; client PR #43",
    "questions": [
     "how do I close this",
     "how do I leave a conversation",
@@ -111,13 +195,13 @@
     "escape",
     "window"
    ],
-   "answer": "Click outside the window, or just walk away. Esc works too, when you're not in fullscreen."
+   "answer": "Click outside it, or just walk away. Space or Esc closes a conversation too. Esc works when you're not in fullscreen."
   },
   {
    "id": "talk-npc",
    "menu": "Talking to people",
    "feature": "npc.dialogue",
-   "source": "CLAUDE.md §3; npcs.md §5",
+   "source": "CLAUDE.md §3; client PR #43",
    "questions": [
     "how do I talk to someone",
     "how do I talk to an npc",
@@ -128,10 +212,9 @@
     "speak",
     "npc",
     "conversation",
-    "space",
-    "chat with"
+    "space"
    ],
-   "answer": "Walk up close, face them, press Space. Then type whatever you like. Ribbit. They remember what you say, so say something worth remembering."
+   "answer": "Space talks to whoever is right in front of you, close up. Then type whatever you like. Ribbit. They remember what you say, so say something worth remembering."
   },
   {
    "id": "friendship",
@@ -177,7 +260,7 @@
    "id": "chat",
    "menu": "Multiplayer and chat",
    "feature": "multiplayer.chat",
-   "source": "multiplayer.md §12",
+   "source": "CLAUDE.md §3; client PR #43",
    "questions": [
     "how do I talk to other players",
     "how do I chat",
@@ -192,7 +275,7 @@
     "friends",
     "type"
    ],
-   "answer": "Press Enter, type, press Enter again. People nearby see it in a bubble over your head; it also goes in the chat log. Careful: anyone close can hear. Including people who aren't people."
+   "answer": "Enter opens the chat with other settlers; Enter again sends it. Click outside or walk away to close it. People nearby see it in a bubble over your head. Careful: anyone close can hear. Including people who aren't people."
   },
   {
    "id": "whisper",
@@ -546,11 +629,11 @@
    "id": "settings",
    "menu": "Settings",
    "feature": "settings.basics",
-   "source": "CLAUDE.md §3, §9",
+   "source": "CLAUDE.md §3; client PR #43",
    "questions": [
     "how do I turn off the sound",
     "how do I change the quality",
-    "can I make the cursor bigger"
+    "the game is slow"
    ],
    "keywords": [
     "sound",
@@ -558,11 +641,12 @@
     "m key",
     "quality",
     "settings",
-    "cursor",
-    "bigger",
-    "motion"
+    "slow",
+    "lag",
+    "high",
+    "low"
    ],
-   "answer": "M turns the sound on and off. Quality, cursor size and reduced motion are in the settings. Ribbit. I recommend the sound on. My croak is excellent."
+   "answer": "M turns the sound on or off. The Quality button (bottom right) switches High and Low. Ribbit. I recommend the sound on. My croak is excellent."
   }
  ]
 }
