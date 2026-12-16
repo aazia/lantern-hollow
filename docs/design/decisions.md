@@ -419,3 +419,4 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   backend2); silence, ordinary companionship and imperfect language welcome; one beautiful
   sentence can earn more than a lecture. (4) At most 50 accounts, on purpose. Six AI NPCs stay.
 - 2026-12-16 [backend]: P8 step 2, memory that lasts (living-npcs.md §14.2): conversations become episodes with a neutral summary and a notable score; NPCs keep notes and dated facts per player; bonds with reasoned bond events hold friendship now and NPC–NPC affinity in P10. Not yet wired into the town (step 3). Migration 8 here; #46 also uses 8, so whichever merges second renumbers to 9.
+- 2026-12-15 [characters]: Simone from Messenger (npcs.md §5.2a): 41 candidate found lines from friends A's and B's own messages (their chats with Azia and the 9 A+B group chats) in the new voices/simone.found-lines.md, for Azia (and A and B) to tick; a two-register style guide in simone.voice.md §10.
