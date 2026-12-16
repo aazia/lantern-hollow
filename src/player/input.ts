@@ -53,9 +53,16 @@ export function initInput1(): void {
   addEventListener('focusin', (e) => {
     if (typingIn(e.target)) ctl.clear();
   });
-  // a click anywhere outside the open panel closes it (Esc is taken by the browser in fullscreen)
+  // a click anywhere outside the open panel closes it (Esc is taken by the browser in fullscreen); a drag (to look
+  // around, ./look.ts) is not a click, so it never closes anything
+  let down: { x: number; y: number; t: Node | null } | null = null;
   document.addEventListener('pointerdown', (e) => {
-    const t = e.target instanceof Node ? e.target : null;
+    down = { x: e.clientX, y: e.clientY, t: e.target instanceof Node ? e.target : null };
+  });
+  document.addEventListener('pointerup', (e) => {
+    if (!down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 6) return void (down = null);
+    const t = down.t;
+    down = null;
     if (G.ui === 'talk') closeTalk(t);
     if (G.ui === 'chat') closeChat(t);
     if (G.ui === 'actions') closeActions(t);

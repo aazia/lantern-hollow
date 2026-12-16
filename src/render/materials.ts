@@ -180,17 +180,62 @@ export function inst(
   sc.add(m);
   return m;
 }
+// Flattening (client, for talking, CLAUDE.md: tiny characters are never hidden): up to two points on the ground
+// where grass and flowers bend down within a radius, and spring back after. Uniforms only: the shader does the work
+// per vertex; the CPU eases two strengths a frame. Hanging plants (`down`) don't flatten.
+// plain objects (three reads .x .y ...): this module loads before terrain.ts gives it THREE
+const uFlat = { value: { x: 0, y: 0, z: 0, w: 0 } }; // x0, z0, x1, z1
+const uFlatK = { value: { x: 0, y: 0 } }; // strength at each point, 0..1
+const uFlatR = { value: 1.5 };
+let flatPoints: (() => readonly { x: number; z: number }[]) | null = null;
+/** Bend the ground cover down around these points (read each frame), or null to let it spring back. */
+export function setFlatten(points: (() => readonly { x: number; z: number }[]) | null, radius = 1.5): void {
+  flatPoints = points;
+  uFlatR.value = radius;
+}
+/** Each frame: follow the points and ease the strengths (instant under reduced motion). */
+export function updFlatten(dt: number, instant = false): void {
+  const pts = flatPoints?.() ?? [];
+  const v = uFlat.value,
+    k = uFlatK.value;
+  const p0 = pts[0],
+    p1 = pts[1];
+  if (p0) {
+    v.x = p0.x;
+    v.y = p0.z;
+  }
+  if (p1) {
+    v.z = p1.x;
+    v.w = p1.z;
+  }
+  const e = instant ? 1 : 1 - Math.exp(-6 * dt);
+  k.x += ((p0 ? 1 : 0) - k.x) * e;
+  k.y += ((p1 ? 1 : 0) - k.y) * e;
+}
+export const flattenState = (): { k: [number, number]; points: [number, number, number, number] } => ({
+  k: [uFlatK.value.x, uFlatK.value.y],
+  points: [uFlat.value.x, uFlat.value.y, uFlat.value.z, uFlat.value.w],
+});
+const FLAT_GLSL = `
+ float fl0=uFlatK.x*(1.-smoothstep(uFlatR*.55,uFlatR,distance(ip.xz,uFlat.xy)));
+ float fl1=uFlatK.y*(1.-smoothstep(uFlatR*.55,uFlatR,distance(ip.xz,uFlat.zw)));
+ float fl=max(fl0,fl1);
+ if(fl>.001){vec2 aw=fl0>=fl1?ip.xz-uFlat.xy:ip.xz-uFlat.zw;aw=aw/max(length(aw),.001);
+  transformed.xz+=aw*hh*.7*fl;transformed.y*=1.-.85*fl;}`;
+
 export function sway<M extends THREE.Material>(mat: M, key: string, amp: number, down?: boolean): M {
   mat.customProgramCacheKey = () => key;
   mat.onBeforeCompile = (s) => {
     s.uniforms.uT = uT;
+    if (!down) Object.assign(s.uniforms, { uFlat, uFlatK, uFlatR });
     s.vertexShader =
       'uniform float uT;\n' +
+      (down ? '' : 'uniform vec4 uFlat;uniform vec2 uFlatK;uniform float uFlatR;\n') +
       s.vertexShader.replace(
         '#include <begin_vertex>',
         `#include <begin_vertex>
  vec3 ip=vec3(instanceMatrix[3][0],instanceMatrix[3][1],instanceMatrix[3][2]);float hh=${down ? '-position.y' : 'max(position.y,0.)'};
- transformed.x+=sin(uT*1.1+ip.x*.6+ip.z*.4)*hh*hh*${amp};transformed.z+=cos(uT*.8+ip.z*.5+ip.x*.3)*hh*hh*${amp};`,
+ transformed.x+=sin(uT*1.1+ip.x*.6+ip.z*.4)*hh*hh*${amp};transformed.z+=cos(uT*.8+ip.z*.5+ip.x*.3)*hh*hh*${amp};${down ? '' : FLAT_GLSL}`,
       );
   };
   return mat;
