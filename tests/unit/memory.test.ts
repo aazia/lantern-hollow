@@ -13,7 +13,7 @@ const SIMONE: Person = { kind: 'npc', id: 'simone', name: 'Simone' };
 const KIP: Person = { kind: 'player', id: 'p_kip', name: 'Kip' };
 const JOB: JobRow = { id: 'j', kind: 'episode', payload: '', priority: 0, attempts: 0 };
 
-const episode = (o: Partial<EpisodeOutput> = {}): EpisodeOutput => ({
+const episode = (o: Record<string, unknown> = {}): Record<string, unknown> => ({
   summary:
     'Kip told Hank he works nights at the mill and misses the sun; Hank offered to show him the dawn trail.',
   topics: ['work', 'sleep'],

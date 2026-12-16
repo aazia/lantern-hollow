@@ -2,6 +2,7 @@
 // Built for P10 too: an episode is any conversation (NPC–player now, NPC–NPC later), and a bond is any relationship
 // (friendship with a player now, affinity with another NPC later), moved only by bond events that carry a reason.
 import { z } from 'zod';
+import { IMPORTANCE } from './innerLife.ts';
 import { hollowTime } from './clock.ts';
 
 export const MEMORY_LIMITS = {
@@ -93,19 +94,17 @@ export const EpisodeOutput = z.strictObject({
   summary: neutral.max(400),
   topics: z.array(neutral.max(40)).max(5),
   /** 0 small talk · 1 something personal · 2 a disagreement, confidence or news · 3 a turning point. */
-  notable: z.number().int().min(0).max(3),
+  notable: z.literal([0, 1, 2, 3]),
   /** The NPC's whole picture of this player, rewritten to include this conversation. */
   notes: neutral.max(MEMORY_LIMITS.notesChars),
   /** New things the player said about themselves worth remembering ("works nights", "has a sister"). */
-  facts: z
-    .array(z.strictObject({ text: neutral.max(160), importance: z.number().int().min(1).max(10) }))
-    .max(4),
+  facts: z.array(z.strictObject({ text: neutral.max(160), importance: IMPORTANCE })).max(4),
   /** What the NPC will carry from it into its own life (its memory stream). */
   memories: z
     .array(
       z.strictObject({
         text: neutral.max(300),
-        importance: z.number().int().min(1).max(10),
+        importance: IMPORTANCE,
         tags: z.array(neutral.max(40)).max(6),
       }),
     )
