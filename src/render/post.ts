@@ -5,6 +5,7 @@ import { T } from '../world/terrain.ts';
 import { blurs, camera, renderer, rtMain, rtRay, rtRefl, uS, uT } from './renderer.ts';
 import { G } from '../state.ts';
 import { CONFIG } from '../config.ts';
+import { GHOST_FROST, GHOST_GRADE, GHOST_HAZE, GHOST_HEAD, GHOST_UV, ghostU } from './ghost-post.ts';
 
 /** A full-screen shader whose uniforms are known by name. */
 export type Shader<U> = THREE.ShaderMaterial & { uniforms: U };
@@ -19,18 +20,20 @@ let pScene: THREE.Scene,
   brightM: Shader<{ t: Tex; uTh: THREE.IUniform<number> }>,
   blurM: Shader<{ t: Tex; dir: THREE.IUniform<THREE.Vector2> }>,
   rayM: Shader<{ t: Tex; tD: Tex; uM: THREE.IUniform<THREE.Vector2>; uOn: THREE.IUniform<number> }>,
-  compM: Shader<{
-    t: Tex;
-    b0: Tex;
-    b1: Tex;
-    b2: Tex;
-    uT: THREE.IUniform<number>;
-    uE: THREE.IUniform<number>;
-    uB: THREE.IUniform<number>;
-    tR: Tex;
-    uUW: THREE.IUniform<number>;
-    tD: Tex;
-  }>,
+  compM: Shader<
+    {
+      t: Tex;
+      b0: Tex;
+      b1: Tex;
+      b2: Tex;
+      uT: THREE.IUniform<number>;
+      uE: THREE.IUniform<number>;
+      uB: THREE.IUniform<number>;
+      tR: Tex;
+      uUW: THREE.IUniform<number>;
+      tD: Tex;
+    } & typeof ghostU
+  >,
   W: number,
   Hh: number;
 function qm<U extends Record<string, THREE.IUniform>>(u: U, fs: string): Shader<U> {
@@ -103,21 +106,27 @@ for(int i=0;i<40;i++){a+=sky(p)*w;w*=.965;p-=d;}gl_FragColor=vec4(vec3(a/40.)*uO
       tR: tex(rtRay.texture),
       uUW: num(0),
       tD: tex(rtMain.depthTexture),
+      ...ghostU,
     },
     `uniform sampler2D t,b0,b1,b2,tR,tD;uniform float uT,uE,uB,uUW;varying vec2 vUv;
+${GHOST_HEAD}
 vec3 aces(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
 vec3 pal(float h){return .5+.5*cos(6.283*(vec3(0.,.33,.67)+h));}
 void main(){vec2 uv=vUv;uv+=uUW*vec2(sin(vUv.y*24.+uT*1.3),cos(vUv.x*20.+uT*1.1))*.0022;
-vec2 q=uv-.5;float ca=dot(q,q)*.006;
+float ca=0.;${GHOST_UV}
+vec2 q=uv-.5;ca+=dot(q,q)*.006;
 vec3 c=vec3(texture2D(t,uv-q*ca).r,texture2D(t,uv).g,texture2D(t,uv+q*ca).b);
+${GHOST_HAZE}
 vec3 bl=(texture2D(b0,uv).rgb*.6+texture2D(b1,uv).rgb*.85+texture2D(b2,uv).rgb*1.25)*uB;
 c+=texture2D(tR,uv).r*vec3(.25,.75,1.)*1.6*(1.-uUW);
 {float d=texture2D(tD,uv).r;float z=(.05*1200.)/(1200.-d*(1200.-.05));
  float fg=(1.-smoothstep(1.2,7.,z))*(1.-uUW);c=mix(c,c*vec3(.22,.3,.38),fg*.85);}
 c+=bl;c*=uE;
+${GHOST_GRADE}
 float L=dot(c,vec3(.2126,.7152,.0722));c=max(mix(vec3(L),c,1.15),0.);
 c*=1.-smoothstep(.12,.55,dot(q,q)*1.6)*.55;c=mix(c,c*vec3(.7,1.05,1.2),uUW*.5);
 c=pow(aces(c),vec3(1./2.2));
+${GHOST_FROST}
 c+=(fract(sin(dot(vUv*1000.+uT,vec2(12.9898,78.233)))*43758.5453)-.5)/128.;gl_FragColor=vec4(c,1.);}`,
   );
   W = 1;
