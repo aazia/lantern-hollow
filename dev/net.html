@@ -132,6 +132,29 @@
         color: #fff;
         cursor: pointer;
       }
+      #alerts {
+        border: 2px solid #ff6b6b;
+        border-radius: 8px;
+        background: #3a1216;
+        padding: 8px 10px;
+      }
+      #alerts h2 {
+        margin: 0 0 4px;
+        font-size: 14px;
+        color: #ffb3b3;
+      }
+      .alert {
+        border-top: 1px solid #ff6b6b55;
+        padding: 6px 0;
+        font-size: 13px;
+      }
+      .alert .said {
+        font-weight: 600;
+      }
+      .alert .ctx {
+        color: #d9b3b3;
+        font-size: 12px;
+      }
       .hint {
         color: #7c9a9a;
         font-size: 12px;
@@ -156,6 +179,10 @@
     <canvas id="map"></canvas>
     <aside>
       <div id="status" class="connecting">connecting…</div>
+      <section id="alerts" hidden>
+        <h2>A player said they are going to kill themselves</h2>
+        <div id="alertList"></div>
+      </section>
       <div class="hint">
         Server test page (not the game). ←/→ turn, ↑ walk (Shift runs). Walk close to the amber Lamplighter
         and press Space to talk. Enter sends and puts you back to walking.

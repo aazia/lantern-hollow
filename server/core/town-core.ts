@@ -16,6 +16,8 @@ import type { Sql } from '../sql.ts';
 import { Conversation } from './conversation.ts';
 import { Mind } from './mind.ts';
 import { KEEPER, KEEPER_RANGE_M, WELL, Wellkeeper } from './wellkeeper.ts';
+import { purgeSeenAlerts, recordAlert, unseenAlerts } from './alerts.ts';
+import type { TextRecord } from '../../src/sim/records.ts';
 import type { Github } from '../github.ts';
 import {
   applyFarewell,
@@ -60,6 +62,8 @@ export class TownCore {
   readonly conv: Conversation;
   readonly mind: Mind;
   readonly keeper: Wellkeeper;
+  /** §16.10 care exchanges, per player, for the current conversation only. Memory, never SQL. */
+  private readonly care = new Map<string, TextRecord[]>();
   /** Players whose identity is the admin (Azia). Only they see and hear the Well-keeper. */
   private readonly admins = new Set<string>();
   private readonly live = new Map<string, Live>();
@@ -171,6 +175,7 @@ export class TownCore {
         keeper: { ...KEEPER },
         well: { ...WELL },
         pending: this.keeper.pending(),
+        alerts: unseenAlerts(this.sql),
       });
     if (firstSocket) {
       const me = snap.players.find((p) => p.id === playerId);
@@ -255,6 +260,13 @@ export class TownCore {
       life: (playerId) => this.mind.context(playerId),
       remember: (playerId, thought, importance) =>
         this.mind.remember('thought', thought, importance, playerId, true),
+      alert: ({ lineId, ...a }) => {
+        const alert = recordAlert(this.sql, this.clock, this.rng, a, lineId);
+        // Reliable, to every one of Azia's sockets; if she is offline she gets it with adminWelcome on arrival.
+        for (const admin of this.admins)
+          this.outbox.reliable(admin, { type: 'adminAlert', alert }, this.clock.now());
+      },
+      care: this.care,
       log: this.log,
     };
   }
@@ -267,6 +279,36 @@ export class TownCore {
     this.outbox.unsequenced(null, { type: 'snap', tick: this.tickNo(this.clock.now()), ...this.snapshot() });
     for (const p of this.live.values()) p.dirty = false;
     return true;
+  }
+
+  /**
+   * A player says something to other players (multiplayer.md §12): to everyone, for the chat log, with where they
+   * stood so clients can draw a bubble within ~10 m. Reliable, so it survives a reconnect; a retried msgId is sent
+   * once. Not stored beyond the outbox's resume window, and never logged (player text).
+   */
+  chat(playerId: string, msg: Extract<ClientMessage, { type: 'chat' }>): void {
+    const me = this.live.get(playerId);
+    if (!me) return;
+    const now = this.clock.now();
+    const fresh = this.sql.tx(() => {
+      if (
+        this.sql.one('SELECT 1 AS x FROM idempotency WHERE player_id = ? AND msg_id = ?', playerId, msg.msgId)
+      )
+        return false;
+      this.sql.run(
+        "INSERT INTO idempotency (player_id, msg_id, status, at) VALUES (?, ?, 'done', ?)",
+        playerId,
+        msg.msgId,
+        now,
+      );
+      return true;
+    });
+    if (!fresh) return;
+    this.outbox.reliable(
+      null,
+      { type: 'chat', fromId: playerId, fromName: me.name, mode: 'say', text: msg.text, x: me.x, z: me.z },
+      now,
+    );
   }
 
   talk(playerId: string, msg: Extract<ClientMessage, { type: 'talk' }>): Promise<void> {
@@ -316,6 +358,7 @@ export class TownCore {
 
   /** From the alarm: file approved prompts, and while Azia is online tell her how her changes are moving. */
   async keeperTick(): Promise<void> {
+    purgeSeenAlerts(this.sql, this.clock);
     await this.keeper.fileQueued('wellkeeper', true);
     if (this.admins.size === 0) return;
     for (const text of await this.keeper.checkProgress())

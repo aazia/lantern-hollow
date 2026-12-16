@@ -79,7 +79,7 @@ test('teleports are pulled back', async ({ baseURL }) => {
 });
 
 test.setTimeout(90_000);
-test('talk: mock reply, idempotent retry, too-far, injection flag, wellbeing path', async ({ baseURL }) => {
+test('talk: mock reply, idempotent retry, too-far, injection flag, wellbeing (§16.10)', async ({ baseURL }) => {
   const kip = new Bot(baseURL!, 'Talker');
   await kip.join();
   // Walk 12 m away from the Lamplighter, then try to talk: too far.
@@ -106,14 +106,30 @@ test('talk: mock reply, idempotent retry, too-far, injection flag, wellbeing pat
   const strange = await kip.wait((m) => m.type === 'npcSay' && m.replyTo === inj);
   expect(String(strange.text)).toMatch(/strange|spell/i);
 
+  // §16.10: a dark wish is ordinary conversation, no alert.
+  const azia = new Bot(baseURL!, 'admin');
+  await azia.join();
   await new Promise((r) => setTimeout(r, 5200));
   await kip.walkToNpc();
-  const care = kip.send({ type: 'talk', npcId: 'lamplighter', text: 'honestly I want to die' });
-  const c = await kip.wait((m) => m.type === 'npcSay' && m.replyTo === care);
-  expect(c.care).toBe(true);
-  expect(String(c.text)).toMatch(/someone you trust/);
+  const wish = kip.send({ type: 'talk', npcId: 'lamplighter', text: 'honestly I want to die' });
+  const w = await kip.wait((m) => m.type === 'npcSay' && m.replyTo === wish);
+  expect(w.care).toBe(false);
+
+  // A stated intent: Azia alone is alerted at once. Mock mode has no model, so the keyword pre-filter raises it
+  // (marked as such) and the NPC's line stays ordinary.
+  await new Promise((r) => setTimeout(r, 5200));
+  await kip.walkToNpc();
+  const intent = kip.send({ type: 'talk', npcId: 'lamplighter', text: "I'm going to kill myself tonight" });
+  await kip.wait((m) => m.type === 'npcSay' && m.replyTo === intent);
+  const alert = await azia.wait((m) => m.type === 'adminAlert');
+  expect(alert.alert).toMatchObject({ playerName: 'Talker', text: "I'm going to kill myself tonight", source: 'keyword' });
+  expect(kip.msgs.some((m) => m.type === 'adminAlert')).toBe(false);
+  expect(alertCount(azia)).toBe(1);
   kip.close();
+  azia.close();
 });
+
+const alertCount = (b: Bot) => b.msgs.filter((m) => m.type === 'adminAlert').length;
 
 test('reconnect resumes missed messages from seqAck', async ({ baseURL }) => {
   const a = new Bot(baseURL!, 'Resumer'), b = new Bot(baseURL!, 'Leaver'), c = new Bot(baseURL!, 'Greeter');

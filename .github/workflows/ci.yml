@@ -19,6 +19,18 @@ jobs:
       # The checker and list come from the base branch, so a PR can't weaken them for itself.
       - run: git checkout "origin/${{ github.base_ref }}" -- .github/protected-paths.json tools/petitions/protected.ts
       - run: git diff --name-only "origin/${{ github.base_ref }}...HEAD" | npx tsx tools/petitions/protected.ts "${{ github.head_ref }}"
+  # Decisions are one file each in docs/design/decisions/; decisions.md is joined after merge, never edited in a PR.
+  decisions:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 26 }
+      - if: github.event_name == 'pull_request'
+        run: node tools/decisions/join.ts --check --base "origin/${{ github.base_ref }}"
+      - if: github.event_name != 'pull_request'
+        run: node tools/decisions/join.ts --check
   checks:
     runs-on: ubuntu-latest
     steps:
@@ -32,6 +44,7 @@ jobs:
       - run: npm run test:unit
       - run: npm run test:server
       - run: npm run test:sim
+      - run: npm run test:wellbeing # §16.10 calibration, replayed from tests/fixtures/llm (free)
       - run: npm audit --audit-level=high
   server-e2e:
     if: github.event_name == 'pull_request'

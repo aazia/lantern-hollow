@@ -16,7 +16,7 @@ import {
   type LifeContext,
 } from '../../src/sim/testNpc.ts';
 import type { WrapUp } from '../../src/sim/conversation.ts';
-import { needsCare } from '../../src/sim/wellbeing.ts';
+import { mayStateIntent } from '../../src/sim/wellbeing.ts';
 import type { Llm } from '../llm/llm.ts';
 import type { Sql } from '../sql.ts';
 import type { Conversation } from './conversation.ts';
@@ -36,6 +36,25 @@ export interface TalkDeps {
   life(playerId: string): LifeContext | undefined;
   /** Keep a private thought from a conversation (never on the wellbeing path). */
   remember(playerId: string, thought: string, importance: number): void;
+  /**
+   * §16.10: a player said they are going to kill themselves. Azia is told at once (admin view); the text is kept
+   * only in the admin-only alerts table. `source` says whether the model decided it or, with the AI down, only the
+   * keyword pre-filter matched.
+   */
+  alert(a: {
+    playerId: string;
+    playerName: string;
+    npcId: string;
+    text: string;
+    source: 'model' | 'keyword';
+    /** The triggering line's id (left out of the alert's context). */
+    lineId: string;
+  }): void;
+  /**
+   * The care exchange, held in memory only (never SQL, never in anyone else's prompt) so the NPC can stay with the
+   * player for the rest of this conversation. Dropped when a new conversation starts, and with the object.
+   */
+  care: Map<string, TextRecord[]>;
   log(e: Record<string, unknown>): void;
 }
 
@@ -77,19 +96,8 @@ export async function talk(d: TalkDeps, t: TalkIntent): Promise<void> {
   const me = d.poseOf(t.playerId);
   if (!me || distance2d(me, d.conv.pose(now)) > WORLD.talkRange) return err('too_far');
 
-  // Wellbeing first (§16.10): no AI, no memory, no scoring, no logging of the text.
-  if (needsCare(t.text)) {
-    const out: Stored = { text: d.rng.pick(LINES.care), fallback: false, care: true };
-    sql.run(
-      "INSERT INTO idempotency (player_id, msg_id, status, result, at) VALUES (?, ?, 'done', ?, ?)",
-      t.playerId,
-      t.msgId,
-      JSON.stringify(out),
-      now,
-    );
-    d.log({ ev: 'wellbeing_path', player: t.playerId });
-    return say(d, t, out);
-  }
+  // A new conversation starts without any earlier care exchange (§16.10: it is kept for one conversation only).
+  if (d.conv.with(now) !== t.playerId) d.care.delete(t.playerId);
 
   // Take the NPC's conversation lease, record the intent, store the player's line: one transaction.
   const flagged = looksLikeInjection(t.text);
@@ -127,7 +135,9 @@ export async function talk(d: TalkDeps, t: TalkIntent): Promise<void> {
     text: d.rng.pick(LINES.thinking),
   });
 
-  const history = recentLines(sql, t.npcId, t.playerId, said.id);
+  // This conversation's care exchange, if any, is part of what the NPC has in mind right now (memory only).
+  const cared = d.care.get(t.playerId) ?? [];
+  const history = [...recentLines(sql, t.npcId, t.playerId, said.id), ...cared];
   const req = buildDialogue(history, said, d.rng, d.busyWith(), d.life(t.playerId));
   const res = await d.llm.call({
     job: 'dialogue',
@@ -138,14 +148,14 @@ export async function talk(d: TalkDeps, t: TalkIntent): Promise<void> {
     priority: PRIORITY.live,
     playerId: t.playerId,
     npcId: t.npcId,
-    mock: (): DialogueOutput => ({ say: mockReply(t.text, flagged), concern: false }),
+    mock: (): DialogueOutput => ({ say: mockReply(t.text, flagged), intent: false }),
   });
 
   // Re-check after the await (§20.3): still this conversation, still here?
   const after = clock.now();
   const out: Stored = res.ok
-    ? res.value.concern
-      ? { text: res.value.say, fallback: false, care: true } // its own in-character reply; never stored
+    ? res.value.intent
+      ? { text: res.value.say, fallback: false, care: true } // its own in-character reply; kept out of the game
       : { text: res.value.say, fallback: false, care: false }
     : {
         text: d.rng.pick(flagged ? LINES.strange : res.reason === 'budget' ? LINES.tired : LINES.outage),
@@ -153,6 +163,22 @@ export async function talk(d: TalkDeps, t: TalkIntent): Promise<void> {
         care: false,
       };
   if (!res.ok) d.log({ ev: 'dialogue_fallback', reason: res.reason, budget: res.budgetReason });
+
+  // §16.10: tell Azia before the line is forgotten (the alert reads this conversation's earlier lines for context).
+  // With no model (AI down, or mock mode), a keyword match alone still alerts her, but the NPC's line stays ordinary.
+  const noModel = !res.ok || d.llm.mode === 'mock';
+  const alertSource = out.care ? 'model' : noModel && mayStateIntent(t.text) ? 'keyword' : null;
+  if (alertSource) {
+    d.alert({
+      playerId: t.playerId,
+      playerName: t.playerName,
+      npcId: t.npcId,
+      text: t.text,
+      source: alertSource,
+      lineId: said.id,
+    });
+    d.log({ ev: 'wellbeing_alert', player: t.playerId, source: alertSource }); // never the text
+  }
 
   sql.tx(() => {
     const npc = d.conv.row();
@@ -170,7 +196,20 @@ export async function talk(d: TalkDeps, t: TalkIntent): Promise<void> {
       insertLine(sql, t.npcId, t.playerId, reply, after);
       if (res.ok && res.value.thought) d.remember(t.playerId, res.value.thought, res.value.importance ?? 3);
     }
-    if (out.care) sql.run('DELETE FROM lines WHERE id = ?', said.id); // the model saw distress: forget the line
+    if (out.care) {
+      // Kept out of the game (§16.10): no line, no thought, so no gossip or Chronicle (they read lines and memories).
+      sql.run('DELETE FROM lines WHERE id = ?', said.id);
+      const reply: TextRecord = {
+        ...said,
+        id: `${said.id}r`,
+        source: 'npc',
+        speakerId: t.npcId,
+        speakerName: TEST_NPC.name,
+        flagged: false,
+        text: out.text,
+      };
+      d.care.set(t.playerId, [...cared, said, reply].slice(-6));
+    }
     if (stillOurs) d.conv.touch(t.playerId, after, false);
     sql.run(
       "UPDATE idempotency SET status = 'done', result = ? WHERE player_id = ? AND msg_id = ?",
@@ -274,7 +313,7 @@ export async function open(d: TalkDeps, o: OpenerIntent, stillNear: () => boolea
     priority: PRIORITY.overhear,
     playerId: o.playerId,
     npcId: TEST_NPC.id,
-    mock: () => ({ say: `Oh, hello, ${o.playerName}. Come to watch the lamps wake up?`, concern: false }),
+    mock: () => ({ say: `Oh, hello, ${o.playerName}. Come to watch the lamps wake up?`, intent: false }),
   });
   const text = res.ok ? res.value.say : d.rng.pick(LINES.greet);
   if (!res.ok) d.log({ ev: 'opener_fallback', reason: res.reason });
@@ -368,7 +407,7 @@ export async function writeFarewell(
         f.reason === 'busy'
           ? 'Forgive me, the lamps are waiting. Another time?'
           : 'Well, I should get back to my lamps. Goodnight, friend.',
-      concern: false,
+      intent: false,
     }),
   });
   if (res.ok) return { text: res.value.say, fallback: false };

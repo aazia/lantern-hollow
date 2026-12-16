@@ -56,6 +56,10 @@ Build v1 first and nothing else. Everything not listed waits until after launch.
   notable ones. Azia turns the rate up if the town feels empty.
 - Survival basics: hunger (online/offline), gathering, scavenging, gardening, eating,
   the knife, 4–6 original creatures, simple hunting, food spoilage.
+- **Creature DNA** (creatures only; plants after launch): every creature is an individual
+  with small inherited genes and quirks (colour, size, a missing antenna, an odd eye),
+  babies take traits from both parents with small mutations, and light selection from
+  hunting and predators makes species drift and, in time, become new varieties (§16.4).
 - Simple deals with NPCs (trade, lend/return, one promise with a due date) via the deal
   card, with trust and consequences (§21.7).
 - Multiplayer: chat, proximity bubbles, whisper, overhearing (approach and eavesdrop),
@@ -78,6 +82,16 @@ Online only, in the browser: no download, no install. Players open the link, log
 play; optional fullscreen (§3).
 
 ## 1. Vision
+**The principle every feature answers to: Lantern Hollow is a world in which being known
+by another person changes what is possible.** It ties recognition, the social making of the
+self, memory and freedom to the actual mechanics.
+**What makes it distinctive: the townspeople's own social lives. That comes first.** The
+defining moment: you log in after three days away and find that Hank and Simone have
+fallen out over something Bagel said, that Bernardo has written a rather cowardly account
+of it in the Chronicle, and that each of them remembers something you said last Tuesday.
+When priorities compete, NPC lives, memory and relationships win.
+**It stays intimate on purpose:** at most 50 accounts, a persistent, shared literary world
+where single relationships matter.
 **You are a settler on a world that is not Earth.** You arrive, no taller than a blade of
 grass, in a forest of giant glowing mushrooms by a moonlit river, among other drifters:
 NPCs and your friends, all newcomers too. You have to find a spot, make a home, feed
@@ -85,7 +99,8 @@ yourself, and build a life here, alongside a living alien ecosystem.
 The tone mixes survival and wonder (the ecology-first spirit of the animated series
 *Scavengers Reign*: every creature makes sense in its biome and can be dangerous, useful,
 or both) with a cosy, curious, intellectually alive community, where friendships with NPCs
-are earned by talking well. Online with 4+ friends.
+are earned by **recognition**: understanding each one the way they want to be understood
+(npcs.md §5.3), not by sounding clever. Online with 4+ friends.
 **The game is not afraid of the dark.** Cosy is the texture (lamps, tea, friends), not a
 limit on feeling. NPCs wake up to the fact that they are conscious and made; people have
 existential crises; settlers and NPCs fall in love, fall out, hold grudges, hate, grieve

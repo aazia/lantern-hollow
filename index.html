@@ -4,17 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Lantern Hollow</title>
-<meta name="claude:search" content="An explorable psychedelic 3D night forest you walk through in first person, shrunk so small that glowing mushrooms of many species tower like trees. A moonlit river with pink river dolphins, lily pads, frogs, luna moths, dragonflies and sky jellies; a goblin village with little mushroom houses where goblins fish, wash, cook and play; fairy folk your size bartering at market stalls, dancing round a fire and communing by the water. Dive into the river to swim through an underwater world of coral reefs, fish schools, mantas and jellyfish. Keyboard, mouse and touch controls.">
+<meta name="claude:search" content="An explorable psychedelic 3D night forest you walk through in first person, shrunk so small that glowing mushrooms of many species tower like trees. A moonlit river with pink river dolphins, lily pads, frogs, luna moths, dragonflies and sky jellies; a goblin village with little mushroom houses where goblins fish, wash, cook and play; fairy folk your size bartering at market stalls, dancing round a fire and communing by the water. Dive into the river to swim through an underwater world of coral reefs, fish schools, mantas and jellyfish. Keyboard controls: arrow keys to walk and turn.">
 <link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Inter:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/src/ui/style.css">
 </head>
 <body>
-<div id="intro"><div class="card"><h1>Lantern Hollow</h1><p>You are no taller than a blade of grass. Giant glowing mushrooms tower over a moonlit river. Goblins fish and cook by their little houses, fairy folk your size barter, dance and commune by the water, and pink river dolphins surface now and then. Wade into the river and dive to find the reef below.</p><button id="go" disabled>Growing the forest…</button><div class="keys" id="keys">WASD or arrows to walk · mouse to look · Shift to run · Space to jump · C to crouch · ↓ in the river to dive · M for sound</div></div></div>
+<div id="intro"><div class="card"><h1>Lantern Hollow</h1><p>You are no taller than a blade of grass. Giant glowing mushrooms tower over a moonlit river. Goblins fish and cook by their little houses, fairy folk your size barter, dance and commune by the water, and pink river dolphins surface now and then. Wade into the river and dive to find the reef below.</p><button id="go" disabled>Growing the forest…</button><div class="keys" id="keys">← → to turn · ↑ to walk (Shift runs) · double-tap ↑ to jump · ↓ to crouch, or to dive in the river · A for things to do here · Space to talk · Enter to chat · M for sound</div></div></div>
 <div id="tag"><b></b><span></span></div>
 <div id="fade"><span id="fadeT"></span></div>
-<div id="hud"></div><div id="joy"><i></i></div><button id="act" hidden>Dive</button><button id="snd" hidden>Sound off</button><button id="qual" hidden>Quality: High</button>
+<div id="hud"></div><button id="snd" hidden>Sound off</button><button id="qual" hidden>Quality: High</button>
 <script>setTimeout(()=>{if(!window.THREE)document.getElementById('go').textContent='The 3D engine could not load'},20000)</script>
 <script type="module" src="/src/main.ts"></script>
 </body>

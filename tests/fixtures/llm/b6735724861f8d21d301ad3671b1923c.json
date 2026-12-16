@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Hank said that to you? I don't know if it's true, and I'd rather not guess about Simone. I've been lighting the lamps by the river tonight and I'm still thinking about what he told you. What did Hank actually say about her, Kip?\", \"intent\": false, \"thought\": \"Kip brought me a worry about Simone, passed along from Hank. I should ask for their exact words and not assume.\", \"importance\": 6}",
+  "usage": {
+    "input_tokens": 129,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 1385,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 139,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

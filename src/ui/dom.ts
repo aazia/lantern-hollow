@@ -1,5 +1,4 @@
 // The page elements the game uses.
-// (Split from the single-file client in P2; behaviour unchanged.)
 
 let go: HTMLButtonElement,
   intro: HTMLElement,
@@ -7,9 +6,6 @@ let go: HTMLButtonElement,
   tagEl: HTMLElement,
   snd: HTMLElement,
   qual: HTMLElement,
-  joy: HTMLElement,
-  knob: HTMLElement,
-  act: HTMLElement,
   fade: HTMLElement,
   fadeT: HTMLElement,
   touch: boolean;
@@ -27,14 +23,10 @@ export function initDom1(): void {
   tagEl = byId('tag');
   snd = byId('snd');
   qual = byId('qual');
-  joy = byId('joy');
-  const k = joy.firstElementChild;
-  if (!(k instanceof HTMLElement)) throw new Error('index.html is missing the joystick knob');
-  knob = k;
-  act = byId('act');
   fade = byId('fade');
   fadeT = byId('fadeT');
   touch = matchMedia('(pointer:coarse)').matches;
-  if (touch) byId('keys').textContent = 'Left thumb to walk · right thumb to look · tap Dive in the river';
+  // no touch controls (tech.md §8): phones can look, but the game is played with a keyboard
+  if (touch) byId('keys').textContent = 'Best on a computer, with a keyboard.';
 }
-export { go, intro, hud, tagEl, snd, qual, joy, knob, act, fade, fadeT, touch };
+export { go, intro, hud, tagEl, snd, qual, fade, fadeT, touch };

@@ -1,14 +1,16 @@
 // Diving into the reef world, surfacing, and swimming.
-// (Split from the single-file client in P2; behaviour unchanged.)
+// Underwater (CLAUDE.md §3): ↑ swims forward, ←/→ turn, double-tap and hold ↑ rises, ↓ sinks; swimming up to the
+// top surfaces you.
 import { actx, master, noise, setAudioUW, soundOn } from '../audio/audio.ts';
 import { camera } from '../render/renderer.ts';
 import { fade, fadeT } from '../ui/dom.ts';
-import { setAct, setHud } from '../ui/hud.ts';
+import { setHud } from '../ui/hud.ts';
 import { SURF, buildUW, uwH } from '../world/reef.ts';
 import { splash } from '../world/riverLife.ts';
 import { lerp } from '../world/terrain.ts';
-import { jv } from './input.ts';
-import { P, U, keys } from './player.ts';
+import { ctl } from './keys.ts';
+import { turn } from './move.ts';
+import { P, U } from './player.ts';
 import { G } from '../state.ts';
 import { CONFIG } from '../config.ts';
 
@@ -20,7 +22,6 @@ export function dive() {
   fadeT.textContent = 'The water world';
   fade.classList.add('on');
   if (soundOn && actx) noise(0.8, 500, 0.6, 0.3, 0, master);
-  setAct();
   setTimeout(() => {
     if (!G.UW) G.UW = buildUW();
     G.mode = 'uw';
@@ -35,7 +36,6 @@ export function dive() {
     G.tagT = 0;
     fade.classList.remove('on');
     G.fading = false;
-    setAct();
   }, 650);
 }
 export function surface() {
@@ -43,7 +43,6 @@ export function surface() {
   G.fading = true;
   fadeT.textContent = 'Lantern Hollow';
   fade.classList.add('on');
-  setAct();
   setTimeout(() => {
     G.mode = 'land';
     P.vy = 2.5;
@@ -56,15 +55,16 @@ export function surface() {
     fade.classList.remove('on');
     G.fading = false;
     splash(P.x, P.z, 30, 0.8);
-    setAct();
   }, 650);
 }
 export function swim(dt: number, t: number): void {
-  const fast = keys.ShiftLeft || keys.ShiftRight,
-    sp = fast ? CONFIG.move.swimFast : CONFIG.move.swim;
-  const mz = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0) - jv.y,
-    mx = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0) + jv.x,
-    my = (keys.Space ? 1 : 0) - (keys.KeyC || keys.ControlLeft ? 1 : 0);
+  const c = ctl.state;
+  turn(dt);
+  ctl.takeJump(); // underwater the double-tap means rise (c.rise), not jump
+  const sp = c.run ? CONFIG.move.swimFast : CONFIG.move.swim;
+  const mz = c.forward ? 1 : 0,
+    mx = 0,
+    my = (c.rise ? 1 : 0) - (c.down ? 1 : 0);
   const cp = Math.cos(G.pitch),
     fx = -Math.sin(G.yaw) * cp,
     fy = Math.sin(G.pitch),
