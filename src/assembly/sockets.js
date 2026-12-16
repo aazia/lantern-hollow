@@ -18,7 +18,7 @@ export function expandSocket(info, sock) {
   return info.sockets[sock] ? [sock] : Object.keys(info.sockets).filter((s) => s.startsWith(sock) && /^(?:[LR]|\d[LR])$/.test(s.slice(sock.length)));
 }
 
-/** Attach parts: [{ type, socket, scale, mirror, material(srcMaterial, isGlow) }].
+/** Attach parts: [{ type, socket, scale, mirror, hidden, material(srcMaterial, isGlow) }].
  *  Returns the glowing meshes (for bloom or LOD). */
 export function attachParts(kit, bones, weights, parts) {
   const { info } = kit, glowMeshes = [];
@@ -39,6 +39,7 @@ export function attachParts(kit, bones, weights, parts) {
       new THREE.Matrix4().copy(bone.matrixWorld).invert().multiply(M).decompose(holder.position, holder.quaternion, holder.scale);
       inst.position.set(0, 0, 0); inst.quaternion.identity();
       const k = p.scale ?? 1; inst.scale.set(sname.endsWith('L') && p.mirror !== false ? -k : k, k, k);
+      if (p.hidden) { holder.visible = false; holder.userData.hiddenPart = p.type; }  // shown by showPart while a clip needs it
       holder.add(inst); bone.add(holder);
     }
   }
