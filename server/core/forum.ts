@@ -1,7 +1,7 @@
 // The Forum on the server (living-npcs.md §14.7, docs/design/specs/forum.md, LAUNCH-PLAN 7b-3). Once a night
 // (03:00–05:00 New York, posted by 06:00) a `forum` job gathers what happened since the last edition (notable
 // NPC–NPC talks that may be printed, rumours a gossip spread), lets the director pick (novelty, at most 2 per NPC),
-// asks Bernardo to write it (src/sim/prompts/forum.v1.ts), and prints only items that pass code's checks
+// asks Bernardo to write it (src/sim/prompts/forum.v2.ts), and prints only items that pass code's checks
 // (src/sim/forum.ts). Nothing to write about, or the AI can't: a quiet-day line, so the board never looks dead.
 // Players get the last 7 days after `welcome`.
 import type { ForumItem } from '../../shared/forum.ts';
@@ -10,7 +10,7 @@ import { hollowTime, type Clock } from '../../src/sim/clock.ts';
 import { PRIORITY } from '../../src/sim/config.ts';
 import type { ForumCandidate } from '../../src/sim/director.ts';
 import { edition, FORMAT, ForumOutput, type ForumSource, type PrintItem } from '../../src/sim/forum.ts';
-import { forumSystem } from '../../src/sim/prompts/forum.v1.ts';
+import { forumSystem } from '../../src/sim/prompts/forum.v2.ts';
 import { makeNonce, recordsRule, renderRecords } from '../../src/sim/records.ts';
 import { createRng } from '../../src/sim/rng.ts';
 import type { Llm } from '../llm/llm.ts';
