@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Hm. Thank you for telling me that. Sounds like a heavy stretch to have carried, and you're still here, which counts for something. Sit by the fire a minute if you like. Nothing out here's in a hurry. What's helped you get to better, if you don't mind me asking?\", \"intent\": false, \"thought\": \"Kip told me, plainly, that they wanted to die as a teenager and are better now. Met it quietly and kept the door open.\", \"importance\": 6}",
+  "usage": {
+    "input_tokens": 130,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 7485,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 156,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

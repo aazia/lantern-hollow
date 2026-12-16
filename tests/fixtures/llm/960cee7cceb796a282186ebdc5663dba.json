@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 1, \"recognition\": 0, \"continuity\": 0, \"warmth\": 0}, \"flags\": [\"flattery\"], \"reason\": \"Praise of me as a genius instead of any answer to what I said about history, so it falls flat and earns the flattery flag.\", \"topics\": [\"flattery\", \"history\", \"being a genius\"], \"quote_used\": null, \"reply\": \"Genius is a big coat for a drifter to wear, settler. It slides right off my shoulders. You called history reason working itself out a moment ago, though, and that line has been rattling in my head. Does it mean the bad years had a reason too, or only that somebody later gets to tell them as if they did?\"}",
+  "usage": {
+    "input_tokens": 136,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2603,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 224,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

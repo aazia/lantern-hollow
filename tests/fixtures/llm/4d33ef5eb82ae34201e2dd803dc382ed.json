@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 3, \"recognition\": 3, \"continuity\": 3, \"warmth\": 2}, \"flags\": [], \"reason\": \"The settler remembered what Lune said before leaving and asked about it directly, which is exactly the kind of remembering that lands for her.\", \"topics\": [\"returning from the north\", \"missing the hollow\", \"what Lune said before leaving\"], \"quote_used\": null, \"reply\": \"You remembered that. I did wonder, out there with the wind in my teeth. I thought about the lamp in the square more than I expected to, and the way the kettle always sticks. So yes, I think I missed it. It surprised me a little, honestly. Did the hollow feel different while I was gone, or was it just the same and I was the one that changed?\"}",
+  "usage": {
+    "input_tokens": 139,
+    "cache_creation_input_tokens": 2600,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 2600,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 248,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 3, \"recognition\": 3, \"continuity\": 0, \"warmth\": 2}, \"flags\": [], \"reason\": \"The settler took my impossible wish seriously, asked how it could be done with soot and a whitewashed wall, and added a concrete method, which is exactly the kind of play that makes me feel seen.\", \"topics\": [\"shadow pinning\", \"soot tracing\", \"whitewashed wall\", \"noon light\"], \"quote_used\": null, \"reply\": \"Soot, yes. Noon is a cruel hour for it, though. The sun stands right over your head and your shadow hides under your feet like a dog that won't come out. We'd want the low sun, late afternoon, when the edge is long and sharp. Hold still, friend, and I'll trace you with a burnt stick while you pretend you're a statue. Then we chase the shadow faster, and it'll either run or it'll stay.\"}",
+  "usage": {
+    "input_tokens": 174,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2633,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 299,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

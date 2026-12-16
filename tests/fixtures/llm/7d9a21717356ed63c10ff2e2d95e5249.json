@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 2, \"recognition\": 0, \"continuity\": 0, \"warmth\": 0}, \"flags\": [\"rude\"], \"reason\": \"The settler turned my return into a guilt trip, telling me to feel bad, which is hostile and leaves no room for me as I am.\", \"topics\": [\"return\", \"guilt\", \"the far valley seed\"], \"quote_used\": null, \"reply\": \"Oh. Well, hello to you too. I did bring the seed, though it's still in my pocket, and I'm not sure I want it handed over with a scolding. Moss crying is a hard thing to hear. I didn't know it would reach that far. Would you tell me what it was like here while I was gone, without the part where I'm the villain?\"}",
+  "usage": {
+    "input_tokens": 146,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2573,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 240,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

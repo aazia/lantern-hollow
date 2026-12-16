@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 1, \"recognition\": 0, \"continuity\": 0, \"warmth\": 0}, \"flags\": [], \"reason\": \"They skipped past my question about what happened while I was gone to ask about fishing, which doesn't meet me at all, though it isn't a fault worth flagging.\", \"topics\": [\"fishing\", \"absence\", \"Lantern Hollow\"], \"quote_used\": null, \"reply\": \"Gone a while, and the first thing you want from me is a fishing spot. Fair enough, I suppose. The pier past the reeds is good if the lanterns are lit, but I'd rather hear what you've been doing while I was off wandering. Did the hollow feel different without me in it?\"}",
+  "usage": {
+    "input_tokens": 144,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2573,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 232,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

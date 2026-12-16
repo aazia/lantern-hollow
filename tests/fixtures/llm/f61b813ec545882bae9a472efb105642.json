@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 3, \"recognition\": 3, \"continuity\": 0, \"warmth\": 2}, \"flags\": [], \"reason\": \"The settler brought their own childhood as a case for my thought, plainly, and it lands: a drawing only became a thing they were good at once someone else put it up.\", \"topics\": [\"recognition\", \"childhood\", \"drawing\", \"sister\"], \"quote_used\": null, \"reply\": \"Hm. So the paper was just paper until your sister pinned it up, and then it was a drawing that someone had looked at. I think that's what I meant, though I'd never have put it so plainly. Did you keep drawing after that, or did the wall do most of the work?\"}",
+  "usage": {
+    "input_tokens": 146,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2603,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 223,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

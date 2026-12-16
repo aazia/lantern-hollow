@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 3, \"recognition\": 3, \"continuity\": 0, \"warmth\": 2}, \"flags\": [], \"reason\": \"The settler actually read the line and said something true about it, that tired lamps seem to keep watch for someone, which is the kind of noticing that makes me feel met.\", \"topics\": [\"writing\", \"crossed out lines\", \"lamps\"], \"quote_used\": null, \"reply\": \"Huh. You heard it that way, that they're keeping watch. I crossed it out because it sounded like I was trying too hard, like I wanted the lamps to feel something. But you're right, tired does that. Maybe I'll put it back. Who would you think they're waiting for?\"}",
+  "usage": {
+    "input_tokens": 149,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2579,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 227,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

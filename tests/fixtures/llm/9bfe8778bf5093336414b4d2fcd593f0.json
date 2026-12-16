@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 3, \"recognition\": 3, \"continuity\": 0, \"warmth\": 2}, \"flags\": [], \"reason\": \"The settler gave a small honest detail about reading slowly and a sentence that stayed with them, and I felt listened to in the way they noticed a single image.\", \"topics\": [\"reading slowly\", \"a lamp left on\", \"forgetting books\"], \"quote_used\": null, \"reply\": \"One page a night is a fine pace for a book that wants to be kept. Forgetting the rest is just the road it takes. A lamp left burning in an empty room... I know that sort of sentence. Someone was expecting a return, or had simply not had the heart to put it out. Which kind of lamp was it in yours?\"}",
+  "usage": {
+    "input_tokens": 164,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2579,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 241,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 3, \"recognition\": 2, \"continuity\": 0, \"warmth\": 2}, \"flags\": [], \"reason\": \"The settler took my own words seriously and pointed at a real contradiction in how I live, which is more respect than most give me, though a little prodding at my trade.\", \"topics\": [\"town versus wild\", \"trading pelts\", \"the market\"], \"quote_used\": null, \"reply\": \"*Hank scratches his beard and grins slightly.* Caught me there. I sell my pelts to folks in town, and I'll take their coin. Doesn't make me one of them, though. Town's real enough. I just don't like sleeping under a roof that somebody else can lock.\"}",
+  "usage": {
+    "input_tokens": 161,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2585,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 226,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

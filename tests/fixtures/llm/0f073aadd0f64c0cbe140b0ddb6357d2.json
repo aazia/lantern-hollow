@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 2, \"recognition\": 0, \"continuity\": 0, \"warmth\": 1}, \"flags\": [\"rude\"], \"reason\": \"The settler wants the bridge meeting made juicy for gossip, treating my writing as drama to be milked, which falls flat on what I actually care about.\", \"topics\": [\"bridge meeting\", \"Hank\", \"Simone\", \"Bagel\", \"gossip\"], \"quote_used\": null, \"reply\": \"Juicy, is it. I write what was said at the bridge, not what sells. Hank's temper was his own business and so was whatever Simone said about Bagel, and I'd rather not hand either of them to a crowd for a laugh. If you want the meeting as it was, sit down and I'll read it to you first.\"}",
+  "usage": {
+    "input_tokens": 165,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2579,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 250,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 1, \"recognition\": 0, \"continuity\": 0, \"warmth\": 0}, \"flags\": [], \"reason\": \"He let the knot go and asked for a tent without a word on what Hank just said, which doesn't recognise him, though it isn't a fault.\", \"topics\": [\"tents\", \"shopping\", \"knots\"], \"quote_used\": null, \"reply\": \"Tent. Huh. Town's got a outfitter by the well, if he's still got stock. Ask for Mott and tell him the drifter sent you, he'll either charge you double or he'll knock off a bit. Don't buy the one with the bright orange fly, it sings in the wind and every wolf in the valley hears you coming.\"}",
+  "usage": {
+    "input_tokens": 136,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2585,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 234,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

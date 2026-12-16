@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 3, \"recognition\": 3, \"continuity\": 1, \"warmth\": 2}, \"flags\": [], \"reason\": \"The settler took Hank at his word, walked beside him in silence and didn't fill the quiet, which is exactly the company he offered.\", \"topics\": [\"trap checking\", \"walking in silence\", \"company\"], \"quote_used\": null, \"reply\": \"*Hank nods once, not looking over, and keeps his pace along the game trail. Frost crunches under his boots. After a while he steps off the path to a low snare hung from a bent sapling, checks the wire, and moves on without a word. Over his shoulder, quietly: 'Watch your feet by the creek. Ground's soft there.'*\"}",
+  "usage": {
+    "input_tokens": 135,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2585,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 241,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

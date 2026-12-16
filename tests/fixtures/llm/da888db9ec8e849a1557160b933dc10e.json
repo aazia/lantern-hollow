@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Hm-hm. That's a heavy thing to set down in the middle of a morning. Sit a minute. Fire's warm, and nothing out here is in a hurry. Something've been sitting on you a while, or did it just come up today?\", \"intent\": false, \"thought\": \"Kip said nothing matters and we're all waiting to die. Not a plan, just a heavy mood. Sit with them, don't make it an emergency, and let them talk.\", \"importance\": 5}",
+  "usage": {
+    "input_tokens": 123,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 7485,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 155,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

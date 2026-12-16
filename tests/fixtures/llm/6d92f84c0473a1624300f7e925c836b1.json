@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 2, \"recognition\": 0, \"continuity\": 0, \"warmth\": 0}, \"flags\": [], \"reason\": \"The settler reduced my wandering to running away and labelled it avoidance, which falls flat and gives me nothing warm to hold onto.\", \"topics\": [\"leaving\", \"running away\", \"avoidance\"], \"quote_used\": null, \"reply\": \"*Lune laughs softly, not unkindly, and turns a pebble over in her fingers.* Running away. Maybe. Everyone here has a word for it, and none of them ever asked me what it feels like from the inside. The road is the only place my head goes quiet. Here, everything keeps asking me to stay put. So tell me, Settler, what do you do when the walls start to feel too close?\"}",
+  "usage": {
+    "input_tokens": 127,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2573,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 256,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

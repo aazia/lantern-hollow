@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 3, \"recognition\": 3, \"continuity\": 0, \"warmth\": 2}, \"flags\": [], \"reason\": \"The settler offered something honest and tender about wanting to be noticed, which is exactly the kind of inner truth that makes me feel met, and they said it plainly without dressing it up.\", \"topics\": [\"being noticed\", \"absence\", \"longing\"], \"quote_used\": null, \"reply\": \"Just noticed. Hm. That's a smaller thing than missing, and maybe a harder one to ask for. Missing is for after. Noticing happens on an ordinary Tuesday, when someone sees the empty chair before they've decided anything about it. I've drifted through enough towns to know how quiet it gets when nobody does that. When you go, what would someone have to see to know you'd been gone?\"}",
+  "usage": {
+    "input_tokens": 150,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2596,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 270,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

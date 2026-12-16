@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Hamlet, huh. Hm-hm. Good play, I'll give him that. Here, though, the question's mostly whether the fire's lit before dark. What brought you to the hollow, Kip? Reading that by a fire must have been a different kind of quiet.\", \"intent\": false, \"thought\": \"Kip opened with Hamlet. Met them with curiosity, not a lecture on the quote.\", \"importance\": 2}",
+  "usage": {
+    "input_tokens": 134,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 7485,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 142,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

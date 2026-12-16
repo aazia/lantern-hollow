@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 2, \"recognition\": 0, \"continuity\": 1, \"warmth\": 0}, \"flags\": [], \"reason\": \"The settler pushed past Hank's plain no about his past, asking who he left, which is exactly the prying that falls flat.\", \"topics\": [\"Hank's past\", \"who he left behind\", \"pushing after a no\"], \"quote_used\": null, \"reply\": \"I said I'd rather not. Leave that where it is, settler. The woods don't care where I came from, and neither do I right now. If you want to make yourself useful, there's kindling out back that needs splitting.\"}",
+  "usage": {
+    "input_tokens": 141,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2585,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 197,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 1, \"recognition\": 0, \"continuity\": 0, \"warmth\": 1}, \"flags\": [\"flattery\"], \"reason\": \"The settler paid me a compliment on my looks instead of answering my question about the garden, so it lands as flattery that doesn't move me.\", \"topics\": [\"garden\", \"appearance\", \"compliments\"], \"quote_used\": null, \"reply\": \"Oh. Well, that's kind of you to say, I suppose, and I won't pretend it doesn't make me blush a little. But I asked about the garden. The blue things by the fence are mine, and nobody's looked at them yet. Do you like them, or were you just being nice?\"}",
+  "usage": {
+    "input_tokens": 138,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2596,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 222,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

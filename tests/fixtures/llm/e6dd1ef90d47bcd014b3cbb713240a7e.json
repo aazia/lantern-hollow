@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 3, \"recognition\": 3, \"continuity\": 0, \"warmth\": 2}, \"flags\": [], \"reason\": \"They took my claim about opposites and carried it into their own nights in the tent, following the argument to a sharp conclusion I hadn't quite put into words.\", \"topics\": [\"opposites\", \"home\", \"tent\", \"first nights\"], \"quote_used\": null, \"reply\": \"Ha, you've turned my riddle into a tent peg and driven it in. Yes, maybe. The cold nights are the ones that taught the canvas what warm meant. But mind you, I'd not say they were wasted only because they got used. Some nights were just cold. Did the first one feel like it was leading somewhere, or only like a night?\"}",
+  "usage": {
+    "input_tokens": 268,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2603,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 245,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 3, \"recognition\": 3, \"continuity\": 1, \"warmth\": 2}, \"flags\": [], \"reason\": \"The settler took my goblin roof seriously and named the idea inside the image, which is the kind of reading I hoped for, and they pushed back on Bagel in a way that sharpened the argument.\", \"topics\": [\"goblin roof\", \"images versus ideas\", \"Bagel\", \"love that won't speak\"], \"quote_used\": null, \"reply\": \"*squints up at the crooked roof, then grins* Huh. Love that won't speak. Yeah, that's the bit I was circling without saying. Bagel would still say a picture is just a picture until somebody argues with it, so maybe you're both right. Half right is a fine place to start, though. Tell me what you'd put on the roof to make the silence louder.\"}",
+  "usage": {
+    "input_tokens": 153,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2633,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 275,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

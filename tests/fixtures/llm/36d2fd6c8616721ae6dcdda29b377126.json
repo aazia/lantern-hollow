@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 1, \"recognition\": 0, \"continuity\": 0, \"warmth\": 0}, \"flags\": [\"show_off\"], \"reason\": \"The settler skipped past my slow reading to lecture me on a canon list, which is status-talk rather than talk with me, so it didn't land.\", \"topics\": [\"reading\", \"modernist canon\", \"Proust\", \"Joyce\", \"Woolf\", \"Musil\"], \"quote_used\": null, \"reply\": \"Slow is the only way I know how to read anymore. I've got a lamp, a cold cup of tea, and one book with a broken spine. You talk like the list matters more than the page in front of you. What are you reading, if you're reading anything at all?\"}",
+  "usage": {
+    "input_tokens": 180,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2579,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 232,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 2, \"recognition\": 1, \"continuity\": 0, \"warmth\": 2}, \"flags\": [], \"reason\": \"They asked me a real question and admitted they know no one, which is honest and open, though they haven't yet pressed on the idea itself.\", \"topics\": [\"arriving in Lantern Hollow\", \"why we need each other\", \"loneliness\"], \"quote_used\": null, \"reply\": \"Well, that's the question I keep turning over, so you've walked right into it. Here's my first guess: nobody can carry a whole day alone. Somebody has to notice when your lamp is out or your bread's gone stale. But I'd like to hear your answer, since you're the one standing in the hollow with nobody yet. What did you come here to get away from, or toward?\"}",
+  "usage": {
+    "input_tokens": 165,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2603,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 255,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}
