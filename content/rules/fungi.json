@@ -888,302 +888,568 @@
     {
       "id": "fungus-hushcap-1",
       "species": "hushcap",
-      "place": "giants"
+      "place": "giants",
+      "at": {
+        "x": 10.86,
+        "z": -24.34
+      }
     },
     {
       "id": "fungus-hushcap-2",
       "species": "hushcap",
-      "place": "dark-grove"
+      "place": "dark-grove",
+      "at": {
+        "x": 20.85,
+        "z": -55.5
+      }
     },
     {
       "id": "fungus-hushcap-3",
       "species": "hushcap",
-      "place": "giants"
+      "place": "giants",
+      "at": {
+        "x": 7.7,
+        "z": 51.58
+      }
     },
     {
       "id": "fungus-beadtuft-1",
       "species": "beadtuft",
-      "place": "riverbank"
+      "place": "riverbank",
+      "at": {
+        "x": 9.62,
+        "z": 129.88
+      }
     },
     {
       "id": "fungus-beadtuft-2",
       "species": "beadtuft",
-      "place": "reef"
+      "place": "reef",
+      "at": {
+        "world": "reef",
+        "x": 0.8,
+        "z": 61,
+        "y": 2.88
+      }
     },
     {
       "id": "fungus-beadtuft-3",
       "species": "beadtuft",
-      "place": "riverbank"
+      "place": "riverbank",
+      "at": {
+        "x": -9.84,
+        "z": -32.2
+      }
     },
     {
       "id": "fungus-lacepipe-1",
       "species": "lacepipe",
-      "place": "glade-pond"
+      "place": "glade-pond",
+      "at": {
+        "x": -12.12,
+        "z": 109.85
+      }
     },
     {
       "id": "fungus-lacepipe-2",
       "species": "lacepipe",
-      "place": "glade-pond"
+      "place": "glade-pond",
+      "at": {
+        "x": -14.58,
+        "z": 115.52
+      }
     },
     {
       "id": "fungus-nettlecrown-1",
       "species": "nettlecrown",
-      "place": "meadow"
+      "place": "meadow",
+      "at": {
+        "x": 6.85,
+        "z": 36.57
+      }
     },
     {
       "id": "fungus-nettlecrown-2",
       "species": "nettlecrown",
-      "place": "meadow"
+      "place": "meadow",
+      "at": {
+        "x": -11.23,
+        "z": 115.28
+      }
     },
     {
       "id": "fungus-nettlecrown-3",
       "species": "nettlecrown",
-      "place": "meadow"
+      "place": "meadow",
+      "at": {
+        "x": 26.62,
+        "z": -1.92
+      }
     },
     {
       "id": "fungus-velvet-trumpet-1",
       "species": "velvet-trumpet",
-      "place": "logs"
+      "place": "logs",
+      "at": {
+        "x": 36.21,
+        "z": -3.03,
+        "y": 5.46
+      }
     },
     {
       "id": "fungus-velvet-trumpet-2",
       "species": "velvet-trumpet",
-      "place": "b2-planks"
+      "place": "b2-planks",
+      "at": {
+        "x": 11.03,
+        "z": 76.55,
+        "y": -0.45
+      }
     },
     {
       "id": "fungus-velvet-trumpet-3",
       "species": "velvet-trumpet",
-      "place": "logs"
+      "place": "logs",
+      "at": {
+        "x": -4.38,
+        "z": 11.09,
+        "y": 2.66
+      }
     },
     {
       "id": "fungus-bluewart-1",
       "species": "bluewart",
-      "place": "giants"
+      "place": "giants",
+      "at": {
+        "x": 23.06,
+        "z": 134.95
+      }
     },
     {
       "id": "fungus-bluewart-2",
       "species": "bluewart",
-      "place": "cap-litter"
+      "place": "cap-litter",
+      "at": {
+        "x": -23.28,
+        "z": 120
+      }
     },
     {
       "id": "fungus-bluewart-3",
       "species": "bluewart",
-      "place": "giants"
+      "place": "giants",
+      "at": {
+        "x": -19.9,
+        "z": 100.82
+      }
     },
     {
       "id": "fungus-jellylamp-1",
       "species": "jellylamp",
-      "place": "logs"
+      "place": "logs",
+      "at": {
+        "x": 32.04,
+        "z": 140.4,
+        "y": 2.46
+      }
     },
     {
       "id": "fungus-jellylamp-2",
       "species": "jellylamp",
-      "place": "b2-planks"
+      "place": "b2-planks",
+      "at": {
+        "x": 8.21,
+        "z": 75.45,
+        "y": -0.45
+      }
     },
     {
       "id": "fungus-jellylamp-3",
       "species": "jellylamp",
-      "place": "logs"
+      "place": "logs",
+      "at": {
+        "x": 28.64,
+        "z": -58.03,
+        "y": 3.75
+      }
     },
     {
       "id": "fungus-violet-shelf-1",
       "species": "violet-shelf",
-      "place": "giants"
+      "place": "giants",
+      "at": {
+        "x": -13.56,
+        "z": 129.34,
+        "y": 3.44
+      }
     },
     {
       "id": "fungus-violet-shelf-2",
       "species": "violet-shelf",
-      "place": "dark-grove"
+      "place": "dark-grove",
+      "at": {
+        "x": -29.07,
+        "z": -48.02,
+        "y": 2.45
+      }
     },
     {
       "id": "fungus-violet-shelf-3",
       "species": "violet-shelf",
-      "place": "giants"
+      "place": "giants",
+      "at": {
+        "x": 6.78,
+        "z": 15.6,
+        "y": 2.78
+      }
     },
     {
       "id": "fungus-violet-shelf-4",
       "species": "violet-shelf",
-      "place": "dark-grove"
+      "place": "dark-grove",
+      "at": {
+        "x": -25.57,
+        "z": -40.42,
+        "y": 2.64
+      }
     },
     {
       "id": "fungus-waxshelf-1",
       "species": "waxshelf",
-      "place": "dark-grove"
+      "place": "dark-grove",
+      "at": {
+        "x": -17.33,
+        "z": -13.11,
+        "y": 1.85
+      }
     },
     {
       "id": "fungus-waxshelf-2",
       "species": "waxshelf",
-      "place": "dark-grove"
+      "place": "dark-grove",
+      "at": {
+        "x": 22.56,
+        "z": -32.6,
+        "y": 4.69
+      }
     },
     {
       "id": "fungus-stumpwisp-1",
       "species": "stumpwisp",
-      "place": "dark-grove"
+      "place": "dark-grove",
+      "at": {
+        "x": -14.04,
+        "z": -32.05,
+        "y": 2.01
+      }
     },
     {
       "id": "fungus-stumpwisp-2",
       "species": "stumpwisp",
-      "place": "cap-litter"
+      "place": "cap-litter",
+      "at": {
+        "x": -13.61,
+        "z": 79.42,
+        "y": 3.15
+      }
     },
     {
       "id": "fungus-stumpwisp-3",
       "species": "stumpwisp",
-      "place": "dark-grove"
+      "place": "dark-grove",
+      "at": {
+        "x": 42.61,
+        "z": -9.08,
+        "y": 7.54
+      }
     },
     {
       "id": "fungus-stairlight-1",
       "species": "stairlight",
-      "place": "dark-grove"
+      "place": "dark-grove",
+      "at": {
+        "x": 22.93,
+        "z": -51.07,
+        "y": 3.74
+      }
     },
     {
       "id": "fungus-stairlight-2",
       "species": "stairlight",
-      "place": "dark-grove"
+      "place": "dark-grove",
+      "at": {
+        "x": -17.93,
+        "z": -6.97,
+        "y": 2.94
+      }
     },
     {
       "id": "fungus-stairlight-3",
       "species": "stairlight",
-      "place": "dark-grove"
+      "place": "dark-grove",
+      "at": {
+        "x": -19.62,
+        "z": -36.5,
+        "y": 2.65
+      }
     },
     {
       "id": "fungus-thinking-gourd-1",
       "species": "thinking-gourd",
-      "place": "dark-grove"
+      "place": "dark-grove",
+      "at": {
+        "x": 9.03,
+        "z": -36.62
+      }
     },
     {
       "id": "fungus-veil-lace-1",
       "species": "veil-lace",
-      "place": "logs"
+      "place": "logs",
+      "at": {
+        "x": -7.64,
+        "z": 87.37,
+        "y": 2.2
+      }
     },
     {
       "id": "fungus-veil-lace-2",
       "species": "veil-lace",
-      "place": "logs"
+      "place": "logs",
+      "at": {
+        "x": 32.77,
+        "z": -3.99,
+        "y": 4.75
+      }
     },
     {
       "id": "fungus-lantern-giant-1",
       "species": "lantern-giant",
-      "place": "giants"
+      "place": "giants",
+      "at": {
+        "x": -9.26,
+        "z": 61.49
+      }
     },
     {
       "id": "fungus-lantern-giant-2",
       "species": "lantern-giant",
-      "place": "giants"
+      "place": "giants",
+      "at": {
+        "x": 8.81,
+        "z": 40.07
+      }
     },
     {
       "id": "fungus-honey-spire-1",
       "species": "honey-spire",
-      "place": "meadow"
+      "place": "meadow",
+      "at": {
+        "x": 15.9,
+        "z": 131.9
+      }
     },
     {
       "id": "fungus-honey-spire-2",
       "species": "honey-spire",
-      "place": "meadow"
+      "place": "meadow",
+      "at": {
+        "x": 13.15,
+        "z": 95.52
+      }
     },
     {
       "id": "fungus-honey-spire-3",
       "species": "honey-spire",
-      "place": "meadow"
+      "place": "meadow",
+      "at": {
+        "x": -14.6,
+        "z": 118.57
+      }
     },
     {
       "id": "fungus-curlwisp-1",
       "species": "curlwisp",
-      "place": "riverbank"
+      "place": "riverbank",
+      "at": {
+        "x": -4.06,
+        "z": -11.82
+      }
     },
     {
       "id": "fungus-curlwisp-2",
       "species": "curlwisp",
-      "place": "riverbank"
+      "place": "riverbank",
+      "at": {
+        "x": 10.25,
+        "z": 125.12
+      }
     },
     {
       "id": "fungus-curlwisp-3",
       "species": "curlwisp",
-      "place": "riverbank"
+      "place": "riverbank",
+      "at": {
+        "x": 19.29,
+        "z": 66.95
+      }
     },
     {
       "id": "fungus-weeping-knob-1",
       "species": "weeping-knob",
-      "place": "logs"
+      "place": "logs",
+      "at": {
+        "x": 42.55,
+        "z": 37.52,
+        "y": 4.4
+      }
     },
     {
       "id": "fungus-weeping-knob-2",
       "species": "weeping-knob",
-      "place": "dark-grove"
+      "place": "dark-grove",
+      "at": {
+        "x": -32.99,
+        "z": -59.54,
+        "y": 6.04
+      }
     },
     {
       "id": "fungus-dusk-rockets-1",
       "species": "dusk-rockets",
-      "place": "cap-litter"
+      "place": "cap-litter",
+      "at": {
+        "x": 10.54,
+        "z": -40.52
+      }
     },
     {
       "id": "fungus-dusk-rockets-2",
       "species": "dusk-rockets",
-      "place": "cap-litter"
+      "place": "cap-litter",
+      "at": {
+        "x": -0.86,
+        "z": 16.96
+      }
     },
     {
       "id": "fungus-dusk-rockets-3",
       "species": "dusk-rockets",
-      "place": "cap-litter"
+      "place": "cap-litter",
+      "at": {
+        "x": -24.83,
+        "z": 114.7
+      }
     },
     {
       "id": "fungus-glass-garden-1",
       "species": "glass-garden",
-      "place": "glade-pond"
+      "place": "glade-pond",
+      "at": {
+        "x": -16,
+        "z": 110.36
+      }
     },
     {
       "id": "fungus-pockmark-1",
       "species": "pockmark",
-      "place": "cap-litter"
+      "place": "cap-litter",
+      "at": {
+        "x": 16.77,
+        "z": 81.35
+      }
     },
     {
       "id": "fungus-pockmark-2",
       "species": "pockmark",
-      "place": "giants"
+      "place": "giants",
+      "at": {
+        "x": -12.84,
+        "z": 123.92
+      }
     },
     {
       "id": "fungus-pockmark-3",
       "species": "pockmark",
-      "place": "cap-litter"
+      "place": "cap-litter",
+      "at": {
+        "x": -15.47,
+        "z": -36.14
+      }
     },
     {
       "id": "fungus-pockmark-4",
       "species": "pockmark",
-      "place": "giants"
+      "place": "giants",
+      "at": {
+        "x": 35.44,
+        "z": 70.84
+      }
     },
     {
       "id": "fungus-candleflame-1",
       "species": "candleflame",
-      "place": "market"
+      "place": "market",
+      "at": {
+        "x": -16.99,
+        "z": 99.78
+      }
     },
     {
       "id": "fungus-candleflame-2",
       "species": "candleflame",
-      "place": "market"
+      "place": "market",
+      "at": {
+        "x": -7.05,
+        "z": 99.91
+      }
     },
     {
       "id": "fungus-speckled-sweetcap-1",
       "species": "speckled-sweetcap",
-      "place": "giants"
+      "place": "giants",
+      "at": {
+        "x": -22.41,
+        "z": 111.01
+      }
     },
     {
       "id": "fungus-speckled-sweetcap-2",
       "species": "speckled-sweetcap",
-      "place": "cap-litter"
+      "place": "cap-litter",
+      "at": {
+        "x": -30.46,
+        "z": -37.04
+      }
     },
     {
       "id": "fungus-speckled-sweetcap-3",
       "species": "speckled-sweetcap",
-      "place": "giants"
+      "place": "giants",
+      "at": {
+        "x": 15.37,
+        "z": 120.58
+      }
     },
     {
       "id": "fungus-ghostbulb-1",
       "species": "ghostbulb",
-      "place": "dark-grove"
+      "place": "dark-grove",
+      "at": {
+        "x": 34.05,
+        "z": -13.23,
+        "y": 5.46
+      }
     },
     {
       "id": "fungus-ghostbulb-2",
       "species": "ghostbulb",
-      "place": "dark-grove"
+      "place": "dark-grove",
+      "at": {
+        "x": 31.54,
+        "z": -21.78,
+        "y": 5.42
+      }
     }
   ]
 }
