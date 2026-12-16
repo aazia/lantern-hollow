@@ -35,7 +35,7 @@ import { LevelStore } from './levels.ts';
 import { ReportStore } from './reports.ts';
 import { BedsideStore } from './bedside.ts';
 import { GhostStore } from './ghosts.ts';
-import { GHOST, GHOST_REFUSAL, deathIsFinal, onLastDay, plainName } from '../../src/sim/ghost.ts';
+import { GHOST, GHOST_REFUSAL, LIVES, loseLife, onLastDay, plainName } from '../../src/sim/ghost.ts';
 import { memorialGrowth } from '../../src/sim/memorial.ts';
 import { loseSkills } from '../../src/sim/skills/skills.ts';
 import {
@@ -395,7 +395,10 @@ export class TownCore {
       ...snap,
       resumed: missed !== null,
       ...(this.dead(playerId) && { between: true as const }),
-      you: { canWhisper: this.levels.of(playerId) === 'adult' },
+      you: {
+        canWhisper: this.levels.of(playerId) === 'adult',
+        lives: { left: this.livesLeft(playerId), of: LIVES },
+      },
     });
     for (const m of missed ?? []) this.d.tx.deliver(playerId, m);
     // The creatures out near you (survival.md §16.4), in your own snapshot.
@@ -754,13 +757,23 @@ export class TownCore {
     if (!me || this.ghosts.isGhost(playerId)) return;
     const now = this.clock.now();
     for (const r of this.residents.values()) this.finish(r, playerId, now);
-    const lastReturn = this.ghosts.lastReturn(playerId);
-    this.ghosts.die(playerId, cause, me);
-    this.log({ ev: 'died', player: playerId, cause }); // ids only; Azia sees names in /admin/deaths
-    // Dying again soon after coming back is final (Azia: within 7 days).
-    if (deathIsFinal(lastReturn, now)) return this.finalDeath(playerId);
+    // Three lives (Azia): this death costs one; the last one is final, with no ghost.
+    const life = loseLife(this.livesLeft(playerId));
+    this.sql.tx(() => {
+      this.ghosts.die(playerId, cause, me);
+      this.sql.run('UPDATE players SET lives_left = ? WHERE id = ?', life.livesLeft, playerId);
+    });
+    this.log({ ev: 'died', player: playerId, cause, livesLeft: life.livesLeft }); // ids only; names in /admin/deaths
+    if (life.final) return this.finalDeath(playerId);
     this.sendGhost(playerId);
     me.dirty = true; // the shimmer goes out with the next snap
+  }
+
+  /** Lives left (three to start; survival.md §16.6). */
+  livesLeft(playerId: string): number {
+    return (
+      this.sql.one<{ n: number }>('SELECT lives_left AS n FROM players WHERE id = ?', playerId)?.n ?? LIVES
+    );
   }
 
   /** Died for good (survival.md §16.6). */
@@ -935,6 +948,7 @@ export class TownCore {
       diedAt: g.died_at,
       msLeft: this.ghosts.timeLeft(g),
       lastDay: onLastDay(clock, now),
+      livesLeft: this.livesLeft(playerId),
       ...(practice && {
         step: practice.step as 'touch' | 'nudge' | 'hold' | 'use' | 'embodied',
         stepUp: practice.stepUp,

@@ -236,9 +236,12 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   nudge → hold → use → embodied.
 - **When embodiment is complete, you return to life as yourself**, weak and hungry, with
   some skill loss (−20% on each skill).
-- **Final death:** if you don't re-embody within a time limit
-  (5 real days), or you die again within a short time after returning, the death
-  is final.
+- **Three lives** (Azia, 2026-12-16): each death nobody saves you from at the bedside costs
+  one life and makes you a ghost; the **third is final death**, with no ghost. Lives never come
+  back; a new person after final death starts with three. Only you see yours (three small
+  lanterns on the HUD). This replaced "dying again within 7 days of returning is final".
+- **Final death:** losing your third life, or not re-embodying within the time limit (5 real
+  days, the clock running while you're away), whatever lives are left.
 
 #### Final death and rebirth
 - **When you finally die, that life is over.** You start again as a **new person**: new name, new
