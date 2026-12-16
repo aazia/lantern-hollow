@@ -12,13 +12,13 @@ night in the hollow.
 | § | Topic | File |
 |---|---|---|
 | 0–4, 9, 10 | v1 scope, vision, core loop, controls, art, must-keep-working, how to work | this file |
-| 5 | NPCs, cast, quotes, friendship scoring (5.3), guidance (5.3a), gossip, Hegel engine (5.6), Chronicler (5.7) | docs/design/npcs.md |
+| 5 | NPCs, cast, quotes, friendship scoring (5.3), guidance (5.3a), gossip, Hegel engine (5.6), Bernardo and The Forum (5.7) | docs/design/npcs.md |
 | 6 | Journal and writing buddy, language coach, secrets | docs/design/arcs.md |
 | 7–8 | Tech structure, folders, tuning panel, constraints | docs/design/tech.md |
 | 11 + log | Open questions and decisions log | docs/design/decisions.md |
 | 12 | Multiplayer | docs/design/multiplayer.md |
 | 13 | Hosting on Cloudflare, costs, testing modes, fast-forward | docs/design/hosting.md |
-| 14 | Living NPCs, skills, inventions, council, mayor, economy, Chronicle, voice integrity | docs/design/living-npcs.md |
+| 14 | Living NPCs, skills, inventions, council, mayor, economy, The Forum, voice integrity | docs/design/living-npcs.md |
 | 15 | Security: prompt injection | docs/design/security.md |
 | 16 | Survival, tents, creatures, death, ghost, bedside, onboarding, hostility, wellbeing | docs/design/survival.md |
 | 17 | Accounts and sign-up | docs/design/accounts.md |
@@ -48,12 +48,12 @@ Build v1 first and nothing else. Everything not listed waits until after launch.
 - Arrival onboarding, tent claiming, sleeping to log off.
 - The 6 AI NPCs (Bagel the Hegel ogre, Simone de Bouquet the fairy, Hank Walden the goblin, the Chronicler, Lune the moth-folk wanderer, Augie Obscura the bat director; §5.1, §5.7) with memory, continuity, friendship scoring (insight + warmth), voice
   bibles, real quote banks, gossip dispositions.
-- **NPC–NPC conversations and the Hollow Chronicle** (the town visibly alive), using
+- **NPC–NPC conversations and The Forum** (the town's paper, Bernardo's; formerly "the Hollow Chronicle"; the town visibly alive), using
   code-driven routines (§5.5) and a simple relationship value (affinity only).
   **Start rare:** about one NPC–NPC conversation per hour while players are online,
-  plus 2–3 overnight for the Chronicle (in config), favouring ones near online players so
+  plus 2–3 overnight for The Forum (in config), favouring ones near online players so
   they can be overheard.
-  Each one should matter (a disagreement, a confidence, news). The Chronicle lists only
+  Each one should matter (a disagreement, a confidence, news). The Forum lists only
   notable ones. Azia turns the rate up if the town feels empty.
 - Survival basics: hunger (online/offline), gathering, scavenging, gardening, eating,
   the knife, 4–6 original creatures, simple hunting, food spoilage.
@@ -68,6 +68,15 @@ Build v1 first and nothing else. Everything not listed waits until after launch.
 - **NPCs with their own lives (light):** goals, a morning plan that drives their day, private
   thoughts from conversations, an evening reflection that updates goals and how they mean
   to behave (living-npcs.md §14.1–14.2, "light v1 version"). Conversation manners (§5.5g).
+- **The director, built early** (living-npcs.md §14.6), pacing what v1 has.
+- **A small v1 town project:** a chain of social events with no building (Lune's lantern
+  evening, reading circle, river swim; npcs.md §5.5d). With friendship arcs it is the v1 meta loop.
+- **Ambient chatter when the AI budget is tight:** a small pre-written bank per NPC pair; it
+  never changes their relationship.
+- **Report a player:** right-click a player → "Report to the wishing well" → write why → submit.
+  Azia reviews and can ban; trials at Palm Court come later (docs/design/trials.md).
+- **The first milestone is the Hank slice:** arrival, tent, knife, one hunt, one meal, one deep
+  talk with Hank, end to end, before the rest of v1.
 - Journal and writing buddy.
 - Near death, bedside scene, ghost and embodiment, final death and memorial tree.
 - Security (§15), wellbeing (§16.10), budgets, backups, admin view basics.
@@ -89,7 +98,7 @@ self, memory and freedom to the actual mechanics.
 **What makes it distinctive: the townspeople's own social lives. That comes first.** The
 defining moment: you log in after three days away and find that Hank and Simone have
 fallen out over something Bagel said, that Bernardo has written a rather cowardly account
-of it in the Chronicle, and that each of them remembers something you said last Tuesday.
+of it in The Forum, and that each of them remembers something you said last Tuesday.
 When priorities compete, NPC lives, memory and relationships win.
 **It stays intimate on purpose:** at most 50 accounts, a persistent, shared literary world
 where single relationships matter.
@@ -173,7 +182,7 @@ grass, drifting particles, flickering lamps).
 
 ## 9. Must keep working (check after every change)
 - Walking, turning, jumping, crouching, diving into and surfacing from the reef world.
-- River dolphins (to be redesigned as alien river creatures, see decisions log), goblins with lanterns (they live in caves; no houses for now, §16.11), the market (Simone and goblins), warden fairies dancing and communing.
+- Goblins with lanterns (they live in caves; no houses for now, §16.11), the market (Bernardo's stand by his tent), the Upper Years (the warden fairies) dancing and communing.
 - Sound toggle (M). Intro card. Quality setting.
 - Solo play when nobody else is online, and when AI is unavailable.
 - No console errors. Frame rate within budget.

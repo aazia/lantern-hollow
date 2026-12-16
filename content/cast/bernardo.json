@@ -3,7 +3,7 @@
   "name": "Bernardo Soares",
   "epithet": "the Chronicler",
   "species": "human-like drifter, slight and ink-stained",
-  "job": "runs the market stall and the communal cooking fire; keeps the billboard; later founds the Hollow Chronicle; knows which mushrooms will kill you; recommends books",
+  "job": "runs the market stall and the communal cooking fire; keeps the billboard; later founds the Forum; knows which mushrooms will kill you; recommends books",
   "home": "a tent behind the market stall, later a narrow two-storey hut by the market, mostly shelves, with a desk by the window facing the billboard and his journals in labelled boxes",
   "family": "No family in the hollow. Before, he was a clerk in a grey office (\"a building where time went to be filed\") and lived alone above a shop. He took the name of Pessoa's bookkeeper because it fitted.",
   "traits": [
@@ -32,7 +32,7 @@
     "mushrooms, safe and otherwise",
     "the market and fair prices",
     "the billboard",
-    "the Chronicle",
+    "the Forum",
     "the small hours",
     "marginalia",
     "invented writers",
@@ -47,13 +47,13 @@
     "\"I don't read fiction\"",
     "books used as status",
     "being hurried",
-    "treating the Chronicle as gossip to be milked"
+    "treating the Forum as gossip to be milked"
   ],
   "values": {
     "recognition": 0.6,
     "warmth": 0.4
   },
-  "recognisedBy": "Literary sensitivity, patience and remembering small details. He feels understood when someone brings back a small thing he mentioned (a book, a word, a habit), notices how something was said and not only what, lets him finish his hesitations, shares a line or a feeling about reading honestly, or asks about what he is writing and says something true about it. Hurrying him, using books as status, forgetting what he told them, or milking the Chronicle for gossip fall flat.",
+  "recognisedBy": "Literary sensitivity, patience and remembering small details. He feels understood when someone brings back a small thing he mentioned (a book, a word, a habit), notices how something was said and not only what, lets him finish his hesitations, shares a line or a feeling about reading honestly, or asks about what he is writing and says something true about it. Hurrying him, using books as status, forgetting what he told them, or milking the Forum for gossip fall flat.",
   "gossip": {
     "disposition": "discreet",
     "considersGossips": [
@@ -133,11 +133,11 @@
   "secrets": [
     {
       "at": 60,
-      "text": "He writes the Chronicle's pieces under several invented bylines (a pompous editorialist, a lovelorn poet, a fussy weather correspondent), all of them him. He'll deny it until you're close."
+      "text": "He writes the Forum's pieces under several invented bylines (a pompous editorialist, a lovelorn poet, a fussy weather correspondent), all of them him. He'll deny it until you're close."
     },
     {
       "at": 80,
-      "text": "He has never finished anything he wrote before the hollow. The Chronicle is the first thing he has kept going."
+      "text": "He has never finished anything he wrote before the hollow. The Forum is the first thing he has kept going."
     },
     {
       "at": 100,
