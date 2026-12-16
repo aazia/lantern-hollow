@@ -7,15 +7,32 @@ interface Genome {
   size: number;
   morphs: Record<string, number>;
   palette: { back: string } & Record<string, string>;
-  parts: { type: string; socket: string; scale: number }[];
-  pattern: { type: string; scale: number };
+  parts: { type: string; socket: string; scale: number; mirror: boolean }[];
+  pattern: { type: string; scale: number; contrast: number };
   glow: { strength: number };
   anim: { speed: number; default: string };
   tier: number;
   mate?: string;
+  dna?: { forbid: string[] };
+}
+interface Dna {
+  seed?: number;
+  g?: number[];
+  q?: { missing?: number; damaged?: number; oddEye?: number };
+  drift?: Record<string, number>;
+}
+interface GeneInstance {
+  seed: number;
+  hue: number;
+  light: number;
+  scale: number;
+  missing: { part: number; side: 'L' | 'R' | null } | null;
+  damaged: { part: number; side: 'L' | 'R' | null; nick: number } | null;
+  oddEye: { colour: string; side: 'L' | 'R' } | null;
 }
 interface BodyPlan {
   morphs: string[];
+  buildMorph?: string;
   parts: string[];
   sockets: string[];
   coats: string[];
@@ -46,6 +63,15 @@ declare module '*/src/creatures/schema.js' {
   export const PLANS: Record<string, BodyPlan>;
   export const LIMITS: Limits;
   export function sanitizeGenome(g?: unknown): Genome;
+  export const GENES: {
+    genes: { id: string; range: number }[];
+    quirks: Record<string, Record<string, number | boolean>>;
+    defaultAllowedQuirks: string[];
+  };
+  export const QUIRKS: string[];
+  export function shiftColour(hex: string, dh?: number, dl?: number): string;
+  export function geneValues(dna?: Dna): Record<string, number>;
+  export function expressGenes(genome: unknown, dna?: Dna): { genome: Genome; instance: GeneInstance };
 }
 declare module '*/src/creatures/variant.js' {
   export const LIMITS: Limits;

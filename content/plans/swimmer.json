@@ -1,6 +1,7 @@
 {
   "about": "river swimmers (petalfish, burrowling)",
   "size": [0.4,1.4],
+  "buildMorph": "round",
   "startClips": ["swim", "idle"],
   "coatChance": 0.45,
   "partRecipes": [

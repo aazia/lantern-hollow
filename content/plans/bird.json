@@ -1,6 +1,7 @@
 {
   "about": "little perching birds (gillfinch, whistlewhorl)",
   "size": [0.5,1],
+  "buildMorph": "plump",
   "startClips": ["idle", "hop"],
   "coatChance": 1,
   "partRecipes": [

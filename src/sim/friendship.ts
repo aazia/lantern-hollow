@@ -1,46 +1,45 @@
-// Friendship change from one judged player turn (npcs.md §5.3). Pure: the judge (an AI) gives scores and flags;
-// this code, not the AI, turns them into a delta. Anti-grinding (diminishing returns, daily cap), decay and the
-// first-conversation baseline come later and wrap this.
+// Friendship change from one judged player turn (npcs.md §5.3, friendship by recognition, Azia 2026-12-15). Pure:
+// the judge (an AI) gives scores and flags; this code, not the AI, turns them into a delta. Anti-grinding
+// (diminishing returns, daily cap), decay and the first-conversation baseline come later and wrap this.
 import { z } from 'zod';
 import { VALUE_SCORES, type JudgeScores, type Judgement, type ValueScoreKey } from '../../shared/judge.ts';
 import recognitionJson from '../../content/cast/friendship/recognition.json' with { type: 'json' };
 
-/** Tunables (move to the tuning panel with P2). delta = (Σ weight·score) / divisor + offset − flagPenalty·flags. */
+/**
+ * Tunables (the client's tuning panel can read these). §5.3 default:
+ * delta = (relevance + 3·value + 2·continuity) / 4 − 1, minus flagPenalty per distinct flag, clamped min…max.
+ */
 export const FRIENDSHIP = {
-  weights: { relevance: 1, value: 2, curiosity: 1, specificity: 1, continuity: 2 },
+  weights: { relevance: 1, value: 3, continuity: 2 },
   divisor: 4,
   offset: -1,
   flagPenalty: 2,
   min: -3,
   max: 5,
+  /** r for an NPC not in recognition.json: recognition and warmth count equally. */
+  defaultR: 0.5,
 } as const;
-
-export type ValueWeights = Partial<Record<ValueScoreKey, number>>;
-
-/** An NPC not in recognition.json: recognition and warmth count equally. */
-export const DEFAULT_VALUES: ValueWeights = { recognition: 0.5, warmth: 0.5 };
 
 /** The part of content/cast/friendship/recognition.json (characters') the formula reads: each NPC's `r`. */
 export const RecognitionFile = z.object({
   npcs: z.record(z.string(), z.object({ r: z.number().min(0).max(1) }).loose()),
 });
 
-/** Friendship by recognition (npcs.md §5.3, Azia 2026-12-15): value = r·recognition + (1 − r)·warmth. */
-export function recognitionValues(file: unknown): Record<string, ValueWeights> {
+/** Each NPC's r: how much recognition weighs against warmth. */
+export function recognitionR(file: unknown): Record<string, number> {
   const { npcs } = RecognitionFile.parse(file);
-  return Object.fromEntries(
-    Object.entries(npcs).map(([id, { r }]) => [
-      id,
-      { recognition: r, warmth: Math.round((1 - r) * 1e9) / 1e9 },
-    ]),
-  );
+  return Object.fromEntries(Object.entries(npcs).map(([id, { r }]) => [id, r]));
 }
 
-/** Each NPC's weights, from recognition.json. A unit test checks cast-profiles.md says the same. */
-export const NPC_VALUES: Record<string, ValueWeights> = recognitionValues(recognitionJson);
+/** From recognition.json. A unit test checks cast-profiles.md says the same. */
+export const NPC_R: Record<string, number> = recognitionR(recognitionJson);
 
-export const valuesFor = (npcId: string): ValueWeights => NPC_VALUES[npcId] ?? DEFAULT_VALUES;
+export const rFor = (npcId: string): number => NPC_R[npcId] ?? FRIENDSHIP.defaultR;
 
+/** Weights over the value scores, as a cast file states them (shared/cast.ts `values`): { recognition: r, warmth: 1 − r }. */
+export type ValueWeights = Partial<Record<ValueScoreKey, number>>;
+
+/** Problems with a set of value weights ([] when valid): known value scores, each ≥ 0, summing to 1. */
 export function checkValues(v: ValueWeights): string[] {
   const errors: string[] = [];
   let sum = 0;
@@ -54,9 +53,8 @@ export function checkValues(v: ValueWeights): string[] {
   return errors;
 }
 
-/** The NPC's weighted mix of the value scores, 0–3. */
-export const valueScore = (s: JudgeScores, v: ValueWeights): number =>
-  VALUE_SCORES.reduce((acc, k) => acc + (v[k] ?? 0) * s[k], 0);
+/** value = r·recognition + (1 − r)·warmth, 0–3. */
+export const valueScore = (s: JudgeScores, r: number): number => r * s.recognition + (1 - r) * s.warmth;
 
 export interface FriendshipChange {
   /** What to add to the 0–100 friendship score. */
@@ -67,18 +65,11 @@ export interface FriendshipChange {
   raw: number;
 }
 
-export function friendshipDelta(j: Pick<Judgement, 'scores' | 'flags'>, v: ValueWeights): FriendshipChange {
+export function friendshipDelta(j: Pick<Judgement, 'scores' | 'flags'>, r: number): FriendshipChange {
   const { weights: w, divisor, offset, flagPenalty, min, max } = FRIENDSHIP;
   const s = j.scores;
-  const value = valueScore(s, v);
-  const raw =
-    (w.relevance * s.relevance +
-      w.value * value +
-      w.curiosity * s.curiosity +
-      w.specificity * s.specificity +
-      w.continuity * s.continuity) /
-      divisor +
-    offset;
+  const value = valueScore(s, r);
+  const raw = (w.relevance * s.relevance + w.value * value + w.continuity * s.continuity) / divisor + offset;
   const flagged = raw - flagPenalty * new Set(j.flags).size;
   return { delta: Math.min(max, Math.max(min, flagged)), value, raw };
 }

@@ -27,7 +27,7 @@ import {
 import { createRng } from '../../src/sim/rng.ts';
 import ecosystem from '../../content/rules/ecosystem.json' with { type: 'json' };
 // Until visuals' content/rules/genes.json is on main: a fixture of the same shape. Switch the import when it lands.
-import genesData from './fixtures/genes.json' with { type: 'json' };
+import genesData from '../../content/rules/genes.json' with { type: 'json' };
 
 const genes = parseGeneRules(genesData);
 const G = Object.fromEntries(genes.genes.map((g, i) => [g.id, i])) as Record<string, number>;

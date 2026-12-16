@@ -1,18 +1,18 @@
-// Friendship judge (npcs.md §5.3): the output schema, per-NPC value weights, and the delta code computes from it.
+// Friendship by recognition (npcs.md §5.3, Azia 2026-12-15): the judge's output schema, each NPC's r, the delta code
+// computes, and the calibration cases' maths.
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
-import { DialogueTurn, Judgement, JUDGE_SCORES, VALUE_SCORES, type JudgeScores } from '../../shared/judge.ts';
+import { DialogueTurn, Judgement, JUDGE_SCORES, type JudgeScores } from '../../shared/judge.ts';
 import {
   FRIENDSHIP,
-  NPC_VALUES,
-  recognitionValues,
-  DEFAULT_VALUES,
+  NPC_R,
   checkValues,
   friendshipDelta,
+  recognitionR,
+  rFor,
   valueScore,
-  valuesFor,
 } from '../../src/sim/friendship.ts';
-import { loadCases, corner } from '../judge/cases.ts';
+import { loadCases, corner, REQUIRED_KINDS, EXTRA_KINDS, type CalibrationCase } from '../judge/cases.ts';
 
 const scores = (n: number, over: Partial<JudgeScores> = {}): JudgeScores => ({
   ...(Object.fromEntries(JUDGE_SCORES.map((k) => [k, n])) as JudgeScores),
@@ -32,15 +32,21 @@ describe('judge output schema', () => {
     expect(DialogueTurn.safeParse({ ...judgement, reply: 'Hm. Go on.' }).success).toBe(true);
   });
 
-  it('needs all ten scores, each an integer 0–3', () => {
+  it('has exactly the four §5.3 scores, each an integer 0–3', () => {
+    expect([...JUDGE_SCORES]).toEqual(['relevance', 'recognition', 'continuity', 'warmth']);
     const missing: Partial<JudgeScores> = scores(2);
-    delete missing.vision;
+    delete missing.warmth;
     expect(Judgement.safeParse({ ...judgement, scores: missing }).success).toBe(false);
     expect(Judgement.safeParse({ ...judgement, scores: scores(2, { warmth: 4 }) }).success).toBe(false);
-    expect(Judgement.safeParse({ ...judgement, scores: scores(2, { clarity: 1.5 }) }).success).toBe(false);
+    expect(Judgement.safeParse({ ...judgement, scores: scores(2, { recognition: 1.5 }) }).success).toBe(
+      false,
+    );
+    // The old scores are gone: a judge that still sends them is rejected.
+    expect(Judgement.safeParse({ ...judgement, scores: { ...scores(2), insight: 3 } }).success).toBe(false);
   });
 
-  it('rejects unknown or repeated flags', () => {
+  it('knows show_off; rejects unknown or repeated flags', () => {
+    expect(Judgement.safeParse({ ...judgement, flags: ['show_off'] }).success).toBe(true);
     expect(Judgement.safeParse({ ...judgement, flags: ['boring'] }).success).toBe(false);
     expect(Judgement.safeParse({ ...judgement, flags: ['rude', 'rude'] }).success).toBe(false);
   });
@@ -53,114 +59,115 @@ describe('judge output schema', () => {
   });
 });
 
-describe('per-NPC values', () => {
-  it('every NPC’s weights are value scores that sum to 1', () => {
-    for (const [npc, v] of Object.entries(NPC_VALUES)) expect(checkValues(v), npc).toEqual([]);
-    expect(checkValues(DEFAULT_VALUES)).toEqual([]);
+describe('each NPC’s r', () => {
+  it('comes from recognition.json (Azia 2026-12-15)', () => {
+    expect(NPC_R).toEqual({ bagel: 0.75, simone: 0.6, hank: 0.6, bernardo: 0.6, augie: 0.75, lune: 0.6 });
+    expect(() => recognitionR({ npcs: { x: { r: 1.5 } } })).toThrow();
+    expect(rFor('stranger')).toBe(FRIENDSHIP.defaultR);
   });
 
-  it('rejects bad weights', () => {
-    expect(checkValues({ insight: 0.5 }).join()).toMatch(/sum to 0.5/);
-    expect(checkValues({ insight: 1.2, warmth: -0.2 }).join()).toMatch(/≥ 0/);
-    expect(checkValues({ relevance: 1 } as never).join()).toMatch(/not a value score/);
-  });
-
-  it('every NPC weighs recognition r against warmth 1 − r, from recognition.json (Azia 2026-12-15)', () => {
-    expect(NPC_VALUES).toEqual({
-      bagel: { recognition: 0.75, warmth: 0.25 },
-      simone: { recognition: 0.6, warmth: 0.4 },
-      hank: { recognition: 0.6, warmth: 0.4 },
-      bernardo: { recognition: 0.6, warmth: 0.4 },
-      augie: { recognition: 0.75, warmth: 0.25 },
-      lune: { recognition: 0.6, warmth: 0.4 },
-    });
-    expect(() => recognitionValues({ npcs: { x: { r: 1.5 } } })).toThrow();
-  });
-
-  it('an NPC not in recognition.json weighs both equally; insight and the old character values count for nothing', () => {
-    expect(valuesFor('stranger')).toBe(DEFAULT_VALUES);
-    expect(valueScore(scores(0, { insight: 3, practice: 3, clarity: 3, vision: 3 }), valuesFor('hank'))).toBe(
-      0,
-    );
-    expect(valueScore(scores(0, { recognition: 3, warmth: 1 }), DEFAULT_VALUES)).toBe(2);
+  it('value = r·recognition + (1 − r)·warmth', () => {
+    expect(valueScore(scores(0, { recognition: 3, warmth: 1 }), 0.75)).toBe(2.5);
+    expect(valueScore(scores(0, { recognition: 0, warmth: 3 }), 0.6)).toBeCloseTo(1.2);
   });
 
   it('recognition counts more with Bagel than with Simone, warmth the other way', () => {
+    const d = (s: JudgeScores, npc: string) => friendshipDelta({ scores: s, flags: [] }, rFor(npc)).delta;
     const seen = scores(1, { recognition: 3, warmth: 0 });
     const warm = scores(1, { recognition: 0, warmth: 3 });
-    const d = (s: JudgeScores, npc: string) =>
-      friendshipDelta({ scores: s, flags: [] }, valuesFor(npc)).delta;
     expect(d(seen, 'bagel')).toBeGreaterThan(d(seen, 'simone'));
     expect(d(warm, 'simone')).toBeGreaterThan(d(warm, 'bagel'));
+  });
+
+  it('cast files state weights as { recognition: r, warmth: 1 − r } (shared/cast.ts values)', () => {
+    expect(checkValues({ recognition: 0.75, warmth: 0.25 })).toEqual([]);
+    expect(checkValues({ recognition: 0.5 }).join()).toMatch(/sum to 0.5/);
+    expect(checkValues({ insight: 1 } as never).join()).toMatch(/not a value score/);
   });
 });
 
 describe('friendship delta (computed in code)', () => {
-  const v = DEFAULT_VALUES;
-  it('matches the §5.3 formula', () => {
-    // (3 + 2·3 + 3 + 3 + 2·3) / 4 − 1 = 4.25
-    expect(friendshipDelta({ scores: scores(3), flags: [] }, v)).toEqual({
-      delta: 4.25,
+  it('matches the §5.3 formula: (relevance + 3·value + 2·continuity) / 4 − 1', () => {
+    // all 3 → (3 + 9 + 6) / 4 − 1 = 3.5; all 0 → −1
+    expect(friendshipDelta({ scores: scores(3), flags: [] }, 0.6)).toEqual({
+      delta: 3.5,
       value: 3,
-      raw: 4.25,
+      raw: 3.5,
     });
-    expect(friendshipDelta({ scores: scores(0), flags: [] }, v).delta).toBe(-1);
-    // relevance 2, value 1 (recognition 1, warmth 1), curiosity 0, specificity 1, continuity 3 → (2 + 2 + 0 + 1 + 6) / 4 − 1
-    const s = scores(0, { relevance: 2, recognition: 1, warmth: 1, specificity: 1, continuity: 3 });
-    expect(friendshipDelta({ scores: s, flags: [] }, v).delta).toBe(1.75);
+    expect(friendshipDelta({ scores: scores(0), flags: [] }, 0.6).delta).toBe(-1);
+    // relevance 2, recognition 2, warmth 2 (value 2), continuity 0 → (2 + 6 + 0) / 4 − 1 = 1
+    expect(friendshipDelta({ scores: scores(2, { continuity: 0 }), flags: [] }, 0.75).delta).toBe(1);
   });
 
-  it('each flag costs 2, counted once, and the result is clamped', () => {
-    expect(friendshipDelta({ scores: scores(3), flags: ['flattery'] }, v).delta).toBe(
-      4.25 - FRIENDSHIP.flagPenalty,
-    );
-    expect(friendshipDelta({ scores: scores(0), flags: ['rude', 'off_topic'] }, v).delta).toBe(
+  it('each flag costs 2, counted once, and the result is clamped −3…+5', () => {
+    expect(friendshipDelta({ scores: scores(3), flags: ['flattery'] }, 0.6).delta).toBe(1.5);
+    expect(friendshipDelta({ scores: scores(3), flags: ['show_off', 'show_off'] }, 0.6).delta).toBe(1.5);
+    expect(friendshipDelta({ scores: scores(0), flags: ['rude', 'off_topic'] }, 0.6).delta).toBe(
       FRIENDSHIP.min,
     );
-    expect(friendshipDelta({ scores: scores(3), flags: ['rude', 'rude'] }, v).delta).toBe(2.25);
-  });
-
-  it('weights are only value scores', () => {
-    expect([...VALUE_SCORES]).toEqual(['recognition', 'warmth', 'insight', 'practice', 'clarity', 'vision']);
   });
 });
 
 describe('calibration cases (tests/judge/calibration.jsonl)', () => {
   const cases = loadCases();
+  const byId = new Map(cases.map((c) => [c.id, c]));
+  const delta = (c: CalibrationCase, end: 0 | 1) =>
+    friendshipDelta({ scores: corner(c, end), flags: c.expect.flags ?? [] }, rFor(c.npc)).delta;
 
-  it('parse, have unique ids, and cover every NPC and the key categories', () => {
-    expect(new Set(cases.map((c) => c.id)).size).toBe(cases.length);
-    for (const npc of Object.keys(NPC_VALUES))
-      expect(
-        cases.some((c) => c.npc === npc),
-        npc,
-      ).toBe(true);
-    for (const cat of ['practice', 'clarity', 'vision', 'warmth', 'flattery', 'non-native English']) {
-      expect(cases.filter((c) => c.category === cat).length, cat).toBeGreaterThanOrEqual(2);
-    }
+  it('have unique ids', () => {
+    expect(byId.size).toBe(cases.length);
   });
 
-  it.each(loadCases().map((c) => [c.id, c] as const))(
-    '%s: the delta stays in the expected band across the expected scores',
+  it.each(Object.keys(NPC_R))('%s has every required kind', (npc) => {
+    const kinds = new Set(cases.filter((c) => c.npc === npc).map((c) => c.category));
+    for (const k of REQUIRED_KINDS) expect(kinds.has(k), k).toBe(true);
+  });
+
+  it('every extra kind appears at least twice across the cast', () => {
+    for (const k of EXTRA_KINDS)
+      expect(cases.filter((c) => c.category === k).length, k).toBeGreaterThanOrEqual(2);
+  });
+
+  it.each(cases.map((c) => [c.id, c] as const))(
+    '%s: the delta stays in its band across the expected scores',
     (_id, c) => {
-      const flags = c.expect.flags ?? [];
       const [lo, hi] = c.expect.delta;
       for (const end of [0, 1] as const) {
-        const { delta } = friendshipDelta({ scores: corner(c, end), flags }, valuesFor(c.npc));
-        expect(delta, `${end ? 'highest' : 'lowest'} scores`).toBeGreaterThanOrEqual(lo);
-        expect(delta, `${end ? 'highest' : 'lowest'} scores`).toBeLessThanOrEqual(hi);
+        expect(delta(c, end), `${end ? 'highest' : 'lowest'} scores`).toBeGreaterThanOrEqual(lo);
+        expect(delta(c, end), `${end ? 'highest' : 'lowest'} scores`).toBeLessThanOrEqual(hi);
       }
     },
   );
+
+  it.each(Object.keys(NPC_R))('%s: one beautiful sentence beats a lecture, always', (npc) => {
+    const of = (k: string) => cases.filter((c) => c.npc === npc && c.category === k);
+    for (const s of of('beautiful sentence'))
+      for (const l of of('lecture')) expect(delta(s, 0)).toBeGreaterThan(delta(l, 1));
+  });
+
+  it('quiet company and first conversations always deepen friendship', () => {
+    for (const c of cases.filter((x) => x.category === 'silence' || x.category === 'first conversation'))
+      expect(delta(c, 0), c.id).toBeGreaterThan(0);
+  });
+
+  it('non-native English expects exactly what its fluent twin expects', () => {
+    const nn = cases.filter((c) => c.category === 'non-native English');
+    expect(nn.length).toBe(Object.keys(NPC_R).length);
+    for (const c of nn) {
+      const twin = byId.get(c.twin ?? '');
+      expect(twin?.category, c.id).toBe('recognised');
+      expect(c.expect, c.id).toEqual(twin?.expect);
+    }
+  });
 });
 
-// The weights come from recognition.json; cast-profiles.md (characters' doc) states them too ("Recognised by …
-// Recognition r / warmth w"). It isn't on every branch; when it is, they must match.
+// cast-profiles.md (characters' doc) states each r too ("Recognised by … Recognition r / warmth w"). It isn't on every
+// branch; when it is, they must match recognition.json.
 const PROFILES = 'docs/design/cast-profiles.md';
-describe.skipIf(!fs.existsSync(PROFILES))('weights match cast-profiles.md', () => {
-  it('each NPC’s "Recognised by … Recognition r / warmth w" equals NPC_VALUES', () => {
+describe.skipIf(!fs.existsSync(PROFILES))('r matches cast-profiles.md', () => {
+  it('each NPC’s "Recognised by … Recognition r / warmth 1 − r" equals NPC_R', () => {
     const md = fs.readFileSync(PROFILES, 'utf8');
-    const found: Record<string, Record<string, number>> = {};
+    const found: Record<string, number> = {};
     for (const section of md.split(/^## /m).slice(1)) {
       const id = /^[^\n]*\(`([a-z]+)`/.exec(section)?.[1];
       // The bullet and its indented continuation lines.
@@ -168,8 +175,9 @@ describe.skipIf(!fs.existsSync(PROFILES))('weights match cast-profiles.md', () =
       const m =
         line && /Recognition (0\.\d+|1(?:\.0)?) \/ warmth (0\.\d+|1(?:\.0)?)/.exec(line.replace(/\s+/g, ' '));
       if (!id || !m) continue;
-      found[id] = { recognition: Number(m[1]), warmth: Number(m[2]) };
+      expect(Number(m[1]) + Number(m[2]), id).toBeCloseTo(1);
+      found[id] = Number(m[1]);
     }
-    expect(found).toEqual(NPC_VALUES);
+    expect(found).toEqual(NPC_R);
   });
 });
