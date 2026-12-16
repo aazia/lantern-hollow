@@ -11,5 +11,7 @@
     {"chance": 0.8, "types": ["legs.tucked"], "socket": "under", "scale": [0.9,1.2], "mirror": false},
     {"chance": 0.3, "types": ["lure.lamp"], "socket": "lure", "scale": [0.9,1.1], "mirror": false}
   ],
-  "layerRecipes": []
+  "layerRecipes": [],
+  "modeClips": {"idle": "rest", "wander": "fly", "graze": "rest", "flee": "dart", "stalk": "fly", "sleep": "sleep", "alert": "alert"},
+  "goneClip": "curl"
 }

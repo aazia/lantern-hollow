@@ -127,10 +127,13 @@ merges I merge main into the others and keep the newest text.
 - backend1 (their ledger): about $0.15 this week (#177 batch $0.082).
 - backend2: earlier $0.2452; npcTalk v2 against final voices: $0.0159 + $0.0152 + $0.0154 (prompt tuned twice: median,
   then the two-sentence rule), catch-up $0.0007, Forum v3 editions $0.0026. backend2 total $0.2950.
-**Total about $0.45 of $1 (cap raised by Azia, 2026-12-16).**
+- Simone wellbeing 0.0208 + talk 0.0046 (#176). backend2 total $0.3204.
+- **Total about $0.47 of $1 (cap raised by Azia, 2026-12-16).**
 
-**Next:** Simone's wellbeing and talk recordings (#176). Done: map feed contract (#213), fauna rule (#186),
-npcTalk v2 + forum v3 recorded (PR on `backend2/npc-talk-cases`).
+**Next:** whatever the PM queues. Done today: Simone joins (#176), map feed contract (#213), fauna rule (#186),
+npcTalk v2 + forum v3 recorded (#218), hunting floor (#221), never-romance test (#222), creature alert mode (#225),
+plants + ecology retune (#231), main's alert-enum fix (#233), embodiment + loseSkills (#234).
+
 **Blocked:** nothing.
 **Found:** `tests/unit/openers.test.ts` fixed 5 ms wait fails now and then under load; PM passed it to backend1
 (cause: it assumes Wren's turn holds the lease within 5 ms; fix: wait for an observable signal).

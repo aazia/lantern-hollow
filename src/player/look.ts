@@ -63,7 +63,8 @@ export function initLook(): void {
 
 const to = new THREE.Vector3();
 /** Each frame on land: ease the offset and zoom, then set the camera's rotation. */
-export function applyLook(dt: number): void {
+/** `view`: where the movement core is drawn this frame (between its last two steps); defaults to the state. */
+export function applyLook(dt: number, view?: { yaw: number; pitch: number }): void {
   if (!baseFov) baseFov = camera.fov;
   let wantY = 0,
     wantP = 0,
@@ -90,7 +91,7 @@ export function applyLook(dt: number): void {
     camera.fov = fov;
     camera.updateProjectionMatrix();
   }
-  camera.rotation.set(clampP(G.pitch + offP), G.yaw + offY, 0);
+  camera.rotation.set(clampP((view?.pitch ?? G.pitch) + offP), (view?.yaw ?? G.yaw) + offY, 0);
 }
 
 /** Underwater, or on leaving land: no offset, no zoom, no drag. */
