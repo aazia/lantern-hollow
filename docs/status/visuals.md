@@ -14,7 +14,6 @@
 
 **Requests to other areas:**
 - backend: `package.json` scripts `assets` / `assets:check`.
-- backend: `server-e2e` failed once on PR #5, passed on rerun (flaky?).
 - backend2: after #55 merges, `tests/unit/dna.test.ts` can read `content/rules/genes.json` instead of the fixture.
 - characters: biped socket names: `ear` (earL/R), `jaw`, `eye`, `brow`, `head_top`, `scalp`, `neck`, `back`, `wing`, `hand`, `hip`, `pocket`, `arm_tuck`, `ground`; keepsakes on `lapel`, `belt`, `neck_pin`, `keepsake_wrist`. The sheets' `ear_l` becomes `earL`.
 
