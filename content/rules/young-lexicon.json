@@ -1,0 +1,170 @@
+{
+  "about": "What makes a text 'adult' (content levels; adults and young players 13-17 in one hollow). From characters' docs/design/drafts/young-players.md §3. Lower-case; matched as whole words or phrases after the `allow` phrases are taken out. `near`: words that only count within `nearWords` of one of the `nearAny` words (trip as a journey is fine; trip by a mushroom isn't). Fails safe: a hit rates the text adult, so at worst a young player misses a harmless line.",
+  "terms": [
+    "lacepipe",
+    "lace pipe",
+    "veil lace",
+    "ate a hushcap",
+    "eat a hushcap",
+    "eating hushcap",
+    "eating a hushcap",
+    "hushcap dream",
+    "ate the thinking gourd",
+    "eat the thinking gourd",
+    "eating the thinking gourd",
+    "thinking gourd head",
+    "the dream by the pond",
+    "dreaming awake",
+    "going under",
+    "under the lace",
+    "the lace dream",
+    "trip mushroom",
+    "dream mushroom",
+    "drug",
+    "drugs",
+    "stoned",
+    "tripping",
+    "psychedelic",
+    "hallucinate",
+    "hallucinated",
+    "hallucination",
+    "hallucinations",
+    "magic mushroom",
+    "magic mushrooms",
+    "shrooms",
+    "dose",
+    "dosing",
+    "come-up",
+    "come-down",
+    "comedown",
+    "wasted",
+    "drunk",
+    "hungover",
+    "wine",
+    "ale",
+    "weed",
+    "pills",
+    "sex",
+    "sexy",
+    "sexual",
+    "kiss",
+    "kissed",
+    "kisses",
+    "kissing",
+    "making out",
+    "lover",
+    "lovers",
+    "flirt",
+    "flirted",
+    "flirting",
+    "crush",
+    "dating",
+    "seduce",
+    "seduced",
+    "naked",
+    "undress",
+    "undressed",
+    "intimate",
+    "intimacy",
+    "desire",
+    "aroused",
+    "fade to black",
+    "spent the night",
+    "in bed with",
+    "into bed",
+    "to bed with",
+    "share a bed",
+    "shared a bed",
+    "on a date",
+    "a date with",
+    "romantic date"
+  ],
+  "near": [
+    {
+      "words": [
+        "trip",
+        "high",
+        "dream"
+      ],
+      "nearAny": [
+        "mushroom",
+        "mushrooms",
+        "hushcap",
+        "gourd",
+        "lace",
+        "lacepipe",
+        "pipe",
+        "ate",
+        "eat",
+        "eating",
+        "smoke",
+        "smoked",
+        "swallowed"
+      ],
+      "nearWords": 4
+    },
+    {
+      "words": [
+        "smoke",
+        "smoked",
+        "smoking"
+      ],
+      "nearAny": [
+        "lace",
+        "lacepipe",
+        "pipe",
+        "leaf",
+        "weed",
+        "dream"
+      ],
+      "nearWords": 4
+    },
+    {
+      "words": [
+        "spirits"
+      ],
+      "nearAny": [
+        "drink",
+        "drank",
+        "drinking",
+        "bottle",
+        "cup",
+        "glass",
+        "jug"
+      ],
+      "nearWords": 4
+    },
+    {
+      "words": [
+        "date"
+      ],
+      "nearAny": [
+        "romantic",
+        "romance",
+        "kiss",
+        "go",
+        "going",
+        "went",
+        "ask",
+        "asked"
+      ],
+      "nearWords": 3
+    }
+  ],
+  "allow": [
+    "high stones",
+    "high root arch",
+    "high ground",
+    "garden bed",
+    "garden beds",
+    "flower bed",
+    "flower beds",
+    "river bed",
+    "riverbed",
+    "seed bed",
+    "moss bed",
+    "the spirit",
+    "spirit"
+  ],
+  "nearWords": 4
+}

@@ -2,6 +2,7 @@
 // Rules are in src/sim/memory.ts. The dialogue call reads context(); the after-conversation job writes the rest.
 // Not yet wired into the town (P8 step 3, with the NPC registry). Care turns (§16.10) are never in `lines`, so they
 // never reach an episode, a note, a fact or a memory.
+import { rate, rateAll } from '../../src/sim/rating.ts';
 import type { Clock } from '../../src/sim/clock.ts';
 import { hollowTime } from '../../src/sim/clock.ts';
 import { PRIORITY } from '../../src/sim/config.ts';
@@ -88,7 +89,7 @@ export class MemoryStore {
   recordEpisode(e: EpisodeIn): string {
     const id = this.id('ep');
     this.sql.run(
-      'INSERT INTO episodes (id, kind, started_at, ended_at, day_key, place, summary, topics, notable, taint, fallback) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+      'INSERT INTO episodes (id, kind, started_at, ended_at, day_key, place, summary, topics, notable, taint, fallback, rating) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
       id,
       e.kind,
       e.startedAt,
@@ -100,6 +101,7 @@ export class MemoryStore {
       e.notable,
       e.taint ? 1 : 0,
       e.fallback ? 1 : 0,
+      rateAll(e.summary, ...e.topics),
     );
     for (const p of e.people)
       this.sql.run(
@@ -156,12 +158,14 @@ export class MemoryStore {
 
   private writeNotes(npcId: string, playerId: string, notes: string): void {
     this.sql.run(
-      `INSERT INTO npc_player_notes (npc_id, player_id, notes, updated_at, taint) VALUES (?, ?, ?, ?, 1)
-       ON CONFLICT (npc_id, player_id) DO UPDATE SET notes = excluded.notes, updated_at = excluded.updated_at, taint = 1`,
+      `INSERT INTO npc_player_notes (npc_id, player_id, notes, updated_at, taint, rating) VALUES (?, ?, ?, ?, 1, ?)
+       ON CONFLICT (npc_id, player_id) DO UPDATE SET notes = excluded.notes, updated_at = excluded.updated_at, taint = 1,
+         rating = excluded.rating`,
       npcId,
       playerId,
       notes.slice(0, MEMORY_LIMITS.notesChars),
       this.clock.now(),
+      rate(notes.slice(0, MEMORY_LIMITS.notesChars)),
     );
   }
 
@@ -173,7 +177,7 @@ export class MemoryStore {
     episodeId: string,
   ): void {
     this.sql.run(
-      'INSERT INTO npc_player_facts (id, npc_id, player_id, text, importance, said_at, episode_id, taint) VALUES (?, ?, ?, ?, ?, ?, ?, 1)',
+      'INSERT INTO npc_player_facts (id, npc_id, player_id, text, importance, said_at, episode_id, taint, rating) VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?)',
       this.id('f'),
       npcId,
       playerId,
@@ -181,6 +185,7 @@ export class MemoryStore {
       importance,
       this.clock.now(),
       episodeId,
+      rate(text),
     );
     // Keep the most important; ties keep the newest.
     this.sql.run(
@@ -201,7 +206,7 @@ export class MemoryStore {
     episodeId: string,
   ): void {
     this.sql.run(
-      'INSERT INTO npc_memories (id, npc_id, kind, text, importance, about_player, taint, at, tags, episode_id) VALUES (?, ?, ?, ?, ?, ?, 1, ?, ?, ?)',
+      'INSERT INTO npc_memories (id, npc_id, kind, text, importance, about_player, taint, at, tags, episode_id, rating) VALUES (?, ?, ?, ?, ?, ?, 1, ?, ?, ?, ?)',
       this.id('m'),
       npcId,
       'thought',
@@ -211,6 +216,7 @@ export class MemoryStore {
       this.clock.now(),
       JSON.stringify(m.tags),
       episodeId,
+      rateAll(m.text.slice(0, 300), ...m.tags),
     );
   }
 
