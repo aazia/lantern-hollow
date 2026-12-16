@@ -27,8 +27,8 @@ export interface GameState {
   yaw: number;
   pitch: number;
   started: boolean;
-  locked: boolean;
-  drag: boolean;
+  /** Which panel has the player's attention (only one at a time); 'none' = playing. */
+  ui: 'none' | 'talk' | 'chat';
   mode: 'land' | 'uw';
   fading: boolean;
   UW: ReefWorld | null;
@@ -54,8 +54,7 @@ export const G: GameState = {
   yaw: 0,
   pitch: 0,
   started: false,
-  locked: false,
-  drag: false,
+  ui: 'none',
   mode: 'land',
   fading: false,
   UW: null,

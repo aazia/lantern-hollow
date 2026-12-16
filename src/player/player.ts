@@ -17,8 +17,7 @@ let P: {
     eye: number;
   },
   U: { x: number; y: number; z: number; vx: number; vy: number; vz: number },
-  inWater: () => boolean,
-  keys: Record<string, boolean>;
+  inWater: () => boolean;
 /** Push o out of every collider (r: its radius) and keep it inside the world. */
 export function collide(o: { x: number; z: number }, r: number): void {
   for (const c of colliders) {
@@ -44,14 +43,12 @@ export function initPlayer1(): void {
   G.yaw = Math.atan2(-(rx(80) - P.x), -(80 - P.z));
   G.pitch = 0.08;
   G.started = false;
-  G.locked = false;
-  G.drag = false;
+  G.ui = 'none';
   G.mode = 'land';
   G.fading = false;
   G.UW = null;
   G.diveCool = 0;
   U = { x: 0, y: 9, z: 62, vx: 0, vy: 0, vz: 0 };
   inWater = () => H(P.x, P.z) < WY - 0.12;
-  keys = {};
 }
-export { P, U, inWater, keys };
+export { P, U, inWater };
