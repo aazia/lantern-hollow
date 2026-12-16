@@ -1,8 +1,19 @@
 # CI (engineering.md §19.7): format, lint, typecheck and tests for the server, shared code, sim and the client.
+# Kept small for the Actions budget (about $20/month, Azia 2026-12-16):
+# - runs on pull requests, and on pushes to main only (a push to a PR branch is covered by its pull_request run);
+# - a newer push to the same PR or branch cancels the run still going;
+# - the slow browser suites run only when their inputs changed (see "Which suites" below); docs-only changes run
+#   only the fast checks, which include the decisions check;
+# - e2e jobs wait for the fast checks, so a broken lint or unit test doesn't pay for 12 minutes of browser tests;
+# - every job has a timeout.
 name: ci
 on:
-  push:
   pull_request:
+  push:
+    branches: [main]
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
@@ -10,6 +21,7 @@ jobs:
   build-run-guard:
     if: github.event_name == 'pull_request' && (startsWith(github.head_ref, 'npc-bug/') || startsWith(github.head_ref, 'azia-change/'))
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }
@@ -19,22 +31,30 @@ jobs:
       # The checker and list come from the base branch, so a PR can't weaken them for itself.
       - run: git checkout "origin/${{ github.base_ref }}" -- .github/protected-paths.json tools/petitions/protected.ts
       - run: git diff --name-only "origin/${{ github.base_ref }}...HEAD" | npx tsx tools/petitions/protected.ts "${{ github.head_ref }}"
-  # Decisions are one file each in docs/design/decisions/; decisions.md is joined after merge, never edited in a PR.
-  decisions:
+
+  # The fast checks (about 2 minutes), always. Also decides which browser suites the change needs.
+  checks:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      client: ${{ steps.suites.outputs.client }}
+      server: ${{ steps.suites.outputs.server }}
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }
-      - uses: actions/setup-node@v4
-        with: { node-version: 26 }
+      # Which suites: the files this PR changes (or this push to main changed), matched by tools/ci/suites.sh.
+      - id: suites
+        run: |
+          if [ "${{ github.event_name }}" = pull_request ]; then range="origin/${{ github.base_ref }}...HEAD"
+          elif [ "${{ github.event.before }}" = 0000000000000000000000000000000000000000 ]; then range="HEAD~1..HEAD"
+          else range="${{ github.event.before }}..HEAD"; fi
+          git diff --name-only "$range" | sh tools/ci/suites.sh >> "$GITHUB_OUTPUT"
+          cat "$GITHUB_OUTPUT"
+      # Decisions are one file each in docs/design/decisions/; decisions.md is joined after merge, never in a PR.
       - if: github.event_name == 'pull_request'
         run: node tools/decisions/join.ts --check --base "origin/${{ github.base_ref }}"
       - if: github.event_name != 'pull_request'
         run: node tools/decisions/join.ts --check
-  checks:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 26, cache: npm }
       - run: npm ci
@@ -45,27 +65,41 @@ jobs:
       - run: npm run test:server
       - run: npm run test:sim
       - run: npm run test:wellbeing # §16.10 calibration, replayed from tests/fixtures/llm (free)
+      # §5.3 judge calibration, 150 cases (~2 s). Mock = pipeline check only, until a live `--llm record` run (Azia's OK)
+      # saves fixtures; then this becomes `npm run test:judge -- --llm replay --check`.
+      - run: npm run test:judge
       - run: npm audit --audit-level=high
+
+  # The Worker and multiplayer in Chrome, then the real game against the Worker (tests/game-e2e, client's).
+  # Only when server-side or game files changed.
   server-e2e:
-    if: github.event_name == 'pull_request'
+    needs: checks
+    if: needs.checks.outputs.server == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 26, cache: npm }
       - run: npm ci
-      - run: npx playwright install --with-deps chrome
+      # Google Chrome ships on GitHub's Ubuntu runners; install only if it's missing.
+      - run: command -v google-chrome || npx playwright install --with-deps chrome
       - run: printf 'INTERNAL_SECRET=%s\n' "$(openssl rand -hex 32)" > .dev.vars
       - run: npx playwright test -c playwright.server.config.mjs
+      - run: npx playwright test -c playwright.game.config.mjs
+
   # The game client: the Vite build, then the controls, quality and tuning-panel tests in headless Chrome
-  # (WebGL on SwiftShader, see playwright.config.mjs).
+  # (WebGL on SwiftShader, see playwright.config.mjs; about 12 minutes). Only when client files changed.
   client-e2e:
+    needs: checks
+    if: needs.checks.outputs.client == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 26, cache: npm }
       - run: npm ci
       - run: npm run build
-      - run: npx playwright install --with-deps chrome
+      - run: command -v google-chrome || npx playwright install --with-deps chrome
       - run: npx playwright test

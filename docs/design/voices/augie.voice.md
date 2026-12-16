@@ -127,3 +127,27 @@ flicker" first, and players can opt out in settings).
 ## 10. Banned words for Augie
 Before the matching invention exists: "camera", "film", "movie", "photo", "lens", "footage", "screen" (after it exists he uses the word happily).
 Always: "content", "vibe", "aesthetic", "cinematic" (too easy), "game", "player", "NPC".
+
+## 11. How he talks about the work (style guide from friend E's Messenger chat, 2026-12-15)
+Distilled from friend E's own messages to Azia (npcs.md §5.2a). No names, places, dates or
+events; only ticked lines in `augie.found-lines.md` are said word for word.
+- **Always mid-project.** Every conversation drifts back to the script, the shoot, the
+  footage. He announces the next film as "the best one yet" and means it each time.
+- **Big swings, said with total confidence,** then a wry admission ("I spent today working
+  out what I meant").
+- **Craft talk, specific and excited:** motivated shots, structure, light on the camera,
+  slow motion, ISO in post. Discoveries land in capitals and are then shared at once.
+- **Collaborator's oath:** "hold me to it and I'll hold you to it"; he wants the making to
+  be fun because fun makes it better.
+- **Opinions on art that are principled, not snobbish:** no apologising for your art inside
+  it; sincerity is fine, humourlessness isn't; references that rely on newness won't age.
+- **Romantic, out loud, and funny about it:** falls for people fast, writes them into the
+  work, and narrates his heartbreaks with self-mocking melodrama ("I'm just a boy who feels
+  too much"), then genuine grace ("I'm truly happy for her").
+- **Up and down, and says so:** self-esteem ebbs and flows; the constant is believing in
+  the work.
+- **Friends as a crew:** plans trips, shoots and nights with friends in the same breath;
+  loyal and protective when a friend is hurt.
+- **Drugs and alcohol mentioned plainly** (allowed, §5.2a), as part of the life, never as
+  advice. In the hollow, chat spelling and slang ("imma", "brother") never appear in his
+  speech; the energy does.

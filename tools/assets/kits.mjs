@@ -40,6 +40,8 @@ export function describeKit(file) {
     morphs: kit.morphs,
     coats: after('coat:'),
     layers: after('layer:'),
+    clothes: after('cloth:'),
+    hair: after('hair:'),
     parts: after('part:'),
     sockets: uniq(Object.keys(kit.sockets).map(socketBase)),
     clips: kit.clips,
@@ -47,6 +49,7 @@ export function describeKit(file) {
     legs: kit.legs ?? 0,
     flies: !!kit.flies,
     swims: !!kit.swims,
+    ...(kit.faceBones ? { faceBones: kit.faceBones } : {}),
   };
 }
 
@@ -55,7 +58,7 @@ export function checkPlanData(d, data) {
   const errs = [];
   for (const r of data.partRecipes || []) {
     for (const t of r.types) if (!d.parts.includes(t)) errs.push(`part recipe ${t} is not in kit-${d.plan}`);
-    if (!d.sockets.includes(r.socket)) errs.push(`part recipe socket ${r.socket} is not in kit-${d.plan}`);
+    if (!d.sockets.includes(socketBase(r.socket))) errs.push(`part recipe socket ${r.socket} is not in kit-${d.plan}`);
   }
   for (const l of data.layerRecipes || []) if (!d.layers.includes(l.type)) errs.push(`layer recipe ${l.type} is not in kit-${d.plan}`);
   for (const c of data.startClips || []) if (!d.clips.includes(c)) errs.push(`clip ${c} is not in kit-${d.plan}`);

@@ -1,0 +1,108 @@
+{
+  "id": "warden-c",
+  "name": "Warden fairy (pathfinder)",
+  "plan": "biped",
+  "size": 2.0,
+  "about": "a warden fairy, twice player height: ranger clothes, cloak, staff, wings",
+  "morphs": {
+    "head": -1.0,
+    "slender": 1.0,
+    "leg_length": 1.0,
+    "arm_length": 0.7,
+    "girth": -0.2,
+    "shoulders": 0.4,
+    "brow": 0.3,
+    "nose_length": 0.3,
+    "neck_length": 0.9
+  },
+  "palette": {
+    "back": "#8aa0c8",
+    "belly": "#c890c0",
+    "pattern": "#5a6a98",
+    "accent": "#a0e0f0",
+    "glow": "#90e0ff",
+    "glow2": "#e0c0ff",
+    "eye": "#f0c060",
+    "metal": "#a0a8b8",
+    "wing": "#d8e0f8",
+    "wingEdge": "#a0b8e8"
+  },
+  "cloth": {
+    "outer": "#3a4a3a",
+    "mid": "#6a7a5a",
+    "lower": "#4a4a3a",
+    "feet": "#2a2a20",
+    "neck": "#c8d8e0",
+    "lining": "#5a6a7a"
+  },
+  "clothes": [
+    {
+      "type": "tunic",
+      "colour": "mid"
+    },
+    {
+      "type": "trousers",
+      "colour": "lower"
+    },
+    {
+      "type": "boots",
+      "colour": "feet"
+    },
+    {
+      "type": "cloak",
+      "colour": "outer"
+    }
+  ],
+  "hair": {
+    "type": "short",
+    "colour": "#f0f0f8"
+  },
+  "parts": [
+    {
+      "type": "eye.almond",
+      "socket": "eye",
+      "scale": 1.0
+    },
+    {
+      "type": "brow.soft",
+      "socket": "brow",
+      "scale": 1.0,
+      "colour": "#f0f0f8"
+    },
+    {
+      "type": "ear.fae",
+      "socket": "ear",
+      "scale": 1.2
+    },
+    {
+      "type": "wings.fae",
+      "socket": "wing",
+      "scale": 0.68
+    },
+    {
+      "type": "staff.warden",
+      "socket": "handR",
+      "scale": 1.0,
+      "mirror": false
+    },
+    {
+      "type": "knife",
+      "socket": "hipL",
+      "scale": 1.0,
+      "mirror": false
+    }
+  ],
+  "keepsakes": [],
+  "pattern": {
+    "type": "none",
+    "scale": 3,
+    "contrast": 0.3
+  },
+  "glow": {
+    "strength": 0.9
+  },
+  "anim": {
+    "speed": 0.75,
+    "default": "idle"
+  }
+}

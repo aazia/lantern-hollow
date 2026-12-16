@@ -12,25 +12,43 @@ export { loadKit };
 export function creatureSpec(g) {
   const coatOf = (top) => g.coats.find((c) => san('coat:' + c.type) === top.name);
   const layerOf = (top) => g.layers.find((l) => san('layer:' + l.type) === top.name);
+  // people: clothes and hair are layers too, coloured from the cloth palette (or their own hex)
+  const worn = [...(g.clothes || []).map((c) => [san('cloth:' + c.type), g.cloth[c.colour] || c.colour]),
+    ...(g.hair ? [[san('hair:' + g.hair.type), g.hair.colour]] : [])];
+  const wornColour = Object.fromEntries(worn);
+  // one material per slot, texture and colour for the whole creature (not one per mesh)
+  const mats = new Map();
+  const shared = (src, own) => {
+    const k = `${src.name}|${src.map?.uuid ?? ''}|${own ?? ''}`;
+    if (!mats.has(k)) mats.set(k, partMaterial(src, g, own));
+    return mats.get(k);
+  };
   return {
     morphs: g.morphs,
-    keep: [...g.coats.map((c) => san('coat:' + c.type)), ...g.layers.map((l) => san('layer:' + l.type))],
+    keep: [...g.coats.map((c) => san('coat:' + c.type)), ...g.layers.map((l) => san('layer:' + l.type)), ...worn.map(([n]) => n)],
     material(o, top) {
-      if (top.name === 'bodyskin' || o.name === 'bodyskin') return bodyMaterial(o.material, g);
+      if (top.name === 'bodyskin' || o.name === 'bodyskin') {
+        const uv = o.geometry.getAttribute('uv1');  // the kit's "mouth" UV set (people)
+        if (uv) o.geometry.setAttribute('mouthUv', uv);
+        return bodyMaterial(o.material, g, { mouth: !!uv });
+      }
+      if (wornColour[top.name]) return layerMaterial(o.material, wornColour[top.name]);
       const coat = coatOf(top), layer = layerOf(top), spec = coat || layer || {};
       const colour = coat ? (g.palette.coat || g.palette.back) : layer?.type === 'teeth' ? '#ece4d8' : g.palette.accent;
       return layerMaterial(o.material, colour, { density: spec.density ?? 1, length: spec.length ?? 1, regionMin: spec.regionMin ?? -1, under: coat ? g.palette.belly : null });
     },
-    parts: g.parts.map((p) => ({ ...p, material: (src) => partMaterial(src, g, p.colour) })),
+    parts: [...g.parts, ...(g.keepsakes || [])].map((p) => ({ ...p, material: (src) => shared(src, p.colour) })),
+    // people: merge into few draw calls (morphs are fixed per person); creatures stay as built
+    ...(g.clothes ? { merge: { worn: wornColour, wornMaterial: (o) => layerMaterial(o.material, '#ffffff') } } : {}),
     size: g.size,
     speed: g.anim.speed / Math.sqrt(Math.max(.2, g.size / 1.75)),
   };
 }
 
-/** Build a creature from a genome. opts.dna: one individual (creature DNA, survival.md §16.4):
- *  its genes shape colour, size and parts through expressGenes; a missing part is simply not
- *  attached, a damaged one gets a ragged nick, an odd eye its own colour. No new draw calls.
- *  Returns { object, mixer, clips, play(name), genome, instance, glowMeshes }. */
+/** Build a creature (or a person: plan biped) from a genome. opts.dna: one individual (creature
+ *  DNA, survival.md §16.4): its genes shape colour, size and parts through expressGenes; a missing
+ *  part is simply not attached, a damaged one gets a ragged nick, an odd eye its own colour.
+ *  Returns { object, mixer, clips, play(name), expression(name), genome, instance, glowMeshes }. */
 export async function buildCreature(genomeIn, loader, opts = {}) {
   let g = sanitizeGenome(genomeIn), instance = null;
   if (opts.dna) ({ genome: g, instance } = expressGenes(g, opts.dna));
@@ -38,9 +56,11 @@ export async function buildCreature(genomeIn, loader, opts = {}) {
   const spec = creatureSpec(g);
   const miss = instance?.missing;
   if (miss) spec.skip = (i, sname) => i === miss.part && (!miss.side || sname.endsWith(miss.side));
+  if (opts.merge === false) delete spec.merge;  // for comparing (tools/sheet: &nomerge)
   const a = assemble(kit, spec);
   if (instance) applyInstance(a.object, instance);
-  return { object: a.object, mixer: a.mixer, clips: a.clips, play: a.play, genome: g, instance, glowMeshes: a.glowMeshes };
+  if (g.expression) a.expression(g.expression);
+  return { object: a.object, mixer: a.mixer, clips: a.clips, play: a.play, expression: a.expression, genome: g, instance, glowMeshes: a.glowMeshes };
 }
 
 const BOX = new THREE.Box3(), V = new THREE.Vector3();

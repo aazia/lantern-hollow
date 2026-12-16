@@ -1,0 +1,98 @@
+{
+  "id": "goblin-c",
+  "name": "Cave goblin (elder)",
+  "plan": "biped",
+  "size": 0.82,
+  "about": "a generic cave goblin: an elder in a cloak and waistcoat, stooped, with a lantern",
+  "morphs": {
+    "head": 0.15,
+    "stoop": 0.8,
+    "age": 1.0,
+    "jowls": 0.6,
+    "nose_length": 1.0,
+    "brow": 0.7,
+    "belly": 0.5,
+    "hand_size": 0.7
+  },
+  "palette": {
+    "back": "#a89a6a",
+    "belly": "#c88070",
+    "pattern": "#7a6a40",
+    "accent": "#c06a4a",
+    "glow": "#ffa040",
+    "eye": "#c8a050",
+    "metal": "#b89040"
+  },
+  "cloth": {
+    "outer": "#3a3a5a",
+    "mid": "#8a3a3a",
+    "lower": "#4a4038",
+    "feet": "#2a2020",
+    "neck": "#e8d8b0",
+    "lining": "#9a7a4a"
+  },
+  "clothes": [
+    {
+      "type": "tunic",
+      "colour": "lower"
+    },
+    {
+      "type": "waistcoat",
+      "colour": "mid"
+    },
+    {
+      "type": "cloak",
+      "colour": "outer"
+    },
+    {
+      "type": "boots",
+      "colour": "feet"
+    }
+  ],
+  "hair": {
+    "type": "bun",
+    "colour": "#d8d0c8"
+  },
+  "parts": [
+    {
+      "type": "eye.almond",
+      "socket": "eye",
+      "scale": 1
+    },
+    {
+      "type": "brow.soft",
+      "socket": "brow",
+      "scale": 1.0,
+      "colour": "#d8d0c8"
+    },
+    {
+      "type": "ear.goblin",
+      "socket": "ear",
+      "scale": 1.1
+    },
+    {
+      "type": "lantern.goblin",
+      "socket": "handR",
+      "scale": 1.4,
+      "mirror": false
+    }
+  ],
+  "keepsakes": [
+    {
+      "type": "keepsake.medal",
+      "socket": "lapel"
+    }
+  ],
+  "pattern": {
+    "type": "none",
+    "scale": 3,
+    "contrast": 0.3
+  },
+  "glow": {
+    "strength": 0.7
+  },
+  "anim": {
+    "speed": 0.8,
+    "default": "idle"
+  }
+}

@@ -39,6 +39,11 @@ Part of the first asset batch: an original, super cute, big cursor set (CLAUDE.m
 in the hand-painted style, for each state (default, hover, talk, grab, busy), in 64 px
 with 32 px and 128 px variants for the size setting. Shown to Azia on a contact sheet
 over a night scene and over the UI before going in.
+Painted by `tools/paint/cursors.py` (asset `ui-cursors`) into `assets/src/ui/cursors/`:
+a leaning lavender mushroom pointer with a sparkle at its tip (default, glowing for hover, with
+a speech bubble for talk), a mitten hand (grab) and a firefly in a ring of spores (busy), at 32,
+64, 96 and 128 px (normal / big / huge = 64 / 96 / 128), hotspots and fallbacks in
+`cursors.json`. Contact sheet in `docs/contact-sheets/cursors/`; approved by Azia as is (2026-12-16).
 
 ### 18.2 Sourcing (free only)
 - Allowed: CC0 first (Poly Haven, ambientCG, Kenney, Quaternius, Freesound CC0,
@@ -136,5 +141,16 @@ instead of starting a new pipeline:
 - **Safety net.** `node tools/sheet/regress.mjs` renders every creature preset and compares
   it with the approved images in `tests/visual/creatures/`; a refactor must not change
   them. After an approved look change, `--update` stores the new images.
+- **People are the same framework (the biped plan).** Settlers, goblins, warden fairies and
+  the cast are presets of `tools/blender/plans/biped.py` (plan data marked `"wild": false`,
+  so random species never roll a person). On top of a creature genome a person has a cloth
+  palette, `clothes` and `hair` (skinned layers that follow the body's morphs), up to 3
+  `keepsakes` on the keepsake sockets (`lapel`, `belt`, `neck_pin`, `keepsake_wrist`), and an
+  `expression` (face-only clips `expr_*`, played over any body clip). Face bones and wings
+  follow the morphs. After assembly a person is merged into 6–12 meshes
+  (`src/assembly/merge.js`): drawing costs per mesh, not per triangle.
+  Budget (Azia, confirmed): people take at most 4 ms of the 16.7 ms frame with 28 on screen;
+  LOD1–3 to build.
+  Contact sheet: `docs/contact-sheets/biped/`; crowd test: `tools/sheet/crowd.html`.
 - How-tos (add a creature, a part, a body plan) are in `tools/blender/README.md` and
   `content/README.md`.

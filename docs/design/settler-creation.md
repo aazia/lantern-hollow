@@ -34,7 +34,7 @@ Items marked **[DEFAULT, Azia to confirm]** are usable defaults until Azia decid
 6. **Clothes**
 7. **One small thing** (the accessory)
 8. **Your tent**
-9. **Name, and where you drifted from**
+9. **Name, where you drifted from, and what you're leaving behind**
 10. **Look at yourself:** the settler at the riverbank at dusk (the fixed riverbank camera),
     turning slowly, with a lantern; "Back" or "Enter the hollow".
 
@@ -159,6 +159,18 @@ colour variant seeded from the tent (`character-sheets/tent-frog.md`), and you n
   **untrusted player text** (security.md §15): stored as data, never as instructions, passed
   to prompts only inside the usual delimiters, and filtered for real-world identifying
   details (wellbeing and privacy, §16.10).
+
+
+## 11a. What are you leaving behind? (Azia, 2026-12-15; for the ancient hall)
+- One quiet, optional question on the name screen, below "where you drifted from": *"What are
+  you leaving behind?"* One line, up to 120 characters, skippable. No explanation is given.
+- **Private and never used in v1:** it is never shown again, never sent to any prompt and never
+  read by an NPC. It is kept for the ancient hall (hall/ancient-hall.md §2a, after launch), where it
+  becomes what the player finds in their room. Untrusted player text, stored as data only
+  (security.md §15), with the same filtering as "where you drifted from".
+- **Asked again at each rebirth** (§13): each life's answer is kept with that life, so a player
+  can one day find the rooms of their past lives.
+- Stored with the life on the server, not in the preset.
 
 ## 12. What gets saved
 The settler is saved as a biped preset, the same shape as the cast's:

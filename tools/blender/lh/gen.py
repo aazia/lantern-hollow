@@ -251,11 +251,21 @@ class Sockets:
                             morph=point_deltas(self.sk, self.morphs, V(at if at is not None else p)))
 
 
-def finish(plan, arm, lo, layers, parts, sk, morphs, bones, sockets, clips, out, feet=(), extra=None):
-    """Write extras.kit and export kit-<plan>.glb (with shape keys and layer attributes)."""
+def finish(plan, arm, lo, layers, parts, sk, morphs, bones, sockets, clips, out, feet=(), extra=None, free_bones=(), free_at=None):
+    """Write extras.kit and export kit-<plan>.glb (with shape keys and layer attributes).
+    free_bones: extra bones [(name, head, tail, parent)] that follow the morphs through the
+    lattice like sockets do (face bones), instead of riding their parent unchanged.
+    free_at: {bone: point} to move a free bone rigidly with that point instead (eyelids follow
+    the face surface at the eye, not the eyeball's deep centre)."""
     feet_drop = {m: (min(morphs[m][f].z - sk[f].z for f in feet) if feet else 0) for m in morphs}
     data = dict(plan=plan, version=1, morphs=list(morphs), feetDrop=feet_drop, bones=bone_deltas(sk, morphs, bones),
                 sockets=sockets.d, clips=list(clips))
+    for bn, h, tl, par in free_bones:
+        at = (free_at or {}).get(bn)
+        dh = point_deltas(sk, morphs, V(at if at is not None else h))
+        dt = dh if at is not None else point_deltas(sk, morphs, V(tl))
+        for m in morphs:
+            data['bones'][m][bn] = [list(dh[m]), list(dt[m])]
     data.update(extra or {})
     write_extras(arm, data)
     L.export(os.path.join(out, f'kit-{plan}.glb'), [arm, lo] + layers + parts, extras=True)

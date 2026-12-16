@@ -2,6 +2,7 @@
 import { toggleSound } from '../audio/audio.ts';
 import { go, intro, qual, snd } from './dom.ts';
 import { setHud } from './hud.ts';
+import { showBar } from './inventory.ts';
 import { G } from '../state.ts';
 
 // start
@@ -11,6 +12,7 @@ function start() {
   intro.classList.add('off');
   snd.hidden = false;
   qual.hidden = false;
+  showBar();
   setHud();
   toggleSound();
 }

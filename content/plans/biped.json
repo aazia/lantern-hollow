@@ -1,0 +1,18 @@
+{
+  "about": "people: settlers, goblins, warden fairies and the cast (npcs.md §5.8); designed presets, never random wild species",
+  "buildMorph": "girth",
+  "wild": false,
+  "size": [0.8,2.0],
+  "startClips": ["idle", "walk"],
+  "coatChance": 0,
+  "partRecipes": [
+    {"chance": 1, "types": ["eye.almond"], "socket": "eye", "scale": [0.9,1.15]},
+    {"chance": 1, "types": ["brow.soft"], "socket": "brow", "scale": [0.8,1.3]},
+    {"chance": 1, "types": ["ear.round", "ear.goblin", "ear.ogre", "ear.fae"], "socket": "ear", "scale": [0.8,1.2]},
+    {"chance": 0.3, "types": ["tusk.small"], "socket": "jaw", "scale": [0.8,1.2]},
+    {"chance": 0.4, "types": ["lantern.goblin", "lantern.candle", "staff.warden"], "socket": "handR", "scale": [0.9,1.1], "mirror": false},
+    {"chance": 0.3, "types": ["pouch.seeds", "knife", "keys.ring"], "socket": "hipL", "scale": [0.9,1.1], "mirror": false},
+    {"chance": 0.3, "types": ["keepsake.flower", "keepsake.medal", "keepsake.feather", "keepsake.stone", "keepsake.quill"], "socket": "lapel", "scale": [0.9,1.2], "mirror": false}
+  ],
+  "layerRecipes": []
+}

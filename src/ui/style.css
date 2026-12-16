@@ -1,7 +1,7 @@
 :root {
   color-scheme: dark;
-  /* The cursor per state (CLAUDE.md §3). The hand-painted set (assets §18.1b) goes in as
-     url(...) x y, <fallback> once Azia approves it. Never 'none': the cursor is never hidden. */
+  /* The cursor per state (CLAUDE.md §3): system cursors here; src/ui/cursors.ts swaps in the hand-painted set
+     (image + hotspot + this same fallback) for the chosen size. Never 'none': the cursor is never hidden. */
   --cur-default: default;
   --cur-hover: pointer;
   --cur-talk: pointer;
@@ -244,7 +244,14 @@ button:focus-visible {
 }
 #talk[hidden],
 #chat[hidden],
-#actions[hidden] {
+#actions[hidden],
+#inventory[hidden],
+#journal[hidden],
+#bar[hidden],
+#settings[hidden],
+#fsBtn[hidden],
+#cursorFx[hidden],
+#bar button[hidden] {
   display: none;
 }
 #talk b {
@@ -347,4 +354,280 @@ button:focus-visible {
 #actions small {
   color: #a9bcd8;
   font-size: 13px;
+}
+#bar {
+  position: fixed;
+  right: 14px;
+  bottom: 62px;
+  z-index: 2;
+  display: flex;
+  gap: 8px;
+}
+#bar button {
+  background: rgba(10, 20, 40, 0.6);
+  color: #cfe0ff;
+  box-shadow: none;
+  padding: 10px 16px;
+  font-size: 14px;
+  min-height: 44px;
+  border: 1px solid rgba(255, 190, 120, 0.35);
+}
+#inventory,
+#journal {
+  /* above the Bag/Journal buttons (#bar), never over them, so they always toggle the panel even on a short window */
+  position: fixed;
+  left: 50%;
+  bottom: 116px;
+  transform: translateX(-50%);
+  max-height: calc(100% - 128px);
+  overflow: auto;
+  z-index: 3;
+  width: min(440px, calc(100% - 32px));
+  padding: 16px 18px;
+  border-radius: 18px;
+  background: rgba(8, 16, 34, 0.9);
+  border: 1px solid rgba(255, 190, 120, 0.3);
+  box-shadow: 0 0 50px rgba(255, 170, 90, 0.15);
+}
+#inventory h2,
+#journal h2 {
+  margin: 0 0 10px;
+  font:
+    400 22px/1.2 Marcellus,
+    Georgia,
+    serif;
+  color: #ffe3c4;
+}
+#journal p {
+  color: #bccde8;
+  font-style: italic;
+}
+.slots {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 6px;
+}
+.slot {
+  position: relative;
+  aspect-ratio: 1;
+  min-height: 0;
+  padding: 0;
+  border-radius: 10px;
+  background: rgba(30, 50, 80, 0.55);
+  border: 1px solid rgba(150, 190, 255, 0.18);
+  box-shadow: none;
+  color: #ffe3c4;
+}
+.slot:disabled {
+  opacity: 1;
+  cursor: var(--cur-default);
+  background: rgba(20, 30, 50, 0.45);
+}
+.slot:not(:disabled):hover,
+.slot:focus-visible {
+  border-color: rgba(255, 190, 120, 0.7);
+  box-shadow: 0 0 14px rgba(255, 170, 90, 0.35);
+}
+.slot .glyph {
+  font:
+    400 20px Marcellus,
+    Georgia,
+    serif;
+}
+.slot small {
+  position: absolute;
+  right: 4px;
+  bottom: 1px;
+  font-size: 11px;
+  color: #e8f1ff;
+}
+.slot.stale {
+  filter: saturate(0.5);
+}
+.slot.rotten {
+  filter: saturate(0.2) hue-rotate(60deg);
+}
+.detail {
+  min-height: 3.2em;
+  margin-top: 10px;
+  color: #bccde8;
+  font-size: 14px;
+}
+.detail b {
+  color: #ffe3c4;
+}
+.detail p {
+  margin: 2px 0 0;
+}
+#fsBtn,
+#setBtn {
+  position: fixed;
+  top: 12px;
+  z-index: 4;
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0;
+  font-size: 22px;
+  line-height: 1;
+  background: rgba(10, 20, 40, 0.6);
+  color: #cfe0ff;
+  box-shadow: none;
+  border: 1px solid rgba(150, 190, 255, 0.25);
+}
+#fsBtn {
+  right: 12px;
+}
+#setBtn {
+  right: 64px;
+}
+#settings {
+  position: fixed;
+  top: 64px;
+  right: 12px;
+  z-index: 4;
+  width: min(320px, calc(100% - 24px));
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: rgba(8, 16, 34, 0.92);
+  border: 1px solid rgba(150, 190, 255, 0.3);
+}
+#settings h2 {
+  margin: 0 0 8px;
+  font:
+    400 20px/1.2 Marcellus,
+    Georgia,
+    serif;
+  color: #cfefff;
+}
+#settings fieldset {
+  border: 1px solid rgba(150, 190, 255, 0.18);
+  border-radius: 10px;
+  margin: 0 0 10px;
+  display: flex;
+  gap: 14px;
+}
+#settings label {
+  cursor: var(--cur-hover);
+}
+#settings .toggle {
+  display: block;
+  font-size: 14px;
+  color: #bccde8;
+}
+#cursorFx {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 10;
+  pointer-events: none;
+}
+body.can-talk canvas {
+  cursor: var(--cur-talk);
+}
+#alerts {
+  position: fixed;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9;
+  width: min(560px, calc(100% - 140px));
+  max-height: calc(100% - 24px);
+  overflow: auto;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: rgba(70, 8, 22, 0.95);
+  border: 2px solid #ff8a8a;
+  box-shadow: 0 0 40px rgba(255, 60, 80, 0.35);
+  color: #fff1f1;
+}
+#alerts[hidden],
+#alertPill[hidden],
+.alert-card .err[hidden] {
+  display: none;
+}
+#alerts header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+#alerts header b {
+  flex: 1;
+  font-size: 15px;
+}
+#alerts .min {
+  min-height: 32px;
+  width: 32px;
+  padding: 0;
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  box-shadow: none;
+}
+.alert-card {
+  border-top: 1px solid rgba(255, 170, 170, 0.35);
+  padding: 8px 0 4px;
+  font-size: 14px;
+}
+.alert-card p {
+  margin: 0 0 4px;
+}
+.alert-card .who {
+  font-weight: 500;
+}
+.alert-card .keyword {
+  color: #ffd38a;
+}
+.alert-card .ctx {
+  margin: 4px 0;
+  padding-left: 18px;
+  color: #f3c9cf;
+}
+.alert-card blockquote {
+  margin: 6px 0;
+  padding: 6px 10px;
+  border-left: 3px solid #ff8a8a;
+  background: rgba(0, 0, 0, 0.25);
+  font-size: 15px;
+}
+.alert-card .err {
+  color: #ffd38a;
+}
+.alert-card .seen {
+  min-height: 36px;
+  padding: 6px 18px;
+  font-size: 14px;
+}
+#alertPill {
+  position: fixed;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9;
+  min-height: 36px;
+  padding: 6px 16px;
+  font-size: 14px;
+  background: #c8213d;
+  color: #fff;
+  box-shadow: 0 0 24px rgba(255, 60, 80, 0.6);
+}
+#netStatus {
+  position: fixed;
+  left: 16px;
+  bottom: 40px;
+  z-index: 2;
+  font-size: 12px;
+  color: rgba(200, 220, 255, 0.7);
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+#netStatus[data-status='refresh'] {
+  color: #ffd38a;
+}
+#netStatus button {
+  min-height: 28px;
+  padding: 4px 12px;
+  font-size: 12px;
 }

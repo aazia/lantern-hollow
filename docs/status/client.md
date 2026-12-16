@@ -1,24 +1,13 @@
-# Status: client (branch `client`)
+# Status: client
 
-**Done (PR 1, controls):** CLAUDE.md §3 controls. Arrows only. Double-tap ↑ jumps (rises underwater when held). ↓ crouches on land and dives in the river. Pointer lock, mouse-look, WASD, Space-jump, C, E and the touch joystick are gone. Space opens a talk stub for the nearest person in front within 3 m; it closes on a click outside, walking away, Space or Esc. Enter opens a local chat box. The cursor states are CSS variables with system fallbacks (never `none`). Real clicks reach the Quality button. Tests: 12 unit (`tests/unit/controls.test.ts`), 12 new Playwright in `tests/e2e/controls.spec.mjs` + 1 in `quality.spec.mjs`. The riverbank screenshot is pixel-identical to main.
+**Done (P4, all merged: #43, #48, #57, #77):** CLAUDE.md §3 controls (arrows only, double-tap ↑ jump, no pointer lock or mouse-look, cursor never hidden), A-key actions, bag + journal (shared/items.ts types), fullscreen (F + ⤢, remembered), ⚙ settings (cursor size, sparkles), cursor effects layer, the hand-painted cursor set. Tent frog help updated. The e2e speed-up (#67): CI client-e2e ≈ 2–4 min.
 
-**Done (PR 2, A-key actions, branch `client-p4-actions`, stacked on `client`):** `src/ui/actions.ts` registry + menu (Dive here, Surface; "Nothing to do here… yet." otherwise), mouse or 1–9, closes on A/Esc/click outside, follows you while open. 6 Playwright tests in `tests/e2e/actions.spec.mjs`. Opened after #43 merged.
+**Done (§16.10 alert banner, branch `client-wellbeing-banner`, needs-human):** the game's admin view shows wellbeing alerts as a red banner (src/ui/alerts.ts): player, time, NPC, the lines before, the message, keyword caveat. Only Seen removes a card (failure keeps it and says so); "−" shrinks it to a pill; Esc and clicks never close it; "(!)" in the tab title; a chime if sound is on. Nothing is stored or logged on the client. The game's first server connection (src/player/online.ts): connects only with `?as=<name>`; without it the game is solo exactly as before. Tests: `tests/e2e/alerts.spec.mjs` (6, fake message feed via `__h.net`), `tests/unit/identity.test.ts` (3). Live: `tests/game-e2e/banner.spec.ts` against wrangler dev (Azia's tab sees it, a player's doesn't, Seen clears it for good).
 
-**Next:** PR 3 inventory (I) + journal (J), PR 4 fullscreen + cursor art + effects layer.
+**Next:** PR B: chat over the wire (bubble within ~10 m, log the rest) and the server `inventory` message.
 
-**Blocked:** the cursor art (PR 4) waits on visuals' §18.1b sheet and Azia's approval.
+**Blocked:** nothing (#87 merged).
 
-**Requests to other areas:**
-- Backend: a `chat` client message (text ≤ 300) and a `chat` server broadcast in `shared/messages.ts` (whisper later); item definitions + an inventory snapshot message in `shared/` for PR 3. The game client doesn't connect through `src/net/client.ts` yet; tell me when it should.
-- Characters (tent frog help, npcs.md §5.9; the folder is your call: `content/cast/frog/` or `src/content/frog/`). Topic **Controls**, player-facing text:
-  - "← and → turn you. ↑ walks forward; hold Shift to run. Tap ↑ twice quickly to jump. ↓ crouches, and in the river ↓ dives into the reef below."
-  - "Underwater: ↑ swims forward, ← → turn, ↓ sinks. Tap ↑ twice and keep holding to rise. Swim up to the top to surface."
-  - "A shows what you can do right where you stand (dive in the river for now; pitching your tent, planting and more later). Pick with the mouse or the number keys."
-  - "Space talks to whoever is right in front of you. Enter opens the chat with other settlers; Enter again sends it. Click outside or walk away to close either one."
-  - "The mouse is only for clicking things. It never turns your view."
-  - "M turns the sound on or off. The Quality button (bottom right) switches High and Low."
-  - Keywords: actions, A key, what can I do, walk, move, turn, jump, crouch, dive, swim, surface, talk, chat, mouse, keys, controls, sound, quality.
-  - Remove any WASD / mouse-look / Space-jump answers if you drafted them.
-- Visuals: the cursor sheet (default, hover, talk, grab, busy; 32/64/128 px) for PR 4.
+**Requests to other areas:** none.
 
-**Needs from Azia:** nothing right now (both controls defaults accepted, #43 merged).
+**Needs from Azia:** review the alert banner PR (wellbeing): what it shows, and that only Seen removes it.

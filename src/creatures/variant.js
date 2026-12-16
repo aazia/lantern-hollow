@@ -114,11 +114,14 @@ function blend(g, m, r) {
   g.mate = m.id;
 }
 
-/** A never-before-seen species (any body plan unless one is given): what a manifestation or
- *  a wild mutation spawns. Always valid and within budget. */
+/** Plans wild species can have (not bipeds: people are designed, never rolled). */
+export const WILD_PLANS = Object.keys(PLANS).filter((k) => PLANS[k].wild !== false);
+
+/** A never-before-seen species (any wild body plan unless one is given): what a manifestation
+ *  or a wild mutation spawns. Always valid and within budget. */
 export function randomGenome(seed, plan) {
   const r0 = rngFrom(`plan:${seed}`);
-  plan = PLANS[plan] ? plan : r0.pick(Object.keys(PLANS));
+  plan = PLANS[plan] ? plan : r0.pick(WILD_PLANS);
   const r = rngFrom(`new:${plan}:${seed}`), P = PLANS[plan];
   const morphs = {}; for (const m of P.morphs) morphs[m] = r.range(-.9, 1);
   const hue = r.range(0, 360), hue2 = (hue + r.pick([30, 150, 180, 210, -40])) % 360;
