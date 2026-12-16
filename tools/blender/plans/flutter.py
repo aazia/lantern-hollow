@@ -116,7 +116,52 @@ def fly(pb, t):
     lure(pb, t * 2, 1.0)
 
 
-CLIPS = {'rest': rest, 'fly': fly}
+# ---------- the server's modes (src/sim/creatures.ts Mode; content/plans/flutter.json modeClips) ----------
+# Axes: +x pitches the body and head down; set_wings opens the wings.
+
+def dart(pb, t):
+    """Flee: fast, shallow wingbeats and a nose-down dart, the lure swinging behind."""
+    a = 2 * math.pi * t * 5
+    stroke = math.sin(a) + .25 * math.sin(2 * a)
+    set_wings(pb, .3 + .6 * stroke, .25 + .5 * math.sin(a - .5))
+    pb['body'].rotation_euler = (.25, 0, 0)
+    pb['body'].location = (0, 0, .015 * math.sin(a + 1.4))
+    pb['abdomen'].rotation_euler = (-.15, 0, 0)
+    for s in 'LR':
+        pb['ant' + s].rotation_euler = (.35, 0, 0)
+    lure(pb, t * 3, 1.4)
+
+
+def sleep(pb, t):
+    """Asleep: wings folded flat over the back, antennae laid down, the lure hanging still."""
+    set_wings(pb, -.05, -.05)
+    pb['body'].scale = (1 + .01 * wave(t), 1, 1 + .01 * wave(t))
+    for s, sg in (('L', 1), ('R', -1)):
+        pb['ant' + s].rotation_euler = (.6, 0, sg * .2)
+    lure(pb, t, .1)
+
+
+def alert(pb, t):
+    """Watching: wings held half open and quivering, antennae forward."""
+    q = .03 * math.sin(2 * math.pi * t * 8)
+    set_wings(pb, .45 + q, .35 + q)
+    pb['body'].rotation_euler = (-.08, 0, 0)
+    for s, sg in (('L', 1), ('R', -1)):
+        pb['ant' + s].rotation_euler = (-.3, 0, sg * -.1)
+    lure(pb, t, .3)
+
+
+def curl(pb, t):
+    """Gone (hunted): it folds its wings, settles and stays; the client fades it out."""
+    k = ease(min(1, t / .6))
+    set_wings(pb, .06 * (1 - k) - .05 * k, .04 * (1 - k) - .05 * k)
+    pb['abdomen'].rotation_euler = (.25 * k, 0, 0)
+    for s, sg in (('L', 1), ('R', -1)):
+        pb['ant' + s].rotation_euler = (.6 * k, 0, sg * .25 * k)
+    lure(pb, 0, .1)
+
+
+CLIPS = {'rest': rest, 'fly': fly, 'dart': dart, 'sleep': sleep, 'alert': alert, 'curl': curl}
 
 # ---------- coat ----------
 def layers():

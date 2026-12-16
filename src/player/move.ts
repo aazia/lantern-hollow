@@ -1,62 +1,148 @@
-// Walking on land and turning (CLAUDE.md §3): ←/→ turn the view, ↑ walks forward (Shift runs), double-tap ↑ jumps,
-// ↓ crouches. No strafing, no walking backwards, no mouse-look: pitch only changes when diving or surfacing.
-import { hungerSlow } from './body.ts';
+// The adapter for the player's movement (src/core/move.ts is the pure step). Each frame it adds the frame's real time
+// to an accumulator and runs whole fixed steps of core time (engineering.md §19.2-8), feeding them the controls as
+// they are at that step (keys held, and one-shots like the double-tap jump or a dive asked for since the last step).
+// It turns the core's events into effects (splashes, the fade card, sounds, building the reef) and draws the camera
+// between the last two steps, so motion stays smooth at any display rate. Controls: CLAUDE.md §3.
+import {
+  DT,
+  type Env,
+  type Intents,
+  type MoveState,
+  canDive,
+  eyeOf,
+  fixedSteps,
+  stepMove,
+} from '../core/move.ts';
 import { waterG } from '../audio/audio.ts';
 import { camera } from '../render/renderer.ts';
-import { ripple } from '../world/riverLife.ts';
+import { SURF, uwH } from '../world/reef.ts';
 import { H, WY, lerp, rx } from '../world/terrain.ts';
+import { hungerSlow } from './body.ts';
+import { onMoveEvent } from './dive.ts';
 import { ctl } from './keys.ts';
-import { P, collide, inWater } from './player.ts';
+import { P, U, collidersData } from './player.ts';
 import { G } from '../state.ts';
 import { CONFIG } from '../config.ts';
 
-let turnV = 0;
+/** Core state that lives only here (the rest is P, U and G's yaw, pitch and mode, which the game reads). */
+let turnV = 0,
+  diveCool = 0,
+  transition: MoveState['transition'] = null;
+/** One-shots asked for since the last step. */
+let diveAsk: Intents['dive'] = null,
+  surfaceAsk = false;
+let acc = 0;
+/** No more than this many steps in one frame (a long stall drops the backlog rather than fast-forwarding). */
+const MAX_STEPS = 8;
+type Eye = { x: number; y: number; z: number; yaw: number; pitch: number };
+let prev: Eye | null = null,
+  curr: Eye | null = null;
 
-/** ←/→: ease the turning speed toward the held direction and turn the view (land and underwater). */
-export function turn(dt: number): void {
-  const C = CONFIG.controls;
-  turnV = lerp(turnV, -ctl.state.turn * C.turnSpeed, 1 - Math.exp(-dt * C.turnEase));
-  if (Math.abs(turnV) < 1e-4 && ctl.state.turn === 0) turnV = 0;
-  G.yaw += turnV * dt;
+function env(): Env {
+  return {
+    height: H,
+    waterY: WY,
+    colliders: collidersData(),
+    slow: hungerSlow(),
+    floorUW: uwH,
+    surfaceUW: SURF,
+    move: CONFIG.move,
+    jump: CONFIG.jump,
+    camera: CONFIG.camera,
+    controls: CONFIG.controls,
+  };
+}
+const state = (): MoveState => ({
+  p: P,
+  u: U,
+  yaw: G.yaw,
+  pitch: G.pitch,
+  turnV,
+  mode: G.mode,
+  diveCool,
+  transition,
+});
+
+/** ↓ in the river (`key`, which waits out the cool-down after surfacing) or A → Dive here (`menu`). */
+export function askDive(by: 'key' | 'menu'): void {
+  if (diveAsk !== 'menu') diveAsk = by;
+}
+/** A → Surface. */
+export function askSurface(): void {
+  surfaceAsk = true;
+}
+/** Could a dive start now (A's menu)? */
+export const diveOpen = (): boolean => canDive(state(), env(), 'menu');
+
+function oneStep(e: Env): void {
+  const c = ctl.state;
+  const s = state();
+  const i: Intents = {
+    forward: c.forward,
+    turn: c.turn,
+    run: c.run,
+    down: c.down,
+    jump: ctl.takeJump(), // always taken, so one made in mid-air doesn't fire on landing
+    rise: c.rise,
+    dive: diveAsk,
+    surface: surfaceAsk,
+  };
+  diveAsk = null;
+  surfaceAsk = false;
+  const events = stepMove(s, i, e, DT);
+  G.yaw = s.yaw;
+  G.pitch = s.pitch;
+  G.mode = s.mode;
+  G.fading = !!s.transition;
+  turnV = s.turnV;
+  diveCool = s.diveCool;
+  transition = s.transition;
+  for (const ev of events) onMoveEvent(ev);
+  prev = curr;
+  curr = { ...eyeOf(s, e), yaw: s.yaw, pitch: s.pitch };
 }
 
-/** One frame of the player on land, once the game has started. */
-export function stepLand(dt: number): void {
-  const c = ctl.state;
-  turn(dt);
-  // ↓ in the river dives instead (src/player/input.ts), so crouching is on dry ground only
-  const crouch = c.down && !inWater();
-  const run = c.run && !crouch;
-  const wet = H(P.x, P.z) < WY;
-  const M = CONFIG.move,
-    cam = CONFIG.camera;
-  const sp = (run ? M.run : M.walk) * (wet ? M.wade : 1) * (crouch ? M.crouch : 1) * hungerSlow();
-  P.eye = lerp(P.eye, crouch ? cam.crouchEye : cam.eye, 1 - Math.exp(-dt * cam.eyeEase));
-  const mz = c.forward ? 1 : 0;
-  const fx = -Math.sin(G.yaw),
-    fz = -Math.cos(G.yaw),
-    k = 1 - Math.exp(-dt * M.accel);
-  P.vx = lerp(P.vx, fx * mz * sp, k);
-  P.vz = lerp(P.vz, fz * mz * sp, k);
-  P.x += P.vx * dt;
-  P.z += P.vz * dt;
-  collide(P, 0.3);
-  const fl = Math.max(H(P.x, P.z), WY - 0.35);
-  // always take the double-tap, so one made in mid-air doesn't fire on landing
-  if (ctl.takeJump() && P.ground && !crouch) {
-    P.vy = CONFIG.jump.speed;
-    P.ground = false;
-  }
-  P.vy -= CONFIG.jump.gravity * dt;
-  P.y += P.vy * dt;
-  if (P.y <= fl) {
-    P.y = fl;
-    P.vy = 0;
-    P.ground = true;
-  }
-  const v = Math.hypot(P.vx, P.vz);
-  P.bob += dt * v * cam.bobRate;
-  camera.position.set(P.x, P.y + P.eye + Math.sin(P.bob) * cam.bobAmount * Math.min(v, 1), P.z);
-  if (wet && v > 0.5 && Math.sin(P.bob * 0.5) > 0.97) ripple(P.x, P.z, 0.35);
+/**
+ * Run the fixed steps this frame's real time covers. Returns how far the drawing sits between the last two steps
+ * (1: at the last one). The tests step exactly 1/60 s a frame, so every test frame is one step, drawn at alpha 1.
+ */
+export function advanceMove(dt: number): number {
+  const f = fixedSteps(acc, dt, MAX_STEPS);
+  const e = env();
+  for (let i = 0; i < f.steps; i++) oneStep(e);
+  acc = f.owed;
+  return f.alpha;
+}
+
+/** The camera between the last two steps (a jump of more than 5 m, like a world switch, isn't smoothed). */
+export function viewAt(alpha: number): Eye {
+  const e = env();
+  const s = state();
+  const now = curr ?? { ...eyeOf(s, e), yaw: s.yaw, pitch: s.pitch };
+  // something outside the step moved you (tests, a world switch): draw where you are
+  const fresh = Math.abs(now.yaw - G.yaw) > 1e-12 || Math.abs(now.pitch - G.pitch) > 1e-12;
+  const at = fresh ? { ...eyeOf(s, e), yaw: G.yaw, pitch: G.pitch } : now;
+  const from = prev && !fresh && Math.hypot(at.x - prev.x, at.y - prev.y, at.z - prev.z) < 5 ? prev : at;
+  return {
+    x: lerp(from.x, at.x, alpha),
+    y: lerp(from.y, at.y, alpha),
+    z: lerp(from.z, at.z, alpha),
+    yaw: lerp(from.yaw, at.yaw, alpha),
+    pitch: lerp(from.pitch, at.pitch, alpha),
+  };
+}
+
+/** On land, once started: the camera at the eye, and the river's sound by how near you are. */
+export function placeLandCamera(v: Eye): void {
+  camera.position.set(v.x, v.y, v.z);
   if (waterG) waterG.gain.value = 0.06 + 0.5 * Math.exp(-Math.abs(P.x - rx(P.z)) / 8);
 }
+
+/** Forget the camera's history (a reset, or a teleport by a test hook). */
+export function resetMoveView(): void {
+  prev = curr = null;
+  acc = 0;
+}
+
+/** For tests. */
+export const moveState = () => ({ turnV, diveCool, transition: transition && { ...transition }, acc });

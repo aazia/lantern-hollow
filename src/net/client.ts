@@ -25,7 +25,7 @@ export class NetClient {
   private lastMoveAt = 0;
   private readonly typingThrottle = new TypingThrottle();
   /** Talk and survival actions not yet answered: resent with the same msgId after a reconnect (applied once). */
-  private pending = new Map<string, Outgoing & { type: 'talk' | 'act' }>();
+  private pending = new Map<string, Outgoing & { type: 'talk' | 'act' | 'report' }>();
   private heartbeat: ReturnType<typeof setInterval> | undefined;
   private stopped = false;
 
@@ -60,7 +60,12 @@ export class NetClient {
         this.seqAck = m.seq;
       }
       if (m.type === 'welcome') this.h.status('online');
-      if (m.type === 'npcSay' || m.type === 'survival' || (m.type === 'error' && m.replyTo))
+      if (
+        m.type === 'npcSay' ||
+        m.type === 'survival' ||
+        m.type === 'reportDone' ||
+        (m.type === 'error' && m.replyTo)
+      )
         this.pending.delete(m.replyTo ?? '');
       if (m.type === 'refresh') {
         this.stopped = true;
@@ -97,6 +102,16 @@ export class NetClient {
   act(action: Extract<ClientMessage, { type: 'act' }>['action']): string {
     const msgId = crypto.randomUUID();
     const m = { type: 'act' as const, action };
+    this.pending.set(msgId, m);
+    this.raw(m, msgId);
+    return msgId;
+  }
+
+  /** Report a player to the wishing well (specs/trials.md §2). Answered by `reportDone` or `error report_refused`;
+   *  retried with the same msgId after a reconnect. */
+  report(playerId: string, reason: string): string {
+    const msgId = crypto.randomUUID();
+    const m = { type: 'report' as const, playerId, reason };
     this.pending.set(msgId, m);
     this.raw(m, msgId);
     return msgId;

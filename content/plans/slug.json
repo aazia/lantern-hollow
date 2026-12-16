@@ -10,5 +10,7 @@
     {"chance": 0.4, "types": ["horns.soft"], "socket": "horn", "scale": [0.7,1.3]},
     {"chance": 0.3, "types": ["cap.glow"], "socket": "back_rear", "scale": [0.7,1.2], "mirror": false}
   ],
-  "layerRecipes": []
+  "layerRecipes": [],
+  "modeClips": {"idle": "idle", "wander": "crawl", "graze": "graze", "flee": "shrink", "stalk": "crawl", "sleep": "sleep", "alert": "alert"},
+  "goneClip": "curl"
 }

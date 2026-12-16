@@ -13,7 +13,7 @@ import math, os, sys
 from mathutils import noise
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 import lh as L
-from lh import V, sst, paint, join, wave
+from lh import V, sst, paint, join, wave, ease
 
 # set by lh.plan.build as each step finishes (see tools/blender/lh/plan.py)
 OUT = TEX = rnd = SK = MORPHS = lo = arm = S = None
@@ -98,7 +98,62 @@ def idle(pb, t):
     stalks(pb, t * 3, .25)
 
 
-CLIPS = {'crawl': crawl, 'idle': idle}
+# ---------- the server's modes (src/sim/creatures.ts Mode; content/plans/slug.json modeClips) ----------
+# Axes: +x pitches the body and head down; +x droops an eye stalk forward and down.
+
+def graze(pb, t):
+    """Feeding: head down on a mushroom, rasping in a slow rhythm, stalks low."""
+    r = math.sin(2 * math.pi * t * 3)
+    pb['head'].rotation_euler = (.3 + .05 * r, 0, .05 * wave(t, .2))
+    pb['head'].scale = (1, 1 + .04 * r, 1)
+    pb['body'].scale = (1 + .02 * wave(t), 1, 1 + .02 * wave(t))
+    for s in 'LR':
+        pb['stalk' + s].rotation_euler = (.3 + .05 * wave(t * 2), 0, 0)
+
+
+def shrink(pb, t):
+    """Flee, as a slug can: it draws in, stalks pulled down, and stays small until the danger passes."""
+    k = ease(min(1, t / .3))
+    pb['body'].scale = (1 + .1 * k, 1 - .25 * k, 1 + .08 * k)
+    pb['tailb'].scale = (1, 1 - .25 * k, 1)
+    pb['head'].scale = (1, 1 - .35 * k, 1)
+    for s in 'LR':
+        pb['stalk' + s].rotation_euler = (1.2 * k, 0, 0)
+        pb['stalk' + s].scale = (1, 1 - .6 * k, 1)
+
+
+def sleep(pb, t):
+    """Asleep: flat and still, stalks drawn in, a slow swell."""
+    br = wave(t)
+    pb['body'].scale = (1.06 + .02 * br, 1, .9 + .02 * br)
+    pb['head'].rotation_euler = (.15, 0, 0)
+    for s in 'LR':
+        pb['stalk' + s].rotation_euler = (1.1, 0, 0)
+        pb['stalk' + s].scale = (1, .5, 1)
+
+
+def alert(pb, t):
+    """Watching: head up, both stalks stretched tall and turning a little, still."""
+    pb['head'].rotation_euler = (-.2, 0, 0)
+    for s, sg in (('L', 1), ('R', -1)):
+        pb['stalk' + s].rotation_euler = (-.25, 0, sg * .15 * wave(t, .25 * sg))
+        pb['stalk' + s].scale = (1, 1.15, 1)
+    pb['body'].scale = (1, 1, 1 + .01 * math.sin(2 * math.pi * t * 2))
+
+
+def curl(pb, t):
+    """Gone (hunted): it draws in and rounds up, stalks tucked, and stays; the client fades it out."""
+    k = ease(min(1, t / .6))
+    pb['body'].scale = (1 + .1 * k, 1 - .2 * k, 1 + .05 * k)
+    pb['tailb'].rotation_euler = (0, 0, .5 * k)
+    pb['rearb'].rotation_euler = (0, 0, .3 * k)
+    pb['head'].rotation_euler = (.2 * k, 0, -.4 * k)
+    for s in 'LR':
+        pb['stalk' + s].rotation_euler = (1.1 * k, 0, 0)
+        pb['stalk' + s].scale = (1, 1 - .5 * k, 1)
+
+
+CLIPS = {'crawl': crawl, 'idle': idle, 'graze': graze, 'shrink': shrink, 'sleep': sleep, 'alert': alert, 'curl': curl}
 
 
 # ---------- sockets ----------
