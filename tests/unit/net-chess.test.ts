@@ -24,13 +24,13 @@ const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 const ME = { kind: 'player', id: 'p1', name: 'Mira', board: 'heartwood' };
 const HANK = { kind: 'npc', id: 'hank', board: 'heartwood' };
 let seq = 0;
-const chess = (moves: string[], status = 'playing') => ({
+const chess = (moves: string[], status = 'playing', id = 'g') => ({
   type: 'chess',
   v: 1,
   seq: ++seq,
   waiting: null,
   game: {
-    id: 'g',
+    id,
     white: ME,
     black: HANK,
     fen: START,
@@ -74,7 +74,7 @@ describe('chess retries', () => {
     const c = new NetClient('ws://x/ws', 'Mira', { message: () => {}, status: () => {} });
     c.connect();
     const a = open();
-    c.chess({ op: 'move', uci: 'e2e4', ply: 0 });
+    c.chess({ op: 'move', uci: 'e2e4', ply: 0, game: 'g' });
     a.onmessage?.({ data: JSON.stringify(chess([])) }); // someone sat down to watch: not your move yet
     const b = reconnect(a);
     expect(moves(b).map((m) => m.action?.op)).toEqual(['move']); // resent, same msgId
@@ -88,11 +88,23 @@ describe('chess retries', () => {
     c.connect();
     const a = open();
     c.chess({ op: 'sit', board: 'heartwood' });
-    c.chess({ op: 'resign' });
+    c.chess({ op: 'resign', game: 'g' });
     a.onmessage?.({ data: JSON.stringify(chess([])) });
     const b = reconnect(a);
     expect(moves(b).map((m) => m.action?.op)).toEqual(['resign']);
     b.onmessage?.({ data: JSON.stringify(chess([], 'won')) });
+    expect(moves(reconnect(b))).toEqual([]);
+  });
+
+  it("a move for a game that ended while you were away is dropped once the new game's state arrives", () => {
+    const c = new NetClient('ws://x/ws', 'Mira', { message: () => {}, status: () => {} });
+    c.connect();
+    const a = open();
+    c.chess({ op: 'move', uci: 'e2e4', ply: 0, game: 'g' });
+    const b = reconnect(a);
+    // resent at once, naming its game (the server refuses it 'stale' if that game is gone)
+    expect(moves(b).map((m) => (m.action as { game?: string }).game)).toEqual(['g']);
+    b.onmessage?.({ data: JSON.stringify(chess([], 'playing', 'g2')) }); // a new game, still at ply 0
     expect(moves(reconnect(b))).toEqual([]);
   });
 });
