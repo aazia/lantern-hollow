@@ -79,6 +79,16 @@ Claude Code should fix the older note.
 
 Rule: **a bug fix comes with a test that would have caught it.**
 
+**Today (after P2):** unit, server and replay sim run in the `checks` CI job; the client's Playwright
+tests (controls, quality, tuning panel) run in `client-e2e` after `vite build`, with WebGL on SwiftShader in
+CI; the multiplayer tests run in `server-e2e` on pull requests.
+
+**Client refactors that should change nothing** (moving code, types, formatting) are proved with
+`node tests/visual/p2/compare.mjs`: screenshots in six poses at both qualities plus a recorded input trace,
+compared with a baseline captured first (`... compare.mjs capture`). The world is generated from one seeded
+random stream (`R()` in `src/world/terrain.ts`), so **the order of `R()` calls is behaviour**: keep the init
+order in `src/main.ts` and the order of random calls inside a builder when refactoring.
+
 ## 19.6 Git workflow
 - `main` is always deployable. Work happens on short branches, one per prompt or fix
   (`p8-npc-core`, `fix-double-tap-jump`).

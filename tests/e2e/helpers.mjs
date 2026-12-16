@@ -5,6 +5,7 @@ export async function openGame(page, query = '') {
   page.on('pageerror', e => errors.push(e.message));
   await page.goto('/index.html?shot' + query);
   await page.waitForFunction(() => window.__ready === 1, null, { timeout: 90000 });
-  const step = (n = 1) => page.evaluate(n => { for (let i = 0; i < n; i++) window.__h.step(1 / 60) }, n);
+  // n frames of game logic; only the last is drawn (drawing every frame is minutes on CI's software WebGL)
+  const step = (n = 1) => page.evaluate(n => { for (let i = 0; i < n; i++) window.__h.step(1 / 60, i === n - 1) }, n);
   return { errors, step };
 }
