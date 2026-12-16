@@ -612,6 +612,15 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
     voice and profile text, not in invented "found" lines.
 - 2026-12-16 [characters]: Hank never starts a reply with "Hm" (Azia), firmer than the shared openers rule because the wellbeing replays still showed "Hm." opening his replies in heavy moments: in those he starts with the person or with what his hands do. A new example line for someone saying something heavy shows it. His "Hm-hm" low laugh stays a rare signature bit, never an opener.
 - 2026-12-16 [characters]: Friendship misscores and caps (npcs.md §5.3): a turn moves friendship by −3 to +5; gains stop at +10 per NPC per player per New York day (FRIENDSHIP.dailyGainCap, agreed with backend2), losses are not capped daily, and the NPC never mentions the cap. Azia can reverse a judgement from the debug view within 30 days with a required reason: code undoes that turn's delta (outside the daily cap), logs it, and offers it as a calibration case; the NPC never un-remembers what was said, and unlocked content is never taken back. All numbers [DEFAULT, Azia to confirm].
+- 2026-12-16 [characters]: Measuring NPC–NPC lines: at most two sentences per line, median 12 words or fewer
+
+  Backend2's NPC–NPC recordings now read like people (median 11 words), but only about 2 in 20
+  lines were a single sentence, because a line like "Leave it. It's not hurting anything." counts
+  as two. In Azia's chats, two quick fragments like that are one turn sent as two messages, so
+  they are natural. The PM approved measuring NPC–NPC and ambient lines as "at most two sentences
+  in every line, median 12 words or fewer" instead of "at least 6 in 10 lines are one sentence".
+  Player talk keeps its rule (at least 5 in 10 replies one sentence). Updated in
+  docs/design/voices/chatter-rules.md §4 and §6. [DEFAULT, Azia to confirm]
 - 2026-12-16 [characters]: Palm Court is the Town Hall (Azia): an outdoor clearing ringed with palms where Bagel holds the town's business and trials are held. It lies at the foot of the ancient hall, so the town's civic heart sits beside the mystery; it is not part of the hall and doesn't open it. Because the clearing is open-air, Bagel's later home becomes a stone record-house at its edge (keys, records, the one good armchair), Augie hangs in the palms instead of rafters, Hank mends the benches instead of a roof, and Bernardo and Bagel's evening talks happen on the hall's stair. The photoreal statues stand among the palms. "Town Hall" is renamed in player-facing text and docs; code ids are unchanged. The Palm Court spot in the cast files is still the placeholder (-26.7, 110) until the hall and the court are placed.
 - 2026-12-16 [characters]: # Relationship tells for the six founders (characters)
 
