@@ -20,15 +20,17 @@
 
 **Done (route check, PR #163):** NPC routes must stay within 2 m of open ground; 24 known problems listed for characters.
 
-**Open PRs (2026-12-16 night):** #166 the map (green), #163 route check, #178 architecture step 1 (golden layout + movement tests), #180 no dolphins (stacked on #178), and this one: creation uses visuals' swatches.json.
+**Done (2026-12-16/17 night):** the map (#166, merged); architecture step 1 safety tests: layout fingerprint and movement golden trace (#178), riverbank screenshot with CI artifact upload (#188); no dolphins (#180, stacked on #178); creation uses visuals' swatches.json (#182); overheard NPC–NPC lines (#187); report-a-player UI (#191, server wiring when backend1's report lands); survival on screen: stomach in words, body cues, notes, Eat/Drop, items from content (#192); A → Eat (#193, stacked on #192).
 
-**Next (PM's order):** mapFeed when backend1 sends it → swatches.json (#140) in creation → ARRIVAL from shared/places.ts (#147) → overheard NPC lines (npcLine, #150) and the Forum board (#158) → Hank-slice actions (tent pitch/sleep, eat, hunt) → report-a-player UI → busy-evening scene budget doc with visuals. Technical plans go to the PM for approval (Azia's rule, 2026-12-16).
+**Found (listed, not fixed):** the reef's layout differs per session (it's built on the first dive from the runtime random stream; fix after step 2, PM queued it); dive/surface switch worlds on a real 650 ms timer (step 3); the knife's description says "It came with you" but Hank gives it (characters).
+
+**Next (PM's order):** tents/scavenge/hunt actions as backend1's server actions land → report wiring when backend1's PR is up → architecture step 2 (pure world module in src/core, send backend1 the signature) → reef seeded-stream fix → Hank's banjo (#190) and props → ARRIVAL from shared/places.ts (#147) → the Forum board (#158) → mapFeed → admin relationships panel (#167). Technical plans go to the PM for approval (Azia's rule, 2026-12-16).
 
 **Blocked:** nothing (#87 merged).
 
 **Requests to other areas:**
-- Visuals: the curated swatch sets for settler creation (skin, flush, eyes, hair, glow, cloth; named, from look.png). src/ui/creation/swatches.ts is a stand-in from §6 to replace.
-- Backend: send `inventory` on welcome and on change, when the server keeps bags.
+- Backend1: `report` on the server and `NetClient.report` (shape agreed).
+- Characters: frog help lines for overhearing, reporting and eating; the knife's description.
 - Characters: please check my edit to the frog's `chat` answer (content/cast/frog/help.json).
 
 **Needs from Azia:** review the alert banner PR (wellbeing): what it shows, and that only Seen removes it.
