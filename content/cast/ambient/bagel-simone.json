@@ -1,0 +1,76 @@
+{
+  "pair": [
+    "bagel",
+    "simone"
+  ],
+  "exchanges": [
+    {
+      "id": "bagel-simone-1",
+      "when": "any",
+      "lines": [
+        {
+          "by": "simone",
+          "text": "You're frowning at the river again."
+        },
+        {
+          "by": "bagel",
+          "text": "I'm thinking at it. The frown is incidental."
+        },
+        {
+          "by": "simone",
+          "text": "Everything with you is incidental until it's essential."
+        }
+      ]
+    },
+    {
+      "id": "bagel-simone-2",
+      "when": "evening",
+      "lines": [
+        {
+          "by": "bagel",
+          "text": "Your Schelling would say the sunset is nature looking at itself."
+        },
+        {
+          "by": "simone",
+          "text": "And yours would say it's only a sunset until someone understands it."
+        },
+        {
+          "by": "bagel",
+          "text": "Hm. Then we're both standing here for the same reason."
+        }
+      ]
+    },
+    {
+      "id": "bagel-simone-3",
+      "when": "day",
+      "lines": [
+        {
+          "by": "simone",
+          "text": "Someone moved the benches at Palm Court again."
+        },
+        {
+          "by": "bagel",
+          "text": "Someone always moves the benches. That's how you know there's a town."
+        }
+      ]
+    },
+    {
+      "id": "bagel-simone-4",
+      "when": "any",
+      "lines": [
+        {
+          "by": "simone",
+          "text": "Tell me something you've never told anyone."
+        },
+        {
+          "by": "bagel",
+          "text": "No."
+        },
+        {
+          "by": "simone",
+          "text": "That's a start."
+        }
+      ]
+    }
+  ]
+}

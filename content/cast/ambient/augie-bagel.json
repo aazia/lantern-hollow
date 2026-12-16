@@ -1,0 +1,80 @@
+{
+  "pair": [
+    "augie",
+    "bagel"
+  ],
+  "exchanges": [
+    {
+      "id": "augie-bagel-1",
+      "when": "any",
+      "lines": [
+        {
+          "by": "augie",
+          "text": "Hold still. The light's on your left side. You look like a thought."
+        },
+        {
+          "by": "bagel",
+          "text": "I am, usually."
+        }
+      ]
+    },
+    {
+      "id": "augie-bagel-2",
+      "when": "evening",
+      "lines": [
+        {
+          "by": "bagel",
+          "text": "You're upside down again."
+        },
+        {
+          "by": "augie",
+          "text": "It's how the light comes into an eye. Everyone else is the wrong way."
+        },
+        {
+          "by": "bagel",
+          "text": "Hm. Prove it."
+        },
+        {
+          "by": "augie",
+          "text": "Working on it."
+        }
+      ]
+    },
+    {
+      "id": "augie-bagel-3",
+      "when": "day",
+      "lines": [
+        {
+          "by": "augie",
+          "text": "Images are truer than ideas."
+        },
+        {
+          "by": "bagel",
+          "text": "An image doesn't know what it means."
+        },
+        {
+          "by": "augie",
+          "text": "That's why it's truer."
+        }
+      ]
+    },
+    {
+      "id": "augie-bagel-4",
+      "when": "night",
+      "lines": [
+        {
+          "by": "bagel",
+          "text": "You're counting again."
+        },
+        {
+          "by": "augie",
+          "text": "Days. Habit."
+        },
+        {
+          "by": "bagel",
+          "text": "Count something else for a while."
+        }
+      ]
+    }
+  ]
+}

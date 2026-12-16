@@ -1,0 +1,80 @@
+{
+  "pair": [
+    "lune",
+    "simone"
+  ],
+  "exchanges": [
+    {
+      "id": "lune-simone-1",
+      "when": "any",
+      "lines": [
+        {
+          "by": "lune",
+          "text": "Okay, I have news."
+        },
+        {
+          "by": "simone",
+          "text": "Finally. Sit. Begin at the worst part."
+        }
+      ]
+    },
+    {
+      "id": "lune-simone-2",
+      "when": "day",
+      "lines": [
+        {
+          "by": "simone",
+          "text": "You've got moss on your wing."
+        },
+        {
+          "by": "lune",
+          "text": "It's a souvenir."
+        },
+        {
+          "by": "simone",
+          "text": "From where?"
+        },
+        {
+          "by": "lune",
+          "text": "I'll tell you when I've decided."
+        }
+      ]
+    },
+    {
+      "id": "lune-simone-3",
+      "when": "evening",
+      "lines": [
+        {
+          "by": "lune",
+          "text": "Will you come to the lantern evening?"
+        },
+        {
+          "by": "simone",
+          "text": "Will there be gossip?"
+        },
+        {
+          "by": "lune",
+          "text": "It's me organising it. Obviously."
+        }
+      ]
+    },
+    {
+      "id": "lune-simone-4",
+      "when": "any",
+      "lines": [
+        {
+          "by": "simone",
+          "text": "You're leaving again, aren't you?"
+        },
+        {
+          "by": "lune",
+          "text": "Not yet."
+        },
+        {
+          "by": "simone",
+          "text": "That isn't a no."
+        }
+      ]
+    }
+  ]
+}
