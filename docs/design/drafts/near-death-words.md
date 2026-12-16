@@ -1,8 +1,10 @@
 # Near death: the bedside, the ghost and the return (words)
 
 Draft by characters, 2026-12-16, for backend1's near-death build (survival.md §16.2, §16.6).
-**Everything here is [DEFAULT, Azia to confirm].** Backend1 ships placeholders until these
-land in data.
+**The words on screen are approved by Azia (2026-12-16)**, with one change: the final-death
+line is "Everyone here will remember you" (NPCs remember and grieve the one who died; the new
+person is a stranger to them). Anything else here not yet decided stays [DEFAULT, Azia to
+confirm].
 
 **Aim (Azia):** death should land, not be cute. So, in all of it:
 - plain words, said once;
@@ -80,6 +82,6 @@ The `caring` rank is used when nobody likes the player yet. It also decides the 
 | Embodied (return) | **You're back in your body.** / It aches. It's yours. Some of what you knew has slipped away; it will come back with use. |
 | Just returned (warning) | Be careful for a while. If you die again soon, it will be the last time. |
 | One day left as a ghost | One day left. |
-| Final death | **This life is over.** / No one here will remember you. Where you fell, a tree will begin to grow. |
+| Final death | **This life is over.** / Everyone here will remember you. Where you fell, a tree will begin to grow. |
 
 `{days}` is filled from config (5 by default). The final-death screen leads into starting again as a new person (§16.6). Its button reads **Begin again**.

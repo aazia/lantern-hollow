@@ -57,7 +57,12 @@
     "disposition": "discreet",
     "considersGossips": [
       "simone"
-    ]
+    ],
+    "shareAt": 25,
+    "subjects": {
+      "simone": -10,
+      "self": 20
+    }
   },
   "temperament": {
     "sociability": 0.55,
@@ -185,5 +190,15 @@
       "I'm not good at this part. I'm glad you're here. There. Said."
     ],
     "leave": "Soup by the bed. Eat it before you start thinking."
-  }
+  },
+  "onMind": [
+    {
+      "text": "whether a thing that knows it was made can still be free",
+      "why": "His whole philosophy says freedom is knowing yourself, and lately he suspects he was written."
+    },
+    {
+      "text": "whether you can be at home somewhere you never chose",
+      "why": "He calls the hollow Spirit's guesthouse and can't decide if it's a joke."
+    }
+  ]
 }

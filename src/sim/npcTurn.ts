@@ -1,6 +1,7 @@
 // A cast NPC's dialogue turns (npcs.md §5, built per §15): the player's turn, the NPC's opener and its farewell,
 // plus the pre-written lines used when the AI can't answer. The NPC comes from the registry (src/sim/cast.ts). Pure.
 import { z } from 'zod';
+import { DealProposal } from '../../shared/deals.ts';
 import type { Rng } from './rng.ts';
 import { makeNonce, recordsRule, renderRecords, type TextRecord } from './records.ts';
 import { dialogueSystem, npcSystem } from './prompts/npc.v4.ts';
@@ -47,6 +48,11 @@ export const DialogueTurnOutput = DialogueOutput.extend({
   reason: z.string().max(200).optional().catch(undefined),
   topics: z.array(z.string().max(40)).max(5).optional().catch(undefined),
   quote_used: z.string().max(80).nullable().optional().catch(undefined),
+  /** A deal being settled on in the talk (agreements.md §21.3, phase B): only a pre-fill for the card; code checks it
+   *  (src/sim/deals.ts fromProposal) and only the player's Agree binds. A bad one is dropped, never the reply. */
+  proposal: DealProposal.optional().catch(undefined),
+  /** It brought up what's on its mind (src/sim/mind.ts), so it isn't offered to this settler again. */
+  raisedMind: z.boolean().optional().catch(undefined),
 });
 export type DialogueTurnOutput = z.infer<typeof DialogueTurnOutput>;
 
@@ -87,6 +93,10 @@ export interface LifeContext {
   guidance?: string;
   /** A gift the NPC is handing over right now (src/sim/gifts.ts): given in code; the NPC only says so. Trusted. */
   gift?: string;
+  /** What's on its mind today (src/sim/mind.ts; cast text, trusted), until it has told this settler. */
+  onMind?: { text: string; why: string };
+  /** Town news it would pass on to this settler now (src/sim/gossip.ts), as records: written by models. */
+  news?: TextRecord[];
 }
 
 const lifeLines = (life: LifeContext | undefined, nonce: string): string[] =>
@@ -100,6 +110,12 @@ const lifeLines = (life: LifeContext | undefined, nonce: string): string[] =>
         life.gift ?? '',
         life.guidance ?? '',
         life.quotes ?? '',
+        life.onMind
+          ? `On your mind today: ${life.onMind.text} (Why it matters to you, not to say outright: ${life.onMind.why}) Bring it up once, when there's a natural opening; never force it. If you do bring it up in this reply, add "raisedMind": true to your JSON.`
+          : '',
+        life.news?.length
+          ? `Town news you might pass on, if it comes up naturally (in your own words, your way):\n${renderRecords(life.news, nonce)}`
+          : '',
         life.remembered?.length
           ? `What you remember about the person you're talking with, from before (between you and them; bring it up when it fits, don't recite it):\n${renderRecords(life.remembered, nonce)}`
           : '',

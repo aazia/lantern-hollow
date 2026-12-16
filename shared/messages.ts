@@ -125,6 +125,8 @@ export const ClientMessage = z.discriminatedUnion('type', [
       }),
       /** Sleep in your tent: the safe way to log off. The server answers `slept`; then the client closes. */
       z.object({ type: z.literal('sleep') }),
+      /** A ghost reaches for something to practise embodiment (survival.md §16.6); answered by `ghost`. */
+      z.object({ type: z.literal('reach') }),
       z.object({
         type: z.literal('pantryTake'),
         slot: z.number().int().min(0).max(MAX_SLOTS),
@@ -144,7 +146,13 @@ export const ClientMessage = z.discriminatedUnion('type', [
 export type ClientMessage = z.infer<typeof ClientMessage>;
 export type ClientMessageType = ClientMessage['type'];
 
-export const EntityState = z.object({ id: z.string(), name: z.string(), ...pos });
+/** `ghost`: this settler died and is a ghost (survival.md §16.6): draw a faint shimmer. Absent when alive. */
+export const EntityState = z.object({
+  id: z.string(),
+  name: z.string(),
+  ...pos,
+  ghost: z.literal(true).optional(),
+});
 export type EntityState = z.infer<typeof EntityState>;
 
 /** NPCs also send their route clock, so clients can predict where they walk (and see them stop to talk). */
@@ -255,9 +263,10 @@ export const ServerMessage = z.discriminatedUnion('type', [
       'not_joined',
       'act_refused',
       'report_refused',
+      'ghost',
     ]),
     replyTo: z.string().optional(),
-    /** act_refused / report_refused: why, short and plain ("nothing to eat there", "not at your tent"). */
+    /** `ghost`: an NPC can't hear a ghost (talk). act_refused / report_refused: why, short and plain ("nothing to eat there", "not at your tent"). */
     reason: z.string().max(120).optional(),
   }),
   z.object({ type: z.literal('refresh'), ...serverEnvelope, reason: z.string() }),
@@ -315,6 +324,17 @@ export const ServerMessage = z.discriminatedUnion('type', [
     stock: z.array(DealItem).max(32),
     lends: z.array(z.string()).max(8),
   }),
+  /** A deal the NPC and player seemed to settle on in the talk (phase B), already checked in code: open the card
+   *  pre-filled with `terms`. `ok`/`why`/`line` are the NPC's rules on them, as for `dealCard`. Nothing is bound. */
+  z.object({
+    type: z.literal('dealSuggest'),
+    ...serverEnvelope,
+    npcId: z.string(),
+    terms: DealTerms,
+    ok: z.boolean(),
+    why: z.enum(REFUSALS).optional(),
+    line: z.string().max(200),
+  }),
   /** A deal agreed or settled: the deal as stored now; `outcome` on a settle. The bag follows as `inventory`. */
   z.object({
     type: z.literal('dealDone'),
@@ -359,6 +379,24 @@ export const ServerMessage = z.discriminatedUnion('type', [
   /** You wake from near death in bed and this NPC is sitting with you (survival.md §16.2). Their first line follows as
    *  an `npcSay`; the meal comes as a `survival` gift, and you eat it yourself. */
   z.object({ type: z.literal('bedside'), ...serverEnvelope, npcId: z.string() }),
+  /**
+   * You are a ghost (survival.md §16.6), sent when you die, on arrival while you are one, and after each practice:
+   * how long is left to re-embody, and how far you've come (the step's words are in
+   * content/cast/near-death/words.json). `returned`: you're back in your body, weak and hungry.
+   */
+  z.object({
+    type: z.literal('ghost'),
+    ...serverEnvelope,
+    state: z.enum(['ghost', 'returned']),
+    cause: z.enum(['starved']).optional(),
+    diedAt: finite.optional(),
+    msLeft: finite.optional(),
+    lastDay: z.boolean().optional(),
+    step: z.enum(['touch', 'nudge', 'hold', 'use', 'embodied']).optional(),
+    stepUp: z.boolean().optional(),
+    progress: z.number().min(0).max(1).optional(),
+    replyTo: z.string().optional(),
+  }),
   /** Your report is in the well. Nothing else happens anywhere. */
   z.object({ type: z.literal('reportDone'), ...serverEnvelope, replyTo: z.string() }),
   /** A note to you from the town's keepers (Azia's warning, specs/trials.md §2), once, on arrival. */

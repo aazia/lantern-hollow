@@ -258,6 +258,19 @@ export const PRIORITY = {
  * Gates that open on how people get on (src/sim/gates.ts). [DEFAULT, Azia to confirm] every number below
  * (2026-12-16); there is deliberately no target time to friendship 100.
  */
+/**
+ * What's on an NPC's mind and the town news it passes on (src/sim/mind.ts, src/sim/gossip.ts) go into the dialogue
+ * turn only once the v5 prompt is recorded: any change to the turn's text makes every recorded talk stale. The v5
+ * prompt PR turns this on and re-records once (Azia, 2026-12-16).
+ */
+export const TURN_EXTRAS: { enabled: boolean; readonly news: number; readonly newsMaxAgeMs: number } = {
+  enabled: false,
+  /** At most this many pieces of town news a turn, newest first. */
+  news: 3,
+  /** News older than this isn't news any more. */
+  newsMaxAgeMs: 3 * 86_400_000,
+};
+
 export const GATES = {
   /**
    * Conversation depth (arcs.md §6.1, npcs.md §5.3a): recognition + continuity (each 0–3) averaged over the last

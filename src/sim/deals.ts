@@ -3,7 +3,15 @@
 // trust. The AI never decides any of this (security.md §15: words can't change what matters; code does). The NPC's
 // words for yes, no, reminders and broken promises come from characters' line bank, keyed by the codes here.
 import { z } from 'zod';
-import type { Deal, DealItem, DealLineCode, DealLines, DealTerms, Refusal } from '../../shared/deals.ts';
+import type {
+  Deal,
+  DealItem,
+  DealLineCode,
+  DealLines,
+  DealProposal,
+  DealTerms,
+  Refusal,
+} from '../../shared/deals.ts';
 import { RARITIES, type ItemDef } from '../../shared/items.ts';
 import { startOfHollowDay } from './clock.ts';
 import { DEALS } from './config.ts';
@@ -356,4 +364,86 @@ export function dealLine(
   const lines = bank?.[code];
   const raw = lines?.length ? (lines[Math.floor(pick * lines.length)] ?? lines[0] ?? '') : PLAIN_LINES[code];
   return raw.replace('{items}', fill.items ?? 'it').replace('{due}', fill.due ?? 'the day we said');
+}
+
+/**
+ * A dialogue turn's suggestion, made safe for the deal card (phase B): kept only what the card itself could offer.
+ * Items must be real and tradable; the player's side must be in their bag and the NPC's in its stock (a lend's only
+ * from what it lends); anything else is dropped, not shrunk (quietly giving fewer than was said would mislead).
+ * Repeats merge; `due` becomes until dawn or the end of a New York day (1 day if missing). Null when nothing a card
+ * could show is left. The NPC's yes or no is then evaluate()'s, never the model's.
+ */
+export function fromProposal(
+  p: DealProposal,
+  ctx: {
+    npcId: string;
+    playerHas: Readonly<Record<string, number>>;
+    stock: Stock;
+    rules: DealRules;
+    defs: Defs;
+    now: number;
+  },
+): DealTerms | null {
+  const npc = ctx.rules.npcs[ctx.npcId];
+  if (!npc) return null;
+  const side = (
+    items: DealProposal['give'],
+    pool: Readonly<Record<string, number>>,
+    only?: readonly string[],
+  ) => {
+    const merged = new Map<string, number>();
+    for (const { item, qty } of items) merged.set(item, (merged.get(item) ?? 0) + qty);
+    const out: DealItem[] = [];
+    for (const [item, qty] of merged) {
+      const def = ctx.defs.get(item);
+      if (!def?.tradable || qty > 99) continue;
+      if (Math.floor(pool[item] ?? 0) < qty) continue;
+      if (only && !only.includes(item)) continue;
+      out.push({ item, qty });
+    }
+    return out.slice(0, DEALS.maxStacks);
+  };
+  const get = side(p.get, ctx.stock, p.kind === 'lend' ? npc.lends : undefined);
+  const give = p.kind === 'lend' ? [] : side(p.give, ctx.playerHas);
+  const ok =
+    p.kind === 'trade'
+      ? give.length > 0 && get.length > 0
+      : p.kind === 'lend'
+        ? get.length > 0
+        : give.length > 0;
+  if (!ok) return null;
+  const terms: DealTerms = { kind: p.kind, npcId: ctx.npcId, give, get };
+  if (p.kind !== 'trade')
+    terms.dueAt = p.due === 'tonight' ? dueTonight(ctx.now) : dueBy(ctx.now, p.due ?? 1);
+  return terms;
+}
+
+/**
+ * Trusted, code-made lines for the dialogue prompt (agreements.md §21.2; wired in phase B2 with the re-record): what
+ * this NPC has on the shelf and the player's open agreements with it. Facts only: no trust, no values.
+ */
+export function dealContextLines(
+  shelf: { stock: readonly DealItem[]; lends: readonly string[] },
+  agreements: readonly Deal[],
+  itemName: (id: string) => string,
+  weekday: (ms: number) => string,
+): string[] {
+  // Always `name [id]`: the model proposes with the ids in brackets, and says the names (backend1, npc v5).
+  const named = (id: string) => `${itemName(id)} [${id}]`;
+  const list = (items: readonly DealItem[]) => items.map((i) => `${i.qty} × ${named(i.item)}`).join(', ');
+  const lines = [
+    shelf.stock.length ? `You have to trade: ${list(shelf.stock)}.` : 'You have nothing to spare right now.',
+    shelf.lends.length ? `You'd lend: ${shelf.lends.map(named).join(', ')}.` : "You don't lend things.",
+  ];
+  for (const d of agreements) {
+    const what = list(owed(d));
+    const when = d.dueAt === undefined ? '' : ` by ${weekday(d.dueAt)}`;
+    const state = d.status === 'broken' ? ' They never did.' : d.status === 'late' ? " It's late." : '';
+    lines.push(
+      d.kind === 'lend'
+        ? `They have your ${what}, to return${when}.${state}`
+        : `They promised you ${what}${when}.${state}`,
+    );
+  }
+  return lines;
 }

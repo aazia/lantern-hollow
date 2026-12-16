@@ -47,6 +47,14 @@ export const CastFile = z
       disposition: z.enum(['gossip', 'discreet', 'disdainful']),
       /** Who they consider gossips, so redirects point at real NPCs (ids). */
       considersGossips: z.array(npcId).max(6),
+      /** Friendship at which they start passing town news on to a settler (npcs.md §5.4). Default UNLOCKS.gossip. */
+      shareAt: z.number().int().min(0).max(100).optional(),
+      /**
+       * Per subject, how much sooner (−) or later (+) they pass news about it on. A subject is an NPC id, "players"
+       * (news about settlers) or "self" (about themselves). The threshold is max(0, shareAt + delta)
+       * (src/sim/gossip.ts sharesGossip).
+       */
+      subjects: z.record(z.string().max(40), z.number().int().min(-100).max(100)).optional(),
     }),
     /** When they start conversations (§5.5f): sociability 0–1 and mood by time of day. */
     temperament: z.strictObject({
@@ -77,6 +85,20 @@ export const CastFile = z
       .array(z.strictObject({ text: short, why: short }))
       .max(5)
       .optional(),
+    /**
+     * What's on their mind (living-npcs.md §14.1): something interesting or deep they bring up in conversation. One a
+     * day; once raised with a settler it isn't offered to them again. `why` is for the model, never said outright.
+     */
+    onMind: z
+      .array(z.strictObject({ text: text.max(400), why: short }))
+      .min(1)
+      .max(2)
+      .optional(),
+    /** Lines to get a quiet settler talking again (§5.5g), said as written, no AI: after a silence one from `first`,
+     *  after a longer one one from `second` (src/sim/conversation.ts), at most those two a talk. */
+    nudges: z
+      .strictObject({ first: z.array(short).min(1).max(4), second: z.array(short).min(1).max(4) })
+      .optional(),
     /** How caring they are, 0–1: who sits with a settler near death when nobody likes them yet (survival.md §16.2). */
     caring: z.number().min(0).max(1).optional(),
     /** The bedside scene (§16.2): lines when the AI is down, one per player message, and what they say leaving the
@@ -84,6 +106,12 @@ export const CastFile = z
     bedside: z.strictObject({ lines: z.array(short).min(3).max(5), leave: short }).optional(),
   })
   .superRefine((c, ctx) => {
+    if (c.gossip.subjects?.[c.id] !== undefined)
+      ctx.addIssue({
+        code: 'custom',
+        path: ['gossip', 'subjects'],
+        message: 'use "self" for news about themselves',
+      });
     if (c.gossip.considersGossips.includes(c.id))
       ctx.addIssue({
         code: 'custom',
@@ -137,6 +165,16 @@ export const TOWN_BANNED = [
   'what a profound question',
 ] as const;
 
+/** Dreams an NPC retells (content/cast/dreams/<npc>.json, characters'): fixed text, so the model retells and never
+ *  invents (Simone's dreams of the woman). */
+export const DreamsFile = z.strictObject({
+  npc: npcId,
+  /** What the dreams are, for the model (who the woman is to her, what to never add). */
+  about: text.max(600),
+  dreams: z.array(text.max(300)).min(1).max(20),
+});
+export type DreamsFile = z.infer<typeof DreamsFile>;
+
 /** Cross-file rules a single file can't check: ids match, redirects name real NPCs. */
 export function checkCast(casts: readonly CastFile[], voices: readonly VoiceFile[]): string[] {
   const errors: string[] = [];
@@ -144,6 +182,9 @@ export function checkCast(casts: readonly CastFile[], voices: readonly VoiceFile
   for (const c of casts) {
     for (const g of c.gossip.considersGossips)
       if (!ids.has(g)) errors.push(`${c.id}: considersGossips names "${g}", which has no cast file`);
+    for (const k of Object.keys(c.gossip.subjects ?? {}))
+      if (k !== 'players' && k !== 'self' && !ids.has(k))
+        errors.push(`${c.id}: gossip.subjects names "${k}", which is not an NPC, "players" or "self"`);
     if (!voices.some((v) => v.id === c.id)) errors.push(`${c.id}: no ${c.id}.voice.json`);
   }
   for (const v of voices) if (!ids.has(v.id)) errors.push(`${v.id}.voice.json: no ${v.id}.json`);
@@ -185,6 +226,10 @@ export const NearDeathWords = z.strictObject({
   returned: Screen,
   returnedWarning: short,
   lastDay: short,
+  /** The small steady line while you're a ghost; `{days}` is filled in (lastDay takes over on the last day). */
+  daysLeft: short.refine((t) => t.includes('{days}'), 'needs {days}').optional(),
+  /** When an NPC can't hear a ghost (`error ghost`); `{name}` is the NPC's name. */
+  unheard: short.refine((t) => t.includes('{name}'), 'needs {name}').optional(),
   final: Screen.extend({ button: short }),
 });
 export type NearDeathWords = z.infer<typeof NearDeathWords>;

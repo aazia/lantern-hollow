@@ -9,7 +9,9 @@ import { G } from '../state.ts';
 import { ITEMS, freshness } from './items.ts';
 import { bagNow } from './inventory.ts';
 import { canReadForum, openForum } from './forum.ts';
-import { canPitch, canSleep, sleep, startPitch } from './pitch.ts';
+import { canDeal, dealPartner, openDeal } from './deal.ts';
+import { isGhost } from './ghost.ts';
+import { canPitch, canSleep, sleep, startPitch, underStars } from './pitch.ts';
 import { act, canAct } from './survival.ts';
 
 /**
@@ -60,6 +62,13 @@ export interface Action {
 
 export const ACTIONS: Action[] = [
   {
+    id: 'reach',
+    label: 'Reach for it',
+    hint: 'Try to touch the world again',
+    when: (c) => c.mode === 'land' && !c.busy && canAct() && isGhost(),
+    run: () => act({ type: 'reach' }),
+  },
+  {
     id: 'dive',
     label: 'Dive here',
     hint: 'Go under, to the reef below the river',
@@ -89,7 +98,9 @@ export const ACTIONS: Action[] = [
   },
   {
     id: 'sleep',
-    label: 'Sleep in your tent',
+    get label() {
+      return underStars() ? 'Sleep under the stars' : 'Sleep in your tent';
+    },
     hint: 'Rest here and leave the hollow for now',
     when: (c) => c.mode === 'land' && !c.busy && canSleep(),
     run: () => sleep(),
@@ -119,6 +130,18 @@ export const ACTIONS: Action[] = [
       if (f) act({ type: 'eat', slot: f.slot });
     },
   },
+  {
+    id: 'deal',
+    get label() {
+      return `Make a deal with ${dealPartner()?.name ?? 'them'}`;
+    },
+    hint: 'Trade, borrow, or promise something',
+    when: (c) => c.mode === 'land' && !c.busy && canDeal() && dealPartner() !== null,
+    run: () => {
+      const p = dealPartner();
+      if (p) openDeal(p.id, p.name);
+    },
+  },
 ];
 
 export function context(): ActionContext {
@@ -127,6 +150,8 @@ export function context(): ActionContext {
 
 /** The actions that apply in this context, in registry order. */
 export function available(ctx: ActionContext, list: readonly Action[] = ACTIONS): Action[] {
+  // a ghost's hand passes through everything: the only thing to do is practise reaching (survival.md §16.6)
+  if (isGhost()) return list.filter((a) => a.id === 'reach' && a.when(ctx));
   return list.filter((a) => a.when(ctx));
 }
 
