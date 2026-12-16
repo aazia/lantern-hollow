@@ -242,6 +242,11 @@ function initMain2() {
       setInventory,
       setJournal,
       fx: cursorFxState,
+      /** Show the intro card again, so a test can press the real start button (a user gesture). */
+      intro: () => {
+        G.started = false;
+        intro.classList.remove('off');
+      },
       ctl: () => ({ ...ctl.state }),
       people: () => people().map((w) => ({ x: w.pos.x, z: w.pos.z, kind: w.kind, name: w.name })),
       yaw: () => G.yaw,

@@ -32,11 +32,13 @@ test('F typed in chat does not toggle fullscreen', async ({ page }) => {
 
 test('a remembered fullscreen comes back on the start click, not on its own', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('lh_fullscreen', '1'));
-  await page.goto('/index.html');
-  await page.waitForFunction(() => !document.getElementById('go').disabled, null, { timeout: 90000 });
+  // test mode (no live render loop, which is too slow on CI's software WebGL), with the intro card shown again
+  const { errors } = await openGame(page);
+  await page.evaluate(() => __h.intro());
   expect(await fs(page)).toBe(false); // browsers need a click or key press first
   await page.click('#go');
   await expect.poll(() => fs(page)).toBe(true);
+  expect(errors).toEqual([]);
 });
 
 test('settings: cursor size is applied and remembered; panel closes like the others', async ({ page }) => {
@@ -55,7 +57,7 @@ test('settings: cursor size is applied and remembered; panel closes like the oth
   const b = await page.evaluate(() => ({ x: __h.P.x, z: __h.P.z }));
   expect(Math.hypot(b.x - a.x, b.z - a.z)).toBeGreaterThan(0.3);
   expect(await page.evaluate(() => document.documentElement.dataset.cursorSize)).toBe('big');
-  await page.mouse.click(300, 400);
+  await page.mouse.click(60, 250); // bottom left: outside the panel on any window size
   await expect(page.locator('#settings')).toBeHidden();
   await page.reload();
   await page.waitForFunction(() => window.__ready === 1, null, { timeout: 90000 });
@@ -68,8 +70,8 @@ test('cursor effects: sparkles follow the mouse and burst on click, never block 
   await step(2);
   expect(await page.evaluate(() => __h.fx().enabled)).toBe(true);
   expect(await page.evaluate(() => getComputedStyle(document.getElementById('cursorFx')).pointerEvents)).toBe('none');
-  await page.mouse.move(200, 200);
-  await page.mouse.move(600, 400, { steps: 20 });
+  await page.mouse.move(40, 60);
+  await page.mouse.move(400, 230, { steps: 20 });
   await page.mouse.down(); await page.mouse.up();
   expect(await page.evaluate(() => __h.fx().motes)).toBeGreaterThan(5);
   // the layer sits on top of everything but a real click still reaches the Quality button
@@ -88,8 +90,8 @@ test('cursor effects stay off when the computer asks for reduced motion', async 
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const { step } = await openGame(page);
   await step(2);
-  await page.mouse.move(100, 100);
-  await page.mouse.move(500, 400, { steps: 20 });
+  await page.mouse.move(40, 60);
+  await page.mouse.move(400, 230, { steps: 20 });
   await page.mouse.down(); await page.mouse.up();
   expect(await page.evaluate(() => __h.fx())).toEqual({ enabled: false, motes: 0 });
 });
