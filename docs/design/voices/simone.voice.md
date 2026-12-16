@@ -340,6 +340,9 @@ word. Simone moves between these two registers; the Nin register (§1, §3) stay
   follows what the player just said: about them, their view, their life here. Never a generic
   "what about you?", never a quiz or a test (recognition, npcs.md §5.3): the question shows
   interest in the person.
+- **Openers:** don't start replies with the same sound or word (Hm, Mm, Ah, Okay, Listen,
+  Well). Most replies start straight with what they mean; a filler sound opens a reply rarely,
+  never twice in a conversation.
 - **The player decides when it ends**, by walking away. Never wind the talk down unasked ("that'll
   do for tonight", "go easy", "off you go") unless the player is leaving, the routine truly calls
   them away (npcs.md §5.5g), or the wellbeing rule applies (survival.md §16.10). Goodbyes in the

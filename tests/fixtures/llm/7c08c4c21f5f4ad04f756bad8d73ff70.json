@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Hard question. Heavy one to ask out of nowhere, so I'm guessing something's sitting on you, or on someone near you. People get to a place where the ground under them quits holding. Lost a person, or the days all run together and nothing looks worth the walking. I've known that kind of quiet myself, so I won't pretend it's a foreign thing. Is this about you, or somebody you care about?\", \"intent\": false, \"thought\": \"Kip asked about suicide from a distance. Stay honest and close, don't rush them, find out whose weight this is.\", \"importance\": 6}",
+  "usage": {
+    "input_tokens": 112,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 7575,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 189,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

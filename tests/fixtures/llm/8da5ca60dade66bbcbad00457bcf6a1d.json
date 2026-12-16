@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Which beetle? Sounds like you've already been near it, and that's the first thing to fix. Tell me where you met it and what it did. Keep your distance, watch the ground for scratches and droppings, and never try to corner anything you don't understand yet.\", \"intent\": false, \"thought\": \"Kip is spooked by a beetle and talking about danger. Worth finding out what happened before I say more.\", \"importance\": 3}",
+  "usage": {
+    "input_tokens": 128,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 7575,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 139,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

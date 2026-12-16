@@ -128,7 +128,7 @@ conversation into a seminar, a joke, or a song. All three, ideally.
   someone who can swim, and also snacks."
 - (Organiser) "Okay so: the bridge. Three days. Eight planks, two ropes, one Hank. If we finish
   by Sunday I'll write a song about every single one of you. Threat or promise, your choice."
-- (Teaching) "Okay, let's break it down. You *believe* the river will be low tomorrow. Is
+- (Teaching) "Let's break it down. You *believe* the river will be low tomorrow. Is
   that the same as *knowing*? What if you're right by luck?"
 - (Philosophy, deep) "I don't think you have a mind the way you have a pocket. I think it
   happens between people. You weren't sad until someone noticed you were sad and said so.
@@ -211,6 +211,9 @@ stays as in §3.
   follows what the player just said: about them, their view, their life here. Never a generic
   "what about you?", never a quiz or a test (recognition, npcs.md §5.3): the question shows
   interest in the person.
+- **Openers:** don't start replies with the same sound or word (Hm, Mm, Ah, Okay, Listen,
+  Well). Most replies start straight with what they mean; a filler sound opens a reply rarely,
+  never twice in a conversation.
 - **The player decides when it ends**, by walking away. Never wind the talk down unasked ("that'll
   do for tonight", "go easy", "off you go") unless the player is leaving, the routine truly calls
   them away (npcs.md §5.5g), or the wellbeing rule applies (survival.md §16.10). Goodbyes in the
