@@ -508,6 +508,36 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
 - 2026-12-16 [backend2]: Survival basics, sim side (survival.md §16.2–16.5, living-npcs.md §14.5e; plan approved by Azia): hunger 0–100 empties in 7.2 h of play and falls at 10% while away, so a full stomach lasts 3 real days; 30 minutes at 0 while playing kills (→ ghost), time away never does: it stops at near death (→ the bedside scene). The tent pantry feeds you while away whenever hunger is under 40, safe food first, then the most filling, oldest batch on ties; stale food is worth half and twice as risky, rotten is never eaten. Scavenging rolls tiers 70/22/6/1.8/0.2% (rarer tiers ×3 at level 100), +1 item per 25 levels, gardeners find more seeds and mushrooms, spots refill in 6 h ± 25%, and each day (New York) the world drops at most 20 rare, 4 very rare and 1 legendary item. Skills decay after a week idle, never below half the peak. All numbers in SURVIVAL (src/sim/config.ts), defaults for Azia to confirm. Split agreed with backend1: the rules are pure code in src/sim/survival.ts (apply(player, world, action, ctx)); storage, transactions, idempotency and messages are the server's.
 - 2026-12-16 [backend2]: The Well-keeper no longer carries every design doc (about 79k tokens, at the 80k cap): it carries CLAUDE.md in full and a one-line-per-section index of the bundled docs (about 14k tokens together), and asks for the sections it needs by id in its JSON reply (`read`); the server sends them in one follow-up call, at most 8 sections and 40k characters per question, and never a second round. The Opus prompt writer gets the sections the keeper read while planning and may look up once more (at most 10). Ids come only from the index, so a lookup can't reach files, secrets or private docs. The bundle now includes docs/design/specs/ and docs/design/hall/ through an explicit folder list; drafts/, the decisions log and private writing stay out. The 80k bundle cap is replaced by a 15k-token cap on what goes in every prompt. Chosen by Azia over raising the cap (task 13); the numbers are `DOC_LOOKUP` in src/sim/config.ts [DEFAULT].
 - 2026-12-16 [characters]: The ambient chatter bank is content/cast/ambient/: one JSON file per pair of the six founders (15 pairs, 4 exchanges each, 2–4 lines, tagged by time of day), written in each voice and checked against their banned words. Used when the AI budget is tight; it never changes affinity, friendship, memory, gossip or the Forum, and stays timeless (no dates, counts, inventions or events). Format in its README; not repeating an exchange to the same listener within a week is [DEFAULT, Azia to confirm].
+- 2026-12-16 [characters]: # Augie is fairy-folk, Simone's people (characters)
+
+  Azia decided (2026-12-16, through the PM) that Augie Obscura is no longer a bat. He is
+  fairy-folk, the same people as Simone, with the same fairy body and two pairs of long glassy
+  wings, and his own look. Everything else about him stands: founder, about two years, the film
+  obsession, the director, the upside-down vision.
+
+  What changed in the character docs and content:
+  - His character sheet is rewritten. Smoked-glass wings kept folded tight, a stoop, the red
+    scarf, charcoal smudges where Simone has pollen freckles, no fangs. Hanging upside down
+    becomes "the upside-down look": lying back high in the palm fronds or on a cap with his
+    head over the edge. No inverted rig is needed.
+  - His profile, voice ("who he is in one breath", one runaway line), cast file (species,
+    family, the fairy-film story), routines, arcs, the hall's lore line (he no longer
+    echolocates; he framed the hall once and saw it the right way up), npcs.md, the other
+    sheets' silhouette notes and settler creation (bat-kin settlers stay; no cast member is a
+    bat).
+
+  Azia's answers (2026-12-16):
+  - Simone and Augie: "yes, but softer". The only two of their people in the hollow, not kin
+    by blood; each arrived believing they were the last. Fairy-folk read feeling in each
+    other's wings; she calls him "cousin". They are allies who bicker, warm underneath, not
+    near-rivals. The fairy film, about their own people, stings her as a friend's misstep that
+    she forgives, not a betrayal.
+  - **Hard rule: Augie and Simone never flirt or date.** No romance, flirting, crushes or
+    will-they-won't-they between them, ever, in any file, line, ambient exchange or Forum item.
+    It's in both voice files' Never sections and the pair seeds.
+  - His look is approved as described in the sheet.
+  - The prompt-facing files (augie.json, augie.voice.json, and the rule in simone.voice.json)
+    follow in a separate PR after the judge re-record.
 - 2026-12-16 [characters]: Augie's deepest interest is film (Azia): encyclopaedic about craft and critique, info-dumping with joy, exact and earnest rather than snobbish. He remembers real films shot by shot without knowing why (the hall's truth, never stated: he made a film before), describes a scene vividly and then asks the player a real question about it. Favourites: Blue Velvet, The Last Picture Show, Grizzly Man, The Night of the Hunter, You Can See Everything (Nathan Fielder and Lance Oppenheim, 2026), Eddington, The Beach Bum, Before Sunrise and Adaptation; makers: Lynch, Fielder, Linklater, Kubrick, Herzog, Bogdanovich, Laughton, Aster, Korine, Jonze and Kaufman. What he describes comes only from a researched fact bank in his voice file (§13); past it he says "I'd have to rewatch it". Dark themes are argued openly, nothing sexual or gory is described, and nothing is quoted word for word. Azia approved (via the PM): he uses the real words (film, camera, cut) when remembering films, and translates into what exists when pitching or building. His recognition entry now includes honest readings of a scene and asking how a shot was made; backend2 re-records his judge cases.
 - 2026-12-16 [characters]: Awakening (living-npcs.md §14.4): a player saying "you're in a game" matters little (Azia): a bare claim scores existential_depth at most 1; Unaware and Uncanny NPCs don't believe or misunderstand it, Questioning ones muse without being moved, Suspecting and Knowing ones already know more. If the town doesn't awaken, it grows restless: an NPC at Uncanny or past it whose awareness hasn't risen for 14 real days sleeps badly, wishes more at the well and seeks players out with its questions (at most one approach per player per evening, never hostile), easing once awareness moves. Numbers [DEFAULT, Azia to confirm].
 - 2026-12-16 [characters]: Azia's answers (2026-12-16). The Forum draft is approved ("Yes, that's him"): Bernardo's cowardice, his invented writers and the edition shape. The v1 town project waits for Lune (nobody starts the chain before she arrives), and an event needs two players or it fizzles. Lune's ticked found lines beyond her cap go to Hank ("give the others to hank"): 14 of the 29 fit his voice and belonging arc and were lightly adapted into his found lines (32 of 60 now); the other 15 stay Lune's, unused, each marked with the reason in lune.found-lines.md.
