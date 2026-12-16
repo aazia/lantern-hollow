@@ -31,7 +31,7 @@ export function initInput1(): void {
       if (e.code === 'KeyF') toggleFullscreen();
       return;
     }
-    if (!G.started || G.ui === 'asleep' || G.ui === 'final') return;
+    if (!G.started || G.ui === 'asleep' || G.ui === 'final' || G.ui === 'adults') return;
     // choosing a tent spot: walk to choose; Enter or A pitches, Esc puts the kit away
     if (G.ui === 'pitch' && !e.repeat) {
       if (e.code === 'Enter' || e.code === 'KeyA') {

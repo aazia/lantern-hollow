@@ -63,6 +63,7 @@ import { dealState, updDeal } from './ui/deal.ts';
 import { ghostState } from './ui/ghost.ts';
 import { fungiState } from './player/fungi.ts';
 import { livesState } from './ui/lives.ts';
+import { adultsState } from './ui/adults.ts';
 import { finalState } from './ui/final.ts';
 import { relationshipsState } from './ui/admin-relationships.ts';
 import { updWild, wildState } from './npc/wild.ts';
@@ -344,6 +345,7 @@ function initMain2() {
       ghost: ghostState,
       fungi: fungiState,
       lives: livesState,
+      adults: adultsState,
       /** Final death and beginning again (src/ui/final.ts). */
       final: finalState,
       ghosts: ghostsState,
