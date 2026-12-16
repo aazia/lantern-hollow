@@ -209,7 +209,7 @@
    "id": "talk-npc",
    "menu": "Talking to people",
    "feature": "npc.dialogue",
-   "source": "CLAUDE.md §3; client PR #43",
+   "source": "CLAUDE.md §3; client PR #43; client PR #132 (3D talk box)",
    "questions": [
     "how do I talk to someone",
     "how do I talk to an npc",
@@ -220,9 +220,13 @@
     "speak",
     "npc",
     "conversation",
-    "space"
+    "space",
+    "enter",
+    "type",
+    "answer",
+    "reply"
    ],
-   "answer": "Space talks to whoever is right in front of you, close up. Then type whatever you like. Ribbit. They remember what you say, so say something worth remembering."
+   "answer": "Walk up close and press Space when they're right in front of you. Type, press Enter, and give them a moment to think. If someone speaks to you first, Space answers. Walking away, Esc or a click outside ends it. Ribbit. They remember what you say, so say something worth remembering."
   },
   {
    "id": "friendship",
