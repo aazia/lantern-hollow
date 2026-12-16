@@ -257,8 +257,26 @@ function pixels(t: THREE_.Texture | null): ImageData | null {
   return cx.getImageData(0, 0, im.width, im.height);
 }
 
+/** The gills light from inside (Azia's pick, option B of four): light seems to come through the gill plates, brightest
+ * at the roots and stem top, fading to the cap edge; soft peach-rose turning lavender at the edge. Root, middle and edge
+ * colours (sRGB), how strongly the gills light themselves, and how much Astra's painted gill lines show. `?gills=old`
+ * keeps the painted gills as they were (the rollback). */
+export const GILL_LOOK: { c: [string, string, string]; glow: number; lines: number } | null =
+  /[?&]gills=old\b/.test(location.search)
+    ? null
+    : { c: ['#ffe0c8', '#f6a6b6', '#a68ee8'], glow: 1.5, lines: 0.6 };
+/** One cap's underside for the gill look, in the model's own units: centre and radius. */
+type GillCap = [number, number, number, number];
+const glsl = (h: string): string => {
+  const c = lin(h);
+  return `vec3(${c.r.toFixed(4)},${c.g.toFixed(4)},${c.b.toFixed(4)})`;
+};
 /** `under`: how much the underside lights itself (the Moonbell's painted gill stripes want less, so they stay lines). */
-function giantMat(map: THREE_.Texture | null, under = 0.35): THREE_.MeshLambertMaterial {
+function giantMat(
+  map: THREE_.Texture | null,
+  under = 0.35,
+  caps: GillCap[] = [],
+): THREE_.MeshLambertMaterial {
   const m = painted(new THREE_.MeshLambertMaterial({ map, vertexColors: true }), {
     top: 0.45,
     selfLit: 0.4,
@@ -268,7 +286,9 @@ function giantMat(map: THREE_.Texture | null, under = 0.35): THREE_.MeshLambertM
   });
   const prev = m.onBeforeCompile,
     prevKey = m.customProgramCacheKey();
-  m.customProgramCacheKey = () => prevKey + 'under' + under;
+  const look = GILL_LOOK && caps.length ? GILL_LOOK : null;
+  m.customProgramCacheKey = () =>
+    prevKey + 'under' + under + (look ? JSON.stringify(caps) + JSON.stringify(look) : '');
   m.onBeforeCompile = (sh, r) => {
     prev.call(m, sh, r);
     sh.uniforms.uStalkTop = uStalkTop;
@@ -282,6 +302,10 @@ function giantMat(map: THREE_.Texture | null, under = 0.35): THREE_.MeshLambertM
         '#include <begin_vertex>',
         '#include <begin_vertex>\nvStalk = aStalk; vSY = position.y / 20.;',
       );
+    if (look)
+      sh.vertexShader = sh.vertexShader
+        .replace('#include <common>', '#include <common>\nvarying vec3 vMP;varying float vMNy;')
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvMP = position; vMNy = normal.y;');
     // the stalk keeps its painted light and shade, takes this giant's colour: the base colour at the foot, the top
     // colour from about half its height
     sh.fragmentShader = sh.fragmentShader
@@ -297,15 +321,66 @@ function giantMat(map: THREE_.Texture | null, under = 0.35): THREE_.MeshLambertM
           vec3 c = tint * (l / max(lt, 1e-3)) * 1.05; c /= max(1., max(c.r, max(c.g, c.b)));
           diffuseColor.rgb = mix(diffuseColor.rgb, c, vStalk * .92); }`,
       );
-    sh.fragmentShader = sh.fragmentShader.replace(
-      '#include <opaque_fragment>',
-      `outgoingLight += diffuseColor.rgb * ${under.toFixed(2)} * smoothstep(-0.15, -0.75, vWN.y);
+    if (!look) {
+      sh.fragmentShader = sh.fragmentShader.replace(
+        '#include <opaque_fragment>',
+        `outgoingLight += diffuseColor.rgb * ${under.toFixed(2)} * smoothstep(-0.15, -0.75, vWN.y);
         #include <opaque_fragment>`,
-    );
+      );
+      return;
+    }
+    // the gill look: where a fragment is under a cap (t: 0 at the stem, 1 at the edge), the painted gill lines stay
+    // as shape, the colour comes from inside: a dim plate colour, and light added deepest at the roots
+    const capsGlsl = caps
+      .map(
+        ([x, y, z, r]) =>
+          `gillCap(vec3(${x.toFixed(3)},${y.toFixed(3)},${z.toFixed(3)}),${r.toFixed(3)},gm,gt);`,
+      )
+      .join('');
+    sh.fragmentShader = sh.fragmentShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+        varying vec3 vMP;varying float vMNy;
+        void gillCap(vec3 g, float r, inout float m, inout float t) {
+          float d = length(vMP.xz - g.xz) / r;
+          float k = (1. - smoothstep(.95, 1.08, d)) * smoothstep(g.y - .12 * r, g.y - .02 * r, vMP.y)
+            * (1. - smoothstep(g.y + .7 * r, g.y + .95 * r, vMP.y)) * (1. - smoothstep(.15, .5, vMNy));
+          if (k > m) { m = k; t = d; }
+        }
+        vec3 gillRamp(float t) {
+          return t < .55 ? mix(${glsl(look.c[0])}, ${glsl(look.c[1])}, t / .55)
+                         : mix(${glsl(look.c[1])}, ${glsl(look.c[2])}, (t - .55) / .45);
+        }`,
+      )
+      .replace(
+        '#include <emissivemap_fragment>',
+        `#include <emissivemap_fragment>
+        float gm = 0., gt = 1.;
+        ${capsGlsl}
+        float gl = smoothstep(.15, .75, dot(diffuseColor.rgb, vec3(.2126, .7152, .0722)));
+        float lines = mix(1., .25 + .75 * gl, ${look.lines.toFixed(2)});
+        vec3 gc = gillRamp(clamp(gt, 0., 1.));
+        diffuseColor.rgb = mix(diffuseColor.rgb, gc * .5 * lines, gm);
+        totalEmissiveRadiance += gc * ${look.glow.toFixed(2)} * (.25 + 1.6 * pow(1. - clamp(gt, 0., 1.), 1.4)) * lines * gm;`,
+      )
+      .replace(
+        '#include <opaque_fragment>',
+        `outgoingLight += diffuseColor.rgb * ${under.toFixed(2)} * smoothstep(-0.15, -0.75, vWN.y) * (1. - gm);
+        #include <opaque_fragment>`,
+      );
   };
   return m;
 }
 
+/** A giant's cap undersides in its model's own units (the main cap's radius from the mesh; the side caps' are a guess,
+ * 40% of it), for the gill look. */
+function capsOf(info: Omit<ModelInfo, 'root'>, h: number): GillCap[] {
+  const R = (info.capR ?? 0) * h;
+  return [info.gill, ...(info.gills ?? [])].flatMap((g, i) =>
+    g ? [[g.x * h, g.y * h, g.z * h, i === 0 ? R : R * 0.4] as GillCap] : [],
+  );
+}
 /** What a batch 1 giant offers, from its level-0 mesh and markers, in its 1 m-tall space. */
 function measureGiant(scene: THREE_.Object3D, srcH = ASTRA_H): Omit<ModelInfo, 'root'> {
   scene.updateMatrixWorld(true);
@@ -399,7 +474,7 @@ async function loadGiants(L: GLTFLoaderT): Promise<Models> {
           if (!(o instanceof THREE_.Mesh)) return;
           const m = o.material as GltfMaterial;
           stalkMask(o, pixels(m.map), gillsAstra, name === 'bell');
-          o.material = giantMat(m.map);
+          o.material = giantMat(m.map, 0.35, capsOf(info, ASTRA_H));
           o.onBeforeRender = stalkTint;
         });
         const w = new THREE_.Group();
@@ -437,7 +512,7 @@ async function loadMoonbell(L: GLTFLoaderT): Promise<ModelInfo> {
       if (!(o instanceof THREE_.Mesh)) return;
       const n = o.geometry.getAttribute('position').count;
       o.geometry.setAttribute('aStalk', new THREE_.BufferAttribute(new Float32Array(n), 1));
-      o.material = giantMat(null, MB_UNDER);
+      o.material = giantMat(null, MB_UNDER, capsOf(info, MB_SRC_H));
     });
     const w = new THREE_.Group();
     w.add(g.scene);

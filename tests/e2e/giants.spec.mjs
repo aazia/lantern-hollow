@@ -46,3 +46,23 @@ test('?giants=old loads the Blender giants: no levels of detail, no console erro
   expect((await giants(page)).length).toBe(0);
   expect(errors).toEqual([]);
 });
+
+// The gills light from inside (Azia's pick B, decisions/2026-12-16-visuals-giants-batch-1.md); ?gills=old keeps the
+// painted gills as they were.
+for (const [q, on] of [['', true], ['&gills=old', false]])
+  test(`giant gills light from inside${q ? ' (' + q.slice(1) + ': off)' : ''}`, async ({ page }) => {
+    const { errors, step } = await openGame(page, q);
+    await step(1);
+    const keys = await page.evaluate(() => {
+      const out = new Set();
+      __h.scene.traverse((o) => {
+        if (o.isMesh && !o.isInstancedMesh && o.material?.customProgramCacheKey) {
+          const k = o.material.customProgramCacheKey();
+          if (k.includes('under')) out.add(k.includes('"c":') ? 'gill' : 'plain');
+        }
+      });
+      return [...out];
+    });
+    expect(keys).toEqual([on ? 'gill' : 'plain']);
+    expect(errors).toEqual([]);
+  });

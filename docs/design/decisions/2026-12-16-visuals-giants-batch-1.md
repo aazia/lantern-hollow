@@ -23,3 +23,4 @@ The giant mushrooms are now Astra's batch 1 models (made by Azia with Astra, Cha
 ## v4 and the Moonbell (Azia, via the PM)
 - v4: fine gills on every type. No red spotted giants: their 19 places draw Astra's Moonbell (`assets/models/moonbell/`) at its own 5.5 m (±5%), with its stem marker (1.35 m) as the foot's one collider, through the route guard.
 - Level 0 is Astra's original: her reduced level 0 lost the gill stripes. Markers come from her level 1.
+- Gills light from inside (Azia's pick, B of four): brightest at the roots and stem top, peach-rose turning lavender at the edge, with a matching glow under each cap; Astra's painted lines stay as shape. `?gills=old` is the rollback.

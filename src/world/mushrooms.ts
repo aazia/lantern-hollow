@@ -6,7 +6,7 @@ import { scene } from '../render/renderer.ts';
 import { gillTex } from '../render/textures.ts';
 import { C, H, R, T, V, bankPt, lerp, pick, rand, rw, rx, sstep } from './terrain.ts';
 import { G } from '../state.ts';
-import { stalkTint } from './models.ts';
+import { stalkTint, GILL_LOOK } from './models.ts';
 import type { Models } from './models.ts';
 import type { Pt } from './terrain.ts';
 import PLACES from '../../content/world/places.json' with { type: 'json' };
@@ -164,13 +164,16 @@ function shroomModel(models: Models, x: number, z: number, s: number, type: Shro
     capR = capR0 * sc,
     col = C('#ff9a6a');
   // the Moonbell's pale lavender gills glow cool
-  const glowC = M.fixedH
-    ? C('#a8b4ff')
-    : type === 'bell'
-      ? C('#5fe0d8')
-      : type === 'funnel'
-        ? C('#ffc060')
-        : col;
+  // the gills light from inside (Azia's pick): the glow pool takes their middle colour
+  const glowC = GILL_LOOK
+    ? C(GILL_LOOK.c[1])
+    : M.fixedH
+      ? C('#a8b4ff')
+      : type === 'bell'
+        ? C('#5fe0d8')
+        : type === 'funnel'
+          ? C('#ffc060')
+          : col;
   // the Moonbell's glow is softer, so its painted gill stripes stay lines
   const gk = M.fixedH ? 0.45 : 1;
   anchors.push({ p: under, r: capR * 4.5, i: 2.6 * gk, c: glowC });
