@@ -4,10 +4,14 @@
 //   1. bake the (fixed) morph weights into the skinned geometry and drop the morph targets;
 //   2. worn layers (clothes, hair) carry their colour per vertex and become ONE skinned mesh;
 //   3. rigid parts become skinned too (weight 1 to their bone) and merge into one skinned
-//      mesh per material.
+//      mesh per material;
+//   4. each merged mesh is welded back into an indexed mesh (mergeVertices). Measured again
+//      (2026-12-16, 28 people): the crowd is limited by GPU vertex skinning, not draw calls (the
+//      CPU submits a whole frame in about 1 ms); triangle soup skins 3 vertices per triangle with
+//      no reuse, and welding took people from 7.7 to 4.9 ms on High, 6.0 to 3.8 ms on Low.
 // The result looks the same (tools/sheet compares) and animates the same.
 import * as THREE from 'three';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 
 /** Bake the current morph influences into position/normal and remove the morph targets. */
 export function bakeMorphs(mesh) {
@@ -102,7 +106,7 @@ export function mergeCharacter(root, body, worn, wornMaterial) {
       g.applyMatrix4(new THREE.Matrix4().multiplyMatrices(toBind, o.matrixWorld));  // same bind space as the body
       return g;
     }));
-    const merged = new THREE.SkinnedMesh(mergeGeometries(geos), wornMaterial(wornMeshes[0]));
+    const merged = new THREE.SkinnedMesh(mergeVertices(mergeGeometries(geos)), wornMaterial(wornMeshes[0]));
     merged.name = 'worn'; merged.frustumCulled = false;
     root.add(merged); merged.bind(skeleton, body.bindMatrix);
     for (const o of wornMeshes) (o.parent === root ? o : o.parent).removeFromParent();
@@ -125,7 +129,7 @@ export function mergeCharacter(root, body, worn, wornMaterial) {
     const plain = typeof key === 'string', mat0 = list[0][0].material;
     const geos = keepCommon(list.map(([o, bi]) => { const g = rigidToSkinned(o, bi, toBind); if (plain) tintVertices(g, o.material); return g; }));
     const mat = plain ? whiteCopy(mat0) : mat0;
-    const merged = new THREE.SkinnedMesh(mergeGeometries(geos), mat);
+    const merged = new THREE.SkinnedMesh(mergeVertices(mergeGeometries(geos)), mat);
     merged.name = 'parts'; merged.frustumCulled = false;
     root.add(merged); merged.bind(skeleton, body.bindMatrix);
     if (mat.isMeshBasicMaterial) glow.push(merged);
