@@ -38,6 +38,7 @@ export interface GameState {
     | 'settings'
     | 'creation'
     | 'map'
+    | 'report'
     | 'pitch'
     | 'asleep';
   mode: 'land' | 'uw';
