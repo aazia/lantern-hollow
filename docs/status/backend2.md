@@ -85,6 +85,9 @@ merges I merge main into the others and keep the newest text.
     132/150 in range (was 107). Re-records this week under the standing OK: $0.0049 + $0.0050 + $0.0303 + $0.0051 +
     $0.0297 = $0.075 of $0.25.
 
+20. Judge prompt v3 (characters' lines; PM OK) — PR on `backend2/judge-followup`, stacked on #116: 134/150.
+    Week's re-records: $0.105 of $0.25.
+
 **Next:** switch the colour-form tests to visuals' forms data when it lands (then delete
 `tests/unit/fixtures/forms.json`).
 **Blocked:** nothing.
