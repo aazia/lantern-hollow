@@ -8,6 +8,8 @@ import { addAlert, setAlerts, setSeenUrl } from '../ui/alerts.ts';
 import { addBubble, inBubbleRange } from '../ui/bubbles.ts';
 import { headOf, removeSettler, setSettlers, upsertSettler } from './others.ts';
 import { chatLine, setChatSender } from '../ui/chat.ts';
+import { setCamps } from './camps.ts';
+import { setSleepCloser, slept } from '../ui/pitch.ts';
 import { setInventory } from '../ui/inventory.ts';
 import { setReportSender } from '../ui/report.ts';
 import { onActRefused, onNeeds, onSurvival, setActSender } from '../ui/survival.ts';
@@ -77,6 +79,12 @@ export function route(m: ServerMessage): void {
     }
     case 'inventory':
       setInventory({ capacity: m.capacity, items: m.items });
+      break;
+    case 'camps':
+      setCamps(m.camps, myId);
+      break;
+    case 'slept':
+      slept();
       break;
     case 'needs':
       onNeeds(m);
@@ -174,6 +182,7 @@ export function initOnline(): void {
     },
   });
   setActSender((a) => (net && online ? net.act(a) : ''));
+  setSleepCloser(() => net?.close());
   setChatSender((text) => {
     if (!net || !online) return false;
     net.chat(text);

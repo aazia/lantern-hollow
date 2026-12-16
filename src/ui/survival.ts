@@ -1,13 +1,13 @@
 // What survival looks like on screen (survival.md §16.3–16.5): the stomach in words (never a number), the edges of
 // the screen blurring as hunger bites, short notes for what happened (you ate, found, were given), and the bag's
 // Eat and Drop. The server decides everything; the client asks (`act`) and shows the answer. Text only (§15).
-import type { ServerMessage } from '../../shared/messages.ts';
+import type { ClientMessage, ServerMessage } from '../../shared/messages.ts';
 import { hungerCue, setNeeds, stomachNow, type Stomach } from '../player/body.ts';
 import { ITEMS } from './items.ts';
 import { note, notesShown } from './notes.ts';
 import { townsfolk } from '../npc/townsfolk.ts';
 
-type Act = { type: 'eat'; slot: number } | { type: 'drop'; slot: number; qty: number };
+type Act = Extract<ClientMessage, { type: 'act' }>['action'];
 let send: ((a: Act) => string) | null = null;
 /** Set by src/player/online.ts once connected; null solo, so the bag offers no Eat or Drop. */
 export function setActSender(f: ((a: Act) => string) | null): void {
