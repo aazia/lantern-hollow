@@ -72,4 +72,18 @@ describe('on the server', () => {
     expect(row(t, 'p_reborn')).toEqual({ content_level: null, age_band: '13-17' });
     expect(t.core.levels.of('p_reborn')).toBe('young');
   });
+
+  it('the welcome tells a player only whether they may whisper (adults), never their age', () => {
+    const t = town();
+    const welcome = (id: string) =>
+      t.sent.filter((m) => m.to === id && m.m.type === 'welcome').at(-1)?.m as {
+        you?: { canWhisper: boolean };
+      };
+    const kip = t.join('Kip');
+    expect(welcome(kip).you).toEqual({ canWhisper: false });
+    t.core.levels.declareAge(kip, 30);
+    t.core.hello(kip, 'Kip', { x: 0, y: 0, z: 0, rotY: 0 }, 0, false);
+    expect(welcome(kip).you).toEqual({ canWhisper: true });
+    expect(JSON.stringify(welcome(kip))).not.toMatch(/age_?band|"18\+"|13-17/);
+  });
 });

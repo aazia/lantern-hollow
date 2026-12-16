@@ -390,6 +390,7 @@ export class TownCore {
       ...snap,
       resumed: missed !== null,
       ...(this.dead(playerId) && { between: true as const }),
+      you: { canWhisper: this.levels.of(playerId) === 'adult' },
     });
     for (const m of missed ?? []) this.d.tx.deliver(playerId, m);
     // The creatures out near you (survival.md §16.4), in your own snapshot.

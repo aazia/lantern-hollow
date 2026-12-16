@@ -11,4 +11,5 @@ files: [server/migrations/0025_content_level.ts, src/sim/content-level.ts, serve
 - **Azia can only make someone stricter:** `POST /admin/players/:id/level` with 'young' holds a player to the young
   rules; 'adult' lifts her hold, and their stated age still decides. Nothing makes a 13–17 band adult. Audited.
 - **A new life after final death is the same person:** the band and any hold carry over.
+- **The welcome says only `you.canWhisper`** (adults), never the age or band, and nothing about anyone else.
 - **Not yet:** client's sign-up age step calls `levels.declareAge`; the level reaches prompts and filters from PR 2.
