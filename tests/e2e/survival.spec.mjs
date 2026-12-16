@@ -106,3 +106,41 @@ test("the bag's Eat and Drop ask the server; solo the bag only shows", async ({ 
   expect((await page.evaluate(() => __h.survival())).notes.at(-1)).toBe('Not at your <b>tent</b>.');
   expect(errors).toEqual([]);
 });
+
+test('A → Eat offers what is going stale first; rotten food is never offered; solo there is no Eat', async ({ page }) => {
+  const { errors, step } = await openGame(page);
+  await step(1);
+  const H = 3600_000;
+  const bag = (items) => feed(page, { type: 'inventory', v: 1, seq: 2, capacity: 16, items });
+  const menu = () => page.locator('#actions button span').allTextContents();
+  await bag([{ item: 'stew', qty: 1, madeAt: Date.now() }]);
+  await page.keyboard.press('KeyA');
+  expect(await menu()).toEqual([]); // solo: nobody to ask
+  await page.keyboard.press('KeyA');
+  await page.evaluate(() => __h.fakeOnline());
+  await bag([
+    { item: 'stew', qty: 1, madeAt: Date.now() - 60 * H }, // rotten
+    { item: 'glowcap', qty: 2, madeAt: Date.now() }, // fresh, a small meal
+    { item: 'lanterngill', qty: 1, madeAt: Date.now() }, // fresh, a bigger meal
+    { item: 'duskberry', qty: 3, madeAt: Date.now() - 30 * H }, // stale: eat it first
+  ]);
+  await page.keyboard.press('KeyA');
+  expect(await menu()).toEqual(['Eat the duskberries']);
+  await page.keyboard.press('Digit1');
+  await bag([
+    { item: 'stew', qty: 1, madeAt: Date.now() - 60 * H },
+    { item: 'glowcap', qty: 2, madeAt: Date.now() },
+    { item: 'lanterngill', qty: 1, madeAt: Date.now() },
+  ]);
+  await page.keyboard.press('KeyA');
+  expect(await menu()).toEqual(['Eat the lanterngill']); // then the biggest fresh meal
+  await page.keyboard.press('Digit1');
+  expect((await page.evaluate(() => __h.sent())).act).toEqual([
+    { type: 'eat', slot: 3 },
+    { type: 'eat', slot: 2 },
+  ]);
+  await bag([{ item: 'stew', qty: 1, madeAt: Date.now() - 60 * H }, { item: 'knife', qty: 1 }]);
+  await page.keyboard.press('KeyA');
+  expect(await menu()).toEqual([]); // only rotten food: nothing offered
+  expect(errors).toEqual([]);
+});

@@ -36,7 +36,7 @@ import { initParticles1, dynN, DA } from './world/particles.ts';
 import { initGoblins1 } from './npc/goblins.ts';
 import { initFairies1, updFairies } from './npc/fairies.ts';
 import { initFae1 } from './npc/fae.ts';
-import { initRiverLife1, botos, updBotos, updSplash } from './world/riverLife.ts';
+import { initRiverLife1, updSplash } from './world/riverLife.ts';
 import { initFauna1, updSmall } from './world/fauna.ts';
 import { initLights1, pool, poolA, assignLights } from './render/lights.ts';
 import { initPost1, brightM, blurM, rayM, compM, pass } from './render/post.ts';
@@ -48,6 +48,8 @@ import { CONFIG } from './config.ts';
 import { initInput1 } from './player/input.ts';
 import { setHud } from './ui/hud.ts';
 import { updActions } from './ui/actions.ts';
+import { initReport, reportDone, reportRefused, reportState } from './ui/report.ts';
+import { notesShown } from './ui/notes.ts';
 import { initSurvival, survivalState } from './ui/survival.ts';
 import { initInventory, setInventory, setJournal, showBar } from './ui/inventory.ts';
 import { initFullscreen } from './ui/fullscreen.ts';
@@ -123,7 +125,6 @@ function step(dt: number, draw = true): void {
     updGoblins(dt, t);
     updFairies(dt, t);
     updFae(dt, t);
-    updBotos(dt, t);
     updSplash(dt);
     updSmall(dt, t);
     for (let i = G.dk; i < dynN; i++) DA.aS.setX(i, 0);
@@ -253,10 +254,6 @@ function initMain2() {
       rx,
       rw,
       H,
-      botoShow: () => {
-        const b = botos[0];
-        if (b) b.t = 0;
-      },
       mode: () => G.mode,
       ui: () => G.ui,
       setInventory,
@@ -273,6 +270,12 @@ function initMain2() {
       pushMove: () => updOnline(performance.now()),
       sent: sentState,
       townsfolk: townsfolkState,
+      /** The report menu and box (src/ui/report.ts); what the server would answer, until it can. */
+      report: reportState,
+      reportDone,
+      reportRefused,
+      /** The short notes on screen (src/ui/notes.ts). */
+      notes: notesShown,
       /** The stomach, its cue strength and the notes on screen (src/ui/survival.ts). */
       survival: survivalState,
       /** Overheard NPC–NPC lines still waiting for their moment (src/npc/overheard.ts). */
@@ -340,6 +343,7 @@ function build() {
   initQuality1();
   initTuning();
   initInventory();
+  initReport();
   initSurvival();
   initFullscreen();
   initCursorFx();
