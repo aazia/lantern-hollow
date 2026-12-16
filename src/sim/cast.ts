@@ -12,7 +12,7 @@ export interface Npc {
   voice: VoiceFile;
 }
 
-/** Add an NPC here when characters adds its two files (Bagel waits for P7's Hegel export). */
+/** Add an NPC here when characters adds its two files. Bagel's light dialectic (npcs.md §5.6) is prompt lines in his voice file: no engine. */
 const FILES: readonly { cast: unknown; voice: unknown }[] = [{ cast: hankCast, voice: hankVoice }];
 
 export function loadCast(files: readonly { cast: unknown; voice: unknown }[]): Npc[] {
