@@ -15,7 +15,8 @@ const item = (i: Pick<Individual, 'seed' | 'g' | 'q'>, label: string): Item => (
 const d = createDna('sheet', Date.UTC(2026, 11, 16));
 syncDna(d, rules, { gillfinch: { count: 12, def: {} } }, {}, Date.UTC(2026, 11, 16), 0);
 const founders = (d.individuals.gillfinch ?? []).slice(0, 12);
-const geneText = (g: number[]) => rules.genes.map((x, k) => `${x.id} ${g[k]! > 0 ? '+' : ''}${g[k]}`).filter((_, k) => Math.abs(g[k]!) >= 40).join(', ') || 'close to the species';
+const geneText = (g: number[]) =>
+  rules.genes.map((x, k) => [x.id, g[k] ?? 0] as const).filter(([, v]) => Math.abs(v) >= 40).map(([id, v]) => `${id} ${v > 0 ? '+' : ''}${v}`).join(', ') || 'close to the species';
 
 // two generations: founders 1×2 and 3×4 have 4 chicks each; one chick from each brood pair up for 4 grandchicks
 const r = createRng('sheet-breed');
@@ -23,7 +24,8 @@ const brood = (a: Individual, b: Individual, n: number, tag: string) =>
   Array.from({ length: n }, (_, k) => ({ ...breed(rules, {}, r, a, b), id: 0, born: 0, tag: `${tag}${k + 1}` }));
 const [p1, p2, p3, p4] = founders as [Individual, Individual, Individual, Individual];
 const b1 = brood(p1, p2, 4, 'A'), b2 = brood(p3, p4, 4, 'B');
-const grand = brood(b1[0]!, b2[0]!, 4, 'C');
+const [a1, bb1] = [b1[0], b2[0]] as [Individual, Individual];
+const grand = brood(a1, bb1, 4, 'C');
 
 // quirks on the luna moth: its part order, so the indices are right
 const moth = preset('lunamoth');
@@ -39,7 +41,7 @@ const out = {
       species: 'gillfinch', cols: 6,
       items: [item(p1, 'parent 1'), item(p2, 'parent 2'), ...b1.map((c) => item(c, `chick ${c.tag}`)),
         item(p3, 'parent 3'), item(p4, 'parent 4'), ...b2.map((c) => item(c, `chick ${c.tag}`)),
-        item(b1[0]!, 'A1 (parent)'), item(b2[0]!, 'B1 (parent)'), ...grand.map((c) => item(c, `grandchick ${c.tag}`))],
+        item(a1, 'A1 (parent)'), item(bb1, 'B1 (parent)'), ...grand.map((c) => item(c, `grandchick ${c.tag}`))],
     },
     extremes: { species: 'gillfinch', cols: 7, items: [...extremes.filter((_, k) => k % 2 === 0), ...extremes.filter((_, k) => k % 2 === 1)] },
     oddeyes: {

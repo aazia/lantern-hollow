@@ -93,3 +93,29 @@ declare module '*/src/creatures/ecosystem.js' {
   export function tierFor(awakening?: number): VariantTier;
   export function tier(n?: number): VariantTier;
 }
+declare module '*/src/assembly/sockets.js' {
+  import type * as THREE from 'three';
+  export function attachParts(
+    kit: { info: { sockets: Record<string, unknown> }; byName: Record<string, THREE.Object3D> },
+    bones: Record<string, THREE.Object3D>,
+    weights: Record<string, number>,
+    parts: {
+      type: string;
+      socket: string;
+      scale?: number;
+      mirror?: boolean;
+      material: (m: THREE.Material, glow: boolean) => THREE.Material;
+    }[],
+    skip?: ((partIndex: number, socket: string) => boolean) | null,
+  ): THREE.Mesh[];
+}
+declare module '*/src/assembly/materials.js' {
+  import type * as THREE from 'three';
+  export function addNick<M extends THREE.Material>(
+    m: M,
+    centre: THREE.Vector3,
+    radius: number,
+    seed?: number,
+  ): M;
+  export function addIris<M extends THREE.Material>(m: M, colour: string): M;
+}
