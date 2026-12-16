@@ -23,7 +23,7 @@ import { CampStore } from './camps.ts';
 import { atCamp, pitchProblem, TentsFile } from '../../src/sim/tents.ts';
 import TENTS_JSON from '../../content/rules/tents.json' with { type: 'json' };
 import { PLACES } from '../../shared/places.ts';
-import { COLLIDERS } from '../../shared/colliders.ts';
+import { COLLIDERS, PLAYER_RADIUS } from '../../shared/colliders.ts';
 
 /** Visuals' tent shapes and claim radius (content/rules/tents.json), validated once. */
 const TENT_RULES = TentsFile.parse(TENTS_JSON);
@@ -322,7 +322,7 @@ export class TownCore {
     const cur = this.live.get(playerId);
     if (!cur) return undefined;
     const now = this.clock.now();
-    const v = checkMove(cur, m, now);
+    const v = checkMove(cur, m, now, { colliders: COLLIDERS, radius: PLAYER_RADIUS });
     this.live.set(playerId, { ...v.pose, name: cur.name, atMs: now, dirty: true });
     if (v.corrected)
       this.outbox.unsequenced(playerId, { type: 'snap', tick: this.tickNo(now), ...this.snapshot() });
