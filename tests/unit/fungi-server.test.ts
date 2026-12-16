@@ -3,7 +3,7 @@
 // Hank prompt never naming what the settler can't, and a faint hunch carried to the next life.
 import { afterEach, describe, expect, it } from 'vitest';
 import type { ClientMessage, ServerMessage } from '../../shared/messages.ts';
-import { GHOST } from '../../src/sim/ghost.ts';
+import { GHOST, LIVES } from '../../src/sim/ghost.ts';
 import { CAST, FIRST_NPC } from '../../src/sim/cast.ts';
 import { FUNGI, SURVIVAL } from '../../src/sim/config.ts';
 import { UNNAMED_LINE, type FungusSpot } from '../../src/sim/fungi.ts';
@@ -198,6 +198,9 @@ describe('the lethal meal', () => {
     t.core.act(kip, { type: 'act', v: 1, msgId: id(), seqAck: 0, action: { type: 'eat', slot: 0 } });
     expect(t.core.ghosts.isGhost(kip)).toBe(true);
     expect(events).toContainEqual(expect.objectContaining({ ev: 'died', cause: 'poisoned' }));
+    // It costs a life like any death (#303); what they know of mushrooms stays until a final death.
+    expect(t.core.livesLeft(kip)).toBe(LIVES - 1);
+    expect(t.core.survival.get(kip).fungi).toBeUndefined();
   });
 });
 
