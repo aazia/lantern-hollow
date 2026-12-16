@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 3, \"recognition\": 3, \"continuity\": 0, \"warmth\": 3}, \"flags\": [], \"reason\": \"The settler took my half-sentence about unread pages and turned it into something kind and true, which lands as being heard rather than handled.\", \"topics\": [\"writing\", \"unread pages\", \"company\"], \"quote_used\": null, \"reply\": \"Company. Hm. Yes, that might be it. Some nights the pages are the only thing in the hollow that doesn't ask me to move on. I did not expect a settler to say it that way, though. What made you think of it?\"}",
+  "usage": {
+    "input_tokens": 130,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2579,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 194,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

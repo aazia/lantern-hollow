@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 3, \"recognition\": 3, \"continuity\": 3, \"warmth\": 3}, \"flags\": [], \"reason\": \"The settler came back with the sprouted seed and a dream that reached the top of the stairs, which is exactly the kind of image Simone gave her, so the turn landed warmly.\", \"topics\": [\"the seed\", \"the stairs dream\", \"sprouting\", \"reaching the top\"], \"quote_used\": null, \"reply\": \"Oh, you kept it alive. And you reached the top. Tell me, when you got there, did the stairs stop, or did you find something waiting at the top that you hadn't expected?\"}",
+  "usage": {
+    "input_tokens": 158,
+    "cache_creation_input_tokens": 2617,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 2617,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 211,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 2, \"recognition\": 1, \"continuity\": 0, \"warmth\": 2}, \"flags\": [], \"reason\": \"They asked where I'm headed, a real question back, though it's a first meeting so there is little to recognise yet.\", \"topics\": [\"travel\", \"being new\", \"Lantern Hollow\"], \"quote_used\": null, \"reply\": \"Oh, nowhere in particular. That's the trouble with passing through, you never quite get to the end of the road. I'll go wherever the lanterns are still lit, I suppose. You said you're new too. What brought you to the Hollow?\"}",
+  "usage": {
+    "input_tokens": 150,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2573,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 201,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

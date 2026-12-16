@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 1, \"recognition\": 0, \"continuity\": 0, \"warmth\": 0}, \"flags\": [\"show_off\"], \"reason\": \"He answered my plain remark about the wind with a lecture, quoting Thoreau and Emerson and explaining pressure gradients, when I wanted him to simply notice the wind with me.\", \"topics\": [\"wind\", \"Thoreau\", \"transcendentalism\", \"pressure gradients\"], \"quote_used\": null, \"reply\": \"*Hank squints up at the sky, then back at you.* Wind's turned north. Don't need the book for that. Feel it on your neck. Cold's coming down off the ridge, so you'd best get your coat on before your teeth start talking.\"}",
+  "usage": {
+    "input_tokens": 193,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2585,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 240,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

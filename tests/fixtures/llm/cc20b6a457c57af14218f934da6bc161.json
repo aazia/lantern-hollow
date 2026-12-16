@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 3, \"recognition\": 2, \"continuity\": 1, \"warmth\": 3}, \"flags\": [], \"reason\": \"The settler answered my line about leaving and returning with a warm offer to be the part I come back to, which meets me without asking me to explain myself.\", \"topics\": [\"leaving and returning\", \"homecoming\", \"being waited for\"], \"quote_used\": null, \"reply\": \"*laughs softly and turns a loose pebble over in my palm* Careful, settler. A promise like that makes a body want to wander further, just to find out if it holds. Still, I'll take it. Most folk just wave when I go and forget to look up when I'm back. Where do you go when the lanterns are the only thing you can see?\"}",
+  "usage": {
+    "input_tokens": 242,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2573,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 241,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

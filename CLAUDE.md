@@ -167,6 +167,9 @@ player who says they are about to kill themselves gets care and Azia is alerted.
   later plant a seed or mushroom, set a creature trap, scavenge, harvest, cook...).
   Pick with the mouse or number keys.
 - I = inventory, J = journal (once you have one). Both also clickable on-screen.
+- M = map: a painted map of the hollow, whole from the start, showing named places, you
+  and your tent, where the NPCs are, and other players online. N = sound on/off (the
+  speaker button stays clickable).
 - Movement keys are disabled while any text input is focused.
 
 ## 4. Art direction
@@ -183,7 +186,7 @@ grass, drifting particles, flickering lamps).
 ## 9. Must keep working (check after every change)
 - Walking, turning, jumping, crouching, diving into and surfacing from the reef world.
 - Goblins with lanterns (they live in caves; no houses for now, §16.11), the market (Bernardo's stand by his tent), the Upper Years (the warden fairies) dancing and communing.
-- Sound toggle (M). Intro card. Quality setting.
+- Sound toggle (N), map (M). Intro card. Quality setting.
 - Solo play when nobody else is online, and when AI is unavailable.
 - No console errors. Frame rate within budget.
 

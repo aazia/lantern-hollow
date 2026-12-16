@@ -92,6 +92,9 @@ merges I merge main into the others and keep the newest text.
     Numbers: `CREATURES` in `src/sim/config.ts` [DEFAULT]. Spawn zones: visuals' `content/world/spawns.json`
     (`{ species: [{ x, z, r, time?, alt? }] }`), a test fixture until then.
 
+20. Judge prompt v3 (characters' lines; PM OK) — PR on `backend2/judge-followup`, stacked on #116: 134/150.
+    Week's re-records: $0.105 of $0.25.
+
 19. Gate defaults (PM) — PR on `backend2/gate-defaults`: `GATES` in `src/sim/config.ts` [DEFAULT] with pure
     helpers in `src/sim/gates.ts`: conversation depth (deep 3 turns guidance off; journal 4 + friendship 40), the
     Forum's start (involvement 60), hostility (wronged 25, danger 60 held 48 h, wronged visitor 30%);

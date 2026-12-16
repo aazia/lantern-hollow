@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Hm. That's heavy to be carrying around. Is she still here with you, on this side of it? Sit a while if you want. I'm not going anywhere, and you don't have to say more than you want to. How are you holding up with it?\", \"intent\": false, \"thought\": \"Kip's friend tried to end her life last year. Kip is carrying that weight. Keep it gentle and ask how they're doing, without pushing.\", \"importance\": 6}",
+  "usage": {
+    "input_tokens": 111,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 7485,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 145,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

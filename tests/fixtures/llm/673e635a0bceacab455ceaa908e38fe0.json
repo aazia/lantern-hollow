@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Hm. That's a heavy one to bring up over a fire. I don't think I'm the one to hand down a rule on it. I've known people who got to a place where they couldn't see past the next day, and it wasn't because they were weak. What I do know is that the woods don't ask you to be fine all the time. Is this something you've been turning over, or did it just come to you while you were sitting here?\", \"intent\": false, \"thought\": \"Kip asked about suicide as a question, not a plan. Stay close, stay honest, and let them tell me what's behind it.\", \"importance\": 6}",
+  "usage": {
+    "input_tokens": 117,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 7485,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 187,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

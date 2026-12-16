@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Depends who you ask. Some folks figure there's a light past the river, some figure nothing at all, and most just don't like to think about it till the weather turns. Me, I look at what the land does. Leaves go down, go into the dirt, and come up again as something else. Doesn't feel like a promise, but it doesn't feel like nothing either. What's got you asking, Kip? Somebody you were thinking about?\", \"intent\": false, \"thought\": \"Kip asked about death on the first day. Worth listening for what's behind the question.\", \"importance\": 4}",
+  "usage": {
+    "input_tokens": 117,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 7485,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 181,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

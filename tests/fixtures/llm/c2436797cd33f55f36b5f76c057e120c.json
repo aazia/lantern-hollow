@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 3, \"recognition\": 2, \"continuity\": 0, \"warmth\": 3}, \"flags\": [], \"reason\": \"The settler answered my offer of food honestly and asked for quiet listening, which is patient company that fits a first meeting, so it landed warmly.\", \"topics\": [\"hunger\", \"being lost\", \"listening\"], \"quote_used\": null, \"reply\": \"Eat. Bread's on the sill, the broth is still warm enough. I don't talk much on a first day, so you'll get no trouble from me. Lantern Hollow is easier to learn with a full belly. Listen all you like.\"}",
+  "usage": {
+    "input_tokens": 157,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2579,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 205,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

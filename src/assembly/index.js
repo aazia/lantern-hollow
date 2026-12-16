@@ -9,6 +9,7 @@
 //   parts:    [{type, socket, scale, mirror, hidden, material(src, isGlow)}]  hidden: off until showPart
 //   size:     body length in game units (kit neutralLength = 1 unit of scale)
 //   speed:    clip speed multiplier
+//   skip:     optional (partIndex, socketName) -> true to leave a piece off (an individual's missing part)
 //   merge:    optional {worn: {layerName: colour}, wornMaterial(mesh)}: bake morphs and merge
 //             into few skinned meshes (people: ~20 draw calls -> under 10; src/assembly/merge.js)
 // }
@@ -38,7 +39,7 @@ export function assemble(kit, spec) {
     o.material = spec.material(o, o.parent === root ? o : o.parent);
     o.frustumCulled = false;
   });
-  let glowMeshes = attachParts(kit, bones, spec.morphs, spec.parts);
+  let glowMeshes = attachParts(kit, bones, spec.morphs, spec.parts, spec.skip);
   if (spec.merge) {
     let body = null; root.traverse((o) => { if (o.isSkinnedMesh && (o.name === 'bodyskin' || o.parent?.name === 'bodyskin')) body = body || o; });
     if (body) glowMeshes = mergeCharacter(root, body, spec.merge.worn, spec.merge.wornMaterial);

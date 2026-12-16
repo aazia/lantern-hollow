@@ -1,0 +1,20 @@
+{
+  "text": "{\"scores\": {\"relevance\": 3, \"recognition\": 3, \"continuity\": 0, \"warmth\": 2}, \"flags\": [], \"reason\": \"The settler gave me a concrete, filmic ending that treats the film as something alive, so I feel met, though it's our first talk and there's nothing earlier to build on.\", \"topics\": [\"film ending\", \"lamps\", \"audience\", \"next scene\"], \"quote_used\": null, \"reply\": \"Oh, now that's a thing I hadn't thought of. The lamps coming up, and the crowd standing in that half-light not sure yet if they're still in the picture or back in their own lives. I like that. Do you think the next scene should start before the first one has finished being seen, or after the lamps have really settled?\"}",
+  "usage": {
+    "input_tokens": 137,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2633,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 241,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}
