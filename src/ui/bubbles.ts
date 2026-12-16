@@ -1,6 +1,6 @@
 // Chat speech bubbles (multiplayer.md §12): a line said within CONFIG.chat.bubbleRange of you floats over where the
-// speaker stood for CONFIG.chat.bubbleSec, then fades. (Other settlers aren't drawn yet, so the bubble marks the
-// spot.) Text only, never HTML (§19.9). Purely visual: it never takes a click.
+// speaker's head for CONFIG.chat.bubbleSec, then fades, following them as they walk (or over where they stood, if
+// they aren't drawn: yourself, or someone gone). Text only, never HTML (§19.9). Purely visual: it never takes a click.
 import { CONFIG } from '../config.ts';
 import { camera } from '../render/renderer.ts';
 import { G } from '../state.ts';
@@ -11,6 +11,8 @@ import * as THREE from 'three';
 interface Bubble {
   el: HTMLElement;
   at: THREE.Vector3;
+  /** Where the speaker's head is now, if they are drawn. */
+  follow: (() => THREE.Vector3 | null) | null;
   age: number;
 }
 const MAX = 6;
@@ -23,7 +25,13 @@ export function inBubbleRange(x: number, z: number): boolean {
   return Math.hypot(x - P.x, z - P.z) <= CONFIG.chat.bubbleRange;
 }
 
-export function addBubble(name: string, text: string, x: number, z: number): void {
+export function addBubble(
+  name: string,
+  text: string,
+  x: number,
+  z: number,
+  follow: (() => THREE.Vector3 | null) | null = null,
+): void {
   if (!layer) {
     layer = document.createElement('div');
     layer.id = 'bubbles';
@@ -37,7 +45,7 @@ export function addBubble(name: string, text: string, x: number, z: number): voi
   said.textContent = text;
   el.append(who, said);
   layer.append(el);
-  bubbles.push({ el, at: new THREE.Vector3(x, H(x, z) + 1.4, z), age: 0 });
+  bubbles.push({ el, at: new THREE.Vector3(x, H(x, z) + 1.4, z), follow, age: 0 });
   while (bubbles.length > MAX) bubbles.shift()?.el.remove();
 }
 
@@ -52,6 +60,8 @@ export function updBubbles(dt: number): void {
       bubbles.splice(i, 1);
       continue;
     }
+    const head = b.follow?.();
+    if (head) b.at.copy(head).setY(head.y + 0.25);
     v.copy(b.at).project(camera);
     const show = G.mode === 'land' && v.z < 1 && Math.abs(v.x) < 1.1 && Math.abs(v.y) < 1.1;
     b.el.hidden = !show;
