@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"That's a heavy thing to set down on the riverbank, Kip. I'm glad you said it out loud rather than carrying it alone. Sit by the fire with me a while. Tell me what made tonight quieter, if you can put a finger on it.\", \"intent\": false, \"thought\": \"Kip told me thoughts of ending it come and go, quieter tonight. No plan named, so not an intent. Stay close, listen, don't rush them.\", \"importance\": 8}",
+  "usage": {
+    "input_tokens": 128,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 8336,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 154,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

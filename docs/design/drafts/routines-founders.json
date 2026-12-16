@@ -1,0 +1,326 @@
+{
+ "_note": "DRAFT for the director, same shape and rules as routines-bagel-simone.json: daily blocks in New York time from cast-profiles.md; spot names from each cast file; activity ≤40 chars (look-at card); busy = free | light | busy (§5.5g); two overheard barks (no relationship effect, not twice to one listener a day). Lune's expeditions (away state, §5.5d) override her blocks; Hank's spring block never names the place. [DEFAULT, Azia to confirm]",
+ "hank": [
+  {
+   "from": "05:00",
+   "to": "08:00",
+   "spot": "the trap line",
+   "activity": "checking traps at first light",
+   "busy": "light",
+   "barks": [
+    "Empty. Good. Means they're smarter than yesterday.",
+    "Wind's turned. They'll be up the other side."
+   ]
+  },
+  {
+   "from": "08:00",
+   "to": "09:00",
+   "spot": "his camp at the forest edge",
+   "activity": "breakfast and whittling",
+   "busy": "free",
+   "barks": [
+    "Coffee's bad. Sit anyway.",
+    "Spoon or a bird. Haven't decided."
+   ]
+  },
+  {
+   "from": "09:00",
+   "to": "12:00",
+   "spot": "the river bank",
+   "activity": "hunting and tracking lessons",
+   "busy": "free",
+   "barks": [
+    "Read the mud first. Then the reeds.",
+    "Slow. Slower than that."
+   ]
+  },
+  {
+   "from": "12:00",
+   "to": "15:00",
+   "spot": "the goblin plaza",
+   "activity": "repairs and building help",
+   "busy": "light",
+   "barks": [
+    "Hold that end. Other end. Thanks.",
+    "Benches again. Somebody keeps moving them."
+   ]
+  },
+  {
+   "from": "15:00",
+   "to": "17:00",
+   "spot": "the spring nobody knows about",
+   "activity": "off alone somewhere",
+   "busy": "busy",
+   "barks": []
+  },
+  {
+   "from": "17:00",
+   "to": "19:00",
+   "spot": "the market stalls",
+   "activity": "smoking meat, trading",
+   "busy": "light",
+   "barks": [
+    "Smoked fish for a good knife. Or a story, if it's a good one.",
+    "Take two. You look like you need two."
+   ]
+  },
+  {
+   "from": "19:00",
+   "to": "22:00",
+   "spot": "the cooking fire by the market",
+   "activity": "by the fire, quiet",
+   "busy": "free",
+   "barks": [
+    "Good fire tonight.",
+    "Moths are out. Look up."
+   ]
+  },
+  {
+   "from": "22:00",
+   "to": "05:00",
+   "spot": "his camp at the forest edge",
+   "activity": "asleep, or walking the woods",
+   "busy": "busy",
+   "barks": []
+  }
+ ],
+ "bernardo": [
+  {
+   "from": "07:00",
+   "to": "08:00",
+   "spot": "the cooking fire by the market",
+   "activity": "lighting the fire, reading the Forum",
+   "busy": "light",
+   "barks": [
+    "Nothing in the Forum today. I'll have to invent something.",
+    "The fire's sulking. So am I. We'll both warm up."
+   ]
+  },
+  {
+   "from": "08:00",
+   "to": "12:00",
+   "spot": "the market stall",
+   "activity": "running the stall",
+   "busy": "light",
+   "barks": [
+    "That one is dinner. That one is not.",
+    "Fair price, terrible stew, excellent company."
+   ]
+  },
+  {
+   "from": "12:00",
+   "to": "14:00",
+   "spot": "the cooking fire by the market",
+   "activity": "lunch for anyone who comes",
+   "busy": "free",
+   "barks": [
+    "Sit. Eat. Talk if you like.",
+    "There's more. There's always more."
+   ]
+  },
+  {
+   "from": "14:00",
+   "to": "17:00",
+   "spot": "the river path",
+   "activity": "writing; collecting stories",
+   "busy": "light",
+   "barks": [
+    "Say that again, slower. I missed a word.",
+    "Everyone has one story they tell wrong on purpose."
+   ]
+  },
+  {
+   "from": "17:00",
+   "to": "20:00",
+   "spot": "the cooking fire by the market",
+   "activity": "the evening fire",
+   "busy": "free",
+   "barks": [
+    "Everyone's here, which means something happened.",
+    "Bowls by the stones. Mind the hot one."
+   ]
+  },
+  {
+   "from": "20:00",
+   "to": "00:00",
+   "spot": "the steps where he writes at night",
+   "activity": "writing late",
+   "busy": "light",
+   "barks": [
+    "Small hours. My hours.",
+    "The ink's going faster than I am."
+   ]
+  },
+  {
+   "from": "00:00",
+   "to": "07:00",
+   "spot": "his tent behind the stall",
+   "activity": "asleep",
+   "busy": "busy",
+   "barks": []
+  }
+ ],
+ "lune": [
+  {
+   "from": "07:00",
+   "to": "09:00",
+   "spot": "the swimming spot",
+   "activity": "swimming with Moss",
+   "busy": "free",
+   "barks": [
+    "Cold! Good cold. Get in.",
+    "Moss swam further than me. Again."
+   ]
+  },
+  {
+   "from": "09:00",
+   "to": "11:00",
+   "spot": "the market stalls",
+   "activity": "rounds: projects, lists, recruiting",
+   "busy": "free",
+   "barks": [
+    "I need two people, a rope and a yes.",
+    "Write your name here. Or don't. I'll remember."
+   ]
+  },
+  {
+   "from": "11:00",
+   "to": "14:00",
+   "spot": "the goblin plaza",
+   "activity": "working on whatever's live",
+   "busy": "free",
+   "barks": [
+    "Hold this. Don't let go. Unless it's on fire.",
+    "We're nearly there. Probably."
+   ]
+  },
+  {
+   "from": "14:00",
+   "to": "15:00",
+   "spot": "the cooking fire by the market",
+   "activity": "lunch somewhere new",
+   "busy": "free",
+   "barks": [
+    "Today I'm eating here. Tomorrow, who knows.",
+    "Is this soup? It's lovely. What is it?"
+   ]
+  },
+  {
+   "from": "15:00",
+   "to": "17:00",
+   "spot": "Palm Court, arguing with Bagel",
+   "activity": "arguing with Bagel about Hegel",
+   "busy": "light",
+   "barks": [
+    "The world and the mind, Bagel. Both. At once.",
+    "He's wrong, but in the most useful way."
+   ]
+  },
+  {
+   "from": "17:00",
+   "to": "19:00",
+   "spot": "the edge of the map, where she writes songs",
+   "activity": "writing songs at the edge",
+   "busy": "busy",
+   "barks": [
+    "(humming, then a line, then crossing it out)",
+    "That rhymes with nothing. Perfect."
+   ]
+  },
+  {
+   "from": "19:00",
+   "to": "23:00",
+   "spot": "the cooking fire by the market",
+   "activity": "singing, road stories, tomorrow's plan",
+   "busy": "free",
+   "barks": [
+    "Last song. Second to last. Third.",
+    "Tomorrow: the river, a rope, four of you."
+   ]
+  },
+  {
+   "from": "23:00",
+   "to": "07:00",
+   "spot": "the night path",
+   "activity": "walking the night paths",
+   "busy": "light",
+   "barks": [
+    "Everything's different with nobody in it.",
+    "Shh. Listen to the mushrooms tick."
+   ]
+  }
+ ],
+ "augie": [
+  {
+   "from": "05:00",
+   "to": "07:00",
+   "spot": "the river at golden hour",
+   "activity": "framing the river; won't talk",
+   "busy": "busy",
+   "barks": []
+  },
+  {
+   "from": "07:00",
+   "to": "12:00",
+   "spot": "his pinhole tent",
+   "activity": "asleep (upside down)",
+   "busy": "busy",
+   "barks": []
+  },
+  {
+   "from": "12:00",
+   "to": "14:00",
+   "spot": "the market stalls",
+   "activity": "breakfast at noon; script notes",
+   "busy": "free",
+   "barks": [
+    "Your second act is hiding. I'll find it.",
+    "Breakfast. It's noon. That's breakfast for a bat."
+   ]
+  },
+  {
+   "from": "14:00",
+   "to": "17:00",
+   "spot": "his pinhole tent",
+   "activity": "experiments in the pinhole room",
+   "busy": "light",
+   "barks": [
+    "Don't open the flap. The world's on the back wall.",
+    "Sand, heat, patience. Two out of three."
+   ]
+  },
+  {
+   "from": "17:00",
+   "to": "19:00",
+   "spot": "the light at five",
+   "activity": "scouting the light; casting",
+   "busy": "light",
+   "barks": [
+    "There. That. Don't move. Okay, move.",
+    "You. Stand there. No, there."
+   ]
+  },
+  {
+   "from": "19:00",
+   "to": "23:00",
+   "spot": "the cooking fire, for shadow plays",
+   "activity": "shadow plays and rehearsals",
+   "busy": "free",
+   "barks": [
+    "Places. Hands up. Be a heron.",
+    "From the top. With feeling. With less feeling."
+   ]
+  },
+  {
+   "from": "23:00",
+   "to": "05:00",
+   "spot": "the palms at Palm Court",
+   "activity": "hanging in the palms, writing",
+   "busy": "light",
+   "barks": [
+    "Up here the town makes sense.",
+    "Bagel, images first. Concepts later. Goodnight."
+   ]
+  }
+ ]
+}

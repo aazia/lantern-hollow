@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Nobody agrees, and I've stopped expecting them to. Some folks here talk about the river taking you back, some about the moths, some don't talk about it at all. I figure the ground keeps what it's given, and that's a comfort to me more than a worry. What got you asking, Kip? Somebody you lost, or just the dark making you think?\", \"intent\": false, \"thought\": \"Kip asked about death on the first day. Answer honestly, don't make it heavy, and ask what's behind the question.\", \"importance\": 4}",
+  "usage": {
+    "input_tokens": 117,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 8336,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 171,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

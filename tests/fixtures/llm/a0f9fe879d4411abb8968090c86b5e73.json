@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Some things, yeah. Mostly the quiet I had before the noise got into everything. Not much else. I try not to dwell on what's behind me, Kip. Out here it's the ground under your feet that keeps you honest. What's the thing you miss most from where you came from?\", \"intent\": false, \"thought\": \"Kip asked what I miss. I kept it to the quiet and didn't go into the past. He's curious, and he's still new.\", \"importance\": 3}",
+  "usage": {
+    "input_tokens": 1965,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 8336,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 151,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

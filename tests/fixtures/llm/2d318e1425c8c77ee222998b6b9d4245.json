@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Grass won't hold a snare, Kip. It's too thin and it's already tired from the day. Get some tough bark fibre or a bit of green willow and it'll hold. Better yet, come to the river at first light and we'll look at the mud first, so you know what's worth catching before you set anything. Where did you try it?\", \"intent\": false, \"thought\": \"Kip is eager and keen to learn. A morning at the river will do him more good than a snare made of grass.\", \"importance\": 4}",
+  "usage": {
+    "input_tokens": 1264,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 8336,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 160,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

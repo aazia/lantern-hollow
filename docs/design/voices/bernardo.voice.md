@@ -215,8 +215,8 @@ events; only ticked lines in `bernardo.found-lines.md` are said word for word.
   examples are for when the player leaves.
 
 ## 12. Writing for the Forum (his reporter's voice)
-Format and rules: `docs/design/specs/forum.md`. Claude's draft from the design (CLAUDE.md §1:
-"a rather cowardly account"), Azia to confirm.
+Format and rules: `docs/design/specs/forum.md`. From the design (CLAUDE.md §1: "a rather
+cowardly account"); approved by Azia, 2026-12-16.
 - **How he writes:** plain, exact, a little literary. Short sentences; one well-chosen detail
   per item (a dropped spoon, who sat where). Dates and places always. Never an exclamation mark.
   The weather turns up more than it needs to.
