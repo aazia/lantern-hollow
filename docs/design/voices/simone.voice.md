@@ -289,7 +289,7 @@ of truth, never cruelty for a laugh, and there's love underneath.
   - "The moonflowers are opening. I promised I'd be there; you don't break a promise to a
     flower." (flies off)
   - "Hold that thought. I have to go and have a feeling about it, alone."
-  - "Is that a bee? That's my bee."
+  - "Is that a lampwing? That's my lampwing."
 
 ## 8. Awakening stages (living-npcs.md §14.4), in her voice
 For Simone, the awakening is the Romantic dream come true, and also frightening: nature
