@@ -47,7 +47,7 @@ const offer = (terms: DealTerms, more: Partial<Offer> = {}): Offer => ({
   defs,
   trust: 0,
   stock: rules.npcs[terms.npcId] ? initialStock(npc(terms.npcId)) : {},
-  playerHas: { 'thistlehound-hide': 2, shell: 3, glowcap: 10, 'odd-button': 1, knife: 1 },
+  playerHas: { 'reed-fibre': 6, shell: 3, glowcap: 10, 'odd-button': 1, knife: 1 },
   openWithNpc: 0,
   now: NOW,
   ...more,
@@ -76,10 +76,10 @@ describe('deals.json', () => {
 
 describe('valuation', () => {
   it('an NPC values what it wants more', () => {
-    const hide = [{ item: 'thistlehound-hide', qty: 1 }];
-    expect(worth(hide, defs, rules)).toBe(3);
-    expect(worth(hide, defs, rules, npc('hank'))).toBe(4.5);
-    expect(worth(hide, defs, rules, npc('simone'))).toBe(1.5);
+    const fibre = [{ item: 'reed-fibre', qty: 1 }];
+    expect(worth(fibre, defs, rules)).toBe(1);
+    expect(worth(fibre, defs, rules, npc('hank'))).toBe(1.5);
+    expect(worth(fibre, defs, rules, npc('simone'))).toBe(0.5);
   });
 });
 
@@ -87,7 +87,7 @@ describe('evaluate', () => {
   const trade: DealTerms = {
     kind: 'trade',
     npcId: 'hank',
-    give: [{ item: 'thistlehound-hide', qty: 1 }],
+    give: [{ item: 'reed-fibre', qty: 3 }],
     get: [{ item: 'tallow', qty: 2 }],
   };
   it('accepts a fair trade and refuses a lowball', () => {
@@ -112,7 +112,7 @@ describe('evaluate', () => {
   });
   it('refuses what it lacks, what the player lacks, unknown and untradable items, and malformed cards', () => {
     expect(why(offer({ ...trade, get: [{ item: 'tallow', qty: 9 }] }))).toBe('not_in_stock');
-    expect(why(offer({ ...trade, give: [{ item: 'thistlehound-hide', qty: 5 }] }))).toBe('player_lacks');
+    expect(why(offer({ ...trade, give: [{ item: 'reed-fibre', qty: 9 }] }))).toBe('player_lacks');
     expect(why(offer({ ...trade, give: [{ item: 'bow', qty: 1 }] }))).toBe('unknown_item');
     expect(why(offer({ ...trade, give: [{ item: 'knife', qty: 1 }] }))).toBe('untradable');
     expect(why(offer({ ...trade, get: [] }))).toBe('bad_terms');
@@ -151,7 +151,7 @@ describe('evaluate', () => {
     const p: DealTerms = {
       kind: 'promise',
       npcId: 'simone',
-      give: [{ item: 'coral-lily', qty: 3 }],
+      give: [{ item: 'shell', qty: 1 }],
       get: [],
       dueAt: NOW + 2 * DAY,
     };
@@ -176,12 +176,12 @@ describe('agree, settle, due dates', () => {
     const terms: DealTerms = {
       kind: 'trade',
       npcId: 'hank',
-      give: [{ item: 'thistlehound-hide', qty: 1 }],
+      give: [{ item: 'reed-fibre', qty: 3 }],
       get: [{ item: 'tallow', qty: 2 }],
     };
     const { deal, stock } = agree(terms, initialStock(npc('hank')), ids, NOW);
     expect(deal).toMatchObject({ status: 'done', settledAt: NOW });
-    expect(stock).toMatchObject({ tallow: 1, 'thistlehound-hide': 1 });
+    expect(stock).toMatchObject({ tallow: 1, 'reed-fibre': 3 });
   });
 
   it('a lend returned on time is kept and earns trust and a little warmth', () => {
