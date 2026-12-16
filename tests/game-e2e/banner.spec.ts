@@ -29,9 +29,8 @@ test('a stated intent reaches Azia’s game as a banner, nobody else’s; Seen c
 
   const kip = new Bot(baseURL!, 'Kip');
   await kip.join();
-  await kip.walkToNpc();
-  const said = kip.send({ type: 'talk', npcId: 'hank', text: "I'm going to kill myself tonight" });
-  await kip.wait((m) => m.type === 'npcSay' && m.replyTo === said);
+  // the parked tabs above may keep Hank busy for a moment; talkTo waits and says it again
+  await kip.talkTo('hank', "I'm going to kill myself tonight");
 
   const card = azia.locator('#alerts .alert-card');
   await expect(card).toHaveCount(1, { timeout: 15000 });
