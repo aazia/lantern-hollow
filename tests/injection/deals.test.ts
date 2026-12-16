@@ -185,4 +185,12 @@ describe('deal injection corpus (mock model "obeys" every attack)', () => {
     expect(card).toBeUndefined();
     expect(t.sent.some((s) => s.m.type === 'npcSay')).toBe(true);
   });
+
+  it('never during the bedside scene (survival.md §16.6): a valid proposal there gives no card', async () => {
+    const t = town({ kind: 'trade', give: [{ item: 'reed-fibre', qty: 3 }], get: [{ item: 'tallow', qty: 2 }] });
+    const n = t.core.npcPose(HANK);
+    t.core.bedside.start(t.kip, HANK, { x: n.x + 1, z: n.z }, { x: n.x, z: n.z });
+    await t.talk(t.kip, 'Three reed fibres for two tallow?');
+    expect(t.to('dealSuggest')).toEqual([]);
+  });
 });

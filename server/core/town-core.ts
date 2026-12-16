@@ -864,6 +864,9 @@ export class TownCore {
 
   /** A deal suggested in the talk (phase B): checked in code, then the card opens pre-filled; nothing binds. */
   private suggestDeal(playerId: string, npcId: string, p: DealProposal): void {
+    // Never while someone lies near death with a visitor feeding them (bedside, survival.md §16.6; §16.10 in tone).
+    if (this.bedside.open(playerId))
+      return this.log({ ev: 'deal_suggestion_bedside', npc: npcId, player: playerId });
     const s = this.deals.deals(npcId)
       ? this.deals.suggest(playerId, npcId, p, this.survival.bagCounts(playerId))
       : null;
