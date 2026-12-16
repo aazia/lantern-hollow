@@ -37,12 +37,14 @@ export interface LlmDeps {
 
 export class Llm {
   private failures: number[] = [];
+  /** Completions served from fixtures in `record-missing` mode: they cost nothing. */
+  private readonly replayed = new WeakSet<Completion>();
   private openUntil = 0;
 
   constructor(private readonly d: LlmDeps) {
-    if ((d.mode === 'live' || d.mode === 'record') && !d.transport)
+    if ((d.mode === 'live' || d.mode === 'record' || d.mode === 'record-missing') && !d.transport)
       throw new Error(`LLM_MODE=${d.mode} needs an API key`);
-    if ((d.mode === 'replay' || d.mode === 'record') && !d.fixtures)
+    if ((d.mode === 'replay' || d.mode === 'record' || d.mode === 'record-missing') && !d.fixtures)
       throw new Error(`LLM_MODE=${d.mode} needs a fixture store`);
   }
 
@@ -88,7 +90,10 @@ export class Llm {
         return { ok: false, reason: 'failed', detail: e instanceof Error ? e.message : 'error' };
       }
       this.failures = [];
-      const cost = this.d.mode === 'mock' || this.d.mode === 'replay' ? 0 : costUsd(model, c.usage);
+      const cost =
+        this.d.mode === 'mock' || this.d.mode === 'replay' || this.replayed.has(c)
+          ? 0
+          : costUsd(model, c.usage);
       this.writeLedger(req, model, c.usage, cost, c.stopReason !== 'refusal');
       const after = spend.month + cost;
       for (const f of crossedAlerts(spend.month, after)) this.d.onAlert?.(f, after);
@@ -120,6 +125,13 @@ export class Llm {
     }
     const key = await fixtureKey(model, req.system, req.nonce ? user.replaceAll(req.nonce, '{NONCE}') : user);
     if (mode === 'replay') return fixtures?.get(key);
+    if (mode === 'record-missing') {
+      const had = await fixtures?.get(key);
+      if (had) {
+        this.replayed.add(had); // free: already recorded
+        return had;
+      }
+    }
     if (!transport) throw new Error('no transport');
     const c = await transport.complete({
       model,
@@ -134,7 +146,7 @@ export class Llm {
       ...((req.job === 'admin' || req.job === 'adminPrompt') &&
         !model.startsWith('claude-haiku') && { refusalFallback: true }),
     });
-    if (mode === 'record') await fixtures?.put(key, c);
+    if (mode === 'record' || mode === 'record-missing') await fixtures?.put(key, c);
     return c;
   }
 

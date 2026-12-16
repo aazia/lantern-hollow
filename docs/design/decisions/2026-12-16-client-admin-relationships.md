@@ -1,5 +1,5 @@
 ---
-date: 2026-12-17
+date: 2026-12-16
 session: client
 topic: Azia's relationship panel in the game
 files: [src/ui/admin-relationships.ts, src/player/online.ts]

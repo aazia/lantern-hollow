@@ -1,5 +1,5 @@
 ---
-date: 2026-12-17
+date: 2026-12-16
 session: client
 topic: Architecture step 1(c), the riverbank screenshot test
 files: [tests/e2e/riverbank.spec.mjs, .github/workflows/ci.yml]

@@ -56,6 +56,7 @@ import { campsState } from './player/camps.ts';
 import { pitchState, spotProblem, updPitch } from './ui/pitch.ts';
 import { forumState, initForum, updForum } from './ui/forum.ts';
 import { relationshipsState } from './ui/admin-relationships.ts';
+import { updWild, wildState } from './npc/wild.ts';
 import { initInventory, setInventory, setJournal, showBar } from './ui/inventory.ts';
 import { initFullscreen } from './ui/fullscreen.ts';
 import { initSettings } from './ui/settings.ts';
@@ -98,6 +99,7 @@ function step(dt: number, draw = true): void {
   G.frame++;
   updOthers(dt);
   updTownsfolk(dt);
+  updWild(dt);
   updOverheard(dt);
   updPitch();
   updForum();
@@ -283,6 +285,8 @@ function initMain2() {
       pushMove: () => updOnline(performance.now()),
       sent: sentState,
       townsfolk: townsfolkState,
+      /** The server's creatures near you (src/npc/wild.ts). */
+      wild: wildState,
       /** Pretend it is this hour in New York (null: the real clock), for NPCs' evening habits. */
       townHour: setTownHour,
       /** The Forum panel (src/ui/forum.ts). */

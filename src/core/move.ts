@@ -1,4 +1,4 @@
-// The player's movement as a pure step (architecture step 3, decision 2026-12-17-client-core-move): commands in,
+// The player's movement as a pure step (architecture step 3, decision 2026-12-16-client-core-move): commands in,
 // events out, on a fixed step of core time (engineering.md §19.2-8: never tie game rules to frame rate). Walking,
 // turning, jumping and crouching on land (CLAUDE.md §3), swimming in the reef world, and the dive and surface
 // switches between them, which happen after DIVE_SECONDS of core time while the fade plays. Pure: no three, no DOM,

@@ -23,6 +23,17 @@ import { SurvivalStore } from './survival-store.ts';
 import { CampStore } from './camps.ts';
 import { Wildlife } from './wildlife.ts';
 import { ReportStore } from './reports.ts';
+import { BedsideStore } from './bedside.ts';
+import {
+  BEDSIDE,
+  BEDSIDE_PLACEHOLDER,
+  BEDSIDE_SCENE,
+  chooseVisitor,
+  recovery,
+  sitSpot,
+  weakMaxSpeed,
+} from '../../src/sim/bedside.ts';
+import { nearestOpen } from '../../src/core/collide.ts';
 import { REPORTS } from '../../src/sim/reports.ts';
 import { CreatureFile, zonesFromSpawns } from '../../src/sim/species.ts';
 import SPAWNS_JSON from '../../content/world/spawns.json' with { type: 'json' };
@@ -114,6 +125,7 @@ export class TownCore {
   readonly deals: DealStore;
   readonly wildlife: Wildlife;
   readonly reports: ReportStore;
+  readonly bedside: BedsideStore;
   /** Paces NPC–NPC talk and the rest (living-npcs.md §14.6). */
   readonly director: TownDirector;
   /** NPC–NPC talk, overheard by players near (7b). */
@@ -161,6 +173,7 @@ export class TownCore {
     this.memory = new MemoryStore(d.sql, d.clock, this.rng);
     this.survival = new SurvivalStore(d.sql, d.clock, survivalContent(), this.log);
     this.reports = new ReportStore(d.sql, d.clock);
+    this.bedside = new BedsideStore(d.sql, d.clock);
     const creatures = CREATURE_FILES.map((f) => CreatureFile.parse(f));
     this.wildlife = new Wildlife(
       d.sql,
@@ -364,7 +377,11 @@ export class TownCore {
     const cur = this.live.get(playerId);
     if (!cur) return undefined;
     const now = this.clock.now();
-    const v = checkMove(cur, m, now, { colliders: COLLIDERS, radius: PLAYER_RADIUS });
+    const v = checkMove(cur, m, now, {
+      colliders: COLLIDERS,
+      radius: PLAYER_RADIUS,
+      maxSpeed: weakMaxSpeed(this.bedside.weakSince(playerId), now), // weak after the bedside scene
+    });
     this.live.set(playerId, { ...v.pose, name: cur.name, atMs: now, dirty: true });
     if (v.corrected)
       this.outbox.unsequenced(playerId, { type: 'snap', tick: this.tickNo(now), ...this.snapshot() });
@@ -377,6 +394,15 @@ export class TownCore {
   npcPose(npcId: string = FIRST_NPC.id): Pose {
     const now = this.clock.now();
     const { conv } = this.resident(npcId);
+    // Sitting by a settler's bed (survival.md §16.2): there, facing the bed, until the visit ends.
+    const visit = this.bedside.sittingWith(npcId);
+    if (visit)
+      return {
+        x: visit.seat_x,
+        y: 0,
+        z: visit.seat_z,
+        rotY: Math.atan2(visit.bed_x - visit.seat_x, visit.bed_z - visit.seat_z),
+      };
     const partner = conv.with(now);
     return conv.pose(now, partner ? this.live.get(partner) : undefined);
   }
@@ -494,6 +520,18 @@ export class TownCore {
         };
       },
       judged: (playerId, j, lineId) => this.befriend(r.npc, playerId, j, lineId),
+      npcAt: () => this.npcPose(r.npc.id),
+      fallbackLine: (playerId) => {
+        const v = this.bedside.open(playerId);
+        if (!v || v.npc_id !== r.npc.id) return undefined;
+        const lines = r.npc.cast.bedside?.lines ?? BEDSIDE_PLACEHOLDER.lines;
+        return lines[Math.min(v.said + 1, lines.length - 1)];
+      },
+      turnDone: (playerId, j: Judgement | null) => {
+        const v = this.bedside.open(playerId);
+        if (!v || v.npc_id !== r.npc.id) return;
+        if (this.bedside.turn(playerId, j)) this.feed(playerId, r.npc.id);
+      },
       turnExtras: (playerId, about) => {
         const key = this.conversationKey(r.npc.id, playerId);
         const before =
@@ -509,7 +547,7 @@ export class TownCore {
         const lines = pickQuotes(BANK_LINES, r.npc.id, about);
         return {
           quotes: quotesSection(lines),
-          guidance: guidanceSection(r.npc, on, about),
+          guidance: this.bedsideNote(r.npc.id, playerId) ?? guidanceSection(r.npc, on, about),
           quoteIds: lines.map((l) => l.id),
         };
       },
@@ -543,7 +581,9 @@ export class TownCore {
    */
   /** Coming in: survival state created or caught up over the time away, then the bag and the body sent. */
   private arrive(playerId: string, firstSocket: boolean): void {
-    const { awayMs } = firstSocket ? this.survival.arrive(playerId) : { awayMs: 0 };
+    const { awayMs, player } = firstSocket
+      ? this.survival.arrive(playerId)
+      : { awayMs: 0, player: this.survival.get(playerId) };
     // A new settler's tent kit (§16.2). The onboarding welcomer will hand it over (§16.7); until then it's in the bag.
     if (firstSocket && this.survival.carries(playerId, 'tent-kit') === 0 && !this.camps.of(playerId))
       this.survival.give('arrival', playerId, 'tent-kit');
@@ -551,14 +591,109 @@ export class TownCore {
     this.outbox.unsequenced(playerId, { type: 'camps', camps: this.camps.all() });
     if (firstSocket) this.sql.run('UPDATE players SET asleep_at = NULL WHERE id = ?', playerId);
     if (awayMs > 0) this.outbox.unsequenced(playerId, { type: 'survival', events: [], awayMs });
+    // Near death while away: you wake in bed and someone is sitting with you (survival.md §16.2).
+    if (firstSocket && player.needs.nearDeath && !this.bedside.open(playerId)) this.wakeAtBedside(playerId);
+  }
+
+  /** The bedside scene begins: in bed at your tent (or the arrival bank), with a visitor who speaks first. */
+  private wakeAtBedside(playerId: string): void {
+    const now = this.clock.now();
+    const me = this.live.get(playerId);
+    if (!me) return;
+    const camp = this.camps.of(playerId);
+    const bed = camp?.tent ?? camp?.claim ?? { x: ARRIVAL.x, z: ARRIVAL.z };
+    const person = { kind: 'player' as const, id: playerId };
+    const npcId = chooseVisitor(
+      [...this.residents.values()].map((r) => ({
+        id: r.npc.id,
+        bond: this.memory.bond(r.npc.id, person),
+        free: !r.conv.with(now) && !this.bedside.sittingWith(r.npc.id),
+        ...(r.npc.cast.caring !== undefined && { caring: r.npc.cast.caring }),
+      })),
+    );
+    // In bed: moved there, and the snap tells the client (as with any correction).
+    this.live.set(playerId, { ...me, x: bed.x, z: bed.z, atMs: now, dirty: true });
+    this.outbox.unsequenced(playerId, { type: 'snap', tick: this.tickNo(now), ...this.snapshot() });
+    const r = npcId ? this.residents.get(npcId) : undefined;
+    if (!r) {
+      // Everyone is busy: someone left food by your bed. [DEFAULT]
+      this.feed(playerId, 'bedside');
+      this.bedside.end(playerId);
+      return;
+    }
+    const seat = nearestOpen(sitSpot(bed).x, sitSpot(bed).z, PLAYER_RADIUS, COLLIDERS) ?? sitSpot(bed);
+    this.bedside.start(playerId, r.npc.id, bed, seat);
+    this.outbox.unsequenced(playerId, { type: 'bedside', npcId: r.npc.id });
+    this.log({ ev: 'bedside', npc: r.npc.id, player: playerId });
+    const lines = r.npc.cast.bedside?.lines ?? BEDSIDE_PLACEHOLDER.lines;
+    void open(this.talkDeps(r), { playerId, playerName: me.name, line: lines[0] ?? '' }, () => true).then(
+      (sent) => {
+        if (!sent) this.endBedside(r, playerId); // couldn't sit with you after all: the food is left by the bed
+      },
+    );
+  }
+
+  /** They hand you the meal (or leave it by the bed); you eat it yourself (A → Eat). Weakness starts now. */
+  private feed(playerId: string, from: string): void {
+    const now = this.clock.now();
+    const given = this.survival.give(from, playerId, BEDSIDE.food) !== null;
+    this.bedside.fed(playerId);
+    this.sendBody(playerId, this.survival.get(playerId));
+    if (given)
+      this.outbox.unsequenced(playerId, {
+        type: 'survival',
+        from,
+        events: [{ kind: 'gift', item: BEDSIDE.food }],
+      });
+    this.log({ ev: 'bedside_fed', player: playerId, from, at: now });
+  }
+
+  /** The scene's talk closed (or never started): unfed, they leave the food by your bed with a word. */
+  private endBedside(r: Resident, playerId: string): void {
+    const visit = this.bedside.open(playerId);
+    if (!visit || visit.npc_id !== r.npc.id) return;
+    if (visit.fed_at === null) {
+      const leave = r.npc.cast.bedside?.leave ?? BEDSIDE_PLACEHOLDER.leave;
+      this.outbox.reliable(
+        playerId,
+        {
+          type: 'npcSay',
+          npcId: r.npc.id,
+          toPlayerId: playerId,
+          replyTo: `bedside:${visit.started_at}`,
+          text: leave,
+          fallback: true,
+          care: false,
+        },
+        this.clock.now(),
+      );
+      this.feed(playerId, r.npc.id);
+    }
+    this.bedside.end(playerId);
+    r.mind.remember(
+      'thought',
+      `Sat with ${this.live.get(playerId)?.name ?? 'a settler'} while they were very ill.`,
+      6,
+      playerId,
+      false,
+    );
   }
 
   private sendBody(playerId: string, p: PlayerSurvival): void {
     this.outbox.unsequenced(playerId, { type: 'inventory', ...p.bag });
+    const now = this.clock.now();
+    const weakSince = this.bedside.weakSince(playerId);
     this.outbox.unsequenced(playerId, {
       type: 'needs',
       hunger: p.needs.hunger,
       stomach: hungerBand(p.needs.hunger),
+      ...(weakSince !== null && {
+        weak: {
+          recovery: recovery(weakSince, now),
+          speed: BEDSIDE.weakSpeed,
+          endsAt: weakSince + BEDSIDE.weakMs,
+        },
+      }),
     });
   }
 
@@ -1227,6 +1362,13 @@ export class TownCore {
   /** End a conversation, then write it down (an episode, notes, facts: living-npcs.md §14.2). */
   private finish(r: Resident, playerId: string, now: number): void {
     if (r.conv.end(playerId, now)) this.writeDown(r, playerId, now);
+    this.endBedside(r, playerId); // never trapped: closing or walking away still leaves the food
+  }
+
+  /** During the bedside scene, before they've fed you, the scene note replaces guidance for this turn. */
+  private bedsideNote(npcId: string, playerId: string): string | undefined {
+    const v = this.bedside.open(playerId);
+    return v && v.npc_id === npcId && v.fed_at === null ? BEDSIDE_SCENE : undefined;
   }
 
   /** Queue the after-conversation job for this player's latest conversation with the NPC (once per conversation). */

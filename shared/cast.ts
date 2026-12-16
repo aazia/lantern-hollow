@@ -77,6 +77,11 @@ export const CastFile = z
       .array(z.strictObject({ text: short, why: short }))
       .max(5)
       .optional(),
+    /** How caring they are, 0–1: who sits with a settler near death when nobody likes them yet (survival.md §16.2). */
+    caring: z.number().min(0).max(1).optional(),
+    /** The bedside scene (§16.2): lines when the AI is down, one per player message, and what they say leaving the
+     *  food when the talk closes (specs/near-death-words.md, characters; [Azia to confirm]). */
+    bedside: z.strictObject({ lines: z.array(short).min(3).max(5), leave: short }).optional(),
   })
   .superRefine((c, ctx) => {
     if (c.gossip.considersGossips.includes(c.id))
@@ -169,3 +174,17 @@ export const TellsFile = z.strictObject({
 });
 export type TellsFile = z.infer<typeof TellsFile>;
 export type Band = keyof TellsFile['bands'];
+
+/** The words around death (survival.md §16.6; content/cast/near-death/words.json, characters; [Azia to confirm]). `{days}`
+ *  in `ghost` is filled from config. */
+const Screen = z.strictObject({ title: short, text: text.max(600) });
+export const NearDeathWords = z.strictObject({
+  death: Screen,
+  ghost: text.max(600),
+  steps: z.strictObject({ touch: short, nudge: short, hold: short, use: short }),
+  returned: Screen,
+  returnedWarning: short,
+  lastDay: short,
+  final: Screen.extend({ button: short }),
+});
+export type NearDeathWords = z.infer<typeof NearDeathWords>;

@@ -1,5 +1,5 @@
 ---
-date: 2026-12-17
+date: 2026-12-16
 session: client
 topic: The report button (v1, specs/trials.md §1–2)
 files: [src/ui/report.ts, src/ui/notes.ts, src/player/others.ts, src/player/input.ts]

@@ -1,4 +1,4 @@
-# Creatures and hunting on the server (backend1, 2026-12-17)
+# Creatures and hunting on the server (backend1, 2026-12-16)
 
 survival.md §16.4, approved by the PM. backend2's rules (population.ts, dna.ts, creatures.ts, survival hunt) are used
 as they are; this is storage and wiring. [DEFAULT, Azia to confirm] where marked.
