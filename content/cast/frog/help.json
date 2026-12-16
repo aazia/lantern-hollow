@@ -1153,6 +1153,29 @@
     "lookalike"
    ],
    "answer": "Some will make you very ill, and the bluewart can kill you. Two can look alike, one good and one bad, and at night they're hard to tell apart. Eat one and live, and you've got a hunch, not a name. Ribbit. Ask Hank first. Always ask Hank first."
+  },
+  {
+   "id": "mushrooms-network",
+   "menu": "Survival and food",
+   "feature": "fungi.mycelium",
+   "source": "drafts/mushroom-lines.md §4; backend2 mycelium",
+   "questions": [
+    "why aren't mushrooms growing back",
+    "what is a flush",
+    "where are the mushrooms coming up"
+   ],
+   "keywords": [
+    "grow back",
+    "regrow",
+    "stripped",
+    "over-pick",
+    "overpick",
+    "flush",
+    "spreading",
+    "mycelium",
+    "patch"
+   ],
+   "answer": "Leave some. The patches are joined underground. Strip one bare and it grows back slower for a couple of days, and so do the ones around it. Hank notices. Ribbit. Sometimes a flush comes up in one patch and spreads to its neighbours over a few days. Follow it outward."
   }
  ]
 }
