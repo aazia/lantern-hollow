@@ -1316,6 +1316,20 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
 - 2026-12-16 [client]: ---
   date: 2026-12-16
   session: client
+  topic: The game takes your position from the server when they disagree
+  files: [src/player/online.ts, src/player/move.ts, src/player/camps.ts]
+  ---
+  - **Until now the game never took its own position from the server.** Every load started you at the arrival bank,
+    wherever the server had you (asleep in your tent, say), and the server's corrections to your position were
+    ignored. With solid tents, waking happens at your tent's door (the server's `doorPose`), so this matters.
+  - **Now:** when the server has you more than 2 m from where the game does, the game moves you there. On arrival
+    (`welcome`) it also takes your facing; on a correction snapshot it doesn't. A newcomer is already where the game
+    put them, so nothing changes for them; ordinary lag is a few tenths of a metre and is left alone. Only on land.
+  - **Standing tents are solid in the game's movement too** (src/core/tents.ts, from the `camps` the game already
+    has), for everyone including the owner; claims aren't, and a ghost has no colliders at all.
+- 2026-12-16 [client]: ---
+  date: 2026-12-16
+  session: client
   topic: The reef is built from its own seeded stream
   files: [src/player/dive.ts, src/world/terrain.ts]
   ---
@@ -1533,6 +1547,15 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   - It is drawn inside the existing final composite (no extra pass); when alive it is off and the picture is
     pixel-identical (the riverbank golden checks it). Cost while a ghost, measured in paired 6-frame blocks at
     1280×720, device pixel ratio 2: about 0.3 ms at High, 0.15 ms at Low. Reduced motion stills the waver and the creeping frost. Every value is in src/ui/ghost-look.ts.
+- 2026-12-16 [visuals]: Hills and dells (landscape PR 1; Azia: more ups and downs, slopes walkable; the shapes are the visuals session's call).
+
+  The ground now has 15 hand-placed hills and dells (content/world/terrain.json): smooth bumps from −1.5 m to +3.6 m (a settler is 1 m), 7–12 m across. Each one adds h·(1 − t²)² to the ground, in core heightAt (src/core/terrain.ts `lift`, its data generated into src/core/terrain-data.ts by tools/world/terrain.mjs), so the server and the client share one ground. They sit on the walkable valley floor, about 20 m from the river line, not on the valley's sides, which already rise steeply.
+
+  What stays as it was: the river and its banks (the lift is 0 within 3 m of the water and full by 9 m), so the bridges, deck ends and swimming don't change; every place in places.json (0 within 6 m, full by 12 m), so the village, market, glade, Palm Court, the well and the arrival stay flat. A unit test pins both promises to 1e-9 (tests/unit/hills.test.ts). Slopes stay under about 0.55 (29°), so every hill is walkable; no new water anywhere. Tents: pitchProblem already refuses steep spots when pitching.
+
+  Why hills like this (references, as Azia asked): A Short Hike (gentle, walkable rises that reward climbing with a view), The Legend of Zelda: Breath of the Wild (its "triangle rule": rises that hide what's behind them until you top them), and Journey (soft rolling dunes that you crest to see the next place). From the hilltops you look out over the river and the caps.
+
+  The pond (landscape PR 3) stays wade-only; diving from the pond into a new world is post-launch (Azia).
 - 2026-12-16 [visuals]: ---
   date: 2026-12-16
   session: visuals
