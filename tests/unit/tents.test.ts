@@ -9,6 +9,7 @@ import {
   tentShape,
   clearClaims,
   clearings,
+  loadTents,
   claimMarker,
   MAX_CLEARINGS,
   TENT_RULES,
@@ -86,5 +87,32 @@ describe('tents', () => {
     expect(clearings.uClearN.value).toBe(MAX_CLEARINGS);
     expect(clearClaims([{ x: 5, z: 6, r: 2.2 }])).toBe(1);
     expect(clearings.uClear.value[0]?.toArray()).toEqual([5, 6, 2.2]);
+  });
+  it('a compressed tents file keeps its size: quantized positions are not clamped when the node transform is baked', async () => {
+    // meshopt stores positions as normalised int16 in −1..1, the real size in the node's scale and translation
+    const q = (v: number) => Math.round(v * 32767);
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute(
+      'position',
+      new THREE.BufferAttribute(
+        new Int16Array([q(-1), q(-1), q(1), q(1), q(1), q(-1), q(1), q(-1), q(1)]),
+        3,
+        true,
+      ),
+    );
+    const mesh = new THREE.Mesh(geo);
+    mesh.name = 'tent_lean-to_gear';
+    mesh.scale.setScalar(0.8);
+    mesh.position.set(0, 0.5, 0.25);
+    const scene = new THREE.Group().add(mesh);
+    const kit = await loadTents({ loadAsync: async () => ({ scene }) });
+    const g = kit['tent_lean-to_gear'];
+    g?.computeBoundingBox();
+    const b = g?.boundingBox;
+    // the authored box: y −0.3..1.3, z −0.55..1.05, then turned door-forward (z → −z)
+    expect(b?.min.y).toBeCloseTo(-0.3, 3);
+    expect(b?.max.y).toBeCloseTo(1.3, 3);
+    expect(b?.min.z).toBeCloseTo(-1.05, 3);
+    expect(b?.max.z).toBeCloseTo(0.55, 3);
   });
 });

@@ -19,6 +19,18 @@ export interface TentLook {
 export type TentKit = Record<string, THREE.BufferGeometry>;
 export const TENT_RULES = RULES;
 
+/**
+ * A float copy of a quantized attribute. The game's tents.glb is meshopt-compressed, which stores
+ * positions as normalised int16 in −1..1 with the real size in the node's transform; baking that
+ * transform into the int16 array would clamp every value to ±1 and squash the tent.
+ */
+function floatCopy(a: THREE.BufferAttribute | THREE.InterleavedBufferAttribute): THREE.BufferAttribute {
+  const n = a.itemSize,
+    out = new Float32Array(a.count * n);
+  for (let i = 0; i < a.count; i++) for (let k = 0; k < n; k++) out[i * n + k] = a.getComponent(i, k);
+  return new THREE.BufferAttribute(out, n);
+}
+
 /** Read the tents model into geometries by mesh name (call once; pass a GLTFLoader). */
 export async function loadTents(
   loader: { loadAsync(url: string): Promise<{ scene: THREE.Object3D }> },
@@ -31,6 +43,10 @@ export async function loadTents(
     const m = o as THREE.Mesh;
     if (!m.isMesh) return;
     const geo = m.geometry.clone();
+    for (const name of ['position', 'normal']) {
+      const a = geo.getAttribute(name);
+      if (a && !(a.array instanceof Float32Array)) geo.setAttribute(name, floatCopy(a));
+    }
     geo.applyMatrix4(m.matrixWorld);
     if (m.name.startsWith('tent_')) geo.rotateY(Math.PI); // authored door +Y in Blender = −Z here; turn it to +Z
     kit[m.name.replace(/_\d+$/, '')] = geo;
