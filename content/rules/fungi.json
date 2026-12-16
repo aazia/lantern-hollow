@@ -1,5 +1,5 @@
 {
-  "$comment": "Mushrooms as data (docs/design/drafts/mushrooms.md; Azia's answers 2026-12-16). Adding a species is data only: a row here plus its item in content/items.json (no code). unknown: what a player sees before Hank names it (characters). months: New York months. time: any/dawn/day/dusk/night. hank.minFriendship: friendship with Hank needed for him to name it (0 commons, 15 rares, 40 the thinking gourd). adult: young players can't pick it, and its items can't be traded. effect: what eating it does beyond hunger, adult and young versions (shown later). rainFlush: shows only after rain; none set until the server passes the weather. Spots have no positions yet (visuals adds them). [DEFAULT, Azia to confirm] numbers, backend2. The melting hat (slumphat) was cut by Azia. glowcap, lanterngill, pillowcap, bittercap and freckled-shelf keep their gather nodes and search tables in scavenging.json, so they have no spots here. network: the mycelium (docs/design/drafts/mycelium.md): spots of one species link to their nearest maxLinks within linkM metres (links.add/cut for hand fixes); a patch holds cluster.max caps and a pick takes one; picked bare, it and its links within stress.hops are stressed for stress.hours (regrow up to regrowX slower, hold down to capsX of their caps); a flush spreads one link per flush.hopH hours. [DEFAULT, Azia to confirm].",
+  "$comment": "Mushrooms as data (docs/design/drafts/mushrooms.md; Azia's answers 2026-12-16). Adding a species is data only: a row here plus its item in content/items.json (no code). unknown: what a player sees before Hank names it (characters). months: New York months. time: any, a phase (dawn/day/dusk/night, until the next phase), or a window {from, to} over the clock marks dawn/day/noon/dusk/night/midnight, wrapping past midnight. lit: a window when it glows (the client gets lit). appears: picked bare, it comes back only at that mark, then stands (dusk rockets). hank.minFriendship: friendship with Hank needed for him to name it (0 commons, 15 rares, 40 the thinking gourd). adult: only adults pick it, and its items can't be traded (launch is 18+, #314: every player is an adult; tags and young versions kept as data). effect: what eating it does beyond hunger, adult and young versions (shown later). rainFlush: shows only after rain; none set until the server passes the weather. Spots have no positions yet (visuals adds them). [DEFAULT, Azia to confirm] numbers, backend2. The melting hat (slumphat) was cut by Azia. glowcap, lanterngill, pillowcap, bittercap and freckled-shelf keep their gather nodes and search tables in scavenging.json, so they have no spots here. network: the mycelium (docs/design/drafts/mycelium.md): spots of one species link to their nearest maxLinks within linkM metres (links.add/cut for hand fixes); a patch holds cluster.max caps and a pick takes one; picked bare, it and its links within stress.hops are stressed for stress.hours (regrow up to regrowX slower, hold down to capsX of their caps); a flush spreads one link per flush.hopH hours. [DEFAULT, Azia to confirm].",
   "network": {
     "linkM": 35,
     "maxLinks": 4,
@@ -151,7 +151,7 @@
         7,
         8
       ],
-      "time": "night",
+      "time": { "from": "dusk", "to": "day" },
       "pick": 1,
       "standsH": 72,
       "regrowH": 72,
@@ -180,7 +180,7 @@
         7,
         8
       ],
-      "time": "day",
+      "time": { "from": "day", "to": "dusk" },
       "pick": 1,
       "standsH": 96,
       "regrowH": 48,
@@ -277,7 +277,8 @@
         11,
         12
       ],
-      "time": "night",
+      "time": "any",
+      "lit": { "from": "night", "to": "dawn" },
       "pick": 1,
       "standsH": 72,
       "regrowH": 36,
@@ -458,7 +459,7 @@
         4,
         5
       ],
-      "time": "dawn",
+      "time": { "from": "dawn", "to": "noon" },
       "pick": 1,
       "standsH": 6,
       "regrowH": 24,
@@ -470,7 +471,7 @@
     {
       "id": "lantern-giant",
       "item": "gill-flake",
-      "unknown": "a giant red-capped mushroom with glowing gills",
+      "unknown": "a towering brown-capped mushroom with teal-veined gills",
       "places": [
         "giants"
       ],
@@ -522,7 +523,7 @@
         7,
         8
       ],
-      "time": "day",
+      "time": { "from": "day", "to": "dusk" },
       "pick": 1,
       "standsH": 72,
       "regrowH": 48,
@@ -611,7 +612,8 @@
         10,
         11
       ],
-      "time": "dusk",
+      "time": "any",
+      "appears": "dusk",
       "pick": 2,
       "standsH": 48,
       "regrowH": 48,

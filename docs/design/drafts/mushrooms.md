@@ -14,8 +14,9 @@ its 10 mushrooms. A local contact sheet shows each species beside its picture:
 the guide never names a real species, and never gives real-world identification, dosing or preparation. Nothing in
 it is advice about real mushrooms.
 
-**Adult content is gated by player age** (Azia): players aged 13–17 share the same hollow, and never see anything
-marked **[adult]**. Each [adult] item names what young players get instead. The content-level system is backend1's.
+**Launch is adults only (18+, Azia, #314).** The **[adult]** tags, and what young players would get instead, stay in
+this guide and in the data in case younger players are ever let in; nothing young-only is being built. The
+content-level system is backend1's.
 
 ## How to read a row
 
