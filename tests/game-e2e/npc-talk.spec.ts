@@ -32,8 +32,9 @@ test('walk up to Hank, press Space, say something, and he answers', async ({ bro
     .toContain('hank');
 
   // walk (0.7 m per 100 ms) until Hank is about 1.5 m ahead, facing him
+  let d = 99;
   for (let i = 0; i < 600; i++) {
-    const d = await page.evaluate(() => {
+    d = await page.evaluate(() => {
       const H = (window as unknown as { __h: H }).__h;
       H.step(1 / 60, false);
       const hank = H.townsfolk().find((t) => t.id === 'hank');
@@ -50,8 +51,13 @@ test('walk up to Hank, press Space, say something, and he answers', async ({ bro
     if (d < 1.8) break;
     await page.waitForTimeout(100);
   }
+  const where = await page.evaluate(() => {
+    const H = (window as unknown as { __h: H & { ui(): string; mode?(): string } }).__h;
+    return { d: 0, ui: H.ui(), P: [H.P.x, H.P.z], hank: H.townsfolk().find((t) => t.id === 'hank') };
+  });
+  expect(d, `walked up to Hank: ${JSON.stringify({ ...where, d })}`).toBeLessThan(1.8);
   await page.keyboard.press('Space');
-  await expect(page.locator('#npcTalk')).toBeVisible();
+  await expect(page.locator('#npcTalk'), JSON.stringify(where)).toBeVisible();
   await expect(page.locator('#npcTalk > b')).toHaveText('Hank Walden');
   await page.keyboard.type('What do you trap out here?');
   await page.keyboard.press('Enter');
