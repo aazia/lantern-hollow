@@ -1,0 +1,1 @@
+Bagel's height is 1.8 × a settler (PM, with Azia's leave): the value in RIG.md that Astra's rig kit is built to. It replaces 1.7 (his character sheet), 1.9 (content/creatures/bagel.json, changed by visuals) and 1.83 (Astra's inventory.csv). The server reads none of these, so talk reach and colliders don't change.

@@ -5,7 +5,7 @@ Visual design for the body-plan builder. Who he is: `cast-profiles.md` (Bagel) a
 Animal Crossing features), art direction CLAUDE.md §4.
 
 **Kind:** preset of the shared **biped** body plan (not a separate model).
-**Height:** **1.7** × player settler (the biggest cast NPC; the Upper Years at 2.0 are taller
+**Height:** **1.8** × player settler (the biggest cast NPC; the Upper Years at 2.0 are taller
 but slender). **Width:** about 2× a settler at the shoulders.
 **Reads as, from across the river:** a huge, soft, dark coat-shape under a small black velvet
 cap, and a warm candle at hip height. Slow, careful, heavy.
@@ -18,7 +18,7 @@ but shifts weight from the head into the body, so he reads as heavy rather than 
 
 | | Settler (1.0) | Bagel |
 |---|---|---|
-| Total height | 1.0 | 1.7 |
+| Total height | 1.0 | 1.8 |
 | Head height / total | ~0.48 | ~0.38 (still big, but the body wins) |
 | Shoulder width / height | ~0.45 | ~0.62 (a barrel) |
 | Belly | soft, slight | big, round, carried high; coat buttons strain |
@@ -154,7 +154,7 @@ anything the kit doesn't have yet is marked **new**.
 **Morphs:** `head -0.4` (a smaller head than a settler's, relative to his body), `girth 1.0`,
 `belly 1.0`, `shoulders 0.9`, `arm_length 0.7`, `hand_size 0.9`, `leg_length -0.4`,
 `stoop 0.4`, `brow 1.0`, `jowls 0.6`, `nose_length 0.5`, `forehead 0.8`, `age 0` (rises over
-his life). Size 1.7.
+his life). Size 1.8.
 
 **Parts and sockets**
 | Part | Socket | Notes |
@@ -175,7 +175,7 @@ his life). Size 1.7.
 yet; Simone and Bernardo need it too).
 
 **Anything that needs more than a preset:** nothing. The heavy weight is morphs plus clip speed
-and amplitude. If the shared rig can't stretch to 1.7 with these proportions without the
+and amplitude. If the shared rig can't stretch to 1.8 with these proportions without the
 clips breaking, scale the whole rig and keep the morph values, rather than making him his own
 skeleton.
 
@@ -185,7 +185,7 @@ skeleton.
   "id": "bagel",
   "name": "Bagel",
   "plan": "biped",
-  "size": 1.7,
+  "size": 1.8,
   "about": "Hegel as an ogre: keeper of Palm Court",
   "morphs": { "head": -0.4, "girth": 1.0, "belly": 1.0, "shoulders": 0.9, "arm_length": 0.7,
               "hand_size": 0.9, "leg_length": -0.4, "stoop": 0.4, "brow": 1.0, "jowls": 0.6,
