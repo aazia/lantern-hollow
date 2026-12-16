@@ -8,6 +8,7 @@ import { toggleFullscreen } from '../ui/fullscreen.ts';
 import { closePanels, toggleBag, toggleJournal } from '../ui/inventory.ts';
 import { closeSettings } from '../ui/settings.ts';
 import { closeTalk, toggleTalk } from '../ui/dialogue.ts';
+import { closeMap, toggleMap } from '../ui/map.ts';
 import { typingIn } from '../ui/tuning.ts';
 import { MOVE_KEYS } from './controls.ts';
 import { dive } from './dive.ts';
@@ -19,7 +20,7 @@ export function initInput1(): void {
   addEventListener('keydown', (e) => {
     // keys typed into a field (chat, the tuning panel) don't move you or open things (CLAUDE.md §3)
     if (typingIn(e.target)) return;
-    if (e.code === 'KeyM') toggleSound();
+    if (e.code === 'KeyN') toggleSound();
     // settler creation has its own keys (1–9, Enter); only fullscreen and sound work there
     if (G.ui === 'creation') {
       if (e.code === 'KeyF') toggleFullscreen();
@@ -35,11 +36,13 @@ export function initInput1(): void {
     else if (e.code === 'KeyI') toggleBag();
     else if (e.code === 'KeyJ') toggleJournal();
     else if (e.code === 'KeyF') toggleFullscreen();
+    else if (e.code === 'KeyM' && G.mode === 'land') toggleMap();
     else if (G.ui === 'actions' && /^(Digit|Numpad)[1-9]$/.test(e.code)) pick(Number(e.code.slice(-1)) - 1);
     else if (e.code === 'Enter') {
       e.preventDefault();
       openChat();
     } else if (e.code === 'Escape') {
+      closeMap();
       closeTalk();
       closeActions();
       closePanels();
@@ -63,6 +66,7 @@ export function initInput1(): void {
     if (!down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 6) return void (down = null);
     const t = down.t;
     down = null;
+    if (G.ui === 'map') closeMap(t);
     if (G.ui === 'talk') closeTalk(t);
     if (G.ui === 'chat') closeChat(t);
     if (G.ui === 'actions') closeActions(t);

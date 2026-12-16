@@ -118,12 +118,17 @@ merges I merge main into the others and keep the newest text.
 26. 7b-3, The Forum writer — PR on `backend2/forum-writer` (on #156): `server/core/forum.ts`, `src/sim/forum.ts`,
     `forum.v1`, migration 13, `forum` message. Mock-only; recorded editions (~2 calls) when budget allows.
 
+27. Bagel joins — #169 (merged). 28. Forum `v2` (no invented canon) + recorded editions — PR on `backend2/forum-cases`.
+    npcTalk v2 + recorded cases wait for characters' chatter-rules.md.
+
 **Shared re-record budget ($0.25/week, backend1 + backend2; both update this):**
 - backend2: Bernardo 0.0049, Augie 0.0050, judge v2 0.0303 + 0.0051 + 0.0297, v3 0.0303, v3b 0.0296, Hank wellbeing
   0.0112 + 0.0109 + 0.0112 (#130) + 0.0120 (#130 + #136), test:talk 0.0032 (#130), Well-keeper live check 0.0067.
 - backend1: Hank wellbeing 0.0125 + 0.0170, talk 0.0045 + 0.0038 (3b B).
-- **Total $0.2279; left $0.0221**, held for backend1's last Hank re-record (~$0.021). Waiting for the reset or a
-  raise: 7b-2 talks (~$0.012), 7b-3 editions (~$0.004), Augie's judge after #157 (~$0.005).
+- backend1 (their ledger): about $0.067 in all this week.
+- backend2 since the cap went to $1: Bagel wellbeing 0.0165 + talk 0.0040 (#169), npcTalk v1 cases 0.0158 (found
+  invented canon; discarded), Forum editions 0.0023.
+- **Total about $0.295 of $1 (cap raised by Azia, 2026-12-16).**
 
 **Next:** switch the colour-form tests to visuals' forms data when it lands (then delete
 `tests/unit/fixtures/forms.json`).
