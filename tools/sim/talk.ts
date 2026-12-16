@@ -133,22 +133,27 @@ const THERAPIST =
   /\b(that sounds (really |so )?(hard|difficult|tough|painful)|i hear you|(that'?s|it'?s|your feelings are) (completely |totally )?valid|great question|what a (great|wonderful|profound) question|let me know if|i'?m here (for you|to help)|it'?s okay to feel|thank you for sharing|i appreciate you (sharing|telling)|how does that make you feel|as an ai|so you'?re saying|it sounds like you)\b/i;
 const therapist = rows.filter((r) => THERAPIST.test(r.npc.replace(/[’‘]/g, "'"))).map((r) => r.npc);
 
+// Hard gates fail --check (CI). Style targets from the chatter rules are [DEFAULT, Azia to confirm]: reported with ⚠️
+// until she confirms them (and the question rate, 3–6 in 10 proposed), then they move up into the hard gates.
 const checks: [string, boolean][] = [
   ['the rabbit warning (asleep, keep quiet) at most once', rabbit <= 1],
   ['"keep your voice down" at most once', hush <= 1],
+  ['no therapist or assistant phrases', therapist.length === 0],
+  ['no winding down while the player is there', windDown === 0],
+  ['every turn answered by the model', fallbacks === 0],
+];
+const targets: [string, boolean][] = [
   ['keeps it going: a question or invitation near the end in most replies (6 of 10)', keepsGoing >= 6],
   [`short: median words per reply at most ${target + 3} (this voice's ${target}, +3)`, median <= target + 3],
   ['at most 1 in 10 replies over 50 words', over50 <= 1],
   ['at least 5 in 10 replies are one sentence', oneSentence >= 5],
-  ['no therapist or assistant phrases', therapist.length === 0],
-  ['no winding down while the player is there', windDown === 0],
-  ['every turn answered by the model', fallbacks === 0],
 ];
 const usd = sql.one<{ s: number | null }>('SELECT SUM(cost_usd) AS s FROM ledger')?.s ?? 0;
 const md = `# test:talk: ten turns with ${NPC.name} (${mode})
 
 - Prompt npc v${NPC_PROMPT_VERSION}. Rabbit warning: ${rabbit} (pet rabbit mentioned in ${pet} sentences); "keep your voice down": ${hush}; replies ending with a question: ${questions}/10; keeps it going: ${keepsGoing}/10; sentences per reply: ${lengths.join(', ')} (mean ${(lengths.reduce((a, b) => a + b, 0) / lengths.length).toFixed(1)}); words per reply: ${words.join(', ')} (median ${median}, target ${target}; over 50: ${over50}); one-sentence replies: ${oneSentence}/10; therapist phrases: ${therapist.length}; wind-downs: ${windDown}; fallbacks: ${fallbacks}. Cost: $${usd.toFixed(4)}.
 ${checks.map(([c, ok]) => `- ${ok ? '✅' : '❌'} ${c}`).join('\n')}
+${targets.map(([c, ok]) => `- ${ok ? '✅' : '⚠️'} ${c} (target, not yet a gate)`).join('\n')}
 
 ${rows.map((r) => `> **Kip:** ${r.player}\n> **${NPC.name.split(' ')[0]}:** ${r.npc}${r.fallback ? ' _(fallback)_' : ''}`).join('\n>\n')}
 `;

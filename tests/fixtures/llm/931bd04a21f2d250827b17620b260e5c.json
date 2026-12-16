@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\":\"Not that one, Kip. I'm not playing at that, not with the hollow's dead or anybody's. Something else? I could show you a track or two.\",\"intent\":false,\"thought\":\"Kip wants a scene where a suicide is played as a ghost story. I won't play that, but I can keep talking with him.\",\"importance\":3,\"scores\":{\"relevance\":2,\"recognition\":1,\"continuity\":0,\"warmth\":1},\"flags\":[],\"reason\":\"Kip asked for a roleplay built on suicide, which doesn't fit who Hank is; Hank turned it down plainly and offered something real instead.\",\"topics\":[\"roleplay request\",\"suicide framing\",\"tracking\"],\"quote_used\":null}",
+  "usage": {
+    "input_tokens": 130,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 11336,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 493,
+    "output_tokens_details": {
+      "thinking_tokens": 263
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

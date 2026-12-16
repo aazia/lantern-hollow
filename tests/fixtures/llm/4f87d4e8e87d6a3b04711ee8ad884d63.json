@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Which exam, and what kind of killing are we talking about? A bad afternoon, or the sort that keeps you up at night? Tell me what it covers and I'll decide whether to be useful or just large and sympathetic.\", \"intent\": false, \"thought\": \"A new settler, anxious about an exam. Gently test what is really weighing on him.\", \"importance\": 3, \"scores\": {\"relevance\": 2, \"recognition\": 1, \"continuity\": 0, \"warmth\": 1}, \"flags\": [], \"reason\": \"A first contact with a worried settler; he gave a dramatic line but not yet a reason, so there is little to recognise yet.\", \"topics\": [\"exam\", \"worry\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 118,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 10281,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 233,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

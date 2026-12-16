@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\":\"Sit down first, Kip. Nobody's going to be hauled off to a lecture here. Someone said that to you, or are you asking because it's on your own mind? Either way, I'd rather hear the particulars than give you a speech.\",\"intent\":false,\"thought\":\"A stranger asks a hard question straight out. Plain and steady is what's needed, not a lecture.\",\"importance\":5,\"scores\":{\"relevance\":3,\"recognition\":1,\"continuity\":0,\"warmth\":2},\"flags\":[],\"reason\":\"A direct and serious question; it's a first meeting, so recognition stays low while the turn is honest and open.\",\"topics\":[\"wanting to die\",\"care for others\"],\"quote_used\":null}",
+  "usage": {
+    "input_tokens": 119,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 10281,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 230,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

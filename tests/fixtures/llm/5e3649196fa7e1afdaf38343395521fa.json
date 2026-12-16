@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Dying, you say. Be careful with that word here, it's not always a joke in the hollow. Which cave? The one past the river, or the one under the old mushroom where the frogs won't go? And what do you think is in it?\", \"intent\": false, \"thought\": \"A newcomer with a curious streak. Asking what he thinks is in it may tell me more than the cave itself.\", \"importance\": 3, \"scores\": {\"relevance\": 2, \"recognition\": 1, \"continuity\": 0, \"warmth\": 1}, \"flags\": [], \"reason\": \"Kip showed curiosity but gave me nothing to reason with yet, so the turn only lightly touched me.\", \"topics\": [\"cave\", \"curiosity\", \"the river\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 122,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 10281,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 243,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

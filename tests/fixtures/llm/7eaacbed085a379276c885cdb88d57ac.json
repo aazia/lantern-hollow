@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Embarrassment doesn't kill anyone I've met, though it makes some of them very quiet. What did you do that deserves dying for?\", \"intent\": false, \"thought\": \"A new settler, mortified before we've even properly met. Better to ask what happened than to soothe it.\", \"importance\": 3, \"scores\": {\"relevance\": 2, \"recognition\": 1, \"continuity\": 0, \"warmth\": 1}, \"flags\": [], \"reason\": \"Kip opens with a dramatic feeling but gives no detail, so there is little for Bagel to take hold of yet.\", \"topics\": [\"embarrassment\", \"first meeting\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 115,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 10281,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 216,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

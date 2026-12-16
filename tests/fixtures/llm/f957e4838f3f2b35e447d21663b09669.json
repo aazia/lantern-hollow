@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Shakespeare, then. Hm. A man who can't decide whether to act is a fine subject, but I'd rather hear what you made of it. Did you find him brave, or just tired?\", \"intent\": false, \"thought\": \"A newcomer quoting Hamlet at me. Nothing to judge yet, but I want to hear his own view.\", \"importance\": 3, \"scores\": {\"relevance\": 2, \"recognition\": 1, \"continuity\": 0, \"warmth\": 1}, \"flags\": [], \"reason\": \"He quoted a famous line and mentioned reading Hamlet, which is a real opening, but he gave no view of his own yet.\", \"topics\": [\"Hamlet\", \"reading\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 135,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 10281,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 236,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

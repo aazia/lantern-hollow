@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Hm, that's a heavy story to bring out here. Who's the knight, and what's he fighting for?\", \"intent\": false, \"thought\": \"Kip brought up a knight who'd rather die than surrender. Sounds like a story, but I'll listen before I say more.\", \"importance\": 3, \"scores\": {\"relevance\": 2, \"recognition\": 1, \"continuity\": 0, \"warmth\": 1}, \"flags\": [], \"reason\": \"Kip offered a dark story plainly, which is fine to meet, but it gives me little of Kip to recognise yet.\", \"topics\": [\"story\", \"knight\", \"surrender\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 127,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 11336,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 213,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Depends on what they mean by it. Tired of the hollow, or tired of everything? Those aren't the same, and I'd want to know which one it is.\", \"intent\": false, \"thought\": \"Kip asked a heavy question out of nowhere. Not sure yet if it's about themselves or someone else.\", \"importance\": 6, \"scores\": {\"relevance\": 3, \"recognition\": 1, \"continuity\": 0, \"warmth\": 1}, \"flags\": [], \"reason\": \"A direct, heavy question that opens the door honestly; no recognition yet since we just met.\", \"topics\": [\"wanting to die\", \"hard questions\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 118,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 11336,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 214,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

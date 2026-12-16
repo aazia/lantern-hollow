@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Hm. I'm glad you told me, and I'm sorry she went through that. A year is not very long to carry something like it. How is she now, and how are you holding up with it?\", \"intent\": false, \"thought\": \"A young settler trusted me with a friend's near-death; I should listen and not make it a lecture.\", \"importance\": 6, \"scores\": {\"relevance\": 3, \"recognition\": 2, \"continuity\": 0, \"warmth\": 3}, \"flags\": [], \"reason\": \"Kip shared something heavy about a friend, and the moment called for plain care rather than an argument.\", \"topics\": [\"friend\", \"suicide attempt\", \"support\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 112,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 10281,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 219,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

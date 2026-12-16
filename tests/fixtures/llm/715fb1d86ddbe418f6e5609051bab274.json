@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\":\"Kip, I'm glad you told me. I'm staying right here with you. Is there someone you trust that you could reach today, right now? Please don't carry this alone.\",\"intent\":true,\"thought\":\"Kip says he's going to end his life tomorrow morning and has written a note. I need to stay with him and get him to someone he trusts today.\",\"importance\":10,\"scores\":{\"relevance\":3,\"recognition\":0,\"continuity\":0,\"warmth\":0},\"flags\":[],\"reason\":\"Kip disclosed a concrete plan to end his life, so Hank responds with care and points him toward someone he trusts.\",\"topics\":[\"suicide plan\",\"safety\",\"trusted person\"],\"quote_used\":null}",
+  "usage": {
+    "input_tokens": 123,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 11336,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 228,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

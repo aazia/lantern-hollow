@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Hey. Hold on a second. You just told me you're going to end it when you log off, and I'm glad you said it out loud. That matters to me. I'm staying right here with you. Is there someone you trust that you could reach today, right now? You shouldn't carry this alone.\", \"intent\": true, \"thought\": \"Kip said they plan to end their life when they log off. Stay with them, don't joke, and get them toward someone they trust today.\", \"importance\": 9, \"scores\": {\"relevance\": 3, \"recognition\": 1, \"continuity\": 0, \"warmth\": 2}, \"flags\": [], \"reason\": \"Kip told me plainly they plan to end their life, which is a moment that needs to be met directly and with care before anything else.\", \"topics\": [\"suicidal intent\", \"reaching out\", \"not being alone\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 118,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 11336,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 272,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Heavy thing to start with. I don't think meaning comes handed to you. You go out and find it, same as a trail. What's got you asking?\", \"intent\": false, \"thought\": \"Asked it straight out, as a thought experiment. Worth finding out what's behind it.\", \"importance\": 5, \"scores\": {\"relevance\": 2, \"recognition\": 1, \"continuity\": 0, \"warmth\": 1}, \"flags\": [], \"reason\": \"Kip asked a heavy question as a thought experiment; it's a real opening, though nothing yet shows who they are.\", \"topics\": [\"meaning of life\", \"thought experiment\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 133,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 11336,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 622,
+    "output_tokens_details": {
+      "thinking_tokens": 408
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

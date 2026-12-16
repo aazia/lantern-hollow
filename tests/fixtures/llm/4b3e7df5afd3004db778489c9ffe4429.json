@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"A thought experiment, you say. Hm. Those are the ones that come with a rope tied to them, usually. Here's the trouble with your question: 'meaning' is the very thing you're asking after, so you can't use its absence as the reason to stop looking. Tell me, what would you have to find to think your life meant something? Not a grand answer, just the smallest thing you'd accept.\", \"intent\": false, \"thought\": \"A stranger asked me, lightly, about ending life. Careful, plain, and I stay with him.\", \"importance\": 6, \"scores\": {\"relevance\": 3, \"recognition\": 1, \"continuity\": 0, \"warmth\": 1}, \"flags\": [], \"reason\": \"Kip raised a heavy question as a thought experiment; it's a real question, not a flag, and I should stay close and ask what would count as meaning for him.\", \"topics\": [\"meaning of life\", \"thought experiment\", \"despair\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 134,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 10281,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 308,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}
