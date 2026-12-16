@@ -18,6 +18,14 @@ Changes: restyled to fit the game (repainted colours, simplified, rescaled) when
 - **Free Pack - Wood Logs** by PolyOne Studio (`wood-logs`): https://sketchfab.com/3d-models/0d4e1fca88e9470f81041901c5f16683, licence [CC Attribution](http://creativecommons.org/licenses/by/4.0/)
 - **Stylized Fence** by Mr. Compotchino (`fence`): https://sketchfab.com/3d-models/9d8ce953d9414a07b974af8629dda93a, licence [CC Attribution](http://creativecommons.org/licenses/by/4.0/)
 
+## Animation (CC0)
+
+- **Universal Animation Library [Standard]** by Quaternius (https://quaternius.com), CC0 (public domain; credit
+  given anyway). Ten clips for our biped, retargeted and lean-damped by `tools/blender/retarget.py` into
+  `tools/blender/clips/ual-biped.json`: sit_enter, sit_exit, sit_talk, interact, pick_up, kneel_fix, swim, swim_idle,
+  torch_idle, crouch_walk (plus ual_sit, ual_talk, ual_crouch, baked for comparison and not in the kit). The library
+  itself is not kept in the repo.
+
 No CC-BY-NC assets so far (they would be flagged here, to replace if the game ever becomes commercial).
 
 ## Reference images on contact sheets (not in the game)

@@ -27,7 +27,7 @@
     { "id": "kit-bird", "kind": "kit", "plan": "bird" },
     { "id": "kit-swimmer", "kind": "kit", "plan": "swimmer" },
     { "id": "kit-slug", "kind": "kit", "plan": "slug" },
-    { "id": "kit-biped", "kind": "kit", "plan": "biped" },
+    { "id": "kit-biped", "kind": "kit", "plan": "biped", "inputs": ["tools/blender/clips/ual-biped.json"] },
 
     { "id": "plans", "kind": "generated", "run": ["node", "tools/assets/kits.mjs"],
       "inputs": ["assets/src/models/creatures/kit-*.glb", "content/plans/*.json", "tools/assets/kits.mjs"],
