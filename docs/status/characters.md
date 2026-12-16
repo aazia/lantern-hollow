@@ -1,10 +1,9 @@
 # Status: characters (branch characters-design, pushed) — ready to merge
-**Done:** merged main with PR #37 (tone); Hank's past: suburbs and high-school sweetheart kept (Azia), telling invented; Azia's answers on all cast-profiles [Azia] items, tent options, age, goblin tusks and named goblin; Lune's found lines approved; character sheets, genome specs, settler-creation.md; quote banks for Hank, Augie, Lune, Bernardo, Simone (all verified); tent frog content in content/cast/frog/ (28 help entries tagged by feature, personality, awakening lines); blind voice-attribution set in content/cast/eval/ (60 lines + separate key).
-**Next:** Azia merges characters-design into main (main merged in, including PR #37; no conflicts).
+**Done:** merged main with PRs #37, #38 (tone, wellbeing narrowed; safety-rule request dropped, settled in #38); Hank's past: suburbs and high-school sweetheart kept (Azia), telling invented; Azia's answers on all cast-profiles [Azia] items, tent options, age, goblin tusks and named goblin; Lune's found lines approved; character sheets, genome specs, settler-creation.md; quote banks for Hank, Augie, Lune, Bernardo, Simone (all verified); tent frog content in content/cast/frog/ (28 help entries tagged by feature, personality, awakening lines); blind voice-attribution set in content/cast/eval/ (60 lines + separate key).
+**Next:** PR open; merge it after #34 (quote schema) so its test runs on the banks.
 **Blocked:** nothing.
 **Requests to other areas:**
 - Backend: when Hank first tells any player his past (his 80 secret moment), seed one shared gossip-log entry: tone `tender`, carrier Simone, flag `away_from: hank` (NPCs never say it to him or within his earshot); a gossip-log `tone` and `away_from` field may be needed generally (cast-profiles.md, Hank).
-- **On hold** (until Azia confirms with the PM): asking backend to remove the player-safety care path in survival.md §16.10. Not a request yet.
 - Visuals: goblin-b's tusks at scale 0.8 or below of Bagel's (goblins.md §7, Azia); settler tent at creation is shape + canvas colour only (settler-creation.md §10).
 - Backend: wire content/cast/eval/voice-attribution.jsonl (+ .key.json, never shown to the judge) into `npm run test:voice` as the baseline blind test (≥ 85% per NPC); load the frog from content/cast/frog/*.json (npcs.md §5.9) and add zod schemas for both.
 - Backend: a zod schema for content/cast/quotes/*.jsonl (fields in its README and hank.jsonl).

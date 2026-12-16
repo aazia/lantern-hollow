@@ -387,3 +387,4 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   triggers: Azia alerted in the admin view, in-character care reply, exchange kept out of
   scoring, gossip, memory and Chronicle. Sign-up notice says so. Supersedes the 2026-12-15
   "signs of distress" rule; no method, no encouragement of self-harm still apply.
+- 2026-12-15 [characters]: The held request to remove the player-safety rule is dropped; settled by PR #38 (survival.md §16.10, stated intent only).
