@@ -809,6 +809,20 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   lids rest across the top of the iris with arched edges and a lash line, and lids and brows move a lot. Ten
   expressions (surprised and angry added). Hair is painted strands only (sculpted locks removed, Azia).
   Azia approved round 3 (relayed by the PM, 2026-12-16).
+- 2026-12-16 [visuals]: ---
+  date: 2026-12-16
+  session: visuals
+  topic: The Forum board model
+  files: [tools/blender/board.py, src/world/board.ts, assets/models/board.glb, content/world/colliders.json]
+  ---
+  - The Forum is read at a noticeboard at content/world/places.json `forum-board`, beside Bernardo's stand. Model:
+    tools/blender/board.py: two posts, planks, a small mushroom-cap roof, The Forum's sheet and notes pinned on, and a
+    caged lamp so it reads at night. It faces the riverside path.
+  - Two draw calls, about 5,000 triangles close up and 1,500 beyond 22 m, 39 KB. It loads with the other models
+    (src/world/models.ts) and is built in the world build, so the layout golden stays deterministic.
+  - Collider: a 0.55 m circle at the place, small enough to stand and read within the menu's 3 m. The collider and
+    lamp light are there even when the model can't load.
+  - Contact sheet docs/contact-sheets/forum-board/ with three questions for Azia (roof, lamp, papers that change).
 - 2026-12-16 [visuals]: Rig contract (Azia's standing rule, plan approved by the PM): one small skeleton per body plan, written down in tools/blender/skeletons.json and checked against every built kit by tests/unit/rig-contract.test.ts (bones, parents, clips, sockets, face bones). The biped now ships humanoid-standard bone names (VRM style: hips, spine, chest, neck, head, leftShoulder, leftUpperArm, leftLowerArm, leftHand, leftUpperLeg, leftLowerLeg, leftFoot, right…; face and wing groups leftBrow, leftLid, leftLidLower, leftMouthCorner, leftWing…) with anatomical sides; the old working names put L on the character's right. Socket names (handR, eyeL…) are unchanged: content and the runtime's mirror rule use them; turning them anatomical is a later, separate change. No client code reads bone names, so the client needs no change. Every preset, people included, renders pixel-identical (regress.mjs, now with people baselines). Details and "what we learned from Quaternius" in tools/blender/README.md.
 - 2026-12-16 [visuals]: Tents are one model per shape (ridge, dome, lean-to), built from the settler record's shape and canvas colour. Each tent is two draw calls: the canvas, painted in grey and tinted by the colour, and the wood, pegs, cords and bedroll. Tents of the same colour share materials, so a camp of twenty is 45 draw calls. At night a tent with someone home glows warm from inside in its own colour, with a pool of light at the door. No real light is added. Claiming a spot shows a circle (warm where you can pitch, violet where you can't) with a ghost of your tent. A claimed spot is marked by pegs, a cord and a flag in your colour until dawn. At dawn the plants inside the circle stop being drawn, with no geometry rebuilt. Big cast members get a scaled tent (Bagel's is 1.7×). The claim radius (2.2) and each shape's sleep and sit spots are data in content/rules/tents.json. The contact sheet goes to Azia before tents enter the game (survival.md §16.2, assets §18).
 
