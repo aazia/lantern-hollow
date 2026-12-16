@@ -8,7 +8,9 @@
 
 **Creature DNA data:** PR #55 (genes.json, buildMorph per plan, expressGenes, tests, §16.4, decision file); first in PM's merge queue.
 
-**Next:** DNA rendering (plan approved by Azia: per-individual uniforms, missing part = not attached, nick mask, odd eye; gillfinch and luna-moth sheet), then Bagel, Simone, cursors, then look.png gaps (scene too bright and flat, cap tops salmon not lavender, no mossy banks or amber pools).
+**DNA rendering:** built on `visuals-dna-render` (stacked on #55; carries the creature-eye UV fix, since odd eyes need it). `buildCreature(g, loader, { dna })`: missing part left off (−1 call), nick shader, odd iris; individuals cost the same draw calls as copies. Contact sheet "Creatures as individuals" published for Azia (4 questions). PR after #55 merges and Azia OKs.
+
+**Next:** cursors (P4) contact sheet, then Bagel, Simone, look.png gaps.
 
 **Requests to other areas:**
 - backend: `package.json` scripts `assets` / `assets:check`.
