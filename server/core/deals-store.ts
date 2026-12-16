@@ -2,7 +2,15 @@
 // (src/sim/deals.ts) decide, never decides a rule itself. Terms come only from the deal card (shared/deals.ts), never
 // from text (security.md §15). Agree re-checks the terms against the state now, and items, the deal, stock, trust
 // and the bond change in one transaction (SurvivalStore.exchange). Trust is never sent to players (#161).
-import type { Deal, DealItem, DealLineCode, DealLines, DealTerms, Refusal } from '../../shared/deals.ts';
+import type {
+  Deal,
+  DealItem,
+  DealLineCode,
+  DealLines,
+  DealProposal,
+  DealTerms,
+  Refusal,
+} from '../../shared/deals.ts';
 import { DEALS } from '../../src/sim/config.ts';
 import {
   agree,
@@ -11,6 +19,7 @@ import {
   dealLine,
   effectiveTrust,
   evaluate,
+  fromProposal,
   initialStock,
   outcomeOf,
   owed,
@@ -184,6 +193,27 @@ export class DealStore {
     const outcome = d && d.playerId === playerId ? outcomeOf(d) : null;
     if (!d || !outcome) return null;
     return { deal: d, outcome, line: this.line(d.npcId, outcome, owed(d)) };
+  }
+
+  /** A dialogue turn's suggestion (phase B), made safe: the terms a card may show and the NPC's verdict, or null. */
+  suggest(
+    playerId: string,
+    npcId: string,
+    p: DealProposal,
+    bag: Readonly<Record<string, number>>,
+  ): { terms: DealTerms; why: Refusal | null; line: string } | null {
+    const now = this.clock.now();
+    const terms = fromProposal(p, {
+      npcId,
+      playerHas: bag,
+      stock: this.stock(npcId, now),
+      rules: this.rules,
+      defs: this.defs,
+      now,
+    });
+    if (!terms) return null;
+    const why = this.check(playerId, terms, bag);
+    return { terms, why, line: this.line(npcId, why ?? 'accept', owed(terms as Deal), terms.dueAt) };
   }
 
   /** The card's terms, checked against the state now (what the NPC would say before Agree). */

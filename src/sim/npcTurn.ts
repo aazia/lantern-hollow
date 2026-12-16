@@ -1,6 +1,7 @@
 // A cast NPC's dialogue turns (npcs.md §5, built per §15): the player's turn, the NPC's opener and its farewell,
 // plus the pre-written lines used when the AI can't answer. The NPC comes from the registry (src/sim/cast.ts). Pure.
 import { z } from 'zod';
+import { DealProposal } from '../../shared/deals.ts';
 import type { Rng } from './rng.ts';
 import { makeNonce, recordsRule, renderRecords, type TextRecord } from './records.ts';
 import { dialogueSystem, npcSystem } from './prompts/npc.v4.ts';
@@ -47,6 +48,9 @@ export const DialogueTurnOutput = DialogueOutput.extend({
   reason: z.string().max(200).optional().catch(undefined),
   topics: z.array(z.string().max(40)).max(5).optional().catch(undefined),
   quote_used: z.string().max(80).nullable().optional().catch(undefined),
+  /** A deal being settled on in the talk (agreements.md §21.3, phase B): only a pre-fill for the card; code checks it
+   *  (src/sim/deals.ts fromProposal) and only the player's Agree binds. A bad one is dropped, never the reply. */
+  proposal: DealProposal.optional().catch(undefined),
 });
 export type DialogueTurnOutput = z.infer<typeof DialogueTurnOutput>;
 

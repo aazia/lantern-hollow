@@ -2,7 +2,7 @@
 // server/town.ts feeds it sockets and alarms, and tools/sim/run.ts feeds it a fake clock.
 import type { ClientMessage, EntityState, NpcState, ServerPayload } from '../../shared/messages.ts';
 import { CREATURES, DEALS, PRIORITY, SIM_CONFIG } from '../../src/sim/config.ts';
-import type { DealTerms, Refusal } from '../../shared/deals.ts';
+import type { DealProposal, DealTerms, Refusal } from '../../shared/deals.ts';
 import { hollowTime, startOfHollowDay, type Clock } from '../../src/sim/clock.ts';
 import { checkMove, distance2d, type Pose } from '../../src/sim/movement.ts';
 import { CONVERSATION, shouldWrapUp, type BusyWith } from '../../src/sim/conversation.ts';
@@ -544,6 +544,7 @@ export class TownCore {
         const lines = r.npc.cast.bedside?.lines ?? BEDSIDE_PLACEHOLDER.lines;
         return lines[Math.min(v.said + 1, lines.length - 1)];
       },
+      proposed: (playerId, p) => this.suggestDeal(playerId, r.npc.id, p),
       turnDone: (playerId, j: Judgement | null) => {
         const v = this.bedside.open(playerId);
         if (!v || v.npc_id !== r.npc.id) return;
@@ -859,6 +860,22 @@ export class TownCore {
       line: r.line,
     });
     this.sendAgreements(playerId);
+  }
+
+  /** A deal suggested in the talk (phase B): checked in code, then the card opens pre-filled; nothing binds. */
+  private suggestDeal(playerId: string, npcId: string, p: DealProposal): void {
+    const s = this.deals.deals(npcId)
+      ? this.deals.suggest(playerId, npcId, p, this.survival.bagCounts(playerId))
+      : null;
+    if (!s) return this.log({ ev: 'deal_suggestion_dropped', npc: npcId, player: playerId });
+    this.outbox.unsequenced(playerId, {
+      type: 'dealSuggest',
+      npcId,
+      terms: s.terms,
+      ok: !s.why,
+      ...(s.why && { why: s.why }),
+      line: s.line,
+    });
   }
 
   /** The player's open, late and broken deals ("Promises", the frog); `events` when a due date came near or passed. */

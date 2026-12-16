@@ -24,6 +24,7 @@
     "sim": "tsx tools/sim/run.ts",
     "test:voice": "tsx tests/voice/run.ts",
     "test:judge": "tsx tests/judge/run.ts",
+    "test:injection": "npm run docs:bundle && vitest run --config vitest.config.ts tests/injection",
     "test:talk": "tsx tools/sim/talk.ts",
     "test:wellbeing": "tsx tools/wellbeing/run.ts",
     "test:sim": "tsx tools/sim/run.ts --days 7 --llm mock --check",
