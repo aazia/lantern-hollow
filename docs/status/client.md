@@ -8,7 +8,11 @@
 
 **Done (other settlers, branch `client-others`, stacked on #89):** other players drawn from welcome/snap/joined/left as visuals' biped settler (src/player/biped.ts → buildCreature), walking or idling, with a placeholder while the kit loads. They ease toward each snapshot, have a name over the head (text only, within 25 m) and hide underwater. Chat bubbles sit over the speaker's head and follow them. Tests: `tests/e2e/settlers.spec.mjs` (3), live check in `tests/game-e2e/chat.spec.ts` (each game sees the other, never itself).
 
-**Next (PM's order, Azia's design review #95):** settler creation (against backend's shared/settler.ts, #94) → the Hank-slice actions (tent pitch and sleep, eat, hunt) → Report a player (right-click → wishing well) → the busy-evening scene budget doc with visuals. Interactables: hover glow + cursor change only.
+**Done (settler creation, PR #126):** ten steps on shared/settler.ts with a live biped preview; `?create`; stand-in swatches until visuals' curated sets.
+
+**Done (3D NPC talk, branch `client-npc-talk`):** the town's NPCs drawn from the server (routine prediction, biped presets: Bagel's own with his evening lantern, Hank as a goblin for now). Space within 3 m opens a real talk box (thinking line, answer, `bye:` closes it; walk-away/click-outside/Esc). Town NPCs win Space over the world's goblins and fae. Opener bubbles say "Space to answer". Typing goes through NetClient.typing once backend1's helper lands. Tests: e2e 7, live Hank talk against wrangler dev.
+
+**Next (PM's order):** the map (M; sound moves to N; mapOpen/feed shape to agree with backend1) → Hank-slice actions (tent pitch/sleep, eat, hunt) → report-a-player UI → busy-evening scene budget doc with visuals. Technical plans go to the PM for approval (Azia's rule, 2026-12-16).
 
 **Blocked:** nothing (#87 merged).
 

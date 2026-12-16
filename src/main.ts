@@ -51,7 +51,9 @@ import { initInventory, setInventory, setJournal, showBar } from './ui/inventory
 import { initFullscreen } from './ui/fullscreen.ts';
 import { initSettings } from './ui/settings.ts';
 import { cursorFxState, initCursorFx } from './ui/cursorFx.ts';
-import { feed, initOnline, updOnline } from './player/online.ts';
+import { fakeConnection, feed, initOnline, sentState, updOnline } from './player/online.ts';
+import { townsfolkState, updTownsfolk } from './npc/townsfolk.ts';
+import { talkState } from './ui/talk.ts';
 import { bubbleTexts, updBubbles } from './ui/bubbles.ts';
 import { settlersState, updOthers } from './player/others.ts';
 import { initAudio1 } from './audio/audio.ts';
@@ -82,6 +84,7 @@ function step(dt: number, draw = true): void {
   const t = uT.value;
   G.frame++;
   updOthers(dt);
+  updTownsfolk(dt);
   updBubbles(dt); // every mode: underwater they hide instead of hanging on screen
   if (G.mode === 'uw') {
     swim(dt, t);
@@ -250,6 +253,12 @@ function initMain2() {
       fx: cursorFxState,
       /** Feed a server message to the game, as if it had arrived (tests run without a server). */
       net: feed,
+      fakeOnline: fakeConnection,
+      /** Send your pose now (shot mode has no real-time loop to send it). */
+      pushMove: () => updOnline(performance.now()),
+      sent: sentState,
+      townsfolk: townsfolkState,
+      talk: talkState,
       bubbles: bubbleTexts,
       settlers: settlersState,
       /** Show the intro card again, so a test can press the real start button (a user gesture). */
