@@ -46,7 +46,6 @@ export interface GameState {
   mode: 'land' | 'uw';
   fading: boolean;
   UW: ReefWorld | null;
-  diveCool: number;
   tagWho: Tag | null;
   tagT: number;
   chimeT: number;
@@ -72,7 +71,6 @@ export const G: GameState = {
   mode: 'land',
   fading: false,
   UW: null,
-  diveCool: 0,
   tagWho: null,
   tagT: 0,
   chimeT: 0,

@@ -207,8 +207,9 @@ describe('selection', { timeout: 30_000 }, () => {
   });
 
   it('predators push their prey towards camouflage too', () => {
-    // A few predators that don't crash the prey (a crash resets the gene pool through migrants).
-    const steady: SpeciesDef = { ...hound, population: { start: 4, growth: 0.05, cap: 4, minViable: 1 } };
+    // A few predators that don't crash the prey (a crash resets the gene pool through migrants): 12 hounds eating
+    // RULES.catchRate (0.4) a day each, about 5 puffhoppers a day.
+    const steady: SpeciesDef = { ...hound, population: { start: 12, growth: 0.05, cap: 12, minViable: 1 } };
     const alone = run(world('pred', hopper), 365, 'pred');
     const hunted = run(world('pred', hopper, steady), 365, 'pred');
     const vis = (s: PopulationState) => mean(s, 'puffhopper', 'light') + mean(s, 'puffhopper', 'contrast');

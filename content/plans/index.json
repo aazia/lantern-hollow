@@ -1,4 +1,11 @@
 {
   "about": "The body plans the generator can build, in a fixed order (randomGenome picks from this list, so reordering changes every random species; plans marked wild: false (the bipeds) are never rolled). Each needs tools/blender/plans/<plan>.py and content/plans/<plan>.json.",
-  "plans": ["hexapod", "hopper", "flutter", "bird", "swimmer", "slug", "biped"]
+  "plans": ["hexapod", "hopper", "flutter", "bird", "swimmer", "slug", "biped"],
+  "modes": ["idle", "wander", "graze", "flee", "stalk", "sleep", "alert"],
+  "vanish": {
+    "about": "How a creature leaves when the server says gone (src/sim/creatures.ts): hunted plays the plan's goneClip (a soft curl, never a death) while it fades out in a puff of spores; left walks on and fades; died fades where it is. Times in ms.",
+    "hunted": {"clip": true, "fadeMs": 900, "spores": 24},
+    "left": {"clip": false, "fadeMs": 1500, "spores": 0},
+    "died": {"clip": false, "fadeMs": 2500, "spores": 6}
+  }
 }

@@ -12,7 +12,7 @@ Run: blender -b -P tools/blender/plans/bird.py -- <out_dir> <texture_dir>
 import math, os, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 import lh as L
-from lh import V, sst, paint, join, ramp
+from lh import V, sst, paint, join, ramp, ease, wave
 
 # set by lh.plan.build as each step finishes (see tools/blender/lh/plan.py)
 OUT = TEX = rnd = SK = MORPHS = lo = arm = S = None
@@ -132,7 +132,55 @@ def flap(pb, t):
         pb['leg' + s].rotation_euler = (1.2, 0, 0)
 
 
-CLIPS = {'idle': idle, 'hop': hop, 'flap': flap}
+# ---------- the server's modes (src/sim/creatures.ts Mode; content/plans/bird.json modeClips) ----------
+# Axes: +x pitches the body and head down; +x on the neck and head nods them forward.
+
+def peck(pb, t):
+    """Feeding: quick pecks at the ground between short still looks (birds move in snaps)."""
+    pk = 0
+    for t0 in (.1, .22, .34, .62, .74):
+        pk += snap(t, t0, .04) - snap(t, t0 + .06, .05)
+    up = snap(t, .45) - snap(t, .58)
+    pb['body'].rotation_euler = (.45 * pk + .1, 0, 0)
+    pb['neck'].rotation_euler = (.55 * pk - .2 * up, 0, 0)
+    pb['head'].rotation_euler = (.35 * pk - .25 * up, 0, .5 * up)
+    pb['tail'].rotation_euler = (-.3 * pk, 0, 0)
+
+
+def sleep(pb, t):
+    """Asleep: fluffed round, head drawn in, legs folded, a slow breath."""
+    br = wave(t)
+    pb['body'].location = (0, 0, .06)
+    pb['body'].scale = (1.12 + .03 * br, 1.05, 1.08 + .03 * br)
+    pb['neck'].rotation_euler = (-.4, 0, .5)
+    pb['head'].rotation_euler = (.6, 0, .6)
+    pb['tail'].rotation_euler = (.15, 0, 0)
+    for s in 'LR':
+        pb['leg' + s].rotation_euler = (1.1, 0, 0)
+
+
+def alert(pb, t):
+    """Frozen, watching: stretched tall and thin, neck up, tail flicking once. The client turns the head."""
+    pb['body'].rotation_euler = (-.2, 0, 0)
+    pb['body'].scale = (.94, 1, 1.06)
+    pb['neck'].rotation_euler = (-.3, 0, 0)
+    pb['head'].rotation_euler = (-.1, 0, 0)
+    fl = math.sin(math.pi * min(1, max(0, (t - .6) / .1)))
+    pb['tail'].rotation_euler = (-.4 * fl, 0, 0)
+
+
+def curl(pb, t):
+    """Gone (hunted): it settles, fluffs up and tucks its head under, and stays; the client fades it out."""
+    k = ease(min(1, t / .6))
+    pb['body'].location = (0, 0, .06 * k)
+    pb['body'].scale = (1 + .1 * k, 1 + .05 * k, 1 + .05 * k)
+    pb['neck'].rotation_euler = (-.4 * k, 0, .6 * k)
+    pb['head'].rotation_euler = (.7 * k, 0, .8 * k)
+    for s in 'LR':
+        pb['leg' + s].rotation_euler = (1.1 * k, 0, 0)
+
+
+CLIPS = {'idle': idle, 'hop': hop, 'flap': flap, 'peck': peck, 'sleep': sleep, 'alert': alert, 'curl': curl}
 
 # ---------- coat: contour feathers on the back, shoulders and flanks ----------
 def layers():

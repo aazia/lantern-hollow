@@ -16,5 +16,7 @@
     {"chance": 0.4, "types": ["spots.glow"], "socket": "flank", "scale": [0.8,1.2]},
     {"chance": 1, "types": ["eye.round", "eye.glow"], "socket": "eyeA", "scale": [0.5,1]}
   ],
-  "layerRecipes": []
+  "layerRecipes": [],
+  "modeClips": {"idle": "idle", "wander": "swim", "graze": "graze", "flee": "dart", "stalk": "swim", "sleep": "sleep", "alert": "alert"},
+  "goneClip": "curl"
 }

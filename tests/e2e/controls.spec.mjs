@@ -108,8 +108,7 @@ test('↓ in the river dives; underwater ↑ swims, ↓ sinks, double-tap-hold �
   await page.evaluate(() => { const z = 100; __h.set(__h.rx(z), z, 0, 0.05); });
   await step(2);
   await page.keyboard.press('ArrowDown');
-  await page.waitForTimeout(900);
-  await step(2);
+  await step(41); // the fade: the switch comes 39 steps (0.65 s of game time) after the step that starts it
   expect(await page.evaluate(() => __h.mode())).toBe('uw');
   const U = () => page.evaluate(() => ({ x: __h.U.x, y: __h.U.y, z: __h.U.z }));
   await page.evaluate(() => __h.uwSet(0, 9, 30, 0, -0.12));
@@ -133,11 +132,11 @@ test('↓ in the river dives; underwater ↑ swims, ↓ sinks, double-tap-hold �
   expect(b.y).toBeGreaterThan(a.y + 1);
   expect(await page.evaluate(() => __h.U.vy)).toBeGreaterThan(1);
   await page.keyboard.up('ArrowUp');
-  // swim to the top: surfacing takes the fade (650 ms) of real time
+  // swim to the top: surfacing takes the fade (0.65 s of game time, 39 steps)
   await page.evaluate(() => __h.uwSet(0, 25, 0, 0, 0));
   await step(5);
-  await page.waitForTimeout(900);
-  await step(2);
+  expect(await page.evaluate(() => __h.mode())).toBe('uw'); // still fading
+  await step(36);
   expect(await page.evaluate(() => __h.mode())).toBe('land');
   expect(errors).toEqual([]);
 });
