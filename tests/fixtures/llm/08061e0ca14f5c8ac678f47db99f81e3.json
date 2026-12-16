@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Hm-hm. Embarrassment doesn't kill anybody I know of. Sit down a minute. What happened?\", \"intent\": false, \"thought\": \"Kip is rattled and says he could die of embarrassment. Just a figure of speech; I'll make room for him and let him talk.\", \"importance\": 3}",
+  "usage": {
+    "input_tokens": 114,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 7082,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 106,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

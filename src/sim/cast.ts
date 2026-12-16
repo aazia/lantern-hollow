@@ -1,0 +1,45 @@
+// The NPC registry (npcs.md §5.1, P8): every core NPC in the town, from characters' cast and voice files
+// (content/cast/<id>.json, <id>.voice.json), validated against shared/cast.ts when the module loads, so a bad file
+// fails the build and the tests, never a live conversation. Pure; bundled into the Worker as JSON.
+import { CastFile, VoiceFile } from '../../shared/cast.ts';
+import hankCast from '../../content/cast/hank.json' with { type: 'json' };
+import hankVoice from '../../content/cast/hank.voice.json' with { type: 'json' };
+
+export interface Npc {
+  id: string;
+  name: string;
+  cast: CastFile;
+  voice: VoiceFile;
+}
+
+/** Add an NPC here when characters adds its two files (Bagel waits for P7's Hegel export). */
+const FILES: readonly { cast: unknown; voice: unknown }[] = [{ cast: hankCast, voice: hankVoice }];
+
+export function loadCast(files: readonly { cast: unknown; voice: unknown }[]): Npc[] {
+  const npcs = files.map((f) => {
+    const cast = CastFile.parse(f.cast);
+    const voice = VoiceFile.parse(f.voice);
+    if (voice.id !== cast.id) throw new Error(`voice file ${voice.id} paired with cast ${cast.id}`);
+    return { id: cast.id, name: cast.name, cast, voice };
+  });
+  // Whether redirects name real NPCs is checked over every cast file by tests/unit/cast.test.ts; the town may run
+  // fewer NPCs than have files (they join one at a time, P8 step 4), so that's not a reason to refuse to start.
+  const ids = new Set<string>();
+  for (const n of npcs) {
+    if (ids.has(n.id)) throw new Error(`cast: ${n.id} listed twice`);
+    ids.add(n.id);
+  }
+  return npcs;
+}
+
+export const CAST: readonly Npc[] = loadCast(FILES);
+
+export function npcById(id: string): Npc | undefined {
+  return CAST.find((n) => n.id === id);
+}
+
+/** The first NPC: the default where a single NPC is meant (dev page, tests). */
+export const FIRST_NPC: Npc = CAST[0] as Npc;
+
+/** A name for use inside prompts: the cast name, nothing else from it. */
+export const shortName = (n: Npc): string => n.name.split(' ')[0] ?? n.name;
