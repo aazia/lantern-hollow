@@ -514,6 +514,38 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   - **Admin only:** bond_events is the change log (migration 14: kind, turn id, scores, flags, daily-cap hit).
     `GET /admin/relationships` shows every player × NPC's value, highest, band, cooled state and last 20 changes.
     Non-admins get 403, like the other admin routes.
+- 2026-12-16 [backend1]: ---
+  date: 2026-12-16
+  session: backend1
+  topic: Reports to the wishing well on the server (specs/trials.md §1–2)
+  files: [src/sim/reports.ts, server/core/reports.ts, server/migrations/0018_reports.ts, server/admin.ts, shared/messages.ts, src/net/client.ts]
+  ---
+  - **Protocol:** `report {playerId, reason ≤ 500}` → `reportDone {replyTo}` or `error report_refused {reason}`, to the
+    reporter only. The reported player is never told and nothing shows in the world. `NetClient.report(playerId, reason)`.
+  - **Who:** only about someone you **shared a place with in the last 7 days**: both online within **20 m** at a server
+    tick (table `together`, noted at most once a minute per pair). [DEFAULT, PM]
+  - **Limits:** 3 reports per reporter per 7 days; one open report per reporter about the same player; a retry of the
+    same message is the same report. Rate bucket `report` (2, then one per ~50 s).
+  - **Stored:** reporter, reported, reason, time and a snapshot: where both were, the last 30 minutes of public `say`
+    chat said within 25 m of either, and camps either pitched in that window. Never whispers, journals or NPC talk.
+  - **New retained data: public chat is kept 7 days** (table `chat_log`) so reports can show what was said, then purged
+    by a once-a-day purge (tested). [DEFAULT, Azia to confirm] It belongs in the privacy notice (accounts.md §17 step 4:
+    "what's kept").
+  - **Whispers are never stored,** so harassment by whisper can't be evidenced: the reporter's reason is the only
+    record. [DEFAULT, Azia to confirm]
+  - **Wellbeing (§16.10):** in Azia's view, a reason or chat line that sounds like wanting to die or self-harm, or comes
+    from a player with a wellbeing alert in the window, shows as "[hidden: wellbeing]". Such a report is flagged and
+    can never go to a trial.
+  - **Azia's view:** `GET /admin/reports` (open first, with names: names only here, §15) and
+    `POST /admin/reports/:id {action: dismiss | dismiss_bad_faith | warn {text} | ban}`. Each decision goes to the
+    audit log by id only (no names, no reason). Logs carry report ids only; chat text is never logged.
+    - **warn:** her words, shown once on their next arrival as a `notice` from **The Upper Years**.
+      [DEFAULT, Azia to confirm the sender and wording]
+    - **ban:** account off; open connections close with code 4003 "this settler has left the hollow", and connecting again opens and closes at once the same way.
+      No leaving-at-night scene in v1. [DEFAULT, Azia to confirm the wording]
+    - **dismiss_bad_faith:** the reporter can't report for 30 days (trials §8).
+  - **Migrations:** ids must run 1..N with no gaps (a test now checks it): a skipped id would never run once a later
+    one had.
 - 2026-12-16 [backend2]: NPC–NPC talk starts with the ambient bank (7b-1). When the director picks a pair, the server sends the talk line by line as a new `npcLine` message to the players who can overhear it: within 25 m of either NPC, and 6 m for a confidence [DEFAULT]. The client shows line i after i × 3.5 s. Until AI talk exists (7b-2), and later whenever the budget is tight, the lines come from characters' ambient bank. An ambient exchange changes nothing (no affinity, memory, gossip or Forum), isn't played when nobody is near, and isn't repeated to the same listener within 7 days, tracked in `ambient_heard` (migration 11). While players are online, the director now picks only pairs within 20 m of each other [DEFAULT]; real routines put each pair that close for 26–72% of the day. Overnight, distance doesn't matter.
 - 2026-12-16 [backend2]: Bagel is the second founder in the town (`src/sim/cast.ts` FILES), the first of the five joining one PR each, in the PM's order: Bagel, Simone, Bernardo, Augie, then Lune, who is wired but disabled until she arrives. Players can now talk to him with his own voice, guidance, stories and secrets, and with a pair the director starts NPC–NPC talk (7b) in the town. `test:talk` gains `--npc <id>`; Hank's default run is unchanged. Bagel's wellbeing cases (12/12 intents alert, 0/50 false alarms) and his ten-turn talk are recorded ($0.0205). His talk ends 5 of 10 replies with a question (Hank's gate is 7); that's a voice and prompt matter for characters and backend1, and CI's talk gate still runs Hank only.
 - 2026-12-16 [backend2]: Creature colour forms (docs/design/specs/creature-colour-forms.md) are one form gene per individual with two copies, inherited one from each parent: a dominant copy shows on its own, a recessive form needs both copies, carriers look wild. One 1-based numbering over each preset's whole forms list, append only (agreed with visuals). Starting allele frequencies come from the target visible share of each rarity (recessive √share, dominant 1 − √(1 − share)); each copy mutates 1 in 500 per birth; a unique form is at most one alive per species and never inherited; age and season forms are computed by visuals from born, sx (0 female, 1 male) and the New York date. Forms have their own random stream, so the genes and counts are unchanged, and they don't affect selection for now. Code: src/sim/dnaForms.ts and src/sim/dna.ts.
