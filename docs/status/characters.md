@@ -13,5 +13,6 @@
 - Backend: living-npcs.md §14.8a line 377 says `src/content/cast/`; the path is `content/cast/`.
 - Backend (survival.md §16.11): NPC homes come back after launch (cast-profiles.md, Homes over time); players' houses stay on hold.
 - Visuals: Simone needs new parts `wings.dragonfly`, `flowers.scatter`, `gloves.garden`, `patches.leaf`, `trowel`, `can.water`, `seedling`; clips `wings_buzz`, `wings_still`, `write` and others (simone.md §7); Bagel: `snuffbox`, `pencil`, `stick` (bagel.md §7).
+- Visuals + backend: Hank's broken-down motorhome, an overgrown fixed landmark at the forest edge (character-sheets/hanks-motorhome.md §7).
 **Needs from Azia:**
-- Approve Hank's belonging line "I think I found my people. ... Took me long enough." and the arc details (cast-profiles.md, Hank).
+- Approve Hank's belonging line "I think I found my people. ... Took me long enough." and the arc details (cast-profiles.md, Hank); the motorhome's place, size and two lines (hanks-motorhome.md).

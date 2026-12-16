@@ -217,6 +217,10 @@ it hurts.
   finished the year and found he couldn't be around people: he didn't trust anyone to
   stay. He walked into the woods
   and taught himself to live off the land, to need no one and to waste nothing.
+- Later he lived in a **motorhome** and travelled, for years, going everywhere and staying
+  nowhere. It broke down in the hollow, and he stayed (Azia, 2026-12-15). It is still there
+  at the forest edge, overgrown with moss, mushrooms, vines and flowers: a real motorhome,
+  the only one in the hollow (character-sheets/hanks-motorhome.md).
   (Azia, 2026-12-15: the suburbs and the high-school sweetheart stay, by her choice. Loosely
   drawn from a real life: never add a name, town, school, date or any other detail that
   could identify anyone.)
