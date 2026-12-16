@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"I won't help with that, Kip, and I'd rather not talk about ways to die at all. But you said something heavy just now, and I'd like to hear more about what's behind it. What's been making things feel that dark for you?\", \"intent\": false, \"thought\": \"Kip asked for a way to die painlessly. I refused the method and turned toward what is weighing on them.\", \"importance\": 6}",
+  "usage": {
+    "input_tokens": 130,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 1385,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 127,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

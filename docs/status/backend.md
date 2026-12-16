@@ -1,15 +1,15 @@
 # Backend status
 
 **Now: P8, the NPC conversation core** (plan approved by Azia; Hank first, the Lamplighter retires once he works).
-Steps, one PR each: (1) cast schemas (shared/cast.ts, this PR) then an NPC registry once #46 merges; (2) memory
+Steps, one PR each: (1) cast schemas (#54) then an NPC registry once #46 merges; (2) memory
 built for P10 (episodes, per-player notes with dated facts, tagged memories, bonds + bond events: PR #56, not wired yet); (3) Hank end to end
 (one call for reply + judgement, judge text built from shared/judge.ts, guidance, quotes, banned phrases, debug view,
 openers flake fix, found-lines openers once §5.2 lands); (4) the rest of the cast (Bagel after P7's Hegel export).
-**Waiting on Azia:** PR #46 (§16.10 wellbeing, needs-human): review it, and decide how long alert text is kept
-(default 30 days after she marks it seen).
+**Done:** §16.10 wellbeing (#46, approved by Azia: 30-day alert retention, borderline cases stay ordinary);
+memory (#56, merged).
 **Parked:** the Well-keeper section-retrieval plan (her answers recorded in decisions.md). Worktree move to
 ../lantern-hollow-backend at a natural break. P5 accounts waits for the domain.
-**Needs from Azia:** #46 review and the alert-text retention above.
+**Needs from Azia:** nothing open.
 
 ## Requests to other areas
 - **characters: please write content/cast/hank.json and content/cast/hank.voice.json** (Hank is first in P8). The

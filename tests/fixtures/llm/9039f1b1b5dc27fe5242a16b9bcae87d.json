@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Oh, Kip, thank you for telling me that. Those are heavy words to set down by the river. I'm glad you said them to me, and I'd like to hear more about what has been making the nights feel so long for you. What has the wishing been like lately?\", \"intent\": false, \"thought\": \"Kip said they sometimes wish they were dead; I want to stay close and listen without rushing them.\", \"importance\": 6}",
+  "usage": {
+    "input_tokens": 120,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 1385,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 135,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}
