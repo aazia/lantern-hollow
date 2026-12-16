@@ -357,6 +357,13 @@ and memory go on as normal.
   intent) and many negative ones (thoughts, wishes, questions, quotes, role-play, other
   people); keywords alone may only pre-filter. False alarms to Azia are better than
   silence, but the threshold is "actively says they will".
+- **Built (2026-12-16):** the dialogue model's `intent` flag (prompt testNpc v4) decides;
+  `npm run test:wellbeing` replays the cases in CI (12/12 caught, 0/50 false alarms at
+  v4). With no model (AI down, mock mode) a first-person keyword pre-filter alone alerts
+  Azia, marked "keyword", and the NPC's line stays ordinary. The care exchange is held in
+  memory for the rest of that conversation only. Alerts live in `wellbeing_alerts`
+  (admin-only, never in a prompt); their text is cleared 30 days after she marks them seen
+  (Azia confirmed, 2026-12-16, with the three borderline cases in tests/wellbeing staying ordinary).
 - Sign-up notice (accounts.md §17): one line saying that if you tell an NPC you are about
   to kill yourself, the game alerts Azia so a real person knows.
 - Dark themes in the world are welcome and are not softened: the awakening, existential

@@ -1,6 +1,6 @@
 // Phase 0 test page: a top-down map proving movement sync and server-side dialogue, without touching the 3D
 // client (index.html is being reworked by the P1 art pass). Every server/AI string goes in via textContent.
-import type { EntityState, NpcState, ServerMessage } from '../shared/messages.ts';
+import type { EntityState, NpcState, ServerMessage, WellbeingAlert } from '../shared/messages.ts';
 import { WORLD } from '../shared/world.ts';
 import { routinePose, TEST_NPC } from '../src/sim/testNpc.ts';
 import { NetClient } from '../src/net/client.ts';
@@ -87,6 +87,11 @@ function start(myName: string): void {
             well = m.well;
             cards.replaceChildren();
             for (const a of m.pending) actionCard(a);
+            $('alertList').replaceChildren();
+            for (const a of [...m.alerts].reverse()) alertCard(a);
+            break;
+          case 'adminAlert':
+            alertCard(m.alert);
             break;
           case 'adminReply': {
             line('keeper', `Well-keeper: ${m.text}`);
@@ -205,6 +210,41 @@ function start(myName: string): void {
   const showCards = () => (cardsBox.hidden = cards.childElementCount === 0);
 
   /** A proposed action: nothing happens unless Azia clicks Do it. */
+  /** §16.10: shown to Azia only, at the top, until she marks it seen. All text via textContent. */
+  function alertCard(a: WellbeingAlert): void {
+    if (document.querySelector(`[data-alert="${CSS.escape(a.id)}"]`)) return;
+    const el = document.createElement('div');
+    el.className = 'alert';
+    el.dataset.alert = a.id;
+    const head = document.createElement('div');
+    head.textContent = `${a.playerName}, ${new Date(a.at).toLocaleString()}, talking to ${a.npcId}${a.source === 'keyword' ? ' (AI unavailable: keyword match only, may be a false alarm)' : ''}`;
+    const said = document.createElement('div');
+    said.className = 'said';
+    said.textContent = `"${a.text}"`;
+    const ctx = document.createElement('div');
+    ctx.className = 'ctx';
+    ctx.textContent = a.context.length
+      ? `Before: ${a.context.map((c) => `${c.speaker}: ${c.text}`).join(' / ')}`
+      : '';
+    const seen = document.createElement('button');
+    seen.textContent = 'Seen';
+    seen.onclick = async () => {
+      const r = await fetch(
+        `/admin/alerts/${encodeURIComponent(a.id)}/seen?as=${encodeURIComponent(myName)}`,
+        {
+          method: 'POST',
+        },
+      );
+      if (r.ok) {
+        el.remove();
+        $('alerts').hidden = !$('alertList').children.length;
+      }
+    };
+    el.append(head, said, ctx, seen);
+    $('alertList').prepend(el);
+    $('alerts').hidden = false;
+  }
+
   function actionCard(a: { id: string; kind: string; label: string; detail: string }): void {
     if (cards.querySelector(`[data-action="${CSS.escape(a.id)}"]`)) return;
     const box = document.createElement('div');
