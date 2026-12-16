@@ -10,5 +10,4 @@
 - Near-death weight and caring order (#229); chatter-rules question rate; how broken promises colour talk.
 - Lune: 29 more ticked found lines than the cap of 60 allows.
 **Requests to other areas:**
-- Backend1: tell characters before changing any `bedside.lines[0]` (it's in the wellbeing recordings).
 - Visuals: Hank ear bone in the next face pass.
