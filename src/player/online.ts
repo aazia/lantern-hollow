@@ -9,6 +9,7 @@ import { addBubble, inBubbleRange } from '../ui/bubbles.ts';
 import { headOf, removeSettler, setSettlers, upsertSettler } from './others.ts';
 import { chatLine, setChatSender } from '../ui/chat.ts';
 import { setInventory } from '../ui/inventory.ts';
+import { setReportSender } from '../ui/report.ts';
 import { onActRefused, onNeeds, onSurvival, setActSender } from '../ui/survival.ts';
 import { setServerClock, setTownsfolk, townsfolk } from '../npc/townsfolk.ts';
 import { npcLine } from '../npc/overheard.ts';
@@ -110,9 +111,19 @@ export function fakeConnection(): void {
     actsForTests.push(a);
     return `act${actsForTests.length}`;
   });
+  setReportSender((playerId, reason) => {
+    reportsForTests.push({ playerId, reason });
+    return `report${reportsForTests.length}`;
+  });
 }
 const actsForTests: unknown[] = [];
-export const sentState = () => ({ talk: [...sentForTests], typing: typedForTests, act: [...actsForTests] });
+const reportsForTests: { playerId: string; reason: string }[] = [];
+export const sentState = () => ({
+  talk: [...sentForTests],
+  typing: typedForTests,
+  act: [...actsForTests],
+  report: [...reportsForTests],
+});
 
 /** For tests: feed a message as if it came from the server (parsed the same way the client parses). */
 export function feed(raw: unknown): void {

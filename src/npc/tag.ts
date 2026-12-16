@@ -4,7 +4,6 @@ import { inWater } from '../player/player.ts';
 import { camera } from '../render/renderer.ts';
 import { tagEl } from '../ui/dom.ts';
 import { dflies, frogs, jellies, moths, snails } from '../world/fauna.ts';
-import { botos } from '../world/riverLife.ts';
 import { H, V, at } from '../world/terrain.ts';
 import { houses } from '../world/village.ts';
 import { camF, tmpV } from './anim.ts';
@@ -60,10 +59,6 @@ export function updTag(dt: number): void {
         9,
       ),
     );
-    botos.forEach((b) => {
-      if (b.g.visible)
-        look(b.g.position.clone(), ['Boto · ' + b.name, 'a pink river dolphin, surfacing to breathe'], 35);
-    });
     frogs.forEach((f) =>
       look(f.g.position.clone(), ['Frog · ' + f.name, 'sings when it thinks no one is listening'], 10),
     );
