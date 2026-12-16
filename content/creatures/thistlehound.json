@@ -98,5 +98,12 @@
     "growth": 0.05,
     "cap": 12,
     "minViable": 2
-  }
+  },
+  "forms": [
+    {"id": "black", "inheritance": "dominant", "rarity": "common", "look": {"palette": {"back": "#0e1418", "coat": "#0e1418", "pattern": "#141c22"}, "pattern": {"contrast": 0.1}}},
+    {"id": "king", "inheritance": "recessive", "rarity": "uncommon", "look": {"palette": {"pattern": "#0a1418"}, "pattern": {"type": "patches", "scale": 2.5, "contrast": 0.8}}},
+    {"id": "golden", "inheritance": "recessive", "rarity": "rare", "look": {"palette": {"back": "#a8783a", "coat": "#a8783a", "belly": "#e8c890", "pattern": "#d8a870"}}},
+    {"id": "strawberry", "inheritance": "recessive", "rarity": "rare", "look": {"palette": {"back": "#c88a78", "coat": "#c88a78", "belly": "#f0c8b8", "pattern": "#8a4a3a"}}},
+    {"id": "white", "inheritance": "recessive", "rarity": "veryRare", "look": {"palette": {"back": "#e8eef0", "coat": "#e8eef0", "belly": "#f8fafc", "pattern": "#a8a0c0"}, "eyes": "#9ad0ff"}}
+  ]
 }

@@ -9,7 +9,7 @@ import { sanitizeGenome, expressGenes } from './schema.js';
 export { loadKit };
 
 /** The assembly spec for a sanitised genome. */
-export function creatureSpec(g) {
+export function creatureSpec(g, inst = null) {
   const coatOf = (top) => g.coats.find((c) => san('coat:' + c.type) === top.name);
   const layerOf = (top) => g.layers.find((l) => san('layer:' + l.type) === top.name);
   // people: clothes and hair are layers too, coloured from the cloth palette (or their own hex)
@@ -18,9 +18,12 @@ export function creatureSpec(g) {
   const wornColour = Object.fromEntries(worn);
   // one material per slot, texture and colour for the whole creature (not one per mesh)
   const mats = new Map();
-  const shared = (src, own) => {
-    const k = `${src.name}|${src.map?.uuid ?? ''}|${own ?? ''}`;
-    if (!mats.has(k)) mats.set(k, partMaterial(src, g, own));
+  // a halved animal (colour forms): its left wing pieces take the other side's colour
+  const half = inst?.split ? { ...g, palette: { ...g.palette, back: inst.split.back, wing: inst.split.back } } : null;
+  const shared = (src, own, side) => {
+    const h = half && side === 'L' && /^slot:wing/.test(src.name || '');
+    const k = `${src.name}|${src.map?.uuid ?? ''}|${own ?? ''}|${h ? 'half' : ''}`;
+    if (!mats.has(k)) mats.set(k, partMaterial(src, h ? half : g, own));
     return mats.get(k);
   };
   return {
@@ -30,14 +33,14 @@ export function creatureSpec(g) {
       if (top.name === 'bodyskin' || o.name === 'bodyskin') {
         const uv = o.geometry.getAttribute('uv1');  // the kit's "mouth" UV set (people)
         if (uv) o.geometry.setAttribute('mouthUv', uv);
-        return bodyMaterial(o.material, g, { mouth: !!uv });
+        return bodyMaterial(o.material, inst ? { ...g, seed: inst.seed, split: inst.split, bellyMarks: inst.bellyMarks } : g, { mouth: !!uv });
       }
       if (wornColour[top.name]) return layerMaterial(o.material, wornColour[top.name]);
       const coat = coatOf(top), layer = layerOf(top), spec = coat || layer || {};
       const colour = coat ? (g.palette.coat || g.palette.back) : layer?.type === 'teeth' ? '#ece4d8' : g.palette.accent;
       return layerMaterial(o.material, colour, { density: spec.density ?? 1, length: spec.length ?? 1, regionMin: spec.regionMin ?? -1, under: coat ? g.palette.belly : null });
     },
-    parts: [...g.parts, ...(g.keepsakes || [])].map((p) => ({ ...p, material: (src) => shared(src, p.colour) })),
+    parts: [...g.parts, ...(g.keepsakes || [])].map((p) => ({ ...p, material: (src, glow, side) => shared(src, p.colour, side) })),
     // people: merge into few draw calls (morphs are fixed per person); creatures stay as built
     ...(g.clothes ? { merge: { worn: wornColour, wornMaterial: (o) => layerMaterial(o.material, '#ffffff') } } : {}),
     size: g.size,
@@ -53,7 +56,7 @@ export async function buildCreature(genomeIn, loader, opts = {}) {
   let g = sanitizeGenome(genomeIn), instance = null;
   if (opts.dna) ({ genome: g, instance } = expressGenes(g, opts.dna));
   const kit = await loadKit(g.plan, loader, opts.base);
-  const spec = creatureSpec(g);
+  const spec = creatureSpec(g, instance);
   const miss = instance?.missing;
   if (miss) spec.skip = (i, sname) => i === miss.part && (!miss.side || sname.endsWith(miss.side));
   if (opts.merge === false) delete spec.merge;  // for comparing (tools/sheet: &nomerge)
@@ -86,6 +89,8 @@ function applyInstance(object, inst) {
     const odd = inst.oddEye;
     if (odd && t.side === odd.side && o.material.userData.slot === 'eye' && o.material.map) {
       o.material = addIris(own(o.material), odd.colour);
+    } else if (inst.eyes && o.material.userData.slot === 'eye' && o.material.map) {
+      o.material = addIris(own(o.material), inst.eyes);  // a colour form's eyes (albino pink)
     }
   });
 }
