@@ -2,7 +2,8 @@
 // menu lists the ones that apply where you stand. Pick with the mouse or 1–9; A again, Esc (outside fullscreen) or a
 // click outside closes it. Later prompts add entries (pitch tent P6, plant, scavenge, trap, harvest, cook); once the
 // server is in, `run` sends an intent through src/net/ and the server decides (§19.2), it never changes state itself.
-import { dive, surface } from '../player/dive.ts';
+import { nearestWild, speciesName } from '../npc/wild.ts';
+import { askDive, askSurface } from '../player/move.ts';
 import { P, inWater } from '../player/player.ts';
 import { G } from '../state.ts';
 import { ITEMS, freshness } from './items.ts';
@@ -15,6 +16,14 @@ import { act, canAct } from './survival.ts';
  * The food the A menu offers to eat (survival.md §16.2, "A → Eat"): what's going stale first, then fresh food,
  * biggest meal first. Rotten food isn't offered here (it stays in the bag, where you can still choose it).
  */
+/** How near a creature must be to hunt it (the server's own reach, backend1's #223). */
+const HUNT_REACH = 2.5;
+/** The nearest creature you could hunt now: you carry the knife and it's within reach. */
+export function huntable(): { id: string; species: string } | null {
+  if (!bagNow().items.some((s) => s.item === 'knife')) return null;
+  return nearestWild(P.x, P.z, HUNT_REACH);
+}
+
 export function bestFood(now = Date.now()): { slot: number; name: string } | null {
   const rank = { stale: 0, fresh: 1, rotten: 9 } as const;
   let best: { slot: number; name: string; r: number; meal: number } | null = null;
@@ -55,14 +64,14 @@ export const ACTIONS: Action[] = [
     label: 'Dive here',
     hint: 'Go under, to the reef below the river',
     when: (c) => c.mode === 'land' && c.inWater && !c.busy,
-    run: () => dive(),
+    run: () => askDive('menu'),
   },
   {
     id: 'surface',
     label: 'Surface',
     hint: 'Swim back up to the hollow',
     when: (c) => c.mode === 'uw' && !c.busy,
-    run: () => surface(),
+    run: () => askSurface(),
   },
   {
     id: 'forum',
@@ -84,6 +93,19 @@ export const ACTIONS: Action[] = [
     hint: 'Rest here and leave the hollow for now',
     when: (c) => c.mode === 'land' && !c.busy && canSleep(),
     run: () => sleep(),
+  },
+  {
+    id: 'hunt',
+    get label() {
+      const w = huntable();
+      return `Hunt the ${w ? speciesName(w.species) : 'creature'}`;
+    },
+    hint: 'With your knife',
+    when: (c) => c.mode === 'land' && !c.busy && canAct() && huntable() !== null,
+    run: () => {
+      const w = huntable();
+      if (w) act({ type: 'hunt', creatureId: w.id });
+    },
   },
   {
     id: 'eat',

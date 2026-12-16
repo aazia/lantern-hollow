@@ -5,6 +5,7 @@ import type { ClientMessage, ServerMessage } from '../../shared/messages.ts';
 import { hungerCue, setNeeds, stomachNow, type Stomach } from '../player/body.ts';
 import { ITEMS } from './items.ts';
 import { note, notesShown } from './notes.ts';
+import { speciesName } from '../npc/wild.ts';
 import { townsfolk } from '../npc/townsfolk.ts';
 
 type Act = Extract<ClientMessage, { type: 'act' }>['action'];
@@ -74,7 +75,9 @@ export function onSurvival(m: Extract<ServerMessage, { type: 'survival' }>): voi
       const who = townsfolk().find((t) => t.id === m.from)?.name ?? 'Someone';
       note(`${who} gives you the ${itemName(String(ev.item))}.`, true);
     } else if (ev.kind === 'failed') note(`The ${itemName(String(ev.item))} didn't take.`);
-    // xp, plot and hunted have their own UI later (skills are never shown as numbers either)
+    else if (ev.kind === 'hunted') note(`You caught the ${speciesName(String(ev.species))}.`);
+    else if (ev.kind === 'xp' && ev.levelUp) note(`Your hands are surer at ${String(ev.skill)} now.`);
+    // other xp and plot have their own UI later (skills are never shown as numbers)
   }
 }
 
