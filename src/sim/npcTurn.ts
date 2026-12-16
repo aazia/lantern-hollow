@@ -81,6 +81,10 @@ export interface LifeContext {
   remembered?: TextRecord[];
   /** How the NPC feels about them now and what it would share at that closeness (src/sim/standing.ts). Trusted. */
   standing?: string;
+  /** Quote-bank lines that fit this turn (src/sim/quotes.ts). Trusted: verified bank text. */
+  quotes?: string;
+  /** Whether a gameplay nudge is allowed in this conversation, and which (src/sim/guidance.ts). Trusted. */
+  guidance?: string;
 }
 
 const lifeLines = (life: LifeContext | undefined, nonce: string): string[] =>
@@ -91,6 +95,8 @@ const lifeLines = (life: LifeContext | undefined, nonce: string): string[] =>
           ? `Your own life (your goals, thoughts and how you mean to behave):\n${renderRecords(life.inner, nonce)}`
           : '',
         life.standing ?? '',
+        life.guidance ?? '',
+        life.quotes ?? '',
         life.remembered?.length
           ? `What you remember about the person you're talking with, from before (between you and them; bring it up when it fits, don't recite it):\n${renderRecords(life.remembered, nonce)}`
           : '',

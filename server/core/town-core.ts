@@ -15,6 +15,9 @@ import type { Sql } from '../sql.ts';
 import { Conversation } from './conversation.ts';
 import { Mind } from './mind.ts';
 import { standing } from '../../src/sim/standing.ts';
+import { guidanceOn, guidanceSection } from '../../src/sim/guidance.ts';
+import { pickQuotes, quotesSection } from '../../src/sim/quotes.ts';
+import { BANK_LINES } from './quote-bank.ts';
 import { capDailyGain, friendshipDelta, rFor } from '../../src/sim/friendship.ts';
 import type { Judgement } from '../../shared/judge.ts';
 import { MemoryStore, type Person, type SummariseJob } from './memory.ts';
@@ -82,6 +85,7 @@ export class TownCore {
   readonly talks: NpcTalks;
   /** §16.10 care exchanges, per player, for the current conversation only. Memory, never SQL. */
   private readonly care = new Map<string, TextRecord[]>();
+  private readonly depth = new Map<string, number[]>();
   /** Players whose identity is the admin (Azia). Only they see and hear the Well-keeper. */
   private readonly admins = new Set<string>();
   private readonly live = new Map<string, Live>();
@@ -356,6 +360,25 @@ export class TownCore {
         };
       },
       judged: (playerId, j) => this.befriend(r.npc, playerId, j),
+      turnExtras: (playerId, about) => {
+        const key = this.conversationKey(r.npc.id, playerId);
+        const before =
+          this.sql.one<{ n: number }>(
+            "SELECT COUNT(*) AS n FROM episode_people WHERE kind = 'player' AND who = ?",
+            playerId,
+          )?.n ?? 0;
+        const on = guidanceOn({
+          conversationsBefore: before,
+          conversationKey: key,
+          depth: this.depth.get(key) ?? [],
+        });
+        const lines = pickQuotes(BANK_LINES, r.npc.id, about);
+        return {
+          quotes: quotesSection(lines),
+          guidance: guidanceSection(r.npc, on, about),
+          quoteIds: lines.map((l) => l.id),
+        };
+      },
       remember: (playerId, thought, importance) =>
         r.mind.remember('thought', thought, importance, playerId, true),
       alert: ({ lineId, ...a }) => {
@@ -656,7 +679,17 @@ export class TownCore {
     const s = j.scores;
     const why = `${j.reason} [rel ${s.relevance} rec ${s.recognition} con ${s.continuity} warm ${s.warmth}${j.flags.length ? `; ${j.flags.join(', ')}` : ''}; ${change.delta.toFixed(2)}${delta !== change.delta ? ` capped to ${delta.toFixed(2)}` : ''}]`;
     const value = this.memory.nudgeBond(npc.id, who, delta, why, null);
+    // How deep this conversation runs (guidance turns off in deep talk, npcs.md §5.3a). A cache: lost on eviction.
+    const key = this.conversationKey(npc.id, playerId);
+    this.depth.set(key, [...(this.depth.get(key) ?? []), s.recognition + s.continuity].slice(-10));
+    if (this.depth.size > 500) this.depth.delete(this.depth.keys().next().value ?? key);
     this.log({ ev: 'friendship', npc: npc.id, player: playerId, delta, value, flags: j.flags });
+  }
+
+  /** Which conversation this is: the NPC, the player and when their latest talk began. */
+  private conversationKey(npcId: string, playerId: string): string {
+    const now = this.clock.now();
+    return `${npcId}:${playerId}:${conversationStart(this.sql, npcId, playerId, now) ?? now}`;
   }
 
   /** End a conversation, then write it down (an episode, notes, facts: living-npcs.md §14.2). */
