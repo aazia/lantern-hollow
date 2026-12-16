@@ -26,8 +26,8 @@ const { values: a } = parseArgs({
   },
 });
 const mode = a.llm as LlmMode;
-if (!['mock', 'replay', 'record', 'live'].includes(mode))
-  throw new Error(`--llm must be mock|replay|record|live`);
+if (!['mock', 'replay', 'record', 'record-missing', 'live'].includes(mode))
+  throw new Error(`--llm must be mock|replay|record|record-missing|live`);
 const days = Number(a.days);
 
 // Start at local midnight in New York on the start date (05:00 UTC in winter; close enough for a report).

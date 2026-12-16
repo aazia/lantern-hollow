@@ -13,7 +13,8 @@ import { enableRelationships, setRelationshipsUrl } from '../ui/admin-relationsh
 import { setCamps } from './camps.ts';
 import { setSleepCloser, slept } from '../ui/pitch.ts';
 import { setInventory } from '../ui/inventory.ts';
-import { setReportSender } from '../ui/report.ts';
+import { reportDone, reportRefused, setReportSender } from '../ui/report.ts';
+import { note } from '../ui/notes.ts';
 import { onActRefused, onNeeds, onSurvival, setActSender } from '../ui/survival.ts';
 import { setServerClock, setTownsfolk, townsfolk } from '../npc/townsfolk.ts';
 import { creaturesGone, setCreatures } from '../npc/wild.ts';
@@ -23,7 +24,7 @@ import { devIdentity } from './identity.ts';
 import { P } from './player.ts';
 import { G } from '../state.ts';
 
-type Status = 'connecting' | 'online' | 'reconnecting' | 'refresh';
+type Status = 'connecting' | 'online' | 'reconnecting' | 'refresh' | 'left';
 let net: NetClient | null = null;
 let chip: HTMLElement | null = null;
 /** Your player id, from the server's welcome: your own chat comes back as "You". */
@@ -69,11 +70,19 @@ export function route(m: ServerMessage): void {
     case 'npcLine':
       npcLine(m);
       break;
+    case 'reportDone':
+      reportDone(m.replyTo);
+      break;
+    case 'notice':
+      // Azia's word to you, sent once on arrival (from "The Upper Years"): a quiet note, as text
+      note(`${m.from}: ${m.text}`, true);
+      break;
     case 'npcThinking':
       npcThinking(m.npcId, m.text);
       break;
     case 'error':
       if (m.code === 'act_refused') onActRefused(m.reason);
+      else if (m.code === 'report_refused') reportRefused(m.reason);
       else if (m.replyTo) talkError(m.code, talkingName() ?? 'They');
       break;
     case 'joined':
@@ -164,6 +173,7 @@ function status(s: Status): void {
     online: 'Online',
     reconnecting: 'Reconnecting…',
     refresh: 'The hollow has changed.',
+    left: 'This settler has left the hollow.',
   }[s];
   chip.append(t);
   if (s === 'refresh') {
@@ -198,6 +208,8 @@ export function initOnline(): void {
     },
   });
   setActSender((a) => (net && online ? net.act(a) : ''));
+  // a report waiting while you reconnect is resent with the same msgId (NetClient), so it's sent even then
+  setReportSender((playerId, reason) => (net ? net.report(playerId, reason) : ''));
   setSleepCloser(() => net?.close());
   setChatSender((text) => {
     if (!net || !online) return false;

@@ -31,6 +31,7 @@ test('creatures from your snaps are built from their DNA, walk their motion, and
   const hopper = w.find((c) => c.id === 'puffhopper:1');
   expect(Math.abs(hopper.x - (ME.x - 5))).toBeLessThan(1); // halfway along its walk
   expect(hopper.clip).toBe('hop'); // wander, for a hopper
+  expect(w.find((c) => c.id === 'thistlehound:3').clip).toBe('idle'); // idle, for a hexapod (visuals' clipForMode)
   // a snap from the broadcast (no creatures) changes nothing; an unknown species is skipped, not an error
   await feed(page, { type: 'snap', v: 1, seq: 3, tick: 2, players: [], npcs: [] });
   await feed(page, { type: 'creatures', v: 1, seq: 4, serverTime: now, creatures: [creature('notacreature:1', ME.x, ME.z)] });
@@ -49,7 +50,7 @@ test('gone: hunted fades out in 0.9 s and is removed; left takes 1.5 s', async (
   await feed(page, { type: 'gone', v: 1, seq: 5, gone: [{ id: 'thistlehound:3', why: 'hunted' }, { id: 'capcrab:2', why: 'left' }] });
   await step(30); // 0.5 s
   let w = await wild(page);
-  expect(w.find((c) => c.id === 'thistlehound:3')).toMatchObject({ gone: 'hunted' });
+  expect(w.find((c) => c.id === 'thistlehound:3')).toMatchObject({ gone: 'hunted', clip: 'curl' }); // visuals' gone clip
   expect(w.find((c) => c.id === 'thistlehound:3').opacity).toBeLessThan(0.6);
   await step(30); // 1 s: the hunted one is gone, the one that left still fading
   w = await wild(page);

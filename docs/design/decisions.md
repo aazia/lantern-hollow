@@ -494,6 +494,35 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   - part sockets and the moth-kin ruff's part name, `ruff.small` (visuals may rename once the biped plan exists).
 - 2026-12-16 [backend]: Azia gets a private preview of the current build before Access exists. The staging Worker (`lantern-hollow-staging.aziiia.workers.dev`) keeps its own Durable Objects and data, separate from production. A shared password page covers everything on it, and behind it players join with a typed name (`?as=Name`). AI is live, with a hard cap of $1 per New York day on all spend; past the cap, NPCs use their fallback lines and wellbeing falls back to the keyword check. The preview files nothing to GitHub. Once Access is set up (P5), it replaces the password and the typed names.
 - 2026-12-16 [backend]: The Worker now serves the game itself: its static files are the Vite build (`dist/`), with the server test page copied in at `/net`, and `npm run dev:server` builds both first, so the game runs against the real server at `/index.html?as=Name`. A new `tests/game-e2e/` folder (client's) tests the game against `wrangler dev` with mock AI and blank secrets, in the server-e2e CI job; that job now also runs when game files change.
+- 2026-12-16 [backend1]: ---
+  date: 2026-12-16
+  session: backend1
+  topic: Waking from near death, the bedside scene (survival.md §16.2), PR A of near death
+  files: [src/sim/bedside.ts, server/core/bedside.ts, server/migrations/0019_bedside.ts, server/core/town-core.ts, server/core/dialogue.ts, shared/cast.ts, shared/messages.ts]
+  ---
+  - **When:** a settler logs in with `nearDeath` (offline hunger stopped there). They are moved to their bed (their
+    tent, else their claim, else the arrival bank) and get `bedside {npcId}`; the visitor sits beside the bed until the
+    visit ends, then goes back to their day.
+  - **Who:** whoever likes them most among the NPCs not already talking; if nobody does, the most caring (cast `caring`,
+    falling back to characters' order: Bernardo, Hank, Simone, Lune, Bagel, Augie). Everyone busy: food is left by the
+    bed. The "someone you've wronged" visitor waits for hostility (after launch). [DEFAULT]
+  - **The scene:** the visitor's first line is their own pre-written bedside line (no AI call). Each later turn is a
+    normal AI turn with the **scene note** in it (characters' wording, specs/near-death-words.md, [Azia to confirm]),
+    which never asks the NPC to press for reassurance or a promise. The normal wellbeing path (§16.10) runs unchanged.
+    With the AI down, the visitor's bedside lines are used in order.
+  - **Fed:** after 3 player turns, 2 if warm (warmth or recognition ≥ 2), +2 after a rude or low-effort one, never past
+    6 [DEFAULT]. They hand over a **coil-squash** (+35, no risk), which lifts hunger above the hungry band and ends near
+    death when eaten; the player eats it themselves (A → Eat).
+  - **Never trapped (PM):** closing the talk, walking away or logging off before that still leaves the food, with the
+    visitor's `leave` line.
+  - **Weak after:** 10 real minutes from being fed, recovering gradually: the server caps moves at 4 m/s (walking with
+    jitter headroom) easing back to normal; `needs.weak {recovery, speed 0.5, endsAt}` tells the client (no running or
+    jumping, washed-out edges). [DEFAULT from §16.2]
+  - **Memory:** the visit is a conversation (an episode as usual) and the visitor keeps a thought ("Sat with Kip while
+    they were very ill."). The Forum noticing it comes later.
+  - **Data:** cast files may carry `caring` (0–1) and `bedside {lines[3–5], leave}`; the words around death live in
+    content/cast/near-death/words.json (schema `NearDeathWords`), placeholders until characters' land.
+  - **Wellbeing replay:** cases can carry `scene: "bedside"`; bedside cases are added once recorded.
 - 2026-12-16 [backend1]: # Creatures and hunting on the server (backend1, 2026-12-16)
 
   survival.md §16.4, approved by the PM. backend2's rules (population.ts, dna.ts, creatures.ts, survival hunt) are used
@@ -874,11 +903,10 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   - **Moving:** walked along the server's `motion` on the server's clock. `alt` is height above the ground; in water a
     negative alt is depth below the surface, never through the bed (as spawns.json
     defines it; confirmed by backend1).
-  - **Clips:** visuals' mode → clip table (their `clipForMode` replaces the local copy when it lands); a clip the kits
-    don't have yet falls back to the plan's moving or resting clip. Alert turns the head to watch you.
-  - **Gone:** visuals' vanish timings (hunted 0.9 s with a spore puff and the curl, left 1.5 s walking on, died 2.5 s),
-    fading each creature's own copies of its materials, then removed. Until the kits have `curl`, a hunted one folds
-    down by scale over 0.6 s.
+  - **Clips:** visuals' `clipForMode` (content/plans modeClips); a clip a kit lacks plays idle. Alert turns the head
+    to watch you.
+  - **Gone:** visuals' `vanishFor` (hunted 0.9 s with a spore puff and the curl, left 1.5 s walking on, died 2.5 s),
+    fading each creature's own copies of its materials, then removed.
   - **A → "Hunt the <creature>"** (e.g. "Hunt the thistlehound"): offered on land with the knife in your bag and a
     creature within 2.5 m (the server's reach). The server decides; its refusal reads as a plain note ("It got away.").
     A hunt shows "You caught the <creature>.", what you found, and on a level-up "Your hands are surer at hunting now."
@@ -1065,6 +1093,20 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
     tested through the fake connection.
   - **Notes:** short notes at the bottom of the screen are now their own module (src/ui/notes.ts), shared with the
     survival notes.
+- 2026-12-16 [client]: ---
+  date: 2026-12-16
+  session: client
+  topic: Reports reach the well; notices; a banned settler's connection
+  files: [src/player/online.ts, src/net/client.ts]
+  ---
+  - **Reports go to the server** (backend1's #226): the report box sends `report` through NetClient, which resends it
+    with the same msgId after a reconnect. `reportDone` shows "Your note is in the well. Only Azia reads it.";
+    `report_refused` shows the server's reason ("The well won't take it: you haven't been near them lately.").
+  - **`notice`** (Azia's word to a settler, sent once on arrival, from "The Upper Years") shows as a quiet note, as
+    text.
+  - **A banned settler** (the server closes the socket with code 4003, on every connection after too): the client stops
+    reconnecting and the status chip says "This settler has left the hollow." (src/net/client.ts, backend's file,
+    reviewed by backend1).
 - 2026-12-16 [client]: ---
   date: 2026-12-16
   session: client
