@@ -1031,6 +1031,19 @@ body.looking canvas {
   width: 18px;
   height: 18px;
 }
+/* a memorial tree (src/ui/map.ts): a small drawn tree until visuals paint an icon */
+#map .map-mark.memorial > i {
+  display: block;
+  width: 0;
+  height: 0;
+  border-left: 7px solid transparent;
+  border-right: 7px solid transparent;
+  border-bottom: 14px solid #9fd8a0;
+  filter: drop-shadow(0 0 2px rgba(20, 14, 36, 0.9));
+}
+#map .map-mark.memorial .lbl {
+  font-style: italic;
+}
 #map .map-you {
   width: 26px;
   height: 26px;
@@ -1546,6 +1559,60 @@ body.looking canvas {
 }
 @media (prefers-reduced-motion: reduce) {
   #ghostCard {
+    animation: none;
+  }
+}
+
+/* Final death (src/ui/final.ts): the last card of a life, in the ghost card's manner; it stays until Begin again. */
+#finalCard {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 24px;
+  text-align: center;
+  background: rgba(8, 10, 16, 0.9);
+  color: #eef2f8;
+  font-family: Georgia, 'Times New Roman', serif;
+  animation: final-card-in 3s ease both;
+}
+#finalCard[hidden] {
+  display: none;
+}
+#finalCard h2 {
+  margin: 0 0 6px;
+  font-size: 32px;
+  font-weight: normal;
+}
+#finalCard p {
+  max-width: 34em;
+  margin: 0;
+  line-height: 1.5;
+}
+#finalCard .begin {
+  margin-top: 18px;
+  padding: 8px 22px;
+  font: inherit;
+  font-size: 18px;
+  color: #fff4e2;
+  background: rgba(255, 200, 140, 0.18);
+  border: 1px solid #ffd9a0;
+  border-radius: 10px;
+}
+#finalCard .begin:disabled {
+  opacity: 0.5;
+}
+@keyframes final-card-in {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #finalCard {
     animation: none;
   }
 }

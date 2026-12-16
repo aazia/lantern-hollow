@@ -60,6 +60,7 @@ import { pitchState, spotProblem, updPitch } from './ui/pitch.ts';
 import { forumState, initForum, updForum } from './ui/forum.ts';
 import { dealState, updDeal } from './ui/deal.ts';
 import { ghostState } from './ui/ghost.ts';
+import { finalState } from './ui/final.ts';
 import { relationshipsState } from './ui/admin-relationships.ts';
 import { updWild, wildState } from './npc/wild.ts';
 import { initInventory, setInventory, setJournal, showBar } from './ui/inventory.ts';
@@ -307,6 +308,8 @@ function initMain2() {
       deal: dealState,
       /** Being a ghost (src/ui/ghost.ts). */
       ghost: ghostState,
+      /** Final death and beginning again (src/ui/final.ts). */
+      final: finalState,
       ghosts: ghostsState,
       /** Azia's relationship panel (src/ui/admin-relationships.ts). */
       relationships: relationshipsState,

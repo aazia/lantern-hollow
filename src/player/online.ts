@@ -24,6 +24,8 @@ import {
   setDealSender,
 } from '../ui/deal.ts';
 import { onGhost } from '../ui/ghost.ts';
+import { onFinal, onReborn, onRebirthRefused, onWelcome, setRebirthSender } from '../ui/final.ts';
+import { setMemorials } from './memorials.ts';
 import { onActRefused, onNeeds, onSurvival, setActSender } from '../ui/survival.ts';
 import { setServerClock, setTownsfolk, townsfolk } from '../npc/townsfolk.ts';
 import { creaturesGone, setCreatures } from '../npc/wild.ts';
@@ -47,6 +49,7 @@ const talkingName = (): string | undefined => townsfolk().find((t) => t.id === t
 export function route(m: ServerMessage): void {
   switch (m.type) {
     case 'welcome':
+      onWelcome(m);
       myId = m.playerId;
       setServerClock(m.serverTime);
       setSettlers(m.players, myId);
@@ -94,6 +97,7 @@ export function route(m: ServerMessage): void {
         if (!onDealRefused(m.replyTo, m.reason)) onActRefused(m.reason);
       } else if (m.code === 'report_refused') reportRefused(m.reason);
       else if (m.code === 'ghost') talkError('ghost', talkingName() ?? 'They');
+      else if (m.code === 'rebirth_refused') onRebirthRefused(m.replyTo, m.reason);
       else if (m.replyTo) talkError(m.code, talkingName() ?? 'They');
       break;
     case 'joined':
@@ -124,7 +128,14 @@ export function route(m: ServerMessage): void {
       onNeeds(m);
       break;
     case 'ghost':
-      onGhost(m);
+      if (m.state === 'final') onFinal();
+      else onGhost(m);
+      break;
+    case 'reborn':
+      onReborn(m);
+      break;
+    case 'memorials':
+      setMemorials(m.memorials);
       break;
     case 'survival':
       onSurvival(m);
@@ -180,7 +191,12 @@ export function fakeConnection(): void {
     dealsForTests.push(a);
     return `deal${dealsForTests.length}`;
   });
+  setRebirthSender((settler) => {
+    rebirthsForTests.push(settler);
+    return `rebirth${rebirthsForTests.length}`;
+  });
 }
+const rebirthsForTests: unknown[] = [];
 const dealsForTests: unknown[] = [];
 const actsForTests: unknown[] = [];
 const reportsForTests: { playerId: string; reason: string }[] = [];
@@ -190,6 +206,7 @@ export const sentState = () => ({
   act: [...actsForTests],
   report: [...reportsForTests],
   deal: [...dealsForTests],
+  rebirth: [...rebirthsForTests],
 });
 
 /** For tests: feed a message as if it came from the server (parsed the same way the client parses). */
@@ -246,6 +263,7 @@ export function initOnline(): void {
   setDealSender((a) => (net && online ? net.deal(a) : ''));
   // a report waiting while you reconnect is resent with the same msgId (NetClient), so it's sent even then
   setReportSender((playerId, reason) => (net ? net.report(playerId, reason) : ''));
+  setRebirthSender((settler) => (net && online ? net.rebirth(settler) : ''));
   setSleepCloser(() => net?.close());
   setChatSender((text) => {
     if (!net || !online) return false;

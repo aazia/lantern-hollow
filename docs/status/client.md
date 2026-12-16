@@ -26,6 +26,8 @@
 
 **Done (2026-12-16, early morning):** admin relationships panel (#214); town-wide map (#217); NPCs walk round trees with the server's `legs` (#230); architecture step 3, movement as a pure fixed-step core in src/core/move.ts, the dive in frames (#227); creatures from the server, drawn from their DNA, and A → Hunt (#236, the Hank slice is on main); creatures use visuals' clipForMode/vanishFor (#246); decision files dated 12-17 renamed to the New York date (#248); reports reach the well, notices, a banned settler stops reconnecting (#250). 
 
+**Done (2026-12-16, midday):** ghost on screen (#263); people level of detail (#267); deals an NPC suggests (#269); collider height bands for bridge rails (#274); the live tests' bot follows NPCs round trees, fixing the banner flake (#279). **Open:** final death on screen, Begin again into creation, memorial trees on the map (this PR, backend1's #277). **Local, not pushed:** ladder climbing in the movement core, waiting for visuals' canopy plan.
+
 **Found (listed, not fixed):** the knife's description says "It came with you" but Hank gives it (characters); hunted creatures are small in the grass **Done (2026-12-16, morning):** the deal card, trade/borrow/promise and Promises in the journal (#253); the card keeps up with its own due day (#256); Sleep under the stars (#261). **Open:** being a ghost on screen (#263; my first push had accidentally reverted the deals backend from an old base, caught before merge and rebuilt as main plus the 12 ghost files); people level of detail (#267, visuals' #265); deals an NPC suggests in talk, a "Look at the deal" button (this PR, backend2's #264), plus a fix to the deal test that broke on a busy machine (three clicks now go in one step).
 
 at the riverbank camera (visuals).

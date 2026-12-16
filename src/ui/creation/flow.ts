@@ -75,6 +75,8 @@ let step = 0;
 let look: Look = defaultLook();
 let text = { name: '', driftedFrom: '', leavingBehind: '' };
 let result: Result | null = null;
+/** Who takes the new settler (beginning again after a final death, src/ui/final.ts); none for ?create. */
+let onDone: ((draft: SettlerDraft) => void) | null = null;
 let seed = Date.now() >>> 0;
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -424,24 +426,36 @@ function go(to: number): void {
 
 function finish(): void {
   const r = SettlerDraft.safeParse({ ...text, look });
-  const list = root?.querySelector('.problems');
   if (!r.success) {
-    list?.replaceChildren(
-      ...r.error.issues.map((i) => {
-        const li = el('li', '', `${i.path[0] === 'name' ? 'Name' : nice(String(i.path.at(-1) ?? ''))}: ${i.message} `);
-        if (i.path[0] === 'name') {
-          const fix = el('button', 'fix', 'Choose a name');
-          fix.type = 'button';
-          fix.addEventListener('click', () => go(8));
-          li.append(fix);
-        }
-        return li;
-      }),
+    listProblems(
+      r.error.issues.map((i) => ({
+        name: i.path[0] === 'name',
+        text: `${i.path[0] === 'name' ? 'Name' : nice(String(i.path.at(-1) ?? ''))}: ${i.message}`,
+      })),
     );
     return;
   }
   result = { draft: r.data };
+  const done = onDone;
+  onDone = null;
   closeCreation();
+  done?.(r.data);
+}
+
+/** The last step's list of problems, with a way back to the name when the name is the problem. */
+function listProblems(items: { name: boolean; text: string }[]): void {
+  root?.querySelector('.problems')?.replaceChildren(
+    ...items.map((p) => {
+      const li = el('li', '', p.text + ' ');
+      if (p.name) {
+        const fix = el('button', 'fix', 'Choose a name');
+        fix.type = 'button';
+        fix.addEventListener('click', () => go(8));
+        li.append(fix);
+      }
+      return li;
+    }),
+  );
 }
 
 function render(): void {
@@ -498,10 +512,18 @@ function onKey(e: KeyboardEvent): void {
   }
 }
 
-export function openCreation(start: Look = defaultLook()): void {
+/**
+ * Open settler creation. `done` takes the new settler when "Enter the hollow" is pressed; `problem` reopens it on the
+ * last step with that problem listed (the server turned the settler down, e.g. a name someone has).
+ */
+export function openCreation(
+  start: Look = defaultLook(),
+  opts: { done?: (draft: SettlerDraft) => void; problem?: { name: boolean; text: string } } = {},
+): void {
   if (root) return;
+  onDone = opts.done ?? null;
   look = clampSettler(start);
-  step = 0;
+  step = opts.problem ? STEPS.length - 1 : 0;
   result = null;
   root = el('section');
   root.id = 'creation';
@@ -533,6 +555,7 @@ export function openCreation(start: Look = defaultLook()): void {
   addEventListener('keydown', onKey);
   preview.show(look);
   render();
+  if (opts.problem) listProblems([opts.problem]);
 }
 
 export function closeCreation(): void {

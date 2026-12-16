@@ -3,7 +3,7 @@
 // left; A offers only "Reach for it", the practice that brings you back. Each step's words come as a note, and how far
 // you've come shows only as a brightening glow, never a number (skill numbers are never shown). Returning shows its
 // own card. All the words are characters' (content/cast/near-death/words.json); the look is ./ghost-look.ts, drawn by src/render/ghost-post.ts.
-// Final death (PR C) waits for Azia's answers and isn't here.
+// Final death is ./final.ts.
 import type { ServerMessage } from '../../shared/messages.ts';
 import WORDS from '../../content/cast/near-death/words.json';
 import { serverNow } from '../npc/townsfolk.ts';
@@ -107,6 +107,16 @@ export function onGhost(m: Ghost): void {
     const words = W.steps[m.step as Step];
     if (words) note(words, true);
   }
+}
+
+/** The ghost is over without coming back (final death, ./final.ts): the look, the line and the card go. */
+export function clearGhost(): void {
+  ghost = false;
+  progress = 0;
+  setGhost(false, 0);
+  if (line) line.hidden = true;
+  if (card) card.hidden = true;
+  dismiss?.();
 }
 
 /** For tests. */
