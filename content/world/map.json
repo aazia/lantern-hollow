@@ -1,0 +1,9 @@
+{
+  "about": "The painted map (M, CLAUDE.md §3): the image and the world rectangle it covers. World x grows to the right of the image, world z grows up it (row 0 is zMax). Painted by tools/map/paint.py from the real terrain; swappable for the art pass.",
+  "image": "assets/models/map/hollow-map.webp",
+  "xMin": -60,
+  "xMax": 60,
+  "zMin": -30,
+  "zMax": 150,
+  "pixelsPerMetre": 6
+}

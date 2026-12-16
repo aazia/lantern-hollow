@@ -1,6 +1,6 @@
 // One live dialogue turn with a cast NPC (§20.3 interleaving rules, §15, §16.10). Live dialogue does not
 // queue behind background jobs: it calls the AI client directly, at the highest priority.
-import { dropRepeats, dropWindDown, saysSomething } from '../../src/sim/repeats.ts';
+import { dropFillerOpener, dropRepeats, dropWindDown, saysSomething } from '../../src/sim/repeats.ts';
 import { WORLD } from '../../shared/world.ts';
 import { SIM_CONFIG, PRIORITY } from '../../src/sim/config.ts';
 import type { Clock } from '../../src/sim/clock.ts';
@@ -167,13 +167,12 @@ export async function talk(d: TalkDeps, t: TalkIntent): Promise<void> {
   };
   // Never the same bit twice in one conversation, and no winding down while they're still here (Azia's playtest):
   // repeated and closing sentences are dropped; if nothing new is left, one more try (§5.5g).
+  const earlier = alreadySaid.map((l) => l.text);
   const fresh = (say: string) =>
-    dropWindDown(
-      dropRepeats(
-        say,
-        alreadySaid.map((l) => l.text),
-      ).text,
-      t.text,
+    dropFillerOpener(
+      dropWindDown(dropRepeats(say, earlier).text, t.text).text,
+      earlier,
+      d.npc.voice.neverOpensWith,
     ).text;
   let res = await ask(false);
   if (res.ok && !res.value.intent) {

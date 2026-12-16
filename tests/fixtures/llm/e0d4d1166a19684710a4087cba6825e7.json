@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Nobody learns that in a day, Kip. Food out here is mostly patience and paying attention. Come with me to the river edge tomorrow at first light and I'll show you where the fish hold and what the deer leave in the mud. Bring the knife I'm about to give you, and don't go cutting anything until you know what it's for. Look, there's a fern frond down by your boot. The caterpillars here eat those. Where did you come from before the hollow, Kip?\", \"intent\": false, \"thought\": \"Kip arrived yesterday and doesn't know how to find food. Worth a knife and a morning at the river.\", \"importance\": 5}",
+  "usage": {
+    "input_tokens": 640,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 8336,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 208,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

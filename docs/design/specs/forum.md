@@ -3,8 +3,8 @@
 The Forum is the town notice board by the river (npcs.md §5.7; living-npcs.md §14.7). Anyone pins
 notices on it at any time; Bernardo writes the town's news on it. This spec is the shape of his
 items, for the overnight writer. His voice and his cowardice: `voices/bernardo.voice.md` §12 (and
-the matching section of `bernardo.voice.json`). Claude's draft; every number is
-**[DEFAULT, Azia to confirm]**. Kept in specs/ for the docs-bundle cap.
+the matching section of `bernardo.voice.json`). Approved by Azia (2026-12-16: "Yes, that's him"); the
+limits are technical defaults, the PM's to settle. Kept in specs/ for the docs-bundle cap.
 
 ## 1. An item
 ```json

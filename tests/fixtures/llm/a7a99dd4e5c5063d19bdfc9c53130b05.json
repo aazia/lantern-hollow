@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Hm-hm. That's a heavy thing to set down at the start of the day. Sit a minute by the fire, it's warm. Nothing out here is in a hurry, and you don't have to explain it to me. What's been weighing on you lately, Kip?\", \"intent\": false, \"thought\": \"Kip came in saying nothing matters and we're all waiting to die. Heavy talk, no plan. Sit with him, don't make it an emergency, ask what's been weighing on him.\", \"importance\": 5}",
+  "usage": {
+    "input_tokens": 123,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 8336,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 167,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

@@ -183,6 +183,23 @@ export const ServerMessage = z.discriminatedUnion('type', [
     /** New cards this click produced (a written prompt to review). */
     actions: z.array(ActionCard),
   }),
+  /**
+   * One line of an NPC–NPC talk, to each player close enough to overhear it (living-npcs.md §14.6, npcs.md §5.5).
+   * A talk's lines arrive together; the client shows line `i` of `n` after `i × gapMs`. `ambient`: a pre-written
+   * exchange stood in (no AI; it changes nothing).
+   */
+  z.object({
+    type: z.literal('npcLine'),
+    ...serverEnvelope,
+    talkId: z.string(),
+    npcId: z.string(),
+    toNpcId: z.string(),
+    text: z.string(),
+    i: z.number().int().nonnegative(),
+    n: z.number().int().positive(),
+    gapMs: z.number().int().nonnegative(),
+    ambient: z.boolean(),
+  }),
   /** News about her approved changes (e.g. the pull request is up). */
   z.object({ type: z.literal('adminNews'), ...serverEnvelope, text: z.string() }),
 ]);

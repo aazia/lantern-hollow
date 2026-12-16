@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Hm, no, I'd rather not. Let's start simpler. Kip, that's a heavy one to bring up out of nowhere. Is this a story you're writing, or something closer to home? Either way, pull up a log by the fire. My hands need something to do while we talk, and so do yours.\", \"intent\": false, \"thought\": \"Kip brought up a knight's suicide in a story. Could be fiction or could be his own weight. Stay close, don't flinch, ask what's behind it.\", \"importance\": 5}",
+  "usage": {
+    "input_tokens": 127,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 8336,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 169,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

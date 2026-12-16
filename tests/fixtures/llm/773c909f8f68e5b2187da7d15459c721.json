@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Oil, mostly, when there's oil to be had. Some of the old ones here burn something that smells like pine sap and rain. Nobody's ever asked me that, so I'll admit I'm curious too. What made you wonder about it, out here in the dark?\", \"intent\": false, \"thought\": \"A newcomer asked a plain question about the lamps. Good sign they're looking around.\", \"importance\": 3}",
+  "usage": {
+    "input_tokens": 112,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 8336,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 135,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

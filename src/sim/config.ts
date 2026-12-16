@@ -146,6 +146,73 @@ export const DOC_LOOKUP = {
   summaryChars: 100,
 } as const;
 
+/**
+ * Ambient chatter (CLAUDE.md §0, src/sim/ambient.ts): pre-written exchanges played when there's no live NPC–NPC
+ * talk. [DEFAULT, Azia to confirm]
+ */
+export const AMBIENT = {
+  /** The same exchange isn't played to the same listener again within this many days (ambient README). */
+  noRepeatDays: 7,
+  /** The client shows one line, then the next after this long. */
+  gapMs: 3_500,
+} as const;
+
+/**
+ * The director (living-npcs.md §14.6, src/sim/director.ts): the town's storyteller in code. Paces NPC–NPC talk and
+ * shared moments, keeps pairs fair, nudges quiet NPCs, damps runaways and picks what The Forum prints. Hooks for
+ * later features are declared here, off in v1. [DEFAULT, Azia to confirm] every number below (approved plan,
+ * 2026-12-16). Hours are New York hours.
+ */
+export const DIRECTOR = {
+  talk: {
+    /** While anyone is online: about this many NPC–NPC talks an hour (a chance per tick, not a timer). */
+    perHourOnline: 1,
+    /** Overnight with nobody online, for The Forum: between min and max talks. */
+    overnight: { fromHour: 0, toHour: 6, min: 2, max: 3 },
+    /** A pair waits this long before talking again; an NPC is in at most this many talks a day. */
+    pairCooldownH: 6,
+    npcPerDay: 4,
+    /** No pair holds more than this share of the last `of` talks. */
+    pairShare: { of: 20, max: 0.3 },
+    /** A player within this distance of either NPC can overhear. */
+    overhearM: 25,
+    /** A confidence is said quietly: heard only this close. */
+    confideM: 6,
+    /** While players are online, two NPCs talk only if they're this close (their routines bring them together); with
+     *  nobody online (overnight, for The Forum) distance doesn't matter. */
+    meetM: 20,
+    weights: { near: 3, eveningNear: 6, reason: 2, quiet: 3 },
+    /** Reasons to talk: a bond at or below `tension` (a disagreement), at or above `close` (a confidence), or news:
+     * either NPC did something notable in the last `newsH` hours. Quiet NPCs catch up. */
+    tension: -20,
+    close: 40,
+    newsH: 24,
+  },
+  /** Big events (shared moments and the later hooks) across all kinds, per New York day. */
+  bigPerDay: 3,
+  /** The evening slot: one overhearable talk near online players and at most one shared moment. */
+  evening: { fromHour: 18, toHour: 23, momentsPerEvening: 1 },
+  /** An NPC with no talk or conversation for this long is quiet: boosted, and hinted to seek someone out. */
+  quietAfterH: 48,
+  runaway: {
+    /** If at least `share` of the others are at or below `grudge` towards one NPC, damp tension with them. */
+    grudge: -50,
+    share: 0.5,
+    damp: 0.2,
+  },
+  forum: { items: 5, perNpc: 2, noveltyIssues: 3, minScore: 1 },
+  /** Later features ask allow(kind) and get these limits. Off in v1. */
+  hooks: {
+    duel: { enabled: false, big: true, max: 1, perDays: 7, perActor: false },
+    birth: { enabled: false, big: true, max: 1, perDays: 21, perActor: false },
+    meeting: { enabled: false, big: true, max: 1, perDays: 7, perActor: false },
+    /** Per player; never in a new player's first week (survival.md §16.8). */
+    attack: { enabled: false, big: true, max: 1, perDays: 30, perActor: true, graceDays: 7 },
+    /** At most `laterShare` of NPCs in the later stages; awareness spreads at most once per cooldown. */
+    awakening: { enabled: false, big: true, max: 1, perDays: 3, perActor: false, laterShare: 0.3 },
+  },
+} as const;
+
 /** Job priorities (§20.6): live dialogue > overhearing > NPC–NPC near players > Chronicle > reflections > background. */
 export const PRIORITY = {
   live: 100,
