@@ -639,7 +639,7 @@
    "id": "settings",
    "menu": "Settings",
    "feature": "settings.basics",
-   "source": "CLAUDE.md §3; client PR #43, P4 PR 4",
+   "source": "CLAUDE.md §3; client PR #43, #77",
    "questions": [
     "how do I turn off the sound",
     "how do I change the quality",
