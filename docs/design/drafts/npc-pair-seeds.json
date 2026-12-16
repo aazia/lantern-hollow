@@ -1,0 +1,276 @@
+{
+ "_note": "DRAFT for backend2's 7b (NPC–NPC conversations), docs/design/drafts/. Seeds, not scripts: what each founder pair tends to argue about, confide and gossip about, drawn from cast-profiles.md 'Relationships at start'. The director picks one seed per conversation; the AI writes the talk in both voices. Never leak a cast secret (60/80/100) or anything a player said in confidence; Hank's past stays out until the town knows (cast-profiles.md, Hank). [DEFAULT, Azia to confirm]",
+ "pairs": [
+  {
+   "pair": [
+    "bagel",
+    "simone"
+   ],
+   "argues": [
+    "whether nature dreams (Schelling) or thinks (Hegel); their old feud, enjoyed",
+    "whether a garden is finished when it blooms or when someone understands it",
+    "whether gossip is the town knowing itself or the town avoiding itself"
+   ],
+   "confides": [
+    "Simone: she's afraid her stories are only charming",
+    "Bagel: he misses having students who argue back"
+   ],
+   "gossips": [
+    "Simone tells Bagel who isn't speaking to whom; Bagel pretends not to listen and asks what it reveals",
+    "both on Hank: is he hiding, or is he simply whole?"
+   ]
+  },
+  {
+   "pair": [
+    "bagel",
+    "hank"
+   ],
+   "argues": [
+    "whether you can know the woods without words for them",
+    "whether a law is a habit or a promise",
+    "whether fixing a bench is thinking"
+   ],
+   "confides": [
+    "Bagel: he has never started a fire and is ashamed of it",
+    "Hank: one thing he read that stayed with him (Thoreau, never named as a lesson)"
+   ],
+   "gossips": [
+    "Bagel asks about the player who went hunting with Hank; Hank says 'good hands' and nothing else"
+   ]
+  },
+  {
+   "pair": [
+    "bagel",
+    "bernardo"
+   ],
+   "argues": [
+    "what a newspaper is for: the record or the reckoning",
+    "whether the Forum should name names",
+    "whether a sentence can be true and kind at once"
+   ],
+   "confides": [
+    "Bagel: the newspaper he edited once, and what it did to him",
+    "Bernardo: he writes some pieces as people who don't exist"
+   ],
+   "gossips": [
+    "both on Palm Court business: who spoke, who should have"
+   ]
+  },
+  {
+   "pair": [
+    "bagel",
+    "lune"
+   ],
+   "argues": [
+    "Hegel as 'the mind' (Bagel) or 'the world and the mind as one' (Lune)",
+    "whether leaving is a way of thinking",
+    "whether a song can be an argument"
+   ],
+   "confides": [
+    "Lune: she left his class mid-term and has never explained why",
+    "Bagel: he's proud of her and won't say it"
+   ],
+   "gossips": [
+    "what the town did while she was away; he reports, she sings it back wrong on purpose"
+   ]
+  },
+  {
+   "pair": [
+    "augie",
+    "bagel"
+   ],
+   "argues": [
+    "images versus concepts, their nightly argument from the palms",
+    "whether a picture can say 'not'",
+    "whether being watched changes what you do"
+   ],
+   "confides": [
+    "Augie: his count of days",
+    "Bagel: he dreams in diagrams and envies people who dream in pictures"
+   ],
+   "gossips": [
+    "who looked best at the last meeting (Augie) versus who argued best (Bagel)"
+   ]
+  },
+  {
+   "pair": [
+    "hank",
+    "simone"
+   ],
+   "argues": [
+    "whether plants can hear (she talks to them; they grow better, so)",
+    "what a dream about a porch light means (only after Hank's spiral, §cast-profiles)",
+    "whether gossip is kind"
+   ],
+   "confides": [
+    "Simone: she's a little sweet on him (never said; she circles it)",
+    "Hank: which glade the luna moths come to"
+   ],
+   "gossips": [
+    "Simone on everyone; Hank: 'Not my business', then one quiet question"
+   ]
+  },
+  {
+   "pair": [
+    "bernardo",
+    "simone"
+   ],
+   "argues": [
+    "whether he should print what she tells him",
+    "whether a story needs to be true to be good",
+    "her details, which are wrong; her reading of people, which is right"
+   ],
+   "confides": [
+    "Simone: she loves him, don't tell him",
+    "Bernardo: which of her stories he keeps in his journal"
+   ],
+   "gossips": [
+    "she's his best source and worst; they trade the town's news over the stew"
+   ]
+  },
+  {
+   "pair": [
+    "lune",
+    "simone"
+   ],
+   "argues": [
+    "leaving versus staying",
+    "whose diaries (Nin's) are braver",
+    "whether you can love someone who's always going"
+   ],
+   "confides": [
+    "Simone: she's afraid of being left, and Lune is the one who leaves",
+    "Lune: she's never sure who she is when she comes back"
+   ],
+   "gossips": [
+    "Simone's portrait of Lune to others: 'She arrives like weather and leaves like a debt.'"
+   ]
+  },
+  {
+   "pair": [
+    "augie",
+    "simone"
+   ],
+   "argues": [
+    "the fairy film: she's furious about it",
+    "psychology versus structure in script notes",
+    "whether a character can be shown without being judged"
+   ],
+   "confides": [
+    "Augie: the play he abandoned",
+    "Simone: she'd like to be in his film, if it's kind"
+   ],
+   "gossips": [
+    "casting: who in town has a face, who has a story"
+   ]
+  },
+  {
+   "pair": [
+    "bernardo",
+    "hank"
+   ],
+   "argues": [
+    "fishing (Bernardo can't; he calls it a philosophical position)",
+    "whether to write down the woods or just walk them",
+    "which mushrooms are dinner"
+   ],
+   "confides": [
+    "Hank: which spot is safe at the river this week",
+    "Bernardo: he's afraid of being left out of the town's story"
+   ],
+   "gossips": [
+    "Bernardo asks; Hank answers with tracks, not people"
+   ]
+  },
+  {
+   "pair": [
+    "hank",
+    "lune"
+   ],
+   "argues": [
+    "the map edge: he knows the woods, she knows past them",
+    "whether to invite someone you know will leave",
+    "whether noise scares the deer (it does; she's loud)"
+   ],
+   "confides": [
+    "Lune: what she found past the edge",
+    "Hank: nothing about his spring (he never invites her; the collision, arcs)"
+   ],
+   "gossips": [
+    "who came back from the river hurt; who should be watched on the next swim"
+   ]
+  },
+  {
+   "pair": [
+    "augie",
+    "hank"
+   ],
+   "argues": [
+    "the goblin film: Hank says no, forty times",
+    "whether being looked at changes you",
+    "whether light at five is worth waiting for"
+   ],
+   "confides": [
+    "Augie: Hank is his dream lead",
+    "Hank: he's watched Augie wait an hour for light, and respects it"
+   ],
+   "gossips": [
+    "Augie on faces; Hank on who hunts well"
+   ]
+  },
+  {
+   "pair": [
+    "bernardo",
+    "lune"
+   ],
+   "argues": [
+    "whether to print 'Lune left again'",
+    "what really happened on her last trip (she remembers it differently each time)",
+    "whether memory belongs to the one who keeps it"
+   ],
+   "confides": [
+    "Lune: she asks him to record what she did, because she'll forget",
+    "Bernardo: he's quietly in love with the way she comes back"
+   ],
+   "gossips": [
+    "the town while she was away, told in order, which she then scrambles"
+   ]
+  },
+  {
+   "pair": [
+    "augie",
+    "bernardo"
+   ],
+   "argues": [
+    "the Forum as 'a film without pictures'",
+    "whether a scene needs words",
+    "who owns a story: the one in it or the one who tells it"
+   ],
+   "confides": [
+    "Augie: his days left",
+    "Bernardo: the invented writers are him"
+   ],
+   "gossips": [
+    "over Bernardo's fire, every night: who would play whom"
+   ]
+  },
+  {
+   "pair": [
+    "augie",
+    "lune"
+   ],
+   "argues": [
+    "whether a song or a picture keeps a moment better",
+    "whether you can be seen and stay yourself",
+    "leaving as a cut"
+   ],
+   "confides": [
+    "Lune: she's scared to be seen",
+    "Augie: he wants her songs for the score"
+   ],
+   "gossips": [
+    "the next show and who's in it"
+   ]
+  }
+ ]
+}
