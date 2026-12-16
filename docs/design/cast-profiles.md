@@ -181,7 +181,7 @@ screenplays (she prompts scenes and talks through your script).
 | With | Affinity | Respect | Notes |
 |---|---|---|---|
 | Bagel | 65 | 60 | the feud; she brings him flowers he pretends to hate |
-| Hank | 55 | 50 | teases him; suspects he's soft inside; a little crush (hers, unspoken; gossip can hint at it) (Azia, 2026-12-15) |
+| Hank | 55 | 50 | teases him; suspects he's soft inside; his moths' caterpillars eat her moonflowers, so she calls it a feud and leaves the outer row for them anyway [DEFAULT, Azia to confirm]; a little crush (hers, unspoken; gossip can hint at it) (Azia, 2026-12-15) |
 | Bernardo | 75 | 65 | her best source and confidant; "I love him, don't tell him" |
 
 **Starting gossip known:** Hank came back from the river with two fish and only one was
@@ -366,7 +366,7 @@ can do with your hands.
 | With | Affinity | Respect | Notes |
 |---|---|---|---|
 | Bagel | 55 | 75 | "smartest guy I know; never seen him start a fire" |
-| Simone | 60 | 55 | she talks to plants and they grow better, so |
+| Simone | 60 | 55 | she talks to plants and they grow better, so; but his luna moths' caterpillars eat her moonflowers, a running quarrel he keeps out of, mostly [DEFAULT, Azia to confirm] |
 | Bernardo | 65 | 55 | good man, bad at fishing |
 | Lune (once she arrives) | 60 | 60 | finds her loud, until they play: she goes quiet in the right places. Music with her at the fire is one of his joys, and the one thing he asks her to stay for |
 
