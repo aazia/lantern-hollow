@@ -10,7 +10,9 @@ land (Simone #73 next; Bagel after P7).
 until the hall is placed. Lune's gossip disposition 'gossip' shares news, never secrets. Augie's not-yet-invented
 words (camera, film…) are a voice section, not banned words: enforce them against world.inventions.
 **Queued after 3b:** server-side bags (PM approved the split): backend2 writes the item rules as pure src/sim code; I store the
-bags and send `inventory` on welcome and every change (client's #89 reads it).
+bags and send `inventory` on welcome and every change (client's #89 reads it). Seam agreed: backend2's src/sim/survival.ts
+(branch backend2/survival-sim): pure apply/tick/returnFromAway/validatePlayer on PlayerSurvival + WorldSurvival JSON;
+rng seeded `${playerId}:${msgId}`; I store applied msgIds + results for idempotency; `inventory` gets `which`.
 **Parked:** Well-keeper section retrieval. Worktree move to ../lantern-hollow-backend at a natural break.
 P5 accounts is unblocked: host at lantern.aziiia.com (Azia, via PM, 2026-12-16; zone aziiia.com is active on her
 account). Plan P5/staging around it; no production deploy without her click.
