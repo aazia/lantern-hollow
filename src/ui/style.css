@@ -717,6 +717,24 @@ body.can-talk canvas {
 #npcTalk .talk-log .you {
   color: #bcd4e0;
 }
+/* group talk: who else is here, the others' lines, and who joins or leaves */
+#npcTalk .talk-with {
+  display: block;
+  margin: -4px 0 6px;
+  color: #a99c84;
+  font-size: 12px;
+}
+#npcTalk .talk-with[hidden] {
+  display: none;
+}
+#npcTalk .talk-log .other {
+  color: #d8c8f0;
+}
+#npcTalk .talk-log .group-note {
+  color: #8aa0ac;
+  font-style: italic;
+  font-size: 12px;
+}
 #npcTalk .talk-log .thinking,
 #npcTalk .talk-log .sys,
 #npcTalk .you-typing {

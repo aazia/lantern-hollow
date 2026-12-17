@@ -43,6 +43,9 @@ import {
   talkBagChanged,
   talkError,
   talkingWith,
+  onTalkGroup,
+  onTalkHeard,
+  setTalkSelf,
 } from '../ui/talk.ts';
 import { setFungi } from './fungi.ts';
 import { onChess, onChessRefused, onChessWaiting, setChessSender, type ChessOp } from '../ui/chess/play.ts';
@@ -95,6 +98,7 @@ export function route(m: ServerMessage): void {
       onWelcomeSettler(m);
       livesOnWelcome(m);
       myId = m.playerId;
+      setTalkSelf(m.playerId);
       placeMe(m.players, true);
       setServerClock(m.serverTime);
       setSettlers(m.players, myId);
@@ -159,6 +163,12 @@ export function route(m: ServerMessage): void {
       break;
     case 'chessWaiting':
       onChessWaiting(m);
+      break;
+    case 'talkHeard':
+      onTalkHeard(m);
+      break;
+    case 'talkGroup':
+      onTalkGroup(m.npcId, m.members);
       break;
     case 'joined':
       upsertSettler(m.player, myId);
