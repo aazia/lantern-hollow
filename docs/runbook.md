@@ -14,7 +14,8 @@ What to do when something needs doing by hand. Each section says when, what, and
 - A backup is gzipped JSON lines: a header (world, time, schema version, every table's and index's CREATE
   statement), then each table's columns and rows. Readable with `gunzip -c`.
 
-**Where:** R2 bucket `lantern-hollow-backups-<env>` (staging now; production at launch). R2 encrypts at rest.
+**Where:** R2 buckets `lantern-hollow-backups-staging` and `lantern-hollow-backups` (production), made 2026-12-17.
+Retention is the code's own (above), so the buckets have no lifecycle rule. R2 encrypts at rest.
 Locally, wrangler dev simulates the bucket under `.wrangler/` (nothing real).
 
 **Before every production deploy:** take one by hand, as Azia (admin), and note its key:

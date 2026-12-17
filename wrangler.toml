@@ -51,8 +51,8 @@ CHESS = "on"
 RESTORE_ALLOWED = "on"
 # INTERNAL_SECRET and ANTHROPIC_API_KEY come from .dev.vars locally (gitignored).
 
-# Backups (backend.md §20.9). Locally wrangler dev simulates this bucket on disk (nothing real). Staging gets
-# [[env.staging.r2_buckets]] for lantern-hollow-backups-staging once R2 is enabled on the account.
+# Backups (backend.md §20.9). Locally wrangler dev simulates this bucket on disk (nothing real). Staging and production
+# have their own buckets (created 2026-12-17).
 [[r2_buckets]]
 binding = "BACKUPS"
 bucket_name = "lantern-hollow-backups-dev"
@@ -75,6 +75,10 @@ class_name = "Town"
 [[env.staging.durable_objects.bindings]]
 name = "LIBRARY"
 class_name = "Library"
+
+[[env.staging.r2_buckets]]
+binding = "BACKUPS"
+bucket_name = "lantern-hollow-backups-staging"
 
 [env.staging.triggers]
 crons = ["*/5 * * * *"]
