@@ -470,7 +470,8 @@ export const ERRAND = { speedMps: 1.8 } as const;
  * Hank walks to a new settler with the knife (survival.md §16.7 step 6) [DEFAULT, Azia to confirm]. A welcome gift
  * owed (src/sim/gifts.ts) and the giver free: after `afterMs` in town (the welcome and the tent first), he walks over
  * and stands `standOffM` from them. If they move more than `retargetM` from where he's heading, he re-plans, at most
- * every `retargetEveryMs`. Not there with them by `giveUpMs`: he goes home and tries again after `retryAfterMs`.
+ * every `retargetEveryMs`. Not there with them by `giveUpMs`: he goes home and tries again after `retryAfterMs`,
+ * which is also how long after they last talked he waits before coming over.
  */
 export const KNIFE_VISIT = {
   afterMs: 90_000,

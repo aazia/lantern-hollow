@@ -739,7 +739,9 @@ export class TownCore {
     if (!owed) return this.endVisit(e, now, 'not_owed'); // picked one up, or care began
     if (now - (e.since ?? e.startedAt) > KNIFE_VISIT.giveUpMs) return this.endVisit(e, now, 'gave_up');
     const arrived = errandState(e, now) === 'seated';
-    if (arrived && distance2d(p, errandPose(e, now)) <= OPENER.range) {
+    // Where he stands may sit a little off (nudged clear of a tree): greet within the opener's reset range.
+    const gap = distance2d(p, errandPose(e, now));
+    if (arrived && gap <= OPENER.resetRange) {
       this.visitGreeted.set(e.npcId, 'greeting');
       this.log({ ev: 'visit', npc: e.npcId, player: playerId, step: 'arrived' });
       const stillNear = () => {
@@ -754,7 +756,8 @@ export class TownCore {
       });
       return;
     }
-    const moved = distance2d(p, e.seat) > KNIFE_VISIT.retargetM || arrived;
+    // `face` is where the player was when he set out: re-plan when they've moved on from there.
+    const moved = distance2d(p, e.face) > KNIFE_VISIT.retargetM || arrived;
     if (moved && now - e.startedAt >= KNIFE_VISIT.retargetEveryMs) this.planVisit(r, playerId, p, now, e);
   }
 
@@ -778,6 +781,9 @@ export class TownCore {
         if (r.conv.with(now) || this.bedside.sittingWith(id) || this.errands.get(id)) continue;
         if ((this.visitRetryAt.get(`${id}:${playerId}`) ?? 0) > now) continue;
         if (distance2d(p, this.npcPose(id)) <= OPENER.range) continue; // right here: walking up does it
+        // Just talked with them: they've met, and he doesn't come looking straight after. Later, if still owed.
+        const met = lastContact(this.sql, id, playerId);
+        if (now - Math.max(met.talk, met.opener) < KNIFE_VISIT.retryAfterMs) continue;
         if (!this.giftFor(r.npc, playerId, now)) continue;
         this.log({ ev: 'visit', npc: id, player: playerId, step: 'out' });
         this.planVisit(r, playerId, p, now);
