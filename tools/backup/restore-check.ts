@@ -46,7 +46,11 @@ function stop(p: ChildProcess): Promise<void> {
   return new Promise((resolve) => {
     if (p.exitCode !== null || p.pid === undefined) return resolve();
     p.once('exit', () => resolve());
-    process.kill(-p.pid, 'SIGTERM'); // the whole group: wrangler and its workerd
+    try {
+      process.kill(-p.pid, 'SIGTERM'); // the whole group: wrangler and its workerd
+    } catch {
+      return resolve(); // the group is already gone (ESRCH)
+    }
     setTimeout(() => {
       try {
         if (p.pid !== undefined) process.kill(-p.pid, 'SIGKILL');
