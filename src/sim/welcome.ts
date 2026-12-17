@@ -33,7 +33,7 @@ export interface NamedPlace extends XZ {
 
 /** Places a tent can't go by, or that aren't built yet, never stand for "free ground near…". */
 /** Not ground for a tent, so never where the welcome sends you: the river, the arrival bank, the shared clearings. */
-const NOT_GROUND = new Set(['water', 'arrival', 'clearing']);
+const NOT_GROUND = new Set(['water', 'arrival', 'clearing', 'home']);
 
 /**
  * "Free ground near {place}": the named place nearest the settler with no camp within `freeM`, lower-cased to read
