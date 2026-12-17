@@ -33,7 +33,8 @@ export interface Person {
 }
 
 export interface EpisodeIn {
-  kind: 'talk' | 'npc_talk';
+  /** 'gathering': a town event it was at (src/sim/town-events.ts), naming who came. */
+  kind: 'talk' | 'npc_talk' | 'gathering';
   startedAt: number;
   endedAt: number;
   place: string | null;

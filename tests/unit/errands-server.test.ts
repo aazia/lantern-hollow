@@ -3,7 +3,7 @@
 // and the bedside winning over a chess game. Whole towns (two for the restart): the longer timeout, as director-town.
 import { describe, expect, it } from 'vitest';
 import type { ServerMessage } from '../../shared/messages.ts';
-import { CAST, FIRST_NPC } from '../../src/sim/cast.ts';
+import { FIRST_NPC } from '../../src/sim/cast.ts';
 import { makeTown, reply } from './harness.ts';
 
 type Of<T extends ServerMessage['type']> = Extract<ServerMessage, { type: T }>;
@@ -45,10 +45,11 @@ describe('finding an NPC', { timeout: 30_000 }, () => {
     await t.talk(kip, 'Evening, Hank.');
     expect(t.core.nearestFreeNpc(h)?.npcId).not.toBe('hank');
     t.core.leave(kip);
-    const other = CAST.find((c) => c.id !== 'hank')!.id;
+    const inTown = [...t.core.residents.values()].map((r) => r.npc);
+    const other = inTown.find((c) => c.id !== 'hank')!.id;
     const { seat, board } = seatNear(t.core.npcPose(other));
     t.core.sendNpc(other, seat, board);
-    const all = new Set(CAST.map((c) => c.id).filter((id) => id !== other));
+    const all = new Set(inTown.map((c) => c.id).filter((id) => id !== other));
     expect(t.core.nearestFreeNpc(h, all)).toBeNull();
   });
 });
@@ -133,7 +134,8 @@ describe('bedside wins over chess (PM)', { timeout: 30_000 }, () => {
     const kip = t.joinAt('Kip', { x: 30, z: 20 });
     t.core.leave(kip);
     t.online.delete(kip);
-    for (const c of CAST) {
+    const inTown = [...t.core.residents.values()].map((r) => r.npc);
+    for (const c of inTown) {
       const { seat, board } = seatNear(t.core.npcPose(c.id));
       t.core.sendNpc(c.id, seat, board);
     }
@@ -143,7 +145,7 @@ describe('bedside wins over chess (PM)', { timeout: 30_000 }, () => {
     const visit = t.sent.find((s) => s.to === kip && s.m.type === 'bedside')?.m as Of<'bedside'> | undefined;
     expect(visit, 'someone came to the bedside').toBeDefined();
     expect(t.core.errandOf(visit!.npcId)).toBeUndefined();
-    const others = CAST.filter((c) => c.id !== visit!.npcId);
+    const others = inTown.filter((c) => c.id !== visit!.npcId);
     for (const c of others) expect(t.core.errandOf(c.id)).toBeDefined();
   });
 });

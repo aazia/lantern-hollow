@@ -102,6 +102,8 @@ export interface LifeContext {
   deals?: string;
   /** Mushrooms they carry and can't name (src/sim/fungi.ts UNNAMED_LINE): code-made, no names or ids. Hank only. */
   mushrooms?: string;
+  /** A town event coming up or under way (src/sim/town-events.ts mentionLine): code-made, no player in it. */
+  townEvent?: string;
 }
 
 const lifeLines = (life: LifeContext | undefined, nonce: string): string[] =>
@@ -115,6 +117,7 @@ const lifeLines = (life: LifeContext | undefined, nonce: string): string[] =>
         life.gift ?? '',
         life.deals ?? '',
         life.mushrooms ?? '',
+        life.townEvent ?? '',
         life.guidance ?? '',
         life.quotes ?? '',
         life.onMind

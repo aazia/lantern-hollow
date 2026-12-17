@@ -186,9 +186,11 @@ const sample = q<{ speaker_name: string; text: string }>(
   'SELECT speaker_name, text FROM lines ORDER BY at LIMIT 8',
 );
 
-const dayPlans = q<{ day_key: string; blocks: string; fallback: number }>(
-  'SELECT day_key, blocks, fallback FROM npc_plan ORDER BY day_key',
+const dayPlans = q<{ npc_id: string; day_key: string; blocks: string; fallback: number }>(
+  'SELECT npc_id, day_key, blocks, fallback FROM npc_plan ORDER BY day_key',
 );
+// Per NPC: the founders plan every day; a newcomer (ARRIVALS) only from the day it arrives.
+const plansOf = (id: string) => dayPlans.filter((p) => p.npc_id === id).length;
 const reflections = q<{ kind: string; text: string; at: number }>(
   "SELECT kind, text, at FROM npc_memories WHERE kind IN ('reflection', 'conduct', 'oddity') ORDER BY at",
 );
@@ -207,7 +209,8 @@ const invariants: [string, boolean][] = [
   ['some settlers talked', talks > 0],
   [
     'one plan per NPC per day, no more',
-    dayPlans.length <= (days + 1) * CAST.length && dayPlans.length >= (days - 1) * CAST.length,
+    [...new Set(dayPlans.map((p) => p.npc_id))].every((id) => plansOf(id) <= days + 1) &&
+      CAST.every((n) => plansOf(n.id) >= days - 1),
   ],
   [
     'at most 5 active goals per NPC',

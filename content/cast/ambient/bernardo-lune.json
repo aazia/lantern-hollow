@@ -75,6 +75,114 @@
           "text": "I know. I was making a note."
         }
       ]
+    },
+    {
+      "id": "bernardo-lune-5",
+      "when": "any",
+      "lines": [
+        {
+          "by": "lune",
+          "text": "Did you write about me today?"
+        },
+        {
+          "by": "bernardo",
+          "text": "Only a little."
+        },
+        {
+          "by": "lune",
+          "text": "Make it more! Make it dramatic."
+        }
+      ]
+    },
+    {
+      "id": "bernardo-lune-6",
+      "when": "day",
+      "lines": [
+        {
+          "by": "bernardo",
+          "text": "When are you leaving?"
+        },
+        {
+          "by": "lune",
+          "text": "I don't know. That's the best part."
+        },
+        {
+          "by": "bernardo",
+          "text": "It's the part I'd find hardest."
+        }
+      ]
+    },
+    {
+      "id": "bernardo-lune-7",
+      "when": "evening",
+      "lines": [
+        {
+          "by": "lune",
+          "text": "Sing with me."
+        },
+        {
+          "by": "bernardo",
+          "text": "I don't sing."
+        },
+        {
+          "by": "lune",
+          "text": "Hum, then. Humming counts."
+        }
+      ]
+    },
+    {
+      "id": "bernardo-lune-8",
+      "when": "night",
+      "lines": [
+        {
+          "by": "bernardo",
+          "text": "Your dog is asleep on my notes."
+        },
+        {
+          "by": "lune",
+          "text": "He likes your handwriting."
+        },
+        {
+          "by": "bernardo",
+          "text": "Someone should."
+        }
+      ]
+    },
+    {
+      "id": "bernardo-lune-9",
+      "when": "any",
+      "lines": [
+        {
+          "by": "lune",
+          "text": "What's the Forum for, really?"
+        },
+        {
+          "by": "bernardo",
+          "text": "So that something stays, when people go."
+        },
+        {
+          "by": "lune",
+          "text": "Oh. That's a bit sad. I love it."
+        }
+      ]
+    },
+    {
+      "id": "bernardo-lune-10",
+      "when": "evening",
+      "lines": [
+        {
+          "by": "bernardo",
+          "text": "Soup?"
+        },
+        {
+          "by": "lune",
+          "text": "Yes! Always yes to soup."
+        },
+        {
+          "by": "bernardo",
+          "text": "Finally, a reader."
+        }
+      ]
     }
   ]
 }
