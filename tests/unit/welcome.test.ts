@@ -15,9 +15,9 @@ function town(opts: Parameters<typeof makeTown>[0] = {}) {
   return makeTown({ busy: {}, script: async () => reply({ say: 'Mm.', intent: false }), ...opts });
 }
 type Town = ReturnType<typeof town>;
-async function run(t: Town, ms: number) {
-  for (let left = ms; left > 0; left -= SIM_CONFIG.tickMs) {
-    t.clock.advance(Math.min(SIM_CONFIG.tickMs, left));
+async function run(t: Town, ms: number, stepMs: number = SIM_CONFIG.tickMs) {
+  for (let left = ms; left > 0; left -= stepMs) {
+    t.clock.advance(Math.min(stepMs, left));
     t.core.tick();
     await settle();
   }
@@ -125,7 +125,7 @@ describe('the welcome (server)', () => {
     expect(t.calls.length).toBeGreaterThan(callsBefore);
     expect(t.calls.at(-1)?.user ?? '').toContain('free ground');
 
-    await run(t, 30 * 60_000);
+    await run(t, 30 * 60_000, 60_000);
     expect(t.openers().filter((m) => m.npcId === 'bagel' && isWelcome('bagel', 'Kip', m.text))).toHaveLength(
       1,
     );
@@ -138,7 +138,7 @@ describe('the welcome (server)', () => {
     const kip = t.joinAt('Kip', at);
     await run(t, WELCOME.afterMs + 60_000); // welcomed by now
     expect(welcomedAt(t, kip)).toBeDefined();
-    await run(t, SIM_CONFIG.npc.conversationLeaseMs + 10_000); // Bagel's talk over
+    await run(t, SIM_CONFIG.npc.conversationLeaseMs + 10_000, 30_000); // Bagel's talk over
     expect(visitOf(t, 'hank')).toBeUndefined(); // no claim yet
     t.core.camps.claim(kip, { x: at.x, z: at.z + 6, shape: 'dome', colour: '#c06040' });
     await run(t, 2 * SIM_CONFIG.tickMs);
@@ -174,7 +174,7 @@ describe('the welcome (server)', () => {
     lively(chatty, 'bagel');
     const bo = chatty.join('Bo', 2); // by Hank
     await chatty.talk(bo, 'Hello.');
-    await run(chatty, SIM_CONFIG.npc.conversationLeaseMs + 2 * SIM_CONFIG.tickMs); // the talk over
+    await run(chatty, SIM_CONFIG.npc.conversationLeaseMs + 2 * SIM_CONFIG.tickMs, 30_000); // the talk over
     expect(visitOf(chatty, 'bagel')).toBeUndefined();
     expect(welcomedAt(chatty, bo)).toBe('0');
   });
