@@ -137,13 +137,13 @@ export class Mind {
   context(playerId: string): InnerContext {
     const now = this.clock.now();
     const { t, block } = this.current(now);
-    const rec = (id: string, text: string, taint: boolean): TextRecord => ({
+    const rec = (id: string, text: string, taint: boolean, overheard = false): TextRecord => ({
       id,
       source: 'npc',
       speakerId: this.npc.id,
       speakerName: this.npc.name,
-      kind: 'reflection',
-      taint,
+      kind: overheard ? 'overheard' : 'reflection',
+      taint: taint || overheard,
       flagged: false,
       text,
     });
@@ -154,7 +154,14 @@ export class Mind {
       this.memories("(about_player = ? OR (about_player IS NULL AND kind = 'reflection'))", playerId),
       now,
       LIMITS.memoriesInPrompt,
-    ).map((m) => rec(m.id, m.kind === 'thought' ? `I thought: ${m.text}` : m.text, m.taint === 1));
+    ).map((m) =>
+      rec(
+        m.id,
+        m.kind === 'thought' ? `I thought: ${m.text}` : m.text,
+        m.taint === 1,
+        m.kind === 'overheard',
+      ),
+    );
     const conduct = this.conduct().map((m) => rec(m.id, `How I mean to behave: ${m.text}`, m.taint === 1));
     return {
       clock: `It is ${String(t.hour).padStart(2, '0')}:${String(t.minute).padStart(2, '0')} in the hollow (${t.phase}).`,
