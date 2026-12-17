@@ -23,6 +23,8 @@ async function openAs(page: Page, name: string): Promise<string[]> {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+  // played on the flat board (the 3D views have tests/e2e/chess3d.spec.mjs)
+  await page.addInitScript(() => localStorage.setItem('lh_chess_view', 'flat'));
   await page.goto(`/index.html?shot&chess&as=${encodeURIComponent(name)}`);
   await page.waitForFunction(() => (window as unknown as { __ready?: number }).__ready === 1, null, {
     timeout: 240000,

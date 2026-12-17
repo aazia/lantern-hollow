@@ -6,7 +6,7 @@
 import { Chess } from '../../core/chess/chess.js';
 import type { ChessGame, ChessOp } from '../../../shared/chess.ts';
 import type { ServerMessage } from '../../../shared/messages.ts';
-import { CHESS_BOARDS, boardAt, type BoardId } from '../../sim/chess-boards.ts';
+import { CHESS_BOARDS, boardAt, standPose, type BoardId } from '../../sim/chess-boards.ts';
 import { serverNow, townsfolk } from '../../npc/townsfolk.ts';
 import { P } from '../../player/player.ts';
 import { G } from '../../state.ts';
@@ -120,8 +120,11 @@ function show(g: ChessGame, board: BoardId): void {
   );
 }
 
+/** The game you walked away from: its ending ("… wins: left the board") doesn't open the board again. */
+let leftGame: string | null = null;
 function leave(): void {
   const g = state.game;
+  if (g) leftGame = g.id;
   if (g && mySeat(g)) send?.({ op: 'stand' }); // the server ends a game you walk away from (resign) or frees the seat
   watching = null;
   hideBoard();
@@ -156,7 +159,7 @@ export function onChess(m: ChessMsg): void {
   }
   if (was?.id !== g.id) thoughtFor = -1;
   const seat = mySeat(g);
-  if (seat) show(g, seat);
+  if (seat && g.id !== leftGame) show(g, seat);
   else if (watching && boardOpen()) show(g, watching);
   maybeThink(g);
 }
@@ -178,6 +181,13 @@ function nearestNpc(board: BoardId): { id: string; name: string; near: boolean }
   }
   return best ? { id: best.id, name: best.name, near: best.d <= CHESS_BOARDS.npcNear } : null;
 }
+
+/** The position on the boards (null: no game; the 3D boards then show the start). */
+export const chessFen = (): string | null => state.game?.fen ?? null;
+/** The last move played (UCI), for the 3D boards to show it travelling. */
+export const chessLast = (): string | null => state.game?.last ?? null;
+/** Is chess on (?chess)? */
+export const chessOn = (): boolean => CHESS_ON;
 
 /** The board you're standing by, if any (for A). */
 export const chessBoardHere = (): BoardId | null => (CHESS_ON && send ? boardAt(P.x, P.z) : null);
@@ -294,7 +304,11 @@ export function updChess(): void {
   if (g && seat && boardOpen() && canClaim(g) !== claimShown) show(g, seat);
   if (!watching || !boardOpen()) return;
   const b = CHESS_BOARDS.boards[watching];
-  if (Math.hypot(P.x - b.x, P.z - b.z) > CHESS_BOARDS.sitReach + 4) {
+  const out = (side: 'w' | 'b'): boolean => {
+    const p = standPose(watching as BoardId, side);
+    return Math.hypot(P.x - p.x, P.z - p.z) > b.reach + 4;
+  };
+  if (Math.hypot(P.x - b.x, P.z - b.z) > (b.court ?? 0) + 4 && out('w') && out('b')) {
     watching = null;
     hideBoard();
   }

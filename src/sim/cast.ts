@@ -2,10 +2,16 @@
 // (content/cast/<id>.json, <id>.voice.json), validated against shared/cast.ts when the module loads, so a bad file
 // fails the build and the tests, never a live conversation. Pure; bundled into the Worker as JSON.
 import { CastFile, VoiceFile } from '../../shared/cast.ts';
+import augieCast from '../../content/cast/augie.json' with { type: 'json' };
+import augieVoice from '../../content/cast/augie.voice.json' with { type: 'json' };
 import bagelCast from '../../content/cast/bagel.json' with { type: 'json' };
 import bagelVoice from '../../content/cast/bagel.voice.json' with { type: 'json' };
+import bernardoCast from '../../content/cast/bernardo.json' with { type: 'json' };
+import bernardoVoice from '../../content/cast/bernardo.voice.json' with { type: 'json' };
 import hankCast from '../../content/cast/hank.json' with { type: 'json' };
 import hankVoice from '../../content/cast/hank.voice.json' with { type: 'json' };
+import luneCast from '../../content/cast/lune.json' with { type: 'json' };
+import luneVoice from '../../content/cast/lune.voice.json' with { type: 'json' };
 import simoneCast from '../../content/cast/simone.json' with { type: 'json' };
 import simoneVoice from '../../content/cast/simone.voice.json' with { type: 'json' };
 
@@ -16,11 +22,18 @@ export interface Npc {
   voice: VoiceFile;
 }
 
-/** Add an NPC here when characters adds its two files. Bagel's light dialectic (npcs.md §5.6) is prompt lines in his voice file: no engine. */
+/**
+ * Add an NPC here when characters adds its two files. Bagel's light dialectic (npcs.md §5.6) is prompt lines in his
+ * voice file: no engine. Every NPC with files is here; who is in town is the server's (ARRIVALS: the founders from the
+ * start, the rest arriving one an evening).
+ */
 const FILES: readonly { cast: unknown; voice: unknown }[] = [
   { cast: hankCast, voice: hankVoice },
   { cast: bagelCast, voice: bagelVoice },
   { cast: simoneCast, voice: simoneVoice },
+  { cast: luneCast, voice: luneVoice },
+  { cast: augieCast, voice: augieVoice },
+  { cast: bernardoCast, voice: bernardoVoice },
 ];
 
 export function loadCast(files: readonly { cast: unknown; voice: unknown }[]): Npc[] {
@@ -40,7 +53,14 @@ export function loadCast(files: readonly { cast: unknown; voice: unknown }[]): N
   return npcs;
 }
 
-export const CAST: readonly Npc[] = loadCast(FILES);
+/** Every NPC with files: the founders and the newcomers who arrive one an evening (ARRIVALS). */
+export const ALL_CAST: readonly Npc[] = loadCast(FILES);
+
+/**
+ * The founders: the town at launch, before anyone arrives (ARRIVALS.founders). What tools, recorded fixtures (the
+ * wellbeing and voice replays) and most tests run against; the server's residents start from these.
+ */
+export const CAST: readonly Npc[] = ALL_CAST.filter((n) => ['hank', 'bagel', 'simone'].includes(n.id));
 
 export function npcById(id: string): Npc | undefined {
   return CAST.find((n) => n.id === id);

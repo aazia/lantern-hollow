@@ -1,8 +1,8 @@
 // Settler creation (accounts.md §17 step 5, settler-creation.md): ten steps, one per screen, a live preview on the
 // right. Mouse for everything; 1–9 pick the step's first row of options, Enter goes on (CLAUDE.md §3). Every step
 // can be skipped and "Surprise me" fills them all. The rules, ranges and the final check are shared/settler.ts (the
-// server's too); player text is only ever set as text (security.md §15). Opened with ?create until accounts (P5)
-// open it for a player with no living settler; the result waits in memory for the server to take it.
+// server's too); player text is only ever set as text (security.md §15). Opened for a new account by a welcome
+// with needsSettler (src/ui/firstSettler.ts), after a final death (src/ui/final.ts), or locally with ?create.
 import { hollowTime, type DayPhase } from '../../sim/clock.ts';
 import {
   ACCESSORIES,

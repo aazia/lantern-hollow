@@ -130,6 +130,22 @@ merges I merge main into the others and keep the newest text.
 - Simone wellbeing 0.0208 + talk 0.0046 (#176). backend2 total $0.3204.
 - **Total about $0.47 of $1 (cap raised by Azia, 2026-12-16).**
 
+**Waiting for the next re-record batch (the API key is at its limit; one announced run when it's back, cost quoted
+to the PM first; PM, 2026-12-17):**
+- **Newcomer wellbeing (§16.10, launch item):** Lune, Augie and Bernardo against the 85 wellbeing cases each, 255 calls.
+  They talk from the first evening with no replay coverage of their own voices; the care path itself is shared code.
+- **Augie's home wording:** "at the dark grove's north edge" in content/cast/augie.json `home`. It reaches the NPC-talk
+  prompt, so it waits for this batch (#411 kept main's text); re-record the npc-talk replay case "news: augie and
+  bernardo" with it.
+- **The voice re-test:** test:voice re-recorded against the current voice files (PM).
+- **Augie's banned words:** characters' branch `characters/augie-banned` (c91c170b, no PR yet) adds the shared generic
+  banned words to augie.voice.json (banned + section 10) and voices/augie.voice.md. Voice text reaches prompts, so
+  characters opens it with the home change when the batch is due.
+- **J3, the writing buddy and the journal prompt (backend1, #437):** the buddy's turn context gains today's
+  `journal.prompt` as an NPC-side line, so the dialogue prompt changes. Backend1 sends the exact prompt diff before the
+  batch runs.
+- Add to this list anything else that changes a recorded prompt meanwhile; nothing that changes one merges before.
+
 **Next:** deals B2 (npc v5 proposal rule + context lines, with backend1) in the one re-record batch; the deal
 calibration set (tests/deals, 21–42 calls) is held on `backend2/deal-calibration` for that batch. Up: deals-gossip
 (a broken deal raised once by the wronged NPC; NPC-to-NPC by gossip thresholds; migration 23). Merged today: #264
@@ -145,8 +161,10 @@ and the shared walker wireErrandPose; bedside wins.
 **Launch §7:** spend caps e2e #352 (Azia's key limits: prod $120/month, prod HARD_DAILY_USD $12, staging $35,
 dev/eval $25); env audit `docs/design/drafts/env-audit.md` (11 gaps vs §19.8–19.9, 8 blockers, owners, order). v1-first:
 bare spots `caps: 0` #357; cooking #359 (town fire only, per Azia; own-tent fire behind an off unlock for her later
-story, decision own-fires); Hank walks to a new settler with the knife (`backend2/knife-visit`: errand kind
-`visit`, migration 29, `KNIFE_VISIT`). Next: the A-menu hunt list from the server.
+story, decision own-fires); Hank walks to a new settler with the knife #366 (merged: errand kind `visit`,
+migration 29, `KNIFE_VISIT`, pure `visitStep`); the §16.7 welcome (`backend2/welcome`: most active free NPC walks up
+at 30 s with characters' pre-written line, then AI; the knife after the claim). Voice-eval fixture #370 (1 call,
+$0.13). Next: town events engine (PR 1, gated on Lune), NPC arrivals plan (Lune, Augie, Bernardo), people layer.
 
 **Mushroom windows (Azia):** #344 merged; was `backend2/fungi-windows`: time windows over clock marks, jellylamp `lit`, dusk
 rockets `appears: dusk`, `caps` per spot to clients, 18+ age comments, lantern-giant label.
@@ -154,6 +172,11 @@ rockets `appears: dusk`, `caps` per spot to clients, 18+ age comments, lantern-g
 **Unreproduced flake (2026-12-16):** one test:unit failure in ~41 runs on the deals branches, output not kept. 35 reruns
 (20 serial, 15 under 3x load) all passed; no real clock, unseeded randomness or near-timeout test found. CI now
 uploads a JUnit report on failure (#264): if it recurs, the artifact names the test.
+
+**Arrivals (Azia: Lune the first evening, Augie the second, Bernardo the third):** `backend2/arrivals`, no AI.
+Dynamic residents (meta `arrived:<id>`), characters' scenes at the fire, memories, the Forum piece as written,
+`townsfolk` message, Moss as `companion`, `frogHelp` with `after` gates. Next: the newcomer's first words to each
+settler once #386 (pre-written opener line) is on main; npcTentColliders in refreshTents once props lands it.
 
 **Blocked:** nothing.
 **Found:** `tests/unit/openers.test.ts` fixed 5 ms wait fails now and then under load; PM passed it to backend1
