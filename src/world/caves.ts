@@ -6,6 +6,7 @@
 // src/sim/caves.ts); this file only draws them.
 import * as THREE from 'three';
 import type { GLTFLoader as GLTFLoaderT } from 'three/addons/loaders/GLTFLoader.js';
+import { painted } from '../art/painted.js';
 import { anchors, colliders, glowPts, solidMat } from '../render/materials.ts';
 import { scene } from '../render/renderer.ts';
 import {
@@ -62,14 +63,19 @@ export async function loadCaves(L: GLTFLoaderT): Promise<void> {
           const m = o as THREE.Mesh;
           if (!m.isMesh) return;
           const src = m.material as THREE.MeshStandardMaterial;
-          // our light, Astra's paint: Lambert like the rest of the hollow, her glow kept
+          // our light, Astra's paint: the hollow's painted Lambert (like her landmarks, src/world/landmarks.ts), her
+          // glow kept; vertex colours only where she painted them (a missing attribute would draw black)
           m.material = solidMat(
-            new THREE.MeshLambertMaterial({
-              map: src.map,
-              emissive: src.emissiveMap ? 0xffffff : 0x000000,
-              emissiveMap: src.emissiveMap,
-              side: THREE.DoubleSide,
-            }),
+            painted(
+              new THREE.MeshLambertMaterial({
+                map: src.map,
+                vertexColors: !!m.geometry.getAttribute('color'),
+                emissive: src.emissiveMap ? 0xffffff : 0x000000,
+                emissiveMap: src.emissiveMap,
+                side: THREE.DoubleSide,
+              }),
+              { top: 0.35, selfLit: 0.35, rim: 0.25 },
+            ),
           );
         });
         return g.scene;
@@ -121,7 +127,7 @@ function boulder(seed: number): THREE.BufferGeometry {
 }
 /** A slab with a flat top at y = 0 (the walkable sill and steps), rough sides, buried `down` metres. */
 function slab(w: number, d: number, down: number, seed: number): THREE.BufferGeometry {
-  const g = new T.BoxGeometry(w, down, d, 4, 2, 3),
+  const g = new T.BoxGeometry(w, down, d, 6, 3, 4),
     p = g.getAttribute('position');
   for (let i = 0; i < p.count; i++) {
     const x = p.getX(i),
@@ -130,7 +136,7 @@ function slab(w: number, d: number, down: number, seed: number): THREE.BufferGeo
     const side = Math.abs(Math.abs(x) - w / 2) < 1e-6 || Math.abs(Math.abs(z) - d / 2) < 1e-6;
     // the top stays flat (you walk on it); the sides bulge a little
     if (side && y < down / 2 - 1e-6)
-      p.setXYZ(i, x * (1 + 0.04 * hash(x, y + seed, z)), y, z * (1 + 0.06 * hash(z, x, y + seed)));
+      p.setXYZ(i, x * (1 + 0.14 * hash(x, y + seed, z)), y, z * (1 + 0.16 * hash(z, x, y + seed)));
     p.setY(i, p.getY(i) - down / 2);
   }
   return paintRock(g, true);
@@ -141,7 +147,13 @@ function rock(
   at: [number, number, number],
   s: [number, number, number],
 ) {
-  rockMat ??= solidMat(new T.MeshLambertMaterial({ vertexColors: true, flatShading: true }));
+  rockMat ??= solidMat(
+    painted(new T.MeshLambertMaterial({ vertexColors: true, flatShading: true }), {
+      top: 0.35,
+      selfLit: 0.3,
+      rim: 0.25,
+    }),
+  );
   const m = new T.Mesh(g, rockMat);
   m.position.set(...at);
   m.scale.set(...s);
@@ -202,6 +214,15 @@ function mouth(m: Mouth): number {
       [0, -k * STEP_RISE, SILL + (k - 0.5) * STEP_TREAD],
       [1, 1, 1],
     );
+  // a raised plinth's front: buried boulders either side of the stairs, so it reads as rock, not a block
+  if (lift > 0.4)
+    for (const [lx, k] of [
+      [-1.75, 3],
+      [1.8, 4],
+      [-2.55, 5],
+      [2.5, 6],
+    ] as const)
+      rock(boulder(seed + k), g, [lx, -lift * 0.55, SILL - 0.1], [0.55, lift * 0.55 + 0.15, 0.5]);
   // the cliff: a big stone over and behind the mouth, and one either side, leaning into the hill
   rock(boulder(seed), g, [0, 3.4, -PASSAGE - 1.7], [3.4, 2.2, 1.7]);
   rock(boulder(seed + 1), g, [-3.1, 1.0, -0.8], [1.2, 1.9, 1.5]);

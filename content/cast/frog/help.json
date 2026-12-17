@@ -1137,6 +1137,31 @@
    "answer": "Cleared trails link every place, and at night tiny mushrooms light their edges. Three ways over the river: the fallen mushroom stem by the arrival bank and the market, the goblins' plank bridge by the plaza, missing half its boards just now but it holds (Hank means to mend it), and the high root arch by the wishing well, which you can swim under. Walk down one bank to the well and back up the other: it's a good long loop. On a bridge, ↓ only crouches; step off onto the bank to dive. Ribbit. Or just swim. I do."
   },
   {
+   "id": "goblin-caves",
+   "menu": "The map",
+   "feature": "world.goblin-caves",
+   "source": "visuals caves PR; CLAUDE.md §9, survival.md §16.11",
+   "questions": [
+    "where do the goblins live",
+    "what are the caves",
+    "can I go in the caves",
+    "where do the goblins go"
+   ],
+   "keywords": [
+    "goblin",
+    "goblins",
+    "cave",
+    "caves",
+    "home",
+    "lamp",
+    "dark",
+    "tunnel",
+    "steps",
+    "village"
+   ],
+   "answer": "The goblins live in caves at the foot of the hill past their village: three mouths up on the rocks, each with a lamp by the door. Climb the steps and peer in if you like, but the dark is theirs. You won't get past the threshold. Watch long enough and a goblin will slip inside and come back out later, sack and all. Ribbit."
+  },
+  {
    "id": "cursor",
    "menu": "Settings",
    "feature": "settings.cursor",
