@@ -3,6 +3,9 @@
 import type * as THREE from 'three';
 import { colliders, colorize, glowPts, taperTube } from '../render/materials.ts';
 import { C, H, R, T, V, bankPt, fbm, lerp, pick, rand, rw, rx, sstep, vn, type Pt } from './terrain.ts';
+import { SITES, baseHeightAt } from '../core/terrain.ts';
+import { reachBefore, siteDistance } from '../core/clearings.ts';
+import { landFor } from './sites.ts';
 
 /** A colossal tree: its foot, height, radius, which bank, and the trunk's centre at height fraction t. */
 export interface Tree {
@@ -13,6 +16,11 @@ export interface Tree {
   r: number;
   side: number;
   at: (t: number) => THREE.Vector3;
+  /** Where it was drawn, if it stood back for a site: choices that draw (the branches between banks) use this, so the
+   * seeded stream after it is unchanged (decisions/2026-12-17-visuals-chess-sites.md). */
+  drawn?: { x: number; z: number; y: number };
+  /** Like at, but where it was drawn (on the terrain before sites were levelled). */
+  atDrawn?: (t: number) => THREE.Vector3;
 }
 let cBark: THREE.Color,
   cBark2: THREE.Color,
@@ -22,16 +30,28 @@ let cBark: THREE.Color,
   trees: Tree[],
   curves: THREE.CatmullRomCurve3[],
   glowGeos: THREE.BufferGeometry[];
+/** Branches from a tree that stood back for a site, as they were drawn (src/world/plants.ts counts vines on these). */
+export const drawnCurves = new WeakMap<THREE.CatmullRomCurve3, THREE.CatmullRomCurve3>();
 /** Bark colour at a vertex: dark bark, mossy where it faces up. */
 function barkCol(x: number, y: number, z: number, ny: number): THREE.Color {
   btc.copy(cBark).lerp(cBark2, fbm(x * 0.3 + y * 0.2, z * 0.3));
   return btc.lerp(cMossT, sstep(0.3, 0.9, ny + fbm(x * 0.5, y * 0.5 + z * 0.5) * 0.6 - 0.2) * 0.85);
 }
 function tree(x: number, z: number, s: number): void {
-  const y = H(x, z) - 0.6,
-    h = rand(48, 80),
+  const h = rand(48, 80),
     r = rand(2.6, 5.2),
     ph = R() * 9;
+  const drawnX = x,
+    drawnZ = z;
+  // a trunk in a site's way (its foot keepOut clear, at least 2 m), or where a giant moved for one now stands, lands
+  // where src/world/sites.ts says; the same draws, in the same order (H draws nothing)
+  [x, z] = landFor(
+    x,
+    z,
+    r * 1.35,
+    (a, b) => SITES.find((st) => siteDistance(st, a, b) < Math.max(st.keepOut, 2) + r * 1.35) ?? null,
+  );
+  const y = H(x, z) - 0.6;
   const off = (t: number): Pt => [
     (Math.sin(t * 3 + ph) - Math.sin(ph)) * r * 0.8,
     (Math.cos(t * 2.3 + ph) - Math.cos(ph)) * r * 0.6,
@@ -53,7 +73,8 @@ function tree(x: number, z: number, s: number): void {
   woodGeos.push(colorize(g, barkCol));
   for (let i = 0; i < 6; i++) {
     const a = (i / 6) * 6.28 + R() * 0.6,
-      L = rand(2.2, 3.8) * r;
+      // a root heading into a site stops half a metre short of it
+      L = Math.min(rand(2.2, 3.8) * r, reachBefore(SITES, x, z, Math.cos(a), Math.sin(a), 3.8 * r, 0.5));
     const A = V(x + Math.cos(a) * r * 0.5, y + rand(2, 4.5), z + Math.sin(a) * r * 0.5),
       B = V(x + Math.cos(a) * L, 0, z + Math.sin(a) * L);
     B.y = H(B.x, B.z) - 0.4;
@@ -75,6 +96,15 @@ function tree(x: number, z: number, s: number): void {
     h,
     r,
     side: s,
+    ...(drawnX !== x || drawnZ !== z
+      ? {
+          drawn: { x: drawnX, z: drawnZ, y: baseHeightAt(drawnX, drawnZ) - 0.6 },
+          atDrawn: (t: number) => {
+            const o = off(t);
+            return V(drawnX + o[0], baseHeightAt(drawnX, drawnZ) - 0.6 + t * h, drawnZ + o[1]);
+          },
+        }
+      : {}),
     at: (t: number) => {
       const o = off(t);
       return V(x + o[0], y + t * h, z + o[1]);
@@ -142,6 +172,13 @@ function tree(x: number, z: number, s: number): void {
 }
 // rocks and the mossy cliff
 function rock(x: number, z: number, s: number, sy: number): void {
+  // a boulder in a site's way, or where something moved for one now stands, lands where src/world/sites.ts says
+  [x, z] = landFor(
+    x,
+    z,
+    s * 0.95,
+    (a, b) => SITES.find((st) => siteDistance(st, a, b) < 1 + s * 0.95) ?? null,
+  );
   const g = new T.SphereGeometry(1, 40, 28),
     p = g.getAttribute('position'),
     ph = R() * 50;
@@ -183,29 +220,38 @@ export function initTrees1(): void {
       // (assigned inside the forEach, so not narrowed to null here)
       let best = null as Tree | null,
         bd = 14;
+      const at = (t: Tree) => t.drawn ?? t;
       Rt.forEach((b) => {
-        const d = Math.abs(b.z - a.z);
-        if (d < bd && Math.abs(b.x - rx(b.z)) < rw(b.z) + 30) {
+        const d = Math.abs(at(b).z - at(a).z);
+        if (d < bd && Math.abs(at(b).x - rx(at(b).z)) < rw(at(b).z) + 30) {
           bd = d;
           best = b;
         }
       });
-      if (!best || Math.abs(a.x - rx(a.z)) > rw(a.z) + 30) return;
-      const A = a.at(rand(0.45, 0.65)),
-        B = best.at(rand(0.45, 0.65)),
-        zc = (A.z + B.z) / 2,
-        M = V(rx(zc), Math.max(A.y, B.y) + rand(4, 10), zc);
-      const cv = new T.CatmullRomCurve3([
-        A,
-        A.clone()
-          .lerp(M, 0.4)
-          .add(V(0, 4, 0)),
-        M,
-        B.clone()
-          .lerp(M, 0.4)
-          .add(V(0, 4, 0)),
-        B,
-      ]);
+      if (!best || Math.abs(at(a).x - rx(at(a).z)) > rw(at(a).z) + 30) return;
+      const ta = rand(0.45, 0.65),
+        tb = rand(0.45, 0.65),
+        up = rand(4, 10);
+      const arc = (A: THREE.Vector3, B: THREE.Vector3): THREE.CatmullRomCurve3 => {
+        const zc = (A.z + B.z) / 2,
+          M = V(rx(zc), Math.max(A.y, B.y) + up, zc);
+        return new T.CatmullRomCurve3([
+          A,
+          A.clone()
+            .lerp(M, 0.4)
+            .add(V(0, 4, 0)),
+          M,
+          B.clone()
+            .lerp(M, 0.4)
+            .add(V(0, 4, 0)),
+          B,
+        ]);
+      };
+      const b = best as Tree,
+        cv = arc(a.at(ta), b.at(tb));
+      // a branch from a tree that stood back for a site: its vines are counted on the branch as it was drawn
+      // (src/world/plants.ts), so the stream after it is unchanged
+      if (a.atDrawn || b.atDrawn) drawnCurves.set(cv, arc((a.atDrawn ?? a.at)(ta), (b.atDrawn ?? b.at)(tb)));
       curves.push(cv);
       woodGeos.push(colorize(new T.TubeGeometry(cv, 48, rand(0.8, 1.4), 12), barkCol));
     });

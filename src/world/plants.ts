@@ -7,8 +7,9 @@ import { fernTex, vineTex } from '../render/textures.ts';
 import { thin } from './foliage.ts';
 import { KIT } from './models.ts';
 import { C, H, R, SX, SZ, T, V, WY, bankPt, inClear, pick, rand, rw, rx } from './terrain.ts';
+import { baseHeightAt } from '../core/terrain.ts';
 import type { RGB } from './terrain.ts';
-import { btc, curves, glowGeos, trees, woodGeos } from './trees.ts';
+import { btc, curves, drawnCurves, glowGeos, trees, woodGeos } from './trees.ts';
 
 let bells: InstItem[];
 /** Fern and stem green, lighter where it faces up. */
@@ -132,10 +133,14 @@ export function initPlants1(): void {
     const vg = merge([pl, pl.clone().rotateY(Math.PI / 2)], ['position', 'normal', 'uv']);
     const items: InstItem[] = [];
     curves.forEach((cv) => {
-      const n = Math.floor(cv.getLength() / 1.1);
+      // a branch moved for a site (src/world/trees.ts) counts and measures its vines as drawn: same draws, same stream
+      const dc = drawnCurves.get(cv),
+        n = Math.floor((dc ?? cv).getLength() / 1.1);
       for (let k = 0; k < n; k++) {
-        const p = cv.getPoint(rand(0.1, 1));
-        const len = Math.min(rand(3, 18), p.y - Math.max(H(p.x, p.z), WY) - 2.5);
+        const t = rand(0.1, 1),
+          p = cv.getPoint(t),
+          q = dc ? dc.getPoint(t) : p,
+          len = Math.min(rand(3, 18), q.y - Math.max(dc ? baseHeightAt(q.x, q.z) : H(q.x, q.z), WY) - 2.5);
         if (len > 1)
           items.push({
             x: p.x,
