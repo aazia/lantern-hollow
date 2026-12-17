@@ -153,7 +153,7 @@ import { dealBanks, dealRules, hankFungiLines, survivalContent } from './surviva
 /** How often online players' hunger is brought up to date (survival.md §16.3); the band is sent when it changes. */
 const SURVIVAL_TICK_MS = 10_000;
 import { TELLS } from '../../src/sim/tells.ts';
-import { guidanceOn, guidanceSection } from '../../src/sim/guidance.ts';
+import { deepTalk, guidanceOn, guidanceSection } from '../../src/sim/guidance.ts';
 import { pickQuotes, quotesSection } from '../../src/sim/quotes.ts';
 import { BANK_LINES } from './quote-bank.ts';
 import { capDailyGain, friendshipDelta, rFor } from '../../src/sim/friendship.ts';
@@ -196,6 +196,9 @@ export interface TownDeps {
   firstSettler?: boolean;
   /** The newcomers arrive one an evening (ARRIVALS). The platform turns it on; tests leave it off unless they're about
    *  it (each arrival plans routes and walks), so a test that ticks through evenings keeps the founders' town. */
+  /** Test builds only (LLM_MODE not live): extra signals e2e can read, such as npcSay `deep`. Never in production,
+   *  since they show relationship state (#161). */
+  testSignals?: boolean;
   arrivals?: boolean;
   worldName: string;
   /** Override every NPC's temperament (tests). */
@@ -269,6 +272,8 @@ export class TownCore {
   readonly camps: CampStore;
   /** What stops a living body: the world's colliders and every standing tent (back 80%; src/core/tents.ts). */
   private solid: readonly Collider[] = COLLIDERS;
+  /** Test builds: the conversations whose first deep turn was already marked on the wire (npcSay `deep`). */
+  private readonly deepSignalled = new Set<string>();
   readonly deals: DealStore;
   readonly wildlife: Wildlife;
   readonly reports: ReportStore;
@@ -1381,6 +1386,14 @@ export class TownCore {
         };
       },
       judged: (playerId, j, lineId) => this.befriend(r.npc, playerId, j, lineId),
+      ...(this.d.testSignals && {
+        deepSignal: (playerId: string) => {
+          const key = this.conversationKey(r.npc.id, playerId);
+          if (this.deepSignalled.has(key) || !deepTalk(this.depth.get(key) ?? [])) return false;
+          this.deepSignalled.add(key);
+          return true;
+        },
+      }),
       npcAt: () => this.npcPose(r.npc.id),
       fallbackLine: (playerId) => {
         const v = this.bedside.open(playerId);
