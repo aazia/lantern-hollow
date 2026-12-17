@@ -3,8 +3,13 @@
 For specs/town-project-v1.md (Lune's chain: lantern evening → reading circle → river swim) and
 backend2's events system. Banked lines in each NPC's voice: used as written when the AI is
 down or the budget is tight, and as seeds otherwise. Slots: `{name}` a player, `{names}` a list
-of players, `{when}` a phrase like "Friday evening", `{place}`, `{steward}`, `{date}`. The data
-shape is backend2's; this file is the words. **[DEFAULT, Azia to confirm]** throughout.
+of players ("Kip, Mo and Ana"), `{when}` a New York phrase ("Friday evening", "tonight", "at dawn on
+Sunday"), `{place}` (lower case mid-sentence), `{steward}`, `{date}` ("18 December"), `{text}` (the
+reading circle's passage, a title or author line), and `{event}` (asked of backend2: "lantern
+evening", "reading circle", "river swim"). The data shape is backend2's; this file is the words, and
+moves to content/cast/events/<kind>.json once their plan is approved. First cut (backend2): mention,
+during, fizzle, Forum template, keepsake, memory. Later: propose, song, steward, invitations.
+Only Hank, Bagel and Simone are in town today; the others' lines wait for them. **[DEFAULT, Azia to confirm]** throughout.
 
 Rules for all of it: about 20 words a line; nobody is shamed for not coming (the Forum may note
 an absence, never mock it); no promises the game can't keep; the swim is a swim, nobody drowns.
@@ -61,7 +66,7 @@ an absence, never mock it); no promises the game can't keep; the swim is a swim,
 - Simone: "Reading circle {when}. Bernardo picked something dreary, I'm sure. I'll find what's underneath."
 - Augie: "Reading circle, {when}. I'm doing the shadows. Don't tell Bagel."
 - Lune: "The reading circle starts {when}. Three evenings. I'll try to make all three."
-- Bernardo: "I've chosen the passage for {when}. I'm told it's difficult. I chose it for that. Mostly."
+- Bernardo: "I've chosen {text} for {when}. I'm told it's difficult. I chose it for that. Mostly."
 
 **Invitations**
 - Hank: "Reading thing at Palm Court {when}. Come. I'll need someone to sit with." / "You read? Come {when}. Bagel talks, but it's worth it."
@@ -71,7 +76,12 @@ an absence, never mock it); no promises the game can't keep; the swim is a swim,
 - Lune: "Will you come to the reading circle {when}? I need people who'll say what they think." / "Three evenings, {when}. Come to one. Come to all three if you can."
 - Bernardo: "The reading circle, {when}. I've copied the passage out by hand. Do come. Please." / "Will you come {when}? Everyone who comes to all three gets a line in the paper."
 
-**At the event (each evening: arrive / beat / leave)**
+**Per evening** (an optional override of the shared beat):
+- First evening, Bernardo: "Tonight we begin {text}. Slowly. I'll read the first part, if nobody minds."
+- Middle evening, Bagel: "Last night we thought we understood {text}. Tonight we discover we did not."
+- Last evening, Lune: "Last night of {text}. Say the thing you've been saving. Go on."
+
+**At the event (shared, any evening: arrive / beat / leave)**
 - Hank: "Evening." / (once, the best line said) "Sounds like he's saying you only know a thing when you've lost it." / "That was good. Night."
 - Bagel: "Sit, sit. We begin." / "No. Read it again. He is not saying what you want him to say." / "Tomorrow, the same passage. It will be different. We will be."
 - Simone: "Oh, this one's about love, of course." / "Everyone's pretending this is about ideas. It's about a broken heart." / "Goodnight. I'll dream about the third paragraph."
@@ -134,7 +144,7 @@ early, and when he has an opinion it goes in a P.S.
 - **Done, lantern evening:** "LANTERNS ON THE RIVER. Last night the town floated its lights at the bend. Present: {names}, and all of us. Lune sang something new; several wept, or claimed smoke. A fine evening by every account, including mine. P.S. The free lanterns were not, technically, free."
 - **Done, reading circle:** "THE READING CIRCLE CONCLUDES. Three evenings under the palms, one passage, no agreement. Present at all three: {names}. Mr Bagel was patient for nearly a page. Hank said the best thing anyone said; your correspondent was too slow to write it down."
 - **Done, river swim:** "THE DAWN SWIM. The river was cold, Hank was watchful, and Lune swam too far, as forecast. Swimmers: {names}. Breakfast followed. Nobody drowned; your correspondent held the towels."
-- **Fizzled (any):** "THE {EVENT}. A small gathering last night: the town's own, mostly. Lune hopes to try again soon. Your correspondent notes only that the evening was quiet, and leaves it there."
+- **Fizzled (any; the headline is the event in capitals, code-side):** "THE {event}. A small gathering last night: the town's own, mostly. Lune hopes to try again soon. Your correspondent notes only that the evening was quiet, and leaves it there."
 
 ## 7. What changes afterwards
 - **Memories** (each attending NPC, one note naming the players who came):
