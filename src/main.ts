@@ -75,7 +75,7 @@ import { adultsState } from './ui/adults.ts';
 import { finalState } from './ui/final.ts';
 import { relationshipsState } from './ui/admin-relationships.ts';
 import { updWild, wildState } from './npc/wild.ts';
-import { initInventory, setInventory, setJournal, showBar } from './ui/inventory.ts';
+import { bagNow, initInventory, setInventory, setJournal, showBar } from './ui/inventory.ts';
 import { initFullscreen } from './ui/fullscreen.ts';
 import { initSettings } from './ui/settings.ts';
 import { cursorFxState, initCursorFx } from './ui/cursorFx.ts';
@@ -400,6 +400,8 @@ function initMain2() {
       notes: notesShown,
       /** The stomach, its cue strength and the notes on screen (src/ui/survival.ts). */
       survival: survivalState,
+      /** What you carry (the server's last `inventory`). */
+      bag: bagNow,
       /** Overheard NPC–NPC lines still waiting for their moment (src/npc/overheard.ts). */
       overheard: overheardQueue,
       talk: talkState,
