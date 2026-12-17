@@ -76,20 +76,21 @@ import { setView, viewState } from './player/view.ts';
 import { fungiState } from './player/fungi.ts';
 import { chessState, updChess } from './ui/chess/play.ts';
 import { chess3dState, chessCamera, initChess3d, squareOnScreen, updChess3d } from './ui/chess/scene.ts';
-import { bugState, initBug } from './ui/bug.ts';
+import { bugContext, bugState, initBug } from './ui/bug.ts';
 import { boardState } from './ui/chess/board.ts';
 import { livesState } from './ui/lives.ts';
 import { adultsState } from './ui/adults.ts';
 import { finalState } from './ui/final.ts';
 import { relationshipsState } from './ui/admin-relationships.ts';
 import { updWild, wildState } from './npc/wild.ts';
-import { initInventory, setInventory, setJournal, showBar } from './ui/inventory.ts';
+import { bagNow, initInventory, setInventory, setJournal, showBar } from './ui/inventory.ts';
 import { initFullscreen } from './ui/fullscreen.ts';
 import { initSettings } from './ui/settings.ts';
 import { cursorFxState, initCursorFx } from './ui/cursorFx.ts';
 import { fakeConnection, feed, initOnline, sentState, updOnline } from './player/online.ts';
 import { setTownHour, townsfolkState, updTownsfolk } from './npc/townsfolk.ts';
 import { overheardQueue, updOverheard } from './npc/overheard.ts';
+import { initJournal, journalState, updJournal } from './ui/journal.ts';
 import { mapState, setMapBridge, setMapCaves, updMap } from './ui/map.ts';
 import { applyLook, initLook, lookState, reduced, resetLook } from './player/look.ts';
 import { talkState } from './ui/talk.ts';
@@ -136,6 +137,7 @@ function step(dt: number, draw = true): void {
   updForum();
   updDeal();
   updMap(dt);
+  updJournal(dt);
   updBubbles(dt); // every mode: underwater they hide instead of hanging on screen
   updGhost(dt, camera.aspect); // the ghost look fades in and out even on frames that aren't drawn
   // the player moves in fixed steps of core time (src/core/move.ts); the camera is drawn between the last two
@@ -395,6 +397,8 @@ function initMain2() {
       exportData: exportState,
       frogAt: frogPos,
       bug: bugState,
+      /** What a bug report would say about the game now (the journal test checks no draft is in it). */
+      bugContext,
       board: boardState,
       lives: livesState,
       adults: adultsState,
@@ -422,10 +426,14 @@ function initMain2() {
       notes: notesShown,
       /** The stomach, its cue strength and the notes on screen (src/ui/survival.ts). */
       survival: survivalState,
+      /** What you carry (the server's last `inventory`). */
+      bag: bagNow,
       /** Overheard NPC–NPC lines still waiting for their moment (src/npc/overheard.ts). */
       overheard: overheardQueue,
       talk: talkState,
       map: mapState,
+      /** The journal (never a draft's words): its state, and the server's messages until J1's schema is on main. */
+      journal: { state: journalState },
       mapBridge: setMapBridge,
       mapCaves: setMapCaves,
       look: lookState,
@@ -511,11 +519,13 @@ function build() {
   // settler creation (accounts.md §17 step 5): online, a welcome with needsSettler opens it (src/ui/firstSettler.ts);
   // ?create opens it locally, with no server
   // creation's "Enter the hollow" steps you straight in: the intro card would only ask the same again
-  if (new URLSearchParams(location.search).has('create'))
-    showNotices(() => openCreation(undefined, { done: () => start() }));
+  // online (`as=`), the server's welcome.needsSettler opens it instead, and sends what's made (src/ui/firstSettler.ts)
+  const qs = new URLSearchParams(location.search);
+  if (qs.has('create') && !qs.has('as')) showNotices(() => openCreation(undefined, { done: () => start() }));
   initIntro1();
   initArrival();
   initFrog();
+  initJournal();
   initAnim1();
   initReef1();
   initMain2();

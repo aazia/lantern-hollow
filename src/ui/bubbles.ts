@@ -14,6 +14,8 @@ interface Bubble {
   /** Where the speaker's head is now, if they are drawn. */
   follow: (() => THREE.Vector3 | null) | null;
   age: number;
+  /** Set for a bubble that something else can take down early (an NPC's opener, once you answer it). */
+  key?: string;
 }
 const MAX = 6;
 const bubbles: Bubble[] = [];
@@ -32,6 +34,7 @@ export function addBubble(
   z: number,
   follow: (() => THREE.Vector3 | null) | null = null,
   cls = '',
+  key?: string,
 ): void {
   if (!layer) {
     layer = document.createElement('div');
@@ -46,8 +49,17 @@ export function addBubble(
   said.textContent = text;
   el.append(who, said);
   layer.append(el);
-  bubbles.push({ el, at: new THREE.Vector3(x, H(x, z) + 1.4, z), follow, age: 0 });
+  bubbles.push({ el, at: new THREE.Vector3(x, H(x, z) + 1.4, z), follow, age: 0, ...(key ? { key } : {}) });
   while (bubbles.length > MAX) bubbles.shift()?.el.remove();
+}
+
+/** Take down the bubbles with this key now (an opener answered: its line is in the talk box instead). */
+export function dropBubbles(key: string): void {
+  for (let i = bubbles.length - 1; i >= 0; i--)
+    if (bubbles[i]?.key === key) {
+      bubbles[i]?.el.remove();
+      bubbles.splice(i, 1);
+    }
 }
 
 /** Each frame: age, fade and place every bubble over its spot (hidden behind the camera or underwater). */
