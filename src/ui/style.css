@@ -2056,3 +2056,83 @@ body.looking canvas {
     opacity: 0;
   }
 }
+/* the tent frog's help card (src/ui/frog.ts) */
+#frogCard[hidden] {
+  display: none;
+}
+#frogCard {
+  position: fixed;
+  top: 64px;
+  right: 12px;
+  z-index: 5;
+  width: min(380px, calc(100% - 24px));
+  max-height: calc(100vh - 76px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: rgba(8, 22, 20, 0.94);
+  border: 1px solid rgba(150, 230, 170, 0.35);
+  color: #e2f2e4;
+}
+#frogCard h2 {
+  margin: 0 0 6px;
+  font:
+    400 20px/1.2 Marcellus,
+    Georgia,
+    serif;
+}
+#frogCard .says {
+  font-style: italic;
+  margin: 0 0 10px;
+}
+#frogCard .crumb {
+  margin: 0 0 6px;
+  opacity: 0.75;
+}
+#frogCard .answer {
+  margin: 0 0 10px;
+  line-height: 1.45;
+}
+#frogCard .ask {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+#frogCard .ask input {
+  flex: 1;
+  min-width: 0;
+}
+#frogCard .topics,
+#frogCard .questions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+#frogCard .questions {
+  flex-direction: column;
+  align-items: stretch;
+}
+#frogCard .question {
+  text-align: left;
+}
+#frogCard .more,
+#frogCard .back {
+  margin-right: 6px;
+}
+/* ⚙ → Privacy and data: the export (src/ui/exportData.ts) */
+#noticesCard .export {
+  margin: 12px 0 4px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(150, 190, 255, 0.25);
+}
+#noticesCard .export h3 {
+  margin: 0 0 4px;
+  font-size: 16px;
+}
+#noticesCard .export .download {
+  display: inline-block;
+  margin-top: 4px;
+  color: #ffd9a0;
+}

@@ -165,6 +165,13 @@ instead of starting a new pipeline:
   canvas colour, packed into `tents.glb` as `stake_wood|canvas[_lod1|_lod2]` (20 / 50 m). It stands at the middle of
   a claim until dawn, in place of tent.py's flag (the pegs and cord stay), and then beside the tent's door at her
   layout's spot (`claimStake()` in `src/world/tents.ts`). `?props=old` keeps the flag.
+- **Memorial trees** (Astra's Batch 6, made by Azia with Astra; her manifest, rig and checksums in
+  `assets/src/astra/batch-6-memorials/`, the 27.6 MB of sources in Drive): `tools/assets/memorials.mjs` builds one
+  glb per kin, stage and level into `assets/models/memorials/` (meshopt, every shape key, the 17-bone rig and her
+  colour layers kept) plus the atlas they share, `atlas.webp` (6.2 MB in all). `src/world/memorials.ts` draws each
+  memorial from the server at its spot: the stage by `memorialStage(growth)`, three levels (25 / 60 m), posed by a
+  port of her adapter (`src/world/memorialLook.ts` reads the look), facing the river, plants cleared 1.5 m round,
+  not solid; a new stage cross-fades in over 3 s. The hover tag names the life that ended.
 - **Tent frog** (Astra's, `assets/src/astra/tent-accessories/`): a 15 cm frog on its own rig, on a lily pad, one per
   standing tent at `frogSpot()` beside the door, at its own size. `assets/models/tent-frog.glb` (`tools/assets/tentFrog.mjs`)
   holds three levels (8 / 20 m) of frog and pad, and her idle, blink, croak and hop clips for each. Only the level on
