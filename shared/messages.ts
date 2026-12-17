@@ -459,7 +459,8 @@ export const ServerMessage = z.discriminatedUnion('type', [
     deals: z.array(Deal).max(32),
     events: z.array(DealEvent).optional(),
   }),
-  /** What a survival action or a gift did (ate, found, full, xp…), for messages and sounds. `from`: an NPC's gift. */
+  /** What a survival action or a gift did (ate, found, full, xp…), for messages and sounds. `from`: an NPC's gift.
+   *  A town event's keepsake comes as { kind: 'gift', item, note }: `note` is characters' keepsake line, to show. */
   z.object({
     type: z.literal('survival'),
     ...serverEnvelope,

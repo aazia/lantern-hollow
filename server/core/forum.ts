@@ -51,6 +51,8 @@ export interface ForumDeps {
   director: TownDirector;
   seed: string;
   playerNames: () => string[];
+  /** Pre-written pieces that lead the edition, as written (an NPC's arrival: characters' text), since `since`. */
+  pinned?: (since: number) => PrintItem[];
   log: (e: Record<string, unknown>) => void;
 }
 
@@ -202,7 +204,10 @@ export class ForumDesk {
     const now = this.d.clock.now();
     if (this.d.sql.one('SELECT 1 AS x FROM forum_items WHERE date = ?', dayKey)) return;
     const rng = createRng(`${this.d.seed}:quiet:${dayKey}`);
-    const { items, cut } = edition(w.out, new Map(w.sources), FOUNDERS, this.d.playerNames(), WRITER, rng);
+    const since = this.d.sql.one<{ at: number | null }>('SELECT MAX(at) AS at FROM forum_items')?.at ?? 0;
+    const made = edition(w.out, new Map(w.sources), FOUNDERS, this.d.playerNames(), WRITER, rng);
+    const items = [...(this.d.pinned?.(since) ?? []), ...made.items];
+    const cut = made.cut;
     items.forEach((it: PrintItem, i) =>
       this.d.sql.run(
         'INSERT INTO forum_items (id, date, kind, headline, body, ps, byline, names, sources, ord, at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',

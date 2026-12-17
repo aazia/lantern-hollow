@@ -16,6 +16,8 @@ CREATE TABLE town_events (
   state TEXT NOT NULL CHECK (state IN ('announced', 'happening', 'done', 'fizzled')),
   gathered TEXT NOT NULL DEFAULT '[]',
   steward TEXT,
+  phase INTEGER NOT NULL DEFAULT 0,
+  text TEXT,
   created_at INTEGER NOT NULL,
   ended_at INTEGER
 );

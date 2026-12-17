@@ -227,7 +227,8 @@ export function buildFarewell(
   return { system: `${npcSystem(npc)}\n\n${recordsRule()}`, user, nonce };
 }
 
-const cleanName = (n: string): string => n.replace(/[^\p{L}\p{N} _-]/gu, '').slice(0, 32) || 'someone';
+/** A player's name as NPC text may carry it: letters, digits, space, _ and -, at most 32. */
+export const cleanName = (n: string): string => n.replace(/[^\p{L}\p{N} _-]/gu, '').slice(0, 32) || 'someone';
 
 const first = (n: Npc): string => n.name.split(' ')[0] ?? n.name;
 

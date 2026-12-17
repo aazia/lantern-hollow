@@ -9,6 +9,7 @@ import {
   KNIFE_VISIT,
   PRIORITY,
   SIM_CONFIG,
+  TOWN_EVENTS,
   TURN_EXTRAS,
 } from '../../src/sim/config.ts';
 import type { DealProposal, DealTerms, Refusal } from '../../shared/deals.ts';
@@ -98,6 +99,11 @@ import { PLACES } from '../../shared/places.ts';
 import townEventsJson from '../../content/rules/town-events.json' with { type: 'json' };
 import { TownEventsFile } from '../../src/sim/town-events.ts';
 import { TownEvents } from './town-events.ts';
+import lanternEveningLines from '../../content/cast/events/lantern-evening.json' with { type: 'json' };
+import readingCircleLines from '../../content/cast/events/reading-circle.json' with { type: 'json' };
+import riverSwimLines from '../../content/cast/events/river-swim.json' with { type: 'json' };
+import eventsShared from '../../content/cast/events/shared.json' with { type: 'json' };
+import { EventLinesFile, EventSharedFile } from '../../shared/cast.ts';
 import { COLLIDERS, PLAYER_RADIUS } from '../../shared/colliders.ts';
 import { WORLD } from '../../shared/world.ts';
 import { planRoutes } from '../../src/sim/paths.ts';
@@ -179,6 +185,14 @@ const POSE_SAVE_MS = 60_000;
 
 /** The town project's events (a kind whose place isn't on the map yet is skipped until it is). */
 const TOWN_EVENTS_FILE = TownEventsFile.parse(townEventsJson);
+/** Characters' words for them (content/cast/events/), checked at load. */
+const EVENT_LINES: ReadonlyMap<string, EventLinesFile> = new Map(
+  [lanternEveningLines, readingCircleLines, riverSwimLines].map((f) => {
+    const l = EventLinesFile.parse(f);
+    return [l.kind, l];
+  }),
+);
+const EVENT_SHARED = EventSharedFile.parse(eventsShared);
 
 /** Speed from the last accepted pose to this one, smoothed over moves (their timing jitters). Very close moves keep
  *  the last value. After standing still for a while (CREATURES.stillAfterMs) it starts from zero. */
@@ -357,11 +371,34 @@ export class TownCore {
           .map(([id, p]) => ({ id, name: p.name })),
       playerName: (id) => this.playerPerson(id).name,
       npcName: (id) => this.residents.get(id)?.npc.name ?? id,
-      give: (playerId, item) => {
+      give: (playerId, item, note) => {
         if (this.survival.give('town', playerId, item) === null) return;
         if (this.live.has(playerId)) {
           this.sendBody(playerId, this.survival.get(playerId));
-          this.outbox.unsequenced(playerId, { type: 'survival', events: [{ kind: 'gift', item }] });
+          this.outbox.unsequenced(playerId, {
+            type: 'survival',
+            events: [{ kind: 'gift', item, ...(note !== undefined && { note }) }],
+          });
+        }
+      },
+      lines: EVENT_LINES,
+      shared: EVENT_SHARED,
+      say: (at, talkId, lines) => {
+        for (const [id, p] of this.live.entries()) {
+          if (this.notAlive(id) || distance2d(p, at) > TOWN_EVENTS.presentM) continue;
+          lines.forEach((l, i) =>
+            this.outbox.unsequenced(id, {
+              type: 'npcLine',
+              talkId,
+              npcId: l.npcId,
+              toNpcId: l.toNpcId,
+              text: l.text,
+              i,
+              n: lines.length,
+              gapMs: TOWN_EVENTS.lineGapMs,
+              ambient: false,
+            }),
+          );
         }
       },
       rememberGathering: (npcIds, players, summary) => {
@@ -386,8 +423,8 @@ export class TownCore {
           taint: false,
         });
       },
-      thought: (npcId, text, importance) =>
-        this.residents.get(npcId)?.mind.remember('thought', text, importance, null, false),
+      remember: (npcId, kind, text, importance) =>
+        this.residents.get(npcId)?.mind.remember(kind, text, importance, null, false),
       directorLog: (actors, at) =>
         this.director.logEvent({ kind: 'moment', actors: [...actors], at, nearPlayers: true }),
       broadcast: (m) => this.outbox.unsequenced(null, m),
@@ -433,6 +470,7 @@ export class TownCore {
       llm: d.llm,
       director: this.director,
       seed: d.worldName,
+      pinned: (since) => this.townEvents.forumPieces(since),
       playerNames: () => this.sql.all<{ name: string }>('SELECT name FROM players').map((p) => p.name),
       log: this.log,
     });
@@ -1061,7 +1099,7 @@ export class TownCore {
           ),
           remembered: this.memory.context(this.npcPerson(r.npc), player),
           ...(TURN_EXTRAS.enabled ? this.turnExtrasFor(r.npc, playerId, player) : {}),
-          ...this.townEventLine(),
+          ...this.townEventLine(r.npc.id),
         };
       },
       judged: (playerId, j, lineId) => this.befriend(r.npc, playerId, j, lineId),
@@ -2732,8 +2770,8 @@ export class TownCore {
   }
 
   /** A town event coming up or under way, for the NPC's turn (code-made; no player in it). */
-  private townEventLine(): { townEvent?: string } {
-    const line = this.townEvents.mention(this.clock.now());
+  private townEventLine(npcId: string): { townEvent?: string } {
+    const line = this.townEvents.mention(this.clock.now(), npcId);
     return line ? { townEvent: line } : {};
   }
 
