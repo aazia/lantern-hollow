@@ -214,3 +214,14 @@ describe('walking on a bridge deck (src/core/move.ts)', () => {
     expect(a).toEqual(b);
   });
 });
+
+describe('thin solids by a trail (decisions/2026-12-16-visuals-trail-fix.md)', () => {
+  it('a thin unbanded post at a trail is not solid; a thick one, a banded rail or a far post is', async () => {
+    const { thinBesideTrail, THIN_R, TRAIL_MARGIN } = await import('../../src/core/paths.ts');
+    const [x, z] = PATHS.paths[0]?.points[1] ?? [0, 0];
+    expect(thinBesideTrail(x, z, 0.05)).toBe(true);
+    expect(thinBesideTrail(x, z, THIN_R + 0.01)).toBe(false);
+    expect(thinBesideTrail(x, z, 0.05, true)).toBe(false);
+    expect(thinBesideTrail(x + PATHS.width / 2 + TRAIL_MARGIN + 3, z, 0.05)).toBe(false);
+  });
+});

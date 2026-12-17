@@ -101,6 +101,14 @@ export function pathDistance(x: number, z: number): number {
 /** Whether (x, z) is on a path (no plants, no camping), with `margin` metres added to each side. */
 export const onPath = (x: number, z: number, margin = 0): boolean => pathDistance(x, z) <= PATHS.width / 2 + margin;
 
+/** Thin solids by a trail aren't solid (decisions/2026-12-16-visuals-trail-fix.md): no wider than THIN_R, with no
+ *  height band (so never a bridge rail), and an edge within TRAIL_MARGIN of a trail's edge. Shared by the world's
+ *  colliders and anything that checks them. */
+export const THIN_R = 0.12,
+  TRAIL_MARGIN = 0.6;
+export const thinBesideTrail = (x: number, z: number, r: number, banded = false): boolean =>
+  !banded && r <= THIN_R && pathDistance(x, z) - r < PATHS.width / 2 + TRAIL_MARGIN;
+
 /** A bridge's deck height at t (0 at a, 1 at b): a straight line between the banks plus an arch (or sag), never
  *  lower than a hand above the water. */
 export function deckHeight(b: Bridge, t: number): number {
