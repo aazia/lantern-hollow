@@ -176,6 +176,14 @@ outside.
   rate, spend today/month, budget state, last backup, last deploy, eval pass rates.
 - **Alerts** (email or push) for: spend at 50/80%, sim stopped ticking, error spike,
   backup failed, injection hit.
+  **As built (2026-12-17):** `ops_alerts` (migration 34, server/core/ops-alerts.ts), shown at
+  `/admin/ops-alerts` and marked seen there; numbers and ids only, never player text. Kinds:
+  `budget` (50/80%), `hard_day` (the daily cap refused a call), `tick_stalled` (a Worker cron
+  every 5 minutes asks the town for its last tick; over 3 minutes stale raises it and re-arms the
+  alarm; a gap over 10 minutes on boot too), `injection_hit` (player id and NPC), `error_spike`
+  (the AI circuit opened), `job_dead`, `backup_failed`, `account_delete_failed`. A repeat of an
+  unseen kind within 6 hours is counted, not added. Pushing them beyond the admin view waits on
+  Azia's choice of channel.
 
 ## 19.11 Asset pipeline
 - Raw assets in `assets/src/` (outside the bundle); a build step optimises them into

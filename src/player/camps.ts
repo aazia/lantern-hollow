@@ -137,8 +137,12 @@ function remove(o: THREE.Object3D): void {
 }
 
 // ---------- the cast's tents (shared/npc-tents.ts) ----------
-/** Cast who have arrived: seen in a snapshot this session (sticky; the snapshot is range-limited). */
+/**
+ * Cast who have arrived: the server's `townsfolk` list (founders and arrivals, sent on hello and at each arrival).
+ * Until one comes (an older server, or offline), anyone seen in a snapshot, kept for the session.
+ */
 const arrived = new Set<string>();
+let toldByServer = false;
 let npcSolid: Collider[] = npcTentColliders(arrived);
 /** The cast's standing tents as camps: drawn like a settler's (furniture, stake; no frog), not in the camps list. */
 const castCamps = (): CampState[] =>
@@ -210,6 +214,22 @@ let solidAll: Collider[] = [];
 /** The standing tents' boxes, the cast's included, for movement (src/player/move.ts). */
 export const tentSolids = (): readonly Collider[] => solidAll;
 
+function castChanged(): void {
+  npcSolid = npcTentColliders(arrived);
+  solidAll = [...solid, ...npcSolid];
+  if (kit) redraw();
+}
+
+/** The server's `townsfolk` message: who is in the hollow now (their tents stand, and are solid). */
+export function setCastArrived(npcIds: readonly string[]): void {
+  toldByServer = true;
+  const next = new Set(npcIds.filter((id) => ARRIVING.has(id)));
+  if (next.size === arrived.size && [...next].every((id) => arrived.has(id))) return;
+  arrived.clear();
+  for (const id of next) arrived.add(id);
+  castChanged();
+}
+
 export const allCamps = (): readonly CampState[] => camps;
 export const myCamp = (): CampState | undefined => camps.find((c) => c.playerId === mine);
 
@@ -221,16 +241,14 @@ export function updCamps(camera: THREE.Camera, dt = 0): void {
     solidAll = [...solid, ...npcSolid];
     void tentKit().then(() => redraw());
   }
-  let more = false;
-  for (const t of townsfolk())
-    if (ARRIVING.has(t.id) && !arrived.has(t.id)) {
-      arrived.add(t.id);
-      more = true;
-    }
-  if (more) {
-    npcSolid = npcTentColliders(arrived);
-    solidAll = [...solid, ...npcSolid];
-    if (kit) redraw();
+  if (!toldByServer) {
+    let more = false;
+    for (const t of townsfolk())
+      if (ARRIVING.has(t.id) && !arrived.has(t.id)) {
+        arrived.add(t.id);
+        more = true;
+      }
+    if (more) castChanged();
   }
   insides?.update(camera.position);
   updTentFrogs(dt, camera.position);

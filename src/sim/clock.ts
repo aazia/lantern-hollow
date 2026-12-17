@@ -74,6 +74,13 @@ export function inWindow(localHour: number, w: { from: ClockMark; to: ClockMark 
   return a <= b ? localHour >= a && localHour < b : localHour >= a || localHour < b;
 }
 
+/** `hour` (New York, may be fractional) on the New York day containing `dayMs`, corrected on the clock-change days. */
+export function atNewYork(dayMs: number, hour: number): number {
+  const guess = startOfHollowDay(dayMs) + hour * 3_600_000;
+  const drift = localHour(guess) - hour; // ±1 h on a clock-change day
+  return guess - Math.round(drift * 60) * 60_000;
+}
+
 /** The local hour now, with minutes, in New York. */
 export const localHour = (ms: number): number => {
   const t = hollowTime(ms);

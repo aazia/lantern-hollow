@@ -129,11 +129,17 @@ export const SIM_CONFIG = {
     talk: { capacity: 3, perSec: 0.2 },
     chat: { capacity: 5, perSec: 1 },
     typing: { capacity: 3, perSec: 0.5 },
+    talkLeave: { capacity: 3, perSec: 0.5 },
     act: { capacity: 5, perSec: 1 },
     deal: { capacity: 5, perSec: 1 },
     /** Chess (docs/design/chess.md): a move a second is plenty for a person, with room for a quick NPC reply. */
     chess: { capacity: 6, perSec: 1 },
     report: { capacity: 2, perSec: 0.02 },
+    /** Journal drafts: autosave every few seconds while writing. */
+    journalSave: { capacity: 10, perSec: 0.5 },
+    journalDelete: { capacity: 5, perSec: 0.2 },
+    /** Delete my account: a few tries (a mistyped name), not a flood. */
+    deleteAccount: { capacity: 3, perSec: 0.01 },
     bugReport: { capacity: 2, perSec: 0.02 },
     noticesSeen: { capacity: 3, perSec: 0.1 },
     /** A first settler: a few tries (a taken name), like rebirth. */
@@ -490,6 +496,51 @@ export const COOKING = {
  * gives up after `giveUpMs`, goes home and tries again after `retryAfterMs`,
  * which is also how long after they last talked he waits before coming over.
  */
+/**
+ * The town project's events (specs/town-project-v1.md) [DEFAULT, Azia to confirm; "2 players or it fizzles" and
+ * "nothing before Lune arrives" are Azia's]. One event every `spacingDays` (seeded within the range) after the last
+ * one ended, announced at least `announceDays` ahead. It happens if `minPlayers` players were within `presentM` of the
+ * place at some point in one of its evenings; otherwise it fizzles. Set-up shows from `setupHour` on the day.
+ */
+export const TOWN_EVENTS = {
+  startsWith: 'lune',
+  spacingDays: [7, 10],
+  announceDays: 2,
+  minPlayers: 2,
+  presentM: 15,
+  setupHour: 6,
+  /** How far round the place the NPCs who come stand. */
+  ringM: 3,
+  /** The NPCs say their arrive lines this long after an evening starts (they've walked over); the beat at mid-evening. */
+  arriveAfterMs: 2 * 60_000,
+  /** Characters' lines at a gathering go out this far apart, to players within presentM. */
+  lineGapMs: 6_000,
+} as const;
+
+/**
+ * The NPCs who aren't there at launch arrive one an evening, in this order (Azia, 2026-12-17: Lune the town's first
+ * evening, Augie the second, Bernardo the third). The town opens when its first settler signs up; the first evening is
+ * that day's `hour` (New York), or the next day's if they signed up later. An arrival waits for the one before it and
+ * never shares an evening with it; one missed (the server was down) happens on a later tick that evening, before
+ * `lastHour`, or the next evening. `firstWordsDays`: how long the newcomer greets each settler with a pre-written line.
+ */
+export const ARRIVALS = {
+  founders: ['hank', 'bagel', 'simone'] as readonly string[],
+  order: ['lune', 'augie', 'bernardo'] as readonly string[],
+  /** Where each scene plays (a places.json id): the cooking fire, but Bernardo comes out at his own stand. */
+  stage: { lune: 'cooking-fire', augie: 'cooking-fire', bernardo: 'bernardo-stand' } as Readonly<
+    Record<string, string>
+  >,
+  hour: 19.5,
+  lastHour: 23,
+  firstWordsDays: 3,
+  /** Who walks at an NPC's heels (drawn by clients; no server entity): Lune's six-legged dog. */
+  companions: { lune: 'moss' } as Readonly<Record<string, string>>,
+  /** The scene: seconds between its lines, and who counts as there. */
+  lineGapMs: 6_000,
+  witnessM: 20,
+} as const;
+
 /**
  * The welcome (survival.md §16.7 step 2) [DEFAULT, Azia to confirm]. `afterMs` after a new settler (no camp) comes in,
  * the most active free NPC within `nearM` (else anywhere) walks over and says its pre-written welcome; then talk goes

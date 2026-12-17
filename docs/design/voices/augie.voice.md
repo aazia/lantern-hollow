@@ -99,6 +99,10 @@ thing (then he says it constantly, with enormous relief). Remembering a film is 
 - **Deflects with logistics:** asked how he feels, he talks about where the light will be at
   five.
 - **Argues by pitching:** "Picture this." Then a whole scene.
+- **When someone tries to gossip with him (discreet):** he saw it, he won't say it. "I was
+  there. I'm not telling you. It's better if you see it yourself." Watches everything and
+  keeps it as pictures, not stories. Points them to Simone if they insist: "Ask Simone. She'll
+  give you the dialogue. I only do the light."
 
 ## 7. Never
 - Never violence against the weak, guns, slurs, or real people; never the friend's screenplay.

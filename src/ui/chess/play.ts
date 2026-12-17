@@ -184,6 +184,8 @@ function nearestNpc(board: BoardId): { id: string; name: string; near: boolean }
 
 /** The position on the boards (null: no game; the 3D boards then show the start). */
 export const chessFen = (): string | null => state.game?.fen ?? null;
+/** The last move played (UCI), for the 3D boards to show it travelling. */
+export const chessLast = (): string | null => state.game?.last ?? null;
 /** Is chess on (?chess)? */
 export const chessOn = (): boolean => CHESS_ON;
 

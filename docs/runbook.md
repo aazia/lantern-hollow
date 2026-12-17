@@ -39,3 +39,56 @@ restore of last night's real backup into staging: do it with the steps above, ag
 **Second layer (not wired):** Cloudflare's point-in-time recovery for SQLite Durable Objects can roll a Town back to
 any moment in the last 30 days. Check the current API in Cloudflare's own docs before relying on it; it would be
 used only if R2 backups were lost too.
+
+## Deploying production (engineering.md §19.8)
+
+Production is `[env.production]` in wrangler.toml (the Worker `lantern-hollow`, world `hollow`). It is deployed only by
+the **deploy-production** workflow, never from a laptop.
+
+**Before the first deploy (Azia):**
+1. The address is `lantern.aziiia.com` (the `aziiia.com` zone is on this account; `routes` in `[env.production]` has it
+   as a Custom Domain, whose DNS record Cloudflare makes on the first deploy).
+2. Set up Cloudflare Access on it (email one-time codes, free up to 50 users). Put its team domain and the application's
+   AUD tag in `ACCESS_TEAM_DOMAIN` and `ACCESS_AUD`. Until both are set, identity is refused (503): a premature deploy
+   fails closed.
+3. Create the R2 bucket `lantern-hollow-backups`.
+4. Set the Worker's secrets (`wrangler secret put … --env production`): `INTERNAL_SECRET` (fresh random),
+   `ANTHROPIC_API_KEY` (the production key, $120/month Console limit), `ADMIN_EMAIL` (hers), `GITHUB_ISSUES_TOKEN`.
+5. In GitHub → Settings → Environments, create `production` with herself as required reviewer. Give it a secret
+   `CLOUDFLARE_API_TOKEN` (a token scoped to editing Workers on this account only, not the all-access one) and a
+   variable `PRODUCTION_URL` (`https://lantern.aziiia.com`).
+
+**To deploy:**
+1. Actions → deploy-production → Run workflow (on main), with a one-line reason.
+2. The checks run; then the deploy waits for Azia's approval in GitHub.
+3. Deploy, then `tools/smoke/production.mjs`. Everything must send you to the Access login, and a forged token must
+   get nothing.
+4. If the smoke test fails, the workflow rolls back to the version before (`wrangler rollback`) and smoke-tests that.
+5. After a good deploy, log in and play for a minute: talk to an NPC, check `/admin/ops-alerts`.
+
+**Rolling back by hand:** `npx wrangler rollback --env production --message "<why>"` (to the version before), or
+`npx wrangler versions list --env production` and roll back to a given id. Code only: the world's data stays.
+Migrations are additive only, so older code runs on the newer schema. Its `migrate()` skips, because the database is
+already ahead. For data, see "Backups and restore" above.
+
+**Rollback drill (on staging, before the first production deploy):**
+1. Deploy version N to staging.
+2. Deploy N+1, the main that brings the next real migration. Never a made-up drill migration: it would set staging's
+   schema version past it, and the real migration with that number would then be skipped there.
+3. `wrangler rollback --env staging`. `npm run smoke:staging` must pass, and Azia (or the PM) plays briefly.
+4. Deploy N+1 again: the migration is not run twice.
+5. Record the times and anything surprising here.
+
+**Drill run 2026-12-17 (backend1), staging, with migration 36 (#468):**
+- **18:36 UTC:** deployed N, 29d7c39f (schema 35), as version f3672c02. Smoke 15/15.
+- **18:37:** deployed N+1, e196652f (schema 36), as version 51df4f42. Smoke 15/15. Cron watchdogs at 18:38–18:40 were
+  ok, so the Town DO booted and migrated.
+- **18:41:** `wrangler rollback f3672c02 --env staging`. Smoke 15/15. N ran on schema 36: cron watchdogs at 18:42–18:45
+  were ok, with no exceptions and no `watchdog_failed` (`migrate()` skips a newer schema).
+- **18:45:** re-deployed N+1 as version 4ed304d7. Smoke 15/15. Staging ends on main.
+- **Surprises:**
+  - `wrangler rollback` asks for confirmation even with `--yes` in a non-interactive shell, but went through anyway.
+    Check with `wrangler deployments status --env staging`.
+  - The watchdog's DO logs don't show in the Worker's `wrangler tail`. Proof of a good boot is the scheduled event
+    with outcome ok and no `watchdog_failed` line.
+  - Not checked: playing N by hand on schema 36 (the password stays with Azia); she can do it whenever she likes.

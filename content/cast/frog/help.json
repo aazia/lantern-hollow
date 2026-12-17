@@ -33,7 +33,7 @@
     "quality",
     "map"
    ],
-   "answer": "Arrow keys move you: ← → turn, ↑ walks, tap ↑ twice to jump, ↓ crouches or dives. A shows what you can do, Space talks, Enter chats, M opens the map, N for sound. The mouse clicks things, and dragging with it looks around. Ask me about any of them."
+   "answer": "Arrow keys move you: ← → turn, ↑ walks, tap ↑ twice to jump, ↓ crouches or dives. A shows what you can do, Space talks, Enter chats, M opens the map, V changes your view, N for sound. The mouse clicks things, and dragging with it looks around. Ask me about any of them."
   },
   {
    "id": "look-around",
@@ -81,6 +81,31 @@
     "grass"
    ],
    "answer": "When you talk to someone, the view turns to their face, and the grass and flowers lie down so they're not hidden. Walk away and it all springs back. Ribbit. Faces matter. Mine especially."
+  },
+  {
+   "id": "third-person",
+   "menu": "Controls",
+   "feature": "controls.view",
+   "source": "PM 2026-12-17 (third-person camera; client reviews; words by characters); decisions/2026-12-17-visuals-third-person.md",
+   "questions": [
+    "how do I see myself",
+    "can I play in third person",
+    "how do I change the view",
+    "what does V do",
+    "how do I see my character"
+   ],
+   "keywords": [
+    "third person",
+    "first person",
+    "view",
+    "v key",
+    "over the shoulder",
+    "see myself",
+    "behind",
+    "camera",
+    "my character"
+   ],
+   "answer": "Press V to step back for the view over the shoulder, and V again to look through your own eyes. It's in the ⚙ too. If something gets in the way, the view tucks in close. Talking, chess and sleeping are always through your own eyes. Ribbit. I've only got the one view. It's mostly flies."
   },
   {
    "id": "move",
@@ -276,6 +301,29 @@
    "answer": "Walk up close and press Space when they're right in front of you. Type, press Enter, and give them a moment to think. If someone speaks to you first, Space answers. Walking away, Esc or a click outside ends it. Ribbit. They remember what you say, so say something worth remembering."
   },
   {
+   "id": "group-talk",
+   "menu": "Talking to people",
+   "feature": "multiplayer.group-talk",
+   "source": "multiplayer.md §12; backend2 #468 (server), client UI",
+   "questions": [
+    "can I join a conversation",
+    "can friends talk to an NPC together",
+    "how do group conversations work",
+    "someone is already talking to them"
+   ],
+   "keywords": [
+    "join",
+    "group",
+    "together",
+    "friends",
+    "conversation",
+    "already talking",
+    "busy",
+    "four"
+   ],
+   "answer": "Someone already talking with one of the townsfolk? Walk up and press Space to join in, up to four settlers at once. They answer one of you at a time. Walk away to leave. If they're busy with someone just now, come back later. Ribbit. More voices, more gossip."
+  },
+  {
    "id": "people",
    "menu": "Talking to people",
    "feature": "npc.in-town",
@@ -371,6 +419,35 @@
     "town folk"
    ],
    "answer": "They talk among themselves, now and then. Walk close and you'll overhear it in bubbles over their heads. Stay quiet and listen. Ribbit. That's how I learn everything."
+  },
+  {
+   "id": "gatherings",
+   "menu": "Talking to people",
+   "feature": "town.events",
+   "source": "specs/town-project-v1.md; backend2 #400",
+   "questions": [
+    "what are the gatherings",
+    "when is the lantern evening",
+    "what is the reading circle",
+    "is there a swim",
+    "how do I get a keepsake",
+    "why did the gathering fizzle"
+   ],
+   "keywords": [
+    "gathering",
+    "event",
+    "lantern",
+    "lantern evening",
+    "reading circle",
+    "swim",
+    "dawn swim",
+    "keepsake",
+    "fizzle",
+    "lune",
+    "party"
+   ],
+   "answer": "Every week or so there's a gathering, in turn: a lantern evening at the cooking fire, a reading circle by Palm Court over three evenings, and a dawn swim at the river bend. Evenings start at seven, the swim at half past six in the morning, New York time. The townsfolk talk about it in the days before. If two settlers or more come, everyone who came gets a keepsake in their bag. Fewer, and it fizzles, and Lune minds. Ribbit. Bring a light to the lanterns.",
+   "after": "lune"
   },
   {
    "id": "hank-banjo",
@@ -860,7 +937,7 @@
     "prompt",
     "j key"
    ],
-   "answer": "Not yet. When journals come, you won't get one from me: talk properly with someone, really talk, and when the moment's right they'll give you one and become your writing buddy. For now J shows your Promises. Ribbit. I've never been given one. I'm not bitter."
+   "answer": "You don't get one from me. Talk properly with someone, really talk, and when the moment's right they'll give you a journal. They become your writing buddy, with a new prompt every day. Press J to write. Your pages are yours: nobody reads them, not the townsfolk, not the game. Ribbit. I've never been given one. I'm not bitter."
   },
   {
    "id": "journal-share",
@@ -1047,7 +1124,7 @@
     "gear",
     "⚙"
    ],
-   "answer": "N turns the sound on or off. The Quality button (bottom right) switches High and Low. The ⚙ in the top corner has the cursor size and the sparkles, Privacy and data, and Report a bug. Ribbit. I recommend the sound on. My croak is excellent."
+   "answer": "N turns the sound on or off. The Quality button (bottom right) switches High and Low. The ⚙ in the top corner has the cursor size and the sparkles, the view (V), Privacy and data, and Report a bug. Ribbit. I recommend the sound on. My croak is excellent."
   },
   {
    "id": "privacy",
@@ -1072,7 +1149,7 @@
     "copy",
     "download"
    ],
-   "answer": "Click the ⚙ in the top corner, then Privacy and data. It tells you what the hollow keeps about you and why, and Export my data gives you a copy of all of it, to keep. Deleting your account is coming; when it's ready, it'll be there too. Ribbit. I keep nothing. Except flies."
+   "answer": "Click the ⚙ in the top corner, then Privacy and data. It tells you what the hollow keeps about you and why, and Export my data gives you a copy of all of it, to keep. Delete my account is there too, if you ever want to go. Ribbit. I keep nothing. Except flies."
   },
   {
    "id": "map",
@@ -1134,7 +1211,7 @@
     "plank",
     "lanterns"
    ],
-   "answer": "Cleared trails link every place, and at night tiny mushrooms light their edges. Three ways over the river: the fallen mushroom stem by the arrival bank and the market, the goblins' plank bridge by the plaza, and the high root arch by the wishing well, which you can swim under. Walk down one bank to the well and back up the other: it's a good long loop. On a bridge, ↓ only crouches; step off onto the bank to dive. Ribbit. Or just swim. I do."
+   "answer": "Cleared trails link every place, and at night tiny mushrooms light their edges. Three ways over the river: the fallen mushroom stem by the arrival bank and the market, the goblins' plank bridge by the plaza, missing half its boards just now but it holds (Hank means to mend it), and the high root arch by the wishing well, which you can swim under. Walk down one bank to the well and back up the other: it's a good long loop. On a bridge, ↓ only crouches; step off onto the bank to dive. Ribbit. Or just swim. I do."
   },
   {
    "id": "cursor",
@@ -1189,7 +1266,7 @@
     "color",
     "keepsake"
    ],
-   "answer": "You choose when you first arrive: your kin, body, face, colours, hair, clothes, one small thing from home, your tent and your name. After that you are who you are. Only a new life starts the choosing again. Ribbit. I liked you the first time."
+   "answer": "You choose when you first arrive: your kin, body, face, colours, hair, clothes, one small thing from home, your tent and your name. That's how every other settler sees you too. After that you are who you are. Only a new life starts the choosing again. Ribbit. I liked you the first time."
   },
   {
    "id": "mushrooms-pick",

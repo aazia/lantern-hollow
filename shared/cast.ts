@@ -250,3 +250,107 @@ export const NearDeathWords = z.strictObject({
   deathBy: z.partialRecord(z.enum(GHOST_CAUSES), Screen).optional(),
 });
 export type NearDeathWords = z.infer<typeof NearDeathWords>;
+
+/**
+ * An NPC's arrival in town (docs/design/drafts/arrivals.md; src/sim/arrivals.ts): content/cast/arrivals/<id>.json, by
+ * characters. Pre-written and trusted: the scene plays without AI. `entry` is where they appear before walking to the
+ * fire. reactions/welcomes are keyed by the NPCs already in town (checked against the order by tests); memory also
+ * holds the newcomer's own note. firstWords: the newcomer's first line to each settler in its first days ({name} at
+ * most once). forum: the template piece for that night's Forum when the AI can't write it. frog.people: the frog's
+ * "people" answer once this NPC is in town.
+ */
+const arrivalLine = text.max(300);
+export const ArrivalFile = z.strictObject({
+  id: npcId,
+  entry: z.strictObject({ x: z.number(), z: z.number() }),
+  atFire: z.array(arrivalLine).min(1).max(4),
+  reactions: z.record(npcId, z.array(arrivalLine).min(1).max(2)),
+  welcomes: z.record(npcId, arrivalLine),
+  firstWords: z
+    .array(arrivalLine.refine((l) => (l.match(/\{name\}/g) ?? []).length <= 1, '{name} at most once'))
+    .min(1)
+    .max(3),
+  memory: z.record(npcId, arrivalLine),
+  forum: text.max(600),
+  frog: z.strictObject({ people: text.max(600) }).optional(),
+});
+export type ArrivalFile = z.infer<typeof ArrivalFile>;
+
+/** Only these {slots}, each any number of times: a line with another slot (a typo) fails the file. */
+const slotted = (max: number, slots: readonly string[]) =>
+  text
+    .max(max)
+    .refine(
+      (l) => [...l.matchAll(/\{([A-Za-z]+)\}/g)].every((m) => slots.includes(m[1] as string)),
+      `only the slots ${slots.map((s) => `{${s}}`).join(' ') || '(none)'}`,
+    );
+const evLine = (slots: readonly string[]) => slotted(300, slots);
+
+/**
+ * A town event's words (docs/design/drafts/town-events.md; src/sim/town-events.ts): content/cast/events/<kind>.json, by
+ * characters. Keyed by NPC id; lines for NPCs not in town are skipped. propose, invitations and song are written now
+ * and played later (the people layer's AI-shaped parts); the rest plays as written, with no AI.
+ */
+export const EventLinesFile = z.strictObject({
+  kind: npcId,
+  propose: z
+    .array(evLine(['when', 'place', 'text']))
+    .max(4)
+    .optional(),
+  mentions: z.record(npcId, evLine(['when', 'place', 'text'])),
+  invitations: z
+    .record(
+      npcId,
+      z
+        .array(evLine(['name', 'when', 'place', 'text']))
+        .min(1)
+        .max(2),
+    )
+    .optional(),
+  atEvent: z.record(
+    npcId,
+    z.strictObject({ arrive: evLine(['text']), beat: evLine(['name', 'text']), leave: evLine(['text']) }),
+  ),
+  perEvening: z
+    .array(
+      z.strictObject({
+        evening: z.enum(['first', 'middle', 'last']),
+        npc: npcId,
+        line: evLine(['name', 'text']),
+      }),
+    )
+    .optional(),
+  song: text.max(600).optional(),
+  texts: z.array(text.max(200)).min(1).max(10).optional(),
+  keepsake: evLine(['date']),
+  forum: z.strictObject({
+    done: slotted(600, ['names', 'date']),
+    fizzled: slotted(600, ['EVENT', 'event', 'date']),
+  }),
+});
+export type EventLinesFile = z.infer<typeof EventLinesFile>;
+
+/** Words shared by every town event: content/cast/events/shared.json. */
+export const EventSharedFile = z.strictObject({
+  memories: z.record(npcId, evLine(['names', 'event'])),
+  fizzle: z.strictObject({
+    among: z.record(npcId, evLine(['event'])),
+    hurt: z
+      .array(evLine(['event']))
+      .min(1)
+      .max(4),
+    memory: evLine(['event']),
+  }),
+  steward: z
+    .strictObject({
+      ask: z
+        .array(evLine(['name', 'when', 'event']))
+        .min(1)
+        .max(3),
+      accepted: evLine(['name', 'when', 'event']),
+      reminder: evLine(['when', 'event']),
+      standIn: evLine(['event']),
+    })
+    .optional(),
+});
+export type EventSharedFile = z.infer<typeof EventSharedFile>;

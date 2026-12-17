@@ -72,7 +72,14 @@
     {
       "type": "wings.fae",
       "socket": "wing",
-      "scale": 1.0
+      "scale": 0.85,
+      "colour": "#6a5a70",
+      "edge": "#8a7a92",
+      "lead": "#e0a060",
+      "ring": "#6a5a70",
+      "opacity": 0.45,
+      "fold": 1,
+      "spots": false
     },
     {
       "type": "pencil",

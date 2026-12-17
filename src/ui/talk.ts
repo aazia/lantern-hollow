@@ -4,7 +4,7 @@
 // never HTML (security.md §15). Caring replies (§16.10) are lines like any other: no panel, no change of tone.
 import { MAX_SAY_CHARS } from '../../shared/protocol.ts';
 import { G } from '../state.ts';
-import { addBubble } from './bubbles.ts';
+import { addBubble, dropBubbles } from './bubbles.ts';
 import { npcHead, townsfolk } from '../npc/townsfolk.ts';
 import { frameOn } from '../player/look.ts';
 import { P } from '../player/player.ts';
@@ -45,10 +45,28 @@ let askList: HTMLElement;
 /** A deal the NPC put forward in this talk: offered as a button, never opened by itself (the PM). */
 let suggestion: Suggestion | null = null;
 let withId: string | null = null;
+/** The NPC whose talk box is open, if any. */
+export const talkingWith = (): string | null => (box && !box.hidden ? withId : null);
 let thinking: HTMLElement | null = null;
 let byeTimer: ReturnType<typeof setTimeout> | undefined;
 /** An NPC spoke first while the box was closed: its line waits for Space. */
 const openers = new Map<string, string>();
+
+// Group talk (multiplayer.md §12, backend2's #468): up to four settlers with one NPC. The others in it, by NPC (the
+// server's last `talkGroup`, without you); "with Kip, Mo" under the name while the box is open.
+const groups = new Map<string, { id: string; name: string }[]>();
+let withLine: HTMLElement;
+let myId = '';
+/** Who you are on the server (to leave yourself out of the group). */
+export function setTalkSelf(id: string): void {
+  myId = id;
+}
+/** characters' words [DEFAULT, Azia to confirm]: plain, so the box doesn't get chatty. */
+const GROUP_WORDS = {
+  joins: (n: string) => `${n} joins you.`,
+  leaves: (n: string) => `${n} leaves.`,
+  with: (names: string[]) => `with ${names.join(', ')}`,
+};
 
 function el(): HTMLElement {
   if (box) return box;
@@ -57,6 +75,9 @@ function el(): HTMLElement {
   box.hidden = true;
   box.setAttribute('role', 'dialog');
   title = document.createElement('b');
+  withLine = document.createElement('span');
+  withLine.className = 'talk-with';
+  withLine.hidden = true;
   log = document.createElement('div');
   log.className = 'talk-log';
   log.setAttribute('aria-live', 'polite');
@@ -114,7 +135,7 @@ function el(): HTMLElement {
   askList = document.createElement('div');
   askList.className = 'ask-list';
   askList.hidden = true;
-  box.append(title, dealBtn, suggestBtn, askBtn, askList, log, dots, input);
+  box.append(title, withLine, dealBtn, suggestBtn, askBtn, askList, log, dots, input);
   document.body.append(box);
   return box;
 }
@@ -191,6 +212,7 @@ export function openNpcTalk(id: string, name: string): void {
     dropSuggestion();
   }
   withId = id;
+  showWith(id);
   title.textContent = name;
   dealBtn.hidden = !canDeal();
   refreshAsk();
@@ -198,6 +220,7 @@ export function openNpcTalk(id: string, name: string): void {
   if (waiting) {
     line(`${name}: ${waiting}`, 'npc');
     openers.delete(id);
+    dropBubbles(`opener:${id}`); // the line is in the box now: not twice on screen
   }
   (box as HTMLElement).hidden = false;
   G.ui = 'talk';
@@ -241,6 +264,13 @@ export function npcThinking(npcId: string, text: string): void {
   else thinking = line(text, 'thinking');
 }
 
+/** The NPCs whose talk with you ran deep (npcSay `deep`, backend2's #462). Test builds only send it: never shown to the
+ *  player (decision #161, relationship values stay off screen); read by the Hank slice through __h.talk(). */
+const deepWith = new Set<string>();
+export function ranDeep(npcId: string): void {
+  deepWith.add(npcId);
+}
+
 /** An NPC said something to you. */
 export function npcSaid(
   npcId: string,
@@ -253,7 +283,7 @@ export function npcSaid(
   const open = !!box && !box.hidden && withId === npcId;
   if (!open && replyTo.startsWith('opener:')) {
     openers.set(npcId, text);
-    addBubble(`${name} · Space to answer`, text, x, z, () => npcHead(npcId));
+    addBubble(`${name} · Space to answer`, text, x, z, () => npcHead(npcId), '', `opener:${npcId}`);
     return;
   }
   if (!open) return;
@@ -262,6 +292,48 @@ export function npcSaid(
   line(`${name}: ${text}`, 'npc');
   if (replyTo.startsWith('bye:')) {
     input.disabled = true;
+    byeTimer = setTimeout(closeNpcTalk, 4000);
+  }
+}
+
+function showWith(npcId: string): void {
+  const others = groups.get(npcId) ?? [];
+  withLine.textContent = others.length ? GROUP_WORDS.with(others.map((m) => m.name)) : '';
+  withLine.hidden = others.length === 0;
+}
+
+/** Who is in this NPC's talk now (every join and leave; [] when it's one-to-one again or over). */
+export function onTalkGroup(npcId: string, members: readonly { id: string; name: string }[]): void {
+  const before = groups.get(npcId) ?? [];
+  const now = members.filter((m) => m.id !== myId);
+  if (now.length) groups.set(npcId, now);
+  else groups.delete(npcId);
+  if (!box || box.hidden || withId !== npcId) return;
+  // only while you're in it: a list without you (you left, or never joined) says nothing here
+  const inIt = members.some((m) => m.id === myId) || (members.length === 0 && before.length > 0);
+  if (inIt) {
+    for (const m of now)
+      if (!before.some((b) => b.id === m.id)) line(GROUP_WORDS.joins(m.name), 'group-note');
+    for (const b of before)
+      if (!now.some((m) => m.id === b.id)) line(GROUP_WORDS.leaves(b.name), 'group-note');
+  }
+  showWith(npcId);
+}
+
+/** A line in your group talk you didn't just speak in: another settler's, or the NPC's to someone (or to everyone,
+ *  which today is the goodbye that ends the talk). Untrusted text: textContent only. */
+export function onTalkHeard(m: {
+  npcId: string;
+  kind: 'player' | 'npc';
+  speakerName: string;
+  toPlayerId?: string | undefined;
+  text: string;
+}): void {
+  if (!box || box.hidden || withId !== m.npcId) return;
+  line(`${m.speakerName}: ${m.text}`, m.kind === 'npc' ? 'npc' : 'other');
+  if (m.kind === 'npc' && !m.toPlayerId) {
+    input.disabled = true;
+    clearTimeout(byeTimer);
     byeTimer = setTimeout(closeNpcTalk, 4000);
   }
 }
@@ -284,7 +356,8 @@ export function talkError(code: string, name: string): void {
   thinking = null;
   const say: Record<string, string> = {
     too_far: `${name} is too far away. Walk closer.`,
-    npc_busy: `${name} is talking with someone else. Try again in a moment.`,
+    // full (four) or a private talk: never says which (characters' words, §16.10)
+    npc_busy: `${name} is busy with someone just now. Try again a little later.`,
     rate_limited: 'Slow down a little: one thing at a time.',
     ghost: unheard(name), // most people can't see or hear a ghost (survival.md §16.6)
   };
@@ -318,8 +391,17 @@ export function talkState(): {
   with: string | null;
   lines: string[];
   suggested: string | null;
+  /** The others in your talk now (group talk), by name. */
+  group: string[];
+  /** NPCs whose opener waits for you (a bubble over them: Space to answer). */
+  waiting: string[];
+  /** NPCs whose talk with you ran deep (test builds only). */
+  deep: string[];
 } {
   return {
+    waiting: [...openers.keys()],
+    group: withId ? (groups.get(withId) ?? []).map((m) => m.name) : [],
+    deep: [...deepWith],
     open: npcTalkOpen(),
     with: withId,
     suggested: suggestion?.line ?? null,

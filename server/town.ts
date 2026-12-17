@@ -2,7 +2,14 @@
 // alarms, and the admin API. All rules live in core/.
 import { DurableObject } from 'cloudflare:workers';
 import { ClientMessage, type ServerMessage } from '../shared/messages.ts';
-import { MAX_MESSAGE_BYTES, MIN_PROTOCOL_VERSION, PROTOCOL_VERSION, RELAY_HZ } from '../shared/protocol.ts';
+import {
+  LONG_MESSAGE_TYPES,
+  MAX_LONG_MESSAGE_BYTES,
+  MAX_MESSAGE_BYTES,
+  MIN_PROTOCOL_VERSION,
+  PROTOCOL_VERSION,
+  RELAY_HZ,
+} from '../shared/protocol.ts';
 import type { Pose } from '../src/sim/movement.ts';
 import { handleAdmin } from './admin.ts';
 import { TownCore } from './core/town-core.ts';
@@ -28,6 +35,9 @@ import {
 import { SCHEMA_VERSION } from './migrations/index.ts';
 import type { Sql } from './sql.ts';
 import { exportAccount } from './core/account-data.ts';
+import { accountEmails, bannedByHash, DeleteIncomplete, reapplyDeletions } from './core/account-delete.ts';
+import { getMeta, setMeta } from './migrations/index.ts';
+import { inviteHash } from './invite-hash.ts';
 
 /** Survives hibernation with the socket (16 KB max). */
 interface Attachment {
@@ -88,7 +98,15 @@ export class Town extends DurableObject<Env> {
       mode: env.LLM_MODE,
       ...(env.ANTHROPIC_API_KEY && { transport: anthropicTransport(env.ANTHROPIC_API_KEY) }),
       fixtures: sqlFixtures(sql, clock),
-      onAlert: (f, usd) => log({ ev: 'budget_alert', fraction: f, monthUsd: usd }),
+      onAlert: (f, usd) => {
+        log({ ev: 'budget_alert', fraction: f, monthUsd: usd });
+        this.core.ops.raise('budget', {
+          percent: Math.round(f * 100),
+          monthUsd: Math.round(usd * 100) / 100,
+        });
+      },
+      onHardDay: () => this.core.ops.raise('hard_day', { capUsd: Number(env.HARD_DAILY_USD) }),
+      onCircuitOpen: (failures) => this.core.ops.raise('error_spike', { failures }),
       ...(Number(env.HARD_DAILY_USD) > 0 && { hardDailyUsd: Number(env.HARD_DAILY_USD) }),
       log,
     });
@@ -101,6 +119,9 @@ export class Town extends DurableObject<Env> {
       worldName: env.WORLD_NAME,
       chess: env.CHESS === 'on',
       firstSettler: true,
+      invites: env.INVITES === 'on',
+      arrivals: true,
+      testSignals: env.LLM_MODE !== 'live',
       docs: DESIGN_DOCS,
       ...(gh && { github: gh }),
       log,
@@ -115,6 +136,13 @@ export class Town extends DurableObject<Env> {
     const id = await readIdentity(req, this.env.INTERNAL_SECRET, Date.now());
     if (!id) return new Response('forbidden', { status: 403 });
     const url = new URL(req.url);
+    // The Worker's cron (server/worker.ts scheduled): only it can sign a request, and it never forwards /internal/.
+    if (url.pathname === '/internal/watchdog') {
+      const r = this.core.watchdog();
+      // Whatever happened to the alarm, start it again: a stopped world restarts on its own within 5 minutes.
+      if ((await this.ctx.storage.getAlarm()) === null) await this.ctx.storage.setAlarm(Date.now() + 1_000);
+      return new Response(JSON.stringify(r), { headers: { 'content-type': 'application/json' } });
+    }
     if (url.pathname.startsWith('/admin/')) {
       if (!isAdmin(id, this.env)) return new Response('forbidden', { status: 403 });
       if (url.pathname.startsWith('/admin/backup') || url.pathname === '/admin/restore')
@@ -131,12 +159,25 @@ export class Town extends DurableObject<Env> {
       });
     }
     if (url.pathname === '/me/export' && req.method === 'GET') return this.exportMine(id.email);
+    // An invite code, typed before a new account connects: in the body (never a URL, so no log holds it), hashed here.
+    if (url.pathname === '/me/invite' && req.method === 'POST') {
+      const body = (await req.json().catch(() => null)) as { code?: unknown } | null;
+      const typed = typeof body?.code === 'string' ? body.code.slice(0, 40) : null;
+      const r = this.core.invites.claim(id.email, await inviteHash(typed));
+      return new Response(JSON.stringify(r), {
+        status: 'ok' in r ? 200 : r.refused === 'invite_wait' ? 429 : 400,
+        headers: { 'content-type': 'application/json', 'cache-control': 'no-store' },
+      });
+    }
     if (url.pathname !== '/ws' || req.headers.get('Upgrade') !== 'websocket')
       return new Response('not found', { status: 404 });
 
     // A banned settler (specs/trials.md §2): the socket opens and closes at once with 4003, so the browser can read
     // why (a refused upgrade only shows as a failed connection) and stops reconnecting.
-    if (this.core.isBanned(id.email)) {
+    if (
+      this.core.isBanned(id.email) ||
+      bannedByHash(doSql(this.ctx.storage), await this.emailHash(id.email))
+    ) {
       const gone = new WebSocketPair();
       gone[1].accept();
       gone[1].close(4003, 'this settler has left the hollow');
@@ -146,11 +187,13 @@ export class Town extends DurableObject<Env> {
     // connects). Without it nothing is stored, and the socket closes at once with 4005 so the browser can say why.
     // Dev identities are test players, all adults.
     const adult = url.searchParams.get('adult') === '1' || this.env.DEV_IDENTITY === 'true';
+    // Invite codes (accounts.md §17): a new account also needs a code held for it (POST /me/invite first), or the socket
+    // closes with 4008 and the reason.
     const joined = this.core.connect(id.email, id.name, adult);
     if ('refused' in joined) {
       const gone = new WebSocketPair();
       gone[1].accept();
-      gone[1].close(4005, 'adults_only');
+      gone[1].close(joined.refused === 'adults_only' ? 4005 : 4008, joined.refused);
       return new Response(null, { status: 101, webSocket: gone[0] });
     }
     const { playerId, pose } = joined;
@@ -179,13 +222,19 @@ export class Town extends DurableObject<Env> {
     const a = ws.deserializeAttachment() as Attachment;
     const now = Date.now();
     const size = typeof data === 'string' ? data.length : data.byteLength;
-    if (size > MAX_MESSAGE_BYTES) return this.drop(ws, a, 'oversized');
+    if (size > MAX_LONG_MESSAGE_BYTES) return this.drop(ws, a, 'oversized');
     let raw: unknown;
     try {
       raw = JSON.parse(typeof data === 'string' ? data : new TextDecoder().decode(data));
     } catch {
       return this.drop(ws, a, 'not_json');
     }
+    // Only a journal draft may be long; everything else keeps the small cap.
+    if (
+      size > MAX_MESSAGE_BYTES &&
+      !LONG_MESSAGE_TYPES.includes((raw as { type?: unknown } | null)?.type as string)
+    )
+      return this.drop(ws, a, 'oversized');
     const parsed = ClientMessage.safeParse(raw);
     if (!parsed.success) return this.drop(ws, a, 'schema');
     const m = parsed.data;
@@ -260,6 +309,12 @@ export class Town extends DurableObject<Env> {
       this.core.bugReport(a.playerId, m);
     } else if (m.type === 'noticesSeen') {
       this.core.noticesSeen(a.playerId, m.version);
+    } else if (m.type === 'deleteAccount') {
+      await this.deleteAccount(ws, a.playerId, m.msgId, m.confirm);
+    } else if (m.type === 'journalSave') {
+      this.core.journalSave(a.playerId, m);
+    } else if (m.type === 'journalDelete') {
+      this.core.journalDelete(a.playerId, m);
     } else if (m.type === 'settle') {
       ws.serializeAttachment(a);
       this.core.settle(a.playerId, m);
@@ -280,6 +335,8 @@ export class Town extends DurableObject<Env> {
       this.core.chess(a.playerId, m);
     } else if (m.type === 'typing') {
       this.core.typing(a.playerId, m.npcId);
+    } else if (m.type === 'talkLeave') {
+      this.core.talkLeave(a.playerId, m.npcId);
     } else if (m.type === 'ping') {
       ws.serializeAttachment(a);
       this.send(ws, { type: 'pong', v: PROTOCOL_VERSION, seq: 0, serverTime: now });
@@ -307,6 +364,7 @@ export class Town extends DurableObject<Env> {
       log({ ev: 'backup_done', why: 'daily', ...r });
     } catch (e) {
       log({ ev: 'backup_failed', why: 'daily', day, error: e instanceof Error ? e.message : String(e) });
+      this.core.ops.raise('backup_failed', { day });
     }
   }
 
@@ -354,11 +412,21 @@ export class Town extends DurableObject<Env> {
       if (!lines) return json({ error: 'no such backup' }, 404);
       const r = await this.ctx.blockConcurrencyWhile(async () => {
         for (const ws of this.ctx.getWebSockets()) ws.close(4006, 'the hollow was restored');
+        // Deleted accounts stay deleted (backend.md §20.10): keep the list and the salt from before the restore, then
+        // delete again everyone on it who the backup brings back.
+        const gone = this.sql.all<{ email_hash: string; at: number; banned: number }>(
+          'SELECT email_hash, at, banned FROM deleted_accounts',
+        );
+        const salt = getMeta(this.sql, 'account_salt');
         const done = restore(this.sql, lines);
+        if (salt) setMeta(this.sql, 'account_salt', salt);
+        const hashes = new Map<string, string>();
+        for (const email of accountEmails(this.sql)) hashes.set(email, await this.emailHash(email));
+        const redeleted = reapplyDeletions(this.sql, hashes, gone, Date.now());
         const tables = fingerprint(this.sql); // before the town boots and anything ticks
         this.boot(this.sql);
         this.audit(actor, 'restore', key);
-        return { ...done, tables };
+        return { ...done, redeleted, tables };
       });
       log({ ev: 'restore_done', key, ...r });
       return json({ key, ...r });
@@ -396,6 +464,80 @@ export class Town extends DurableObject<Env> {
         'cache-control': 'no-store',
       },
     });
+  }
+
+  /**
+   * A salted hash of an account's email (SHA-256): all that's kept of a deleted account (backend.md §20.10). The salt
+   * is made once per world with real randomness and kept in meta.
+   */
+  private async emailHash(email: string): Promise<string> {
+    const sql = doSql(this.ctx.storage);
+    let salt = getMeta(sql, 'account_salt');
+    if (!salt) {
+      salt = [...crypto.getRandomValues(new Uint8Array(16))]
+        .map((b) => b.toString(16).padStart(2, '0'))
+        .join('');
+      setMeta(sql, 'account_salt', salt);
+    }
+    const digest = await crypto.subtle.digest(
+      'SHA-256',
+      new TextEncoder().encode(`${salt}:${email.toLowerCase()}`),
+    );
+    return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('');
+  }
+
+  /**
+   * Delete my account (backend.md §20.10): checked against the settler's name (or DELETE), done in one transaction,
+   * audited by hash only; then every socket of theirs closes with 4007. If anything would still name them, nothing is
+   * changed, they're told it failed, and it's logged loudly for Azia.
+   */
+  private async deleteAccount(
+    ws: WebSocket,
+    playerId: string,
+    msgId: string,
+    confirm: string,
+  ): Promise<void> {
+    const refuse = (reason: 'mismatch' | 'failed') =>
+      this.send(ws, {
+        type: 'error',
+        v: PROTOCOL_VERSION,
+        seq: 0,
+        code: 'delete_refused',
+        replyTo: msgId,
+        reason,
+      });
+    if (!this.core.deleteConfirmed(playerId, confirm)) return refuse('mismatch');
+    const email = this.core.emailOf(playerId);
+    if (!email) return refuse('failed');
+    const hash = await this.emailHash(email);
+    try {
+      const r = this.core.deleteMine(playerId, hash);
+      if (!r) return refuse('failed');
+      const sql = doSql(this.ctx.storage);
+      sql.run(
+        'INSERT INTO audit_log (at, actor, action, detail) VALUES (?, ?, ?, ?)',
+        Date.now(),
+        `deleted:${hash.slice(0, 8)}`,
+        'account_deleted',
+        JSON.stringify({ lives: r.ids, deleted: r.deleted, anonymised: r.anonymised }),
+      );
+      log({ ev: 'account_deleted', lives: r.ids, tables: Object.keys(r.deleted).length });
+    } catch (e) {
+      // ev name is what alerts watch for (§20.10: a deletion that leaves them named fails loudly).
+      log({
+        ev: 'account_delete_failed',
+        leftovers: e instanceof DeleteIncomplete ? e.leftovers : [],
+        error: e instanceof Error ? e.message.slice(0, 200) : 'unknown',
+      });
+      this.core.ops.raise('account_delete_failed', {
+        leftovers: e instanceof DeleteIncomplete ? e.leftovers.length : -1,
+      });
+      return refuse('failed');
+    }
+    for (const w of this.ctx.getWebSockets(playerId)) {
+      this.send(w, { type: 'accountDeleted', v: PROTOCOL_VERSION, seq: 0, replyTo: msgId });
+      w.close(4007, 'account deleted');
+    }
   }
 
   override async alarm(): Promise<void> {

@@ -7,12 +7,16 @@ import { GHOST_LOOK } from '../ui/ghost-look.ts';
 import { camera, scene } from '../render/renderer.ts';
 import { G } from '../state.ts';
 import type { EntityState } from '../../shared/messages.ts';
-import { buildPerson } from './biped.ts';
+import { buildPerson, genomeOf } from './biped.ts';
+import type { SettlerLook } from '../../shared/settler.ts';
 import { makeLabel, placeLabel } from '../ui/labels.ts';
 import type { BuiltCreature } from '../creatures/assemble.js';
 
 /** Height of the top of a placeholder's head above its feet (metres); a biped's is measured once it's built. */
 export const HEAD = 1.15;
+/** A player's rotY is their view's yaw (looking along (−sin, −cos): yaw 0 looks down −z); the model is built facing
+ *  +z, so it turns half round to face where they look and walk (visuals found them walking backwards). */
+const faceOf = (rotY: number): number => rotY + Math.PI;
 
 /** The placeholder body, while the biped loads (or if it can't). Feet at y = 0, facing -z. */
 export function makePlaceholder(): THREE.Object3D {
@@ -47,6 +51,8 @@ interface Other {
   /** A ghost (survival.md §16.6): drawn as a faint shimmer, with its own copies of the materials. */
   ghost: boolean;
   faded: THREE.Material[] | null;
+  /** The look the body was built from (JSON; '' for the drifter default). */
+  lookKey: string;
 }
 const others = new Map<string, Other>();
 const v = new THREE.Vector3();
@@ -55,7 +61,7 @@ function add(p: EntityState): Other {
   const obj = new THREE.Group();
   obj.add(makePlaceholder());
   obj.position.set(p.x, p.y, p.z);
-  obj.rotation.y = p.rotY;
+  obj.rotation.y = faceOf(p.rotY);
   scene.add(obj);
   const label = makeLabel(p.name);
   const o: Other = {
@@ -69,22 +75,32 @@ function add(p: EntityState): Other {
     label,
     ghost: p.ghost === true,
     faded: null,
+    lookKey: '',
   };
   others.set(p.id, o);
-  buildPerson()
+  dress(p.id, o, p.look);
+  return o;
+}
+
+/** Build this settler's body from their look (the drifter default without one); a newer look while it loads wins. */
+function dress(id: string, o: Other, look: SettlerLook | undefined): void {
+  o.lookKey = look ? JSON.stringify(look) : '';
+  const key = o.lookKey;
+  const g = genomeOf(look);
+  (g ? buildPerson(g) : buildPerson())
     .then((b) => {
-      if (others.get(p.id) !== o) return; // gone while it loaded
+      if (others.get(id) !== o || o.lookKey !== key) return; // gone, or re-dressed, while it loaded
       b.object.updateMatrixWorld(true); // measured alone, so in the body's own space (feet at 0)
       const box = new THREE.Box3().setFromObject(b.object);
       if (Number.isFinite(box.max.y) && box.max.y > 0.3) o.head = box.max.y;
-      obj.clear();
-      obj.add(b.object);
+      o.obj.clear();
+      o.obj.add(b.object);
       o.body = b;
       if (o.faded) unfade(o); // the new body gets faded next frame
       b.play('idle');
+      o.walking = false;
     })
-    .catch(() => {}); // the placeholder stays; the world goes on (§9)
-  return o;
+    .catch(() => {}); // the placeholder (or the body it had) stays; the world goes on (§9)
 }
 
 function remove(id: string): void {
@@ -107,6 +123,8 @@ export function upsertSettler(p: EntityState, myId: string): void {
     if (!ghost) unfade(o);
   }
   if (o.name !== p.name) o.label.textContent = o.name = p.name;
+  // a new look (a first settler made, or a life begun again: the server re-sends `joined`); snaps never carry one
+  if (p.look && JSON.stringify(p.look) !== o.lookKey) dress(p.id, o, p.look);
 }
 
 /** A full list (welcome, snap): anyone missing from it has gone. */
@@ -174,7 +192,7 @@ export function updOthers(dt: number): void {
       o.walking = moving;
       o.body.update(dt, camera);
     }
-    let d = o.rotY - o.obj.rotation.y;
+    let d = faceOf(o.rotY) - o.obj.rotation.y;
     d = Math.atan2(Math.sin(d), Math.cos(d));
     o.obj.rotation.y += d * k;
     o.obj.visible = G.mode === 'land';
@@ -229,6 +247,10 @@ export function settlersState(): {
   z: number;
   label: boolean;
   biped: boolean;
+  /** Built from their own look (else the drifter default). */
+  look: boolean;
+  /** Which way the model faces on the ground, as a unit (x, z). */
+  facing: { x: number; z: number };
 }[] {
   return [...others].map(([id, o]) => ({
     id,
@@ -237,5 +259,7 @@ export function settlersState(): {
     z: o.obj.position.z,
     label: !o.label.hidden,
     biped: !!o.body,
+    look: o.lookKey !== '',
+    facing: { x: Math.sin(o.obj.rotation.y), z: Math.cos(o.obj.rotation.y) },
   }));
 }

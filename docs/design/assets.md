@@ -172,6 +172,10 @@ instead of starting a new pipeline:
   `assets/src/astra/batch-3c-bridges/`): `assets/models/bridges/`, built by `tools/assets/bridges.mjs`, drawn by
   `src/world/bridges.ts` at bank A with no turn, levels at 30 and 70 m. B2 has broken and mended models under one
   parent; v1 shows it broken (`setBridgeState`). Walking stays on deckHeight, which her decks match.
+- **Event set dressing** (stand-ins; Astra's Batch 9 to come: paper-lantern, lantern-pole, lantern-crate,
+  reading-stone, sitting-rock, towel-pile, towel-line, optional palm-small): drawn by `src/world/eventSets.ts` from
+  `content/world/event-sets.json`, plus the tent kit's stools and mats as the reading circle's seats
+  (decisions/2026-12-17-props-event-sets.md).
 - **Memorial trees** (Astra's Batch 6, made by Azia with Astra; her manifest, rig and checksums in
   `assets/src/astra/batch-6-memorials/`, the 27.6 MB of sources in Drive): `tools/assets/memorials.mjs` builds one
   glb per kin, stage and level into `assets/models/memorials/` (meshopt, every shape key, the 17-bone rig and her
@@ -186,13 +190,14 @@ instead of starting a new pipeline:
   (`src/player/camps.ts`) gives client's frog card the player's own. Not solid. `?props=old` has none.
 - **Landmarks** (Astra's Batch 3, made by Azia with Astra, 2026-12; `assets/src/astra/batch-3/`, sources and
   her manifest with SHA256SUMS): `tools/assets/landmarks.mjs` (asset `game-landmarks`) packs the wishing well,
-  Bernardo's market stall, the bonfire, the communing-orb stand and the cooking spit and pot into
+  Bernardo's market stall, the bonfire, the communing-orb stand, the cooking spit and pot and the Forum board into
   `assets/models/landmarks.glb`, three levels each (her switch distances) plus her sockets as `<id>@<socket>`
   nodes. `src/world/landmarks.ts` loads it beside the other models before the world is built and places them
   from `src/world/landmarkSpots.ts` (named places; the dance hearth and orb stand on the glade's DANCE and COMM).
   It draws no seeded random numbers: its glow points are its own, not the shared `glowPts` (each of those takes
   a phase from the stream). The procedural stall 0, dance-fire ring and small orb stay built but hidden; the game's
-  flames, fire light and orb colour stay. `?props=old` keeps the procedural look (same solids).
+  flames, fire light and orb colour stay. `src/world/board.ts` uses her Forum board (lamp on the reader's right, as
+  delivered) and falls back to board.py's. `?props=old` keeps the procedural look and board.py's board (same solids).
 - **People are the same framework (the biped plan).** Settlers, goblins, the Upper Years and
   the cast are presets of `tools/blender/plans/biped.py` (plan data marked `"wild": false`,
   so random species never roll a person). On top of a creature genome a person has a cloth
