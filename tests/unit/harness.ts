@@ -51,6 +51,8 @@ export function makeTown(
     hardDailyUsd?: number;
     /** The spend alerts (50% and 80% of the month), as server/town.ts wires them. */
     onAlert?: (fraction: number, monthUsd: number) => void;
+    /** Who may cook at their own tent (default: nobody, COOKING.tentFire). */
+    tentFire?: (playerId: string) => boolean;
   } = {},
 ) {
   const sql = opts.sql ?? nodeSql();
@@ -85,6 +87,7 @@ export function makeTown(
     ...(opts.github && { github: opts.github }),
     ...(opts.docs !== undefined && { docs: opts.docs }),
     ...(opts.chess !== undefined && { chess: opts.chess }),
+    ...(opts.tentFire && { tentFire: opts.tentFire }),
     ...(opts.firstSettler !== undefined && { firstSettler: opts.firstSettler }),
     ...(opts.arrivals !== undefined && { arrivals: opts.arrivals }),
     tx: { deliver: (to, m) => sent.push({ to, m }), connected: () => [...online] },

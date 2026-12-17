@@ -1,8 +1,15 @@
 // The Town: authoritative state and rules for one world (§13.1, §20). Platform-free; the Durable Object in
 // server/town.ts feeds it sockets and alarms, and tools/sim/run.ts feeds it a fake clock.
-import type { ClientMessage, EntityState, NpcState, ServerPayload } from '../../shared/messages.ts';
+import type {
+  ClientMessage,
+  EntityState,
+  NpcState,
+  ServerMessage,
+  ServerPayload,
+} from '../../shared/messages.ts';
 import {
   ARRIVALS,
+  COOKING,
   CREATURES,
   DEALS,
   ERRAND,
@@ -141,7 +148,7 @@ import { MemoryStore, type Person, type SummariseJob } from './memory.ts';
 import { conversationStart, insertLine } from './dialogue.ts';
 import type { LifeContext } from '../../src/sim/npcTurn.ts';
 import { ARRIVAL } from '../../shared/places.ts';
-import { defaultLook, parseSettler } from '../../shared/settler.ts';
+import { defaultLook, memorialShape, parseSettler } from '../../shared/settler.ts';
 import { KEEPER, KEEPER_RANGE_M, WELL, Wellkeeper } from './wellkeeper.ts';
 import { TownDirector } from './director.ts';
 import { NpcTalks, type TalkJob } from './npc-talk.ts';
@@ -168,6 +175,8 @@ export interface TownDeps {
   tx: Transmit;
   /** Chess open (docs/design/chess.md)? Off until Azia places the boards on staging and production. Default on. */
   chess?: boolean;
+  /** May this player cook at their own standing tent? Default COOKING.tentFire (off); a later story unlocks it. */
+  tentFire?: (playerId: string) => boolean;
   /** New accounts make their first settler before they play (welcome.needsSettler, `settle`). The platform turns it
    *  on; tests leave it off unless they're about it. Accounts made before it was first on are never held. */
   firstSettler?: boolean;
@@ -1676,11 +1685,13 @@ export class TownCore {
     });
   }
 
-  private memorials(): { id: string; name: string; x: number; z: number; diedAt: number; growth: number }[] {
+  private memorials(): Extract<ServerMessage, { type: 'memorials' }>['memorials'] {
     const now = this.clock.now();
+    // The shape is the dead life's own settler record (memorials.player_id is that life): a life's record is never
+    // written after it dies, so this is the shape at death. A deleted account's tree has no record: the drifter's.
     return this.sql
-      .all<{ id: string; name: string; x: number; z: number; died_at: number }>(
-        'SELECT id, name, x, z, died_at FROM memorials ORDER BY died_at',
+      .all<{ id: string; name: string; x: number; z: number; died_at: number; settler: string | null }>(
+        'SELECT m.id, m.name, m.x, m.z, m.died_at, p.settler FROM memorials m LEFT JOIN players p ON p.id = m.player_id ORDER BY m.died_at',
       )
       .map((m) => ({
         id: m.id,
@@ -1689,6 +1700,7 @@ export class TownCore {
         z: m.z,
         diedAt: m.died_at,
         growth: memorialGrowth(m.died_at, now),
+        shape: memorialShape(m.settler),
       }));
   }
 
@@ -1870,6 +1882,10 @@ export class TownCore {
       if (!spot?.at || spot.at.world !== 'land' || !me)
         return this.refuse(playerId, msg.msgId, 'no such spot');
       if (distance2d(me, spot.at) > FUNGI.pickM) return this.refuse(playerId, msg.msgId, 'too far');
+    }
+    if (a.type === 'cook') {
+      const fire = this.fireNear(playerId);
+      if (fire !== true) return this.refuse(playerId, msg.msgId, fire);
     }
     const r = this.survival.act(playerId, msg.msgId, a, undefined, { adult: this.adult() });
     if ('error' in r) return this.refuse(playerId, msg.msgId, r.error);
@@ -2193,6 +2209,28 @@ export class TownCore {
     for (const [playerId, evs] of by) this.sendAgreements(playerId, evs);
   }
 
+  /**
+   * At a fire you can cook on: within reach of one of the town's fire places, or (once unlocked; off for now, Azia
+   * 2026-12-16) at your own standing tent (§16.2:
+   * the tent is for cooking). Else the refusal, which says where the nearest town fire is (a new settler's tent only
+   * stands at dawn, so their first meal is cooked there).
+   */
+  private fireNear(playerId: string): true | string {
+    const me = this.live.get(playerId);
+    const fires = PLACES.filter((p) => p.kind === 'fire');
+    if (me && fires.some((f) => distance2d(me, f) <= COOKING.reachM)) return true;
+    if ((this.d.tentFire?.(playerId) ?? COOKING.tentFire) && this.atOwnTent(playerId)) return true;
+    const fire = me ? [...fires].sort((a, b) => distance2d(me, a) - distance2d(me, b))[0] : fires[0];
+    if (!fire) return 'no fire here';
+    const by = PLACES.filter((p) => p.kind !== 'fire' && p.id !== 'arrival').sort(
+      (a, b) => distance2d(fire, a) - distance2d(fire, b),
+    )[0];
+    // Inside a sentence: "The cooking fire" reads "the town's cooking fire", "The ancient hall" "the ancient hall".
+    const what = fire.name.replace(/^The /, '');
+    const near = by?.name.replace(/^The /, 'the ');
+    return near ? `no fire here. The town's ${what} is by ${near}` : `no fire here. Try the town's ${what}`;
+  }
+
   /** Inside the claim circle of your own standing tent. */
   private atOwnTent(playerId: string): boolean {
     const tent = this.camps.of(playerId)?.tent;
@@ -2219,6 +2257,7 @@ export class TownCore {
       playerId,
       camps: this.camps.occupied(),
       places: PLACES,
+      memorials: this.sql.all<{ x: number; z: number }>('SELECT x, z FROM memorials'),
       rules: TENT_RULES,
       colliders: COLLIDERS,
     });

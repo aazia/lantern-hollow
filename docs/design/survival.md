@@ -89,6 +89,13 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
 - Food comes from gathering, gardening, scavenging, hunting, cooking and trade. Cooked
   food is better than raw; some foods are risky (alien biology: a mushroom can feed you or
   poison you, and players learn which).
+- **Cooking** (built for the Hank slice, 2026-12-16): at a fire (A → Cook), one raw item at a time becomes a cooked
+  one, fresh off the fire and safe: raw meat a fire-roast, raw fish a grilled petalfish, a gillfinch egg a stone-baked
+  egg. Rotten food doesn't cook. For now the only fire is the town's cooking fire by Bernardo's stand (Azia,
+  2026-12-16); a fire by your own tent is unlocked later by a story (living-npcs.md §14.6, "Fires of their own").
+  Recipes are data
+  (`content/rules/cooking.json`); stew, broth, the bean bake, drying and smoking come later. Rules:
+  `src/sim/cooking.ts`. [DEFAULT, Azia to confirm]
 - **Mushrooms** (Azia, 2026-12-16; the guide is `docs/design/drafts/mushrooms.md`) are data:
   `content/rules/fungi.json` plus their items, so a new species needs no code. Each grows in its
   places, in its New York months and time of day. **Hank is the one who names them**, once you're
@@ -259,6 +266,11 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
 - **A memorial tree** begins to grow where you died, very slowly (weeks), into a tree shaped
   like your old self. It's permanent, can't be cleared, and NPCs may visit it, tend it,
   or tell stories about the person it was.
+  - **Its shape** is that life's kin, build, hair, parts and glow, read from the life's own settler
+    record (never a later life's), sent with the `memorials` message. If the account is deleted, the
+    tree stays, unnamed, in the plain drifter's shape. (2026-12-16)
+  - **Room around it:** a tent's edge must stay at least 1.5 m from a memorial tree (Azia,
+    2026-12-16); otherwise "too close to a memorial tree; leave it some room".
 - **Echoes:** NPCs far along the awakening arc (§14.4) may feel
   déjà vu with a reborn player ("Have we met? You remind me of someone under the old
   tree...").

@@ -429,6 +429,13 @@ The world should change slowly and feel earned. Nothing big appears overnight.
     **v1 keeps settlers out of NPC–NPC talk** entirely [DEFAULT; whether public deeds may come in is Azia's call].
 - Romance between NPCs can be tender or messy (longing, jealousy, heartbreak, love turning
   to hate) but is never explicit (Azia, 2026-12-15: the game is not afraid of the dark).
+- **Fires of their own (Azia, 2026-12-16; post-v1):** after the town's first real disagreement, people are upset and
+  don't want to sit together at the town fire, so one NPC decides to build a fire by his own home; then more NPCs do
+  the same. A settler who talks to an NPC about it gains the chance to build a fire by their own tent, and from then
+  on can cook there. Today everyone cooks only at the town fire by Bernardo's stand; the per-player unlock exists in
+  code, off (`COOKING.tentFire`, TownDeps `tentFire`; decision `2026-12-16-backend2-own-fires.md`). Post-v1: the
+  director has a `tension` talk reason but no town-wide "first disagreement" event yet, and nothing is drawn at a
+  tent yet (props).
 
 ### 14.7 Players see what happened: the Forum
 - The Forum, the town paper (a little newspaper or notice board by the market) lists notable events

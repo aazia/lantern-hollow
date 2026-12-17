@@ -633,9 +633,10 @@
     "confirm",
     "cancel",
     "wet",
-    "in the way"
+    "in the way",
+    "memorial"
    ],
-   "answer": "Your tent kit's in your bag. Press A and choose Pitch your tent here: a ghost of it appears, and you walk it round until it's right. Enter or A to settle it, Esc to change your mind. If a spot won't do, it tells you why: too wet, a clearing everyone shares, something in the way, or too near another camp. The tent stands at dawn, so the first night you Sleep under the stars at your claim. One camp each. Ribbit. I come with it. Lucky you."
+   "answer": "Your tent kit's in your bag. Press A and choose Pitch your tent here: a ghost of it appears, and you walk it round until it's right. Enter or A to settle it, Esc to change your mind. If a spot won't do, it tells you why: too wet, a clearing everyone shares, something in the way, too near another camp, or too close to a memorial tree. The tent stands at dawn, so the first night you Sleep under the stars at your claim. One camp each. Ribbit. I come with it. Lucky you."
   },
   {
    "id": "sleep",
@@ -750,19 +751,10 @@
    "id": "cooking",
    "menu": "Survival and food",
    "feature": "survival.cooking",
-   "source": "survival.md §16.3",
-   "questions": [
-    "how do I cook",
-    "is raw food bad"
-   ],
-   "keywords": [
-    "cook",
-    "cooking",
-    "fire",
-    "raw",
-    "meal"
-   ],
-   "answer": "Cooked food does more for you than raw. Find a fire, press A, cook. I eat my flies raw. I'm a frog."
+   "source": "survival.md §16.3; backend2 #359",
+   "questions": ["how do I cook", "is raw food bad", "where can I cook", "why won't it cook"],
+   "keywords": ["cook", "cooking", "fire", "raw", "meal", "roast", "grill", "egg", "rotten"],
+   "answer": "Stand by the town fire and press A: Cook. One raw thing at a time: meat becomes a fire-roast, a petalfish comes off grilled, a gillfinch egg bakes in the stones. Cooked fills you about twice as much as raw, and it's fresh off the fire. Rotten food won't cook. The fire is the town's, by Bernardo's stand: everyone cooks there. I eat my flies raw. I'm a frog."
   },
   {
    "id": "spoilage",
@@ -868,7 +860,7 @@
     "prompt",
     "j key"
    ],
-   "answer": "You don't get one from me. Talk properly with someone, really talk, and when the moment's right they'll give you a journal. They become your writing buddy, with a new prompt every day. Press J to write. Until then, J just shows your Promises. Ribbit. I've never been given one. I'm not bitter."
+   "answer": "Not yet. When journals come, you won't get one from me: talk properly with someone, really talk, and when the moment's right they'll give you one and become your writing buddy. For now J shows your Promises. Ribbit. I've never been given one. I'm not bitter."
   },
   {
    "id": "journal-share",
@@ -1142,7 +1134,7 @@
     "plank",
     "lanterns"
    ],
-   "answer": "Cleared trails link every place, and at night tiny mushrooms light their edges. Three ways over the river: the fallen mushroom stem by the arrival bank and the market, the goblins' lantern bridge by the plaza, and the high root arch by the wishing well, which you can swim under. Walk down one bank to the well and back up the other: it's a good long loop. On a bridge, ↓ only crouches; step off onto the bank to dive. Ribbit. Or just swim. I do."
+   "answer": "Cleared trails link every place, and at night tiny mushrooms light their edges. Three ways over the river: the fallen mushroom stem by the arrival bank and the market, the goblins' plank bridge by the plaza, and the high root arch by the wishing well, which you can swim under. Walk down one bank to the well and back up the other: it's a good long loop. On a bridge, ↓ only crouches; step off onto the bank to dive. Ribbit. Or just swim. I do."
   },
   {
    "id": "cursor",

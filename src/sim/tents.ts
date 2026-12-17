@@ -28,6 +28,8 @@ export type TentsFile = z.infer<typeof TentsFile>;
 export const TENTS = {
   /** Camps (claim centres) at least this far apart. [DEFAULT, Azia to confirm] */
   minCampGap: 6,
+  /** A tent's edge stays at least this far from a memorial tree (survival.md §16.6; Azia, 2026-12-16), metres. */
+  memorialClear: 1.5,
   /** Keep this clear of named places (the fire, the market, Palm Court, caves…), NPC homes included. [DEFAULT] */
   placeClear: 4,
   /** A claim goes up at the next dawn, this many local minutes after midnight (dawn begins 05:30, src/sim/clock.ts). */
@@ -47,6 +49,8 @@ export interface PitchCheck {
   playerId: string;
   camps: readonly Camp[];
   places: readonly { name: string; kind: string; x: number; z: number }[];
+  /** Memorial trees: a tent leaves them room (TENTS.memorialClear). */
+  memorials?: readonly { x: number; z: number }[];
   rules: TentsFile;
   /** The world's colliders (shared/colliders.ts). Water and clearings come from src/core/terrain.ts. */
   colliders: readonly Collider[];
@@ -98,6 +102,9 @@ function problemOf(c: PitchCheck): { why: string; ground: boolean } | null {
     if (p.kind !== 'water' && Math.hypot(p.x - c.at.x, p.z - c.at.z) < TENTS.placeClear)
       return { why: `too close to ${p.name.replace(/^The /, 'the ')}`, ground: false };
   const reach = tentReach(c.rules, c.shape);
+  for (const m of c.memorials ?? [])
+    if (Math.hypot(m.x - c.at.x, m.z - c.at.z) < reach + TENTS.memorialClear)
+      return { why: 'too close to a memorial tree; leave it some room', ground: false };
   const { x, z } = c.at;
   const why = isWater(x, z)
     ? "that's the river"

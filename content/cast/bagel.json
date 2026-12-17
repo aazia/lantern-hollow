@@ -201,6 +201,18 @@
       "why": "He calls the hollow Spirit's guesthouse and can't decide if it's a joke."
     }
   ],
+  "nudges": {
+    "first": [
+      "Hm. You have gone quiet. Silence is also an answer, but to what?",
+      "You are thinking. Good. Say the half of it you are least sure of.",
+      "Hm. Something I said, or something you didn't?"
+    ],
+    "second": [
+      "Take your time. A thought that comes slowly has usually been argued with on the way.",
+      "I am in no hurry. Neither, it seems, are you.",
+      "We can sit. Even an ogre can sit."
+    ]
+  },
   "welcome": {
     "lines": [
       "Hm. {name}. You arrived like the first scene of something. There's dry ground near {place}; make your claim there, away from the water. Then find Simone. She'll cast you better than I would.",

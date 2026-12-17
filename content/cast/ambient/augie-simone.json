@@ -75,6 +75,102 @@
           "text": "Nobody here can. Tell me your dream instead."
         }
       ]
+    },
+    {
+      "id": "augie-simone-5",
+      "when": "any",
+      "lines": [
+        {
+          "by": "simone",
+          "text": "You've got that look."
+        },
+        {
+          "by": "augie",
+          "text": "Which?"
+        },
+        {
+          "by": "simone",
+          "text": "The one where you're about to leave without saying goodbye."
+        }
+      ]
+    },
+    {
+      "id": "augie-simone-6",
+      "when": "day",
+      "lines": [
+        {
+          "by": "augie",
+          "text": "Your garden's too bright."
+        },
+        {
+          "by": "simone",
+          "text": "My garden is exactly bright enough, darling."
+        }
+      ]
+    },
+    {
+      "id": "augie-simone-7",
+      "when": "evening",
+      "lines": [
+        {
+          "by": "simone",
+          "text": "Tell me what you saw today."
+        },
+        {
+          "by": "augie",
+          "text": "You. From across the river. Laughing at something."
+        },
+        {
+          "by": "simone",
+          "text": "I was laughing at you."
+        }
+      ]
+    },
+    {
+      "id": "augie-simone-8",
+      "when": "night",
+      "lines": [
+        {
+          "by": "augie",
+          "text": "You never sleep either."
+        },
+        {
+          "by": "simone",
+          "text": "I sleep. I just do it beautifully, so nobody notices."
+        }
+      ]
+    },
+    {
+      "id": "augie-simone-9",
+      "when": "any",
+      "lines": [
+        {
+          "by": "simone",
+          "text": "Whose face are you looking for in every crowd?"
+        },
+        {
+          "by": "augie",
+          "text": "Don't."
+        },
+        {
+          "by": "simone",
+          "text": "Fine. But I know."
+        }
+      ]
+    },
+    {
+      "id": "augie-simone-10",
+      "when": "evening",
+      "lines": [
+        {
+          "by": "augie",
+          "text": "Stay there. The fire's doing something to your wings."
+        },
+        {
+          "by": "simone",
+          "text": "It's always doing something to my wings."
+        }
+      ]
     }
   ]
 }
