@@ -74,7 +74,7 @@ import { dealState, updDeal } from './ui/deal.ts';
 import { ghostState } from './ui/ghost.ts';
 import { fungiState } from './player/fungi.ts';
 import { chessState, updChess } from './ui/chess/play.ts';
-import { chess3dState, initChess3d, squareOnScreen, updChess3d } from './ui/chess/scene.ts';
+import { chess3dState, chessCamera, initChess3d, squareOnScreen, updChess3d } from './ui/chess/scene.ts';
 import { bugState, initBug } from './ui/bug.ts';
 import { boardState } from './ui/chess/board.ts';
 import { livesState } from './ui/lives.ts';
@@ -163,6 +163,12 @@ function step(dt: number, draw = true): void {
       G.yaw += Math.sin(t * 0.2) * 0.0006 * (dt * 60); // the intro's slow drift, the same at any frame rate
     }
     applyLook(dt, view ?? undefined);
+    // at a chess board in a 3D view, the view is the board's (src/ui/chess/scene.ts)
+    const cv = G.started ? chessCamera() : null;
+    if (cv) {
+      camera.position.copy(cv.pos);
+      camera.lookAt(cv.look);
+    }
     updFlatten(dt, reduced());
     camera.updateMatrixWorld();
     G.dk = 0;
@@ -183,7 +189,7 @@ function step(dt: number, draw = true): void {
       updArrival();
       updFrogCard();
     }
-    updChess3d(camera); // the boards' pieces and their detail by distance, after the camera moved
+    updChess3d(camera, dt); // the boards' pieces and their detail by distance, after the camera moved
     if (G.frame % 15 === 1) assignLights();
     pool.forEach((L, i) => {
       const a = poolA[i];
