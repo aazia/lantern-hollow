@@ -441,24 +441,30 @@
    "id": "whisper",
    "menu": "Multiplayer and chat",
    "feature": "multiplayer.whisper",
-   "source": "multiplayer.md §12 (not built yet; client PR #89)",
+   "source": "multiplayer.md §12",
    "questions": [
     "how do I whisper",
-    "how do I talk privately"
+    "how do I talk privately",
+    "can I message one person",
+    "why didn't my whisper send"
    ],
    "keywords": [
     "whisper",
     "private",
     "secret",
-    "/w"
+    "/w",
+    "message",
+    "dm",
+    "tab",
+    "right-click"
    ],
-   "answer": "Not yet. For now everything you type in chat reaches everyone in the hollow. When whispering comes, I'll be the first to tell you. Ribbit. Quietly."
+   "answer": "Press Enter, type /w and their name, then your words: only they get it, wherever they are, as long as they're awake in the hollow. Tab fills in the name, or right-click them and choose Whisper. No other settler ever sees it, and the Forum never prints a whisper. Ribbit. I'd still look around first. Habit."
   },
   {
    "id": "eavesdrop",
    "menu": "Multiplayer and chat",
    "feature": "multiplayer.overhearing",
-   "source": "multiplayer.md §12; overheard NPC talk: src/npc/overheard.ts (townsfolk hearing settlers' chat not built yet)",
+   "source": "multiplayer.md §12; src/npc/overheard.ts",
    "questions": [
     "can npcs hear me",
     "is someone listening",
@@ -472,7 +478,7 @@
     "spy",
     "gossip"
    ],
-   "answer": "Settlers near you see your chat in a bubble over your head, so anyone in the ferns can read it. The townsfolk don't listen in on settlers' chat, not yet. But when two of them talk, walk close and you'll overhear them. Ribbit. That's how gossip starts."
+   "answer": "Settlers near you see your chat in a bubble over your head, so anyone in the ferns can read it. When two townsfolk talk, walk close and you'll overhear them. Ribbit. That's how gossip starts."
   },
   {
    "id": "report",

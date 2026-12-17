@@ -1,0 +1,107 @@
+{
+  "id": "lune",
+  "name": "Lune",
+  "plan": "biped",
+  "size": 1.15,
+  "about": "the moth-folk wanderer: expeditions, projects, songs; Moss's person (docs/design/character-sheets/lune.md; not in the kit yet: travel pack, ukulele, skates, moth ruff (\u2192 neckcloth); feathered antennae \u2192 feeler.feather, moth wings \u2192 wings.fae in her colours)",
+  "morphs": {
+    "slender": 0.45,
+    "leg_length": 0.5,
+    "arm_length": 0.2,
+    "head": -0.1,
+    "nose_length": -0.2,
+    "age": 0
+  },
+  "palette": {
+    "back": "#d8c8b0",
+    "belly": "#ebdcc4",
+    "pattern": "#a8957a",
+    "accent": "#d89078",
+    "glow": "#ffc070",
+    "glow2": "#e8e0ff",
+    "eye": "#1e1a22",
+    "metal": "#a89070"
+  },
+  "cloth": {
+    "outer": "#c06a3a",
+    "mid": "#e8dcc0",
+    "lower": "#3a4a5a",
+    "feet": "#4a3a30",
+    "neck": "#f0e6d4",
+    "lining": "#6a5a40"
+  },
+  "clothes": [
+    {
+      "type": "tunic",
+      "colour": "mid"
+    },
+    {
+      "type": "neckcloth",
+      "colour": "neck"
+    },
+    {
+      "type": "coat.long",
+      "colour": "outer"
+    },
+    {
+      "type": "trousers",
+      "colour": "lower"
+    },
+    {
+      "type": "boots",
+      "colour": "feet"
+    }
+  ],
+  "hair": {
+    "type": "short",
+    "colour": "#5a4a3a"
+  },
+  "parts": [
+    {
+      "type": "eye.almond",
+      "socket": "eye",
+      "scale": 1.3
+    },
+    {
+      "type": "brow.soft",
+      "socket": "brow",
+      "scale": 1.0,
+      "colour": "#5a4a3a"
+    },
+    {
+      "type": "ear.round",
+      "socket": "ear",
+      "scale": 0.7
+    },
+    {
+      "type": "feeler.feather",
+      "socket": "head_top",
+      "scale": 1.0
+    },
+    {
+      "type": "wings.fae",
+      "socket": "wing",
+      "scale": 1.1,
+      "colour": "#d8c8b0"
+    },
+    {
+      "type": "lantern.candle",
+      "socket": "hipR",
+      "scale": 0.8,
+      "mirror": false
+    }
+  ],
+  "keepsakes": [],
+  "pattern": {
+    "type": "freckles",
+    "scale": 8,
+    "contrast": 0.15
+  },
+  "glow": {
+    "strength": 0.5
+  },
+  "anim": {
+    "speed": 1.15,
+    "default": "idle"
+  }
+}

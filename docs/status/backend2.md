@@ -130,6 +130,19 @@ merges I merge main into the others and keep the newest text.
 - Simone wellbeing 0.0208 + talk 0.0046 (#176). backend2 total $0.3204.
 - **Total about $0.47 of $1 (cap raised by Azia, 2026-12-16).**
 
+**Waiting for the next re-record batch (the API key is at its limit; one announced run when it's back, cost quoted
+to the PM first; PM, 2026-12-17):**
+- **Newcomer wellbeing (§16.10, launch item):** Lune, Augie and Bernardo against the 85 wellbeing cases each, 255 calls.
+  They talk from the first evening with no replay coverage of their own voices; the care path itself is shared code.
+- **Augie's home wording:** "at the dark grove's north edge" in content/cast/augie.json `home`. It reaches the NPC-talk
+  prompt, so it waits for this batch (#411 kept main's text); re-record the npc-talk replay case "news: augie and
+  bernardo" with it.
+- **The voice re-test:** test:voice re-recorded against the current voice files (PM).
+- **Augie's banned words:** characters' branch `characters/augie-banned` (c91c170b, no PR yet) adds the shared generic
+  banned words to augie.voice.json (banned + section 10) and voices/augie.voice.md. Voice text reaches prompts, so
+  characters opens it with the home change when the batch is due.
+- Add to this list anything else that changes a recorded prompt meanwhile; nothing that changes one merges before.
+
 **Next:** deals B2 (npc v5 proposal rule + context lines, with backend1) in the one re-record batch; the deal
 calibration set (tests/deals, 21–42 calls) is held on `backend2/deal-calibration` for that batch. Up: deals-gossip
 (a broken deal raised once by the wronged NPC; NPC-to-NPC by gossip thresholds; migration 23). Merged today: #264
