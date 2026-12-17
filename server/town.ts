@@ -111,6 +111,7 @@ export class Town extends DurableObject<Env> {
       chess: env.CHESS === 'on',
       firstSettler: true,
       arrivals: true,
+      testSignals: env.LLM_MODE !== 'live',
       docs: DESIGN_DOCS,
       ...(gh && { github: gh }),
       log,

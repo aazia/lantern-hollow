@@ -363,6 +363,9 @@ export const ServerMessage = z.discriminatedUnion('type', [
     fallback: z.boolean(),
     /** true for the wellbeing path (§16.10): an in-character caring reply; never stored. */
     care: z.boolean(),
+    /** Test builds only (LLM_MODE not live): on the reply where this conversation first runs deep (guidance off,
+     *  npcs.md §5.3a), for e2e to see it. Never sent by the live town: depth is a relationship value (#161). */
+    deep: z.literal(true).optional(),
   }),
   z.object({
     type: z.literal('npcThinking'),
