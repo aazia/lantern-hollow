@@ -2391,6 +2391,14 @@ export class TownCore {
 
   /** Send a player their journal, whole (only ever to its owner). */
   sendJournal(playerId: string): void {
+    const buddy = this.journal.buddyOf(playerId);
+    if (buddy)
+      this.journal.ensurePrompt(
+        playerId,
+        JOURNAL_BANKS.get(buddy),
+        hollowTime(this.clock.now()).dayKey,
+        this.rng.next(),
+      );
     const journal = this.journal.view(playerId);
     if (journal) this.outbox.unsequenced(playerId, { type: 'journal', journal });
   }
