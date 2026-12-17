@@ -6,7 +6,7 @@
 import { createRng } from './rng.ts';
 import { hollowTime } from './clock.ts';
 import type { Refills } from './skills/scavenging.ts';
-import { monthNY, type FungusDef, type FungusKnowledge, type Fungi } from './fungi.ts';
+import { monthNY, upAgainAt, type FungusDef, type FungusKnowledge, type Fungi } from './fungi.ts';
 
 const HOUR = 3_600_000;
 const DAY = 24 * HOUR;
@@ -163,7 +163,7 @@ export function takeCap(
   const wait = f.regrowH * HOUR * regrowFactor(stressed, fg, spotId, now);
   return {
     mycelium: { ...stressed, patches: { ...stressed.patches, [spotId]: { caps: 0, at: now } } },
-    refills: { ...refills, [spotId]: now + Math.round(wait) },
+    refills: { ...refills, [spotId]: upAgainAt(f, now + Math.round(wait)) },
     bare: true,
   };
 }

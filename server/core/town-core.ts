@@ -49,6 +49,7 @@ import {
   placeWord,
   seasonFlushes,
   spotState,
+  capsNow,
   stressLevel,
   tidy,
 } from '../../src/sim/mycelium.ts';
@@ -1356,11 +1357,8 @@ export class TownCore {
     if ('error' in r) return this.refuse(playerId, msg.msgId, r.error);
     this.sendBody(playerId, r.player);
     this.outbox.unsequenced(playerId, { type: 'survival', replyTo: msg.msgId, events: r.events });
-    if (a.type === 'pick') {
-      // Bare: the patch goes and its links dim, for everyone who can see them.
-      if (r.events.some((e) => e.kind === 'bare')) this.sendFungiAll();
-      else this.sendFungi(playerId);
-    }
+    // Every pick changes a patch's cap count (and a bare one dims its links): everyone who can see it is told.
+    if (a.type === 'pick') this.sendFungiAll();
     // A lethal meal (the bluewart): a ghost, as starving is (survival.md §16.6).
     if (r.events.some((e) => e.kind === 'ate' && e.died)) this.becomeGhost(playerId, 'poisoned');
   }
@@ -1382,14 +1380,16 @@ export class TownCore {
     const p = this.survival.get(playerId);
     const m = this.survival.mycelium();
     const now = this.clock.now();
+    const fg = survivalContent().fungi ?? noFungi();
+    const refills = this.survival.refills();
     const spots = spotsFor(
-      survivalContent().fungi ?? noFungi(),
-      this.clock.now(),
+      fg,
+      now,
       { adult: this.adult(), knowledge: p.fungi },
       survivalContent().defs,
       (id) => this.survival.ready(id),
       {},
-      (id) => spotState(m, survivalContent().fungi ?? noFungi(), id, now),
+      (id, f) => ({ ...spotState(m, fg, id, now), caps: capsNow(m, fg, f, id, refills, now) }),
     );
     this.outbox.unsequenced(playerId, { type: 'fungi', spots });
   }

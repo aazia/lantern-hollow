@@ -1,15 +1,25 @@
 // Mushrooms as data (docs/design/drafts/mushrooms.md, Azia's answers 2026-12-16). Every species is a row in
 // content/rules/fungi.json plus its item in content/items.json: adding one needs no code (a test proves it).
-// Pure: time, weather and the player's age band are passed in.
+// Pure: time, weather and whether the player is an adult are passed in.
 //
 // - Where and when: places, months (New York), time of day, rain flushes.
 // - Who may pick: `adult` species only when the caller says the player is an adult (ctx.adult, default false).
+//   Launch is 18+ (#314), so every player is an adult today; the `adult` tags and young lines stay as data in
+//   case younger players are ever let in. Build no new young-only paths.
 // - What you know: only Hank names a mushroom (by friendship); eating one and living gives a hunch, never the
 //   name; when you die for good, the new settler keeps a faint hunch of what the old one knew.
 import { z } from 'zod';
 import type { ItemDef } from '../../shared/items.ts';
 import { RARITIES } from '../../shared/items.ts';
-import { hollowTime, type DayPhase } from './clock.ts';
+import {
+  CLOCK_MARKS,
+  hollowTime,
+  inWindow,
+  localHour,
+  nextMark,
+  type ClockMark,
+  type DayPhase,
+} from './clock.ts';
 
 const slug = z
   .string()
@@ -30,8 +40,16 @@ export const FUNGUS_PLACES = [
   'market',
 ] as const;
 export const SUBSTRATES = ['ground', 'moss', 'wood', 'stump', 'trunk', 'stone', 'wet-stone'] as const;
-/** `any` or one of the clock's phases. */
-export const FUNGUS_TIMES = ['any', 'dawn', 'day', 'dusk', 'night'] as const;
+/** A stretch of the day between two clock marks, [from, to), wrapping past midnight (src/sim/clock.ts). */
+export const TimeWindow = z.strictObject({ from: z.enum(CLOCK_MARKS), to: z.enum(CLOCK_MARKS) });
+export type TimeWindow = z.infer<typeof TimeWindow>;
+const NEXT_PHASE: Record<DayPhase, ClockMark> = { dawn: 'day', day: 'dusk', dusk: 'night', night: 'dawn' };
+/** `any`, a window, or one phase (short for the window from that phase to the next). */
+const FungusTime = z
+  .union([z.literal('any'), z.enum(['dawn', 'day', 'dusk', 'night']), TimeWindow])
+  .transform((t): 'any' | TimeWindow =>
+    t === 'any' ? 'any' : typeof t === 'string' ? { from: t, to: NEXT_PHASE[t] } : t,
+  );
 
 export const FungusDef = z
   .strictObject({
@@ -56,7 +74,12 @@ export const FungusDef = z
     }),
     /** New York months it shows (1–12). */
     months: z.array(z.number().int().min(1).max(12)).min(1).max(12),
-    time: z.enum(FUNGUS_TIMES).default('any'),
+    /** When it shows (Azia: widened to match drafts/mushrooms.md). */
+    time: FungusTime.default('any'),
+    /** When it glows, if only some of the time (jellylamp: all day, lit at night). The client gets `lit`. */
+    lit: TimeWindow.optional(),
+    /** Picked bare, it comes back up only when the clock reaches this mark, then stands (dusk rockets). */
+    appears: z.enum(CLOCK_MARKS).optional(),
     /** Only after rain (wood species flush). */
     rainFlush: z.boolean().default(false),
     /** How many items one pick gives. */
@@ -76,10 +99,10 @@ export const FungusDef = z
     lookalike: slug.optional(),
     /** Hank names it once your friendship with him is at least this (0–100). */
     hank: z.strictObject({ minFriendship: z.number().min(0).max(100) }),
-    /** Adults only: young players can't pick it, and its item can't change hands. */
+    /** Adults only (a tag kept as data; launch is 18+): only adults pick it, and its item can't change hands. */
     adult: z.boolean().default(false),
-    /** What eating it does beyond hunger (the client and dialogue show it later). Young players get `young`. */
-    effect: z.strictObject({ adult: slug.max(24), young: slug.max(24) }).optional(),
+    /** What eating it does beyond hunger (the client and dialogue show it later). `young`: kept as data, unused. */
+    effect: z.strictObject({ adult: slug.max(24), young: slug.max(24).optional() }).optional(),
   })
   .refine((d) => d.cluster.max >= d.cluster.min, 'cluster.max is below cluster.min')
   .refine((d) => new Set(d.months).size === d.months.length, 'a month is listed twice');
@@ -312,9 +335,15 @@ export interface Conditions {
 /** Whether this species shows now: in its months, at its time of day, and after rain if it needs it. */
 export function showing(f: FungusDef, now: number, cond: Conditions = {}): boolean {
   if (!f.months.includes(monthNY(now))) return false;
-  if (f.time !== 'any' && hollowTime(now).phase !== (f.time as DayPhase)) return false;
+  if (f.time !== 'any' && !inWindow(localHour(now), f.time)) return false;
   return !f.rainFlush || cond.rain === true;
 }
+
+/** Whether it's glowing now: always while showing, unless it has a `lit` window. */
+export const litNow = (f: FungusDef, now: number): boolean => !f.lit || inWindow(localHour(now), f.lit);
+
+/** When a patch picked bare (regrown at `at`) is up again: at `at`, or at the species' next `appears` mark. */
+export const upAgainAt = (f: FungusDef, at: number): number => (f.appears ? nextMark(at, f.appears) : at);
 
 /** Why this player can't pick here now, or null. */
 export function cannotPick(
@@ -441,6 +470,10 @@ export interface SpotView {
   hunch?: Hunch;
   stressed?: 1 | 2 | 3;
   flush?: true;
+  /** Caps on the patch now (1..cluster.max); the client shows up to as many as its model has. */
+  caps?: number;
+  /** Glowing now (a species with a `lit` window; others always glow while they show). */
+  lit?: boolean;
 }
 
 /**
@@ -455,7 +488,7 @@ export function spotsFor(
   ready: (spotId: string) => boolean,
   cond: Conditions = {},
   /** The mycelium's view of each spot (src/sim/mycelium.ts spotState). */
-  state?: (spotId: string) => { stressed?: 1 | 2 | 3; flush?: true },
+  state?: (spotId: string, f: FungusDef) => { stressed?: 1 | 2 | 3; flush?: true; caps?: number },
 ): SpotView[] {
   const out: SpotView[] = [];
   for (const s of fungi.spots) {
@@ -470,7 +503,8 @@ export function spotsFor(
       at: { x: s.at.x, z: s.at.z, ...(s.at.y !== undefined && { y: s.at.y }) },
       label: labelFor(f, who.knowledge, defs),
       ...(hunch && { hunch }),
-      ...state?.(s.id),
+      ...state?.(s.id, f),
+      ...(f.lit && { lit: litNow(f, now) }),
     });
   }
   return out;

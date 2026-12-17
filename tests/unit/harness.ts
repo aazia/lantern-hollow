@@ -43,6 +43,10 @@ export function makeTown(
     log?: (e: Record<string, unknown>) => void;
     /** Chess open (default on, as in dev); false as on staging and production until the boards are placed. */
     chess?: boolean;
+    /** HARD_DAILY_USD, as server/town.ts passes it from the environment. */
+    hardDailyUsd?: number;
+    /** The spend alerts (50% and 80% of the month), as server/town.ts wires them. */
+    onAlert?: (fraction: number, monthUsd: number) => void;
   } = {},
 ) {
   const sql = opts.sql ?? nodeSql();
@@ -63,6 +67,8 @@ export function makeTown(
     mode: opts.mode ?? 'live',
     transport,
     fixtures: opts.fixtures ?? memoryFixtures(),
+    ...(opts.hardDailyUsd !== undefined && { hardDailyUsd: opts.hardDailyUsd }),
+    ...(opts.onAlert && { onAlert: opts.onAlert }),
   });
   const core = new TownCore({
     sql,

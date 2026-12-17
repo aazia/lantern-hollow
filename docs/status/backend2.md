@@ -139,8 +139,15 @@ calibration set (tests/deals, 21–42 calls) is held on `backend2/deal-calibrati
 #309 and mycelium v1 #319 merged: caps per patch, over-picking stress along links, flushes (season openings, hunts),
 Hank's banked lines and one talk note a day (its recorded case is in backend1's v5 batch).
 
-**Chess NPC errands:** PR on `backend2/npc-errands` (migration 27): nearestFreeNpc, sendNpc, npcArrived, errandOf,
-releaseNpc for backend1's chess PR B; bedside wins.
+**Chess NPC errands:** #329 merged (migration 27): nearestFreeNpc, sendNpc, npcArrived, errandOf, releaseNpc,
+and the shared walker wireErrandPose; bedside wins.
+
+**Launch §7:** spend caps e2e #352 (Azia's key limits: prod $120/month, prod HARD_DAILY_USD $12, staging $35,
+dev/eval $25); env audit `docs/design/drafts/env-audit.md` (11 gaps vs §19.8–19.9, 8 blockers, owners, order). Next
+(v1-first): bare spots sent with `caps: 0`, then cooking, Hank brings the knife, the A-menu hunt list from the server.
+
+**Mushroom windows (Azia):** #344 merged; was `backend2/fungi-windows`: time windows over clock marks, jellylamp `lit`, dusk
+rockets `appears: dusk`, `caps` per spot to clients, 18+ age comments, lantern-giant label.
 
 **Unreproduced flake (2026-12-16):** one test:unit failure in ~41 runs on the deals branches, output not kept. 35 reruns
 (20 serial, 15 under 3x load) all passed; no real clock, unseeded randomness or near-timeout test found. CI now
