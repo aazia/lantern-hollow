@@ -662,7 +662,8 @@ export class TownCore {
       if (e.leg === 'out') this.endVisit(e, now, 'gone');
       const back = this.errands.get(e.npcId);
       if (back?.playerId === playerId) {
-        const { playerId: _gone, ...rest } = back;
+        const rest: Errand = { ...back };
+        delete rest.playerId;
         this.errands.put(rest);
       }
     }
