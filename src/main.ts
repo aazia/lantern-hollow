@@ -38,7 +38,7 @@ import { initPathGlow1 } from './world/pathGlow.ts';
 import { initBridges1 } from './world/bridges.ts';
 import { initVillage1 } from './world/village.ts';
 import { initParticles1, dynN, DA } from './world/particles.ts';
-import { initGoblins1 } from './npc/goblins.ts';
+import { goblins, initGoblins1 } from './npc/goblins.ts';
 import { initFairies1, updFairies } from './npc/fairies.ts';
 import { initFae1 } from './npc/fae.ts';
 import { initRiverLife1, updSplash } from './world/riverLife.ts';
@@ -56,7 +56,8 @@ import { updActions } from './ui/actions.ts';
 import { initReport, reportDone, reportRefused, reportState } from './ui/report.ts';
 import { notesShown } from './ui/notes.ts';
 import { initSurvival, survivalState } from './ui/survival.ts';
-import { campsState } from './player/camps.ts';
+import { campsState, insidesDraws, updCamps } from './player/camps.ts';
+import { tentFrogsState } from './world/tentFrog.ts';
 import { pitchState, spotProblem, updPitch } from './ui/pitch.ts';
 import { forumState, initForum, updForum } from './ui/forum.ts';
 import { dealState, updDeal } from './ui/deal.ts';
@@ -86,7 +87,8 @@ import { creationResult, creationState, openCreation, setSurpriseSeed } from './
 import { noticesState, showNotices } from './ui/notices.ts';
 import { initAudio1 } from './audio/audio.ts';
 import { initQuality1, setQuality } from './render/quality.ts';
-import { initIntro1 } from './ui/intro.ts';
+import { initIntro1, start } from './ui/intro.ts';
+import { arrivalState, initArrival, updArrival } from './ui/arrival.ts';
 import { initAnim1, tmpV } from './npc/anim.ts';
 import { initReef1, uwH } from './world/reef.ts';
 import { updGoblins } from './npc/goblinUpdate.ts';
@@ -155,12 +157,14 @@ function step(dt: number, draw = true): void {
     updFae(dt, t);
     updSplash(dt);
     updSmall(dt, t);
+    updCamps(camera, dt);
     for (let i = G.dk; i < dynN; i++) DA.aS.setX(i, 0);
     DA.position.needsUpdate = DA.aC.needsUpdate = DA.aS.needsUpdate = true;
     if (G.started) {
       updTag(dt);
       updDialogue();
       updActions();
+      updArrival();
     }
     if (G.frame % 15 === 1) assignLights();
     pool.forEach((L, i) => {
@@ -338,6 +342,7 @@ function initMain2() {
       pushMove: () => updOnline(performance.now()),
       sent: sentState,
       townsfolk: townsfolkState,
+      goblins: () => goblins.map((b) => ({ x: b.g.position.x, z: b.g.position.z, act: b.act ?? null })),
       /** The server's creatures near you (src/npc/wild.ts). */
       wild: wildState,
       /** Pretend it is this hour in New York (null: the real clock), for NPCs' evening habits. */
@@ -351,6 +356,7 @@ function initMain2() {
       fungi: fungiState,
       chess: chessState,
       notices: noticesState,
+      arrival: arrivalState,
       bug: bugState,
       board: boardState,
       lives: livesState,
@@ -362,6 +368,9 @@ function initMain2() {
       relationships: relationshipsState,
       /** Camps drawn from the server, and choosing a tent spot (src/player/camps.ts, src/ui/pitch.ts). */
       camps: campsState,
+      insidesDraws,
+      /** The tent frogs alive (src/world/tentFrog.ts). */
+      tentFrogs: tentFrogsState,
       tentPitch: pitchState,
       spotProblem,
       /** The report menu and box (src/ui/report.ts); what the server would answer, until it can. */
@@ -455,8 +464,11 @@ function build() {
   initOnline();
   initLook();
   // settler creation (accounts.md §17 step 5): ?create until accounts open it for a player with no living settler
-  if (new URLSearchParams(location.search).has('create')) showNotices(() => openCreation());
+  // creation's "Enter the hollow" steps you straight in: the intro card would only ask the same again
+  if (new URLSearchParams(location.search).has('create'))
+    showNotices(() => openCreation(undefined, { done: () => start() }));
   initIntro1();
+  initArrival();
   initAnim1();
   initReef1();
   initMain2();

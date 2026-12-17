@@ -145,8 +145,8 @@ export function setSleepCloser(f: (() => void) | null): void {
 /** The server saved you asleep in your tent: goodnight. */
 export function slept(stars = false): void {
   fadeT.textContent = stars
-    ? 'Goodnight. You sleep under the stars at your spot; reload the page to wake.'
-    : 'Goodnight. You sleep in your tent; reload the page to wake.';
+    ? "Goodnight. You sleep under the stars at your spot. Come back any time; you'll wake here."
+    : "Goodnight. You sleep in your tent. Come back any time; you'll wake here.";
   fade.classList.add('on');
   G.ui = 'asleep';
   close?.();
