@@ -34,6 +34,12 @@ export interface Stall {
   tok: [Glow, Glow];
   goods: string | undefined;
   vendor?: Fae;
+  /** The procedural stall itself (src/world/landmarks.ts hides stall 0 under Astra's model). */
+  g: THREE.Group;
+  /** Its lantern's light position (an anchor's own vector: moving it moves the light). */
+  lamp: THREE.Vector3;
+  /** Its glow points: glowPts[glow[0] .. glow[1]), the jars then the lantern. */
+  glow: [number, number];
 }
 let wood: THREE.MeshLambertMaterial,
   wood2: THREE.MeshLambertMaterial,
@@ -42,7 +48,9 @@ let wood: THREE.MeshLambertMaterial,
   fireC: THREE.Color,
   fireP: THREE.Vector3,
   orbC: THREE.Color,
-  orb: THREE.Mesh<THREE.SphereGeometry, THREE.ShaderMaterial>;
+  orb: THREE.Mesh<THREE.SphereGeometry, THREE.ShaderMaterial>,
+  /** The dance fire's ring of leaning logs and stones (hidden under Astra's hearth by src/world/landmarks.ts). */
+  fireRing: THREE.Mesh;
 export function initGlade1(): void {
   // fairy glade: market stalls, bonfire, communing orb
   wood = lam('#5a4030');
@@ -117,6 +125,7 @@ export function initGlade1(): void {
     const lan = mesh(sph, glowB(3.5, 1.8, 0.6), [0, 1.4, 0.5], [0.07, 0.09, 0.07]);
     g.add(lan);
     g.updateMatrixWorld(true);
+    const glow0 = glowPts.length;
     jars.forEach(([j, c]) => {
       const p = j.getWorldPosition(V());
       glowPts.push([p.x, p.y, p.z, c[0] * 0.18, c[1] * 0.18, c[2] * 0.18, 0.7]);
@@ -140,6 +149,9 @@ export function initGlade1(): void {
       busy: null,
       tok,
       goods: goods[si],
+      g,
+      lamp: lp,
+      glow: [glow0, glow0 + 6],
     };
   });
   fireC = new T.Color(1, 0.6, 0.2);
@@ -175,7 +187,8 @@ export function initGlade1(): void {
         ),
       );
     }
-    scene.add(new T.Mesh(merge(lg), new T.MeshLambertMaterial({ vertexColors: true })));
+    fireRing = new T.Mesh(merge(lg), new T.MeshLambertMaterial({ vertexColors: true }));
+    scene.add(fireRing);
     anchors.push({ p: fireP, r: 14, i: 3.4, c: fireC });
     colliders.push([DANCE[0], DANCE[1], 0.8]);
   }
@@ -215,4 +228,4 @@ export function initGlade1(): void {
     scene.add(col);
   }
 }
-export { wood, wood2, stalls, fireC, fireP, orbC, orb };
+export { wood, wood2, stalls, fireC, fireP, orbC, orb, fireRing };

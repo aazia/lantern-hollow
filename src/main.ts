@@ -35,6 +35,7 @@ import { initRiverPlants1 } from './world/riverPlants.ts';
 import { initFungiSpots1 } from './world/fungi.ts';
 import { initGlade1 } from './world/glade.ts';
 import { initBoard1 } from './world/board.ts';
+import { initLandmarks1, loadLandmarks, updLandmarks } from './world/landmarks.ts';
 import { initPathGlow1 } from './world/pathGlow.ts';
 import { initBridges1 } from './world/bridges.ts';
 import { initVillage1 } from './world/village.ts';
@@ -160,6 +161,7 @@ function step(dt: number, draw = true): void {
     updGoblins(dt, t);
     updFairies(dt, t);
     updFae(dt, t);
+    updLandmarks(t);
     updSplash(dt);
     updSmall(dt, t);
     updCamps(camera, dt);
@@ -451,6 +453,7 @@ function build() {
   initRiverPlants1();
   initFungiSpots1();
   initGlade1();
+  initLandmarks1();
   initVillage1();
   initParticles1();
   initGoblins1();
@@ -492,7 +495,7 @@ function build() {
 }
 initDom1();
 initModels1();
-loadModels().then((m) => {
+Promise.all([loadModels(), loadLandmarks()]).then(([m]) => {
   G.MODELS = m;
   setTimeout(build, 40);
 });
