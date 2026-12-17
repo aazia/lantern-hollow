@@ -63,6 +63,7 @@ import { dealState, updDeal } from './ui/deal.ts';
 import { ghostState } from './ui/ghost.ts';
 import { fungiState } from './player/fungi.ts';
 import { chessState, updChess } from './ui/chess/play.ts';
+import { chess3dState, initChess3d, squareOnScreen, updChess3d } from './ui/chess/scene.ts';
 import { bugState, initBug } from './ui/bug.ts';
 import { boardState } from './ui/chess/board.ts';
 import { livesState } from './ui/lives.ts';
@@ -164,6 +165,7 @@ function step(dt: number, draw = true): void {
       updActions();
       updArrival();
     }
+    updChess3d(camera); // the boards' pieces and their detail by distance, after the camera moved
     if (G.frame % 15 === 1) assignLights();
     pool.forEach((L, i) => {
       const a = poolA[i];
@@ -353,6 +355,8 @@ function initMain2() {
       ghost: ghostState,
       fungi: fungiState,
       chess: chessState,
+      chess3d: chess3dState,
+      chessSquare: (id: 'heartwood' | 'bone', sq: string) => squareOnScreen(id, sq, camera),
       notices: noticesState,
       arrival: arrivalState,
       bug: bugState,
@@ -458,6 +462,7 @@ function build() {
   initSettings();
   initOnline();
   initLook();
+  initChess3d(scene);
   // settler creation (accounts.md §17 step 5): ?create until accounts open it for a player with no living settler
   // creation's "Enter the hollow" steps you straight in: the intro card would only ask the same again
   if (new URLSearchParams(location.search).has('create'))
