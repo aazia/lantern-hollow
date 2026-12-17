@@ -19,6 +19,7 @@ import { camera } from '../render/renderer.ts';
 import { SURF, uwH } from '../world/reef.ts';
 import { H, WY, lerp, rx } from '../world/terrain.ts';
 import { deckAt } from '../core/paths.ts';
+import { caveDeckAt } from '../sim/caves.ts';
 import { hungerSlow } from './body.ts';
 import { onMoveEvent } from './dive.ts';
 import { ctl } from './keys.ts';
@@ -59,7 +60,8 @@ function solids(): readonly Collider[] {
 function env(): Env {
   return {
     height: H,
-    deck: deckAt,
+    // bridge decks, and the cave mouths' sills and steps (src/sim/caves.ts)
+    deck: (x, z, y) => Math.max(deckAt(x, z, y), caveDeckAt(x, z, y)),
     waterY: WY,
     // a ghost passes through solid things (Azia); the world's edges still hold (pushOut keeps you in the world)
     colliders: isGhost() ? [] : solids(),
