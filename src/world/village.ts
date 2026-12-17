@@ -1,13 +1,15 @@
-// The goblin village: houses, the cauldron, woodpile and washing line.
+// The goblin village: the cave mouths (src/world/caves.ts), the cauldron, woodpile and washing line.
 // (Split from the single-file client in P2; behaviour unchanged.)
 import type * as THREE from 'three';
-import { anchors, colliders, cone, cyl, glowB, glowPts, lam, limb, mesh, sph } from '../render/materials.ts';
+import { anchors, colliders, cyl, glowB, lam, limb, mesh } from '../render/materials.ts';
 import { scene } from '../render/renderer.ts';
 import { wood2 } from './glade.ts';
-import { amanitaMat, capMats } from './mushrooms.ts';
+import { capMats } from './mushrooms.ts';
+import { CAVES, doorOf } from '../sim/caves.ts';
+import { initCaves1 } from './caves.ts';
 import { C, H, PLAZA, R, T, V, lerp, pick, rand, side } from './terrain.ts';
 
-/** A goblin house: where it stands and the point just outside its door. */
+/** A cave mouth: where it stands and the goblins' in/out point in front of it (src/sim/caves.ts doorOf). */
 export interface House {
   x: number;
   z: number;
@@ -18,7 +20,9 @@ let houses: House[],
   HOUSE: [number, number, 'shroom' | 'stump'][],
   brewC: THREE.Color;
 export function initVillage1(): void {
-  // goblin village: little houses on the right bank
+  // the goblins live in caves (Azia; src/world/caves.ts): the six little houses are gone. They used to draw from the
+  // seeded stream here (each its turn, three of them a cap colour), so the same draws are made, in the same order,
+  // and nothing else in the world moves.
   houses = [];
   chimneys = [];
   HOUSE = [
@@ -29,74 +33,14 @@ export function initVillage1(): void {
     [79.5, 8.5, 'shroom'],
     [60.5, 12.5, 'stump'],
   ];
-  HOUSE.forEach(([z, d, ty], hi) => {
-    const [x] = side(1, z, d),
-      y = H(x, z),
-      g = new T.Group();
-    g.position.set(x, y - 0.05, z);
-    g.rotation.y = -Math.PI / 2 + rand(-0.35, 0.35);
-    scene.add(g);
-    const door = lam('#3a2416'),
-      win = glowB(3.2, 1.9, 0.6);
-    let roofTop;
-    if (ty === 'shroom') {
-      g.add(mesh(cyl, lam('#e8dcc8'), [0, 0.65, 0], [0.85, 1.3, 0.85]));
-      const cap = mesh(
-        new T.SphereGeometry(1, 28, 10, 0, 6.29, 0, Math.PI / 2),
-        hi % 2 ? amanitaMat : pick(capMats),
-        [0, 1.25, 0],
-        [1.45, 0.95, 1.45],
-      );
-      g.add(cap);
-      g.add(mesh(new T.CylinderGeometry(1, 1, 0.12, 28), lam('#c86040'), [0, 1.25, 0], [1.42, 1, 1.42]));
-      roofTop = V(0.6, 2.2, -0.4);
-    } else {
-      g.add(mesh(cyl, lam('#4a3626'), [0, 0.7, 0], [0.9, 1.4, 0.9]));
-      for (let i = 0; i < 10; i++) {
-        const a = (i / 10) * 6.283;
-        g.add(mesh(cyl, lam('#3a2a1e'), [Math.cos(a) * 0.88, 0.6, Math.sin(a) * 0.88], [0.08, 1.25, 0.08]));
-      }
-      g.add(
-        mesh(cone, lam('#9a7a3a'), [0, 1.95, 0], [1.3, 1.3, 1.3]),
-        mesh(cone, lam('#7a5a2a'), [0, 1.55, 0], [1.32, 0.08, 1.32]),
-      );
-      roofTop = V(0.5, 2.3, 0.3);
-    }
-    g.add(
-      mesh(sph, door, [0, 0.42, 0.86], [0.26, 0.4, 0.06]),
-      mesh(sph, glowB(1.6, 1, 0.3), [0.15, 0.42, 0.91], [0.03, 0.03, 0.03]),
-    );
-    [-1, 1].forEach((s) => g.add(mesh(sph, win, [s * 0.5, 0.88, 0.7], [0.13, 0.13, 0.05], [0, s * 0.6, 0])));
-    g.add(mesh(cyl, lam('#5a4a4a'), [roofTop.x, roofTop.y - 0.3, roofTop.z], [0.12, 0.7, 0.12]));
-    // little fence and a lantern post
-    for (let i = 0; i < 6; i++) {
-      const a = 0.9 + i * 0.26;
-      g.add(mesh(cyl, wood2, [Math.sin(a) * 1.5, 0.22, Math.cos(a) * 1.5], [0.035, 0.45, 0.035]));
-    }
-    g.add(mesh(cyl, wood2, [0.9, 0.6, 1.2], [0.03, 1.2, 0.03]));
-    const lan = mesh(sph, glowB(3.5, 1.8, 0.6), [0.9, 1.25, 1.2], [0.06, 0.08, 0.06]);
-    g.add(lan);
-    g.updateMatrixWorld(true);
-    // the fence posts and the lantern post are solid too (only ghosts pass through things)
-    for (let i = 0; i < 6; i++) {
-      const a = 0.9 + i * 0.26,
-        p = g.localToWorld(V(Math.sin(a) * 1.5, 0, Math.cos(a) * 1.5));
-      colliders.push([p.x, p.z, 0.05]);
-    }
-    const lpost = g.localToWorld(V(0.9, 0, 1.2));
-    colliders.push([lpost.x, lpost.z, 0.06]);
-    const lp = lan.getWorldPosition(V());
-    glowPts.push([lp.x, lp.y, lp.z, 1.2, 0.6, 0.2, 1.2]);
-    anchors.push({ p: lp, r: 5, i: 1.6, c: C('#ffb070') });
-    g.children.forEach((c) => {
-      if (c instanceof T.Mesh && c.material === win) {
-        const p = c.getWorldPosition(V());
-        glowPts.push([p.x, p.y, p.z, 0.9, 0.55, 0.2, 0.6]);
-      }
-    });
-    chimneys.push(g.localToWorld(roofTop.clone()));
-    houses.push({ x, z, door: g.localToWorld(V(0, 0, 1.4)) });
-    colliders.push([x, z, 1.05]);
+  HOUSE.forEach(([, , ty], hi) => {
+    rand(-0.35, 0.35);
+    if (ty === 'shroom' && !(hi % 2)) pick(capMats);
+  });
+  initCaves1();
+  houses = CAVES.mouths.map((m) => {
+    const d = doorOf(m);
+    return { x: m.x, z: m.z, door: V(d.x, H(d.x, d.z), d.z) };
   });
   // cauldron on the village plaza, woodpile and a washing line
   brewC = new T.Color(0.4, 3, 0.8);

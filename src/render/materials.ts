@@ -3,6 +3,7 @@
 import { nearFade } from './nearFade.ts';
 import type * as THREE from 'three';
 import { PATHS, pathDistance } from '../core/paths.ts';
+import { onCaveStone } from '../sim/caves.ts';
 import { painted, type PaintedOptions } from '../art/painted.js';
 import { C, T, V, lerp, pick } from '../world/terrain.ts';
 import { scene, uT } from './renderer.ts';
@@ -151,7 +152,8 @@ export function limb(
   return g;
 }
 /** Far enough from every path that offPaths leaves a plant as it is (no drop, no shortening). */
-export const clearOfPaths = (x: number, z: number): boolean => pathDistance(x, z) - PATHS.width / 2 >= 1.5;
+export const clearOfPaths = (x: number, z: number): boolean =>
+  pathDistance(x, z) - PATHS.width / 2 >= 1.5 && !onCaveStone(x, z);
 /**
  * A material for plants big enough to be solid (they have colliders): the dawn clearing must not hide them, or a
  * claimed camp would hold an invisible wall. Tents can't be pitched on them anyway (their spot avoids colliders).
@@ -166,7 +168,7 @@ function offPaths(items: InstItem[]): InstItem[] {
   const out: InstItem[] = [];
   for (const it of items) {
     const d = pathDistance(it.x, it.z) - half;
-    if (d < 0.3) continue;
+    if (d < 0.3 || onCaveStone(it.x, it.z)) continue; // nor on a cave mouth's stone (src/sim/caves.ts)
     if (d < 1.5) {
       const k = 0.55 + 0.45 * ((d - 0.3) / 1.2);
       out.push({ ...it, sy: (it.sy ?? it.sx) * k });

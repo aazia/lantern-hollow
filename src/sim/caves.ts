@@ -134,3 +134,13 @@ export function caveColliders(m: Mouth): [number, number, number][] {
   }
   return out;
 }
+
+/** No plant grows on a mouth's stone or in front of its steps (the plinth, the stairs, a metre round them). */
+export function onCaveStone(x: number, z: number): boolean {
+  for (const { m, steps } of PLINTHS) {
+    const { lx, lz } = worldToMouth(m, x, z);
+    if (Math.abs(lx) <= PLINTH_HALF + 1.2 && lz >= -PLINTH_BACK - 1.5 && lz <= SILL + steps * STEP_TREAD + 1)
+      return true;
+  }
+  return false;
+}

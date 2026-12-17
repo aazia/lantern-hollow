@@ -6,7 +6,9 @@ import { camera } from '../render/renderer.ts';
 import { ripple } from '../world/riverLife.ts';
 import { H, PLAZA, R, V, WY, ZMAX, at, clamp, pick, rand, rw, rx, sstep } from '../world/terrain.ts';
 import { angWrap, headWatch, tV2, walkAnim } from './anim.ts';
-import { goblins } from './goblins.ts';
+import { goblins, type Goblin } from './goblins.ts';
+import { caveDeckAt } from '../sim/caves.ts';
+import { reduced } from '../player/look.ts';
 import { townsfolk } from './townsfolk.ts';
 
 /** How close a goblin comes to one of the server's townspeople (Hank, Bagel…): they walk round, not through. */
@@ -129,13 +131,22 @@ export function updGoblins(dt: number, t: number): void {
       return;
     }
     if (b.route) {
+      if (b.visit) {
+        caveVisit(b, dt, t);
+        return;
+      }
       if (b.wait > 0) b.wait -= dt;
       else {
         const tp = at(b.route, b.ri);
         const dx = tp.x - o.x,
           dz = tp.z - o.z,
           l = Math.hypot(dx, dz);
-        if (l < 0.4) {
+        const cave = b.caves?.[b.ri];
+        if (l < 0.4 && cave) {
+          // a cave door: go in for a while (the route goes on when the goblin comes back out)
+          b.visit = { stage: 'in', cave, left: 0 };
+          b.ri = (b.ri + 1) % b.route.length;
+        } else if (l < 0.4) {
           b.ri = (b.ri + 1) % b.route.length;
           b.wait = rand(2, 5);
         } else {
@@ -216,4 +227,52 @@ export function updGoblins(dt: number, t: number): void {
     b.head.rotation.x = watch ? -0.25 : 0;
     if (b.lantern) b.lantern.getWorldPosition(b.lp);
   });
+}
+
+/** Walking speed on a cave's steps, m/s; how long a goblin stays home in the dark, s. */
+const CAVE_WALK = 0.9,
+  CAVE_HOME: [number, number] = [6, 14];
+/**
+ * A goblin going home: up the steps from the door into the dark past the threshold (the passage darkens round it,
+ * then it is gone), a while at home, then back down to the door. It walks through the threshold's colliders (they
+ * keep players out, not goblins). Reduced motion: it simply goes and comes back.
+ */
+function caveVisit(b: Goblin, dt: number, t: number): void {
+  const v = b.visit;
+  if (!v) return;
+  const o = b.g.position;
+  if (v.stage === 'home') {
+    v.left -= dt;
+    if (v.left > 0) return;
+    b.g.visible = true;
+    v.stage = 'out';
+    if (reduced()) o.set(v.cave.door.x, v.cave.door.y, v.cave.door.z);
+  }
+  const to = v.stage === 'in' ? v.cave.inside : v.cave.door,
+    dx = to.x - o.x,
+    dz = to.z - o.z,
+    l = Math.hypot(dx, dz);
+  if (l < 0.15 || reduced()) {
+    if (v.stage === 'in') {
+      v.stage = 'home';
+      v.left = rand(...CAVE_HOME);
+      b.g.visible = false;
+    } else {
+      b.visit = null;
+      b.wait = rand(2, 5);
+    }
+    o.set(to.x, v.stage === 'home' ? to.y : Math.max(H(to.x, to.z), caveDeckAt(to.x, to.z, o.y)), to.z);
+    return;
+  }
+  b.yaw += angWrap(Math.atan2(dx, dz) - b.yaw) * Math.min(1, dt * 6);
+  const k = Math.min(l, CAVE_WALK * dt) / l;
+  o.x += dx * k;
+  o.z += dz * k;
+  // the steps and the sill are walkable stone (src/sim/caves.ts); past the threshold the passage floor goes on at
+  // the sill's height (no deck there: players never get that far), so a sudden drop below is ignored
+  const ground = Math.max(H(o.x, o.z), caveDeckAt(o.x, o.z, o.y));
+  o.y = ground < o.y - 0.5 ? o.y : ground;
+  b.phase += dt * CAVE_WALK * 7;
+  b.g.rotation.y = b.yaw;
+  walkAnim(b, true, dt, t);
 }

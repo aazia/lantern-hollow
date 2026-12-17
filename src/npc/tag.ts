@@ -35,7 +35,10 @@ export function updTag(dt: number): void {
     if (!G.UW) throw new Error('underwater before the reef world was built');
     G.UW.tags(look);
   } else {
-    goblins.forEach((b) => look(b.g.position.clone().add(V(0, 0.6, 0)), ['Goblin · ' + b.name, b.doing]));
+    // a goblin at home in its cave (src/npc/goblinUpdate.ts caveVisit) is out of sight, so no name tag
+    goblins.forEach(
+      (b) => b.g.visible && look(b.g.position.clone().add(V(0, 0.6, 0)), ['Goblin · ' + b.name, b.doing]),
+    );
     fairies.forEach((f) =>
       look(f.g.position.clone(), [
         'Fairy · ' + f.name,
