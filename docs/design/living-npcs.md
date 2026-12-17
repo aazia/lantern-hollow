@@ -22,7 +22,10 @@ and that night's Forum leads with characters' piece as written. Lune's state car
 to draw him at her heels. The frog's help (src/sim/frog-help.ts) shows entries marked `after: <id>` only once that NPC
 is in town, and its "people" answer is the latest arrival's. For staging, `arrivals.arriveNow(id)` brings the next
 one in at once. Clients learn who is in town from a `townsfolk` message (on hello and on each arrival), since
-snapshots are range-limited.
+snapshots are range-limited. The cast's tents (shared/npc-tents.ts) are solid on the server: Bernardo's from the start,
+another's as its NPC arrives. **First words:** for its first 3 days in town (`firstWordsDays`), a newcomer that meets a
+settler it has never spoken with comes over, whatever its mood, and opens with one of characters' `firstWords` lines
+({name} cleaned as in NPC turns). No AI. From then on the two talk as usual.
 
 ### 14.1 The agent loop (per NPC)
 - **Morning plan (1 LLM call per NPC per in-game day):** from their identity, current

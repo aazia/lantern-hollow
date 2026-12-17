@@ -10,7 +10,15 @@ import { npcTentColliders } from '../../shared/npc-tents.ts';
 import type { Collider } from '../../src/core/collide.ts';
 import type { ServerMessage } from '../../shared/messages.ts';
 import { PLACES } from '../../shared/places.ts';
-import { arrivalDue, fillFirstWords, firstEvening, frogEntries, sceneLines } from '../../src/sim/arrivals.ts';
+import {
+  arrivalDue,
+  fillFirstWords,
+  firstEvening,
+  firstWordsDue,
+  frogEntries,
+  sceneLines,
+} from '../../src/sim/arrivals.ts';
+import { cleanName } from '../../src/sim/npcTurn.ts';
 import { ALL_CAST, CAST } from '../../src/sim/cast.ts';
 import { atNewYork, hollowTime, localHour } from '../../src/sim/clock.ts';
 import { ARRIVALS } from '../../src/sim/config.ts';
@@ -56,6 +64,16 @@ describe('when each comes (pure)', () => {
 });
 
 describe("characters' arrival files", () => {
+  it('first words are due only for a newcomer, in its first days, to a settler it has never spoken with', () => {
+    const at = OPEN;
+    const never = { talk: 0, opener: 0 };
+    expect(firstWordsDue(at, at + DAY, never)).toBe(true);
+    expect(firstWordsDue(at, at + ARRIVALS.firstWordsDays * DAY, never)).toBe(false);
+    expect(firstWordsDue(undefined, at, never)).toBe(false); // a founder
+    expect(firstWordsDue(at, at + MIN, { talk: at, opener: 0 })).toBe(false); // they've talked
+    expect(firstWordsDue(at, at + MIN, { talk: 0, opener: at })).toBe(false); // she has opened with them
+  });
+
   it('CAST is the founders, the same list as ARRIVALS.founders (fixtures are recorded against it)', () => {
     expect(CAST.map((n) => n.id)).toEqual([...ARRIVALS.founders]);
   });
@@ -205,6 +223,64 @@ describe('in the town', { timeout: 60_000 }, () => {
     expect(t.core.arrivals.arriveNow('lune')).toBe(true);
     expect(t.core.residents.has('lune')).toBe(true);
     expect(t.core.arrivals.arriveNow('augie')).toBe(false); // her scene is still on
+  });
+
+  it("a newcomer's first words: once, to a settler it hasn't met, in its first days; then talk as usual", async () => {
+    const t = makeTown({ start: atNewYork(OPEN, 10), arrivals: true });
+    expect(t.core.arrivals.arriveNow('lune')).toBe(true);
+    for (let i = 0; i < 60 && t.core.errandOf('lune'); i++) {
+      t.clock.advance(MIN);
+      t.core.tick();
+    }
+    expect(t.core.errandOf('lune')).toBeUndefined(); // her scene is over
+    const words = FILES[0]!.firstWords;
+    const name = 'Mo<b>';
+    const isFirst = (text: string) => words.some((w) => fillFirstWords(w, cleanName(name)) === text);
+    const lune = t.core.npcPose('lune');
+    const mo = t.joinAt(name, { x: lune.x + 40, z: lune.z });
+    const approach = async () => {
+      const at = t.core.npcPose('lune');
+      for (let d = 20; d >= 1; d -= 1) {
+        t.clock.advance(200);
+        const r = t.core.move(mo, {
+          type: 'move',
+          v: 1,
+          msgId: `mv-${Math.random()}`,
+          seqAck: 0,
+          x: at.x + d,
+          y: 0,
+          z: at.z,
+          rotY: 0,
+        });
+        if (r?.opener) await r.opener;
+      }
+    };
+    const leave = () => {
+      const at = t.core.npcPose('lune');
+      for (let d = 2; d <= 40; d += 1) {
+        t.clock.advance(200);
+        t.core.move(mo, {
+          type: 'move',
+          v: 1,
+          msgId: `mv-${Math.random()}`,
+          seqAck: 0,
+          x: at.x + d,
+          y: 0,
+          z: at.z,
+          rotY: 0,
+        });
+      }
+    };
+    await approach();
+    const fromLune = () => t.openers().filter((m) => m.npcId === 'lune');
+    expect(fromLune()).toHaveLength(1);
+    expect(isFirst(fromLune()[0]!.text)).toBe(true);
+    expect(fromLune()[0]!.text).not.toMatch(/[<>{}]/);
+    // Met now: never her first words again (a later opener, if her mood brings one, is the usual kind).
+    leave();
+    t.clock.advance(2 * 3600_000);
+    await approach();
+    expect(fromLune().filter((m) => isFirst(m.text))).toHaveLength(1);
   });
 
   it("the cast's tents are solid: Bernardo's from the start, Augie's once he lives here (props' #414)", () => {
