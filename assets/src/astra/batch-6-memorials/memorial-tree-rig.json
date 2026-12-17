@@ -1,0 +1,630 @@
+{
+ "version": "0.1-proposed",
+ "date": "2026-12-16",
+ "status": "PROPOSED: nothing of this rig exists in the game yet",
+ "units": "metres, +Y up, +Z = the tree's front (it faces the way the settler faced: PROPOSED, toward the river)",
+ "full_height_m": {
+  "value": 4.0,
+  "formula": "4.0 \u00d7 settler size (0.92\u20131.08) \u2192 3.68\u20134.32 m",
+  "status": "PROPOSED"
+ },
+ "pivot": "root: on the terrain at the memorial x,z; y = ground height there",
+ "bones": [
+  {
+   "name": "root",
+   "parent": null,
+   "head": [
+    0,
+    0,
+    0
+   ],
+   "tail": [
+    0,
+    0.15,
+    0
+   ],
+   "note": "pivot at the ground where the settler fell"
+  },
+  {
+   "name": "root_L",
+   "parent": "root",
+   "head": [
+    0.1,
+    0.05,
+    0
+   ],
+   "tail": [
+    0.45,
+    -0.05,
+    0.05
+   ],
+   "note": "left root flare (the left leg)"
+  },
+  {
+   "name": "root_R",
+   "parent": "root",
+   "head": [
+    -0.1,
+    0.05,
+    0
+   ],
+   "tail": [
+    -0.45,
+    -0.05,
+    0.05
+   ],
+   "note": "right root flare (the right leg)"
+  },
+  {
+   "name": "trunk_base",
+   "parent": "root",
+   "head": [
+    0,
+    0.15,
+    0
+   ],
+   "tail": [
+    0,
+    1.0,
+    0
+   ],
+   "note": "lower trunk (the legs; leg_length lengthens it)"
+  },
+  {
+   "name": "trunk_mid",
+   "parent": "trunk_base",
+   "head": [
+    0,
+    1.0,
+    0
+   ],
+   "tail": [
+    0,
+    1.9,
+    0
+   ],
+   "note": "middle trunk (the belly and waist; stoop bends here)"
+  },
+  {
+   "name": "trunk_top",
+   "parent": "trunk_mid",
+   "head": [
+    0,
+    1.9,
+    0
+   ],
+   "tail": [
+    0,
+    2.55,
+    0
+   ],
+   "note": "upper trunk (the chest; stoop bends here too)"
+  },
+  {
+   "name": "neck",
+   "parent": "trunk_top",
+   "head": [
+    0,
+    2.55,
+    0
+   ],
+   "tail": [
+    0,
+    2.85,
+    0
+   ],
+   "note": "the neck between trunk and crown (neck_length)"
+  },
+  {
+   "name": "crown",
+   "parent": "neck",
+   "head": [
+    0,
+    2.85,
+    0
+   ],
+   "tail": [
+    0,
+    4.0,
+    0
+   ],
+   "note": "the crown (the head); hair-shaped foliage hangs from it"
+  },
+  {
+   "name": "shoulder_L",
+   "parent": "trunk_top",
+   "head": [
+    0.12,
+    2.45,
+    0
+   ],
+   "tail": [
+    0.45,
+    2.55,
+    0
+   ],
+   "note": "left shoulder (shoulders spreads it)"
+  },
+  {
+   "name": "branch_upper_L",
+   "parent": "shoulder_L",
+   "head": [
+    0.45,
+    2.55,
+    0
+   ],
+   "tail": [
+    0.95,
+    2.95,
+    0.05
+   ],
+   "note": "left upper arm"
+  },
+  {
+   "name": "branch_lower_L",
+   "parent": "branch_upper_L",
+   "head": [
+    0.95,
+    2.95,
+    0.05
+   ],
+   "tail": [
+    1.35,
+    3.45,
+    0.15
+   ],
+   "note": "left forearm"
+  },
+  {
+   "name": "twigs_L",
+   "parent": "branch_lower_L",
+   "head": [
+    1.35,
+    3.45,
+    0.15
+   ],
+   "tail": [
+    1.5,
+    3.7,
+    0.2
+   ],
+   "note": "left hand: a twig cluster (hand_size)"
+  },
+  {
+   "name": "shoulder_R",
+   "parent": "trunk_top",
+   "head": [
+    -0.12,
+    2.45,
+    0
+   ],
+   "tail": [
+    -0.45,
+    2.55,
+    0
+   ],
+   "note": "right shoulder"
+  },
+  {
+   "name": "branch_upper_R",
+   "parent": "shoulder_R",
+   "head": [
+    -0.45,
+    2.55,
+    0
+   ],
+   "tail": [
+    -0.95,
+    2.95,
+    0.05
+   ],
+   "note": "right upper arm"
+  },
+  {
+   "name": "branch_lower_R",
+   "parent": "branch_upper_R",
+   "head": [
+    -0.95,
+    2.95,
+    0.05
+   ],
+   "tail": [
+    -1.35,
+    3.45,
+    0.15
+   ],
+   "note": "right forearm"
+  },
+  {
+   "name": "twigs_R",
+   "parent": "branch_lower_R",
+   "head": [
+    -1.35,
+    3.45,
+    0.15
+   ],
+   "tail": [
+    -1.5,
+    3.7,
+    0.2
+   ],
+   "note": "right hand"
+  },
+  {
+   "name": "back",
+   "parent": "trunk_top",
+   "head": [
+    0,
+    2.35,
+    -0.12
+   ],
+   "tail": [
+    0,
+    2.6,
+    -0.3
+   ],
+   "note": "the back; wing fans attach here"
+  }
+ ],
+ "rest_pose": "\"open arms\": both branches raised about 35\u00b0 above horizontal, slightly forward, palms up: the settler reaching towards the light. Trunk upright. Coordinates are at full size, settler size 1.0, all morphs 0.",
+ "sockets": [
+  {
+   "name": "wing_L",
+   "parent": "back",
+   "position": [
+    0.08,
+    2.5,
+    -0.2
+   ],
+   "note": "fae, moth or bat wings: a fan of broad leaves or thin bark sheets"
+  },
+  {
+   "name": "wing_R",
+   "parent": "back",
+   "position": [
+    -0.08,
+    2.5,
+    -0.2
+   ],
+   "note": ""
+  },
+  {
+   "name": "ear_L",
+   "parent": "crown",
+   "position": [
+    0.42,
+    3.35,
+    0
+   ],
+   "note": "ear-shaped leaf pair: round, fae (pointed), goblin (long), ogre (heavy), bat (tall)"
+  },
+  {
+   "name": "ear_R",
+   "parent": "crown",
+   "position": [
+    -0.42,
+    3.35,
+    0
+   ],
+   "note": ""
+  },
+  {
+   "name": "crown_top",
+   "parent": "crown",
+   "position": [
+    0,
+    3.95,
+    0
+   ],
+   "note": "moth-kin antennae: two thin curling shoots"
+  },
+  {
+   "name": "mouth",
+   "parent": "crown",
+   "position": [
+    0,
+    3.15,
+    0.3
+   ],
+   "note": "ogre-kin tusks: two small pale root-knots"
+  },
+  {
+   "name": "neck_ruff",
+   "parent": "neck",
+   "position": [
+    0,
+    2.75,
+    0.05
+   ],
+   "note": "moth-kin ruff: a collar of soft moss or fluff"
+  },
+  {
+   "name": "blossom_00",
+   "parent": "twigs_L",
+   "position": [
+    1.5,
+    3.72,
+    0.2
+   ],
+   "note": "blossom or lantern-flower at the left hand"
+  },
+  {
+   "name": "blossom_01",
+   "parent": "twigs_R",
+   "position": [
+    -1.5,
+    3.72,
+    0.2
+   ],
+   "note": "at the right hand"
+  },
+  {
+   "name": "blossom_02",
+   "parent": "crown",
+   "position": [
+    0.3,
+    3.9,
+    0.2
+   ],
+   "note": ""
+  },
+  {
+   "name": "blossom_03",
+   "parent": "crown",
+   "position": [
+    -0.3,
+    3.9,
+    0.2
+   ],
+   "note": ""
+  },
+  {
+   "name": "blossom_04",
+   "parent": "crown",
+   "position": [
+    0,
+    3.7,
+    0.4
+   ],
+   "note": ""
+  },
+  {
+   "name": "blossom_05",
+   "parent": "branch_lower_L",
+   "position": [
+    1.15,
+    3.2,
+    0.1
+   ],
+   "note": ""
+  },
+  {
+   "name": "blossom_06",
+   "parent": "branch_lower_R",
+   "position": [
+    -1.15,
+    3.2,
+    0.1
+   ],
+   "note": ""
+  },
+  {
+   "name": "blossom_07",
+   "parent": "trunk_top",
+   "position": [
+    0,
+    2.5,
+    0.18
+   ],
+   "note": "over the heart"
+  },
+  {
+   "name": "light_hook_00",
+   "parent": "branch_lower_L",
+   "position": [
+    1.2,
+    3.25,
+    0.1
+   ],
+   "note": "a hanging point for a lantern or firefly ring (same contract as the giants)"
+  },
+  {
+   "name": "light_hook_01",
+   "parent": "branch_lower_R",
+   "position": [
+    -1.2,
+    3.25,
+    0.1
+   ],
+   "note": ""
+  },
+  {
+   "name": "fx_motes",
+   "parent": "crown",
+   "position": [
+    0,
+    3.6,
+    0
+   ],
+   "note": "slow glowing motes and the fireflies' memorial ring centre (survival.md: a ring or slow pulse over a memorial tree)"
+  },
+  {
+   "name": "tend_spot",
+   "parent": "root",
+   "position": [
+    0,
+    0,
+    1.1
+   ],
+   "note": "where a visitor stands to tend or visit: in front, facing the trunk (-Z)"
+  },
+  {
+   "name": "name_spot",
+   "parent": "root",
+   "position": [
+    0,
+    0.35,
+    0.22
+   ],
+   "note": "where the name label floats or a carved plaque sits (PROPOSED; the name is player text)"
+  }
+ ],
+ "morphs": [
+  {
+   "name": "girth",
+   "range": [
+    0,
+    0.8
+   ],
+   "effect": "thicker trunk and branches",
+   "kind": "shape key"
+  },
+  {
+   "name": "slender",
+   "range": [
+    0,
+    0.6
+   ],
+   "effect": "thinner, taller-looking trunk; applied after girth (they add)",
+   "kind": "shape key"
+  },
+  {
+   "name": "belly",
+   "range": [
+    0,
+    0.8
+   ],
+   "effect": "a round burl swelling on trunk_mid",
+   "kind": "shape key"
+  },
+  {
+   "name": "hand_size",
+   "range": [
+    0,
+    0.8
+   ],
+   "effect": "bigger twig clusters and blossoms at twigs_L/R",
+   "kind": "shape key"
+  },
+  {
+   "name": "brow",
+   "range": [
+    -0.3,
+    0.8
+   ],
+   "effect": "the crown's front overhang (a heavier or lighter canopy brow)",
+   "kind": "shape key"
+  },
+  {
+   "name": "nose_length",
+   "range": [
+    -0.6,
+    0.8
+   ],
+   "effect": "a knot or short spur on the crown's front; 0 = none",
+   "kind": "shape key"
+  },
+  {
+   "name": "jowls",
+   "range": [
+    -0.3,
+    0.3
+   ],
+   "effect": "fuller or leaner lower crown",
+   "kind": "shape key"
+  },
+  {
+   "name": "forehead",
+   "range": [
+    -0.3,
+    0.5
+   ],
+   "effect": "a taller or lower crown top",
+   "kind": "shape key"
+  },
+  {
+   "name": "shoulders",
+   "range": [
+    -0.3,
+    0.8
+   ],
+   "effect": "shoulder_L/R length \u00d7(1+0.6v): a wider or narrower branch spread",
+   "kind": "bone (runtime)"
+  },
+  {
+   "name": "arm_length",
+   "range": [
+    -0.1,
+    0.3
+   ],
+   "effect": "branch_upper/lower length \u00d7(1+v)",
+   "kind": "bone (runtime)"
+  },
+  {
+   "name": "leg_length",
+   "range": [
+    -0.2,
+    0.3
+   ],
+   "effect": "trunk_base length \u00d7(1+v) and root_L/R spread",
+   "kind": "bone (runtime)"
+  },
+  {
+   "name": "stoop",
+   "range": [
+    0,
+    0.3
+   ],
+   "effect": "trunk_mid and trunk_top bend forward by 40\u00b0\u00d7v each; neck bends 20\u00b0\u00d7v",
+   "kind": "bone (runtime)"
+  },
+  {
+   "name": "neck_length",
+   "range": [
+    0,
+    0.3
+   ],
+   "effect": "neck length \u00d7(1+v) (in RIG.md; not offered at creation, default 0)",
+   "kind": "bone (runtime)"
+  },
+  {
+   "name": "grow",
+   "range": [
+    0,
+    1
+   ],
+   "effect": "the within-stage growth fill: thin to full (twigs extend, crown fills)",
+   "kind": "shape key"
+  }
+ ],
+ "interactions": [
+  "girth and slender add (girth first): a settler with both reads as tall-but-sturdy.",
+  "belly on top of girth: the burl sits on the thicker trunk, no double counting.",
+  "stoop bends bones after shoulders/arm_length are set, so long arms on a stooped tree droop forward.",
+  "morph values come from the settler record and are clamped to that kin's ranges (shared/settler.ts morphRange).",
+  "every morph is multiplied by a stage weight (growth.csv): seedlings ignore most of them."
+ ],
+ "parts": {
+  "wings.fae": "wing_L/R: two narrow translucent leaves",
+  "wings.moth": "wing_L/R: broad soft leaves with eye-spots",
+  "wings.bat": "wing_L/R: thin dark bark membranes between twigs",
+  "antennae.thin": "crown_top: two curling shoots",
+  "ruff.small": "neck_ruff: moss collar",
+  "tusk.small": "mouth: two pale knots",
+  "ear.round|fae|goblin|ogre|bat.small": "ear_L/R: a leaf shaped like the ear type"
+ },
+ "hair": {
+  "none": "bare crown with blossoms only",
+  "short": "compact round crown",
+  "long": "weeping crown falling to trunk_top",
+  "bun": "round topknot of leaves",
+  "combed_forward": "crown swept forward over the front"
+ },
+ "colours": {
+  "bark": "the settler palette \"back\", darkened 40% and desaturated toward the hollow's bark (#2d2b3c)",
+  "leaves": "the settler hair colour, clamped into the leaf range",
+  "blossoms": "the settler palette \"glow\" (warm only, already clamped)",
+  "status": "PROPOSED"
+ },
+ "growth_method": "COMBINATION (PROPOSED): 4 interchangeable stage meshes (very different silhouettes), each skinned to the SAME skeleton subset, with the settler shape keys + a \"grow\" key; uniform scale from the server growth value between stage swaps; a 3 s dissolve when a stage changes. No skeletal animation clips; wind sway in the shader via a _SWAY vertex attribute (0 trunk \u2192 1 twig tips)."
+}

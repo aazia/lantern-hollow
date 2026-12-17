@@ -58,6 +58,7 @@ import { notesShown } from './ui/notes.ts';
 import { initSurvival, survivalState } from './ui/survival.ts';
 import { campsState, insidesDraws, updCamps } from './player/camps.ts';
 import { tentFrogsState } from './world/tentFrog.ts';
+import { memorialsState, updMemorials } from './world/memorials.ts';
 import { pitchState, spotProblem, updPitch } from './ui/pitch.ts';
 import { forumState, initForum, updForum } from './ui/forum.ts';
 import { dealState, updDeal } from './ui/deal.ts';
@@ -158,6 +159,7 @@ function step(dt: number, draw = true): void {
     updSplash(dt);
     updSmall(dt, t);
     updCamps(camera, dt);
+    updMemorials(dt);
     for (let i = G.dk; i < dynN; i++) DA.aS.setX(i, 0);
     DA.position.needsUpdate = DA.aC.needsUpdate = DA.aS.needsUpdate = true;
     if (G.started) {
@@ -371,6 +373,8 @@ function initMain2() {
       insidesDraws,
       /** The tent frogs alive (src/world/tentFrog.ts). */
       tentFrogs: tentFrogsState,
+      /** Memorial trees standing in the world (src/world/memorials.ts). */
+      memorialTrees: memorialsState,
       tentPitch: pitchState,
       spotProblem,
       /** The report menu and box (src/ui/report.ts); what the server would answer, until it can. */
