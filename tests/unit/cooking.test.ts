@@ -154,8 +154,13 @@ type Of<K extends ServerMessage['type']> = Extract<ServerMessage, { type: K }>;
 const FIRE = PLACES.find((p) => p.kind === 'fire');
 if (!FIRE) throw new Error('no fire place');
 
-function town() {
-  const t = makeTown({ busy: {}, start: T, script: async () => reply({ say: 'Mm.', intent: false }) });
+function town(opts: { tentFire?: (playerId: string) => boolean } = {}) {
+  const t = makeTown({
+    busy: {},
+    start: T,
+    script: async () => reply({ say: 'Mm.', intent: false }),
+    ...opts,
+  });
   let n = 0;
   const act = (who: string, action: Parameters<typeof t.core.act>[1]['action'], msgId = `ck-${n++}`) => {
     t.core.act(who, { type: 'act', v: 1, msgId, seqAck: 0, action });
@@ -194,8 +199,29 @@ describe('cooking on the server', { timeout: 30_000 }, () => {
     expect(t.bag(kip)).toEqual([{ item: 'capcrab-meat', qty: 1, madeAt: T }]);
   });
 
-  it('at your own standing tent: cooks; at a claim before dawn, or someone else’s tent: no', () => {
+  /** Kip's tent stands at (60, 40): pitched, away until dawn, back inside it. */
+  const camped = (t: ReturnType<typeof town>) => {
+    const kip = t.joinAt('Kip', { x: 60, z: 40 });
+    t.act(kip, { type: 'pitch', x: 60, z: 40, shape: 'dome', colour: '#c06040' });
+    t.core.leave(kip);
+    t.online.delete(kip);
+    t.clock.advance(nextDawn(t.clock.now()) - t.clock.now() + 60_000);
+    t.core.tick();
+    t.joinAt('Kip', { x: 60, z: 40 });
+    t.give(kip, [{ item: 'petalfish-meat', qty: 1, madeAt: t.clock.now() }]);
+    return kip;
+  };
+
+  it('not at your own tent for now (Azia, 2026-12-16): the town fire only, and the refusal says where it is', () => {
     const t = town();
+    const kip = camped(t);
+    expect(t.refused(t.act(kip, { type: 'cook', slot: 0 }))).toBe(
+      "no fire here. The town's cooking fire is by Bernardo's stand",
+    );
+  });
+
+  it('once a story unlocks a fire by your tent (off for everyone now): only at your own standing tent', () => {
+    const t = town({ tentFire: () => true });
     const kip = t.joinAt('Kip', { x: 60, z: 40 });
     t.act(kip, { type: 'pitch', x: 60, z: 40, shape: 'dome', colour: '#c06040' });
     t.give(kip, [{ item: 'petalfish-meat', qty: 1, madeAt: T }]);

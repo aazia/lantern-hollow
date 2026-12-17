@@ -154,6 +154,8 @@ export interface TownDeps {
   tx: Transmit;
   /** Chess open (docs/design/chess.md)? Off until Azia places the boards on staging and production. Default on. */
   chess?: boolean;
+  /** May this player cook at their own standing tent? Default COOKING.tentFire (off); a later story unlocks it. */
+  tentFire?: (playerId: string) => boolean;
   worldName: string;
   /** Override every NPC's temperament (tests). */
   temperament?: Temperament;
@@ -1689,7 +1691,8 @@ export class TownCore {
   }
 
   /**
-   * At a fire you can cook on: within reach of one of the town's fire places, or at your own standing tent (§16.2:
+   * At a fire you can cook on: within reach of one of the town's fire places, or (once unlocked; off for now, Azia
+   * 2026-12-16) at your own standing tent (§16.2:
    * the tent is for cooking). Else the refusal, which says where the nearest town fire is (a new settler's tent only
    * stands at dawn, so their first meal is cooked there).
    */
@@ -1697,7 +1700,7 @@ export class TownCore {
     const me = this.live.get(playerId);
     const fires = PLACES.filter((p) => p.kind === 'fire');
     if (me && fires.some((f) => distance2d(me, f) <= COOKING.reachM)) return true;
-    if (this.atOwnTent(playerId)) return true;
+    if ((this.d.tentFire?.(playerId) ?? COOKING.tentFire) && this.atOwnTent(playerId)) return true;
     const fire = me ? [...fires].sort((a, b) => distance2d(me, a) - distance2d(me, b))[0] : fires[0];
     if (!fire) return 'no fire here';
     const by = PLACES.filter((p) => p.kind !== 'fire' && p.id !== 'arrival').sort(

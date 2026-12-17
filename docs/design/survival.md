@@ -91,8 +91,9 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   poison you, and players learn which).
 - **Cooking** (built for the Hank slice, 2026-12-16): at a fire (A → Cook), one raw item at a time becomes a cooked
   one, fresh off the fire and safe: raw meat a fire-roast, raw fish a grilled petalfish, a gillfinch egg a stone-baked
-  egg. Rotten food doesn't cook. Fires are the town's cooking fire (by Bernardo's stand) and your own standing tent;
-  on your first night, before the tent stands at dawn, it's the town fire. Recipes are data
+  egg. Rotten food doesn't cook. For now the only fire is the town's cooking fire by Bernardo's stand (Azia,
+  2026-12-16); a fire by your own tent is unlocked later by a story (living-npcs.md §14.6, "Fires of their own").
+  Recipes are data
   (`content/rules/cooking.json`); stew, broth, the bean bake, drying and smoking come later. Rules:
   `src/sim/cooking.ts`. [DEFAULT, Azia to confirm]
 - **Mushrooms** (Azia, 2026-12-16; the guide is `docs/design/drafts/mushrooms.md`) are data:

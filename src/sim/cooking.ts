@@ -1,6 +1,7 @@
 // Cooking (survival.md §16.3: cooked food is better than raw). Recipes are data (content/rules/cooking.json): one of
 // an item, named or matched by tags, becomes a cooked item at a fire. Pure: where the fires are is the server's
-// business (the town's fire places and your own standing tent); this decides what cooks into what.
+// business (the town's fire places; your own tent's fire is off until a story unlocks it); this decides what cooks
+// into what.
 import { z } from 'zod';
 import { freshness, type ItemDef, type ItemStack } from '../../shared/items.ts';
 

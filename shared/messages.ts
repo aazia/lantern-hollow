@@ -147,7 +147,7 @@ export const ClientMessage = z.discriminatedUnion('type', [
       }),
       /** Pick at a mushroom spot from `fungi` (within ~3 m of its `at`). */
       z.object({ type: z.literal('pick'), spotId: itemId }),
-      /** Cook one of the item in this bag slot, at a fire: the town's cooking fire or your own standing tent. */
+      /** Cook one of the item in this bag slot, at a fire: the town's cooking fire (by Bernardo's stand). */
       z.object({ type: z.literal('cook'), slot: z.number().int().min(0).max(MAX_SLOTS) }),
       /** Sleep in your tent: the safe way to log off. The server answers `slept`; then the client closes. */
       z.object({ type: z.literal('sleep') }),
