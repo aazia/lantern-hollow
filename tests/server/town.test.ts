@@ -94,6 +94,8 @@ describe('worker and identity', () => {
     expect((await get('/admin/ops-alerts?as=kip')).status).toBe(403);
     // From outside, /internal/ never reaches the town: the Worker serves it as a (missing) static file.
     expect(await (await get('/internal/watchdog?as=admin')).text()).not.toContain('stale');
+  });
+
   it('invite codes (accounts.md §17): Azia only; a code is in its own response and nowhere else', async () => {
     const post = (path: string, body: unknown) =>
       exports.default.fetch(
