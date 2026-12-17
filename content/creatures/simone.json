@@ -1,0 +1,99 @@
+{
+  "id": "simone",
+  "name": "Simone de Bouquet",
+  "plan": "biped",
+  "size": 1.0,
+  "about": "the settler-sized fairy: gardener, gossip, dream reader, film buff (docs/design/character-sheets/simone.md; parts not in the kit yet are left out: garden gloves, trowel; dragonfly wings \u2192 wings.fae, scattered flowers \u2192 hat.flower)",
+  "morphs": {
+    "slender": 0.35,
+    "hand_size": 0.15,
+    "leg_length": 0.15,
+    "nose_length": -0.2,
+    "age": 0
+  },
+  "palette": {
+    "back": "#efd2c2",
+    "belly": "#f6e0d4",
+    "pattern": "#d89a7e",
+    "accent": "#e86a8a",
+    "glow": "#9fe8d8",
+    "glow2": "#f8c070",
+    "eye": "#3f9a6a",
+    "metal": "#b8945a"
+  },
+  "cloth": {
+    "outer": "#6a4a9a",
+    "mid": "#c8607a",
+    "lower": "#5f9a48",
+    "feet": "#3a2a28",
+    "neck": "#f2c14e",
+    "lining": "#e8a0b8"
+  },
+  "clothes": [
+    {
+      "type": "dress.wrap",
+      "colour": "mid"
+    },
+    {
+      "type": "neckcloth",
+      "colour": "neck"
+    }
+  ],
+  "hair": {
+    "type": "bun",
+    "colour": "#b8484a"
+  },
+  "parts": [
+    {
+      "type": "eye.almond",
+      "socket": "eye",
+      "scale": 1.05
+    },
+    {
+      "type": "brow.soft",
+      "socket": "brow",
+      "scale": 1.0,
+      "colour": "#b8484a"
+    },
+    {
+      "type": "ear.fae",
+      "socket": "ear",
+      "scale": 0.8
+    },
+    {
+      "type": "wings.fae",
+      "socket": "wing",
+      "scale": 1.0
+    },
+    {
+      "type": "hat.flower",
+      "socket": "scalp",
+      "scale": 0.9,
+      "mirror": false
+    },
+    {
+      "type": "pouch.seeds",
+      "socket": "hipL",
+      "scale": 0.8,
+      "mirror": false
+    }
+  ],
+  "keepsakes": [
+    {
+      "type": "keepsake.flower",
+      "socket": "neck_pin"
+    }
+  ],
+  "pattern": {
+    "type": "freckles",
+    "scale": 6,
+    "contrast": 0.2
+  },
+  "glow": {
+    "strength": 0.5
+  },
+  "anim": {
+    "speed": 1.15,
+    "default": "idle"
+  }
+}
