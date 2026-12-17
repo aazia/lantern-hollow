@@ -102,7 +102,7 @@ async function choose(page: Page, text: RegExp): Promise<void> {
 test('the Hank slice: arrive, settle, pitch, Hank brings the knife, hunt, eat, a deep talk with Hank', async ({
   page,
 }) => {
-  test.setTimeout(900_000);
+  test.setTimeout(1_200_000);
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
@@ -195,13 +195,15 @@ test('the Hank slice: arrive, settle, pitch, Hank brings the knife, hunt, eat, a
 
   await stage("5 Hank's knife: he walks over, greets you, and the knife is in your bag", async () => {
     await expect.poll(() => hk(page, (h) => h.townsfolk().some((t) => t.id === 'hank')), { timeout: 30_000 }).toBe(true);
-    // stay put; he comes to you (survival.md §16.7 step 6), up to a few minutes
-    for (let i = 0; i < 360 && (await has(page, 'knife')).length === 0; i++) {
+    // stay put; he comes to you (survival.md §16.7 step 6). How long depends on how fast the tent went up: past 30 s
+    // another townsperson walks over to welcome you first, and Hank waits out their talk (about 200 s if you say
+    // nothing, as here), so the knife can be five or six minutes after arriving. A wall-clock deadline, not a count
+    for (const end = Date.now() + 420_000; Date.now() < end && (await has(page, 'knife')).length === 0; ) {
       await hk(page, (h) => (h.step(1 / 60, false), h.pushMove()));
       await page.waitForTimeout(500);
     }
     const where = await hk(page, (h) => ({ me: { x: h.P.x, z: h.P.z }, hank: h.townsfolk().find((t) => t.id === 'hank') }));
-    expect((await has(page, 'knife')).length, `no knife after 3 minutes; ${JSON.stringify(where)}`).toBe(1);
+    expect((await has(page, 'knife')).length, `no knife after 7 minutes; ${JSON.stringify(where)}`).toBe(1);
     // his greeting is an opener: a bubble over him (waiting for Space) while the box is closed, or a line in it
     const t = await hk(page, (h) => h.talk());
     expect(t.lines.length + (t.waiting.includes('hank') ? 1 : 0), 'Hank gave the knife without a word').toBeGreaterThan(0);
