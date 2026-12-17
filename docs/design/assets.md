@@ -147,12 +147,36 @@ instead of starting a new pipeline:
   `tools/assets/tents.mjs` (asset `game-tents`) merges her tents with tent.py's claim pieces into
   `assets/models/tents.glb`. Ridge, dome and lean-to, each a canvas mesh (a greyscale cloth map ×
   greyscale vertex colours, tinted by the settler's canvas colour) and a gear mesh in its own colours,
-  so two draw calls a tent, at three levels (LOD1, LOD2). `?props=old` loads the pre-repaint build
+  so two draw calls a tent, at three levels: camps draw each tent as a `THREE.LOD`
+  (`buildTentLOD`) switching at the distances in `content/rules/tents.json` `lod` (20 and 50 m,
+  times the tent's scale). `?props=old` loads the pre-repaint build
   (`assets/models/tents-old.glb`) for comparing. `src/world/tents.ts` builds them from the settler record (`buildTent`,
   `setTentLit`), and draws the claim flow (`claimPreview`, `claimMarker`); `clearClaims` empties
   instanced plants inside claimed circles at dawn (in their shaders, up to 64 circles). Shape
   data (footprint, collision, sleep and sit spots, claim radius): `content/rules/tents.json`.
   Contact sheet `docs/contact-sheets/tents/`; approved by Azia as is.
+- **Tent furniture** (Astra's, made by Azia with Astra, 2026-12; `assets/src/astra/tent-insides/`): a stool, pantry
+  box, food bowl and mat at two levels, packed into `tents.glb` as `inside_<item>[_lod1]`. Her per-shape layout
+  (`content/rules/tent-layouts.json`, read by `src/world/tent-layouts.ts`, which also gives `frogSpot()` for the
+  tent frog) places them in tent-local metres; `src/world/tentInsides.ts` draws every camp's furniture as one
+  instanced mesh per item and level (8 draws at most), lighter past 15 m and gone past 35 m (× the tent's scale).
+  Decorative: never solid, no seeded draws. The old tents file (`?props=old`) has none.
+- **Claim stake** (Astra's, `assets/src/astra/tent-accessories/`): a 0.36 m wood stake with a pennant in the owner's
+  canvas colour, packed into `tents.glb` as `stake_wood|canvas[_lod1|_lod2]` (20 / 50 m). It stands at the middle of
+  a claim until dawn, in place of tent.py's flag (the pegs and cord stay), and then beside the tent's door at her
+  layout's spot (`claimStake()` in `src/world/tents.ts`). `?props=old` keeps the flag.
+- **Memorial trees** (Astra's Batch 6, made by Azia with Astra; her manifest, rig and checksums in
+  `assets/src/astra/batch-6-memorials/`, the 27.6 MB of sources in Drive): `tools/assets/memorials.mjs` builds one
+  glb per kin, stage and level into `assets/models/memorials/` (meshopt, every shape key, the 17-bone rig and her
+  colour layers kept) plus the atlas they share, `atlas.webp` (6.2 MB in all). `src/world/memorials.ts` draws each
+  memorial from the server at its spot: the stage by `memorialStage(growth)`, three levels (25 / 60 m), posed by a
+  port of her adapter (`src/world/memorialLook.ts` reads the look), facing the river, plants cleared 1.5 m round,
+  not solid; a new stage cross-fades in over 3 s. The hover tag names the life that ended.
+- **Tent frog** (Astra's, `assets/src/astra/tent-accessories/`): a 15 cm frog on its own rig, on a lily pad, one per
+  standing tent at `frogSpot()` beside the door, at its own size. `assets/models/tent-frog.glb` (`tools/assets/tentFrog.mjs`)
+  holds three levels (8 / 20 m) of frog and pad, and her idle, blink, croak and hop clips for each. Only the level on
+  screen animates, within 30 m; a new level takes over the clip time. `src/world/tentFrog.ts` draws it; `tentFrogOf()`
+  (`src/player/camps.ts`) gives client's frog card the player's own. Not solid. `?props=old` has none.
 - **People are the same framework (the biped plan).** Settlers, goblins, the Upper Years and
   the cast are presets of `tools/blender/plans/biped.py` (plan data marked `"wild": false`,
   so random species never roll a person). On top of a creature genome a person has a cloth

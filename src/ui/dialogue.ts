@@ -2,6 +2,8 @@
 // conversation (./talk.ts); everyone else (the goblins, fairies and fae drawn by the world itself) still answers
 // with a small pre-written line. Either box closes on a click outside it, on walking out of range, or on Esc
 // (outside fullscreen); the stub also on Space again.
+import { frogInFront } from '../npc/frog.ts';
+import { openFrog } from './frog.ts';
 import * as THREE from 'three';
 import { faes } from '../npc/fae.ts';
 import { fairies } from '../npc/fairies.ts';
@@ -71,6 +73,8 @@ export function toggleTalk(): void {
   if (G.ui === 'talk') return closeTalk();
   if (G.ui !== 'none' || G.mode !== 'land') return;
   const w = nearestInFront();
+  // a townsperson who can answer wins; else your own frog, if it's the one in front of you
+  if (!w?.npcId && frogInFront()) return openFrog();
   if (!w) return;
   with_ = w;
   if (w.npcId && canTalkOnline()) return openNpcTalk(w.npcId, w.name);
