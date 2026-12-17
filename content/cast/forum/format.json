@@ -37,7 +37,12 @@
  "quietDay": [
   "Nothing happened, and it was lovely. The river was the colour of tea.",
   "No news. The stew was adequate. Several people slept well, and one of them was me.",
-  "A day without events. Your correspondent recommends it."
+  "A day without events. Your correspondent recommends it.",
+  "Quiet. Someone hummed by the river and stopped when they saw me. I have not printed who.",
+  "Nothing to report. The fire was lit, the soup was eaten, the moths came out on time.",
+  "A still day. Hank fixed something. Simone said something. Both deny it.",
+  "No news, which your correspondent spent mostly sweeping the stall.",
+  "Uneventful. The caps glowed, the river ran, and nobody argued, which is itself a kind of news."
  ],
  "exampleIssue": {
   "date": "2027-01-12",
@@ -77,6 +82,56 @@
     "kind": "weather",
     "headline": "Weather",
     "body": "Fair, with a long silence moving in from the north path. Expect it to clear when someone apologises.",
+    "byline": "the Weather Desk",
+    "names": []
+   }
+  ]
+ },
+ "exampleIssueNewcomers": {
+  "date": "2027-01-19",
+  "items": [
+   {
+    "kind": "notable",
+    "headline": "A newcomer at the fire",
+    "body": "A moth-folk wanderer came down the river path on Monday evening with a dog made of moss and a song nobody had heard. She stayed for supper. Bagel asked her a question and she answered it with another one.",
+    "ps": "The dog ate Bagel's supper. Bagel allowed it.",
+    "byline": "B.S.",
+    "names": [
+     "lune",
+     "bagel"
+    ]
+   },
+   {
+    "kind": "notable",
+    "headline": "The reading circle, briefly",
+    "body": "The reading circle met under the palms on Wednesday. Three came, then two. The passage was read twice and agreed with once. Lune means to try again.",
+    "byline": "B.S.",
+    "names": [
+     "lune"
+    ]
+   },
+   {
+    "kind": "rumour",
+    "headline": "A light in the dark grove",
+    "body": "It is said that a black tent has gone up at the grove's north edge, and that its owner looks at people as if deciding where to put them. Your correspondent has been looked at. It was not unpleasant.",
+    "byline": "Ambrose Quill",
+    "names": [
+     "augie"
+    ]
+   },
+   {
+    "kind": "notice",
+    "headline": "A promise kept",
+    "body": "Hank lent a settler his second-best knife on Sunday and had it back by Thursday, cleaned. He would like it known that he did not ask for it to be cleaned.",
+    "byline": "B.S.",
+    "names": [
+     "hank"
+    ]
+   },
+   {
+    "kind": "weather",
+    "headline": "Weather",
+    "body": "Mild, with a chance of newcomers. Fog in the grove by the black tent, clearing around five.",
     "byline": "the Weather Desk",
     "names": []
    }
