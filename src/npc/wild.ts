@@ -272,10 +272,11 @@ export function nearestWild(
   x: number,
   z: number,
   r: number,
+  only: ((species: string) => boolean) | null = null,
 ): { id: string; species: string; d: number } | null {
   let best: { id: string; species: string; d: number } | null = null;
   for (const w of wild.values()) {
-    if (w.gone) continue;
+    if (w.gone || (only && !only(w.species))) continue;
     const d = Math.hypot(w.obj.position.x - x, w.obj.position.z - z);
     if (d <= r && (!best || d < best.d)) best = { id: w.id, species: w.species, d };
   }
