@@ -31,7 +31,8 @@ export default {
     const locked = await gate(req, env);
     if (locked) return withHeaders(locked);
     const url = new URL(req.url);
-    const needsIdentity = url.pathname === '/ws' || url.pathname.startsWith('/admin/');
+    const needsIdentity =
+      url.pathname === '/ws' || url.pathname.startsWith('/admin/') || url.pathname.startsWith('/me/');
     if (!needsIdentity) return withHeaders(await env.ASSETS.fetch(req));
 
     const who = await identify(req, env);

@@ -31,6 +31,14 @@ Changes: restyled to fit the game (repainted colours, simplified, rescaled) when
 - Chess boards and pieces: made by Azia with Astra (ChatGPT), 2026-12. The Heartwood board and the Bone Garden,
   each with twelve piece designs (54 files with their levels of detail) in `assets/models/chess/`; manifest and
   Astra's validation in `assets/src/astra/chess/`.
+- Tent frog and its lily pad: made by Azia with Astra (ChatGPT), 2026-12. The rigged frog (idle, blink, croak and hop
+  clips) and pad, three levels each, in `assets/src/astra/tent-accessories/`; merged into `assets/models/tent-frog.glb`
+  by `tools/assets/tentFrog.mjs`.
+- Claim stake: made by Azia with Astra (ChatGPT), 2026-12. Three levels of detail in
+  `assets/src/astra/tent-accessories/`, merged into `assets/models/tents.glb` by `tools/assets/tents.mjs`.
+- Tent furniture: made by Azia with Astra (ChatGPT), 2026-12. The stool, pantry box, food bowl and mat (each at two
+  levels of detail) in `assets/src/astra/tent-insides/`, with her layouts in `content/rules/tent-layouts.json`;
+  merged into `assets/models/tents.glb` by `tools/assets/tents.mjs`.
 
 ## Animation (CC0)
 

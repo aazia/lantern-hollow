@@ -56,7 +56,8 @@ import { updActions } from './ui/actions.ts';
 import { initReport, reportDone, reportRefused, reportState } from './ui/report.ts';
 import { notesShown } from './ui/notes.ts';
 import { initSurvival, survivalState } from './ui/survival.ts';
-import { campsState } from './player/camps.ts';
+import { campsState, insidesDraws, updCamps } from './player/camps.ts';
+import { tentFrogsState } from './world/tentFrog.ts';
 import { pitchState, spotProblem, updPitch } from './ui/pitch.ts';
 import { forumState, initForum, updForum } from './ui/forum.ts';
 import { dealState, updDeal } from './ui/deal.ts';
@@ -157,6 +158,7 @@ function step(dt: number, draw = true): void {
     updFae(dt, t);
     updSplash(dt);
     updSmall(dt, t);
+    updCamps(camera, dt);
     for (let i = G.dk; i < dynN; i++) DA.aS.setX(i, 0);
     DA.position.needsUpdate = DA.aC.needsUpdate = DA.aS.needsUpdate = true;
     if (G.started) {
@@ -370,6 +372,9 @@ function initMain2() {
       relationships: relationshipsState,
       /** Camps drawn from the server, and choosing a tent spot (src/player/camps.ts, src/ui/pitch.ts). */
       camps: campsState,
+      insidesDraws,
+      /** The tent frogs alive (src/world/tentFrog.ts). */
+      tentFrogs: tentFrogsState,
       tentPitch: pitchState,
       spotProblem,
       /** The report menu and box (src/ui/report.ts); what the server would answer, until it can. */
