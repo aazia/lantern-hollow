@@ -1,6 +1,10 @@
 {
-  "about": "Tents (survival.md \u00a716.2, \u00a716.11): per shape, its footprint on the ground (half extents x, z, door at +z), a collision box, and where people go: sleep (lying on the bedroll, heading in degrees, 0 = facing +z) and sit (just inside the door, facing out). claimRadius: the circle the claim preview shows and the dawn clearing empties (game units; a settler is about 1 tall). Models: tools/blender/tent.py; runtime: src/world/tents.ts.",
+  "about": "Tents (survival.md §16.2, §16.11): per shape, its footprint on the ground (half extents x, z, door at +z), a collision box, and where people go: sleep (lying on the bedroll, heading in degrees, 0 = facing +z) and sit (just inside the door, facing out). claimRadius: the circle the claim preview shows and the dawn clearing empties (game units; a settler is about 1 tall). lod: the distances (m, times the tent's scale) where a tent switches to its LOD1 and LOD2. Models: tools/blender/tent.py + Astra's repaint (tools/assets/tents.mjs); runtime: src/world/tents.ts. Parked (props, 2026-12-16): the dawn clearing keeps a fixed claimRadius; a tent scaled past about 1.6x (big folk, up to 2.2x) reaches beyond it with its cords and pegs (gear reach at 1x: ridge 1.21, dome 0.89, lean-to 1.35 m), so once camps carry a scale the client clearing should become max(claimRadius, reach x scale + 0.1) per tent.",
   "claimRadius": 2.2,
+  "lod": [
+    20,
+    50
+  ],
   "shapes": {
     "ridge": {
       "footprint": [

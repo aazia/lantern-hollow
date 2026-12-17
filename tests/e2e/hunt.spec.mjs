@@ -103,6 +103,23 @@ test('A → Hunt the thistlehound: only with the knife and within reach; asks th
   expect(errors).toEqual([]);
 });
 
+test('only species the server lets you hunt are offered: a lampwing beside you is not', async ({ page }) => {
+  const { errors, step } = await openGame(page);
+  await page.evaluate(({ x, z }) => __h.set(x, z, 0, 0), ME);
+  await step(1);
+  await page.evaluate(() => __h.fakeOnline());
+  await page.evaluate(() => __h.setInventory({ capacity: 16, items: [{ item: 'knife', qty: 1 }] }));
+  const now = await page.evaluate(() => Date.now());
+  // the lampwing is nearer; the thistlehound is still within reach
+  await feed(page, snap([creature('lampwing:1', ME.x + 1, ME.z, { dna }), creature('thistlehound:3', ME.x + 2, ME.z, { dna })], now));
+  await step(30);
+  await page.keyboard.press('KeyA');
+  const t = await page.locator('#actions button span').allTextContents();
+  expect(t).not.toContain('Hunt the lampwing');
+  expect(t).toContain('Hunt the thistlehound');
+  expect(errors).toEqual([]);
+});
+
 test('solo: no creatures from the server, no Hunt', async ({ page }) => {
   const { errors, step } = await openGame(page);
   await step(5);

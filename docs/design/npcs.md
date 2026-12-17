@@ -382,7 +382,8 @@ reply makes one move (the other person's view at its strongest → where it turn
 → what survives of both, often handed back as a question), in his own voice, guided by a short
 section of his voice file (`voices/bagel.voice.md` §5a, copied into `bagel.voice.json`). No
 extra model calls, no engine state. He paraphrases Hegel ("roughly"), quotes nothing word for
-word until a verified bank exists, and claims no more about the texts than their well-known
+word except from his verified bank (`content/cast/quotes/bagel.jsonl`: public-domain translations
+only, 16 Dec), and claims no more about the texts than their well-known
 outlines. The full engine (retrieval over Hegel's texts, verified quotes) is post-launch:
 `specs/hegel-engine.md`.
 

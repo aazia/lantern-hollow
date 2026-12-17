@@ -3,6 +3,8 @@
 // turn your browser thinks for it and the server applies that too. Then Leave the board ends the game ('left').
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
+import { planRoutes } from '../../src/sim/paths.ts';
+import { COLLIDERS, PLAYER_RADIUS } from '../../shared/colliders.ts';
 
 const BOARDS = JSON.parse(readFileSync('content/world/chess-boards.json', 'utf8')) as {
   boards: { heartwood: { x: number; z: number } };
@@ -29,21 +31,30 @@ async function openAs(page: Page, name: string): Promise<string[]> {
   return errors;
 }
 
-/** Walk (at walking pace: the server checks) to a spot. */
+/**
+ * Walk (at walking pace: the server checks) to a spot, round the stems on the server's own path planner: a gap
+ * narrower than you is a wall (#333), and a straight line can stall against a giant (#326's, at (0.8, 56.4)).
+ * Re-planned from where you are every so often, in case the server or the game nudged you.
+ */
 async function walkTo(page: Page, to: { x: number; z: number }): Promise<void> {
-  for (let i = 0; i < 400; i++) {
-    const d = await page.evaluate((to) => {
+  const here = () => page.evaluate(() => ({ ...(window as unknown as { __h: H }).__h.P }));
+  let via: { x: number; z: number }[] = [];
+  for (let i = 0; i < 600; i++) {
+    const me = await here();
+    if (Math.hypot(to.x - me.x, to.z - me.z) < 0.1) return;
+    if (i % 40 === 0) via = [...(planRoutes([me, to], COLLIDERS, PLAYER_RADIUS).legs[0] ?? [])];
+    while (via[0] && Math.hypot(via[0].x - me.x, via[0].z - me.z) < 0.3) via.shift();
+    const next = via[0] ?? to;
+    await page.evaluate((t) => {
       const H = (window as unknown as { __h: H }).__h;
-      const dx = to.x - H.P.x,
-        dz = to.z - H.P.z,
+      const dx = t.x - H.P.x,
+        dz = t.z - H.P.z,
         d = Math.hypot(dx, dz);
       const s = Math.min(d, 0.5);
       if (d > 0.01) H.set(H.P.x + (dx / d) * s, H.P.z + (dz / d) * s, 0, 0);
       H.step(1 / 60, false);
       H.pushMove();
-      return d;
-    }, to);
-    if (d < 0.1) return;
+    }, next);
     await page.waitForTimeout(120);
   }
   throw new Error('could not walk to the board');
