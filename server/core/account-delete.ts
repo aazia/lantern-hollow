@@ -13,6 +13,13 @@ import type { Sql, SqlValue } from '../sql.ts';
 
 export const ANON = 'a drifter';
 
+/** The scan found them still named somewhere: nothing was deleted (rolled back). */
+export class DeleteIncomplete extends Error {
+  constructor(readonly leftovers: string[]) {
+    super(`account delete left them named in: ${leftovers.join(', ')}`);
+  }
+}
+
 /** Rows tied to them that are deleted outright, by the column holding their id. */
 const DELETE_BY: [table: string, column: string, where?: string][] = [
   ['survival_players', 'player_id'],
@@ -42,11 +49,26 @@ const DELETE_BY: [table: string, column: string, where?: string][] = [
   ['outbox', 'player_id'],
   ['chess_seats', 'player_id'],
   ['chess_away', 'player_id'],
+  /** An NPC on its way to visit them (backend2's errands): the visit is simply over. */
+  ['npc_errands', 'player_id'],
   ['episode_people', 'who'],
   ['together', 'a'],
   ['together', 'b'],
   ['players', 'id'],
 ];
+
+/** Tables with player ids that are kept but unlinked (above), or hold only counts, not ids. */
+export const DELETE_UNLINKED = [
+  'memorials',
+  'reports',
+  'ledger',
+  'npc_memories',
+  'gossip',
+  'npc_talks',
+  'director_log',
+];
+/** Every table deleteAccount deletes rows from. */
+export const DELETE_TABLES = (): string[] => [...new Set(DELETE_BY.map(([t]) => t))];
 
 /** Tables never anonymised or scanned: SQLite's and the platform's own, and pure bookkeeping with no player text. */
 const SKIP = /^(sqlite_|_cf_|__)/;
@@ -89,12 +111,18 @@ export function deleteAccount(sql: Sql, email: string, emailHash: string, now: n
     const names = [
       ...new Set(
         sql
-          .all<{ name: string }>(`SELECT name FROM players WHERE id IN (${ids.map(() => '?').join(', ')})`, ...ids)
+          .all<{ name: string }>(
+            `SELECT name FROM players WHERE id IN (${ids.map(() => '?').join(', ')})`,
+            ...ids,
+          )
           .map((r) => r.name.trim())
           .filter((n) => n.length >= 2),
       ),
     ];
-    const banned = !!sql.one(`SELECT 1 AS x FROM bans WHERE player_id IN (${ids.map(() => '?').join(', ')})`, ...ids);
+    const banned = !!sql.one(
+      `SELECT 1 AS x FROM bans WHERE player_id IN (${ids.map(() => '?').join(', ')})`,
+      ...ids,
+    );
     const present = new Set(tablesOf(sql));
     const marks = ids.map(() => '?').join(', ');
     const deleted: Record<string, number> = {};
@@ -108,7 +136,8 @@ export function deleteAccount(sql: Sql, email: string, emailHash: string, now: n
       sql.run(`UPDATE reports SET reporter = ? WHERE reporter IN (${marks})`, tag, ...ids);
       sql.run(`UPDATE reports SET reported = ? WHERE reported IN (${marks})`, tag, ...ids);
     }
-    if (present.has('ledger')) sql.run(`UPDATE ledger SET player_id = NULL WHERE player_id IN (${marks})`, ...ids);
+    if (present.has('ledger'))
+      sql.run(`UPDATE ledger SET player_id = NULL WHERE player_id IN (${marks})`, ...ids);
     if (present.has('npc_memories'))
       sql.run(`UPDATE npc_memories SET about_player = NULL WHERE about_player IN (${marks})`, ...ids);
     if (present.has('gossip')) sql.run(`UPDATE gossip SET about = ? WHERE about IN (${marks})`, tag, ...ids);
@@ -131,7 +160,9 @@ export function deleteAccount(sql: Sql, email: string, emailHash: string, now: n
     const idRe = new RegExp([email, ...ids].map(escapeRe).join('|'), 'gi');
     for (const table of tablesOf(sql)) {
       for (const column of textColumns(sql, table)) {
-        const where = needles.map(() => `instr(lower(CAST(${quote(column)} AS TEXT)), lower(?)) > 0`).join(' OR ');
+        const where = needles
+          .map(() => `instr(lower(CAST(${quote(column)} AS TEXT)), lower(?)) > 0`)
+          .join(' OR ');
         const rows = sql.all<{ rid: number; v: SqlValue }>(
           `SELECT rowid AS rid, ${quote(column)} AS v FROM ${quote(table)} WHERE ${where}`,
           ...needles,
@@ -154,6 +185,8 @@ export function deleteAccount(sql: Sql, email: string, emailHash: string, now: n
       banned ? 1 : 0,
     );
     const leftovers = scan(sql, names, email, ids);
+    // Anything still naming them: undo everything (the transaction rolls back) and say so loudly.
+    if (leftovers.length) throw new DeleteIncomplete(leftovers);
     return { ids: ids.length, names: names.length, deleted, anonymised, leftovers };
   });
 }
@@ -173,7 +206,9 @@ export function scan(sql: Sql, names: readonly string[], email: string, ids: rea
   const needles = [...names, email, ...ids];
   for (const table of tablesOf(sql)) {
     for (const column of textColumns(sql, table)) {
-      const where = needles.map(() => `instr(lower(CAST(${quote(column)} AS TEXT)), lower(?)) > 0`).join(' OR ');
+      const where = needles
+        .map(() => `instr(lower(CAST(${quote(column)} AS TEXT)), lower(?)) > 0`)
+        .join(' OR ');
       const rows = sql.all<{ v: SqlValue }>(
         `SELECT ${quote(column)} AS v FROM ${quote(table)} WHERE ${where} LIMIT 50`,
         ...needles,

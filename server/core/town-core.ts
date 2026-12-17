@@ -69,6 +69,7 @@ import { CampStore } from './camps.ts';
 import { Wildlife } from './wildlife.ts';
 import { ReportStore } from './reports.ts';
 import { BugReports } from './bugs.ts';
+import { deleteAccount, type DeleteReport } from './account-delete.ts';
 import { BedsideStore } from './bedside.ts';
 import { GhostStore } from './ghosts.ts';
 import { GHOST, GHOST_REFUSAL, LIVES, loseLife, onLastDay, plainName } from '../../src/sim/ghost.ts';
@@ -2165,6 +2166,39 @@ export class TownCore {
       version,
       playerId,
     );
+  }
+
+  /**
+   * Is this the right confirmation to delete this player's account? The living settler's name (case and spaces
+   * ignored), or "DELETE" when there's no living settler (between lives).
+   */
+  deleteConfirmed(playerId: string, confirm: string): boolean {
+    const norm = (s: string) => s.replace(/\s+/g, ' ').trim().toLowerCase();
+    const me = this.sql.one<{ email: string }>('SELECT email FROM players WHERE id = ?', playerId);
+    if (!me) return false;
+    const living = this.sql.one<{ name: string }>(
+      'SELECT name FROM players WHERE email = ? AND died_at IS NULL',
+      me.email,
+    );
+    return living ? norm(confirm) === norm(living.name) : confirm.trim() === 'DELETE';
+  }
+
+  /** The account's email, for the platform to hash before deleting it. */
+  emailOf(playerId: string): string | null {
+    return this.sql.one<{ email: string }>('SELECT email FROM players WHERE id = ?', playerId)?.email ?? null;
+  }
+
+  /**
+   * Delete this player's account (server/core/account-delete.ts). Throws DeleteIncomplete (nothing changed) if
+   * anything would still name them. The platform rebuilds the town afterwards, so no cache here outlives it.
+   */
+  deleteMine(playerId: string, emailHash: string): DeleteReport | null {
+    const email = this.emailOf(playerId);
+    if (!email) return null;
+    const r = deleteAccount(this.sql, email, emailHash, this.clock.now());
+    this.live.delete(playerId);
+    this.admins.delete(playerId);
+    return r;
   }
 
   /** A banned settler can't come back (specs/trials.md §2: Azia's ban). */

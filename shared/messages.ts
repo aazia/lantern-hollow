@@ -135,6 +135,10 @@ export const ClientMessage = z.discriminatedUnion('type', [
     ...clientEnvelope,
     version: z.number().int().min(1).max(1_000_000),
   }),
+  /** Delete my account (backend.md §20.10): `confirm` is the living settler's name (case and spaces ignored), or
+   *  "DELETE" when there's no living settler. Answered by `accountDeleted` and then the socket closing with 4007, or
+   *  `error delete_refused` (`mismatch`, `failed`). */
+  z.object({ type: z.literal('deleteAccount'), ...clientEnvelope, confirm: z.string().max(64) }),
   z.object({
     type: z.literal('report'),
     ...clientEnvelope,
@@ -349,6 +353,7 @@ export const ServerMessage = z.discriminatedUnion('type', [
       'not_joined',
       'act_refused',
       'report_refused',
+      'delete_refused',
       'bug_refused',
       'ghost',
       'rebirth_refused',
@@ -549,6 +554,8 @@ export const ServerMessage = z.discriminatedUnion('type', [
   }),
   /** Your report is in the well. Nothing else happens anywhere. */
   z.object({ type: z.literal('reportDone'), ...serverEnvelope, replyTo: z.string() }),
+  /** Your account is deleted; the socket closes next (4007). */
+  z.object({ type: z.literal('accountDeleted'), ...serverEnvelope, replyTo: z.string() }),
   /** Your bug report is in the well (and, on a live game, on its way to GitHub). */
   z.object({ type: z.literal('bugReported'), ...serverEnvelope, replyTo: z.string() }),
   /** The new life is made (`playerId`: the new person's); the socket closes with 4004 next, so reconnect. */
