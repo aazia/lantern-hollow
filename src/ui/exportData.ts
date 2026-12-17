@@ -15,6 +15,15 @@ const DESCRIPTION =
   'A copy of your settler and past lives, your conversations with the townsfolk, your chat, your deals, and what the ' +
   "townsfolk remember of you, in one file you can keep. It doesn't change anything in the hollow.";
 
+/** One an hour: say when, if the server says (Retry-After, seconds). */
+function tooSoon(retryAfter: string | null): string {
+  const s = Number(retryAfter);
+  const n = Number.isFinite(s) && s > 0 ? Math.ceil(s / 60) : 0;
+  return n > 0 && n < 60
+    ? `You made a copy not long ago. You can make another in ${n} minute${n === 1 ? '' : 's'}.`
+    : 'You made a copy not long ago. You can make another in an hour.';
+}
+
 function fileName(r: Response): string {
   const m = /filename="?([^";]+)"?/i.exec(r.headers.get('content-disposition') ?? '');
   return (m?.[1] ?? 'lantern-hollow-export.json').replace(/[^\w.-]+/g, '-').slice(0, 80);
@@ -38,7 +47,7 @@ async function run(status: HTMLElement, after: HTMLElement): Promise<void> {
       state: 'refused',
       line:
         r.status === 429
-          ? 'One export an hour. Try again later.'
+          ? tooSoon(r.headers.get('retry-after'))
           : r.status === 404
             ? "There's nothing to export yet."
             : "Couldn't make your file just now. Try again in a moment.",
@@ -77,7 +86,7 @@ export function exportSection(): HTMLElement {
   const after = document.createElement('div');
   if (!url) {
     go.disabled = true;
-    status.textContent = "You can export when you're online.";
+    status.textContent = "You can export once you're connected to the hollow.";
   }
   go.addEventListener('click', () => void run(status, after));
   s.append(h, p, go, status, after);
