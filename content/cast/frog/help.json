@@ -105,7 +105,7 @@
     "camera",
     "my character"
    ],
-   "answer": "Press V to step back and see yourself from behind, and V again to look through your own eyes. It's in the ⚙ too. If something gets in the way, the view tucks in close. Talking, chess and sleeping are always through your own eyes. Ribbit. I've only got the one view. It's mostly flies."
+   "answer": "Press V to step back for the view over the shoulder, and V again to look through your own eyes. It's in the ⚙ too. If something gets in the way, the view tucks in close. Talking, chess and sleeping are always through your own eyes. Ribbit. I've only got the one view. It's mostly flies."
   },
   {
    "id": "move",
@@ -275,7 +275,7 @@
     "escape",
     "window"
    ],
-   "answer": "Click outside it, or just walk away. Space or Esc closes a conversation too. Esc works when you're not in fullscreen."
+   "answer": "Click outside it, or just walk away. Space or Esc closes a conversation too, and that's your goodbye: in a group, the rest keep talking. Esc works when you're not in fullscreen."
   },
   {
    "id": "talk-npc",
@@ -299,6 +299,29 @@
     "reply"
    ],
    "answer": "Walk up close and press Space when they're right in front of you. Type, press Enter, and give them a moment to think. If someone speaks to you first, Space answers. Walking away, Esc or a click outside ends it. Ribbit. They remember what you say, so say something worth remembering."
+  },
+  {
+   "id": "group-talk",
+   "menu": "Talking to people",
+   "feature": "multiplayer.group-talk",
+   "source": "multiplayer.md §12; backend2 #468 (server), client UI",
+   "questions": [
+    "can I join a conversation",
+    "can friends talk to an NPC together",
+    "how do group conversations work",
+    "someone is already talking to them"
+   ],
+   "keywords": [
+    "join",
+    "group",
+    "together",
+    "friends",
+    "conversation",
+    "already talking",
+    "busy",
+    "four"
+   ],
+   "answer": "Someone already talking with one of the townsfolk? Walk up and press Space to join in, up to four settlers at once. They answer one of you at a time. Walk away or close the talk to leave; the others carry on. If they're busy with someone just now, come back later. Ribbit. More voices, more gossip."
   },
   {
    "id": "people",
@@ -423,7 +446,7 @@
     "lune",
     "party"
    ],
-   "answer": "Every week or so there's a gathering, in turn: a lantern evening at the cooking fire, a reading circle by Palm Court over three evenings, and a dawn swim at the river bend. Evenings start at seven, the swim at half past six in the morning, New York time. The townsfolk talk about it in the days before. If two settlers or more come, everyone who came gets a keepsake in their bag. Fewer, and it fizzles, and Lune minds. Ribbit. Bring a light to the lanterns.",
+   "answer": "Every week or so there's a gathering, in turn: a lantern evening at the cooking fire, a reading circle by Palm Court over three evenings, and a dawn swim at the river bend. Evenings start at seven, the swim at half past six in the morning, New York time. The townsfolk talk about it in the days before, and from the morning you'll see it being set up: lantern strings round the fire, or seats and pages by the mossy stone near Palm Court. If two settlers or more come, everyone who came gets a keepsake in their bag. Fewer, and it fizzles, and Lune minds. Ribbit. Bring a light to the lanterns.",
    "after": "lune"
   },
   {
@@ -1126,7 +1149,7 @@
     "copy",
     "download"
    ],
-   "answer": "Click the ⚙ in the top corner, then Privacy and data. It tells you what the hollow keeps about you and why, and Export my data gives you a copy of all of it, to keep. Deleting your account is coming; when it's ready, it'll be there too. Ribbit. I keep nothing. Except flies."
+   "answer": "Click the ⚙ in the top corner, then Privacy and data. It tells you what the hollow keeps about you and why, and Export my data gives you a copy of all of it, to keep. Delete my account is there too, if you ever want to go. Ribbit. I keep nothing. Except flies."
   },
   {
    "id": "map",

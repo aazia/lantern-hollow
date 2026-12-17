@@ -277,6 +277,10 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
 - Your friends (other players) obviously still know it's you.
 
 ### 16.7 First arrival (onboarding)
+> **Replaced for new settlers (Azia, 2026-12-17):** see docs/design/drafts/first-session-brief.md
+> (frog at home, Hank, Bagel, Simone, the Dreamseed, the farewell). Where they differ, the brief wins until this
+> section is rewritten.
+
 1. **Arrival:** the player wakes at the arrival point by the river. Tiny tutorial hints
    for turning and walking appear on screen.
 2. **The welcome:** the **most active NPC** in town (highest recent activity: number of
@@ -431,6 +435,10 @@ and memory go on as normal.
   memory for the rest of that conversation only. Alerts live in `wellbeing_alerts`
   (admin-only, never in a prompt); their text is cleared 30 days after she marks them seen
   (Azia confirmed, 2026-12-16, with the three borderline cases in tests/wellbeing staying ordinary).
+- **In a group talk (Azia, 2026-12-17):** a quiet private exchange. A turn that takes the care
+  path is never heard by the others; the speaker stays listed in the group (no leave notice, no
+  gap), their care exchange reaches only them, and it never enters the group's history
+  (multiplayer.md §12).
 - Sign-up notice (accounts.md §17): one line saying that if you tell an NPC you are about
   to kill yourself, the game alerts Azia so a real person knows.
 - Dark themes in the world are welcome and are not softened: the awakening, existential

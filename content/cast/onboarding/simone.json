@@ -1,0 +1,50 @@
+{
+  "_note": "Characters' prewritten lines for Azia's first-session brief (docs/design/drafts/first-session-brief.md). Said as written, no AI. Bold item and key names are marked **like this**. Slots: {name} the settler; others as noted. [DEFAULT, Azia to confirm] except the frog's farewell, which is Azia's approved copy, word for word.",
+  "demo": "Oh! Look at my feet, darling. Something's just come up.",
+  "pick": "Look! Just there. Do you see it? Go on, pick it.",
+  "picked": "There! You've got it. Have a look in your bag.",
+  "bag": {
+    "say": "Press **I**. Find it, and look at it properly. Everything has a face, if you look.",
+    "done": "Beautiful, isn't it? May I have it?"
+  },
+  "offerHow": "Come close, press **A**, and choose Offer. Then the mushroom.",
+  "offerDone": "Oh, thank you. I'll keep it on my windowsill until it sulks.",
+  "pairAsk": "Now, something special. Two **lacepipes**: one for you, one for me. Tall and blue, with a gold cup at the top.",
+  "hints": [
+    "They like the moss, darling. Look low, where it's damp.",
+    "Not far. Try {direction}, along the path.",
+    "Look for the gold cup. It catches the light before the rest of it does."
+  ],
+  "oneOfTwo": "One! Now find its twin. They hate being apart.",
+  "twoOfTwo": "Both! Bring them here, darling.",
+  "refusal": "Oh, no, no! I should pay you for that. You went to all the trouble of finding them. Come a little closer and press **A** again. Ask me to barter.",
+  "barterOpen": "Put one in your side. I'll put something in mine.",
+  "placed": "There. A **Dreamseed**. Accept, if you like the look of it.",
+  "afterTrade": "There! I've given you a **Dreamseed**. Plant it outside your tent. They only flower at night, and you can never quite tell what they're going to look like. Come and find me afterwards if you feel like having those mushrooms together.",
+  "returnAsk": "Oh! Did you plant the **Dreamseed** I gave you?",
+  "planted": "I want to see how it's getting on tomorrow. Come and find me, will you? You can show me where you put it.",
+  "notYet": [
+    "Not yet? It's patient. So am I, mostly. Plant it by your tent when you're ready.",
+    "Keep it somewhere dark until then. Seeds dream better in the dark."
+  ],
+  "askLater": [
+    "Has the **Dreamseed** found its soil yet?",
+    "Tell me you've planted it. I keep thinking about it."
+  ],
+  "visitAgree": [
+    "Yes! Show me. Lead the way, I'll follow.",
+    "Oh, now? Wonderful. Go on, I'm right behind you."
+  ],
+  "visitBusy": "Not just now, darling. Soon. Don't let it grow up without me.",
+  "atPlant": {
+    "sprout": "Oh, look at it! It's growing beautifully. I always wonder, at this stage, what they're going to become.",
+    "young": "Look how it's grown. Still keeping its secret, though.",
+    "budding": "Buds! It's thinking about it. Come and find me the night it opens.",
+    "bloomedDay": "It flowered, didn't it? You can't see it properly by day. Bring me back tonight.",
+    "bloomedNight": "Oh. Oh, look at it. Nobody else in the world has one like this."
+  },
+  "laterInterest": [
+    "How's my **Dreamseed**? I mean yours. I mean ours, a little.",
+    "Has it flowered yet? Tell me the truth, I can take it."
+  ]
+}

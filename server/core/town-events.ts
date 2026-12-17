@@ -65,6 +65,10 @@ export interface TownEventsDeps {
   /** Free to come: not talking, not at a bedside, not on an errand. */
   npcFree(npcId: string): boolean;
   sendNpc(npcId: string, seat: XZ, face: XZ): void;
+  /** Where the NPCs who come stand at a place (content/world/event-sets.json `stands`), if it lists any. */
+  stands?(placeId: string): readonly XZ[];
+  /** The nearest open ground a body fits on, against the live solids (tents and all), or null. */
+  open?(at: XZ): XZ | null;
   /** Still on the errand we sent it on (standing at `seat`)? */
   npcAt(npcId: string, seat: XZ): boolean;
   releaseNpc(npcId: string): void;
@@ -174,9 +178,13 @@ export class TownEvents {
     const free = this.d.residents().filter((id) => this.d.npcFree(id));
     const gathered: { id: string; x: number; z: number }[] = [];
     if (at) {
-      const spots = ringSpots(at, free.length);
+      // the place's own stands, then (more NPCs than stands, or none) the ring; each moved to open ground, so a tent
+      // pitched since can't put one inside it
+      const stands = this.d.stands?.(r.place) ?? [];
+      const ring = ringSpots(at, free.length);
       free.forEach((id, i) => {
-        const seat = spots[i] as XZ;
+        const want = (stands[i] ?? ring[i]) as XZ;
+        const seat = this.d.open?.(want) ?? want;
         this.d.sendNpc(id, seat, at);
         gathered.push({ id, x: seat.x, z: seat.z });
       });

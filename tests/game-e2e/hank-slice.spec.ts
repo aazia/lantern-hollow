@@ -21,7 +21,7 @@ type H = {
   bag(): { capacity: number; items: Slot[] };
   townsfolk(): { id: string; name: string; x: number; z: number; tx: number; tz: number }[];
   wild(): { id: string; species: string; x: number; z: number; gone: string | null }[];
-  talk(): { open: boolean; lines: string[]; waiting: string[] };
+  talk(): { open: boolean; lines: string[]; waiting: string[]; deep: string[] };
   camps(): unknown;
   tentPitch(): { choosing: boolean };
   firstSettler(): { held: boolean; asking: boolean };
@@ -57,9 +57,18 @@ async function stage(name: string, run: () => Promise<void>): Promise<boolean> {
 /** Walk there at walking pace (the server checks the speed), round trees. */
 async function walkTo(page: Page, to: { x: number; z: number }, near = 0.3): Promise<void> {
   let via: { x: number; z: number }[] = [];
+  // stuck (against something the plan didn't see, or a goal inside a collider): give up after 80 steps without getting
+  // 0.5 m closer, rather than walking into it for the whole budget
+  let best = Infinity,
+    since = 0;
   for (let i = 0; i < 900; i++) {
     const me = await hk(page, (h) => ({ x: h.P.x, z: h.P.z }));
-    if (Math.hypot(to.x - me.x, to.z - me.z) < near) return;
+    const left = Math.hypot(to.x - me.x, to.z - me.z);
+    if (left < near) return;
+    if (left < best - 0.5) {
+      best = left;
+      since = 0;
+    } else if (++since > 80) break;
     if (i % 40 === 0) via = [...(planRoutes([me, to], COLLIDERS, PLAYER_RADIUS).legs[0] ?? [])];
     while (via[0] && Math.hypot(via[0].x - me.x, via[0].z - me.z) < 0.3) via.shift();
     const next = via[0] ?? to;
@@ -79,11 +88,21 @@ const face = (page: Page, t: { x: number; z: number }) =>
   );
 const has = (page: Page, item: string) => hk(page, (h) => h.bag().items).then((s) => s.filter((x) => x.item === item));
 const action = (page: Page, text: RegExp) => page.locator('#actions button', { hasText: text });
+/** Click an action; if it isn't listed, say what was on screen, so a red run on CI tells why. */
+async function choose(page: Page, text: RegExp): Promise<void> {
+  try {
+    await action(page, text).click();
+  } catch {
+    const seen = await hk(page, (h) => ({ x: h.P.x.toFixed(1), z: h.P.z.toFixed(1), ui: h.ui(), bag: h.bag().items.map((s) => s.item) }));
+    const listed = await page.locator('#actions button span').allTextContents();
+    throw new Error(`no ${text.source} action; ${JSON.stringify({ ...seen, listed })}`);
+  }
+}
 
 test('the Hank slice: arrive, settle, pitch, Hank brings the knife, hunt, eat, a deep talk with Hank', async ({
   page,
 }) => {
-  test.setTimeout(900_000);
+  test.setTimeout(1_200_000);
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
@@ -91,14 +110,24 @@ test('the Hank slice: arrive, settle, pitch, Hank brings the knife, hunt, eat, a
   pageRef = page;
   // the socket's traffic about acts, for a finding that needs it (types, codes and reasons only; no player text)
   const wire: string[] = [];
+  /** Hank's pose as the server last sent it (welcome/snap npcs), to compare with where he's drawn. */
+  let hankWire: { x: number; z: number; pausedAt?: unknown; errand?: unknown } | null = null;
   page.on('websocket', (ws) => {
     const keep = (dir: string, raw: string | Buffer) => {
       const s = String(raw);
-      if (!/"type":"(act|survival|error|actDone)"/.test(s)) return;
+      if (dir === '←' && s.includes('"hank"') && /"type":"(snap|welcome)"/.test(s))
+        try {
+          const n = (JSON.parse(s) as { npcs?: { id: string; x: number; z: number; pausedAt?: unknown; errand?: unknown }[] })
+            .npcs?.find((x) => x.id === 'hank');
+          if (n) hankWire = { x: n.x, z: n.z, pausedAt: n.pausedAt, errand: n.errand };
+        } catch {}
+      if (!/"type":"(act|survival|error|actDone|talk|npcSay)"/.test(s)) return;
       try {
         const m = JSON.parse(s) as Record<string, unknown>;
         const a = m.action as Record<string, unknown> | undefined;
-        wire.push(`${dir} ${String(m.type)}${a ? `:${String(a.type)}` : ''}${m.code ? ` ${String(m.code)}` : ''}${m.reason ? ` (${String(m.reason)})` : ''}`);
+        wire.push(
+          `${dir} ${String(m.type)}${a ? `:${String(a.type)}` : ''}${m.code ? ` ${String(m.code)}` : ''}${m.reason ? ` (${String(m.reason)})` : ''}${typeof m.text === 'string' ? ` [${m.text.length} ch]` : ''}${m.replyTo ? ` re ${String(m.replyTo).slice(0, 8)}` : ''}${m.deep ? ' DEEP' : ''}`,
+        );
       } catch {}
       if (wire.length > 40) wire.shift();
     };
@@ -166,12 +195,15 @@ test('the Hank slice: arrive, settle, pitch, Hank brings the knife, hunt, eat, a
 
   await stage("5 Hank's knife: he walks over, greets you, and the knife is in your bag", async () => {
     await expect.poll(() => hk(page, (h) => h.townsfolk().some((t) => t.id === 'hank')), { timeout: 30_000 }).toBe(true);
-    // stay put; he comes to you (survival.md §16.7 step 6), up to a few minutes
-    for (let i = 0; i < 360 && (await has(page, 'knife')).length === 0; i++) {
+    // stay put; he comes to you (survival.md §16.7 step 6). How long depends on how fast the tent went up: past 30 s
+    // another townsperson walks over to welcome you first, and Hank waits out their talk (about 200 s if you say
+    // nothing, as here), so the knife can be five or six minutes after arriving. A wall-clock deadline, not a count
+    for (const end = Date.now() + 420_000; Date.now() < end && (await has(page, 'knife')).length === 0; ) {
       await hk(page, (h) => (h.step(1 / 60, false), h.pushMove()));
       await page.waitForTimeout(500);
     }
-    expect((await has(page, 'knife')).length, 'no knife after 3 minutes').toBe(1);
+    const where = await hk(page, (h) => ({ me: { x: h.P.x, z: h.P.z }, hank: h.townsfolk().find((t) => t.id === 'hank') }));
+    expect((await has(page, 'knife')).length, `no knife after 7 minutes; ${JSON.stringify(where)}`).toBe(1);
     // his greeting is an opener: a bubble over him (waiting for Space) while the box is closed, or a line in it
     const t = await hk(page, (h) => h.talk());
     expect(t.lines.length + (t.waiting.includes('hank') ? 1 : 0), 'Hank gave the knife without a word').toBeGreaterThan(0);
@@ -183,14 +215,19 @@ test('the Hank slice: arrive, settle, pitch, Hank brings the knife, hunt, eat, a
     const before = await meat();
     const refusals: string[] = [];
     const tried = new Set<string>();
-    for (let tries = 0; tries < 6 && (await meat()) <= before; tries++) {
+    for (let tries = 0; tries < 8 && (await meat()) <= before; tries++) {
       const me = await hk(page, (h) => ({ x: h.P.x, z: h.P.z }));
       const prey = (await hk(page, (h) => h.wild()))
         .filter((w) => !w.gone && HUNTABLE.has(w.species) && !tried.has(w.id))
         .sort((a, b) => Math.hypot(a.x - me.x, a.z - me.z) - Math.hypot(b.x - me.x, b.z - me.z))[0];
       if (!prey) throw new Error('no huntable creature out anywhere near');
       tried.add(prey.id);
-      await walkTo(page, prey, 1.2);
+      try {
+        await walkTo(page, prey, 1.2);
+      } catch {
+        refusals.push(`couldn't reach the ${prey.species} at (${prey.x.toFixed(1)}, ${prey.z.toFixed(1)})`);
+        continue;
+      }
       await face(page, prey);
       await page.keyboard.press('KeyA');
       const hunt = action(page, /Hunt /);
@@ -221,7 +258,7 @@ test('the Hank slice: arrive, settle, pitch, Hank brings the knife, hunt, eat, a
     await walkTo(page, { x: -15.5, z: 99 }, 0.5);
     await face(page, { x: -15.5, z: 97 });
     await page.keyboard.press('KeyA');
-    await action(page, /Cook /).click();
+    await choose(page, /Cook /);
     await expect
       .poll(async () => (await hk(page, (h) => h.bag().items)).some((s) => /roast|grilled/.test(s.item)), {
         timeout: 20_000,
@@ -233,7 +270,7 @@ test('the Hank slice: arrive, settle, pitch, Hank brings the knife, hunt, eat, a
   await stage('7 eat: A → Eat → the stomach fills', async () => {
     // a new settler starts fed, so the stomach's word may not move: the server's "ate" note is the sign
     await page.keyboard.press('KeyA');
-    await action(page, /Eat /).click();
+    await choose(page, /Eat /);
     await expect
       .poll(() => hk(page, (h) => h.notes().some((n) => /^You eat /.test(n))), { timeout: 20_000, message: 'no "You eat" note' })
       .toBe(true);
@@ -243,32 +280,60 @@ test('the Hank slice: arrive, settle, pitch, Hank brings the knife, hunt, eat, a
     const hank = (await hk(page, (h) => h.townsfolk())).find((t) => t.id === 'hank');
     expect(hank, 'Hank is not in town').toBeTruthy();
     if (!hank) return;
-    // up to him, within talk range (3 m); he may still be walking home after the knife, so keep re-reading where he is
-    for (let i = 0; i < 12; i++) {
+    // up to him, within talk range (3 m); he may still be walking home after the knife, so keep re-reading where he is.
+    // Go by where the server has him (tx, tz): in ?shot the drawn body only eases on when the test steps a frame.
+    // Done again before every line: his day goes by real New York time, so on some runs he walks on mid-talk
+    const settle = () => hk(page, (h) => { for (let i = 0; i < 180; i++) h.step(1 / 60, false); });
+    const gap = async () => {
       const now = (await hk(page, (h) => h.townsfolk())).find((t) => t.id === 'hank') ?? hank;
       const me = await hk(page, (h) => ({ x: h.P.x, z: h.P.z }));
-      if (Math.hypot(now.x - me.x, now.z - me.z) < 2.2) {
-        await face(page, now);
-        break;
+      return { now, m: Math.hypot(now.tx - me.x, now.tz - me.z) };
+    };
+    const approach = async () => {
+      if ((await gap()).m < 3 && (await hk(page, (h) => h.talk().open))) return;
+      for (let i = 0; i < 12; i++) {
+        const { now, m } = await gap();
+        if (m < 2.2) {
+          await settle();
+          await face(page, { x: now.tx, z: now.tz });
+          break;
+        }
+        // walking keys are off while the talk box has the focus: close it first
+        if (await hk(page, (h) => h.talk().open)) await page.keyboard.press('Escape');
+        await walkTo(page, { x: now.tx, z: now.tz }, 2.0).catch(() => {});
       }
-      await walkTo(page, now, 2.0).catch(() => {});
-    }
-    if (!(await hk(page, (h) => h.talk().open))) await page.keyboard.press('Space');
-    await expect.poll(() => hk(page, (h) => h.talk().open), { timeout: 10_000 }).toBe(true);
+      if (!(await hk(page, (h) => h.talk().open))) await page.keyboard.press('Space');
+      await expect.poll(() => hk(page, (h) => h.talk().open), { timeout: 10_000 }).toBe(true);
+    };
+    // in mock, a turn of 60+ characters is judged deep enough (backend2's #462): three in a row run the talk deep
     const said = [
-      'Thank you for the knife. I used it on my first hunt today.',
-      'It was harder than I thought, taking a life for a meal.',
-      'You said a good knife is a promise. What did you mean?',
+      'Thank you for the knife, Hank. I used it on my very first hunt today.',
+      'It was harder than I thought it would be, taking a life just for a meal.',
+      'You said a good knife is a kind of promise. What did you mean by that?',
       'I lost someone before I came here, and I still talk to them.',
       'Do you ever miss where you came from?',
     ];
-    for (const line of said) {
+    for (const [i, line] of said.entries()) {
+      // a person types for a while between lines (the server takes three quickly, then one every 5 s: src/sim/config.ts)
+      if (i > 0) await page.waitForTimeout(5_500);
+      await approach();
       const n = (await hk(page, (h) => h.talk().lines)).length;
       await page.locator('#npcTalk input').first().fill(line);
       await page.keyboard.press('Enter');
-      await expect.poll(() => hk(page, (h) => h.talk().lines.length), { timeout: 60_000 }).toBeGreaterThan(n + 1);
+      // Hank's own answer (a refusal or a note is a line too, but not an answer)
+      const answered = async () =>
+        (await hk(page, (h) => h.talk().lines)).slice(n + 1).some((l) => l.startsWith('Hank Walden: '));
+      for (let w = 0; w < 120 && !(await answered()); w++) await page.waitForTimeout(500);
+      if (!(await answered()))
+        throw new Error(
+          `Hank didn't answer "${line.slice(0, 30)}…"; where: ${JSON.stringify(await hk(page, (h) => ({ me: { x: h.P.x, z: h.P.z }, drawn: h.townsfolk().find((t) => t.id === 'hank') })))} vs the server's last ${JSON.stringify(hankWire)}; the box: ${(await hk(page, (h) => h.talk().lines)).slice(-3).join(' / ')}; the socket: ${wire.slice(-6).join(', ')}`,
+        );
     }
-    // the depth gate is server-side (src/sim/gates.ts isDeep): the client has no signal for it (yet)
+    // the depth the server judged (test builds only send it): the talk with Hank ran deep
+    expect(
+      await hk(page, (h) => h.talk().deep),
+      `the talk with Hank never ran deep; the socket: ${wire.slice(-16).join(', ')}`,
+    ).toContain('hank');
   });
 
   expect.soft(errors, 'console errors').toEqual([]);

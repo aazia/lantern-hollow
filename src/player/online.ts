@@ -2,6 +2,10 @@
 // Connects only with a dev identity (`?as=<name>`, ./identity.ts) until accounts (P5); otherwise the game is solo
 // and nothing here runs. Sends where you are; hands what arrives to the UI. The client sends intents and shows
 // results: it never decides who is admin or what anyone carries.
+import { onDeleteRefused, setDeleteSender } from '../ui/accountDelete.ts';
+import { showDeleted } from '../ui/notices.ts';
+import { needsSettler } from '../ui/firstSettler.ts';
+import { isBetween } from '../ui/final.ts';
 import type { SettlerLook } from '../../shared/settler.ts';
 import { setSelfLook } from './view.ts';
 import { genomeOf } from './biped.ts';
@@ -16,6 +20,7 @@ import { setForum } from '../ui/forum.ts';
 import { enableRelationships, setRelationshipsUrl } from '../ui/admin-relationships.ts';
 import { enableOps, setOpsUrls } from '../ui/admin-ops.ts';
 import { setCamps, setCastArrived } from './camps.ts';
+import { setTownEvents } from '../world/eventSets.ts';
 import { setSleepCloser, slept } from '../ui/pitch.ts';
 import { setInventory } from '../ui/inventory.ts';
 import { reportDone, reportRefused, setReportSender } from '../ui/report.ts';
@@ -47,6 +52,10 @@ import {
   talkBagChanged,
   talkError,
   talkingWith,
+  onTalkGroup,
+  onTalkHeard,
+  setTalkSelf,
+  ranDeep,
 } from '../ui/talk.ts';
 import { setFungi } from './fungi.ts';
 import { onChess, onChessRefused, onChessWaiting, setChessSender, type ChessOp } from '../ui/chess/play.ts';
@@ -68,6 +77,10 @@ let net: NetClient | null = null;
 let chip: HTMLElement | null = null;
 /** Your player id, from the server's welcome: your own chat comes back as "You". */
 let myId = '';
+/** Your settler's name (the delete confirmation names it); null before your first settler. */
+let myName: string | null = null;
+/** The delete confirmation: your living settler's name, or none between lives (type DELETE then). */
+const confirmName = (): string | null => (needsSettler() || isBetween() ? null : myName);
 let online = false;
 /** The NPC you last spoke to (errors name them). */
 let talkingTo = '';
@@ -100,6 +113,8 @@ export function route(m: ServerMessage): void {
       livesOnWelcome(m);
       selfLook(m.look); // your own body, seen over the shoulder (src/player/view.ts)
       myId = m.playerId;
+      setTalkSelf(m.playerId);
+      myName = m.players.find((p) => p.id === m.playerId)?.name ?? null;
       placeMe(m.players, true);
       setServerClock(m.serverTime);
       setSettlers(m.players, myId);
@@ -119,6 +134,7 @@ export function route(m: ServerMessage): void {
       creaturesGone(m.gone);
       break;
     case 'npcSay': {
+      if (m.deep) ranDeep(m.npcId);
       const t = townsfolk().find((x) => x.id === m.npcId);
       npcSaid(
         m.npcId,
@@ -154,6 +170,7 @@ export function route(m: ServerMessage): void {
       else if (m.code === 'ghost') talkError('ghost', talkingName() ?? 'They');
       else if (m.code === 'rebirth_refused') onRebirthRefused(m.replyTo, m.reason);
       else if (m.code === 'journal_refused') onJournalRefused(m.replyTo, m.reason);
+      else if (m.code === 'delete_refused') onDeleteRefused(m.replyTo);
       else if (m.code === 'settle_refused') onSettleRefused(m.replyTo, m.reason);
       else if (m.code === 'settle_first')
         break; // creation is open: nothing else answers until you've made one
@@ -165,7 +182,19 @@ export function route(m: ServerMessage): void {
     case 'chessWaiting':
       onChessWaiting(m);
       break;
+    case 'talkHeard':
+      onTalkHeard(m);
+      break;
+    case 'talkGroup':
+      onTalkGroup(m.npcId, m.members);
+      break;
+    case 'accountDeleted':
+      // gone for good: never reconnect (the server closes the socket next), and only the closing line shows
+      net?.close();
+      showDeleted();
+      break;
     case 'joined':
+      if (m.player.id === myId) myName = m.player.name;
       upsertSettler(m.player, myId);
       break;
     case 'left':
@@ -198,6 +227,9 @@ export function route(m: ServerMessage): void {
     case 'camps':
       setCamps(m.camps, myId);
       break;
+    case 'townEvents':
+      setTownEvents(m.events);
+      break;
     case 'townsfolk':
       setCastArrived(m.npcIds);
       break;
@@ -216,6 +248,7 @@ export function route(m: ServerMessage): void {
       onReborn(m);
       break;
     case 'settled':
+      myName = m.name;
       onSettled(m);
       selfLook(m.look);
       break;
@@ -261,10 +294,15 @@ export function route(m: ServerMessage): void {
 }
 
 const sentForTests: { npcId: string; text: string }[] = [];
+const deletesForTests: string[] = [];
 let typedForTests = 0;
 /** For tests (no server): talk as if connected, keeping what would be sent. */
 export function fakeConnection(): void {
   setExportUrl('/me/export?as=Test');
+  setDeleteSender((confirm) => {
+    deletesForTests.push(confirm);
+    return `del${deletesForTests.length}`;
+  }, confirmName);
   setTalkSender({
     talk: (npcId, text) => {
       sentForTests.push({ npcId, text });
@@ -347,6 +385,7 @@ const actsForTests: unknown[] = [];
 const reportsForTests: { playerId: string; reason: string }[] = [];
 export const sentState = () => ({
   talk: [...sentForTests],
+  deleteAccount: [...deletesForTests],
   typing: typedForTests,
   act: [...actsForTests],
   report: [...reportsForTests],
@@ -414,6 +453,7 @@ export function initOnline(): void {
     `${location.origin.replace(/^http/, 'ws')}/ws?${q}${create}${adultOk ? '&adult=1' : ''}`;
   adultUrl = wsUrl;
   net = new NetClient(wsUrl(saidAdult()), as, { message: route, status });
+  setDeleteSender((confirm) => net?.deleteAccount(confirm) ?? '', confirmName);
   setTalkSender({
     talk: (npcId, text) => {
       if (!net || !online) return false;

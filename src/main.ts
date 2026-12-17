@@ -1,6 +1,7 @@
 // Lantern Hollow: boot. Loads the models, builds the world module by module in the original order (the world
 // comes from one seeded random stream, so order is behaviour), then runs the loop. ?shot exposes test hooks.
 import { exportState } from './ui/exportData.ts';
+import { deleteState } from './ui/accountDelete.ts';
 import * as THREE_ from 'three';
 import { initDom1, intro } from './ui/dom.ts';
 import { initModels1, loadModels } from './world/models.ts';
@@ -44,6 +45,7 @@ import { initFungiSpots1 } from './world/fungi.ts';
 import { initGlade1 } from './world/glade.ts';
 import { initBoard1 } from './world/board.ts';
 import { initLandmarks1, loadLandmarks, updLandmarks } from './world/landmarks.ts';
+import { eventSetsState, initEventSets1, updEventSets } from './world/eventSets.ts';
 import { initPathGlow1 } from './world/pathGlow.ts';
 import { bridgesState, initBridges1, loadBridges, setBridgeState } from './world/bridges.ts';
 import { initVillage1 } from './world/village.ts';
@@ -189,6 +191,7 @@ function step(dt: number, draw = true): void {
     updFairies(dt, t);
     updFae(dt, t);
     updLandmarks(t);
+    updEventSets();
     updSplash(dt);
     updSmall(dt, t);
     updCamps(camera, dt);
@@ -405,6 +408,7 @@ function initMain2() {
       arrival: arrivalState,
       frog: frogState,
       exportData: exportState,
+      deleteAccount: deleteState,
       frogAt: frogPos,
       bug: bugState,
       /** What a bug report would say about the game now (the journal test checks no draft is in it). */
@@ -482,6 +486,8 @@ function initMain2() {
       giantHeights: () => giantHeights,
       giantOverhangs,
       giantMoves: () => giantMoves,
+      /** The town project's set dressing (src/world/eventSets.ts): what each gathering shows now. */
+      eventSets: eventSetsState,
     };
     window.__ready = 1;
   } else requestAnimationFrame(loop);
@@ -503,6 +509,7 @@ function build() {
   initFungiSpots1();
   initGlade1();
   initLandmarks1();
+  initEventSets1();
   initVillage1();
   initPonds1(); // after the glows are gathered (its highlights); draws no seeded randomness
   initParticles1();
