@@ -36,7 +36,7 @@ import { onMindToday } from '../../src/sim/mind.ts';
 import { sharesGossip } from '../../src/sim/gossip.ts';
 import { decideOpener, Encounters, OPENER, type Temperament } from '../../src/sim/openers.ts';
 import { createRng, type Rng, type RngState } from '../../src/sim/rng.ts';
-import { cleanName, dialogueSystemFor, temperamentOf } from '../../src/sim/npcTurn.ts';
+import { cleanName, dialogueSystemFor, linesFor, temperamentOf } from '../../src/sim/npcTurn.ts';
 import {
   JOURNAL_RESPONSE_TASK,
   JournalResponseOutput,
@@ -137,6 +137,7 @@ import readingCircleLines from '../../content/cast/events/reading-circle.json' w
 import riverSwimLines from '../../content/cast/events/river-swim.json' with { type: 'json' };
 import eventsShared from '../../content/cast/events/shared.json' with { type: 'json' };
 import { COLLIDERS, PLAYER_RADIUS } from '../../shared/colliders.ts';
+import { EVENT_SETS } from '../../shared/event-sets.ts';
 import { WORLD } from '../../shared/world.ts';
 import { mayStateIntent } from '../../src/sim/wellbeing.ts';
 import { type LegCache, newLegCache, NPC_RADIUS, planRoutes, type Routes } from '../../src/sim/paths.ts';
@@ -459,6 +460,9 @@ export class TownCore {
         );
       },
       sendNpc: (id, seat, face) => void this.sendNpc(id, seat, face),
+      stands: (placeId) =>
+        (EVENT_SETS.find((e) => e.place === placeId)?.stands ?? []).map(([x, z]) => ({ x, z })),
+      open: (at) => nearestOpen(at.x, at.z, PLAYER_RADIUS, this.solid),
       npcAt: (id, seat) => {
         const e = this.errands.get(id);
         return !!e && e.kind === 'seat' && e.leg === 'out' && distance2d(e.seat, seat) < 0.01;
@@ -1570,6 +1574,10 @@ export class TownCore {
         },
         markPrivate: (playerId, now) => this.groups.markPrivate(r.npc.id, playerId, now),
         changed: () => this.groupChanged(r.npc.id, []),
+        heard: (playerId, text) => {
+          const me = this.live.get(playerId);
+          if (me) this.reports.logChat(playerId, me.x, me.z, text); // report snapshots, as for chat
+        },
       },
       log: this.log,
     };
@@ -3336,6 +3344,18 @@ export class TownCore {
     return true;
   }
 
+  /** The talk box was closed: their part in the talk ends now (a group goes on without them), as if they'd walked away. */
+  talkLeave(playerId: string, npcId: string): void {
+    const r = this.residents.get(npcId);
+    if (!r) return;
+    const now = this.clock.now();
+    if (this.typingHold.get(npcId)?.playerId === playerId) this.typingHold.delete(npcId);
+    if (!this.inTalk(r, playerId, now)) return;
+    this.log({ ev: 'conversation_end', npc: npcId, player: playerId, why: 'closed' });
+    this.finish(r, playerId, now);
+    this.routeChangedNow();
+  }
+
   /** Each tick: a typing hold ends after the quiet, or once a conversation has the NPC (it holds the pause then). */
   private releaseTypingHolds(now: number): void {
     for (const [npcId, h] of this.typingHold) {
@@ -3743,6 +3763,9 @@ export class TownCore {
   ): void {
     const before = this.groups.members(res.npc.id);
     if (!before.length) return;
+    // A host who talks alone (§16.10) got a one-to-one goodbye: the others hear a plain pre-written one instead.
+    const alone = before.some((m) => m.id === hostId && m.privateSince !== null);
+    if (goodbye && alone) goodbye = { text: this.rng.pick(linesFor(res.npc).bye), fallback: true };
     for (const m of before) {
       if (m.id === hostId) continue;
       if (goodbye)

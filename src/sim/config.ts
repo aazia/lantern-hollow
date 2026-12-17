@@ -129,6 +129,7 @@ export const SIM_CONFIG = {
     talk: { capacity: 3, perSec: 0.2 },
     chat: { capacity: 5, perSec: 1 },
     typing: { capacity: 3, perSec: 0.5 },
+    talkLeave: { capacity: 3, perSec: 0.5 },
     act: { capacity: 5, perSec: 1 },
     deal: { capacity: 5, perSec: 1 },
     /** Chess (docs/design/chess.md): a move a second is plenty for a person, with room for a quick NPC reply. */

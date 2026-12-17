@@ -86,6 +86,9 @@ export const ClientMessage = z.discriminatedUnion('type', [
   /** "Still here, typing to this NPC" (Azia's playtest): at most every 3 s while the talk box is in use. No text; never
    *  stored or retried. It only keeps the conversation open (src/sim/conversation.ts). */
   z.object({ type: z.literal('typing'), ...clientEnvelope, npcId: z.string().max(32) }),
+  /** The talk box was closed (Esc, a click outside): this player's part in the talk with the NPC ends now, one-to-one
+   *  or group, as if they'd walked away (multiplayer.md §12, npcs.md §5.5g). */
+  z.object({ type: z.literal('talkLeave'), ...clientEnvelope, npcId: z.string().max(32) }),
   /** "What is this?" (docs/design/drafts/mushrooms.md): show Hank a mushroom you carry, by item id (slots shift). He
    *  answers with an `npcSay`; if he names it, `inventory` and `fungi` follow with the name. */
   z.object({ type: z.literal('ask'), ...clientEnvelope, npcId: z.literal('hank'), itemId }),

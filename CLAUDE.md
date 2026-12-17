@@ -176,6 +176,7 @@ player who says they are about to kill themselves gets care and Azia is alerted.
 - M = map: a painted map of the hollow, whole from the start, showing named places, you
   and your tent, where the NPCs are, and other players online. N = sound on/off (the
   speaker button stays clickable).
+- V = first person (default) or over the shoulder; also in ⚙. Talk, chess and underwater stay first person.
 - Movement keys are disabled while any text input is focused.
 
 ## 4. Art direction
