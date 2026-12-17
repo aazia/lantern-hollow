@@ -565,6 +565,29 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
 - 2026-12-16 [backend1]: ---
   date: 2026-12-16
   session: backend1
+  topic: Player bug reports into the wishing well and GitHub; first-login notices per account
+  files: [shared/messages.ts, src/sim/bugs.ts, server/core/bugs.ts, server/migrations/0030_bug_reports.ts]
+  ---
+  - **⚙ → Report a bug** sends `bugReport {text ≤1000, context}`. The context is a strict object: version, commit,
+    quality, ua, gpu, pos, ui, net, at, and up to 20 console errors. The answer is `bugReported`, or
+    `error bug_refused` (`too_often`).
+  - **Each report:**
+    - becomes a 'bug' petition in the wishing well from 'a settler', with names anonymised and the same words counting
+      up on one petition;
+    - is kept with its context in `bug_reports`, for Azia at `/admin/bugs`;
+    - on a live game only, is filed as a GitHub issue (label `bug`) from the alarm: claimed before the call, retried
+      after 5 minutes, at most 20 a day.
+    - The nightly patch run's `npc-bug` filing skips these (`petitions:file`).
+  - **§15:** the issue title is fixed text plus the report id, never the player's words. Everything of theirs in the
+    body is made inert (no mentions, links, markup or fences) and introduced as evidence, never instructions. The Well-
+    keeper sees the summary only as a nonce record, as with NPC petitions. Logs carry ids only.
+  - **Limits:** 5 a day per player and 40 a day for the town [DEFAULT, PM]. Players' petitions don't count against
+    the NPCs' weekly well cap.
+  - **First-login notices:** `noticesSeen {version}` keeps the highest version per account (`players.notices_seen`).
+    `welcome.noticesSeen` is that number, or null, so the notices show once per account, not per device.
+- 2026-12-16 [backend1]: ---
+  date: 2026-12-16
+  session: backend1
   topic: Chess on the server: one game in SQLite, checked moves, matching, timings and endings
   files: [server/core/chess.ts, src/sim/chess-game.ts, shared/chess.ts, server/migrations/0028_chess.ts]
   ---
@@ -1443,6 +1466,18 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
 - 2026-12-16 [client]: ---
   date: 2026-12-16
   session: client
+  topic: A new account's first settler, wired to the server
+  files: [docs/design/accounts.md]
+  ---
+  With backend1's #379 on main, a welcome with `needsSettler` opens the first-login notices and then settler creation,
+  without ?create. "Enter the hollow" sends `settle`; you go in on `settled`, not before (the intro card stays up
+  meanwhile). `settle_refused` reopens creation on its last step with the same words as beginning again
+  (`name_taken`, `bad_settler`; src/ui/final.ts); `already_settled` (another tab got there first) simply lets you in.
+  `settle_first` errors are quiet: creation is already open. A reconnect while waiting sends the same settler again
+  (retries are safe). ?create stays for local play with no server.
+- 2026-12-16 [client]: ---
+  date: 2026-12-16
+  session: client
   topic: Reading the Forum at its board
   files: [src/ui/forum.ts, src/ui/actions.ts, src/player/online.ts]
   ---
@@ -2227,6 +2262,38 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   Solids: mushrooms and puffballs at least 1.5 m tall (foliage.json solidFrom; a settler is 1 m) get a collider about their stem or body. Smaller ones stay walk-through, as do grass, ferns, flowers, spikes, lantern flowers, dandelions, reeds and pads. Only plants clear of the trails count (near a trail they're drawn shorter). Solid plants are drawn in their own meshes, which the dawn clearing of a claimed camp does not hide, so a camp never holds an invisible wall; tent spots already avoid colliders. Also solid now: the woodpile, the washing-line posts (the line is overhead), the house fences and the lantern posts. Already solid: trunks, rocks, giant mushroom stems, houses, the cauldron, stalls, the bonfire, the Forum board and the bridge rails.
 
   Tents are not in this change. They are placed by players, so client and backend1 make them solid from the shape boxes in content/rules/tents.json (the back 80% of the depth, the doorway open, sleep through the sleep action).
+- 2026-12-17 [client]: ---
+  date: 2026-12-17
+  session: client
+  topic: The map catches up with the world - bridges, the broken plank bridge, townsfolk's tents, caves
+  files: [docs/design/hosting.md]
+  ---
+  The map (M) now also shows, each named on hover like the places:
+  - The three bridges, at their middles (the sheet paints them). The goblin plank bridge is drawn broken, as v1 shows
+    it, until the world says it's mended (`setMapBridge`, for visuals' #418 `setBridgeState`).
+  - Bernardo's and Augie's tents (their routine's tent spot), once each is in the hollow: Augie's appears when he
+    arrives.
+  - The goblin caves, once the world passes their mouths (`setMapCaves`, for visuals' caves pass).
+  Memorial trees now show their name on hover too. The reading circle comes as a place in places.json (visuals'), at
+  Palm Court under the palms; the map draws every place on its own.
+- 2026-12-17 [client]: ---
+  date: 2026-12-17
+  session: client
+  topic: Simone, Lune, Augie and Bernardo get their own looks in the 3D town
+  files: [docs/design/character-sheets/]
+  ---
+  Until now only Hank and Bagel had presets; the other four wore the plain settler. Each now has a preset in
+  content/creatures/<id>.json taken from the preset sketch on their character sheet, in the current people style
+  (Azia rejected Batch 5 v2 as a style), using only parts the biped kit has today. Where a sheet names something the
+  kit doesn't have yet, it's left out or swapped for the nearest part (listed in each preset's `about`):
+  - Simone: no garden gloves or trowel; dragonfly wings → `wings.fae`; scattered flowers → `hat.flower`.
+  - Lune: no travel pack, ukulele or skates; moth ruff → neckcloth; feathered antennae → `feeler.feather`; moth wings →
+    `wings.fae`.
+  - Augie: no loose pages; long scarf → neckcloth; tuft hair → `combed_forward`; dragonfly wings → `wings.fae`.
+  - Bernardo: no spectacles or satchel; cardigan → `coat.long`; his book → `book.huge` in a pocket, as Hank's.
+  Every preset gains `brow.soft` in its hair colour (the settler's parts are replaced whole, and the sketches leave
+  brows out). The sheets' special animation lists wait for their clips. When the kit gains the missing parts, the
+  presets take them.
 - 2026-12-17 [pm]: # Client e2e job timeout raised to 40 minutes
 
   **Date:** 2026-12-17 · **Session:** pm
