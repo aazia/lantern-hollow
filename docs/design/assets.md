@@ -165,6 +165,11 @@ instead of starting a new pipeline:
   canvas colour, packed into `tents.glb` as `stake_wood|canvas[_lod1|_lod2]` (20 / 50 m). It stands at the middle of
   a claim until dawn, in place of tent.py's flag (the pegs and cord stay), and then beside the tent's door at her
   layout's spot (`claimStake()` in `src/world/tents.ts`). `?props=old` keeps the flag.
+- **Tent frog** (Astra's, `assets/src/astra/tent-accessories/`): a 15 cm frog on its own rig, on a lily pad, one per
+  standing tent at `frogSpot()` beside the door, at its own size. `assets/models/tent-frog.glb` (`tools/assets/tentFrog.mjs`)
+  holds three levels (8 / 20 m) of frog and pad, and her idle, blink, croak and hop clips for each. Only the level on
+  screen animates, within 30 m; a new level takes over the clip time. `src/world/tentFrog.ts` draws it; `tentFrogOf()`
+  (`src/player/camps.ts`) gives client's frog card the player's own. Not solid. `?props=old` has none.
 - **People are the same framework (the biped plan).** Settlers, goblins, the Upper Years and
   the cast are presets of `tools/blender/plans/biped.py` (plan data marked `"wild": false`,
   so random species never roll a person). On top of a creature genome a person has a cloth
