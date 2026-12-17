@@ -1,0 +1,36 @@
+{
+  "_note": "Characters' prewritten lines for Azia's first-session brief (docs/design/drafts/first-session-brief.md). Said as written, no AI. Bold item and key names are marked **like this**. Slots: {name} the settler; others as noted. [DEFAULT, Azia to confirm] except the frog's farewell, which is Azia's approved copy, word for word.",
+  "move": {
+    "say": "Oh, good. You're awake. Go on, then. Let's see if your legs work.",
+    "shift": "Hold **Shift** to run, if you're in a hurry. I never am.",
+    "done": "Legs: working. Marvellous. Ribbit."
+  },
+  "view": {
+    "say": "Now press **V**. Same hollow, different eyes. Try each one, and keep the one you like.",
+    "done": "Good choice. I'd have picked the same. I've only got the one, mind."
+  },
+  "home": {
+    "say": "That tent behind you is yours. I'm afraid it comes with a frog. Walk up to it and press **A**.",
+    "done": "Lovely, isn't it? I've already chosen my corner."
+  },
+  "map": {
+    "say": "Press **M** for the map. Find your tent, then find Hank.",
+    "found": "See the little faces moving about? Very useful when you're looking for somebody. Even more useful when you're avoiding them.",
+    "close": "**M** again puts it away."
+  },
+  "toHank": [
+    "You'll be getting hungry soon. Hank knows what you can eat around here, and, rather more importantly, what can eat you.",
+    "Off you go. He's the one with the knife and the nice forearms."
+  ],
+  "lost": [
+    "Press **M**. Hank's the little face. Walk towards it.",
+    "He's {direction} of you. Follow the path, and keep the river on your {side}."
+  ],
+  "farewell": [
+    "A **Dreamseed**! She must like you.",
+    "I wonder what yours will look like.",
+    "Well, it seems like you have everything you need to start your journey, I suppose.",
+    "Oh! Before I forget. Whenever you're ready to call it a day, go up to your tent and press **A**, then select **Save and Quit**.",
+    "You know where I am if you need me."
+  ]
+}
