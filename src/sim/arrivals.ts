@@ -78,6 +78,11 @@ export function firstWordsDue(
   return contact.talk === 0 && contact.opener === 0;
 }
 
+/** Where the newcomer stands for its arrival scene: just beside its stage (the fire, or Bernardo's stand). */
+export function arrivalSeat(stage: { x: number; z: number }): { x: number; z: number } {
+  return { x: stage.x + 1.2, z: stage.z };
+}
+
 /** The newcomer's first words to a settler, {name} filled in one pass (a name is never read as a pattern). */
 export function fillFirstWords(line: string, name: string): string {
   return line.replace(/\{name\}/g, () => name);
