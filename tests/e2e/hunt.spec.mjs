@@ -66,7 +66,7 @@ test('A → Hunt the thistlehound: only with the knife and within reach; asks th
   await step(1);
   await page.evaluate(() => __h.fakeOnline());
   const now = await page.evaluate(() => Date.now());
-  await feed(page, snap([creature('thistlehound:3', ME.x + 2, ME.z, { dna })], now));
+  await feed(page, snap([creature('thistlehound:3', ME.x + 1.5, ME.z, { dna })], now));
   await step(30);
   const menu = async () => {
     await page.keyboard.press('KeyA');

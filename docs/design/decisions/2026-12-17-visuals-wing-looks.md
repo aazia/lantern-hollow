@@ -14,4 +14,5 @@ topic: Wing parts with their own look - Lune's dusky moth wings, Augie's smoked 
   - src/assembly/sockets.js turns a folded wing about its own y, mirrored on the left.
 - **Not yet:** the kit's fae wing is the round moth wing, so Augie's are moth-shaped smoked glass rather than Simone's long dragonfly blades (the sheet's `wings.dragonfly` isn't in the kit). A narrow wing shape is a kit job for later.
 - **Tests:** tests/unit/creatures-wings.test.ts covers sanitising, own colours over the palette, glass vs solid, and both presets.
+- **Rim (PM, after #456):** a wing with its own colours takes its rim light 75% from its edge colour (the night's teal keeps the rest) at 0.3 instead of 0.5. Edge-on, a thin wing is almost all rim, and Lune's read pale blue-white. Wings without their own colours are unchanged.
 - **Rollback:** revert this change. Presets without the new fields look exactly as before.

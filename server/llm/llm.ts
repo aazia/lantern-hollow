@@ -30,6 +30,10 @@ export interface LlmDeps {
   fixtures?: FixtureStore;
   /** Called with 0.5 / 0.8 when monthly spend crosses an alert line. */
   onAlert?: (fraction: number, monthUsd: number) => void;
+  /** The hard daily cap refused a call (an ops alert; counted, not repeated). */
+  onHardDay?: () => void;
+  /** AI calls failed in a burst and the circuit opened. */
+  onCircuitOpen?: (failures: number) => void;
   /** A hard cap on all spend per New York day, every job included (the staging preview). */
   hardDailyUsd?: number;
   log?: (event: Record<string, unknown>) => void;
@@ -69,8 +73,10 @@ export class Llm {
         ? checkAdminBudget(spend, estimate)
         : checkBudget(spend, estimate, req.priority);
     if (!verdict.ok) return { ok: false, reason: 'budget', budgetReason: verdict.reason };
-    if (this.d.hardDailyUsd !== undefined && this.spentToday() + estimate > this.d.hardDailyUsd)
+    if (this.d.hardDailyUsd !== undefined && this.spentToday() + estimate > this.d.hardDailyUsd) {
+      this.d.onHardDay?.();
       return { ok: false, reason: 'budget', budgetReason: 'hard_day' };
+    }
 
     let user = req.user;
     for (let attempt = 0; attempt < 2; attempt++) {
@@ -157,6 +163,7 @@ export class Llm {
     if (this.failures.length >= failures) {
       this.openUntil = now + coolDownMs;
       this.failures = [];
+      this.d.onCircuitOpen?.(failures);
       this.d.log?.({ ev: 'circuit_open', until: this.openUntil });
     }
   }

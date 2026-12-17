@@ -30,6 +30,9 @@ Each newcomer's walk in from its entry is planned when the world is built (`npx 
 content/world/arrival-paths.json, stored with a hash of the colliders), so the town doesn't search a long path at
 19:30. When the colliders change the file is stale: the server plans the walk as before, and
 tests/unit/arrival-paths.test.ts fails with the command to regenerate it.
+When a tent goes up or comes down, each NPC's routes are re-planned, but each leg keeps its path unless the change
+could reach a cell or line its search actually tested (`LegCache` in src/sim/paths.ts); the result is exactly a full
+re-plan (tests/unit/paths-cache.test.ts), at a fraction of the cost for most pitches.
 
 ### 14.1 The agent loop (per NPC)
 - **Morning plan (1 LLM call per NPC per in-game day):** from their identity, current

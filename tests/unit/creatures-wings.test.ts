@@ -81,6 +81,46 @@ describe('wing parts with their own look', () => {
     const plain = uniforms(wingMaterial({ map: null }, { palette }));
     expect(plain).toMatchObject({ uRoot: '#e8f0f8', uEdge: '#b8d8f0', uRing: '#444444', uLead: '#333333' });
   });
+  it("a wing with its own colours takes its rim from them, so edge-on it isn't the night's pale teal", () => {
+    const palette = {
+      back: '#111111',
+      belly: '#222222',
+      accent: '#333333',
+      pattern: '#444444',
+      wing: '#e8f0f8',
+    };
+    const rim = (w: Parameters<typeof wingMaterial>[2]) => {
+      const s = {
+        uniforms: {} as Record<string, { value: unknown }>,
+        fragmentShader: '#include <common>\n#include <map_fragment>',
+        vertexShader: '#include <common>',
+      };
+      wingMaterial({ map: null }, { palette }, w).onBeforeCompile(
+        s as unknown as THREE.WebGLProgramParametersWithUniforms,
+        undefined as unknown as THREE.WebGLRenderer,
+      );
+      return (
+        Object.values(s.uniforms)
+          .map((u) => u.value)
+          .find(
+            (v): v is THREE.Color =>
+              v instanceof THREE.Color &&
+              v.b > 0.05 &&
+              Math.abs(v.b - v.r) > 0.01 &&
+              !(v.r === v.g && v.g === v.b),
+          ) ?? null
+      );
+    };
+    const lune = new THREE.Color(),
+      plain = new THREE.Color();
+    const r1 = rim({ colour: '#b8a888', edge: '#efe0c0' }),
+      r0 = rim(null);
+    expect(r1 && r0).toBeTruthy();
+    lune.copy(r1 as THREE.Color);
+    plain.copy(r0 as THREE.Color);
+    expect(lune.r).toBeGreaterThan(lune.b); // warm, from the grey-gold edge
+    expect(plain.b).toBeGreaterThan(plain.r); // the default stays the night's teal
+  });
   it('glassy wings blend and keep their cut-out shape; solid ones keep the alpha test', () => {
     const palette = { back: '#111111', belly: '#222222', accent: '#333333', pattern: '#444444' };
     const glass = wingMaterial({ map: null }, { palette }, { colour: '#6a5a70', opacity: 0.45 });

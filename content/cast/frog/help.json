@@ -83,6 +83,31 @@
    "answer": "When you talk to someone, the view turns to their face, and the grass and flowers lie down so they're not hidden. Walk away and it all springs back. Ribbit. Faces matter. Mine especially."
   },
   {
+   "id": "third-person",
+   "menu": "Controls",
+   "feature": "controls.view",
+   "source": "PM 2026-12-17 (third-person camera; client reviews; words by characters); decisions/2026-12-17-visuals-third-person.md",
+   "questions": [
+    "how do I see myself",
+    "can I play in third person",
+    "how do I change the view",
+    "what does V do",
+    "how do I see my character"
+   ],
+   "keywords": [
+    "third person",
+    "first person",
+    "view",
+    "v key",
+    "over the shoulder",
+    "see myself",
+    "behind",
+    "camera",
+    "my character"
+   ],
+   "answer": "Press V to step back and see yourself from behind, and V again to look through your own eyes. It's in the ⚙ too. If something gets in the way, the view tucks in close. Talking, chess and sleeping are always through your own eyes. Ribbit. I've only got the one view. It's mostly flies."
+  },
+  {
    "id": "move",
    "menu": "Controls",
    "feature": "controls.movement",
@@ -889,7 +914,7 @@
     "prompt",
     "j key"
    ],
-   "answer": "Not yet. When journals come, you won't get one from me: talk properly with someone, really talk, and when the moment's right they'll give you one and become your writing buddy. For now J shows your Promises. Ribbit. I've never been given one. I'm not bitter."
+   "answer": "You don't get one from me. Talk properly with someone, really talk, and when the moment's right they'll give you a journal. They become your writing buddy, with a new prompt every day. Press J to write. Your pages are yours: nobody reads them, not the townsfolk, not the game. Ribbit. I've never been given one. I'm not bitter."
   },
   {
    "id": "journal-share",
@@ -1076,7 +1101,7 @@
     "gear",
     "⚙"
    ],
-   "answer": "N turns the sound on or off. The Quality button (bottom right) switches High and Low. The ⚙ in the top corner has the cursor size and the sparkles, Privacy and data, and Report a bug. Ribbit. I recommend the sound on. My croak is excellent."
+   "answer": "N turns the sound on or off. The Quality button (bottom right) switches High and Low. The ⚙ in the top corner has the cursor size and the sparkles, the view (V), Privacy and data, and Report a bug. Ribbit. I recommend the sound on. My croak is excellent."
   },
   {
    "id": "privacy",

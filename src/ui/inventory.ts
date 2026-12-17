@@ -75,6 +75,14 @@ function renderBag(el: HTMLElement): void {
   el.replaceChildren(title, grid, detail);
 }
 
+/** The writing pages (src/ui/journal.ts), and what to do when the journal closes. */
+let writing: ((el: HTMLElement) => void) | null = null;
+let onJournalClose: (() => void) | null = null;
+export function setWritingPage(render: (el: HTMLElement) => void, closed: () => void): void {
+  writing = render;
+  onJournalClose = closed;
+}
+
 /** Another page of the journal (Promises, src/ui/deal.ts), and whether it has anything on it. */
 let page: ((el: HTMLElement, inJournal: boolean) => void) | null = null;
 let pageHas = false;
@@ -85,7 +93,8 @@ function renderJournal(el: HTMLElement): void {
   title.textContent = hasJournal ? 'Your journal' : 'Promises';
   el.setAttribute('aria-label', hasJournal ? 'Journal' : 'Promises');
   el.replaceChildren(title);
-  if (hasJournal) {
+  if (hasJournal && writing) writing(el);
+  else if (hasJournal) {
     const p = document.createElement('p');
     p.textContent = 'The pages are blank, waiting. Write when something is worth keeping.';
     el.append(p);
@@ -147,7 +156,7 @@ export function initInventory(): void {
   bar.hidden = true;
   document.body.append(bar);
   bag = makePanel('inventory', 'inventory', 'Bag', renderBag, bagBtn);
-  journal = makePanel('journal', 'journal', 'Journal', renderJournal, bookBtn);
+  journal = makePanel('journal', 'journal', 'Journal', renderJournal, bookBtn, () => onJournalClose?.());
   const dev = /[?&]dev\b/.test(location.search);
   inv = stubInventory(dev);
   setJournal(dev);

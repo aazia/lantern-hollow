@@ -14,6 +14,11 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   least 40. The NPC offers it in character, in the moment ("Here. You should be writing
   these thoughts down."). The first NPC to reach this moment with a player is the one.
   The player can't decline-and-shop; the moment is the point.
+  - **As built (J2, 2026-12-17):** depth is recognition + continuity averaged over the last 5 judged
+    turns of this conversation (from 3 turns on), **without the intimacy bonus**: the judge doesn't
+    mark intimacy yet. Journal at depth ≥ 4 (`GATES.depth.journal`) and friendship ≥ 40. The NPC says
+    one of its offer lines (characters' `content/cast/journal/<npc>.json`) right after its reply,
+    and the journal arrives. Never on a care turn or at the bedside.
 - **That NPC becomes the player's writing buddy** for the rest of the game.
 - **Daily prompt:** once per real-world day (player's local date; tunable), the buddy has
   a new writing prompt drawn from their world and their `journal_themes` (Bernardo
@@ -21,6 +26,12 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   nature, longing, and screenplays (she prompts scenes and talks through your script); the goblin → land, self-reliance, wildness; Hegel → recognition,
   freedom, history), shaped by what the two of them have talked about.
   The buddy gives it in conversation and it's also written into the journal (J).
+  - **As built (J3, 2026-12-17):** one prompt per **New York** day (the world clock), made the
+    first time the journal is sent that day. It comes from characters' bank for the buddy
+    (`content/cast/journal/<npc>.json`, at least 20 each), and yesterday's unanswered one lapses.
+    No repeats within min(60 days, bank size − 1), so a bank of 20 goes round as a shuffled cycle.
+    For now it appears in the journal only. The buddy mentioning it in conversation changes the
+    dialogue prompt, so it waits until replay fixtures can be recorded again.
 - **Writing and handing it in:**
   - The player writes in the journal (J) at any time. Drafts are saved.
   - To share, the player pastes the piece into the conversation with the buddy. If the

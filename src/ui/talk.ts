@@ -4,7 +4,7 @@
 // never HTML (security.md §15). Caring replies (§16.10) are lines like any other: no panel, no change of tone.
 import { MAX_SAY_CHARS } from '../../shared/protocol.ts';
 import { G } from '../state.ts';
-import { addBubble } from './bubbles.ts';
+import { addBubble, dropBubbles } from './bubbles.ts';
 import { npcHead, townsfolk } from '../npc/townsfolk.ts';
 import { frameOn } from '../player/look.ts';
 import { P } from '../player/player.ts';
@@ -45,6 +45,8 @@ let askList: HTMLElement;
 /** A deal the NPC put forward in this talk: offered as a button, never opened by itself (the PM). */
 let suggestion: Suggestion | null = null;
 let withId: string | null = null;
+/** The NPC whose talk box is open, if any. */
+export const talkingWith = (): string | null => (box && !box.hidden ? withId : null);
 let thinking: HTMLElement | null = null;
 let byeTimer: ReturnType<typeof setTimeout> | undefined;
 /** An NPC spoke first while the box was closed: its line waits for Space. */
@@ -198,6 +200,7 @@ export function openNpcTalk(id: string, name: string): void {
   if (waiting) {
     line(`${name}: ${waiting}`, 'npc');
     openers.delete(id);
+    dropBubbles(`opener:${id}`); // the line is in the box now: not twice on screen
   }
   (box as HTMLElement).hidden = false;
   G.ui = 'talk';
@@ -253,7 +256,7 @@ export function npcSaid(
   const open = !!box && !box.hidden && withId === npcId;
   if (!open && replyTo.startsWith('opener:')) {
     openers.set(npcId, text);
-    addBubble(`${name} · Space to answer`, text, x, z, () => npcHead(npcId));
+    addBubble(`${name} · Space to answer`, text, x, z, () => npcHead(npcId), '', `opener:${npcId}`);
     return;
   }
   if (!open) return;
@@ -318,8 +321,11 @@ export function talkState(): {
   with: string | null;
   lines: string[];
   suggested: string | null;
+  /** NPCs whose opener waits for you (a bubble over them: Space to answer). */
+  waiting: string[];
 } {
   return {
+    waiting: [...openers.keys()],
     open: npcTalkOpen(),
     with: withId,
     suggested: suggestion?.line ?? null,
