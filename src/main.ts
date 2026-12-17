@@ -63,6 +63,7 @@ import { dealState, updDeal } from './ui/deal.ts';
 import { ghostState } from './ui/ghost.ts';
 import { fungiState } from './player/fungi.ts';
 import { chessState, updChess } from './ui/chess/play.ts';
+import { bugState, initBug } from './ui/bug.ts';
 import { boardState } from './ui/chess/board.ts';
 import { livesState } from './ui/lives.ts';
 import { adultsState } from './ui/adults.ts';
@@ -348,6 +349,7 @@ function initMain2() {
       ghost: ghostState,
       fungi: fungiState,
       chess: chessState,
+      bug: bugState,
       board: boardState,
       lives: livesState,
       adults: adultsState,
@@ -444,6 +446,7 @@ function build() {
   initSurvival();
   initFullscreen();
   initCursorFx();
+  initBug();
   initSettings();
   initOnline();
   initLook();
