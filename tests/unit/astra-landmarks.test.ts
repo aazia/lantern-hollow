@@ -21,6 +21,7 @@ const IDS = [
   'bonfire-communing-orb',
   'cooking-set-spit',
   'cooking-set-pot',
+  'forum-board',
 ];
 interface Entry {
   id: string;
