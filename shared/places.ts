@@ -10,6 +10,8 @@ export const Place = z.object({
   x: z.number().finite(),
   z: z.number().finite(),
   placeholder: z.boolean().optional(),
+  /** false: on the map (and tents keep their distance) but the hills aren't flattened round it (tools/world/terrain.mjs). */
+  flat: z.boolean().optional(),
 });
 export type Place = z.infer<typeof Place>;
 

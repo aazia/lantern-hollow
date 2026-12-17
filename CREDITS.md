@@ -31,6 +31,9 @@ Changes: restyled to fit the game (repainted colours, simplified, rescaled) when
 - Chess boards and pieces: made by Azia with Astra (ChatGPT), 2026-12. The Heartwood board and the Bone Garden,
   each with twelve piece designs (54 files with their levels of detail) in `assets/models/chess/`; manifest and
   Astra's validation in `assets/src/astra/chess/`.
+- Bottle homes (Batch 3b): made by Azia with Astra (ChatGPT), 2026-12. The Upper Years' four homes (orb-keeper,
+  planter, bringer, eldest; three levels of detail each) in `assets/src/astra/batch-3b/`, merged into
+  `assets/models/landmarks.glb` by `tools/assets/landmarks.mjs`.
 - Bridges, game size (Batch 3c): made by Azia with Astra (ChatGPT), 2026-12. The fallen stem, the goblin plank
   bridge (broken and mended) and the root arch, three levels of detail each, built into `assets/models/bridges/` by
   `tools/assets/bridges.mjs` from her files (kept in Drive; her manifest and checksums are in

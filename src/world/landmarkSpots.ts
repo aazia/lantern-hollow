@@ -97,8 +97,36 @@ export function landmarkSpots(): LandmarkSpot[] {
       solids: BRAID_POSTS,
       lamps: ['the-braid@lamp', 'the-braid@lamp.001'],
     },
+    // the Upper Years' four bottle homes, round the glade's edges (Batch 3b; decisions/2026-12-16-props-bottle-homes.md)
+    ...HOME_SPOTS.map(([home, x, z, rotY]) => ({
+      id: `home-${home}`,
+      place: `home-${home}`,
+      x,
+      z,
+      rotY,
+      parts: [{ model: `upper-years-dwellings-${home}` }, { model: `upper-years-dwellings-${home}-liquid` }],
+      collider: HOME_R,
+    })),
   ];
 }
+
+/**
+ * The bottle homes (approved spots, plan B): [home, x, z, rotY], front (the closed door) toward the nearest trail. H1
+ * the orb-keeper's faces the hall trail (nearest point (-19.5, 107.2), 10.5 m south).
+ */
+export const HOME_SPOTS: readonly (readonly [string, number, number, number])[] = [
+  ['orb-keeper', -18.79, 117.71, -3.074],
+  ['planter', -11.5, 85, 0.884],
+  ['bringer', -14.5, 102, 0.281],
+  ['eldest', -10.5, 124, 2.727],
+];
+/**
+ * Plan B: one solid circle over the bottle, stump and stilts; the boardwalk isn't walkable yet (her deck and steps
+ * reach about 2.6 m out to the sides and 2 m to the front, past this: the bottle is 3 m across, on its stump and stilts).
+ */
+export const HOME_R = 2.1;
+/** Grass and flowers are cleared this far round each home (its deck and steps reach about 2.6 m out). */
+export const HOME_CLEAR = 3;
 
 /** Level-of-detail switch distances (metres) from Astra's manifest (assets/src/astra/batch-3/manifest.json). */
 export const LOD_AT: Record<string, readonly [number, number]> = {
@@ -110,6 +138,12 @@ export const LOD_AT: Record<string, readonly [number, number]> = {
   'cooking-set-pot': [25, 60],
   'forum-board': [20, 50],
   'the-braid': [25, 60],
+  ...Object.fromEntries(
+    ['orb-keeper', 'planter', 'bringer', 'eldest'].flatMap((h) => [
+      [`upper-years-dwellings-${h}`, [30, 70] as const],
+      [`upper-years-dwellings-${h}-liquid`, [30, 70] as const],
+    ]),
+  ),
 };
 /** The communing orb stand's solid circle (her manifest: circle r 0.8; the fae commune 1.25 m out). */
 export const ORB_STAND_R = 0.8;

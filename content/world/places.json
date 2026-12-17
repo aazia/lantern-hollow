@@ -20,6 +20,10 @@
     { "id": "river", "name": "The river", "kind": "water", "x": 8.5, "z": 80 },
     { "id": "reading-circle", "name": "The reading circle", "kind": "clearing", "x": -21.1, "z": 112.2 },
     { "id": "reef", "name": "The reef (dive here)", "kind": "water", "x": 17.5, "z": 60 },
-    { "id": "wishing-well", "name": "The wishing well", "kind": "landmark", "x": 15.27, "z": -14, "placeholder": true }
+    { "id": "wishing-well", "name": "The wishing well", "kind": "landmark", "x": 15.27, "z": -14, "placeholder": true },
+    { "id": "home-orb-keeper", "name": "The orb-keeper's bottle", "kind": "home", "x": -18.79, "z": 117.71, "flat": false },
+    { "id": "home-planter", "name": "The planter's bottle", "kind": "home", "x": -11.5, "z": 85, "flat": false },
+    { "id": "home-bringer", "name": "The bringer's bottle", "kind": "home", "x": -14.5, "z": 102, "flat": false },
+    { "id": "home-eldest", "name": "The Eldest's bottle", "kind": "home", "x": -10.5, "z": 124, "flat": false }
   ]
 }

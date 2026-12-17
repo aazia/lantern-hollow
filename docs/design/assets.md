@@ -172,6 +172,10 @@ instead of starting a new pipeline:
   `assets/src/astra/batch-3c-bridges/`): `assets/models/bridges/`, built by `tools/assets/bridges.mjs`, drawn by
   `src/world/bridges.ts` at bank A with no turn, levels at 30 and 70 m. B2 has broken and mended models under one
   parent; v1 shows it broken (`setBridgeState`). Walking stays on deckHeight, which her decks match.
+- **Bottle homes** (Astra's Batch 3b, made by Azia with Astra; her files, manifest and checksums in
+  `assets/src/astra/batch-3b/`): the Upper Years' four homes in landmarks.glb (`upper-years-dwellings-<home>` and its
+  glowing `-liquid`), placed by `src/world/landmarkSpots.ts` (HOME_SPOTS), solid r 2.1, on the map as `home-*`
+  places (`"flat": false`). Plan B: no walkable deck yet (decisions/2026-12-16-props-bottle-homes.md).
 - **Memorial trees** (Astra's Batch 6, made by Azia with Astra; her manifest, rig and checksums in
   `assets/src/astra/batch-6-memorials/`, the 27.6 MB of sources in Drive): `tools/assets/memorials.mjs` builds one
   glb per kin, stage and level into `assets/models/memorials/` (meshopt, every shape key, the 17-bone rig and her
