@@ -96,6 +96,7 @@ play; optional fullscreen (§3).
 **The principle every feature answers to: Lantern Hollow is a world in which being known
 by another person changes what is possible.** It ties recognition, the social making of the
 self, memory and freedom to the actual mechanics.
+Every time a player leaves the Hollow, there should be something they are curious to discover, something they are looking forward to doing, and someone they are looking forward to seeing.
 **What makes it distinctive: the townspeople's own social lives. That comes first.** The
 defining moment: you log in after three days away and find that Hank and Simone have
 fallen out over something Bagel said, that Bernardo has written a rather cowardly account
