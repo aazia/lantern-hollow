@@ -13,6 +13,9 @@ import type { BuiltCreature } from '../creatures/assemble.js';
 
 /** Height of the top of a placeholder's head above its feet (metres); a biped's is measured once it's built. */
 export const HEAD = 1.15;
+/** A player's rotY is their view's yaw (looking along (−sin, −cos): yaw 0 looks down −z); the model is built facing
+ *  +z, so it turns half round to face where they look and walk (visuals found them walking backwards). */
+const faceOf = (rotY: number): number => rotY + Math.PI;
 
 /** The placeholder body, while the biped loads (or if it can't). Feet at y = 0, facing -z. */
 export function makePlaceholder(): THREE.Object3D {
@@ -55,7 +58,7 @@ function add(p: EntityState): Other {
   const obj = new THREE.Group();
   obj.add(makePlaceholder());
   obj.position.set(p.x, p.y, p.z);
-  obj.rotation.y = p.rotY;
+  obj.rotation.y = faceOf(p.rotY);
   scene.add(obj);
   const label = makeLabel(p.name);
   const o: Other = {
@@ -174,7 +177,7 @@ export function updOthers(dt: number): void {
       o.walking = moving;
       o.body.update(dt, camera);
     }
-    let d = o.rotY - o.obj.rotation.y;
+    let d = faceOf(o.rotY) - o.obj.rotation.y;
     d = Math.atan2(Math.sin(d), Math.cos(d));
     o.obj.rotation.y += d * k;
     o.obj.visible = G.mode === 'land';
@@ -229,6 +232,8 @@ export function settlersState(): {
   z: number;
   label: boolean;
   biped: boolean;
+  /** Which way the model faces on the ground, as a unit (x, z). */
+  facing: { x: number; z: number };
 }[] {
   return [...others].map(([id, o]) => ({
     id,
@@ -237,5 +242,6 @@ export function settlersState(): {
     z: o.obj.position.z,
     label: !o.label.hidden,
     biped: !!o.body,
+    facing: { x: Math.sin(o.obj.rotation.y), z: Math.cos(o.obj.rotation.y) },
   }));
 }
