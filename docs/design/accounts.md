@@ -34,9 +34,9 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
      to an AI service and are stored on the game's server; what's kept, how to export or
      delete); the hollow has ears (NPCs overhear and gossip; use /w to whisper); if you tell an NPC you
      are about to kill yourself, the game alerts Azia so a real person knows (§16.10).
-  5. **Create your settler:** name (unique in the world, checked), appearance (a few
-     simple choices of species/body, colours, a small accessory), a one-line "where you
-     drifted from" that NPCs may ask about.
+  5. **Create your settler:** name (unique in the world, checked; no apostrophes), skin, eyes, hair, clothes and tent
+     (settler-creation.md §2). Kin, body, face and glow are the same for everyone. There is no keepsake, "drifted from" or
+     "leaving behind", so NPCs never see any of them (nor kin), including on older records.
      Until the settler is made, the server holds the new account at the arrival bank: it can't
      move, talk or act (`welcome.needsSettler`, then `settle`; decision
      2026-12-16-backend1-first-settler). Local test accounts take a default look unless `&create=1`.

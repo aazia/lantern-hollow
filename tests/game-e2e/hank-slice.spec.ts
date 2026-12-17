@@ -151,11 +151,10 @@ test('the Hank slice: arrive, settle, pitch, Hank brings the knife, hunt, eat, a
       await page.locator('#noticesCard button', { hasText: 'Continue' }).click();
     await expect.poll(() => hk(page, (h) => h.creation.state().open), { message: 'creation did not open' }).toBe(true);
     await page.click('#creation .surprise');
-    while ((await hk(page, (h) => h.creation.state().step)) < 9) await page.click('#creation .nav .skip');
-    // settler names are letters, spaces, apostrophes and hyphens: digits spelt as letters
+    while ((await hk(page, (h) => h.creation.state().step)) < 5) await page.click('#creation .nav .skip');
+    // settler names are letters, spaces and hyphens: digits spelt as letters
     const settler = 'Slice ' + [...String(Date.now() % 100000)].map((d) => 'abcdefghij'[Number(d)]).join('');
-    await page.fill('#creation .field input >> nth=0', settler);
-    await page.click('#creation .nav .next');
+    await page.fill('#creation .step .field input', settler);
     await page.click('#creation .nav .enter');
     await expect
       .poll(() => hk(page, (h) => JSON.stringify(h.firstSettler())), { timeout: 20_000, message: 'never settled' })
