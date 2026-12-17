@@ -36,6 +36,11 @@ export const EXPORT_TABLES: Record<string, { column: string; where?: string; col
    *  players' lines) or who it was about. */
   reports: { column: 'reporter', columns: 'id, at, reason, status, decided_at' },
   bug_reports: { column: 'player_id' },
+  /** The journal (arcs.md §6.1): who gave it, every entry (drafts and shared pieces, with the buddy's responses), the
+   *  buddy's prompts. Theirs, so all of it. */
+  journals: { column: 'player_id' },
+  journal_entries: { column: 'player_id' },
+  journal_prompts: { column: 'player_id' },
 };
 
 /** Tables with player ids that are left out, and why. */
