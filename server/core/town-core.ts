@@ -3147,6 +3147,18 @@ export class TownCore {
     return true;
   }
 
+  /** The talk box was closed: their part in the talk ends now (a group goes on without them), as if they'd walked away. */
+  talkLeave(playerId: string, npcId: string): void {
+    const r = this.residents.get(npcId);
+    if (!r) return;
+    const now = this.clock.now();
+    if (this.typingHold.get(npcId)?.playerId === playerId) this.typingHold.delete(npcId);
+    if (!this.inTalk(r, playerId, now)) return;
+    this.log({ ev: 'conversation_end', npc: npcId, player: playerId, why: 'closed' });
+    this.finish(r, playerId, now);
+    this.routeChangedNow();
+  }
+
   /** Each tick: a typing hold ends after the quiet, or once a conversation has the NPC (it holds the pause then). */
   private releaseTypingHolds(now: number): void {
     for (const [npcId, h] of this.typingHold) {

@@ -386,3 +386,39 @@ describe('PR B: the group goodbye and reports', () => {
     ).toBe(0);
   });
 });
+
+describe('closing the talk box (talkLeave)', () => {
+  it('a member who closes it leaves the group at once; the others see it', async () => {
+    const t = makeTown({ busy: {}, script: echo });
+    const kip = t.join('Kip');
+    const mo = t.join('Mo', 1.5);
+    await t.talk(kip, 'hello');
+    await t.talk(mo, 'hi both');
+    t.core.talkLeave(mo, HANK);
+    expect(groupsTo(t.sent, kip).at(-1)?.members).toEqual([]);
+    expect(host(t)).toBe(kip);
+  });
+
+  it('a host who closes it hands the talk on; one-to-one, the talk just ends', async () => {
+    const t = makeTown({ busy: {}, script: echo });
+    const kip = t.join('Kip');
+    const mo = t.join('Mo', 1.5);
+    await t.talk(kip, 'hello');
+    await t.talk(mo, 'hi both');
+    t.core.talkLeave(kip, HANK);
+    expect(host(t)).toBe(mo);
+    t.core.talkLeave(mo, HANK);
+    expect(host(t)).toBeNull();
+    expect(t.core.snapshot().npcs[0]?.pausedAt ?? null).toBeNull(); // back to its day
+  });
+
+  it('closing a box you are not in changes nothing', async () => {
+    const t = makeTown({ busy: {}, script: echo });
+    const kip = t.join('Kip');
+    const far = t.join('Far', 2);
+    await t.talk(kip, 'hello');
+    t.core.talkLeave(far, HANK);
+    t.core.talkLeave(kip, 'nobody');
+    expect(host(t)).toBe(kip);
+  });
+});
