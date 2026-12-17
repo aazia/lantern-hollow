@@ -80,7 +80,7 @@ export const KIN: Record<
     label: 'Moth-kin',
     parts: [
       { type: 'antennae.thin', socket: 'head_top', scale: { min: 0.8, max: 1.2 }, required: true, new: true },
-      { type: 'wings.moth', socket: 'back', scale: { min: 0.6, max: 0.6 }, required: false },
+      { type: 'wings.moth', socket: 'back', scale: { min: 0.6, max: 0.6 }, required: false, new: true },
       { type: 'ruff.small', socket: 'neck', scale: { min: 0.8, max: 1.2 }, required: false, new: true },
     ],
     morphs: {},
@@ -89,7 +89,7 @@ export const KIN: Record<
     label: 'Ogre-kin',
     parts: [
       ear('ear.ogre'),
-      { type: 'tusk.small', socket: 'mouth', scale: { min: 0.6, max: 0.8 }, required: false },
+      { type: 'tusk.small', socket: 'jaw', scale: { min: 0.6, max: 0.8 }, required: false },
     ],
     morphs: {
       girth: { min: 0, max: 0.8 },
@@ -103,7 +103,7 @@ export const KIN: Record<
     label: 'Bat-kin',
     parts: [
       ear('ear.bat.small', { new: true }),
-      { type: 'wings.bat', socket: 'back', scale: { min: 0.6, max: 0.6 }, required: false },
+      { type: 'wings.bat', socket: 'back', scale: { min: 0.6, max: 0.6 }, required: false, new: true },
     ],
     morphs: { nose_length: { min: -0.6, max: 0.5 }, stoop: { min: 0, max: 0.3 } },
   },

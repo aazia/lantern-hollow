@@ -1,6 +1,7 @@
 // Settings (the gear in the corner): cursor size (normal / big / huge, CLAUDE.md §3) and the cursor sparkles. Both
 // are remembered on this device. The size picks which of the hand-painted cursor images the CSS uses (cursors.ts,
 // --cur-* in style.css) and scales the sparkles.
+import { openFrogNotes } from './frog.ts';
 import { applyCursorSet } from './cursors.ts';
 import { setCursorFx, setCursorFxScale } from './cursorFx.ts';
 import { makePanel } from './panel.ts';
@@ -69,12 +70,17 @@ function render(el: HTMLElement): void {
     el.hidden = true;
     showPrivacy();
   });
+  const help = document.createElement('button');
+  help.type = 'button';
+  help.id = 'helpOpen';
+  help.textContent = "Help (the frog's notes)";
+  help.addEventListener('click', openFrogNotes);
   const bug = document.createElement('button');
   bug.type = 'button';
   bug.id = 'bugOpen';
   bug.textContent = 'Report a bug';
   bug.addEventListener('click', openBug);
-  el.replaceChildren(title, size, fx, priv, bug);
+  el.replaceChildren(title, size, fx, help, priv, bug);
 }
 
 let toggle: () => void = () => {};

@@ -470,7 +470,7 @@ export interface SpotView {
   hunch?: Hunch;
   stressed?: 1 | 2 | 3;
   flush?: true;
-  /** Caps on the patch now (1..cluster.max); the client shows up to as many as its model has. */
+  /** Caps on the patch now (0 when picked bare: draw only its base; else 1..cluster.max, more in a flush). */
   caps?: number;
   /** Glowing now (a species with a `lit` window; others always glow while they show). */
   lit?: boolean;
@@ -478,7 +478,8 @@ export interface SpotView {
 
 /**
  * The spots this player sees now: placed on land (reef spots wait until the server knows who is underwater), showing
- * now, not picked bare (`ready`), and never an adult species for a player who isn't an adult.
+ * now, and never an adult species for a player who isn't an adult. A spot picked bare (not `ready`) is still sent,
+ * with `caps: 0`, so the client keeps drawing its base (visuals, Batch 2b).
  */
 export function spotsFor(
   fungi: Fungi,
@@ -495,7 +496,7 @@ export function spotsFor(
     const f = fungi.species.get(s.species);
     if (!f || !s.at || s.at.world !== 'land') continue;
     if (f.adult && !who.adult) continue;
-    if (!showing(f, now, cond) || !ready(s.id)) continue;
+    if (!showing(f, now, cond)) continue;
     const hunch = who.knowledge?.known.includes(f.id) ? undefined : who.knowledge?.hunch[f.id];
     out.push({
       id: s.id,
@@ -504,6 +505,7 @@ export function spotsFor(
       label: labelFor(f, who.knowledge, defs),
       ...(hunch && { hunch }),
       ...state?.(s.id, f),
+      ...(!ready(s.id) && { caps: 0 }),
       ...(f.lit && { lit: litNow(f, now) }),
     });
   }

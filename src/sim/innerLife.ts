@@ -82,7 +82,8 @@ export function blockAt(plan: readonly PlanBlock[], hour: number, minute: number
 
 export interface Memory {
   id: string;
-  kind: 'thought' | 'reflection' | 'conduct';
+  /** `overheard`: a whisper the NPC overheard (untrusted player words, always tainted; multiplayer.md §12). */
+  kind: 'thought' | 'reflection' | 'conduct' | 'overheard';
   text: string;
   importance: number;
   at: number;

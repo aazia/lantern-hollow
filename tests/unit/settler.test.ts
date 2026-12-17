@@ -78,7 +78,7 @@ describe('settler record', () => {
         'reserved',
         { ...base, parts: [...base.parts, { type: 'antennae.feather', socket: 'head_top', scale: 1 }] },
       ],
-      ['other kin', { ...base, parts: [...base.parts, { type: 'tusk.small', socket: 'mouth', scale: 0.7 }] }],
+      ['other kin', { ...base, parts: [...base.parts, { type: 'tusk.small', socket: 'jaw', scale: 0.7 }] }],
       ['too tall', { ...base, size: 1.3 }],
       ['nose', { ...base, morphs: { nose_length: 0.8 } }],
       ['both builds', { ...base, morphs: { slender: 0.2, girth: 0.2 } }],

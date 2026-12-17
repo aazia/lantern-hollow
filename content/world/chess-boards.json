@@ -1,20 +1,44 @@
 {
- "$comment": "The two linked chess boards (docs/design/chess.md). PLACEHOLDER spots on dry land until visuals places them with Azia after Astra's renders. x, z: the board's centre; rotY: its turn (three's rotation.y). seatOffset: metres from the centre to each seat (Astra's brief: 0.55); the board's +z points from the light (white) seat to the dark one, so white sits along -z, black along +z (src/sim/chess-boards.ts seatPose). sitReach: how near a seat you must stand to sit; npcNear: an NPC this near a board plays you there. Read by the game and the server.",
- "sitReach": 2.5,
+ "$comment": "The two linked chess boards (docs/design/chess.md), with numbers from Astra's delivery (assets/src/astra/chess/manifest.json; tests/unit/chess-boards.test.ts holds them equal). x, z: the board's centre in the world, PLACEHOLDER spots until the placement PR; rotY: its turn (three's rotation.y). Everything else is in the board's own frame AFTER the one Z reflection her art needs (her z negated): files run along +x from a1, ranks along -z, so white's end is +z and black's -z. kind: 'table' (sit at a seat) or 'ground' (stand behind your end, walk among the pieces). square: one square's side, m; surfaceY: the playing surface above the board's ground; a1: a1's centre [x, z]; stand: where each side sits or stands [x, z]; reach: how near your stand spot you must be to play; solids: [x, z, r] circles everyone walks round; court: the playing grid's half-size, a box NPC routes go round (ground boards only); npcNear: an NPC this near a board plays you there. Read by the game and the server (src/sim/chess-boards.ts).",
  "npcNear": 6,
- "seatOffset": 0.55,
  "boards": {
   "heartwood": {
    "name": "the Heartwood board",
    "x": -12,
    "z": 112,
-   "rotY": 0
+   "rotY": 0,
+   "kind": "table",
+   "square": 0.09,
+   "surfaceY": 0.42,
+   "a1": [-0.315, 0.315],
+   "stand": { "w": [0, 0.55], "b": [0, -0.55] },
+   "reach": 2.5,
+   "solids": [[0, 0, 0.27]]
   },
   "bone": {
    "name": "the Bone Garden",
    "x": 22,
    "z": -24,
-   "rotY": 0
+   "rotY": 0,
+   "kind": "ground",
+   "square": 1.8,
+   "surfaceY": 0,
+   "a1": [-6.3, 6.3],
+   "stand": { "w": [0, 8.7], "b": [0, -8.7] },
+   "reach": 3,
+   "court": 7.2,
+   "solids": [
+    [-9.7278, -8.15074, 0.646],
+    [-10.27695, -4.32761, 0.646],
+    [-10.8261, -0.25866, 0.646],
+    [-10.27695, 4.22443, 0.646],
+    [-9.7278, 8.24357, 0.646],
+    [9.7278, -8.44779, 0.646],
+    [10.27695, -4.27875, 0.646],
+    [10.8261, -0.2661, 0.646],
+    [10.27695, 3.98241, 0.646],
+    [9.7278, 8.30288, 0.646]
+   ]
   }
  }
 }
