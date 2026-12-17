@@ -28,6 +28,9 @@ Changes: restyled to fit the game (repainted colours, simplified, rescaled) when
 - Tent repaints: made by Azia with Astra (ChatGPT), 2026-12. The ridge, dome and lean-to (each at three levels of
   detail) in `assets/src/astra/tents/`, repainted on the game's own tent shapes (tools/blender/tent.py);
   merged into `assets/models/tents.glb` by `tools/assets/tents.mjs`.
+- Tent furniture: made by Azia with Astra (ChatGPT), 2026-12. The stool, pantry box, food bowl and mat (each at two
+  levels of detail) in `assets/src/astra/tent-insides/`, with her layouts in `content/rules/tent-layouts.json`;
+  merged into `assets/models/tents.glb` by `tools/assets/tents.mjs`.
 
 ## Animation (CC0)
 

@@ -1,6 +1,7 @@
 // The game's tents.glb (asset game-tents): Astra's repainted tents (assets/src/astra/tents/, made by Azia
 // with Astra) plus the claim pieces from tools/blender/tent.py, in one file the game reads by mesh name:
-//   tent_<shape>_canvas, tent_<shape>_gear, each with _lod1 and _lod2; claim_flag, claim_peg, claim_stick.
+//   tent_<shape>_canvas, tent_<shape>_gear, each with _lod1 and _lod2; claim_flag, claim_peg, claim_stick;
+//   inside_<item> and inside_<item>_lod1: the furniture inside (assets/src/astra/tent-insides/).
 // Astra's meshes are already door +Z (tent.py's are door −Z, turned by the loader): their nodes carry
 // extras { door: "+z" } so src/world/tents.ts leaves them as they are.
 // Usage: node tools/assets/tents.mjs [out]   (default assets/models/tents.glb; compressed with meshopt, maps as WebP)
@@ -14,6 +15,7 @@ import { ROOT } from './kits.mjs';
 
 const SHAPES = ['ridge', 'dome', 'lean-to'];
 const LODS = ['', '_lod1', '_lod2'];
+const INSIDES = ['stool', 'pantry-box', 'food-bowl', 'mat'];
 const out = path.resolve(ROOT, process.argv[2] || 'assets/models/tents.glb');
 const io = new NodeIO();
 
@@ -22,22 +24,28 @@ const scene = doc.getRoot().getDefaultScene() ?? doc.getRoot().listScenes()[0];
 // keep only the claim pieces from tent.py; the tents themselves come from Astra
 for (const n of doc.getRoot().listNodes()) if (n.getName().startsWith('tent_')) n.dispose();
 
-for (const shape of SHAPES)
-  for (const lod of LODS) {
-    const file = path.join(ROOT, `assets/src/astra/tents/tent-${shape}${lod}.glb`);
-    const src = await io.read(file);
-    const map = mergeDocuments(doc, src);
-    const parts = src.getRoot().listNodes().filter((n) => n.getMesh());
-    const names = parts.map((n) => n.getName()).sort().join(',');
-    if (names !== 'canvas,gear') throw new Error(`${file}: expected meshes canvas and gear, found ${names}`);
-    for (const n of parts) {
-      const m = map.get(n);
-      m.setName(`tent_${shape}_${n.getName()}${lod}`).setExtras({ door: '+z' });
-      m.getMesh().setName(m.getName());
-      for (const s of m.listParents().filter((p) => p.propertyType === 'Scene')) s.removeChild(m);
-      scene.addChild(m);
-    }
+/** Merge one of Astra's files: its mesh nodes (exactly `expect`) are renamed by `name` and moved into the scene. */
+async function add(file, expect, name, extras = {}) {
+  const src = await io.read(path.join(ROOT, file));
+  const map = mergeDocuments(doc, src);
+  const parts = src.getRoot().listNodes().filter((n) => n.getMesh());
+  const names = parts.map((n) => n.getName()).sort().join(',');
+  if (names !== expect) throw new Error(`${file}: expected meshes ${expect}, found ${names}`);
+  for (const n of parts) {
+    const m = map.get(n);
+    m.setName(name(n.getName())).setExtras(extras);
+    m.getMesh().setName(m.getName());
+    for (const s of m.listParents().filter((p) => p.propertyType === 'Scene')) s.removeChild(m);
+    scene.addChild(m);
   }
+}
+for (const shape of SHAPES)
+  for (const lod of LODS)
+    await add(`assets/src/astra/tents/tent-${shape}${lod}.glb`, 'canvas,gear', (n) => `tent_${shape}_${n}${lod}`, { door: '+z' });
+// the furniture inside: LOD0 and LOD1 only (interiors aren't drawn past 35 m)
+for (const item of INSIDES)
+  for (const lod of ['', '_lod1'])
+    await add(`assets/src/astra/tent-insides/tent-insides-${item}${lod}.glb`, `tent-insides-${item}`, () => `inside_${item}${lod}`);
 for (const s of doc.getRoot().listScenes()) if (s !== scene) s.dispose();
 doc.getRoot().setDefaultScene(scene);
 await doc.transform(dedup(), prune(), unpartition());
