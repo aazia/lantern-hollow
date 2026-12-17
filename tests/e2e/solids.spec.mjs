@@ -34,7 +34,10 @@ test('tall mushrooms and puffballs each have a collider at their foot, in meshes
       if (!o.isInstancedMesh || !o.name.startsWith('solid')) return;
       const m = new o.matrixWorld.constructor(), pts = [];
       for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, m); pts.push([m.elements[12], m.elements[14], Math.hypot(m.elements[0], m.elements[2])]); }
-      out[o.name] = { pts, clearable: !!o.material.userData.clearable };
+      // one mesh per map tile: gather them
+      const all = (out[o.name] ??= { pts: [], clearable: false });
+      all.pts.push(...pts);
+      all.clearable ||= !!o.material.userData.clearable;
     });
     return out;
   });

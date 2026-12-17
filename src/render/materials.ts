@@ -174,13 +174,29 @@ function offPaths(items: InstItem[]): InstItem[] {
   }
   return out;
 }
+/** Land props are drawn in map tiles of this size (metres), so whatever is out of view isn't drawn at all. */
+const TILE = 40;
+/** Meshes lighter than this (triangles × instances) stay whole: splitting them would cost more draws than it saves. */
+const TILE_MIN_TRIS = 40_000;
+/** Group items by map tile, keeping their order within each. */
+function byTile(items: InstItem[]): InstItem[][] {
+  const tiles = new Map<string, InstItem[]>();
+  for (const it of items) {
+    const k = `${Math.floor(it.x / TILE)},${Math.floor(it.z / TILE)}`;
+    const t = tiles.get(k);
+    if (t) t.push(it);
+    else tiles.set(k, [it]);
+  }
+  return [...tiles.values()];
+}
 export function inst(
   geo: THREE.BufferGeometry,
   mat: THREE.Material,
   items: InstItem[],
   layer?: number,
   sc: THREE.Object3D = scene,
-): THREE.InstancedMesh {
+  name = '',
+): THREE.InstancedMesh[] {
   // land plants (not the reef's own scene) vanish inside claimed tent circles at dawn (§16.2)
   if (sc === scene && !mat.userData.clearable && !mat.userData.solid) {
     clearable(mat);
@@ -191,26 +207,35 @@ export function inst(
   // land plants never grow on a path (content/world/paths.json), and are shorter near its edge; filtered here, after
   // the world's random stream has drawn them, so nothing else in the seeded world moves
   if (sc === scene) items = offPaths(items);
-  const m = new T.InstancedMesh(geo, mat, items.length);
-  items.forEach((it, i) => {
-    dummy.position.set(it.x, it.y, it.z);
-    if (it.q) dummy.quaternion.copy(it.q);
-    else dummy.rotation.set(it.rx || 0, it.ry || 0, it.rz || 0);
-    dummy.scale.set(it.sx, it.sy ?? it.sx, it.sz ?? it.sx);
-    dummy.updateMatrix();
-    m.setMatrixAt(i, dummy.matrix);
-    if (it.c) m.setColorAt(i, it.c);
+  const tris = (geo.index ?? geo.getAttribute('position')).count / 3;
+  const tiled = sc === scene && tris * items.length >= TILE_MIN_TRIS;
+  return (tiled ? byTile(items) : [items]).map((part) => {
+    const m = new T.InstancedMesh(geo, mat, part.length);
+    part.forEach((it, i) => {
+      dummy.position.set(it.x, it.y, it.z);
+      if (it.q) dummy.quaternion.copy(it.q);
+      else dummy.rotation.set(it.rx || 0, it.ry || 0, it.rz || 0);
+      dummy.scale.set(it.sx, it.sy ?? it.sx, it.sz ?? it.sx);
+      dummy.updateMatrix();
+      m.setMatrixAt(i, dummy.matrix);
+      if (it.c) m.setColorAt(i, it.c);
+    });
+    m.name = name;
+    m.userData.n = part.length;
+    m.instanceMatrix.needsUpdate = true;
+    if (m.instanceColor) m.instanceColor.needsUpdate = true;
+    if (layer) {
+      m.layers.set(layer);
+      if (layer === 1) thinable.push(m);
+    }
+    if (tiled) {
+      // the wind sways the tips past the instances' own bounds: a metre or so of margin
+      m.computeBoundingSphere();
+      if (m.boundingSphere) m.boundingSphere.radius += 1.5;
+    } else m.frustumCulled = false;
+    sc.add(m);
+    return m;
   });
-  m.userData.n = items.length;
-  m.instanceMatrix.needsUpdate = true;
-  if (m.instanceColor) m.instanceColor.needsUpdate = true;
-  if (layer) {
-    m.layers.set(layer);
-    if (layer === 1) thinable.push(m);
-  }
-  m.frustumCulled = false;
-  sc.add(m);
-  return m;
 }
 // Flattening (client, for talking, CLAUDE.md: tiny characters are never hidden): up to two points on the ground
 // where grass and flowers bend down within a radius, and spring back after. Uniforms only: the shader does the work
