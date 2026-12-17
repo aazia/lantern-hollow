@@ -78,6 +78,7 @@ import { giftDue, giftFallback, giftLine, WELCOME_GIFTS } from '../../src/sim/gi
 import { chooseWelcomer, fillWelcome, freePlace, WELCOME_PLACEHOLDER } from '../../src/sim/welcome.ts';
 import { SurvivalStore } from './survival-store.ts';
 import { CampStore } from './camps.ts';
+import { Lessons } from './lessons.ts';
 import { Wildlife } from './wildlife.ts';
 import { ReportStore } from './reports.ts';
 import { BugReports } from './bugs.ts';
@@ -176,6 +177,7 @@ import { MemoryStore, type Person, type SummariseJob } from './memory.ts';
 import { conversationStart, insertLine } from './dialogue.ts';
 import type { LifeContext } from '../../src/sim/npcTurn.ts';
 import { ARRIVAL } from '../../shared/places.ts';
+import type { LessonEvent } from '../../src/sim/first-session.ts';
 import {
   defaultLook,
   lookOf,
@@ -303,6 +305,7 @@ export class TownCore {
   readonly memory: MemoryStore;
   readonly survival: SurvivalStore;
   readonly camps: CampStore;
+  readonly lessons: Lessons;
   /** What stops a living body: the world's colliders and every standing tent (back 80%; src/core/tents.ts). */
   private solid: readonly Collider[] = COLLIDERS;
   /** Each NPC's legs planned so far: a tent re-plans only the legs whose search it can reach (src/sim/paths.ts). */
@@ -428,6 +431,7 @@ export class TownCore {
       this.log,
     );
     this.camps = new CampStore(d.sql, d.clock);
+    this.lessons = new Lessons(d.sql, d.clock);
     this.refreshTents(false);
     this.deals = new DealStore(
       d.sql,
@@ -821,6 +825,7 @@ export class TownCore {
     if (this.d.chess !== false) this.chessTable.back(playerId); // the game on the boards, and your seat if you had one
     this.arrive(playerId, firstSocket);
     this.sendAgreements(playerId);
+    this.sendLesson(playerId);
     if (firstSocket) {
       const me = snap.players.find((p) => p.id === playerId);
       if (me) this.outbox.reliable(null, { type: 'joined', player: me }, now, playerId);
@@ -854,6 +859,7 @@ export class TownCore {
     if (v.corrected)
       this.outbox.unsequenced(playerId, { type: 'snap', tick: this.tickNo(now), ...this.snapshot() });
     this.creatureStep(false);
+    this.lessonMoved(playerId, cur, v.pose);
     const opener = this.maybeOpen(playerId, cur.name, v.pose, now);
     return opener ? { pose: v.pose, opener } : { pose: v.pose };
   }
@@ -1867,6 +1873,37 @@ export class TownCore {
     return true;
   }
 
+  /** The lesson card, when this settler has one. */
+  private sendLesson(playerId: string): void {
+    const lesson = this.lessons.view(playerId);
+    if (lesson) this.outbox.unsequenced(playerId, { type: 'lesson', lesson });
+  }
+
+  private lessonStep(playerId: string, e: LessonEvent): void {
+    const lesson = this.lessons.apply(playerId, e);
+    if (lesson !== undefined) this.outbox.unsequenced(playerId, { type: 'lesson', lesson });
+  }
+
+  /** Walking forward and turning, from the moves the server accepted. */
+  private lessonMoved(playerId: string, from: Pose, to: Pose): void {
+    if (this.lessons.get(playerId)?.step !== 'move') return;
+    // The game's forward is (−sin yaw, −cos yaw); a left turn raises yaw.
+    const forwardM = -(to.x - from.x) * Math.sin(to.rotY) - (to.z - from.z) * Math.cos(to.rotY);
+    const d = to.rotY - from.rotY;
+    this.lessonStep(playerId, { kind: 'moved', forwardM, turnRad: Math.atan2(Math.sin(d), Math.cos(d)) });
+  }
+
+  lessonReport(playerId: string, m: Extract<ClientMessage, { type: 'lessonReport' }>): void {
+    const tent = this.camps.of(playerId)?.tent;
+    const me = this.live.get(playerId);
+    const atHome = !!tent && !!me && atCamp(tent, me, TENT_RULES);
+    this.lessonStep(playerId, { kind: 'report', step: m.step, what: m.what, atHome });
+  }
+
+  lessonSkip(playerId: string): void {
+    this.lessonStep(playerId, { kind: 'skip' });
+  }
+
   private arrivalAllows(settler: SettlerDraft): boolean {
     return !this.d.newArrival || newArrivalProblems(settler).length === 0;
   }
@@ -2027,6 +2064,7 @@ export class TownCore {
       );
       // With the settler in one transaction: two arriving together can't be given the same site.
       this.giveHome(playerId, p.settler.look.tent);
+      if (this.d.newArrival) this.lessons.start(playerId);
     });
     this.settledCache.set(playerId, true);
     this.looks.delete(playerId);
@@ -2036,6 +2074,7 @@ export class TownCore {
     this.log({ ev: 'settled', player: playerId });
     this.homeUp(playerId);
     settled();
+    this.sendLesson(playerId);
     const mine = this.snapshot({ looks: true }).players.find((x) => x.id === playerId);
     if (mine) this.outbox.reliable(null, { type: 'joined', player: mine }, now, playerId);
   }
