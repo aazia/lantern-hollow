@@ -475,6 +475,18 @@ export const CREATURES = {
 /** NPC errands (chess; src/sim/errand.ts) [DEFAULT]: a brisk walk, a little faster than the routine's stroll. */
 export const ERRAND = { speedMps: 1.8 } as const;
 
+/** Cooking (src/sim/cooking.ts, content/rules/cooking.json). [DEFAULT, Azia to confirm] */
+export const COOKING = {
+  /** How near a fire you must stand to cook (the town's fire places). */
+  reachM: 3,
+  /**
+   * Cooking at your own standing tent: OFF (Azia, 2026-12-16: for now only the town fire). Later a story unlocks a
+   * fire by your tent per player (docs/design/decisions/2026-12-16-backend2-own-fires.md); the server asks
+   * TownDeps.tentFire, which defaults to this.
+   */
+  tentFire: false,
+} as const;
+
 /**
  * Hank walks to a new settler with the knife (survival.md §16.7 step 6) [DEFAULT, Azia to confirm]. A welcome gift
  * owed (src/sim/gifts.ts) and the giver free: after `afterMs` in town (the welcome and the tent first), he walks over
@@ -483,6 +495,63 @@ export const ERRAND = { speedMps: 1.8 } as const;
  * gives up after `giveUpMs`, goes home and tries again after `retryAfterMs`,
  * which is also how long after they last talked he waits before coming over.
  */
+/**
+ * The town project's events (specs/town-project-v1.md) [DEFAULT, Azia to confirm; "2 players or it fizzles" and
+ * "nothing before Lune arrives" are Azia's]. One event every `spacingDays` (seeded within the range) after the last
+ * one ended, announced at least `announceDays` ahead. It happens if `minPlayers` players were within `presentM` of the
+ * place at some point in one of its evenings; otherwise it fizzles. Set-up shows from `setupHour` on the day.
+ */
+export const TOWN_EVENTS = {
+  startsWith: 'lune',
+  spacingDays: [7, 10],
+  announceDays: 2,
+  minPlayers: 2,
+  presentM: 15,
+  setupHour: 6,
+  /** How far round the place the NPCs who come stand. */
+  ringM: 3,
+} as const;
+
+/**
+ * The NPCs who aren't there at launch arrive one an evening, in this order (Azia, 2026-12-17: Lune the town's first
+ * evening, Augie the second, Bernardo the third). The town opens when its first settler signs up; the first evening is
+ * that day's `hour` (New York), or the next day's if they signed up later. An arrival waits for the one before it and
+ * never shares an evening with it; one missed (the server was down) happens on a later tick that evening, before
+ * `lastHour`, or the next evening. `firstWordsDays`: how long the newcomer greets each settler with a pre-written line.
+ */
+export const ARRIVALS = {
+  founders: ['hank', 'bagel', 'simone'] as readonly string[],
+  order: ['lune', 'augie', 'bernardo'] as readonly string[],
+  /** Where each scene plays (a places.json id): the cooking fire, but Bernardo comes out at his own stand. */
+  stage: { lune: 'cooking-fire', augie: 'cooking-fire', bernardo: 'bernardo-stand' } as Readonly<
+    Record<string, string>
+  >,
+  hour: 19.5,
+  lastHour: 23,
+  firstWordsDays: 3,
+  /** Who walks at an NPC's heels (drawn by clients; no server entity): Lune's six-legged dog. */
+  companions: { lune: 'moss' } as Readonly<Record<string, string>>,
+  /** The scene: seconds between its lines, and who counts as there. */
+  lineGapMs: 6_000,
+  witnessM: 20,
+} as const;
+
+/**
+ * The welcome (survival.md §16.7 step 2) [DEFAULT, Azia to confirm]. `afterMs` after a new settler (no camp) comes in,
+ * the most active free NPC within `nearM` (else anywhere) walks over and says its pre-written welcome; then talk goes
+ * on as usual. Activity: the last `activityDays` of talks with players and the director's log. No free NPC by
+ * `giveUpMs` after arriving: no welcome this time. Hank's knife visit waits `knifeGapMs` after a welcome, and for the
+ * settler's claim. {place} in a line: the nearest named place with no camp within `placeFreeM`.
+ */
+export const WELCOME = {
+  afterMs: 30_000,
+  nearM: 80,
+  activityDays: 7,
+  giveUpMs: 10 * 60_000,
+  knifeGapMs: 60_000,
+  placeFreeM: 15,
+} as const;
+
 export const KNIFE_VISIT = {
   afterMs: 90_000,
   standOffM: 1.5,

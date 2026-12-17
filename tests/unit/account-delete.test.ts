@@ -111,6 +111,9 @@ describe('account delete', () => {
     const t = makeTown({ busy: {}, script: async () => reply({ say: 'Here. Take it.', intent: false }) });
     const n = t.core.npcPose('hank');
     const kip = t.joinAt('Kip', { x: n.x + (n.x > 0 ? -30 : 30), z: n.z });
+    // Welcomed already, with a claim a little way off: the knife visit's turn (as in knife-visit.test.ts).
+    t.sql.run("INSERT OR REPLACE INTO meta (key, value) VALUES (?, '0')", `welcomed:${kip}`);
+    t.core.camps.claim(kip, { x: n.x + (n.x > 0 ? -30 : 30), z: n.z + 6, shape: 'dome', colour: '#c06040' });
     for (let left = KNIFE_VISIT.afterMs + SIM_CONFIG.tickMs; left > 0; left -= SIM_CONFIG.tickMs) {
       t.clock.advance(SIM_CONFIG.tickMs);
       t.core.tick();

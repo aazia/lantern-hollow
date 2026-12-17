@@ -75,6 +75,102 @@
           "text": "That's every night."
         }
       ]
+    },
+    {
+      "id": "augie-bernardo-5",
+      "when": "any",
+      "lines": [
+        {
+          "by": "augie",
+          "text": "You write it. I shoot it."
+        },
+        {
+          "by": "bernardo",
+          "text": "And nobody reads either."
+        },
+        {
+          "by": "augie",
+          "text": "That's what makes it pure."
+        }
+      ]
+    },
+    {
+      "id": "augie-bernardo-6",
+      "when": "evening",
+      "lines": [
+        {
+          "by": "bernardo",
+          "text": "Would you like soup?"
+        },
+        {
+          "by": "augie",
+          "text": "Only if I can watch the steam first."
+        }
+      ]
+    },
+    {
+      "id": "augie-bernardo-7",
+      "when": "night",
+      "lines": [
+        {
+          "by": "augie",
+          "text": "Your tent glows like a lantern when you write."
+        },
+        {
+          "by": "bernardo",
+          "text": "I'd hoped nobody noticed."
+        },
+        {
+          "by": "augie",
+          "text": "Everyone noticed. It's beautiful."
+        }
+      ]
+    },
+    {
+      "id": "augie-bernardo-8",
+      "when": "day",
+      "lines": [
+        {
+          "by": "bernardo",
+          "text": "May I describe you in the Forum?"
+        },
+        {
+          "by": "augie",
+          "text": "Only from behind. Walking away."
+        }
+      ]
+    },
+    {
+      "id": "augie-bernardo-9",
+      "when": "any",
+      "lines": [
+        {
+          "by": "augie",
+          "text": "What's the saddest sentence you've ever cut?"
+        },
+        {
+          "by": "bernardo",
+          "text": "All of them. I keep them in a box."
+        },
+        {
+          "by": "augie",
+          "text": "I keep mine in a can."
+        }
+      ]
+    },
+    {
+      "id": "augie-bernardo-10",
+      "when": "evening",
+      "lines": [
+        {
+          "by": "bernardo",
+          "text": "I never know where to stand."
+        },
+        {
+          "by": "augie",
+          "text": "Left of the fire. Half in. That's your light."
+        }
+      ]
     }
   ]
 }

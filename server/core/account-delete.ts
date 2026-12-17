@@ -54,6 +54,8 @@ const DELETE_BY: [table: string, column: string, where?: string][] = [
   ['chess_away', 'player_id'],
   /** An NPC on its way to visit them (backend2's errands): the visit is simply over. */
   ['npc_errands', 'player_id'],
+  /** Which town events they came to (backend2's events): the NPCs' memories of it stay, as with episodes. */
+  ['town_event_seen', 'player_id'],
   ['episode_people', 'who'],
   ['together', 'a'],
   ['together', 'b'],

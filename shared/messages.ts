@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { Deal, DealEvent, DealItem, DealTerms, REFUSALS } from './deals.ts';
 import { ChessGame, ChessOp, CHESS_BOARD_IDS } from './chess.ts';
 import { ForumItem } from './forum.ts';
+import { MemorialShape } from './settler.ts';
 import { MAX_CHAT_CHARS, MAX_NAME_CHARS, MAX_SAY_CHARS } from './protocol.ts';
 import { Inventory, MAX_SLOTS, MAX_STACK } from './items.ts';
 
@@ -205,6 +206,8 @@ export const ClientMessage = z.discriminatedUnion('type', [
       }),
       /** Pick at a mushroom spot from `fungi` (within ~3 m of its `at`). */
       z.object({ type: z.literal('pick'), spotId: itemId }),
+      /** Cook one of the item in this bag slot, at a fire: the town's cooking fire (by Bernardo's stand). */
+      z.object({ type: z.literal('cook'), slot: z.number().int().min(0).max(MAX_SLOTS) }),
       /** Sleep in your tent: the safe way to log off. The server answers `slept`; then the client closes. */
       z.object({ type: z.literal('sleep') }),
       /** A ghost reaches for something to practise embodiment (survival.md §16.6); answered by `ghost`. */
@@ -300,6 +303,8 @@ export const NpcState = EntityState.extend({
       seat: z.object({ x: z.number(), z: z.number(), rotY: z.number() }).optional(),
     })
     .optional(),
+  /** Who walks at its heels (Lune's Moss, ARRIVALS.companions): clients draw it following this NPC's pose. */
+  companion: z.string().optional(),
 });
 export type NpcState = z.infer<typeof NpcState>;
 
@@ -651,9 +656,42 @@ export const ServerMessage = z.discriminatedUnion('type', [
         z: finite,
         diedAt: finite,
         growth: z.number(),
+        /** Shaped like them (agreed with props): that life's kin, build, hair, parts and glow. The server always sends
+         *  it; optional so older fixtures still parse (missing: draw the plain drifter). */
+        shape: MemorialShape.optional(),
       }),
     ),
   }),
+  /**
+   * The town project's events (specs/town-project-v1.md; src/sim/town-events.ts), on hello and whenever one changes:
+   * the one coming up or under way, and the last few that ended. `session`/`of`: which evening (the reading circle
+   * has three); startsAt/endsAt are that evening's. Props show set-up pieces from `setupAt` until `endsAt`.
+   */
+  z.object({
+    type: z.literal('townEvents'),
+    ...serverEnvelope,
+    events: z.array(
+      z.object({
+        id: z.string(),
+        kind: z.string(),
+        name: z.string(),
+        placeId: z.string(),
+        x: finite,
+        z: finite,
+        session: z.number().int().min(1),
+        of: z.number().int().min(1),
+        setupAt: z.number(),
+        startsAt: z.number(),
+        endsAt: z.number(),
+        state: z.enum(['announced', 'happening', 'done', 'fizzled']),
+      }),
+    ),
+  }),
+  /**
+   * Who lives in town now (src/sim/arrivals.ts): the founders and whoever has arrived, in order. On hello and when
+   * someone arrives. Snapshots are range-limited, so this is what to read for "is Augie here yet" (his tent, the frog).
+   */
+  z.object({ type: z.literal('townsfolk'), ...serverEnvelope, npcIds: z.array(z.string()) }),
   z.object({
     type: z.literal('camps'),
     ...serverEnvelope,

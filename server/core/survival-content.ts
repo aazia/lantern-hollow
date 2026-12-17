@@ -4,6 +4,7 @@ import items from '../../content/items.json' with { type: 'json' };
 import scavenging from '../../content/rules/scavenging.json' with { type: 'json' };
 import harvests from '../../content/rules/harvests.json' with { type: 'json' };
 import fungi from '../../content/rules/fungi.json' with { type: 'json' };
+import cooking from '../../content/rules/cooking.json' with { type: 'json' };
 import hankFungi from '../../content/cast/mushrooms/hank.json' with { type: 'json' };
 import { checkHankLines, HankFungiLines, noFungi } from '../../src/sim/fungi.ts';
 import deals from '../../content/rules/deals.json' with { type: 'json' };
@@ -21,7 +22,7 @@ let cached: SurvivalContent | undefined;
 
 export function survivalContent(): SurvivalContent {
   if (cached) return cached;
-  const r = parseSurvivalContent(items, scavenging, harvests, fungi);
+  const r = parseSurvivalContent(items, scavenging, harvests, fungi, 0, cooking);
   if (!r.content) throw new Error(`survival content: ${r.errors.slice(0, 5).join('; ')}`);
   cached = r.content;
   return cached;

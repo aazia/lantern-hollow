@@ -1,0 +1,79 @@
+{
+  "kind": "lantern-evening",
+  "propose": [
+    "I've been thinking. What if everyone brought a light down to the river one evening, and we let them go together? {when}?",
+    "We're all new here. Let's make one night that's ours. Lanterns on the water, {when}. Say you'll come."
+  ],
+  "mentions": {
+    "hank": "Lune's lantern thing is {when}. I'll be there. Someone has to watch the river.",
+    "bagel": "A lantern evening, {when}. A community discovering it is one. I'll come and observe.",
+    "simone": "The lanterns are {when}, darling. I've already decided what everyone's wishing for.",
+    "augie": "Lanterns on dark water, {when}. That's a shot I've wanted since I got here.",
+    "lune": "{when}. Lanterns. Don't forget. I might.",
+    "bernardo": "The lantern evening's {when}. I'm giving out paper lanterns at the stall, free. Within reason."
+  },
+  "invitations": {
+    "hank": [
+      "Lantern evening, {when}, by the fire. Bring a light. Come early, it's better before the crowd.",
+      "You coming {when}? Lune'll want faces she knows."
+    ],
+    "bagel": [
+      "{name}. Lanterns on the river, {when}. Come. A town only becomes a town by gathering.",
+      "Will you come {when}? Hm. I would like you there. That is all."
+    ],
+    "simone": [
+      "Come to the lanterns {when}, darling. I'll tell you what you're secretly wishing for. I'm never wrong.",
+      "{when}, by the river. Bring a light and someone you like. Or just you."
+    ],
+    "augie": [
+      "{when}. Lanterns on the water. Come and be in it. You don't have to do anything. Just be lit.",
+      "The lantern evening. You should come. The light'll be good on you."
+    ],
+    "lune": [
+      "{name}! Lantern evening, {when}. Will you come? I need you to come. Please come.",
+      "Bring a light {when}. Anything that glows. We'll float them all together."
+    ],
+    "bernardo": [
+      "The lantern evening's {when}. Come by the stall first: a paper lantern, no charge. One each.",
+      "Will you be there {when}? I'll be writing it up. You'll want to be in it. Favourably."
+    ]
+  },
+  "atEvent": {
+    "hank": {
+      "arrive": "Evening.",
+      "beat": "Current's slow tonight. They'll float far.",
+      "leave": "Good night for it. Night."
+    },
+    "bagel": {
+      "arrive": "Hm. More came than I thought.",
+      "beat": "Each light alone, and all of them one river. Do you see it?",
+      "leave": "I will remember tonight. That is rare for me to say."
+    },
+    "simone": {
+      "arrive": "Oh, look at all of you.",
+      "beat": "{name}, you're wishing for someone to stay. Aren't you.",
+      "leave": "Goodnight, darlings. Dream of water."
+    },
+    "augie": {
+      "arrive": "Don't move. Stay exactly there.",
+      "beat": "Look at them on the water. I couldn't stage that. Nobody could.",
+      "leave": "That's a wrap. Thank you. I mean it."
+    },
+    "lune": {
+      "arrive": "You came! You actually came.",
+      "beat": "I made something. It's about all of you. Don't laugh.",
+      "leave": "I have to go. I'm sorry. Keep them burning."
+    },
+    "bernardo": {
+      "arrive": "Lanterns here, take one.",
+      "beat": "I'm counting, for the paper. Eleven lights. Twelve.",
+      "leave": "Goodnight. I'll be fair to everyone. In print."
+    }
+  },
+  "song": "We came with nothing down the river road, and every one of us was carrying a light. Let it go, let it go, let the water know: somebody was here tonight.",
+  "keepsake": "From the lantern evening, {date}. It still smells of smoke.",
+  "forum": {
+    "done": "LANTERNS ON THE RIVER. Last night the town floated its lights at the bend. Present: {names}, and all of us. Lune sang something new; several wept, or claimed smoke. A fine evening by every account, including mine. P.S. The free lanterns were not, technically, free.",
+    "fizzled": "THE {EVENT}. A small gathering last night: the town's own, mostly. Lune hopes to try again soon. Your correspondent notes only that the evening was quiet, and leaves it there."
+  }
+}
