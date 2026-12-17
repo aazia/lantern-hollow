@@ -71,6 +71,110 @@
           "text": "Fire's nobody's. I'm just watching it."
         }
       ]
+    },
+    {
+      "id": "bernardo-hank-5",
+      "when": "any",
+      "lines": [
+        {
+          "by": "bernardo",
+          "text": "Might I ask what you're cleaning?"
+        },
+        {
+          "by": "hank",
+          "text": "Knife."
+        },
+        {
+          "by": "bernardo",
+          "text": "Ah. Of course. Sorry."
+        }
+      ]
+    },
+    {
+      "id": "bernardo-hank-6",
+      "when": "day",
+      "lines": [
+        {
+          "by": "hank",
+          "text": "You eat?"
+        },
+        {
+          "by": "bernardo",
+          "text": "I cooked for everyone else."
+        },
+        {
+          "by": "hank",
+          "text": "That's not what I asked."
+        }
+      ]
+    },
+    {
+      "id": "bernardo-hank-7",
+      "when": "evening",
+      "lines": [
+        {
+          "by": "bernardo",
+          "text": "That song. What's it called?"
+        },
+        {
+          "by": "hank",
+          "text": "Doesn't have a name."
+        },
+        {
+          "by": "bernardo",
+          "text": "May I give it one? Privately?"
+        }
+      ]
+    },
+    {
+      "id": "bernardo-hank-8",
+      "when": "night",
+      "lines": [
+        {
+          "by": "hank",
+          "text": "Still writing?"
+        },
+        {
+          "by": "bernardo",
+          "text": "Crossing out, mostly."
+        },
+        {
+          "by": "hank",
+          "text": "Same thing, done right."
+        }
+      ]
+    },
+    {
+      "id": "bernardo-hank-9",
+      "when": "any",
+      "lines": [
+        {
+          "by": "bernardo",
+          "text": "You're never in the Forum."
+        },
+        {
+          "by": "hank",
+          "text": "Good."
+        },
+        {
+          "by": "bernardo",
+          "text": "I'll keep it that way."
+        }
+      ]
+    },
+    {
+      "id": "bernardo-hank-10",
+      "when": "evening",
+      "lines": [
+        {
+          "by": "hank",
+          "text": "Fish for your pot."
+        },
+        {
+          "by": "bernardo",
+          "text": "Oh. Thank you. I'll, yes. Thank you."
+        }
+      ]
     }
   ]
 }

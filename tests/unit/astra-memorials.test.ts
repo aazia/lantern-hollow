@@ -58,10 +58,10 @@ describe("Astra's memorial trees", () => {
 });
 
 describe('treeLook', () => {
-  it('no shape yet: the plain tree of their kin, or drifter (Azia)', () => {
+  it('no shape (older fixtures): the plain drifter tree (Azia; the server sends the drifter shape when it has none)', () => {
     expect(treeLook(m())).toEqual({ kin: 'drifter', size: 1, morphs: {}, crown: 'none' });
-    expect(treeLook(m({ kin: 'moth-kin' }))).toEqual({ kin: 'moth-kin', size: 1, morphs: {}, crown: 'none' });
-    expect(treeLook(m({ kin: 'not-a-kin' })).kin).toBe('drifter');
+    expect(treeLook(m({ shape: { kin: 'moth-kin' } })).kin).toBe('moth-kin');
+    expect(treeLook(m({ shape: { kin: 'not-a-kin' } })).kin).toBe('drifter');
   });
 
   it('with the shape: size kept to her range, known morphs only, hair as her crowns, colours as #rrggbb only', () => {

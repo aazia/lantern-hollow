@@ -105,6 +105,20 @@ export const CastFile = z
     /** The bedside scene (§16.2): lines when the AI is down, one per player message, and what they say leaving the
      *  food when the talk closes (specs/near-death-words.md, characters; [Azia to confirm]). */
     bedside: z.strictObject({ lines: z.array(short).min(3).max(5), leave: short }).optional(),
+    /** The welcome (survival.md §16.7 step 2): what they say walking up to a new settler, pre-written (characters).
+     *  Slots: {name} (the settler's chosen name) and {place} (a named place with free ground), each exactly once. */
+    welcome: z
+      .strictObject({
+        lines: z
+          .array(
+            text.max(400).refine((l) => (l.match(/\{[^}]*\}/g) ?? []).sort().join() === '{name},{place}', {
+              message: 'a welcome line has {name} and {place} once each, and no other slots',
+            }),
+          )
+          .min(1)
+          .max(4),
+      })
+      .optional(),
   })
   .superRefine((c, ctx) => {
     if (c.gossip.subjects?.[c.id] !== undefined)

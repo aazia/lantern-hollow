@@ -119,6 +119,74 @@
           "text": "I'm asking."
         }
       ]
+    },
+    {
+      "id": "hank-lune-7",
+      "when": "any",
+      "lines": [
+        {
+          "by": "hank",
+          "text": "Where you headed?"
+        },
+        {
+          "by": "lune",
+          "text": "Somewhere. I'll know when I get there."
+        },
+        {
+          "by": "hank",
+          "text": "Take water."
+        }
+      ]
+    },
+    {
+      "id": "hank-lune-8",
+      "when": "evening",
+      "lines": [
+        {
+          "by": "lune",
+          "text": "Teach me that chord."
+        },
+        {
+          "by": "hank",
+          "text": "It's three fingers. You've got six."
+        },
+        {
+          "by": "lune",
+          "text": "That's twice the chord!"
+        }
+      ]
+    },
+    {
+      "id": "hank-lune-9",
+      "when": "night",
+      "lines": [
+        {
+          "by": "hank",
+          "text": "Moss is at my fire again."
+        },
+        {
+          "by": "lune",
+          "text": "He likes you."
+        },
+        {
+          "by": "hank",
+          "text": "He likes my fish."
+        }
+      ]
+    },
+    {
+      "id": "hank-lune-10",
+      "when": "day",
+      "lines": [
+        {
+          "by": "lune",
+          "text": "Which way's the best trail?"
+        },
+        {
+          "by": "hank",
+          "text": "The one you come back on."
+        }
+      ]
     }
   ]
 }

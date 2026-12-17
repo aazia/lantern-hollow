@@ -1,0 +1,78 @@
+{
+  "kind": "river-swim",
+  "propose": [
+    "Let's all swim. At dawn. The river's warm at the bend, Hank says. {when}?",
+    "I want to see everyone in the water once. Dawn swim, {when}. Then breakfast at the fire."
+  ],
+  "mentions": {
+    "hank": "Dawn swim {when}. I'll pick the bend. I'll watch. Somebody has to.",
+    "bagel": "A swim at dawn, {when}. I will sit on the bank and think about water.",
+    "simone": "Dawn swim {when}. I'll fly over and judge everyone's form.",
+    "augie": "Dawn, {when}. Bodies in a river. I've never filmed water from above. I'll try.",
+    "lune": "Swim {when}! At dawn. Early. I know. Come anyway.",
+    "bernardo": "The swim's {when}. I'll do breakfast at the fire after. I'm not swimming. I'll mind the towels."
+  },
+  "invitations": {
+    "hank": [
+      "Swim at dawn, {when}. Bend's safe this week. I checked. Come.",
+      "Can you swim? Doesn't matter. Come {when}. I'll keep watch."
+    ],
+    "bagel": [
+      "{name}. The swim, {when}. I will not swim. Come anyway, and tell me what the water was like.",
+      "Go to the swim {when}. Some things you understand only from inside them."
+    ],
+    "simone": [
+      "Dawn swim {when}, darling. Wear something you don't mind getting wet. Which is everything.",
+      "Come swim {when}. I'll be on the bank being decorative."
+    ],
+    "augie": [
+      "The swim, {when}, at dawn. Come. The first light on the water is the whole reason.",
+      "{when}. Swim. I'll be the one with my eyes open underwater."
+    ],
+    "lune": [
+      "Swim with me {when}? Dawn. I'll race you. I'll lose. I'll swim too far anyway.",
+      "Come in the river {when}. Everyone. It's the best way to wake up."
+    ],
+    "bernardo": [
+      "The dawn swim, {when}. Breakfast after, at the fire. That part I'm good at.",
+      "Will you swim {when}? I'll be there. On the bank. Holding things."
+    ]
+  },
+  "atEvent": {
+    "hank": {
+      "arrive": "Stay this side of the reeds.",
+      "beat": "Lune. Back. Now. Too far.",
+      "leave": "Good. Everyone's out. Breakfast."
+    },
+    "bagel": {
+      "arrive": "I am here to watch. Do not splash me.",
+      "beat": "Hm. You go in strangers and come out a town.",
+      "leave": "Breakfast. I have earned it by watching."
+    },
+    "simone": {
+      "arrive": "Oh, it's freezing, isn't it. Lovely.",
+      "beat": "Look at you all, like fish with opinions.",
+      "leave": "Breakfast! I'm starving and I didn't even swim."
+    },
+    "augie": {
+      "arrive": "Dive. Now. The light's right.",
+      "beat": "From up here you're all one shape.",
+      "leave": "That's the shot. Thank you, river."
+    },
+    "lune": {
+      "arrive": "Race you!",
+      "beat": "Sorry! Sorry, Hank. I just wanted to see the next bend.",
+      "leave": "That was the best morning. Breakfast?"
+    },
+    "bernardo": {
+      "arrive": "Towels here. Breakfast after.",
+      "beat": "Mind the current. I'm only saying.",
+      "leave": "Eggs on the fire. Come and get warm."
+    }
+  },
+  "keepsake": "From the dawn swim, {date}. Still cold when you hold it.",
+  "forum": {
+    "done": "THE DAWN SWIM. The river was cold, Hank was watchful, and Lune swam too far, as forecast. Swimmers: {names}. Breakfast followed. Nobody drowned; your correspondent held the towels.",
+    "fizzled": "THE {EVENT}. A quiet morning at the bend: the town's own, mostly. Lune hopes to try again soon. Your correspondent held the towels anyway, and leaves it there."
+  }
+}
