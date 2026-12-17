@@ -1,7 +1,7 @@
 // The first session's lessons: the pure rules, then a new arrival walking through the frog's part on the server.
 import { describe, expect, it } from 'vitest';
 import type { ServerMessage } from '../../shared/messages.ts';
-import { defaultLook } from '../../shared/settler.ts';
+import { newArrivalLook } from '../../shared/settler.ts';
 import { SIM_CONFIG } from '../../src/sim/config.ts';
 import { advance, startLessons, viewOf, type LessonState } from '../../src/sim/first-session.ts';
 import { nodeSql } from '../../tools/sim/node-sql.ts';
@@ -82,7 +82,7 @@ describe('a new arrival and the frog (server)', () => {
       v: 1,
       msgId: 's-0001',
       seqAck: 0,
-      settler: { name: 'Kip', driftedFrom: '', leavingBehind: '', look: defaultLook() },
+      settler: { name: 'Kip', driftedFrom: '', leavingBehind: '', look: newArrivalLook() },
     });
     return kip;
   };
