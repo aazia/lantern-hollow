@@ -175,9 +175,9 @@ function offPaths(items: InstItem[]): InstItem[] {
   return out;
 }
 /** Land props are drawn in map tiles of this size (metres), so whatever is out of view isn't drawn at all. */
-const TILE = 40;
+const TILE = 64;
 /** Meshes lighter than this (triangles × instances) stay whole: splitting them would cost more draws than it saves. */
-const TILE_MIN_TRIS = 40_000;
+const TILE_MIN_TRIS = 150_000;
 /** Group items by map tile, keeping their order within each. */
 function byTile(items: InstItem[]): InstItem[][] {
   const tiles = new Map<string, InstItem[]>();
