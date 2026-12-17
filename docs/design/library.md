@@ -1,6 +1,6 @@
 # Lantern Hollow — Azia's library, mapped to the characters
 
-Source: `~/Desktop/books` (read-only). This maps Azia's books to the NPCs whose minds they
+Source: Azia's local library (read-only). This maps Azia's books to the NPCs whose minds they
 shape. How each kind of book is used:
 
 - **Public-domain (PD) texts in the US** → can go into the NPC's **quote bank** and be
