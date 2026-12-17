@@ -83,6 +83,7 @@ import { talkState } from './ui/talk.ts';
 import { bubbleTexts, updBubbles } from './ui/bubbles.ts';
 import { ghostsState, settlersState, updOthers } from './player/others.ts';
 import { creationResult, creationState, openCreation, setSurpriseSeed } from './ui/creation/flow.ts';
+import { noticesState, showNotices } from './ui/notices.ts';
 import { initAudio1 } from './audio/audio.ts';
 import { initQuality1, setQuality } from './render/quality.ts';
 import { initIntro1 } from './ui/intro.ts';
@@ -349,6 +350,7 @@ function initMain2() {
       ghost: ghostState,
       fungi: fungiState,
       chess: chessState,
+      notices: noticesState,
       bug: bugState,
       board: boardState,
       lives: livesState,
@@ -451,7 +453,7 @@ function build() {
   initOnline();
   initLook();
   // settler creation (accounts.md §17 step 5): ?create until accounts open it for a player with no living settler
-  if (new URLSearchParams(location.search).has('create')) openCreation();
+  if (new URLSearchParams(location.search).has('create')) showNotices(() => openCreation());
   initIntro1();
   initAnim1();
   initReef1();
