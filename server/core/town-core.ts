@@ -166,7 +166,7 @@ import { MemoryStore, type Person, type SummariseJob } from './memory.ts';
 import { conversationStart, insertLine } from './dialogue.ts';
 import type { LifeContext } from '../../src/sim/npcTurn.ts';
 import { ARRIVAL } from '../../shared/places.ts';
-import { defaultLook, memorialShape, parseSettler } from '../../shared/settler.ts';
+import { defaultLook, lookOf, memorialShape, parseSettler, type SettlerLook } from '../../shared/settler.ts';
 import { KEEPER, KEEPER_RANGE_M, WELL, Wellkeeper } from './wellkeeper.ts';
 import { TownDirector } from './director.ts';
 import { NpcTalks, type TalkJob } from './npc-talk.ts';
@@ -737,7 +737,7 @@ export class TownCore {
     if (!this.joinedAt.has(playerId)) this.joinedAt.set(playerId, now);
     this.live.set(playerId, { ...(this.live.get(playerId) ?? pose), name, atMs: now, dirty: false });
     const missed = seqAck > 0 ? this.outbox.since(playerId, seqAck) : null;
-    const snap = this.snapshot();
+    const snap = this.snapshot({ looks: true });
     this.outbox.unsequenced(playerId, {
       type: 'welcome',
       playerId,
@@ -745,6 +745,7 @@ export class TownCore {
       tick: this.tickNo(now),
       ...snap,
       resumed: missed !== null,
+      ...this.lookOrNone(playerId),
       noticesSeen:
         this.sql.one<{ n: number | null }>('SELECT notices_seen AS n FROM players WHERE id = ?', playerId)
           ?.n ?? null,
@@ -1823,7 +1824,13 @@ export class TownCore {
     const row = this.sql.one<{ name: string }>('SELECT name FROM players WHERE id = ?', playerId);
     if (!row) return;
     const settled = () =>
-      this.outbox.unsequenced(playerId, { type: 'settled', replyTo: msg.msgId, playerId, name: row.name });
+      this.outbox.unsequenced(playerId, {
+        type: 'settled',
+        replyTo: msg.msgId,
+        playerId,
+        name: row.name,
+        ...this.lookOrNone(playerId),
+      });
     if (
       this.sql.one('SELECT 1 AS x FROM idempotency WHERE player_id = ? AND msg_id = ?', playerId, msg.msgId)
     )
@@ -1856,12 +1863,13 @@ export class TownCore {
       );
     });
     this.settledCache.set(playerId, true);
+    this.looks.delete(playerId);
     row.name = name;
     const me = this.live.get(playerId);
     if (me) me.name = name;
     this.log({ ev: 'settled', player: playerId });
     settled();
-    const mine = this.snapshot().players.find((x) => x.id === playerId);
+    const mine = this.snapshot({ looks: true }).players.find((x) => x.id === playerId);
     if (mine) this.outbox.reliable(null, { type: 'joined', player: mine }, now, playerId);
   }
 
@@ -2770,8 +2778,11 @@ export class TownCore {
     const email = this.emailOf(playerId);
     if (!email) return null;
     // An NPC on its way to visit any of their lives goes home first (#397); otherwise its route stays paused for good.
-    for (const id of accountIds(this.sql, email)) this.forgetPlayerErrands(id);
+    const lives = accountIds(this.sql, email);
+    for (const id of lives) this.forgetPlayerErrands(id);
     const r = deleteAccount(this.sql, email, emailHash, this.clock.now());
+    // No look of theirs is ever sent again (a ghost or joined entry); a memorial keeps only its tree shape.
+    for (const id of lives) this.looks.delete(id);
     this.live.delete(playerId);
     this.admins.delete(playerId);
     return r;
@@ -3134,7 +3145,25 @@ export class TownCore {
     this.outbox.reliable(null, { type: 'left', playerId }, now);
   }
 
-  snapshot(): { players: EntityState[]; npcs: NpcState[] } {
+  /** Each life's look (shared/settler.ts lookOf), read once from its settler record. Cleared when it changes. */
+  private readonly looks = new Map<string, SettlerLook | null>();
+  private lookOrNone(playerId: string): { look?: SettlerLook } {
+    const look = this.lookFor(playerId);
+    return look ? { look } : {};
+  }
+  lookFor(playerId: string): SettlerLook | null {
+    if (!this.looks.has(playerId)) {
+      const row = this.sql.one<{ s: string | null }>(
+        'SELECT settler AS s FROM players WHERE id = ?',
+        playerId,
+      );
+      this.looks.set(playerId, lookOf(row?.s ?? null));
+    }
+    return this.looks.get(playerId) ?? null;
+  }
+
+  /** Who and what is here. `looks`: with each settler's look (welcome and joined only; never every tick in `snap`). */
+  snapshot(opts: { looks?: boolean } = {}): { players: EntityState[]; npcs: NpcState[] } {
     const online = new Set(this.d.tx.connected());
     const players = [...this.live.entries()]
       .filter(([id]) => online.has(id) && !this.dead(id))
@@ -3146,6 +3175,7 @@ export class TownCore {
         z: p.z,
         rotY: p.rotY,
         ...(this.ghosts.isGhost(id) && { ghost: true as const }),
+        ...(opts.looks && this.lookOrNone(id)),
       }));
     return {
       players,
