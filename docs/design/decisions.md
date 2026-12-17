@@ -1974,3 +1974,11 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   Solids: mushrooms and puffballs at least 1.5 m tall (foliage.json solidFrom; a settler is 1 m) get a collider about their stem or body. Smaller ones stay walk-through, as do grass, ferns, flowers, spikes, lantern flowers, dandelions, reeds and pads. Only plants clear of the trails count (near a trail they're drawn shorter). Solid plants are drawn in their own meshes, which the dawn clearing of a claimed camp does not hide, so a camp never holds an invisible wall; tent spots already avoid colliders. Also solid now: the woodpile, the washing-line posts (the line is overhead), the house fences and the lantern posts. Already solid: trunks, rocks, giant mushroom stems, houses, the cauldron, stalls, the bonfire, the Forum board and the bridge rails.
 
   Tents are not in this change. They are placed by players, so client and backend1 make them solid from the shape boxes in content/rules/tents.json (the back 80% of the depth, the doorway open, sleep through the sleep action).
+- 2026-12-17 [pm]: # Client e2e job timeout raised to 40 minutes
+
+  **Date:** 2026-12-17 · **Session:** pm
+
+  The client e2e suite now takes about 20 minutes on GitHub runners (157+ specs on SwiftShader). #359's run was
+  cancelled at the old 25-minute limit without any failing test. The limit is raised to 40 minutes so
+  slow runners don't cancel green work. If the suite passes 30 minutes, split it into shards instead of
+  raising the limit again.
