@@ -7,6 +7,8 @@ import { openGame } from './helpers.mjs';
 const st = (page) => page.evaluate(() => __h.creation.state());
 const result = (page) => page.evaluate(() => __h.creation.result());
 const stepIs = async (page, n) => expect.poll(async () => (await st(page)).step).toBe(n);
+// the first-login notices come before creation (src/ui/notices.ts, tests/e2e/notices.spec.mjs): already read here
+test.beforeEach(({ page }) => page.addInitScript(() => localStorage.setItem('lh_notices_seen', '1')));
 /** Skip forward to step n (the rail is hidden in small windows, like CI's). */
 async function goStep(page, n) {
   while ((await st(page)).step < n) await page.click('#creation .nav .skip');
@@ -131,4 +133,18 @@ test('cursor size is on the first screen; daylight toggles; reduced motion stops
   await page.click('#creation .light');
   expect((await st(page)).preview.light).toBe('day');
   expect((await st(page)).preview.spinning).toBe(false);
+});
+
+test('"Enter the hollow" steps you straight in: no second intro card asking the same', async ({ page }) => {
+  const { errors } = await openGame(page, '&create');
+  await page.evaluate(() => __h.intro()); // as a real first visit: the intro card is up, the game not started
+  await expect(page.locator('#intro')).not.toHaveClass(/off/);
+  await page.click('#creation .surprise');
+  await goStep(page, 9);
+  await page.fill('#creation .field input >> nth=0', 'Juniper');
+  await page.click('#creation .nav .next');
+  await page.click('#creation .nav .enter');
+  await expect(page.locator('#creation')).toHaveCount(0);
+  await expect(page.locator('#intro')).toHaveClass(/off/);
+  expect(errors).toEqual([]);
 });
