@@ -62,6 +62,22 @@ export function sceneLines(f: ArrivalFile, present: readonly string[]): SceneLin
   return out;
 }
 
+/**
+ * Whether a newcomer greets this settler with its own pre-written first words (ARRIVALS.firstWordsDays): it arrived
+ * less than that long ago, and the two have never spoken (neither has the settler talked to it, nor has it opened
+ * with them). Founders (no arrival time) never do.
+ */
+export function firstWordsDue(
+  arrivedAt: number | undefined,
+  now: number,
+  contact: { talk: number; opener: number },
+  days: number = ARRIVALS.firstWordsDays,
+): boolean {
+  if (arrivedAt === undefined || now < arrivedAt) return false;
+  if (now - arrivedAt >= days * 86_400_000) return false;
+  return contact.talk === 0 && contact.opener === 0;
+}
+
 /** The newcomer's first words to a settler, {name} filled in one pass (a name is never read as a pattern). */
 export function fillFirstWords(line: string, name: string): string {
   return line.replace(/\{name\}/g, () => name);

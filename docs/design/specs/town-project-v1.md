@@ -46,8 +46,18 @@ where being known changes what's possible, a town that gathers is how people get
 - At the end: two players at any one evening, or it fizzles. Done: each player who came gets the kind's keepsake
   (lantern stub, dog-eared page, river stone), and the NPCs who came keep a memory naming who came. Fizzled: no
   keepsakes; Lune keeps a quiet, hurt thought.
-- Still to come (PR 2, the people layer): Lune's proposal and the steward, the song, the Forum write-up, and the
-  characters' lines in `content/cast/events/`.
+- **Built (the people layer, PR 2, no AI):** characters' words in `content/cast/events/<kind>.json` and `shared.json`
+  (`EventLinesFile`, `EventSharedFile` in shared/cast.ts: only the slots each field takes). Each NPC mentions the
+  event in its own words in its turn context (else the code-made line). At each evening the NPCs there say their
+  arrive line once they've walked over, their beat at mid-evening and their leave line at the end, as overhearable
+  bubbles to players within 15 m; the reading circle's evening lines replace that NPC's beat, with its passage
+  (`texts`, one per event) for {text}; at the lantern evening the song's verse follows Lune's intro. A {name} line
+  uses a player who is there (name cleaned as in NPC turns), or is left out. Keepsakes come with their dated words
+  (`note` on the gift). Each NPC who came keeps its own note naming who came. An evening too few came to ends with
+  the "just us" lines; a fizzle leaves Lune a hurt thought and a memory note, never said aloud. That night's Forum
+  leads with Bernardo's piece, as written: who came, or (fizzled) nobody named.
+- Still to come: Lune's proposal, invitations, the steward and the AI-written song (the schema takes their words now;
+  they go on the re-record list when built).
 
 ## 3. The three events
 1. **The lantern evening** (at the river by the fire). Everyone brings a light: any item

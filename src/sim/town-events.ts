@@ -2,6 +2,7 @@
 // swim, one after another and round again. Pure: when the next one is, what to call its time, who came, how it
 // ended. The server (server/core/town-events.ts) keeps the state and runs the gathering.
 import { z } from 'zod';
+import type { EventLinesFile } from '../../shared/cast.ts';
 import type { XZ } from '../core/collide.ts';
 import { hollowTime, localHour, startOfHollowDay } from './clock.ts';
 import { TOWN_EVENTS } from './config.ts';
@@ -150,4 +151,84 @@ export function ringSpots(at: XZ, n: number, r: number = TOWN_EVENTS.ringM): XZ[
     const a = (2 * Math.PI * i) / Math.max(1, n);
     return { x: at.x + Math.cos(a) * r, z: at.z + Math.sin(a) * r };
   });
+}
+
+// ---- The people layer: characters' words for each event (content/cast/events/; EventLinesFile, EventSharedFile) ----
+
+export type Phase = 'arrive' | 'beat' | 'leave';
+
+export interface EventLine {
+  npcId: string;
+  /** Who it's said to: the place's first NPC, or itself (clients draw the bubble over `npcId`). */
+  toNpcId: string;
+  text: string;
+}
+
+/** Fill {slots} in one pass: a value is never read as a pattern or filled again. Unknown slots stay as they are. */
+export function fillSlots(line: string, slots: Readonly<Record<string, string>>): string {
+  return line.replace(/\{([A-Za-z]+)\}/g, (all, k: string) => slots[k] ?? all);
+}
+
+/** "Kip", "Kip and Mo", "Kip, Mo and Ana": names already cleaned (npcTurn cleanName). */
+export function listNames(names: readonly string[]): string {
+  if (names.length <= 1) return names[0] ?? '';
+  return `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
+}
+
+/** Which of several evenings this is, for the reading circle's per-evening lines. */
+export function eveningOf(i: number, of: number): 'first' | 'middle' | 'last' {
+  return i === 0 ? 'first' : i >= of - 1 ? 'last' : 'middle';
+}
+
+/**
+ * What the NPCs there say at one moment of a gathering, in town order. The beat can be replaced by the evening's own
+ * line (perEvening); Lune's beat at the lantern evening is followed by the song. A line that needs {name} with no player there is
+ * left out; {name} is the first player there, already cleaned.
+ */
+export function gatheringLines(
+  f: EventLinesFile,
+  phase: Phase,
+  present: readonly string[],
+  o: { evening: number; of: number; players: readonly string[]; text?: string },
+): EventLine[] {
+  const first = present[0] ?? '';
+  const ev = eveningOf(o.evening, o.of);
+  const out: EventLine[] = [];
+  for (const npc of present) {
+    let line = f.atEvent[npc]?.[phase];
+    const own = phase === 'beat' ? f.perEvening?.find((p) => p.npc === npc && p.evening === ev) : undefined;
+    if (own) line = own.line;
+    // Lune's beat at the lantern evening is the song's intro; the verse follows it.
+    const lines = [line, phase === 'beat' && !own && npc === 'lune' ? f.song : undefined];
+    for (const l of lines) {
+      if (!l) continue;
+      if (/\{name\}/.test(l) && o.players.length === 0) continue;
+      if (/\{text\}/.test(l) && !o.text) continue;
+      out.push({
+        npcId: npc,
+        toNpcId: npc === first ? (present[1] ?? npc) : first,
+        text: fillSlots(l, { name: o.players[0] ?? '', text: o.text ?? '' }),
+      });
+    }
+  }
+  return out;
+}
+
+/** The NPC's own words about an event coming up, for its turn (trusted: characters' line, code-filled). */
+export function ownMention(
+  f: EventLinesFile,
+  npcId: string,
+  slots: { when: string; place: string; text?: string },
+): string | undefined {
+  const line = f.mentions[npcId];
+  if (!line || (/\{text\}/.test(line) && !slots.text)) return undefined;
+  return fillSlots(line, { when: slots.when, place: slots.place, text: slots.text ?? '' });
+}
+
+/** A Forum piece split into its capitals headline and the rest ("LANTERNS ON THE RIVER. Last night…"). */
+export function splitPiece(piece: string): { headline: string; body: string } {
+  const m = /^([A-Z0-9][A-Z0-9 ,'’:-]+[.!?])\s+([\s\S]+)$/.exec(piece);
+  return m
+    ? { headline: (m[1] as string).replace(/[.]$/, ''), body: m[2] as string }
+    : { headline: 'In town', body: piece };
 }
