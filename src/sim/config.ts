@@ -478,6 +478,22 @@ export const ERRAND = { speedMps: 1.8 } as const;
  * gives up after `giveUpMs`, goes home and tries again after `retryAfterMs`,
  * which is also how long after they last talked he waits before coming over.
  */
+/**
+ * The welcome (survival.md §16.7 step 2) [DEFAULT, Azia to confirm]. `afterMs` after a new settler (no camp) comes in,
+ * the most active free NPC within `nearM` (else anywhere) walks over and says its pre-written welcome; then talk goes
+ * on as usual. Activity: the last `activityDays` of talks with players and the director's log. No free NPC by
+ * `giveUpMs` after arriving: no welcome this time. Hank's knife visit waits `knifeGapMs` after a welcome, and for the
+ * settler's claim. {place} in a line: the nearest named place with no camp within `placeFreeM`.
+ */
+export const WELCOME = {
+  afterMs: 30_000,
+  nearM: 80,
+  activityDays: 7,
+  giveUpMs: 10 * 60_000,
+  knifeGapMs: 60_000,
+  placeFreeM: 15,
+} as const;
+
 export const KNIFE_VISIT = {
   afterMs: 90_000,
   standOffM: 1.5,
