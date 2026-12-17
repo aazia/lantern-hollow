@@ -4,6 +4,10 @@ name = "lantern-hollow-dev"
 main = "server/worker.ts"
 compatibility_date = "2026-12-01"
 compatibility_flags = ["nodejs_compat"]
+# No public address for the dev config (§15): a bare `wrangler deploy` (no --env) must not publish a Worker where
+# ?as=admin works. Staging and production set their own. server/identity.ts also refuses dev identities off localhost
+# unless the staging password gate is on.
+workers_dev = false
 
 # The design docs ship inside the Worker as text, for the Well-keeper (§14.12a).
 [[rules]]
@@ -16,7 +20,7 @@ fallthrough = false
 [assets]
 directory = "./dist"
 binding = "ASSETS"
-run_worker_first = ["/ws", "/admin/*"]
+run_worker_first = ["/ws", "/admin/*", "/me/*"]
 
 [[durable_objects.bindings]]
 name = "TOWN"

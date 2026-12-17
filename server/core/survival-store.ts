@@ -25,6 +25,7 @@ import type { Clock } from '../../src/sim/clock.ts';
 import type { Sql } from '../sql.ts';
 import type { FungusKnowledge } from '../../src/sim/fungi.ts';
 import type { Mycelium } from '../../src/sim/mycelium.ts';
+import type { Refills } from '../../src/sim/skills/scavenging.ts';
 
 export type ActResult = { player: PlayerSurvival; events: SurvivalEvent[] } | { error: string };
 
@@ -213,6 +214,11 @@ export class SurvivalStore {
   ready(id: string): boolean {
     const now = this.clock.now();
     return (this.world(now).refills[id] ?? 0) <= now;
+  }
+
+  /** When each picked-bare spot or node is full again. */
+  refills(): Refills {
+    return this.world(this.clock.now()).refills;
   }
 
   /** The mushrooms' network now (src/sim/mycelium.ts). */

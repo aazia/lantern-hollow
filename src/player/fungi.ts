@@ -45,25 +45,30 @@ function placeholder(s: FungusSpot): THREE.Object3D {
 /** The server's whole list of spots showing now. */
 export function setFungi(list: readonly FungusSpot[]): void {
   spots = [...list];
-  const keep = new Set(spots.map((s) => s.id));
+  const keep = new Set(spots.filter((s) => !bare(s)).map((s) => s.id));
   for (const [id, o] of drawn)
     if (!keep.has(id)) {
       scene.remove(o);
       drawn.delete(id);
     }
   for (const s of spots) {
-    if (drawn.has(s.id)) continue;
+    if (drawn.has(s.id) || bare(s)) continue;
     const o = placeholder(s);
     scene.add(o);
     drawn.set(s.id, o);
   }
 }
 
-/** The nearest spot within reach of (x, z), if any. */
+/** Picked bare: the server still sends it (`caps: 0`, backend2's #357) so the patch stays drawn, but there's nothing
+ * to pick and it isn't lit like one with caps. Absent `caps` means it has some (older servers). */
+const bare = (s: FungusSpot): boolean => s.caps === 0;
+
+/** The nearest spot within reach of (x, z) with caps to pick, if any. */
 export function nearestFungus(x: number, z: number, reach = PICK_REACH): FungusSpot | null {
   let best: FungusSpot | null = null;
   let bd = reach * reach;
   for (const s of spots) {
+    if (bare(s)) continue;
     const d = (s.at.x - x) ** 2 + (s.at.z - z) ** 2;
     if (d <= bd) {
       bd = d;

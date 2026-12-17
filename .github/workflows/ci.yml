@@ -99,12 +99,12 @@ jobs:
       - run: npm run backup:restore-check
 
   # The game client: the Vite build, then the controls, quality and tuning-panel tests in headless Chrome
-  # (WebGL on SwiftShader, see playwright.config.mjs; about 12 minutes). Only when client files changed.
+  # (WebGL on SwiftShader, see playwright.config.mjs; about 20 minutes now). Only when client files changed.
   client-e2e:
     needs: checks
     if: needs.checks.outputs.client == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

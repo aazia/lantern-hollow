@@ -181,6 +181,9 @@ Browser ──HTTPS──▶ Worker (edge router)
   feature flags, backups/restores, purge a player's records (§15), export a player's data,
   delete an account.
 - **Player data rights:** "export my data" and "delete my account" work end to end.
+  - **Export (built 2026-12-16):** `GET /me/export` (⚙ → Privacy and data) downloads a JSON file of everything tied
+    to the account, every life, at most once an hour, and audited. server/core/account-data.ts lists what is exported
+    and what is left out and why. A test fails if a table holding player ids is in neither list.
 - **What happens when a player deletes their account (decided):** the town keeps the
   shape of what they did, not who they were.
   - Offered first: an export of their journal, conversations and Forum pieces.

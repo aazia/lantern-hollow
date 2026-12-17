@@ -1,0 +1,95 @@
+{
+ "id": "simone",
+ "offer": [
+  "Darling. Take this. You've just said three things you didn't know you knew. Write them down before they go back under.",
+  "Here, it's a journal. Don't argue, it suits you. Everything you said tonight wants to be a scene.",
+  "For you. Yes, you. You're full of rooms you haven't opened. Open them in here. I'll read whatever you let me."
+ ],
+ "prompts": [
+  {
+   "theme": "dreams",
+   "text": "Write down the last dream you remember. Don't explain it. Then write what you were afraid it meant."
+  },
+  {
+   "theme": "dreams",
+   "text": "Write a dream you've had more than once. Who's always there? Who never comes?"
+  },
+  {
+   "theme": "dreams",
+   "text": "Invent a dream for someone you love. What would they be looking for in it?"
+  },
+  {
+   "theme": "the unconscious",
+   "text": "Write about something you did and couldn't explain. Now write the explanation you were hiding from yourself."
+  },
+  {
+   "theme": "the unconscious",
+   "text": "List five things you've lost. Pick the one you were secretly glad to lose, and say why."
+  },
+  {
+   "theme": "the unconscious",
+   "text": "Write the thing you always almost say, and then don't."
+  },
+  {
+   "theme": "nature",
+   "text": "Go and sit somewhere green for ten minutes. Write what it reminded you of. Not what you saw, what it reminded you of."
+  },
+  {
+   "theme": "nature",
+   "text": "Describe a plant in the hollow as if it were a person at a party. Who is it flirting with?"
+  },
+  {
+   "theme": "nature",
+   "text": "Write about weather that matched your mood once, and weather that betrayed it."
+  },
+  {
+   "theme": "longing",
+   "text": "Write a letter to someone you miss. Don't send it. Say the one thing you'd never say in a real letter."
+  },
+  {
+   "theme": "longing",
+   "text": "What do you want that you're embarrassed to want? Write it plainly, then write it beautifully."
+  },
+  {
+   "theme": "longing",
+   "text": "Write about a place you can't go back to. Walk through it room by room."
+  },
+  {
+   "theme": "the self as many",
+   "text": "Write a conversation between two of you: the one who arrives at parties, and the one who leaves early."
+  },
+  {
+   "theme": "the self as many",
+   "text": "Describe yourself as three different people in town would describe you. Which one is right? All of them?"
+  },
+  {
+   "theme": "the self as many",
+   "text": "Write about a version of you that didn't survive. What did they want?"
+  },
+  {
+   "theme": "screenplays",
+   "text": "INT. YOUR TENT. NIGHT. Someone knocks who shouldn't be here. Write the scene. One page, all dialogue."
+  },
+  {
+   "theme": "screenplays",
+   "text": "EXT. RIVERBANK. DAWN. Two people meet who've been avoiding each other for a week. Write what they don't say."
+  },
+  {
+   "theme": "screenplays",
+   "text": "Write the opening scene of the film of your life. Where does the camera start? Not where you'd expect."
+  },
+  {
+   "theme": "screenplays",
+   "text": "INT. A KITCHEN, YEARS AGO. Write a scene from your childhood, but let the adult you stand in the corner and watch."
+  },
+  {
+   "theme": "screenplays",
+   "text": "Write a scene where someone confesses something small, and it changes everything. Keep it under a page."
+  }
+ ],
+ "sitWithIt": [
+  "Oh, darling, not tonight. I want to read this properly, curled up, with nothing else in my head. Bring it back tomorrow?",
+  "Let me sit with this one. First readings are for strangers, and this deserves better. Come back and read it to me.",
+  "Not yet. I can feel it's a real one, and I'm too scattered tonight. Bring it back when the light's softer."
+ ]
+}

@@ -27,6 +27,7 @@ import {
 } from './core/backup.ts';
 import { SCHEMA_VERSION } from './migrations/index.ts';
 import type { Sql } from './sql.ts';
+import { exportAccount } from './core/account-data.ts';
 
 /** Survives hibernation with the socket (16 KB max). */
 interface Attachment {
@@ -128,6 +129,7 @@ export class Town extends DurableObject<Env> {
         },
       });
     }
+    if (url.pathname === '/me/export' && req.method === 'GET') return this.exportMine(id.email);
     if (url.pathname !== '/ws' || req.headers.get('Upgrade') !== 'websocket')
       return new Response('not found', { status: 404 });
 
@@ -337,6 +339,38 @@ export class Town extends DurableObject<Env> {
       return json({ key, ...r });
     }
     return json({ error: 'not found' }, 404);
+  }
+
+  /**
+   * "Export my data" (backend.md §20.10): everything tied to this account, every life, as a JSON download. At most
+   * once an hour per account; each export is in the audit log.
+   */
+  private exportMine(email: string): Response {
+    const sql = doSql(this.ctx.storage);
+    const now = Date.now();
+    const last = sql.one<{ at: number | null }>(
+      "SELECT MAX(at) AS at FROM audit_log WHERE actor = ? AND action = 'export'",
+      email,
+    )?.at;
+    if (last && now - last < 3_600_000)
+      return new Response('one export an hour: try again later', { status: 429 });
+    const doc = exportAccount(sql, email, now);
+    if (!doc) return new Response('no account here yet', { status: 404 });
+    sql.run(
+      'INSERT INTO audit_log (at, actor, action, detail) VALUES (?, ?, ?, ?)',
+      now,
+      email,
+      'export',
+      '',
+    );
+    log({ ev: 'account_export', tables: Object.keys(doc.tables).length });
+    return new Response(JSON.stringify(doc, null, 1), {
+      headers: {
+        'content-type': 'application/json; charset=utf-8',
+        'content-disposition': `attachment; filename="lantern-hollow-${new Date(now).toISOString().slice(0, 10)}.json"`,
+        'cache-control': 'no-store',
+      },
+    });
   }
 
   override async alarm(): Promise<void> {

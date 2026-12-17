@@ -370,7 +370,7 @@ export const ServerMessage = z.discriminatedUnion('type', [
   /**
    * The mushroom spots showing now for you (docs/design/drafts/mushrooms.md): on join, after a pick or a naming, and
    * when the hour turns. `label`: the name once Hank has named it for you, else what it looks like. Adult-only species
-   * are never sent to young players.
+   * are never sent to young players (launch is 18+, #314; kept in case that changes).
    */
   z.object({
     type: z.literal('fungi'),
@@ -386,6 +386,10 @@ export const ServerMessage = z.discriminatedUnion('type', [
           /** The mycelium: someone stripped patches near here (1–3, show a dimmer glow); a flush is passing (fuller). */
           stressed: z.union([z.literal(1), z.literal(2), z.literal(3)]).optional(),
           flush: z.literal(true).optional(),
+          /** Caps on the patch now: show up to as many as the model has (cap_00, cap_01, ...). */
+          caps: z.number().int().min(0).max(100).optional(),
+          /** Only for species that glow part of the day (jellylamp): glowing now or not. Absent: glows while shown. */
+          lit: z.boolean().optional(),
         }),
       )
       .max(1000),

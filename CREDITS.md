@@ -3,6 +3,11 @@
 Third-party assets used in Lantern Hollow (docs/design/assets.md §18.2).
 Licences were checked on each model's Sketchfab page on 2026-12-15.
 
+## Models made for the game
+
+- Giant mushroom models (batch 1): made by Azia with Astra (ChatGPT), 2026-12 (`assets/models/giants/`).
+- The Moonbell giant (in place of batch 1's spotted one): made by Azia with Astra (ChatGPT), 2026-12, from Astra's first package (`assets/models/moonbell/`).
+
 ## Models (Sketchfab, CC BY 4.0)
 
 Source files are in `assets/src/sketchfab/<folder>/model.glb` (details in SOURCES.json).
@@ -22,6 +27,14 @@ Changes: restyled to fit the game (repainted colours, simplified, rescaled) when
 
 - Tent repaints: made by Azia with Astra (ChatGPT), 2026-12. The ridge, dome and lean-to (each at three levels of
   detail) in `assets/src/astra/tents/`, repainted on the game's own tent shapes (tools/blender/tent.py);
+  merged into `assets/models/tents.glb` by `tools/assets/tents.mjs`.
+- Tent frog and its lily pad: made by Azia with Astra (ChatGPT), 2026-12. The rigged frog (idle, blink, croak and hop
+  clips) and pad, three levels each, in `assets/src/astra/tent-accessories/`; merged into `assets/models/tent-frog.glb`
+  by `tools/assets/tentFrog.mjs`.
+- Claim stake: made by Azia with Astra (ChatGPT), 2026-12. Three levels of detail in
+  `assets/src/astra/tent-accessories/`, merged into `assets/models/tents.glb` by `tools/assets/tents.mjs`.
+- Tent furniture: made by Azia with Astra (ChatGPT), 2026-12. The stool, pantry box, food bowl and mat (each at two
+  levels of detail) in `assets/src/astra/tent-insides/`, with her layouts in `content/rules/tent-layouts.json`;
   merged into `assets/models/tents.glb` by `tools/assets/tents.mjs`.
 
 ## Animation (CC0)

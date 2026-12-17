@@ -48,12 +48,43 @@ export function startOfHollowDay(ms: number): number {
   return ms - (t.hour * 60 + t.minute) * 60_000 - (ms % 60_000);
 }
 
-/** Placeholder phases by local hour. P11 replaces this with real sunrise/sunset for New York. */
+/** Placeholder phase starts by local hour. P11 replaces this with real sunrise/sunset for New York. */
+const PHASE_STARTS: Readonly<Record<DayPhase, number>> = { dawn: 5.5, day: 7.5, dusk: 17.5, night: 19.5 };
+
 export function phaseAt(localHour: number): DayPhase {
-  if (localHour >= 5.5 && localHour < 7.5) return 'dawn';
-  if (localHour >= 7.5 && localHour < 17.5) return 'day';
-  if (localHour >= 17.5 && localHour < 19.5) return 'dusk';
+  if (localHour >= PHASE_STARTS.dawn && localHour < PHASE_STARTS.day) return 'dawn';
+  if (localHour >= PHASE_STARTS.day && localHour < PHASE_STARTS.dusk) return 'day';
+  if (localHour >= PHASE_STARTS.dusk && localHour < PHASE_STARTS.night) return 'dusk';
   return 'night';
+}
+
+/** Named points on the day: each phase's start, plus noon and midnight. Content uses these, never raw hours. */
+export const CLOCK_MARKS = ['dawn', 'day', 'noon', 'dusk', 'night', 'midnight'] as const;
+export type ClockMark = (typeof CLOCK_MARKS)[number];
+
+/** The local hour (0–24) a mark falls at. */
+export function markHour(mark: ClockMark): number {
+  return mark === 'noon' ? 12 : mark === 'midnight' ? 0 : PHASE_STARTS[mark];
+}
+
+/** Whether a local hour is in [from, to), wrapping past midnight when `to` comes before `from`. */
+export function inWindow(localHour: number, w: { from: ClockMark; to: ClockMark }): boolean {
+  const a = markHour(w.from);
+  const b = markHour(w.to);
+  return a <= b ? localHour >= a && localHour < b : localHour >= a || localHour < b;
+}
+
+/** The local hour now, with minutes, in New York. */
+export const localHour = (ms: number): number => {
+  const t = hollowTime(ms);
+  return t.hour + t.minute / 60;
+};
+
+/** The first time at or after `ms` that the clock reaches `mark`. On the two clock-change days it can be off by an
+ *  hour (like startOfHollowDay). */
+export function nextMark(ms: number, mark: ClockMark): number {
+  const ahead = (markHour(mark) - localHour(ms) + 24) % 24;
+  return Math.max(ms, ms - (ms % 60_000) + Math.round(ahead * 3_600_000));
 }
 
 /**

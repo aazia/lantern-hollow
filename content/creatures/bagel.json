@@ -2,7 +2,7 @@
   "id": "bagel",
   "name": "Bagel",
   "plan": "biped",
-  "size": 1.9,
+  "size": 1.8,
   "about": "Hegel as an ogre: keeper of the Town Hall (docs/design/character-sheets/bagel.md)",
   "morphs": {
     "head": -1,
