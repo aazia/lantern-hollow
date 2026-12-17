@@ -51,6 +51,17 @@ ${wrong ? '<p>That isn’t it. Try again.</p>' : ''}<button>Enter</button></form
   });
 }
 
+/** Did this request pass the gate: the password is set and the request carries its cookie? */
+export async function passedGate(
+  req: Request,
+  env: { STAGING_PASSWORD?: string | undefined },
+): Promise<boolean> {
+  const password = env.STAGING_PASSWORD;
+  if (!password) return false;
+  const have = cookieOf(req, COOKIE);
+  return Boolean(have && same(have, await token(password)));
+}
+
 /** null = let the request through; otherwise the gate's own response. */
 export async function gate(
   req: Request,

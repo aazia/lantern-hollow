@@ -89,13 +89,14 @@ test('camps are drawn; in your own tent A → Sleep says goodnight, closes, and 
       { playerId: 'p2', name: 'Bramble <b>x</b>', claim: { x: me[0] + 10, z: me[1], shape: 'dome', colour: '#c88a5a', standsAt: Date.now() } },
     ],
   });
-  await expect.poll(() => page.evaluate(() => __h.camps().map((c) => c.drawn))).toEqual([1, 1]);
+  // a standing tent is the tent, Astra's claim stake and the tent frog beside its door; a claim is its marker
+  await expect.poll(() => page.evaluate(() => __h.camps().map((c) => c.drawn))).toEqual([3, 1]);
   await page.keyboard.press('KeyA');
   expect(await menu()(page)).toContain('Sleep in your tent');
   await page.locator('#actions button', { hasText: 'Sleep in your tent' }).click();
   expect((await page.evaluate(() => __h.sent())).act).toEqual([{ type: 'sleep' }]);
   await feed(page, { type: 'slept', v: 1, seq: 5, replyTo: 'act1' });
-  await expect(page.locator('#fadeT')).toHaveText('Goodnight. You sleep in your tent; reload the page to wake.');
+  await expect(page.locator('#fadeT')).toHaveText("Goodnight. You sleep in your tent. Come back any time; you'll wake here.");
   await step(5); // this test stands you 1 m from your tent's middle: its (solid) back has pushed you out by now
   const before = await page.evaluate(() => [__h.P.x, __h.P.z]);
   await page.keyboard.down('ArrowUp');
@@ -123,7 +124,7 @@ test('before the tent stands, at your claim A → Sleep under the stars; away fr
   await page.locator('#actions button', { hasText: 'Sleep under the stars' }).click();
   expect((await page.evaluate(() => __h.sent())).act).toEqual([{ type: 'sleep' }]);
   await feed(page, { type: 'slept', v: 1, seq: 5, replyTo: 'act1', underStars: true });
-  await expect(page.locator('#fadeT')).toHaveText('Goodnight. You sleep under the stars at your spot; reload the page to wake.');
+  await expect(page.locator('#fadeT')).toHaveText("Goodnight. You sleep under the stars at your spot. Come back any time; you'll wake here.");
   expect(errors).toEqual([]);
 });
 

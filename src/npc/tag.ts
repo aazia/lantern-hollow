@@ -5,10 +5,10 @@ import { inWater } from '../player/player.ts';
 import { camera } from '../render/renderer.ts';
 import { tagEl } from '../ui/dom.ts';
 import { dflies, frogs, jellies, moths, snails } from '../world/fauna.ts';
-import { H, V, at } from '../world/terrain.ts';
-import { houses } from '../world/village.ts';
+import { V } from '../world/terrain.ts';
 import { camF, tmpV } from './anim.ts';
 import { faes } from './fae.ts';
+import { memorialTrees } from '../world/memorials.ts';
 import { fairies } from './fairies.ts';
 import { goblins } from './goblins.ts';
 import type * as THREE from 'three';
@@ -67,22 +67,13 @@ export function updTag(dt: number): void {
     moths.forEach((m) => look(m.g.position.clone(), ['Luna moth', 'drawn to the lantern flowers'], 8));
     jellies.forEach((j) => look(j.g.position.clone(), ['Sky jelly', 'drifting on the night air'], 25));
     dflies.forEach((d) => look(d.g.position.clone(), ['Dragonfly', 'hunting gnats over the water'], 8));
-    houses.forEach((h, i) =>
+    // memorial trees: the name of the life that ended, as plain text
+    memorialTrees().forEach((m) =>
       look(
-        V(h.x, H(h.x, h.z) + 1, h.z),
+        m.at,
         [
-          'Goblin house',
-          at(
-            [
-              "Mossbottom's place",
-              'the stew house',
-              'a crooked little home',
-              'the spore store',
-              "Old Burl's cottage",
-              'a house with a leaky roof',
-            ],
-            i,
-          ),
+          'In memory of ' + m.name,
+          m.stage === 'seedling' ? 'a seedling where they fell' : 'a tree where they fell',
         ],
         10,
       ),

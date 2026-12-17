@@ -7,6 +7,24 @@ import { ripple } from '../world/riverLife.ts';
 import { H, PLAZA, R, V, WY, ZMAX, at, clamp, pick, rand, rw, rx, sstep } from '../world/terrain.ts';
 import { angWrap, headWatch, tV2, walkAnim } from './anim.ts';
 import { goblins } from './goblins.ts';
+import { townsfolk } from './townsfolk.ts';
+
+/** How close a goblin comes to one of the server's townspeople (Hank, Bagel…): they walk round, not through. */
+export const TOWNSFOLK_GAP = 0.9;
+/** Step a goblin out of any townsperson's room (they're the server's, so the goblin gives way). */
+function keepClear(o: { x: number; z: number }): void {
+  for (const f of townsfolk()) {
+    const p = f.obj.position;
+    const dx = o.x - p.x,
+      dz = o.z - p.z,
+      d = Math.hypot(dx, dz);
+    if (d >= TOWNSFOLK_GAP) continue;
+    // dead centre: step out along x
+    const k = d > 1e-4 ? TOWNSFOLK_GAP / d : 0;
+    o.x = d > 1e-4 ? p.x + dx * k : p.x + TOWNSFOLK_GAP;
+    o.z = d > 1e-4 ? p.z + dz * k : p.z;
+  }
+}
 
 export function updGoblins(dt: number, t: number): void {
   const pp = camera.position;
@@ -129,6 +147,7 @@ export function updGoblins(dt: number, t: number): void {
         }
       }
       collide(o, 0.25);
+      keepClear(o);
       o.y = H(o.x, o.z);
       b.g.rotation.y = b.yaw;
       walkAnim(b, moving, dt, t);
@@ -189,6 +208,7 @@ export function updGoblins(dt: number, t: number): void {
       o.z += ((o.z - pp.z) / dP) * dt * 0.8;
     }
     collide(o, 0.25);
+    keepClear(o);
     o.y = Math.max(H(o.x, o.z), WY - 0.3);
     b.g.rotation.y = b.yaw;
     walkAnim(b, moving, dt, t);

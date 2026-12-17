@@ -2,6 +2,7 @@
 // menu lists the ones that apply where you stand. Pick with the mouse or 1–9; A again, Esc (outside fullscreen) or a
 // click outside closes it. Later prompts add entries (pitch tent P6, plant, scavenge, trap, harvest, cook); once the
 // server is in, `run` sends an intent through src/net/ and the server decides (§19.2), it never changes state itself.
+import { arrivalPressedA } from './arrival.ts';
 import { nearestWild, speciesName } from '../npc/wild.ts';
 import HARVESTS from '../../content/rules/harvests.json' with { type: 'json' };
 import { nearestFungus } from '../player/fungi.ts';
@@ -237,6 +238,7 @@ function render(): void {
 export function toggleActions(): void {
   if (G.ui === 'actions') return closeActions();
   if (G.ui !== 'none') return;
+  arrivalPressedA();
   render();
   el().hidden = false;
   G.ui = 'actions';

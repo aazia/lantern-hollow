@@ -18,8 +18,8 @@ export interface TentLook {
   canvas: string;
 }
 /**
- * Mesh geometries from tents.glb, by name (tent_<shape>_canvas, tent_<shape>_gear, *_lod1, *_lod2, claim_*).
- * A painted tent's geometry carries its paint sheet in userData.map (shared by its canvas and gear).
+ * Mesh geometries from tents.glb, by name (tent_<shape>_canvas, tent_<shape>_gear, *_lod1, *_lod2, claim_*,
+ * the furniture inside_<item>, inside_<item>_lod1, and Astra's claim stake stake_wood|canvas[_lod1|_lod2]). A painted geometry carries its paint sheet in userData.map.
  */
 export type TentKit = Record<string, THREE.BufferGeometry>;
 export const TENT_RULES = RULES;
@@ -56,7 +56,7 @@ export async function loadTents(
     // tent.py's tents were authored door +Y in Blender = −Z here, so turn them to +Z; Astra's are already +Z
     if (m.name.startsWith('tent_') && m.userData.door !== '+z') geo.rotateY(Math.PI);
     const map = (m.material as THREE.MeshStandardMaterial).map;
-    if (map && m.name.startsWith('tent_')) geo.userData.map = map; // sRGB, as GLTFLoader marks base colour
+    if (map && /^(tent|inside)_/.test(m.name)) geo.userData.map = map; // sRGB, as GLTFLoader marks base colour
     kit[m.name.replace(/_\d+$/, '')] = geo;
   });
   return kit;
@@ -152,24 +152,28 @@ function lightPool(): THREE.Mesh {
   return m;
 }
 
+const tentScale = (s?: number): number => Math.min(2.2, Math.max(0.8, s ?? 1)); // the cast's big folk (Bagel) get a bigger tent
+
 /**
- * A tent from a settler's record. lod 1 for far tents (about a third of the triangles).
+ * A tent from a settler's record, at one level of detail (1 and 2: about a third and a tenth of the triangles).
  * The door faces +Z; turn the group to face it. Ground it with group.position.y = H(x, z).
  */
 export function buildTent(
   kit: TentKit,
   look: TentLook,
-  opts: { lod?: 0 | 1; lit?: boolean; scale?: number } = {},
+  opts: { lod?: 0 | 1 | 2; lit?: boolean; scale?: number } = {},
 ): THREE.Group {
   const shape = tentShape(look.shape),
     hex = tentCanvas(look.canvas),
-    sfx = opts.lod ? '_lod1' : '';
+    // the finest level the file has at or below the one asked for (the pre-repaint ?props=old file stops at LOD1)
+    sfx =
+      ['_lod2', '_lod1', ''].slice(2 - (opts.lod ?? 0)).find((x) => kit[`tent_${shape}_canvas${x}`]) ?? '';
   const canvasGeo = kit[`tent_${shape}_canvas${sfx}`],
     gearGeo = kit[`tent_${shape}_gear${sfx}`];
   const g = new THREE.Group();
   g.name = `tent:${shape}`;
   g.userData.tent = { shape, canvas: hex, lit: false, map: paintOf(canvasGeo) };
-  g.scale.setScalar(Math.min(2.2, Math.max(0.8, opts.scale ?? 1))); // the cast's big folk (Bagel) get a bigger tent
+  g.scale.setScalar(tentScale(opts.scale));
   if (canvasGeo) {
     const c = new THREE.Mesh(canvasGeo, canvasMaterial(hex, false, paintOf(canvasGeo)));
     c.name = 'canvas';
@@ -184,13 +188,43 @@ export function buildTent(
   return g;
 }
 
+/**
+ * A tent that switches its level of detail with distance (content/rules/tents.json `lod`, times its scale):
+ * the three levels share materials, so a camp stays a few programs. Still two draw calls a tent.
+ */
+export function buildTentLOD(
+  kit: TentKit,
+  look: TentLook,
+  opts: { lit?: boolean; scale?: number } = {},
+): THREE.LOD {
+  const lod = new THREE.LOD();
+  const s = tentScale(opts.scale);
+  const [near = 20, far = 50] = RULES.lod;
+  for (const [level, from] of [
+    [0, 0],
+    [1, near],
+    [2, far],
+  ] as const) {
+    const g = buildTent(kit, look, { lod: level });
+    g.scale.setScalar(1); // the LOD carries the scale
+    lod.addLevel(g, from * s);
+    if (level === 0) lod.userData.tent = { ...(g.userData.tent as object) };
+  }
+  lod.name = `tent:${tentShape(look.shape)}`;
+  lod.scale.setScalar(s);
+  if (opts.lit) setTentLit(lod, true);
+  return lod;
+}
+
 /** Someone is home (or asleep) at night: the canvas glows and a warm pool lies at the door. */
-export function setTentLit(tent: THREE.Group, on: boolean): void {
+export function setTentLit(tent: THREE.Object3D, on: boolean): void {
   const t = tent.userData.tent as { canvas: string; lit: boolean; map: THREE.Texture | null } | undefined;
   if (!t || t.lit === on) return;
   t.lit = on;
-  const c = tent.getObjectByName('canvas') as THREE.Mesh | undefined;
-  if (c) c.material = canvasMaterial(t.canvas, on, t.map);
+  tent.traverse((o) => {
+    if (o.name === 'canvas')
+      (o as THREE.Mesh).material = canvasMaterial(t.canvas, on, paintOf((o as THREE.Mesh).geometry));
+  });
   const pool = tent.getObjectByName('tentPool');
   if (on && !pool) tent.add(lightPool());
   if (!on && pool) pool.removeFromParent();
@@ -275,8 +309,35 @@ export function claimPreview(
 }
 
 /**
+ * Astra's claim stake (made by Azia with Astra): a wood stake with a pennant in the owner's canvas colour, at its
+ * own size (0.36 m), lighter past 20 m and 50 m like the tents. Null when the tents file has none (?props=old).
+ */
+export function claimStake(kit: TentKit, canvas: string): THREE.LOD | null {
+  if (!kit.stake_wood || !kit.stake_canvas) return null;
+  const lod = new THREE.LOD();
+  const [near = 20, far = 50] = RULES.lod;
+  for (const [suffix, from] of [
+    ['', 0],
+    ['_lod1', near],
+    ['_lod2', far],
+  ] as const) {
+    const wood = kit[`stake_wood${suffix}`] ?? kit.stake_wood,
+      cloth = kit[`stake_canvas${suffix}`] ?? kit.stake_canvas;
+    const g = new THREE.Group();
+    g.add(
+      new THREE.Mesh(wood, gearMaterial()),
+      new THREE.Mesh(cloth, canvasMaterial(tentCanvas(canvas), false)),
+    );
+    lod.addLevel(g, from);
+  }
+  lod.name = 'claimStake';
+  return lod;
+}
+
+/**
  * The marker standing on a claim until dawn (§16.2): pegs round the claim circle with a cord
- * between them, and a small flag in the settler's canvas colour at the middle.
+ * between them, and at the middle Astra's claim stake in the settler's canvas colour (tent.py's flag on a
+ * stick when the tents file has no stake, ?props=old).
  */
 export function claimMarker(
   kit: TentKit,
@@ -302,6 +363,11 @@ export function claimMarker(
     (cordMat ??= painted(new THREE.MeshLambertMaterial({ color: '#e8d6aa' }), { selfLit: 0.5, rim: 0.2 })),
   );
   g.add(cord);
+  const stake = claimStake(kit, look.canvas);
+  if (stake) {
+    g.add(stake);
+    return g;
+  }
   const flag = new THREE.Group(); // a flag on a stick at the middle, big enough to spot from the path
   if (kit.claim_stick) flag.add(new THREE.Mesh(kit.claim_stick, gearMaterial()));
   if (kit.claim_flag)
@@ -319,11 +385,18 @@ export const clearings = {
   uClear: { value: Array.from({ length: MAX_CLEARINGS }, () => new THREE.Vector3(0, 0, 0)) },
   uClearN: { value: 0 },
 };
-/** Set the claimed circles ({x, z, r}); extras past MAX_CLEARINGS are ignored. */
-export function clearClaims(circles: { x: number; z: number; r: number }[]): number {
-  const n = Math.min(circles.length, MAX_CLEARINGS);
+const clearingSources = new Map<string, { x: number; z: number; r: number }[]>();
+/**
+ * Set one source's cleared circles ({x, z, r}): 'camps' (the claims, the default) or 'memorials' (the ground round
+ * each memorial tree). Camps come first; extras past MAX_CLEARINGS are ignored. Returns how many are cleared.
+ */
+export function clearClaims(circles: { x: number; z: number; r: number }[], source = 'camps'): number {
+  clearingSources.set(source, circles);
+  const all = [...(clearingSources.get('camps') ?? [])];
+  for (const [k, list] of clearingSources) if (k !== 'camps') all.push(...list);
+  const n = Math.min(all.length, MAX_CLEARINGS);
   for (let i = 0; i < n; i++) {
-    const c = circles[i];
+    const c = all[i];
     if (c) clearings.uClear.value[i]?.set(c.x, c.z, c.r);
   }
   clearings.uClearN.value = n;

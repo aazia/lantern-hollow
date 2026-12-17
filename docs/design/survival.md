@@ -292,6 +292,12 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
 6. **Early survival:** soon after, **the goblin** finds the player, gives them a
    **knife** and offers to teach hunting; the fairy offers gardening. The player follows
    whichever interests them.
+   **Built:** "finds" means Hank walks over. After a settler has been in town 90 s (and hasn't just talked with
+   him), if he's free he walks to them, follows if they move, and on arrival gives the knife in his usual opener
+   (the same pre-written gift line and AI-down fallback as walking up to him). He goes home when the talk ends. He
+   gives up after 3 min and tries again 10 min later. Walking up to him still works any time. Never if they carry a
+   knife, already got his, or are in or near a care conversation (§16.10). Numbers in `KNIFE_VISIT`
+   (`src/sim/config.ts`) [DEFAULT, Azia to confirm].
 - The first time the Upper Years pass by, the guiding NPC says (pre-written): "The Upper
   Years. Don't call them warden fairies. That's what they are, but don't." (Azia, 2026-12-16)
 - The onboarding uses pre-written lines for instructions (so they're reliable and fast)
