@@ -6,6 +6,7 @@ import * as THREE_ from 'three';
 import { painted } from '../art/painted.js';
 import type { GLTF, GLTFLoader as GLTFLoaderT } from 'three/addons/loaders/GLTFLoader.js';
 import { G } from '../state.ts';
+import { loadCaves } from './caves.ts';
 
 /** One giant-mushroom model: its scene, cap radius, where its gills are, and its stem radius. */
 export interface ModelInfo {
@@ -145,6 +146,8 @@ export async function loadModels(): Promise<Models | null> {
       console.warn('Forum board model unavailable:', errMsg(e));
       return null;
     });
+    // Astra's goblin cave mouths (src/world/caves.ts): without them the stone, the dark and the goblins still work
+    await loadCaves(L).catch((e: unknown) => console.warn('Cave mouth models unavailable:', errMsg(e)));
     const models: Models = {};
     infos.forEach((info, i) => {
       const n = names[i];

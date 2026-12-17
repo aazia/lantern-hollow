@@ -6,6 +6,7 @@ import { anchors, cone, cyl, glowB, lam, limb, mesh, sph, toLayer } from '../ren
 import { scene } from '../render/renderer.ts';
 import { wood } from '../world/glade.ts';
 import { C, H, PLAZA, R, T, V, bankPt, edgeD, pick, rand, rw, rx, side } from '../world/terrain.ts';
+import { CAVES, mouthToWorld, plinthOf } from '../sim/caves.ts';
 import { houses } from '../world/village.ts';
 
 /** What a working goblin does in place (village); kids run in circles. */
@@ -30,6 +31,8 @@ export interface GoblinOpts {
   dir?: number;
   act?: GoblinAct;
   route?: THREE.Vector3[];
+  /** For each route stop, the cave it is the door of (the goblin goes in there for a while), or undefined. */
+  caves?: (CaveVisit | undefined)[];
   layer?: number;
   ext?: FisherGear;
 }
@@ -50,6 +53,9 @@ export interface Goblin extends Walker {
   sc: number;
   act: GoblinAct | undefined;
   route: THREE.Vector3[] | undefined;
+  caves: (CaveVisit | undefined)[] | undefined;
+  /** A visit to a cave in progress: climbing in, home in the dark, or coming back out. */
+  visit: { stage: 'in' | 'home' | 'out'; cave: CaveVisit; left: number } | null;
   ri: number;
   home: THREE.Vector3;
   /** Fishers only. */
@@ -57,6 +63,12 @@ export interface Goblin extends Walker {
   /** Kids: angle round the plaza. Wanderers: seconds spent on the current target. */
   ka?: number;
   tt?: number;
+}
+
+/** A cave mouth as a goblin sees it: its door (the route stop) and a point in the dark just past the threshold. */
+export interface CaveVisit {
+  door: THREE.Vector3;
+  inside: THREE.Vector3;
 }
 
 let gNames: string[], gDo: string[], goblins: Goblin[], fishers: Goblin[];
@@ -173,6 +185,8 @@ function goblin(x: number, z: number, opts: GoblinOpts): Goblin {
     sc,
     act: opts.act,
     route: opts.route,
+    caves: opts.caves,
+    visit: null,
     ri: 0,
     home: V(x, 0, z),
     ext: opts.ext ?? null,
@@ -334,18 +348,32 @@ export function initGoblins1(): void {
         layer: 1,
         doing: pick(['playing tag', 'chasing the others', 'shrieking happily']),
       });
-    const doors = houses.slice(0, 5).map((h) => h.door);
-    const [d0, , , d3] = doors;
-    if (!d0 || !d3) throw new Error('the village needs five houses');
-    goblin(d0.x, d0.z, {
+    // two goblins go round the caves and the plaza (the goblins live in caves: src/world/caves.ts), each stepping
+    // into the dark at a mouth for a while
+    const cave = (i: number): CaveVisit | undefined => {
+      const m = CAVES.mouths[i],
+        h = houses[i];
+      if (!m || !h) return undefined;
+      const p = mouthToWorld(m, 0, -0.9);
+      return { door: h.door, inside: V(p.x, plinthOf(m).floor, p.z) };
+    };
+    const [c0, c1, c2] = [0, 1, 2].map(cave);
+    if (!c0 || !c1 || !c2) throw new Error('the village needs three cave mouths');
+    const pa = V(PLAZA[0] + 2.5, 0, PLAZA[1] - 3),
+      pb = V(PLAZA[0] + 3, 0, PLAZA[1] + 2.5);
+    const stops = [c0.door, pa, c1.door, pb, c2.door],
+      visits = [c0, undefined, c1, undefined, c2];
+    goblin(c0.door.x, c0.door.z, {
       sack: 1,
-      route: doors,
+      route: stops,
+      caves: visits,
       layer: 1,
-      doing: 'carrying spores between houses',
+      doing: 'carrying spores between the caves',
     });
-    goblin(d3.x, d3.z, {
+    goblin(pb.x, pb.z, {
       sack: 1,
-      route: doors.slice().reverse(),
+      route: stops.slice().reverse(),
+      caves: visits.slice().reverse(),
       layer: 1,
       doing: 'delivering stew bowls',
     });

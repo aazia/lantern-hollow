@@ -158,6 +158,10 @@ test("the world's things: bridges named on hover, the plank bridge broken (then 
     { kind: 'bridge', name: 'The fallen mushroom stem' },
     { kind: 'bridge broken', name: 'The goblin plank bridge (broken)' },
     { kind: 'bridge', name: 'The root arch' },
+    // the world's three cave mouths (content/world/caves.json, set by src/world/village.ts)
+    { kind: 'cave', name: 'A goblin cave' },
+    { kind: 'cave', name: 'A goblin cave' },
+    { kind: 'cave', name: 'A goblin cave' },
   ]);
   expect(m.marks).toEqual([]); // solo: no townsfolk, so no townsfolk's tents
   // named on hover only

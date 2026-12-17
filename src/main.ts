@@ -367,7 +367,17 @@ function initMain2() {
       sent: sentState,
       eyeClear: eyeClearState,
       townsfolk: townsfolkState,
-      goblins: () => goblins.map((b) => ({ x: b.g.position.x, z: b.g.position.z, act: b.act ?? null })),
+      goblins: () =>
+        goblins.map((b) => ({
+          x: b.g.position.x,
+          y: b.g.position.y,
+          z: b.g.position.z,
+          act: b.act ?? null,
+          visible: b.g.visible,
+          lantern: !!b.lantern,
+          caves: !!b.caves,
+          visit: b.visit?.stage ?? null,
+        })),
       /** The server's creatures near you (src/npc/wild.ts). */
       wild: wildState,
       /** Pretend it is this hour in New York (null: the real clock), for NPCs' evening habits. */

@@ -16,7 +16,7 @@
     { "id": "fairy-glade", "name": "The fairy glade", "kind": "clearing", "x": -7.3, "z": 104.5 },
     { "id": "dance-ground", "name": "The dance ground", "kind": "clearing", "x": -5.4, "z": 90 },
     { "id": "goblin-plaza", "name": "The goblin plaza", "kind": "clearing", "x": 19.8, "z": 70.5 },
-    { "id": "goblin-caves", "name": "The goblin caves", "kind": "cave", "x": 42, "z": 62, "placeholder": true },
+    { "id": "goblin-caves", "name": "The goblin caves", "kind": "cave", "x": 38.2, "z": 62.4 },
     { "id": "river", "name": "The river", "kind": "water", "x": 8.5, "z": 80 },
     { "id": "reading-circle", "name": "The reading circle", "kind": "clearing", "x": -21.1, "z": 112.2 },
     { "id": "reef", "name": "The reef (dive here)", "kind": "water", "x": 17.5, "z": 60 },

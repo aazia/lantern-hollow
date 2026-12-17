@@ -377,6 +377,10 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   for NPC homes only: **players' houses stay on hold** (the tent-to-house growth below).
 - **Goblins live in caves**, not houses: hollows in the rock and under roots along the
   bank, lit by their lanterns (original designs, made by us).
+  In v1 there are three mouths on rock ledges at the foot of the right bank's hill
+  (content/world/caves.json; Astra's batch 3), dark dead ends with no tunnels: you can climb
+  to a sill and look in, goblins go inside and come back out
+  (decisions/2026-12-17-visuals-caves.md).
 - **Tent first, house over months.** You start with a tent and a few cosy upgrades
   (bedroll, lantern, storage chest, cooking fire, a mat, small decorations). Over months
   of real time, with materials, labour and skills (living-npcs.md §14.5c), the tent can grow

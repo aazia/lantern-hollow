@@ -28,7 +28,8 @@ let with_: Who | null = null;
 export function people(): Who[] {
   return [
     ...townsfolk().map((t) => ({ pos: t.obj.position, kind: '', name: t.name, npcId: t.id })),
-    ...goblins.map((b) => ({ pos: b.g.position, kind: 'Goblin', name: b.name })),
+    // a goblin at home in its cave (src/npc/goblinUpdate.ts caveVisit) is out of reach
+    ...goblins.filter((b) => b.g.visible).map((b) => ({ pos: b.g.position, kind: 'Goblin', name: b.name })),
     ...fairies.map((f) => ({ pos: f.g.position, kind: 'Fairy', name: f.name })),
     ...faes.map((f) => ({ pos: f.g.position, kind: 'Fae', name: f.name })),
   ];
