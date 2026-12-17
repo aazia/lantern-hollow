@@ -14,6 +14,11 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   least 40. The NPC offers it in character, in the moment ("Here. You should be writing
   these thoughts down."). The first NPC to reach this moment with a player is the one.
   The player can't decline-and-shop; the moment is the point.
+  - **As built (J2, 2026-12-17):** depth is recognition + continuity averaged over the last 5 judged
+    turns of this conversation (from 3 turns on), **without the intimacy bonus**: the judge doesn't
+    mark intimacy yet. Journal at depth ≥ 4 (`GATES.depth.journal`) and friendship ≥ 40. The NPC says
+    one of its offer lines (characters' `content/cast/journal/<npc>.json`) right after its reply,
+    and the journal arrives. Never on a care turn or at the bedside.
 - **That NPC becomes the player's writing buddy** for the rest of the game.
 - **Daily prompt:** once per real-world day (player's local date; tunable), the buddy has
   a new writing prompt drawn from their world and their `journal_themes` (Bernardo

@@ -71,7 +71,7 @@ export interface TalkDeps {
   npcAt?(): { x: number; z: number };
   /** After each answered player turn (once per message), with the judgement if there was one (none for care turns
    *  or AI-down replies). The bedside scene counts its turns here. */
-  turnDone?(playerId: string, j: Judgement | null): void;
+  turnDone?(playerId: string, j: Judgement | null, msgId: string): void;
   /** The turn suggested a deal (phase B): a pre-fill for the card, checked in code before anything is shown. */
   proposed?(playerId: string, p: DealProposal): void;
   /** The NPC brought up what's on its mind (src/sim/mind.ts): this settler has heard it. Never on care turns. */
@@ -323,7 +323,7 @@ export async function talk(d: TalkDeps, t: TalkIntent): Promise<void> {
   });
   // Reliable: if they dropped mid-turn, they get it on resume from the outbox.
   say(d, t, out);
-  if (answered) d.turnDone?.(t.playerId, judged);
+  if (answered) d.turnDone?.(t.playerId, judged, t.msgId);
   if (answered && proposal) d.proposed?.(t.playerId, proposal);
   if (answered && raisedMind) d.mindRaised?.(t.playerId);
   // Not on care turns (§16.10): the grievance waits for an ordinary talk.
