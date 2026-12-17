@@ -64,5 +64,9 @@
   "groveTilt": 6,
   "overhang": {
     "clear": 6
+  },
+  "kindScale": {
+    "about": "Some kinds stand shorter than their zone's height (Azia: the green parasol, on its thin stem, smaller).",
+    "parasol": 0.7
   }
 }

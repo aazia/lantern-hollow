@@ -124,7 +124,8 @@ const lerpR = (r: readonly number[], t: number): number => (r[0] ?? 0) + ((r[1] 
 const DANCE = PLACES.places.find((p) => p.id === GIANTS.ring.place) ?? { x: 0, z: 0 };
 /** Every giant's height and the zone it reads as, for the review and the tests (__h.giantHeights). */
 const OLD_HEIGHTS = typeof location !== 'undefined' && /[?&]heights=old\b/.test(location.search);
-export const giantHeights: { x: number; z: number; h: number; zone: string; was: number }[] = [];
+export const giantHeights: { x: number; z: number; h: number; zone: string; was: number; type: string }[] =
+  [];
 /** A giant's height from where it stands (content/world/giants.json): tallest along the river and round the dance
  * ground's edge, medium in the meadow and beside the dance floor, shorter in the dark grove, small near routes and
  * places. Blended across zone edges; the giant's own pick within a zone comes from its position. */
@@ -274,9 +275,15 @@ function shroomModel(models: Models, x: number, z: number, s: number, type: Shro
     // a cap must not hang low over a bridge deck or a place: shrink until it clears (to 7 m at least)
     while (sc > (GIANTS.clamp[0] ?? 7) && overhangs(x, z, sc, cv, gv.y, off))
       sc = Math.max(GIANTS.clamp[0] ?? 7, sc - 0.5);
-    giantHeights.push({ x, z, h: sc, zone: g.zone, was: sc0 });
   }
-  const scV = sc; // this giant's height (for the Moonbell, the spotted giant's)
+  // the height its zone gives (for the Moonbell, the spotted giant's): small mushrooms scatter under that cap
+  const scV = sc;
+  if (!OLD_HEIGHTS) {
+    // some kinds stand shorter than their zone (giants.json kindScale: the green parasol, Azia)
+    const k = (GIANTS.kindScale as Record<string, number | string>)[type];
+    if (typeof k === 'number') sc = Math.max(GIANTS.clamp[0] ?? 7, sc * k);
+    giantHeights.push({ x, z, h: sc, zone: giantHeight(x, z).zone, was: sc0, type });
+  }
   if (M.fixedH) sc = M.fixedH * (1 + (j - 0.95) * 0.5); // the Moonbell keeps its own 5.5 m (±5%)
   o.scale.setScalar(sc);
   o.position.set(x, y - sc * 0.02, z);
@@ -316,8 +323,9 @@ function shroomModel(models: Models, x: number, z: number, s: number, type: Shro
     glowC.b * 0.4 * gk,
     capR * 2.2,
   ]);
-  if (M.fixedH) {
-    // small mushrooms still scatter under the cap the red spotted giant had here, so the world around stays as it was
+  if (M.fixedH || sc !== scV) {
+    // small mushrooms still scatter under the cap the zone gave (for the Moonbell, the red spotted giant's), so the
+    // world around stays as it was
     const v = new T.Object3D();
     v.position.set(x, y - scV * 0.02, z);
     v.rotation.copy(o.rotation);

@@ -75,9 +75,14 @@ test('heights by location (content/world/giants.json): 7–41 m, each in its zon
     expect(g.h, `${g.x},${g.z}`).toBeGreaterThanOrEqual(7);
     expect(g.h, `${g.x},${g.z}`).toBeLessThanOrEqual(41);
   }
+  // the green parasol stands at 0.7 of its zone's height (Azia: smaller), never under 7 m
+  const ps = r.hs.filter((g) => g.type === 'parasol');
+  expect(ps.length).toBeGreaterThan(3);
+  for (const g of ps) expect(g.h).toBeLessThanOrEqual(41 * 0.7 + 0.01);
   // the river reads tallest, the grove shorter, and the zones are all there
   const med = (zone) => {
-    const v = r.hs.filter((g) => g.zone === zone).map((g) => g.h).sort((a, b) => a - b);
+    // the parasol stands shorter than its zone (kindScale), so it is left out of the zone medians
+    const v = r.hs.filter((g) => g.zone === zone && g.type !== 'parasol').map((g) => g.h).sort((a, b) => a - b);
     return v[v.length >> 1];
   };
   expect(med('river')).toBeGreaterThan(med('meadow'));

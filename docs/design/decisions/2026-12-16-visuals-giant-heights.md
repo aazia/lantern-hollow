@@ -18,3 +18,4 @@ Giant mushrooms take their height from where they stand (Azia; the PM approved t
 - Giants beside a trail stay medium, as built.
 - The two giants whose caps hung over the cooking fire and Palm Court move just far enough to clear: 0.5 m and 1.5 m. Any giant whose cap would still hang low at the 7 m minimum steps away a quarter metre at a time, and the seeded draws don't change. The overhang check now predicts the cap the way the world measures it: off the stem by the gill's offset, and counted from the landmark's own ground.
 - A tall "cathedral" ring at the dance ground: later, maybe.
+- **The green parasol stands at 0.7 of its zone's height** (Azia, `kindScale` in giants.json): 8.8–24.6 m across its 7 places, never under 7 m; same places.
