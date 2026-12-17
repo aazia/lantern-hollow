@@ -133,6 +133,21 @@ describe('Hank brings the knife (server)', () => {
     expect(visit(t)?.leg ?? 'home').toBe('home');
   });
 
+  it('a deleted account: he walks home, and no errand names the player', async () => {
+    const t = town();
+    const kip = t.joinAt('Kip', awayFromHank(t, 30));
+    await run(t, KNIFE_VISIT.afterMs + SIM_CONFIG.tickMs);
+    expect(visit(t)?.leg).toBe('out');
+    t.core.leave(kip);
+    t.online.delete(kip);
+    t.core.forgetPlayerErrands(kip);
+    expect(visit(t)?.leg ?? 'home').toBe('home');
+    expect(t.core.errands.all().some((e) => e.playerId === kip)).toBe(false);
+    t.sql.run('DELETE FROM npc_errands WHERE player_id = ?', kip); // what account delete does next: nothing left
+    await run(t, 5 * MIN);
+    expect(visit(t)).toBeUndefined(); // home, and back on his day
+  });
+
   it('a long first walk always finishes (no give-up), and he gives the knife', async () => {
     const t = town();
     const n = t.core.npcPose('hank');
