@@ -5,6 +5,7 @@
 // (src/sim/tents.ts pitchProblem, with the ground from src/core/), and the server decides.
 // A → "Sleep in your tent" (in your standing tent's circle): the safe way to log off. The server saves you and
 // answers `slept`; the screen says goodnight and the connection closes.
+import { memorials } from '../player/memorials.ts';
 import { allCamps, myCamp, tentKit } from '../player/camps.ts';
 import { P, collidersData } from '../player/player.ts';
 import { scene } from '../render/renderer.ts';
@@ -47,6 +48,8 @@ export function spotProblem(x: number, z: number, shape: string): string | null 
       return at ? [{ playerId: c.playerId, x: at.x, z: at.z, shape: at.shape }] : [];
     }),
     places: PLACES,
+    // the town's memorial trees: a tent leaves each 1.5 m beyond its own reach, as the server holds (backend1's #430)
+    memorials: memorials(),
     rules: RULES,
     colliders: collidersData(),
   });
