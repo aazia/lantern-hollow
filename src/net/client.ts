@@ -186,6 +186,19 @@ export class NetClient {
     return msgId;
   }
 
+  /** Your journal (arcs.md §6.1, J1): save a draft (a new page without entryId), or delete a page. A save carries
+   *  the whole text, so a retry after a reconnect (same msgId) changes nothing twice. */
+  journalSave(d: { entryId?: string; title: string; body: string; promptId?: string }): string {
+    const msgId = crypto.randomUUID();
+    this.raw({ type: 'journalSave', ...d }, msgId);
+    return msgId;
+  }
+  journalDelete(entryId: string): string {
+    const msgId = crypto.randomUUID();
+    this.raw({ type: 'journalDelete', entryId }, msgId);
+    return msgId;
+  }
+
   /** The deal card (#245). agree and settle bind, so they're retried with the same msgId after a reconnect (applied
    *  once); offer and wares only ask, so a lost one is simply asked again. */
   deal(action: Extract<ClientMessage, { type: 'deal' }>['action']): string {
@@ -211,10 +224,12 @@ export class NetClient {
     if (this.typingThrottle.shouldSend(npcId, nowMs)) this.raw({ type: 'typing', npcId });
   }
 
-  /** Chat to other players (multiplayer.md §12). Not retried: a lost line is re-typed, never sent twice. */
-  chat(text: string): string {
+  /** Chat to other players (multiplayer.md §12), or a whisper to one (`to`). Not retried: a lost line is re-typed,
+   *  never sent twice. */
+  chat(text: string, to?: string): string {
     const msgId = crypto.randomUUID();
-    this.raw({ type: 'chat', text }, msgId);
+    // a whisper goes to one player (their id), at any distance (Azia, 2026-12-16)
+    this.raw(to ? { type: 'chat', text, mode: 'whisper', to } : { type: 'chat', text }, msgId);
     return msgId;
   }
 

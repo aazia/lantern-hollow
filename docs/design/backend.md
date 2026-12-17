@@ -168,6 +168,9 @@ Browser ──HTTPS──▶ Worker (edge router)
 - **Restore is tested**: monthly, restore last night's backup into staging and run the
   smoke tests. A backup that's never been restored doesn't count.
 - **Export/import world** (admin) for disasters and for moving hosts.
+- **Built (2026-12-16):** server/core/backup.ts (dump, restore, schedule, retention), server/backup-store.ts (R2,
+  gzip), the admin endpoints `/admin/backup`, `/admin/backups`, `/admin/restore` (RESTORE_ALLOWED only), and
+  `npm run backup:restore-check` in CI. How to use them: docs/runbook.md. Point-in-time recovery: runbook only.
 
 ## 20.10 Identity, permissions and admin
 - Identity comes only from the verified Access JWT (email) → mapped to a player id in the
@@ -195,6 +198,16 @@ Browser ──HTTPS──▶ Worker (edge router)
     entries and drafts, chat logs, the AI cost ledger rows tied to them (kept only as
     totals), and anything flagged sensitive.
   - Their memorial trees (from past lives) stay, unnamed.
+  - **Reports made about them** stay for moderation, unlinked: they name only a hash tag, so Azia can still see a
+    pattern. **A ban survives deletion** by a salted hash of the email, so a banned person can't delete and sign up
+    again to dodge it. (PM, 2026-12-16)
+  - **For launch the anonymisation is code only (Azia, 2026-12-16):** every life's name, their email and ids are
+    replaced everywhere ("a drifter", or a hash tag); rows holding their verbatim words are deleted. The AI paraphrase
+    pass below waits until after launch. A scan of every text column must then find none of their names, email or ids,
+    or the whole deletion rolls back and Azia is alerted (`account_delete_failed`).
+  - **Backups:** a restore applies every deletion since the backup again (by email hash), so nobody comes back. Older
+    backups expire within 12 months. The delete screen says: "Removed now; older backups expire within 12 months, and
+    are never restored with you in them".
   - The anonymisation runs as a job (§20.6) using a dedicated prompt plus code checks
     (their names and identifiers must not appear anywhere afterwards); a report of what
     was kept and deleted goes to the audit log.

@@ -353,7 +353,11 @@ export class Mind {
         week,
       )?.n ?? 0;
     const town =
-      this.sql.one<{ n: number }>('SELECT COUNT(*) AS n FROM petitions WHERE created_at > ?', week)?.n ?? 0;
+      // NPCs' own petitions only: players' bug reports have their own limits (src/sim/bugs.ts).
+      this.sql.one<{ n: number }>(
+        "SELECT COUNT(*) AS n FROM petitions WHERE created_at > ? AND npc_id != 'settler'",
+        week,
+      )?.n ?? 0;
     if (mine >= PETITION_LIMITS.perNpcPerWeek || town >= PETITION_LIMITS.townPerWeek) return 'capped';
     this.sql.run(
       'INSERT INTO petitions (id, npc_id, type, key, summary, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)',

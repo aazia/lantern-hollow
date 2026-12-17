@@ -23,6 +23,7 @@ import {
 } from './fungi.ts';
 import { recordStrip, takeCap, type Mycelium } from './mycelium.ts';
 import { addItems, removeAt, type Defs } from './inventory.ts';
+import { checkCooking, cookOne, CookingFile, type Cooking } from './cooking.ts';
 import {
   catchUp,
   eat,
@@ -91,6 +92,8 @@ export interface SurvivalContent {
   fungi?: Fungi;
   /** The town's rarity tier (§14.5e), 0 until that system exists. */
   townTier?: number;
+  /** Recipes (content/rules/cooking.json); none when omitted, so nothing cooks. */
+  cooking?: Cooking;
 }
 
 export type SurvivalAction =
@@ -105,7 +108,9 @@ export type SurvivalAction =
   | { type: 'plant'; plotId: string; slot: number }
   | { type: 'water'; plotId: string }
   | { type: 'harvest'; plotId: string }
-  | { type: 'hunt'; species: string; individualId: number };
+  | { type: 'hunt'; species: string; individualId: number }
+  /** Cook one of the item in this bag slot (the server checks you're at a fire). */
+  | { type: 'cook'; slot: number };
 
 export type SurvivalEvent =
   /** `died`: lethal food (the server starts the ghost state, §16.6). */
@@ -121,7 +126,9 @@ export type SurvivalEvent =
   /** A planting that failed (the seed is used up). */
   | { kind: 'failed'; item: string }
   /** You took the last cap: the patch is bare, and its network felt it (the mycelium). */
-  | { kind: 'bare'; spotId: string };
+  | { kind: 'bare'; spotId: string }
+  /** One of `from` went on the fire and came off as `item` (fresh). */
+  | { kind: 'cooked'; from: string; item: string; qty: number };
 
 export interface ActionCtx {
   now: number;
@@ -171,6 +178,7 @@ export function parseSurvivalContent(
   harvests: unknown,
   fungi?: unknown,
   townTier = 0,
+  cooking?: unknown,
 ): { content?: SurvivalContent; errors: string[] } {
   const errors: string[] = [];
   const it = Array.isArray(items) ? checkItems(items) : { items: [], errors: ['items: not a list'] };
@@ -240,11 +248,21 @@ export function parseSurvivalContent(
     ...nodes.map((x) => x.id),
     ...fg.spots.map((x) => x.id),
   ]);
+  let recipes: Cooking = [];
+  if (cooking !== undefined) {
+    const ck = CookingFile.safeParse(cooking);
+    if (!ck.success) errors.push(...issues('cooking', ck.error));
+    else {
+      errors.push(...checkCooking(ck.data.recipes, defs));
+      recipes = ck.data.recipes;
+    }
+  }
   if (errors.length) return { errors };
   return {
     content: {
       defs,
       fungi: fg,
+      cooking: recipes,
       scavenging: { tables, spots },
       nodes,
       crops: new Map(hv.data.crops.map((c) => [c.seed, c])),
@@ -465,6 +483,18 @@ export function apply(p: PlayerSurvival, w: WorldSurvival, a: SurvivalAction, ct
       let player = receive(p, r.found, defs, events);
       player = practise(player, 'gardening', r.xp, now, events);
       return { player, world: { ...w, plots: { ...w.plots, [plot.id]: r.plot } }, events };
+    }
+    case 'cook': {
+      const stack = slotOf(p.bag, a.slot);
+      if (!stack) return { error: 'no such slot' };
+      const r = cookOne(content.cooking ?? [], defs, stack, now);
+      if ('error' in r) return { error: r.error };
+      // The raw one comes off first, so a last one frees its own slot for the cooked one.
+      const taken = removeAt(p.bag, a.slot, 1).inv;
+      const put = addItems(taken, [r.to], defs);
+      if (put.overflow.length) return { error: 'bag full' };
+      events.push({ kind: 'cooked', from: stack.item, item: r.to.item, qty: r.to.qty });
+      return { player: { ...p, bag: put.inv }, world: w, events };
     }
     case 'hunt': {
       const y = content.hunt.get(a.species);

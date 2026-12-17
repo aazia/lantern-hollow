@@ -79,6 +79,102 @@
           "text": "Count songs instead. They last longer."
         }
       ]
+    },
+    {
+      "id": "augie-lune-5",
+      "when": "any",
+      "lines": [
+        {
+          "by": "lune",
+          "text": "Make the shadows dance!"
+        },
+        {
+          "by": "augie",
+          "text": "They only dance if nobody asks."
+        },
+        {
+          "by": "lune",
+          "text": "Okay. I'm not asking. Very hard."
+        }
+      ]
+    },
+    {
+      "id": "augie-lune-6",
+      "when": "day",
+      "lines": [
+        {
+          "by": "augie",
+          "text": "Stand still a second."
+        },
+        {
+          "by": "lune",
+          "text": "I can't. I physically can't."
+        }
+      ]
+    },
+    {
+      "id": "augie-lune-7",
+      "when": "evening",
+      "lines": [
+        {
+          "by": "lune",
+          "text": "Is this a good shot?"
+        },
+        {
+          "by": "augie",
+          "text": "You're always a good shot. You're just never in it long enough."
+        }
+      ]
+    },
+    {
+      "id": "augie-lune-8",
+      "when": "night",
+      "lines": [
+        {
+          "by": "augie",
+          "text": "Moss glows when he's dreaming."
+        },
+        {
+          "by": "lune",
+          "text": "He's dreaming about food. He's always dreaming about food."
+        }
+      ]
+    },
+    {
+      "id": "augie-lune-9",
+      "when": "any",
+      "lines": [
+        {
+          "by": "lune",
+          "text": "Would you film me leaving?"
+        },
+        {
+          "by": "augie",
+          "text": "I'd rather film you coming back."
+        },
+        {
+          "by": "lune",
+          "text": "That's the nicest thing anyone's said all week."
+        }
+      ]
+    },
+    {
+      "id": "augie-lune-10",
+      "when": "evening",
+      "lines": [
+        {
+          "by": "augie",
+          "text": "Sing it lower. The light likes it lower."
+        },
+        {
+          "by": "lune",
+          "text": "The light has opinions?"
+        },
+        {
+          "by": "augie",
+          "text": "Strong ones."
+        }
+      ]
     }
   ]
 }

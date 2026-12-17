@@ -298,6 +298,15 @@
    "answer": "Three townsfolk so far. Hank, the hunter, camps at the forest edge across the river: knives, hunting, not much talking. Bagel, the big ogre, keeps Palm Court and argues with anyone who'll stand still. Simone, the fairy, lives in her gardens and knows everyone's business. More folk will turn up. Ribbit. I live in your tent, so I count as family."
   },
   {
+   "id": "welcome",
+   "menu": "The basics",
+   "feature": "onboarding.welcome",
+   "source": "survival.md §16.7; backend2",
+   "questions": ["who will welcome me", "what do I do first", "who should I talk to first"],
+   "keywords": ["welcome", "first", "new", "arrive", "start", "who"],
+   "answer": "Soon after you arrive, someone from the town comes over to say hello and help you find a spot. Talk back: they'll remember you. Pitch your tent first, then go and find Simone. Ribbit. I'm also here. Obviously."
+  },
+  {
    "id": "forum",
    "menu": "The basics",
    "feature": "forum",
@@ -362,6 +371,35 @@
     "town folk"
    ],
    "answer": "They talk among themselves, now and then. Walk close and you'll overhear it in bubbles over their heads. Stay quiet and listen. Ribbit. That's how I learn everything."
+  },
+  {
+   "id": "gatherings",
+   "menu": "Talking to people",
+   "feature": "town.events",
+   "source": "specs/town-project-v1.md; backend2 #400",
+   "questions": [
+    "what are the gatherings",
+    "when is the lantern evening",
+    "what is the reading circle",
+    "is there a swim",
+    "how do I get a keepsake",
+    "why did the gathering fizzle"
+   ],
+   "keywords": [
+    "gathering",
+    "event",
+    "lantern",
+    "lantern evening",
+    "reading circle",
+    "swim",
+    "dawn swim",
+    "keepsake",
+    "fizzle",
+    "lune",
+    "party"
+   ],
+   "answer": "Every week or so there's a gathering, in turn: a lantern evening at the cooking fire, a reading circle by Palm Court over three evenings, and a dawn swim at the river bend. Evenings start at seven, the swim at half past six in the morning, New York time. The townsfolk talk about it in the days before. If two settlers or more come, everyone who came takes home a keepsake. Fewer, and it fizzles, and Lune minds. Ribbit. Bring a light to the lanterns.",
+   "after": "lune"
   },
   {
    "id": "hank-banjo",
@@ -569,6 +607,26 @@
    "answer": "Press I, or click the bag on screen. Everything you're carrying is in there. Click a thing to Eat it or Drop it. Mine is one fly. It's enough."
   },
   {
+   "id": "bug",
+   "menu": "The basics",
+   "feature": "bugs.report",
+   "source": "backend1 #373",
+   "questions": [
+    "how do I report a bug",
+    "something is broken",
+    "the game is broken"
+   ],
+   "keywords": [
+    "bug",
+    "broken",
+    "glitch",
+    "error",
+    "stuck",
+    "report a bug"
+   ],
+   "answer": "Something broken? Click the ⚙ in the top corner and choose Report a bug, or click the little Beta badge. Say what happened and send it. It goes into the wishing well, and on to the folk who fix things. Ribbit. A few a day is plenty."
+  },
+  {
    "id": "tent-pitch",
    "menu": "Your tent",
    "feature": "tent.pitch",
@@ -604,9 +662,10 @@
     "confirm",
     "cancel",
     "wet",
-    "in the way"
+    "in the way",
+    "memorial"
    ],
-   "answer": "Your tent kit's in your bag. Press A and choose Pitch your tent here: a ghost of it appears, and you walk it round until it's right. Enter or A to settle it, Esc to change your mind. If a spot won't do, it tells you why: too wet, a clearing everyone shares, something in the way, or too near another camp. The tent stands at dawn, so the first night you Sleep under the stars at your claim. One camp each. Ribbit. I come with it. Lucky you."
+   "answer": "Your tent kit's in your bag. Press A and choose Pitch your tent here: a ghost of it appears, and you walk it round until it's right. Enter or A to settle it, Esc to change your mind. If a spot won't do, it tells you why: too wet, a clearing everyone shares, something in the way, too near another camp, or too close to a memorial tree. The tent stands at dawn, so the first night you Sleep under the stars at your claim. One camp each. Ribbit. I come with it. Lucky you."
   },
   {
    "id": "sleep",
@@ -721,19 +780,10 @@
    "id": "cooking",
    "menu": "Survival and food",
    "feature": "survival.cooking",
-   "source": "survival.md §16.3",
-   "questions": [
-    "how do I cook",
-    "is raw food bad"
-   ],
-   "keywords": [
-    "cook",
-    "cooking",
-    "fire",
-    "raw",
-    "meal"
-   ],
-   "answer": "Cooked food does more for you than raw. Find a fire, press A, cook. I eat my flies raw. I'm a frog."
+   "source": "survival.md §16.3; backend2 #359",
+   "questions": ["how do I cook", "is raw food bad", "where can I cook", "why won't it cook"],
+   "keywords": ["cook", "cooking", "fire", "raw", "meal", "roast", "grill", "egg", "rotten"],
+   "answer": "Stand by the town fire and press A: Cook. One raw thing at a time: meat becomes a fire-roast, a petalfish comes off grilled, a gillfinch egg bakes in the stones. Cooked fills you about twice as much as raw, and it's fresh off the fire. Rotten food won't cook. The fire is the town's, by Bernardo's stand: everyone cooks there. I eat my flies raw. I'm a frog."
   },
   {
    "id": "spoilage",
@@ -1113,7 +1163,7 @@
     "plank",
     "lanterns"
    ],
-   "answer": "Cleared trails link every place, and at night tiny mushrooms light their edges. Three ways over the river: the fallen mushroom stem by the arrival bank and the market, the goblins' lantern bridge by the plaza, and the high root arch by the wishing well, which you can swim under. Walk down one bank to the well and back up the other: it's a good long loop. On a bridge, ↓ only crouches; step off onto the bank to dive. Ribbit. Or just swim. I do."
+   "answer": "Cleared trails link every place, and at night tiny mushrooms light their edges. Three ways over the river: the fallen mushroom stem by the arrival bank and the market, the goblins' plank bridge by the plaza, missing half its boards just now but it holds (Hank means to mend it), and the high root arch by the wishing well, which you can swim under. Walk down one bank to the well and back up the other: it's a good long loop. On a bridge, ↓ only crouches; step off onto the bank to dive. Ribbit. Or just swim. I do."
   },
   {
    "id": "cursor",

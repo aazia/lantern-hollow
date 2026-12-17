@@ -75,6 +75,102 @@
           "text": "Too late, everybody knows it."
         }
       ]
+    },
+    {
+      "id": "bagel-lune-5",
+      "when": "any",
+      "lines": [
+        {
+          "by": "lune",
+          "text": "Bagel! Big question. Is it bad to leave?"
+        },
+        {
+          "by": "bagel",
+          "text": "Leaving is only bad if you think you are the same one who comes back."
+        }
+      ]
+    },
+    {
+      "id": "bagel-lune-6",
+      "when": "day",
+      "lines": [
+        {
+          "by": "bagel",
+          "text": "You are packing again."
+        },
+        {
+          "by": "lune",
+          "text": "I'm always a little bit packing."
+        }
+      ]
+    },
+    {
+      "id": "bagel-lune-7",
+      "when": "evening",
+      "lines": [
+        {
+          "by": "lune",
+          "text": "Do you ever want to just go?"
+        },
+        {
+          "by": "bagel",
+          "text": "Every day. That is why I stay."
+        }
+      ]
+    },
+    {
+      "id": "bagel-lune-8",
+      "when": "night",
+      "lines": [
+        {
+          "by": "bagel",
+          "text": "Sing something with a contradiction in it."
+        },
+        {
+          "by": "lune",
+          "text": "Every song I know has one."
+        },
+        {
+          "by": "bagel",
+          "text": "Good. Begin."
+        }
+      ]
+    },
+    {
+      "id": "bagel-lune-9",
+      "when": "any",
+      "lines": [
+        {
+          "by": "lune",
+          "text": "You're smiling."
+        },
+        {
+          "by": "bagel",
+          "text": "I am not."
+        },
+        {
+          "by": "lune",
+          "text": "Your ears are."
+        }
+      ]
+    },
+    {
+      "id": "bagel-lune-10",
+      "when": "evening",
+      "lines": [
+        {
+          "by": "bagel",
+          "text": "Hm. Your dog is eating my supper."
+        },
+        {
+          "by": "lune",
+          "text": "He thinks you're sharing."
+        },
+        {
+          "by": "bagel",
+          "text": "I suppose now I am."
+        }
+      ]
     }
   ]
 }

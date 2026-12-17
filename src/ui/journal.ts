@@ -6,6 +6,7 @@
 // server's `journal` arrives (no message, no journal). Text only, never HTML (§15).
 import { Saver } from './journalSave.ts';
 import { setJournal, setWritingPage } from './inventory.ts';
+import { note } from './notes.ts';
 
 export const TITLE_MAX = 120;
 export const BODY_MAX = 20000;
@@ -84,11 +85,21 @@ export function setJournalSender(s: JournalSender | null): void {
   send = s;
 }
 
-/** The server's journal (whole, after every change). */
-export function onJournal(j: JournalData): void {
+/** The server's journal (whole, after every change). The first one this session is either the one you already had
+ *  (on joining: quietly) or a gift just now: given while you talk with your buddy, they hand it over (characters'
+ *  words); arriving any other way, a line of its own. `talking`: whose talk box is open. */
+export function onJournal(j: JournalData, talking: string | null = null, onJoin = false): void {
   const first = !data;
   data = j;
-  if (first) setJournal(true);
+  if (first) {
+    setJournal(true);
+    if (!onJoin && j.entries.length === 0)
+      note(
+        talking === j.buddy.npcId
+          ? `${j.buddy.name} gives you a journal. Press J to write in it.`
+          : 'A journal, yours to keep. Press J to write in it.',
+      );
+  }
   // an entry that's gone (deleted elsewhere) closes; one being edited keeps the draft as typed
   if (open && open !== 'new' && !j.entries.some((e) => e.id === open)) close();
   if (root && !(open && saver.dirty())) render(root);

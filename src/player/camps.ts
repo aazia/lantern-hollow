@@ -1,11 +1,13 @@
 // Camps in the 3D world (survival.md §16.2): every settler's standing tent and the marker on a fresh claim, from the
 // server's `camps` (on join and whenever one changes). Built with visuals' tent kit (src/world/tents.ts). Tents face
 // the river with their doors. Solo there are no camps.
-import type * as THREE from 'three';
+import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { doorToRiver, tentColliders, type TentShapes } from '../core/tents.ts';
 import type { Collider } from '../core/collide.ts';
+import { NPC_TENTS, npcTentColliders, npcTentsStanding } from '../../shared/npc-tents.ts';
+import { townsfolk } from '../npc/townsfolk.ts';
 import { scene } from '../render/renderer.ts';
 import {
   type TentKit,
@@ -90,7 +92,7 @@ function draw(c: CampState): THREE.Object3D[] {
       out.push(stake);
     }
     // the tent's frog on its lily pad, beside the door (its own size)
-    if (frogKit) {
+    if (frogKit && !c.playerId.startsWith('npc:')) {
       const f = makeTentFrog(frogKit, { playerId: c.playerId });
       const s = frogSpot(shape, {
         x: t.position.x,
@@ -119,21 +121,52 @@ function draw(c: CampState): THREE.Object3D[] {
   return out;
 }
 
+/** Every camp's tent, stake and marker, under one group (so the scene's top level stays the world's own). */
+let campsGroup: THREE.Group | null = null;
+function campsRoot(): THREE.Group {
+  if (!campsGroup) {
+    campsGroup = new THREE.Group();
+    campsGroup.name = 'camps';
+    scene.add(campsGroup);
+  }
+  return campsGroup;
+}
 function remove(o: THREE.Object3D): void {
-  scene.remove(o);
+  o.removeFromParent();
   if (o.userData.kind === 'tent-frog') disposeTentFrog(o);
 }
 
+// ---------- the cast's tents (shared/npc-tents.ts) ----------
+/**
+ * Cast who have arrived: the server's `townsfolk` list (founders and arrivals, sent on hello and at each arrival).
+ * Until one comes (an older server, or offline), anyone seen in a snapshot, kept for the session.
+ */
+const arrived = new Set<string>();
+let toldByServer = false;
+let npcSolid: Collider[] = npcTentColliders(arrived);
+/** The cast's standing tents as camps: drawn like a settler's (furniture, stake; no frog), not in the camps list. */
+const castCamps = (): CampState[] =>
+  OLD
+    ? []
+    : npcTentsStanding(arrived).map((t) => ({
+        playerId: `npc:${t.npc}`,
+        name: t.npc,
+        tent: { x: t.x, z: t.z, shape: t.shape, colour: t.colour },
+      }));
+const ARRIVING = new Set(NPC_TENTS.filter((t) => t.stands === 'arrival').map((t) => t.npc));
+let castStarted = false;
+
 function redraw(): void {
   const keep = new Set<string>();
-  for (const c of camps) {
+  const all = [...camps, ...castCamps()];
+  for (const c of all) {
     keep.add(c.playerId);
     const key = JSON.stringify([c.tent, c.claim]);
     const had = drawn.get(c.playerId);
     if (had?.key === key) continue;
     had?.objs.forEach(remove);
     const objs = draw(c);
-    objs.forEach((o) => scene.add(o));
+    objs.forEach((o) => campsRoot().add(o));
     drawn.set(c.playerId, { key: kit ? key : '', objs });
   }
   for (const [id, d] of drawn)
@@ -143,7 +176,7 @@ function redraw(): void {
     }
   // the furniture inside, drawn for all tents at once
   insides?.setTents(
-    camps.flatMap((c) =>
+    all.flatMap((c) =>
       c.tent
         ? [
             {
@@ -159,9 +192,7 @@ function redraw(): void {
     ),
   );
   // plants step aside inside standing camps
-  clearClaims(
-    camps.flatMap((c) => (c.tent ? [{ x: c.tent.x, z: c.tent.z, r: TENT_RULES.claimRadius }] : [])),
-  );
+  clearClaims(all.flatMap((c) => (c.tent ? [{ x: c.tent.x, z: c.tent.z, r: TENT_RULES.claimRadius }] : [])));
 }
 
 /** The server's whole list of camps; `me` is your player id. */
@@ -173,19 +204,52 @@ export function setCamps(list: readonly CampState[], me: string): void {
     camps.flatMap((c) => (c.tent ? [{ x: c.tent.x, z: c.tent.z, shape: c.tent.shape }] : [])),
     TENT_RULES.shapes as unknown as TentShapes,
   );
+  solidAll = [...solid, ...npcSolid];
   if (kit) redraw();
   else void tentKit().then(() => redraw());
 }
 
 let solid: Collider[] = [];
-/** The standing tents' boxes, for movement (src/player/move.ts). */
-export const tentSolids = (): readonly Collider[] => solid;
+let solidAll: Collider[] = [];
+/** The standing tents' boxes, the cast's included, for movement (src/player/move.ts). */
+export const tentSolids = (): readonly Collider[] => solidAll;
+
+function castChanged(): void {
+  npcSolid = npcTentColliders(arrived);
+  solidAll = [...solid, ...npcSolid];
+  if (kit) redraw();
+}
+
+/** The server's `townsfolk` message: who is in the hollow now (their tents stand, and are solid). */
+export function setCastArrived(npcIds: readonly string[]): void {
+  toldByServer = true;
+  const next = new Set(npcIds.filter((id) => ARRIVING.has(id)));
+  if (next.size === arrived.size && [...next].every((id) => arrived.has(id))) return;
+  arrived.clear();
+  for (const id of next) arrived.add(id);
+  castChanged();
+}
 
 export const allCamps = (): readonly CampState[] => camps;
 export const myCamp = (): CampState | undefined => camps.find((c) => c.playerId === mine);
 
 /** Each frame, after the camera moves: the furniture follows its tents' detail levels, and near frogs move. */
 export function updCamps(camera: THREE.Camera, dt = 0): void {
+  // the cast's tents stand from the start (Bernardo's) even solo, and as their NPC is first seen
+  if (!castStarted) {
+    castStarted = true;
+    solidAll = [...solid, ...npcSolid];
+    void tentKit().then(() => redraw());
+  }
+  if (!toldByServer) {
+    let more = false;
+    for (const t of townsfolk())
+      if (ARRIVING.has(t.id) && !arrived.has(t.id)) {
+        arrived.add(t.id);
+        more = true;
+      }
+    if (more) castChanged();
+  }
   insides?.update(camera.position);
   updTentFrogs(dt, camera.position);
 }

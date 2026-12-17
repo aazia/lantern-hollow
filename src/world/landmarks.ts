@@ -116,7 +116,7 @@ export function initLandmarks1(): void {
     if (lan) [lan[0], lan[1], lan[2]] = [lp.x, lp.y, lp.z];
   }
   if (glows.length) scene.add(glowPoints(glows));
-  if (model) attach(model);
+  if (model) attach();
 }
 
 /**
@@ -148,8 +148,10 @@ function glowPoints(list: GlowPt[]): THREE.Points {
   return p;
 }
 
-/** Put the loaded models in place and hide what they replace. */
-function attach(root: THREE.Object3D): void {
+let kit: { nodes: Record<string, THREE.Mesh>; two: THREE.Material; one: THREE.Material } | null = null;
+/** The loaded meshes by name and the two painted materials (one shared atlas), made once. */
+function kitOf(root: THREE.Object3D): NonNullable<typeof kit> {
+  if (kit) return kit;
   const nodes: Record<string, THREE.Mesh> = {};
   let map: THREE.Texture | null = null;
   root.traverse((o) => {
@@ -164,8 +166,18 @@ function attach(root: THREE.Object3D): void {
       selfLit: 0.35,
       rim: 0.25,
     });
-  const two = mat(THREE.DoubleSide),
-    one = mat(THREE.FrontSide);
+  kit = { nodes, two: mat(THREE.DoubleSide), one: mat(THREE.FrontSide) };
+  return kit;
+}
+
+/**
+ * One of her models at three levels, at her switch distances (model +Z front, pivot at the base), or null when
+ * landmarks.glb didn't load (or ?props=old). Used here and by src/world/board.ts.
+ */
+export function landmarkLOD(id: string): THREE.LOD | null {
+  if (!model) return null;
+  const { nodes, two, one } = kitOf(model);
+  if (!nodes[id]) return null;
   const level = (name: string): THREE.Object3D => {
     const src = nodes[name];
     if (!src) return new THREE.Group();
@@ -178,14 +190,20 @@ function attach(root: THREE.Object3D): void {
     m.scale.copy(src.scale);
     return m;
   };
+  const [d1, d2] = LOD_AT[id] ?? [20, 50];
+  const lod = new THREE.LOD();
+  lod.addLevel(level(id), 0);
+  lod.addLevel(level(nodes[`${id}_lod1`] ? `${id}_lod1` : id), d1);
+  lod.addLevel(level(nodes[`${id}_lod2`] ? `${id}_lod2` : `${id}_lod1`), d2);
+  return lod;
+}
+
+/** Put the loaded models in place and hide what they replace. */
+function attach(): void {
   for (const { spot, g } of placed) {
     spot.parts.forEach((p) => {
-      const lod = new THREE.LOD();
-      const [d1, d2] = LOD_AT[p.model] ?? [20, 50];
-      if (!nodes[p.model]) return;
-      lod.addLevel(level(p.model), 0);
-      lod.addLevel(level(nodes[`${p.model}_lod1`] ? `${p.model}_lod1` : p.model), d1);
-      lod.addLevel(level(nodes[`${p.model}_lod2`] ? `${p.model}_lod2` : `${p.model}_lod1`), d2);
+      const lod = landmarkLOD(p.model);
+      if (!lod) return;
       if (p.on) {
         const base = spot.parts[p.on[0]];
         if (base)
