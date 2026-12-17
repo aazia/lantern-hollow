@@ -47,6 +47,8 @@ export const LessonState = z.object({
   mapOpened: z.boolean(),
   /** Hunts that got away, for Hank's next words. */
   misses: z.number().int().default(0),
+  /** Hank has seen them and is on his way (the client turns and waves him on the 'hank-notice' line). */
+  noticed: z.boolean().default(false),
 });
 export type LessonState = z.infer<typeof LessonState>;
 
@@ -57,6 +59,7 @@ export const startLessons = (): LessonState => ({
   right: 0,
   mapOpened: false,
   misses: 0,
+  noticed: false,
 });
 
 export type LessonEvent =
@@ -64,7 +67,7 @@ export type LessonEvent =
   | { kind: 'moved'; forwardM: number; turnRad: number }
   | { kind: 'report'; step: string; what: LessonReport; atHome: boolean }
   /** The server's own results: Hank reached them, a creature is close, the hunt, the fire, the meal. */
-  | { kind: 'met' | 'nearPrey' | 'hunted' | 'missed' | 'cooked' | 'ate' }
+  | { kind: 'noticed' | 'met' | 'nearPrey' | 'hunted' | 'missed' | 'cooked' | 'ate' }
   | { kind: 'skip' };
 
 /** Which step each of the server's results finishes. */
@@ -98,6 +101,7 @@ export function advance(s: LessonState, e: LessonEvent): LessonState {
     const t = ticked(n);
     return t.forward && t.left && t.right ? to(n, 'view') : n;
   }
+  if (e.kind === 'noticed') return s.step === 'findHank' && !s.noticed ? { ...s, noticed: true } : s;
   if (e.kind === 'missed') return s.step === 'hunt' ? { ...s, misses: s.misses + 1 } : s;
   if (e.kind !== 'report') {
     const [from, next] = DONE_BY[e.kind];
@@ -138,7 +142,7 @@ export function viewOf(s: LessonState): LessonView | null {
           ? frog('map-found', f.map.found, f.map.close)
           : frog('map', f.home.done, f.map.say);
       case 'findHank':
-        return frog('findHank', ...f.toHank);
+        return s.noticed ? hank('hank-notice', ...h.notice) : frog('findHank', ...f.toHank);
       case 'track':
         return hank('track', h.greet, h.knife.say, h.knife.done, h.track.say);
       case 'hunt':

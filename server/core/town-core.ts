@@ -1952,6 +1952,7 @@ export class TownCore {
       if (gap <= (mine ? LESSONS.followM : LESSONS.meetM)) continue;
       if (mine && now - mine.startedAt < LESSONS.followEveryMs) continue;
       this.planVisit(hank, playerId, p, now, mine);
+      if (step === 'findHank') this.lessonStep(playerId, { kind: 'noticed' });
     }
   }
 

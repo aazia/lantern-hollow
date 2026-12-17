@@ -132,17 +132,21 @@ describe('a new arrival and the frog (server)', () => {
     const kip = settle(t);
     t.sql.run('UPDATE lessons SET state = ?', JSON.stringify({ ...startLessons(), step: 'findHank' }));
     t.core.lessons.forget(kip);
-    const hank = t.core.npcPose('hank');
     const stand = (m: number) => {
       t.core.restore(kip, 'Kip', { x: 0, y: 0, z: 0, rotY: 0 });
+      const now = t.core.npcPose('hank'); // wherever he has got to
       Object.assign((t.core as unknown as { live: Map<string, object> }).live.get(kip)!, {
-        x: hank.x + m,
-        z: hank.z,
+        x: now.x + m,
+        z: now.z,
       });
     };
     stand(40);
     t.core.tick();
     expect(t.core.errands.get('hank')).toBeUndefined(); // not noticed yet
+    t.clock.advance(SIM_CONFIG.tickMs);
+    stand(8);
+    t.core.tick();
+    expect(t.card(kip)?.say?.sayId).toBe('hank-notice');
     t.clock.advance(SIM_CONFIG.tickMs);
     stand(1);
     t.core.tick();
