@@ -109,6 +109,9 @@ import type { PlayerPos } from '../../src/sim/creatures.ts';
 import { atCamp, canPitch, pitchProblem, TentsFile } from '../../src/sim/tents.ts';
 import TENTS_JSON from '../../content/rules/tents.json' with { type: 'json' };
 import { PLACES } from '../../shared/places.ts';
+import townEventsJson from '../../content/rules/town-events.json' with { type: 'json' };
+import { TownEventsFile } from '../../src/sim/town-events.ts';
+import { TownEvents } from './town-events.ts';
 import augieArrival from '../../content/cast/arrivals/augie.json' with { type: 'json' };
 import bernardoArrival from '../../content/cast/arrivals/bernardo.json' with { type: 'json' };
 import luneArrival from '../../content/cast/arrivals/lune.json' with { type: 'json' };
@@ -202,6 +205,8 @@ type Live = Pose & { atMs: number; name: string; dirty: boolean; speed?: number 
 
 const POSE_SAVE_MS = 60_000;
 
+/** The town project's events (a kind whose place isn't on the map yet is skipped until it is). */
+const TOWN_EVENTS_FILE = TownEventsFile.parse(townEventsJson);
 /** Characters' arrival scenes (content/cast/arrivals/), checked at load. */
 const ARRIVAL_FILES: ReadonlyMap<string, ArrivalFile> = new Map(
   [luneArrival, augieArrival, bernardoArrival].map((f) => {
@@ -267,6 +272,8 @@ export class TownCore {
   readonly ghosts: GhostStore;
   /** Paces NPC–NPC talk and the rest (living-npcs.md §14.6). */
   readonly director: TownDirector;
+  /** The town project's events: lantern evening, reading circle, river swim (specs/town-project-v1.md). */
+  readonly townEvents: TownEvents;
   /** NPC–NPC talk, overheard by players near (7b). */
   readonly talks: NpcTalks;
   /** The Forum, Bernardo's morning edition (7b-3). */
@@ -363,6 +370,67 @@ export class TownCore {
       clock: d.clock,
       seed: d.worldName,
       bond: (a, b) => bonds.bond(a, { kind: 'npc', id: b }),
+      log: this.log,
+    });
+    this.townEvents = new TownEvents({
+      sql: d.sql,
+      clock: d.clock,
+      rng: this.rng,
+      file: TOWN_EVENTS_FILE,
+      place: (id) => PLACES.find((p) => p.id === id),
+      residents: () => [...this.residents.keys()],
+      npcFree: (id) => {
+        const r = this.residents.get(id);
+        return (
+          !!r && !r.conv.with(this.clock.now()) && !this.bedside.sittingWith(id) && !this.errands.get(id)
+        );
+      },
+      sendNpc: (id, seat, face) => void this.sendNpc(id, seat, face),
+      npcAt: (id, seat) => {
+        const e = this.errands.get(id);
+        return !!e && e.kind === 'seat' && e.leg === 'out' && distance2d(e.seat, seat) < 0.01;
+      },
+      releaseNpc: (id) => this.releaseNpc(id),
+      playersNear: (at, r) =>
+        [...this.live.entries()]
+          .filter(([id, p]) => !this.notAlive(id) && distance2d(p, at) <= r)
+          .map(([id, p]) => ({ id, name: p.name })),
+      playerName: (id) => this.playerPerson(id).name,
+      npcName: (id) => this.residents.get(id)?.npc.name ?? id,
+      give: (playerId, item) => {
+        if (this.survival.give('town', playerId, item) === null) return;
+        if (this.live.has(playerId)) {
+          this.sendBody(playerId, this.survival.get(playerId));
+          this.outbox.unsequenced(playerId, { type: 'survival', events: [{ kind: 'gift', item }] });
+        }
+      },
+      rememberGathering: (npcIds, players, summary) => {
+        const now = this.clock.now();
+        const people = [
+          ...npcIds.flatMap((id) => {
+            const r = this.residents.get(id);
+            return r ? [this.npcPerson(r.npc)] : [];
+          }),
+          ...players.map((p) => ({ kind: 'player' as const, id: p.id, name: p.name })),
+        ];
+        if (people.length < 2) return;
+        this.memory.recordEpisode({
+          kind: 'gathering',
+          startedAt: now,
+          endedAt: now,
+          place: null,
+          people,
+          summary,
+          topics: ['town event'],
+          notable: 2,
+          taint: false,
+        });
+      },
+      thought: (npcId, text, importance) =>
+        this.residents.get(npcId)?.mind.remember('thought', text, importance, null, false),
+      directorLog: (actors, at) =>
+        this.director.logEvent({ kind: 'moment', actors: [...actors], at, nearPlayers: true }),
+      broadcast: (m) => this.outbox.unsequenced(null, m),
       log: this.log,
     });
     this.talks = new NpcTalks({
@@ -1240,6 +1308,7 @@ export class TownCore {
           ),
           remembered: this.memory.context(this.npcPerson(r.npc), player),
           ...(TURN_EXTRAS.enabled ? this.turnExtrasFor(r.npc, playerId, player) : {}),
+          ...this.townEventLine(),
         };
       },
       judged: (playerId, j, lineId) => this.befriend(r.npc, playerId, j, lineId),
@@ -1331,6 +1400,7 @@ export class TownCore {
       this.survival.give('arrival', playerId, 'tent-kit');
     this.sendBody(playerId, this.survival.get(playerId));
     this.sendFungi(playerId);
+    this.outbox.unsequenced(playerId, { type: 'townEvents', events: this.townEvents.view() });
     this.outbox.unsequenced(playerId, { type: 'townsfolk', npcIds: [...this.residents.keys()] });
     this.outbox.unsequenced(playerId, { type: 'camps', camps: this.camps.all() });
     if (firstSocket) {
@@ -2886,6 +2956,7 @@ export class TownCore {
       this.directorTick(now);
       this.stepErrands(now);
       if (this.d.arrivals) this.arrivals.tick(now);
+      this.townEvents.tick(now);
       this.visitTick(now);
       this.hungerTick(now);
       this.dealTick();
@@ -3202,6 +3273,12 @@ export class TownCore {
 
   private npcPerson(npc: Npc): Person {
     return { kind: 'npc', id: npc.id, name: npc.name };
+  }
+
+  /** A town event coming up or under way, for the NPC's turn (code-made; no player in it). */
+  private townEventLine(): { townEvent?: string } {
+    const line = this.townEvents.mention(this.clock.now());
+    return line ? { townEvent: line } : {};
   }
 
   private playerPerson(playerId: string): Person {

@@ -618,6 +618,31 @@ export const ServerMessage = z.discriminatedUnion('type', [
     ),
   }),
   /**
+   * The town project's events (specs/town-project-v1.md; src/sim/town-events.ts), on hello and whenever one changes:
+   * the one coming up or under way, and the last few that ended. `session`/`of`: which evening (the reading circle
+   * has three); startsAt/endsAt are that evening's. Props show set-up pieces from `setupAt` until `endsAt`.
+   */
+  z.object({
+    type: z.literal('townEvents'),
+    ...serverEnvelope,
+    events: z.array(
+      z.object({
+        id: z.string(),
+        kind: z.string(),
+        name: z.string(),
+        placeId: z.string(),
+        x: finite,
+        z: finite,
+        session: z.number().int().min(1),
+        of: z.number().int().min(1),
+        setupAt: z.number(),
+        startsAt: z.number(),
+        endsAt: z.number(),
+        state: z.enum(['announced', 'happening', 'done', 'fizzled']),
+      }),
+    ),
+  }),
+  /**
    * Who lives in town now (src/sim/arrivals.ts): the founders and whoever has arrived, in order. On hello and when
    * someone arrives. Snapshots are range-limited, so this is what to read for "is Augie here yet" (his tent, the frog).
    */
