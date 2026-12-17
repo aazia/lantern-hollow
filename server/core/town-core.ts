@@ -70,6 +70,9 @@ import { Wildlife } from './wildlife.ts';
 import { ReportStore } from './reports.ts';
 import { BugReports } from './bugs.ts';
 import { JournalStore } from './journal.ts';
+import { JOURNAL_BANKS } from '../../src/sim/journal-banks.ts';
+import { journalDepth } from '../../src/sim/journal.ts';
+import { journalReady } from '../../src/sim/gates.ts';
 import { deleteAccount, type DeleteReport } from './account-delete.ts';
 import { accountIds } from './account-data.ts';
 import { BedsideStore } from './bedside.ts';
@@ -1048,7 +1051,8 @@ export class TownCore {
       proposed: (playerId, p) => this.suggestDeal(playerId, r.npc.id, p),
       mindRaised: (playerId) => this.mindHeard(r.npc, playerId),
       dealNotesDelivered: (_playerId, ids) => this.deals.delivered(ids),
-      turnDone: (playerId, j: Judgement | null) => {
+      turnDone: (playerId, j: Judgement | null, msgId) => {
+        if (j) this.maybeGiveJournal(r, playerId, msgId);
         const v = this.bedside.open(playerId);
         if (!v || v.npc_id !== r.npc.id) return;
         if (this.bedside.turn(playerId, j)) this.feed(playerId, r.npc.id);
@@ -2334,6 +2338,55 @@ export class TownCore {
     this.live.delete(playerId);
     this.admins.delete(playerId);
     return r;
+  }
+
+  /**
+   * The journal (arcs.md §6.1, J2): offered during a conversation once it runs deep enough (journalDepth, no intimacy
+   * bonus) and friendship with this NPC is at least 40. The first NPC to get there is the writing buddy, for good; it
+   * says one of its offer lines right after its reply (characters' bank), and the journal arrives. Not at the bedside,
+   * never on a care turn (no judgement then), and only from an NPC with a bank.
+   */
+  private maybeGiveJournal(r: Resident, playerId: string, msgId: string): void {
+    const bank = JOURNAL_BANKS.get(r.npc.id);
+    if (!bank || this.journal.buddyOf(playerId) || this.notAlive(playerId) || this.bedside.open(playerId))
+      return;
+    const depth = journalDepth(this.depth.get(this.conversationKey(r.npc.id, playerId)) ?? []);
+    const friendship = this.memory.bond(r.npc.id, { kind: 'player', id: playerId });
+    if (!journalReady(depth, friendship) || !this.journal.give(playerId, r.npc.id)) return;
+    const now = this.clock.now();
+    const text = bank.offer[this.rng.int(bank.offer.length)] ?? bank.offer[0] ?? '';
+    // A line like any other, so the NPC remembers giving it (and the next prompt sees it).
+    insertLine(
+      this.sql,
+      r.npc.id,
+      playerId,
+      {
+        id: `${msgId}:journal`,
+        source: 'npc',
+        speakerId: r.npc.id,
+        speakerName: r.npc.name,
+        kind: 'said',
+        taint: false,
+        flagged: false,
+        text,
+      },
+      now,
+    );
+    this.outbox.reliable(
+      playerId,
+      {
+        type: 'npcSay',
+        npcId: r.npc.id,
+        toPlayerId: playerId,
+        replyTo: msgId,
+        text,
+        fallback: false,
+        care: false,
+      },
+      now,
+    );
+    this.sendJournal(playerId);
+    this.log({ ev: 'journal_given', npc: r.npc.id, player: playerId });
   }
 
   /** Send a player their journal, whole (only ever to its owner). */
