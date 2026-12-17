@@ -46,7 +46,8 @@ Production is `[env.production]` in wrangler.toml (the Worker `lantern-hollow`, 
 the **deploy-production** workflow, never from a laptop.
 
 **Before the first deploy (Azia):**
-1. Buy the domain (Cloudflare Registrar) and add it to `routes` in `[env.production]`.
+1. The address is `lantern.aziiia.com` (the `aziiia.com` zone is on this account; `routes` in `[env.production]` has it
+   as a Custom Domain, whose DNS record Cloudflare makes on the first deploy).
 2. Set up Cloudflare Access on it (email one-time codes, free up to 50 users). Put its team domain and the application's
    AUD tag in `ACCESS_TEAM_DOMAIN` and `ACCESS_AUD`. Until both are set, identity is refused (503): a premature deploy
    fails closed.
@@ -55,7 +56,7 @@ the **deploy-production** workflow, never from a laptop.
    `ANTHROPIC_API_KEY` (the production key, $120/month Console limit), `ADMIN_EMAIL` (hers), `GITHUB_ISSUES_TOKEN`.
 5. In GitHub → Settings → Environments, create `production` with herself as required reviewer. Give it a secret
    `CLOUDFLARE_API_TOKEN` (a token scoped to editing Workers on this account only, not the all-access one) and a
-   variable `PRODUCTION_URL` (`https://<the domain>`).
+   variable `PRODUCTION_URL` (`https://lantern.aziiia.com`).
 
 **To deploy:**
 1. Actions → deploy-production → Run workflow (on main), with a one-line reason.
