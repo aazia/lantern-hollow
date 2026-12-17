@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import type { ServerMessage } from '../../shared/messages.ts';
 import { makeTown, reply } from './harness.ts';
-import { nextDawn, pitchProblem, TENTS, TentsFile } from '../../src/sim/tents.ts';
+import { nextDawn, pitchProblem, TENTS, TentsFile, tentReach } from '../../src/sim/tents.ts';
 import TENTS_JSON from '../../content/rules/tents.json' with { type: 'json' };
 import { hollowTime } from '../../src/sim/clock.ts';
 import { COLLIDERS } from '../../shared/colliders.ts';
@@ -58,6 +58,16 @@ describe('pitching (pure rules)', () => {
     expect(
       pitchProblem({ ...base, at: { x: 0, z: 0 }, places: [{ name: 'The fire', kind: 'fire', x: 1, z: 1 }] }),
     ).toBe('too close to the fire');
+  });
+
+  it('leaves a memorial tree room: a tent edge at least TENTS.memorialClear from it', () => {
+    const reach = tentReach(RULES, 'dome');
+    const at = { x: 0, z: 0 };
+    const tree = (d: number) => [{ x: d, z: 0 }];
+    expect(pitchProblem({ ...base, at, memorials: tree(reach + TENTS.memorialClear - 0.1) })).toBe(
+      'too close to a memorial tree; leave it some room',
+    );
+    expect(pitchProblem({ ...base, at, memorials: tree(reach + TENTS.memorialClear + 0.1) })).toBeNull();
   });
 
   it('not in the river, not in a clearing, not on a tree; the refusal points to room nearby', () => {

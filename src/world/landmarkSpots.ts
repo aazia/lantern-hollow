@@ -83,6 +83,7 @@ export const LOD_AT: Record<string, readonly [number, number]> = {
   'bonfire-communing-orb': [20, 45],
   'cooking-set-spit': [25, 60],
   'cooking-set-pot': [25, 60],
+  'forum-board': [20, 50],
 };
 /** The communing orb stand's solid circle (her manifest: circle r 0.8; the fae commune 1.25 m out). */
 export const ORB_STAND_R = 0.8;
@@ -95,4 +96,5 @@ export const SOCKETS: Readonly<Record<string, readonly [number, number, number]>
   'bonfire@glow': [0, 0.384, 0],
   'bonfire-communing-orb@glow': [0, 0.715, 0],
   'cooking-set-spit@pot': [0, 0.866, 0],
+  'forum-board@lamp': [0.578, 1.163, 0],
 };

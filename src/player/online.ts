@@ -11,7 +11,7 @@ import { headOf, removeSettler, setSettlers, upsertSettler } from './others.ts';
 import { chatLine, setChatSender } from '../ui/chat.ts';
 import { setForum } from '../ui/forum.ts';
 import { enableRelationships, setRelationshipsUrl } from '../ui/admin-relationships.ts';
-import { setCamps } from './camps.ts';
+import { setCamps, setCastArrived } from './camps.ts';
 import { setSleepCloser, slept } from '../ui/pitch.ts';
 import { setInventory } from '../ui/inventory.ts';
 import { reportDone, reportRefused, setReportSender } from '../ui/report.ts';
@@ -26,6 +26,7 @@ import {
 } from '../ui/deal.ts';
 import { onGhost } from '../ui/ghost.ts';
 import { livesOnGhost, livesOnWelcome } from '../ui/lives.ts';
+import { onJournal, onJournalRefused, onJournalSaved, setJournalSender } from '../ui/journal.ts';
 import { onFinal, onReborn, onRebirthRefused, onWelcome, setRebirthSender } from '../ui/final.ts';
 import { onSettled, onSettleRefused, onWelcomeSettler, setSettleSender } from '../ui/firstSettler.ts';
 import { setMemorials } from './memorials.ts';
@@ -41,6 +42,7 @@ import {
   setTalkSender,
   talkBagChanged,
   talkError,
+  talkingWith,
 } from '../ui/talk.ts';
 import { setFungi } from './fungi.ts';
 import { onChess, onChessRefused, onChessWaiting, setChessSender, type ChessOp } from '../ui/chess/play.ts';
@@ -48,6 +50,13 @@ import { setItemLabels } from '../ui/items.ts';
 import { devIdentity } from './identity.ts';
 import { askAdult, saidAdult } from '../ui/adults.ts';
 import { P } from './player.ts';
+
+/** A whisper the server wouldn't pass on (`error whisper_refused`). */
+const WHISPER_REFUSED: Record<string, string> = {
+  offline: "They're asleep just now.",
+  unknown_player: 'Nobody here by that name.',
+  not_allowed: "You can't whisper to them just now.",
+};
 import { G } from '../state.ts';
 
 type Status = 'connecting' | 'online' | 'reconnecting' | 'refresh' | 'left' | 'adults';
@@ -81,6 +90,7 @@ function placeMe(
 export function route(m: ServerMessage): void {
   switch (m.type) {
     case 'welcome':
+      welcomedAt = performance.now();
       onWelcome(m);
       onWelcomeSettler(m);
       livesOnWelcome(m);
@@ -133,9 +143,12 @@ export function route(m: ServerMessage): void {
         if (m.replyTo && asks.delete(m.replyTo)) askRefused(m.reason);
         else if (!onDealRefused(m.replyTo, m.reason)) onActRefused(m.reason);
       } else if (m.code === 'report_refused') reportRefused(m.reason);
+      else if (m.code === 'whisper_refused')
+        chatLine(WHISPER_REFUSED[m.reason ?? ''] ?? 'Nobody here by that name.', 'note');
       else if (m.code === 'chess_refused') onChessRefused(m.reason ?? '');
       else if (m.code === 'ghost') talkError('ghost', talkingName() ?? 'They');
       else if (m.code === 'rebirth_refused') onRebirthRefused(m.replyTo, m.reason);
+      else if (m.code === 'journal_refused') onJournalRefused(m.replyTo, m.reason);
       else if (m.code === 'settle_refused') onSettleRefused(m.replyTo, m.reason);
       else if (m.code === 'settle_first')
         break; // creation is open: nothing else answers until you've made one
@@ -154,6 +167,12 @@ export function route(m: ServerMessage): void {
       removeSettler(m.playerId);
       break;
     case 'chat': {
+      if (m.mode === 'whisper') {
+        // private: in your log only, never a bubble over anyone
+        if (m.fromId === myId) chatLine(`you whisper to ${m.toName ?? 'them'}: ${m.text}`, 'whisper');
+        else chatLine(`${m.fromName} whispers to you: ${m.text}`, 'whisper');
+        break;
+      }
       const who = m.fromId === myId ? 'You' : m.fromName;
       chatLine(`${who}: ${m.text}`);
       if (inBubbleRange(m.x, m.z)) addBubble(who, m.text, m.x, m.z, () => headOf(m.fromId));
@@ -174,6 +193,9 @@ export function route(m: ServerMessage): void {
     case 'camps':
       setCamps(m.camps, myId);
       break;
+    case 'townsfolk':
+      setCastArrived(m.npcIds);
+      break;
     case 'slept':
       slept(m.underStars === true);
       break;
@@ -190,6 +212,13 @@ export function route(m: ServerMessage): void {
       break;
     case 'settled':
       onSettled(m);
+      break;
+    case 'journal':
+      // the one sent on joining is the journal you already had (no gift line); a gift comes from a talk, much later
+      onJournal(m.journal, talkingWith(), performance.now() - welcomedAt < JOIN_BURST_MS);
+      break;
+    case 'journalSaved':
+      onJournalSaved(m);
       break;
     case 'memorials':
       setMemorials(m.memorials);
@@ -259,9 +288,27 @@ export function fakeConnection(): void {
     rebirthsForTests.push(settler);
     return `rebirth${rebirthsForTests.length}`;
   });
+  setChatSender((text, to) => {
+    chatForTests.push(to ? { text, to } : { text });
+    return true;
+  });
   setSettleSender((settler) => {
     settlesForTests.push(settler);
     return `settle${settlesForTests.length}`;
+  });
+  setJournalSender({
+    save: (d) => {
+      journalForTests.push({ op: 'save', ...d });
+      return `journal${journalForTests.length}`;
+    },
+    del: (entryId) => {
+      journalForTests.push({ op: 'delete', entryId });
+      return `journal${journalForTests.length}`;
+    },
+    share: (entryId) => {
+      journalForTests.push({ op: 'share', entryId });
+      return `journal${journalForTests.length}`;
+    },
   });
   setChessSender(
     (op) => {
@@ -272,6 +319,11 @@ export function fakeConnection(): void {
   );
 }
 const chessForTests: ChessOp[] = [];
+const journalForTests: Record<string, unknown>[] = [];
+/** What the server sends straight after `welcome` (your journal, deals…) arrives within this. */
+const JOIN_BURST_MS = 3000;
+let welcomedAt = -Infinity;
+const chatForTests: { text: string; to?: string }[] = [];
 const rebirthsForTests: unknown[] = [];
 const settlesForTests: unknown[] = [];
 const asksForTests: string[] = [];
@@ -288,6 +340,8 @@ export const sentState = () => ({
   settle: [...settlesForTests],
   ask: [...asksForTests],
   chess: [...chessForTests],
+  journal: [...journalForTests],
+  chat: [...chatForTests],
 });
 
 /** For tests: feed a message as if it came from the server (parsed the same way the client parses). */
@@ -338,8 +392,10 @@ export function initOnline(): void {
   setExportUrl(`/me/export?${q}`);
   // adults only (accounts.md §17): a device that has said yes says so on every connection; otherwise the server asks
   // for it only if this is a new account (4005), and the card asks the player
+  // a local test account makes its first settler only when asked (`&create=1`, server/town.ts); pass that on
+  const create = new URLSearchParams(location.search).get('create') === '1' ? '&create=1' : '';
   const wsUrl = (adultOk: boolean) =>
-    `${location.origin.replace(/^http/, 'ws')}/ws?${q}${adultOk ? '&adult=1' : ''}`;
+    `${location.origin.replace(/^http/, 'ws')}/ws?${q}${create}${adultOk ? '&adult=1' : ''}`;
   adultUrl = wsUrl;
   net = new NetClient(wsUrl(saidAdult()), as, { message: route, status });
   setTalkSender({
@@ -370,10 +426,15 @@ export function initOnline(): void {
   setReportSender((playerId, reason) => (net ? net.report(playerId, reason) : ''));
   setRebirthSender((settler) => (net && online ? net.rebirth(settler) : ''));
   setSettleSender((settler) => (net && online ? net.settle(settler) : ''));
+  // the journal (J1): '' while offline, so the page keeps the draft and says it isn't connected; sharing waits for J4
+  setJournalSender({
+    save: (d) => (net && online ? net.journalSave(d) : ''),
+    del: (entryId) => (net && online ? net.journalDelete(entryId) : ''),
+  });
   setSleepCloser(() => net?.close());
-  setChatSender((text) => {
+  setChatSender((text, to) => {
     if (!net || !online) return false;
-    net.chat(text);
+    net.chat(text, to);
     return true;
   });
   net.connect();

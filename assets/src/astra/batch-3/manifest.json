@@ -1,5 +1,5 @@
 {
- "about": "Astra's Batch 3 (made by Azia with Astra, ChatGPT), the six landmark models the game uses; entries copied from her manifest.json with the package folder stripped from 'file'. Read as data only.",
+ "about": "Astra's Batch 3 (made by Azia with Astra, ChatGPT), the landmark models the game uses; entries copied from her manifest.json with the package folder stripped from 'file'. Read as data only.",
  "models": [
   {
    "id": "wishing-well",
@@ -642,6 +642,114 @@
    "material": "bonfire-communing-orb_glow",
    "double_sided": true,
    "bytes": 89784
+  },
+  {
+   "id": "forum-board",
+   "file": "forum-board.glb",
+   "lod": 0,
+   "triangles": 3000,
+   "height_m": 1.7,
+   "footprint_m": [
+    1.2,
+    0.4
+   ],
+   "markers": [
+    "lamp"
+   ],
+   "sockets": {
+    "lamp": [
+     0.577903,
+     1.16287,
+     -0.0,
+     1
+    ]
+   },
+   "fit_review": true,
+   "notes": "Forum board. Inventory dimensions. Check against the older board render. Fit review only.",
+   "inventory_id": "forum-board",
+   "from_m": 0,
+   "lod1_from_m": 20.0,
+   "lod2_from_m": 50.0,
+   "target_triangles": 3000,
+   "state": "standard",
+   "pivot": "base centre",
+   "motion": "lamp flickers",
+   "collider": "circle r 0.55",
+   "material": "forum-board_glow",
+   "double_sided": true,
+   "bytes": 197212
+  },
+  {
+   "id": "forum-board",
+   "file": "forum-board_lod1.glb",
+   "lod": 1,
+   "triangles": 900,
+   "height_m": 1.7,
+   "footprint_m": [
+    1.2,
+    0.4
+   ],
+   "markers": [
+    "lamp"
+   ],
+   "sockets": {
+    "lamp": [
+     0.577903,
+     1.16287,
+     -0.0,
+     1
+    ]
+   },
+   "fit_review": true,
+   "notes": "Forum board. Inventory dimensions. Check against the older board render. Fit review only.",
+   "inventory_id": "forum-board",
+   "from_m": 20.0,
+   "lod1_from_m": 20.0,
+   "lod2_from_m": 50.0,
+   "target_triangles": 900,
+   "state": "standard",
+   "pivot": "base centre",
+   "motion": "lamp flickers",
+   "collider": "circle r 0.55",
+   "material": "forum-board_glow",
+   "double_sided": true,
+   "bytes": 127284
+  },
+  {
+   "id": "forum-board",
+   "file": "forum-board_lod2.glb",
+   "lod": 2,
+   "triangles": 250,
+   "height_m": 1.7,
+   "footprint_m": [
+    1.2,
+    0.4
+   ],
+   "markers": [
+    "lamp"
+   ],
+   "sockets": {
+    "lamp": [
+     0.577903,
+     1.16287,
+     -0.0,
+     1
+    ]
+   },
+   "fit_review": true,
+   "notes": "Forum board. Inventory dimensions. Check against the older board render. Fit review only.",
+   "inventory_id": "forum-board",
+   "from_m": 50.0,
+   "lod1_from_m": 20.0,
+   "lod2_from_m": 50.0,
+   "target_triangles": 250,
+   "state": "standard",
+   "pivot": "base centre",
+   "motion": "lamp flickers",
+   "collider": "circle r 0.55",
+   "material": "forum-board_glow",
+   "double_sided": true,
+   "bytes": 98256
   }
  ]
 }

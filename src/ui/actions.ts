@@ -17,19 +17,35 @@ import { canDeal, dealPartner, openDeal } from './deal.ts';
 import { isGhost } from './ghost.ts';
 import { canPitch, canSleep, sleep, startPitch, underStars } from './pitch.ts';
 import { act, canAct } from './survival.ts';
+import COOKING from '../../content/rules/cooking.json' with { type: 'json' };
+import { cookable, type Cooking } from '../sim/cooking.ts';
+import { PLACES } from '../../shared/places.ts';
 
 /**
  * The food the A menu offers to eat (survival.md §16.2, "A → Eat"): what's going stale first, then fresh food,
  * biggest meal first. Rotten food isn't offered here (it stays in the bag, where you can still choose it).
  */
-/** How near a creature must be to hunt it (the server's own reach, backend1's #223). */
-const HUNT_REACH = 2.5;
+/** How near a creature must be for A to offer Hunt: inside the server's own reach (2.5 m, server/core/wildlife.ts
+ *  HUNT_REACH_M) by half a metre, because the creature keeps moving while the act travels (and what you see eases
+ *  behind where it is). At the edge the server said "Too far." to a Hunt it had just been offered (the Hank slice). */
+const HUNT_REACH = 2.0;
 /** The species the server lets you hunt: those with a hunt entry in content/rules/harvests.json (the rest it refuses). */
 const HUNTABLE = new Set(HARVESTS.hunt.map((h) => h.species));
 /** The nearest creature you could hunt now: you carry the knife, it's within reach, and it's one that can be hunted. */
 export function huntable(): { id: string; species: string } | null {
   if (!bagNow().items.some((s) => s.item === 'knife')) return null;
   return nearestWild(P.x, P.z, HUNT_REACH, (s) => HUNTABLE.has(s));
+}
+
+const RECIPES = COOKING.recipes as Cooking;
+/** The town's cooking fire, within 3 m (the server checks too). */
+const FIRES = PLACES.filter((p) => p.kind === 'fire');
+const byFire = (x: number, z: number): boolean => FIRES.some((f) => Math.hypot(f.x - x, f.z - z) <= 3);
+/** The first thing in your bag that cooks (raw meat, fish), when you're at the fire. */
+export function toCook(now = Date.now()): { slot: number; name: string } | null {
+  if (!byFire(P.x, P.z)) return null;
+  const c = cookable(RECIPES, ITEMS, bagNow().items, now)[0];
+  return c ? { slot: c.slot, name: theItem(c.item) } : null;
 }
 
 export function bestFood(now = Date.now()): { slot: number; name: string } | null {
@@ -151,6 +167,18 @@ export const ACTIONS: Action[] = [
     run: (c) => {
       const f = nearestFungus(c.x, c.z);
       if (f) act({ type: 'pick', spotId: f.id });
+    },
+  },
+  {
+    id: 'cook',
+    get label() {
+      return `Cook ${toCook()?.name ?? 'something'}`;
+    },
+    hint: 'Over the fire',
+    when: (c) => c.mode === 'land' && !c.busy && canAct() && toCook() !== null,
+    run: () => {
+      const f = toCook();
+      if (f) act({ type: 'cook', slot: f.slot });
     },
   },
   {

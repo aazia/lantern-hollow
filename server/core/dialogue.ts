@@ -71,13 +71,15 @@ export interface TalkDeps {
   npcAt?(): { x: number; z: number };
   /** After each answered player turn (once per message), with the judgement if there was one (none for care turns
    *  or AI-down replies). The bedside scene counts its turns here. */
-  turnDone?(playerId: string, j: Judgement | null): void;
+  turnDone?(playerId: string, j: Judgement | null, msgId: string): void;
   /** The turn suggested a deal (phase B): a pre-fill for the card, checked in code before anything is shown. */
   proposed?(playerId: string, p: DealProposal): void;
   /** The NPC brought up what's on its mind (src/sim/mind.ts): this settler has heard it. Never on care turns. */
   mindRaised?(playerId: string): void;
   /** The NPC judged the player's turn (npcs.md §5.3): code turns it into friendship. Never for care turns. */
   judged?(playerId: string, j: Judgement, lineId: string): void;
+  /** Test builds only: true once, on the turn this conversation first runs deep (npcSay `deep`). */
+  deepSignal?(playerId: string): boolean;
   /**
    * §16.10: a player said they are going to kill themselves. Azia is told at once (admin view); the text is kept
    * only in the admin-only alerts table. `source` says whether the model decided it or, with the AI down, only the
@@ -108,7 +110,10 @@ export interface TalkIntent {
   text: string;
 }
 
-type Stored = { text: string; fallback: boolean; care: boolean };
+type Stored = { text: string; fallback: boolean; care: boolean; deep?: true };
+
+/** In mock mode (no AI), a player turn this long or longer is judged as recognised and continuing (test builds). */
+export const MOCK_DEEP_CHARS = 60;
 
 export async function talk(d: TalkDeps, t: TalkIntent): Promise<void> {
   const { sql, clock, outbox } = d;
@@ -204,7 +209,16 @@ export async function talk(d: TalkDeps, t: TalkIntent): Promise<void> {
       priority: PRIORITY.live,
       playerId: t.playerId,
       npcId: t.npcId,
-      mock: (): DialogueOutput => ({ say: mockReply(d.npc, t.text, flagged), intent: false }),
+      mock: (): DialogueOutput => ({
+        say: mockReply(d.npc, t.text, flagged),
+        intent: false,
+        // Mock judging, so test builds can reach deep talk without AI: a turn of MOCK_DEEP_CHARS or more scores as
+        // recognised and continuing; shorter ones aren't judged (friendship stays put), as before.
+        ...(t.text.length >= MOCK_DEEP_CHARS && {
+          scores: { relevance: 2, recognition: 3, continuity: 2, warmth: 2 },
+          reason: 'mock: a long, thoughtful turn',
+        }),
+      }),
     });
   };
   // Never the same bit twice in one conversation, and no winding down while they're still here (Azia's playtest):
@@ -293,6 +307,7 @@ export async function talk(d: TalkDeps, t: TalkIntent): Promise<void> {
       if (typeof used === 'string' && !extra.quoteIds.includes(used))
         d.log({ ev: 'quote_unoffered', npc: t.npcId, id: used.slice(0, 80) }); // never trusted as used
       if (j) d.judged?.(t.playerId, j, said.id);
+      if (j && d.deepSignal?.(t.playerId)) out.deep = true;
       judged = j;
       const pp = res.ok ? DealProposal.safeParse((res.value as { proposal?: unknown }).proposal) : null;
       proposal = pp?.success ? pp.data : undefined;
@@ -323,7 +338,7 @@ export async function talk(d: TalkDeps, t: TalkIntent): Promise<void> {
   });
   // Reliable: if they dropped mid-turn, they get it on resume from the outbox.
   say(d, t, out);
-  if (answered) d.turnDone?.(t.playerId, judged);
+  if (answered) d.turnDone?.(t.playerId, judged, t.msgId);
   if (answered && proposal) d.proposed?.(t.playerId, proposal);
   if (answered && raisedMind) d.mindRaised?.(t.playerId);
   // Not on care turns (§16.10): the grievance waits for an ordinary talk.
