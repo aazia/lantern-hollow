@@ -112,7 +112,15 @@ import { parseGeneRules } from '../../src/sim/dna.ts';
 import GENES_JSON from '../../content/rules/genes.json' with { type: 'json' };
 import { CREATURE_FILES } from '../creature-names.ts';
 import type { PlayerPos } from '../../src/sim/creatures.ts';
-import { atCamp, canPitch, pitchProblem, TentsFile } from '../../src/sim/tents.ts';
+import { atCamp, canPitch, pitchProblem, TENTS, TentsFile, tentReach } from '../../src/sim/tents.ts';
+import TENT_SITES_JSON from '../../content/world/tent-sites.json' with { type: 'json' };
+import {
+  arrivalPose,
+  DREAMSEED,
+  reservedGardens,
+  TentSitesFile,
+  type TentSite,
+} from '../../src/sim/tent-sites.ts';
 import TENTS_JSON from '../../content/rules/tents.json' with { type: 'json' };
 import { PLACES } from '../../shared/places.ts';
 import townEventsJson from '../../content/rules/town-events.json' with { type: 'json' };
@@ -151,6 +159,7 @@ import { ChessTable } from './chess.ts';
 import { chessBusyLine } from './chess-lines.ts';
 
 /** Visuals' tent shapes and claim radius (content/rules/tents.json), validated once. */
+const TENT_SITES = TentSitesFile.parse(TENT_SITES_JSON).sites;
 const TENT_RULES = TentsFile.parse(TENTS_JSON);
 import { DealStore } from './deals-store.ts';
 import { dealBanks, dealRules, hankFungiLines, survivalContent } from './survival-content.ts';
@@ -167,7 +176,15 @@ import { MemoryStore, type Person, type SummariseJob } from './memory.ts';
 import { conversationStart, insertLine } from './dialogue.ts';
 import type { LifeContext } from '../../src/sim/npcTurn.ts';
 import { ARRIVAL } from '../../shared/places.ts';
-import { defaultLook, lookOf, memorialShape, parseSettler, type SettlerLook } from '../../shared/settler.ts';
+import {
+  defaultLook,
+  lookOf,
+  memorialShape,
+  newArrivalProblems,
+  parseSettler,
+  type SettlerDraft,
+  type SettlerLook,
+} from '../../shared/settler.ts';
 import { KEEPER, KEEPER_RANGE_M, WELL, Wellkeeper } from './wellkeeper.ts';
 import { TownDirector } from './director.ts';
 import { NpcTalks, type TalkJob } from './npc-talk.ts';
@@ -204,6 +221,9 @@ export interface TownDeps {
   /** A new account needs an invite code (accounts.md §17). Production turns it on; dev, tests and the gated preview
    *  leave it off unless they're about it. */
   invites?: boolean;
+  /** The first-session brief's arrival: stricter settler choices, and a tent standing from the first frame. Off until
+   *  the client and the lessons are ready. */
+  newArrival?: boolean;
   /** The newcomers arrive one an evening (ARRIVALS). The platform turns it on; tests leave it off unless they're about
    *  it (each arrival plans routes and walks), so a test that ticks through evenings keeps the founders' town. */
   /** Test builds only (LLM_MODE not live): extra signals e2e can read, such as npcSay `deep`. Never in production,
@@ -1802,7 +1822,7 @@ export class TownCore {
     );
     if (!old?.died_at) return refuse('not_between');
     const p = parseSettler(msg.settler);
-    if (!p.ok) return refuse('bad_settler');
+    if (!p.ok || !this.arrivalAllows(p.settler)) return refuse('bad_settler');
     const name = p.settler.name.replace(/\s+/g, ' ').trim();
     const taken =
       name.toLowerCase() === old.name.toLowerCase() ||
@@ -1838,10 +1858,79 @@ export class TownCore {
         now,
         playerId,
       );
+      // [DEFAULT, Azia to confirm] A new life gets the same ready home (no lessons).
+      this.giveHome(id, p.settler.look.tent);
     });
     this.log({ ev: 'reborn', player: playerId, as: id });
+    this.homeUp(id);
     this.outbox.unsequenced(playerId, { type: 'reborn', replyTo: msg.msgId, playerId: id });
     return true;
+  }
+
+  private arrivalAllows(settler: SettlerDraft): boolean {
+    return !this.d.newArrival || newArrivalProblems(settler).length === 0;
+  }
+
+  /**
+   * A new arrival's home (first-session brief): the best ready-made site still free gets their tent, standing at once,
+   * and they stand by its door facing their frog. Its garden stays reserved (reservedGardens). Call inside the
+   * transaction that makes the settler. No site left: they keep their tent kit and pitch it themselves.
+   */
+  private giveHome(playerId: string, tent: { shape: string; canvas: string }): void {
+    if (!this.d.newArrival) return;
+    const camps = this.camps.occupied();
+    const memorials = this.sql.all<{ x: number; z: number }>('SELECT x, z FROM memorials');
+    const reserved = reservedGardens(TENT_SITES, camps);
+    const reach = tentReach(TENT_RULES, tent.shape);
+    const free = (s: TentSite) =>
+      camps.every(
+        (c) =>
+          Math.hypot(c.x - s.garden.x, c.z - s.garden.z) >= DREAMSEED.radius + tentReach(TENT_RULES, c.shape),
+      ) &&
+      memorials.every(
+        (m) => Math.hypot(m.x - s.garden.x, m.z - s.garden.z) >= DREAMSEED.radius + TENTS.memorialClear,
+      ) &&
+      reserved.every((g) => Math.hypot(g.x - s.x, g.z - s.z) >= g.r + reach) &&
+      canPitch({
+        at: s,
+        shape: tent.shape,
+        playerId,
+        camps,
+        places: PLACES,
+        memorials,
+        rules: TENT_RULES,
+        colliders: COLLIDERS,
+      });
+    const site = TENT_SITES.find(free);
+    if (!site) return this.log({ ev: 'no_tent_site', player: playerId });
+    this.camps.stand(playerId, { x: site.x, z: site.z, shape: tent.shape, colour: tent.canvas });
+    const pose = arrivalPose(site, tent.shape);
+    this.sql.run(
+      'UPDATE players SET x = ?, y = ?, z = ?, rot_y = ? WHERE id = ?',
+      pose.x,
+      heightAt(pose.x, pose.z),
+      pose.z,
+      pose.rotY,
+      playerId,
+    );
+  }
+
+  /** Where a new arrival's home puts them, for `settled`. */
+  private homePose(playerId: string): { pose?: Pose } {
+    const tent = this.d.newArrival ? this.camps.of(playerId)?.tent : undefined;
+    if (!tent) return {};
+    const at = arrivalPose(tent, tent.shape);
+    return { pose: { x: at.x, y: heightAt(at.x, at.z), z: at.z, rotY: at.rotY } };
+  }
+
+  /** After the transaction: the tent is solid and seen by everyone, and its owner is at its door. */
+  private homeUp(playerId: string): void {
+    const { pose } = this.homePose(playerId);
+    if (!pose) return;
+    const me = this.live.get(playerId);
+    if (me) this.live.set(playerId, { ...me, ...pose, atMs: this.clock.now(), dirty: false });
+    this.refreshTents();
+    this.outbox.unsequenced(null, { type: 'camps', camps: this.camps.all() });
   }
 
   private readonly settledCache = new Map<string, boolean>();
@@ -1904,6 +1993,7 @@ export class TownCore {
         playerId,
         name: row.name,
         ...this.lookOrNone(playerId),
+        ...this.homePose(playerId),
       });
     if (
       this.sql.one('SELECT 1 AS x FROM idempotency WHERE player_id = ? AND msg_id = ?', playerId, msg.msgId)
@@ -1911,7 +2001,7 @@ export class TownCore {
       return settled();
     if (!this.needsSettler(playerId)) return refuse('already_settled');
     const p = parseSettler(msg.settler);
-    if (!p.ok) return refuse('bad_settler');
+    if (!p.ok || !this.arrivalAllows(p.settler)) return refuse('bad_settler');
     const name = p.settler.name.replace(/\s+/g, ' ').trim();
     if (
       this.sql.one(
@@ -1935,6 +2025,8 @@ export class TownCore {
         msg.msgId,
         now,
       );
+      // With the settler in one transaction: two arriving together can't be given the same site.
+      this.giveHome(playerId, p.settler.look.tent);
     });
     this.settledCache.set(playerId, true);
     this.looks.delete(playerId);
@@ -1942,6 +2034,7 @@ export class TownCore {
     const me = this.live.get(playerId);
     if (me) me.name = name;
     this.log({ ev: 'settled', player: playerId });
+    this.homeUp(playerId);
     settled();
     const mine = this.snapshot({ looks: true }).players.find((x) => x.id === playerId);
     if (mine) this.outbox.reliable(null, { type: 'joined', player: mine }, now, playerId);
@@ -2542,6 +2635,7 @@ export class TownCore {
       camps: this.camps.occupied(),
       places: PLACES,
       memorials: this.sql.all<{ x: number; z: number }>('SELECT x, z FROM memorials'),
+      reserved: reservedGardens(TENT_SITES, this.camps.occupied()),
       rules: TENT_RULES,
       colliders: COLLIDERS,
     });
