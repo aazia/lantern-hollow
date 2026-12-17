@@ -33,7 +33,7 @@
     "quality",
     "map"
    ],
-   "answer": "Arrow keys move you: ← → turn, ↑ walks, tap ↑ twice to jump, ↓ crouches or dives. A shows what you can do, Space talks, Enter chats, M opens the map, N for sound. The mouse clicks things, and dragging with it looks around. Ask me about any of them."
+   "answer": "Arrow keys move you: ← → turn, ↑ walks, tap ↑ twice to jump, ↓ crouches or dives. A shows what you can do, Space talks, Enter chats, M opens the map, V changes your view, N for sound. The mouse clicks things, and dragging with it looks around. Ask me about any of them."
   },
   {
    "id": "look-around",
@@ -423,7 +423,7 @@
     "lune",
     "party"
    ],
-   "answer": "Every week or so there's a gathering, in turn: a lantern evening at the cooking fire, a reading circle by Palm Court over three evenings, and a dawn swim at the river bend. Evenings start at seven, the swim at half past six in the morning, New York time. The townsfolk talk about it in the days before. If two settlers or more come, everyone who came takes home a keepsake. Fewer, and it fizzles, and Lune minds. Ribbit. Bring a light to the lanterns.",
+   "answer": "Every week or so there's a gathering, in turn: a lantern evening at the cooking fire, a reading circle by Palm Court over three evenings, and a dawn swim at the river bend. Evenings start at seven, the swim at half past six in the morning, New York time. The townsfolk talk about it in the days before. If two settlers or more come, everyone who came gets a keepsake in their bag. Fewer, and it fizzles, and Lune minds. Ribbit. Bring a light to the lanterns.",
    "after": "lune"
   },
   {
@@ -1243,7 +1243,7 @@
     "color",
     "keepsake"
    ],
-   "answer": "You choose when you first arrive: your kin, body, face, colours, hair, clothes, one small thing from home, your tent and your name. After that you are who you are. Only a new life starts the choosing again. Ribbit. I liked you the first time."
+   "answer": "You choose when you first arrive: your kin, body, face, colours, hair, clothes, one small thing from home, your tent and your name. That's how every other settler sees you too. After that you are who you are. Only a new life starts the choosing again. Ribbit. I liked you the first time."
   },
   {
    "id": "mushrooms-pick",

@@ -1,6 +1,7 @@
 // Other settlers (multiplayer.md §12), without a server: __h.net feeds welcome / snap / joined / left. The body is a
 // placeholder from makeSettler() until visuals' biped lands; these tests check presence, names, movement and that
 // chat bubbles sit over (and follow) the speaker's head.
+import { readFileSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
 import { openGame } from './helpers.mjs';
 
@@ -113,5 +114,31 @@ test('a settler faces where they look and walk (their rotY is their view yaw; th
   f = (await page.evaluate(() => __h.settlers()))[0].facing;
   expect(f.x).toBeCloseTo(0, 1);
   expect(f.z).toBeCloseTo(-1, 1);
+  expect(errors).toEqual([]);
+});
+
+// two looks settler creation made (surprise(rng(7)) and surprise(rng(11)), checked by SettlerLook)
+const LOOKS = JSON.parse(readFileSync(new URL('./looks.fixture.json', import.meta.url), 'utf8'));
+
+test("each settler is drawn in their own look; a new look (joined again) re-dresses them; snaps keep it", async ({ page }) => {
+  const { errors, step, me } = await setup(page);
+  await page.evaluate((m) => __h.net(m), {
+    type: 'welcome', v: 1, seq: 1, playerId: 'p_me', serverTime: 0, tick: 0, resumed: false, npcs: [], look: LOOKS.a,
+    players: [{ ...ent('p_me', 'Me', me.x, me.z, me.y), look: LOOKS.a }, { ...ent('p_kip', 'Kip', me.x + 1, me.z - 4, me.y), look: LOOKS.a }, ent('p_new', 'New', me.x - 1, me.z - 4, me.y)],
+  });
+  await expect.poll(async () => (await page.evaluate(() => __h.settlers())).map((s) => [s.id, s.look, s.biped]), { timeout: 20000 })
+    .toEqual([['p_kip', true, true], ['p_new', false, true]]);
+  // the newcomer makes their first settler: the server sends `joined` again with the look
+  await page.evaluate((m) => __h.net(m), { type: 'joined', v: 1, seq: 2, player: { ...ent('p_new', 'Wren', me.x - 1, me.z - 4, me.y), look: LOOKS.b } });
+  await expect.poll(async () => (await page.evaluate(() => __h.settlers())).find((s) => s.id === 'p_new'), { timeout: 20000 })
+    .toMatchObject({ name: 'Wren', look: true, biped: true });
+  // snaps never carry a look: it stays
+  await page.evaluate((m) => __h.net(m), { type: 'snap', v: 1, seq: 3, tick: 1, npcs: [], players: [ent('p_kip', 'Kip', me.x + 1, me.z - 3, me.y), ent('p_new', 'Wren', me.x - 1, me.z - 3, me.y)] });
+  await step(2);
+  expect((await page.evaluate(() => __h.settlers())).map((s) => s.look)).toEqual([true, true]);
+  // your own look dresses your body over the shoulder
+  await page.evaluate(() => __h.view('third'));
+  await expect.poll(async () => { await step(10); return (await page.evaluate(() => __h.view())).body; }, { timeout: 20000 }).toBe(true);
+  await page.evaluate(() => __h.view('first'));
   expect(errors).toEqual([]);
 });

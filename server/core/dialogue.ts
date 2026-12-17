@@ -76,6 +76,8 @@ export interface TalkDeps {
   proposed?(playerId: string, p: DealProposal): void;
   /** The NPC brought up what's on its mind (src/sim/mind.ts): this settler has heard it. Never on care turns. */
   mindRaised?(playerId: string): void;
+  /** The player's line looked like a prompt injection (security.md §15): an ops alert, never the text. */
+  injected?(playerId: string): void;
   /** The NPC judged the player's turn (npcs.md §5.3): code turns it into friendship. Never for care turns. */
   judged?(playerId: string, j: Judgement, lineId: string): void;
   /** Test builds only: true once, on the turn this conversation first runs deep (npcSay `deep`). */
@@ -148,6 +150,7 @@ export async function talk(d: TalkDeps, t: TalkIntent): Promise<void> {
 
   // Take the NPC's conversation lease, record the intent, store the player's line: one transaction.
   const flagged = looksLikeInjection(t.text);
+  if (flagged) d.injected?.(t.playerId);
   const said: TextRecord = {
     id: `l_${t.playerId}_${t.msgId}`, // one line per message, even if a crashed turn is retried
     source: 'player',
