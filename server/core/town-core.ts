@@ -36,7 +36,7 @@ import { onMindToday } from '../../src/sim/mind.ts';
 import { sharesGossip } from '../../src/sim/gossip.ts';
 import { decideOpener, Encounters, OPENER, type Temperament } from '../../src/sim/openers.ts';
 import { createRng, type Rng, type RngState } from '../../src/sim/rng.ts';
-import { temperamentOf } from '../../src/sim/npcTurn.ts';
+import { cleanName, temperamentOf } from '../../src/sim/npcTurn.ts';
 import { ALL_CAST, FIRST_NPC, type Npc } from '../../src/sim/cast.ts';
 import type { Llm } from '../llm/llm.ts';
 import { getMeta, migrate, setMeta } from '../migrations/index.ts';
@@ -118,6 +118,7 @@ import bernardoArrival from '../../content/cast/arrivals/bernardo.json' with { t
 import luneArrival from '../../content/cast/arrivals/lune.json' with { type: 'json' };
 import { ArrivalFile, EventLinesFile, EventSharedFile } from '../../shared/cast.ts';
 import { Arrivals } from './arrivals.ts';
+import { fillFirstWords, firstWordsDue } from '../../src/sim/arrivals.ts';
 import lanternEveningLines from '../../content/cast/events/lantern-evening.json' with { type: 'json' };
 import readingCircleLines from '../../content/cast/events/reading-circle.json' with { type: 'json' };
 import riverSwimLines from '../../content/cast/events/river-swim.json' with { type: 'json' };
@@ -1245,18 +1246,21 @@ export class TownCore {
     const last = lastContact(this.sql, r.npc.id, playerId);
     // A welcome gift owed (Hank's knife, survival.md §16.7 step 6): he comes over to give it, mood or not.
     const owed = talkingWith ? null : this.giftFor(r.npc, playerId, now);
-    const verdict = owed
-      ? { open: true as const }
-      : decideOpener(
-          this.d.temperament ?? temperamentOf(r.npc),
-          {
-            phase: hollowTime(now).phase,
-            npcBusyWithOther: !!talkingWith && talkingWith !== playerId,
-            msSinceLastOpener: now - last.opener,
-            msSinceLastTalk: now - last.talk,
-          },
-          this.rng,
-        );
+    // A newcomer's first words to a settler it hasn't met (its first days in town): it comes over, mood or not.
+    const first = talkingWith || owed ? undefined : this.firstWordsFor(r.npc.id, name, last, now);
+    const verdict =
+      owed || first
+        ? { open: true as const }
+        : decideOpener(
+            this.d.temperament ?? temperamentOf(r.npc),
+            {
+              phase: hollowTime(now).phase,
+              npcBusyWithOther: !!talkingWith && talkingWith !== playerId,
+              msSinceLastOpener: now - last.opener,
+              msSinceLastTalk: now - last.talk,
+            },
+            this.rng,
+          );
     this.log({
       ev: 'encounter',
       npc: r.npc.id,
@@ -1269,7 +1273,20 @@ export class TownCore {
       const p = this.live.get(playerId);
       return !!p && distance2d(p, npcAt()) <= OPENER.resetRange;
     };
-    return this.greet(r, playerId, name, owed, stillNear);
+    if (first) this.log({ ev: 'first_words', npc: r.npc.id, player: playerId });
+    return this.greet(r, playerId, name, owed, stillNear, first);
+  }
+
+  /** The newcomer's own first words to this settler, if they're due (src/sim/arrivals.ts firstWordsDue). */
+  private firstWordsFor(
+    npcId: string,
+    name: string,
+    contact: { talk: number; opener: number },
+    now: number,
+  ): string | undefined {
+    const lines = ARRIVAL_FILES.get(npcId)?.firstWords;
+    if (!lines?.length || !firstWordsDue(this.arrivals.arrived().get(npcId), now, contact)) return undefined;
+    return fillFirstWords(this.rng.pick(lines), cleanName(name));
   }
 
   /** The NPC opens a conversation, handing over a welcome gift if one is owed (`owed`). True if a line was sent. */
