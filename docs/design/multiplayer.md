@@ -63,6 +63,12 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   - What NPCs overhear can enter the gossip log ("I heard you two talking about
     Spinoza by the river").
   - Overheard remarks don't change friendship by default (tunable later).
+  - **Built, part A (backend2, 2026-12-17):** the cheap pass (`src/sim/chat-react.ts`), the `overhear`
+    decision job, and approach through the visit errand. Limits are in `CHAT_REACT` [DEFAULT, Azia to
+    confirm]. Never toward a settler in their first 10 minutes, one mid-talk, or one with an open report
+    from someone nearby (never revealed). Nothing is overheard near §16.10 words. Only public chat, never
+    whispers. What it keeps is a tainted paraphrase. Part B, eavesdropping, hiding and being caught,
+    comes next.
 - **Group conversations:** if two players stand by the same NPC, both can join, and the
   NPC answers both (one LLM call per NPC turn, not per player). Each player's lines are
   scored for that player.
