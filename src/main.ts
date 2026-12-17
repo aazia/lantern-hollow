@@ -86,7 +86,8 @@ import { creationResult, creationState, openCreation, setSurpriseSeed } from './
 import { noticesState, showNotices } from './ui/notices.ts';
 import { initAudio1 } from './audio/audio.ts';
 import { initQuality1, setQuality } from './render/quality.ts';
-import { initIntro1 } from './ui/intro.ts';
+import { initIntro1, start } from './ui/intro.ts';
+import { arrivalState, initArrival, updArrival } from './ui/arrival.ts';
 import { initAnim1, tmpV } from './npc/anim.ts';
 import { initReef1, uwH } from './world/reef.ts';
 import { updGoblins } from './npc/goblinUpdate.ts';
@@ -161,6 +162,7 @@ function step(dt: number, draw = true): void {
       updTag(dt);
       updDialogue();
       updActions();
+      updArrival();
     }
     if (G.frame % 15 === 1) assignLights();
     pool.forEach((L, i) => {
@@ -351,6 +353,7 @@ function initMain2() {
       fungi: fungiState,
       chess: chessState,
       notices: noticesState,
+      arrival: arrivalState,
       bug: bugState,
       board: boardState,
       lives: livesState,
@@ -455,8 +458,11 @@ function build() {
   initOnline();
   initLook();
   // settler creation (accounts.md §17 step 5): ?create until accounts open it for a player with no living settler
-  if (new URLSearchParams(location.search).has('create')) showNotices(() => openCreation());
+  // creation's "Enter the hollow" steps you straight in: the intro card would only ask the same again
+  if (new URLSearchParams(location.search).has('create'))
+    showNotices(() => openCreation(undefined, { done: () => start() }));
   initIntro1();
+  initArrival();
   initAnim1();
   initReef1();
   initMain2();
