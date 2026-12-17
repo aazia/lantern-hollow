@@ -1725,7 +1725,8 @@ body.looking canvas {
 }
 
 /* Adults only (src/ui/adults.ts): the 18+ question before a new account, and the kind "not yet". */
-#adultsCard {
+#adultsCard,
+#noticesCard {
   position: fixed;
   inset: 0;
   z-index: 40;
@@ -1740,25 +1741,30 @@ body.looking canvas {
   color: #eef2f8;
   font-family: Georgia, 'Times New Roman', serif;
 }
-#adultsCard[hidden] {
+#adultsCard[hidden],
+#noticesCard[hidden] {
   display: none;
 }
-#adultsCard h2 {
+#adultsCard h2,
+#noticesCard h2 {
   margin: 0 0 4px;
   font-size: 30px;
   font-weight: normal;
 }
-#adultsCard p {
+#adultsCard p,
+#noticesCard p {
   max-width: 32em;
   margin: 0;
   line-height: 1.5;
 }
-#adultsCard .choices {
+#adultsCard .choices,
+#noticesCard .choices {
   display: flex;
   gap: 12px;
   margin-top: 8px;
 }
-#adultsCard button {
+#adultsCard button,
+#noticesCard button {
   padding: 8px 18px;
   border-radius: 14px;
   border: 1px solid rgba(255, 210, 150, 0.6);
@@ -1767,7 +1773,9 @@ body.looking canvas {
   font: inherit;
 }
 #adultsCard button:hover,
-#adultsCard button:focus-visible {
+#adultsCard button:focus-visible,
+#noticesCard button:hover,
+#noticesCard button:focus-visible {
   background: rgba(110, 70, 40, 0.75);
   box-shadow: 0 0 12px rgba(255, 180, 90, 0.45);
 }
@@ -1920,6 +1928,39 @@ body.looking canvas {
   border-radius: 10px;
   border: 1px solid rgba(255, 210, 150, 0.45);
   background: rgba(70, 48, 36, 0.6);
+}
+
+/* the first-login notices (src/ui/notices.ts) share the 18+ card's look */
+#noticesCard {
+  overflow-y: auto;
+  justify-content: safe center;
+}
+#noticesCard .paras,
+#noticesCard details {
+  max-width: 34em;
+  text-align: left;
+}
+#noticesCard .paras p {
+  margin: 0 0 10px;
+}
+#noticesCard details {
+  font-size: 15px;
+  opacity: 0.85;
+}
+#noticesCard summary {
+  cursor: pointer;
+  margin-bottom: 6px;
+}
+#noticesCard details p {
+  margin: 0 0 8px;
+}
+#noticesCard .step {
+  align-self: center;
+  font-size: 13px;
+  opacity: 0.6;
+}
+#privacyOpen {
+  margin-top: 10px;
 }
 
 /* the Beta pill and the bug report card (src/ui/bug.ts) */

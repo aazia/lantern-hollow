@@ -73,6 +73,11 @@ export function updBubbles(dt: number): void {
   }
 }
 
+/** Whether a bubble shows in the top band of the screen, where the name card (src/npc/tag.ts) sits. */
+export function bubbleNearTop(): boolean {
+  return bubbles.some((b) => !b.el.hidden && parseFloat(b.el.style.top) < 140);
+}
+
 /** For tests. */
 export function bubbleTexts(): string[] {
   return bubbles.map((b) => b.el.textContent ?? '');
