@@ -443,9 +443,9 @@ describe('what the server sends', () => {
     ).toHaveLength(1);
   });
 
-  it('a picked-bare spot isn’t shown; a named species shows its name and no hunch', () => {
+  it('a picked-bare spot is still sent, with no caps (its base stays); a named species shows its name and no hunch', () => {
     const fg = placedAt('pockmark', { x: 1, z: 1 });
-    expect(spotsFor(fg, DEC_DAY, { adult: false }, C.defs, () => false)).toEqual([]);
+    expect(spotsFor(fg, DEC_DAY, { adult: false }, C.defs, () => false)).toMatchObject([{ caps: 0 }]);
     const k = { known: ['pockmark'], hunch: { pockmark: 'safe' as const } };
     expect(spotsFor(fg, DEC_DAY, { adult: false, knowledge: k }, C.defs, () => true)[0]).toMatchObject({
       label: 'Pockmark',

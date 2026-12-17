@@ -1,0 +1,101 @@
+{
+  "about": "Furniture inside the tents (made by Azia with Astra, 2026-12), LOD0 and LOD1 only: interiors are not drawn past 35 m, so LOD2 is not imported; her loose bedroll is not used (the tent gear has one). Her manifest, paths stripped. Checked by tests/unit/astra-tent-insides.test.ts; merged into assets/models/tents.glb by tools/assets/tents.mjs; placed by content/rules/tent-layouts.json.",
+  "items": [
+    {
+      "id": "tent-insides-food-bowl",
+      "file": "tent-insides-food-bowl.glb",
+      "lod": 0,
+      "triangles": 1500,
+      "height_m": 0.169638,
+      "footprint_m": [
+        0.267855,
+        0.267855
+      ],
+      "sha256": "356fee1f342476f7c4c311105499da8d54390a3648248554ffc57c801bb5de86"
+    },
+    {
+      "id": "tent-insides-food-bowl",
+      "file": "tent-insides-food-bowl_lod1.glb",
+      "lod": 1,
+      "triangles": 400,
+      "height_m": 0.169638,
+      "footprint_m": [
+        0.267855,
+        0.267855
+      ],
+      "sha256": "397cbf604bbfbd29deb7664b93f7fd10e4ca7f646a316f47993626d38c6c55f5"
+    },
+    {
+      "id": "tent-insides-mat",
+      "file": "tent-insides-mat.glb",
+      "lod": 0,
+      "triangles": 1500,
+      "height_m": 0.061607,
+      "footprint_m": [
+        0.709349,
+        0.905519
+      ],
+      "sha256": "0f3d8294a49183166a3afd3f28d34c948dccd5d316c95e90e4a1bbad4aa5d1a0"
+    },
+    {
+      "id": "tent-insides-mat",
+      "file": "tent-insides-mat_lod1.glb",
+      "lod": 1,
+      "triangles": 400,
+      "height_m": 0.061607,
+      "footprint_m": [
+        0.709349,
+        0.905519
+      ],
+      "sha256": "7feaf7ca468ecc2433d164471446756e2839b76a6af7c88d027de243b21bd481"
+    },
+    {
+      "id": "tent-insides-pantry-box",
+      "file": "tent-insides-pantry-box.glb",
+      "lod": 0,
+      "triangles": 1500,
+      "height_m": 0.341803,
+      "footprint_m": [
+        0.477,
+        0.422925
+      ],
+      "sha256": "ab24d7cc15f0d0f14f29dae76e28c7b9c1bb337fcd556fe6d31266ed83b7cd10"
+    },
+    {
+      "id": "tent-insides-pantry-box",
+      "file": "tent-insides-pantry-box_lod1.glb",
+      "lod": 1,
+      "triangles": 400,
+      "height_m": 0.341803,
+      "footprint_m": [
+        0.477,
+        0.422925
+      ],
+      "sha256": "0d89bf96187b621f2ab35a854b278f61a3288376fb3776e0e9ea97a7037d1d2d"
+    },
+    {
+      "id": "tent-insides-stool",
+      "file": "tent-insides-stool.glb",
+      "lod": 0,
+      "triangles": 1500,
+      "height_m": 0.353624,
+      "footprint_m": [
+        0.37914,
+        0.392792
+      ],
+      "sha256": "a7c9cb883f0e34bf8e213aca2d6eda1e689f08e5024de1c75123091c639b1dc3"
+    },
+    {
+      "id": "tent-insides-stool",
+      "file": "tent-insides-stool_lod1.glb",
+      "lod": 1,
+      "triangles": 398,
+      "height_m": 0.353624,
+      "footprint_m": [
+        0.37914,
+        0.392792
+      ],
+      "sha256": "47e1659ce45e0c630c3b4bf1f8a74f9dacd2155575f66bcfe92ec94009001a15"
+    }
+  ]
+}

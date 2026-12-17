@@ -441,24 +441,30 @@
    "id": "whisper",
    "menu": "Multiplayer and chat",
    "feature": "multiplayer.whisper",
-   "source": "multiplayer.md §12 (not built yet; client PR #89)",
+   "source": "multiplayer.md §12",
    "questions": [
     "how do I whisper",
-    "how do I talk privately"
+    "how do I talk privately",
+    "can I message one person",
+    "why didn't my whisper send"
    ],
    "keywords": [
     "whisper",
     "private",
     "secret",
-    "/w"
+    "/w",
+    "message",
+    "dm",
+    "tab",
+    "right-click"
    ],
-   "answer": "Not yet. For now everything you type in chat reaches everyone in the hollow. When whispering comes, I'll be the first to tell you. Ribbit. Quietly."
+   "answer": "Press Enter, type /w and their name, then your words: only they get it, wherever they are, as long as they're awake in the hollow. Tab fills in the name, or right-click them and choose Whisper. No other settler ever sees it, and the Forum never prints a whisper. Ribbit. I'd still look around first. Habit."
   },
   {
    "id": "eavesdrop",
    "menu": "Multiplayer and chat",
    "feature": "multiplayer.overhearing",
-   "source": "multiplayer.md §12 (not built yet; client PR #89)",
+   "source": "multiplayer.md §12; src/npc/overheard.ts",
    "questions": [
     "can npcs hear me",
     "is someone listening",
@@ -472,7 +478,7 @@
     "spy",
     "gossip"
    ],
-   "answer": "Not yet. The town folk can't hear settlers' chat, so your words are safe from them for now. One day they'll listen in, and some will gossip. I'll warn you. Probably."
+   "answer": "Settlers near you see your chat in a bubble over your head, so anyone in the ferns can read it. When two townsfolk talk, walk close and you'll overhear them. Ribbit. That's how gossip starts."
   },
   {
    "id": "report",
@@ -653,7 +659,7 @@
     "claim",
     "under the stars"
    ],
-   "answer": "At your tent, press A and choose Sleep. That's the proper way to leave. The first night, before your tent stands, choose Sleep under the stars at your claim; you'll wake there. To wake, reload the page. Close the window anywhere and you'll be put to bed anyway, but it's rude to the frog."
+   "answer": "At your tent, press A and choose Sleep. That's the proper way to leave. The first night, before your tent stands, choose Sleep under the stars at your claim; you'll wake there. To wake, just come back. Close the window anywhere and you'll be put to bed anyway, but it's rude to the frog."
   },
   {
    "id": "pantry",
@@ -773,8 +779,17 @@
    "menu": "Survival and food",
    "feature": "onboarding.knife",
    "source": "survival.md §16.7; backend2 #366",
-   "questions": ["where do I get a knife", "how do I get a knife", "who gave me this knife"],
-   "keywords": ["knife", "blade", "hank", "gift"],
+   "questions": [
+    "where do I get a knife",
+    "how do I get a knife",
+    "who gave me this knife"
+   ],
+   "keywords": [
+    "knife",
+    "blade",
+    "hank",
+    "gift"
+   ],
    "answer": "Hank brings you one. A little while after you arrive he comes to find you and hands it over, and it's yours to keep. You'll need it to hunt and for a few mushrooms. Ask him to teach you. Ribbit. Say thank you. He pretends not to care."
   },
   {
@@ -821,7 +836,7 @@
     "sneak",
     "creep"
    ],
-   "answer": "Creatures live all over: capcrabs on the banks, puffhoppers in the meadow, gillfinches under the caps, some only at night. Some are best left alone. Carry Hank's knife, creep up, crouching (↓) if you can, and press A: Hunt. Run at them and they scatter. He'll teach you if you ask. When a kind gets scarce, the hollow keeps it safe till it recovers. Ribbit. Hunt one look too much, red crests say, and over the weeks there'll be fewer of them."
+   "answer": "Creatures live all over: capcrabs on the banks, puffhoppers in the meadow, gillfinches under the caps, some only at night. Some are best left alone. Carry Hank's knife, creep up, crouching (↓) if you can, and press A: Hunt. Run at them and they scatter. He'll teach you if you ask. When a kind gets scarce, the hollow keeps it safe till it recovers. Ribbit. Hunt the red-crested ones too often and, over the weeks, you'll see fewer red crests."
   },
   {
    "id": "journal",
@@ -984,6 +999,31 @@
    "answer": "Lose your third life, or stay a ghost five days without finding your way back, and that life is over. Press Begin again and you make someone new: a new name, a new body, an empty bag, no tent, waking by the river like the first time. Everyone here will remember the one you were, but they won't know it's you. A tree grows where you fell, shaped like you and bearing your old name; it's on your map (M). Ribbit. It's a very nice tree. I'd visit."
   },
   {
+   "id": "memorial-trees",
+   "menu": "Death and ghosts",
+   "feature": "death.memorials",
+   "source": "survival.md §16.6; client #404",
+   "questions": [
+    "what is this tree",
+    "whose tree is this",
+    "what are the memorial trees",
+    "why can't I pitch by this tree",
+    "do the trees grow"
+   ],
+   "keywords": [
+    "memorial",
+    "memorial tree",
+    "tree",
+    "grave",
+    "died",
+    "dead",
+    "in memory",
+    "remember",
+    "grow"
+   ],
+   "answer": "When someone dies for good, a tree grows where they fell, shaped after them and their kin. It starts as a seedling and takes about four weeks to grow up. Point at one to see whose it is; they're on the map (M) too. Go and visit. Give them a little room when you pitch your tent. Ribbit. I sit by them sometimes. They're good listeners."
+  },
+  {
    "id": "settings",
    "menu": "Settings",
    "feature": "settings.basics",
@@ -1017,7 +1057,8 @@
     "what do you keep about me",
     "privacy",
     "how do I delete my account",
-    "can I export my data"
+    "can I export my data",
+    "how do I export my data"
    ],
    "keywords": [
     "privacy",
@@ -1026,9 +1067,11 @@
     "export",
     "account",
     "keep",
-    "stored"
+    "stored",
+    "copy",
+    "download"
    ],
-   "answer": "Click the ⚙ in the top corner, then Privacy and data. It tells you what the hollow keeps about you and why. Exporting your things and deleting your account are coming; when they're ready, they'll be there too. Ribbit. I keep nothing. Except flies."
+   "answer": "Click the ⚙ in the top corner, then Privacy and data. It tells you what the hollow keeps about you and why, and Export my data gives you a copy of all of it, to keep. Deleting your account is coming; when it's ready, it'll be there too. Ribbit. I keep nothing. Except flies."
   },
   {
    "id": "map",

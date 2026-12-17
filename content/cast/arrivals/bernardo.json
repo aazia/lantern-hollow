@@ -1,0 +1,52 @@
+{
+ "id": "bernardo",
+ "entry": {
+  "x": -12.52,
+  "z": 93.05
+ },
+ "atFire": [
+  "Good evening. I, ah. I'm Bernardo. The Forum. That's me. I've been meaning to say hello.",
+  "I've been writing about all of you since you came. Kindly. Mostly kindly.",
+  "Would anyone like some soup? I've been making it every night. Nobody knew it was me."
+ ],
+ "reactions": {
+  "hank": [
+   "Knew someone was writing those. Didn't think he'd be that small."
+  ],
+  "bagel": [
+   "So the town's memory has a face. Hm. A nervous one."
+  ],
+  "simone": [
+   "You're the one who wrote that I was 'seen talking at length'? Come here. Sit by me."
+  ],
+  "lune": [
+   "You wrote about my song! You spelled Moss wrong. I love you."
+  ],
+  "augie": [
+   "I knew. The light in that tent was on every night."
+  ]
+ },
+ "welcomes": {
+  "hank": "Good soup. Should've said.",
+  "bagel": "You have recorded us. Now you must be recorded. That is only fair.",
+  "simone": "Darling, you can't hide behind a notice board forever. Well. You could. Don't.",
+  "lune": "Come to everything now. You're not allowed to just write about it.",
+  "augie": "Stand in the light for once. There."
+ },
+ "firstWords": [
+  "{name}. You may have been in the Forum. Favourably. I hope that was all right.",
+  "If there's anything you'd like corrected, I'm very sorry in advance."
+ ],
+ "memory": {
+  "hank": "Bernardo came out of his tent. The one writing the paper. Brought soup.",
+  "bagel": "The chronicler has emerged. Now he is a character in his own record.",
+  "simone": "Bernardo, at last. I'm going to make him tell me everything he didn't print.",
+  "lune": "Bernardo came out! Everyone's here now. Everyone.",
+  "augie": "Bernardo stepped into the light. He blinked a lot.",
+  "bernardo": "I introduced myself. Nobody was unkind. I'm writing that down."
+ },
+ "forum": "A CORRECTION. The Forum regrets that its writer has not, until now, introduced himself. He is Bernardo. He keeps the stall and the fire. He apologises for the soup, which was also him.",
+ "frog": {
+  "people": "Six townsfolk. Hank at the forest edge, Bagel at Palm Court, Simone in her gardens, Lune by the river path, Augie by the dark grove, and Bernardo, who keeps the market stall, the cooking fire and the Forum. Ribbit. He finally said hello. I'd been waiting."
+ }
+}

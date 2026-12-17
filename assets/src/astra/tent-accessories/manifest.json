@@ -1,0 +1,233 @@
+{
+  "about": "Astra's tent accessories (made by Azia with Astra, 2026-12): the claim stake, the tent frog (her batch-4 creature folder) and its lily pad, from her tent handoff's manifest (these entries only; file paths made local). Checked against her SHA256SUMS.",
+  "models": [
+    {
+      "id": "tent-frog",
+      "file": "tent-frog.glb",
+      "lod": 0,
+      "triangles": 2804,
+      "height_m": 0.1499,
+      "footprint_m": [
+        0.224748,
+        0.168095
+      ],
+      "markers": [],
+      "notes": "Single helper, +Z. Simple dedicated skeleton. Keep physical size at 0.15 m.",
+      "lod1_from_m": 8,
+      "lod2_from_m": 20,
+      "from_m": 0,
+      "draw_calls": 2,
+      "materials": [
+        "pond",
+        "pads_glow"
+      ],
+      "animations": [
+        "idle",
+        "blink",
+        "croak",
+        "hop"
+      ],
+      "bytes": 120976,
+      "sha256": "d455ec513d417a5406a259af89ecde82ffd30b1a9d27ea290ed688181f10e6dc"
+    },
+    {
+      "id": "tent-frog",
+      "file": "tent-frog_lod1.glb",
+      "lod": 1,
+      "triangles": 854,
+      "height_m": 0.1499,
+      "footprint_m": [
+        0.2263,
+        0.16668
+      ],
+      "markers": [],
+      "notes": "Single helper, +Z. Simple dedicated skeleton. Keep physical size at 0.15 m.",
+      "lod1_from_m": 8,
+      "lod2_from_m": 20,
+      "from_m": 8,
+      "draw_calls": 2,
+      "materials": [
+        "pond",
+        "pads_glow"
+      ],
+      "animations": [
+        "idle",
+        "blink",
+        "croak",
+        "hop"
+      ],
+      "bytes": 52104,
+      "sha256": "1851b572bbe1766540d465ce5b56510b6c3d075ff32e5534c3feba96e6c481f5"
+    },
+    {
+      "id": "tent-frog",
+      "file": "tent-frog_lod2.glb",
+      "lod": 2,
+      "triangles": 224,
+      "height_m": 0.149595,
+      "footprint_m": [
+        0.199422,
+        0.147541
+      ],
+      "markers": [],
+      "notes": "Single helper, +Z. Simple dedicated skeleton. Keep physical size at 0.15 m.",
+      "lod1_from_m": 8,
+      "lod2_from_m": 20,
+      "from_m": 20,
+      "draw_calls": 2,
+      "materials": [
+        "pond",
+        "pads_glow"
+      ],
+      "animations": [
+        "idle",
+        "blink",
+        "croak",
+        "hop"
+      ],
+      "bytes": 27988,
+      "sha256": "56e5446d6021174f743853d3a67f2ddb493e72368a8b7a01918612866cd41c7a"
+    },
+    {
+      "id": "frog-pad",
+      "file": "frog-pad.glb",
+      "lod": 0,
+      "triangles": 344,
+      "height_m": 0.018094,
+      "footprint_m": [
+        0.326759,
+        0.304753
+      ],
+      "markers": [],
+      "notes": "One helper perch. Place once at ground level with the frog.",
+      "lod1_from_m": 8,
+      "lod2_from_m": 20,
+      "from_m": 0,
+      "draw_calls": 1,
+      "materials": [
+        "leaf"
+      ],
+      "animations": [],
+      "bytes": 10448,
+      "sha256": "36c3eeea141d34adc06db746331779d299a88145ed93026acd0e3d96f7f46043"
+    },
+    {
+      "id": "frog-pad",
+      "file": "frog-pad_lod1.glb",
+      "lod": 1,
+      "triangles": 100,
+      "height_m": 0.017079,
+      "footprint_m": [
+        0.321777,
+        0.302452
+      ],
+      "markers": [],
+      "notes": "One helper perch. Place once at ground level with the frog.",
+      "lod1_from_m": 8,
+      "lod2_from_m": 20,
+      "from_m": 8,
+      "draw_calls": 1,
+      "materials": [
+        "leaf"
+      ],
+      "animations": [],
+      "bytes": 3792,
+      "sha256": "5d9f1cfcbeb3d184c154e45023d459719533a8fc7f20827703de4c302dfb098d"
+    },
+    {
+      "id": "frog-pad",
+      "file": "frog-pad_lod2.glb",
+      "lod": 2,
+      "triangles": 36,
+      "height_m": 0.0016,
+      "footprint_m": [
+        0.315979,
+        0.302989
+      ],
+      "markers": [],
+      "notes": "One helper perch. Place once at ground level with the frog.",
+      "lod1_from_m": 8,
+      "lod2_from_m": 20,
+      "from_m": 20,
+      "draw_calls": 1,
+      "materials": [
+        "leaf"
+      ],
+      "animations": [],
+      "bytes": 2220,
+      "sha256": "267985c82919a6ae938da2d51460840a7d74c6e9dd803cc84d8df774662539d7"
+    },
+    {
+      "id": "tent-claim",
+      "file": "tent-claim.glb",
+      "lod": 0,
+      "triangles": 837,
+      "height_m": 0.356,
+      "footprint_m": [
+        0.22125,
+        0.059485
+      ],
+      "markers": [],
+      "notes": "Owner-coloured canvas on a wood stake. Bind to the existing claim state.",
+      "lod1_from_m": 20,
+      "lod2_from_m": 50,
+      "from_m": 0,
+      "draw_calls": 2,
+      "materials": [
+        "wood",
+        "canvas"
+      ],
+      "animations": [],
+      "bytes": 22600,
+      "sha256": "4fee27f5dd3dca954bf699dd64b0da1fc42276613b6bd43d382eb65885378205"
+    },
+    {
+      "id": "tent-claim",
+      "file": "tent-claim_lod1.glb",
+      "lod": 1,
+      "triangles": 94,
+      "height_m": 0.355,
+      "footprint_m": [
+        0.221064,
+        0.05317
+      ],
+      "markers": [],
+      "notes": "Owner-coloured canvas on a wood stake. Bind to the existing claim state.",
+      "lod1_from_m": 20,
+      "lod2_from_m": 50,
+      "from_m": 20,
+      "draw_calls": 2,
+      "materials": [
+        "wood",
+        "canvas"
+      ],
+      "animations": [],
+      "bytes": 4640,
+      "sha256": "c681c40b8002913e679855e1420423083ded893af5b94de497947df5da35ecdd"
+    },
+    {
+      "id": "tent-claim",
+      "file": "tent-claim_lod2.glb",
+      "lod": 2,
+      "triangles": 36,
+      "height_m": 0.355,
+      "footprint_m": [
+        0.221064,
+        0.054193
+      ],
+      "markers": [],
+      "notes": "Owner-coloured canvas on a wood stake. Bind to the existing claim state.",
+      "lod1_from_m": 20,
+      "lod2_from_m": 50,
+      "from_m": 50,
+      "draw_calls": 2,
+      "materials": [
+        "wood",
+        "canvas"
+      ],
+      "animations": [],
+      "bytes": 3136,
+      "sha256": "47d59f3e9326a5a7a95e5cedd782da0bf41376ec4637158e5dfa265fd71a61eb"
+    }
+  ]
+}
