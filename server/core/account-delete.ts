@@ -139,8 +139,10 @@ export function deleteAccount(sql: Sql, email: string, emailHash: string, now: n
     if (present.has('memorials'))
       sql.run(`UPDATE memorials SET player_id = ?, name = '' WHERE player_id IN (${marks})`, tag, ...ids);
     // The invite that made the account stays used (a code is never reusable), linked to no one.
-    if (present.has('invites'))
+    if (present.has('invites')) {
       sql.run(`UPDATE invites SET player_id = ? WHERE player_id IN (${marks})`, tag, ...ids);
+      sql.run('UPDATE invites SET reserved_for = NULL, reserved_until = NULL WHERE reserved_for = ?', email);
+    }
     if (present.has('reports')) {
       sql.run(`UPDATE reports SET reporter = ? WHERE reporter IN (${marks})`, tag, ...ids);
       sql.run(`UPDATE reports SET reported = ? WHERE reported IN (${marks})`, tag, ...ids);

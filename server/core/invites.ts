@@ -1,5 +1,5 @@
 // Invite codes (accounts.md §17): Access lets anyone with an email in; the town only makes a new account with a valid,
-// unused, unexpired code. Single use, labelled with who it's for, revocable. Only the code's hash is kept (the adapter
+// unused, unexpired code, typed before connecting. Single use, labelled with who it's for, revocable. Only the code's hash is kept (the adapter
 // hashes; the core never sees a code), and a code is never logged, alerted or stored in the clear.
 import type { Clock } from '../../src/sim/clock.ts';
 import type { Sql } from '../sql.ts';
@@ -11,6 +11,8 @@ export const INVITE_CHARS = 10;
 export const INVITE_TRIES_PER_HOUR = 5;
 export const INVITE_LABEL_MAX = 60;
 export const INVITE_MAX_DAYS = 90;
+/** How long a typed code is held for the socket that follows. */
+export const INVITE_HOLD_MS = 10 * 60_000;
 
 /** A new code from random bytes (crypto, in the adapter), shown as XXXX-XXXX-XX. */
 export function inviteCode(random: Uint8Array): string {
@@ -92,29 +94,64 @@ export class Invites {
   }
 
   /**
-   * Check a code for a new account (inside the transaction that makes it): the invite's id to mark used, or why not.
-   * Too many wrong tries from one email in an hour: wait, without even checking.
+   * Someone typed a code before connecting (POST /me/invite: in a request body, never a URL, so no log holds it). A
+   * valid code is held for their email for a few minutes, for the socket that follows. Too many wrong tries from one
+   * email in an hour: wait, without even checking; `retryAt` says when.
    */
-  check(email: string, codeHash: string | null): { id: string } | { refused: InviteRefusal } {
+  claim(email: string, codeHash: string | null): { ok: true } | { refused: InviteRefusal; retryAt?: number } {
+    // Already one of us: nothing to hold (a returning player never needs a code).
+    if (this.d.sql.one('SELECT 1 AS x FROM players WHERE email = ? OR archived_email = ?', email, email))
+      return { ok: true };
     const now = this.d.clock.now();
     const tries = (this.fails.get(email) ?? []).filter((t) => now - t < 3_600_000);
     this.fails.set(email, tries);
-    if (tries.length >= INVITE_TRIES_PER_HOUR) return { refused: 'invite_wait' };
-    if (codeHash === null) return { refused: 'invite_needed' };
-    const row = this.d.sql.one<{ id: string }>(
-      `SELECT id FROM invites WHERE code_hash = ? AND used_at IS NULL AND revoked_at IS NULL
-       AND (expires_at IS NULL OR expires_at > ?)`,
-      codeHash,
-      now,
+    if (tries.length >= INVITE_TRIES_PER_HOUR)
+      return { refused: 'invite_wait', retryAt: (tries[0] as number) + 3_600_000 };
+    const row =
+      codeHash === null
+        ? undefined
+        : this.d.sql.one<{ id: string }>(
+            `SELECT id FROM invites WHERE code_hash = ? AND used_at IS NULL AND revoked_at IS NULL
+             AND (expires_at IS NULL OR expires_at > ?)
+             AND (reserved_for IS NULL OR reserved_for = ? OR reserved_until <= ?)`,
+            codeHash,
+            now,
+            email,
+            now,
+          );
+    if (!row) {
+      tries.push(now);
+      return { refused: 'invite_invalid' };
+    }
+    this.d.sql.run(
+      'UPDATE invites SET reserved_for = NULL, reserved_until = NULL WHERE reserved_for = ? AND id != ?',
+      email,
+      row.id,
     );
-    if (row) return row;
-    tries.push(now);
-    return { refused: 'invite_invalid' };
+    this.d.sql.run(
+      'UPDATE invites SET reserved_for = ?, reserved_until = ? WHERE id = ?',
+      email,
+      now + INVITE_HOLD_MS,
+      row.id,
+    );
+    return { ok: true };
+  }
+
+  /** The code held for this email (inside the transaction that makes the account), or why not. */
+  check(email: string): { id: string } | { refused: InviteRefusal } {
+    const row = this.d.sql.one<{ id: string }>(
+      `SELECT id FROM invites WHERE reserved_for = ? AND reserved_until > ? AND used_at IS NULL
+       AND revoked_at IS NULL AND (expires_at IS NULL OR expires_at > ?)`,
+      email,
+      this.d.clock.now(),
+      this.d.clock.now(),
+    );
+    return row ?? { refused: 'invite_needed' };
   }
 
   use(id: string, playerId: string): void {
     this.d.sql.run(
-      'UPDATE invites SET used_at = ?, player_id = ? WHERE id = ?',
+      'UPDATE invites SET used_at = ?, player_id = ?, reserved_for = NULL, reserved_until = NULL WHERE id = ?',
       this.d.clock.now(),
       playerId,
       id,

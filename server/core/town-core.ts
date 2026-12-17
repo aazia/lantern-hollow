@@ -672,8 +672,6 @@ export class TownCore {
     email: string,
     name: string,
     adult: boolean,
-    /** The SHA-256 of the invite code they typed (canonical form), or null. Only for a new account. */
-    inviteHash: string | null = null,
   ): { playerId: string; pose: Pose } | { refused: 'adults_only' | InviteRefusal } {
     const now = this.clock.now();
     return this.sql.tx(() => {
@@ -692,7 +690,7 @@ export class TownCore {
         return { playerId: p.id, pose: { x: p.x, y: p.y, z: p.z, rotY: p.rot_y } };
       }
       if (!adult) return { refused: 'adults_only' as const };
-      const invite = this.d.invites ? this.invites.check(email, inviteHash) : null;
+      const invite = this.d.invites ? this.invites.check(email) : null;
       if (invite && 'refused' in invite) return invite;
       const id = `p_${now.toString(36)}${this.rng.int(2 ** 30).toString(36)}`;
       // New arrivals appear by the arrival area until onboarding (P6) places them properly.

@@ -94,10 +94,19 @@ describe('worker and identity', () => {
     );
     expect(audit).toContain(made.id);
     expect(audit).not.toContain(made.code.replace(/-/g, '').slice(0, 6));
+    // Typed before a new account connects: in the body, never the URL.
+    const typed = (code: string) => post('/me/invite?as=Newbie', { code });
+    const wrong = await typed('AAAA-AAAA-AA');
+    expect(wrong.status).toBe(400);
+    expect(await wrong.json()).toEqual({ refused: 'invite_invalid' });
+    const right = await typed(made.code.toLowerCase());
+    expect(right.status).toBe(200);
+    expect(right.headers.get('cache-control')).toBe('no-store');
     const del = (path: string) =>
       exports.default.fetch(new Request(`http://localhost${path}`, { method: 'DELETE' }));
     expect((await del(`/admin/invites/${made.id}?as=admin`)).status).toBe(200);
     expect((await del(`/admin/invites/${made.id}?as=admin`)).status).toBe(404);
+    expect((await typed(made.code)).status).toBe(400); // revoked: no longer accepted
   });
 
   it('a WebSocket upgrade works end to end', async () => {
