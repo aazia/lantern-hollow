@@ -650,6 +650,26 @@ export class TownCore {
   }
 
   /** Done (game over, abandoned, the player stood up): walk back to where the route paused. Safe to call twice. */
+  /**
+   * A player's account is going (backend.md §20.10): any NPC on a visit to them walks home, and its errand stops naming
+   * them. Call before deleting their rows; afterwards no npc_errands row carries their id. Deleting the row alone would
+   * leave the NPC's route paused, standing still.
+   */
+  forgetPlayerErrands(playerId: string): void {
+    const now = this.clock.now();
+    for (const e of this.errands.all()) {
+      if (e.playerId !== playerId) continue;
+      if (e.leg === 'out') this.endVisit(e, now, 'gone');
+      const back = this.errands.get(e.npcId);
+      if (back?.playerId === playerId) {
+        const { playerId: _gone, ...rest } = back;
+        this.errands.put(rest);
+      }
+    }
+    for (const k of [...this.visitRetryAt.keys()])
+      if (k.endsWith(`:${playerId}`)) this.visitRetryAt.delete(k);
+  }
+
   releaseNpc(npcId: string): void {
     const e = this.errands.get(npcId);
     if (!e || e.leg === 'home') return;
