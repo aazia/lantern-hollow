@@ -1,5 +1,9 @@
 # Backend-2 status (temporary helper; one branch + PR per task, Azia merges)
 
+**2026-12-17 (hold for talk):** NPCs hold still for a talk (typing hold, homeward stop, no route snaps): PR open.
+Group talk A #468 waits for 34/35; B on `backend2/group-talk-b`. #8 A (chat reactions, migration 37) parked on
+`backend2/chat-react`.
+
 Worktree: `../lantern-hollow-backend2`. Every PR carries this file, so it conflicts between my PRs: after one
 merges I merge main into the others and keep the newest text.
 
