@@ -2,6 +2,9 @@
 // Connects only with a dev identity (`?as=<name>`, ./identity.ts) until accounts (P5); otherwise the game is solo
 // and nothing here runs. Sends where you are; hands what arrives to the UI. The client sends intents and shows
 // results: it never decides who is admin or what anyone carries.
+import type { SettlerLook } from '../../shared/settler.ts';
+import { setSelfLook } from './view.ts';
+import { genomeOf } from './biped.ts';
 import { setExportUrl } from '../ui/exportData.ts';
 import { NetClient } from '../net/client.ts';
 import { ServerMessage } from '../../shared/messages.ts';
@@ -94,6 +97,7 @@ export function route(m: ServerMessage): void {
       onWelcome(m);
       onWelcomeSettler(m);
       livesOnWelcome(m);
+      selfLook(m.look); // your own body, seen over the shoulder (src/player/view.ts)
       myId = m.playerId;
       placeMe(m.players, true);
       setServerClock(m.serverTime);
@@ -212,6 +216,7 @@ export function route(m: ServerMessage): void {
       break;
     case 'settled':
       onSettled(m);
+      selfLook(m.look);
       break;
     case 'journal':
       // the one sent on joining is the journal you already had (no gift line); a gift comes from a talk, much later
@@ -320,6 +325,14 @@ export function fakeConnection(): void {
 }
 const chessForTests: ChessOp[] = [];
 const journalForTests: Record<string, unknown>[] = [];
+/** Your own look: rebuilt only when it changes (a reconnect's welcome sends the same one again). */
+let selfLookKey: string | null = null;
+function selfLook(look: SettlerLook | undefined): void {
+  const key = look ? JSON.stringify(look) : '';
+  if (key === selfLookKey) return;
+  selfLookKey = key;
+  setSelfLook(genomeOf(look));
+}
 /** What the server sends straight after `welcome` (your journal, deals…) arrives within this. */
 const JOIN_BURST_MS = 3000;
 let welcomedAt = -Infinity;
