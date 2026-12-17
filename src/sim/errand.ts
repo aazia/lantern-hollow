@@ -132,3 +132,42 @@ export function standPoint(npc: XZ, player: XZ, offM: number): XZ {
   if (d <= offM) return { x: npc.x, z: npc.z };
   return { x: player.x + (dx / d) * offM, z: player.z + (dz / d) * offM };
 }
+
+/** What an NPC on a visit does this tick (server/core/town-core.ts acts on it). */
+export type VisitStep = 'greet' | 'replan' | 'give_up' | 'wait';
+
+export interface VisitNow {
+  /** At the end of its walk. */
+  arrived: boolean;
+  /** Re-planned at least once: it's following someone who moved. */
+  chasing: boolean;
+  /** Since the visit began, and since the walk under way began. */
+  visitMs: number;
+  walkMs: number;
+  /** Player to where it stands now, and player to where the player was when this walk was planned. */
+  gapM: number;
+  movedM: number;
+  /** Re-plans so far in this visit. */
+  replans: number;
+}
+
+export interface VisitRules {
+  greetM: number;
+  retargetM: number;
+  retargetEveryMs: number;
+  maxReplans: number;
+  giveUpMs: number;
+}
+
+/**
+ * The visit's rules, in order: the first walk always finishes (a long walk or a coarse tick is not "can't reach
+ * them"); chasing past `giveUpMs` gives up; arrived and close enough greets; the player moved on (or arrived and
+ * they're not close) re-plans, at most every `retargetEveryMs` and `maxReplans` times, then gives up.
+ */
+export function visitStep(v: VisitNow, k: VisitRules): VisitStep {
+  if (v.chasing && !v.arrived && v.visitMs > k.giveUpMs) return 'give_up';
+  if (v.arrived && v.gapM <= k.greetM) return 'greet';
+  const moved = v.movedM > k.retargetM || v.arrived;
+  if (!moved || v.walkMs < k.retargetEveryMs) return 'wait';
+  return v.replans >= k.maxReplans ? 'give_up' : 'replan';
+}
