@@ -16,7 +16,7 @@ test('solo: the export waits until you are online', async ({ page }) => {
   await step(2);
   await privacy(page);
   await expect(page.locator('#noticesCard .exportGo')).toBeDisabled();
-  await expect(page.locator('#noticesCard .exportStatus')).toHaveText("You can export when you're online.");
+  await expect(page.locator('#noticesCard .exportStatus')).toHaveText("You can export once you're connected to the hollow.");
   expect(errors).toEqual([]);
 });
 
@@ -34,7 +34,7 @@ test('online: Export → "Gathering your things…" → Download; again within t
           headers: { 'content-disposition': 'attachment; filename="lantern-hollow-juniper.json"' },
           body: JSON.stringify({ settler: { name: 'Juniper' } }),
         })
-      : r.fulfill({ status: 429, body: 'one export an hour: try again later' });
+      : r.fulfill({ status: 429, headers: { 'retry-after': '1500' }, body: 'one export an hour: try again later' });
   });
   await privacy(page);
   await page.locator('#noticesCard .exportGo').click();
@@ -46,7 +46,7 @@ test('online: Export → "Gathering your things…" → Download; again within t
   expect(dl.suggestedFilename()).toBe('lantern-hollow-juniper.json');
   expect(await ex(page)).toMatchObject({ url: '/me/export?as=Test', state: 'ready' });
   await page.locator('#noticesCard .exportGo').click();
-  await expect(page.locator('#noticesCard .exportStatus')).toHaveText('One export an hour. Try again later.');
+  await expect(page.locator('#noticesCard .exportStatus')).toHaveText('You made a copy not long ago. You can make another in 25 minutes.');
   await expect(page.locator('#noticesCard a.download')).toHaveCount(0);
   expect(errors.filter((e) => !/429/.test(e))).toEqual([]);
 });
