@@ -48,6 +48,7 @@ export const EXPORT_EXCLUDED: Record<string, string> = {
   outbox: 'internal: messages waiting to be delivered',
   chess_seats: 'transient: who sits at a board right now',
   chess_away: 'transient: a seat kept for a minute',
+  npc_errands: 'transient: an NPC on its way to visit them',
   npc_mind_heard: "internal: which of an NPC's thoughts they've heard",
   npc_talks: 'conversations between NPCs; `heard_by` only marks who overheard',
   director_log: "the director's pacing log; lists who was nearby",
