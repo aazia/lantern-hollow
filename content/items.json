@@ -1510,5 +1510,44 @@
       "light"
     ],
     "tradable": true
+  },
+  {
+    "id": "keepsake-lantern-stub",
+    "name": "Lantern stub",
+    "description": "A burnt-down paper-lantern stub from Lune's lantern evening. It smells of the river.",
+    "kind": "gift",
+    "rarity": "rare",
+    "stack": 1,
+    "tags": [
+      "keepsake",
+      "town"
+    ],
+    "tradable": false
+  },
+  {
+    "id": "keepsake-dog-eared-page",
+    "name": "Dog-eared page",
+    "description": "A dog-eared page from the reading circle, with somebody's pencil marks in the margin.",
+    "kind": "gift",
+    "rarity": "rare",
+    "stack": 1,
+    "tags": [
+      "keepsake",
+      "town"
+    ],
+    "tradable": false
+  },
+  {
+    "id": "keepsake-river-stone",
+    "name": "River stone",
+    "description": "A smooth river stone from the dawn swim, still cold if you hold it long enough.",
+    "kind": "gift",
+    "rarity": "rare",
+    "stack": 1,
+    "tags": [
+      "keepsake",
+      "town"
+    ],
+    "tradable": false
   }
 ]

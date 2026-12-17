@@ -474,6 +474,23 @@ export const ERRAND = { speedMps: 1.8 } as const;
  * gives up after `giveUpMs`, goes home and tries again after `retryAfterMs`,
  * which is also how long after they last talked he waits before coming over.
  */
+/**
+ * The town project's events (specs/town-project-v1.md) [DEFAULT, Azia to confirm; "2 players or it fizzles" and
+ * "nothing before Lune arrives" are Azia's]. One event every `spacingDays` (seeded within the range) after the last
+ * one ended, announced at least `announceDays` ahead. It happens if `minPlayers` players were within `presentM` of the
+ * place at some point in one of its evenings; otherwise it fizzles. Set-up shows from `setupHour` on the day.
+ */
+export const TOWN_EVENTS = {
+  startsWith: 'lune',
+  spacingDays: [7, 10],
+  announceDays: 2,
+  minPlayers: 2,
+  presentM: 15,
+  setupHour: 6,
+  /** How far round the place the NPCs who come stand. */
+  ringM: 3,
+} as const;
+
 export const KNIFE_VISIT = {
   afterMs: 90_000,
   standOffM: 1.5,
