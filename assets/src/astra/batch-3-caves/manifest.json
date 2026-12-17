@@ -1,0 +1,596 @@
+[
+  {
+    "id": "goblin-caves-root",
+    "inventory_id": "goblin-caves",
+    "file": "batch-3-props/goblin-caves-root.glb",
+    "lod": 0,
+    "kind": "structure",
+    "state": "standard",
+    "markers": [
+      "threshold",
+      "tunnel_join",
+      "light_hook_00",
+      "lamp"
+    ],
+    "sockets": {
+      "threshold": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "tunnel_join": [
+        0,
+        0,
+        -1.5,
+        1
+      ],
+      "light_hook_00": [
+        -1.026,
+        1.83,
+        0.795,
+        1
+      ],
+      "lamp": [
+        -1.026,
+        1.564,
+        0.795,
+        1
+      ]
+    },
+    "material": "goblin-caves-root_glow",
+    "pivot": "threshold centre at ground",
+    "front": "+Z",
+    "motion": "static / lamp flicker in client",
+    "collider": "use bank and passage collision in client",
+    "double_sided": true,
+    "fit_review": true,
+    "notes": "The Lamp Keeper. Open back. Test at terrain cut before placement.",
+    "clearance_m": [
+      1.2,
+      1.5
+    ],
+    "tunnel_depth_m": 1.5,
+    "from_m": 0,
+    "lod1_from_m": 25,
+    "lod2_from_m": 60,
+    "provisional_lod_distances": true,
+    "triangles": 8120,
+    "height_m": 3.4125946,
+    "footprint_m": [
+      5.0688825,
+      2.4755382
+    ],
+    "bytes": 907752,
+    "sha256": "c763df21bbfb09bcb1e6fa6462d8ed09254d2bcb159a1df0278eca153e63f55f",
+    "texture_px": 512
+  },
+  {
+    "id": "goblin-caves-root",
+    "inventory_id": "goblin-caves",
+    "file": "batch-3-props/goblin-caves-root_lod1.glb",
+    "lod": 1,
+    "kind": "structure",
+    "state": "standard",
+    "markers": [
+      "threshold",
+      "tunnel_join",
+      "light_hook_00",
+      "lamp"
+    ],
+    "sockets": {
+      "threshold": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "tunnel_join": [
+        0,
+        0,
+        -1.5,
+        1
+      ],
+      "light_hook_00": [
+        -1.026,
+        1.83,
+        0.795,
+        1
+      ],
+      "lamp": [
+        -1.026,
+        1.564,
+        0.795,
+        1
+      ]
+    },
+    "material": "goblin-caves-root_glow",
+    "pivot": "threshold centre at ground",
+    "front": "+Z",
+    "motion": "static / lamp flicker in client",
+    "collider": "use bank and passage collision in client",
+    "double_sided": true,
+    "fit_review": true,
+    "notes": "The Lamp Keeper. Open back. Test at terrain cut before placement.",
+    "clearance_m": [
+      1.2,
+      1.5
+    ],
+    "tunnel_depth_m": 1.5,
+    "from_m": 25,
+    "lod1_from_m": 25,
+    "lod2_from_m": 60,
+    "provisional_lod_distances": true,
+    "triangles": 2980,
+    "height_m": 3.429528,
+    "footprint_m": [
+      5.0063145,
+      2.5064481
+    ],
+    "bytes": 310864,
+    "sha256": "9b509a535e5f34541eb15c779db38da869d98df506d77f1a46747cfa7e0bbb07",
+    "texture_px": 256
+  },
+  {
+    "id": "goblin-caves-root",
+    "inventory_id": "goblin-caves",
+    "file": "batch-3-props/goblin-caves-root_lod2.glb",
+    "lod": 2,
+    "kind": "structure",
+    "state": "standard",
+    "markers": [
+      "threshold",
+      "tunnel_join",
+      "light_hook_00",
+      "lamp"
+    ],
+    "sockets": {
+      "threshold": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "tunnel_join": [
+        0,
+        0,
+        -1.5,
+        1
+      ],
+      "light_hook_00": [
+        -1.026,
+        1.83,
+        0.795,
+        1
+      ],
+      "lamp": [
+        -1.026,
+        1.564,
+        0.795,
+        1
+      ]
+    },
+    "material": "goblin-caves-root_glow",
+    "pivot": "threshold centre at ground",
+    "front": "+Z",
+    "motion": "static / lamp flicker in client",
+    "collider": "use bank and passage collision in client",
+    "double_sided": true,
+    "fit_review": true,
+    "notes": "The Lamp Keeper. Open back. Test at terrain cut before placement.",
+    "clearance_m": [
+      1.2,
+      1.5
+    ],
+    "tunnel_depth_m": 1.5,
+    "from_m": 60,
+    "lod1_from_m": 25,
+    "lod2_from_m": 60,
+    "provisional_lod_distances": true,
+    "triangles": 1430,
+    "height_m": 3.395997,
+    "footprint_m": [
+      5.0534065,
+      2.5249666
+    ],
+    "bytes": 124852,
+    "sha256": "0b6dbf7c7db6ed62eb2ef87779ba845e7e705d9b494ae79361ed75285130aad2",
+    "texture_px": 128
+  },
+  {
+    "id": "goblin-caves-shelf",
+    "inventory_id": "goblin-caves",
+    "file": "batch-3-props/goblin-caves-shelf.glb",
+    "lod": 0,
+    "kind": "structure",
+    "state": "standard",
+    "markers": [
+      "threshold",
+      "tunnel_join",
+      "light_hook_00",
+      "lamp"
+    ],
+    "sockets": {
+      "threshold": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "tunnel_join": [
+        0,
+        0,
+        -1.5,
+        1
+      ],
+      "light_hook_00": [
+        0.99,
+        1.696,
+        0.86,
+        1
+      ],
+      "lamp": [
+        0.99,
+        1.43,
+        0.86,
+        1
+      ]
+    },
+    "material": "goblin-caves-shelf_glow",
+    "pivot": "threshold centre at ground",
+    "front": "+Z",
+    "motion": "static / lamp flicker in client",
+    "collider": "use bank and passage collision in client",
+    "double_sided": true,
+    "fit_review": true,
+    "notes": "The Spore Shelf. Open back. Test at terrain cut before placement.",
+    "clearance_m": [
+      1.2,
+      1.5
+    ],
+    "tunnel_depth_m": 1.5,
+    "from_m": 0,
+    "lod1_from_m": 25,
+    "lod2_from_m": 60,
+    "provisional_lod_distances": true,
+    "triangles": 8120,
+    "height_m": 3.0592117,
+    "footprint_m": [
+      5.0678375,
+      2.7151978
+    ],
+    "bytes": 906380,
+    "sha256": "b20ea91affaafe21173b0110dd0d0aa0b53a6479d702900f25dae6d194a305fa",
+    "texture_px": 512
+  },
+  {
+    "id": "goblin-caves-shelf",
+    "inventory_id": "goblin-caves",
+    "file": "batch-3-props/goblin-caves-shelf_lod1.glb",
+    "lod": 1,
+    "kind": "structure",
+    "state": "standard",
+    "markers": [
+      "threshold",
+      "tunnel_join",
+      "light_hook_00",
+      "lamp"
+    ],
+    "sockets": {
+      "threshold": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "tunnel_join": [
+        0,
+        0,
+        -1.5,
+        1
+      ],
+      "light_hook_00": [
+        0.99,
+        1.696,
+        0.86,
+        1
+      ],
+      "lamp": [
+        0.99,
+        1.43,
+        0.86,
+        1
+      ]
+    },
+    "material": "goblin-caves-shelf_glow",
+    "pivot": "threshold centre at ground",
+    "front": "+Z",
+    "motion": "static / lamp flicker in client",
+    "collider": "use bank and passage collision in client",
+    "double_sided": true,
+    "fit_review": true,
+    "notes": "The Spore Shelf. Open back. Test at terrain cut before placement.",
+    "clearance_m": [
+      1.2,
+      1.5
+    ],
+    "tunnel_depth_m": 1.5,
+    "from_m": 25,
+    "lod1_from_m": 25,
+    "lod2_from_m": 60,
+    "provisional_lod_distances": true,
+    "triangles": 2979,
+    "height_m": 3.1405554,
+    "footprint_m": [
+      4.942682,
+      2.7011077
+    ],
+    "bytes": 310644,
+    "sha256": "f01f5987855b7be65abca5511b3679672091079bd7e696a38e95e22270af7ddd",
+    "texture_px": 256
+  },
+  {
+    "id": "goblin-caves-shelf",
+    "inventory_id": "goblin-caves",
+    "file": "batch-3-props/goblin-caves-shelf_lod2.glb",
+    "lod": 2,
+    "kind": "structure",
+    "state": "standard",
+    "markers": [
+      "threshold",
+      "tunnel_join",
+      "light_hook_00",
+      "lamp"
+    ],
+    "sockets": {
+      "threshold": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "tunnel_join": [
+        0,
+        0,
+        -1.5,
+        1
+      ],
+      "light_hook_00": [
+        0.99,
+        1.696,
+        0.86,
+        1
+      ],
+      "lamp": [
+        0.99,
+        1.43,
+        0.86,
+        1
+      ]
+    },
+    "material": "goblin-caves-shelf_glow",
+    "pivot": "threshold centre at ground",
+    "front": "+Z",
+    "motion": "static / lamp flicker in client",
+    "collider": "use bank and passage collision in client",
+    "double_sided": true,
+    "fit_review": true,
+    "notes": "The Spore Shelf. Open back. Test at terrain cut before placement.",
+    "clearance_m": [
+      1.2,
+      1.5
+    ],
+    "tunnel_depth_m": 1.5,
+    "from_m": 60,
+    "lod1_from_m": 25,
+    "lod2_from_m": 60,
+    "provisional_lod_distances": true,
+    "triangles": 1429,
+    "height_m": 3.0763125,
+    "footprint_m": [
+      4.9771376,
+      2.6459227
+    ],
+    "bytes": 125704,
+    "sha256": "b4083650c45e4011295107743100caa06b0fa6d1307b4b42adbfcb2778f94a1d",
+    "texture_px": 128
+  },
+  {
+    "id": "goblin-caves-split",
+    "inventory_id": "goblin-caves",
+    "file": "batch-3-props/goblin-caves-split.glb",
+    "lod": 0,
+    "kind": "structure",
+    "state": "standard",
+    "markers": [
+      "threshold",
+      "tunnel_join",
+      "light_hook_00",
+      "lamp"
+    ],
+    "sockets": {
+      "threshold": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "tunnel_join": [
+        0,
+        0,
+        -1.5,
+        1
+      ],
+      "light_hook_00": [
+        -1.078,
+        1.746,
+        0.846,
+        1
+      ],
+      "lamp": [
+        -1.078,
+        1.48,
+        0.846,
+        1
+      ]
+    },
+    "material": "goblin-caves-split_glow",
+    "pivot": "threshold centre at ground",
+    "front": "+Z",
+    "motion": "static / lamp flicker in client",
+    "collider": "use bank and passage collision in client",
+    "double_sided": true,
+    "fit_review": true,
+    "notes": "The Blue Seam. Open back. Test at terrain cut before placement.",
+    "clearance_m": [
+      1.2,
+      1.5
+    ],
+    "tunnel_depth_m": 1.5,
+    "from_m": 0,
+    "lod1_from_m": 25,
+    "lod2_from_m": 60,
+    "provisional_lod_distances": true,
+    "triangles": 8119,
+    "height_m": 3.4025111,
+    "footprint_m": [
+      5.0905931,
+      2.4963991
+    ],
+    "bytes": 920492,
+    "sha256": "940fa88491a4d098ab057a0cfd2e1a59964100abcaf1f5ab798475e2bd1b9650",
+    "texture_px": 512
+  },
+  {
+    "id": "goblin-caves-split",
+    "inventory_id": "goblin-caves",
+    "file": "batch-3-props/goblin-caves-split_lod1.glb",
+    "lod": 1,
+    "kind": "structure",
+    "state": "standard",
+    "markers": [
+      "threshold",
+      "tunnel_join",
+      "light_hook_00",
+      "lamp"
+    ],
+    "sockets": {
+      "threshold": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "tunnel_join": [
+        0,
+        0,
+        -1.5,
+        1
+      ],
+      "light_hook_00": [
+        -1.078,
+        1.746,
+        0.846,
+        1
+      ],
+      "lamp": [
+        -1.078,
+        1.48,
+        0.846,
+        1
+      ]
+    },
+    "material": "goblin-caves-split_glow",
+    "pivot": "threshold centre at ground",
+    "front": "+Z",
+    "motion": "static / lamp flicker in client",
+    "collider": "use bank and passage collision in client",
+    "double_sided": true,
+    "fit_review": true,
+    "notes": "The Blue Seam. Open back. Test at terrain cut before placement.",
+    "clearance_m": [
+      1.2,
+      1.5
+    ],
+    "tunnel_depth_m": 1.5,
+    "from_m": 25,
+    "lod1_from_m": 25,
+    "lod2_from_m": 60,
+    "provisional_lod_distances": true,
+    "triangles": 2979,
+    "height_m": 3.3996637,
+    "footprint_m": [
+      5.0919147,
+      2.5268508
+    ],
+    "bytes": 315548,
+    "sha256": "c573deb4eee20995817eb3b5009d546ee6074ca47d2eaf1daa7875f05fa563d8",
+    "texture_px": 256
+  },
+  {
+    "id": "goblin-caves-split",
+    "inventory_id": "goblin-caves",
+    "file": "batch-3-props/goblin-caves-split_lod2.glb",
+    "lod": 2,
+    "kind": "structure",
+    "state": "standard",
+    "markers": [
+      "threshold",
+      "tunnel_join",
+      "light_hook_00",
+      "lamp"
+    ],
+    "sockets": {
+      "threshold": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "tunnel_join": [
+        0,
+        0,
+        -1.5,
+        1
+      ],
+      "light_hook_00": [
+        -1.078,
+        1.746,
+        0.846,
+        1
+      ],
+      "lamp": [
+        -1.078,
+        1.48,
+        0.846,
+        1
+      ]
+    },
+    "material": "goblin-caves-split_glow",
+    "pivot": "threshold centre at ground",
+    "front": "+Z",
+    "motion": "static / lamp flicker in client",
+    "collider": "use bank and passage collision in client",
+    "double_sided": true,
+    "fit_review": true,
+    "notes": "The Blue Seam. Open back. Test at terrain cut before placement.",
+    "clearance_m": [
+      1.2,
+      1.5
+    ],
+    "tunnel_depth_m": 1.5,
+    "from_m": 60,
+    "lod1_from_m": 25,
+    "lod2_from_m": 60,
+    "provisional_lod_distances": true,
+    "triangles": 1429,
+    "height_m": 3.2770915,
+    "footprint_m": [
+      5.010602,
+      2.5268508
+    ],
+    "bytes": 127444,
+    "sha256": "af8b9dcbc5e30c1b7eafad49dee9a538dfc3111c88397349ff4ea2d4860e66e8",
+    "texture_px": 128
+  }
+]
