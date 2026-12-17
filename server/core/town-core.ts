@@ -2220,8 +2220,8 @@ export class TownCore {
   }
 
   /** Who may whisper (adults only; everyone is an adult since 2026-12-16). Same answer as welcome's `canWhisper`. */
-  private canWhisper(_playerId: string): boolean {
-    return true;
+  private canWhisper(playerId: string): boolean {
+    return this.sql.one('SELECT 1 AS x FROM players WHERE id = ?', playerId) !== undefined;
   }
 
   /**
