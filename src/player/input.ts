@@ -33,7 +33,8 @@ export function initInput1(): void {
       if (e.code === 'KeyF') toggleFullscreen();
       return;
     }
-    if (!G.started || G.ui === 'asleep' || G.ui === 'final' || G.ui === 'adults') return;
+    if (!G.started || G.ui === 'asleep' || G.ui === 'final' || G.ui === 'adults' || G.ui === 'notices')
+      return;
     if (G.ui === 'chess') {
       if (e.code === 'Escape') closeChess(); // at the board you don't walk; Esc leaves it (§3)
       return;
