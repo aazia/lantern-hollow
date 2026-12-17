@@ -1,6 +1,12 @@
 // The Town: authoritative state and rules for one world (§13.1, §20). Platform-free; the Durable Object in
 // server/town.ts feeds it sockets and alarms, and tools/sim/run.ts feeds it a fake clock.
-import type { ClientMessage, EntityState, NpcState, ServerPayload } from '../../shared/messages.ts';
+import type {
+  ClientMessage,
+  EntityState,
+  NpcState,
+  ServerMessage,
+  ServerPayload,
+} from '../../shared/messages.ts';
 import {
   CREATURES,
   DEALS,
@@ -131,7 +137,7 @@ import { MemoryStore, type Person, type SummariseJob } from './memory.ts';
 import { conversationStart, insertLine } from './dialogue.ts';
 import type { LifeContext } from '../../src/sim/npcTurn.ts';
 import { ARRIVAL } from '../../shared/places.ts';
-import { defaultLook, parseSettler } from '../../shared/settler.ts';
+import { defaultLook, memorialShape, parseSettler } from '../../shared/settler.ts';
 import { KEEPER, KEEPER_RANGE_M, WELL, Wellkeeper } from './wellkeeper.ts';
 import { TownDirector } from './director.ts';
 import { NpcTalks, type TalkJob } from './npc-talk.ts';
@@ -1466,11 +1472,13 @@ export class TownCore {
     });
   }
 
-  private memorials(): { id: string; name: string; x: number; z: number; diedAt: number; growth: number }[] {
+  private memorials(): Extract<ServerMessage, { type: 'memorials' }>['memorials'] {
     const now = this.clock.now();
+    // The shape is the dead life's own settler record (memorials.player_id is that life): a life's record is never
+    // written after it dies, so this is the shape at death. A deleted account's tree has no record: the drifter's.
     return this.sql
-      .all<{ id: string; name: string; x: number; z: number; died_at: number }>(
-        'SELECT id, name, x, z, died_at FROM memorials ORDER BY died_at',
+      .all<{ id: string; name: string; x: number; z: number; died_at: number; settler: string | null }>(
+        'SELECT m.id, m.name, m.x, m.z, m.died_at, p.settler FROM memorials m LEFT JOIN players p ON p.id = m.player_id ORDER BY m.died_at',
       )
       .map((m) => ({
         id: m.id,
@@ -1479,6 +1487,7 @@ export class TownCore {
         z: m.z,
         diedAt: m.died_at,
         growth: memorialGrowth(m.died_at, now),
+        shape: memorialShape(m.settler),
       }));
   }
 
@@ -2009,6 +2018,7 @@ export class TownCore {
       playerId,
       camps: this.camps.occupied(),
       places: PLACES,
+      memorials: this.sql.all<{ x: number; z: number }>('SELECT x, z FROM memorials'),
       rules: TENT_RULES,
       colliders: COLLIDERS,
     });

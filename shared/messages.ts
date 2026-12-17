@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { Deal, DealEvent, DealItem, DealTerms, REFUSALS } from './deals.ts';
 import { ChessGame, ChessOp, CHESS_BOARD_IDS } from './chess.ts';
 import { ForumItem } from './forum.ts';
+import { MemorialShape } from './settler.ts';
 import { MAX_CHAT_CHARS, MAX_NAME_CHARS, MAX_SAY_CHARS } from './protocol.ts';
 import { Inventory, MAX_SLOTS, MAX_STACK } from './items.ts';
 
@@ -561,6 +562,8 @@ export const ServerMessage = z.discriminatedUnion('type', [
         z: finite,
         diedAt: finite,
         growth: z.number(),
+        /** Shaped like them (agreed with props): that life's kin, build, hair, parts and glow. */
+        shape: MemorialShape,
       }),
     ),
   }),
