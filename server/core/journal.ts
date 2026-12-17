@@ -5,6 +5,8 @@ import type { ServerMessage } from '../../shared/messages.ts';
 import { JOURNAL } from '../../src/sim/journal.ts';
 import type { Clock } from '../../src/sim/clock.ts';
 import type { Sql } from '../sql.ts';
+import type { JournalBank } from '../../shared/journal.ts';
+import { pickPrompt } from '../../src/sim/journal.ts';
 
 export type JournalView = Extract<ServerMessage, { type: 'journal' }>['journal'];
 export type JournalRefusal = 'no_journal' | 'not_found' | 'too_many';
@@ -59,6 +61,42 @@ export class JournalStore {
         : null,
       entries,
     };
+  }
+
+  /**
+   * Today's prompt from their buddy (J3), made the first time it's asked for on a New York day: yesterday's pending
+   * prompt lapses, and a fresh one comes from the buddy's bank (pickPrompt). Nothing if they have no journal.
+   */
+  ensurePrompt(playerId: string, bank: JournalBank | undefined, dayKey: string, r: number): void {
+    const { sql, clock } = this.d;
+    const buddy = this.buddyOf(playerId);
+    if (!buddy || !bank || bank.id !== buddy) return;
+    if (sql.one('SELECT 1 AS x FROM journal_prompts WHERE player_id = ? AND day_key = ?', playerId, dayKey))
+      return;
+    const now = clock.now();
+    const recent = sql
+      .all<{ i: number | null }>(
+        'SELECT bank_index AS i FROM journal_prompts WHERE player_id = ? AND npc_id = ? AND created_at >= ? ORDER BY created_at DESC',
+        playerId,
+        buddy,
+        now - JOURNAL.noRepeatDays * 86_400_000,
+      )
+      .flatMap((x) => (x.i === null ? [] : [x.i]));
+    const i = pickPrompt(bank.prompts.length, recent, r);
+    sql.run(
+      "UPDATE journal_prompts SET status = 'lapsed' WHERE player_id = ? AND status = 'pending'",
+      playerId,
+    );
+    sql.run(
+      'INSERT INTO journal_prompts (id, player_id, npc_id, day_key, bank_index, text, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)',
+      `jp_${crypto.randomUUID().replace(/-/g, '').slice(0, 16)}`,
+      playerId,
+      buddy,
+      dayKey,
+      i,
+      bank.prompts[i]?.text ?? '',
+      now,
+    );
   }
 
   /** Give the journal: this NPC becomes their writing buddy, for good. False if they already have one. */
