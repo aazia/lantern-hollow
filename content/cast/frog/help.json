@@ -545,6 +545,26 @@
    "answer": "Press I, or click the bag on screen. Everything you're carrying is in there. Click a thing to Eat it or Drop it. Mine is one fly. It's enough."
   },
   {
+   "id": "bug",
+   "menu": "The basics",
+   "feature": "bugs.report",
+   "source": "backend1 #373",
+   "questions": [
+    "how do I report a bug",
+    "something is broken",
+    "the game is broken"
+   ],
+   "keywords": [
+    "bug",
+    "broken",
+    "glitch",
+    "error",
+    "stuck",
+    "report a bug"
+   ],
+   "answer": "Something broken? Click the ⚙ in the top corner and choose Report a bug, or click the little Beta badge. Say what happened and send it. It goes into the wishing well, and on to the folk who fix things. Ribbit. A few a day is plenty."
+  },
+  {
    "id": "tent-pitch",
    "menu": "Your tent",
    "feature": "tent.pitch",
