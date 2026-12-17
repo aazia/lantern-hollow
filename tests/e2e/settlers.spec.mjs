@@ -94,3 +94,24 @@ test("each settler's body becomes visuals' biped settler once the kit loads", as
   await expect(page.locator('.settler-name')).toBeVisible();
   expect(errors).toEqual([]);
 });
+
+test('a settler faces where they look and walk (their rotY is their view yaw; the model is built facing +z)', async ({ page }) => {
+  const { errors, step, me } = await setup(page);
+  // a player looking (and walking) east: forward is (−sin yaw, −cos yaw) = (1, 0), so yaw −π/2, as their game sends it
+  const east = { ...ent('p_kip', 'Kip', me.x + 3, me.z, me.y), rotY: -Math.PI / 2 };
+  await page.evaluate((m) => __h.net(m), {
+    type: 'welcome', v: 1, seq: 1, playerId: 'p_me', serverTime: 0, tick: 0, resumed: false, npcs: [],
+    players: [ent('p_me', 'Me', me.x, me.z, me.y), east],
+  });
+  await step(2);
+  let f = (await page.evaluate(() => __h.settlers()))[0].facing;
+  expect(f.x).toBeCloseTo(1, 2);
+  expect(f.z).toBeCloseTo(0, 2);
+  // turning to look north (−z, yaw 0): the model eases round to face −z
+  await page.evaluate((m) => __h.net(m), { type: 'snap', v: 1, seq: 2, tick: 1, npcs: [], players: [{ ...east, rotY: 0 }] });
+  await step(120);
+  f = (await page.evaluate(() => __h.settlers()))[0].facing;
+  expect(f.x).toBeCloseTo(0, 1);
+  expect(f.z).toBeCloseTo(-1, 1);
+  expect(errors).toEqual([]);
+});
