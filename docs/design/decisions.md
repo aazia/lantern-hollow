@@ -1978,6 +1978,18 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
 - 2026-12-16 [client]: ---
   date: 2026-12-16
   session: client
+  topic: Tent-spot hints say where to turn; a tent is pitched once
+  files: [docs/design/survival.md]
+  ---
+  From the Hank-slice playthrough:
+  - When a spot won't do, the hint points to room nearby in words relative to where you face ("about 6 m ahead and to
+    your left", "behind you"), never a compass point: players can only turn and have no compass. The server's own
+    refusals (rarely seen; the client checks first) keep compass words.
+  - A tent is pitched once (Azia, 2026-12-17): after you mark a spot, A offers no pitch and Enter can't confirm one.
+    There is no "Move your tent spot".
+- 2026-12-16 [client]: ---
+  date: 2026-12-16
+  session: client
   topic: Pitching your tent, camps in the world, and sleeping to log off
   files: [src/ui/pitch.ts, src/player/camps.ts, src/ui/actions.ts, src/player/input.ts]
   ---
@@ -2723,6 +2735,12 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   farewell, and Simone's return visit. It replaces the river arrival, manual campsite choice, dawn wait, rotating
   greeter and timed knife visit. Existing players keep their homes and progress. Its vision line goes into CLAUDE.md §1
   word for word. survival.md §16.7 and drafts/first-hour.md are updated as each part ships; until then, the brief wins.
+- 2026-12-17 [pm]: # v1 cuts and the default camera (Azia, 2026-12-17)
+
+  No journal or writing buddy in v1 (the code stays behind a flag). No swimming or underwater reef world in v1 (behind a
+  flag). The default camera is high behind the settler, almost bird's-eye like Animal Crossing; V cycles it, over the
+  shoulder and first person. CLAUDE.md §0, §2, §3 and §9 are updated to match. The river swim gathering is replaced by
+  another event (to be chosen by Azia).
 - 2026-12-17 [props]: # Set dressing for the town project's gatherings (props, plan approved by the PM)
 
   The lantern evening and the reading circle get their props; the river swim's follow once visuals' swim-bend beach
