@@ -70,6 +70,7 @@ import { Wildlife } from './wildlife.ts';
 import { ReportStore } from './reports.ts';
 import { BugReports } from './bugs.ts';
 import { deleteAccount, type DeleteReport } from './account-delete.ts';
+import { accountIds } from './account-data.ts';
 import { BedsideStore } from './bedside.ts';
 import { GhostStore } from './ghosts.ts';
 import { GHOST, GHOST_REFUSAL, LIVES, loseLife, onLastDay, plainName } from '../../src/sim/ghost.ts';
@@ -99,6 +100,7 @@ import TENTS_JSON from '../../content/rules/tents.json' with { type: 'json' };
 import { PLACES } from '../../shared/places.ts';
 import { COLLIDERS, PLAYER_RADIUS } from '../../shared/colliders.ts';
 import { WORLD } from '../../shared/world.ts';
+import { mayStateIntent } from '../../src/sim/wellbeing.ts';
 import { planRoutes } from '../../src/sim/paths.ts';
 import {
   errandPose,
@@ -132,7 +134,7 @@ import { MemoryStore, type Person, type SummariseJob } from './memory.ts';
 import { conversationStart, insertLine } from './dialogue.ts';
 import type { LifeContext } from '../../src/sim/npcTurn.ts';
 import { ARRIVAL } from '../../shared/places.ts';
-import { parseSettler } from '../../shared/settler.ts';
+import { defaultLook, parseSettler } from '../../shared/settler.ts';
 import { KEEPER, KEEPER_RANGE_M, WELL, Wellkeeper } from './wellkeeper.ts';
 import { TownDirector } from './director.ts';
 import { NpcTalks, type TalkJob } from './npc-talk.ts';
@@ -159,6 +161,9 @@ export interface TownDeps {
   tx: Transmit;
   /** Chess open (docs/design/chess.md)? Off until Azia places the boards on staging and production. Default on. */
   chess?: boolean;
+  /** New accounts make their first settler before they play (welcome.needsSettler, `settle`). The platform turns it
+   *  on; tests leave it off unless they're about it. Accounts made before it was first on are never held. */
+  firstSettler?: boolean;
   worldName: string;
   /** Override every NPC's temperament (tests). */
   temperament?: Temperament;
@@ -250,6 +255,8 @@ export class TownCore {
     this.clock = d.clock;
     this.log = d.log ?? (() => {});
     migrate(d.sql);
+    if (d.firstSettler && getMeta(d.sql, 'settle_since') === undefined)
+      setMeta(d.sql, 'settle_since', String(d.clock.now()));
     const saved = getMeta(d.sql, 'rng');
     this.rng = createRng(saved ? (JSON.parse(saved) as RngState) : `${d.worldName}:${d.clock.now()}`);
     this.outbox = new Outbox(d.sql, d.tx);
@@ -499,9 +506,10 @@ export class TownCore {
       noticesSeen:
         this.sql.one<{ n: number | null }>('SELECT notices_seen AS n FROM players WHERE id = ?', playerId)
           ?.n ?? null,
+      ...(this.needsSettler(playerId) && { needsSettler: true as const }),
       ...(this.dead(playerId) && { between: true as const }),
       you: {
-        canWhisper: true, // adults only (Azia, 2026-12-16): everyone may whisper
+        canWhisper: this.canWhisper(playerId), // adults only (Azia, 2026-12-16): everyone may whisper
         lives: { left: this.livesLeft(playerId), of: LIVES },
       },
     });
@@ -657,6 +665,27 @@ export class TownCore {
   }
 
   /** Done (game over, abandoned, the player stood up): walk back to where the route paused. Safe to call twice. */
+  /**
+   * A player's account is going (backend.md §20.10): any NPC on a visit to them walks home, and its errand stops naming
+   * them. Call before deleting their rows; afterwards no npc_errands row carries their id. Deleting the row alone would
+   * leave the NPC's route paused, standing still.
+   */
+  forgetPlayerErrands(playerId: string): void {
+    const now = this.clock.now();
+    for (const e of this.errands.all()) {
+      if (e.playerId !== playerId) continue;
+      if (e.leg === 'out') this.endVisit(e, now, 'gone');
+      const back = this.errands.get(e.npcId);
+      if (back?.playerId === playerId) {
+        const rest: Errand = { ...back };
+        delete rest.playerId;
+        this.errands.put(rest);
+      }
+    }
+    for (const k of [...this.visitRetryAt.keys()])
+      if (k.endsWith(`:${playerId}`)) this.visitRetryAt.delete(k);
+  }
+
   releaseNpc(npcId: string): void {
     const e = this.errands.get(npcId);
     if (!e || e.leg === 'home') return;
@@ -1334,6 +1363,102 @@ export class TownCore {
     this.log({ ev: 'reborn', player: playerId, as: id });
     this.outbox.unsequenced(playerId, { type: 'reborn', replyTo: msg.msgId, playerId: id });
     return true;
+  }
+
+  private readonly settledCache = new Map<string, boolean>();
+
+  /** A new account (made since first-settler was on), alive, with no settler yet. Cached; `settle` clears it. */
+  needsSettler(playerId: string): boolean {
+    if (!this.d.firstSettler) return false;
+    const known = this.settledCache.get(playerId);
+    if (known !== undefined) return !known;
+    const since = Number(getMeta(this.sql, 'settle_since') ?? Infinity);
+    const row = this.sql.one<{ settler: string | null; died_at: number | null; created_at: number }>(
+      'SELECT settler, died_at, created_at FROM players WHERE id = ?',
+      playerId,
+    );
+    const needs = !!row && row.settler === null && row.died_at === null && row.created_at >= since;
+    this.settledCache.set(playerId, !needs);
+    return needs;
+  }
+
+  /** A local test account (bots, e2e) skips creation: the default look under the name it came with. */
+  defaultSettler(playerId: string): void {
+    if (!this.needsSettler(playerId)) return;
+    const row = this.sql.one<{ name: string }>('SELECT name FROM players WHERE id = ?', playerId);
+    this.sql.run(
+      'UPDATE players SET settler = ? WHERE id = ?',
+      JSON.stringify({ name: row?.name ?? '', look: defaultLook(), default: true }),
+      playerId,
+    );
+    this.settledCache.set(playerId, true);
+  }
+
+  /**
+   * What a player waiting for their first settler may send: `ok`, `drop` (moves: they wait at the arrival bank) or
+   * `refuse` (told `settle_first`). Everyone else: always `ok`.
+   */
+  gate(playerId: string, type: ClientMessage['type']): 'ok' | 'drop' | 'refuse' {
+    if (!this.needsSettler(playerId)) return 'ok';
+    if (type === 'move') return 'drop';
+    return ['hello', 'ping', 'settle', 'noticesSeen', 'bugReport', 'typing'].includes(type) ? 'ok' : 'refuse';
+  }
+
+  /**
+   * A new account's first settler (settler creation, shared/settler.ts): their name and look on the same row, the same
+   * person. A retry of the same message gets the same answer.
+   */
+  settle(playerId: string, msg: Extract<ClientMessage, { type: 'settle' }>): void {
+    const refuse = (reason: 'bad_settler' | 'name_taken' | 'already_settled') =>
+      this.outbox.unsequenced(playerId, {
+        type: 'error',
+        code: 'settle_refused',
+        replyTo: msg.msgId,
+        reason,
+      });
+    const row = this.sql.one<{ name: string }>('SELECT name FROM players WHERE id = ?', playerId);
+    if (!row) return;
+    const settled = () =>
+      this.outbox.unsequenced(playerId, { type: 'settled', replyTo: msg.msgId, playerId, name: row.name });
+    if (
+      this.sql.one('SELECT 1 AS x FROM idempotency WHERE player_id = ? AND msg_id = ?', playerId, msg.msgId)
+    )
+      return settled();
+    if (!this.needsSettler(playerId)) return refuse('already_settled');
+    const p = parseSettler(msg.settler);
+    if (!p.ok) return refuse('bad_settler');
+    const name = p.settler.name.replace(/\s+/g, ' ').trim();
+    if (
+      this.sql.one(
+        'SELECT 1 AS x FROM players WHERE died_at IS NULL AND lower(name) = lower(?) AND id != ?',
+        name,
+        playerId,
+      )
+    )
+      return refuse('name_taken');
+    const now = this.clock.now();
+    this.sql.tx(() => {
+      this.sql.run(
+        'UPDATE players SET name = ?, settler = ? WHERE id = ?',
+        name,
+        JSON.stringify(p.settler),
+        playerId,
+      );
+      this.sql.run(
+        "INSERT INTO idempotency (player_id, msg_id, status, at) VALUES (?, ?, 'done', ?)",
+        playerId,
+        msg.msgId,
+        now,
+      );
+    });
+    this.settledCache.set(playerId, true);
+    row.name = name;
+    const me = this.live.get(playerId);
+    if (me) me.name = name;
+    this.log({ ev: 'settled', player: playerId });
+    settled();
+    const mine = this.snapshot().players.find((x) => x.id === playerId);
+    if (mine) this.outbox.reliable(null, { type: 'joined', player: mine }, now, playerId);
   }
 
   /** The final card's facts: the life that ended and where its tree stands. */
@@ -2195,8 +2320,8 @@ export class TownCore {
   deleteMine(playerId: string, emailHash: string): DeleteReport | null {
     const email = this.emailOf(playerId);
     if (!email) return null;
-    // TODO(#397): this.forgetPlayerErrands(playerId) for every life's id once backend2's #397 is on main, so a visiting
-    // NPC goes home rather than freezing when its errand row is deleted.
+    // An NPC on its way to visit any of their lives goes home first (#397); otherwise its route stays paused for good.
+    for (const id of accountIds(this.sql, email)) this.forgetPlayerErrands(id);
     const r = deleteAccount(this.sql, email, emailHash, this.clock.now());
     this.live.delete(playerId);
     this.admins.delete(playerId);
@@ -2227,22 +2352,106 @@ export class TownCore {
       return true;
     });
     if (!fresh) return;
-    this.reports.logChat(playerId, me.x, me.z, msg.text); // kept 7 days for report snapshots, never logged
     const mode = msg.mode ?? 'say';
+    if (mode === 'say') {
+      this.reports.logChat(playerId, me.x, me.z, msg.text); // kept 7 days for report snapshots, never logged
+      const line = {
+        type: 'chat' as const,
+        fromId: playerId,
+        fromName: me.name,
+        mode,
+        text: msg.text,
+        x: me.x,
+        z: me.z,
+      };
+      return void this.outbox.reliable(null, line, now);
+    }
+    this.whisper(playerId, me, msg, now);
+  }
+
+  /**
+   * A whisper (multiplayer.md §12, Azia 2026-12-16): private and addressed. It reaches the one named player at any
+   * distance, plus the sender's echo; no other player ever receives it. NPCs within WORLD.whisperM of either of them
+   * may overhear the words (untrusted, for gossip and memory, paraphrased), unless it may state an intent (§16.10).
+   */
+  private whisper(
+    playerId: string,
+    me: { x: number; z: number; name: string },
+    msg: Extract<ClientMessage, { type: 'chat' }>,
+    now: number,
+  ): void {
+    const refuse = (reason: 'unknown_player' | 'offline' | 'not_allowed') =>
+      this.outbox.unsequenced(playerId, {
+        type: 'error',
+        code: 'whisper_refused',
+        replyTo: msg.msgId,
+        reason,
+      });
+    if (!this.canWhisper(playerId)) return refuse('not_allowed');
+    const toId = msg.to;
+    if (!toId || toId === playerId) return refuse('unknown_player');
+    const known = this.sql.one<{ name: string }>(
+      'SELECT name FROM players WHERE id = ? AND died_at IS NULL',
+      toId,
+    );
+    if (!known) return refuse('unknown_player');
+    const them = this.live.get(toId);
+    if (!them) return refuse('offline');
+    this.reports.logChat(playerId, me.x, me.z, msg.text); // moderation and reports as for chat
     const line = {
       type: 'chat' as const,
       fromId: playerId,
       fromName: me.name,
-      mode,
+      mode: 'whisper' as const,
+      to: toId,
+      toName: them.name,
       text: msg.text,
       x: me.x,
       z: me.z,
     };
-    if (mode === 'say') return void this.outbox.reliable(null, line, now);
-    // A whisper (multiplayer.md §12): only those within WHISPER_M of the speaker now, the speaker included.
-    for (const [id, p] of this.live)
-      if (id === playerId || Math.hypot(p.x - me.x, p.z - me.z) <= WORLD.whisperM)
-        this.outbox.reliable(id, line, now);
+    this.outbox.reliable(toId, line, now);
+    this.outbox.reliable(playerId, line, now);
+    if (mayStateIntent(msg.text)) return; // never gossip (§16.10)
+    for (const id of this.residents.keys()) {
+      const at = this.npcPose(id);
+      const near = (p: { x: number; z: number }) => Math.hypot(at.x - p.x, at.z - p.z) <= WORLD.whisperM;
+      if (near(me) || near(them))
+        this.overheardWhisper({
+          npcId: id,
+          fromId: playerId,
+          fromName: me.name,
+          toName: them.name,
+          text: msg.text,
+        });
+    }
+  }
+
+  /** Who may whisper (adults only; everyone is an adult since 2026-12-16). Same answer as welcome's `canWhisper`. */
+  private canWhisper(playerId: string): boolean {
+    return this.sql.one('SELECT 1 AS x FROM players WHERE id = ?', playerId) !== undefined;
+  }
+
+  /**
+   * An NPC overheard a whisper: one tainted memory about the whisperer, the words kept as said. They only ever reach a
+   * prompt as a nonce record (kind 'overheard', security.md §15). Paraphrase, gossip and the Forum's exclusion are
+   * backend2's (agreed 2026-12-16).
+   */
+  private overheardWhisper(e: {
+    npcId: string;
+    fromId: string;
+    fromName: string;
+    toName: string;
+    text: string;
+  }): void {
+    this.residents
+      .get(e.npcId)
+      ?.mind.remember(
+        'overheard',
+        `Overheard ${e.fromName} whisper to ${e.toName}: ${e.text}`,
+        4,
+        e.fromId,
+        true,
+      );
   }
 
   /** The player is typing to this NPC: the conversation stays open (it's theirs) and the idle clock restarts. */
