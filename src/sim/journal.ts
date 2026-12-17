@@ -2,6 +2,11 @@
 // never read by AI or code (Azia, 2026-12-16); only a piece the player chooses to share goes to their buddy.
 import { GATES } from './config.ts';
 export const JOURNAL = {
+  /**
+   * The journal is off for now (Azia, 2026-12-17): no buddy offers one, no prompts, nothing sent, saves refused. The
+   * code and the data stay (migration 33), so turning this on brings it all back. Clients read it too (no J key).
+   */
+  enabled: false,
   titleMax: 120,
   bodyMax: 20_000,
   /** Entries a player may keep. */
