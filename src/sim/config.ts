@@ -134,6 +134,9 @@ export const SIM_CONFIG = {
     /** Chess (docs/design/chess.md): a move a second is plenty for a person, with room for a quick NPC reply. */
     chess: { capacity: 6, perSec: 1 },
     report: { capacity: 2, perSec: 0.02 },
+    /** Journal drafts: autosave every few seconds while writing. */
+    journalSave: { capacity: 10, perSec: 0.5 },
+    journalDelete: { capacity: 5, perSec: 0.2 },
     /** Delete my account: a few tries (a mistyped name), not a flood. */
     deleteAccount: { capacity: 3, perSec: 0.01 },
     bugReport: { capacity: 2, perSec: 0.02 },

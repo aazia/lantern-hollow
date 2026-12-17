@@ -32,6 +32,7 @@ import m0029 from './0029_errand_visits.ts';
 import m0030 from './0030_bug_reports.ts';
 import m0031 from './0031_deleted_accounts.ts';
 import m0032 from './0032_town_events.ts';
+import m0033 from './0033_journal.ts';
 
 export const MIGRATIONS = [
   m0001,
@@ -66,6 +67,7 @@ export const MIGRATIONS = [
   m0030,
   m0031,
   m0032,
+  m0033,
 ] as const;
 export const SCHEMA_VERSION = MIGRATIONS[MIGRATIONS.length - 1]?.id ?? 0;
 
