@@ -275,7 +275,9 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
    the A key, and tell the player to come find a specific other NPC once the tent is up.
    **Built:** 30 s after a new settler arrives (no camp, and hasn't talked with anyone yet), the most active free
    NPC within 80 m (else anywhere) walks over and says one of its pre-written welcome lines (characters' cast
-   `welcome`, slots {name} and {place}: a named place near them with free ground). Then talk goes on with the AI.
+   `welcome`, slots {name} and {place}: the nearest named place where a tent can actually be claimed close by, never the
+   river, the arrival bank or a shared clearing; "the trees" if none). The lines point at the world, never at keys (the
+   hint teaches those). Then talk goes on with the AI.
    Activity counts only real rows: days it talked with players, and the director's events, over 7 days. Once ever.
    Nobody free within 10 min: no welcome this time. The tent kit is already in the pack from arrival, so nothing
    depends on the welcome. Numbers in `WELCOME` (`src/sim/config.ts`) [DEFAULT, Azia to confirm].

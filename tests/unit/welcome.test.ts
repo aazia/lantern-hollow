@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { PLACES } from '../../shared/places.ts';
 import { CAST } from '../../src/sim/cast.ts';
 import { KNIFE_VISIT, SIM_CONFIG, WELCOME } from '../../src/sim/config.ts';
-import { chooseWelcomer, fillWelcome, freePlace } from '../../src/sim/welcome.ts';
+import { chooseWelcomer, fillWelcome, freePlace, WELCOME_FALLBACK_PLACE } from '../../src/sim/welcome.ts';
 import { makeTown, reply } from './harness.ts';
 
 const settle = async () => {
@@ -63,14 +63,19 @@ describe('who welcomes, and the words (pure)', () => {
     expect(chooseWelcomer([], 80)).toBeNull();
   });
 
-  it('{place} is the nearest named ground with no camp near it, read inside a sentence', () => {
-    const glade = PLACES.find((p) => p.id === 'fairy-glade');
-    expect(glade).toBeDefined();
-    const at = { x: glade?.x ?? 0, z: glade?.z ?? 0 };
-    expect(freePlace(at, PLACES, [], 15)).toBe('the fairy glade');
-    expect(freePlace(at, PLACES, [at], 15)).not.toBe('the fairy glade'); // a camp there: the next one
-    const river = PLACES.find((p) => p.id === 'river');
-    expect(freePlace({ x: river?.x ?? 0, z: river?.z ?? 0 }, PLACES, [], 15)).not.toMatch(/river|reef/); // not water
+  it('{place} is the nearest place a tent can go near, never water, the arrival bank or a shared clearing', () => {
+    const arrival = PLACES.find((p) => p.id === 'arrival');
+    expect(arrival).toBeDefined();
+    const at = { x: arrival?.x ?? 0, z: arrival?.z ?? 0 };
+    const first = freePlace(at, PLACES, [], 15);
+    expect(first).not.toMatch(/arrival|river|reef|glade|dance ground|plaza/);
+    const named = PLACES.find((p) => p.name.replace(/^The /, 'the ') === first);
+    expect(named).toBeDefined();
+    // a camp at it: the next one along
+    expect(freePlace(at, PLACES, [{ x: named?.x ?? 0, z: named?.z ?? 0 }], 15)).not.toBe(first);
+    // nowhere a tent fits: dry words, never the river
+    expect(freePlace(at, PLACES, [], 15, () => false)).toBe(WELCOME_FALLBACK_PLACE);
+    expect(WELCOME_FALLBACK_PLACE).not.toMatch(/river|water/);
   });
 
   it('a name is put in as it is, never read as a pattern or a slot', () => {
@@ -79,15 +84,15 @@ describe('who welcomes, and the words (pure)', () => {
     );
   });
 
-  it("every NPC has characters' welcome: Simone invites a talk, the rest send you to her, Hank's gives the knife", () => {
+  it("every NPC has characters' welcome: it points at dry ground, never at keys; Hank's gives the knife", () => {
     for (const n of CAST) {
       const lines = n.cast.welcome?.lines ?? [];
       expect(lines.length, n.id).toBeGreaterThanOrEqual(2);
       for (const l of lines) {
-        expect(l, n.id).toMatch(/Pitch your tent here/);
+        expect(l, n.id).toMatch(/\b(ground|spot)\b/);
+        expect(l, n.id).not.toMatch(/\bpress\b|\bkey\b|Pitch your tent here/i); // the hint teaches the keys
         if (n.id === 'simone') expect(l).not.toMatch(/find Simone/);
-        else expect(l, n.id).toMatch(/Simone/);
-        if (n.id === 'hank') expect(l).toMatch(/yours now/i);
+        if (n.id === 'hank') expect(l).toMatch(/knife's yours/i);
       }
     }
   });
@@ -123,7 +128,7 @@ describe('the welcome (server)', () => {
     });
     await settle();
     expect(t.calls.length).toBeGreaterThan(callsBefore);
-    expect(t.calls.at(-1)?.user ?? '').toContain('free ground');
+    expect(t.calls.at(-1)?.user ?? '').toMatch(/dry ground|free ground|dry spot/);
 
     await run(t, 30 * 60_000, 60_000);
     expect(t.openers().filter((m) => m.npcId === 'bagel' && isWelcome('bagel', 'Kip', m.text))).toHaveLength(

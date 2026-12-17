@@ -213,8 +213,8 @@
   ],
   "welcome": {
     "lines": [
-      "{name}. Opening shot. Good. There's free ground by {place}: your first location. Kit's in your pack: A, then Pitch your tent here. It's yours now; the tent's up at dawn, so tonight you sleep under the stars. Nice light, actually. A shows what you can do anywhere. Tent up, then find Simone.",
-      "Hm. {name}. You arrived like the first scene of something. Free ground near {place}. Press A and choose Pitch your tent here: you claim it now, the tent stands at dawn, the first night's under the stars. Anywhere you stand, A shows what you can do. After that, go find Simone. She'll cast you better than I would."
+      "{name}. Opening shot. Good. There's dry ground by {place}: your first location. Away from the water. Tonight, stars. Dawn, your tent. Then find Simone.",
+      "Don't move. {name}, right? Hold that. Now: dry ground near {place}, clear of the river. That's your set. The tent goes up at dawn. The frog inside it does the exposition."
     ]
   }
 }

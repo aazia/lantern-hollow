@@ -94,7 +94,7 @@ import { parseGeneRules } from '../../src/sim/dna.ts';
 import GENES_JSON from '../../content/rules/genes.json' with { type: 'json' };
 import { CREATURE_FILES } from '../creature-names.ts';
 import type { PlayerPos } from '../../src/sim/creatures.ts';
-import { atCamp, pitchProblem, TentsFile } from '../../src/sim/tents.ts';
+import { atCamp, canPitch, pitchProblem, TentsFile } from '../../src/sim/tents.ts';
 import TENTS_JSON from '../../content/rules/tents.json' with { type: 'json' };
 import { PLACES } from '../../shared/places.ts';
 import { COLLIDERS, PLAYER_RADIUS } from '../../shared/colliders.ts';
@@ -771,7 +771,7 @@ export class TownCore {
         const q = this.live.get(playerId);
         return !!q && distance2d(q, this.npcPose(e.npcId)) <= OPENER.resetRange;
       };
-      const line = welcoming ? this.welcomeLine(r, p) : undefined;
+      const line = welcoming ? this.welcomeLine(r, p, playerId) : undefined;
       void this.greet(r, playerId, p.name, owed, stillNear, line).then((sent) => {
         if (sent && welcoming) this.markWelcomed(playerId, this.clock.now());
         const cur = this.errands.get(e.npcId);
@@ -890,13 +890,26 @@ export class TownCore {
   }
 
   /** The welcomer's pre-written line, filled: the settler's name, and a named place with free ground near them. */
-  private welcomeLine(r: Resident, p: Live): string {
+  private welcomeLine(r: Resident, p: Live, playerId: string): string {
     const lines = r.npc.cast.welcome?.lines ?? WELCOME_PLACEHOLDER.lines;
     const camps = this.camps
       .all()
       .map((c) => c.tent ?? c.claim)
       .filter((c): c is NonNullable<typeof c> => !!c);
-    const place = freePlace(p, PLACES, camps, WELCOME.placeFreeM);
+    // Only somewhere a tent can actually go (the same checks as a claim, without the search for a nearby spot).
+    const occupied = this.camps.occupied();
+    const shape = Object.keys(TENT_RULES.shapes)[0] ?? '';
+    const fits = (x: number, z: number) =>
+      canPitch({
+        at: { x, z },
+        shape,
+        playerId,
+        camps: occupied,
+        places: PLACES,
+        rules: TENT_RULES,
+        colliders: COLLIDERS,
+      });
+    const place = freePlace(p, PLACES, camps, WELCOME.placeFreeM, fits);
     return fillWelcome(this.rng.pick([...lines]), p.name, place);
   }
 

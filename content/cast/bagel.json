@@ -203,8 +203,8 @@
   ],
   "welcome": {
     "lines": [
-      "Hm. {name}. You have arrived, which is the first contradiction: here, and not yet at home. There's free ground by {place}, and the kit is in your pack. Press A and choose Pitch your tent here: the spot is yours at once, the tent stands at dawn, and tonight you sleep under the stars on your claim. A shows what any ground allows. When the tent stands, find Simone.",
-      "So. {name}, is it. A self needs a place before it can be anything, and there's free ground near {place}. Your pack has the kit: A, then Pitch your tent here. The spot is yours now, the tent at dawn; until then, the stars. Wherever you stand, A shows what is possible. Then go and find Simone. She will want to know you."
+      "Hm. {name}. You arrived like the first scene of something. There's dry ground near {place}; make your claim there, away from the water. Then find Simone. She'll cast you better than I would.",
+      "So. {name}, is it. A self needs a place before it can be anything. Try the ground near {place}, dry and clear of the clearings. Tonight, the stars. At dawn, a tent, and a small frog who explains things."
     ]
   }
 }

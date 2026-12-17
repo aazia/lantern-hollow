@@ -86,26 +86,41 @@ function hint(from: { x: number; z: number }, to: { x: number; z: number }): str
   return `${d < 3 ? 'a few steps' : `about ${Math.round(d)} m`} ${dir}`;
 }
 
-/** Why this spot won't do, in plain words for the player; null when it's fine. */
-export function pitchProblem(c: PitchCheck): string | null {
-  if (!c.rules.shapes[c.shape]) return 'not a tent shape';
+/** Why this spot won't do, and whether it's the ground (then a nearby spot is worth suggesting); null when fine. */
+function problemOf(c: PitchCheck): { why: string; ground: boolean } | null {
+  if (!c.rules.shapes[c.shape]) return { why: 'not a tent shape', ground: false };
   for (const o of c.camps) {
     if (o.playerId === c.playerId) continue; // your own old camp comes down at dawn
-    if (Math.hypot(o.x - c.at.x, o.z - c.at.z) < TENTS.minCampGap) return 'too close to another camp';
+    if (Math.hypot(o.x - c.at.x, o.z - c.at.z) < TENTS.minCampGap)
+      return { why: 'too close to another camp', ground: false };
   }
   for (const p of c.places)
     if (p.kind !== 'water' && Math.hypot(p.x - c.at.x, p.z - c.at.z) < TENTS.placeClear)
-      return `too close to ${p.name.replace(/^The /, 'the ')}`;
+      return { why: `too close to ${p.name.replace(/^The /, 'the ')}`, ground: false };
   const reach = tentReach(c.rules, c.shape);
   const { x, z } = c.at;
-  let why: string | null = null;
-  if (isWater(x, z)) why = "that's the river";
-  else if (inClearing(x, z)) why = 'clearings are shared ground';
-  else if (!groundOk(x, z, reach)) why = 'too close to the water or a clearing';
-  else if (!isOpen(x, z, reach, c.colliders)) why = 'not enough room between the trees';
-  if (!why) return null;
-  const spot = nearbySpot(x, z, reach, c.colliders);
-  return spot ? `${why}: there's room ${hint(c.at, spot)}` : why;
+  const why = isWater(x, z)
+    ? "that's the river"
+    : inClearing(x, z)
+      ? 'clearings are shared ground'
+      : !groundOk(x, z, reach)
+        ? 'too close to the water or a clearing'
+        : !isOpen(x, z, reach, c.colliders)
+          ? 'not enough room between the trees'
+          : null;
+  return why ? { why, ground: true } : null;
+}
+
+/** Whether a tent could go here (cheap: no search for a nearby spot). */
+export const canPitch = (c: PitchCheck): boolean => problemOf(c) === null;
+
+/** Why this spot won't do, in plain words for the player; null when it's fine. */
+export function pitchProblem(c: PitchCheck): string | null {
+  const p = problemOf(c);
+  if (!p) return null;
+  if (!p.ground) return p.why;
+  const spot = nearbySpot(c.at.x, c.at.z, tentReach(c.rules, c.shape), c.colliders);
+  return spot ? `${p.why}: there's room ${hint(c.at, spot)}` : p.why;
 }
 
 /** When a claim made at `ms` goes up: the next dawn (05:30 New York). Off by an hour on clock-change days. */

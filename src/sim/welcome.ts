@@ -32,7 +32,8 @@ export interface NamedPlace extends XZ {
 }
 
 /** Places a tent can't go by, or that aren't built yet, never stand for "free ground near…". */
-const NOT_GROUND = new Set(['water', 'arrival']);
+/** Not ground for a tent, so never where the welcome sends you: the river, the arrival bank, the shared clearings. */
+const NOT_GROUND = new Set(['water', 'arrival', 'clearing']);
 
 /**
  * "Free ground near {place}": the named place nearest the settler with no camp within `freeM`, lower-cased to read
@@ -43,14 +44,29 @@ export function freePlace(
   places: readonly NamedPlace[],
   camps: readonly XZ[],
   freeM: number,
+  canPitch: (x: number, z: number) => boolean = () => true,
 ): string {
   const ground = places.filter((p) => !NOT_GROUND.has(p.kind) && !p.placeholder);
   const byNear = [...ground].sort(
     (a, b) => Math.hypot(a.x - at.x, a.z - at.z) - Math.hypot(b.x - at.x, b.z - at.z),
   );
-  const free = byNear.find((p) => camps.every((c) => Math.hypot(c.x - p.x, c.z - p.z) > freeM));
-  const pick = free ?? byNear[0];
-  return pick ? pick.name.replace(/^The /, 'the ') : 'the river';
+  const pick = byNear.find(
+    (p) => camps.every((c) => Math.hypot(c.x - p.x, c.z - p.z) > freeM) && pitchableNear(p, canPitch),
+  );
+  return pick ? pick.name.replace(/^The /, 'the ') : WELCOME_FALLBACK_PLACE;
+}
+
+/** Dry, with no place to send them to (never the river: the line says "away from the water"). */
+export const WELCOME_FALLBACK_PLACE = 'the trees';
+
+/** A tent fits somewhere just round this place: rings a little past the place's own clear circle, 8 ways. */
+function pitchableNear(p: XZ, canPitch: (x: number, z: number) => boolean): boolean {
+  for (const r of [6, 9, 13])
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * 2 * Math.PI;
+      if (canPitch(p.x + Math.cos(a) * r, p.z + Math.sin(a) * r)) return true;
+    }
+  return false;
 }
 
 /** A welcome line with its two slots filled. */
@@ -62,6 +78,6 @@ export function fillWelcome(line: string, name: string, place: string): string {
 /** Until a cast file has its own welcome (characters): plain, and it still says what to do. */
 export const WELCOME_PLACEHOLDER = {
   lines: [
-    'Welcome, {name}. There is free ground near {place}. Your tent kit is in your pack: press A and choose Pitch your tent here. It stands at dawn, so tonight you sleep under the stars on your claim. A shows what you can do anywhere. Once your tent is up, come and find Simone.',
+    "Welcome, {name}. There's dry ground near {place}, away from the water. Your tent stands at dawn, so tonight you sleep under the stars. Once it's up, come and find Simone.",
   ],
 } as const;

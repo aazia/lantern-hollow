@@ -220,8 +220,8 @@
   ],
   "welcome": {
     "lines": [
-      "Hi! You're new. {name}? I'm still new too, sort of. There's free ground by {place}, a good spot. Press A and choose Pitch your tent here: it's yours straight away, and the tent goes up at dawn, so tonight you sleep under the stars. Best night, honestly. A shows what you can do wherever you stand. When your tent's up, go find Simone.",
-      "Oh, hello, {name}. Everyone's a drifter here; you'll fit. The ground near {place} is free. Your tent kit's in your pack: A, then Pitch your tent here, and the spot's yours. It stands at dawn. First night, stars. A always shows what you can do where you are. Find Simone once it's up. She knows everyone."
+      "Hi! You're new. {name}? I'm still new too, sort of. There's a good dry spot near {place}, away from the water. Claim it and sleep under the stars tonight. Best night, honestly. Tent's up by dawn.",
+      "Oh, hello, {name}. Everyone's a drifter here; you'll fit. The ground near {place} is free. Pick a dry spot for your tent; it stands at dawn, and the frog in it knows everything. Then find Simone. She knows everyone."
     ]
   }
 }
