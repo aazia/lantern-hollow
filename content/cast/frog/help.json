@@ -298,6 +298,15 @@
    "answer": "Hank, the goblin out by the forest edge: hunting, knives, and not much talking. Bagel, the big ogre at Palm Court: he keeps the town's records and argues with anyone who'll stand still. More folk will turn up. Ribbit. I live in your tent, so I count as family."
   },
   {
+   "id": "welcome",
+   "menu": "The basics",
+   "feature": "onboarding.welcome",
+   "source": "survival.md §16.7; backend2",
+   "questions": ["who will welcome me", "what do I do first", "who should I talk to first"],
+   "keywords": ["welcome", "first", "new", "arrive", "start", "who"],
+   "answer": "Soon after you arrive, someone from the town comes over to say hello and help you find a spot. Talk back: they'll remember you. Pitch your tent first, then go and find Simone. Ribbit. I'm also here. Obviously."
+  },
+  {
    "id": "forum",
    "menu": "The basics",
    "feature": "forum",

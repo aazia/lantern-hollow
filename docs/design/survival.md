@@ -273,6 +273,12 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
    here's roughly where spots are free, and here's what happens when you claim one (the
    area gets cleared at dawn and your tent goes up). They hand over a tent kit, show
    the A key, and tell the player to come find a specific other NPC once the tent is up.
+   **Built:** 30 s after a new settler arrives (no camp, and hasn't talked with anyone yet), the most active free
+   NPC within 80 m (else anywhere) walks over and says one of its pre-written welcome lines (characters' cast
+   `welcome`, slots {name} and {place}: a named place near them with free ground). Then talk goes on with the AI.
+   Activity counts only real rows: days it talked with players, and the director's events, over 7 days. Once ever.
+   Nobody free within 10 min: no welcome this time. The tent kit is already in the pack from arrival, so nothing
+   depends on the welcome. Numbers in `WELCOME` (`src/sim/config.ts`) [DEFAULT, Azia to confirm].
 3. **Pitching the tent:** the player picks a spot and pitches (§16.2).
 4. **The second NPC:** the one they were sent to is **the fairy** (§5.1): brilliant,
    playful, delighted by beauty and ideas, a little chaotic, never sexual. If the fairy
@@ -285,8 +291,9 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
 6. **Early survival:** soon after, **the goblin** finds the player, gives them a
    **knife** and offers to teach hunting; the fairy offers gardening. The player follows
    whichever interests them.
-   **Built:** "finds" means Hank walks over. After a settler has been in town 90 s (and hasn't just talked with
-   him), if he's free he walks to them, follows if they move, and on arrival gives the knife in his usual opener
+   **Built:** "finds" means Hank walks over. After the welcome (at least 60 s after it), once the settler has
+   claimed a spot and has been in town 90 s (and hasn't just talked with him), if he's free he walks to them. If
+   Hank is the welcomer, his welcome is this visit: his welcome line hands over the knife. He follows if they move, and on arrival gives the knife in his usual opener
    (the same pre-written gift line and AI-down fallback as walking up to him). He goes home when the talk ends. He
    gives up after 3 min and tries again 10 min later. Walking up to him still works any time. Never if they carry a
    knife, already got his, or are in or near a care conversation (§16.10). Numbers in `KNIFE_VISIT`

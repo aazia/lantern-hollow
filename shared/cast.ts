@@ -111,11 +111,9 @@ export const CastFile = z
       .strictObject({
         lines: z
           .array(
-            text
-              .max(400)
-              .refine((l) => (l.match(/\{[^}]*\}/g) ?? []).sort().join() === '{name},{place}', {
-                message: 'a welcome line has {name} and {place} once each, and no other slots',
-              }),
+            text.max(400).refine((l) => (l.match(/\{[^}]*\}/g) ?? []).sort().join() === '{name},{place}', {
+              message: 'a welcome line has {name} and {place} once each, and no other slots',
+            }),
           )
           .min(1)
           .max(4),
