@@ -33,7 +33,7 @@
     "quality",
     "map"
    ],
-   "answer": "Arrow keys move you: ← → turn, ↑ walks, tap ↑ twice to jump, ↓ crouches or dives. A shows what you can do, Space talks, Enter chats, M opens the map, N for sound. The mouse only clicks things. Ask me about any of them."
+   "answer": "Arrow keys move you: ← → turn, ↑ walks, tap ↑ twice to jump, ↓ crouches or dives. A shows what you can do, Space talks, Enter chats, M opens the map, N for sound. The mouse clicks things, and dragging with it looks around. Ask me about any of them."
   },
   {
    "id": "look-around",
@@ -189,7 +189,7 @@
     "cursor",
     "view"
    ],
-   "answer": "The mouse is only for clicking things. It never turns your view. Use ← and → for that. Ribbit. WASD won't do anything either. Arrows only."
+   "answer": "The mouse clicks things, and dragging with the right button looks around; let go and the view eases back. It never steers you: ← and → turn you, ↑ walks. Ribbit. WASD won't do anything either. Arrows only."
   },
   {
    "id": "phone",
@@ -295,7 +295,7 @@
     "ogre",
     "palm court"
    ],
-   "answer": "Hank, the goblin out by the forest edge: hunting, knives, and not much talking. Bagel, the big ogre at Palm Court: he keeps the town's records and argues with anyone who'll stand still. More folk will turn up. Ribbit. I live in your tent, so I count as family."
+   "answer": "Three townsfolk so far. Hank, the hunter, camps at the forest edge across the river: knives, hunting, not much talking. Bagel, the big ogre, keeps Palm Court and argues with anyone who'll stand still. Simone, the fairy, lives in her gardens and knows everyone's business. More folk will turn up. Ribbit. I live in your tent, so I count as family."
   },
   {
    "id": "forum",
@@ -382,7 +382,7 @@
     "playing",
     "tune"
    ],
-   "answer": "That's Hank. Evenings, he plays his banjo when he stops somewhere, and puts it down if you want to talk. Sometimes Lune joins in. Ribbit. Don't clap. He'll stop."
+   "answer": "That's Hank. Evenings, he plays his banjo when he stops somewhere, and puts it down if you want to talk. Ribbit. Don't clap. He'll stop."
   },
   {
    "id": "deals",
@@ -521,7 +521,25 @@
     "menu",
     "number keys"
    ],
-   "answer": "A shows what you can do right where you stand (dive in the river for now; pitching your tent, planting and more later). Pick with the mouse or the number keys 1–9. A, Esc or a click outside closes it."
+   "answer": "A shows what you can do right where you stand: pitch your tent, pick a mushroom, cook at the town fire, hunt, eat, sleep, dive in the river, and more as the hollow grows. Pick with the mouse or the number keys 1–9. A, Esc or a click outside closes it."
+  },
+  {
+   "id": "hints",
+   "menu": "The basics",
+   "feature": "onboarding.hints",
+   "source": "survival.md §16.7; client #371",
+   "questions": [
+    "what are the hints at the bottom",
+    "how do I get rid of the hints"
+   ],
+   "keywords": [
+    "hint",
+    "hints",
+    "tips",
+    "bottom",
+    "instructions"
+   ],
+   "answer": "Those little lines above the controls are your first steps, one at a time. Do what one says and it goes, and they don't come back. Ribbit. I'm the rest of the hints."
   },
   {
    "id": "inventory",
@@ -543,6 +561,26 @@
     "carry"
    ],
    "answer": "Press I, or click the bag on screen. Everything you're carrying is in there. Click a thing to Eat it or Drop it. Mine is one fly. It's enough."
+  },
+  {
+   "id": "bug",
+   "menu": "The basics",
+   "feature": "bugs.report",
+   "source": "backend1 #373",
+   "questions": [
+    "how do I report a bug",
+    "something is broken",
+    "the game is broken"
+   ],
+   "keywords": [
+    "bug",
+    "broken",
+    "glitch",
+    "error",
+    "stuck",
+    "report a bug"
+   ],
+   "answer": "Something broken? Click the ⚙ in the top corner and choose Report a bug, or click the little Beta badge. Say what happened and send it. It goes into the wishing well, and on to the folk who fix things. Ribbit. A few a day is plenty."
   },
   {
    "id": "tent-pitch",
@@ -729,6 +767,15 @@
     "go off"
    ],
    "answer": "Food goes fresh, then stale, then rotten. Eat the old stuff first. Rotten food is a bad idea even by frog standards."
+  },
+  {
+   "id": "knife",
+   "menu": "Survival and food",
+   "feature": "onboarding.knife",
+   "source": "survival.md §16.7; backend2 #366",
+   "questions": ["where do I get a knife", "how do I get a knife", "who gave me this knife"],
+   "keywords": ["knife", "blade", "hank", "gift"],
+   "answer": "Hank brings you one. A little while after you arrive he comes to find you and hands it over, and it's yours to keep. You'll need it to hunt and for a few mushrooms. Ask him to teach you. Ribbit. Say thank you. He pretends not to care."
   },
   {
    "id": "hunting",
@@ -959,7 +1006,29 @@
     "gear",
     "⚙"
    ],
-   "answer": "N turns the sound on or off. The Quality button (bottom right) switches High and Low. The ⚙ in the top corner has the cursor size and the sparkles. Ribbit. I recommend the sound on. My croak is excellent."
+   "answer": "N turns the sound on or off. The Quality button (bottom right) switches High and Low. The ⚙ in the top corner has the cursor size and the sparkles, Privacy and data, and Report a bug. Ribbit. I recommend the sound on. My croak is excellent."
+  },
+  {
+   "id": "privacy",
+   "menu": "Settings",
+   "feature": "privacy.screen",
+   "source": "accounts.md; client notices",
+   "questions": [
+    "what do you keep about me",
+    "privacy",
+    "how do I delete my account",
+    "can I export my data"
+   ],
+   "keywords": [
+    "privacy",
+    "data",
+    "delete",
+    "export",
+    "account",
+    "keep",
+    "stored"
+   ],
+   "answer": "Click the ⚙ in the top corner, then Privacy and data. It tells you what the hollow keeps about you and why. Exporting your things and deleting your account are coming; when they're ready, they'll be there too. Ribbit. I keep nothing. Except flies."
   },
   {
    "id": "map",

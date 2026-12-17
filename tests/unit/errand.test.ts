@@ -17,6 +17,7 @@ import type { Collider } from '../../src/core/collide.ts';
 const T = 1_000_000;
 const base = {
   npcId: 'hank',
+  kind: 'seat' as const,
   leg: 'out' as const,
   speedMps: 2,
   seat: { x: 20, z: 0 },

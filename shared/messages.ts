@@ -50,6 +50,24 @@ const clientEnvelope = {
   seqAck: z.number().int().nonnegative(),
 };
 
+/**
+ * What the game knew when a bug was reported (⚙ → Report a bug). Strict: an unknown key is refused. Every string is the
+ * player's machine's say-so, so untrusted (§15): the server only stores it and shows it inert.
+ */
+export const BugContext = z.strictObject({
+  version: z.string().max(32),
+  commit: z.string().max(40),
+  quality: z.string().max(16),
+  ua: z.string().max(200),
+  gpu: z.string().max(200).optional(),
+  pos: z.strictObject({ x: finite, z: finite }),
+  ui: z.string().max(32),
+  net: z.string().max(16),
+  errors: z.array(z.string().max(200)).max(20),
+  at: z.number().int().nonnegative(),
+});
+export type BugContext = z.infer<typeof BugContext>;
+
 export const ClientMessage = z.discriminatedUnion('type', [
   z.object({
     type: z.literal('hello'),
@@ -103,6 +121,20 @@ export const ClientMessage = z.discriminatedUnion('type', [
    * or `error rebirth_refused` with a reason: `not_between`, `bad_settler` or `name_taken`.
    */
   z.object({ type: z.literal('rebirth'), ...clientEnvelope, settler: z.unknown() }),
+  /** A bug, from ⚙ → Report a bug: into the wishing well as a 'bug' petition and, on a live game, a GitHub issue.
+   *  Answered by `bugReported` or `error bug_refused` (`too_often`, `bad_report`). Retries are safe (msgId). */
+  z.object({
+    type: z.literal('bugReport'),
+    ...clientEnvelope,
+    text: z.string().trim().min(1).max(1000),
+    context: BugContext,
+  }),
+  /** The first-login notices were seen (a version number); kept per account, the highest wins. No reply. */
+  z.object({
+    type: z.literal('noticesSeen'),
+    ...clientEnvelope,
+    version: z.number().int().min(1).max(1_000_000),
+  }),
   z.object({
     type: z.literal('report'),
     ...clientEnvelope,
@@ -258,6 +290,9 @@ export const ServerMessage = z.discriminatedUnion('type', [
     players: z.array(EntityState),
     npcs: z.array(NpcState),
     resumed: z.boolean(),
+    /** The highest first-login notices version this account has seen (`noticesSeen`), or null: show them once per
+     *  account, not per device. The server always sends it; optional so older fixtures still parse (missing = null). */
+    noticesSeen: z.number().int().nullable().optional(),
     /** Between lives: this life is over and no new one is made yet (the final card, then settler creation). */
     between: z.literal(true).optional(),
     /** What this player may do (content levels): `canWhisper` only for adults. Never their age or band, and nothing
@@ -314,6 +349,7 @@ export const ServerMessage = z.discriminatedUnion('type', [
       'not_joined',
       'act_refused',
       'report_refused',
+      'bug_refused',
       'ghost',
       'rebirth_refused',
       'chess_refused',
@@ -513,6 +549,8 @@ export const ServerMessage = z.discriminatedUnion('type', [
   }),
   /** Your report is in the well. Nothing else happens anywhere. */
   z.object({ type: z.literal('reportDone'), ...serverEnvelope, replyTo: z.string() }),
+  /** Your bug report is in the well (and, on a live game, on its way to GitHub). */
+  z.object({ type: z.literal('bugReported'), ...serverEnvelope, replyTo: z.string() }),
   /** The new life is made (`playerId`: the new person's); the socket closes with 4004 next, so reconnect. */
   z.object({ type: z.literal('reborn'), ...serverEnvelope, replyTo: z.string(), playerId: z.string() }),
   /** A note to you from the town's keepers (Azia's warning, specs/trials.md §2), once, on arrival. */
