@@ -731,6 +731,15 @@
    "answer": "Food goes fresh, then stale, then rotten. Eat the old stuff first. Rotten food is a bad idea even by frog standards."
   },
   {
+   "id": "knife",
+   "menu": "Survival and food",
+   "feature": "onboarding.knife",
+   "source": "survival.md §16.7; backend2 #366",
+   "questions": ["where do I get a knife", "how do I get a knife", "who gave me this knife"],
+   "keywords": ["knife", "blade", "hank", "gift"],
+   "answer": "Hank brings you one. A little while after you arrive he comes to find you and hands it over, and it's yours to keep. You'll need it to hunt and for a few mushrooms. Ask him to teach you. Ribbit. Say thank you. He pretends not to care."
+  },
+  {
    "id": "hunting",
    "menu": "Survival and food",
    "feature": "survival.hunting",
