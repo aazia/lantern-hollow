@@ -134,6 +134,8 @@ export const SIM_CONFIG = {
     /** Chess (docs/design/chess.md): a move a second is plenty for a person, with room for a quick NPC reply. */
     chess: { capacity: 6, perSec: 1 },
     report: { capacity: 2, perSec: 0.02 },
+    /** Delete my account: a few tries (a mistyped name), not a flood. */
+    deleteAccount: { capacity: 3, perSec: 0.01 },
     bugReport: { capacity: 2, perSec: 0.02 },
     noticesSeen: { capacity: 3, perSec: 0.1 },
     /** A first settler: a few tries (a taken name), like rebirth. */
