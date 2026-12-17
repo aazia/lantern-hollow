@@ -81,6 +81,9 @@ import { Wildlife } from './wildlife.ts';
 import { ReportStore } from './reports.ts';
 import { BugReports } from './bugs.ts';
 import { JournalStore } from './journal.ts';
+import { JOURNAL_BANKS } from '../../src/sim/journal-banks.ts';
+import { journalDepth } from '../../src/sim/journal.ts';
+import { journalReady } from '../../src/sim/gates.ts';
 import { deleteAccount, type DeleteReport } from './account-delete.ts';
 import { accountIds } from './account-data.ts';
 import { BedsideStore } from './bedside.ts';
@@ -97,7 +100,7 @@ import {
   sitSpot,
   weakMaxSpeed,
 } from '../../src/sim/bedside.ts';
-import { type Collider, nearestOpen } from '../../src/core/collide.ts';
+import { type Collider, nearestOpen, type XZ } from '../../src/core/collide.ts';
 import { bedPose, doorPose, tentColliders } from '../../src/core/tents.ts';
 import { npcTentColliders } from '../../shared/npc-tents.ts';
 import { heightAt } from '../../src/core/terrain.ts';
@@ -129,7 +132,7 @@ import eventsShared from '../../content/cast/events/shared.json' with { type: 'j
 import { COLLIDERS, PLAYER_RADIUS } from '../../shared/colliders.ts';
 import { WORLD } from '../../shared/world.ts';
 import { mayStateIntent } from '../../src/sim/wellbeing.ts';
-import { planRoutes } from '../../src/sim/paths.ts';
+import { type LegCache, newLegCache, NPC_RADIUS, planRoutes, type Routes } from '../../src/sim/paths.ts';
 import {
   errandPose,
   errandState,
@@ -272,6 +275,8 @@ export class TownCore {
   readonly camps: CampStore;
   /** What stops a living body: the world's colliders and every standing tent (back 80%; src/core/tents.ts). */
   private solid: readonly Collider[] = COLLIDERS;
+  /** Each NPC's legs planned so far: a tent re-plans only the legs whose search it can reach (src/sim/paths.ts). */
+  private readonly legCaches = new Map<string, LegCache>();
   /** Test builds: the conversations whose first deep turn was already marked on the wire (npcSay `deep`). */
   private readonly deepSignalled = new Set<string>();
   readonly deals: DealStore;
@@ -608,7 +613,12 @@ export class TownCore {
     this.d.sql.run('INSERT OR IGNORE INTO npc_state (id, name) VALUES (?, ?)', npc.id, npc.name);
     return {
       npc,
-      conv: new Conversation(this.d.sql, npc.id, planRoutes(npc.cast.spots, colliders), this.routeChanged),
+      conv: new Conversation(
+        this.d.sql,
+        npc.id,
+        this.routesOf(npc.id, npc.cast.spots, colliders),
+        this.routeChanged,
+      ),
       mind: new Mind(this.d.sql, this.d.clock, this.rng, npc),
     };
   }
@@ -623,7 +633,8 @@ export class TownCore {
     const pitched = solid.length !== this.solid.length;
     this.solid = solid;
     if (pitched)
-      for (const r of this.residents.values()) r.conv.reroute(planRoutes(r.npc.cast.spots, solid), true);
+      for (const r of this.residents.values())
+        r.conv.reroute(this.routesOf(r.npc.id, r.npc.cast.spots, solid), true);
     (this.residents as Map<string, Resident>).set(npcId, this.makeResident(npc, this.solid));
     this.routeChangedNow();
     this.outbox.unsequenced(null, { type: 'townsfolk', npcIds: [...this.residents.keys()] });
@@ -1404,7 +1415,8 @@ export class TownCore {
       proposed: (playerId, p) => this.suggestDeal(playerId, r.npc.id, p),
       mindRaised: (playerId) => this.mindHeard(r.npc, playerId),
       dealNotesDelivered: (_playerId, ids) => this.deals.delivered(ids),
-      turnDone: (playerId, j: Judgement | null) => {
+      turnDone: (playerId, j: Judgement | null, msgId) => {
+        if (j) this.maybeGiveJournal(r, playerId, msgId);
         const v = this.bedside.open(playerId);
         if (!v || v.npc_id !== r.npc.id) return;
         if (this.bedside.turn(playerId, j)) this.feed(playerId, r.npc.id);
@@ -2455,7 +2467,8 @@ export class TownCore {
    */
   private refreshTents(notify = true): void {
     this.solid = this.solids();
-    for (const r of this.residents.values()) r.conv.reroute(planRoutes(r.npc.cast.spots, this.solid), notify);
+    for (const r of this.residents.values())
+      r.conv.reroute(this.routesOf(r.npc.id, r.npc.cast.spots, this.solid), notify);
   }
 
   /** What walks go round: the world's colliders, settlers' tents, and the cast's tents standing (props' #414: Bernardo's
@@ -2464,6 +2477,13 @@ export class TownCore {
     const tents = this.camps.all().flatMap((c) => (c.tent ? [c.tent] : []));
     const here = [...(this.residents?.keys() ?? []), ...(arriving ? [arriving] : [])];
     return [...COLLIDERS, ...tentColliders(tents, TENT_RULES.shapes), ...npcTentColliders(here)];
+  }
+
+  /** An NPC's routes round these colliders, reusing its legs that nothing new can touch. */
+  private routesOf(npcId: string, spots: readonly XZ[], colliders: readonly Collider[]): Routes {
+    let cache = this.legCaches.get(npcId);
+    if (!cache) this.legCaches.set(npcId, (cache = newLegCache()));
+    return planRoutes(spots, colliders, NPC_RADIUS, cache);
   }
 
   /** Waking in your tent: you step out of the door, facing out, so the walls don't hold you in. */
@@ -2729,6 +2749,55 @@ export class TownCore {
     this.live.delete(playerId);
     this.admins.delete(playerId);
     return r;
+  }
+
+  /**
+   * The journal (arcs.md §6.1, J2): offered during a conversation once it runs deep enough (journalDepth, no intimacy
+   * bonus) and friendship with this NPC is at least 40. The first NPC to get there is the writing buddy, for good; it
+   * says one of its offer lines right after its reply (characters' bank), and the journal arrives. Not at the bedside,
+   * never on a care turn (no judgement then), and only from an NPC with a bank.
+   */
+  private maybeGiveJournal(r: Resident, playerId: string, msgId: string): void {
+    const bank = JOURNAL_BANKS.get(r.npc.id);
+    if (!bank || this.journal.buddyOf(playerId) || this.notAlive(playerId) || this.bedside.open(playerId))
+      return;
+    const depth = journalDepth(this.depth.get(this.conversationKey(r.npc.id, playerId)) ?? []);
+    const friendship = this.memory.bond(r.npc.id, { kind: 'player', id: playerId });
+    if (!journalReady(depth, friendship) || !this.journal.give(playerId, r.npc.id)) return;
+    const now = this.clock.now();
+    const text = bank.offer[this.rng.int(bank.offer.length)] ?? bank.offer[0] ?? '';
+    // A line like any other, so the NPC remembers giving it (and the next prompt sees it).
+    insertLine(
+      this.sql,
+      r.npc.id,
+      playerId,
+      {
+        id: `${msgId}:journal`,
+        source: 'npc',
+        speakerId: r.npc.id,
+        speakerName: r.npc.name,
+        kind: 'said',
+        taint: false,
+        flagged: false,
+        text,
+      },
+      now,
+    );
+    this.outbox.reliable(
+      playerId,
+      {
+        type: 'npcSay',
+        npcId: r.npc.id,
+        toPlayerId: playerId,
+        replyTo: msgId,
+        text,
+        fallback: false,
+        care: false,
+      },
+      now,
+    );
+    this.sendJournal(playerId);
+    this.log({ ev: 'journal_given', npc: r.npc.id, player: playerId });
   }
 
   /** Send a player their journal, whole (only ever to its owner). */
