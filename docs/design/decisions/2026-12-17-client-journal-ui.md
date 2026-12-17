@@ -16,3 +16,8 @@ Built against backend1's J1 shapes (agreed 2026-12-17), behind a mock until thei
 - Private: drafts are only in memory here (never localStorage, the console or a bug report; a test checks the bug
   report and localStorage). The test hook gives a draft's length, never its words.
 The words are characters' ([DEFAULT, Azia to confirm]), in one table (src/ui/journal.ts WORDS).
+
+On the real messages (J1, #434): `journal`, `journalSaved` and `error journal_refused` drive the page; NetClient
+`journalSave`/`journalDelete`; no Share button until J4. The first journal of a session: arriving straight after
+`welcome` (within 3 s) it is the one you already had, with no line; arriving while you talk with your buddy, characters'
+"{buddy} gives you a journal. Press J to write in it."; any other way, "A journal, yours to keep. Press J to write in it."
