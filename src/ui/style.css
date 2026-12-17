@@ -2078,6 +2078,7 @@ body.looking canvas {
   border: 1px solid rgba(200, 170, 255, 0.45);
   border-radius: 999px;
   padding: 4px 12px;
+}
 /* the tent frog's help card (src/ui/frog.ts) */
 #frogCard[hidden] {
   display: none;
