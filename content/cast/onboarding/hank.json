@@ -1,0 +1,45 @@
+{
+  "_note": "Characters' prewritten lines for Azia's first-session brief (docs/design/drafts/first-session-brief.md). Said as written, no AI. Bold item and key names are marked **like this**. Slots: {name} the settler; others as noted. [DEFAULT, Azia to confirm] except the frog's farewell, which is Azia's approved copy, word for word.",
+  "notice": [
+    "Hey. You. New one.",
+    "Over here."
+  ],
+  "greet": "You'll be the new settler. Frog sent you? Figured. I'm Hank.",
+  "knife": {
+    "say": "Here. A **knife**. First thing that makes you responsible for yourself.",
+    "done": "It's yours now. Keep it clean."
+  },
+  "track": {
+    "say": "See the prints? Small, fresh. Follow them, slow.",
+    "done": "There it is. Don't run at it."
+  },
+  "hunt": {
+    "say": "Crouch with **↓**. Creep close. Then **A**, and Hunt.",
+    "done": "Clean. Thank it."
+  },
+  "miss": [
+    "Too loud. It'll settle. Try again.",
+    "Ran at it, didn't you. Slower.",
+    "Happens to everyone. Crouch lower this time."
+  ],
+  "collect": {
+    "say": "Pick it up. Waste nothing.",
+    "done": "Good."
+  },
+  "hunger": "That knot in your stomach's hunger. It only gets louder. Eat before it shouts.",
+  "cook": {
+    "say": "Raw's half a meal. Town fire's by the market. **A** there, and Cook.",
+    "done": "Smells right."
+  },
+  "spoilage": "Cooked keeps a while. Not forever. Eat the old stuff first.",
+  "eat": {
+    "say": "Now eat. **A**, then Eat.",
+    "done": "Better?"
+  },
+  "toBagel": "Go say hello to Bagel, at Palm Court. Big fellow. Argues. Worth it.",
+  "busy": [
+    "Hold on. Be with you in a minute.",
+    "Give me a moment. Don't go far."
+  ],
+  "comeBack": "Back again. Good. Where were we."
+}
