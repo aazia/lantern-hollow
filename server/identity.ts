@@ -21,9 +21,22 @@ const fromB64url = (s: string): Uint8Array =>
 
 export type IdentityResult = { ok: true; identity: Identity } | { ok: false; status: number; reason: string };
 
+const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]']);
+
+/**
+ * Where dev identities (`?as=<name>`, anyone can be anyone, `?as=admin` included) may be honoured (§15): a local
+ * address, or behind the staging password gate. A Worker deployed by mistake from the dev config, on a public address
+ * with no gate, must not hand out Azia's admin view, so there DEV_IDENTITY is refused, not trusted.
+ */
+export function devIdentityAllowed(req: Request, env: Env): boolean {
+  return LOCAL_HOSTS.has(new URL(req.url).hostname) || Boolean(env.STAGING_PASSWORD);
+}
+
 export async function identify(req: Request, env: Env): Promise<IdentityResult> {
   if (env.DEV_IDENTITY === 'true') {
-    // Local only. The dev page asks for a name; anyone can be anyone.
+    if (!devIdentityAllowed(req, env))
+      return { ok: false, status: 403, reason: 'dev identity is for local and gated previews only' };
+    // The dev page asks for a name; anyone can be anyone.
     const as = new URL(req.url).searchParams.get('as')?.trim().slice(0, 32);
     if (!as || !/^[\p{L}\p{N} _-]+$/u.test(as))
       return { ok: false, status: 400, reason: 'dev identity: pass ?as=<name>' };
