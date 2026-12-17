@@ -2121,3 +2121,18 @@ body.looking canvas {
 #frogCard .back {
   margin-right: 6px;
 }
+/* ⚙ → Privacy and data: the export (src/ui/exportData.ts) */
+#noticesCard .export {
+  margin: 12px 0 4px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(150, 190, 255, 0.25);
+}
+#noticesCard .export h3 {
+  margin: 0 0 4px;
+  font-size: 16px;
+}
+#noticesCard .export .download {
+  display: inline-block;
+  margin-top: 4px;
+  color: #ffd9a0;
+}
