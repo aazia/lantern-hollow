@@ -1,0 +1,26 @@
+{
+ "$comment": "The goblins' cave mouths (CLAUDE.md §9, survival.md §16.11; Azia: openings set in rock near a cliff face, tunnels one day). Astra's batch 3 models (assets/models/caves, assets/src/astra/batch-3-caves). x, z: the threshold's centre on the ground; yaw: three's rotation.y, the model's +Z (front) toward the village plaza; the goblins' in/out point is 1.2 m in front of the foot of its steps (doorOf), kept clear (props: 1.5 m round it and the line to the trail); no terrain is cut: each mouth stands on a rock plinth high enough that the hill never comes up through its passage, with stone steps down (src/sim/caves.ts plinthOf). Not enterable: a dark dead end behind the opening. Read by src/world/caves.ts; props place their village props by these ids.",
+ "mouths": [
+  {
+   "id": "lamp-keeper",
+   "model": "goblin-caves-root",
+   "x": 43.33,
+   "z": 60.5,
+   "yaw": -1.169
+  },
+  {
+   "id": "spore-shelf",
+   "model": "goblin-caves-shelf",
+   "x": 39.79,
+   "z": 71.5,
+   "yaw": -1.621
+  },
+  {
+   "id": "blue-seam",
+   "model": "goblin-caves-split",
+   "x": 49.5,
+   "z": 57.0,
+   "yaw": -0.894
+  }
+ ]
+}
