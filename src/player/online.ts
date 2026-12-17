@@ -20,6 +20,7 @@ import { setForum } from '../ui/forum.ts';
 import { enableRelationships, setRelationshipsUrl } from '../ui/admin-relationships.ts';
 import { enableOps, setOpsUrls } from '../ui/admin-ops.ts';
 import { setCamps, setCastArrived } from './camps.ts';
+import { setTownEvents } from '../world/eventSets.ts';
 import { setSleepCloser, slept } from '../ui/pitch.ts';
 import { setInventory } from '../ui/inventory.ts';
 import { reportDone, reportRefused, setReportSender } from '../ui/report.ts';
@@ -225,6 +226,9 @@ export function route(m: ServerMessage): void {
       break;
     case 'camps':
       setCamps(m.camps, myId);
+      break;
+    case 'townEvents':
+      setTownEvents(m.events);
       break;
     case 'townsfolk':
       setCastArrived(m.npcIds);
