@@ -29,13 +29,19 @@ type H = {
 const hk = <T>(page: Page, f: (h: H) => T): Promise<T> =>
   page.evaluate(`(${f.toString()})(window.__h)`) as Promise<T>;
 
+test.use({ actionTimeout: 15_000 });
+const SHOTS = process.env.SLICE_SHOTS ?? '';
+let pageRef: Page | null = null;
 const findings: string[] = [];
 async function stage(name: string, run: () => Promise<void>): Promise<boolean> {
   try {
     await test.step(name, run);
     return true;
   } catch (e) {
-    findings.push(`${name}: ${(e as Error).message.split('\n')[0]}`);
+    const msg = (e as Error).message.replace(/\u001b\[[0-9;]*m/g, '').split('\n').filter((l) => l.trim()).slice(0, 6).join(' | ');
+    findings.push(`${name}: ${msg}`);
+    if (SHOTS && pageRef && !pageRef.isClosed())
+      await pageRef.screenshot({ path: `${SHOTS}/slice-${name.split(' ')[0]}.png` }).catch(() => {});
     return false;
   }
 }
@@ -74,6 +80,7 @@ test('the Hank slice: arrive, settle, pitch, Hank brings the knife, hunt, eat, a
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
   const name = `Slice${Date.now() % 100000}`;
+  pageRef = page;
 
   await stage('1 arrival: the page loads and connects', async () => {
     await page.goto(`/index.html?shot&as=${name}&create=1`);
@@ -84,16 +91,20 @@ test('the Hank slice: arrive, settle, pitch, Hank brings the knife, hunt, eat, a
   });
 
   await stage('2 first settler: notices, creation, settle, in', async () => {
-    await expect.poll(() => hk(page, (h) => h.firstSettler().held), { timeout: 20_000 }).toBe(true);
+    await expect
+      .poll(() => hk(page, (h) => h.firstSettler().held), { timeout: 20_000, message: 'welcome never said needsSettler' })
+      .toBe(true);
     while (await hk(page, (h) => h.notices().open))
       await page.locator('#noticesCard button', { hasText: 'Continue' }).click();
-    await expect.poll(() => hk(page, (h) => h.creation.state().open)).toBe(true);
+    await expect.poll(() => hk(page, (h) => h.creation.state().open), { message: 'creation did not open' }).toBe(true);
     await page.click('#creation .surprise');
     while ((await hk(page, (h) => h.creation.state().step)) < 9) await page.click('#creation .nav .skip');
     await page.fill('#creation .field input >> nth=0', name);
     await page.click('#creation .nav .next');
     await page.click('#creation .nav .enter');
-    await expect.poll(() => hk(page, (h) => h.firstSettler().held), { timeout: 20_000 }).toBe(false);
+    await expect
+      .poll(() => hk(page, (h) => JSON.stringify(h.firstSettler())), { timeout: 20_000, message: 'never settled' })
+      .toBe(JSON.stringify({ held: false, asking: false }));
     await expect(page.locator('#intro')).toHaveClass(/off/);
   });
 
