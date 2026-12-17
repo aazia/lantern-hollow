@@ -91,5 +91,10 @@
   "Let me sit with this one. I read slow. Bring it back tomorrow.",
   "Not tonight. Want to read it right. Come find me tomorrow.",
   "I'll get to it. Leave it with you for now. Bring it back when I've got a quiet evening."
+ ],
+ "careShared": [
+  "I read it. Kettle's on. I'm not going anywhere tonight.",
+  "Read it twice. Whatever it's about, I'd like you by the fire tonight. Someone close by you trust? Go find them. Or stay here.",
+  "You matter to me. Is there someone you trust you could be with tonight? I'll walk you over."
  ]
 }
