@@ -1,0 +1,33 @@
+{
+  "memories": {
+    "hank": "{names} came to the {event}. Good people to have about.",
+    "bagel": "At the {event}: {names}. The town became a little more itself.",
+    "simone": "{names} at the {event}. I know what each of them wished for. Mostly.",
+    "augie": "{names} at the {event}. I'll remember how they looked in that light.",
+    "lune": "They came. {names}. I'll remember who came.",
+    "bernardo": "Present at the {event}: {names}. Recorded."
+  },
+  "fizzle": {
+    "among": {
+      "hank": "Just us, then. That's fine.",
+      "simone": "Smaller. Cosier. I prefer it, I've decided.",
+      "bagel": "A gathering of us few is still a gathering.",
+      "augie": "Empty frames can be beautiful.",
+      "bernardo": "I'll write it up anyway. Honestly."
+    },
+    "hurt": [
+      "It's fine. People are busy. I'll try again.",
+      "I thought they'd come. Maybe I asked wrong."
+    ],
+    "memory": "Hardly anyone came to the {event}. I keep telling myself it doesn't matter."
+  },
+  "steward": {
+    "ask": [
+      "I trust you with this. If I'm not there, will you make it happen? I sometimes... drift.",
+      "Would you look after the next gathering for me? In case I wander off. I usually do."
+    ],
+    "accepted": "Thank you. Really. You can move the time once, if you have to.",
+    "reminder": "You're looking after Lune's gathering. You can move its time once.",
+    "standIn": "Lune's... away. I'll keep it going. I'm not very good at this. Let's begin."
+  }
+}
