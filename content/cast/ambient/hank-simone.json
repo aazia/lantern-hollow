@@ -101,6 +101,88 @@
           "text": "Not to us."
         }
       ]
+    },
+    {
+      "id": "hank-simone-6",
+      "when": "any",
+      "lines": [
+        {
+          "by": "simone",
+          "text": "You look lonely."
+        },
+        {
+          "by": "hank",
+          "text": "I look like I'm fishing."
+        }
+      ]
+    },
+    {
+      "id": "hank-simone-7",
+      "when": "day",
+      "lines": [
+        {
+          "by": "hank",
+          "text": "Your flowers are in my trap."
+        },
+        {
+          "by": "simone",
+          "text": "Then your trap has excellent taste."
+        }
+      ]
+    },
+    {
+      "id": "hank-simone-8",
+      "when": "evening",
+      "lines": [
+        {
+          "by": "simone",
+          "text": "Play something sad."
+        },
+        {
+          "by": "hank",
+          "text": "Everything I know's sad."
+        },
+        {
+          "by": "simone",
+          "text": "I know. That's why I ask you."
+        }
+      ]
+    },
+    {
+      "id": "hank-simone-9",
+      "when": "night",
+      "lines": [
+        {
+          "by": "hank",
+          "text": "You're up late."
+        },
+        {
+          "by": "simone",
+          "text": "So are you. We should stop meeting like this."
+        },
+        {
+          "by": "hank",
+          "text": "We could."
+        }
+      ]
+    },
+    {
+      "id": "hank-simone-10",
+      "when": "any",
+      "lines": [
+        {
+          "by": "simone",
+          "text": "Tell me one secret."
+        },
+        {
+          "by": "hank",
+          "text": "No."
+        },
+        {
+          "by": "simone",
+          "text": "That's a secret. Thank you."
+        }
+      ]
     }
   ]
 }

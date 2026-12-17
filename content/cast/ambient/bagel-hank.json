@@ -75,6 +75,118 @@
           "text": "Wind's coming. Low fire's a good fire tonight."
         }
       ]
+    },
+    {
+      "id": "bagel-hank-5",
+      "when": "any",
+      "lines": [
+        {
+          "by": "bagel",
+          "text": "You say little."
+        },
+        {
+          "by": "hank",
+          "text": "Enough."
+        },
+        {
+          "by": "bagel",
+          "text": "Hm. That is a claim I would like to examine."
+        },
+        {
+          "by": "hank",
+          "text": "Go ahead. I'll be fishing."
+        }
+      ]
+    },
+    {
+      "id": "bagel-hank-6",
+      "when": "day",
+      "lines": [
+        {
+          "by": "hank",
+          "text": "Need a hand with that?"
+        },
+        {
+          "by": "bagel",
+          "text": "I need an argument with that."
+        },
+        {
+          "by": "hank",
+          "text": "Can't help you there."
+        }
+      ]
+    },
+    {
+      "id": "bagel-hank-7",
+      "when": "evening",
+      "lines": [
+        {
+          "by": "bagel",
+          "text": "Play. I will listen and not think. Or try."
+        },
+        {
+          "by": "hank",
+          "text": "You'll think."
+        },
+        {
+          "by": "bagel",
+          "text": "Yes. But quietly."
+        }
+      ]
+    },
+    {
+      "id": "bagel-hank-8",
+      "when": "night",
+      "lines": [
+        {
+          "by": "hank",
+          "text": "Can't sleep?"
+        },
+        {
+          "by": "bagel",
+          "text": "Sleep is the one thing I cannot reason my way into."
+        }
+      ]
+    },
+    {
+      "id": "bagel-hank-9",
+      "when": "any",
+      "lines": [
+        {
+          "by": "bagel",
+          "text": "A man who lives alone in the woods is still talking to someone."
+        },
+        {
+          "by": "hank",
+          "text": "The woods."
+        },
+        {
+          "by": "bagel",
+          "text": "Hm. And they answer?"
+        },
+        {
+          "by": "hank",
+          "text": "Sometimes."
+        }
+      ]
+    },
+    {
+      "id": "bagel-hank-10",
+      "when": "evening",
+      "lines": [
+        {
+          "by": "hank",
+          "text": "Good stew."
+        },
+        {
+          "by": "bagel",
+          "text": "It is the same stew as yesterday."
+        },
+        {
+          "by": "hank",
+          "text": "Still good."
+        }
+      ]
     }
   ]
 }
