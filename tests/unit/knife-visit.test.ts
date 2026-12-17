@@ -8,8 +8,10 @@ import { makeTown, reply } from './harness.ts';
 import { nearestOpen } from '../../src/core/collide.ts';
 import { COLLIDERS, PLAYER_RADIUS } from '../../shared/colliders.ts';
 
+// Lets the replies and greetings in flight finish. setImmediate, not setTimeout(0): timers wait at least 1 ms each,
+// which made the half-second walks below (~640 ticks) take 10 s on their own; a tick itself is ~1 ms.
 const settle = async () => {
-  for (let i = 0; i < 10; i++) await new Promise((r) => setTimeout(r, 0));
+  for (let i = 0; i < 10; i++) await new Promise((r) => setImmediate(r));
 };
 
 function town(opts: Parameters<typeof makeTown>[0] = {}) {
