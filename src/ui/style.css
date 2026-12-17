@@ -2136,3 +2136,31 @@ body.looking canvas {
   margin-top: 4px;
   color: #ffd9a0;
 }
+/* chess in 3D (src/ui/chess/scene.ts): the panel shrinks to its names, the view buttons and the controls */
+#chessBoard .chess-modes {
+  display: flex;
+  gap: 6px;
+  margin: 6px 0;
+}
+#chessBoard .chess-modes[hidden] {
+  display: none;
+}
+#chessBoard .chess-modes button {
+  min-height: 0;
+  padding: 5px 10px;
+  border-radius: 10px;
+  font-size: 13px;
+}
+#chessBoard .chess-modes button[aria-pressed='true'] {
+  outline: 2px solid #ffd9a0;
+}
+#chessBoard.compact {
+  /* out of the way of the board: the top-left corner */
+  top: 12px;
+  left: 12px;
+  transform: none;
+  width: min(calc(100vw - 24px), 340px);
+}
+#chessBoard.compact .chess-grid {
+  display: none;
+}

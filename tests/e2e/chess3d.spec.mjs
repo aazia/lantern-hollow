@@ -81,3 +81,68 @@ test('a1 is the dark square at White\'s near left (one reflection, not two)', as
   expect(da3).toBeLessThan(la4);
   expect(errors).toEqual([]);
 });
+
+// --- D2: playing in 3D: the views, clicking squares, marks, a move travelling ---
+const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+const ME = { kind: 'player', id: 'p_me', name: 'Me', board: 'heartwood' };
+const HANK = { kind: 'npc', id: 'hank', board: 'heartwood' };
+const game = (over) => ({ id: 'g1', white: ME, black: HANK, fen: START, last: null, moves: [], status: 'playing', level: 'easy', turnSince: Date.now(), ...over });
+const chessMsg = (page, m) => page.evaluate((m) => __h.net({ type: 'chess', v: 1, seq: 0, waiting: null, ...m }), m);
+
+/** Click the canvas where a square shows. */
+async function clickSq(page, sq) {
+  const p = await page.evaluate((sq) => __h.chessSquare('heartwood', sq), sq);
+  const box = await page.locator('canvas').first().boundingBox();
+  await page.mouse.click(box.x + ((p.x + 1) / 2) * box.width, box.y + ((1 - p.y) / 2) * box.height);
+}
+
+test('in 3D: at the board, click e2 then e4 on the board itself; marks show; the move travels; above and flat views', async ({ page }) => {
+  test.setTimeout(240000);
+  const { errors, step } = await openGame(page, '&chess');
+  await expect.poll(() => page.evaluate(() => __h.chess3d().loaded), { timeout: 120000 }).toBe(true);
+  await page.evaluate(() => __h.fakeOnline());
+  const H = B.heartwood;
+  await page.evaluate(({ x, z }) => __h.set(x, z + 1.2, 0, 0), H);
+  await page.evaluate(() =>
+    __h.net({ type: 'welcome', v: 1, seq: 1, playerId: 'p_me', serverTime: Date.now(), tick: 0, resumed: false, players: [],
+      npcs: [{ id: 'hank', name: 'Hank Walden', x: -9, y: 0, z: 112, rotY: 0, routeOffsetMs: 0, pausedAt: 1, spots: [] }] }),
+  );
+  await chessMsg(page, { game: game({}) });
+  await step(3);
+  // the 3D view is the default once the boards are in: the panel shrinks; the view is from White's side
+  expect((await page.evaluate(() => __h.board())).mode).toBe('world');
+  await expect(page.locator('#chessBoard')).toHaveClass(/compact/);
+  expect((await page.evaluate(() => __h.chess3d())).view).toBe(true);
+  const [a1, h1, a8] = await Promise.all(['a1', 'h1', 'a8'].map((s) => page.evaluate((s) => __h.chessSquare('heartwood', s), s)));
+  expect(a1.x).toBeLessThan(h1.x);
+  expect(a1.y).toBeLessThan(a8.y);
+  // click the pawn, then its square
+  await clickSq(page, 'e2');
+  await step(1);
+  let b = await page.evaluate(() => __h.board());
+  expect(b.picked).toBe('e2');
+  expect(b.targets.sort()).toEqual(['e3', 'e4']);
+  expect((await page.evaluate(() => __h.chess3d())).boards.heartwood.marks).toBe(3);
+  await clickSq(page, 'e4');
+  expect((await page.evaluate(() => __h.sent())).chess.at(-1)).toEqual({ op: 'move', uci: 'e2e4', ply: 0, game: 'g1' });
+  // the server applies it: the pawn travels for half a second, then rests on e4
+  await chessMsg(page, { game: game({ fen: 'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1', last: 'e2e4', moves: ['e2e4'] }) });
+  await step(2);
+  expect((await page.evaluate(() => __h.chess3d())).moving).toBe(true);
+  await step(40);
+  expect((await page.evaluate(() => __h.chess3d())).moving).toBe(false);
+  expect((await page.evaluate(() => __h.chess3d())).boards.heartwood.marks).toBe(2); // the last move, both squares
+  // from above: a1 bottom left, h8 top right
+  await page.locator('#chessBoard .chess-modes button[data-mode="above"]').click();
+  await step(2);
+  const [ta1, th8] = await Promise.all(['a1', 'h8'].map((s) => page.evaluate((s) => __h.chessSquare('heartwood', s), s)));
+  expect(ta1.x).toBeLessThan(th8.x);
+  expect(ta1.y).toBeLessThan(th8.y);
+  // the flat board: the panel's grid again, and the world's own camera; remembered
+  await page.locator('#chessBoard .chess-modes button[data-mode="flat"]').click();
+  await step(2);
+  await expect(page.locator('#chessBoard .chess-grid')).toBeVisible();
+  expect((await page.evaluate(() => __h.chess3d())).view).toBe(false);
+  expect(await page.evaluate(() => localStorage.getItem('lh_chess_view'))).toBe('flat');
+  expect(errors).toEqual([]);
+});
