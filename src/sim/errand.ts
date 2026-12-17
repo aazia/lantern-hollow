@@ -1,5 +1,7 @@
-// An NPC errand (chess, docs/design/chess.md; backend1 owns the game): the NPC leaves its routine, walks around
-// trees to a seat, sits there facing something (a board) until released, then walks back to where its routine paused.
+// An NPC errand: the NPC leaves its routine, walks around trees to a point, stays there until released, then walks
+// back to where its routine paused. Two kinds: 'seat' (chess, docs/design/chess.md; backend1 owns the game: it sits
+// facing a board) and 'visit' (survival.md §16.7 step 6: Hank walks to a new settler with the knife and stands with
+// them; server/core/town-core.ts follows the player and gives up in time).
 // Pure and timestamp-based: where it is follows from when it set out, so ticks and restarts catch up (§20.5).
 // Facing is the NPC convention (routinePose): rotY = atan2(dx, dz) toward what it faces.
 import type { Pose } from './movement.ts';
@@ -8,6 +10,11 @@ import type { Collider, XZ } from '../core/collide.ts';
 
 export interface Errand {
   npcId: string;
+  /** Sit at a seat (chess), or walk over to a player and stand with them (a visit). */
+  kind: 'seat' | 'visit';
+  /** A visit: the player it's going to, and when the visit began (re-planned walks keep it). */
+  playerId?: string;
+  since?: number;
   /** Out to the seat, or home to where the routine paused. */
   leg: 'out' | 'home';
   /** The walk, both ends included, around colliders (src/sim/paths.ts). */
@@ -15,7 +22,7 @@ export interface Errand {
   startedAt: number;
   arriveAt: number;
   speedMps: number;
-  /** Where it sits, and what it faces while sitting (out only; on the way home, where it set out from). */
+  /** Where it sits or stands, and what it faces there (out only; on the way home, where it set out from). */
   seat: XZ;
   face: XZ;
   /** Its route was walking when the errand began: resume it at home. */
@@ -50,6 +57,7 @@ export function setOut(
   return { ...e, path, startedAt: now, arriveAt: now + walkMs(path, e.speedMps) };
 }
 
+/** 'seated' is "arrived": sitting at a seat, or standing with the player on a visit. */
 export function errandState(e: Errand, now: number): ErrandState {
   if (e.leg === 'home') return 'home';
   return now >= e.arriveAt ? 'seated' : 'walking';
@@ -62,7 +70,8 @@ export interface WireErrand {
   path: XZ[];
   startedAt: number;
   speedMps: number;
-  /** Walking out: where it sits and its rotY there. Absent on the walk home. */
+  /** Walking out to a seat: where it sits and its rotY there. Absent on a visit (it stands at the path's end, facing
+   *  along its last step, toward the player) and on the walk home. */
   seat?: { x: number; z: number; rotY: number };
 }
 
@@ -72,13 +81,14 @@ export function wireErrand(e: Errand): WireErrand {
     path: e.path.map((p) => ({ x: p.x, z: p.z })),
     startedAt: e.startedAt,
     speedMps: e.speedMps,
-    ...(e.leg === 'out' && { seat: { x: e.seat.x, z: e.seat.z, rotY: faceTo(e.seat, e.face) } }),
+    ...(e.leg === 'out' &&
+      e.kind === 'seat' && { seat: { x: e.seat.x, z: e.seat.z, rotY: faceTo(e.seat, e.face) } }),
   };
 }
 
 /**
- * Where the NPC is on an errand: along the path at its pace from `startedAt`, then sitting at `seat` (walking out),
- * or standing at the path's end (walking home). The one walker, for the server and clients alike.
+ * Where the NPC is on an errand: along the path at its pace from `startedAt`, then sitting at `seat` (walking out to
+ * one), or standing at the path's end (a visit, or walking home). The one walker, for the server and clients alike.
  */
 export function wireErrandPose(w: WireErrand, now: number): Pose {
   const pts = w.path;
@@ -110,4 +120,15 @@ export function errandPose(e: Errand, now: number): Pose {
 /** How long a walk from `from` to `to` would take, for matching (before setting out). */
 export function etaMs(from: XZ, to: XZ, colliders: readonly Collider[], speedMps: number): number {
   return walkMs(planPath(from, to, colliders), speedMps);
+}
+
+/**
+ * Where an NPC on a visit stands: `offM` short of the player, on the side it comes from (so its last step faces them).
+ */
+export function standPoint(npc: XZ, player: XZ, offM: number): XZ {
+  const dx = npc.x - player.x,
+    dz = npc.z - player.z;
+  const d = Math.hypot(dx, dz);
+  if (d <= offM) return { x: npc.x, z: npc.z };
+  return { x: player.x + (dx / d) * offM, z: player.z + (dz / d) * offM };
 }

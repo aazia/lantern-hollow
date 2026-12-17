@@ -466,6 +466,21 @@ export const CREATURES = {
 /** NPC errands (chess; src/sim/errand.ts) [DEFAULT]: a brisk walk, a little faster than the routine's stroll. */
 export const ERRAND = { speedMps: 1.8 } as const;
 
+/**
+ * Hank walks to a new settler with the knife (survival.md §16.7 step 6) [DEFAULT, Azia to confirm]. A welcome gift
+ * owed (src/sim/gifts.ts) and the giver free: after `afterMs` in town (the welcome and the tent first), he walks over
+ * and stands `standOffM` from them. If they move more than `retargetM` from where he's heading, he re-plans, at most
+ * every `retargetEveryMs`. Not there with them by `giveUpMs`: he goes home and tries again after `retryAfterMs`.
+ */
+export const KNIFE_VISIT = {
+  afterMs: 90_000,
+  standOffM: 1.5,
+  retargetM: 4,
+  retargetEveryMs: 5_000,
+  giveUpMs: 3 * 60_000,
+  retryAfterMs: 10 * 60_000,
+} as const;
+
 export const FUNGI = {
   pickM: 3,
   ask: { windowMs: 10 * 60_000, max: 2 },
