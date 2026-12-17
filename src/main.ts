@@ -72,7 +72,7 @@ import { pitchState, spotProblem, updPitch } from './ui/pitch.ts';
 import { forumState, initForum, updForum } from './ui/forum.ts';
 import { dealState, updDeal } from './ui/deal.ts';
 import { ghostState } from './ui/ghost.ts';
-import { setView, viewState } from './player/view.ts';
+import { hideSelf, setView, viewState } from './player/view.ts';
 import { fungiState } from './player/fungi.ts';
 import { chessState, updChess } from './ui/chess/play.ts';
 import { chess3dState, chessCamera, initChess3d, squareOnScreen, updChess3d } from './ui/chess/scene.ts';
@@ -147,6 +147,7 @@ function step(dt: number, draw = true): void {
     const v = view ?? viewAt(1);
     camera.position.set(v.x, v.y + Math.sin(t * 0.8) * 0.08, v.z);
     resetLook();
+    hideSelf();
     camera.rotation.set(v.pitch, v.yaw, Math.sin(t * 0.5) * 0.02);
     camera.updateMatrixWorld();
     const uw = G.UW;

@@ -126,8 +126,14 @@ export function setSelfLook(look: Record<string, unknown> | undefined): void {
   if (self && self.look !== look) build(look);
 }
 
+/** Off land (underwater, the reef): no boom, and your body isn't left standing where you dived (client, #460). */
+export function hideSelf(): void {
+  shown = 0;
+  if (self) self.obj.visible = false;
+}
+
 function placeSelf(eye: { x: number; z: number; yaw: number }, feet: number, dt: number): void {
-  const show = shown >= SHOW_FROM;
+  const show = shown >= SHOW_FROM && G.mode === 'land';
   if (!show && !self) return;
   if (!self) {
     self = { obj: new THREE.Group(), body: null, walking: false, look: undefined };

@@ -63,6 +63,22 @@ test('over the shoulder, a walk round a giant stem never puts the camera inside 
   expect(errors).toEqual([]);
 });
 
+test('over the shoulder, diving hides your body (it is not left standing at the dive spot)', async ({ page }) => {
+  test.setTimeout(120_000);
+  const { errors, step } = await openGame(page);
+  await page.evaluate(() => __h.view('third'));
+  await page.evaluate(() => { const z = 100; __h.set(__h.rx(z), z, 0, 0.05); });
+  await step(2);
+  await page.keyboard.press('ArrowDown');
+  await step(41); // the fade: the switch comes 39 steps after the step that starts it
+  expect(await page.evaluate(() => __h.mode())).toBe('uw');
+  await step(5);
+  const s = await state(page);
+  expect(s.body).toBe(false);
+  expect(s.boom).toBe(0);
+  expect(errors).toEqual([]);
+});
+
 test('the ⚙ choice and the V key agree', async ({ page }) => {
   test.setTimeout(120_000);
   const { errors, step } = await openGame(page);

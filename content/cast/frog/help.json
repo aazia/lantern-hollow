@@ -86,12 +86,13 @@
    "id": "third-person",
    "menu": "Controls",
    "feature": "controls.view",
-   "source": "PM 2026-12-17 (third-person camera; client reviews); decisions/2026-12-17-visuals-third-person.md",
+   "source": "PM 2026-12-17 (third-person camera; client reviews; words by characters); decisions/2026-12-17-visuals-third-person.md",
    "questions": [
     "how do I see myself",
     "can I play in third person",
     "how do I change the view",
-    "what does V do"
+    "what does V do",
+    "how do I see my character"
    ],
    "keywords": [
     "third person",
@@ -101,9 +102,10 @@
     "over the shoulder",
     "see myself",
     "behind",
-    "camera"
+    "camera",
+    "my character"
    ],
-   "answer": "Press V to step back and see yourself over your own shoulder, and V again to look through your own eyes. It's in the ⚙ too. When something's in the way the view tucks back in, and talking, chess and sleeping are always through your own eyes. Ribbit. I only have the one view. It's of me."
+   "answer": "Press V to step back and see yourself from behind, and V again to look through your own eyes. It's in the ⚙ too. If something gets in the way, the view tucks in close. Talking, chess and sleeping are always through your own eyes. Ribbit. I've only got the one view. It's mostly flies."
   },
   {
    "id": "move",
