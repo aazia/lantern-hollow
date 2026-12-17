@@ -131,7 +131,7 @@ import { MemoryStore, type Person, type SummariseJob } from './memory.ts';
 import { conversationStart, insertLine } from './dialogue.ts';
 import type { LifeContext } from '../../src/sim/npcTurn.ts';
 import { ARRIVAL } from '../../shared/places.ts';
-import { parseSettler } from '../../shared/settler.ts';
+import { defaultLook, parseSettler } from '../../shared/settler.ts';
 import { KEEPER, KEEPER_RANGE_M, WELL, Wellkeeper } from './wellkeeper.ts';
 import { TownDirector } from './director.ts';
 import { NpcTalks, type TalkJob } from './npc-talk.ts';
@@ -158,6 +158,9 @@ export interface TownDeps {
   tx: Transmit;
   /** Chess open (docs/design/chess.md)? Off until Azia places the boards on staging and production. Default on. */
   chess?: boolean;
+  /** New accounts make their first settler before they play (welcome.needsSettler, `settle`). The platform turns it
+   *  on; tests leave it off unless they're about it. Accounts made before it was first on are never held. */
+  firstSettler?: boolean;
   worldName: string;
   /** Override every NPC's temperament (tests). */
   temperament?: Temperament;
@@ -248,6 +251,8 @@ export class TownCore {
     this.clock = d.clock;
     this.log = d.log ?? (() => {});
     migrate(d.sql);
+    if (d.firstSettler && getMeta(d.sql, 'settle_since') === undefined)
+      setMeta(d.sql, 'settle_since', String(d.clock.now()));
     const saved = getMeta(d.sql, 'rng');
     this.rng = createRng(saved ? (JSON.parse(saved) as RngState) : `${d.worldName}:${d.clock.now()}`);
     this.outbox = new Outbox(d.sql, d.tx);
@@ -493,6 +498,7 @@ export class TownCore {
       tick: this.tickNo(now),
       ...snap,
       resumed: missed !== null,
+      ...(this.needsSettler(playerId) && { needsSettler: true as const }),
       ...(this.dead(playerId) && { between: true as const }),
       you: {
         canWhisper: this.canWhisper(playerId), // adults only (Azia, 2026-12-16): everyone may whisper
@@ -651,6 +657,27 @@ export class TownCore {
   }
 
   /** Done (game over, abandoned, the player stood up): walk back to where the route paused. Safe to call twice. */
+  /**
+   * A player's account is going (backend.md §20.10): any NPC on a visit to them walks home, and its errand stops naming
+   * them. Call before deleting their rows; afterwards no npc_errands row carries their id. Deleting the row alone would
+   * leave the NPC's route paused, standing still.
+   */
+  forgetPlayerErrands(playerId: string): void {
+    const now = this.clock.now();
+    for (const e of this.errands.all()) {
+      if (e.playerId !== playerId) continue;
+      if (e.leg === 'out') this.endVisit(e, now, 'gone');
+      const back = this.errands.get(e.npcId);
+      if (back?.playerId === playerId) {
+        const rest: Errand = { ...back };
+        delete rest.playerId;
+        this.errands.put(rest);
+      }
+    }
+    for (const k of [...this.visitRetryAt.keys()])
+      if (k.endsWith(`:${playerId}`)) this.visitRetryAt.delete(k);
+  }
+
   releaseNpc(npcId: string): void {
     const e = this.errands.get(npcId);
     if (!e || e.leg === 'home') return;
@@ -1328,6 +1355,102 @@ export class TownCore {
     this.log({ ev: 'reborn', player: playerId, as: id });
     this.outbox.unsequenced(playerId, { type: 'reborn', replyTo: msg.msgId, playerId: id });
     return true;
+  }
+
+  private readonly settledCache = new Map<string, boolean>();
+
+  /** A new account (made since first-settler was on), alive, with no settler yet. Cached; `settle` clears it. */
+  needsSettler(playerId: string): boolean {
+    if (!this.d.firstSettler) return false;
+    const known = this.settledCache.get(playerId);
+    if (known !== undefined) return !known;
+    const since = Number(getMeta(this.sql, 'settle_since') ?? Infinity);
+    const row = this.sql.one<{ settler: string | null; died_at: number | null; created_at: number }>(
+      'SELECT settler, died_at, created_at FROM players WHERE id = ?',
+      playerId,
+    );
+    const needs = !!row && row.settler === null && row.died_at === null && row.created_at >= since;
+    this.settledCache.set(playerId, !needs);
+    return needs;
+  }
+
+  /** A local test account (bots, e2e) skips creation: the default look under the name it came with. */
+  defaultSettler(playerId: string): void {
+    if (!this.needsSettler(playerId)) return;
+    const row = this.sql.one<{ name: string }>('SELECT name FROM players WHERE id = ?', playerId);
+    this.sql.run(
+      'UPDATE players SET settler = ? WHERE id = ?',
+      JSON.stringify({ name: row?.name ?? '', look: defaultLook(), default: true }),
+      playerId,
+    );
+    this.settledCache.set(playerId, true);
+  }
+
+  /**
+   * What a player waiting for their first settler may send: `ok`, `drop` (moves: they wait at the arrival bank) or
+   * `refuse` (told `settle_first`). Everyone else: always `ok`.
+   */
+  gate(playerId: string, type: ClientMessage['type']): 'ok' | 'drop' | 'refuse' {
+    if (!this.needsSettler(playerId)) return 'ok';
+    if (type === 'move') return 'drop';
+    return ['hello', 'ping', 'settle', 'noticesSeen', 'bugReport', 'typing'].includes(type) ? 'ok' : 'refuse';
+  }
+
+  /**
+   * A new account's first settler (settler creation, shared/settler.ts): their name and look on the same row, the same
+   * person. A retry of the same message gets the same answer.
+   */
+  settle(playerId: string, msg: Extract<ClientMessage, { type: 'settle' }>): void {
+    const refuse = (reason: 'bad_settler' | 'name_taken' | 'already_settled') =>
+      this.outbox.unsequenced(playerId, {
+        type: 'error',
+        code: 'settle_refused',
+        replyTo: msg.msgId,
+        reason,
+      });
+    const row = this.sql.one<{ name: string }>('SELECT name FROM players WHERE id = ?', playerId);
+    if (!row) return;
+    const settled = () =>
+      this.outbox.unsequenced(playerId, { type: 'settled', replyTo: msg.msgId, playerId, name: row.name });
+    if (
+      this.sql.one('SELECT 1 AS x FROM idempotency WHERE player_id = ? AND msg_id = ?', playerId, msg.msgId)
+    )
+      return settled();
+    if (!this.needsSettler(playerId)) return refuse('already_settled');
+    const p = parseSettler(msg.settler);
+    if (!p.ok) return refuse('bad_settler');
+    const name = p.settler.name.replace(/\s+/g, ' ').trim();
+    if (
+      this.sql.one(
+        'SELECT 1 AS x FROM players WHERE died_at IS NULL AND lower(name) = lower(?) AND id != ?',
+        name,
+        playerId,
+      )
+    )
+      return refuse('name_taken');
+    const now = this.clock.now();
+    this.sql.tx(() => {
+      this.sql.run(
+        'UPDATE players SET name = ?, settler = ? WHERE id = ?',
+        name,
+        JSON.stringify(p.settler),
+        playerId,
+      );
+      this.sql.run(
+        "INSERT INTO idempotency (player_id, msg_id, status, at) VALUES (?, ?, 'done', ?)",
+        playerId,
+        msg.msgId,
+        now,
+      );
+    });
+    this.settledCache.set(playerId, true);
+    row.name = name;
+    const me = this.live.get(playerId);
+    if (me) me.name = name;
+    this.log({ ev: 'settled', player: playerId });
+    settled();
+    const mine = this.snapshot().players.find((x) => x.id === playerId);
+    if (mine) this.outbox.reliable(null, { type: 'joined', player: mine }, now, playerId);
   }
 
   /** The final card's facts: the life that ended and where its tree stands. */

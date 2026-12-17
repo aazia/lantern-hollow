@@ -2,6 +2,7 @@
 // Connects only with a dev identity (`?as=<name>`, ./identity.ts) until accounts (P5); otherwise the game is solo
 // and nothing here runs. Sends where you are; hands what arrives to the UI. The client sends intents and shows
 // results: it never decides who is admin or what anyone carries.
+import { setExportUrl } from '../ui/exportData.ts';
 import { NetClient } from '../net/client.ts';
 import { ServerMessage } from '../../shared/messages.ts';
 import { addAlert, setAlerts, setSeenUrl } from '../ui/alerts.ts';
@@ -234,6 +235,7 @@ const sentForTests: { npcId: string; text: string }[] = [];
 let typedForTests = 0;
 /** For tests (no server): talk as if connected, keeping what would be sent. */
 export function fakeConnection(): void {
+  setExportUrl('/me/export?as=Test');
   setTalkSender({
     talk: (npcId, text) => {
       sentForTests.push({ npcId, text });
@@ -340,6 +342,7 @@ export function initOnline(): void {
   const q = `as=${encodeURIComponent(as)}`;
   setSeenUrl((id) => `/admin/alerts/${encodeURIComponent(id)}/seen?${q}`);
   setRelationshipsUrl(`/admin/relationships?${q}`);
+  setExportUrl(`/me/export?${q}`);
   // adults only (accounts.md §17): a device that has said yes says so on every connection; otherwise the server asks
   // for it only if this is a new account (4005), and the card asks the player
   const wsUrl = (adultOk: boolean) =>

@@ -11,12 +11,21 @@ import {
   type TentKit,
   buildTentLOD,
   claimMarker,
+  claimStake,
   tentShape,
   clearClaims,
   loadTents,
   TENT_RULES,
 } from '../world/tents.ts';
 import { TentInsides } from '../world/tentInsides.ts';
+import { frogSpot, layoutSpot } from '../world/tent-layouts.ts';
+import {
+  type FrogKit,
+  disposeTentFrog,
+  loadTentFrog,
+  makeTentFrog,
+  updTentFrogs,
+} from '../world/tentFrog.ts';
 import { H } from '../world/terrain.ts';
 import type { ServerMessage } from '../../shared/messages.ts';
 
@@ -25,14 +34,19 @@ export type CampState = Extract<ServerMessage, { type: 'camps' }>['camps'][numbe
 let kit: TentKit | null = null;
 let loading: Promise<TentKit | null> | null = null;
 /** ?props=old: the tents as they were before Astra's repaint (tools/blender/tent.py's build), for comparing. */
-const TENTS_URL =
-  typeof location !== 'undefined' && new URLSearchParams(location.search).get('props') === 'old'
-    ? 'assets/models/tents-old.glb'
-    : 'assets/models/tents.glb';
+const OLD = typeof location !== 'undefined' && new URLSearchParams(location.search).get('props') === 'old';
+const TENTS_URL = OLD ? 'assets/models/tents-old.glb' : 'assets/models/tents.glb';
+let frogKit: FrogKit | null = null;
 /** The tent models, loaded once on first need (null if they can't load: camps then just aren't drawn). */
 export function tentKit(): Promise<TentKit | null> {
-  loading ??= loadTents(new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), TENTS_URL)
-    .then((k) => {
+  const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+  loading ??= Promise.all([
+    loadTents(loader, TENTS_URL),
+    // the tent frog (not with ?props=old; if it can't load, client's placeholder frog stands in)
+    OLD ? null : loadTentFrog(loader).catch(() => null),
+  ])
+    .then(([k, f]) => {
+      frogKit = f;
       kit = k;
       insides = new TentInsides(k);
       scene.add(insides.group);
@@ -59,6 +73,36 @@ function draw(c: CampState): THREE.Object3D[] {
     t.rotation.y = doorToRiver(c.tent.x, c.tent.z);
     t.name = `tent:${c.playerId}`;
     out.push(t);
+    // her claim stake stays beside the door once the tent stands (her layout's spot; its own size)
+    const shape = tentShape(c.tent.shape);
+    const at = layoutSpot(shape, 'tent-claim', {
+      x: t.position.x,
+      y: t.position.y,
+      z: t.position.z,
+      yaw: t.rotation.y,
+      scale: 1,
+    });
+    const stake = at && claimStake(kit, c.tent.colour);
+    if (at && stake) {
+      stake.position.set(at.x, H(at.x, at.z), at.z);
+      stake.rotation.y = at.yaw;
+      stake.name = `stake:${c.playerId}`;
+      out.push(stake);
+    }
+    // the tent's frog on its lily pad, beside the door (its own size)
+    if (frogKit) {
+      const f = makeTentFrog(frogKit, { playerId: c.playerId });
+      const s = frogSpot(shape, {
+        x: t.position.x,
+        y: t.position.y,
+        z: t.position.z,
+        yaw: t.rotation.y,
+        scale: 1,
+      });
+      f.position.set(s.x, H(s.x, s.z), s.z);
+      f.rotation.y = s.yaw;
+      out.push(f);
+    }
   }
   if (c.claim) {
     const m = claimMarker(
@@ -75,6 +119,11 @@ function draw(c: CampState): THREE.Object3D[] {
   return out;
 }
 
+function remove(o: THREE.Object3D): void {
+  scene.remove(o);
+  if (o.userData.kind === 'tent-frog') disposeTentFrog(o);
+}
+
 function redraw(): void {
   const keep = new Set<string>();
   for (const c of camps) {
@@ -82,14 +131,14 @@ function redraw(): void {
     const key = JSON.stringify([c.tent, c.claim]);
     const had = drawn.get(c.playerId);
     if (had?.key === key) continue;
-    had?.objs.forEach((o) => scene.remove(o));
+    had?.objs.forEach(remove);
     const objs = draw(c);
     objs.forEach((o) => scene.add(o));
     drawn.set(c.playerId, { key: kit ? key : '', objs });
   }
   for (const [id, d] of drawn)
     if (!keep.has(id)) {
-      d.objs.forEach((o) => scene.remove(o));
+      d.objs.forEach(remove);
       drawn.delete(id);
     }
   // the furniture inside, drawn for all tents at once
@@ -135,9 +184,15 @@ export const tentSolids = (): readonly Collider[] => solid;
 export const allCamps = (): readonly CampState[] => camps;
 export const myCamp = (): CampState | undefined => camps.find((c) => c.playerId === mine);
 
-/** Each frame, after the camera moves: the furniture follows its tents' detail levels. */
-export function updCamps(camera: THREE.Camera): void {
+/** Each frame, after the camera moves: the furniture follows its tents' detail levels, and near frogs move. */
+export function updCamps(camera: THREE.Camera, dt = 0): void {
   insides?.update(camera.position);
+  updTentFrogs(dt, camera.position);
+}
+
+/** This player's tent frog (client's frog card targets it), or null with no standing tent or no frog model. */
+export function tentFrogOf(playerId: string): THREE.Object3D | null {
+  return drawn.get(playerId)?.objs.find((o) => o.userData.kind === 'tent-frog') ?? null;
 }
 
 /** For tests. */

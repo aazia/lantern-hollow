@@ -107,6 +107,12 @@ export const ClientMessage = z.discriminatedUnion('type', [
    * or `error rebirth_refused` with a reason: `not_between`, `bad_settler` or `name_taken`.
    */
   z.object({ type: z.literal('rebirth'), ...clientEnvelope, settler: z.unknown() }),
+  /**
+   * A new account's first settler, from settler creation (shared/settler.ts SettlerDraft), while welcome said
+   * `needsSettler`. Answered by `settled` (and `joined` to everyone with the new name), or `error settle_refused`:
+   * `bad_settler`, `name_taken` or `already_settled`. Retries are safe (msgId).
+   */
+  z.object({ type: z.literal('settle'), ...clientEnvelope, settler: z.unknown() }),
   z.object({
     type: z.literal('report'),
     ...clientEnvelope,
@@ -262,6 +268,9 @@ export const ServerMessage = z.discriminatedUnion('type', [
     players: z.array(EntityState),
     npcs: z.array(NpcState),
     resumed: z.boolean(),
+    /** A new account whose first settler isn't made yet: open settler creation, then send `settle`. Until then the
+     *  player waits at the arrival bank (moves ignored; talk, chat, actions refused with `settle_first`). */
+    needsSettler: z.literal(true).optional(),
     /** Between lives: this life is over and no new one is made yet (the final card, then settler creation). */
     between: z.literal(true).optional(),
     /** What this player may do (content levels): `canWhisper` only for adults. Never their age or band, and nothing
@@ -322,6 +331,8 @@ export const ServerMessage = z.discriminatedUnion('type', [
       'ghost',
       'rebirth_refused',
       'chess_refused',
+      'settle_refused',
+      'settle_first',
     ]),
     replyTo: z.string().optional(),
     /** `ghost`: an NPC can't hear a ghost (talk). act_refused / report_refused: why, short and plain ("nothing to eat there", "not at your tent"). */
@@ -394,7 +405,7 @@ export const ServerMessage = z.discriminatedUnion('type', [
           /** The mycelium: someone stripped patches near here (1–3, show a dimmer glow); a flush is passing (fuller). */
           stressed: z.union([z.literal(1), z.literal(2), z.literal(3)]).optional(),
           flush: z.literal(true).optional(),
-          /** Caps on the patch now: show up to as many as the model has (cap_00, cap_01, ...). */
+          /** Caps on the patch now: show up to as many as the model has (cap_00, cap_01, ...); 0 = picked bare, base only. */
           caps: z.number().int().min(0).max(100).optional(),
           /** Only for species that glow part of the day (jellylamp): glowing now or not. Absent: glows while shown. */
           lit: z.boolean().optional(),
@@ -523,6 +534,14 @@ export const ServerMessage = z.discriminatedUnion('type', [
   z.object({ type: z.literal('reportDone'), ...serverEnvelope, replyTo: z.string() }),
   /** The new life is made (`playerId`: the new person's); the socket closes with 4004 next, so reconnect. */
   z.object({ type: z.literal('reborn'), ...serverEnvelope, replyTo: z.string(), playerId: z.string() }),
+  /** Your first settler is made: the same person, now with their own name and look. */
+  z.object({
+    type: z.literal('settled'),
+    ...serverEnvelope,
+    replyTo: z.string(),
+    playerId: z.string(),
+    name: z.string(),
+  }),
   /** A note to you from the town's keepers (Azia's warning, specs/trials.md §2), once, on arrival. */
   z.object({ type: z.literal('notice'), ...serverEnvelope, from: z.string(), text: z.string() }),
   /** Every camp in the town (survival.md §16.2), on join and whenever one changes: the standing tent and/or a claim

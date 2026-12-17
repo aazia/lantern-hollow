@@ -89,7 +89,8 @@ test('camps are drawn; in your own tent A → Sleep says goodnight, closes, and 
       { playerId: 'p2', name: 'Bramble <b>x</b>', claim: { x: me[0] + 10, z: me[1], shape: 'dome', colour: '#c88a5a', standsAt: Date.now() } },
     ],
   });
-  await expect.poll(() => page.evaluate(() => __h.camps().map((c) => c.drawn))).toEqual([1, 1]);
+  // a standing tent is the tent, Astra's claim stake and the tent frog beside its door; a claim is its marker
+  await expect.poll(() => page.evaluate(() => __h.camps().map((c) => c.drawn))).toEqual([3, 1]);
   await page.keyboard.press('KeyA');
   expect(await menu()(page)).toContain('Sleep in your tent');
   await page.locator('#actions button', { hasText: 'Sleep in your tent' }).click();

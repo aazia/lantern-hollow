@@ -14,6 +14,7 @@ import { anthropicTransport } from './llm/anthropic.ts';
 import { Llm, sqlFixtures } from './llm/llm.ts';
 import { RateLimiter } from './ratelimit.ts';
 import { doSql } from './do-sql.ts';
+import { exportAccount } from './core/account-data.ts';
 
 /** Survives hibernation with the socket (16 KB max). */
 interface Attachment {
@@ -60,6 +61,7 @@ export class Town extends DurableObject<Env> {
         tx: this.transmit(),
         worldName: env.WORLD_NAME,
         chess: env.CHESS === 'on',
+        firstSettler: true,
         docs: DESIGN_DOCS,
         ...(gh && { github: gh }),
         log,
@@ -89,6 +91,7 @@ export class Town extends DurableObject<Env> {
         },
       });
     }
+    if (url.pathname === '/me/export' && req.method === 'GET') return this.exportMine(id.email);
     if (url.pathname !== '/ws' || req.headers.get('Upgrade') !== 'websocket')
       return new Response('not found', { status: 404 });
 
@@ -112,6 +115,11 @@ export class Town extends DurableObject<Env> {
       return new Response(null, { status: 101, webSocket: gone[0] });
     }
     const { playerId, pose } = joined;
+    // Local test accounts (bots, e2e) skip settler creation unless the URL asks for it (`&create=1`). Staging, behind
+    // its gate, is like production: a new account makes its settler first.
+    const local = ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname);
+    if (this.env.DEV_IDENTITY === 'true' && local && url.searchParams.get('create') !== '1')
+      this.core.defaultSettler(playerId);
     const pair = new WebSocketPair();
     const [client, server] = [pair[0], pair[1]];
     this.ctx.acceptWebSocket(server, [playerId]);
@@ -151,6 +159,17 @@ export class Town extends DurableObject<Env> {
       });
       return ws.close(4001, 'protocol');
     }
+    // A new account waits at the arrival bank until its first settler is made (welcome.needsSettler).
+    const gate = this.core.gate(a.playerId, m.type);
+    if (gate === 'drop') return;
+    if (gate === 'refuse')
+      return this.send(ws, {
+        type: 'error',
+        v: PROTOCOL_VERSION,
+        seq: 0,
+        code: 'settle_first',
+        replyTo: m.msgId,
+      });
     if (!this.limiter.allow(a.playerId, m.type, now)) {
       // Movement floods are just dropped; other floods get told.
       if (m.type !== 'move')
@@ -197,6 +216,9 @@ export class Town extends DurableObject<Env> {
       if (this.core.rebirth(a.playerId, m)) {
         for (const w of this.ctx.getWebSockets(a.playerId)) w.close(4004, 'a new life');
       }
+    } else if (m.type === 'settle') {
+      ws.serializeAttachment(a);
+      this.core.settle(a.playerId, m);
     } else if (m.type === 'report') {
       ws.serializeAttachment(a);
       this.core.report(a.playerId, m);
@@ -226,6 +248,38 @@ export class Town extends DurableObject<Env> {
 
   override async webSocketError(ws: WebSocket): Promise<void> {
     this.closed(ws);
+  }
+
+  /**
+   * "Export my data" (backend.md §20.10): everything tied to this account, every life, as a JSON download. At most
+   * once an hour per account; each export is in the audit log.
+   */
+  private exportMine(email: string): Response {
+    const sql = doSql(this.ctx.storage);
+    const now = Date.now();
+    const last = sql.one<{ at: number | null }>(
+      "SELECT MAX(at) AS at FROM audit_log WHERE actor = ? AND action = 'export'",
+      email,
+    )?.at;
+    if (last && now - last < 3_600_000)
+      return new Response('one export an hour: try again later', { status: 429 });
+    const doc = exportAccount(sql, email, now);
+    if (!doc) return new Response('no account here yet', { status: 404 });
+    sql.run(
+      'INSERT INTO audit_log (at, actor, action, detail) VALUES (?, ?, ?, ?)',
+      now,
+      email,
+      'export',
+      '',
+    );
+    log({ ev: 'account_export', tables: Object.keys(doc.tables).length });
+    return new Response(JSON.stringify(doc, null, 1), {
+      headers: {
+        'content-type': 'application/json; charset=utf-8',
+        'content-disposition': `attachment; filename="lantern-hollow-${new Date(now).toISOString().slice(0, 10)}.json"`,
+        'cache-control': 'no-store',
+      },
+    });
   }
 
   override async alarm(): Promise<void> {
