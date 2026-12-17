@@ -2195,6 +2195,8 @@ export class TownCore {
   deleteMine(playerId: string, emailHash: string): DeleteReport | null {
     const email = this.emailOf(playerId);
     if (!email) return null;
+    // TODO(#397): this.forgetPlayerErrands(playerId) for every life's id once backend2's #397 is on main, so a visiting
+    // NPC goes home rather than freezing when its errand row is deleted.
     const r = deleteAccount(this.sql, email, emailHash, this.clock.now());
     this.live.delete(playerId);
     this.admins.delete(playerId);
