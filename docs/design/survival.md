@@ -266,6 +266,11 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
 - **A memorial tree** begins to grow where you died, very slowly (weeks), into a tree shaped
   like your old self. It's permanent, can't be cleared, and NPCs may visit it, tend it,
   or tell stories about the person it was.
+  - **Its shape** is that life's kin, build, hair, parts and glow, read from the life's own settler
+    record (never a later life's), sent with the `memorials` message. If the account is deleted, the
+    tree stays, unnamed, in the plain drifter's shape. (2026-12-16)
+  - **Room around it:** a tent's edge must stay at least 1.5 m from a memorial tree (Azia,
+    2026-12-16); otherwise "too close to a memorial tree; leave it some room".
 - **Echoes:** NPCs far along the awakening arc (§14.4) may feel
   déjà vu with a reborn player ("Have we met? You remind me of someone under the old
   tree...").
