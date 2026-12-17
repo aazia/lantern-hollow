@@ -37,6 +37,7 @@ import { initFungiSpots1 } from './world/fungi.ts';
 import { initGlade1 } from './world/glade.ts';
 import { initBoard1 } from './world/board.ts';
 import { initLandmarks1, loadLandmarks, updLandmarks } from './world/landmarks.ts';
+import { eventSetsState, initEventSets1, updEventSets } from './world/eventSets.ts';
 import { initPathGlow1 } from './world/pathGlow.ts';
 import { bridgesState, initBridges1, loadBridges, setBridgeState } from './world/bridges.ts';
 import { initVillage1 } from './world/village.ts';
@@ -182,6 +183,7 @@ function step(dt: number, draw = true): void {
     updFairies(dt, t);
     updFae(dt, t);
     updLandmarks(t);
+    updEventSets();
     updSplash(dt);
     updSmall(dt, t);
     updCamps(camera, dt);
@@ -472,6 +474,8 @@ function initMain2() {
       thinable,
       /** Batch 1 giants' solid circles shrunk to keep routes clear (the review lists them). */
       giantShrinks: () => giantShrinks,
+      /** The town project's set dressing (src/world/eventSets.ts): what each gathering shows now. */
+      eventSets: eventSetsState,
     };
     window.__ready = 1;
   } else requestAnimationFrame(loop);
@@ -493,6 +497,7 @@ function build() {
   initFungiSpots1();
   initGlade1();
   initLandmarks1();
+  initEventSets1();
   initVillage1();
   initParticles1();
   initGoblins1();

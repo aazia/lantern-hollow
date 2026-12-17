@@ -105,7 +105,7 @@
     "camera",
     "my character"
    ],
-   "answer": "Press V to step back and see yourself from behind, and V again to look through your own eyes. It's in the ⚙ too. If something gets in the way, the view tucks in close. Talking, chess and sleeping are always through your own eyes. Ribbit. I've only got the one view. It's mostly flies."
+   "answer": "Press V to step back for the view over the shoulder, and V again to look through your own eyes. It's in the ⚙ too. If something gets in the way, the view tucks in close. Talking, chess and sleeping are always through your own eyes. Ribbit. I've only got the one view. It's mostly flies."
   },
   {
    "id": "move",
@@ -299,6 +299,29 @@
     "reply"
    ],
    "answer": "Walk up close and press Space when they're right in front of you. Type, press Enter, and give them a moment to think. If someone speaks to you first, Space answers. Walking away, Esc or a click outside ends it. Ribbit. They remember what you say, so say something worth remembering."
+  },
+  {
+   "id": "group-talk",
+   "menu": "Talking to people",
+   "feature": "multiplayer.group-talk",
+   "source": "multiplayer.md §12; backend2 #468 (server), client UI",
+   "questions": [
+    "can I join a conversation",
+    "can friends talk to an NPC together",
+    "how do group conversations work",
+    "someone is already talking to them"
+   ],
+   "keywords": [
+    "join",
+    "group",
+    "together",
+    "friends",
+    "conversation",
+    "already talking",
+    "busy",
+    "four"
+   ],
+   "answer": "Someone already talking with one of the townsfolk? Walk up and press Space to join in, up to four settlers at once. They answer one of you at a time. Walk away to leave. If they're busy with someone just now, come back later. Ribbit. More voices, more gossip."
   },
   {
    "id": "people",

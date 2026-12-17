@@ -91,13 +91,14 @@ HARD_DAILY_USD = "1"
 # No GITHUB_ISSUES_TOKEN on the preview: the Well-keeper files nothing from here.
 
 # Production (§13, §19.8): the real hollow. Deployed only by .github/workflows/deploy-production.yml, which waits for
-# Azia's approval (the GitHub `production` environment); never by hand from a laptop. No public address until the
-# domain is bought and Cloudflare Access protects it (accounts.md §17): until ACCESS_TEAM_DOMAIN and ACCESS_AUD are
+# Azia's approval (the GitHub `production` environment); never by hand from a laptop. Its address is lantern.aziiia.com;
+# Cloudflare Access must protect it before the first deploy (accounts.md §17): until ACCESS_TEAM_DOMAIN and ACCESS_AUD are
 # set, every identity request is refused (503), so a premature deploy fails closed.
 [env.production]
 name = "lantern-hollow"
 workers_dev = false
-# routes = [{ pattern = "<the domain>", custom_domain = true }]   ← once Azia buys the domain
+# The game's address (Azia, 2026-12-17). A Custom Domain: Cloudflare makes its DNS record on the first deploy.
+routes = [{ pattern = "lantern.aziiia.com", custom_domain = true }]
 [env.production.assets]
 directory = "./dist"
 binding = "ASSETS"

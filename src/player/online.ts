@@ -20,6 +20,7 @@ import { setForum } from '../ui/forum.ts';
 import { enableRelationships, setRelationshipsUrl } from '../ui/admin-relationships.ts';
 import { enableOps, setOpsUrls } from '../ui/admin-ops.ts';
 import { setCamps, setCastArrived } from './camps.ts';
+import { setTownEvents } from '../world/eventSets.ts';
 import { setSleepCloser, slept } from '../ui/pitch.ts';
 import { setInventory } from '../ui/inventory.ts';
 import { reportDone, reportRefused, setReportSender } from '../ui/report.ts';
@@ -51,6 +52,10 @@ import {
   talkBagChanged,
   talkError,
   talkingWith,
+  onTalkGroup,
+  onTalkHeard,
+  setTalkSelf,
+  ranDeep,
 } from '../ui/talk.ts';
 import { setFungi } from './fungi.ts';
 import { onChess, onChessRefused, onChessWaiting, setChessSender, type ChessOp } from '../ui/chess/play.ts';
@@ -108,6 +113,7 @@ export function route(m: ServerMessage): void {
       livesOnWelcome(m);
       selfLook(m.look); // your own body, seen over the shoulder (src/player/view.ts)
       myId = m.playerId;
+      setTalkSelf(m.playerId);
       myName = m.players.find((p) => p.id === m.playerId)?.name ?? null;
       placeMe(m.players, true);
       setServerClock(m.serverTime);
@@ -128,6 +134,7 @@ export function route(m: ServerMessage): void {
       creaturesGone(m.gone);
       break;
     case 'npcSay': {
+      if (m.deep) ranDeep(m.npcId);
       const t = townsfolk().find((x) => x.id === m.npcId);
       npcSaid(
         m.npcId,
@@ -175,6 +182,12 @@ export function route(m: ServerMessage): void {
     case 'chessWaiting':
       onChessWaiting(m);
       break;
+    case 'talkHeard':
+      onTalkHeard(m);
+      break;
+    case 'talkGroup':
+      onTalkGroup(m.npcId, m.members);
+      break;
     case 'accountDeleted':
       // gone for good: never reconnect (the server closes the socket next), and only the closing line shows
       net?.close();
@@ -213,6 +226,9 @@ export function route(m: ServerMessage): void {
       break;
     case 'camps':
       setCamps(m.camps, myId);
+      break;
+    case 'townEvents':
+      setTownEvents(m.events);
       break;
     case 'townsfolk':
       setCastArrived(m.npcIds);

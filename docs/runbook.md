@@ -46,7 +46,8 @@ Production is `[env.production]` in wrangler.toml (the Worker `lantern-hollow`, 
 the **deploy-production** workflow, never from a laptop.
 
 **Before the first deploy (Azia):**
-1. Buy the domain (Cloudflare Registrar) and add it to `routes` in `[env.production]`.
+1. The address is `lantern.aziiia.com` (the `aziiia.com` zone is on this account; `routes` in `[env.production]` has it
+   as a Custom Domain, whose DNS record Cloudflare makes on the first deploy).
 2. Set up Cloudflare Access on it (email one-time codes, free up to 50 users). Put its team domain and the application's
    AUD tag in `ACCESS_TEAM_DOMAIN` and `ACCESS_AUD`. Until both are set, identity is refused (503): a premature deploy
    fails closed.
@@ -55,7 +56,7 @@ the **deploy-production** workflow, never from a laptop.
    `ANTHROPIC_API_KEY` (the production key, $120/month Console limit), `ADMIN_EMAIL` (hers), `GITHUB_ISSUES_TOKEN`.
 5. In GitHub → Settings → Environments, create `production` with herself as required reviewer. Give it a secret
    `CLOUDFLARE_API_TOKEN` (a token scoped to editing Workers on this account only, not the all-access one) and a
-   variable `PRODUCTION_URL` (`https://<the domain>`).
+   variable `PRODUCTION_URL` (`https://lantern.aziiia.com`).
 
 **To deploy:**
 1. Actions → deploy-production → Run workflow (on main), with a one-line reason.
@@ -76,4 +77,18 @@ already ahead. For data, see "Backups and restore" above.
    schema version past it, and the real migration with that number would then be skipped there.
 3. `wrangler rollback --env staging`. `npm run smoke:staging` must pass, and Azia (or the PM) plays briefly.
 4. Deploy N+1 again: the migration is not run twice.
-5. Record the times and anything surprising here. *Not yet run.*
+5. Record the times and anything surprising here.
+
+**Drill run 2026-12-17 (backend1), staging, with migration 36 (#468):**
+- **18:36 UTC:** deployed N, 29d7c39f (schema 35), as version f3672c02. Smoke 15/15.
+- **18:37:** deployed N+1, e196652f (schema 36), as version 51df4f42. Smoke 15/15. Cron watchdogs at 18:38–18:40 were
+  ok, so the Town DO booted and migrated.
+- **18:41:** `wrangler rollback f3672c02 --env staging`. Smoke 15/15. N ran on schema 36: cron watchdogs at 18:42–18:45
+  were ok, with no exceptions and no `watchdog_failed` (`migrate()` skips a newer schema).
+- **18:45:** re-deployed N+1 as version 4ed304d7. Smoke 15/15. Staging ends on main.
+- **Surprises:**
+  - `wrangler rollback` asks for confirmation even with `--yes` in a non-interactive shell, but went through anyway.
+    Check with `wrangler deployments status --env staging`.
+  - The watchdog's DO logs don't show in the Worker's `wrangler tail`. Proof of a good boot is the scheduled event
+    with outcome ok and no `watchdog_failed` line.
+  - Not checked: playing N by hand on schema 36 (the password stays with Azia); she can do it whenever she likes.

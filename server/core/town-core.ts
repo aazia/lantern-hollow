@@ -48,6 +48,7 @@ import type { Llm } from '../llm/llm.ts';
 import { getMeta, migrate, setMeta } from '../migrations/index.ts';
 import type { Sql } from '../sql.ts';
 import { Conversation } from './conversation.ts';
+import { TalkGroups, type GroupMember } from './talk-group.ts';
 import { Mind } from './mind.ts';
 import { standing } from '../../src/sim/standing.ts';
 import { band as hungerBand } from '../../src/sim/needs.ts';
@@ -338,6 +339,10 @@ export class TownCore {
   readonly forum: ForumDesk;
   /** §16.10 care exchanges, per player, for the current conversation only. Memory, never SQL. */
   private readonly care = new Map<string, TextRecord[]>();
+  /** Group conversations (multiplayer.md §12): who talks with which NPC together. */
+  private readonly groups: TalkGroups;
+  /** One turn at a time per NPC (group talk): each player turn waits for the one before it. */
+  private readonly turnChain = new Map<string, Promise<void>>();
   /** A free NPC held in place while a settler types their first line to it (npcs.md §5.5g): who, until when, and
    *  whether the hold paused a walking route (then the hold resumes it). In memory: a restart just lets it walk on. */
   private readonly typingHold = new Map<string, { playerId: string; until: number; paused: boolean }>();
@@ -382,6 +387,7 @@ export class TownCore {
     this.memory = new MemoryStore(d.sql, d.clock, this.rng);
     this.survival = new SurvivalStore(d.sql, d.clock, survivalContent(), this.log);
     this.reports = new ReportStore(d.sql, d.clock);
+    this.groups = new TalkGroups(d.sql);
     this.invites = new Invites({ sql: d.sql, clock: d.clock });
     this.journal = new JournalStore({
       sql: d.sql,
@@ -1090,7 +1096,7 @@ export class TownCore {
     if (greeted === 'greeting') return; // the line is on its way
     if (greeted === 'greeted') {
       // The talk is over (and they're not typing to it): home.
-      if (r.conv.with(now) !== playerId && this.typingHold.get(e.npcId)?.playerId !== playerId)
+      if (!this.inTalk(r, playerId, now) && this.typingHold.get(e.npcId)?.playerId !== playerId)
         this.endVisit(e, now, 'done');
       return;
     }
@@ -1148,7 +1154,7 @@ export class TownCore {
     for (const [playerId, p] of players) {
       const came = this.joinedAt.get(playerId);
       if (came === undefined || visiting.has(playerId) || this.notAlive(playerId)) continue;
-      if ([...this.residents.values()].some((r) => r.conv.with(now) === playerId)) continue; // talking: not now
+      if ([...this.residents.values()].some((r) => this.inTalk(r, playerId, now))) continue; // talking: not now
       if (this.welcomedAt(playerId) === null) {
         // The welcome first (§16.7 step 2); the knife waits for it. Settled already, or already talking with the
         // town on their own: past the welcome. Nobody free to come in time: no welcome this time.
@@ -1545,6 +1551,26 @@ export class TownCore {
           this.outbox.reliable(admin, { type: 'adminAlert', alert }, this.clock.now());
       },
       care: this.care,
+      group: {
+        members: () => this.groups.members(r.npc.id),
+        join: (playerId, name, hostId, now) => {
+          // Never into a private talk (§16.10 care, the bedside scene); never past the cap.
+          const bed = this.bedside.open(hostId);
+          const members = this.groups.members(r.npc.id);
+          if (
+            (this.care.get(hostId)?.length ?? 0) > 0 ||
+            (bed && bed.npc_id === r.npc.id) ||
+            members.some((m) => m.id === hostId && m.privateSince !== null)
+          )
+            return 'private';
+          if (Math.max(members.length, 1) >= CONVERSATION.groupMax) return 'full';
+          const host = { id: hostId, name: this.live.get(hostId)?.name ?? 'someone' };
+          this.groups.add(r.npc.id, host, { id: playerId, name }, now);
+          return 'joined';
+        },
+        markPrivate: (playerId, now) => this.groups.markPrivate(r.npc.id, playerId, now),
+        changed: () => this.groupChanged(r.npc.id, []),
+      },
       log: this.log,
     };
   }
@@ -3251,7 +3277,8 @@ export class TownCore {
     if (!r) return;
     const now = this.clock.now();
     const busy = r.conv.with(now);
-    if (busy === playerId) return r.conv.touch(playerId, now, false);
+    // In the talk (its host, or a member of its group talk): the conversation stays open.
+    if (this.inTalk(r, playerId, now)) return r.conv.touch(busy ?? playerId, now, false);
     // Their first line to a free NPC: it stops and faces them while they type, so it's still there to answer.
     const me = this.live.get(playerId);
     if (me && !this.notAlive(playerId) && this.stopForTalk(npcId, playerId, me, now)) {
@@ -3356,13 +3383,36 @@ export class TownCore {
     }
     const me = this.live.get(playerId);
     if (me) this.stopForTalk(msg.npcId, playerId, me, this.clock.now());
-    return talk(this.talkDeps(r), {
-      playerId,
-      playerName: name,
-      msgId: msg.msgId,
-      npcId: msg.npcId,
-      text: msg.text,
+    // One turn at a time per NPC: in a group talk, a line that arrives mid-reply waits its turn.
+    const run = (this.turnChain.get(msg.npcId) ?? Promise.resolve()).then(() =>
+      talk(this.talkDeps(r), {
+        playerId,
+        playerName: name,
+        msgId: msg.msgId,
+        npcId: msg.npcId,
+        text: msg.text,
+      }),
+    );
+    const tail = run.catch(() => undefined);
+    this.turnChain.set(msg.npcId, tail);
+    void tail.then(() => {
+      if (this.turnChain.get(msg.npcId) === tail) this.turnChain.delete(msg.npcId);
     });
+    return run;
+  }
+
+  /** This settler is in the NPC's conversation: its host, or a member of its group talk. */
+  private inTalk(r: Resident, playerId: string, now: number): boolean {
+    const host = r.conv.with(now);
+    return host === playerId || (!!host && this.groups.members(r.npc.id).some((m) => m.id === playerId));
+  }
+
+  /** Tell everyone in an NPC's group talk (and those just out of it) who is in it now; [] when it's over. */
+  private groupChanged(npcId: string, before: readonly GroupMember[]): void {
+    const now = this.groups.members(npcId);
+    const members = now.map((m) => ({ id: m.id, name: m.name }));
+    for (const id of new Set([...before, ...now].map((m) => m.id)))
+      this.outbox.reliable(id, { type: 'talkGroup', npcId, members }, this.clock.now());
   }
 
   isAdmin(playerId: string): boolean {
@@ -3619,6 +3669,17 @@ export class TownCore {
       if (r.paused_at !== null && r.plan_still === 0 && !held) conv.resume(now);
       return;
     }
+    // Group talk: members who walked off, logged off or died are out; the talk goes on with the rest.
+    const gone = (id: string) => {
+      const p = this.live.get(id);
+      return !p || this.notAlive(id) || distance2d(p, this.npcPose(npc.id)) > CONVERSATION.walkAwayM;
+    };
+    for (const m of this.groups.members(npc.id))
+      if (m.id !== r.busy_with && gone(m.id)) {
+        this.log({ ev: 'conversation_end', npc: npc.id, player: m.id, why: 'walked_away' });
+        this.finish(res, m.id, now);
+      }
+    if (r.busy_until <= now) this.endGroup(res, r.busy_with, now); // nobody said anything for too long: all over
     const partner = this.live.get(r.busy_with);
     if (
       r.busy_until <= now ||
@@ -3670,6 +3731,38 @@ export class TownCore {
       priority: PRIORITY.overhear,
       dedupeKey: `bye:${npc.id}:${r.busy_with}:${r.last_activity}`,
     });
+  }
+
+  /** The whole group talk is over (a lull's goodbye, or the lease ran out): everyone but the host is written down
+   *  and told; the host's side ends the usual way. */
+  private endGroup(
+    res: Resident,
+    hostId: string,
+    now: number,
+    goodbye?: { text: string; fallback: boolean },
+  ): void {
+    const before = this.groups.members(res.npc.id);
+    if (!before.length) return;
+    for (const m of before) {
+      if (m.id === hostId) continue;
+      if (goodbye)
+        this.outbox.reliable(
+          m.id,
+          {
+            type: 'talkHeard',
+            npcId: res.npc.id,
+            kind: 'npc',
+            speakerId: res.npc.id,
+            speakerName: res.npc.name,
+            text: goodbye.text,
+            fallback: goodbye.fallback,
+          },
+          now,
+        );
+      this.writeDown(res, m.id, now);
+    }
+    this.groups.clear(res.npc.id);
+    this.groupChanged(res.npc.id, before);
   }
 
   /** A quiet settler (Azia, 2026-12-16): a line from the NPC's `nudges` bank, first beat then second, as written. */
@@ -3816,6 +3909,19 @@ export class TownCore {
 
   /** End a conversation, then write it down (an episode, notes, facts: living-npcs.md §14.2). */
   private finish(r: Resident, playerId: string, now: number): void {
+    // Group talk: their part is over, the others go on. A leaving host hands the conversation to the
+    // longest-standing member; with one left it's a one-to-one talk again.
+    const before = this.groups.members(r.npc.id);
+    if (before.some((m) => m.id === playerId)) {
+      const left = this.groups.remove(r.npc.id, playerId);
+      const next = left[0];
+      if (next && r.conv.row().busy_with === playerId) r.conv.handOff(playerId, next.id, now);
+      this.log({ ev: 'group_left', npc: r.npc.id, player: playerId, host: next?.id });
+      this.writeDown(r, playerId, now);
+      this.endBedside(r, playerId);
+      this.groupChanged(r.npc.id, before);
+      return;
+    }
     if (r.conv.end(playerId, now)) this.writeDown(r, playerId, now);
     this.endBedside(r, playerId); // never trapped: closing or walking away still leaves the food
   }
@@ -3915,6 +4021,7 @@ export class TownCore {
       run: (f) => writeFarewell(this.talkDeps(this.resident(f.npcId)), f),
       apply: (out, f) => {
         if (applyFarewell(this.talkDeps(this.resident(f.npcId)), f, out)) {
+          this.endGroup(this.resident(f.npcId), f.playerId, this.clock.now(), out); // said to everyone there
           this.log({ ev: 'farewell', npc: f.npcId, player: f.playerId, why: f.reason });
           this.writeDown(this.resident(f.npcId), f.playerId, this.clock.now());
         }
