@@ -262,7 +262,7 @@ describe('the memorial tree is shaped like them (agreed with props)', () => {
     t.core.leave(t.kip);
     t.online.delete(t.kip);
     const fresh = t.join('Kip'); // the account comes back as Wren, and is sent the trees
-    expect((t.last('memorials', fresh)?.memorials ?? [])[0]?.shape.kin).toBe('moth-kin');
+    expect((t.last('memorials', fresh)?.memorials ?? [])[0]?.shape?.kin).toBe('moth-kin');
     // No record (an account deleted since): the plain drifter's shape.
     t.sql.run('DELETE FROM players WHERE id = ?', t.kip);
     expect(memorialShape(null)).toEqual(expect.objectContaining({ kin: 'drifter' }));

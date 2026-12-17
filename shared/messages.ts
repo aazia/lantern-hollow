@@ -562,8 +562,9 @@ export const ServerMessage = z.discriminatedUnion('type', [
         z: finite,
         diedAt: finite,
         growth: z.number(),
-        /** Shaped like them (agreed with props): that life's kin, build, hair, parts and glow. */
-        shape: MemorialShape,
+        /** Shaped like them (agreed with props): that life's kin, build, hair, parts and glow. The server always sends
+         *  it; optional so older fixtures still parse (missing: draw the plain drifter). */
+        shape: MemorialShape.optional(),
       }),
     ),
   }),
