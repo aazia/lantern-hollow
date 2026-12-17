@@ -368,6 +368,29 @@ export const ServerMessage = z.discriminatedUnion('type', [
     deep: z.literal(true).optional(),
   }),
   z.object({
+    /**
+     * Group talk (multiplayer.md §12): a line in a conversation this player is part of but didn't just speak in.
+     * Sent only to the group's other members, after the NPC has answered; never a care turn (§16.10).
+     */
+    type: z.literal('talkHeard'),
+    ...serverEnvelope,
+    npcId: z.string(),
+    /** 'player': a settler's line to the NPC; 'npc': the NPC's line (to `toPlayerId`, or to everyone if absent). */
+    kind: z.enum(['player', 'npc']),
+    speakerId: z.string(),
+    speakerName: z.string(),
+    toPlayerId: z.string().optional(),
+    text: z.string(),
+    fallback: z.boolean(),
+  }),
+  z.object({
+    /** Who is in this NPC's group talk now (on every join and leave); empty when it's over or one-to-one again. */
+    type: z.literal('talkGroup'),
+    ...serverEnvelope,
+    npcId: z.string(),
+    members: z.array(z.object({ id: z.string(), name: z.string() })),
+  }),
+  z.object({
     type: z.literal('npcThinking'),
     ...serverEnvelope,
     npcId: z.string(),

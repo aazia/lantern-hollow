@@ -18,6 +18,7 @@ import {
   buildDialogue,
   buildFarewell,
   buildOpener,
+  cleanName,
   DialogueOutput,
   DialogueTurnOutput,
   judgementOf,
@@ -32,6 +33,7 @@ import { TOWN_BANNED } from '../../shared/cast.ts';
 import type { Llm } from '../llm/llm.ts';
 import type { Sql } from '../sql.ts';
 import type { Conversation } from './conversation.ts';
+import type { GroupMember } from './talk-group.ts';
 import type { Outbox } from './net.ts';
 
 export interface TalkDeps {
@@ -99,7 +101,39 @@ export interface TalkDeps {
    * player for the rest of this conversation. Dropped when a new conversation starts, and with the object.
    */
   care: Map<string, TextRecord[]>;
+  /** Group talk (multiplayer.md §12). Absent: one-to-one only, and a busy NPC answers npc_busy. */
+  group?: TalkGroupDeps;
   log(e: Record<string, unknown>): void;
+}
+
+/** This NPC's group talk, for dialogue (the store is server/core/talk-group.ts; town-core decides who may join). */
+export interface TalkGroupDeps {
+  /** Everyone in it, host included, longest-standing first; [] for a one-to-one talk. */
+  members(): readonly GroupMember[];
+  /** Join the talk the NPC is having with `hostId`, or why not. Inside the turn's transaction. */
+  join(playerId: string, playerName: string, hostId: string, now: number): 'joined' | 'private' | 'full';
+  /** This member's turn took the care path (§16.10): from now on they talk with the NPC alone, unseen. */
+  markPrivate(playerId: string, now: number): void;
+  /** Someone joined: tell everyone in it who's there (talkGroup). */
+  changed(): void;
+}
+
+/** The group a speaker is talking in: null when it's one-to-one, or when they talk alone (private) or nobody else
+ *  in it can hear. Then the turn is exactly a one-to-one turn. */
+interface GroupTurn {
+  since: number;
+  members: readonly GroupMember[];
+  /** Who hears this turn: the other members, not private. */
+  listeners: readonly GroupMember[];
+}
+
+function groupTurn(d: TalkDeps, playerId: string): GroupTurn | null {
+  const members = d.group?.members() ?? [];
+  const me = members.find((m) => m.id === playerId);
+  if (members.length < 2 || !me || me.privateSince !== null) return null;
+  const listeners = members.filter((m) => m.id !== playerId && m.privateSince === null);
+  if (!listeners.length) return null;
+  return { since: Math.min(...members.map((m) => m.joinedAt)), members, listeners };
 }
 
 export interface TalkIntent {
@@ -144,7 +178,8 @@ export async function talk(d: TalkDeps, t: TalkIntent): Promise<void> {
   if (!me || distance2d(me, d.npcAt?.() ?? d.conv.pose(now)) > WORLD.talkRange) return err('too_far');
 
   // A new conversation starts without any earlier care exchange (§16.10: it is kept for one conversation only).
-  if (d.conv.with(now) !== t.playerId) d.care.delete(t.playerId);
+  const inGroup = (d.group?.members() ?? []).some((m) => m.id === t.playerId);
+  if (d.conv.with(now) !== t.playerId && !inGroup) d.care.delete(t.playerId);
 
   // Take the NPC's conversation lease, record the intent, store the player's line: one transaction.
   const flagged = looksLikeInjection(t.text);
@@ -158,10 +193,27 @@ export async function talk(d: TalkDeps, t: TalkIntent): Promise<void> {
     flagged,
     text: t.text,
   };
+  let joined = false;
   const lease = sql.tx(() => {
-    const version = d.conv.take(t.playerId, now);
-    if (version === 'busy') return version;
-    d.conv.touch(t.playerId, now, true);
+    let version = d.conv.take(t.playerId, now);
+    // Talking with someone else: join them (group talk, multiplayer.md §12), unless that talk is private or full.
+    // The host keeps the lease; a member's turn keeps it alive for everyone.
+    let host = t.playerId;
+    if (version === 'busy') {
+      const h = d.conv.with(now);
+      if (!d.group || !h) return 'busy' as const;
+      if (!d.group.members().some((m) => m.id === t.playerId)) {
+        const j = d.group.join(t.playerId, t.playerName, h, now);
+        if (j !== 'joined') {
+          d.log({ ev: 'group_refused', npc: t.npcId, player: t.playerId, why: j });
+          return 'busy' as const;
+        }
+        joined = true;
+      }
+      host = h;
+      version = d.conv.row().version;
+    }
+    d.conv.touch(host, now, true);
     sql.run(
       "INSERT INTO idempotency (player_id, msg_id, status, at) VALUES (?, ?, 'pending', ?)",
       t.playerId,
@@ -169,9 +221,13 @@ export async function talk(d: TalkDeps, t: TalkIntent): Promise<void> {
       now,
     );
     insertLine(sql, t.npcId, t.playerId, said, now);
-    return version;
+    return { version, host };
   });
   if (lease === 'busy') return err('npc_busy');
+  if (joined) {
+    d.log({ ev: 'group_joined', npc: t.npcId, player: t.playerId });
+    d.group?.changed();
+  }
   if (flagged) d.log({ ev: 'injection_flag', player: t.playerId });
 
   // A pre-written beat hides latency while the reply generates (§14, §20.8).
@@ -184,8 +240,22 @@ export async function talk(d: TalkDeps, t: TalkIntent): Promise<void> {
 
   // This conversation's care exchange, if any, is part of what the NPC has in mind right now (memory only).
   const cared = d.care.get(t.playerId) ?? [];
-  const history = [...recentLines(sql, t.npcId, t.playerId, said.id), ...cared];
-  const alreadySaid = npcLinesThisConversation(sql, t.npcId, t.playerId, now);
+  // In a group: everyone's lines since it formed (and the speaker's own before), each with its speaker's name.
+  const group = groupTurn(d, t.playerId);
+  const history = [
+    ...(group
+      ? groupLines(sql, t.npcId, t.playerId, group, said.id)
+      : recentLines(sql, t.npcId, t.playerId, said.id)),
+    ...cared,
+  ];
+  const alreadySaid = group
+    ? groupLines(sql, t.npcId, t.playerId, group, '', {
+        npcOnly: true,
+        speakerSince: conversationStart(sql, t.npcId, t.playerId, now) ?? now,
+        limit: 20,
+      })
+    : npcLinesThisConversation(sql, t.npcId, t.playerId, now);
+  const listeners = group?.listeners.map((m) => cleanName(m.name)) ?? [];
   // This turn's quotes and guidance (npcs.md §5.2, §5.3a), chosen in code from what's being said.
   const about = [...history.slice(-3).map((l) => l.text), t.text].join(' ');
   const extra = d.turnExtras?.(t.playerId, about) ?? { quoteIds: [] };
@@ -199,7 +269,17 @@ export async function talk(d: TalkDeps, t: TalkIntent): Promise<void> {
   };
   const wronged = life ? (extra.deals?.wronged ?? []) : [];
   const ask = (repeated: boolean) => {
-    const req = buildDialogue(d.npc, history, said, d.rng, d.busyWith(), life, alreadySaid, repeated);
+    const req = buildDialogue(
+      d.npc,
+      history,
+      said,
+      d.rng,
+      d.busyWith(),
+      life,
+      alreadySaid,
+      repeated,
+      listeners,
+    );
     return d.llm.call({
       job: 'dialogue',
       system: req.system,
@@ -289,7 +369,11 @@ export async function talk(d: TalkDeps, t: TalkIntent): Promise<void> {
   let raisedMind = false;
   const answered = sql.tx(() => {
     const npc = d.conv.row();
-    const stillOurs = npc.busy_with === t.playerId && npc.version === lease;
+    const stillOurs =
+      lease.host === t.playerId
+        ? npc.busy_with === t.playerId && npc.version === lease.version
+        : npc.busy_with === t.playerId || // handed the talk when the host left
+          (npc.busy_with !== null && !!d.group?.members().some((m) => m.id === t.playerId));
     if (stillOurs && !out.care && !out.fallback) {
       const reply: TextRecord = {
         ...said,
@@ -327,7 +411,10 @@ export async function talk(d: TalkDeps, t: TalkIntent): Promise<void> {
       };
       d.care.set(t.playerId, [...cared, said, reply].slice(-6));
     }
-    if (stillOurs) d.conv.touch(t.playerId, after, false);
+    // §16.10 in a group: from now on they talk with the NPC alone; the others see nothing of it, not even a leave.
+    if ((out.care || alertSource) && d.group?.members().some((m) => m.id === t.playerId))
+      d.group.markPrivate(t.playerId, after);
+    if (stillOurs) d.conv.touch(npc.busy_with ?? t.playerId, after, false);
     sql.run(
       "UPDATE idempotency SET status = 'done', result = ? WHERE player_id = ? AND msg_id = ?",
       JSON.stringify(out),
@@ -338,11 +425,50 @@ export async function talk(d: TalkDeps, t: TalkIntent): Promise<void> {
   });
   // Reliable: if they dropped mid-turn, they get it on resume from the outbox.
   say(d, t, out);
+  // The group hears the turn, once the NPC has answered: never a care turn, an alert, or words that may state an
+  // intent (the §16.10 pre-filter, as for overheard whispers).
+  if (answered && group && !out.care && !alertSource && !mayStateIntent(t.text)) heard(d, t, out);
   if (answered) d.turnDone?.(t.playerId, judged, t.msgId);
   if (answered && proposal) d.proposed?.(t.playerId, proposal);
   if (answered && raisedMind) d.mindRaised?.(t.playerId);
   // Not on care turns (§16.10): the grievance waits for an ordinary talk.
   if (answered && !out.care && wronged.length) d.dealNotesDelivered?.(t.playerId, wronged);
+}
+
+/** Group talk: the speaker's line and the NPC's answer, to the members who can hear it (not private, still there). */
+function heard(d: TalkDeps, t: TalkIntent, out: Stored): void {
+  const now = d.clock.now();
+  const members = d.group?.members() ?? [];
+  if (!members.some((m) => m.id === t.playerId && m.privateSince === null)) return;
+  for (const m of members) {
+    if (m.id === t.playerId || m.privateSince !== null) continue;
+    const base = { type: 'talkHeard', npcId: t.npcId } as const;
+    d.outbox.reliable(
+      m.id,
+      {
+        ...base,
+        kind: 'player',
+        speakerId: t.playerId,
+        speakerName: t.playerName,
+        text: t.text,
+        fallback: false,
+      },
+      now,
+    );
+    d.outbox.reliable(
+      m.id,
+      {
+        ...base,
+        kind: 'npc',
+        speakerId: t.npcId,
+        speakerName: d.npc.name,
+        toPlayerId: t.playerId,
+        text: out.text,
+        fallback: out.fallback,
+      },
+      now,
+    );
+  }
 }
 
 function say(d: TalkDeps, t: TalkIntent, out: Stored): void {
@@ -420,6 +546,63 @@ function recentLines(
       o.since ?? 0,
       o.limit ?? 8,
     )
+    .map((r) => ({
+      id: r.id,
+      source: r.source as TextRecord['source'],
+      speakerId: r.speaker_id,
+      speakerName: r.speaker_name,
+      kind: r.kind as TextRecord['kind'],
+      taint: r.taint === 1,
+      flagged: r.flagged === 1,
+      text: r.text,
+    }));
+}
+
+/**
+ * A group turn's records: the speaker's own lines (as a one-to-one talk reads them; their NPC lines only since
+ * `speakerSince`), and everyone else's since the group formed, minus what a private member said after going private.
+ */
+function groupLines(
+  sql: Sql,
+  npcId: string,
+  speakerId: string,
+  g: GroupTurn,
+  excludeId: string,
+  o: { npcOnly?: boolean; speakerSince?: number; limit?: number } = {},
+): TextRecord[] {
+  const others = g.members.filter((m) => m.id !== speakerId);
+  const privateSince = new Map(others.map((m) => [m.id, m.privateSince]));
+  const limit = o.limit ?? 8;
+  const rows = sql.all<{
+    id: string;
+    player_id: string;
+    source: string;
+    speaker_id: string;
+    speaker_name: string;
+    kind: string;
+    taint: number;
+    flagged: number;
+    text: string;
+    at: number;
+  }>(
+    `SELECT * FROM lines WHERE npc_id = ? AND id != ?${o.npcOnly ? " AND source = 'npc'" : ''}
+       AND ((player_id = ? AND at >= ?) OR (player_id IN (${others.map(() => '?').join(', ')}) AND at >= ?))
+     ORDER BY at DESC, rowid DESC LIMIT ?`,
+    npcId,
+    excludeId,
+    speakerId,
+    o.speakerSince ?? 0,
+    ...others.map((m) => m.id),
+    g.since,
+    limit * 4,
+  );
+  return rows
+    .filter((r) => {
+      const p = privateSince.get(r.player_id);
+      return p === undefined || p === null || r.at < p;
+    })
+    .slice(0, limit)
+    .reverse()
     .map((r) => ({
       id: r.id,
       source: r.source as TextRecord['source'],

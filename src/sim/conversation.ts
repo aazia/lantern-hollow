@@ -16,6 +16,9 @@ export const CONVERSATION = {
   maxNudges: 2,
   /** Walk further than this and the conversation is over; the NPC just gets back to what it was doing. */
   walkAwayM: 6,
+  /** Group talk (multiplayer.md §12): at most this many settlers talk with one NPC together. [DEFAULT, Azia to
+   *  confirm: 4] */
+  groupMax: 4,
 } as const;
 
 /** Where the NPC is on its route: route time stops while it's talking, so it stays put and resumes. */
