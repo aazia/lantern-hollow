@@ -753,8 +753,17 @@
    "menu": "Survival and food",
    "feature": "onboarding.knife",
    "source": "survival.md §16.7; backend2 #366",
-   "questions": ["where do I get a knife", "how do I get a knife", "who gave me this knife"],
-   "keywords": ["knife", "blade", "hank", "gift"],
+   "questions": [
+    "where do I get a knife",
+    "how do I get a knife",
+    "who gave me this knife"
+   ],
+   "keywords": [
+    "knife",
+    "blade",
+    "hank",
+    "gift"
+   ],
    "answer": "Hank brings you one. A little while after you arrive he comes to find you and hands it over, and it's yours to keep. You'll need it to hunt and for a few mushrooms. Ask him to teach you. Ribbit. Say thank you. He pretends not to care."
   },
   {
@@ -801,7 +810,7 @@
     "sneak",
     "creep"
    ],
-   "answer": "Creatures live all over: capcrabs on the banks, puffhoppers in the meadow, gillfinches under the caps, some only at night. Some are best left alone. Carry Hank's knife, creep up, crouching (↓) if you can, and press A: Hunt. Run at them and they scatter. He'll teach you if you ask. When a kind gets scarce, the hollow keeps it safe till it recovers. Ribbit. Hunt one look too much, red crests say, and over the weeks there'll be fewer of them."
+   "answer": "Creatures live all over: capcrabs on the banks, puffhoppers in the meadow, gillfinches under the caps, some only at night. Some are best left alone. Carry Hank's knife, creep up, crouching (↓) if you can, and press A: Hunt. Run at them and they scatter. He'll teach you if you ask. When a kind gets scarce, the hollow keeps it safe till it recovers. Ribbit. Hunt the red-crested ones too often and, over the weeks, you'll see fewer red crests."
   },
   {
    "id": "journal",
