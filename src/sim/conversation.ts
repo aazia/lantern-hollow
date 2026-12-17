@@ -16,6 +16,9 @@ export const CONVERSATION = {
   maxNudges: 2,
   /** Walk further than this and the conversation is over; the NPC just gets back to what it was doing. */
   walkAwayM: 6,
+  /** Group talk (multiplayer.md §12): at most this many settlers talk with one NPC together. [DEFAULT, Azia to
+   *  confirm: 4] */
+  groupMax: 4,
   /** Someone typing to a free NPC (their first line) holds it in place, facing them, until this long after the last
    *  keystroke or until the line arrives; nobody claims it meanwhile, so others may still join (PM, 2026-12-17). */
   typingHoldMs: 20_000,

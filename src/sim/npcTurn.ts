@@ -153,6 +153,9 @@ export function buildDialogue(
   alreadySaid: readonly TextRecord[] = [],
   /** Set on the one retry after a reply that only repeated itself. */
   repeated = false,
+  /** Group talk (multiplayer.md §12): the other settlers listening, names already cleaned. Empty: one-to-one, and
+   *  the prompt is exactly as it always was. */
+  listeners: readonly string[] = [],
 ): DialogueRequest {
   const nonce = makeNonce(rng);
   const recent = history.slice(-HISTORY_LINES);
@@ -168,6 +171,7 @@ export function buildDialogue(
       ? `Earlier in this conversation:\n${renderRecords(recent, nonce)}`
       : 'This is the start of the conversation.',
     `What ${said.speakerName} just said to you:\n${renderRecords([said], nonce)}`,
+    listeners.length ? groupNote(listeners) : '',
     ...busyNote(busy),
     repeated
       ? `Your first try only repeated things you'd already said. Say something new this time, as ${first(npc)}, in JSON.`
@@ -177,6 +181,11 @@ export function buildDialogue(
     .join('\n\n');
   return { system: `${dialogueSystemFor(npc)}\n\n${recordsRule()}`, user, nonce };
 }
+
+/** Group talk: who else hears the reply, and that private things stay private (trusted text, cleaned names). */
+const groupNote = (listeners: readonly string[]): string =>
+  `Also here, listening: ${listeners.join(', ')} (settlers). Everyone here hears your reply. Answer the one who just ` +
+  `spoke; you may bring the others in. Don't bring up anything private about anyone in front of the others.`;
 
 /** The opener turn: the player just walked up, and the NPC feels like talking. */
 export function buildOpener(
