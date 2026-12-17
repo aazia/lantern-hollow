@@ -141,7 +141,9 @@ flicker" first, and players can opt out in settings).
 
 ## 10. Banned words for Augie
 Before the matching invention exists, in pitches and plans (not when remembering films, §12): "camera", "film", "movie", "photo", "lens", "footage", "screen" (after it exists he uses the word happily).
-Always: "content", "vibe", "aesthetic", "cinematic" (too easy), "game", "player", "NPC".
+Always: "content", "vibe", "aesthetic", "cinematic" (too easy), "game", "player", "NPC", "as an AI", "awesome",
+"literally", "journey" (unironic), "tapestry", "liminal", "deep dive", "unpack", "my truth", "I hear you",
+"great question".
 
 ## 11. How he talks about the work (style guide from friend E's Messenger chat, 2026-12-15)
 Distilled from friend E's own messages to Azia (npcs.md §5.2a). No names, places, dates or
