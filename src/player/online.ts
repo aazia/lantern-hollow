@@ -26,6 +26,7 @@ import {
 } from '../ui/deal.ts';
 import { onGhost } from '../ui/ghost.ts';
 import { livesOnGhost, livesOnWelcome } from '../ui/lives.ts';
+import { setJournalSender } from '../ui/journal.ts';
 import { onFinal, onReborn, onRebirthRefused, onWelcome, setRebirthSender } from '../ui/final.ts';
 import { onSettled, onSettleRefused, onWelcomeSettler, setSettleSender } from '../ui/firstSettler.ts';
 import { setMemorials } from './memorials.ts';
@@ -263,6 +264,20 @@ export function fakeConnection(): void {
     settlesForTests.push(settler);
     return `settle${settlesForTests.length}`;
   });
+  setJournalSender({
+    save: (d) => {
+      journalForTests.push({ op: 'save', ...d });
+      return `journal${journalForTests.length}`;
+    },
+    del: (entryId) => {
+      journalForTests.push({ op: 'delete', entryId });
+      return `journal${journalForTests.length}`;
+    },
+    share: (entryId) => {
+      journalForTests.push({ op: 'share', entryId });
+      return `journal${journalForTests.length}`;
+    },
+  });
   setChessSender(
     (op) => {
       chessForTests.push(op);
@@ -272,6 +287,7 @@ export function fakeConnection(): void {
   );
 }
 const chessForTests: ChessOp[] = [];
+const journalForTests: Record<string, unknown>[] = [];
 const rebirthsForTests: unknown[] = [];
 const settlesForTests: unknown[] = [];
 const asksForTests: string[] = [];
@@ -288,6 +304,7 @@ export const sentState = () => ({
   settle: [...settlesForTests],
   ask: [...asksForTests],
   chess: [...chessForTests],
+  journal: [...journalForTests],
 });
 
 /** For tests: feed a message as if it came from the server (parsed the same way the client parses). */
