@@ -14,6 +14,8 @@ import { setCamps } from './camps.ts';
 import { setSleepCloser, slept } from '../ui/pitch.ts';
 import { setInventory } from '../ui/inventory.ts';
 import { reportDone, reportRefused, setReportSender } from '../ui/report.ts';
+import { bugAnswered, setBugSender, type BugReport } from '../ui/bug.ts';
+import { noticesFromServer, setNoticesSync } from '../ui/notices.ts';
 import { note } from '../ui/notes.ts';
 import {
   onAgreements,
@@ -86,6 +88,7 @@ export function route(m: ServerMessage): void {
       setServerClock(m.serverTime);
       setSettlers(m.players, myId);
       setTownsfolk(m.npcs);
+      noticesFromServer(m.noticesSeen ?? null);
       break;
     case 'snap':
       placeMe(m.players, false);
@@ -115,6 +118,9 @@ export function route(m: ServerMessage): void {
     case 'npcLine':
       npcLine(m);
       break;
+    case 'bugReported':
+      bugAnswered();
+      break;
     case 'reportDone':
       reportDone(m.replyTo);
       break;
@@ -130,6 +136,7 @@ export function route(m: ServerMessage): void {
         if (m.replyTo && asks.delete(m.replyTo)) askRefused(m.reason);
         else if (!onDealRefused(m.replyTo, m.reason)) onActRefused(m.reason);
       } else if (m.code === 'report_refused') reportRefused(m.reason);
+      else if (m.code === 'bug_refused') bugAnswered(m.reason ?? 'bad_report');
       else if (m.code === 'chess_refused') onChessRefused(m.reason ?? '');
       else if (m.code === 'ghost') talkError('ghost', talkingName() ?? 'They');
       else if (m.code === 'rebirth_refused') onRebirthRefused(m.replyTo, m.reason);
@@ -237,6 +244,11 @@ export function fakeConnection(): void {
     actsForTests.push(a);
     return `act${actsForTests.length}`;
   });
+  setBugSender((r) => {
+    bugsForTests.push(r);
+    return true;
+  });
+  setNoticesSync((v) => noticesForTests.push(v));
   setReportSender((playerId, reason) => {
     reportsForTests.push({ playerId, reason });
     return `report${reportsForTests.length}`;
@@ -263,11 +275,15 @@ const asksForTests: string[] = [];
 const dealsForTests: unknown[] = [];
 const actsForTests: unknown[] = [];
 const reportsForTests: { playerId: string; reason: string }[] = [];
+const bugsForTests: BugReport[] = [];
+const noticesForTests: number[] = [];
 export const sentState = () => ({
   talk: [...sentForTests],
   typing: typedForTests,
   act: [...actsForTests],
   report: [...reportsForTests],
+  bugReport: [...bugsForTests],
+  noticesSeen: [...noticesForTests],
   deal: [...dealsForTests],
   rebirth: [...rebirthsForTests],
   ask: [...asksForTests],
@@ -352,6 +368,18 @@ export function initOnline(): void {
   // a report waiting while you reconnect is resent with the same msgId (NetClient), so it's sent even then
   setReportSender((playerId, reason) => (net ? net.report(playerId, reason) : ''));
   setRebirthSender((settler) => (net && online ? net.rebirth(settler) : ''));
+  // a report is kept on this machine until a connection takes it; once handed over, NetClient resends it
+  setBugSender(
+    (r) => {
+      if (!net || !online) return false;
+      net.bugReport(r.text, r.context);
+      return true;
+    },
+    () => (online ? 'online' : 'offline'),
+  );
+  setNoticesSync((v) => {
+    if (net && online) net.noticesSeen(v);
+  });
   setSleepCloser(() => net?.close());
   setChatSender((text) => {
     if (!net || !online) return false;

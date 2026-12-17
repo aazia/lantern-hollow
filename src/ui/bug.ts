@@ -111,6 +111,15 @@ export function setBugSender(
   flush();
 }
 
+/** The server's answer to a report: in the well, or refused (too many today, or not a report it can take). */
+export function bugAnswered(refused?: string): void {
+  if (!status || !refused) return;
+  status.textContent =
+    refused === 'too_often'
+      ? "That's a lot of reports today. Thank you; anything more can wait for tomorrow."
+      : "That report couldn't be sent.";
+}
+
 function submit(text: string): 'sent' | 'kept' | 'empty' {
   const t = text.trim().slice(0, MAX_BUG_CHARS);
   if (!t) return 'empty';

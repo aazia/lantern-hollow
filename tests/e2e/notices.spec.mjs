@@ -57,3 +57,16 @@ test('⚙ → Privacy and data shows the first screen on its own; Close returns 
   expect((await st(page)).seen).toBe(false);
   expect(errors).toEqual([]);
 });
+
+test('per account: seen on another device counts here; seen here, the server is told', async ({ page }) => {
+  const { errors } = await openGame(page);
+  const welcome = (noticesSeen) => ({ type: 'welcome', v: 1, seq: 1, playerId: 'p_me', serverTime: Date.now(), tick: 0, resumed: false, players: [], npcs: [], noticesSeen });
+  await page.evaluate(() => __h.fakeOnline());
+  await page.evaluate((m) => __h.net(m), welcome(1));
+  expect((await st(page)).seen).toBe(true);
+  expect((await page.evaluate(() => __h.sent())).noticesSeen).toEqual([]);
+  // a fresh account on a device that has seen them: the server hears so
+  await page.evaluate((m) => __h.net(m), welcome(null));
+  expect((await page.evaluate(() => __h.sent())).noticesSeen).toEqual([1]);
+  expect(errors).toEqual([]);
+});
