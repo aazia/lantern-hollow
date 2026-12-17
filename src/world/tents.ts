@@ -18,8 +18,8 @@ export interface TentLook {
   canvas: string;
 }
 /**
- * Mesh geometries from tents.glb, by name (tent_<shape>_canvas, tent_<shape>_gear, *_lod1, *_lod2, claim_*).
- * A painted tent's geometry carries its paint sheet in userData.map (shared by its canvas and gear).
+ * Mesh geometries from tents.glb, by name (tent_<shape>_canvas, tent_<shape>_gear, *_lod1, *_lod2, claim_*,
+ * and the furniture inside_<item>, inside_<item>_lod1). A painted geometry carries its paint sheet in userData.map.
  */
 export type TentKit = Record<string, THREE.BufferGeometry>;
 export const TENT_RULES = RULES;
@@ -56,7 +56,7 @@ export async function loadTents(
     // tent.py's tents were authored door +Y in Blender = −Z here, so turn them to +Z; Astra's are already +Z
     if (m.name.startsWith('tent_') && m.userData.door !== '+z') geo.rotateY(Math.PI);
     const map = (m.material as THREE.MeshStandardMaterial).map;
-    if (map && m.name.startsWith('tent_')) geo.userData.map = map; // sRGB, as GLTFLoader marks base colour
+    if (map && /^(tent|inside)_/.test(m.name)) geo.userData.map = map; // sRGB, as GLTFLoader marks base colour
     kit[m.name.replace(/_\d+$/, '')] = geo;
   });
   return kit;
