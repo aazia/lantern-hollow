@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import type { ServerMessage } from '../../shared/messages.ts';
 import { defaultLook } from '../../shared/settler.ts';
+import { SIM_CONFIG } from '../../src/sim/config.ts';
 import { advance, startLessons, viewOf, type LessonState } from '../../src/sim/first-session.ts';
 import { nodeSql } from '../../tools/sim/node-sql.ts';
 import { makeTown, reply } from './harness.ts';
@@ -30,6 +31,24 @@ describe('lesson rules', () => {
     expect(report(home, 'tentInspected', false)).toBe(home);
     expect(advance(home, { kind: 'report', step: 'view', what: 'view', atHome: true })).toBe(home);
     expect(report(home, 'tentInspected').step).toBe('map');
+  });
+
+  it('Hank’s part follows the server’s own results, and a miss gets a word', () => {
+    let s: LessonState = { ...startLessons(), step: 'findHank' };
+    expect(advance(s, { kind: 'cooked' })).toBe(s);
+    for (const [kind, step] of [
+      ['met', 'track'],
+      ['nearPrey', 'hunt'],
+      ['missed', 'hunt'],
+      ['hunted', 'cook'],
+      ['cooked', 'eat'],
+      ['ate', 'findBagel'],
+    ] as const) {
+      s = advance(s, { kind });
+      expect(s.step).toBe(step);
+      if (kind === 'missed') expect(viewOf(s)?.say?.sayId).toBe('miss-1');
+    }
+    expect(viewOf(s)?.marker).toEqual({ npc: 'bagel' });
   });
 
   it('the map must be opened, then closed; skip ends it from anywhere', () => {
@@ -108,10 +127,34 @@ describe('a new arrival and the frog (server)', () => {
     expect(again.core.lessons.view(kip)?.step).toBe('view');
   });
 
-  it('skip ends the lessons', () => {
+  it('Hank comes over when they are near, gives the knife once, and no one else visits', () => {
+    const t = town();
+    const kip = settle(t);
+    t.sql.run('UPDATE lessons SET state = ?', JSON.stringify({ ...startLessons(), step: 'findHank' }));
+    t.core.lessons.forget(kip);
+    const hank = t.core.npcPose('hank');
+    const stand = (m: number) => {
+      t.core.restore(kip, 'Kip', { x: 0, y: 0, z: 0, rotY: 0 });
+      Object.assign((t.core as unknown as { live: Map<string, object> }).live.get(kip)!, {
+        x: hank.x + m,
+        z: hank.z,
+      });
+    };
+    stand(40);
+    t.core.tick();
+    expect(t.core.errands.get('hank')).toBeUndefined(); // not noticed yet
+    t.clock.advance(SIM_CONFIG.tickMs);
+    stand(1);
+    t.core.tick();
+    expect(t.core.survival.carries(kip, 'knife')).toBe(1);
+    expect(t.card(kip)).toMatchObject({ step: 'track', say: { speaker: 'hank' } });
+  });
+
+  it('skip ends the lessons and keeps the knife', () => {
     const t = town();
     const kip = settle(t);
     t.core.lessonSkip(kip);
     expect(t.card(kip)).toBeNull();
+    expect(t.core.survival.carries(kip, 'knife')).toBe(1);
   });
 });

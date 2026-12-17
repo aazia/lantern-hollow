@@ -161,6 +161,7 @@ import { chessBusyLine } from './chess-lines.ts';
 
 /** Visuals' tent shapes and claim radius (content/rules/tents.json), validated once. */
 const TENT_SITES = TentSitesFile.parse(TENT_SITES_JSON).sites;
+const RECIPES = COOKING_JSON.recipes as Cooking;
 const TENT_RULES = TentsFile.parse(TENTS_JSON);
 import { DealStore } from './deals-store.ts';
 import { dealBanks, dealRules, hankFungiLines, survivalContent } from './survival-content.ts';
@@ -177,7 +178,10 @@ import { MemoryStore, type Person, type SummariseJob } from './memory.ts';
 import { conversationStart, insertLine } from './dialogue.ts';
 import type { LifeContext } from '../../src/sim/npcTurn.ts';
 import { ARRIVAL } from '../../shared/places.ts';
-import type { LessonEvent } from '../../src/sim/first-session.ts';
+import { LESSONS, WITH_HANK, type LessonEvent } from '../../src/sim/first-session.ts';
+import HANK_LINES from '../../content/cast/onboarding/hank.json' with { type: 'json' };
+import COOKING_JSON from '../../content/rules/cooking.json' with { type: 'json' };
+import { cookable, type Cooking } from '../../src/sim/cooking.ts';
 import {
   defaultLook,
   lookOf,
@@ -1090,7 +1094,10 @@ export class TownCore {
 
   /** On the tick: visits under way follow their player, greet on arrival and go home when done; then new ones start. */
   private visitTick(now: number): void {
-    for (const e of this.errands.all()) if (e.kind === 'visit' && e.leg === 'out') this.stepVisit(e, now);
+    for (const e of this.errands.all())
+      if (e.kind === 'visit' && e.leg === 'out' && !(e.playerId !== undefined && this.learning(e.playerId)))
+        this.stepVisit(e, now);
+    this.lessonTick(now);
     for (const npcId of [...this.visitGreeted.keys()]) {
       const e = this.errands.get(npcId);
       if (!e || e.kind !== 'visit' || e.leg !== 'out') this.visitGreeted.delete(npcId); // dropped (bedside), or home
@@ -1165,6 +1172,7 @@ export class TownCore {
     for (const [playerId, p] of players) {
       const came = this.joinedAt.get(playerId);
       if (came === undefined || visiting.has(playerId) || this.notAlive(playerId)) continue;
+      if (this.learning(playerId)) continue; // the lessons bring Hank themselves
       if ([...this.residents.values()].some((r) => this.inTalk(r, playerId, now))) continue; // talking: not now
       if (this.welcomedAt(playerId) === null) {
         // The welcome first (§16.7 step 2); the knife waits for it. Settled already, or already talking with the
@@ -1900,8 +1908,59 @@ export class TownCore {
     this.lessonStep(playerId, { kind: 'report', step: m.step, what: m.what, atHome });
   }
 
+  private isRaw(playerId: string, slot: number): boolean {
+    const bag = this.survival.get(playerId).bag.items;
+    return cookable(RECIPES, survivalContent().defs, bag, this.clock.now()).some((c) => c.slot === slot);
+  }
+
   lessonSkip(playerId: string): void {
+    // Skipping keeps the essential starter equipment.
+    if (this.learning(playerId)) this.giveKnife(playerId);
     this.lessonStep(playerId, { kind: 'skip' });
+  }
+
+  private learning(playerId: string): boolean {
+    const step = this.lessons.get(playerId)?.step;
+    return step !== undefined && step !== 'done';
+  }
+
+  /** Hank in the lessons: notices them, walks over, gives the knife, and stays near while he teaches. */
+  private lessonTick(now: number): void {
+    const hank = this.residents.get('hank');
+    if (!hank) return;
+    for (const [playerId, p] of this.live) {
+      const step = this.lessons.get(playerId)?.step;
+      if (step === undefined || this.notAlive(playerId)) continue;
+      const e = this.errands.get('hank');
+      const mine = e?.kind === 'visit' && e.playerId === playerId && e.leg === 'out' ? e : undefined;
+      const gap = distance2d(p, this.npcPose('hank'));
+      if (step === 'track' && this.wildlife.anyHuntableNear(p, LESSONS.trackM))
+        this.lessonStep(playerId, { kind: 'nearPrey' });
+      if (step !== 'findHank' && !WITH_HANK.has(step)) {
+        if (mine) this.endVisit(mine, now, 'done');
+        continue;
+      }
+      if (step === 'findHank' && gap <= LESSONS.meetM) {
+        this.giveKnife(playerId);
+        this.lessonStep(playerId, { kind: 'met' });
+        continue;
+      }
+      // Come over (or keep up). Busy with someone else: he finishes first, and this tries again.
+      if (step === 'findHank' && !mine && gap > LESSONS.noticeM) continue;
+      if (e && !mine) continue;
+      if (hank.conv.with(now) || this.bedside.sittingWith('hank') || this.typingHold.has('hank')) continue;
+      if (gap <= (mine ? LESSONS.followM : LESSONS.meetM)) continue;
+      if (mine && now - mine.startedAt < LESSONS.followEveryMs) continue;
+      this.planVisit(hank, playerId, p, now, mine);
+    }
+  }
+
+  /** Once ever, like every gift (the gifts table). */
+  private giveKnife(playerId: string): void {
+    const event = this.survival.give('hank', playerId, 'knife');
+    if (!event) return;
+    this.sendBody(playerId, this.survival.get(playerId));
+    this.outbox.unsequenced(playerId, { type: 'survival', from: 'hank', events: [event] });
   }
 
   private arrivalAllows(settler: SettlerDraft): boolean {
@@ -2280,6 +2339,8 @@ export class TownCore {
     if (a.type === 'pitch') return this.pitch(playerId, msg.msgId, a);
     if (a.type === 'sleep') return this.sleep(playerId, msg.msgId);
     if (a.type === 'hunt') return this.hunt(playerId, msg.msgId, a.creatureId);
+    if (a.type === 'eat' && this.lessons.get(playerId)?.step === 'cook' && this.isRaw(playerId, a.slot))
+      return this.refuse(playerId, msg.msgId, HANK_LINES.rawRefused[0] as string);
     // The pantry is in the tent: you have to be at your standing tent to use it.
     if ((a.type === 'pantryPut' || a.type === 'pantryTake') && !this.atOwnTent(playerId))
       return this.refuse(playerId, msg.msgId, 'not at your tent');
@@ -2301,6 +2362,8 @@ export class TownCore {
     this.outbox.unsequenced(playerId, { type: 'survival', replyTo: msg.msgId, events: r.events });
     // Every pick changes a patch's cap count (and a bare one dims its links): everyone who can see it is told.
     if (a.type === 'pick') this.sendFungiAll();
+    if (a.type === 'cook') this.lessonStep(playerId, { kind: 'cooked' });
+    if (a.type === 'eat') this.lessonStep(playerId, { kind: 'ate' });
     // A lethal meal (the bluewart): a ghost, as starving is (survival.md §16.6).
     if (r.events.some((e) => e.kind === 'ate' && e.died)) this.becomeGhost(playerId, 'poisoned');
   }
@@ -2794,6 +2857,7 @@ export class TownCore {
     const me = this.live.get(playerId);
     if (!me) return;
     const { result, gone } = this.wildlife.hunt(playerId, msgId, creatureId, me, this.survival);
+    this.lessonStep(playerId, { kind: 'error' in result ? 'missed' : 'hunted' });
     if ('error' in result) return this.refuse(playerId, msgId, result.error);
     this.sendBody(playerId, result.player);
     this.outbox.unsequenced(playerId, { type: 'survival', replyTo: msgId, events: result.events });
