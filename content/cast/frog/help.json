@@ -298,6 +298,15 @@
    "answer": "Three townsfolk so far. Hank, the hunter, camps at the forest edge across the river: knives, hunting, not much talking. Bagel, the big ogre, keeps Palm Court and argues with anyone who'll stand still. Simone, the fairy, lives in her gardens and knows everyone's business. More folk will turn up. Ribbit. I live in your tent, so I count as family."
   },
   {
+   "id": "welcome",
+   "menu": "The basics",
+   "feature": "onboarding.welcome",
+   "source": "survival.md §16.7; backend2",
+   "questions": ["who will welcome me", "what do I do first", "who should I talk to first"],
+   "keywords": ["welcome", "first", "new", "arrive", "start", "who"],
+   "answer": "Soon after you arrive, someone from the town comes over to say hello and help you find a spot. Talk back: they'll remember you. Pitch your tent first, then go and find Simone. Ribbit. I'm also here. Obviously."
+  },
+  {
    "id": "forum",
    "menu": "The basics",
    "feature": "forum",
@@ -470,24 +479,30 @@
    "id": "whisper",
    "menu": "Multiplayer and chat",
    "feature": "multiplayer.whisper",
-   "source": "multiplayer.md §12 (not built yet; client PR #89)",
+   "source": "multiplayer.md §12",
    "questions": [
     "how do I whisper",
-    "how do I talk privately"
+    "how do I talk privately",
+    "can I message one person",
+    "why didn't my whisper send"
    ],
    "keywords": [
     "whisper",
     "private",
     "secret",
-    "/w"
+    "/w",
+    "message",
+    "dm",
+    "tab",
+    "right-click"
    ],
-   "answer": "Not yet. For now everything you type in chat reaches everyone in the hollow. When whispering comes, I'll be the first to tell you. Ribbit. Quietly."
+   "answer": "Press Enter, type /w and their name, then your words: only they get it, wherever they are, as long as they're awake in the hollow. Tab fills in the name, or right-click them and choose Whisper. No other settler ever sees it, and the Forum never prints a whisper. Ribbit. I'd still look around first. Habit."
   },
   {
    "id": "eavesdrop",
    "menu": "Multiplayer and chat",
    "feature": "multiplayer.overhearing",
-   "source": "multiplayer.md §12 (not built yet; client PR #89)",
+   "source": "multiplayer.md §12; src/npc/overheard.ts",
    "questions": [
     "can npcs hear me",
     "is someone listening",
@@ -501,7 +516,7 @@
     "spy",
     "gossip"
    ],
-   "answer": "Not yet. The town folk can't hear settlers' chat, so your words are safe from them for now. One day they'll listen in, and some will gossip. I'll warn you. Probably."
+   "answer": "Settlers near you see your chat in a bubble over your head, so anyone in the ferns can read it. When two townsfolk talk, walk close and you'll overhear them. Ribbit. That's how gossip starts."
   },
   {
    "id": "report",
@@ -592,6 +607,26 @@
    "answer": "Press I, or click the bag on screen. Everything you're carrying is in there. Click a thing to Eat it or Drop it. Mine is one fly. It's enough."
   },
   {
+   "id": "bug",
+   "menu": "The basics",
+   "feature": "bugs.report",
+   "source": "backend1 #373",
+   "questions": [
+    "how do I report a bug",
+    "something is broken",
+    "the game is broken"
+   ],
+   "keywords": [
+    "bug",
+    "broken",
+    "glitch",
+    "error",
+    "stuck",
+    "report a bug"
+   ],
+   "answer": "Something broken? Click the ⚙ in the top corner and choose Report a bug, or click the little Beta badge. Say what happened and send it. It goes into the wishing well, and on to the folk who fix things. Ribbit. A few a day is plenty."
+  },
+  {
    "id": "tent-pitch",
    "menu": "Your tent",
    "feature": "tent.pitch",
@@ -627,9 +662,10 @@
     "confirm",
     "cancel",
     "wet",
-    "in the way"
+    "in the way",
+    "memorial"
    ],
-   "answer": "Your tent kit's in your bag. Press A and choose Pitch your tent here: a ghost of it appears, and you walk it round until it's right. Enter or A to settle it, Esc to change your mind. If a spot won't do, it tells you why: too wet, a clearing everyone shares, something in the way, or too near another camp. The tent stands at dawn, so the first night you Sleep under the stars at your claim. One camp each. Ribbit. I come with it. Lucky you."
+   "answer": "Your tent kit's in your bag. Press A and choose Pitch your tent here: a ghost of it appears, and you walk it round until it's right. Enter or A to settle it, Esc to change your mind. If a spot won't do, it tells you why: too wet, a clearing everyone shares, something in the way, too near another camp, or too close to a memorial tree. The tent stands at dawn, so the first night you Sleep under the stars at your claim. One camp each. Ribbit. I come with it. Lucky you."
   },
   {
    "id": "sleep",
@@ -662,7 +698,7 @@
     "claim",
     "under the stars"
    ],
-   "answer": "At your tent, press A and choose Sleep. That's the proper way to leave. The first night, before your tent stands, choose Sleep under the stars at your claim; you'll wake there. To wake, reload the page. Close the window anywhere and you'll be put to bed anyway, but it's rude to the frog."
+   "answer": "At your tent, press A and choose Sleep. That's the proper way to leave. The first night, before your tent stands, choose Sleep under the stars at your claim; you'll wake there. To wake, just come back. Close the window anywhere and you'll be put to bed anyway, but it's rude to the frog."
   },
   {
    "id": "pantry",
@@ -744,19 +780,10 @@
    "id": "cooking",
    "menu": "Survival and food",
    "feature": "survival.cooking",
-   "source": "survival.md §16.3",
-   "questions": [
-    "how do I cook",
-    "is raw food bad"
-   ],
-   "keywords": [
-    "cook",
-    "cooking",
-    "fire",
-    "raw",
-    "meal"
-   ],
-   "answer": "Cooked food does more for you than raw. Find a fire, press A, cook. I eat my flies raw. I'm a frog."
+   "source": "survival.md §16.3; backend2 #359",
+   "questions": ["how do I cook", "is raw food bad", "where can I cook", "why won't it cook"],
+   "keywords": ["cook", "cooking", "fire", "raw", "meal", "roast", "grill", "egg", "rotten"],
+   "answer": "Stand by the town fire and press A: Cook. One raw thing at a time: meat becomes a fire-roast, a petalfish comes off grilled, a gillfinch egg bakes in the stones. Cooked fills you about twice as much as raw, and it's fresh off the fire. Rotten food won't cook. The fire is the town's, by Bernardo's stand: everyone cooks there. I eat my flies raw. I'm a frog."
   },
   {
    "id": "spoilage",
@@ -782,8 +809,17 @@
    "menu": "Survival and food",
    "feature": "onboarding.knife",
    "source": "survival.md §16.7; backend2 #366",
-   "questions": ["where do I get a knife", "how do I get a knife", "who gave me this knife"],
-   "keywords": ["knife", "blade", "hank", "gift"],
+   "questions": [
+    "where do I get a knife",
+    "how do I get a knife",
+    "who gave me this knife"
+   ],
+   "keywords": [
+    "knife",
+    "blade",
+    "hank",
+    "gift"
+   ],
    "answer": "Hank brings you one. A little while after you arrive he comes to find you and hands it over, and it's yours to keep. You'll need it to hunt and for a few mushrooms. Ask him to teach you. Ribbit. Say thank you. He pretends not to care."
   },
   {
@@ -830,7 +866,7 @@
     "sneak",
     "creep"
    ],
-   "answer": "Creatures live all over: capcrabs on the banks, puffhoppers in the meadow, gillfinches under the caps, some only at night. Some are best left alone. Carry Hank's knife, creep up, crouching (↓) if you can, and press A: Hunt. Run at them and they scatter. He'll teach you if you ask. When a kind gets scarce, the hollow keeps it safe till it recovers. Ribbit. Hunt one look too much, red crests say, and over the weeks there'll be fewer of them."
+   "answer": "Creatures live all over: capcrabs on the banks, puffhoppers in the meadow, gillfinches under the caps, some only at night. Some are best left alone. Carry Hank's knife, creep up, crouching (↓) if you can, and press A: Hunt. Run at them and they scatter. He'll teach you if you ask. When a kind gets scarce, the hollow keeps it safe till it recovers. Ribbit. Hunt the red-crested ones too often and, over the weeks, you'll see fewer red crests."
   },
   {
    "id": "journal",
@@ -853,7 +889,7 @@
     "prompt",
     "j key"
    ],
-   "answer": "You don't get one from me. Talk properly with someone, really talk, and when the moment's right they'll give you a journal. They become your writing buddy, with a new prompt every day. Press J to write. Until then, J just shows your Promises. Ribbit. I've never been given one. I'm not bitter."
+   "answer": "Not yet. When journals come, you won't get one from me: talk properly with someone, really talk, and when the moment's right they'll give you one and become your writing buddy. For now J shows your Promises. Ribbit. I've never been given one. I'm not bitter."
   },
   {
    "id": "journal-share",
@@ -993,6 +1029,31 @@
    "answer": "Lose your third life, or stay a ghost five days without finding your way back, and that life is over. Press Begin again and you make someone new: a new name, a new body, an empty bag, no tent, waking by the river like the first time. Everyone here will remember the one you were, but they won't know it's you. A tree grows where you fell, shaped like you and bearing your old name; it's on your map (M). Ribbit. It's a very nice tree. I'd visit."
   },
   {
+   "id": "memorial-trees",
+   "menu": "Death and ghosts",
+   "feature": "death.memorials",
+   "source": "survival.md §16.6; client #404",
+   "questions": [
+    "what is this tree",
+    "whose tree is this",
+    "what are the memorial trees",
+    "why can't I pitch by this tree",
+    "do the trees grow"
+   ],
+   "keywords": [
+    "memorial",
+    "memorial tree",
+    "tree",
+    "grave",
+    "died",
+    "dead",
+    "in memory",
+    "remember",
+    "grow"
+   ],
+   "answer": "When someone dies for good, a tree grows where they fell, shaped after them and their kin. It starts as a seedling and takes about four weeks to grow up. Point at one to see whose it is; they're on the map (M) too. Go and visit. Give them a little room when you pitch your tent. Ribbit. I sit by them sometimes. They're good listeners."
+  },
+  {
    "id": "settings",
    "menu": "Settings",
    "feature": "settings.basics",
@@ -1026,7 +1087,8 @@
     "what do you keep about me",
     "privacy",
     "how do I delete my account",
-    "can I export my data"
+    "can I export my data",
+    "how do I export my data"
    ],
    "keywords": [
     "privacy",
@@ -1035,9 +1097,11 @@
     "export",
     "account",
     "keep",
-    "stored"
+    "stored",
+    "copy",
+    "download"
    ],
-   "answer": "Click the ⚙ in the top corner, then Privacy and data. It tells you what the hollow keeps about you and why. Exporting your things and deleting your account are coming; when they're ready, they'll be there too. Ribbit. I keep nothing. Except flies."
+   "answer": "Click the ⚙ in the top corner, then Privacy and data. It tells you what the hollow keeps about you and why, and Export my data gives you a copy of all of it, to keep. Deleting your account is coming; when it's ready, it'll be there too. Ribbit. I keep nothing. Except flies."
   },
   {
    "id": "map",
@@ -1099,7 +1163,7 @@
     "plank",
     "lanterns"
    ],
-   "answer": "Cleared trails link every place, and at night tiny mushrooms light their edges. Three ways over the river: the fallen mushroom stem by the arrival bank and the market, the goblins' lantern bridge by the plaza, and the high root arch by the wishing well, which you can swim under. Walk down one bank to the well and back up the other: it's a good long loop. On a bridge, ↓ only crouches; step off onto the bank to dive. Ribbit. Or just swim. I do."
+   "answer": "Cleared trails link every place, and at night tiny mushrooms light their edges. Three ways over the river: the fallen mushroom stem by the arrival bank and the market, the goblins' plank bridge by the plaza, missing half its boards just now but it holds (Hank means to mend it), and the high root arch by the wishing well, which you can swim under. Walk down one bank to the well and back up the other: it's a good long loop. On a bridge, ↓ only crouches; step off onto the bank to dive. Ribbit. Or just swim. I do."
   },
   {
    "id": "cursor",

@@ -142,7 +142,7 @@ Browser ──HTTPS──▶ Worker (edge router)
   atomic ledger write after it (tokens, cost, job, NPC, player). Over budget → degrade by
   priority (§20.6), never a surprise bill.
 - **Output validation:** parse against the job's zod schema; one repair retry with the
-  error; then fallback. Quote verification for the quote banks (Bagel has none in v1, npcs.md §5.6).
+  error; then fallback. Quote verification for the quote banks (Bagel's too, public-domain translations only, npcs.md §5.6).
 - **Prompt assembly** always follows §15 (trusted/untrusted separation, nonce tags) and
   §16.10 (wellbeing checks first).
 - **Model per job from config**, prompt caching for stable prefixes, and a hard cap on
@@ -168,6 +168,9 @@ Browser ──HTTPS──▶ Worker (edge router)
 - **Restore is tested**: monthly, restore last night's backup into staging and run the
   smoke tests. A backup that's never been restored doesn't count.
 - **Export/import world** (admin) for disasters and for moving hosts.
+- **Built (2026-12-16):** server/core/backup.ts (dump, restore, schedule, retention), server/backup-store.ts (R2,
+  gzip), the admin endpoints `/admin/backup`, `/admin/backups`, `/admin/restore` (RESTORE_ALLOWED only), and
+  `npm run backup:restore-check` in CI. How to use them: docs/runbook.md. Point-in-time recovery: runbook only.
 
 ## 20.10 Identity, permissions and admin
 - Identity comes only from the verified Access JWT (email) → mapped to a player id in the
@@ -178,6 +181,9 @@ Browser ──HTTPS──▶ Worker (edge router)
   feature flags, backups/restores, purge a player's records (§15), export a player's data,
   delete an account.
 - **Player data rights:** "export my data" and "delete my account" work end to end.
+  - **Export (built 2026-12-16):** `GET /me/export` (⚙ → Privacy and data) downloads a JSON file of everything tied
+    to the account, every life, at most once an hour, and audited. server/core/account-data.ts lists what is exported
+    and what is left out and why. A test fails if a table holding player ids is in neither list.
 - **What happens when a player deletes their account (decided):** the town keeps the
   shape of what they did, not who they were.
   - Offered first: an export of their journal, conversations and Forum pieces.

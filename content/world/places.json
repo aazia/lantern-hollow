@@ -10,7 +10,7 @@
     { "id": "arrival", "name": "The arrival bank", "kind": "arrival", "x": -7.8626, "z": 118 },
     { "id": "palm-court", "name": "Palm Court", "kind": "civic", "x": -26.7, "z": 110, "placeholder": true },
     { "id": "ancient-hall", "name": "The ancient hall", "kind": "landmark", "x": -24, "z": 106, "placeholder": true },
-    { "id": "bernardo-stand", "name": "Bernardo's stand", "kind": "market", "x": -9.9, "z": 99.5 },
+    { "id": "bernardo-stand", "name": "Bernardo's stand", "kind": "market", "x": -8.9, "z": 99.3 },
     { "id": "forum-board", "name": "The Forum board", "kind": "notice", "x": -28.4, "z": 111 },
     { "id": "cooking-fire", "name": "The cooking fire", "kind": "fire", "x": -15.5, "z": 97 },
     { "id": "fairy-glade", "name": "The fairy glade", "kind": "clearing", "x": -7.3, "z": 104.5 },

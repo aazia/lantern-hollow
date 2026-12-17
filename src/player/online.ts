@@ -2,6 +2,7 @@
 // Connects only with a dev identity (`?as=<name>`, ./identity.ts) until accounts (P5); otherwise the game is solo
 // and nothing here runs. Sends where you are; hands what arrives to the UI. The client sends intents and shows
 // results: it never decides who is admin or what anyone carries.
+import { setExportUrl } from '../ui/exportData.ts';
 import { NetClient } from '../net/client.ts';
 import { ServerMessage } from '../../shared/messages.ts';
 import { addAlert, setAlerts, setSeenUrl } from '../ui/alerts.ts';
@@ -26,6 +27,7 @@ import {
 import { onGhost } from '../ui/ghost.ts';
 import { livesOnGhost, livesOnWelcome } from '../ui/lives.ts';
 import { onFinal, onReborn, onRebirthRefused, onWelcome, setRebirthSender } from '../ui/final.ts';
+import { onSettled, onSettleRefused, onWelcomeSettler, setSettleSender } from '../ui/firstSettler.ts';
 import { setMemorials } from './memorials.ts';
 import { onActRefused, onNeeds, onSurvival, setActSender } from '../ui/survival.ts';
 import { setServerClock, setTownsfolk, townsfolk } from '../npc/townsfolk.ts';
@@ -46,6 +48,13 @@ import { setItemLabels } from '../ui/items.ts';
 import { devIdentity } from './identity.ts';
 import { askAdult, saidAdult } from '../ui/adults.ts';
 import { P } from './player.ts';
+
+/** A whisper the server wouldn't pass on (`error whisper_refused`). */
+const WHISPER_REFUSED: Record<string, string> = {
+  offline: "They're asleep just now.",
+  unknown_player: 'Nobody here by that name.',
+  not_allowed: "You can't whisper to them just now.",
+};
 import { G } from '../state.ts';
 
 type Status = 'connecting' | 'online' | 'reconnecting' | 'refresh' | 'left' | 'adults';
@@ -80,6 +89,7 @@ export function route(m: ServerMessage): void {
   switch (m.type) {
     case 'welcome':
       onWelcome(m);
+      onWelcomeSettler(m);
       livesOnWelcome(m);
       myId = m.playerId;
       placeMe(m.players, true);
@@ -130,9 +140,14 @@ export function route(m: ServerMessage): void {
         if (m.replyTo && asks.delete(m.replyTo)) askRefused(m.reason);
         else if (!onDealRefused(m.replyTo, m.reason)) onActRefused(m.reason);
       } else if (m.code === 'report_refused') reportRefused(m.reason);
+      else if (m.code === 'whisper_refused')
+        chatLine(WHISPER_REFUSED[m.reason ?? ''] ?? 'Nobody here by that name.', 'note');
       else if (m.code === 'chess_refused') onChessRefused(m.reason ?? '');
       else if (m.code === 'ghost') talkError('ghost', talkingName() ?? 'They');
       else if (m.code === 'rebirth_refused') onRebirthRefused(m.replyTo, m.reason);
+      else if (m.code === 'settle_refused') onSettleRefused(m.replyTo, m.reason);
+      else if (m.code === 'settle_first')
+        break; // creation is open: nothing else answers until you've made one
       else if (m.replyTo) talkError(m.code, talkingName() ?? 'They');
       break;
     case 'chess':
@@ -148,6 +163,12 @@ export function route(m: ServerMessage): void {
       removeSettler(m.playerId);
       break;
     case 'chat': {
+      if (m.mode === 'whisper') {
+        // private: in your log only, never a bubble over anyone
+        if (m.fromId === myId) chatLine(`you whisper to ${m.toName ?? 'them'}: ${m.text}`, 'whisper');
+        else chatLine(`${m.fromName} whispers to you: ${m.text}`, 'whisper');
+        break;
+      }
       const who = m.fromId === myId ? 'You' : m.fromName;
       chatLine(`${who}: ${m.text}`);
       if (inBubbleRange(m.x, m.z)) addBubble(who, m.text, m.x, m.z, () => headOf(m.fromId));
@@ -181,6 +202,9 @@ export function route(m: ServerMessage): void {
       break;
     case 'reborn':
       onReborn(m);
+      break;
+    case 'settled':
+      onSettled(m);
       break;
     case 'memorials':
       setMemorials(m.memorials);
@@ -219,6 +243,7 @@ const sentForTests: { npcId: string; text: string }[] = [];
 let typedForTests = 0;
 /** For tests (no server): talk as if connected, keeping what would be sent. */
 export function fakeConnection(): void {
+  setExportUrl('/me/export?as=Test');
   setTalkSender({
     talk: (npcId, text) => {
       sentForTests.push({ npcId, text });
@@ -249,6 +274,14 @@ export function fakeConnection(): void {
     rebirthsForTests.push(settler);
     return `rebirth${rebirthsForTests.length}`;
   });
+  setChatSender((text, to) => {
+    chatForTests.push(to ? { text, to } : { text });
+    return true;
+  });
+  setSettleSender((settler) => {
+    settlesForTests.push(settler);
+    return `settle${settlesForTests.length}`;
+  });
   setChessSender(
     (op) => {
       chessForTests.push(op);
@@ -258,7 +291,9 @@ export function fakeConnection(): void {
   );
 }
 const chessForTests: ChessOp[] = [];
+const chatForTests: { text: string; to?: string }[] = [];
 const rebirthsForTests: unknown[] = [];
+const settlesForTests: unknown[] = [];
 const asksForTests: string[] = [];
 const dealsForTests: unknown[] = [];
 const actsForTests: unknown[] = [];
@@ -270,8 +305,10 @@ export const sentState = () => ({
   report: [...reportsForTests],
   deal: [...dealsForTests],
   rebirth: [...rebirthsForTests],
+  settle: [...settlesForTests],
   ask: [...asksForTests],
   chess: [...chessForTests],
+  chat: [...chatForTests],
 });
 
 /** For tests: feed a message as if it came from the server (parsed the same way the client parses). */
@@ -319,6 +356,7 @@ export function initOnline(): void {
   const q = `as=${encodeURIComponent(as)}`;
   setSeenUrl((id) => `/admin/alerts/${encodeURIComponent(id)}/seen?${q}`);
   setRelationshipsUrl(`/admin/relationships?${q}`);
+  setExportUrl(`/me/export?${q}`);
   // adults only (accounts.md §17): a device that has said yes says so on every connection; otherwise the server asks
   // for it only if this is a new account (4005), and the card asks the player
   const wsUrl = (adultOk: boolean) =>
@@ -352,10 +390,11 @@ export function initOnline(): void {
   // a report waiting while you reconnect is resent with the same msgId (NetClient), so it's sent even then
   setReportSender((playerId, reason) => (net ? net.report(playerId, reason) : ''));
   setRebirthSender((settler) => (net && online ? net.rebirth(settler) : ''));
+  setSettleSender((settler) => (net && online ? net.settle(settler) : ''));
   setSleepCloser(() => net?.close());
-  setChatSender((text) => {
+  setChatSender((text, to) => {
     if (!net || !online) return false;
-    net.chat(text);
+    net.chat(text, to);
     return true;
   });
   net.connect();

@@ -1,0 +1,95 @@
+{
+ "id": "augie",
+ "offer": [
+  "Don't move. That, what you just said. Here. A journal. Write it down before the light changes.",
+  "Take this. It's a journal. You see things in frames, like me. Keep the frames.",
+  "Here. For you. Most of what we say goes to black. Write some of it down, so it doesn't."
+ ],
+ "prompts": [
+  {
+   "theme": "what's worth keeping",
+   "text": "If you could keep one minute of this week forever, which one? Write it as if you're filming it."
+  },
+  {
+   "theme": "what's worth keeping",
+   "text": "Write about something you threw away and wish you hadn't."
+  },
+  {
+   "theme": "what's worth keeping",
+   "text": "List what you'd save from a fire. Then write about the thing you left off the list."
+  },
+  {
+   "theme": "what's worth keeping",
+   "text": "Write about an ordinary moment nobody else would think to keep."
+  },
+  {
+   "theme": "light",
+   "text": "Go out at dusk. Write what the light does to one thing. Just one."
+  },
+  {
+   "theme": "light",
+   "text": "Describe a room you remember only by its light."
+  },
+  {
+   "theme": "light",
+   "text": "Write about the brightest place you've ever been, and the darkest. Which did you like better?"
+  },
+  {
+   "theme": "light",
+   "text": "Find a shadow today that interests you. Write what's casting it, and what it looks like instead."
+  },
+  {
+   "theme": "fear of time",
+   "text": "Write about a year that went by too fast. What did you miss while it was going?"
+  },
+  {
+   "theme": "fear of time",
+   "text": "Write a letter to yourself to open in ten years. Be honest about what you're scared you won't have done."
+  },
+  {
+   "theme": "fear of time",
+   "text": "Describe your face as it will be when you're old. Be kind to it."
+  },
+  {
+   "theme": "fear of time",
+   "text": "Write about something you keep putting off. Give it a date. Then write what happens on that date."
+  },
+  {
+   "theme": "the faces of the town",
+   "text": "Describe a face in town in close-up: one feature, nothing else."
+  },
+  {
+   "theme": "the faces of the town",
+   "text": "Write about someone's face when they didn't know you were looking."
+  },
+  {
+   "theme": "the faces of the town",
+   "text": "Pick a face in town and write what it was like at seven years old."
+  },
+  {
+   "theme": "the faces of the town",
+   "text": "Write about your own face as a stranger would see it, walking past."
+  },
+  {
+   "theme": "light",
+   "text": "Write a scene lit only by a lantern. Who's holding it?"
+  },
+  {
+   "theme": "what's worth keeping",
+   "text": "Write about a photograph you don't have but wish you did."
+  },
+  {
+   "theme": "fear of time",
+   "text": "Write about the last time you lost track of time completely. What were you doing?"
+  },
+  {
+   "theme": "the faces of the town",
+   "text": "Write down the first face you remember. Whose was it?"
+  }
+ ],
+ "sitWithIt": [
+  "Let me sit with this one. I want to see it in better light. Bring it back tomorrow.",
+  "Not tonight. I'll read it wrong tonight. Tomorrow, when I'm awake properly.",
+  "Hold it till tomorrow. First looks lie. Second looks are where the film is."
+ ]
+}

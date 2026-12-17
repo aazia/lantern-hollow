@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { Deal, DealEvent, DealItem, DealTerms, REFUSALS } from './deals.ts';
 import { ChessGame, ChessOp, CHESS_BOARD_IDS } from './chess.ts';
 import { ForumItem } from './forum.ts';
+import { MemorialShape } from './settler.ts';
 import { MAX_CHAT_CHARS, MAX_NAME_CHARS, MAX_SAY_CHARS } from './protocol.ts';
 import { Inventory, MAX_SLOTS, MAX_STACK } from './items.ts';
 
@@ -50,6 +51,24 @@ const clientEnvelope = {
   seqAck: z.number().int().nonnegative(),
 };
 
+/**
+ * What the game knew when a bug was reported (⚙ → Report a bug). Strict: an unknown key is refused. Every string is the
+ * player's machine's say-so, so untrusted (§15): the server only stores it and shows it inert.
+ */
+export const BugContext = z.strictObject({
+  version: z.string().max(32),
+  commit: z.string().max(40),
+  quality: z.string().max(16),
+  ua: z.string().max(200),
+  gpu: z.string().max(200).optional(),
+  pos: z.strictObject({ x: finite, z: finite }),
+  ui: z.string().max(32),
+  net: z.string().max(16),
+  errors: z.array(z.string().max(200)).max(20),
+  at: z.number().int().nonnegative(),
+});
+export type BugContext = z.infer<typeof BugContext>;
+
 export const ClientMessage = z.discriminatedUnion('type', [
   z.object({
     type: z.literal('hello'),
@@ -70,12 +89,16 @@ export const ClientMessage = z.discriminatedUnion('type', [
   /** "What is this?" (docs/design/drafts/mushrooms.md): show Hank a mushroom you carry, by item id (slots shift). He
    *  answers with an `npcSay`; if he names it, `inventory` and `fungi` follow with the name. */
   z.object({ type: z.literal('ask'), ...clientEnvelope, npcId: z.literal('hank'), itemId }),
-  /** Player chat to other players (multiplayer.md §12). `whisper` (`/w`): only those within WHISPER_M hear it. */
+  /** Player chat to other players (multiplayer.md §12). `whisper` (`/w name`): private and addressed, to the one
+   *  player `to` (their id) at any distance; no other player ever receives it (Azia, 2026-12-16). Refused with
+   *  `error whisper_refused` (`unknown_player`, `offline`, `not_allowed`). NPCs close by may overhear it. */
   z.object({
     type: z.literal('chat'),
     ...clientEnvelope,
     text: z.string().trim().min(1).max(MAX_CHAT_CHARS),
     mode: z.enum(['say', 'whisper']).optional(),
+    /** Required for a whisper (refused as `unknown_player` without it). */
+    to: z.string().max(64).optional(),
   }),
   /** A deal with an NPC from the deal card (agreements.md §21.3, §21.7), never from text (security.md §15). offer: what
    *  would the NPC say (answered with `dealCard`); agree: the player's click, the only thing that binds (re-checked
@@ -103,6 +126,26 @@ export const ClientMessage = z.discriminatedUnion('type', [
    * or `error rebirth_refused` with a reason: `not_between`, `bad_settler` or `name_taken`.
    */
   z.object({ type: z.literal('rebirth'), ...clientEnvelope, settler: z.unknown() }),
+  /** A bug, from ⚙ → Report a bug: into the wishing well as a 'bug' petition and, on a live game, a GitHub issue.
+   *  Answered by `bugReported` or `error bug_refused` (`too_often`, `bad_report`). Retries are safe (msgId). */
+  z.object({
+    type: z.literal('bugReport'),
+    ...clientEnvelope,
+    text: z.string().trim().min(1).max(1000),
+    context: BugContext,
+  }),
+  /** The first-login notices were seen (a version number); kept per account, the highest wins. No reply. */
+  z.object({
+    type: z.literal('noticesSeen'),
+    ...clientEnvelope,
+    version: z.number().int().min(1).max(1_000_000),
+  }),
+  /**
+   * A new account's first settler, from settler creation (shared/settler.ts SettlerDraft), while welcome said
+   * `needsSettler`. Answered by `settled` (and `joined` to everyone with the new name), or `error settle_refused`:
+   * `bad_settler`, `name_taken` or `already_settled`. Retries are safe (msgId).
+   */
+  z.object({ type: z.literal('settle'), ...clientEnvelope, settler: z.unknown() }),
   z.object({
     type: z.literal('report'),
     ...clientEnvelope,
@@ -147,6 +190,8 @@ export const ClientMessage = z.discriminatedUnion('type', [
       }),
       /** Pick at a mushroom spot from `fungi` (within ~3 m of its `at`). */
       z.object({ type: z.literal('pick'), spotId: itemId }),
+      /** Cook one of the item in this bag slot, at a fire: the town's cooking fire (by Bernardo's stand). */
+      z.object({ type: z.literal('cook'), slot: z.number().int().min(0).max(MAX_SLOTS) }),
       /** Sleep in your tent: the safe way to log off. The server answers `slept`; then the client closes. */
       z.object({ type: z.literal('sleep') }),
       /** A ghost reaches for something to practise embodiment (survival.md §16.6); answered by `ghost`. */
@@ -242,6 +287,8 @@ export const NpcState = EntityState.extend({
       seat: z.object({ x: z.number(), z: z.number(), rotY: z.number() }).optional(),
     })
     .optional(),
+  /** Who walks at its heels (Lune's Moss, ARRIVALS.companions): clients draw it following this NPC's pose. */
+  companion: z.string().optional(),
 });
 export type NpcState = z.infer<typeof NpcState>;
 
@@ -258,6 +305,12 @@ export const ServerMessage = z.discriminatedUnion('type', [
     players: z.array(EntityState),
     npcs: z.array(NpcState),
     resumed: z.boolean(),
+    /** The highest first-login notices version this account has seen (`noticesSeen`), or null: show them once per
+     *  account, not per device. The server always sends it; optional so older fixtures still parse (missing = null). */
+    noticesSeen: z.number().int().nullable().optional(),
+    /** A new account whose first settler isn't made yet: open settler creation, then send `settle`. Until then the
+     *  player waits at the arrival bank (moves ignored; talk, chat, actions refused with `settle_first`). */
+    needsSettler: z.literal(true).optional(),
     /** Between lives: this life is over and no new one is made yet (the final card, then settler creation). */
     between: z.literal(true).optional(),
     /** What this player may do (content levels): `canWhisper` only for adults. Never their age or band, and nothing
@@ -314,9 +367,13 @@ export const ServerMessage = z.discriminatedUnion('type', [
       'not_joined',
       'act_refused',
       'report_refused',
+      'bug_refused',
+      'whisper_refused',
       'ghost',
       'rebirth_refused',
       'chess_refused',
+      'settle_refused',
+      'settle_first',
     ]),
     replyTo: z.string().optional(),
     /** `ghost`: an NPC can't hear a ghost (talk). act_refused / report_refused: why, short and plain ("nothing to eat there", "not at your tent"). */
@@ -353,6 +410,9 @@ export const ServerMessage = z.discriminatedUnion('type', [
     fromId: z.string(),
     fromName: z.string(),
     mode: z.enum(['say', 'whisper']),
+    /** A whisper: who it's to. Sent only to them and, as an echo, to the sender. */
+    to: z.string().optional(),
+    toName: z.string().optional(),
     text: z.string(),
     x: finite,
     z: finite,
@@ -386,7 +446,7 @@ export const ServerMessage = z.discriminatedUnion('type', [
           /** The mycelium: someone stripped patches near here (1–3, show a dimmer glow); a flush is passing (fuller). */
           stressed: z.union([z.literal(1), z.literal(2), z.literal(3)]).optional(),
           flush: z.literal(true).optional(),
-          /** Caps on the patch now: show up to as many as the model has (cap_00, cap_01, ...). */
+          /** Caps on the patch now: show up to as many as the model has (cap_00, cap_01, ...); 0 = picked bare, base only. */
           caps: z.number().int().min(0).max(100).optional(),
           /** Only for species that glow part of the day (jellylamp): glowing now or not. Absent: glows while shown. */
           lit: z.boolean().optional(),
@@ -514,8 +574,18 @@ export const ServerMessage = z.discriminatedUnion('type', [
   }),
   /** Your report is in the well. Nothing else happens anywhere. */
   z.object({ type: z.literal('reportDone'), ...serverEnvelope, replyTo: z.string() }),
+  /** Your bug report is in the well (and, on a live game, on its way to GitHub). */
+  z.object({ type: z.literal('bugReported'), ...serverEnvelope, replyTo: z.string() }),
   /** The new life is made (`playerId`: the new person's); the socket closes with 4004 next, so reconnect. */
   z.object({ type: z.literal('reborn'), ...serverEnvelope, replyTo: z.string(), playerId: z.string() }),
+  /** Your first settler is made: the same person, now with their own name and look. */
+  z.object({
+    type: z.literal('settled'),
+    ...serverEnvelope,
+    replyTo: z.string(),
+    playerId: z.string(),
+    name: z.string(),
+  }),
   /** A note to you from the town's keepers (Azia's warning, specs/trials.md §2), once, on arrival. */
   z.object({ type: z.literal('notice'), ...serverEnvelope, from: z.string(), text: z.string() }),
   /** Every camp in the town (survival.md §16.2), on join and whenever one changes: the standing tent and/or a claim
@@ -535,6 +605,9 @@ export const ServerMessage = z.discriminatedUnion('type', [
         z: finite,
         diedAt: finite,
         growth: z.number(),
+        /** Shaped like them (agreed with props): that life's kin, build, hair, parts and glow. The server always sends
+         *  it; optional so older fixtures still parse (missing: draw the plain drifter). */
+        shape: MemorialShape.optional(),
       }),
     ),
   }),
@@ -563,6 +636,11 @@ export const ServerMessage = z.discriminatedUnion('type', [
       }),
     ),
   }),
+  /**
+   * Who lives in town now (src/sim/arrivals.ts): the founders and whoever has arrived, in order. On hello and when
+   * someone arrives. Snapshots are range-limited, so this is what to read for "is Augie here yet" (his tent, the frog).
+   */
+  z.object({ type: z.literal('townsfolk'), ...serverEnvelope, npcIds: z.array(z.string()) }),
   z.object({
     type: z.literal('camps'),
     ...serverEnvelope,

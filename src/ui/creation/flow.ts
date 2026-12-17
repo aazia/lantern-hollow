@@ -1,8 +1,9 @@
 // Settler creation (accounts.md §17 step 5, settler-creation.md): ten steps, one per screen, a live preview on the
 // right. Mouse for everything; 1–9 pick the step's first row of options, Enter goes on (CLAUDE.md §3). Every step
 // can be skipped and "Surprise me" fills them all. The rules, ranges and the final check are shared/settler.ts (the
-// server's too); player text is only ever set as text (security.md §15). Opened with ?create until accounts (P5)
-// open it for a player with no living settler; the result waits in memory for the server to take it.
+// server's too); player text is only ever set as text (security.md §15). Opened for a new account by a welcome
+// with needsSettler (src/ui/firstSettler.ts), after a final death (src/ui/final.ts), or locally with ?create.
+import { hollowTime, type DayPhase } from '../../sim/clock.ts';
 import {
   ACCESSORIES,
   COAT_LENGTHS,
@@ -76,6 +77,7 @@ let look: Look = defaultLook();
 let text = { name: '', driftedFrom: '', leavingBehind: '' };
 let result: Result | null = null;
 /** Who takes the new settler (beginning again after a final death, src/ui/final.ts); none for ?create. */
+const WHEN: Record<DayPhase, string> = { dawn: 'at dawn', day: 'by day', dusk: 'at dusk', night: 'at night' };
 let onDone: ((draft: SettlerDraft) => void) | null = null;
 let seed = Date.now() >>> 0;
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -408,7 +410,9 @@ function body(): HTMLElement[] {
       break;
     }
     case 9: {
-      out.push(el('p', 'lede', text.name ? `${text.name.trim()}, at the riverbank at dusk.` : 'You, at the riverbank at dusk.'));
+      // the hollow's clock is New York's (CLAUDE.md, Time): name the time it really is (characters, #389)
+      const when = WHEN[hollowTime(Date.now()).phase];
+      out.push(el('p', 'lede', `${text.name ? text.name.trim() : 'You'}, at the riverbank ${when}.`));
       const problems = el('ul', 'problems');
       out.push(problems);
       break;
