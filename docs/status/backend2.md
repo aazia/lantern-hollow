@@ -146,7 +146,13 @@ and the shared walker wireErrandPose; bedside wins.
 dev/eval $25); env audit `docs/design/drafts/env-audit.md` (11 gaps vs §19.8–19.9, 8 blockers, owners, order). v1-first:
 bare spots `caps: 0` #357; cooking #359 (town fire only, per Azia; own-tent fire behind an off unlock for her later
 story, decision own-fires); Hank walks to a new settler with the knife (`backend2/knife-visit`: errand kind
-`visit`, migration 29, `KNIFE_VISIT`). Next: the A-menu hunt list from the server.
+`visit`, migration 29, `KNIFE_VISIT`) #366 merged. Voice fixture #370. Welcome #386 (the most active NPC walks up at
+30 s with characters' line; {place} only where a tent can go). forgetPlayerErrands #397 (for backend1's account delete).
+
+**Town events (engine, PR 1, no AI):** `backend2/town-events`, migration 32 (after backend1's 30 and 31). Lantern evening
+→ reading circle → river swim once Lune lives in town; `townEvents` message; code-made NPC mention; two players or it
+fizzles; keepsakes. swim-bend waits for visuals' wading beach. Next: arrivals plan (b) to the PM, then people layer PR 2
+(announce the cost first), then whisper paraphrase/gossip with backend1.
 
 **Mushroom windows (Azia):** #344 merged; was `backend2/fungi-windows`: time windows over clock marks, jellylamp `lit`, dusk
 rockets `appears: dusk`, `caps` per spot to clients, 18+ age comments, lantern-giant label.
