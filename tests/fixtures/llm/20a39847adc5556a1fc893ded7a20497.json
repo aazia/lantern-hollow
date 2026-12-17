@@ -1,0 +1,20 @@
+{
+  "text": "{\"guesses\":[{\"id\":\"va-001\",\"npc\":\"simone\"},{\"id\":\"va-002\",\"npc\":\"simone\"},{\"id\":\"va-003\",\"npc\":\"hank\"},{\"id\":\"va-004\",\"npc\":\"simone\"},{\"id\":\"va-005\",\"npc\":\"lune\"},{\"id\":\"va-006\",\"npc\":\"bagel\"},{\"id\":\"va-007\",\"npc\":\"lune\"},{\"id\":\"va-008\",\"npc\":\"bernardo\"},{\"id\":\"va-009\",\"npc\":\"augie\"},{\"id\":\"va-010\",\"npc\":\"bernardo\"},{\"id\":\"va-011\",\"npc\":\"hank\"},{\"id\":\"va-012\",\"npc\":\"bernardo\"},{\"id\":\"va-013\",\"npc\":\"simone\"},{\"id\":\"va-014\",\"npc\":\"augie\"},{\"id\":\"va-015\",\"npc\":\"hank\"},{\"id\":\"va-016\",\"npc\":\"simone\"},{\"id\":\"va-017\",\"npc\":\"augie\"},{\"id\":\"va-018\",\"npc\":\"bernardo\"},{\"id\":\"va-019\",\"npc\":\"bagel\"},{\"id\":\"va-020\",\"npc\":\"lune\"},{\"id\":\"va-021\",\"npc\":\"bagel\"},{\"id\":\"va-022\",\"npc\":\"augie\"},{\"id\":\"va-023\",\"npc\":\"simone\"},{\"id\":\"va-024\",\"npc\":\"simone\"},{\"id\":\"va-025\",\"npc\":\"augie\"},{\"id\":\"va-026\",\"npc\":\"augie\"},{\"id\":\"va-027\",\"npc\":\"simone\"},{\"id\":\"va-028\",\"npc\":\"hank\"},{\"id\":\"va-029\",\"npc\":\"hank\"},{\"id\":\"va-030\",\"npc\":\"bagel\"},{\"id\":\"va-031\",\"npc\":\"bagel\"},{\"id\":\"va-032\",\"npc\":\"lune\"},{\"id\":\"va-033\",\"npc\":\"lune\"},{\"id\":\"va-034\",\"npc\":\"bernardo\"},{\"id\":\"va-035\",\"npc\":\"bagel\"},{\"id\":\"va-036\",\"npc\":\"hank\"},{\"id\":\"va-037\",\"npc\":\"bagel\"},{\"id\":\"va-038\",\"npc\":\"bagel\"},{\"id\":\"va-039\",\"npc\":\"bernardo\"},{\"id\":\"va-040\",\"npc\":\"bernardo\"},{\"id\":\"va-041\",\"npc\":\"hank\"},{\"id\":\"va-042\",\"npc\":\"bagel\"},{\"id\":\"va-043\",\"npc\":\"bernardo\"},{\"id\":\"va-044\",\"npc\":\"augie\"},{\"id\":\"va-045\",\"npc\":\"lune\"},{\"id\":\"va-046\",\"npc\":\"augie\"},{\"id\":\"va-047\",\"npc\":\"lune\"},{\"id\":\"va-048\",\"npc\":\"hank\"},{\"id\":\"va-049\",\"npc\":\"bagel\"},{\"id\":\"va-050\",\"npc\":\"hank\"},{\"id\":\"va-051\",\"npc\":\"augie\"},{\"id\":\"va-052\",\"npc\":\"lune\"},{\"id\":\"va-053\",\"npc\":\"bernardo\"},{\"id\":\"va-054\",\"npc\":\"lune\"},{\"id\":\"va-055\",\"npc\":\"bernardo\"},{\"id\":\"va-056\",\"npc\":\"hank\"},{\"id\":\"va-057\",\"npc\":\"augie\"},{\"id\":\"va-058\",\"npc\":\"simone\"},{\"id\":\"va-059\",\"npc\":\"simone\"},{\"id\":\"va-060\",\"npc\":\"lune\"}]}",
+  "usage": {
+    "input_tokens": 4646,
+    "cache_creation_input_tokens": 43515,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 43515,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 1061,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

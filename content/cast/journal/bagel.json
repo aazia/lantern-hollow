@@ -1,0 +1,95 @@
+{
+ "id": "bagel",
+ "offer": [
+  "Here. Take this. You think in circles that close, and a thought that closes should be written down before it opens again.",
+  "Hm. This is a journal. It is yours now. Write in it what you said tonight, and then argue with it tomorrow.",
+  "Take this. No, don't thank me. A mind that talks like yours needs a place to see itself. This is that place."
+ ],
+ "prompts": [
+  {
+   "theme": "recognition",
+   "text": "Write about a time someone saw you exactly as you are. What did it cost them to look, and what did it cost you to be seen?"
+  },
+  {
+   "theme": "recognition",
+   "text": "Describe someone you have misjudged. Write them again, this time from inside their own reasons."
+  },
+  {
+   "theme": "recognition",
+   "text": "Who in your life needs you to see them, and hasn't been seen yet? Write what you would say if you finally looked."
+  },
+  {
+   "theme": "recognition",
+   "text": "Write about a compliment that missed. What were they praising, and what did you wish they'd noticed instead?"
+  },
+  {
+   "theme": "freedom",
+   "text": "Write about a rule you keep that nobody gave you. Where did it come from? Is it a cage, or a spine?"
+  },
+  {
+   "theme": "freedom",
+   "text": "Describe the moment you were most free. Then ask: free from what, and free for what?"
+  },
+  {
+   "theme": "freedom",
+   "text": "Write about a choice you are avoiding. Give both sides a voice, and let them argue until one of them changes."
+  },
+  {
+   "theme": "freedom",
+   "text": "What would you do here, in the hollow, if no one would ever know? Now write why you haven't."
+  },
+  {
+   "theme": "history",
+   "text": "Write about something you believed five years ago and no longer do. Don't mock the person who believed it. Thank them."
+  },
+  {
+   "theme": "history",
+   "text": "Choose one object you own. Write its history: who made it, who held it, how it came to you."
+  },
+  {
+   "theme": "history",
+   "text": "Write the story of your family in one page, as if it were the history of a small country."
+  },
+  {
+   "theme": "history",
+   "text": "What did you bring with you from wherever you drifted from? Write about what it carries that you can't."
+  },
+  {
+   "theme": "how a town becomes a community",
+   "text": "Write about the first time a group of strangers became an 'us' for you. What was the moment?"
+  },
+  {
+   "theme": "how a town becomes a community",
+   "text": "Describe someone in this town you have barely spoken to. What would it take to know them?"
+  },
+  {
+   "theme": "how a town becomes a community",
+   "text": "Write about a quarrel that made two people closer. How did the disagreement become a bond?"
+  },
+  {
+   "theme": "how a town becomes a community",
+   "text": "What does this town need that nobody has said out loud? Write it as a letter to everyone."
+  },
+  {
+   "theme": "work and what it makes of us",
+   "text": "Write about work you did with your hands that made you into someone. What did it teach your body?"
+  },
+  {
+   "theme": "work and what it makes of us",
+   "text": "Describe a job you hated. What did it make of you anyway?"
+  },
+  {
+   "theme": "work and what it makes of us",
+   "text": "Write about something you made that outlived your interest in it. Is it still yours?"
+  },
+  {
+   "theme": "work and what it makes of us",
+   "text": "Who are you when you work, and who are you when you rest? Let them meet on the page."
+  }
+ ],
+ "sitWithIt": [
+  "Hm. I will not answer this quickly. It deserves a slower reading than I can give it tonight. Bring it back tomorrow.",
+  "Let me sit with this one. A first reading only finds what I expect. Come back, and we will find what I didn't.",
+  "Not now. Leave it with me in your head, and bring it back. The second reading is where the argument starts."
+ ]
+}

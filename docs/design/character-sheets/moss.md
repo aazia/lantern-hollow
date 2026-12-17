@@ -71,6 +71,22 @@ his sneaking-up-on-food walk; `lunge` becomes a playful pounce.
 - `glow_breath`: rare: after eating a glowing mushroom, little puffs of glow when he breathes
   ("We're monitoring it").
 
+## 3a. Gait, and what he must never look like
+**Gait:** a short-legged trot. The six legs go in two alternating triplets (front-left, middle-right,
+back-left, then the other three): an insect's rhythm with a dog's bounce, his body bobbing. Excited, it
+breaks into a bouncy gallop; sneaking up on food (`stalk`) he goes low and slow. To sit or beg he folds
+the back four legs and raises the front two.
+
+**Never looks like:**
+- an Earth dog with two extra legs pasted on: the moth-wing ears, the long glowing tail and the six-leg
+  proportions should make him read as alien;
+- a plush toy or smooth plastic: painted, textured fur like the other creatures (Azia rejected Astra's
+  v2 for being "too toy-like and plastic, too cute and cartoony, too Earth-like");
+- anything sharp: no claws, spines, visible teeth or shell;
+- anything predator-like: he is never a threat and never huntable.
+
+**Temperament:** loyal, greedy, scared of frogs, sulks when Lune leaves. The tail glow is his whole tell.
+
 ## 4. Behaviour notes (for whoever wires him up)
 - **A companion, not a wild species:** no ecology, no population, never huntable, never in
   the food web, never a variant target. **Request to visuals and backend:** a

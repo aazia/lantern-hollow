@@ -11,3 +11,10 @@ correct per NPC. This hand-written set is the baseline: if the judge can't tell 
 the voice bibles need work before the sim's lines are tested. Lines avoid naming the speaker
 or their companions, so the judge has to go by voice. Written by Claude from the voice bibles;
 Azia edits.
+
+- `voice-attribution-newcomers.jsonl` and `.key.json`: a second, harder set (16 Dec) for the NPCs who
+  arrive after launch (Lune, Augie, Bernardo), aimed at the pairs most likely to blur: Augie and Simone
+  (both fairy-folk now), Lune and Simone, Bernardo and Bagel. 36 lines, 6 per NPC, all six NPCs on the
+  same 6 prompts (someone new in town, leaving, being written about, a secret, a quarrel, music). Run
+  with `npm run test:voice -- --set content/cast/eval/voice-attribution-newcomers.jsonl --key
+  content/cast/eval/voice-attribution-newcomers.key.json`.
