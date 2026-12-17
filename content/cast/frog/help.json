@@ -275,7 +275,7 @@
     "escape",
     "window"
    ],
-   "answer": "Click outside it, or just walk away. Space or Esc closes a conversation too. Esc works when you're not in fullscreen."
+   "answer": "Click outside it, or just walk away. Space or Esc closes a conversation too, and that's your goodbye: in a group, the rest keep talking. Esc works when you're not in fullscreen."
   },
   {
    "id": "talk-npc",
@@ -321,7 +321,7 @@
     "busy",
     "four"
    ],
-   "answer": "Someone already talking with one of the townsfolk? Walk up and press Space to join in, up to four settlers at once. They answer one of you at a time. Walk away to leave. If they're busy with someone just now, come back later. Ribbit. More voices, more gossip."
+   "answer": "Someone already talking with one of the townsfolk? Walk up and press Space to join in, up to four settlers at once. They answer one of you at a time. Walk away or close the talk to leave; the others carry on. If they're busy with someone just now, come back later. Ribbit. More voices, more gossip."
   },
   {
    "id": "people",
@@ -446,7 +446,7 @@
     "lune",
     "party"
    ],
-   "answer": "Every week or so there's a gathering, in turn: a lantern evening at the cooking fire, a reading circle by Palm Court over three evenings, and a dawn swim at the river bend. Evenings start at seven, the swim at half past six in the morning, New York time. The townsfolk talk about it in the days before. If two settlers or more come, everyone who came gets a keepsake in their bag. Fewer, and it fizzles, and Lune minds. Ribbit. Bring a light to the lanterns.",
+   "answer": "Every week or so there's a gathering, in turn: a lantern evening at the cooking fire, a reading circle by Palm Court over three evenings, and a dawn swim at the river bend. Evenings start at seven, the swim at half past six in the morning, New York time. The townsfolk talk about it in the days before, and from the morning you'll see it being set up: lantern strings round the fire, or seats and pages by the mossy stone near Palm Court. If two settlers or more come, everyone who came gets a keepsake in their bag. Fewer, and it fizzles, and Lune minds. Ribbit. Bring a light to the lanterns.",
    "after": "lune"
   },
   {
