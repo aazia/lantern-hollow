@@ -1,6 +1,7 @@
 // Lantern Hollow: boot. Loads the models, builds the world module by module in the original order (the world
 // comes from one seeded random stream, so order is behaviour), then runs the loop. ?shot exposes test hooks.
 import { exportState } from './ui/exportData.ts';
+import { deleteState } from './ui/accountDelete.ts';
 import * as THREE_ from 'three';
 import { initDom1, intro } from './ui/dom.ts';
 import { initModels1, loadModels } from './world/models.ts';
@@ -397,6 +398,7 @@ function initMain2() {
       arrival: arrivalState,
       frog: frogState,
       exportData: exportState,
+      deleteAccount: deleteState,
       frogAt: frogPos,
       bug: bugState,
       /** What a bug report would say about the game now (the journal test checks no draft is in it). */

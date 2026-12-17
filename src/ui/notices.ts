@@ -4,6 +4,7 @@
 // Seen once per device for now (localStorage, NOTICES_VERSION); once backend's `noticesSeen` lands, per account.
 // ⚙ → "Privacy and data" shows the first screen again. Text is set with textContent only (security.md §15).
 import { exportSection } from './exportData.ts';
+import { onAccountDeleted, renderDelete } from './accountDelete.ts';
 import { G } from '../state.ts';
 
 /** Raise when the wording changes enough that everyone should read it again. */
@@ -118,6 +119,15 @@ function render(): void {
   go.textContent = only ? 'Close' : 'Continue';
   go.addEventListener('click', next);
   row.append(go);
+  if (only) {
+    // …and Delete my account is there too (accounts.md §17)
+    const del = document.createElement('button');
+    del.type = 'button';
+    del.id = 'deleteOpen';
+    del.textContent = 'Delete my account';
+    del.addEventListener('click', () => renderDelete(c, render));
+    row.append(del);
+  }
   if (!only) {
     const step = document.createElement('span');
     step.className = 'step';
@@ -168,6 +178,15 @@ export function showPrivacy(): void {
   at = 0;
   G.ui = 'notices';
   render();
+}
+
+/** The account is gone: its one closing line, over everything, for good (the socket closes next). */
+export function showDeleted(): void {
+  only = true;
+  onDone = null;
+  at = -1;
+  G.ui = 'notices';
+  onAccountDeleted(el());
 }
 
 /** For tests. */
