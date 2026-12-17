@@ -26,7 +26,7 @@ import { layoutPrint } from './debug/layout.ts';
 import { initGround1 } from './world/ground.ts';
 import { initWater1, texM, water } from './world/water.ts';
 import { initTextures1 } from './render/textures.ts';
-import { initMushrooms1, shroomTops } from './world/mushrooms.ts';
+import { giantShrinks, initMushrooms1, shroomTops } from './world/mushrooms.ts';
 import { initTrees1, trees, roots } from './world/trees.ts';
 import { initPlants1 } from './world/plants.ts';
 import { initFlowers1 } from './world/flowers.ts';
@@ -63,6 +63,7 @@ import { dealState, updDeal } from './ui/deal.ts';
 import { ghostState } from './ui/ghost.ts';
 import { fungiState } from './player/fungi.ts';
 import { chessState, updChess } from './ui/chess/play.ts';
+import { bugState, initBug } from './ui/bug.ts';
 import { boardState } from './ui/chess/board.ts';
 import { livesState } from './ui/lives.ts';
 import { adultsState } from './ui/adults.ts';
@@ -82,6 +83,7 @@ import { talkState } from './ui/talk.ts';
 import { bubbleTexts, updBubbles } from './ui/bubbles.ts';
 import { ghostsState, settlersState, updOthers } from './player/others.ts';
 import { creationResult, creationState, openCreation, setSurpriseSeed } from './ui/creation/flow.ts';
+import { noticesState, showNotices } from './ui/notices.ts';
 import { initAudio1 } from './audio/audio.ts';
 import { initQuality1, setQuality } from './render/quality.ts';
 import { initIntro1 } from './ui/intro.ts';
@@ -348,6 +350,8 @@ function initMain2() {
       ghost: ghostState,
       fungi: fungiState,
       chess: chessState,
+      notices: noticesState,
+      bug: bugState,
       board: boardState,
       lives: livesState,
       adults: adultsState,
@@ -401,6 +405,8 @@ function initMain2() {
       Q: () => G.Q,
       setQuality,
       thinable,
+      /** Batch 1 giants' solid circles shrunk to keep routes clear (the review lists them). */
+      giantShrinks: () => giantShrinks,
     };
     window.__ready = 1;
   } else requestAnimationFrame(loop);
@@ -444,11 +450,12 @@ function build() {
   initSurvival();
   initFullscreen();
   initCursorFx();
+  initBug();
   initSettings();
   initOnline();
   initLook();
   // settler creation (accounts.md §17 step 5): ?create until accounts open it for a player with no living settler
-  if (new URLSearchParams(location.search).has('create')) openCreation();
+  if (new URLSearchParams(location.search).has('create')) showNotices(() => openCreation());
   initIntro1();
   initAnim1();
   initReef1();
