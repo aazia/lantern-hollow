@@ -91,5 +91,10 @@
   "Hm. I will not answer this quickly. It deserves a slower reading than I can give it tonight. Bring it back tomorrow.",
   "Let me sit with this one. A first reading only finds what I expect. Come back, and we will find what I didn't.",
   "Not now. Leave it with me in your head, and bring it back. The second reading is where the argument starts."
+ ],
+ "careShared": [
+  "I have read it. I will not talk about the writing tonight. Who do you trust most? I would like you to be with them tonight.",
+  "Hm. I read it slowly. Stay a while. And is there someone you trust, near you, who could sit with you tonight? Please go to them.",
+  "I am here. That is all I will say about the writing. Who else do you trust? Tell them too, tonight."
  ]
 }

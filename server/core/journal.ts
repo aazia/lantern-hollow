@@ -9,7 +9,7 @@ import type { JournalBank } from '../../shared/journal.ts';
 import { pickPrompt } from '../../src/sim/journal.ts';
 
 export type JournalView = Extract<ServerMessage, { type: 'journal' }>['journal'];
-export type JournalRefusal = 'no_journal' | 'not_found' | 'too_many';
+export type JournalRefusal = 'no_journal' | 'not_found' | 'too_many' | 'already_shared' | 'empty' | 'not_now';
 
 export class JournalStore {
   constructor(private readonly d: { sql: Sql; clock: Clock; nameOf: (npcId: string) => string }) {}
@@ -157,6 +157,69 @@ export class JournalStore {
       now,
     );
     return { entryId: id, updatedAt: now };
+  }
+
+  /**
+   * Share one page with the buddy (J4): from now on it is final. The prompt it answers, if any, is answered. The only
+   * moment a page leaves its owner's hands: nothing reads a draft (arcs.md §6.1).
+   */
+  share(
+    playerId: string,
+    entryId: string,
+  ): { sharedAt: number; npcId: string; title: string; body: string } | { error: JournalRefusal } {
+    const { sql, clock } = this.d;
+    const npcId = this.buddyOf(playerId);
+    if (!npcId) return { error: 'no_journal' };
+    const e = sql.one<{ title: string; body: string; shared_at: number | null; prompt_id: string | null }>(
+      'SELECT title, body, shared_at, prompt_id FROM journal_entries WHERE id = ? AND player_id = ?',
+      entryId,
+      playerId,
+    );
+    if (!e) return { error: 'not_found' };
+    if (e.shared_at !== null) return { error: 'already_shared' };
+    if (!e.body.trim()) return { error: 'empty' };
+    const now = clock.now();
+    sql.run('UPDATE journal_entries SET shared_at = ? WHERE id = ?', now, entryId);
+    if (e.prompt_id)
+      sql.run(
+        "UPDATE journal_prompts SET status = 'answered' WHERE id = ? AND player_id = ? AND status = 'pending'",
+        e.prompt_id,
+        playerId,
+      );
+    return { sharedAt: now, npcId, title: e.title, body: e.body };
+  }
+
+  /** A shared page, for the buddy's response (never a draft). */
+  sharedPage(
+    entryId: string,
+  ): { playerId: string; title: string; body: string; response: string | null } | null {
+    const e = this.d.sql.one<{ player_id: string; title: string; body: string; response: string | null }>(
+      'SELECT player_id, title, body, response FROM journal_entries WHERE id = ? AND shared_at IS NOT NULL',
+      entryId,
+    );
+    return e ? { playerId: e.player_id, title: e.title, body: e.body, response: e.response } : null;
+  }
+
+  /** The buddy's words under a shared page (once). */
+  respond(entryId: string, text: string): boolean {
+    const had = !!this.d.sql.one(
+      'SELECT 1 AS x FROM journal_entries WHERE id = ? AND shared_at IS NOT NULL AND response IS NULL',
+      entryId,
+    );
+    if (had) this.d.sql.run('UPDATE journal_entries SET response = ? WHERE id = ?', text, entryId);
+    return had;
+  }
+
+  /** Shared pages still waiting for the buddy, shared since `since` (the daily sweep, and the buddy's sitWithIt). */
+  waiting(since: number, playerId?: string): { id: string; playerId: string; sharedAt: number }[] {
+    return this.d.sql
+      .all<{ id: string; player_id: string; shared_at: number }>(
+        `SELECT id, player_id, shared_at FROM journal_entries WHERE shared_at IS NOT NULL AND response IS NULL
+         AND shared_at >= ?${playerId ? ' AND player_id = ?' : ''} ORDER BY shared_at`,
+        since,
+        ...(playerId ? [playerId] : []),
+      )
+      .map((r) => ({ id: r.id, playerId: r.player_id, sharedAt: r.shared_at }));
   }
 
   /** Delete one of their entries (drafts and shared pieces alike: it's their journal). */

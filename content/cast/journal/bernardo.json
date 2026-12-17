@@ -91,5 +91,10 @@
   "Let me sit with this one, if I may. I read slowly and I'd hate to say something foolish. Bring it back tomorrow?",
   "Not tonight, I think. I'd like to read it twice before I say anything, and I've only time for once. Tomorrow?",
   "May I keep it in mind until tomorrow? A piece like this deserves a reader who isn't tired. Bring it back."
+ ],
+ "careShared": [
+  "I read it. I've put the pencil away. Is there someone you trust you could be with tonight? I'll wait with you till you go.",
+  "I read it, and I won't write a word of it. Is there someone you trust you could be with tonight? Please. Then come and have soup.",
+  "You matter. That's the only thing I want to say about it. Who do you trust? Will you go to them tonight?"
  ]
 }
