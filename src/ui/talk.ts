@@ -45,6 +45,8 @@ let askList: HTMLElement;
 /** A deal the NPC put forward in this talk: offered as a button, never opened by itself (the PM). */
 let suggestion: Suggestion | null = null;
 let withId: string | null = null;
+/** The NPC whose talk box is open, if any. */
+export const talkingWith = (): string | null => (box && !box.hidden ? withId : null);
 let thinking: HTMLElement | null = null;
 let byeTimer: ReturnType<typeof setTimeout> | undefined;
 /** An NPC spoke first while the box was closed: its line waits for Space. */

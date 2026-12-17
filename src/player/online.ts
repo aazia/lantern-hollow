@@ -26,6 +26,7 @@ import {
 } from '../ui/deal.ts';
 import { onGhost } from '../ui/ghost.ts';
 import { livesOnGhost, livesOnWelcome } from '../ui/lives.ts';
+import { onJournal, onJournalRefused, onJournalSaved, setJournalSender } from '../ui/journal.ts';
 import { onFinal, onReborn, onRebirthRefused, onWelcome, setRebirthSender } from '../ui/final.ts';
 import { onSettled, onSettleRefused, onWelcomeSettler, setSettleSender } from '../ui/firstSettler.ts';
 import { setMemorials } from './memorials.ts';
@@ -41,6 +42,7 @@ import {
   setTalkSender,
   talkBagChanged,
   talkError,
+  talkingWith,
 } from '../ui/talk.ts';
 import { setFungi } from './fungi.ts';
 import { onChess, onChessRefused, onChessWaiting, setChessSender, type ChessOp } from '../ui/chess/play.ts';
@@ -88,6 +90,7 @@ function placeMe(
 export function route(m: ServerMessage): void {
   switch (m.type) {
     case 'welcome':
+      welcomedAt = performance.now();
       onWelcome(m);
       onWelcomeSettler(m);
       livesOnWelcome(m);
@@ -145,6 +148,7 @@ export function route(m: ServerMessage): void {
       else if (m.code === 'chess_refused') onChessRefused(m.reason ?? '');
       else if (m.code === 'ghost') talkError('ghost', talkingName() ?? 'They');
       else if (m.code === 'rebirth_refused') onRebirthRefused(m.replyTo, m.reason);
+      else if (m.code === 'journal_refused') onJournalRefused(m.replyTo, m.reason);
       else if (m.code === 'settle_refused') onSettleRefused(m.replyTo, m.reason);
       else if (m.code === 'settle_first')
         break; // creation is open: nothing else answers until you've made one
@@ -208,6 +212,13 @@ export function route(m: ServerMessage): void {
       break;
     case 'settled':
       onSettled(m);
+      break;
+    case 'journal':
+      // the one sent on joining is the journal you already had (no gift line); a gift comes from a talk, much later
+      onJournal(m.journal, talkingWith(), performance.now() - welcomedAt < JOIN_BURST_MS);
+      break;
+    case 'journalSaved':
+      onJournalSaved(m);
       break;
     case 'memorials':
       setMemorials(m.memorials);
@@ -285,6 +296,20 @@ export function fakeConnection(): void {
     settlesForTests.push(settler);
     return `settle${settlesForTests.length}`;
   });
+  setJournalSender({
+    save: (d) => {
+      journalForTests.push({ op: 'save', ...d });
+      return `journal${journalForTests.length}`;
+    },
+    del: (entryId) => {
+      journalForTests.push({ op: 'delete', entryId });
+      return `journal${journalForTests.length}`;
+    },
+    share: (entryId) => {
+      journalForTests.push({ op: 'share', entryId });
+      return `journal${journalForTests.length}`;
+    },
+  });
   setChessSender(
     (op) => {
       chessForTests.push(op);
@@ -294,6 +319,10 @@ export function fakeConnection(): void {
   );
 }
 const chessForTests: ChessOp[] = [];
+const journalForTests: Record<string, unknown>[] = [];
+/** What the server sends straight after `welcome` (your journal, deals…) arrives within this. */
+const JOIN_BURST_MS = 3000;
+let welcomedAt = -Infinity;
 const chatForTests: { text: string; to?: string }[] = [];
 const rebirthsForTests: unknown[] = [];
 const settlesForTests: unknown[] = [];
@@ -311,6 +340,7 @@ export const sentState = () => ({
   settle: [...settlesForTests],
   ask: [...asksForTests],
   chess: [...chessForTests],
+  journal: [...journalForTests],
   chat: [...chatForTests],
 });
 
@@ -396,6 +426,11 @@ export function initOnline(): void {
   setReportSender((playerId, reason) => (net ? net.report(playerId, reason) : ''));
   setRebirthSender((settler) => (net && online ? net.rebirth(settler) : ''));
   setSettleSender((settler) => (net && online ? net.settle(settler) : ''));
+  // the journal (J1): '' while offline, so the page keeps the draft and says it isn't connected; sharing waits for J4
+  setJournalSender({
+    save: (d) => (net && online ? net.journalSave(d) : ''),
+    del: (entryId) => (net && online ? net.journalDelete(entryId) : ''),
+  });
   setSleepCloser(() => net?.close());
   setChatSender((text, to) => {
     if (!net || !online) return false;
