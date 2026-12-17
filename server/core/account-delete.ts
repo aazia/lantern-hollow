@@ -56,6 +56,7 @@ const DELETE_BY: [table: string, column: string, where?: string][] = [
   ['npc_errands', 'player_id'],
   /** Which town events they came to (backend2's events): the NPCs' memories of it stay, as with episodes. */
   ['town_event_seen', 'player_id'],
+  ['npc_group', 'player_id'],
   ['episode_people', 'who'],
   ['together', 'a'],
   ['together', 'b'],
@@ -71,6 +72,7 @@ export const DELETE_UNLINKED = [
   'gossip',
   'npc_talks',
   'director_log',
+  'invites',
 ];
 /** Every table deleteAccount deletes rows from. */
 export const DELETE_TABLES = (): string[] => [...new Set(DELETE_BY.map(([t]) => t))];
@@ -137,6 +139,11 @@ export function deleteAccount(sql: Sql, email: string, emailHash: string, now: n
     // Unlinked but kept: memorial trees (unnamed), reports (moderation, by hash), AI cost (totals), NPC memories.
     if (present.has('memorials'))
       sql.run(`UPDATE memorials SET player_id = ?, name = '' WHERE player_id IN (${marks})`, tag, ...ids);
+    // The invite that made the account stays used (a code is never reusable), linked to no one.
+    if (present.has('invites')) {
+      sql.run(`UPDATE invites SET player_id = ? WHERE player_id IN (${marks})`, tag, ...ids);
+      sql.run('UPDATE invites SET reserved_for = NULL, reserved_until = NULL WHERE reserved_for = ?', email);
+    }
     if (present.has('reports')) {
       sql.run(`UPDATE reports SET reporter = ? WHERE reporter IN (${marks})`, tag, ...ids);
       sql.run(`UPDATE reports SET reported = ? WHERE reported IN (${marks})`, tag, ...ids);

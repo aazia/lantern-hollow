@@ -66,6 +66,11 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
 - **Group conversations:** if two players stand by the same NPC, both can join, and the
   NPC answers both (one LLM call per NPC turn, not per player). Each player's lines are
   scored for that player.
+  - **Built (backend2, 2026-12-17):** up to 4 together [DEFAULT, Azia to confirm]; one turn at a time;
+    the speaker's private notes never enter what the others hear; `talkHeard` and `talkGroup` on the
+    wire; a leaving host hands the talk on; the lull's goodbye is heard by all. **§16.10 (Azia,
+    2026-12-17):** a care turn is never heard by the group; the speaker then talks with the NPC alone,
+    still listed, so the others see no leave and no gap. A care or bedside talk can't be joined.
 - **Who makes the AI call:** always the server (Town Durable Object), once, then it
   broadcasts the result. An NPC handles one exchange at a time (busy state in the DO);
   others queue or get a pre-written "one moment, love" line.

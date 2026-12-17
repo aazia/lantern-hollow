@@ -172,6 +172,10 @@ instead of starting a new pipeline:
   `assets/src/astra/batch-3c-bridges/`): `assets/models/bridges/`, built by `tools/assets/bridges.mjs`, drawn by
   `src/world/bridges.ts` at bank A with no turn, levels at 30 and 70 m. B2 has broken and mended models under one
   parent; v1 shows it broken (`setBridgeState`). Walking stays on deckHeight, which her decks match.
+- **Event set dressing** (stand-ins; Astra's Batch 9 to come: paper-lantern, lantern-pole, lantern-crate,
+  reading-stone, sitting-rock, towel-pile, towel-line, optional palm-small): drawn by `src/world/eventSets.ts` from
+  `content/world/event-sets.json`, plus the tent kit's stools and mats as the reading circle's seats
+  (decisions/2026-12-17-props-event-sets.md).
 - **Memorial trees** (Astra's Batch 6, made by Azia with Astra; her manifest, rig and checksums in
   `assets/src/astra/batch-6-memorials/`, the 27.6 MB of sources in Drive): `tools/assets/memorials.mjs` builds one
   glb per kin, stage and level into `assets/models/memorials/` (meshopt, every shape key, the 17-bone rig and her

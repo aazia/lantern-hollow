@@ -1,0 +1,13 @@
+{
+  "_note": "Characters' prewritten lines for Azia's first-session brief (docs/design/drafts/first-session-brief.md). Said as written, no AI. Bold item and key names are marked **like this**. Slots: {name} the settler; others as noted. [DEFAULT, Azia to confirm] except the frog's farewell, which is Azia's approved copy, word for word.",
+  "ack": [
+    "Hm. A new face. Hank sent you, I suppose. He sends me everyone he cannot answer.",
+    "Ah. You are new. Stand still a moment. I like to see who I am talking to."
+  ],
+  "teach": "Press **Space**, and say something. Hello is enough. Everything begins somewhere.",
+  "replyFallback": "Hm. Good. You spoke, and I heard you. That is already a small society.",
+  "toSimone": [
+    "Now go to Simone, in her gardens. She has an errand for you. She always has an errand.",
+    "Simone is expecting you. Go. We will argue another day."
+  ]
+}

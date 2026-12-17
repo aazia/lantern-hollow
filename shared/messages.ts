@@ -86,6 +86,9 @@ export const ClientMessage = z.discriminatedUnion('type', [
   /** "Still here, typing to this NPC" (Azia's playtest): at most every 3 s while the talk box is in use. No text; never
    *  stored or retried. It only keeps the conversation open (src/sim/conversation.ts). */
   z.object({ type: z.literal('typing'), ...clientEnvelope, npcId: z.string().max(32) }),
+  /** The talk box was closed (Esc, a click outside): this player's part in the talk with the NPC ends now, one-to-one
+   *  or group, as if they'd walked away (multiplayer.md §12, npcs.md §5.5g). */
+  z.object({ type: z.literal('talkLeave'), ...clientEnvelope, npcId: z.string().max(32) }),
   /** "What is this?" (docs/design/drafts/mushrooms.md): show Hank a mushroom you carry, by item id (slots shift). He
    *  answers with an `npcSay`; if he names it, `inventory` and `fungi` follow with the name. */
   z.object({ type: z.literal('ask'), ...clientEnvelope, npcId: z.literal('hank'), itemId }),
@@ -371,6 +374,29 @@ export const ServerMessage = z.discriminatedUnion('type', [
     /** Test builds only (LLM_MODE not live): on the reply where this conversation first runs deep (guidance off,
      *  npcs.md §5.3a), for e2e to see it. Never sent by the live town: depth is a relationship value (#161). */
     deep: z.literal(true).optional(),
+  }),
+  z.object({
+    /**
+     * Group talk (multiplayer.md §12): a line in a conversation this player is part of but didn't just speak in.
+     * Sent only to the group's other members, after the NPC has answered; never a care turn (§16.10).
+     */
+    type: z.literal('talkHeard'),
+    ...serverEnvelope,
+    npcId: z.string(),
+    /** 'player': a settler's line to the NPC; 'npc': the NPC's line (to `toPlayerId`, or to everyone if absent). */
+    kind: z.enum(['player', 'npc']),
+    speakerId: z.string(),
+    speakerName: z.string(),
+    toPlayerId: z.string().optional(),
+    text: z.string(),
+    fallback: z.boolean(),
+  }),
+  z.object({
+    /** Who is in this NPC's group talk now (on every join and leave); empty when it's over or one-to-one again. */
+    type: z.literal('talkGroup'),
+    ...serverEnvelope,
+    npcId: z.string(),
+    members: z.array(z.object({ id: z.string(), name: z.string() })),
   }),
   z.object({
     type: z.literal('npcThinking'),
