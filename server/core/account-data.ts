@@ -48,6 +48,7 @@ export const EXPORT_TABLES: Record<string, { column: string; where?: string; col
 /** Tables with player ids that are left out, and why. */
 export const EXPORT_EXCLUDED: Record<string, string> = {
   bans: 'moderation record about them, Azia only',
+  invites: "Azia's own record of the code she gave them (her label is her note)",
   report_pauses: 'moderation record about them, Azia only',
   wellbeing_alerts:
     "care alerts for Azia (§16.10); kept out of a file that others might see on the player's device",

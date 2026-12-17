@@ -37,6 +37,7 @@ import type { Sql } from './sql.ts';
 import { exportAccount } from './core/account-data.ts';
 import { accountEmails, bannedByHash, DeleteIncomplete, reapplyDeletions } from './core/account-delete.ts';
 import { getMeta, setMeta } from './migrations/index.ts';
+import { inviteHash } from './invite-hash.ts';
 
 /** Survives hibernation with the socket (16 KB max). */
 interface Attachment {
@@ -118,6 +119,7 @@ export class Town extends DurableObject<Env> {
       worldName: env.WORLD_NAME,
       chess: env.CHESS === 'on',
       firstSettler: true,
+      invites: env.INVITES === 'on',
       arrivals: true,
       testSignals: env.LLM_MODE !== 'live',
       docs: DESIGN_DOCS,
@@ -157,6 +159,16 @@ export class Town extends DurableObject<Env> {
       });
     }
     if (url.pathname === '/me/export' && req.method === 'GET') return this.exportMine(id.email);
+    // An invite code, typed before a new account connects: in the body (never a URL, so no log holds it), hashed here.
+    if (url.pathname === '/me/invite' && req.method === 'POST') {
+      const body = (await req.json().catch(() => null)) as { code?: unknown } | null;
+      const typed = typeof body?.code === 'string' ? body.code.slice(0, 40) : null;
+      const r = this.core.invites.claim(id.email, await inviteHash(typed));
+      return new Response(JSON.stringify(r), {
+        status: 'ok' in r ? 200 : r.refused === 'invite_wait' ? 429 : 400,
+        headers: { 'content-type': 'application/json', 'cache-control': 'no-store' },
+      });
+    }
     if (url.pathname !== '/ws' || req.headers.get('Upgrade') !== 'websocket')
       return new Response('not found', { status: 404 });
 
@@ -175,11 +187,13 @@ export class Town extends DurableObject<Env> {
     // connects). Without it nothing is stored, and the socket closes at once with 4005 so the browser can say why.
     // Dev identities are test players, all adults.
     const adult = url.searchParams.get('adult') === '1' || this.env.DEV_IDENTITY === 'true';
+    // Invite codes (accounts.md §17): a new account also needs a code held for it (POST /me/invite first), or the socket
+    // closes with 4008 and the reason.
     const joined = this.core.connect(id.email, id.name, adult);
     if ('refused' in joined) {
       const gone = new WebSocketPair();
       gone[1].accept();
-      gone[1].close(4005, 'adults_only');
+      gone[1].close(joined.refused === 'adults_only' ? 4005 : 4008, joined.refused);
       return new Response(null, { status: 101, webSocket: gone[0] });
     }
     const { playerId, pose } = joined;
