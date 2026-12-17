@@ -69,6 +69,7 @@ import { CampStore } from './camps.ts';
 import { Wildlife } from './wildlife.ts';
 import { ReportStore } from './reports.ts';
 import { BugReports } from './bugs.ts';
+import { JournalStore } from './journal.ts';
 import { deleteAccount, type DeleteReport } from './account-delete.ts';
 import { BedsideStore } from './bedside.ts';
 import { GhostStore } from './ghosts.ts';
@@ -211,6 +212,7 @@ export class TownCore {
   readonly wildlife: Wildlife;
   readonly reports: ReportStore;
   readonly bugs: BugReports;
+  readonly journal: JournalStore;
   readonly bedside: BedsideStore;
   /** NPC errands (chess): walking to a seat, sitting, walking home. */
   readonly errands: ErrandStore;
@@ -277,6 +279,7 @@ export class TownCore {
     this.memory = new MemoryStore(d.sql, d.clock, this.rng);
     this.survival = new SurvivalStore(d.sql, d.clock, survivalContent(), this.log);
     this.reports = new ReportStore(d.sql, d.clock);
+    this.journal = new JournalStore({ sql: d.sql, clock: d.clock });
     this.bugs = new BugReports({ sql: d.sql, clock: d.clock, log: (e) => this.log(e) });
     this.bedside = new BedsideStore(d.sql, d.clock);
     this.errands = new ErrandStore(d.sql);
@@ -1074,6 +1077,7 @@ export class TownCore {
   /** Coming in: survival state created or caught up over the time away, then the bag and the body sent. */
   private arrive(playerId: string, firstSocket: boolean): void {
     this.outbox.unsequenced(playerId, { type: 'memorials', memorials: this.memorials() });
+    this.sendJournal(playerId);
     // The ghost's window ran out while they were away: this life is over (survival.md §16.6).
     if (
       firstSocket &&
@@ -2199,6 +2203,41 @@ export class TownCore {
     this.live.delete(playerId);
     this.admins.delete(playerId);
     return r;
+  }
+
+  /** Send a player their journal, whole (only ever to its owner). */
+  sendJournal(playerId: string): void {
+    const journal = this.journal.view(playerId);
+    if (journal) this.outbox.unsequenced(playerId, { type: 'journal', journal });
+  }
+
+  /** Save a journal draft. Private: never logged, never read by AI or code (arcs.md §6.1, Azia 2026-12-16). */
+  journalSave(playerId: string, msg: Extract<ClientMessage, { type: 'journalSave' }>): void {
+    const r = this.journal.save(playerId, msg);
+    if ('error' in r) {
+      this.outbox.unsequenced(playerId, {
+        type: 'error',
+        code: 'journal_refused',
+        replyTo: msg.msgId,
+        reason: r.error,
+      });
+      return;
+    }
+    this.outbox.unsequenced(playerId, { type: 'journalSaved', replyTo: msg.msgId, entryId: r.entryId });
+    this.sendJournal(playerId);
+  }
+
+  journalDelete(playerId: string, msg: Extract<ClientMessage, { type: 'journalDelete' }>): void {
+    if (!this.journal.remove(playerId, msg.entryId)) {
+      this.outbox.unsequenced(playerId, {
+        type: 'error',
+        code: 'journal_refused',
+        replyTo: msg.msgId,
+        reason: 'not_found',
+      });
+      return;
+    }
+    this.sendJournal(playerId);
   }
 
   /** A banned settler can't come back (specs/trials.md §2: Azia's ban). */

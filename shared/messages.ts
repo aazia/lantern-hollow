@@ -139,6 +139,18 @@ export const ClientMessage = z.discriminatedUnion('type', [
    *  "DELETE" when there's no living settler. Answered by `accountDeleted` and then the socket closing with 4007, or
    *  `error delete_refused` (`mismatch`, `failed`). */
   z.object({ type: z.literal('deleteAccount'), ...clientEnvelope, confirm: z.string().max(64) }),
+  /** Save a journal draft (arcs.md §6.1): a new entry without `entryId`, or an edit of one. Answered by
+   *  `journalSaved` and a fresh `journal`, or `error journal_refused` (`no_journal`, `not_found`, `too_many`). */
+  z.object({
+    type: z.literal('journalSave'),
+    ...clientEnvelope,
+    entryId: z.string().max(40).optional(),
+    title: z.string().max(120),
+    body: z.string().max(20_000),
+    promptId: z.string().max(40).optional(),
+  }),
+  /** Delete one of your journal entries. Answered by a fresh `journal`, or `error journal_refused` (`not_found`). */
+  z.object({ type: z.literal('journalDelete'), ...clientEnvelope, entryId: z.string().max(40) }),
   z.object({
     type: z.literal('report'),
     ...clientEnvelope,
@@ -353,6 +365,7 @@ export const ServerMessage = z.discriminatedUnion('type', [
       'not_joined',
       'act_refused',
       'report_refused',
+      'journal_refused',
       'delete_refused',
       'bug_refused',
       'ghost',
@@ -554,6 +567,32 @@ export const ServerMessage = z.discriminatedUnion('type', [
   }),
   /** Your report is in the well. Nothing else happens anywhere. */
   z.object({ type: z.literal('reportDone'), ...serverEnvelope, replyTo: z.string() }),
+  /** Your journal (arcs.md §6.1), whole: on joining if you have one, when it's given, and after every change. Only
+   *  ever to its owner. `prompt`: your buddy's pending prompt, if any. */
+  z.object({
+    type: z.literal('journal'),
+    ...serverEnvelope,
+    journal: z.object({
+      buddy: z.string(),
+      prompt: z
+        .object({ id: z.string(), npcId: z.string(), dayKey: z.string(), text: z.string() })
+        .nullable(),
+      entries: z.array(
+        z.object({
+          id: z.string(),
+          title: z.string(),
+          body: z.string(),
+          promptId: z.string().nullable(),
+          sharedAt: z.number().nullable(),
+          response: z.string().nullable(),
+          createdAt: z.number(),
+          updatedAt: z.number(),
+        }),
+      ),
+    }),
+  }),
+  /** A draft is saved: its id (new or the same). */
+  z.object({ type: z.literal('journalSaved'), ...serverEnvelope, replyTo: z.string(), entryId: z.string() }),
   /** Your account is deleted; the socket closes next (4007). */
   z.object({ type: z.literal('accountDeleted'), ...serverEnvelope, replyTo: z.string() }),
   /** Your bug report is in the well (and, on a live game, on its way to GitHub). */
