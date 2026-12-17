@@ -179,6 +179,12 @@ export class NetClient {
     this.raw({ type: 'rebirth', settler }, msgId);
     return msgId;
   }
+  /** A new account's first settler (welcome said `needsSettler`). Retries are safe (msgId). */
+  settle(settler: unknown): string {
+    const msgId = crypto.randomUUID();
+    this.raw({ type: 'settle', settler }, msgId);
+    return msgId;
+  }
 
   /** The deal card (#245). agree and settle bind, so they're retried with the same msgId after a reconnect (applied
    *  once); offer and wares only ask, so a lost one is simply asked again. */

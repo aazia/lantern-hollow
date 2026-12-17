@@ -27,6 +27,7 @@ import {
 import { onGhost } from '../ui/ghost.ts';
 import { livesOnGhost, livesOnWelcome } from '../ui/lives.ts';
 import { onFinal, onReborn, onRebirthRefused, onWelcome, setRebirthSender } from '../ui/final.ts';
+import { onSettled, onSettleRefused, onWelcomeSettler, setSettleSender } from '../ui/firstSettler.ts';
 import { setMemorials } from './memorials.ts';
 import { onActRefused, onNeeds, onSurvival, setActSender } from '../ui/survival.ts';
 import { setServerClock, setTownsfolk, townsfolk } from '../npc/townsfolk.ts';
@@ -88,6 +89,7 @@ export function route(m: ServerMessage): void {
   switch (m.type) {
     case 'welcome':
       onWelcome(m);
+      onWelcomeSettler(m);
       livesOnWelcome(m);
       myId = m.playerId;
       placeMe(m.players, true);
@@ -143,6 +145,9 @@ export function route(m: ServerMessage): void {
       else if (m.code === 'chess_refused') onChessRefused(m.reason ?? '');
       else if (m.code === 'ghost') talkError('ghost', talkingName() ?? 'They');
       else if (m.code === 'rebirth_refused') onRebirthRefused(m.replyTo, m.reason);
+      else if (m.code === 'settle_refused') onSettleRefused(m.replyTo, m.reason);
+      else if (m.code === 'settle_first')
+        break; // creation is open: nothing else answers until you've made one
       else if (m.replyTo) talkError(m.code, talkingName() ?? 'They');
       break;
     case 'chess':
@@ -197,6 +202,9 @@ export function route(m: ServerMessage): void {
       break;
     case 'reborn':
       onReborn(m);
+      break;
+    case 'settled':
+      onSettled(m);
       break;
     case 'memorials':
       setMemorials(m.memorials);
@@ -270,6 +278,10 @@ export function fakeConnection(): void {
     chatForTests.push(to ? { text, to } : { text });
     return true;
   });
+  setSettleSender((settler) => {
+    settlesForTests.push(settler);
+    return `settle${settlesForTests.length}`;
+  });
   setChessSender(
     (op) => {
       chessForTests.push(op);
@@ -281,6 +293,7 @@ export function fakeConnection(): void {
 const chessForTests: ChessOp[] = [];
 const chatForTests: { text: string; to?: string }[] = [];
 const rebirthsForTests: unknown[] = [];
+const settlesForTests: unknown[] = [];
 const asksForTests: string[] = [];
 const dealsForTests: unknown[] = [];
 const actsForTests: unknown[] = [];
@@ -292,6 +305,7 @@ export const sentState = () => ({
   report: [...reportsForTests],
   deal: [...dealsForTests],
   rebirth: [...rebirthsForTests],
+  settle: [...settlesForTests],
   ask: [...asksForTests],
   chess: [...chessForTests],
   chat: [...chatForTests],
@@ -376,6 +390,7 @@ export function initOnline(): void {
   // a report waiting while you reconnect is resent with the same msgId (NetClient), so it's sent even then
   setReportSender((playerId, reason) => (net ? net.report(playerId, reason) : ''));
   setRebirthSender((settler) => (net && online ? net.rebirth(settler) : ''));
+  setSettleSender((settler) => (net && online ? net.settle(settler) : ''));
   setSleepCloser(() => net?.close());
   setChatSender((text, to) => {
     if (!net || !online) return false;
