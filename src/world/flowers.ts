@@ -52,6 +52,8 @@ function tall(g: THREE.BufferGeometry): number {
 /** A colour times k (each channel). */
 const times = (c: RGB, k: number): RGB => [c[0] * k, c[1] * k, c[2] * k];
 
+/** Little mushrooms taller than this aren't built. */
+const STICK = 1.2;
 let lanternSpots: THREE.Vector3[];
 export function initFlowers1(): void {
   // lavender spikes and pink coral blooms
@@ -155,6 +157,8 @@ export function initFlowers1(): void {
       const y = H(x, z);
       if (y < WY) return;
       const tilt = rand(-0.2, 0.2);
+      // tall thin ones read as flat pale orbs on sticks (Azia 2026-12-17): not built, the draws stay
+      if (h > STICK) return;
       // tall enough to be solid to a 1 m settler (content/world/foliage.json solidFrom): own meshes, a collider
       const solid = h >= FOLIAGE.solidFrom && clearOfPaths(x, z);
       (solid ? stS : st).push({ x, y, z, sx: r * 0.25, sy: h, rz: tilt, c: C('#d8d0e0') });
@@ -239,59 +243,17 @@ export function initFlowers1(): void {
       inst(new T.SphereGeometry(1, 16, 6, 0, 6.29, 0, Math.PI / 2), new T.MeshBasicMaterial(), caps[2]);
     }
   }
-  // puffballs
-  {
-    const items = [];
-    for (let k = 0; k < 70; k++) {
-      const [cx, cz] = bankPt(2, 24);
-      for (let i = 0; i < rand(2, 7); i++) {
-        const x = cx + rand(-1.2, 1.2),
-          z = cz + rand(-1.2, 1.2),
-          y = H(x, z);
-        if (y < WY || inClear(x, z)) continue;
-        const s = rand(0.25, 0.9);
-        items.push({
-          x,
-          y: y + s * 0.6,
-          z,
-          sx: s,
-          sy: s * 0.85,
-          c: C(pick(['#e8e0f0', '#f0e8d8', '#d8e8ff'])),
-        });
-        if (R() < 0.25) glowPts.push([x, y + s * 0.6, z, 0.3, 0.35, 0.45, s * 2.5]);
-      }
+  // puffballs are gone (egg-like blobs, Azia 2026-12-17): only their random draws remain, so the world doesn't move
+  for (let k = 0; k < 70; k++) {
+    const [cx, cz] = bankPt(2, 24);
+    for (let i = 0; i < rand(2, 7); i++) {
+      const x = cx + rand(-1.2, 1.2),
+        z = cz + rand(-1.2, 1.2);
+      if (H(x, z) < WY || inClear(x, z)) continue;
+      rand(0.25, 0.9);
+      pick([0, 1, 2]);
+      R();
     }
-    if (KIT) {
-      const kit = KIT.puffball,
-        mat = (): THREE.Material =>
-          painted(new T.MeshLambertMaterial({ vertexColors: true }), {
-            top: 0.3,
-            selfLit: 0.45,
-            rim: 0.35,
-            rimColor: C('#c8d8ff'),
-          }),
-        drawn = items.map((it) => ({
-          ...it,
-          y: H(it.x, it.z) - it.sx * 0.1,
-          sx: it.sx * 2,
-          sy: it.sy * 2,
-          c: C('#ffffff'),
-        })),
-        h1 = tall(kit),
-        r1 = halfWidth(kit),
-        // as tall as a settler and a half or more, and clear of the trails: solid (content/world/foliage.json)
-        isSolid = (it: InstItem): boolean =>
-          h1 * (it.sy ?? it.sx) >= FOLIAGE.solidFrom && clearOfPaths(it.x, it.z),
-        solid = drawn.filter(isSolid);
-      inst(
-        kit,
-        mat(),
-        drawn.filter((it) => !isSolid(it)),
-      );
-      inst(kit, solidMat(mat()), solid, undefined, undefined, 'solidPuffballs');
-      for (const it of solid) colliders.push([it.x, it.z, r1 * it.sx * 0.9]);
-    } else
-      inst(new T.SphereGeometry(1, 20, 14), new T.MeshLambertMaterial({ emissive: C('#2a2838') }), items);
   }
   // the bank where you arrive: lush and close, like the foreground in the reference (moss, flowers, ferns)
   if (KIT) {
@@ -343,11 +305,11 @@ export function initFlowers1(): void {
     inst(KIT.fern, plantMat('fernK', 0.05), thin(f, 'ferns'), 1);
     inst(KIT.spike, plantMat('spikeK', 0.04, { selfLit: 0.45 }), thin(sp, 'spikes'));
   }
-  // lantern flowers
+  // where the lantern balls stood on their sticks, a low amber glow mushroom (Azia 2026-12-17)
   lanternSpots = [];
   {
-    const st = [],
-      bu = [];
+    const st: InstItem[] = [],
+      caps: InstItem[] = [];
     for (let k = 0; k < 110; k++) {
       const [cx, cz] = k < 12 ? bankPt(1.5, 9, rand(110, 126), k % 2 ? 1 : -1) : bankPt(1.5, 18);
       for (let i = 0; i < rand(1, 5); i++) {
@@ -358,70 +320,43 @@ export function initFlowers1(): void {
         const h = rand(1.5, 5),
           t = rand(-0.15, 0.15),
           r = rand(0.12, 0.24);
-        st.push({ x, y, z, sx: 1, sy: h, rz: t, c: C('#2f5a2a') });
-        const bx = x - Math.sin(t) * h,
-          by = y + Math.cos(t) * h;
-        bu.push({ x: bx, y: by, z, sx: r, c: new T.Color(3.4, 1.8, 0.6) });
-        glowPts.push([bx, by, z, 1.1, 0.6, 0.18, r * 9]);
-        if (i === 0) lanternSpots.push(V(bx, by, z));
+        if (i === 0) lanternSpots.push(V(x - Math.sin(t) * h, y + Math.cos(t) * h, z));
+        const low = 0.12 + (h - 1.5) * 0.08,
+          wide = r * 1.3;
+        st.push({ x, y, z, sx: wide * 0.9, sy: low, rz: t, c: C('#ffffff') });
+        caps.push({
+          x: x - Math.sin(t) * low,
+          y: y + Math.cos(t) * low,
+          z,
+          sx: wide / 0.42,
+          sy: (wide * 0.6) / 0.26,
+          rz: t,
+          c: new T.Color(1.5, 0.8, 0.28),
+        });
+        glowPts.push([x, y + low, z, 0.55, 0.3, 0.09, wide * 4]);
       }
     }
-    const sg = new T.CylinderGeometry(0.025, 0.04, 1, 5);
-    sg.translate(0, 0.5, 0);
-    inst(sg, new T.MeshLambertMaterial(), st);
-    inst(new T.SphereGeometry(1, 12, 8), new T.MeshBasicMaterial(), bu);
+    if (KIT) {
+      inst(KIT.smallstem, plantMat('glowStemK', 0.01), st);
+      inst(KIT.smallcap.clone().translate(0, -1, 0), new T.MeshBasicMaterial({ vertexColors: true }), caps);
+    }
   }
-  // dandelion puffs of glowing seeds
-  {
-    const st = [];
-    for (let k = 0; k < 60; k++) {
-      const [x, z] = bankPt(2, 22);
-      const y = H(x, z);
-      if (y < WY || inClear(x, z)) continue;
-      const h = rand(2.5, 5);
-      st.push({ x, y, z, sx: 0.8, sy: h, c: C('#6a8a5a') });
-      for (let i = 0; i < 40; i++) {
-        const u = i / 40,
-          th = i * 2.39996,
-          yy = 1 - 2 * u,
-          rr = Math.sqrt(1 - yy * yy);
-        glowPts.push([
-          x + Math.cos(th) * rr * 0.5,
-          y + h + 0.45 + yy * 0.5,
-          z + Math.sin(th) * rr * 0.5,
-          0.35,
-          0.4,
-          0.5,
-          0.1,
-        ]);
-      }
-      glowPts.push([x, y + h + 0.45, z, 0.3, 0.35, 0.5, 1.2]);
-    }
-    const sg = new T.CylinderGeometry(0.025, 0.04, 1, 5);
-    sg.translate(0, 0.5, 0);
-    inst(sg, new T.MeshLambertMaterial(), st);
+  // dandelions and orb pods are gone (glowing orbs on sticks, Azia 2026-12-17): only their random draws remain
+  for (let k = 0; k < 60; k++) {
+    const [x, z] = bankPt(2, 22);
+    if (H(x, z) < WY || inClear(x, z)) continue;
+    rand(2.5, 5);
   }
-  // rainbow orb pods
-  {
-    const st = [],
-      orbs = [];
-    for (let k = 0; k < 55; k++) {
-      const [x, z] = bankPt(2, 24);
-      const y = H(x, z);
-      if (y < WY || inClear(x, z)) continue;
-      for (let i = 0; i < rand(1, 4); i++) {
-        const ox = x + rand(-0.6, 0.6),
-          oz = z + rand(-0.6, 0.6),
-          h = rand(1.5, 5),
-          r = rand(0.25, 0.7);
-        st.push({ x: ox, y, z: oz, sx: 1.4, sy: h, rz: rand(-0.1, 0.1), c: C('#3a5a4a') });
-        orbs.push({ x: ox, y: y + h + r * 0.8, z: oz, sx: r });
-      }
+  for (let k = 0; k < 55; k++) {
+    const [x, z] = bankPt(2, 24);
+    if (H(x, z) < WY || inClear(x, z)) continue;
+    for (let i = 0; i < rand(1, 4); i++) {
+      rand(-0.6, 0.6);
+      rand(-0.6, 0.6);
+      rand(1.5, 5);
+      rand(0.25, 0.7);
+      rand(-0.1, 0.1);
     }
-    const sg = new T.CylinderGeometry(0.025, 0.04, 1, 5);
-    sg.translate(0, 0.5, 0);
-    inst(sg, new T.MeshLambertMaterial(), st);
-    inst(new T.SphereGeometry(1, 20, 14), orbMat(), orbs);
   }
 }
 export { lanternSpots };

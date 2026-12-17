@@ -324,6 +324,9 @@ export function initFauna1(): void {
       moths.push({ g, wings, home, ph: R() * 20, prev: home.clone() });
     }
   }
+  // the code-made moths are gone (Azia, 2026-12-17: only creatures from content/creatures fly). Built first and taken
+  // away after, so the world's random stream draws exactly what it did before.
+  for (const m of moths.splice(0)) scene.remove(m.g);
   // glow snails
   snails = [];
   for (let i = 0; i < 16; i++) {

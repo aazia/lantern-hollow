@@ -190,5 +190,12 @@ export function initFairies1(): void {
     h.y = Math.max(h.y, H(h.x, h.z) + 1, WY + 1);
     fairy(h);
   }
+  // the little code-made fairies are gone (Azia, 2026-12-17; the Upper Years stay). Built first and taken away after,
+  // so the world's random stream draws exactly what it did before.
+  for (const f of fairies.splice(0)) {
+    scene.remove(f.g);
+    const light = anchors.findIndex((a) => a.p === f.g.position);
+    if (light >= 0) anchors.splice(light, 1);
+  }
 }
 export { fairies };
