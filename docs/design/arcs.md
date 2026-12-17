@@ -36,6 +36,15 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   the journal with the buddy's response.
 - Players with the same buddy can be invited to a shared writing-club meeting at the
   NPC's home.
+- **Drafts are private and unread (Azia, 2026-12-16):** nothing reads a draft, neither AI nor code
+  (no scoring, no keyword checks, no logging). It is stored, sent back to its owner, exported with
+  their data and deleted with their account. Only a piece the player chooses to share with their
+  buddy is read, and only that piece.
+- **Storage (J1, 2026-12-17):** `journals` (one per player: the buddy, when given), `journal_entries`
+  (title ≤ 120 and body ≤ 20,000 characters; up to 200 entries; a shared piece is final but can be
+  deleted), and `journal_prompts` (the buddy's daily prompts). The whole journal is sent only to its
+  owner (`journal`); `journalSave` and `journalDelete` change it. A draft may be up to 64 KB on the
+  wire (every other message stays at 4 KB).
 
 ### 6.2 The language coach
 - If a player brings up wanting to learn a language, a coach NPC reveals they come from a
