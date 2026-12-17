@@ -1,7 +1,7 @@
 // Camps in the 3D world (survival.md §16.2): every settler's standing tent and the marker on a fresh claim, from the
 // server's `camps` (on join and whenever one changes). Built with visuals' tent kit (src/world/tents.ts). Tents face
 // the river with their doors. Solo there are no camps.
-import type * as THREE from 'three';
+import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { doorToRiver, tentColliders, type TentShapes } from '../core/tents.ts';
@@ -121,8 +121,18 @@ function draw(c: CampState): THREE.Object3D[] {
   return out;
 }
 
+/** Every camp's tent, stake and marker, under one group (so the scene's top level stays the world's own). */
+let campsGroup: THREE.Group | null = null;
+function campsRoot(): THREE.Group {
+  if (!campsGroup) {
+    campsGroup = new THREE.Group();
+    campsGroup.name = 'camps';
+    scene.add(campsGroup);
+  }
+  return campsGroup;
+}
 function remove(o: THREE.Object3D): void {
-  scene.remove(o);
+  o.removeFromParent();
   if (o.userData.kind === 'tent-frog') disposeTentFrog(o);
 }
 
@@ -152,7 +162,7 @@ function redraw(): void {
     if (had?.key === key) continue;
     had?.objs.forEach(remove);
     const objs = draw(c);
-    objs.forEach((o) => scene.add(o));
+    objs.forEach((o) => campsRoot().add(o));
     drawn.set(c.playerId, { key: kit ? key : '', objs });
   }
   for (const [id, d] of drawn)
