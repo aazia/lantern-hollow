@@ -5,6 +5,7 @@
 import { camera, renderer } from '../render/renderer.ts';
 import { settlerAt } from '../player/others.ts';
 import { G } from '../state.ts';
+import { openChat } from './chat.ts';
 import { note } from './notes.ts';
 
 export const MAX_REPORT_CHARS = 500;
@@ -86,7 +87,19 @@ export function initReport(): void {
   item.setAttribute('role', 'menuitem');
   item.textContent = 'Report to the wishing well';
   item.addEventListener('click', openBox);
-  menu.append(menuName, item);
+  // a private word to them, at any distance (multiplayer.md §12)
+  const whisper = document.createElement('button');
+  whisper.type = 'button';
+  whisper.setAttribute('role', 'menuitem');
+  whisper.textContent = 'Whisper';
+  whisper.addEventListener('click', () => {
+    if (!about) return;
+    const name = about.name;
+    menu.hidden = true;
+    G.ui = 'none';
+    openChat(`/w ${name} `);
+  });
+  menu.append(menuName, whisper, item);
 
   box = document.createElement('section');
   box.id = 'report';

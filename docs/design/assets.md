@@ -165,6 +165,9 @@ instead of starting a new pipeline:
   canvas colour, packed into `tents.glb` as `stake_wood|canvas[_lod1|_lod2]` (20 / 50 m). It stands at the middle of
   a claim until dawn, in place of tent.py's flag (the pegs and cord stay), and then beside the tent's door at her
   layout's spot (`claimStake()` in `src/world/tents.ts`). `?props=old` keeps the flag.
+- **The cast's tents** (`content/world/npc-tents.json`): Bernardo's and Augie's homes, regular tents drawn like a
+  settler's (furniture and stake, no frog) by `src/player/camps.ts`, solid through `shared/npc-tents.ts`.
+  Bernardo's stands from the start, Augie's from his arrival.
 - **Memorial trees** (Astra's Batch 6, made by Azia with Astra; her manifest, rig and checksums in
   `assets/src/astra/batch-6-memorials/`, the 27.6 MB of sources in Drive): `tools/assets/memorials.mjs` builds one
   glb per kin, stage and level into `assets/models/memorials/` (meshopt, every shape key, the 17-bone rig and her

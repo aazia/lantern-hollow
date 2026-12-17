@@ -134,6 +134,8 @@ export const SIM_CONFIG = {
     /** Chess (docs/design/chess.md): a move a second is plenty for a person, with room for a quick NPC reply. */
     chess: { capacity: 6, perSec: 1 },
     report: { capacity: 2, perSec: 0.02 },
+    bugReport: { capacity: 2, perSec: 0.02 },
+    noticesSeen: { capacity: 3, perSec: 0.1 },
     /** A first settler: a few tries (a taken name), like rebirth. */
     settle: { capacity: 5, perSec: 0.1 },
     /** Between lives: a few tries at a new settler (a taken name), not a flood. */
@@ -498,6 +500,22 @@ export const ARRIVALS = {
   /** The scene: seconds between its lines, and who counts as there. */
   lineGapMs: 6_000,
   witnessM: 20,
+} as const;
+
+/**
+ * The welcome (survival.md §16.7 step 2) [DEFAULT, Azia to confirm]. `afterMs` after a new settler (no camp) comes in,
+ * the most active free NPC within `nearM` (else anywhere) walks over and says its pre-written welcome; then talk goes
+ * on as usual. Activity: the last `activityDays` of talks with players and the director's log. No free NPC by
+ * `giveUpMs` after arriving: no welcome this time. Hank's knife visit waits `knifeGapMs` after a welcome, and for the
+ * settler's claim. {place} in a line: the nearest named place with no camp within `placeFreeM`.
+ */
+export const WELCOME = {
+  afterMs: 30_000,
+  nearM: 80,
+  activityDays: 7,
+  giveUpMs: 10 * 60_000,
+  knifeGapMs: 60_000,
+  placeFreeM: 15,
 } as const;
 
 export const KNIFE_VISIT = {

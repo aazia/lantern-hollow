@@ -158,8 +158,10 @@ and the shared walker wireErrandPose; bedside wins.
 **Launch §7:** spend caps e2e #352 (Azia's key limits: prod $120/month, prod HARD_DAILY_USD $12, staging $35,
 dev/eval $25); env audit `docs/design/drafts/env-audit.md` (11 gaps vs §19.8–19.9, 8 blockers, owners, order). v1-first:
 bare spots `caps: 0` #357; cooking #359 (town fire only, per Azia; own-tent fire behind an off unlock for her later
-story, decision own-fires); Hank walks to a new settler with the knife (`backend2/knife-visit`: errand kind
-`visit`, migration 29, `KNIFE_VISIT`). Next: the A-menu hunt list from the server.
+story, decision own-fires); Hank walks to a new settler with the knife #366 (merged: errand kind `visit`,
+migration 29, `KNIFE_VISIT`, pure `visitStep`); the §16.7 welcome (`backend2/welcome`: most active free NPC walks up
+at 30 s with characters' pre-written line, then AI; the knife after the claim). Voice-eval fixture #370 (1 call,
+$0.13). Next: town events engine (PR 1, gated on Lune), NPC arrivals plan (Lune, Augie, Bernardo), people layer.
 
 **Mushroom windows (Azia):** #344 merged; was `backend2/fungi-windows`: time windows over clock marks, jellylamp `lit`, dusk
 rockets `appears: dusk`, `caps` per spot to clients, 18+ age comments, lantern-giant label.

@@ -18,6 +18,7 @@ const admin = (path: string) => `${server}${path}${path.includes('?') ? '&' : '?
 
 interface Row {
   id: string;
+  npc_id: string;
   type: string;
   summary: string;
   count: number;
@@ -30,7 +31,8 @@ const rows = (await (await fetch(admin('/admin/petitions'))).json()) as Row[];
 const changes = (
   (await (await fetch(admin('/admin/changes'))).json()) as { id: string; title: string; body: string; status: string }[]
 ).filter((c) => c.status === 'queued');
-const bugs = rows.filter((r) => r.type === 'bug' && r.status === 'new');
+// Players' own bug reports ('settler') are filed by the server itself (server/core/bugs.ts), never twice.
+const bugs = rows.filter((r) => r.type === 'bug' && r.status === 'new' && r.npc_id !== 'settler');
 console.log(
   `${rows.length} petition(s) at the well; ${bugs.length} new bug(s) and ${changes.length} change(s) agreed with the Well-keeper to file.${apply ? '' : ' (dry run: add --apply to file)'}`,
 );
