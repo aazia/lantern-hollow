@@ -1,0 +1,77 @@
+{
+  "about": "Astra's claim stake (made by Azia with Astra, 2026-12), from her tent handoff's manifest (tent-claim entries only; file paths made local). Checked against her SHA256SUMS.",
+  "models": [
+    {
+      "id": "tent-claim",
+      "file": "tent-claim.glb",
+      "lod": 0,
+      "triangles": 837,
+      "height_m": 0.356,
+      "footprint_m": [
+        0.22125,
+        0.059485
+      ],
+      "markers": [],
+      "notes": "Owner-coloured canvas on a wood stake. Bind to the existing claim state.",
+      "lod1_from_m": 20,
+      "lod2_from_m": 50,
+      "from_m": 0,
+      "draw_calls": 2,
+      "materials": [
+        "wood",
+        "canvas"
+      ],
+      "animations": [],
+      "bytes": 22600,
+      "sha256": "4fee27f5dd3dca954bf699dd64b0da1fc42276613b6bd43d382eb65885378205"
+    },
+    {
+      "id": "tent-claim",
+      "file": "tent-claim_lod1.glb",
+      "lod": 1,
+      "triangles": 94,
+      "height_m": 0.355,
+      "footprint_m": [
+        0.221064,
+        0.05317
+      ],
+      "markers": [],
+      "notes": "Owner-coloured canvas on a wood stake. Bind to the existing claim state.",
+      "lod1_from_m": 20,
+      "lod2_from_m": 50,
+      "from_m": 20,
+      "draw_calls": 2,
+      "materials": [
+        "wood",
+        "canvas"
+      ],
+      "animations": [],
+      "bytes": 4640,
+      "sha256": "c681c40b8002913e679855e1420423083ded893af5b94de497947df5da35ecdd"
+    },
+    {
+      "id": "tent-claim",
+      "file": "tent-claim_lod2.glb",
+      "lod": 2,
+      "triangles": 36,
+      "height_m": 0.355,
+      "footprint_m": [
+        0.221064,
+        0.054193
+      ],
+      "markers": [],
+      "notes": "Owner-coloured canvas on a wood stake. Bind to the existing claim state.",
+      "lod1_from_m": 20,
+      "lod2_from_m": 50,
+      "from_m": 50,
+      "draw_calls": 2,
+      "materials": [
+        "wood",
+        "canvas"
+      ],
+      "animations": [],
+      "bytes": 3136,
+      "sha256": "47d59f3e9326a5a7a95e5cedd782da0bf41376ec4637158e5dfa265fd71a61eb"
+    }
+  ]
+}

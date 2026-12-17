@@ -161,6 +161,10 @@ instead of starting a new pipeline:
   tent frog) places them in tent-local metres; `src/world/tentInsides.ts` draws every camp's furniture as one
   instanced mesh per item and level (8 draws at most), lighter past 15 m and gone past 35 m (× the tent's scale).
   Decorative: never solid, no seeded draws. The old tents file (`?props=old`) has none.
+- **Claim stake** (Astra's, `assets/src/astra/tent-accessories/`): a 0.36 m wood stake with a pennant in the owner's
+  canvas colour, packed into `tents.glb` as `stake_wood|canvas[_lod1|_lod2]` (20 / 50 m). It stands at the middle of
+  a claim until dawn, in place of tent.py's flag (the pegs and cord stay), and then beside the tent's door at her
+  layout's spot (`claimStake()` in `src/world/tents.ts`). `?props=old` keeps the flag.
 - **People are the same framework (the biped plan).** Settlers, goblins, the Upper Years and
   the cast are presets of `tools/blender/plans/biped.py` (plan data marked `"wild": false`,
   so random species never roll a person). On top of a creature genome a person has a cloth

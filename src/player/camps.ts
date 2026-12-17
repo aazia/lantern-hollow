@@ -11,12 +11,14 @@ import {
   type TentKit,
   buildTentLOD,
   claimMarker,
+  claimStake,
   tentShape,
   clearClaims,
   loadTents,
   TENT_RULES,
 } from '../world/tents.ts';
 import { TentInsides } from '../world/tentInsides.ts';
+import { layoutSpot } from '../world/tent-layouts.ts';
 import { H } from '../world/terrain.ts';
 import type { ServerMessage } from '../../shared/messages.ts';
 
@@ -59,6 +61,22 @@ function draw(c: CampState): THREE.Object3D[] {
     t.rotation.y = doorToRiver(c.tent.x, c.tent.z);
     t.name = `tent:${c.playerId}`;
     out.push(t);
+    // her claim stake stays beside the door once the tent stands (her layout's spot; its own size)
+    const shape = tentShape(c.tent.shape);
+    const at = layoutSpot(shape, 'tent-claim', {
+      x: t.position.x,
+      y: t.position.y,
+      z: t.position.z,
+      yaw: t.rotation.y,
+      scale: 1,
+    });
+    const stake = at && claimStake(kit, c.tent.colour);
+    if (at && stake) {
+      stake.position.set(at.x, H(at.x, at.z), at.z);
+      stake.rotation.y = at.yaw;
+      stake.name = `stake:${c.playerId}`;
+      out.push(stake);
+    }
   }
   if (c.claim) {
     const m = claimMarker(

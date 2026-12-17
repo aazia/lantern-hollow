@@ -1,7 +1,8 @@
 // The game's tents.glb (asset game-tents): Astra's repainted tents (assets/src/astra/tents/, made by Azia
 // with Astra) plus the claim pieces from tools/blender/tent.py, in one file the game reads by mesh name:
 //   tent_<shape>_canvas, tent_<shape>_gear, each with _lod1 and _lod2; claim_flag, claim_peg, claim_stick;
-//   inside_<item> and inside_<item>_lod1: the furniture inside (assets/src/astra/tent-insides/).
+//   inside_<item> and inside_<item>_lod1: the furniture inside (assets/src/astra/tent-insides/);
+//   stake_wood and stake_canvas, each with _lod1 and _lod2: her claim stake (assets/src/astra/tent-accessories/).
 // Astra's meshes are already door +Z (tent.py's are door −Z, turned by the loader): their nodes carry
 // extras { door: "+z" } so src/world/tents.ts leaves them as they are.
 // Usage: node tools/assets/tents.mjs [out]   (default assets/models/tents.glb; compressed with meshopt, maps as WebP)
@@ -46,6 +47,9 @@ for (const shape of SHAPES)
 for (const item of INSIDES)
   for (const lod of ['', '_lod1'])
     await add(`assets/src/astra/tent-insides/tent-insides-${item}${lod}.glb`, `tent-insides-${item}`, () => `inside_${item}${lod}`);
+// her claim stake: wood plus an owner-coloured canvas pennant, all three levels
+for (const lod of LODS)
+  await add(`assets/src/astra/tent-accessories/tent-claim${lod}.glb`, 'canvas,wood', (n) => `stake_${n}${lod}`);
 for (const s of doc.getRoot().listScenes()) if (s !== scene) s.dispose();
 doc.getRoot().setDefaultScene(scene);
 await doc.transform(dedup(), prune(), unpartition());
