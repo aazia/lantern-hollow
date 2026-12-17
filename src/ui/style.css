@@ -1921,3 +1921,65 @@ body.looking canvas {
   border: 1px solid rgba(255, 210, 150, 0.45);
   background: rgba(70, 48, 36, 0.6);
 }
+
+/* the Beta pill and the bug report card (src/ui/bug.ts) */
+#betaPill {
+  position: fixed;
+  top: 20px;
+  right: 118px;
+  z-index: 4;
+  min-height: 28px;
+  padding: 2px 12px;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  background: rgba(10, 20, 40, 0.6);
+  color: #ffd9a8;
+  box-shadow: none;
+  border: 1px solid rgba(255, 200, 140, 0.35);
+}
+#betaPill[hidden],
+#bugCard[hidden] {
+  display: none;
+}
+#bugCard {
+  position: fixed;
+  top: 64px;
+  right: 12px;
+  z-index: 5;
+  width: min(360px, calc(100% - 24px));
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: rgba(8, 16, 34, 0.94);
+  border: 1px solid rgba(150, 190, 255, 0.3);
+  color: #dfe8ff;
+}
+#bugCard h2 {
+  margin: 0 0 4px;
+  font:
+    400 20px/1.2 Marcellus,
+    Georgia,
+    serif;
+}
+#bugCard p {
+  margin: 0 0 8px;
+}
+#bugCard textarea {
+  box-sizing: border-box;
+  width: 100%;
+  margin-bottom: 8px;
+  resize: vertical;
+  font: inherit;
+  color: inherit;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(150, 190, 255, 0.3);
+  border-radius: 10px;
+  padding: 8px;
+}
+#bugCard .bugStatus {
+  margin: 8px 0 0;
+  min-height: 1.2em;
+  color: #ffd9a8;
+}
+#bugOpen {
+  margin-top: 10px;
+}
