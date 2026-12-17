@@ -78,7 +78,7 @@ Build v1 first and nothing else. Everything not listed waits until after launch.
 - **The first milestone is the Hank slice:** arrival, tent, knife, one hunt, one meal, one deep
   talk with Hank, end to end, before the rest of v1.
 - Chess: two linked boards; vs a player or nearby NPC.
-- Journal and writing buddy.
+- No journal or writing buddy in v1, and no swimming or underwater world in v1 (Azia, 2026-12-17).
 - Near death, bedside scene, ghost and embodiment, final death and memorial tree.
 - Security (§15), wellbeing (§16.10), budgets, backups, admin view basics.
 **Build v1 systems data-driven so the late game (§14.13, NPCs reshaping the world) is
@@ -127,23 +127,21 @@ player who says they are about to kill themselves gets care and Azia is alerted.
    with NPCs and players for what you lack (§16.3–16.5, §14.5d–e).
 3. **Belong:** talk to NPCs in free text, alone or with friends. Friendship grows with
    meaningful, insightful or kind conversation (§5.3), unlocking gossip, stories, secrets,
-   gifts, and your journal and writing buddy (§6.1).
+   and gifts.
 4. **Build:** skills rise with practice, inventions enter the world through the town
    (§14.5), and the landscape slowly changes.
 5. **Die and begin again:** if you die, you become a new person. Your old life is gone,
    and a tree slowly grows where you fell, shaped like you (§16.6).
 
 ## 3. Controls (keyboard-only turning is deliberate, may change later)
-- ← / → turn the camera. ↑ walk forward (Shift = run). ↓ crouch on land / dive in water.
+- ← / → turn the camera. ↑ walk forward (Shift = run). ↓ crouch.
 - Double-tap ↑ (< ~250 ms) = jump. Holding or slow taps must never jump.
 - Space = talk to the nearest NPC in front of you (≤ ~3 m). Close dialogue by clicking
   outside it, or by walking away (it also closes on its own when you leave). Esc also works
   when not in fullscreen.
 - Enter = open player chat (to other players). Enter again = send. Click outside the chat
   (or walk away) to close it; Esc also works when not in fullscreen.
-- **Underwater:** ↑ swims forward, ←/→ turn, double-tap ↑ rises, ↓ sinks; swimming up to
-  the top surfaces you.
-- **Mouse = free cursor** for UI (inventory, journal, items, chat, dialogue), plus
+- **Mouse = free cursor** for UI (inventory, items, chat, dialogue), plus
   **drag to look:** hold the right mouse button (or the left on empty world) and drag to
   look up and down and around; releasing eases the view back to level. No pointer lock;
   the cursor stays visible while dragging; clicks on UI still work. ←/→ still turn.
@@ -173,11 +171,11 @@ player who says they are about to kill themselves gets care and Azia is alerted.
 - **A = actions here:** shows what can be done at your location (pitch a tent at first;
   later plant a seed or mushroom, set a creature trap, scavenge, harvest, cook...).
   Pick with the mouse or number keys.
-- I = inventory, J = journal (once you have one). Both also clickable on-screen.
+- I = inventory, also clickable on-screen.
 - M = map: a painted map of the hollow, whole from the start, showing named places, you
   and your tent, where the NPCs are, and other players online. N = sound on/off (the
   speaker button stays clickable).
-- V = first person (default) or over the shoulder; also in ⚙. Talk, chess and underwater stay first person.
+- V = high behind, almost bird's-eye like Animal Crossing (default), over the shoulder, or first person; also in ⚙. Talk and chess stay first person.
 - Movement keys are disabled while any text input is focused.
 
 ## 4. Art direction
@@ -214,7 +212,7 @@ and sends commands; (5) a headless test drives it without graphics; (6) no gamep
 hard-coded in a render or UI file.
 
 ## 9. Must keep working (check after every change)
-- Walking, turning, jumping, crouching, diving into and surfacing from the reef world.
+- Walking, turning, jumping, crouching.
 - Goblins with lanterns (they live in caves; no houses for now, §16.11), the market (Bernardo's stand by his tent), the Upper Years (the warden fairies) dancing and communing.
 - Sound toggle (N), map (M). Intro card. Quality setting.
 - Solo play when nobody else is online, and when AI is unavailable.
