@@ -497,6 +497,29 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
 - 2026-12-16 [backend1]: ---
   date: 2026-12-16
   session: backend1
+  topic: Export my data
+  files: [server/core/account-data.ts, server/town.ts, server/worker.ts, wrangler.toml]
+  ---
+  - **The download:** `GET /me/export` returns a JSON file of everything tied to the asker's account, every past life
+    included (`archived_email`). Allowed once an hour, written to the audit log, and logged with no content.
+    - The Worker routes `/me/*` with the verified identity, like `/ws` and `/admin/*`.
+  - **What's in it:**
+    - the account and settler rows, survival, camp, ghost, bedside and memorial;
+    - gifts, notices, their NPC conversations line by line, their own chat lines and the episodes they took part in;
+    - deals and trust, what NPCs noted and remember about them, NPC bonds with them;
+    - their AI cost rows and their bug reports;
+    - reports they made, with only their words and the outcome.
+  - **What's left out, and why:**
+    - moderation and care records about them (bans, report pauses, wellbeing alerts: Azia only);
+    - reports about them;
+    - other players' chat in report snapshots;
+    - internal bookkeeping (idempotency, outbox, mind-heard);
+    - transient chess seats;
+    - NPC-to-NPC talks and the director's log, which only list who was nearby.
+  - **Guard:** a unit test fails when any table with a player-id column is neither exported nor excluded with a reason.
+- 2026-12-16 [backend1]: ---
+  date: 2026-12-16
+  session: backend1
   topic: Adults only on the server: the 18+ gate for new accounts, everyone may whisper
   files: [server/core/town-core.ts, server/town.ts, shared/messages.ts, shared/world.ts]
   ---
@@ -865,6 +888,7 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
 - 2026-12-16 [backend2]: Survival basics, sim side (survival.md §16.2–16.5, living-npcs.md §14.5e; plan approved by Azia): hunger 0–100 empties in 7.2 h of play and falls at 10% while away, so a full stomach lasts 3 real days; 30 minutes at 0 while playing kills (→ ghost), time away never does: it stops at near death (→ the bedside scene). The tent pantry feeds you while away whenever hunger is under 40, safe food first, then the most filling, oldest batch on ties; stale food is worth half and twice as risky, rotten is never eaten. Scavenging rolls tiers 70/22/6/1.8/0.2% (rarer tiers ×3 at level 100), +1 item per 25 levels, gardeners find more seeds and mushrooms, spots refill in 6 h ± 25%, and each day (New York) the world drops at most 20 rare, 4 very rare and 1 legendary item. Skills decay after a week idle, never below half the peak. All numbers in SURVIVAL (src/sim/config.ts), defaults for Azia to confirm. Split agreed with backend1: the rules are pure code in src/sim/survival.ts (apply(player, world, action, ctx)); storage, transactions, idempotency and messages are the server's.
 - 2026-12-16 [backend2]: The Well-keeper no longer carries every design doc (about 79k tokens, at the 80k cap): it carries CLAUDE.md in full and a one-line-per-section index of the bundled docs (about 14k tokens together), and asks for the sections it needs by id in its JSON reply (`read`); the server sends them in one follow-up call, at most 8 sections and 40k characters per question, and never a second round. The Opus prompt writer gets the sections the keeper read while planning and may look up once more (at most 10). Ids come only from the index, so a lookup can't reach files, secrets or private docs. The bundle now includes docs/design/specs/ and docs/design/hall/ through an explicit folder list; drafts/, the decisions log and private writing stay out. The 80k bundle cap is replaced by a 15k-token cap on what goes in every prompt. Chosen by Azia over raising the cap (task 13); the numbers are `DOC_LOOKUP` in src/sim/config.ts [DEFAULT].
 - 2026-12-16 [characters]: The ambient chatter bank is content/cast/ambient/: one JSON file per pair of the six founders (15 pairs, 4 exchanges each, 2–4 lines, tagged by time of day), written in each voice and checked against their banned words. Used when the AI budget is tight; it never changes affinity, friendship, memory, gossip or the Forum, and stays timeless (no dates, counts, inventions or events). Format in its README; not repeating an exchange to the same listener within a week is [DEFAULT, Azia to confirm].
+- 2026-12-16 [characters]: The NPCs missing at launch arrive one by one over the first weeks, Lune first, then Augie, then Bernardo (Azia). Bernardo's arrival is a shy reveal: his stand and the Forum exist from launch, and he finally comes out of the tent behind his stall, where he has been writing it unseen. Moss arrives with Lune, so visuals builds him (character-sheets/moss.md). Augie lives in a black tent by the dark grove. Lines: docs/design/drafts/arrivals.md.
 - 2026-12-16 [characters]: # Augie is fairy-folk, Simone's people (characters)
 
   Azia decided (2026-12-16, through the PM) that Augie Obscura is no longer a bat. He is
@@ -1325,6 +1349,19 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
 - 2026-12-16 [client]: ---
   date: 2026-12-16
   session: client
+  topic: First-hour wording - the real time of day, waking without "reload", journal drafts in the privacy notice
+  files: [docs/design/drafts/first-hour.md]
+  ---
+  From characters' first-hour read-through (#389) and Azia:
+  - Settler creation's last line names the hollow's real time of day ("at the riverbank at dawn / by day / at dusk / at
+    night"), since the clock is New York's, not always dusk.
+  - Sleeping says "Goodnight. You sleep in your tent. Come back any time; you'll wake here." (and the same under the
+    stars), no longer "reload the page to wake".
+  - The privacy notice's longer version adds Azia's sentence, word for word: "Your journal drafts are never read by the
+    AI or by anyone; only pieces you choose to share with your writing buddy are."
+- 2026-12-16 [client]: ---
+  date: 2026-12-16
+  session: client
   topic: The first-login notices, before settler creation (launch PR B)
   files: [docs/design/accounts.md, docs/design/drafts/notices.md]
   ---
@@ -1763,6 +1800,50 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
 - 2026-12-16 [pm]: Azia: "there needs to be a way to look up and down maybe with the mouse". She chose drag to look: hold the right mouse button (or the left on empty world) and drag to look up/down and around; releasing eases back to level; no pointer lock, cursor always visible, UI clicks unaffected; keyboard turning stays. Also, from her playtest ("yes, flatten and focus camera on them"): while talking, the camera frames the NPC and the grass around both of you flattens so tiny characters aren't hidden.
 - 2026-12-16 [pm]: Relationship values are never shown to players (Azia): no numbers, meters, hearts, bars, labels like "friend" or "close", or toasts such as "+3 friendship" anywhere in player UI, for friendship and every other relationship value (affinity, respect, trust, debts). Players experience relationships only through NPC behaviour. Each cast NPC gets a "relationship tells" table in cast-profiles.md (stranger / acquaintance / friend / close / 100: greetings, body language, topics raised, invitations, and how they act when the relationship cools from neglect or a slight), and the NPC prompt is driven by those tells. Unlocks are gradual: behaviours of the next band start appearing occasionally before its threshold, more often as it nears. The server never sends relationship values to any client, with one exception: an admin-only debug panel (Azia's account, the admin role in hosting.md) shows the real values and recent changes with their reasons. A server test fails if any player-facing message carries a relationship value. Audit on 2026-12-16: no player UI, message or help answer shows friendship today. npcs.md §5.3 already said "Players never see a number"; it is widened to every relationship value.
 - 2026-12-16 [pm]: Azia: "there needs to be a map in the game so players can find their way around. it should open when you press m". M opens the map; the sound toggle moves to N (the on-screen speaker button stays). The map is whole from the start (no fog of war) and shows named places (Palm Court, the ancient hall, Bernardo's stand, the river, the reef, the goblin caves, the Forum board), you and your tent, where the NPCs are now, and other players who are online. Painted to match the game's look. Added to v1.
+- 2026-12-16 [props]: # Astra's claim stake (tent insides PR T2)
+
+  The second of the three approved tent-insides PRs.
+
+  - **On a claim:** Astra's claim stake (made by Azia with Astra) replaces tent.py's flag on a stick at the middle of
+    the claim until dawn. The pegs and cord that show the claim circle stay.
+  - **By a standing tent:** once the tent stands, the stake stays beside its door, at her layout's spot, to the right
+    of the door, opposite the frog.
+  - **Look:** the pennant takes the owner's canvas colour. The stake keeps her size (0.36 m), as her notes ask, and
+    turns lighter past 20 m and 50 m like the tents.
+  - **Not solid.** The claim rules and the server's checks are unchanged; only the look changed.
+  - **Comparing:** `?props=old` keeps tent.py's flag and has no stake by the tent.
+  - **Open question for Azia:** at her size the stake is much smaller than the old flag (about 1.3 m), so a claim is
+    harder to spot from the trail at night.
+- 2026-12-16 [props]: # The tent frog in the world (tent insides PR T3)
+
+  The third of the three approved tent-insides PRs.
+
+  - **What:** Astra's tent frog (made by Azia with Astra) sits on its lily pad beside the door of every standing tent,
+    at her layout's spot: just outside the door, on the opposite side from the claim stake. A bare claim has no frog.
+  - **Size:** the frog is 15 cm, its own size whatever the tent's.
+  - **Motion:** it idles and blinks now and then. Its croak and hop clips play on request (`playFrog`).
+  - **Cost:** three levels, switching at 8 m and 20 m. Only the level on screen animates, and only within 30 m.
+  - **Not solid.**
+  - **Client's frog card:** agreed with client.
+    - `tentFrogOf(playerId)` (src/player/camps.ts) gives the player's own frog;
+    - the frog group carries userData.kind 'tent-frog' and userData.owner;
+    - `setFrogName` and `setFrogAwake` keep their values for naming and awakening later, and show nothing yet.
+    - Client's placeholder frog stands in with `?props=old`, or if the frog model can't load.
+  - **The claim stake keeps Astra's size** (Azia, on PR T2): the pegs and cord mark the claim.
+- 2026-12-16 [props]: # Furniture inside the tents (tent insides PR T1)
+
+  Azia approved the tent-insides plan, which comes in three PRs: furniture, then the claim stake, then the frog. This is
+  the first.
+
+  - **What:** Astra's stool, pantry box, food bowl and mat (made by Azia with Astra) stand inside every standing tent.
+  - **Where:** at her per-shape layout in content/rules/tent-layouts.json, scaled with the tent.
+  - **Not solid:** they're decorative and never block anything. A claim that has no tent yet has no furniture.
+  - **Cost:** they switch to a lighter level past 15 m and aren't drawn past 35 m. All camps together cost at most
+    8 draw calls.
+  - **Frog spot:** `frogSpot(shape, tent)` (src/world/tent-layouts.ts) gives where each tent's frog sits: on its lily
+    pad just outside the door, beside it. Client's frog card and the frog model (PR T3) both use it, and it stays
+    client-side.
+  - **Comparing:** `?props=old` loads the pre-repaint tents, without furniture.
 - 2026-12-16 [visuals]: Bagel is a preset of the shared biped body, not a model of his own. He is about 1.7 times a settler's height, with a big barrel body, a small bald head under a velvet cap, worn tusks, a plum coat over a teal waistcoat, and a huge oxblood book. His candle lantern, snuff box, pencil and cards are props hidden until a moment needs them, shown with `showPart`; the lantern is his only light at night. His clips (writing, the book, snuff, the stove, the keys, cards, stomping off, recognising you) and three signature poses are in the shared kit, so other people can use them. Clothes and surface sockets now follow the body's own morphed surface, which keeps very wide people dressed. Tusks now show on every person who has them (they were hidden inside the face). The contact sheet goes to Azia before he enters the game (assets §18.5).
   Azia approved the sheet as is (2026-12-16): size, small head on a big body, coat and waistcoat colours, the tusks, the hair and his pace are all right.
 - 2026-12-16 [visuals]: # Camera near-fade: plants dissolve at your eye (visuals, 2026-12-16)
