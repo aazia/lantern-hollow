@@ -22,10 +22,11 @@ export function creatureSpec(g, inst = null) {
   const mats = new Map();
   // a halved animal (colour forms): its left wing pieces take the other side's colour
   const half = inst?.split ? { ...g, palette: { ...g.palette, back: inst.split.back, wing: inst.split.back } } : null;
-  const shared = (src, own, side) => {
+  const shared = (src, own, side, part) => {
     const h = half && side === 'L' && /^slot:wing/.test(src.name || '');
-    const k = `${src.name}|${src.map?.uuid ?? ''}|${own ?? ''}|${h ? 'half' : ''}`;
-    if (!mats.has(k)) mats.set(k, partMaterial(src, h ? half : g, own));
+    const w = part && /^wings\./.test(part.type) ? { colour: part.colour, edge: part.edge, ring: part.ring, lead: part.lead, opacity: part.opacity } : null;
+    const k = `${src.name}|${src.map?.uuid ?? ''}|${own ?? ''}|${h ? 'half' : ''}|${w ? JSON.stringify(w) : ''}`;
+    if (!mats.has(k)) mats.set(k, partMaterial(src, h ? half : g, own, w));
     return mats.get(k);
   };
   return {
@@ -43,7 +44,7 @@ export function creatureSpec(g, inst = null) {
       const patches = coat && g.pattern.type === 'patches' ? { colour: g.palette.pattern, contrast: g.pattern.contrast, scale: g.pattern.scale, seed: inst?.seed ?? 0 } : null;
       return layerMaterial(o.material, colour, { density: spec.density ?? 1, length: spec.length ?? 1, regionMin: spec.regionMin ?? -1, under: coat ? g.palette.belly : null, patches });
     },
-    parts: [...g.parts, ...(g.keepsakes || [])].map((p) => ({ ...p, material: (src, glow, side) => shared(src, p.colour, side) })),
+    parts: [...g.parts, ...(g.keepsakes || [])].map((p) => ({ ...p, material: (src, glow, side) => shared(src, p.colour, side, p) })),
     // people: merge into few draw calls (morphs are fixed per person); creatures stay as built
     ...(g.clothes ? { merge: { worn: wornColour, wornMaterial: (o) => layerMaterial(o.material, '#ffffff') } } : {}),
     size: g.size,
