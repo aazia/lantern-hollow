@@ -32,4 +32,8 @@ export interface Env {
   HARD_DAILY_USD?: string;
   /** "on": chess is open (docs/design/chess.md). Unset or anything else: every chess action is refused. */
   CHESS?: string;
+  /** R2 bucket for backups (backend.md §20.9). Local dev simulates it; staging and production name a real bucket. */
+  BACKUPS?: R2Bucket;
+  /** "on": an admin may restore a backup over this world. Never set on production except by hand, for a disaster. */
+  RESTORE_ALLOWED?: string;
 }

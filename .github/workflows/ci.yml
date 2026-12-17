@@ -94,6 +94,9 @@ jobs:
       - run: printf 'INTERNAL_SECRET=%s\n' "$(openssl rand -hex 32)" > .dev.vars
       - run: npx playwright test -c playwright.server.config.mjs
       - run: npx playwright test -c playwright.game.config.mjs
+      # Backups (backend.md §20.9): back a lived-in dev Town up, restore it into a fresh one, compare every table, smoke.
+      # Simulated R2 and mock AI only.
+      - run: npm run backup:restore-check
 
   # The game client: the Vite build, then the controls, quality and tuning-panel tests in headless Chrome
   # (WebGL on SwiftShader, see playwright.config.mjs; about 20 minutes now). Only when client files changed.

@@ -214,5 +214,11 @@
       "Shall I guess what you're thinking? I warn you, I'm usually right.",
       "Don't worry about the silence. It suits you."
     ]
+  },
+  "welcome": {
+    "lines": [
+      "Oh, a new face! {name}, isn't it? Lovely. There's dry ground by {place}, darling, away from the water. Claim it, and your tent stands at dawn. Now sit a minute and tell me where you've drifted from.",
+      "Hello, {name}. You look like someone who's left a great deal behind. Find a dry spot near {place} for your tent; the little frog in it will help with the rest. Then come back and tell me what you left."
+    ]
   }
 }
