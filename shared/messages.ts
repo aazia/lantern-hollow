@@ -287,6 +287,8 @@ export const NpcState = EntityState.extend({
       seat: z.object({ x: z.number(), z: z.number(), rotY: z.number() }).optional(),
     })
     .optional(),
+  /** Who walks at its heels (Lune's Moss, ARRIVALS.companions): clients draw it following this NPC's pose. */
+  companion: z.string().optional(),
 });
 export type NpcState = z.infer<typeof NpcState>;
 
@@ -608,6 +610,11 @@ export const ServerMessage = z.discriminatedUnion('type', [
       }),
     ),
   }),
+  /**
+   * Who lives in town now (src/sim/arrivals.ts): the founders and whoever has arrived, in order. On hello and when
+   * someone arrives. Snapshots are range-limited, so this is what to read for "is Augie here yet" (his tent, the frog).
+   */
+  z.object({ type: z.literal('townsfolk'), ...serverEnvelope, npcIds: z.array(z.string()) }),
   z.object({
     type: z.literal('camps'),
     ...serverEnvelope,

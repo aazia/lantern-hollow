@@ -101,6 +101,7 @@ export class Town extends DurableObject<Env> {
       worldName: env.WORLD_NAME,
       chess: env.CHESS === 'on',
       firstSettler: true,
+      arrivals: true,
       docs: DESIGN_DOCS,
       ...(gh && { github: gh }),
       log,

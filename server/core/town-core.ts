@@ -8,6 +8,7 @@ import type {
   ServerPayload,
 } from '../../shared/messages.ts';
 import {
+  ARRIVALS,
   COOKING,
   CREATURES,
   DEALS,
@@ -35,7 +36,7 @@ import { sharesGossip } from '../../src/sim/gossip.ts';
 import { decideOpener, Encounters, OPENER, type Temperament } from '../../src/sim/openers.ts';
 import { createRng, type Rng, type RngState } from '../../src/sim/rng.ts';
 import { temperamentOf } from '../../src/sim/npcTurn.ts';
-import { CAST, FIRST_NPC, type Npc } from '../../src/sim/cast.ts';
+import { ALL_CAST, FIRST_NPC, type Npc } from '../../src/sim/cast.ts';
 import type { Llm } from '../llm/llm.ts';
 import { getMeta, migrate, setMeta } from '../migrations/index.ts';
 import type { Sql } from '../sql.ts';
@@ -94,6 +95,7 @@ import {
 } from '../../src/sim/bedside.ts';
 import { type Collider, nearestOpen } from '../../src/core/collide.ts';
 import { bedPose, doorPose, tentColliders } from '../../src/core/tents.ts';
+import { npcTentColliders } from '../../shared/npc-tents.ts';
 import { heightAt } from '../../src/core/terrain.ts';
 import { REPORTS } from '../../src/sim/reports.ts';
 import { CreatureFile, zonesFromSpawns } from '../../src/sim/species.ts';
@@ -105,6 +107,11 @@ import type { PlayerPos } from '../../src/sim/creatures.ts';
 import { atCamp, canPitch, pitchProblem, TentsFile } from '../../src/sim/tents.ts';
 import TENTS_JSON from '../../content/rules/tents.json' with { type: 'json' };
 import { PLACES } from '../../shared/places.ts';
+import augieArrival from '../../content/cast/arrivals/augie.json' with { type: 'json' };
+import bernardoArrival from '../../content/cast/arrivals/bernardo.json' with { type: 'json' };
+import luneArrival from '../../content/cast/arrivals/lune.json' with { type: 'json' };
+import { ArrivalFile } from '../../shared/cast.ts';
+import { Arrivals } from './arrivals.ts';
 import { COLLIDERS, PLAYER_RADIUS } from '../../shared/colliders.ts';
 import { WORLD } from '../../shared/world.ts';
 import { mayStateIntent } from '../../src/sim/wellbeing.ts';
@@ -173,6 +180,9 @@ export interface TownDeps {
   /** New accounts make their first settler before they play (welcome.needsSettler, `settle`). The platform turns it
    *  on; tests leave it off unless they're about it. Accounts made before it was first on are never held. */
   firstSettler?: boolean;
+  /** The newcomers arrive one an evening (ARRIVALS). The platform turns it on; tests leave it off unless they're about
+   *  it (each arrival plans routes and walks), so a test that ticks through evenings keeps the founders' town. */
+  arrivals?: boolean;
   worldName: string;
   /** Override every NPC's temperament (tests). */
   temperament?: Temperament;
@@ -189,6 +199,14 @@ export interface TownDeps {
 type Live = Pose & { atMs: number; name: string; dirty: boolean; speed?: number };
 
 const POSE_SAVE_MS = 60_000;
+
+/** Characters' arrival scenes (content/cast/arrivals/), checked at load. */
+const ARRIVAL_FILES: ReadonlyMap<string, ArrivalFile> = new Map(
+  [luneArrival, augieArrival, bernardoArrival].map((f) => {
+    const a = ArrivalFile.parse(f);
+    return [a.id, a];
+  }),
+);
 
 /** Speed from the last accepted pose to this one, smoothed over moves (their timing jitters). Very close moves keep
  *  the last value. After standing still for a while (CREATURES.stillAfterMs) it starts from zero. */
@@ -215,6 +233,9 @@ export class TownCore {
   readonly rng: Rng;
   /** Every cast NPC, by id (src/sim/cast.ts). */
   readonly residents: ReadonlyMap<string, Resident>;
+  private readonly routeChanged: () => void;
+  /** The NPCs who come after launch, one an evening (src/sim/arrivals.ts). */
+  readonly arrivals: Arrivals;
   readonly keeper: Wellkeeper;
   readonly memory: MemoryStore;
   readonly survival: SurvivalStore;
@@ -277,18 +298,16 @@ export class TownCore {
           ...this.snapshot(),
         });
     };
+    this.routeChanged = routeChanged;
+    // In town: the founders, and whoever has arrived since (ARRIVALS; meta `arrived:<id>`), in that order.
+    const inTown = new Set<string>([
+      ...ARRIVALS.founders,
+      ...ARRIVALS.order.filter((id) => getMeta(d.sql, `arrived:${id}`) !== undefined),
+    ]);
     this.residents = new Map(
-      CAST.map((npc): [string, Resident] => {
-        d.sql.run('INSERT OR IGNORE INTO npc_state (id, name) VALUES (?, ?)', npc.id, npc.name);
-        return [
-          npc.id,
-          {
-            npc,
-            conv: new Conversation(d.sql, npc.id, planRoutes(npc.cast.spots, COLLIDERS), routeChanged),
-            mind: new Mind(d.sql, d.clock, this.rng, npc),
-          },
-        ];
-      }),
+      ALL_CAST.filter((npc) => inTown.has(npc.id) || !ARRIVALS.order.includes(npc.id)).map(
+        (npc): [string, Resident] => [npc.id, this.makeResident(npc, COLLIDERS)],
+      ),
     );
     this.memory = new MemoryStore(d.sql, d.clock, this.rng);
     this.survival = new SurvivalStore(d.sql, d.clock, survivalContent(), this.log);
@@ -378,12 +397,60 @@ export class TownCore {
         playerNames: () => this.sql.all<{ name: string }>('SELECT name FROM players').map((p) => p.name),
       },
     });
+    this.arrivals = new Arrivals({
+      sql: d.sql,
+      clock: d.clock,
+      files: ARRIVAL_FILES,
+      place: (id) => PLACES.find((p) => p.id === id),
+      addResident: (id) => this.addResident(id),
+      residents: () => [...this.residents.keys()],
+      npcFree: (id) => {
+        const r = this.residents.get(id);
+        return (
+          !!r && !r.conv.with(this.clock.now()) && !this.bedside.sittingWith(id) && !this.errands.get(id)
+        );
+      },
+      sendNpc: (id, seat, face, from) => this.sendNpc(id, seat, face, from),
+      releaseNpc: (id) => this.releaseNpc(id),
+      playersNear: (at, r) =>
+        [...this.live.entries()]
+          .filter(([id, p]) => !this.notAlive(id) && distance2d(p, at) <= r)
+          .map(([id, p]) => ({ id, name: p.name })),
+      send: (playerId, m) => this.outbox.unsequenced(playerId, m),
+      thought: (npcId, text) => this.residents.get(npcId)?.mind.remember('thought', text, 6, null, false),
+      episode: (npcIds, players, summary) => {
+        const now = this.clock.now();
+        const people = [
+          ...npcIds.flatMap((id) => {
+            const r = this.residents.get(id);
+            return r ? [this.npcPerson(r.npc)] : [];
+          }),
+          ...players.map((p) => ({ kind: 'player' as const, id: p.id, name: p.name })),
+        ];
+        if (people.length >= 2)
+          this.memory.recordEpisode({
+            kind: 'gathering',
+            startedAt: now,
+            endedAt: now,
+            place: null,
+            people,
+            summary,
+            topics: ['arrival'],
+            notable: 3,
+            taint: false,
+          });
+      },
+      directorLog: (actors, at) =>
+        this.director.logEvent({ kind: 'moment', actors: [...actors], at, nearPlayers: true }),
+      log: this.log,
+    });
     this.forum = new ForumDesk({
       sql: d.sql,
       clock: d.clock,
       llm: d.llm,
       director: this.director,
       seed: d.worldName,
+      pinned: (since) => this.arrivals.forumPieces(since),
       playerNames: () => this.sql.all<{ name: string }>('SELECT name FROM players').map((p) => p.name),
       log: this.log,
     });
@@ -413,6 +480,31 @@ export class TownCore {
   }
 
   /** A cast NPC by id (the first one when none is named: tests, the dev page). Throws for an unknown id. */
+  private makeResident(npc: Npc, colliders: readonly Collider[]): Resident {
+    this.d.sql.run('INSERT OR IGNORE INTO npc_state (id, name) VALUES (?, ?)', npc.id, npc.name);
+    return {
+      npc,
+      conv: new Conversation(this.d.sql, npc.id, planRoutes(npc.cast.spots, colliders), this.routeChanged),
+      mind: new Mind(this.d.sql, this.d.clock, this.rng, npc),
+    };
+  }
+
+  /** A newcomer joins the town (ARRIVALS): from now on it has a day, talks, and is in every snapshot. */
+  private addResident(npcId: string): void {
+    if (this.residents.has(npcId)) return;
+    const npc = ALL_CAST.find((n) => n.id === npcId);
+    if (!npc) return this.log({ ev: 'arrival', npc: npcId, step: 'no_cast' });
+    // Its tent goes up as it arrives (if it has one that isn't already standing): the others walk round it from now.
+    const solid = this.solids(npcId);
+    const pitched = solid.length !== this.solid.length;
+    this.solid = solid;
+    if (pitched)
+      for (const r of this.residents.values()) r.conv.reroute(planRoutes(r.npc.cast.spots, solid), true);
+    (this.residents as Map<string, Resident>).set(npcId, this.makeResident(npc, this.solid));
+    this.routeChangedNow();
+    this.outbox.unsequenced(null, { type: 'townsfolk', npcIds: [...this.residents.keys()] });
+  }
+
   resident(npcId: string = FIRST_NPC.id): Resident {
     const r = this.residents.get(npcId);
     if (!r) throw new Error(`unknown npc ${npcId}`);
@@ -636,6 +728,8 @@ export class TownCore {
     npcId: string,
     seat: { x: number; z: number },
     faceTo: { x: number; z: number },
+    /** Where the walk starts, when not where the NPC is (a newcomer appearing at the map's edge). */
+    start?: { x: number; z: number },
   ): { arriveAt: number } {
     const r = this.resident(npcId);
     const now = this.clock.now();
@@ -644,7 +738,7 @@ export class TownCore {
       Math.abs(a.x - b.x) < 0.01 && Math.abs(a.z - b.z) < 0.01;
     if (had?.leg === 'out' && same(had.seat, seat) && same(had.face, faceTo))
       return { arriveAt: had.arriveAt };
-    const from = this.npcPose(npcId);
+    const from = start ?? this.npcPose(npcId);
     const pausedRoute = had ? had.pausedRoute : r.conv.pauseRoute(now);
     const e = setOut(
       { npcId, kind: 'seat', leg: 'out', speedMps: ERRAND.speedMps, seat, face: faceTo, pausedRoute },
@@ -1235,6 +1329,7 @@ export class TownCore {
       this.survival.give('arrival', playerId, 'tent-kit');
     this.sendBody(playerId, this.survival.get(playerId));
     this.sendFungi(playerId);
+    this.outbox.unsequenced(playerId, { type: 'townsfolk', npcIds: [...this.residents.keys()] });
     this.outbox.unsequenced(playerId, { type: 'camps', camps: this.camps.all() });
     if (firstSocket) {
       this.wakeAtDoor(playerId);
@@ -2204,9 +2299,16 @@ export class TownCore {
    * down, and send the residents round them. Routes keep their timing; only the paths change.
    */
   private refreshTents(notify = true): void {
-    const tents = this.camps.all().flatMap((c) => (c.tent ? [c.tent] : []));
-    this.solid = tents.length ? [...COLLIDERS, ...tentColliders(tents, TENT_RULES.shapes)] : COLLIDERS;
+    this.solid = this.solids();
     for (const r of this.residents.values()) r.conv.reroute(planRoutes(r.npc.cast.spots, this.solid), notify);
+  }
+
+  /** What walks go round: the world's colliders, settlers' tents, and the cast's tents standing (props' #414: Bernardo's
+   *  always, another's once its NPC lives here; `arriving` counts as here already). */
+  private solids(arriving?: string): Collider[] {
+    const tents = this.camps.all().flatMap((c) => (c.tent ? [c.tent] : []));
+    const here = [...(this.residents?.keys() ?? []), ...(arriving ? [arriving] : [])];
+    return [...COLLIDERS, ...tentColliders(tents, TENT_RULES.shapes), ...npcTentColliders(here)];
   }
 
   /** Waking in your tent: you step out of the door, facing out, so the walls don't hold you in. */
@@ -2709,6 +2811,7 @@ export class TownCore {
           ...this.errandView(r.npc.id),
           spots: [...r.conv.routes.spots],
           legs: r.conv.routes.legs.map((l) => [...l]),
+          ...(ARRIVALS.companions[r.npc.id] !== undefined && { companion: ARRIVALS.companions[r.npc.id] }),
         };
       }),
     };
@@ -2745,6 +2848,7 @@ export class TownCore {
       }
       this.directorTick(now);
       this.stepErrands(now);
+      if (this.d.arrivals) this.arrivals.tick(now);
       this.visitTick(now);
       this.hungerTick(now);
       this.dealTick();
