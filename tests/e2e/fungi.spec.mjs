@@ -28,6 +28,26 @@ const bag = (labels) => ({
   ...(labels && { labels }),
 });
 
+test('a patch picked bare (caps 0, backend2\'s #357): no Pick and no glowing cap; caps back, Pick back', async ({ page }) => {
+  const { errors, step } = await openGame(page);
+  const me = await setUp(page, step);
+  const spot = (caps) => ({ id: 'bw-1', species: 'bluewart', at: { x: me.x + 1, z: me.z }, label: LOOKS, caps });
+  await feed(page, { type: 'fungi', v: 1, seq: 0, spots: [spot(0)] });
+  expect(await page.evaluate(() => __h.fungi())).toEqual([{ id: 'bw-1', label: LOOKS, drawn: false }]);
+  await page.keyboard.press('KeyA');
+  expect((await menu(page)).some((t) => t.startsWith('Pick'))).toBe(false);
+  await page.keyboard.press('KeyA');
+  await feed(page, { type: 'fungi', v: 1, seq: 0, spots: [spot(2)] });
+  expect(await page.evaluate(() => __h.fungi())).toEqual([{ id: 'bw-1', label: LOOKS, drawn: true }]);
+  await page.keyboard.press('KeyA');
+  expect(await menu(page)).toContain(`Pick ${LOOKS}`);
+  await page.keyboard.press('KeyA');
+  // picked bare again: the cap placeholder goes
+  await feed(page, { type: 'fungi', v: 1, seq: 0, spots: [spot(0)] });
+  expect(await page.evaluate(() => __h.fungi())).toEqual([{ id: 'bw-1', label: LOOKS, drawn: false }]);
+  expect(errors).toEqual([]);
+});
+
 test('spots are drawn; within reach A offers Pick <what it looks like> and sends the spot; out of reach, nothing', async ({ page }) => {
   const { errors, step } = await openGame(page);
   const me = await setUp(page, step);

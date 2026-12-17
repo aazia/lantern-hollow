@@ -2,7 +2,9 @@
 // menu lists the ones that apply where you stand. Pick with the mouse or 1–9; A again, Esc (outside fullscreen) or a
 // click outside closes it. Later prompts add entries (pitch tent P6, plant, scavenge, trap, harvest, cook); once the
 // server is in, `run` sends an intent through src/net/ and the server decides (§19.2), it never changes state itself.
+import { arrivalPressedA } from './arrival.ts';
 import { nearestWild, speciesName } from '../npc/wild.ts';
+import HARVESTS from '../../content/rules/harvests.json' with { type: 'json' };
 import { nearestFungus } from '../player/fungi.ts';
 import { chessAction } from './chess/play.ts';
 import { askDive, askSurface } from '../player/move.ts';
@@ -22,10 +24,12 @@ import { act, canAct } from './survival.ts';
  */
 /** How near a creature must be to hunt it (the server's own reach, backend1's #223). */
 const HUNT_REACH = 2.5;
-/** The nearest creature you could hunt now: you carry the knife and it's within reach. */
+/** The species the server lets you hunt: those with a hunt entry in content/rules/harvests.json (the rest it refuses). */
+const HUNTABLE = new Set(HARVESTS.hunt.map((h) => h.species));
+/** The nearest creature you could hunt now: you carry the knife, it's within reach, and it's one that can be hunted. */
 export function huntable(): { id: string; species: string } | null {
   if (!bagNow().items.some((s) => s.item === 'knife')) return null;
-  return nearestWild(P.x, P.z, HUNT_REACH);
+  return nearestWild(P.x, P.z, HUNT_REACH, (s) => HUNTABLE.has(s));
 }
 
 export function bestFood(now = Date.now()): { slot: number; name: string } | null {
@@ -234,6 +238,7 @@ function render(): void {
 export function toggleActions(): void {
   if (G.ui === 'actions') return closeActions();
   if (G.ui !== 'none') return;
+  arrivalPressedA();
   render();
   el().hidden = false;
   G.ui = 'actions';

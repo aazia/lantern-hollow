@@ -6,8 +6,18 @@ import { scene } from '../render/renderer.ts';
 import { gillTex } from '../render/textures.ts';
 import { C, H, R, T, V, bankPt, lerp, pick, rand, rw, rx, sstep } from './terrain.ts';
 import { G } from '../state.ts';
+import { stalkTint, GILL_LOOK } from './models.ts';
 import type { Models } from './models.ts';
 import type { Pt } from './terrain.ts';
+import PLACES from '../../content/world/places.json' with { type: 'json' };
+import { PATHS, onPath } from '../core/paths.ts';
+import FUNGI from '../../content/rules/fungi.json' with { type: 'json' };
+import augie from '../../content/cast/augie.json' with { type: 'json' };
+import bagel from '../../content/cast/bagel.json' with { type: 'json' };
+import bernardo from '../../content/cast/bernardo.json' with { type: 'json' };
+import hank from '../../content/cast/hank.json' with { type: 'json' };
+import lune from '../../content/cast/lune.json' with { type: 'json' };
+import simone from '../../content/cast/simone.json' with { type: 'json' };
 
 /** The underside of a giant mushroom's cap, where fairies gather: its centre and radius. */
 export interface ShroomTop {
@@ -50,6 +60,92 @@ function capStd(
     }),
   );
 }
+/** Solid circles that would reach a trail (0.3 m margin), an NPC's route leg (0.5 m), a ground fungi spot (0.6 m), within 2 m of a bridge's end or 3 m of a place: shrunk
+ * until they don't, but never below `rMin` (today's stem circle). Batch 1 giants are wider at the foot than the old
+ * models; this keeps their new solids off the routes. Each shrink is kept for the review (__h.giantShrinks). */
+export const giantShrinks: { x: number; z: number; from: number; to: number }[] = [];
+const ENDS = PATHS.bridges.flatMap((b) => [b.a, b.b]);
+const SPOTS = PLACES.places.filter((p) => p.id !== 'river');
+/** Every NPC's route legs (spot to spot, round the loop; npcs.md §5.5): NPCs walk them, so solids stay off them. */
+const LEGS: [number, number, number, number][] = [augie, bagel, bernardo, hank, lune, simone].flatMap((c) => {
+  const sp: { x: number; z: number }[] = 'spots' in c && Array.isArray(c.spots) ? c.spots : [];
+  return sp.length < 2
+    ? []
+    : sp.map((a, i): [number, number, number, number] => {
+        const b = sp[(i + 1) % sp.length] ?? a;
+        return [a.x, a.z, b.x, b.z];
+      });
+});
+/** Fungi spots on the ground (content/rules/fungi.json; trunk growers sit on their stem by design): solids keep
+ * 0.6 m clear, so each stays out of solids and reachable. */
+const TRUNK = new Set(FUNGI.species.filter((f) => f.substrate === 'trunk').map((f) => f.id));
+const FSPOTS = FUNGI.spots.flatMap((f) => {
+  const a = f.at as { world?: string; x: number; z: number } | undefined;
+  return a && (a.world ?? 'land') === 'land' && !TRUNK.has(f.species) ? [a] : [];
+});
+function legDist(x: number, z: number, [ax, az, bx, bz]: [number, number, number, number]): number {
+  const dx = bx - ax,
+    dz = bz - az,
+    L = dx * dx + dz * dz;
+  const t = L > 0 ? Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / L)) : 0;
+  return Math.hypot(x - ax - t * dx, z - az - t * dz);
+}
+function clear(x: number, z: number, r: number): boolean {
+  if (LEGS.some((l) => legDist(x, z, l) < r + 0.5)) return false;
+  if (FSPOTS.some((f) => Math.hypot(f.x - x, f.z - z) < r + 0.6)) return false;
+  for (let k = 0; k < 16; k++) {
+    const a = (k / 16) * 6.283,
+      px = x + Math.cos(a) * r,
+      pz = z + Math.sin(a) * r;
+    if (onPath(px, pz, 0.3)) return false;
+  }
+  if (onPath(x, z, 0.3)) return false;
+  return (
+    ENDS.every(([ex, ez]) => Math.hypot(ex - x, ez - z) >= r + 2) &&
+    SPOTS.every((p) => Math.hypot(p.x - x, p.z - z) >= r + 3)
+  );
+}
+function fit(x: number, z: number, r: number, rMin: number): number {
+  if (clear(x, z, r)) return r;
+  let lo = rMin,
+    hi = r;
+  for (let i = 0; i < 12; i++) {
+    const m = (lo + hi) / 2;
+    if (clear(x, z, m)) lo = m;
+    else hi = m;
+  }
+  giantShrinks.push({ x, z, from: r, to: lo });
+  return lo;
+}
+/** A giant's stalk colours: its type's, shifted by where it grows and how old it is (Azia): old giants by the river
+ * paler and creamier, grove giants darker and cooler with mossy grey-green at the foot, and a small shift of its own,
+ * all from its position (no draws from the seeded stream, so the same giant is the same colour on every load). */
+function stalkFor(
+  [top, base]: [THREE.Color, THREE.Color],
+  x: number,
+  z: number,
+  s: number,
+): [THREE.Color, THREE.Color] {
+  const CREAM = C('#f4e8d2'),
+    COOL = C('#6f8a92'),
+    MOSS = C('#6f8566');
+  const t = top.clone(),
+    b = base.clone();
+  const age = sstep(8, 22, s), // the biggest are the oldest
+    river = 1 - sstep(10, 22, Math.abs(x - rx(z))),
+    grove = 1 - sstep(-14, -4, z);
+  const pale = 0.35 * river * (0.4 + 0.6 * age);
+  t.lerp(CREAM, pale);
+  b.lerp(CREAM, pale * 0.7);
+  t.lerp(COOL, 0.18 * grove).multiplyScalar(1 - 0.15 * grove);
+  b.lerp(MOSS, 0.45 * grove).multiplyScalar(1 - 0.2 * grove);
+  const h = Math.sin(x * 12.9898 + z * 78.233) * 43758.5453,
+    k = 1 + 0.08 * (h - Math.floor(h) - 0.5);
+  return [t.multiplyScalar(k), b.multiplyScalar(k)];
+}
+/** Batch 1's spotted giant in its 1 m space: its main gill's offset and its cap radius (src/world/models.ts
+ * measureGiant on assets/models/giants/giant-mushroom-spotted.glb). */
+const SPOTTED_UNDER = { gx: -0.038193541765213015, capR: 0.39438948902501064 };
 function shroomModel(models: Models, x: number, z: number, s: number, type: ShroomType): void {
   const M = models[pick(MODEL_FOR[type] || MODEL_FOR.dome)];
   if (!M || !M.gill || M.capR === undefined) throw new Error(`mushroom model for ${type} is incomplete`);
@@ -57,7 +153,8 @@ function shroomModel(models: Models, x: number, z: number, s: number, type: Shro
     capR0 = M.capR,
     o = M.root.clone(),
     y = H(x, z),
-    sc = s * rand(0.85, 1.05);
+    j = rand(0.85, 1.05),
+    sc = M.fixedH ? M.fixedH * (1 + (j - 0.95) * 0.5) : s * j; // the Moonbell keeps its own 5.5 m (±5%)
   o.scale.setScalar(sc);
   o.position.set(x, y - sc * 0.02, z);
   o.rotation.y = R() * 6.28;
@@ -66,19 +163,61 @@ function shroomModel(models: Models, x: number, z: number, s: number, type: Shro
   const under = gill.clone().applyMatrix4(o.matrixWorld),
     capR = capR0 * sc,
     col = C('#ff9a6a');
-  const glowC = type === 'bell' ? C('#5fe0d8') : type === 'funnel' ? C('#ffc060') : col;
-  anchors.push({ p: under, r: capR * 4.5, i: 2.6, c: glowC });
+  // the Moonbell's pale lavender gills glow cool
+  // the gills light from inside (Azia's pick): the glow pool takes their middle colour
+  const glowC = GILL_LOOK
+    ? C(GILL_LOOK.c[1])
+    : M.fixedH
+      ? C('#a8b4ff')
+      : type === 'bell'
+        ? C('#5fe0d8')
+        : type === 'funnel'
+          ? C('#ffc060')
+          : col;
+  // the Moonbell's glow is softer, so its painted gill stripes stay lines
+  const gk = M.fixedH ? 0.45 : 1;
+  anchors.push({ p: under, r: capR * 4.5, i: 2.6 * gk, c: glowC });
   glowPts.push([
     under.x,
     under.y + capR * 0.15,
     under.z,
-    glowC.r * 0.9,
-    glowC.g * 0.5,
-    glowC.b * 0.4,
+    glowC.r * 0.9 * gk,
+    glowC.g * 0.5 * gk,
+    glowC.b * 0.4 * gk,
     capR * 2.2,
   ]);
-  shroomTops.push({ p: under, r: capR });
-  colliders.push([x, z, M.stemR * sc * 1.8]);
+  if (M.fixedH) {
+    // small mushrooms still scatter under the cap the red spotted giant had here (its gill and cap radius, measured
+    // from batch 1's file), so the seeded world around the Moonbells stays as it was
+    const so = s * j,
+      a = o.rotation.y,
+      gx = SPOTTED_UNDER.gx * so;
+    shroomTops.push({
+      p: new T.Vector3(x + gx * Math.cos(a), under.y, z - gx * Math.sin(a)),
+      r: SPOTTED_UNDER.capR * so,
+    });
+  } else shroomTops.push({ p: under, r: capR });
+  // today's models: the stem circle as it always was; batch 1 giants: their own, kept off routes (fit)
+  const r0 = 0.07 * sc * 1.8;
+  colliders.push([x, z, M.feet ? fit(x, z, M.stemR * sc * 1.8, r0) : M.stemR * sc * 1.8]);
+  // batch 1 giants: the other caps glow too, and side stems and small mushrooms are solid where they meet the ground
+  // (no draws from the seeded stream here, so nothing else in the world moves)
+  for (const g of M.gills ?? []) {
+    const u = g.clone().applyMatrix4(o.matrixWorld);
+    glowPts.push([u.x, u.y, u.z, glowC.r * 0.6, glowC.g * 0.34, glowC.b * 0.27, capR * 0.9]);
+  }
+  if (M.stalk) {
+    const st = stalkFor(M.stalk, x, z, s);
+    o.traverse((m) => {
+      m.userData.stalk = st;
+      m.onBeforeRender = stalkTint;
+    });
+  }
+  for (const [fx, fz, fr] of M.feet ?? []) {
+    const f = new T.Vector3(fx, 0, fz).applyMatrix4(o.matrixWorld);
+    const r = fit(f.x, f.z, fr * sc, 0);
+    if (r > 0.05) colliders.push([f.x, f.z, r]);
+  }
 }
 function stemGeo(
   sh: number,
@@ -317,6 +456,7 @@ export function initMushrooms1(): void {
   spotM = [];
   spotW = [];
   shroomTops = [];
+  giantShrinks.length = 0;
   // a painted giant mushroom from the Blender set; s = its height in metres
   MODEL_FOR = {
     dome: ['a', 'b', 'c'],

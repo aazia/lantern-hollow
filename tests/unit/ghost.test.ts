@@ -131,7 +131,15 @@ describe('dying while you play', () => {
 
 describe('nothing solid stops a ghost (Azia)', () => {
   it("a ghost's move through a stem isn't corrected; a living settler's is", () => {
-    const stem = COLLIDERS.find((c) => c.kind === 'circle' && c.y0 === undefined && c.y1 === undefined);
+    // a stem whose walk-in start (1 m outside it) is clear of every other solid circle
+    const plain = COLLIDERS.filter((c) => c.kind === 'circle' && c.y0 === undefined && c.y1 === undefined);
+    const stem = plain.find(
+      (c) =>
+        c.kind === 'circle' &&
+        plain.every(
+          (o) => o === c || (o.kind === 'circle' && Math.hypot(c.x + c.r + 1 - o.x, c.z - o.z) > o.r + 0.5),
+        ),
+    );
     if (stem?.kind !== 'circle') throw new Error('no plain circle collider');
     const t = makeTown({ busy: {}, script: async () => reply({ say: 'Evening.', intent: false }) });
     const walkIn = (id: string, k: number) => {
@@ -142,7 +150,8 @@ describe('nothing solid stops a ghost (Azia)', () => {
         v: 1,
         msgId: `mv-into-${k}`,
         seqAck: 0,
-        x: stem.x,
+        // just off the centre: exactly on it, pushOut has no direction to push (reported to core's owner)
+        x: stem.x + 0.25,
         y: 0,
         z: stem.z,
         rotY: 0,
@@ -154,6 +163,6 @@ describe('nothing solid stops a ghost (Azia)', () => {
     const kip = t.joinAt('Kip', { x: stem.x + stem.r + 1, z: stem.z });
     t.core.ghosts.die(kip, 'starved', { x: stem.x + stem.r + 1, z: stem.z });
     const g = walkIn(kip, 2);
-    expect(g).toEqual(expect.objectContaining({ x: stem.x, z: stem.z }));
+    expect(g).toEqual(expect.objectContaining({ x: stem.x + 0.25, z: stem.z }));
   });
 });

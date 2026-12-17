@@ -7,7 +7,7 @@ import { signIdentity } from '../../server/identity.ts';
 
 const town = () => env.TOWN.get(env.TOWN.idFromName(env.WORLD_NAME));
 const get = (path: string, headers: HeadersInit = {}) =>
-  exports.default.fetch(new Request(`http://hollow.test${path}`, { headers }));
+  exports.default.fetch(new Request(`http://localhost${path}`, { headers }));
 
 describe('worker and identity', () => {
   it('serves the dev page without identity, with security headers', async () => {
@@ -51,19 +51,19 @@ describe('worker and identity', () => {
   });
 
   it('the DO rejects requests that did not come through the Worker (forged identity)', async () => {
-    const forged = new Request('http://hollow.test/admin/state', {
+    const forged = new Request('http://localhost/admin/state', {
       headers: { 'X-LH-Identity': 'e30.forged' },
     });
     expect((await town().fetch(forged)).status).toBe(403);
     const wrongKey = await signIdentity(
-      new Request('http://hollow.test/admin/state'),
+      new Request('http://localhost/admin/state'),
       { email: 'admin@dev.local', name: 'a' },
       'other-secret',
       Date.now(),
     );
     expect((await town().fetch(wrongKey)).status).toBe(403);
     const stale = await signIdentity(
-      new Request('http://hollow.test/admin/state'),
+      new Request('http://localhost/admin/state'),
       { email: 'admin@dev.local', name: 'a' },
       'test-secret-not-real',
       Date.now() - 60_000,
