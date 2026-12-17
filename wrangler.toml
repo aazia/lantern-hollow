@@ -96,8 +96,8 @@ HARD_DAILY_USD = "1"
 
 # Production (§13, §19.8): the real hollow. Deployed only by .github/workflows/deploy-production.yml, which waits for
 # Azia's approval (the GitHub `production` environment); never by hand from a laptop. Its address is lantern.aziiia.com;
-# Cloudflare Access must protect it before the first deploy (accounts.md §17): until ACCESS_TEAM_DOMAIN and ACCESS_AUD are
-# set, every identity request is refused (503), so a premature deploy fails closed.
+# Cloudflare Access protects it (accounts.md §17; the app was made 2026-12-17). Without ACCESS_TEAM_DOMAIN and ACCESS_AUD
+# every identity request is refused (503): it fails closed.
 [env.production]
 name = "lantern-hollow"
 workers_dev = false
@@ -126,8 +126,10 @@ LLM_MODE = "live"
 INVITES = "on"
 # The most the 3-day carry-forward can allow in one day (hosting.md §13: 3 × $4).
 HARD_DAILY_USD = "12"
-# ACCESS_TEAM_DOMAIN = "<team>.cloudflareaccess.com"   ← once Access is set up
-# ACCESS_AUD = "<the Access application's AUD tag>"
+# The Access app "Lantern Hollow" on lantern.aziiia.com (One-time PIN; anyone with an email; invite codes decide accounts).
+# Neither is a secret: the AUD tag only says which app a token was issued for.
+ACCESS_TEAM_DOMAIN = "crimson-sun-8900.cloudflareaccess.com"
+ACCESS_AUD = "d98cf9851c3200bb15178010f17135f8d2d7f2da8cde8ee54c2ccc12807af4ea"
 # No DEV_IDENTITY (Access only), no RESTORE_ALLOWED (a disaster restore is its own deploy: docs/runbook.md), no CHESS
 # until Azia places the boards.
 # Secrets (wrangler secret put … --env production): INTERNAL_SECRET, ANTHROPIC_API_KEY (the production key, $120/month
