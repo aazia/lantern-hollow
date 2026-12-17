@@ -48,6 +48,8 @@ export interface GameState {
     | 'chess'
     /** The 18+ question before a new account (src/ui/adults.ts). */
     | 'adults'
+    /** The first-login notices (src/ui/notices.ts). */
+    | 'notices'
     /** The bug report card (src/ui/bug.ts). */
     | 'bug'
     | 'forum'
