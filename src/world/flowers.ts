@@ -15,7 +15,7 @@ import {
 import { orbMat } from '../render/textures.ts';
 import { FOLIAGE, thin } from './foliage.ts';
 import { KIT } from './models.ts';
-import { shroomTops } from './mushrooms.ts';
+import { giantStems, shroomTops } from './mushrooms.ts';
 import {
   C,
   DANCE,
@@ -54,6 +54,9 @@ const times = (c: RGB, k: number): RGB => [c[0] * k, c[1] * k, c[2] * k];
 
 /** Little mushrooms taller than this aren't built. */
 const STICK = 1.2;
+/** Too close to a giant's stem (content/world/foliage.json stemGap). */
+const byAStem = (x: number, z: number): boolean =>
+  giantStems.some(([gx, gz, r]) => Math.hypot(x - gx, z - gz) < r + FOLIAGE.stemGap);
 let lanternSpots: THREE.Vector3[];
 export function initFlowers1(): void {
   // lavender spikes and pink coral blooms
@@ -158,7 +161,7 @@ export function initFlowers1(): void {
       if (y < WY) return;
       const tilt = rand(-0.2, 0.2);
       // tall thin ones read as flat pale orbs on sticks (Azia 2026-12-17): not built, the draws stay
-      if (h > STICK) return;
+      if (h > STICK || byAStem(x, z)) return;
       // tall enough to be solid to a 1 m settler (content/world/foliage.json solidFrom): own meshes, a collider
       const solid = h >= FOLIAGE.solidFrom && clearOfPaths(x, z);
       (solid ? stS : st).push({ x, y, z, sx: r * 0.25, sy: h, rz: tilt, c: C('#d8d0e0') });
@@ -300,7 +303,8 @@ export function initFlowers1(): void {
           c: tints(['#ffffff', '#e8e0ff']),
         });
     }
-    inst(KIT.grass, plantMat('grassK', 0.12), thin(g, 'arrivalGrass'), 1);
+    const short = thin(g, 'arrivalGrass').map((it) => ({ ...it, sy: it.sy * FOLIAGE.grassHeight }));
+    inst(KIT.grass, plantMat('grassK', 0.12), short, 1);
     inst(KIT.blooms, plantMat('bloomK', 0.03, { selfLit: 0.5 }), b);
     inst(KIT.fern, plantMat('fernK', 0.05), thin(f, 'ferns'), 1);
     inst(KIT.spike, plantMat('spikeK', 0.04, { selfLit: 0.45 }), thin(sp, 'spikes'));
@@ -320,6 +324,7 @@ export function initFlowers1(): void {
         const h = rand(1.5, 5),
           t = rand(-0.15, 0.15),
           r = rand(0.12, 0.24);
+        if (byAStem(x, z)) continue;
         if (i === 0) lanternSpots.push(V(x - Math.sin(t) * h, y + Math.cos(t) * h, z));
         const low = 0.12 + (h - 1.5) * 0.08,
           wide = r * 1.3;
