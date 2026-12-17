@@ -4,6 +4,7 @@ import { describe, it, expect } from 'vitest';
 import * as THREE from 'three';
 import {
   buildTent,
+  buildTentLOD,
   setTentLit,
   tentCanvas,
   tentShape,
@@ -20,7 +21,7 @@ import { TENT_CANVAS, TENT_SHAPES } from '../../shared/settler.ts';
 const kit: TentKit = {};
 for (const s of TENT_SHAPES)
   for (const part of ['canvas', 'gear'])
-    for (const lod of ['', '_lod1']) kit[`tent_${s}_${part}${lod}`] = new THREE.BoxGeometry();
+    for (const lod of ['', '_lod1', '_lod2']) kit[`tent_${s}_${part}${lod}`] = new THREE.BoxGeometry();
 kit.claim_peg = kit.claim_stick = kit.claim_flag = new THREE.BoxGeometry();
 const calls = (o: THREE.Object3D) => {
   let n = 0;
@@ -31,9 +32,9 @@ const calls = (o: THREE.Object3D) => {
 };
 
 describe('tents', () => {
-  it('every shape is two draw calls, at both detail levels', () => {
+  it('every shape is two draw calls, at every detail level', () => {
     for (const shape of TENT_SHAPES)
-      for (const lod of [0, 1] as const)
+      for (const lod of [0, 1, 2] as const)
         expect(calls(buildTent(kit, { shape, canvas: '#6a8a5a' }, { lod })), shape).toBe(2);
   });
 
@@ -114,5 +115,53 @@ describe('tents', () => {
     expect(b?.max.y).toBeCloseTo(1.3, 3);
     expect(b?.min.z).toBeCloseTo(-1.05, 3);
     expect(b?.max.z).toBeCloseTo(0.55, 3);
+  });
+  it("a camp tent switches detail at the rules' distances, times its scale, and stays two draw calls", () => {
+    const [near, far] = TENT_RULES.lod;
+    for (const scale of [1, 2.2]) {
+      const t = buildTentLOD(kit, { shape: 'lean-to', canvas: '#3a7a7a' }, { scale });
+      expect(t.levels.map((l) => l.distance)).toEqual([0, near! * scale, far! * scale]);
+      expect(t.scale.x).toBe(scale);
+      const cam = new THREE.PerspectiveCamera();
+      for (const [d, level] of [
+        [1, 0],
+        [near! * scale + 1, 1],
+        [far! * scale + 1, 2],
+      ] as const) {
+        cam.position.set(0, 0, d);
+        cam.updateMatrixWorld();
+        t.update(cam);
+        expect(t.getCurrentLevel(), `${scale}x at ${d} m`).toBe(level);
+        const shown = t.levels.filter((l) => l.object.visible);
+        expect(shown.length).toBe(1);
+        expect(calls(shown[0]!.object)).toBe(2);
+      }
+    }
+  });
+
+  it('lighting a camp tent lights every level, with one pool at the door', () => {
+    const t = buildTentLOD(kit, { shape: 'ridge', canvas: '#a85a3a' });
+    const canvases = () => {
+      const out: THREE.Material[] = [];
+      t.traverse((o) => o.name === 'canvas' && out.push((o as THREE.Mesh).material as THREE.Material));
+      return out;
+    };
+    const dark = canvases();
+    setTentLit(t, true);
+    const lit = canvases();
+    expect(lit.length).toBe(3);
+    lit.forEach((m, i) => expect(m).not.toBe(dark[i]));
+    expect(new Set(lit).size).toBe(1); // one shared lit material (the test kit has no paint sheets)
+    let pools = 0;
+    t.traverse((o) => o.name === 'tentPool' && pools++);
+    expect(pools).toBe(1);
+    setTentLit(t, false);
+    expect(canvases()).toEqual(dark);
+  });
+  it('a tents file without LOD2 (?props=old) draws LOD1 far away instead of nothing', () => {
+    const old: TentKit = Object.fromEntries(Object.entries(kit).filter(([k]) => !k.endsWith('_lod2')));
+    const t = buildTent(old, { shape: 'dome', canvas: '#a85a3a' }, { lod: 2 });
+    expect(calls(t)).toBe(2);
+    expect((t.getObjectByName('canvas') as THREE.Mesh).geometry).toBe(old.tent_dome_canvas_lod1);
   });
 });

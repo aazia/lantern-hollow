@@ -147,7 +147,9 @@ instead of starting a new pipeline:
   `tools/assets/tents.mjs` (asset `game-tents`) merges her tents with tent.py's claim pieces into
   `assets/models/tents.glb`. Ridge, dome and lean-to, each a canvas mesh (a greyscale cloth map ×
   greyscale vertex colours, tinted by the settler's canvas colour) and a gear mesh in its own colours,
-  so two draw calls a tent, at three levels (LOD1, LOD2). `?props=old` loads the pre-repaint build
+  so two draw calls a tent, at three levels: camps draw each tent as a `THREE.LOD`
+  (`buildTentLOD`) switching at the distances in `content/rules/tents.json` `lod` (20 and 50 m,
+  times the tent's scale). `?props=old` loads the pre-repaint build
   (`assets/models/tents-old.glb`) for comparing. `src/world/tents.ts` builds them from the settler record (`buildTent`,
   `setTentLit`), and draws the claim flow (`claimPreview`, `claimMarker`); `clearClaims` empties
   instanced plants inside claimed circles at dawn (in their shaders, up to 64 circles). Shape
