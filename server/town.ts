@@ -49,7 +49,15 @@ export class Town extends DurableObject<Env> {
         mode: env.LLM_MODE,
         ...(env.ANTHROPIC_API_KEY && { transport: anthropicTransport(env.ANTHROPIC_API_KEY) }),
         fixtures: sqlFixtures(sql, clock),
-        onAlert: (f, usd) => log({ ev: 'budget_alert', fraction: f, monthUsd: usd }),
+        onAlert: (f, usd) => {
+          log({ ev: 'budget_alert', fraction: f, monthUsd: usd });
+          this.core.ops.raise('budget', {
+            percent: Math.round(f * 100),
+            monthUsd: Math.round(usd * 100) / 100,
+          });
+        },
+        onHardDay: () => this.core.ops.raise('hard_day', { capUsd: Number(env.HARD_DAILY_USD) }),
+        onCircuitOpen: (failures) => this.core.ops.raise('error_spike', { failures }),
         ...(Number(env.HARD_DAILY_USD) > 0 && { hardDailyUsd: Number(env.HARD_DAILY_USD) }),
         log,
       });
@@ -78,6 +86,13 @@ export class Town extends DurableObject<Env> {
     const id = await readIdentity(req, this.env.INTERNAL_SECRET, Date.now());
     if (!id) return new Response('forbidden', { status: 403 });
     const url = new URL(req.url);
+    // The Worker's cron (server/worker.ts scheduled): only it can sign a request, and it never forwards /internal/.
+    if (url.pathname === '/internal/watchdog') {
+      const r = this.core.watchdog();
+      // Whatever happened to the alarm, start it again: a stopped world restarts on its own within 5 minutes.
+      if ((await this.ctx.storage.getAlarm()) === null) await this.ctx.storage.setAlarm(Date.now() + 1_000);
+      return new Response(JSON.stringify(r), { headers: { 'content-type': 'application/json' } });
+    }
     if (url.pathname.startsWith('/admin/')) {
       if (!isAdmin(id, this.env)) return new Response('forbidden', { status: 403 });
       return handleAdmin(req, url, id, {
