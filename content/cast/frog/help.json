@@ -389,7 +389,8 @@
     "lune",
     "party"
    ],
-   "answer": "Once Lune's in town, there's a gathering every week or so, in turn: a lantern evening at the cooking fire, a reading circle by Palm Court over three evenings, and a dawn swim at the river bend. Evenings start at seven, the swim at half past six in the morning, New York time. The townsfolk talk about it in the days before. If two settlers or more come, everyone who came takes home a keepsake. Fewer, and it fizzles, and Lune minds. Ribbit. Bring a light to the lanterns."
+   "answer": "Every week or so there's a gathering, in turn: a lantern evening at the cooking fire, a reading circle by Palm Court over three evenings, and a dawn swim at the river bend. Evenings start at seven, the swim at half past six in the morning, New York time. The townsfolk talk about it in the days before. If two settlers or more come, everyone who came takes home a keepsake. Fewer, and it fizzles, and Lune minds. Ribbit. Bring a light to the lanterns.",
+   "after": "lune"
   },
   {
    "id": "hank-banjo",
