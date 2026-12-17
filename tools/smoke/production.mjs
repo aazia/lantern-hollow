@@ -1,10 +1,10 @@
 // Production smoke test (deploy-production.yml): checks only what anyone on the internet can see. Cloudflare Access
 // stands in front of everything: every path sends you to its login, and nothing of the game, the socket or admin is
 // served without it. A forged Access header changes nothing. Playing is checked by hand.
-// Usage: node tools/smoke/production.mjs https://<the domain>
+// Usage: node tools/smoke/production.mjs https://lantern.aziiia.com
 const BASE = process.argv[2];
 if (!BASE) {
-  console.error('usage: node tools/smoke/production.mjs https://<the domain>');
+  console.error('usage: node tools/smoke/production.mjs https://lantern.aziiia.com');
   process.exit(2);
 }
 const results = [];

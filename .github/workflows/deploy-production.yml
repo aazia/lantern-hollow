@@ -6,7 +6,7 @@
 #
 # Needs, in the `production` environment (Azia sets these up):
 # - secret CLOUDFLARE_API_TOKEN: a token scoped to Workers edit on this account only (never the all-access token);
-# - variable PRODUCTION_URL: https://<the domain> (once bought and behind Access).
+# - variable PRODUCTION_URL: https://lantern.aziiia.com (behind Access).
 name: deploy-production
 on:
   workflow_dispatch:
