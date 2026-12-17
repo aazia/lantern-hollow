@@ -4,16 +4,16 @@
   {
    "id": "lamp-keeper",
    "model": "goblin-caves-root",
-   "x": 43.33,
-   "z": 60.5,
-   "yaw": -1.169
+   "x": 40.25,
+   "z": 60.25,
+   "yaw": -0.806
   },
   {
    "id": "spore-shelf",
    "model": "goblin-caves-shelf",
-   "x": 39.79,
-   "z": 71.5,
-   "yaw": -1.621
+   "x": 26.0,
+   "z": 52.75,
+   "yaw": -0.036
   },
   {
    "id": "blue-seam",

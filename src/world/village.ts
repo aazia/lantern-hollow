@@ -7,6 +7,7 @@ import { wood2 } from './glade.ts';
 import { capMats } from './mushrooms.ts';
 import { CAVES, doorOf } from '../sim/caves.ts';
 import { initCaves1 } from './caves.ts';
+import { setMapCaves } from '../ui/map.ts';
 import { C, H, PLAZA, R, T, V, lerp, pick, rand, side } from './terrain.ts';
 
 /** A cave mouth: where it stands and the goblins' in/out point in front of it (src/sim/caves.ts doorOf). */
@@ -38,6 +39,7 @@ export function initVillage1(): void {
     if (ty === 'shroom' && !(hi % 2)) pick(capMats);
   });
   initCaves1();
+  setMapCaves(CAVES.mouths);
   houses = CAVES.mouths.map((m) => {
     const d = doorOf(m);
     return { x: m.x, z: m.z, door: V(d.x, H(d.x, d.z), d.z) };

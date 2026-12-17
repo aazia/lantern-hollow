@@ -10,6 +10,8 @@ import {
   plinthOf,
   stepsEnd,
   SILL,
+  PLINTH_HALF,
+  PLINTH_BACK,
   STEP_RISE,
   STEP_TREAD,
   THRESHOLD_Z,
@@ -18,6 +20,7 @@ import {
   worldToMouth,
 } from '../../src/sim/caves.ts';
 import { heightAt } from '../../src/core/terrain.ts';
+import { PATHS, pathDistance } from '../../src/core/paths.ts';
 
 describe('cave mouths (content/world/caves.json)', () => {
   it('parses, with unique ids, and each mouth faces the village plaza within 30°', () => {
@@ -82,6 +85,19 @@ describe('cave mouths (content/world/caves.json)', () => {
     for (const m of CAVES.mouths) {
       const d = doorOf(m);
       for (const [cx, cz, r] of all) expect(Math.hypot(cx - d.x, cz - d.z) - r, m.id).toBeGreaterThan(0.5);
+    }
+  });
+  it("keeps every trail off the mouths' stone (plinths and steps)", () => {
+    for (const m of CAVES.mouths) {
+      const { steps } = plinthOf(m);
+      for (let lx = -PLINTH_HALF; lx <= PLINTH_HALF; lx += 0.2)
+        for (let lz = -PLINTH_BACK; lz <= SILL + steps * STEP_TREAD; lz += 0.2) {
+          const p = mouthToWorld(m, lx, lz);
+          expect(
+            pathDistance(p.x, p.z) - PATHS.width / 2,
+            `${m.id} ${lx.toFixed(1)},${lz.toFixed(1)}`,
+          ).toBeGreaterThan(0.3);
+        }
     }
   });
   it('turns world points back into a mouth frame', () => {
