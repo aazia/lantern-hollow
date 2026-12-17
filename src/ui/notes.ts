@@ -4,6 +4,9 @@ import { chime, soundOn } from '../audio/audio.ts';
 
 let notes: HTMLElement | null = null;
 
+/** How long a note stays: long enough to read (about 70 ms a character), never under 5 s nor over 12 s. */
+export const noteMs = (text: string): number => Math.min(12_000, Math.max(5_000, text.length * 70));
+
 export function note(text: string, sound = false): void {
   if (!notes) {
     notes = document.createElement('div');
@@ -15,7 +18,7 @@ export function note(text: string, sound = false): void {
   p.textContent = text;
   notes.append(p);
   while (notes.children.length > 4) notes.firstElementChild?.remove();
-  setTimeout(() => p.remove(), 5000);
+  setTimeout(() => p.remove(), noteMs(text));
   if (sound && soundOn) {
     chime(660, 0.12, 0);
     setTimeout(() => chime(990, 0.1, 0), 140);

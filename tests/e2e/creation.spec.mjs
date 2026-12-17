@@ -7,6 +7,8 @@ import { openGame } from './helpers.mjs';
 const st = (page) => page.evaluate(() => __h.creation.state());
 const result = (page) => page.evaluate(() => __h.creation.result());
 const stepIs = async (page, n) => expect.poll(async () => (await st(page)).step).toBe(n);
+// the first-login notices come before creation (src/ui/notices.ts, tests/e2e/notices.spec.mjs): already read here
+test.beforeEach(({ page }) => page.addInitScript(() => localStorage.setItem('lh_notices_seen', '1')));
 /** Skip forward to step n (the rail is hidden in small windows, like CI's). */
 async function goStep(page, n) {
   while ((await st(page)).step < n) await page.click('#creation .nav .skip');

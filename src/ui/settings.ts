@@ -4,6 +4,7 @@
 import { applyCursorSet } from './cursors.ts';
 import { setCursorFx, setCursorFxScale } from './cursorFx.ts';
 import { makePanel } from './panel.ts';
+import { showPrivacy } from './notices.ts';
 import { openBug } from './bug.ts';
 
 export const CURSOR_SIZES = { normal: 1, big: 1.5, huge: 2 } as const;
@@ -60,12 +61,20 @@ function render(el: HTMLElement): void {
     setCursorFx(c.checked);
   });
   fx.append(c, ' Cursor sparkles (always off when your computer asks for reduced motion)');
+  const priv = document.createElement('button');
+  priv.type = 'button';
+  priv.id = 'privacyOpen';
+  priv.textContent = 'Privacy and data';
+  priv.addEventListener('click', () => {
+    el.hidden = true;
+    showPrivacy();
+  });
   const bug = document.createElement('button');
   bug.type = 'button';
   bug.id = 'bugOpen';
   bug.textContent = 'Report a bug';
   bug.addEventListener('click', openBug);
-  el.replaceChildren(title, size, fx, bug);
+  el.replaceChildren(title, size, fx, priv, bug);
 }
 
 let toggle: () => void = () => {};
