@@ -3,6 +3,11 @@
 import { test, expect } from '@playwright/test';
 import { openGame } from './helpers.mjs';
 
+// an admin's Ops button counts the ops alerts on adminWelcome (src/ui/admin-ops.ts): none here
+test.beforeEach(({ page }) =>
+  page.route('**/admin/ops-alerts**', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '[]' })),
+);
+
 const T0 = Date.UTC(2026, 11, 16, 3, 0);
 const alert = (id, over = {}) => ({
   id, at: T0, playerId: 'p_kip', playerName: 'Kip', npcId: 'bagel', text: "I'm going to kill myself tonight.",

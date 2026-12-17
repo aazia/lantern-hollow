@@ -1,5 +1,5 @@
 # Lantern Hollow server (§13, §19.8). Local: `npm run dev:server` (game at /index.html?as=Name, test page at /net). Staging: `npm run deploy:staging`.
-# Production ([env.production]) is added in P15, with approval-gated deploys.
+# Production: [env.production] below, deployed only by the approval-gated workflow (docs/runbook.md).
 name = "lantern-hollow-dev"
 main = "server/worker.ts"
 compatibility_date = "2026-12-01"
@@ -34,6 +34,10 @@ class_name = "Library"
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["Town", "Library"]
+
+# The watchdog (server/worker.ts scheduled, engineering.md §19.10): is the town still ticking? Free.
+[triggers]
+crons = ["*/5 * * * *"]
 
 [vars]
 WORLD_NAME = "local"
@@ -72,6 +76,9 @@ class_name = "Town"
 name = "LIBRARY"
 class_name = "Library"
 
+[env.staging.triggers]
+crons = ["*/5 * * * *"]
+
 [env.staging.vars]
 WORLD_NAME = "preview"
 LLM_MODE = "live"
@@ -82,3 +89,46 @@ ADMIN_EMAIL = "admin@dev.local"
 HARD_DAILY_USD = "1"
 # Secrets (wrangler secret put … --env staging): INTERNAL_SECRET, STAGING_PASSWORD, ANTHROPIC_API_KEY.
 # No GITHUB_ISSUES_TOKEN on the preview: the Well-keeper files nothing from here.
+
+# Production (§13, §19.8): the real hollow. Deployed only by .github/workflows/deploy-production.yml, which waits for
+# Azia's approval (the GitHub `production` environment); never by hand from a laptop. Its address is lantern.aziiia.com;
+# Cloudflare Access must protect it before the first deploy (accounts.md §17): until ACCESS_TEAM_DOMAIN and ACCESS_AUD are
+# set, every identity request is refused (503), so a premature deploy fails closed.
+[env.production]
+name = "lantern-hollow"
+workers_dev = false
+# The game's address (Azia, 2026-12-17). A Custom Domain: Cloudflare makes its DNS record on the first deploy.
+routes = [{ pattern = "lantern.aziiia.com", custom_domain = true }]
+[env.production.assets]
+directory = "./dist"
+binding = "ASSETS"
+run_worker_first = ["/ws", "/admin/*", "/me/*"]
+
+[[env.production.durable_objects.bindings]]
+name = "TOWN"
+class_name = "Town"
+
+[[env.production.durable_objects.bindings]]
+name = "LIBRARY"
+class_name = "Library"
+
+[env.production.triggers]
+crons = ["*/5 * * * *"]
+
+[env.production.vars]
+WORLD_NAME = "hollow"
+LLM_MODE = "live"
+# A new account needs an invite code (accounts.md §17).
+INVITES = "on"
+# The most the 3-day carry-forward can allow in one day (hosting.md §13: 3 × $4).
+HARD_DAILY_USD = "12"
+# ACCESS_TEAM_DOMAIN = "<team>.cloudflareaccess.com"   ← once Access is set up
+# ACCESS_AUD = "<the Access application's AUD tag>"
+# No DEV_IDENTITY (Access only), no RESTORE_ALLOWED (a disaster restore is its own deploy: docs/runbook.md), no CHESS
+# until Azia places the boards.
+# Secrets (wrangler secret put … --env production): INTERNAL_SECRET, ANTHROPIC_API_KEY (the production key, $120/month
+# Console limit), ADMIN_EMAIL (Azia's, kept out of the repo), GITHUB_ISSUES_TOKEN (the Well-keeper's petitions).
+
+[[env.production.r2_buckets]]
+binding = "BACKUPS"
+bucket_name = "lantern-hollow-backups"

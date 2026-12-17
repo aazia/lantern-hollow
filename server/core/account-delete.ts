@@ -72,6 +72,7 @@ export const DELETE_UNLINKED = [
   'gossip',
   'npc_talks',
   'director_log',
+  'invites',
 ];
 /** Every table deleteAccount deletes rows from. */
 export const DELETE_TABLES = (): string[] => [...new Set(DELETE_BY.map(([t]) => t))];
@@ -138,6 +139,11 @@ export function deleteAccount(sql: Sql, email: string, emailHash: string, now: n
     // Unlinked but kept: memorial trees (unnamed), reports (moderation, by hash), AI cost (totals), NPC memories.
     if (present.has('memorials'))
       sql.run(`UPDATE memorials SET player_id = ?, name = '' WHERE player_id IN (${marks})`, tag, ...ids);
+    // The invite that made the account stays used (a code is never reusable), linked to no one.
+    if (present.has('invites')) {
+      sql.run(`UPDATE invites SET player_id = ? WHERE player_id IN (${marks})`, tag, ...ids);
+      sql.run('UPDATE invites SET reserved_for = NULL, reserved_until = NULL WHERE reserved_for = ?', email);
+    }
     if (present.has('reports')) {
       sql.run(`UPDATE reports SET reporter = ? WHERE reporter IN (${marks})`, tag, ...ids);
       sql.run(`UPDATE reports SET reported = ? WHERE reported IN (${marks})`, tag, ...ids);
@@ -148,6 +154,12 @@ export function deleteAccount(sql: Sql, email: string, emailHash: string, now: n
       sql.run(`UPDATE npc_memories SET about_player = NULL WHERE about_player IN (${marks})`, ...ids);
     if (present.has('gossip')) sql.run(`UPDATE gossip SET about = ? WHERE about IN (${marks})`, tag, ...ids);
     if (present.has('audit_log')) sql.run('UPDATE audit_log SET actor = ? WHERE actor = ?', tag, email);
+    if (present.has('ops_alerts'))
+      sql.run(
+        `UPDATE ops_alerts SET detail = json_set(detail, '$.player', ?) WHERE json_extract(detail, '$.player') IN (${marks})`,
+        tag,
+        ...ids,
+      );
 
     for (const [table, column, where] of DELETE_BY) {
       if (!present.has(table)) continue;

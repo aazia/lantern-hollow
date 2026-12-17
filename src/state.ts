@@ -55,7 +55,8 @@ export interface GameState {
     /** The tent frog's help card (src/ui/frog.ts). */
     | 'frog'
     | 'forum'
-    | 'relationships';
+    | 'relationships'
+    | 'ops';
   mode: 'land' | 'uw';
   fading: boolean;
   UW: ReefWorld | null;
