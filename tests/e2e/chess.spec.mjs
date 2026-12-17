@@ -24,10 +24,11 @@ async function atBoard(page, step) {
   await page.evaluate(() => localStorage.setItem('lh_chess_view', 'flat'));
   await step(1);
   await page.evaluate(() => __h.fakeOnline());
-  await page.evaluate(({ x, z }) => __h.set(x, z + 1.2, 0, 0), H);
+  // White's side, a little behind the seat (the board's own +z, turned by rotY), facing the board
+  await page.evaluate(({ x, z, rotY }) => __h.set(x + 1.2 * Math.sin(rotY), z + 1.2 * Math.cos(rotY), rotY, 0), H);
   await page.evaluate(
     (npcs) => __h.net({ type: 'welcome', v: 1, seq: 1, playerId: 'p_me', serverTime: Date.now(), tick: 0, resumed: false, players: [], npcs }),
-    [npc('hank', 'Hank Walden', H.x + 3, H.z)],
+    [npc('hank', 'Hank Walden', H.x - 3 * Math.sin(H.rotY), H.z - 3 * Math.cos(H.rotY))],
   );
   await step(60);
 }

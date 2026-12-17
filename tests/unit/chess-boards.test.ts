@@ -11,7 +11,8 @@ import {
   standPose,
   type ChessBoards,
 } from '../../src/sim/chess-boards.ts';
-import { isWater } from '../../src/core/terrain.ts';
+import { SITES, isWater } from '../../src/core/terrain.ts';
+import { siteDistance } from '../../src/core/clearings.ts';
 import MANIFEST from '../../assets/src/astra/chess/manifest.json' with { type: 'json' };
 
 const astra = (id: string) => {
@@ -84,6 +85,28 @@ describe('chess boards', () => {
         expect(Math.abs(rel('h8').fwd - rel('a1').fwd)).toBeCloseTo(7 * b.boards[id].square, 9);
       }
     });
+
+  it("each board stands at the centre of its cleared site (visuals' clearings.json), its squares and stand spots inside", () => {
+    const site = { heartwood: 'heartwood', bone: 'bone-garden' } as const;
+    for (const id of BOARD_IDS) {
+      const c = CHESS_BOARDS.boards[id];
+      const s = SITES.find((x) => x.id === site[id]);
+      expect(s, id).toBeDefined();
+      if (!s) continue;
+      expect([c.x, c.z]).toEqual([s.x, s.z]);
+      for (const sq of ['a1', 'h1', 'a8', 'h8']) {
+        const p = squareAt(id, sq);
+        expect(siteDistance(s, p.x, p.z), `${id} ${sq}`).toBeLessThan(0);
+      }
+      for (const side of ['w', 'b'] as const) {
+        const p = standPose(id, side);
+        expect(siteDistance(s, p.x, p.z), `${id} ${side}`).toBeLessThan(0);
+      }
+      for (const k of boardColliders())
+        if (k.kind === 'circle' && Math.hypot(k.x - c.x, k.z - c.z) < 20)
+          expect(siteDistance(s, k.x, k.z) + k.r, `${id} solid`).toBeLessThanOrEqual(0.01);
+    }
+  });
 
   it('stand spots face the centre; the Bone Garden ones are outside the court', () => {
     const b = turned(0.7);

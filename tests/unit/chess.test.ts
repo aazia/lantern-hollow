@@ -280,7 +280,7 @@ describe('chess: restarts and the walk', () => {
     t.act(kip, { op: 'choose', vs: 'npc', level: 'easy' });
     const npc = t.shown()!.game!.black.id;
     // A walk that can't make it in time (as a path stuck round the trees would): sent to a seat far down the hollow.
-    t.core.sendNpc(npc, { x: HW.x, z: HW.z - 340 }, HW);
+    t.core.sendNpc(npc, { x: HW.x, z: HW.z - 1000 }, HW);
     t.ticks(C.arriveMs - 2 * SIM_CONFIG.tickMs);
     expect(t.core.chessTable.view(null).game).toMatchObject({ status: 'playing', comingNpc: npc });
     t.ticks(3 * SIM_CONFIG.tickMs);

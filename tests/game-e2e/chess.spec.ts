@@ -7,7 +7,7 @@ import { planRoutes } from '../../src/sim/paths.ts';
 import { COLLIDERS, PLAYER_RADIUS } from '../../shared/colliders.ts';
 
 const BOARDS = JSON.parse(readFileSync('content/world/chess-boards.json', 'utf8')) as {
-  boards: { heartwood: { x: number; z: number } };
+  boards: { heartwood: { x: number; z: number; rotY: number } };
 };
 const HW = BOARDS.boards.heartwood;
 
@@ -67,7 +67,7 @@ test('play Hank (or whoever is nearest) at Easy: both moves go through the serve
 }) => {
   test.setTimeout(420_000);
   const errors = await openAs(page, 'Kip');
-  await walkTo(page, { x: HW.x, z: HW.z + 1.6 });
+  await walkTo(page, { x: HW.x + 1.6 * Math.sin(HW.rotY), z: HW.z + 1.6 * Math.cos(HW.rotY) });
   await page.keyboard.press('KeyA');
   await page.locator('#actions button', { hasText: 'Play chess' }).click();
   await expect(page.locator('#chessChoice')).toBeVisible();

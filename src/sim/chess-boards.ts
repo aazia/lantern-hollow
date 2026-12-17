@@ -1,6 +1,6 @@
 // Where the two chess boards are, where each side sits or stands, and what you walk round there
 // (docs/design/chess.md): content/world/chess-boards.json, parsed with one schema by the game and the server
-// (src/sim: pure, shared). Placeholder spots until the placement PR.
+// (src/sim: pure, shared). Each stands at the centre of its cleared site (content/world/clearings.json).
 //
 // Each board's own frame is Astra's art after one Z reflection (her z negated; she does the same in her preview),
 // which gives the board the right handedness: files run along +x from a1 and ranks along −z, so white's end is +z

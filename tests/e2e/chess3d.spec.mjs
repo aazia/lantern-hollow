@@ -66,6 +66,7 @@ test('a1 is the dark square at White\'s near left (one reflection, not two)', as
   const { errors, step, draw } = await openGame(page, '&chess');
   await page.addStyleTag({ content: 'body > :not(canvas) { visibility: hidden !important; }' });
   await expect.poll(() => page.evaluate(() => __h.chess3d().loaded), { timeout: 120000 }).toBe(true);
+  await page.evaluate(() => __h.chessOnly(true)); // only the board: no grass blade or moth over a square
   await whiteView(page, step, draw, 'heartwood', -1.2);
   await draw(2);
   if (SHOTS) await page.locator('canvas').first().screenshot({ path: `${SHOTS}/heartwood-down.png` });
@@ -102,11 +103,13 @@ test('in 3D: at the board, click e2 then e4 on the board itself; marks show; the
   await expect.poll(() => page.evaluate(() => __h.chess3d().loaded), { timeout: 120000 }).toBe(true);
   await page.evaluate(() => __h.fakeOnline());
   const H = B.heartwood;
-  await page.evaluate(({ x, z }) => __h.set(x, z + 1.2, 0, 0), H);
-  await page.evaluate(() =>
+  // White's side, a little behind the seat (the board's own +z, turned by rotY), facing the board
+  const back = { x: H.x + 1.2 * Math.sin(H.rotY), z: H.z + 1.2 * Math.cos(H.rotY) };
+  await page.evaluate(({ x, z, yaw }) => __h.set(x, z, yaw, 0), { ...back, yaw: H.rotY });
+  await page.evaluate((H) =>
     __h.net({ type: 'welcome', v: 1, seq: 1, playerId: 'p_me', serverTime: Date.now(), tick: 0, resumed: false, players: [],
-      npcs: [{ id: 'hank', name: 'Hank Walden', x: -9, y: 0, z: 112, rotY: 0, routeOffsetMs: 0, pausedAt: 1, spots: [] }] }),
-  );
+      npcs: [{ id: 'hank', name: 'Hank Walden', x: H.x - 3 * Math.sin(H.rotY), y: 0, z: H.z - 3 * Math.cos(H.rotY), rotY: 0, routeOffsetMs: 0, pausedAt: 1, spots: [] }] }),
+  H);
   await chessMsg(page, { game: game({}) });
   await step(3);
   // the 3D view is the default once the boards are in: the panel shrinks; the view is from White's side
