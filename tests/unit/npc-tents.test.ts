@@ -1,8 +1,8 @@
-// The cast's tents (src/core/npc-tents.ts, content/world/npc-tents.json): Bernardo's stands from the start and
+// The cast's tents (shared/npc-tents.ts, content/world/npc-tents.json): Bernardo's stands from the start and
 // Augie's once he has arrived; their boxes are a settler tent's; each is clear of the world's solids, off the
 // trails and on fairly level ground; and each NPC's door point is just outside the box, toward the river.
 import { describe, it, expect } from 'vitest';
-import { NPC_TENTS, npcTentColliders, npcTentDoor, npcTentsStanding } from '../../src/core/npc-tents.ts';
+import { NPC_TENTS, npcTentColliders, npcTentDoor, npcTentsStanding } from '../../shared/npc-tents.ts';
 import { tentColliders, type TentShapes } from '../../src/core/tents.ts';
 import { pathDistance } from '../../src/core/paths.ts';
 import { heightAt, riverX } from '../../src/core/terrain.ts';

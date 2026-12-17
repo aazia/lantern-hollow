@@ -1,11 +1,11 @@
-// The cast's tents (content/world/npc-tents.json): regular tents where Bernardo and Augie live. Pure, shared by the
-// game and the server: which stand (Bernardo's from the start, the others once their NPC has arrived), their boxes
+// The cast's tents (content/world/npc-tents.json): regular tents where Bernardo and Augie live. Shared by the game
+// and the server (the data and its schema here; the geometry is core's, src/core/tents.ts): which stand (Bernardo's from the start, the others once their NPC has arrived), their boxes
 // (the same as a settler's tent, src/core/tents.ts), and where the NPC steps out of the door.
 import { z } from 'zod';
-import type { Collider } from './collide.ts';
-import { type StandingTent, type TentShapes, doorPose, tentColliders } from './tents.ts';
-import NPC_TENTS_JSON from '../../content/world/npc-tents.json' with { type: 'json' };
-import RULES from '../../content/rules/tents.json' with { type: 'json' };
+import type { Collider } from '../src/core/collide.ts';
+import { type StandingTent, type TentShapes, doorPose, tentColliders } from '../src/core/tents.ts';
+import NPC_TENTS_JSON from '../content/world/npc-tents.json' with { type: 'json' };
+import RULES from '../content/rules/tents.json' with { type: 'json' };
 
 export const NPC_TENTS = z
   .object({

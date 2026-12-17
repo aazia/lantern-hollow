@@ -15,7 +15,7 @@ plan, agreed with backend2. Each door faces the river, like every tent.
   - Visuals builds the grove round it later. No trail reaches it yet, and the long walks are accepted.
 - **Looks:** like a settler's tent, with furniture and the claim stake but no frog (the frog is the settlers'
   helper).
-- **Solid only while standing:** `npcTentColliders(arrived)` in src/core/npc-tents.ts gives the boxes. The client
+- **Solid only while standing:** `npcTentColliders(arrived)` in shared/npc-tents.ts gives the boxes. The client
   adds them to its tent solids, and the server adds them in refreshTents (backend2). Static colliders.json boxes
   would have been an invisible wall before Augie arrives.
 - **Who has arrived:** backend2's `townsfolk {npcIds}` message (#410) will say. Until then the client marks an NPC

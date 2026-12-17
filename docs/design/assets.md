@@ -166,7 +166,7 @@ instead of starting a new pipeline:
   a claim until dawn, in place of tent.py's flag (the pegs and cord stay), and then beside the tent's door at her
   layout's spot (`claimStake()` in `src/world/tents.ts`). `?props=old` keeps the flag.
 - **The cast's tents** (`content/world/npc-tents.json`): Bernardo's and Augie's homes, regular tents drawn like a
-  settler's (furniture and stake, no frog) by `src/player/camps.ts`, solid through `src/core/npc-tents.ts`.
+  settler's (furniture and stake, no frog) by `src/player/camps.ts`, solid through `shared/npc-tents.ts`.
   Bernardo's stands from the start, Augie's from his arrival.
 - **Memorial trees** (Astra's Batch 6, made by Azia with Astra; her manifest, rig and checksums in
   `assets/src/astra/batch-6-memorials/`, the 27.6 MB of sources in Drive): `tools/assets/memorials.mjs` builds one

@@ -37,7 +37,7 @@ async function look(page, step, me) {
   }
   return out;
 }
-/** Only these camps' furniture: what was there before them (the cast's tents, src/core/npc-tents.ts) taken away. */
+/** Only these camps' furniture: what was there before them (the cast's tents, shared/npc-tents.ts) taken away. */
 const minus = (now, before) =>
   Object.entries(now)
     .map(([k, n]) => [k, n - (before[k] ?? 0)])

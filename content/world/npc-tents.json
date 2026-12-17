@@ -1,5 +1,5 @@
 {
-  "about": "Tents the cast live in (props, 2026-12-16; regular tents, Azia), drawn by src/world/npcTents.ts and solid through src/core/npc-tents.ts on the client and the server. A tent stands from the start ('start': Bernardo has been in his all along) or from the NPC's arrival ('arrival'). Its door faces the river like every tent.",
+  "about": "Tents the cast live in (props, 2026-12-16; regular tents, Azia), drawn by src/world/npcTents.ts and solid through shared/npc-tents.ts on the client and the server. A tent stands from the start ('start': Bernardo has been in his all along) or from the NPC's arrival ('arrival'). Its door faces the river like every tent.",
   "tents": [
     {
       "npc": "bernardo",

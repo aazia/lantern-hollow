@@ -6,7 +6,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { doorToRiver, tentColliders, type TentShapes } from '../core/tents.ts';
 import type { Collider } from '../core/collide.ts';
-import { NPC_TENTS, npcTentColliders, npcTentsStanding } from '../core/npc-tents.ts';
+import { NPC_TENTS, npcTentColliders, npcTentsStanding } from '../../shared/npc-tents.ts';
 import { townsfolk } from '../npc/townsfolk.ts';
 import { scene } from '../render/renderer.ts';
 import {
@@ -126,7 +126,7 @@ function remove(o: THREE.Object3D): void {
   if (o.userData.kind === 'tent-frog') disposeTentFrog(o);
 }
 
-// ---------- the cast's tents (src/core/npc-tents.ts) ----------
+// ---------- the cast's tents (shared/npc-tents.ts) ----------
 /** Cast who have arrived: seen in a snapshot this session (sticky; the snapshot is range-limited). */
 const arrived = new Set<string>();
 let npcSolid: Collider[] = npcTentColliders(arrived);

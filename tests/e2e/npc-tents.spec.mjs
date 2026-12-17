@@ -1,4 +1,4 @@
-// The cast's tents (src/player/camps.ts, src/core/npc-tents.ts): Bernardo's stands from the start, even solo, as a
+// The cast's tents (src/player/camps.ts, shared/npc-tents.ts): Bernardo's stands from the start, even solo, as a
 // regular tent with furniture and the claim stake but no frog; Augie's goes up once he has been seen in the town
 // (sticky: it stays when he walks out of range); ?props=old draws neither.
 import { test, expect } from '@playwright/test';
