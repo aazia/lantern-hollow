@@ -491,6 +491,10 @@ button:focus-visible {
   border-radius: 16px;
   background: rgba(8, 16, 34, 0.92);
   border: 1px solid rgba(150, 190, 255, 0.3);
+  /* a short window scrolls the panel instead of hiding its last buttons below the screen */
+  max-height: calc(100vh - 76px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 #settings h2 {
   margin: 0 0 8px;
@@ -1993,6 +1997,10 @@ body.looking canvas {
   background: rgba(8, 16, 34, 0.94);
   border: 1px solid rgba(150, 190, 255, 0.3);
   color: #dfe8ff;
+  /* a short window scrolls the card, so Send is always reachable */
+  max-height: calc(100vh - 76px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 #bugCard h2 {
   margin: 0 0 4px;
