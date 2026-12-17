@@ -26,11 +26,24 @@
     "say": "Pick it up. Waste nothing.",
     "done": "Good."
   },
+  "followMe": [
+    "Good. Now follow me. Fire's this way.",
+    "Bring it. Stay close, I'll show you the fire."
+  ],
+  "waitUp": [
+    "Keep up. I'm over here.",
+    "This way. I'll wait."
+  ],
   "hunger": "That knot in your stomach's hunger. It only gets louder. Eat before it shouts.",
   "cook": {
-    "say": "Raw's half a meal. Town fire's by the market. **A** there, and Cook.",
+    "say": "Here's the fire. Stand close, press **A**, and Cook.",
     "done": "Smells right."
   },
+  "rawWarning": "Never eat meat raw. It can make you sick. It can kill you.",
+  "rawRefused": [
+    "Not raw. Cook it first, at the fire.",
+    "Cook it first, at the fire. Raw meat can kill you."
+  ],
   "spoilage": "Cooked keeps a while. Not forever. Eat the old stuff first.",
   "eat": {
     "say": "Now eat. **A**, then Eat.",
