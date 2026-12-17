@@ -83,7 +83,7 @@ the firelight and frames the scene with his fingers before stepping in.
 His stall and his notice board are already there: the Forum has been appearing since launch, and
 the cooking fire is "by Bernardo's stand". So he never quite arrives. **His arrival is the evening
 he finally comes out** of the tent behind his stall, where he has been writing it all, unseen,
-because he was too shy to introduce himself. [DEFAULT: the PM and Azia to confirm this framing.]
+because he was too shy to introduce himself.
 
 **At his stand, by the fire**
 - "Good evening. I, ah. I'm Bernardo. The Forum. That's me. I've been meaning to say hello."
@@ -142,10 +142,7 @@ Replaces the "people" entry in content/cast/frog/help.json at each arrival (it s
   Lune by the river path, Augie by the dark grove, and Bernardo, who keeps the market stall, the cooking
   fire and the Forum. Ribbit. He finally said hello. I'd been waiting."
 
-## Open points
-- **Moss** has no model yet (character-sheets/moss.md). The lines mention him; if he isn't in the
-  world when Lune arrives, cut Moss from the arrival lines and the frog's answer.
-- **Augie's home:** "a black tent by the dark grove" is a [DEFAULT]; his cast file says a black tent
-  with a pinhole, place not fixed.
-- **Who writes the Forum before Bernardo comes out:** the framing above (he does, unseen). If Azia
-  prefers Bernardo to be in town from launch instead, section 3 becomes a normal arrival.
+## Decided (Azia, 2026-12-16)
+- **Bernardo:** the shy reveal, as written in section 3.
+- **Moss:** stays in Lune's arrival; visuals builds him (character-sheets/moss.md).
+- **Augie's home:** a black tent by the dark grove.
