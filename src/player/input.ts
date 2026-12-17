@@ -23,6 +23,7 @@ import { closeForum } from '../ui/forum.ts';
 import { closeDeal } from '../ui/deal.ts';
 import { closeRelationships } from '../ui/admin-relationships.ts';
 import { closeOps } from '../ui/admin-ops.ts';
+import { closeInvites } from '../ui/admin-invites.ts';
 import { closeReport } from '../ui/report.ts';
 import { G } from '../state.ts';
 
@@ -36,7 +37,14 @@ export function initInput1(): void {
       if (e.code === 'KeyF') toggleFullscreen();
       return;
     }
-    if (!G.started || G.ui === 'asleep' || G.ui === 'final' || G.ui === 'adults' || G.ui === 'notices')
+    if (
+      !G.started ||
+      G.ui === 'asleep' ||
+      G.ui === 'final' ||
+      G.ui === 'adults' ||
+      G.ui === 'invite' ||
+      G.ui === 'notices'
+    )
       return;
     if (G.ui === 'chess') {
       if (e.code === 'Escape') closeChess(); // at the board you don't walk; Esc leaves it (§3)
@@ -72,6 +80,7 @@ export function initInput1(): void {
       closeDeal();
       closeRelationships();
       closeOps();
+      closeInvites();
       closeReport();
       closeTalk();
       closeActions();
@@ -104,6 +113,7 @@ export function initInput1(): void {
     if (G.ui === 'deal') closeDeal(t);
     if (G.ui === 'relationships') closeRelationships(t);
     if (G.ui === 'ops') closeOps(t);
+    if (G.ui === 'invites') closeInvites(t);
     if (G.ui === 'talk') closeTalk(t);
     if (G.ui === 'chat') closeChat(t);
     if (G.ui === 'actions') closeActions(t);

@@ -2,6 +2,8 @@
 // Connects only with a dev identity (`?as=<name>`, ./identity.ts) until accounts (P5); otherwise the game is solo
 // and nothing here runs. Sends where you are; hands what arrives to the UI. The client sends intents and shows
 // results: it never decides who is admin or what anyone carries.
+import { askInvite, setInviteUrl } from '../ui/invite.ts';
+import { enableInvites, setInviteAdminUrls } from '../ui/admin-invites.ts';
 import { onDeleteRefused, setDeleteSender } from '../ui/accountDelete.ts';
 import { showDeleted } from '../ui/notices.ts';
 import { needsSettler } from '../ui/firstSettler.ts';
@@ -72,7 +74,7 @@ const WHISPER_REFUSED: Record<string, string> = {
 };
 import { G } from '../state.ts';
 
-type Status = 'connecting' | 'online' | 'reconnecting' | 'refresh' | 'left' | 'adults';
+type Status = 'connecting' | 'online' | 'reconnecting' | 'refresh' | 'left' | 'adults' | 'invite';
 let net: NetClient | null = null;
 let chip: HTMLElement | null = null;
 /** Your player id, from the server's welcome: your own chat comes back as "You". */
@@ -269,6 +271,7 @@ export function route(m: ServerMessage): void {
       setAlerts(m.alerts);
       enableRelationships();
       enableOps();
+      enableInvites();
       break;
     case 'adminAlert':
       addAlert(m.alert);
@@ -406,6 +409,8 @@ export function feed(raw: unknown): void {
 function status(s: Status): void {
   online = s === 'online';
   if (s === 'adults') askAdult(() => net?.reconnectTo(adultUrl?.(true) ?? ''));
+  // a new account needs an invite code (4008): ask, then connect again (adult=1 is said by then: 4005 comes first)
+  if (s === 'invite') askInvite(() => net?.reconnectTo(adultUrl?.(saidAdult()) ?? ''));
   if (!chip) return;
   chip.dataset.status = s;
   chip.replaceChildren();
@@ -417,6 +422,7 @@ function status(s: Status): void {
     refresh: 'The hollow has changed.',
     left: 'This settler has left the hollow.',
     adults: 'Not connected.',
+    invite: 'Not connected.',
   }[s];
   chip.append(t);
   if (s === 'refresh') {
@@ -445,6 +451,8 @@ export function initOnline(): void {
   setRelationshipsUrl(`/admin/relationships?${q}`);
   setOpsUrls(`/admin/ops-alerts?${q}`, (id) => `/admin/ops-alerts/${encodeURIComponent(id)}/seen?${q}`);
   setExportUrl(`/me/export?${q}`);
+  setInviteUrl(`/me/invite?${q}`);
+  setInviteAdminUrls(`/admin/invites?${q}`, (id) => `/admin/invites/${encodeURIComponent(id)}?${q}`);
   // adults only (accounts.md §17): a device that has said yes says so on every connection; otherwise the server asks
   // for it only if this is a new account (4005), and the card asks the player
   // a local test account makes its first settler only when asked (`&create=1`, server/town.ts); pass that on
