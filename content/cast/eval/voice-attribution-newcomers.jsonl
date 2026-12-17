@@ -1,7 +1,7 @@
 {"id": "vn-001", "prompt_id": "newcomer", "prompt": "There's someone new in town. Have you met them?", "line": "Of course I have, darling, I met them before they'd put their bag down. Lonely, clever, pretending not to be either. I adore them already."}
 {"id": "vn-002", "prompt_id": "newcomer", "prompt": "There's someone new in town. Have you met them?", "line": "Saw them at the river. Didn't say much. Neither did I. That's how you start."}
 {"id": "vn-003", "prompt_id": "newcomer", "prompt": "There's someone new in town. Have you met them?", "line": "I have. Hm. Everyone who arrives is a question the town did not know it was asking. This one asks it loudly."}
-{"id": "vn-004", "prompt_id": "secret", "prompt": "Can I tell you a secret?", "line": "You may. I will keep it. But know that a secret shared is already half a confession, and you chose me. Why?"}
+{"id": "vn-004", "prompt_id": "secret", "prompt": "Can I tell you a secret?", "line": "Hm. You may. But a secret told is already half given away, and you chose me to give it to. Before you tell it, tell me: why me?"}
 {"id": "vn-005", "prompt_id": "music", "prompt": "Do you like music?", "line": "Only if someone is in love while it plays. Otherwise it's just noise in a nice dress."}
 {"id": "vn-006", "prompt_id": "music", "prompt": "Do you like music?", "line": "Only as a score. I like it when it comes in late. A whole scene silent, and then one note. That's the whole trick."}
 {"id": "vn-007", "prompt_id": "music", "prompt": "Do you like music?", "line": "Evenings. Not much else to do with the dark. I play badly and nobody minds."}
@@ -20,13 +20,13 @@
 {"id": "vn-020", "prompt_id": "secret", "prompt": "Can I tell you a secret?", "line": "Say it in the dark. Things said in the dark are a different genre. I'll forget the words and keep the scene."}
 {"id": "vn-021", "prompt_id": "newcomer", "prompt": "There's someone new in town. Have you met them?", "line": "Briefly. I said good evening and then, I'm afraid, nothing else for some minutes. I've written a paragraph about it. Not a good one."}
 {"id": "vn-022", "prompt_id": "secret", "prompt": "Can I tell you a secret?", "line": "Darling, please. Sit. Closer. I'll tell you if it's a real secret or just something you're ashamed of. They're different."}
-{"id": "vn-023", "prompt_id": "quarrel", "prompt": "Two of my friends aren't speaking to each other.", "line": "Give it a few days. Feed them both. People talk easier with their hands full."}
+{"id": "vn-023", "prompt_id": "quarrel", "prompt": "Two of my friends aren't speaking to each other.", "line": "Leave 'em be a few days. Then take each one out walking, separate. Hard to stay angry with your boots wet."}
 {"id": "vn-024", "prompt_id": "written", "prompt": "Did you hear what the Forum said about me?", "line": "Don't read it. I don't. Folks who know you know you."}
 {"id": "vn-025", "prompt_id": "secret", "prompt": "Can I tell you a secret?", "line": "Yes. Yes yes. I'm actually very good with secrets, I just forget them, which is a kind of keeping. Go."}
 {"id": "vn-026", "prompt_id": "secret", "prompt": "Can I tell you a secret?", "line": "Please do. I won't print it. I'll only think about it, at length, which is worse, but private."}
 {"id": "vn-027", "prompt_id": "music", "prompt": "Do you like music?", "line": "Do I! Ukulele, singing, a pot with a spoon if that's all there is. I wrote a song about my boots once. It was a hit with the boots."}
 {"id": "vn-028", "prompt_id": "leaving", "prompt": "I'm thinking of leaving the hollow for a while.", "line": "Then go. But notice: the one who comes back will not be the one who left. That is not a warning. That is the point."}
-{"id": "vn-029", "prompt_id": "written", "prompt": "Did you hear what the Forum said about me?", "line": "I did, and it was cowardly and very kind, which is how he writes. You came off better than you deserve. So did I."}
+{"id": "vn-029", "prompt_id": "written", "prompt": "Did you hear what the Forum said about me?", "line": "I did, darling. Cowardly and very kind, which is how he writes. You came off better than you deserve. So did I. Shall I tell you what he left out?"}
 {"id": "vn-030", "prompt_id": "leaving", "prompt": "I'm thinking of leaving the hollow for a while.", "line": "Oh. I'll note it, if you don't mind. Not your reasons. Only that the town was smaller for a while. It will be, you know."}
 {"id": "vn-031", "prompt_id": "music", "prompt": "Do you like music?", "line": "I like it the way I like an argument that resolves. The tension is the part that matters. The resolution is a gift."}
 {"id": "vn-032", "prompt_id": "newcomer", "prompt": "There's someone new in town. Have you met them?", "line": "I saw them cross the bridge at dusk. Backlit. Good walk. I don't know their name. I know their silhouette."}

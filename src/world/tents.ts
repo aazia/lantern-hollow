@@ -385,11 +385,18 @@ export const clearings = {
   uClear: { value: Array.from({ length: MAX_CLEARINGS }, () => new THREE.Vector3(0, 0, 0)) },
   uClearN: { value: 0 },
 };
-/** Set the claimed circles ({x, z, r}); extras past MAX_CLEARINGS are ignored. */
-export function clearClaims(circles: { x: number; z: number; r: number }[]): number {
-  const n = Math.min(circles.length, MAX_CLEARINGS);
+const clearingSources = new Map<string, { x: number; z: number; r: number }[]>();
+/**
+ * Set one source's cleared circles ({x, z, r}): 'camps' (the claims, the default) or 'memorials' (the ground round
+ * each memorial tree). Camps come first; extras past MAX_CLEARINGS are ignored. Returns how many are cleared.
+ */
+export function clearClaims(circles: { x: number; z: number; r: number }[], source = 'camps'): number {
+  clearingSources.set(source, circles);
+  const all = [...(clearingSources.get('camps') ?? [])];
+  for (const [k, list] of clearingSources) if (k !== 'camps') all.push(...list);
+  const n = Math.min(all.length, MAX_CLEARINGS);
   for (let i = 0; i < n; i++) {
-    const c = circles[i];
+    const c = all[i];
     if (c) clearings.uClear.value[i]?.set(c.x, c.z, c.r);
   }
   clearings.uClearN.value = n;

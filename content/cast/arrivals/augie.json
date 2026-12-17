@@ -1,0 +1,47 @@
+{
+ "id": "augie",
+ "entry": {
+  "x": 13,
+  "z": 98
+ },
+ "atFire": [
+  "Don't move. Sorry. Just, the light, on all of you. Hold that.",
+  "I'm Augie. I'm a director. Of what, I don't know yet. You, maybe.",
+  "Simone? Simone. Of course you're here first."
+ ],
+ "reactions": {
+  "hank": [
+   "Another fairy. Quiet one. Good."
+  ],
+  "bagel": [
+   "A man who sees the world through a frame. He'll argue with me without saying a word."
+  ],
+  "simone": [
+   "Augie. Darling. You found us."
+  ],
+  "lune": [
+   "He's the best thing that's happened all week. Don't tell him I said so."
+  ]
+ },
+ "welcomes": {
+  "hank": "There's a dark spot by the grove nobody's claimed. You'd like it.",
+  "bagel": "Welcome. Do not film me.",
+  "simone": "You'll want somewhere dark to sleep. I'll show you. And then you'll tell me where you've been.",
+  "lune": "Augie! Can you make the shadows move? Make them move. Please."
+ },
+ "firstWords": [
+  "{name}. You look like the start of something. I don't know what yet.",
+  "Stay there a second. No, that's it. Thank you."
+ ],
+ "memory": {
+  "hank": "A fairy came in tonight. Augie. Watches everything. Doesn't say much. I can live with that.",
+  "bagel": "Augie arrived. A seer who distrusts what he sees. Promising.",
+  "simone": "Augie's here. I knew he would come. I didn't know I'd be glad.",
+  "lune": "Augie came. He framed me with his fingers. I think that means he likes me.",
+  "augie": "Found them. Simone first. A goblin, an ogre, a moth. And the settlers. Good faces."
+ },
+ "forum": "ANOTHER ARRIVAL. A fairy named Augie, who describes himself as a director, came in from the grove at dusk and asked the town not to move. The town obliged, briefly. Simone appeared to know him. Your correspondent did not ask.",
+ "frog": {
+  "people": "Five townsfolk now. Hank at the forest edge, Bagel at Palm Court, Simone in her gardens, Lune by the river path, and Augie, the Director, in a black tent by the dark grove. More may turn up. Ribbit. He keeps framing me with his fingers."
+ }
+}
