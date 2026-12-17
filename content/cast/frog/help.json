@@ -973,6 +973,31 @@
    "answer": "Lose your third life, or stay a ghost five days without finding your way back, and that life is over. Press Begin again and you make someone new: a new name, a new body, an empty bag, no tent, waking by the river like the first time. Everyone here will remember the one you were, but they won't know it's you. A tree grows where you fell, shaped like you and bearing your old name; it's on your map (M). Ribbit. It's a very nice tree. I'd visit."
   },
   {
+   "id": "memorial-trees",
+   "menu": "Death and ghosts",
+   "feature": "death.memorials",
+   "source": "survival.md §16.6; client #404",
+   "questions": [
+    "what is this tree",
+    "whose tree is this",
+    "what are the memorial trees",
+    "why can't I pitch by this tree",
+    "do the trees grow"
+   ],
+   "keywords": [
+    "memorial",
+    "memorial tree",
+    "tree",
+    "grave",
+    "died",
+    "dead",
+    "in memory",
+    "remember",
+    "grow"
+   ],
+   "answer": "When someone dies for good, a tree grows where they fell, shaped after them and their kin. It starts as a seedling and takes about four weeks to grow up. Point at one to see whose it is; they're on the map (M) too. Go and visit. Give them a little room when you pitch your tent. Ribbit. I sit by them sometimes. They're good listeners."
+  },
+  {
    "id": "settings",
    "menu": "Settings",
    "feature": "settings.basics",
