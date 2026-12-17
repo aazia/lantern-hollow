@@ -159,8 +159,8 @@
         {
           "id": "palm-mooncup",
           "model": "palm-small-a",
-          "x": -16.9,
-          "z": 112.4,
+          "x": -22.0,
+          "z": 108.0,
           "rotY": 2.2,
           "phase": "always",
           "solid": 0.42,
