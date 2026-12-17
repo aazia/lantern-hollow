@@ -1,0 +1,101 @@
+[
+  {
+    "id": "moonbell",
+    "file": "moonbell/moonbell.glb",
+    "lod": 0,
+    "triangles": 6000,
+    "height_m": 5.670337662100792,
+    "height_above_ground_m": 5.505202293395996,
+    "below_ground_m": 0.16513536870479584,
+    "scale": 1,
+    "footprint_m": [
+      4.445957660675049,
+      4.1358935832977295
+    ],
+    "markers": [
+      "stem",
+      "gill",
+      "gill.001",
+      "gill.002",
+      "light_hook_00",
+      "light_hook_01",
+      "light_hook_02",
+      "light_hook_03",
+      "light_hook_04",
+      "light_hook_05",
+      "light_hook_06",
+      "light_hook_07"
+    ],
+    "notes": "Original scale. Ground at y=0. Main cap and two branch caps marked. Static.",
+    "from_m": 0,
+    "lod1_from_m": 30,
+    "lod2_from_m": 60,
+    "bytes": 162004
+  },
+  {
+    "id": "moonbell",
+    "file": "moonbell/moonbell_lod1.glb",
+    "lod": 1,
+    "triangles": 2038,
+    "height_m": 5.670337662100792,
+    "height_above_ground_m": 5.505202293395996,
+    "below_ground_m": 0.16513536870479584,
+    "scale": 1,
+    "footprint_m": [
+      4.445957660675049,
+      4.1358935832977295
+    ],
+    "markers": [
+      "stem",
+      "gill",
+      "gill.001",
+      "gill.002",
+      "light_hook_00",
+      "light_hook_01",
+      "light_hook_02",
+      "light_hook_03",
+      "light_hook_04",
+      "light_hook_05",
+      "light_hook_06",
+      "light_hook_07"
+    ],
+    "notes": "Original scale. Ground at y=0. Main cap and two branch caps marked. Static.",
+    "from_m": 30,
+    "lod1_from_m": 30,
+    "lod2_from_m": 60,
+    "bytes": 66112
+  },
+  {
+    "id": "moonbell",
+    "file": "moonbell/moonbell_lod2.glb",
+    "lod": 2,
+    "triangles": 634,
+    "height_m": 5.670337662100792,
+    "height_above_ground_m": 5.505202293395996,
+    "below_ground_m": 0.16513536870479584,
+    "scale": 1,
+    "footprint_m": [
+      4.445957660675049,
+      4.1358935832977295
+    ],
+    "markers": [
+      "stem",
+      "gill",
+      "gill.001",
+      "gill.002",
+      "light_hook_00",
+      "light_hook_01",
+      "light_hook_02",
+      "light_hook_03",
+      "light_hook_04",
+      "light_hook_05",
+      "light_hook_06",
+      "light_hook_07"
+    ],
+    "notes": "Original scale. Ground at y=0. Main cap and two branch caps marked. Static.",
+    "from_m": 60,
+    "lod1_from_m": 30,
+    "lod2_from_m": 60,
+    "bytes": 17104
+  }
+]

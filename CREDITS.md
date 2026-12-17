@@ -3,6 +3,11 @@
 Third-party assets used in Lantern Hollow (docs/design/assets.md §18.2).
 Licences were checked on each model's Sketchfab page on 2026-12-15.
 
+## Models made for the game
+
+- Giant mushroom models (batch 1): made by Azia with Astra (ChatGPT), 2026-12 (`assets/models/giants/`).
+- The Moonbell giant (in place of batch 1's spotted one): made by Azia with Astra (ChatGPT), 2026-12, from Astra's first package (`assets/models/moonbell/`).
+
 ## Models (Sketchfab, CC BY 4.0)
 
 Source files are in `assets/src/sketchfab/<folder>/model.glb` (details in SOURCES.json).
