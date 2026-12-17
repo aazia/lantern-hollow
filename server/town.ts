@@ -37,6 +37,7 @@ import type { Sql } from './sql.ts';
 import { exportAccount } from './core/account-data.ts';
 import { accountEmails, bannedByHash, DeleteIncomplete, reapplyDeletions } from './core/account-delete.ts';
 import { getMeta, setMeta } from './migrations/index.ts';
+import { inviteHash } from './invite-hash.ts';
 
 /** Survives hibernation with the socket (16 KB max). */
 interface Attachment {
@@ -110,6 +111,7 @@ export class Town extends DurableObject<Env> {
       worldName: env.WORLD_NAME,
       chess: env.CHESS === 'on',
       firstSettler: true,
+      invites: env.INVITES === 'on',
       arrivals: true,
       testSignals: env.LLM_MODE !== 'live',
       docs: DESIGN_DOCS,
@@ -160,11 +162,14 @@ export class Town extends DurableObject<Env> {
     // connects). Without it nothing is stored, and the socket closes at once with 4005 so the browser can say why.
     // Dev identities are test players, all adults.
     const adult = url.searchParams.get('adult') === '1' || this.env.DEV_IDENTITY === 'true';
-    const joined = this.core.connect(id.email, id.name, adult);
+    // Invite codes (accounts.md §17): a new account also needs a valid, unused code (`invite=`), or the socket closes
+    // with 4008 and the reason. The code is hashed here and never logged.
+    const invite = await inviteHash(url.searchParams.get('invite'));
+    const joined = this.core.connect(id.email, id.name, adult, invite);
     if ('refused' in joined) {
       const gone = new WebSocketPair();
       gone[1].accept();
-      gone[1].close(4005, 'adults_only');
+      gone[1].close(joined.refused === 'adults_only' ? 4005 : 4008, joined.refused);
       return new Response(null, { status: 101, webSocket: gone[0] });
     }
     const { playerId, pose } = joined;

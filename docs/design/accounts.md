@@ -10,6 +10,18 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   admin view (single-use, optional expiry, labelled with who it's for). Later, trusted
   players could get codes to invite friends [DEFAULT off].
   Note: Access's free plan covers up to 50 users; past that, revisit.
+  **As built (2026-12-17):** codes look like `XXXX-XXXX-XX` (Crockford base32, 50 bits;
+  typing is forgiving about case, dashes and O/I/L). Only a code's SHA-256 is kept
+  (`invites`, migration 35). A new code appears once, in the admin view's response, and is
+  never logged, audited or alerted (the audit log has its id). The client sends it as
+  `invite=` on the socket with `adult=1`. A new account without a valid, unused, unexpired,
+  unrevoked code gets close code 4008 (`invite_needed`, `invite_invalid`, or `invite_wait`
+  after 5 wrong tries an hour from one email), and nothing is stored. The code is used in the
+  same transaction that makes the account. Returning players and rebirths never need one.
+  `INVITES=on` turns it on (production); dev, tests and the gated preview leave it off.
+  Admin: `GET/POST /admin/invites` (label required, `expiresDays` optional, at most 90),
+  `DELETE /admin/invites/:id` (unused codes only). A deleted account's invite stays used and
+  linked to no one.
 - **First open, no account yet (sign-up flow):**
   1. Title screen with the game's art and music → "Enter the hollow".
   2. Access login (email → code).

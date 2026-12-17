@@ -182,6 +182,7 @@ import {
   type FarewellPayload,
   type TalkDeps,
 } from './dialogue.ts';
+import { Invites, type InviteRefusal } from './invites.ts';
 import { JobQueue, type JobHandler } from './jobs.ts';
 import { Outbox, type Transmit } from './net.ts';
 
@@ -197,6 +198,9 @@ export interface TownDeps {
   /** New accounts make their first settler before they play (welcome.needsSettler, `settle`). The platform turns it
    *  on; tests leave it off unless they're about it. Accounts made before it was first on are never held. */
   firstSettler?: boolean;
+  /** A new account needs an invite code (accounts.md §17). Production turns it on; dev, tests and the gated preview
+   *  leave it off unless they're about it. */
+  invites?: boolean;
   /** The newcomers arrive one an evening (ARRIVALS). The platform turns it on; tests leave it off unless they're about
    *  it (each arrival plans routes and walks), so a test that ticks through evenings keeps the founders' town. */
   /** Test builds only (LLM_MODE not live): extra signals e2e can read, such as npcSay `deep`. Never in production,
@@ -282,6 +286,7 @@ export class TownCore {
   readonly deals: DealStore;
   readonly wildlife: Wildlife;
   readonly reports: ReportStore;
+  readonly invites: Invites;
   readonly bugs: BugReports;
   readonly journal: JournalStore;
   readonly bedside: BedsideStore;
@@ -352,6 +357,7 @@ export class TownCore {
     this.memory = new MemoryStore(d.sql, d.clock, this.rng);
     this.survival = new SurvivalStore(d.sql, d.clock, survivalContent(), this.log);
     this.reports = new ReportStore(d.sql, d.clock);
+    this.invites = new Invites({ sql: d.sql, clock: d.clock });
     this.journal = new JournalStore({
       sql: d.sql,
       clock: d.clock,
@@ -666,7 +672,9 @@ export class TownCore {
     email: string,
     name: string,
     adult: boolean,
-  ): { playerId: string; pose: Pose } | { refused: 'adults_only' } {
+    /** The SHA-256 of the invite code they typed (canonical form), or null. Only for a new account. */
+    inviteHash: string | null = null,
+  ): { playerId: string; pose: Pose } | { refused: 'adults_only' | InviteRefusal } {
     const now = this.clock.now();
     return this.sql.tx(() => {
       const p = this.sql.one<{ id: string; x: number; y: number; z: number; rot_y: number }>(
@@ -684,6 +692,8 @@ export class TownCore {
         return { playerId: p.id, pose: { x: p.x, y: p.y, z: p.z, rotY: p.rot_y } };
       }
       if (!adult) return { refused: 'adults_only' as const };
+      const invite = this.d.invites ? this.invites.check(email, inviteHash) : null;
+      if (invite && 'refused' in invite) return invite;
       const id = `p_${now.toString(36)}${this.rng.int(2 ** 30).toString(36)}`;
       // New arrivals appear by the arrival area until onboarding (P6) places them properly.
       // The arrival bank (content/world/places.json), within a metre or so, so arrivals don't stack.
@@ -705,6 +715,7 @@ export class TownCore {
         now,
         now,
       );
+      if (invite) this.invites.use(invite.id, id); // in the same transaction: a code makes one account
       return { playerId: id, pose };
     });
   }

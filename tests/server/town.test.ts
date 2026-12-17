@@ -71,6 +71,35 @@ describe('worker and identity', () => {
     expect((await town().fetch(stale)).status).toBe(403);
   });
 
+  it('invite codes (accounts.md §17): Azia only; a code is in its own response and nowhere else', async () => {
+    const post = (path: string, body: unknown) =>
+      exports.default.fetch(
+        new Request(`http://localhost${path}`, { method: 'POST', body: JSON.stringify(body) }),
+      );
+    expect((await post('/admin/invites?as=kip', { label: 'x' })).status).toBe(403);
+    expect((await post('/admin/invites?as=admin', {})).status).toBe(400);
+    const made = (await (
+      await post('/admin/invites?as=admin', { label: 'for Ada', expiresDays: 14 })
+    ).json()) as {
+      id: string;
+      code: string;
+    };
+    expect(made.code).toMatch(/^[0-9A-HJKMNP-TV-Z]{4}-[0-9A-HJKMNP-TV-Z]{4}-[0-9A-HJKMNP-TV-Z]{2}$/);
+    const listed = await (await get('/admin/invites?as=admin')).text();
+    expect(listed).toContain('for Ada');
+    expect(listed).not.toContain(made.code);
+    expect(listed).not.toContain(made.code.replace(/-/g, ''));
+    const audit = await runInDurableObject(town(), (_t, state) =>
+      JSON.stringify(state.storage.sql.exec('SELECT * FROM audit_log').toArray()),
+    );
+    expect(audit).toContain(made.id);
+    expect(audit).not.toContain(made.code.replace(/-/g, '').slice(0, 6));
+    const del = (path: string) =>
+      exports.default.fetch(new Request(`http://localhost${path}`, { method: 'DELETE' }));
+    expect((await del(`/admin/invites/${made.id}?as=admin`)).status).toBe(200);
+    expect((await del(`/admin/invites/${made.id}?as=admin`)).status).toBe(404);
+  });
+
   it('a WebSocket upgrade works end to end', async () => {
     const r = await get('/ws?as=Kip', { Upgrade: 'websocket' });
     expect(r.status).toBe(101);
