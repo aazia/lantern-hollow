@@ -2048,3 +2048,26 @@ body.looking canvas {
     opacity: 0;
   }
 }
+/* whispers (src/ui/whisper.ts): private lines in the log, and the names offered after "/w " */
+#chat-log p.whisper {
+  font-style: italic;
+  color: #e6d2ff;
+}
+#chat-names {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+#chat-names[hidden] {
+  display: none;
+}
+#chat-names button {
+  font: inherit;
+  font-size: 13px;
+  color: #e8f1ff;
+  background: rgba(8, 16, 34, 0.86);
+  border: 1px solid rgba(200, 170, 255, 0.45);
+  border-radius: 999px;
+  padding: 4px 12px;
+}
