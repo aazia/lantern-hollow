@@ -138,6 +138,9 @@ to the PM first; PM, 2026-12-17):**
   prompt, so it waits for this batch (#411 kept main's text); re-record the npc-talk replay case "news: augie and
   bernardo" with it.
 - **The voice re-test:** test:voice re-recorded against the current voice files (PM).
+- **Augie's banned words:** characters' branch `characters/augie-banned` (c91c170b, no PR yet) adds the shared generic
+  banned words to augie.voice.json (banned + section 10) and voices/augie.voice.md. Voice text reaches prompts, so
+  characters opens it with the home change when the batch is due.
 - Add to this list anything else that changes a recorded prompt meanwhile; nothing that changes one merges before.
 
 **Next:** deals B2 (npc v5 proposal rule + context lines, with backend1) in the one re-record batch; the deal

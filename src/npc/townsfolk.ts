@@ -14,9 +14,13 @@ import type { BuiltCreature } from '../creatures/assemble.js';
 import type { NpcState } from '../../shared/messages.ts';
 import bagel from '../../content/creatures/bagel.json';
 import hank from '../../content/creatures/hank.json';
+import simone from '../../content/creatures/simone.json';
+import lune from '../../content/creatures/lune.json';
+import augie from '../../content/creatures/augie.json';
+import bernardo from '../../content/creatures/bernardo.json';
 
 /** Which body each NPC wears. Anyone not listed wears the plain settler until visuals makes theirs. */
-const PRESETS: Record<string, Record<string, unknown>> = { bagel, hank };
+const PRESETS: Record<string, Record<string, unknown>> = { bagel, hank, simone, lune, augie, bernardo };
 
 /**
  * What an NPC carries and plays in the evening (visuals' #190, characters' hank.md §4; Azia 2026-12-16: Hank always
