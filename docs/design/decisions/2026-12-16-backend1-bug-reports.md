@@ -2,7 +2,7 @@
 date: 2026-12-16
 session: backend1
 topic: Player bug reports into the wishing well and GitHub; first-login notices per account
-files: [shared/messages.ts, src/sim/bugs.ts, server/core/bugs.ts, server/migrations/0029_bug_reports.ts]
+files: [shared/messages.ts, src/sim/bugs.ts, server/core/bugs.ts, server/migrations/0030_bug_reports.ts]
 ---
 - **⚙ → Report a bug** sends `bugReport {text ≤1000, context}`. The context is a strict object: version, commit,
   quality, ua, gpu, pos, ui, net, at, and up to 20 console errors. The answer is `bugReported`, or

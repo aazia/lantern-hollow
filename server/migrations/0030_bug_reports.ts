@@ -1,7 +1,7 @@
-// Migration 29: bug reports from players (⚙ → Report a bug), each tied to its 'bug' petition, with what the game knew
+// Migration 30: bug reports from players (⚙ → Report a bug), each tied to its 'bug' petition, with what the game knew
 // and its GitHub issue; and which first-login notices an account has seen.
 export default {
-  id: 29,
+  id: 30,
   name: 'bug_reports',
   sql: `
 CREATE TABLE bug_reports (

@@ -28,7 +28,7 @@ import m0025 from './0025_content_level.ts';
 import m0026 from './0026_lives.ts';
 import m0027 from './0027_npc_errands.ts';
 import m0028 from './0028_chess.ts';
-import m0029 from './0029_bug_reports.ts';
+import m0030 from './0030_bug_reports.ts';
 
 export const MIGRATIONS = [
   m0001,
@@ -59,7 +59,7 @@ export const MIGRATIONS = [
   m0026,
   m0027,
   m0028,
-  m0029,
+  m0030,
 ] as const;
 export const SCHEMA_VERSION = MIGRATIONS[MIGRATIONS.length - 1]?.id ?? 0;
 
