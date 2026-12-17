@@ -1,0 +1,95 @@
+{
+ "id": "bernardo",
+ "offer": [
+  "Ah. I, here. It's a journal. I had a spare. Well, I bought it for you, if I'm honest. You should be writing these thoughts down.",
+  "Please, take this. You talk like someone with a book in them. It doesn't have to be a good book. Mine isn't.",
+  "For you. A journal. I'd like to read what you put in it, someday, if you'll let me. No pressure. Some pressure."
+ ],
+ "prompts": [
+  {
+   "theme": "character",
+   "text": "Describe someone in town in three sentences, without saying what they look like."
+  },
+  {
+   "theme": "character",
+   "text": "Write about a stranger you saw once and never again. Invent the rest of their day."
+  },
+  {
+   "theme": "character",
+   "text": "Write the character sketch someone unkind would write of you. Then a kind one. Then the true one."
+  },
+  {
+   "theme": "character",
+   "text": "Who is the most ordinary person you know? Write why they aren't."
+  },
+  {
+   "theme": "narrative",
+   "text": "Write the story of today in six sentences. Leave out the part that mattered most, and see if it shows anyway."
+  },
+  {
+   "theme": "narrative",
+   "text": "Begin a story with the last line first. Then work out how anyone got there."
+  },
+  {
+   "theme": "narrative",
+   "text": "Write about something that happened to you as if it happened to someone else. What changes?"
+  },
+  {
+   "theme": "narrative",
+   "text": "Write a story in which nothing happens, but someone is changed by the end."
+  },
+  {
+   "theme": "the strange and obscure",
+   "text": "Write about something you've seen that you've never been able to explain. Don't try now either."
+  },
+  {
+   "theme": "the strange and obscure",
+   "text": "Describe a forgotten object in the hollow: a stone, a bottle, a door. Who left it, and why?"
+  },
+  {
+   "theme": "the strange and obscure",
+   "text": "Write a rumour about this town. Make it plausible. I won't print it. Probably."
+  },
+  {
+   "theme": "the strange and obscure",
+   "text": "What is the strangest thought you've ever had at three in the morning? Write it in daylight."
+  },
+  {
+   "theme": "the town as a story",
+   "text": "If this town were a novel, which chapter are we in? Write its first paragraph."
+  },
+  {
+   "theme": "the town as a story",
+   "text": "Write the Forum entry you'd want written about you. Then the one I'd actually write."
+  },
+  {
+   "theme": "the town as a story",
+   "text": "Write about a small event in town as if it were the beginning of something big."
+  },
+  {
+   "theme": "the town as a story",
+   "text": "Who in town is the narrator, do you think? Write a page in their voice."
+  },
+  {
+   "theme": "writing your own disquiet",
+   "text": "Write a page you would never show anyone. Then show me only one sentence from it, if you like."
+  },
+  {
+   "theme": "writing your own disquiet",
+   "text": "Write about a feeling that has no name. Describe it until it almost has one."
+  },
+  {
+   "theme": "writing your own disquiet",
+   "text": "What do you dread, quietly, most days? Write it small, so you can look at it."
+  },
+  {
+   "theme": "writing your own disquiet",
+   "text": "Write about the life you didn't live. Be fair to it."
+  }
+ ],
+ "sitWithIt": [
+  "Let me sit with this one, if I may. I read slowly and I'd hate to say something foolish. Bring it back tomorrow?",
+  "Not tonight, I think. I'd like to read it twice before I say anything, and I've only time for once. Tomorrow?",
+  "May I keep it in mind until tomorrow? A piece like this deserves a reader who isn't tired. Bring it back."
+ ]
+}

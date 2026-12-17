@@ -1,0 +1,755 @@
+{
+ "about": "Astra's Batch 3 (made by Azia with Astra, ChatGPT), the landmark models the game uses; entries copied from her manifest.json with the package folder stripped from 'file'. Read as data only.",
+ "models": [
+  {
+   "id": "wishing-well",
+   "file": "wishing-well.glb",
+   "lod": 0,
+   "triangles": 3000,
+   "height_m": 2.5,
+   "footprint_m": [
+    2.0,
+    2.0
+   ],
+   "markers": [
+    "glow",
+    "lamp"
+   ],
+   "sockets": {
+    "glow": [
+     0.0,
+     0.582328,
+     -0.0,
+     1
+    ],
+    "lamp": [
+     0.0,
+     2.061998,
+     0.87885,
+     1
+    ]
+   },
+   "fit_review": false,
+   "notes": "Wishing well. ",
+   "inventory_id": "wishing-well",
+   "from_m": 0,
+   "lod1_from_m": 20.0,
+   "lod2_from_m": 50.0,
+   "target_triangles": 3000,
+   "state": "standard",
+   "pivot": "base centre",
+   "motion": "static",
+   "collider": "circle",
+   "material": "wishing-well_glow",
+   "double_sided": true,
+   "bytes": 234972
+  },
+  {
+   "id": "wishing-well",
+   "file": "wishing-well_lod1.glb",
+   "lod": 1,
+   "triangles": 900,
+   "height_m": 2.5,
+   "footprint_m": [
+    2.0,
+    2.0
+   ],
+   "markers": [
+    "glow",
+    "lamp"
+   ],
+   "sockets": {
+    "glow": [
+     0.0,
+     0.582328,
+     -0.0,
+     1
+    ],
+    "lamp": [
+     0.0,
+     2.061998,
+     0.87885,
+     1
+    ]
+   },
+   "fit_review": false,
+   "notes": "Wishing well. ",
+   "inventory_id": "wishing-well",
+   "from_m": 20.0,
+   "lod1_from_m": 20.0,
+   "lod2_from_m": 50.0,
+   "target_triangles": 900,
+   "state": "standard",
+   "pivot": "base centre",
+   "motion": "static",
+   "collider": "circle",
+   "material": "wishing-well_glow",
+   "double_sided": true,
+   "bytes": 146168
+  },
+  {
+   "id": "wishing-well",
+   "file": "wishing-well_lod2.glb",
+   "lod": 2,
+   "triangles": 250,
+   "height_m": 2.5,
+   "footprint_m": [
+    2.0,
+    2.0
+   ],
+   "markers": [
+    "glow",
+    "lamp"
+   ],
+   "sockets": {
+    "glow": [
+     0.0,
+     0.582328,
+     -0.0,
+     1
+    ],
+    "lamp": [
+     0.0,
+     2.061998,
+     0.87885,
+     1
+    ]
+   },
+   "fit_review": false,
+   "notes": "Wishing well. ",
+   "inventory_id": "wishing-well",
+   "from_m": 50.0,
+   "lod1_from_m": 20.0,
+   "lod2_from_m": 50.0,
+   "target_triangles": 250,
+   "state": "standard",
+   "pivot": "base centre",
+   "motion": "static",
+   "collider": "circle",
+   "material": "wishing-well_glow",
+   "double_sided": true,
+   "bytes": 102576
+  },
+  {
+   "id": "market-stall-bernardo",
+   "file": "market-stall-bernardo.glb",
+   "lod": 0,
+   "triangles": 5000,
+   "height_m": 2.0,
+   "footprint_m": [
+    1.6,
+    1.1
+   ],
+   "markers": [
+    "lamp"
+   ],
+   "sockets": {
+    "lamp": [
+     0.51401,
+     1.275305,
+     0.436568,
+     1
+    ]
+   },
+   "fit_review": false,
+   "notes": "Bernardo\u2019s stand. ",
+   "inventory_id": "market-stall",
+   "from_m": 0,
+   "lod1_from_m": 20.0,
+   "lod2_from_m": 50.0,
+   "target_triangles": 5000,
+   "state": "standard",
+   "pivot": "base centre",
+   "motion": "static",
+   "collider": "circle r 1.05",
+   "material": "market-stall-bernardo_glow",
+   "double_sided": true,
+   "bytes": 282920
+  },
+  {
+   "id": "market-stall-bernardo",
+   "file": "market-stall-bernardo_lod1.glb",
+   "lod": 1,
+   "triangles": 1500,
+   "height_m": 2.0,
+   "footprint_m": [
+    1.6,
+    1.1
+   ],
+   "markers": [
+    "lamp"
+   ],
+   "sockets": {
+    "lamp": [
+     0.51401,
+     1.275305,
+     0.436568,
+     1
+    ]
+   },
+   "fit_review": false,
+   "notes": "Bernardo\u2019s stand. ",
+   "inventory_id": "market-stall",
+   "from_m": 20.0,
+   "lod1_from_m": 20.0,
+   "lod2_from_m": 50.0,
+   "target_triangles": 1500,
+   "state": "standard",
+   "pivot": "base centre",
+   "motion": "static",
+   "collider": "circle r 1.05",
+   "material": "market-stall-bernardo_glow",
+   "double_sided": true,
+   "bytes": 158396
+  },
+  {
+   "id": "market-stall-bernardo",
+   "file": "market-stall-bernardo_lod2.glb",
+   "lod": 2,
+   "triangles": 400,
+   "height_m": 2.0,
+   "footprint_m": [
+    1.6,
+    1.1
+   ],
+   "markers": [
+    "lamp"
+   ],
+   "sockets": {
+    "lamp": [
+     0.51401,
+     1.275305,
+     0.436568,
+     1
+    ]
+   },
+   "fit_review": false,
+   "notes": "Bernardo\u2019s stand. ",
+   "inventory_id": "market-stall",
+   "from_m": 50.0,
+   "lod1_from_m": 20.0,
+   "lod2_from_m": 50.0,
+   "target_triangles": 400,
+   "state": "standard",
+   "pivot": "base centre",
+   "motion": "static",
+   "collider": "circle r 1.05",
+   "material": "market-stall-bernardo_glow",
+   "double_sided": true,
+   "bytes": 108188
+  },
+  {
+   "id": "cooking-set-spit",
+   "file": "cooking-set-spit.glb",
+   "lod": 0,
+   "triangles": 4000,
+   "height_m": 1.2,
+   "footprint_m": [
+    1.2,
+    0.329201
+   ],
+   "markers": [
+    "pot"
+   ],
+   "sockets": {
+    "pot": [
+     0.0,
+     0.865788,
+     -0.0,
+     1
+    ]
+   },
+   "fit_review": false,
+   "notes": "Cooking spit. pot marks the hanging point. Keep the game fire.",
+   "inventory_id": "cooking-set",
+   "from_m": 0,
+   "lod1_from_m": 25.0,
+   "lod2_from_m": 60.0,
+   "target_triangles": 4000,
+   "state": "standard",
+   "pivot": "base centre",
+   "motion": "fire flickers",
+   "collider": "spit: two posts r 0.06",
+   "material": "cooking-set-spit",
+   "double_sided": true,
+   "bytes": 210664
+  },
+  {
+   "id": "cooking-set-spit",
+   "file": "cooking-set-spit_lod1.glb",
+   "lod": 1,
+   "triangles": 1200,
+   "height_m": 1.2,
+   "footprint_m": [
+    1.2,
+    0.329201
+   ],
+   "markers": [
+    "pot"
+   ],
+   "sockets": {
+    "pot": [
+     0.0,
+     0.865788,
+     -0.0,
+     1
+    ]
+   },
+   "fit_review": false,
+   "notes": "Cooking spit. pot marks the hanging point. Keep the game fire.",
+   "inventory_id": "cooking-set",
+   "from_m": 25.0,
+   "lod1_from_m": 25.0,
+   "lod2_from_m": 60.0,
+   "target_triangles": 1200,
+   "state": "standard",
+   "pivot": "base centre",
+   "motion": "fire flickers",
+   "collider": "spit: two posts r 0.06",
+   "material": "cooking-set-spit",
+   "double_sided": true,
+   "bytes": 126132
+  },
+  {
+   "id": "cooking-set-spit",
+   "file": "cooking-set-spit_lod2.glb",
+   "lod": 2,
+   "triangles": 300,
+   "height_m": 1.2,
+   "footprint_m": [
+    1.2,
+    0.329201
+   ],
+   "markers": [
+    "pot"
+   ],
+   "sockets": {
+    "pot": [
+     0.0,
+     0.865788,
+     -0.0,
+     1
+    ]
+   },
+   "fit_review": false,
+   "notes": "Cooking spit. pot marks the hanging point. Keep the game fire.",
+   "inventory_id": "cooking-set",
+   "from_m": 60.0,
+   "lod1_from_m": 25.0,
+   "lod2_from_m": 60.0,
+   "target_triangles": 300,
+   "state": "standard",
+   "pivot": "base centre",
+   "motion": "fire flickers",
+   "collider": "spit: two posts r 0.06",
+   "material": "cooking-set-spit",
+   "double_sided": true,
+   "bytes": 98124
+  },
+  {
+   "id": "cooking-set-pot",
+   "file": "cooking-set-pot.glb",
+   "lod": 0,
+   "triangles": 4000,
+   "height_m": 0.35,
+   "footprint_m": [
+    0.483274,
+    0.389371
+   ],
+   "markers": [],
+   "sockets": {},
+   "fit_review": false,
+   "notes": "Pot. ",
+   "inventory_id": "cooking-set",
+   "from_m": 0,
+   "lod1_from_m": 25.0,
+   "lod2_from_m": 60.0,
+   "target_triangles": 4000,
+   "state": "standard",
+   "pivot": "base centre",
+   "motion": "fire flickers",
+   "collider": "none",
+   "material": "cooking-set-pot",
+   "double_sided": false,
+   "bytes": 200036
+  },
+  {
+   "id": "cooking-set-pot",
+   "file": "cooking-set-pot_lod1.glb",
+   "lod": 1,
+   "triangles": 1200,
+   "height_m": 0.35,
+   "footprint_m": [
+    0.483274,
+    0.389371
+   ],
+   "markers": [],
+   "sockets": {},
+   "fit_review": false,
+   "notes": "Pot. ",
+   "inventory_id": "cooking-set",
+   "from_m": 25.0,
+   "lod1_from_m": 25.0,
+   "lod2_from_m": 60.0,
+   "target_triangles": 1200,
+   "state": "standard",
+   "pivot": "base centre",
+   "motion": "fire flickers",
+   "collider": "none",
+   "material": "cooking-set-pot",
+   "double_sided": false,
+   "bytes": 121348
+  },
+  {
+   "id": "cooking-set-pot",
+   "file": "cooking-set-pot_lod2.glb",
+   "lod": 2,
+   "triangles": 300,
+   "height_m": 0.35,
+   "footprint_m": [
+    0.483274,
+    0.389371
+   ],
+   "markers": [],
+   "sockets": {},
+   "fit_review": false,
+   "notes": "Pot. ",
+   "inventory_id": "cooking-set",
+   "from_m": 60.0,
+   "lod1_from_m": 25.0,
+   "lod2_from_m": 60.0,
+   "target_triangles": 300,
+   "state": "standard",
+   "pivot": "base centre",
+   "motion": "fire flickers",
+   "collider": "none",
+   "material": "cooking-set-pot",
+   "double_sided": false,
+   "bytes": 95140
+  },
+  {
+   "id": "bonfire",
+   "file": "bonfire.glb",
+   "lod": 0,
+   "triangles": 1500,
+   "height_m": 1.0,
+   "footprint_m": [
+    1.6,
+    1.6
+   ],
+   "markers": [
+    "glow"
+   ],
+   "sockets": {
+    "glow": [
+     0.0,
+     0.383726,
+     -0.0,
+     1
+    ]
+   },
+   "fit_review": false,
+   "notes": "Bonfire hearth. Stone and log surround only. Preserve the game flames.",
+   "inventory_id": "bonfire",
+   "from_m": 0,
+   "lod1_from_m": 20.0,
+   "lod2_from_m": 45.0,
+   "target_triangles": 1500,
+   "state": "standard",
+   "pivot": "base centre",
+   "motion": "flames flicker",
+   "collider": "circle r 0.8",
+   "material": "bonfire",
+   "double_sided": true,
+   "bytes": 129560
+  },
+  {
+   "id": "bonfire",
+   "file": "bonfire_lod1.glb",
+   "lod": 1,
+   "triangles": 400,
+   "height_m": 1.0,
+   "footprint_m": [
+    1.6,
+    1.6
+   ],
+   "markers": [
+    "glow"
+   ],
+   "sockets": {
+    "glow": [
+     0.0,
+     0.383726,
+     -0.0,
+     1
+    ]
+   },
+   "fit_review": false,
+   "notes": "Bonfire hearth. Stone and log surround only. Preserve the game flames.",
+   "inventory_id": "bonfire",
+   "from_m": 20.0,
+   "lod1_from_m": 20.0,
+   "lod2_from_m": 45.0,
+   "target_triangles": 400,
+   "state": "standard",
+   "pivot": "base centre",
+   "motion": "flames flicker",
+   "collider": "circle r 0.8",
+   "material": "bonfire",
+   "double_sided": true,
+   "bytes": 99512
+  },
+  {
+   "id": "bonfire",
+   "file": "bonfire_lod2.glb",
+   "lod": 2,
+   "triangles": 100,
+   "height_m": 1.0,
+   "footprint_m": [
+    1.6,
+    1.6
+   ],
+   "markers": [
+    "glow"
+   ],
+   "sockets": {
+    "glow": [
+     0.0,
+     0.383726,
+     -0.0,
+     1
+    ]
+   },
+   "fit_review": false,
+   "notes": "Bonfire hearth. Stone and log surround only. Preserve the game flames.",
+   "inventory_id": "bonfire",
+   "from_m": 45.0,
+   "lod1_from_m": 20.0,
+   "lod2_from_m": 45.0,
+   "target_triangles": 100,
+   "state": "standard",
+   "pivot": "base centre",
+   "motion": "flames flicker",
+   "collider": "circle r 0.8",
+   "material": "bonfire",
+   "double_sided": true,
+   "bytes": 89664
+  },
+  {
+   "id": "bonfire-communing-orb",
+   "file": "bonfire-communing-orb.glb",
+   "lod": 0,
+   "triangles": 1500,
+   "height_m": 1.24,
+   "footprint_m": [
+    1.184297,
+    1.176862
+   ],
+   "markers": [
+    "glow"
+   ],
+   "sockets": {
+    "glow": [
+     0.0,
+     0.715116,
+     -0.0,
+     1
+    ]
+   },
+   "fit_review": false,
+   "notes": "Communing orb. ",
+   "inventory_id": "bonfire",
+   "from_m": 0,
+   "lod1_from_m": 20.0,
+   "lod2_from_m": 45.0,
+   "target_triangles": 1500,
+   "state": "standard",
+   "pivot": "base centre",
+   "motion": "flames flicker",
+   "collider": "circle r 0.8",
+   "material": "bonfire-communing-orb_glow",
+   "double_sided": true,
+   "bytes": 132236
+  },
+  {
+   "id": "bonfire-communing-orb",
+   "file": "bonfire-communing-orb_lod1.glb",
+   "lod": 1,
+   "triangles": 400,
+   "height_m": 1.24,
+   "footprint_m": [
+    1.184297,
+    1.176862
+   ],
+   "markers": [
+    "glow"
+   ],
+   "sockets": {
+    "glow": [
+     0.0,
+     0.715116,
+     -0.0,
+     1
+    ]
+   },
+   "fit_review": false,
+   "notes": "Communing orb. ",
+   "inventory_id": "bonfire",
+   "from_m": 20.0,
+   "lod1_from_m": 20.0,
+   "lod2_from_m": 45.0,
+   "target_triangles": 400,
+   "state": "standard",
+   "pivot": "base centre",
+   "motion": "flames flicker",
+   "collider": "circle r 0.8",
+   "material": "bonfire-communing-orb_glow",
+   "double_sided": true,
+   "bytes": 100268
+  },
+  {
+   "id": "bonfire-communing-orb",
+   "file": "bonfire-communing-orb_lod2.glb",
+   "lod": 2,
+   "triangles": 100,
+   "height_m": 1.24,
+   "footprint_m": [
+    1.184297,
+    1.176862
+   ],
+   "markers": [
+    "glow"
+   ],
+   "sockets": {
+    "glow": [
+     0.0,
+     0.715116,
+     -0.0,
+     1
+    ]
+   },
+   "fit_review": false,
+   "notes": "Communing orb. ",
+   "inventory_id": "bonfire",
+   "from_m": 45.0,
+   "lod1_from_m": 20.0,
+   "lod2_from_m": 45.0,
+   "target_triangles": 100,
+   "state": "standard",
+   "pivot": "base centre",
+   "motion": "flames flicker",
+   "collider": "circle r 0.8",
+   "material": "bonfire-communing-orb_glow",
+   "double_sided": true,
+   "bytes": 89784
+  },
+  {
+   "id": "forum-board",
+   "file": "forum-board.glb",
+   "lod": 0,
+   "triangles": 3000,
+   "height_m": 1.7,
+   "footprint_m": [
+    1.2,
+    0.4
+   ],
+   "markers": [
+    "lamp"
+   ],
+   "sockets": {
+    "lamp": [
+     0.577903,
+     1.16287,
+     -0.0,
+     1
+    ]
+   },
+   "fit_review": true,
+   "notes": "Forum board. Inventory dimensions. Check against the older board render. Fit review only.",
+   "inventory_id": "forum-board",
+   "from_m": 0,
+   "lod1_from_m": 20.0,
+   "lod2_from_m": 50.0,
+   "target_triangles": 3000,
+   "state": "standard",
+   "pivot": "base centre",
+   "motion": "lamp flickers",
+   "collider": "circle r 0.55",
+   "material": "forum-board_glow",
+   "double_sided": true,
+   "bytes": 197212
+  },
+  {
+   "id": "forum-board",
+   "file": "forum-board_lod1.glb",
+   "lod": 1,
+   "triangles": 900,
+   "height_m": 1.7,
+   "footprint_m": [
+    1.2,
+    0.4
+   ],
+   "markers": [
+    "lamp"
+   ],
+   "sockets": {
+    "lamp": [
+     0.577903,
+     1.16287,
+     -0.0,
+     1
+    ]
+   },
+   "fit_review": true,
+   "notes": "Forum board. Inventory dimensions. Check against the older board render. Fit review only.",
+   "inventory_id": "forum-board",
+   "from_m": 20.0,
+   "lod1_from_m": 20.0,
+   "lod2_from_m": 50.0,
+   "target_triangles": 900,
+   "state": "standard",
+   "pivot": "base centre",
+   "motion": "lamp flickers",
+   "collider": "circle r 0.55",
+   "material": "forum-board_glow",
+   "double_sided": true,
+   "bytes": 127284
+  },
+  {
+   "id": "forum-board",
+   "file": "forum-board_lod2.glb",
+   "lod": 2,
+   "triangles": 250,
+   "height_m": 1.7,
+   "footprint_m": [
+    1.2,
+    0.4
+   ],
+   "markers": [
+    "lamp"
+   ],
+   "sockets": {
+    "lamp": [
+     0.577903,
+     1.16287,
+     -0.0,
+     1
+    ]
+   },
+   "fit_review": true,
+   "notes": "Forum board. Inventory dimensions. Check against the older board render. Fit review only.",
+   "inventory_id": "forum-board",
+   "from_m": 50.0,
+   "lod1_from_m": 20.0,
+   "lod2_from_m": 50.0,
+   "target_triangles": 250,
+   "state": "standard",
+   "pivot": "base centre",
+   "motion": "lamp flickers",
+   "collider": "circle r 0.55",
+   "material": "forum-board_glow",
+   "double_sided": true,
+   "bytes": 98256
+  }
+ ]
+}

@@ -75,6 +75,110 @@
           "text": "That isn't a no."
         }
       ]
+    },
+    {
+      "id": "lune-simone-5",
+      "when": "any",
+      "lines": [
+        {
+          "by": "simone",
+          "text": "Don't you dare leave this week."
+        },
+        {
+          "by": "lune",
+          "text": "I wasn't going to! Probably."
+        },
+        {
+          "by": "simone",
+          "text": "Probably is how it always starts."
+        }
+      ]
+    },
+    {
+      "id": "lune-simone-6",
+      "when": "day",
+      "lines": [
+        {
+          "by": "lune",
+          "text": "Your garden smells like somewhere I used to live."
+        },
+        {
+          "by": "simone",
+          "text": "Then stay, and it'll smell like here."
+        }
+      ]
+    },
+    {
+      "id": "lune-simone-7",
+      "when": "evening",
+      "lines": [
+        {
+          "by": "simone",
+          "text": "Sit. Tell me who you liked today."
+        },
+        {
+          "by": "lune",
+          "text": "Everyone!"
+        },
+        {
+          "by": "simone",
+          "text": "No, darling. Who did you like?"
+        }
+      ]
+    },
+    {
+      "id": "lune-simone-8",
+      "when": "night",
+      "lines": [
+        {
+          "by": "lune",
+          "text": "Can I sleep in your garden?"
+        },
+        {
+          "by": "simone",
+          "text": "Only if you tell me your dream in the morning."
+        }
+      ]
+    },
+    {
+      "id": "lune-simone-9",
+      "when": "any",
+      "lines": [
+        {
+          "by": "lune",
+          "text": "Read my palm."
+        },
+        {
+          "by": "simone",
+          "text": "It says you'll leave and I'll forgive you."
+        },
+        {
+          "by": "lune",
+          "text": "That's not a palm thing."
+        },
+        {
+          "by": "simone",
+          "text": "It is now."
+        }
+      ]
+    },
+    {
+      "id": "lune-simone-10",
+      "when": "evening",
+      "lines": [
+        {
+          "by": "simone",
+          "text": "Your hair's full of road again."
+        },
+        {
+          "by": "lune",
+          "text": "Pick it out? You're good at that."
+        },
+        {
+          "by": "simone",
+          "text": "I'm good at everything. Hold still."
+        }
+      ]
     }
   ]
 }

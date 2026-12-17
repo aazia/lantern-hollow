@@ -9,6 +9,21 @@ skills that change the landscape, and slowly come to suspect they're in a game. 
 modelled on the "Generative Agents" architecture (memory stream, reflection, planning),
 kept cheap by using the LLM only where judgement is needed and plain code everywhere else.
 
+**Arrivals (built; Azia 2026-12-17).** The town opens with the founders (Hank, Bagel, Simone). The rest arrive one an
+evening, in a fixed order: Lune on the town's first evening, Augie the second, Bernardo the third (`ARRIVALS` in
+src/sim/config.ts; rules in src/sim/arrivals.ts; runner in server/core/arrivals.ts). "Opens" is the first settler's
+sign-up; the first evening is that day's 19:30 New York, or the next day's when they signed up later. An arrival waits
+for the one before it and never shares an evening with it; one missed (server down) happens later that evening, before
+23:00, or the next. On arrival the NPC joins the residents (meta `arrived:<id>`, rebuilt on restart), appears at its
+entry point and walks to the stage (the cooking fire; Bernardo steps out of his tent to his stand), the free residents
+gather, and characters' scene plays as overhearable lines (content/cast/arrivals/<id>.json: the newcomer at the fire,
+each resident's reaction, the welcomes). No AI. Then each keeps its memory note, one episode names everyone there,
+and that night's Forum leads with characters' piece as written. Lune's state carries `companion: "moss"` for clients
+to draw him at her heels. The frog's help (src/sim/frog-help.ts) shows entries marked `after: <id>` only once that NPC
+is in town, and its "people" answer is the latest arrival's. For staging, `arrivals.arriveNow(id)` brings the next
+one in at once. Clients learn who is in town from a `townsfolk` message (on hello and on each arrival), since
+snapshots are range-limited.
+
 ### 14.1 The agent loop (per NPC)
 - **Morning plan (1 LLM call per NPC per in-game day):** from their identity, current
   state, recent memories, reflections, relationships and goals, the NPC writes a day plan:
@@ -414,6 +429,13 @@ The world should change slowly and feel earned. Nothing big appears overnight.
     **v1 keeps settlers out of NPC–NPC talk** entirely [DEFAULT; whether public deeds may come in is Azia's call].
 - Romance between NPCs can be tender or messy (longing, jealousy, heartbreak, love turning
   to hate) but is never explicit (Azia, 2026-12-15: the game is not afraid of the dark).
+- **Fires of their own (Azia, 2026-12-16; post-v1):** after the town's first real disagreement, people are upset and
+  don't want to sit together at the town fire, so one NPC decides to build a fire by his own home; then more NPCs do
+  the same. A settler who talks to an NPC about it gains the chance to build a fire by their own tent, and from then
+  on can cook there. Today everyone cooks only at the town fire by Bernardo's stand; the per-player unlock exists in
+  code, off (`COOKING.tentFire`, TownDeps `tentFire`; decision `2026-12-16-backend2-own-fires.md`). Post-v1: the
+  director has a `tension` talk reason but no town-wide "first disagreement" event yet, and nothing is drawn at a
+  tent yet (props).
 
 ### 14.7 Players see what happened: the Forum
 - The Forum, the town paper (a little newspaper or notice board by the market) lists notable events

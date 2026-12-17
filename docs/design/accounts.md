@@ -24,6 +24,9 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   5. **Create your settler:** name (unique in the world, checked), appearance (a few
      simple choices of species/body, colours, a small accessory), a one-line "where you
      drifted from" that NPCs may ask about.
+     Until the settler is made, the server holds the new account at the arrival bank: it can't
+     move, talk or act (`welcome.needsSettler`, then `settle`; decision
+     2026-12-16-backend1-first-settler). Local test accounts take a default look unless `&create=1`.
   6. → First arrival onboarding (§16.7).
 - **Returning players** go straight from login to their tent (or wherever the game says:
   ghost state, bedside scene).

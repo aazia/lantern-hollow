@@ -179,6 +179,12 @@ export class NetClient {
     this.raw({ type: 'rebirth', settler }, msgId);
     return msgId;
   }
+  /** A new account's first settler (welcome said `needsSettler`). Retries are safe (msgId). */
+  settle(settler: unknown): string {
+    const msgId = crypto.randomUUID();
+    this.raw({ type: 'settle', settler }, msgId);
+    return msgId;
+  }
 
   /** The deal card (#245). agree and settle bind, so they're retried with the same msgId after a reconnect (applied
    *  once); offer and wares only ask, so a lost one is simply asked again. */
@@ -205,10 +211,12 @@ export class NetClient {
     if (this.typingThrottle.shouldSend(npcId, nowMs)) this.raw({ type: 'typing', npcId });
   }
 
-  /** Chat to other players (multiplayer.md §12). Not retried: a lost line is re-typed, never sent twice. */
-  chat(text: string): string {
+  /** Chat to other players (multiplayer.md §12), or a whisper to one (`to`). Not retried: a lost line is re-typed,
+   *  never sent twice. */
+  chat(text: string, to?: string): string {
     const msgId = crypto.randomUUID();
-    this.raw({ type: 'chat', text }, msgId);
+    // a whisper goes to one player (their id), at any distance (Azia, 2026-12-16)
+    this.raw(to ? { type: 'chat', text, mode: 'whisper', to } : { type: 'chat', text }, msgId);
     return msgId;
   }
 

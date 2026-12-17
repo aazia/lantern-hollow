@@ -3,6 +3,7 @@
 // wellbeing promise (§16.10). Wording: docs/design/drafts/notices.md (Azia edits it there; this copies it).
 // Seen once per device for now (localStorage, NOTICES_VERSION); once backend's `noticesSeen` lands, per account.
 // ⚙ → "Privacy and data" shows the first screen again. Text is set with textContent only (security.md §15).
+import { exportSection } from './exportData.ts';
 import { G } from '../state.ts';
 
 /** Raise when the wording changes enough that everyone should read it again. */
@@ -31,6 +32,9 @@ export const SCREENS: readonly Screen[] = [
     more: [
       'Deleted when you delete your account: your account, settler, bag and storage, private journal entries and ' +
         'drafts, chat logs, and the record of what your conversations cost (kept only as totals).',
+      // Azia's words, exactly (2026-12-16)
+      'Your journal drafts are never read by the AI or by anyone; only pieces you choose to share with your writing ' +
+        'buddy are.',
       'Kept without your name: what the townsfolk remember of you, as paraphrase with anything identifying taken ' +
         'out; Forum pieces you helped write, signed “a drifter”; your memorial trees, unnamed.',
       "The game's own logs of what happened and what the AI cost stay in the game for 90 days, then move to " +
@@ -105,6 +109,8 @@ function render(): void {
     }
     parts.push(d);
   }
+  // ⚙ → Privacy and data: the first screen, then what you can do about it
+  if (only) parts.push(exportSection());
   const row = document.createElement('div');
   row.className = 'choices';
   const go = document.createElement('button');

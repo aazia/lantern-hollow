@@ -8,6 +8,7 @@ import { dflies, frogs, jellies, moths, snails } from '../world/fauna.ts';
 import { V } from '../world/terrain.ts';
 import { camF, tmpV } from './anim.ts';
 import { faes } from './fae.ts';
+import { memorialTrees } from '../world/memorials.ts';
 import { fairies } from './fairies.ts';
 import { goblins } from './goblins.ts';
 import type * as THREE from 'three';
@@ -66,6 +67,19 @@ export function updTag(dt: number): void {
     moths.forEach((m) => look(m.g.position.clone(), ['Luna moth', 'drawn to the lantern flowers'], 8));
     jellies.forEach((j) => look(j.g.position.clone(), ['Sky jelly', 'drifting on the night air'], 25));
     dflies.forEach((d) => look(d.g.position.clone(), ['Dragonfly', 'hunting gnats over the water'], 8));
+    // memorial trees: the name of the life that ended, as plain text (none for a deleted account's: it stays unnamed)
+    memorialTrees().forEach(
+      (m) =>
+        m.name &&
+        look(
+          m.at,
+          [
+            'In memory of ' + m.name,
+            m.stage === 'seedling' ? 'a seedling where they fell' : 'a tree where they fell',
+          ],
+          10,
+        ),
+    );
     if (!best && inWater()) best = ['The river', 'press ↓ to dive into the reef below'];
   }
   // while you talk with someone, the card doesn't name whoever else is behind them; while you choose a tent spot the
