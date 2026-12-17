@@ -4,6 +4,7 @@
 import { describe, expect, it } from 'vitest';
 import type { ServerMessage } from '../../shared/messages.ts';
 import { FIRST_NPC } from '../../src/sim/cast.ts';
+import { SIM_CONFIG } from '../../src/sim/config.ts';
 import { makeTown, reply } from './harness.ts';
 
 type Of<T extends ServerMessage['type']> = Extract<ServerMessage, { type: T }>;
@@ -90,7 +91,8 @@ describe('the walk to a board', { timeout: 30_000 }, () => {
     t.core.releaseNpc('hank');
     expect(t.core.errandOf('hank')?.state).toBe('home');
     expect(t.npcIn(t.lastSnap(), 'hank')!.errand?.seat).toBeUndefined();
-    t.run(20_000);
+    // However long the way home is (it goes round Hank's motorhome since #448), then the next tick.
+    t.run(t.core.errandOf('hank')!.arriveAt - t.clock.now() + SIM_CONFIG.tickMs + 1000);
     expect(t.core.errandOf('hank')).toBeUndefined();
     const snap = t.npcIn(t.lastSnap(), 'hank')!;
     expect(snap.errand).toBeUndefined();

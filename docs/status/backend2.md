@@ -141,6 +141,9 @@ to the PM first; PM, 2026-12-17):**
 - **Augie's banned words:** characters' branch `characters/augie-banned` (c91c170b, no PR yet) adds the shared generic
   banned words to augie.voice.json (banned + section 10) and voices/augie.voice.md. Voice text reaches prompts, so
   characters opens it with the home change when the batch is due.
+- **J3, the writing buddy and the journal prompt (backend1, #437):** the buddy's turn context gains today's
+  `journal.prompt` as an NPC-side line, so the dialogue prompt changes. Backend1 sends the exact prompt diff before the
+  batch runs.
 - Add to this list anything else that changes a recorded prompt meanwhile; nothing that changes one merges before.
 
 **Next:** deals B2 (npc v5 proposal rule + context lines, with backend1) in the one re-record batch; the deal
@@ -158,10 +161,20 @@ and the shared walker wireErrandPose; bedside wins.
 **Launch §7:** spend caps e2e #352 (Azia's key limits: prod $120/month, prod HARD_DAILY_USD $12, staging $35,
 dev/eval $25); env audit `docs/design/drafts/env-audit.md` (11 gaps vs §19.8–19.9, 8 blockers, owners, order). v1-first:
 bare spots `caps: 0` #357; cooking #359 (town fire only, per Azia; own-tent fire behind an off unlock for her later
-story, decision own-fires); Hank walks to a new settler with the knife #366 (merged: errand kind `visit`,
-migration 29, `KNIFE_VISIT`, pure `visitStep`); the §16.7 welcome (`backend2/welcome`: most active free NPC walks up
-at 30 s with characters' pre-written line, then AI; the knife after the claim). Voice-eval fixture #370 (1 call,
-$0.13). Next: town events engine (PR 1, gated on Lune), NPC arrivals plan (Lune, Augie, Bernardo), people layer.
+story, decision own-fires); Hank walks to a new settler with the knife (`backend2/knife-visit`: errand kind
+`visit`, migration 29, `KNIFE_VISIT`) #366 merged. Voice fixture #370. Welcome #386 (the most active NPC walks up at
+30 s with characters' line; {place} only where a tent can go). forgetPlayerErrands #397 (for backend1's account delete).
+
+**Town events:** engine #400 merged (migration 32; lantern evening → reading circle → river swim once Lune lives in
+town; two players or it fizzles; keepsakes; swim-bend waits for visuals' wading beach). Arrivals #410 merged (Lune,
+Augie, Bernardo one an evening; the cast's tents solid on the server). People layer PR 2 (`backend2/town-events-people`,
+no AI): characters' words from content/cast/events/ for mentions, arrive/beat/leave bubbles, the song after Lune's
+intro, dated keepsake notes, memories naming who came, fizzle lines and Lune's private hurt, Bernardo's Forum piece.
+People layer #446 merged. First words (`backend2/first-words`): a newcomer's own pre-written line to each settler it
+hasn't met, in its first 3 days, no AI (#449 merged). Arrival paths (`backend2/arrival-paths`): newcomers' walks in
+planned at build time, stored with a colliders hash. Next: incremental route re-plan on tent pitches, then whisper
+paraphrase/gossip with backend1. Later and on the re-record list when built: Lune's proposal, invitations, the steward,
+the AI song.
 
 **Mushroom windows (Azia):** #344 merged; was `backend2/fungi-windows`: time windows over clock marks, jellylamp `lit`, dusk
 rockets `appears: dusk`, `caps` per spot to clients, 18+ age comments, lantern-giant label.

@@ -171,6 +171,11 @@ declare module '*/src/assembly/materials.js' {
     seed?: number,
   ): M;
   export function addIris<M extends THREE.Material>(m: M, colour: string): M;
+  export function wingMaterial(
+    src: { map?: THREE.Texture | null },
+    g: { palette: Record<string, string | null> },
+    w?: { colour?: string; edge?: string; ring?: string; lead?: string; opacity?: number } | null,
+  ): THREE.MeshLambertMaterial;
 }
 
 declare module '*/src/assembly/merge.js' {

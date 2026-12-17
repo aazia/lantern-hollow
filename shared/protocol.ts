@@ -5,6 +5,9 @@ export const MIN_PROTOCOL_VERSION = 1;
 
 /** Hard caps enforced before parsing (§20.3). */
 export const MAX_MESSAGE_BYTES = 4096;
+/** Only these may be longer, up to MAX_LONG_MESSAGE_BYTES: a journal draft (arcs.md §6.1, 20,000 characters). */
+export const LONG_MESSAGE_TYPES: readonly string[] = ['journalSave'];
+export const MAX_LONG_MESSAGE_BYTES = 64 * 1024;
 export const MAX_SAY_CHARS = 500;
 export const MAX_NAME_CHARS = 32;
 /** Player chat (multiplayer.md §12): one line, like a speech bubble. */
