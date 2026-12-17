@@ -147,12 +147,20 @@ instead of starting a new pipeline:
   `tools/assets/tents.mjs` (asset `game-tents`) merges her tents with tent.py's claim pieces into
   `assets/models/tents.glb`. Ridge, dome and lean-to, each a canvas mesh (a greyscale cloth map ×
   greyscale vertex colours, tinted by the settler's canvas colour) and a gear mesh in its own colours,
-  so two draw calls a tent, at three levels (LOD1, LOD2). `?props=old` loads the pre-repaint build
+  so two draw calls a tent, at three levels: camps draw each tent as a `THREE.LOD`
+  (`buildTentLOD`) switching at the distances in `content/rules/tents.json` `lod` (20 and 50 m,
+  times the tent's scale). `?props=old` loads the pre-repaint build
   (`assets/models/tents-old.glb`) for comparing. `src/world/tents.ts` builds them from the settler record (`buildTent`,
   `setTentLit`), and draws the claim flow (`claimPreview`, `claimMarker`); `clearClaims` empties
   instanced plants inside claimed circles at dawn (in their shaders, up to 64 circles). Shape
   data (footprint, collision, sleep and sit spots, claim radius): `content/rules/tents.json`.
   Contact sheet `docs/contact-sheets/tents/`; approved by Azia as is.
+- **Tent furniture** (Astra's, made by Azia with Astra, 2026-12; `assets/src/astra/tent-insides/`): a stool, pantry
+  box, food bowl and mat at two levels, packed into `tents.glb` as `inside_<item>[_lod1]`. Her per-shape layout
+  (`content/rules/tent-layouts.json`, read by `src/world/tent-layouts.ts`, which also gives `frogSpot()` for the
+  tent frog) places them in tent-local metres; `src/world/tentInsides.ts` draws every camp's furniture as one
+  instanced mesh per item and level (8 draws at most), lighter past 15 m and gone past 35 m (× the tent's scale).
+  Decorative: never solid, no seeded draws. The old tents file (`?props=old`) has none.
 - **People are the same framework (the biped plan).** Settlers, goblins, the Upper Years and
   the cast are presets of `tools/blender/plans/biped.py` (plan data marked `"wild": false`,
   so random species never roll a person). On top of a creature genome a person has a cloth

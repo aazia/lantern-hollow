@@ -7,7 +7,16 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { doorToRiver, tentColliders, type TentShapes } from '../core/tents.ts';
 import type { Collider } from '../core/collide.ts';
 import { scene } from '../render/renderer.ts';
-import { type TentKit, buildTent, claimMarker, clearClaims, loadTents, TENT_RULES } from '../world/tents.ts';
+import {
+  type TentKit,
+  buildTentLOD,
+  claimMarker,
+  tentShape,
+  clearClaims,
+  loadTents,
+  TENT_RULES,
+} from '../world/tents.ts';
+import { TentInsides } from '../world/tentInsides.ts';
 import { H } from '../world/terrain.ts';
 import type { ServerMessage } from '../../shared/messages.ts';
 
@@ -23,11 +32,17 @@ const TENTS_URL =
 /** The tent models, loaded once on first need (null if they can't load: camps then just aren't drawn). */
 export function tentKit(): Promise<TentKit | null> {
   loading ??= loadTents(new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), TENTS_URL)
-    .then((k) => (kit = k))
+    .then((k) => {
+      kit = k;
+      insides = new TentInsides(k);
+      scene.add(insides.group);
+      return k;
+    })
     .catch(() => null);
   return loading;
 }
 
+let insides: TentInsides | null = null;
 let camps: CampState[] = [];
 const drawn = new Map<string, { key: string; objs: THREE.Object3D[] }>();
 let mine = '';
@@ -39,7 +54,7 @@ function draw(c: CampState): THREE.Object3D[] {
   if (!kit) return [];
   const out: THREE.Object3D[] = [];
   if (c.tent) {
-    const t = buildTent(kit, { shape: c.tent.shape, canvas: c.tent.colour });
+    const t = buildTentLOD(kit, { shape: c.tent.shape, canvas: c.tent.colour });
     t.position.set(c.tent.x, H(c.tent.x, c.tent.z), c.tent.z);
     t.rotation.y = doorToRiver(c.tent.x, c.tent.z);
     t.name = `tent:${c.playerId}`;
@@ -77,6 +92,23 @@ function redraw(): void {
       d.objs.forEach((o) => scene.remove(o));
       drawn.delete(id);
     }
+  // the furniture inside, drawn for all tents at once
+  insides?.setTents(
+    camps.flatMap((c) =>
+      c.tent
+        ? [
+            {
+              x: c.tent.x,
+              y: H(c.tent.x, c.tent.z),
+              z: c.tent.z,
+              yaw: doorToRiver(c.tent.x, c.tent.z),
+              scale: 1,
+              shape: tentShape(c.tent.shape),
+            },
+          ]
+        : [],
+    ),
+  );
   // plants step aside inside standing camps
   clearClaims(
     camps.flatMap((c) => (c.tent ? [{ x: c.tent.x, z: c.tent.z, r: TENT_RULES.claimRadius }] : [])),
@@ -103,6 +135,11 @@ export const tentSolids = (): readonly Collider[] => solid;
 export const allCamps = (): readonly CampState[] => camps;
 export const myCamp = (): CampState | undefined => camps.find((c) => c.playerId === mine);
 
+/** Each frame, after the camera moves: the furniture follows its tents' detail levels. */
+export function updCamps(camera: THREE.Camera): void {
+  insides?.update(camera.position);
+}
+
 /** For tests. */
 export function campsState(): { playerId: string; tent: boolean; claim: boolean; drawn: number }[] {
   return camps.map((c) => ({
@@ -111,4 +148,9 @@ export function campsState(): { playerId: string; tent: boolean; claim: boolean;
     claim: !!c.claim,
     drawn: drawn.get(c.playerId)?.objs.length ?? 0,
   }));
+}
+
+/** For tests and the perf harness: draw calls the tent furniture costs right now. */
+export function insidesDraws(): number {
+  return insides?.draws() ?? 0;
 }

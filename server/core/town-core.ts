@@ -1,7 +1,16 @@
 // The Town: authoritative state and rules for one world (§13.1, §20). Platform-free; the Durable Object in
 // server/town.ts feeds it sockets and alarms, and tools/sim/run.ts feeds it a fake clock.
 import type { ClientMessage, EntityState, NpcState, ServerPayload } from '../../shared/messages.ts';
-import { CREATURES, DEALS, ERRAND, FUNGI, PRIORITY, SIM_CONFIG, TURN_EXTRAS } from '../../src/sim/config.ts';
+import {
+  CREATURES,
+  DEALS,
+  ERRAND,
+  FUNGI,
+  KNIFE_VISIT,
+  PRIORITY,
+  SIM_CONFIG,
+  TURN_EXTRAS,
+} from '../../src/sim/config.ts';
 import type { DealProposal, DealTerms, Refusal } from '../../shared/deals.ts';
 import { hollowTime, startOfHollowDay, type Clock } from '../../src/sim/clock.ts';
 import { checkMove, distance2d, type Pose } from '../../src/sim/movement.ts';
@@ -54,7 +63,7 @@ import {
   tidy,
 } from '../../src/sim/mycelium.ts';
 import type { GhostCause } from '../../shared/messages.ts';
-import { giftDue, giftFallback, giftLine } from '../../src/sim/gifts.ts';
+import { giftDue, giftFallback, giftLine, WELCOME_GIFTS } from '../../src/sim/gifts.ts';
 import { SurvivalStore } from './survival-store.ts';
 import { CampStore } from './camps.ts';
 import { Wildlife } from './wildlife.ts';
@@ -94,7 +103,10 @@ import {
   errandState,
   etaMs,
   setOut,
+  standPoint,
+  visitStep,
   wireErrand,
+  type Errand,
   type ErrandState,
 } from '../../src/sim/errand.ts';
 import { ErrandStore } from './errands.ts';
@@ -203,6 +215,15 @@ export class TownCore {
   readonly chessTable: ChessTable;
   /** The last errand state each NPC was sent in (a change sends a fresh snap). Memory only. */
   private readonly errandSeen = new Map<string, ErrandState>();
+  /** Visits arrived: the greeting under way, or given and talking (by NPC). Memory: after a restart, a gift still
+   *  owed is offered again, and one already given just sends the NPC home. */
+  private readonly visitGreeted = new Map<string, 'greeting' | 'greeted'>();
+  /** Re-plans in the visit under way (by NPC). Memory: a restart allows a few more. */
+  private readonly visitReplans = new Map<string, number>();
+  /** A visit given up (`npc:player`): not again before this time. Memory: a restart means one early retry at most. */
+  private readonly visitRetryAt = new Map<string, number>();
+  /** When each player came into town on this connection (a visit waits KNIFE_VISIT.afterMs). Memory. */
+  private readonly joinedAt = new Map<string, number>();
   readonly ghosts: GhostStore;
   /** Paces NPC–NPC talk and the rest (living-npcs.md §14.6). */
   readonly director: TownDirector;
@@ -444,6 +465,7 @@ export class TownCore {
   /** Rebuild the in-memory cache after the DO wakes from hibernation (§20.2: memory is only a cache). */
   restore(playerId: string, name: string, pose: Pose, admin = false): void {
     if (admin) this.admins.add(playerId);
+    if (!this.joinedAt.has(playerId)) this.joinedAt.set(playerId, this.clock.now());
     if (!this.live.has(playerId))
       this.live.set(playerId, { ...pose, name, atMs: this.clock.now(), dirty: false });
   }
@@ -459,6 +481,7 @@ export class TownCore {
   ): void {
     const now = this.clock.now();
     if (admin) this.admins.add(playerId);
+    if (!this.joinedAt.has(playerId)) this.joinedAt.set(playerId, now);
     this.live.set(playerId, { ...(this.live.get(playerId) ?? pose), name, atMs: now, dirty: false });
     const missed = seqAck > 0 ? this.outbox.since(playerId, seqAck) : null;
     const snap = this.snapshot();
@@ -600,7 +623,7 @@ export class TownCore {
     const from = this.npcPose(npcId);
     const pausedRoute = had ? had.pausedRoute : r.conv.pauseRoute(now);
     const e = setOut(
-      { npcId, leg: 'out', speedMps: ERRAND.speedMps, seat, face: faceTo, pausedRoute },
+      { npcId, kind: 'seat', leg: 'out', speedMps: ERRAND.speedMps, seat, face: faceTo, pausedRoute },
       from,
       seat,
       COLLIDERS,
@@ -632,9 +655,21 @@ export class TownCore {
     if (!e || e.leg === 'home') return;
     const r = this.resident(npcId);
     const now = this.clock.now();
+    // A visit's talk ended and its route walked on (conversation.end resumes it): hold it again while it walks back,
+    // so it picks up where it stopped instead of jumping ahead.
+    const pausedRoute = e.pausedRoute || (e.kind === 'visit' && !r.conv.with(now) && r.conv.pauseRoute(now));
     const home = r.conv.pose(now); // the route, paused where it was
     const back = setOut(
-      { npcId, leg: 'home', speedMps: e.speedMps, seat: home, face: home, pausedRoute: e.pausedRoute },
+      {
+        npcId,
+        kind: e.kind,
+        ...(e.playerId !== undefined && { playerId: e.playerId }),
+        leg: 'home',
+        speedMps: e.speedMps,
+        seat: home,
+        face: home,
+        pausedRoute,
+      },
       errandPose(e, now),
       home,
       COLLIDERS,
@@ -678,6 +713,144 @@ export class TownCore {
       }
     }
     if (changed) this.routeChangedNow();
+  }
+
+  // ---- Visits: Hank walks to a new settler with the knife (survival.md §16.7 step 6) --------------------------------
+
+  /** On the tick: visits under way follow their player, greet on arrival and go home when done; then new ones start. */
+  private visitTick(now: number): void {
+    for (const e of this.errands.all()) if (e.kind === 'visit' && e.leg === 'out') this.stepVisit(e, now);
+    for (const npcId of [...this.visitGreeted.keys()]) {
+      const e = this.errands.get(npcId);
+      if (!e || e.kind !== 'visit' || e.leg !== 'out') this.visitGreeted.delete(npcId); // dropped (bedside), or home
+    }
+    this.startVisits(now);
+  }
+
+  private stepVisit(e: Errand, now: number): void {
+    const r = this.residents.get(e.npcId);
+    const playerId = e.playerId;
+    const p = playerId !== undefined ? this.live.get(playerId) : undefined;
+    if (!r || playerId === undefined || !p || this.notAlive(playerId)) return this.endVisit(e, now, 'gone');
+    const greeted = this.visitGreeted.get(e.npcId);
+    if (greeted === 'greeting') return; // the line is on its way
+    if (greeted === 'greeted') {
+      if (r.conv.with(now) !== playerId) this.endVisit(e, now, 'done'); // the talk is over: home
+      return;
+    }
+    const owed = this.giftFor(r.npc, playerId, now);
+    if (!owed) return this.endVisit(e, now, 'not_owed'); // picked one up, or care began
+    const since = e.since ?? e.startedAt;
+    const replans = this.visitReplans.get(e.npcId) ?? 0;
+    const step = visitStep(
+      {
+        arrived: errandState(e, now) === 'seated',
+        chasing: e.startedAt !== since,
+        visitMs: now - since,
+        walkMs: now - e.startedAt,
+        // Where he stands may sit a little off (nudged clear of a tree): greeted within the opener's reset range.
+        gapM: distance2d(p, errandPose(e, now)),
+        // `face` is where the player was when this walk was planned.
+        movedM: distance2d(p, e.face),
+        replans,
+      },
+      { greetM: OPENER.resetRange, ...KNIFE_VISIT },
+    );
+    if (step === 'give_up') return this.endVisit(e, now, 'gave_up');
+    if (step === 'replan') {
+      this.visitReplans.set(e.npcId, replans + 1);
+      return this.planVisit(r, playerId, p, now, e);
+    }
+    if (step === 'greet') {
+      this.visitGreeted.set(e.npcId, 'greeting');
+      this.log({ ev: 'visit', npc: e.npcId, player: playerId, step: 'arrived' });
+      const stillNear = () => {
+        const q = this.live.get(playerId);
+        return !!q && distance2d(q, this.npcPose(e.npcId)) <= OPENER.resetRange;
+      };
+      void this.greet(r, playerId, p.name, owed, stillNear).then((sent) => {
+        const cur = this.errands.get(e.npcId);
+        if (!cur || cur.kind !== 'visit' || cur.leg !== 'out') return void this.visitGreeted.delete(e.npcId);
+        if (sent) this.visitGreeted.set(e.npcId, 'greeted');
+        else this.endVisit(cur, this.clock.now(), 'not_greeted');
+      });
+    }
+  }
+
+  /** Free NPCs who owe a settler a welcome gift set out to them, once the settler has been in town a while. */
+  private startVisits(now: number): void {
+    const visiting = new Set(
+      this.errands
+        .all()
+        .filter((e) => e.kind === 'visit')
+        .map((e) => e.playerId),
+    );
+    const players = [...this.live.entries()].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
+    for (const [playerId, p] of players) {
+      const came = this.joinedAt.get(playerId);
+      if (came === undefined || now - came < KNIFE_VISIT.afterMs) continue;
+      if (visiting.has(playerId) || this.notAlive(playerId)) continue;
+      if ([...this.residents.values()].some((r) => r.conv.with(now) === playerId)) continue; // talking: not now
+      for (const r of this.residents.values()) {
+        const id = r.npc.id;
+        if (!WELCOME_GIFTS.byNpc[id]) continue;
+        if (r.conv.with(now) || this.bedside.sittingWith(id) || this.errands.get(id)) continue;
+        if ((this.visitRetryAt.get(`${id}:${playerId}`) ?? 0) > now) continue;
+        if (distance2d(p, this.npcPose(id)) <= OPENER.range) continue; // right here: walking up does it
+        // Just talked with them: they've met, and he doesn't come looking straight after. Later, if still owed.
+        const met = lastContact(this.sql, id, playerId);
+        if (now - Math.max(met.talk, met.opener) < KNIFE_VISIT.retryAfterMs) continue;
+        if (!this.giftFor(r.npc, playerId, now)) continue;
+        this.log({ ev: 'visit', npc: id, player: playerId, step: 'out' });
+        this.planVisit(r, playerId, p, now);
+        visiting.add(playerId);
+        break;
+      }
+    }
+  }
+
+  /** Walk (or re-plan the walk) to stand a little short of the player, facing them. */
+  private planVisit(
+    r: Resident,
+    playerId: string,
+    p: { x: number; z: number },
+    now: number,
+    had?: Errand,
+  ): void {
+    const npcId = r.npc.id;
+    const from = this.npcPose(npcId);
+    const spot = standPoint(from, p, KNIFE_VISIT.standOffM);
+    const to = nearestOpen(spot.x, spot.z, PLAYER_RADIUS, COLLIDERS) ?? spot;
+    const e = setOut(
+      {
+        npcId,
+        kind: 'visit',
+        playerId,
+        since: had?.since ?? now,
+        leg: 'out',
+        speedMps: ERRAND.speedMps,
+        seat: to,
+        face: { x: p.x, z: p.z },
+        pausedRoute: had ? had.pausedRoute : r.conv.pauseRoute(now),
+      },
+      from,
+      to,
+      COLLIDERS,
+      now,
+    );
+    this.errands.put(e);
+    this.errandSeen.set(npcId, errandState(e, now));
+    this.routeChangedNow();
+  }
+
+  /** Home again. Given up or turned away: not again for a while. */
+  private endVisit(e: Errand, now: number, why: string): void {
+    this.visitGreeted.delete(e.npcId);
+    this.visitReplans.delete(e.npcId);
+    if (e.playerId !== undefined && why !== 'gone' && why !== 'done')
+      this.visitRetryAt.set(`${e.npcId}:${e.playerId}`, now + KNIFE_VISIT.retryAfterMs);
+    this.log({ ev: 'visit', npc: e.npcId, player: e.playerId, step: 'home', why });
+    this.releaseNpc(e.npcId);
   }
 
   /** For NpcState: the walk and the seat, so clients draw it with the same walker (wireErrandPose). */
@@ -749,6 +922,17 @@ export class TownCore {
       const p = this.live.get(playerId);
       return !!p && distance2d(p, npcAt()) <= OPENER.resetRange;
     };
+    return this.greet(r, playerId, name, owed, stillNear);
+  }
+
+  /** The NPC opens a conversation, handing over a welcome gift if one is owed (`owed`). True if a line was sent. */
+  private greet(
+    r: Resident,
+    playerId: string,
+    name: string,
+    owed: string | null,
+    stillNear: () => boolean,
+  ): Promise<boolean> {
     let gave = false;
     const item = owed ? survivalContent().defs.get(owed) : undefined;
     const gift =
@@ -2088,6 +2272,7 @@ export class TownCore {
     else if (!this.dead(playerId)) this.putToBed(playerId); // a ghost has no body to put to bed
     this.chessTable.away(playerId); // a seat or game is held for a while (chess.md)
     this.live.delete(playerId);
+    this.joinedAt.delete(playerId);
     this.encounters.forget(`${playerId}:`);
     this.admins.delete(playerId);
     this.wildlife.forget(playerId);
@@ -2156,6 +2341,7 @@ export class TownCore {
       }
       this.directorTick(now);
       this.stepErrands(now);
+      this.visitTick(now);
       this.hungerTick(now);
       this.dealTick();
       this.chessTable.tick();
