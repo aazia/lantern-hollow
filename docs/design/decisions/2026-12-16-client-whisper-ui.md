@@ -11,5 +11,4 @@ The client side of Azia's private, addressed whisper (backend1's #408):
 - Right-click a settler: "Whisper" (above "Report to the wishing well") opens the chat on `/w Name `.
 - A sent whisper is shown only from the server's echo ("you whisper to {name}: …"); a received one reads
   "{name} whispers to you: …". Both italic, in the log only, never a bubble.
-- Refusals: offline "They're asleep just now.", unknown "Nobody here by that name.", not allowed "That whisper didn't
-  reach them." (the last is a placeholder until characters word it).
+- Refusals: offline "They're asleep just now.", unknown "Nobody here by that name.", not allowed "You can't whisper to them just now." (characters).

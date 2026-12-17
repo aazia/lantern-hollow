@@ -51,7 +51,7 @@ import { P } from './player.ts';
 const WHISPER_REFUSED: Record<string, string> = {
   offline: "They're asleep just now.",
   unknown_player: 'Nobody here by that name.',
-  not_allowed: "That whisper didn't reach them.",
+  not_allowed: "You can't whisper to them just now.",
 };
 import { G } from '../state.ts';
 
