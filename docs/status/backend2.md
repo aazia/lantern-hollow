@@ -142,12 +142,11 @@ Hank's banked lines and one talk note a day (its recorded case is in backend1's 
 **Chess NPC errands:** #329 merged (migration 27): nearestFreeNpc, sendNpc, npcArrived, errandOf, releaseNpc,
 and the shared walker wireErrandPose; bedside wins.
 
-**Launch §7.1, spend caps:** PR on `backend2/budget-e2e`: `tests/unit/budget-e2e.test.ts` drives every budget state
-through TownCore (scripted transport, no real calls); all paths behaved as designed. Key limits (Azia): prod $120/month,
-prod HARD_DAILY_USD $12, staging $35, dev/eval $25. Alert paging is backend1's (item 2). Next: §19.8 staging/prod
-audit, then the test-suite list.
+**Launch §7:** spend caps e2e #352 (Azia's key limits: prod $120/month, prod HARD_DAILY_USD $12, staging $35,
+dev/eval $25); env audit `docs/design/drafts/env-audit.md` (11 gaps vs §19.8–19.9, 8 blockers, owners, order). Next
+(v1-first): bare spots sent with `caps: 0`, then cooking, Hank brings the knife, the A-menu hunt list from the server.
 
-**Mushroom windows (Azia):** #344 merged: time windows over clock marks, jellylamp `lit`, dusk
+**Mushroom windows (Azia):** #344 merged; was `backend2/fungi-windows`: time windows over clock marks, jellylamp `lit`, dusk
 rockets `appears: dusk`, `caps` per spot to clients, 18+ age comments, lantern-giant label.
 
 **Unreproduced flake (2026-12-16):** one test:unit failure in ~41 runs on the deals branches, output not kept. 35 reruns
