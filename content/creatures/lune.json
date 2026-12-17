@@ -81,8 +81,13 @@
     {
       "type": "wings.fae",
       "socket": "wing",
-      "scale": 1.1,
-      "colour": "#d8c8b0"
+      "scale": 0.85,
+      "colour": "#b8a888",
+      "edge": "#efe0c0",
+      "ring": "#6a5a7a",
+      "lead": "#a89878",
+      "fold": 0.9,
+      "spots": false
     },
     {
       "type": "lantern.candle",
