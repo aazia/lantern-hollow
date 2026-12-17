@@ -32,12 +32,17 @@ export interface GuidanceCheck {
   depth: readonly number[];
 }
 
-export function guidanceOn(c: GuidanceCheck): boolean {
-  const recent = c.depth.slice(-GUIDANCE.deepTurns);
-  const deep =
+/** Deep talk: the mean (recognition + continuity) of the last `deepTurns` judged turns is at least `deepAt`. */
+export function deepTalk(depth: readonly number[]): boolean {
+  const recent = depth.slice(-GUIDANCE.deepTurns);
+  return (
     recent.length >= GUIDANCE.deepTurns &&
-    recent.reduce((a, b) => a + b, 0) / recent.length >= GUIDANCE.deepAt;
-  if (deep) return false;
+    recent.reduce((a, b) => a + b, 0) / recent.length >= GUIDANCE.deepAt
+  );
+}
+
+export function guidanceOn(c: GuidanceCheck): boolean {
+  if (deepTalk(c.depth)) return false;
   if (c.conversationsBefore < GUIDANCE.alwaysFirst) return true;
   return coin(c.conversationKey) < GUIDANCE.share;
 }

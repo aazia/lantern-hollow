@@ -35,6 +35,10 @@ class_name = "Library"
 tag = "v1"
 new_sqlite_classes = ["Town", "Library"]
 
+# The watchdog (server/worker.ts scheduled, engineering.md §19.10): is the town still ticking? Free.
+[triggers]
+crons = ["*/5 * * * *"]
+
 [vars]
 WORLD_NAME = "local"
 LLM_MODE = "mock"
@@ -43,7 +47,15 @@ ADMIN_EMAIL = "admin@dev.local"
 # Chess (docs/design/chess.md) is on only where this says "on": dev and the tests. Off on staging and production until
 # Azia places Astra's boards (then add CHESS = "on" to their vars).
 CHESS = "on"
+# Restoring a backup over the world (POST /admin/restore): dev and staging only, never production (backend.md §20.9).
+RESTORE_ALLOWED = "on"
 # INTERNAL_SECRET and ANTHROPIC_API_KEY come from .dev.vars locally (gitignored).
+
+# Backups (backend.md §20.9). Locally wrangler dev simulates this bucket on disk (nothing real). Staging gets
+# [[env.staging.r2_buckets]] for lantern-hollow-backups-staging once R2 is enabled on the account.
+[[r2_buckets]]
+binding = "BACKUPS"
+bucket_name = "lantern-hollow-backups-dev"
 
 [env.staging]
 # The private preview (Azia, 2026-12-16): its own Worker, so its own Durable Objects and data, never production's.
@@ -63,6 +75,9 @@ class_name = "Town"
 [[env.staging.durable_objects.bindings]]
 name = "LIBRARY"
 class_name = "Library"
+
+[env.staging.triggers]
+crons = ["*/5 * * * *"]
 
 [env.staging.vars]
 WORLD_NAME = "preview"

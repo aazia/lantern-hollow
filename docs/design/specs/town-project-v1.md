@@ -30,6 +30,35 @@ where being known changes what's possible, a town that gathers is how people get
   hold a small version among themselves, the Forum says so plainly, Lune is quietly hurt (a
   memory and a reflection), and she tries again later. Fizzling is a story too.
 
+**Built (the engine, PR 1, no AI):** the code-driven part runs: rules in `content/rules/town-events.json` and `src/sim/town-events.ts`, the runner in
+`server/core/town-events.ts`, state in `town_events` / `town_event_seen` (migration 32). Numbers in `TOWN_EVENTS`
+(`src/sim/config.ts`) are [DEFAULT, Azia to confirm].
+- Once Lune is a resident, the next kind in the chain is planned: 7–10 days after the last ended (seeded), and
+  never sooner than 2 days from now, so it is always announced ahead. The lantern evening is at the cooking fire,
+  19:00 New York for 2 h. The reading circle is at its own place by Palm Court, three evenings two days apart,
+  19:00 for 90 min. The swim is at the swimming bend, 06:30 for an hour. The swim is passed over until visuals adds
+  `swim-bend` with the wading beach.
+- Clients get a `townEvents` message on hello and on each change (props show set-up from 06:00 on the day). While
+  one is coming up or under way, every NPC turn carries a code-made line ("a lantern evening on Friday evening, at
+  the cooking fire"), so mentions cost nothing.
+- When an evening starts, the free residents walk over and stand round the place (seat errands, as for chess),
+  and the director logs a moment. Players within 15 m at any point are noted.
+- At the end: two players at any one evening, or it fizzles. Done: each player who came gets the kind's keepsake
+  (lantern stub, dog-eared page, river stone), and the NPCs who came keep a memory naming who came. Fizzled: no
+  keepsakes; Lune keeps a quiet, hurt thought.
+- **Built (the people layer, PR 2, no AI):** characters' words in `content/cast/events/<kind>.json` and `shared.json`
+  (`EventLinesFile`, `EventSharedFile` in shared/cast.ts: only the slots each field takes). Each NPC mentions the
+  event in its own words in its turn context (else the code-made line). At each evening the NPCs there say their
+  arrive line once they've walked over, their beat at mid-evening and their leave line at the end, as overhearable
+  bubbles to players within 15 m; the reading circle's evening lines replace that NPC's beat, with its passage
+  (`texts`, one per event) for {text}; at the lantern evening the song's verse follows Lune's intro. A {name} line
+  uses a player who is there (name cleaned as in NPC turns), or is left out. Keepsakes come with their dated words
+  (`note` on the gift). Each NPC who came keeps its own note naming who came. An evening too few came to ends with
+  the "just us" lines; a fizzle leaves Lune a hurt thought and a memory note, never said aloud. That night's Forum
+  leads with Bernardo's piece, as written: who came, or (fizzled) nobody named.
+- Still to come: Lune's proposal, invitations, the steward and the AI-written song (the schema takes their words now;
+  they go on the re-record list when built).
+
 ## 3. The three events
 1. **The lantern evening** (at the river by the fire). Everyone brings a light: any item
    tagged `light`, or a paper lantern from Bernardo's stall for nothing. At the end the

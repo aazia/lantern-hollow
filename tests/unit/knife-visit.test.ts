@@ -31,6 +31,13 @@ async function run(t: Town, ms: number, stepMs: number = SIM_CONFIG.tickMs) {
 }
 const MIN = 60_000;
 
+/** Welcomed already, with a claim a little way off: the knife visit's turn (the welcome is welcome.test.ts). */
+function settled(t: Town, playerId: string, at: { x: number; z: number }) {
+  t.sql.run("INSERT OR REPLACE INTO meta (key, value) VALUES (?, '0')", `welcomed:${playerId}`);
+  t.core.camps.claim(playerId, { x: at.x, z: at.z + 6, shape: 'dome', colour: '#c06040' });
+  return playerId;
+}
+
 const visit = (t: Town) => {
   const e = t.core.errands.get('hank');
   return e?.kind === 'visit' ? e : undefined;
@@ -67,7 +74,7 @@ describe('where Hank stands (pure)', () => {
 describe('Hank brings the knife (server)', () => {
   it('after a while in town he walks over, gives it in his opener, and goes home when the talk ends', async () => {
     const t = town();
-    const kip = t.joinAt('Kip', awayFromHank(t, 30));
+    const kip = settled(t, t.joinAt('Kip', awayFromHank(t, 30)), awayFromHank(t, 30));
     await run(t, KNIFE_VISIT.afterMs - SIM_CONFIG.tickMs);
     expect(visit(t)).toBeUndefined(); // the welcome and the tent first
     await run(t, 2 * SIM_CONFIG.tickMs);
@@ -101,7 +108,7 @@ describe('Hank brings the knife (server)', () => {
   it('follows a settler who moves; goes home if they leave', async () => {
     const t = town();
     const p0 = awayFromHank(t, 30);
-    const kip = t.joinAt('Kip', p0);
+    const kip = settled(t, t.joinAt('Kip', p0), p0);
     await run(t, KNIFE_VISIT.afterMs + SIM_CONFIG.tickMs);
     const first = visit(t);
     expect(first).toBeDefined();
@@ -135,7 +142,7 @@ describe('Hank brings the knife (server)', () => {
 
   it('a deleted account: he walks home, and no errand names the player', async () => {
     const t = town();
-    const kip = t.joinAt('Kip', awayFromHank(t, 30));
+    const kip = settled(t, t.joinAt('Kip', awayFromHank(t, 30)), awayFromHank(t, 30));
     await run(t, KNIFE_VISIT.afterMs + SIM_CONFIG.tickMs);
     expect(visit(t)?.leg).toBe('out');
     t.core.leave(kip);
@@ -153,7 +160,7 @@ describe('Hank brings the knife (server)', () => {
     const n = t.core.npcPose('hank');
     // Far across the hollow: more than giveUpMs at his walking pace.
     const far = { x: n.x > 0 ? -105 : 105, z: n.z > 0 ? -235 : 235 };
-    const kip = t.joinAt('Kip', far);
+    const kip = settled(t, t.joinAt('Kip', far), far);
     await run(t, KNIFE_VISIT.afterMs + SIM_CONFIG.tickMs);
     const e = visit(t);
     expect((e?.arriveAt ?? 0) - (e?.startedAt ?? 0)).toBeGreaterThan(KNIFE_VISIT.giveUpMs);
@@ -164,7 +171,7 @@ describe('Hank brings the knife (server)', () => {
   // (A settler who walks up to him gets it from the opener as before: survival-server.test.ts.)
   it('never for a settler who has a knife, one under care, or one he just talked with', async () => {
     const has = town();
-    const mo = has.joinAt('Mo', awayFromHank(has, 30));
+    const mo = settled(has, has.joinAt('Mo', awayFromHank(has, 30)), awayFromHank(has, 30));
     const p = has.core.survival.get(mo);
     has.core.survival.save(
       mo,
@@ -175,7 +182,7 @@ describe('Hank brings the knife (server)', () => {
     expect(visit(has)).toBeUndefined();
 
     const care = town();
-    const kip = care.joinAt('Kip', awayFromHank(care, 30));
+    const kip = settled(care, care.joinAt('Kip', awayFromHank(care, 30)), awayFromHank(care, 30));
     care.sql.run(
       `INSERT INTO wellbeing_alerts (id, at, player_id, player_name, npc_id, text, context, source)
        VALUES ('al-1', ?, ?, 'Kip', 'hank', '(test)', '[]', 'model')`,
@@ -187,6 +194,7 @@ describe('Hank brings the knife (server)', () => {
 
     const talked = town();
     const bo = talked.join('Bo', 2);
+    settled(talked, bo, talked.core.npcPose('hank'));
     await talked.talk(bo, 'Hello, Hank.');
     await run(talked, KNIFE_VISIT.afterMs * 2, 30_000);
     expect(visit(talked)).toBeUndefined(); // they've met; later, if it's still owed
@@ -195,7 +203,7 @@ describe('Hank brings the knife (server)', () => {
   it('a restart mid-walk carries on: same walk, and the knife on arrival', async () => {
     const t = town();
     const spot = awayFromHank(t, 30);
-    const kip = t.joinAt('Kip', spot);
+    const kip = settled(t, t.joinAt('Kip', spot), spot);
     await run(t, KNIFE_VISIT.afterMs + SIM_CONFIG.tickMs);
     const before = visit(t);
     expect(before).toBeDefined();

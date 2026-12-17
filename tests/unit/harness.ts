@@ -37,6 +37,12 @@ export function makeTown(
     temperament?: Temperament;
     busy?: BusyWith;
     github?: import('../../server/github.ts').Github;
+    /** New accounts make their first settler before playing (town-core firstSettler). */
+    firstSettler?: boolean;
+    /** The newcomers arrive on their evenings (town-core arrivals). */
+    arrivals?: boolean;
+    /** Test-build signals on the wire (npcSay `deep`), as a non-live town sends them. */
+    testSignals?: boolean;
     /** A docs bundle for the Well-keeper (`# FILE:` markers), as server/docs-bundle.ts makes. */
     docs?: string;
     /** Structured log events from the town (ev: …). */
@@ -47,6 +53,8 @@ export function makeTown(
     hardDailyUsd?: number;
     /** The spend alerts (50% and 80% of the month), as server/town.ts wires them. */
     onAlert?: (fraction: number, monthUsd: number) => void;
+    /** Who may cook at their own tent (default: nobody, COOKING.tentFire). */
+    tentFire?: (playerId: string) => boolean;
   } = {},
 ) {
   const sql = opts.sql ?? nodeSql();
@@ -81,6 +89,10 @@ export function makeTown(
     ...(opts.github && { github: opts.github }),
     ...(opts.docs !== undefined && { docs: opts.docs }),
     ...(opts.chess !== undefined && { chess: opts.chess }),
+    ...(opts.tentFire && { tentFire: opts.tentFire }),
+    ...(opts.firstSettler !== undefined && { firstSettler: opts.firstSettler }),
+    ...(opts.arrivals !== undefined && { arrivals: opts.arrivals }),
+    ...(opts.testSignals !== undefined && { testSignals: opts.testSignals }),
     tx: { deliver: (to, m) => sent.push({ to, m }), connected: () => [...online] },
   });
   /** Join a player standing right next to the first NPC. */

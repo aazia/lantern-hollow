@@ -97,6 +97,8 @@ test('an NPC who ends the talk closes the box; an opener waits in a bubble for S
   await expect(page.locator('#bubbles .bubble')).toContainText('Space to answer');
   await page.keyboard.press('Space');
   expect((await talk(page)).lines).toEqual(['Hank Walden: You again.']);
+  // answered: the line is in the box, so the bubble goes (not twice on screen)
+  await expect(page.locator('#bubbles .bubble')).toHaveCount(0);
   // ...and ends it
   await page.evaluate((m) => __h.net(m), say({ replyTo: 'bye:1', text: 'Traps need checking.' }));
   await expect(page.locator('#npcTalk input')).toBeDisabled();

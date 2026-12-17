@@ -14,6 +14,12 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   name), moving and animating smoothly. Network state is absolute snapshots (position,
   heading, animation) about 10×/s, interpolated on other clients. Messages can drop and the
   game must not care.
+  **Looks, as built (2026-12-17):** the look made at settler creation (shared/settler.ts
+  `SettlerLook`, one schema for creation, storage and the wire) goes out once per arrival, not
+  in snapshots: your own in `welcome.look` and `settled.look`, everyone's on their entry in
+  `welcome.players` and `joined`. A first settler or a rebirth re-sends `joined`. A stored look
+  that no longer checks out is never forwarded (the drifter default is drawn), and a deleted
+  account's look is never sent again.
 - **Player chat (typing only):** speech bubbles above heads, readable within ~10 m
   (proximity), plus a global channel in a chat log. Voice: not planned; players use a call
   app alongside if they want.
@@ -42,9 +48,16 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
     off. Whatever it heard goes into the gossip log under its name.
   - Discreet or disdainful NPCs never eavesdrop; they might leave the area if the talk gets
     too juicy for their taste.
-  - **Whisper:** players can type `/w` to whisper. Whispers have a ~2 m radius (`WORLD.whisperM`): the
-    server delivers them only to players that close (and the speaker), so only hiding eavesdroppers
-    very close by can hear them. Everyone may whisper (adults only, Azia, 2026-12-16).
+  - **Whisper (private and addressed, Azia 2026-12-16; replaces the ~2 m radius):** `/w <name> words`
+    reaches **only the named player, at any distance**, plus the sender's own echo. **No other player
+    ever receives it**, however close, and it can't be eavesdropped by players. Refused (`whisper_refused`):
+    `unknown_player` (no such living settler, or yourself), `offline`, `not_allowed`. Everyone may whisper
+    (adults only). Kept for reports and moderation exactly like chat.
+    - **NPCs can overhear it:** any NPC within ~3 m (`WORLD.whisperM`) of the sender **or** the recipient
+      keeps the words as an untrusted, tainted memory about the whisperer (kind `overheard`; they only ever
+      reach a prompt as a nonce record, security.md §15). Gossip and memory may pass it on **paraphrased,
+      never verbatim** (backend2's gossip rules); the Forum never prints a whisper (Bernardo's voice file).
+    - A whisper that may state an intent to die (§16.10 pre-filter) is never overheard.
   - Limits: at most one NPC reaction per ~20 s per area, a per-NPC cooldown, and never
     interrupting a player who is mid-conversation with that NPC.
   - What NPCs overhear can enter the gossip log ("I heard you two talking about

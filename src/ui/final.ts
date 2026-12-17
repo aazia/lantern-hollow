@@ -113,8 +113,8 @@ export function onReborn(m: { replyTo: string }): void {
   reborn = true;
 }
 
-/** characters' wording, [DEFAULT, Azia to confirm]. */
-const WHY: Record<string, { name: boolean; text: string }> = {
+/** characters' wording, [DEFAULT, Azia to confirm]; also a first settler's (src/ui/firstSettler.ts). */
+export const SETTLER_REFUSED: Record<string, { name: boolean; text: string }> = {
   name_taken: { name: true, text: 'Someone in the hollow already goes by that name. Try another.' },
   bad_settler: { name: false, text: "That didn't quite come through. Try once more." },
 };
@@ -134,7 +134,10 @@ export function onRebirthRefused(replyTo: string | undefined, reason: string | u
   if (card) card.hidden = true;
   G.ui = 'none';
   closeCreation();
-  openCreation(draft.look, { done: rebirth, problem: WHY[reason ?? ''] ?? WHY.bad_settler });
+  openCreation(draft.look, {
+    done: rebirth,
+    problem: SETTLER_REFUSED[reason ?? ''] ?? SETTLER_REFUSED.bad_settler,
+  });
 }
 
 /** For tests. */

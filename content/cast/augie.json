@@ -90,8 +90,8 @@
   "spots": [
     {
       "name": "his pinhole tent",
-      "x": 13,
-      "z": 98
+      "x": 14.88,
+      "z": -34.75
     },
     {
       "name": "the river at golden hour",
@@ -120,8 +120,8 @@
     },
     {
       "name": "a scouting spot upriver",
-      "x": -10.5,
-      "z": 122
+      "x": -8,
+      "z": 119
     },
     {
       "name": "the river bend, on the way back",
@@ -210,5 +210,23 @@
       "text": "whether you can film someone without taking something from them",
       "why": "He uses people as material and knows it."
     }
-  ]
+  ],
+  "nudges": {
+    "first": [
+      "Hold that. The quiet. No, it's good. What's behind it?",
+      "You stopped talking. The light's still on you, though.",
+      "That pause. Keep it. Then tell me."
+    ],
+    "second": [
+      "We can just stand here. Some of the best scenes have no lines.",
+      "Take your time. I'm used to waiting for the light.",
+      "No hurry. I'll be over here, framing things."
+    ]
+  },
+  "welcome": {
+    "lines": [
+      "{name}. Opening shot. Good. There's dry ground by {place}: your first location. Away from the water. Tonight, stars. Dawn, your tent. Then find Simone.",
+      "Don't move. {name}, right? Hold that. Now: dry ground near {place}, clear of the river. That's your set. The tent goes up at dawn. The frog inside it does the exposition."
+    ]
+  }
 }

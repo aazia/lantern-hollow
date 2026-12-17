@@ -5,7 +5,6 @@
 // It also checks what is never sent: snap entries carry position and name only (no email, bond, inventory, needs).
 import { describe, expect, it } from 'vitest';
 import type { ServerMessage } from '../../shared/messages.ts';
-import { CAST } from '../../src/sim/cast.ts';
 import { makeTown, reply } from './harness.ts';
 
 type Snap = Extract<ServerMessage, { type: 'snap' }>;
@@ -27,7 +26,7 @@ describe('the map draws from snap and camps', () => {
   it('every online player and every NPC, however far away', () => {
     expect(last, TRIPWIRE).toBeDefined();
     expect(last.players.map((p) => p.id).sort(), TRIPWIRE).toEqual([kip, wren].sort());
-    expect(last.npcs.map((n) => n.id).sort(), TRIPWIRE).toEqual(CAST.map((n) => n.id).sort());
+    expect(last.npcs.map((n) => n.id).sort(), TRIPWIRE).toEqual([...t.core.residents.keys()].sort()); // everyone in town (the rest arrive later)
   });
 
   it('a player entry is position and name only; an NPC entry adds only its route, spots and legs (never-sent check)', () => {
