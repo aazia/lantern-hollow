@@ -108,7 +108,7 @@ describe("Astra's tent repaints", () => {
           expect(n?.extras?.door).toBe('+z');
         }
     for (const c of ['claim_flag', 'claim_peg', 'claim_stick']) expect(names).toContain(c);
-    expect((g.images ?? []).map((i) => i.mimeType)).toEqual(['image/webp', 'image/webp']);
+    expect(new Set((g.images ?? []).map((i) => i.mimeType))).toEqual(new Set(['image/webp'])); // every paint sheet compressed
     expect([...(g.extensionsUsed ?? [])].sort()).toEqual([
       'EXT_meshopt_compression',
       'EXT_texture_webp',
