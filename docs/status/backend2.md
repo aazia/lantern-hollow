@@ -1,5 +1,10 @@
 # Backend-2 status (temporary helper; one branch + PR per task, Azia merges)
 
+**2026-12-17 (group talk):** v1 audit #465 merged. **Group conversations PR A: PR open** (migration 36; it waits
+for 34 alerts and 35 invites to merge first, since migration ids must run 1..N). The client needs to join on Space and
+to show `talkHeard`/`talkGroup`. Next: PR B (group farewell prompt, report snapshot), then NPCs reacting to chat (#8),
+then gardening (#9).
+
 Worktree: `../lantern-hollow-backend2`. Every PR carries this file, so it conflicts between my PRs: after one
 merges I merge main into the others and keep the newest text.
 
@@ -144,6 +149,9 @@ to the PM first; PM, 2026-12-17):**
 - **J3, the writing buddy and the journal prompt (backend1, #437):** the buddy's turn context gains today's
   `journal.prompt` as an NPC-side line, so the dialogue prompt changes. Backend1 sends the exact prompt diff before the
   batch runs.
+- **Group talk (#7, multiplayer.md §12):** new recordings, no old ones move: a talk case with two settlers, a judge
+  case on a group turn, a wellbeing case in a group (the care reply stays private), and later the group farewell
+  (PR B). The one-to-one prompt is unchanged.
 - Add to this list anything else that changes a recorded prompt meanwhile; nothing that changes one merges before.
 
 **Next:** deals B2 (npc v5 proposal rule + context lines, with backend1) in the one re-record batch; the deal
