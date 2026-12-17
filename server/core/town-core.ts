@@ -68,6 +68,7 @@ import { SurvivalStore } from './survival-store.ts';
 import { CampStore } from './camps.ts';
 import { Wildlife } from './wildlife.ts';
 import { ReportStore } from './reports.ts';
+import { BugReports } from './bugs.ts';
 import { BedsideStore } from './bedside.ts';
 import { GhostStore } from './ghosts.ts';
 import { GHOST, GHOST_REFUSAL, LIVES, loseLife, onLastDay, plainName } from '../../src/sim/ghost.ts';
@@ -212,6 +213,7 @@ export class TownCore {
   readonly deals: DealStore;
   readonly wildlife: Wildlife;
   readonly reports: ReportStore;
+  readonly bugs: BugReports;
   readonly bedside: BedsideStore;
   /** NPC errands (chess): walking to a seat, sitting, walking home. */
   readonly errands: ErrandStore;
@@ -280,6 +282,7 @@ export class TownCore {
     this.memory = new MemoryStore(d.sql, d.clock, this.rng);
     this.survival = new SurvivalStore(d.sql, d.clock, survivalContent(), this.log);
     this.reports = new ReportStore(d.sql, d.clock);
+    this.bugs = new BugReports({ sql: d.sql, clock: d.clock, log: (e) => this.log(e) });
     this.bedside = new BedsideStore(d.sql, d.clock);
     this.errands = new ErrandStore(d.sql);
     this.chessTable = new ChessTable({
@@ -498,6 +501,9 @@ export class TownCore {
       tick: this.tickNo(now),
       ...snap,
       resumed: missed !== null,
+      noticesSeen:
+        this.sql.one<{ n: number | null }>('SELECT notices_seen AS n FROM players WHERE id = ?', playerId)
+          ?.n ?? null,
       ...(this.needsSettler(playerId) && { needsSettler: true as const }),
       ...(this.dead(playerId) && { between: true as const }),
       you: {
@@ -2244,6 +2250,47 @@ export class TownCore {
     done();
   }
 
+  /**
+   * A bug report (⚙ → Report a bug): a 'bug' petition in the well plus the report with its context; a live game files
+   * it on GitHub from the alarm. Only the reporter hears back. A retry of the same message gets the same answer.
+   */
+  bugReport(playerId: string, msg: Extract<ClientMessage, { type: 'bugReport' }>): void {
+    if (!this.live.has(playerId)) return;
+    const now = this.clock.now();
+    const done = () => this.outbox.unsequenced(playerId, { type: 'bugReported', replyTo: msg.msgId });
+    if (
+      this.sql.one('SELECT 1 AS x FROM idempotency WHERE player_id = ? AND msg_id = ?', playerId, msg.msgId)
+    )
+      return done();
+    const r = this.bugs.file(playerId, msg.text, msg.context);
+    if ('error' in r) {
+      this.outbox.unsequenced(playerId, {
+        type: 'error',
+        code: 'bug_refused',
+        replyTo: msg.msgId,
+        reason: r.error,
+      });
+      return;
+    }
+    this.sql.run(
+      "INSERT INTO idempotency (player_id, msg_id, status, at) VALUES (?, ?, 'done', ?)",
+      playerId,
+      msg.msgId,
+      now,
+    );
+    this.log({ ev: 'bug_report', id: r.id }); // ids only: never the player's words (§15)
+    done();
+  }
+
+  /** The first-login notices were seen: kept per account, the highest version wins. No reply. */
+  noticesSeen(playerId: string, version: number): void {
+    this.sql.run(
+      'UPDATE players SET notices_seen = MAX(COALESCE(notices_seen, 0), ?) WHERE id = ?',
+      version,
+      playerId,
+    );
+  }
+
   /** A banned settler can't come back (specs/trials.md §2: Azia's ban). */
   isBanned(email: string): boolean {
     const p = this.sql.one<{ id: string }>('SELECT id FROM players WHERE email = ?', email);
@@ -2452,6 +2499,7 @@ export class TownCore {
   async keeperTick(): Promise<void> {
     purgeSeenAlerts(this.sql, this.clock);
     await this.keeper.fileQueued('wellkeeper', true);
+    await this.bugs.fileIssues(this.d.llm.mode === 'live' ? this.d.github : undefined);
     if (this.admins.size === 0) return;
     for (const text of await this.keeper.checkProgress())
       for (const a of this.admins) this.outbox.reliable(a, { type: 'adminNews', text }, this.clock.now());

@@ -50,6 +50,24 @@ const clientEnvelope = {
   seqAck: z.number().int().nonnegative(),
 };
 
+/**
+ * What the game knew when a bug was reported (⚙ → Report a bug). Strict: an unknown key is refused. Every string is the
+ * player's machine's say-so, so untrusted (§15): the server only stores it and shows it inert.
+ */
+export const BugContext = z.strictObject({
+  version: z.string().max(32),
+  commit: z.string().max(40),
+  quality: z.string().max(16),
+  ua: z.string().max(200),
+  gpu: z.string().max(200).optional(),
+  pos: z.strictObject({ x: finite, z: finite }),
+  ui: z.string().max(32),
+  net: z.string().max(16),
+  errors: z.array(z.string().max(200)).max(20),
+  at: z.number().int().nonnegative(),
+});
+export type BugContext = z.infer<typeof BugContext>;
+
 export const ClientMessage = z.discriminatedUnion('type', [
   z.object({
     type: z.literal('hello'),
@@ -107,6 +125,20 @@ export const ClientMessage = z.discriminatedUnion('type', [
    * or `error rebirth_refused` with a reason: `not_between`, `bad_settler` or `name_taken`.
    */
   z.object({ type: z.literal('rebirth'), ...clientEnvelope, settler: z.unknown() }),
+  /** A bug, from ⚙ → Report a bug: into the wishing well as a 'bug' petition and, on a live game, a GitHub issue.
+   *  Answered by `bugReported` or `error bug_refused` (`too_often`, `bad_report`). Retries are safe (msgId). */
+  z.object({
+    type: z.literal('bugReport'),
+    ...clientEnvelope,
+    text: z.string().trim().min(1).max(1000),
+    context: BugContext,
+  }),
+  /** The first-login notices were seen (a version number); kept per account, the highest wins. No reply. */
+  z.object({
+    type: z.literal('noticesSeen'),
+    ...clientEnvelope,
+    version: z.number().int().min(1).max(1_000_000),
+  }),
   /**
    * A new account's first settler, from settler creation (shared/settler.ts SettlerDraft), while welcome said
    * `needsSettler`. Answered by `settled` (and `joined` to everyone with the new name), or `error settle_refused`:
@@ -268,6 +300,9 @@ export const ServerMessage = z.discriminatedUnion('type', [
     players: z.array(EntityState),
     npcs: z.array(NpcState),
     resumed: z.boolean(),
+    /** The highest first-login notices version this account has seen (`noticesSeen`), or null: show them once per
+     *  account, not per device. The server always sends it; optional so older fixtures still parse (missing = null). */
+    noticesSeen: z.number().int().nullable().optional(),
     /** A new account whose first settler isn't made yet: open settler creation, then send `settle`. Until then the
      *  player waits at the arrival bank (moves ignored; talk, chat, actions refused with `settle_first`). */
     needsSettler: z.literal(true).optional(),
@@ -327,6 +362,7 @@ export const ServerMessage = z.discriminatedUnion('type', [
       'not_joined',
       'act_refused',
       'report_refused',
+      'bug_refused',
       'whisper_refused',
       'ghost',
       'rebirth_refused',
@@ -532,6 +568,8 @@ export const ServerMessage = z.discriminatedUnion('type', [
   }),
   /** Your report is in the well. Nothing else happens anywhere. */
   z.object({ type: z.literal('reportDone'), ...serverEnvelope, replyTo: z.string() }),
+  /** Your bug report is in the well (and, on a live game, on its way to GitHub). */
+  z.object({ type: z.literal('bugReported'), ...serverEnvelope, replyTo: z.string() }),
   /** The new life is made (`playerId`: the new person's); the socket closes with 4004 next, so reconnect. */
   z.object({ type: z.literal('reborn'), ...serverEnvelope, replyTo: z.string(), playerId: z.string() }),
   /** Your first settler is made: the same person, now with their own name and look. */

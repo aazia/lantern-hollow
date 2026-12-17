@@ -134,6 +134,8 @@ export const SIM_CONFIG = {
     /** Chess (docs/design/chess.md): a move a second is plenty for a person, with room for a quick NPC reply. */
     chess: { capacity: 6, perSec: 1 },
     report: { capacity: 2, perSec: 0.02 },
+    bugReport: { capacity: 2, perSec: 0.02 },
+    noticesSeen: { capacity: 3, perSec: 0.1 },
     /** A first settler: a few tries (a taken name), like rebirth. */
     settle: { capacity: 5, perSec: 0.1 },
     /** Between lives: a few tries at a new settler (a taken name), not a flood. */

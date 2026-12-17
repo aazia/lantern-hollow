@@ -153,11 +153,14 @@ export async function handleAdmin(req: Request, url: URL, who: Identity, c: Admi
     if (r.ban) c.kick?.(r.ban);
     return json({ ok: true });
   }
+  // Bug reports from players (⚙ → Report a bug): the words, what the game knew, and the GitHub issue.
+  if (req.method === 'GET' && url.pathname === '/admin/bugs') return json(c.core.bugs.recent());
   if (req.method === 'GET' && url.pathname === '/admin/petitions') {
     return json(
       sql.all(
-        `SELECT p.id, p.type, p.summary, p.count, p.status, p.issue_url, p.created_at, p.updated_at, n.name AS npc_name
-           FROM petitions p JOIN npc_state n ON n.id = p.npc_id ORDER BY p.status = 'new' DESC, p.updated_at DESC`,
+        `SELECT p.id, p.npc_id, p.type, p.summary, p.count, p.status, p.issue_url, p.created_at, p.updated_at,
+                COALESCE(n.name, 'a settler') AS npc_name
+           FROM petitions p LEFT JOIN npc_state n ON n.id = p.npc_id ORDER BY p.status = 'new' DESC, p.updated_at DESC`,
       ),
     );
   }

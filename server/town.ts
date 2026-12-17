@@ -216,6 +216,11 @@ export class Town extends DurableObject<Env> {
       if (this.core.rebirth(a.playerId, m)) {
         for (const w of this.ctx.getWebSockets(a.playerId)) w.close(4004, 'a new life');
       }
+    } else if (m.type === 'bugReport') {
+      ws.serializeAttachment(a);
+      this.core.bugReport(a.playerId, m);
+    } else if (m.type === 'noticesSeen') {
+      this.core.noticesSeen(a.playerId, m.version);
     } else if (m.type === 'settle') {
       ws.serializeAttachment(a);
       this.core.settle(a.playerId, m);
