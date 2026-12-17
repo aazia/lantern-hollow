@@ -140,6 +140,10 @@ export const ClientMessage = z.discriminatedUnion('type', [
     ...clientEnvelope,
     version: z.number().int().min(1).max(1_000_000),
   }),
+  /** Delete my account (backend.md §20.10): `confirm` is the living settler's name (case and spaces ignored), or
+   *  "DELETE" when there's no living settler. Answered by `accountDeleted` and then the socket closing with 4007, or
+   *  `error delete_refused` (`mismatch`, `failed`). */
+  z.object({ type: z.literal('deleteAccount'), ...clientEnvelope, confirm: z.string().max(64) }),
   /**
    * A new account's first settler, from settler creation (shared/settler.ts SettlerDraft), while welcome said
    * `needsSettler`. Answered by `settled` (and `joined` to everyone with the new name), or `error settle_refused`:
@@ -367,6 +371,7 @@ export const ServerMessage = z.discriminatedUnion('type', [
       'not_joined',
       'act_refused',
       'report_refused',
+      'delete_refused',
       'bug_refused',
       'whisper_refused',
       'ghost',
@@ -573,6 +578,8 @@ export const ServerMessage = z.discriminatedUnion('type', [
   }),
   /** Your report is in the well. Nothing else happens anywhere. */
   z.object({ type: z.literal('reportDone'), ...serverEnvelope, replyTo: z.string() }),
+  /** Your account is deleted; the socket closes next (4007). */
+  z.object({ type: z.literal('accountDeleted'), ...serverEnvelope, replyTo: z.string() }),
   /** Your bug report is in the well (and, on a live game, on its way to GitHub). */
   z.object({ type: z.literal('bugReported'), ...serverEnvelope, replyTo: z.string() }),
   /** The new life is made (`playerId`: the new person's); the socket closes with 4004 next, so reconnect. */
@@ -607,6 +614,31 @@ export const ServerMessage = z.discriminatedUnion('type', [
         /** Shaped like them (agreed with props): that life's kin, build, hair, parts and glow. The server always sends
          *  it; optional so older fixtures still parse (missing: draw the plain drifter). */
         shape: MemorialShape.optional(),
+      }),
+    ),
+  }),
+  /**
+   * The town project's events (specs/town-project-v1.md; src/sim/town-events.ts), on hello and whenever one changes:
+   * the one coming up or under way, and the last few that ended. `session`/`of`: which evening (the reading circle
+   * has three); startsAt/endsAt are that evening's. Props show set-up pieces from `setupAt` until `endsAt`.
+   */
+  z.object({
+    type: z.literal('townEvents'),
+    ...serverEnvelope,
+    events: z.array(
+      z.object({
+        id: z.string(),
+        kind: z.string(),
+        name: z.string(),
+        placeId: z.string(),
+        x: finite,
+        z: finite,
+        session: z.number().int().min(1),
+        of: z.number().int().min(1),
+        setupAt: z.number(),
+        startsAt: z.number(),
+        endsAt: z.number(),
+        state: z.enum(['announced', 'happening', 'done', 'fizzled']),
       }),
     ),
   }),

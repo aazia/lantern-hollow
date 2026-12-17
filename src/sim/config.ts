@@ -134,6 +134,8 @@ export const SIM_CONFIG = {
     /** Chess (docs/design/chess.md): a move a second is plenty for a person, with room for a quick NPC reply. */
     chess: { capacity: 6, perSec: 1 },
     report: { capacity: 2, perSec: 0.02 },
+    /** Delete my account: a few tries (a mistyped name), not a flood. */
+    deleteAccount: { capacity: 3, perSec: 0.01 },
     bugReport: { capacity: 2, perSec: 0.02 },
     noticesSeen: { capacity: 3, perSec: 0.1 },
     /** A first settler: a few tries (a taken name), like rebirth. */
@@ -490,6 +492,23 @@ export const COOKING = {
  * gives up after `giveUpMs`, goes home and tries again after `retryAfterMs`,
  * which is also how long after they last talked he waits before coming over.
  */
+/**
+ * The town project's events (specs/town-project-v1.md) [DEFAULT, Azia to confirm; "2 players or it fizzles" and
+ * "nothing before Lune arrives" are Azia's]. One event every `spacingDays` (seeded within the range) after the last
+ * one ended, announced at least `announceDays` ahead. It happens if `minPlayers` players were within `presentM` of the
+ * place at some point in one of its evenings; otherwise it fizzles. Set-up shows from `setupHour` on the day.
+ */
+export const TOWN_EVENTS = {
+  startsWith: 'lune',
+  spacingDays: [7, 10],
+  announceDays: 2,
+  minPlayers: 2,
+  presentM: 15,
+  setupHour: 6,
+  /** How far round the place the NPCs who come stand. */
+  ringM: 3,
+} as const;
+
 /**
  * The NPCs who aren't there at launch arrive one an evening, in this order (Azia, 2026-12-17: Lune the town's first
  * evening, Augie the second, Bernardo the third). The town opens when its first settler signs up; the first evening is
