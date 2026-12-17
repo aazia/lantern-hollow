@@ -5,7 +5,7 @@ backend2's events system. Banked lines in each NPC's voice: used as written when
 down or the budget is tight, and as seeds otherwise. Slots: `{name}` a player, `{names}` a list
 of players ("Kip, Mo and Ana"), `{when}` a New York phrase ("Friday evening", "tonight", "at dawn on
 Sunday"), `{place}` (lower case mid-sentence), `{steward}`, `{date}` ("18 December"), `{text}` (the
-reading circle's passage, a title or author line), and `{event}` (asked of backend2: "lantern
+reading circle's passage, a title or author line), and `{event}` / `{EVENT}` (the event in lower case or capitals: "lantern
 evening", "reading circle", "river swim"). The data shape is backend2's; this file is the words, and
 moves to content/cast/events/<kind>.json once their plan is approved. First cut (backend2): mention,
 during, fizzle, Forum template, keepsake, memory. Later: propose, song, steward, invitations.
@@ -144,7 +144,7 @@ early, and when he has an opinion it goes in a P.S.
 - **Done, lantern evening:** "LANTERNS ON THE RIVER. Last night the town floated its lights at the bend. Present: {names}, and all of us. Lune sang something new; several wept, or claimed smoke. A fine evening by every account, including mine. P.S. The free lanterns were not, technically, free."
 - **Done, reading circle:** "THE READING CIRCLE CONCLUDES. Three evenings under the palms, one passage, no agreement. Present at all three: {names}. Mr Bagel was patient for nearly a page. Hank said the best thing anyone said; your correspondent was too slow to write it down."
 - **Done, river swim:** "THE DAWN SWIM. The river was cold, Hank was watchful, and Lune swam too far, as forecast. Swimmers: {names}. Breakfast followed. Nobody drowned; your correspondent held the towels."
-- **Fizzled (any; the headline is the event in capitals, code-side):** "THE {event}. A small gathering last night: the town's own, mostly. Lune hopes to try again soon. Your correspondent notes only that the evening was quiet, and leaves it there."
+- **Fizzled (any):** "THE {EVENT}. A small gathering last night: the town's own, mostly. Lune hopes to try again soon. Your correspondent notes only that the evening was quiet, and leaves it there."
 
 ## 7. What changes afterwards
 - **Memories** (each attending NPC, one note naming the players who came):
