@@ -57,7 +57,7 @@ describe('journal storage (J1)', () => {
     t.core.sendJournal(t.kip);
     expect(t.journal(t.kip)).toEqual({
       buddy: { npcId: 'hank', name: 'Hank Walden' },
-      prompt: null,
+      prompt: expect.objectContaining({ npcId: 'hank' }), // today's (J3)
       entries: [],
     });
   });

@@ -44,6 +44,22 @@ export default {
     const town = env.TOWN.get(env.TOWN.idFromName(env.WORLD_NAME));
     return town.fetch(await signIdentity(req, who.identity, env.INTERNAL_SECRET, Date.now()));
   },
+
+  /** Every 5 minutes (wrangler.toml crons): is the town still ticking? (engineering.md §19.10) */
+  async scheduled(_event: ScheduledController, env: Env): Promise<void> {
+    if (!env.INTERNAL_SECRET) return;
+    const town = env.TOWN.get(env.TOWN.idFromName(env.WORLD_NAME));
+    const req = new Request('https://town.internal/internal/watchdog');
+    const res = await town.fetch(
+      await signIdentity(
+        req,
+        { email: 'watchdog@internal', name: 'watchdog' },
+        env.INTERNAL_SECRET,
+        Date.now(),
+      ),
+    );
+    if (!res.ok) console.log(JSON.stringify({ ev: 'watchdog_failed', status: res.status }));
+  },
 } satisfies ExportedHandler<Env>;
 
 function withHeaders(res: Response): Response {

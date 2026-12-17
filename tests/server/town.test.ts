@@ -71,6 +71,29 @@ describe('worker and identity', () => {
     expect((await town().fetch(stale)).status).toBe(403);
   });
 
+  it('the watchdog (engineering.md §19.10): a stale world raises tick_stalled and gets its alarm back', async () => {
+    const stub = town();
+    await runInDurableObject(stub, async (_t, state) => {
+      state.storage.sql.exec(
+        "INSERT OR REPLACE INTO meta (key, value) VALUES ('last_tick_at', ?)",
+        String(Date.now() - 10 * 60_000),
+      );
+      await state.storage.deleteAlarm();
+    });
+    const req = await signIdentity(
+      new Request('https://town.internal/internal/watchdog'),
+      { email: 'watchdog@internal', name: 'watchdog' },
+      'test-secret-not-real',
+      Date.now(),
+    );
+    const r = await stub.fetch(req);
+    expect(await r.json()).toMatchObject({ stale: true });
+    expect(await runInDurableObject(stub, (_i, state) => state.storage.getAlarm())).not.toBeNull();
+    const alerts = (await (await get('/admin/ops-alerts?as=admin')).json()) as { kind: string }[];
+    expect(alerts.map((a) => a.kind)).toContain('tick_stalled');
+    expect((await get('/admin/ops-alerts?as=kip')).status).toBe(403);
+    // From outside, /internal/ never reaches the town: the Worker serves it as a (missing) static file.
+    expect(await (await get('/internal/watchdog?as=admin')).text()).not.toContain('stale');
   it('invite codes (accounts.md §17): Azia only; a code is in its own response and nowhere else', async () => {
     const post = (path: string, body: unknown) =>
       exports.default.fetch(

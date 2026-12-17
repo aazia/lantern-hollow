@@ -153,6 +153,12 @@ export function deleteAccount(sql: Sql, email: string, emailHash: string, now: n
       sql.run(`UPDATE npc_memories SET about_player = NULL WHERE about_player IN (${marks})`, ...ids);
     if (present.has('gossip')) sql.run(`UPDATE gossip SET about = ? WHERE about IN (${marks})`, tag, ...ids);
     if (present.has('audit_log')) sql.run('UPDATE audit_log SET actor = ? WHERE actor = ?', tag, email);
+    if (present.has('ops_alerts'))
+      sql.run(
+        `UPDATE ops_alerts SET detail = json_set(detail, '$.player', ?) WHERE json_extract(detail, '$.player') IN (${marks})`,
+        tag,
+        ...ids,
+      );
 
     for (const [table, column, where] of DELETE_BY) {
       if (!present.has(table)) continue;

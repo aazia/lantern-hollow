@@ -35,6 +35,10 @@ class_name = "Library"
 tag = "v1"
 new_sqlite_classes = ["Town", "Library"]
 
+# The watchdog (server/worker.ts scheduled, engineering.md §19.10): is the town still ticking? Free.
+[triggers]
+crons = ["*/5 * * * *"]
+
 [vars]
 WORLD_NAME = "local"
 LLM_MODE = "mock"
@@ -71,6 +75,9 @@ class_name = "Town"
 [[env.staging.durable_objects.bindings]]
 name = "LIBRARY"
 class_name = "Library"
+
+[env.staging.triggers]
+crons = ["*/5 * * * *"]
 
 [env.staging.vars]
 WORLD_NAME = "preview"

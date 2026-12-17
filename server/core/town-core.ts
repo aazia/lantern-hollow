@@ -182,6 +182,7 @@ import {
   type FarewellPayload,
   type TalkDeps,
 } from './dialogue.ts';
+import { OPS_BOOT_GAP_MS, OPS_STALE_MS, OpsAlerts } from './ops-alerts.ts';
 import { Invites, type InviteRefusal } from './invites.ts';
 import { JobQueue, type JobHandler } from './jobs.ts';
 import { Outbox, type Transmit } from './net.ts';
@@ -267,6 +268,9 @@ export class TownCore {
   readonly clock: Clock;
   readonly outbox: Outbox;
   readonly jobs: JobQueue;
+  /** Ops alerts for Azia (engineering.md §19.10). */
+  readonly ops: OpsAlerts;
+  private deadSeen = 0;
   readonly rng: Rng;
   /** Every cast NPC, by id (src/sim/cast.ts). */
   readonly residents: ReadonlyMap<string, Resident>;
@@ -604,6 +608,11 @@ export class TownCore {
       }),
       log: this.log,
     });
+    this.ops = new OpsAlerts({ sql: d.sql, clock: d.clock, log: (e) => this.log(e) });
+    // A long gap since the last tick means the alarm stopped (or the world was down): Azia should know.
+    const lastAt = Number(getMeta(d.sql, 'last_tick_at') ?? 0);
+    if (lastAt && d.clock.now() - lastAt > OPS_BOOT_GAP_MS)
+      this.ops.raise('tick_stalled', { onBoot: true, gapMin: Math.round((d.clock.now() - lastAt) / 60_000) });
     this.jobs = new JobQueue(d.sql, d.clock, this.rng, {
       plan: this.perNpc((r) => r.mind.planHandler(d.llm)) as JobHandler<never, never>,
       reflect: this.perNpc((r) => r.mind.reflectHandler(d.llm)) as JobHandler<never, never>,
@@ -1415,6 +1424,7 @@ export class TownCore {
           return true;
         },
       }),
+      injected: (playerId) => this.ops.raise('injection_hit', { player: playerId, npc: r.npc.id }),
       npcAt: () => this.npcPose(r.npc.id),
       fallbackLine: (playerId) => {
         const v = this.bedside.open(playerId);
@@ -2822,6 +2832,14 @@ export class TownCore {
 
   /** Send a player their journal, whole (only ever to its owner). */
   sendJournal(playerId: string): void {
+    const buddy = this.journal.buddyOf(playerId);
+    if (buddy)
+      this.journal.ensurePrompt(
+        playerId,
+        JOURNAL_BANKS.get(buddy),
+        hollowTime(this.clock.now()).dayKey,
+        this.rng.next(),
+      );
     const journal = this.journal.view(playerId);
     if (journal) this.outbox.unsequenced(playerId, { type: 'journal', journal });
   }
@@ -3065,7 +3083,24 @@ export class TownCore {
   }
 
   /** From the alarm: file approved prompts, and while Azia is online tell her how her changes are moving. */
+  /**
+   * The watchdog (from the Worker's cron, every 5 minutes): is the world still ticking? The alarm drives the tick, so a
+   * stopped alarm can't report itself. Stale: an alert. The caller re-arms the alarm.
+   */
+  watchdog(): { lastTickAt: number | null; stale: boolean } {
+    const now = this.clock.now();
+    const lastTickAt = Number(getMeta(this.sql, 'last_tick_at') ?? 0) || null;
+    // Never ticked yet (a brand-new world): not stale; the first tick comes within a minute.
+    const stale = lastTickAt !== null && now - lastTickAt > OPS_STALE_MS;
+    if (stale) this.ops.raise('tick_stalled', { minutes: Math.round((now - lastTickAt) / 60_000) });
+    return { lastTickAt, stale };
+  }
+
   async keeperTick(): Promise<void> {
+    if (this.jobs.stats.dead > this.deadSeen) {
+      this.ops.raise('job_dead', { jobs: this.jobs.stats.dead - this.deadSeen });
+      this.deadSeen = this.jobs.stats.dead;
+    }
     purgeSeenAlerts(this.sql, this.clock);
     await this.keeper.fileQueued('wellkeeper', true);
     await this.bugs.fileIssues(this.d.llm.mode === 'live' ? this.d.github : undefined);
@@ -3205,6 +3240,7 @@ export class TownCore {
       this.outbox.trim();
       this.sql.run('DELETE FROM idempotency WHERE at < ?', now - 86_400_000);
       setMeta(this.sql, 'last_tick', String(n));
+      setMeta(this.sql, 'last_tick_at', String(now));
       setMeta(this.sql, 'rng', JSON.stringify(this.rng.state()));
     });
     if (online) {

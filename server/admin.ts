@@ -124,6 +124,14 @@ export async function handleAdmin(req: Request, url: URL, who: Identity, c: Admi
   if (req.method === 'GET' && url.pathname === '/admin/alerts') {
     return json(allAlerts(sql));
   }
+  // Ops alerts (engineering.md §19.10): numbers and ids only. Kept apart from wellbeing alerts, whose shape the
+  // admin view already reads.
+  if (req.method === 'GET' && url.pathname === '/admin/ops-alerts') return json(c.core.ops.all());
+  const om = /^\/admin\/ops-alerts\/(oa_[a-z0-9]+)\/seen$/.exec(url.pathname);
+  if (req.method === 'POST' && om)
+    return c.core.ops.seen(om[1] as string, who.email)
+      ? json({ ok: true })
+      : new Response('not found', { status: 404 });
   // Invite codes (accounts.md §17). A new code is in this one response and nowhere else: never logged or audited.
   if (req.method === 'GET' && url.pathname === '/admin/invites') return json(c.core.invites.list());
   if (req.method === 'POST' && url.pathname === '/admin/invites') {
