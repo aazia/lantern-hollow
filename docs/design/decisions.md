@@ -2455,6 +2455,15 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
     refusal, and the 18+ question is checked first.
   - **Switch:** `INVITES=on` in production only. Dev, tests and the gated preview stay off unless a test is about invites.
   - **Client:** an invite screen at sign-up step 3 posts the code, then connects with `adult=1` as before.
+- 2026-12-17 [backend1]: ### 2026-12-17 · backend1 · Azia, 2026-12-17: journal off for now
+  - **Azia:** "Get rid of the journal for now." It's behind a flag, `JOURNAL.enabled = false` (src/sim/journal.ts),
+    which the server and the client both read:
+    - no buddy offers a journal (no notebook is given), no daily prompts are made, and no `journal` message is sent;
+    - `journalSave` and `journalDelete` are refused (`no_journal`);
+    - the client hides the J key and the on-screen journal button.
+  - **Kept:** the code and the data (migration 33's tables, export and delete), so turning the flag on brings it back
+    as it was. Tests of the journal turn it on for their town.
+  - **Parked:** sharing with the buddy (J4, #501, draft). The frog says journals are put away for now.
 - 2026-12-17 [backend1]: ---
   date: 2026-12-17
   session: backend1
