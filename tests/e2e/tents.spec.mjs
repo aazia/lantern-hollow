@@ -210,3 +210,26 @@ test("a memorial tree: the preview leaves it room, as the server does (backend1'
   expect(await page.evaluate(({ x, z }) => __h.spotProblem(x, z, 'ridge'), at)).toBe(null);
   expect(errors).toEqual([]);
 });
+
+test('a tent is pitched once: with a spot marked or a tent standing, A offers no pitch', async ({ page }) => {
+  const { errors, step } = await openGame(page);
+  await step(1);
+  await page.evaluate(() => __h.fakeOnline());
+  await kit(page);
+  const me = await page.evaluate(() => [__h.P.x, __h.P.z]);
+  await feed(page, { type: 'welcome', v: 1, seq: 1, playerId: 'p_me', serverTime: Date.now(), tick: 0, resumed: false, players: [], npcs: [] });
+  await page.keyboard.press('KeyA');
+  expect(await menu()(page)).toContain('Pitch your tent here');
+  await page.keyboard.press('KeyA');
+  const claim = { x: me[0] + 40, z: me[1], shape: 'ridge', colour: '#7a9a8a', standsAt: Date.now() + 3600_000 };
+  await feed(page, { type: 'camps', v: 1, seq: 4, camps: [{ playerId: 'p_me', name: 'Me', claim }] });
+  await page.keyboard.press('KeyA');
+  let items = await menu()(page);
+  expect(items.some((t) => /Pitch your tent|Move your tent/.test(t))).toBe(false);
+  await page.keyboard.press('KeyA');
+  await feed(page, { type: 'camps', v: 1, seq: 5, camps: [{ playerId: 'p_me', name: 'Me', tent: { x: claim.x, z: claim.z, shape: 'ridge', colour: '#7a9a8a' } }] });
+  await page.keyboard.press('KeyA');
+  items = await menu()(page);
+  expect(items.some((t) => /Pitch your tent|Move your tent/.test(t))).toBe(false);
+  expect(errors).toEqual([]);
+});
