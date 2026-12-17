@@ -199,7 +199,8 @@ function shroomModel(models: Models, x: number, z: number, s: number, type: Shro
   } else shroomTops.push({ p: under, r: capR });
   // today's models: the stem circle as it always was; batch 1 giants: their own, kept off routes (fit)
   const r0 = 0.07 * sc * 1.8;
-  colliders.push([x, z, M.feet ? fit(x, z, M.stemR * sc * 1.8, r0) : M.stemR * sc * 1.8]);
+  const stemCol = M.feet ? fit(x, z, M.stemR * sc * 1.8, r0) : M.stemR * sc * 1.8;
+  colliders.push([x, z, stemCol]);
   // batch 1 giants: the other caps glow too, and side stems and small mushrooms are solid where they meet the ground
   // (no draws from the seeded stream here, so nothing else in the world moves)
   for (const g of M.gills ?? []) {
@@ -218,6 +219,102 @@ function shroomModel(models: Models, x: number, z: number, s: number, type: Shro
     const r = fit(f.x, f.z, fr * sc, 0);
     if (r > 0.05) colliders.push([f.x, f.z, r]);
   }
+  // camera part C (decisions/2026-12-16-visuals-camera-colliders.md): side caps and low gills at eye height are solid
+  // too, so the eye never pushes into them. Only for the giants with their own feet (batch 1 and the Moonbell).
+  if (M.feet)
+    for (const [cx, cz, cr] of eyeBand(M, o, x, z, stemCol)) {
+      const r = fit(cx, cz, cr, 0);
+      if (r > 0.1) colliders.push([cx, cz, r]);
+    }
+}
+/** Eye height above the ground, metres: the band a standing or crouching eye sweeps. */
+export const EYE_BAND: readonly [number, number] = [0.4, 1.4];
+const bandVerts = new WeakMap<object, Float32Array>();
+/** The model's vertices in its root's space (every 3rd one: plenty for a footprint), measured once per model. */
+function modelVerts(M: { root: THREE.Object3D }): Float32Array {
+  let v = bandVerts.get(M.root);
+  if (v) return v;
+  const out: number[] = [],
+    p = new T.Vector3(),
+    inv = new T.Matrix4().copy(M.root.matrixWorld).invert();
+  M.root.updateMatrixWorld(true);
+  M.root.traverse((m) => {
+    const g = (m as THREE.Mesh).geometry as THREE.BufferGeometry | undefined;
+    if (!(m as THREE.Mesh).isMesh || !g?.attributes.position) return;
+    const pos = g.attributes.position,
+      mw = new T.Matrix4().multiplyMatrices(inv, m.matrixWorld);
+    for (let i = 0; i < pos.count; i += 3) {
+      p.fromBufferAttribute(pos, i).applyMatrix4(mw);
+      out.push(p.x, p.y, p.z);
+    }
+  });
+  v = new Float32Array(out);
+  bandVerts.set(M.root, v);
+  return v;
+}
+/** Circles (world x, z, r) round the parts of this placed giant that stand in the eye band outside its stem circle. */
+function eyeBand(
+  M: { root: THREE.Object3D },
+  o: THREE.Object3D,
+  x: number,
+  z: number,
+  stemR: number,
+): [number, number, number][] {
+  const v = modelVerts(M),
+    CELL = 0.4,
+    p = new T.Vector3(),
+    cells = new Map<string, [number, number][]>();
+  for (let i = 0; i < v.length; i += 3) {
+    p.fromArray(v, i).applyMatrix4(o.matrixWorld);
+    const up = p.y - o.position.y;
+    if (up < EYE_BAND[0] || up > EYE_BAND[1] || Math.hypot(p.x - x, p.z - z) < stemR + 0.05) continue;
+    const k = `${Math.floor(p.x / CELL)},${Math.floor(p.z / CELL)}`;
+    const c = cells.get(k);
+    if (c) c.push([p.x, p.z]);
+    else cells.set(k, [[p.x, p.z]]);
+  }
+  // join touching cells into clumps; one circle each
+  const seen = new Set<string>(),
+    out: [number, number, number][] = [];
+  for (const k0 of cells.keys()) {
+    if (seen.has(k0)) continue;
+    const pts: [number, number][] = [],
+      todo = [k0];
+    seen.add(k0);
+    while (todo.length) {
+      const k = todo.pop() ?? '';
+      pts.push(...(cells.get(k) ?? []));
+      const [i = 0, j = 0] = k.split(',').map(Number);
+      for (const [di = 0, dj = 0] of [
+        [1, 0],
+        [-1, 0],
+        [0, 1],
+        [0, -1],
+        [1, 1],
+        [-1, -1],
+        [1, -1],
+        [-1, 1],
+      ]) {
+        const n = `${i + di},${j + dj}`;
+        if (cells.has(n) && !seen.has(n)) {
+          seen.add(n);
+          todo.push(n);
+        }
+      }
+    }
+    let cx = 0,
+      cz = 0;
+    for (const [a, b] of pts) {
+      cx += a;
+      cz += b;
+    }
+    cx /= pts.length;
+    cz /= pts.length;
+    let r = 0;
+    for (const [a, b] of pts) r = Math.max(r, Math.hypot(a - cx, b - cz));
+    out.push([cx, cz, r + 0.05]);
+  }
+  return out;
 }
 function stemGeo(
   sh: number,

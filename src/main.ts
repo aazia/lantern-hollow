@@ -35,6 +35,7 @@ import { initRiverPlants1 } from './world/riverPlants.ts';
 import { initFungiSpots1 } from './world/fungi.ts';
 import { initGlade1 } from './world/glade.ts';
 import { initBoard1 } from './world/board.ts';
+import { initLandmarks1, loadLandmarks, updLandmarks } from './world/landmarks.ts';
 import { initPathGlow1 } from './world/pathGlow.ts';
 import { initBridges1 } from './world/bridges.ts';
 import { initVillage1 } from './world/village.ts';
@@ -73,6 +74,7 @@ import { dealState, updDeal } from './ui/deal.ts';
 import { ghostState } from './ui/ghost.ts';
 import { fungiState } from './player/fungi.ts';
 import { chessState, updChess } from './ui/chess/play.ts';
+import { chess3dState, initChess3d, squareOnScreen, updChess3d } from './ui/chess/scene.ts';
 import { bugState, initBug } from './ui/bug.ts';
 import { boardState } from './ui/chess/board.ts';
 import { livesState } from './ui/lives.ts';
@@ -87,12 +89,13 @@ import { cursorFxState, initCursorFx } from './ui/cursorFx.ts';
 import { fakeConnection, feed, initOnline, sentState, updOnline } from './player/online.ts';
 import { setTownHour, townsfolkState, updTownsfolk } from './npc/townsfolk.ts';
 import { overheardQueue, updOverheard } from './npc/overheard.ts';
-import { mapState, updMap } from './ui/map.ts';
+import { mapState, setMapBridge, setMapCaves, updMap } from './ui/map.ts';
 import { applyLook, initLook, lookState, reduced, resetLook } from './player/look.ts';
 import { talkState } from './ui/talk.ts';
 import { bubbleTexts, updBubbles } from './ui/bubbles.ts';
 import { ghostsState, settlersState, updOthers } from './player/others.ts';
 import { creationResult, creationState, openCreation, setSurpriseSeed } from './ui/creation/flow.ts';
+import { firstSettlerState } from './ui/firstSettler.ts';
 import { noticesState, showNotices } from './ui/notices.ts';
 import { initAudio1 } from './audio/audio.ts';
 import { initQuality1, setQuality } from './render/quality.ts';
@@ -166,6 +169,7 @@ function step(dt: number, draw = true): void {
     updGoblins(dt, t);
     updFairies(dt, t);
     updFae(dt, t);
+    updLandmarks(t);
     updSplash(dt);
     updSmall(dt, t);
     updCamps(camera, dt);
@@ -179,6 +183,7 @@ function step(dt: number, draw = true): void {
       updArrival();
       updFrogCard();
     }
+    updChess3d(camera); // the boards' pieces and their detail by distance, after the camera moved
     if (G.frame % 15 === 1) assignLights();
     pool.forEach((L, i) => {
       const a = poolA[i];
@@ -369,7 +374,10 @@ function initMain2() {
       ghost: ghostState,
       fungi: fungiState,
       chess: chessState,
+      chess3d: chess3dState,
+      chessSquare: (id: 'heartwood' | 'bone', sq: string) => squareOnScreen(id, sq, camera),
       notices: noticesState,
+      firstSettler: firstSettlerState,
       arrival: arrivalState,
       frog: frogState,
       exportData: exportState,
@@ -404,6 +412,8 @@ function initMain2() {
       overheard: overheardQueue,
       talk: talkState,
       map: mapState,
+      mapBridge: setMapBridge,
+      mapCaves: setMapCaves,
       look: lookState,
       flatten: flattenState,
       bubbles: bubbleTexts,
@@ -455,6 +465,7 @@ function build() {
   initRiverPlants1();
   initFungiSpots1();
   initGlade1();
+  initLandmarks1();
   initVillage1();
   initParticles1();
   initGoblins1();
@@ -482,7 +493,9 @@ function build() {
   initSettings();
   initOnline();
   initLook();
-  // settler creation (accounts.md §17 step 5): ?create until accounts open it for a player with no living settler
+  initChess3d(scene);
+  // settler creation (accounts.md §17 step 5): online, a welcome with needsSettler opens it (src/ui/firstSettler.ts);
+  // ?create opens it locally, with no server
   // creation's "Enter the hollow" steps you straight in: the intro card would only ask the same again
   if (new URLSearchParams(location.search).has('create'))
     showNotices(() => openCreation(undefined, { done: () => start() }));
@@ -495,7 +508,7 @@ function build() {
 }
 initDom1();
 initModels1();
-loadModels().then((m) => {
+Promise.all([loadModels(), loadLandmarks()]).then(([m]) => {
   G.MODELS = m;
   setTimeout(build, 40);
 });

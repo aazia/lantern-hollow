@@ -107,8 +107,8 @@
     },
     {
       "name": "his tent behind the stall",
-      "x": -16.8,
-      "z": 101
+      "x": -12.52,
+      "z": 93.05
     },
     {
       "name": "the second market stall",
@@ -208,5 +208,11 @@
       "text": "which small thing this week deserves to be remembered",
       "why": "The Forum only holds so much, and he hates choosing what's forgotten."
     }
-  ]
+  ],
+  "welcome": {
+    "lines": [
+      "Ah! A new arrival. {name}, is it? I'll make a note. Not a big note. There's dry ground by {place}, if you're after a spot for your tent. The frog inside it will explain the rest. It explains everything.",
+      "Welcome, welcome, {name}. I write the Forum; you may appear in it. Favourably. Probably. There's free ground near {place}, away from the water. Your tent stands at dawn. Then go and find Simone."
+    ]
+  }
 }
