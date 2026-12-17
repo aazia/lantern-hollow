@@ -64,3 +64,50 @@ test('in the plants, a blade at the eye never fills the view', async ({ page }) 
   expect(filled, `frames more than ${FILLED * 100}% filled by something within 0.3 m: ${cover.map((c) => c.toFixed(2))}`).toBeLessThanOrEqual(MAX_FILLED);
   expect(errors).toEqual([]);
 });
+
+// Camera part C (decisions/2026-12-16-visuals-camera-colliders.md): at eye height (0.4–1.4 m above the ground) a giant's
+// side caps and low gills are inside its colliders, so the eye can't push into them. Rays come in from 8 sides at
+// 3 heights; each point where one meets the giant must be within 0.2 m of a collider. Giants shrunk off a trail
+// (giantShrinks) are left out: their stems stand on trails until trail fix part (b) moves them.
+test('a giant at eye height is inside its colliders', async ({ page }) => {
+  test.setTimeout(300_000);
+  await page.setViewportSize({ width: 192, height: 108 });
+  const { errors, step } = await openGame(page);
+  await step(1);
+  const out = await page.evaluate(() => {
+    const T = window.THREE,
+      h = window.__h;
+    const cols = h.colliders().filter((c) => c.y0 == null);
+    const shrunk = h.giantShrinks();
+    // the giants with their own models (batch 1 and the Moonbell): the root each named mesh hangs from
+    const roots = new Set();
+    h.scene.traverse((o) => {
+      if (o.isMesh && /^(giant-mushroom|Moonbell$)/.test(o.name) && o.parent) roots.add(o.parent);
+    });
+    const giants = [...roots].map((o) => ({ o, x: o.getWorldPosition(new T.Vector3()).x, z: o.getWorldPosition(new T.Vector3()).z })).filter((g) => !shrunk.some((s) => Math.hypot(s.x - g.x, s.z - g.z) < 4));
+    const rc = new T.Raycaster(),
+      bad = [];
+    for (const g of giants) {
+      const own = [];
+      g.o.traverse((m) => {
+        if (m.isMesh && m.visible) own.push(m);
+      });
+      let ground = Infinity;
+      for (let a = 0; a < 6.283; a += 0.785) ground = Math.min(ground, h.H(g.x + Math.cos(a) * 3, g.z + Math.sin(a) * 3));
+      for (const dy of [0.4, 0.9, 1.4])
+        for (let a = 0; a < 6.283; a += 0.785) {
+          rc.set(new T.Vector3(g.x + Math.cos(a) * 8, ground + dy, g.z + Math.sin(a) * 8), new T.Vector3(-Math.cos(a), 0, -Math.sin(a)));
+          rc.far = 8;
+          const hit = rc.intersectObjects(own, false)[0];
+          if (!hit) continue;
+          let ex = Infinity;
+          for (const c of cols) ex = Math.min(ex, Math.hypot(hit.point.x - c.x, hit.point.z - c.z) - c.r);
+          if (ex > 0.2) bad.push(`${g.x.toFixed(1)},${g.z.toFixed(1)} +${ex.toFixed(2)} m at ${dy} m`);
+        }
+    }
+    return { n: giants.length, bad };
+  });
+  expect(out.n).toBeGreaterThan(20);
+  expect(out.bad).toEqual([]);
+  expect(errors).toEqual([]);
+});
