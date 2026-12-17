@@ -16,3 +16,4 @@
   - One fungi spot (candleflame-2) moves 1 m east, off the new village trail.
   - The paths test now asks that a trail reaches each place within 2 m (the orb and the pot are solid at their centres).
 - **Rollback:** revert this change. Nothing else depends on it.
+- **Market to dance ground:** its first bend is at (−6.7, 98.8), so the trail clears Bernardo's stand at its old spot and at props' new one (#376, (−8.9, 99.3)). candleflame-2 moves again, to (−5.0, 101.2), off the new bend.
