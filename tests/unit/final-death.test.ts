@@ -8,7 +8,7 @@ import { GHOST, LIVES, loseLife, plainName } from '../../src/sim/ghost.ts';
 import { MEMORIAL, memorialGrowth } from '../../src/sim/memorial.ts';
 import { SURVIVAL } from '../../src/sim/config.ts';
 import { FIRST_NPC } from '../../src/sim/cast.ts';
-import { defaultLook } from '../../shared/settler.ts';
+import { defaultLook, memorialShape } from '../../shared/settler.ts';
 import { makeTown, reply } from './harness.ts';
 
 type Of<T extends ServerMessage['type']> = Extract<ServerMessage, { type: T }>;
@@ -229,5 +229,43 @@ describe('§15: a name is player text', () => {
     t.core.tick();
     const m = t.sql.all<{ taint: number }>("SELECT taint FROM npc_memories WHERE text LIKE '%died%'");
     expect(m).toEqual([{ taint: 1 }]);
+  });
+});
+
+describe('the memorial tree is shaped like them (agreed with props)', () => {
+  const draft = (name: string, kin: Parameters<typeof defaultLook>[0]) => ({
+    name,
+    driftedFrom: '',
+    leavingBehind: '',
+    look: defaultLook(kin),
+  });
+  it("that life's kin, build, hair, parts and glow; never a later life's; the drifter's when there's no record", async () => {
+    const t = await ghostWhoWasKnown();
+    const moth = defaultLook('moth-kin');
+    t.sql.run('UPDATE players SET settler = ? WHERE id = ?', JSON.stringify(draft('Kip', 'moth-kin')), t.kip);
+    t.clock.advance(GHOST.windowMs);
+    t.core.tick();
+    const tree = () => (t.last('memorials', null)?.memorials ?? [])[0];
+    expect(tree()?.shape).toEqual({
+      kin: 'moth-kin',
+      size: moth.size,
+      morphs: moth.morphs,
+      hair: moth.hair,
+      parts: moth.parts,
+      glow: moth.palette.glow,
+    });
+    // The next life is someone else entirely; the tree keeps the shape of the one who died.
+    const msgId = 'r-next';
+    expect(
+      t.core.rebirth(t.kip, { type: 'rebirth', v: 1, msgId, seqAck: 0, settler: draft('Wren', 'drifter') }),
+    ).toBe(true);
+    t.core.leave(t.kip);
+    t.online.delete(t.kip);
+    const fresh = t.join('Kip'); // the account comes back as Wren, and is sent the trees
+    expect((t.last('memorials', fresh)?.memorials ?? [])[0]?.shape?.kin).toBe('moth-kin');
+    // No record (an account deleted since): the plain drifter's shape.
+    t.sql.run('DELETE FROM players WHERE id = ?', t.kip);
+    expect(memorialShape(null)).toEqual(expect.objectContaining({ kin: 'drifter' }));
+    expect(memorialShape('{not json')).toEqual(memorialShape(null));
   });
 });

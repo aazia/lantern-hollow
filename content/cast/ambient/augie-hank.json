@@ -50,7 +50,7 @@
       "lines": [
         {
           "by": "augie",
-          "text": "Two goblins fixing a roof. Every year. Never saying it."
+          "text": "Two goblins mending a net. Every year. Never saying it."
         },
         {
           "by": "hank",
@@ -73,6 +73,114 @@
         {
           "by": "augie",
           "text": "Best light's after dark. Ask anyone who's never seen it."
+        }
+      ]
+    },
+    {
+      "id": "augie-hank-5",
+      "when": "any",
+      "lines": [
+        {
+          "by": "augie",
+          "text": "How do you walk so quietly?"
+        },
+        {
+          "by": "hank",
+          "text": "Watch where your feet go."
+        },
+        {
+          "by": "augie",
+          "text": "I watch where everyone else's go."
+        }
+      ]
+    },
+    {
+      "id": "augie-hank-6",
+      "when": "day",
+      "lines": [
+        {
+          "by": "hank",
+          "text": "You eat today?"
+        },
+        {
+          "by": "augie",
+          "text": "I looked at some bread."
+        },
+        {
+          "by": "hank",
+          "text": "Eat the bread."
+        }
+      ]
+    },
+    {
+      "id": "augie-hank-7",
+      "when": "evening",
+      "lines": [
+        {
+          "by": "augie",
+          "text": "Play that again. The low part."
+        },
+        {
+          "by": "hank",
+          "text": "It's the only part I know."
+        },
+        {
+          "by": "augie",
+          "text": "Then it's the whole film."
+        }
+      ]
+    },
+    {
+      "id": "augie-hank-8",
+      "when": "night",
+      "lines": [
+        {
+          "by": "hank",
+          "text": "Grove's dark tonight."
+        },
+        {
+          "by": "augie",
+          "text": "It's always dark. That's why I live there."
+        },
+        {
+          "by": "hank",
+          "text": "Mind the roots."
+        }
+      ]
+    },
+    {
+      "id": "augie-hank-9",
+      "when": "any",
+      "lines": [
+        {
+          "by": "augie",
+          "text": "Do you ever want to be seen?"
+        },
+        {
+          "by": "hank",
+          "text": "By the right people."
+        },
+        {
+          "by": "augie",
+          "text": "How many is that?"
+        },
+        {
+          "by": "hank",
+          "text": "Few."
+        }
+      ]
+    },
+    {
+      "id": "augie-hank-10",
+      "when": "evening",
+      "lines": [
+        {
+          "by": "hank",
+          "text": "Lantern's low. Want some oil?"
+        },
+        {
+          "by": "augie",
+          "text": "No. I like it dying."
         }
       ]
     }

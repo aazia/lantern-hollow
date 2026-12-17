@@ -208,5 +208,23 @@
       "text": "which small thing this week deserves to be remembered",
       "why": "The Forum only holds so much, and he hates choosing what's forgotten."
     }
-  ]
+  ],
+  "nudges": {
+    "first": [
+      "I, ah. Did I say something? I often do. Sorry.",
+      "You've gone quiet. I'll not write that down. Probably.",
+      "Is everything all right? You needn't answer. Well. You may."
+    ],
+    "second": [
+      "Take all the time you like. I'm very comfortable with long pauses. Most of my sentences have them.",
+      "No hurry. I'll just stand here, being unobtrusive. I'm good at it.",
+      "We could sit. There's a step there, if you like."
+    ]
+  },
+  "welcome": {
+    "lines": [
+      "Ah! A new arrival. {name}, is it? I'll make a note. Not a big note. There's dry ground by {place}, if you're after a spot for your tent. The frog inside it will explain the rest. It explains everything.",
+      "Welcome, welcome, {name}. I write the Forum; you may appear in it. Favourably. Probably. There's free ground near {place}, away from the water. Your tent stands at dawn. Then go and find Simone."
+    ]
+  }
 }
