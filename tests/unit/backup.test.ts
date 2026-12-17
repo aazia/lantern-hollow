@@ -12,7 +12,7 @@ import {
   restore,
   toPrune,
 } from '../../server/core/backup.ts';
-import { SCHEMA_VERSION } from '../../server/migrations/index.ts';
+import { MIGRATIONS, SCHEMA_VERSION } from '../../server/migrations/index.ts';
 import { nodeSql } from '../../tools/sim/node-sql.ts';
 import { makeTown, reply } from './harness.ts';
 
@@ -50,36 +50,24 @@ describe('backups', () => {
     expect(names).toEqual(['Kip', 'Wren']);
   });
 
-  it('a backup from an older schema comes back at today’s (the migrations run)', async () => {
-    const t = await lived();
-    const lines = dump(t.sql, 'test', t.clock.now());
-    // Pretend it was taken before the last migration: its schema says one less, and that migration's tables are gone.
-    const header = JSON.parse(lines[0] ?? '{}') as {
-      schema: number;
-      tables: { name: string }[];
-      indexes: string[];
-    };
-    header.schema = SCHEMA_VERSION - 1;
-    const last = header.tables.filter((x) => x.name.startsWith('chess_'));
-    expect(last.length).toBeGreaterThan(0); // migration 28 (chess) is the newest
-    header.tables = header.tables.filter((x) => !x.name.startsWith('chess_'));
-    header.indexes = header.indexes.filter((i) => !i.includes('chess_'));
-    const body: string[] = [];
-    let skip = false;
-    for (const l of lines.slice(1)) {
-      const v = JSON.parse(l) as unknown;
-      if (!Array.isArray(v)) skip = (v as { table: string }).table.startsWith('chess_');
-      if (!skip) body.push(l);
+  it('a backup from an older schema comes back at today’s (the migrations run)', () => {
+    // A world really built one migration back (every migration but the newest), with a settler in it.
+    const old = nodeSql();
+    old.script('CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)');
+    for (const m of MIGRATIONS.slice(0, -1)) {
+      old.script(m.sql);
+      old.run("INSERT OR REPLACE INTO meta (key, value) VALUES ('schema_version', ?)", String(m.id));
     }
-    // The meta row inside the backup says schema SCHEMA_VERSION - 1 too.
-    const older = [JSON.stringify(header), ...body].map((l) =>
-      l.includes('"schema_version"') ? l.replace(`"${SCHEMA_VERSION}"`, `"${SCHEMA_VERSION - 1}"`) : l,
+    old.run(
+      "INSERT INTO players (id, email, name, created_at, last_seen) VALUES ('p_kip', 'kip@test', 'Kip', 1, 1)",
     );
     const into = nodeSql();
-    const r = restore(into, older);
+    const r = restore(into, dump(old, 'test', 2));
     expect(r.schema).toEqual({ from: SCHEMA_VERSION - 1, to: SCHEMA_VERSION });
-    expect(into.one<{ n: number }>('SELECT COUNT(*) AS n FROM chess_games')?.n).toBe(0);
-    expect(into.one<{ n: number }>('SELECT COUNT(*) AS n FROM players')?.n).toBe(2);
+    expect(into.one<{ value: string }>("SELECT value FROM meta WHERE key = 'schema_version'")?.value).toBe(
+      String(SCHEMA_VERSION),
+    );
+    expect(into.one<{ name: string }>("SELECT name FROM players WHERE id = 'p_kip'")?.name).toBe('Kip');
   });
 
   it('refuses anything that is not one of ours, and changes nothing', async () => {
