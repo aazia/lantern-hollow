@@ -129,7 +129,9 @@ export function initTerrain1(): void {
   SX = rx(SZ) - (rw(SZ) + 3);
   // clearings: the fairy glade (left bank) and the goblin village (right bank)
   COMM = side(-1, 104.5, 3.6);
-  STALLS = [side(-1, 99.5, 7.5), side(-1, 95, 10)];
+  // stall 0 is Bernardo's (content/world/places.json bernardo-stand): moved 1 m toward the river from
+  // side(-1, 99.5, 7.5) to make room for the bringer's bottle home (Azia, 2026-12-16)
+  STALLS = [[-8.9, 99.3], side(-1, 95, 10)];
   DANCE = side(-1, 90, 6.8);
   PLAZA = side(1, 70.5, 5);
 }

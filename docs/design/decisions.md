@@ -658,6 +658,26 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
 - 2026-12-16 [backend1]: ---
   date: 2026-12-16
   session: backend1
+  topic: A new account makes its first settler before it plays
+  files: [shared/messages.ts, server/core/town-core.ts, server/town.ts]
+  ---
+  - **The flow:** `welcome.needsSettler: true` tells the client to open settler creation after the first-login notices.
+    The client sends `settle {settler}` (the same SettlerDraft as `rebirth`).
+    - The answer is `settled {playerId, name}`, plus `joined` to everyone with the new name.
+    - Or `error settle_refused`: `bad_settler`, `name_taken` (unique among the living, ignoring case) or
+      `already_settled`.
+    - It is the same person (same row and id), so there's no reconnect. Retries are safe (msgId).
+  - **The hold:** until then the server ignores the account's moves, so it waits at the arrival bank. talk, chat, act,
+    ask, deal, chess and report get `error settle_first`. hello, ping, typing, settle, noticesSeen and bugReport pass.
+  - **Who is held:**
+    - only accounts made after the switch first ran: `meta.settle_since`, set once when the platform boots this code;
+    - existing accounts and testers are never held;
+    - local dev identities (bots, e2e) take a default look unless the URL has `&create=1`;
+    - staging, behind its gate, behaves like production.
+  - The unit-test harness leaves it off unless a test turns it on (`firstSettler`).
+- 2026-12-16 [backend1]: ---
+  date: 2026-12-16
+  session: backend1
   topic: The ghost state on the server (survival.md §16.6), PR B of near death
   files: [src/sim/ghost.ts, server/core/ghosts.ts, server/migrations/0021_ghost.ts, server/core/town-core.ts, server/admin.ts, shared/messages.ts]
   ---
@@ -705,6 +725,24 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
     stale. They sit behind `TURN_EXTRAS.enabled = false` until the v5 prompt PR turns them on and re-records once.
   - **Dreams:** schema for content/cast/dreams/<npc>.json (`{npc, about, dreams ≤300 chars}`), for Simone's bank.
   - Migration 22.
+- 2026-12-16 [backend1]: ---
+  date: 2026-12-16
+  session: backend1
+  topic: Whispers are private and addressed; NPCs nearby can overhear
+  files: [server/core/town-core.ts, shared/messages.ts, shared/world.ts, server/core/mind.ts, docs/design/multiplayer.md]
+  ---
+  Azia (via the PM), superseding the ~2 m proximity whisper:
+  - **Addressed:** `chat {mode: 'whisper', to: <playerId>}` reaches only that player, at any distance, plus the
+    sender's echo (`to`, `toName` on the line). No other player ever receives it.
+  - **Refused** with `error whisper_refused`: `unknown_player` (no `to`, yourself, or no living settler with that id),
+    `offline`, `not_allowed` (canWhisper; everyone is an adult, so always allowed today).
+  - **NPCs overhear:** every NPC within `WORLD.whisperM` (now 3 m) of the sender or the recipient gets one tainted
+    memory about the whisperer: "Overheard <from> whisper to <to>: <words>", kind `overheard`, rendered only as a nonce
+    record (§15). Paraphrase before any repetition, gossip candidates and the Forum exclusion are backend2's
+    (agreed 2026-12-16); NPCs never quote it to other players verbatim.
+  - **§16.10:** a whisper that trips the intent pre-filter (`mayStateIntent`) is still delivered but never overheard,
+    so it can't become gossip.
+  - **Moderation:** whispers are logged for report snapshots like chat (7 days).
 - 2026-12-16 [backend1]: # Relationship values are never shown: how the server keeps them hidden (backend1, 2026-12-16)
 
   Azia decided relationship values are never shown to players (PM, #161). How the server does that:
@@ -831,6 +869,7 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
     never on a death that leaves lives.
 - 2026-12-16 [backend2]: NPC–NPC talk starts with the ambient bank (7b-1). When the director picks a pair, the server sends the talk line by line as a new `npcLine` message to the players who can overhear it: within 25 m of either NPC, and 6 m for a confidence [DEFAULT]. The client shows line i after i × 3.5 s. Until AI talk exists (7b-2), and later whenever the budget is tight, the lines come from characters' ambient bank. An ambient exchange changes nothing (no affinity, memory, gossip or Forum), isn't played when nobody is near, and isn't repeated to the same listener within 7 days, tracked in `ambient_heard` (migration 11). While players are online, the director now picks only pairs within 20 m of each other [DEFAULT]; real routines put each pair that close for 26–72% of the day. Overnight, distance doesn't matter.
 - 2026-12-16 [backend2]: Bagel is the second founder in the town (`src/sim/cast.ts` FILES), the first of the five joining one PR each, in the PM's order: Bagel, Simone, Bernardo, Augie, then Lune, who is wired but disabled until she arrives. Players can now talk to him with his own voice, guidance, stories and secrets, and with a pair the director starts NPC–NPC talk (7b) in the town. `test:talk` gains `--npc <id>`; Hank's default run is unchanged. Bagel's wellbeing cases (12/12 intents alert, 0/50 false alarms) and his ten-turn talk are recorded ($0.0205). His talk ends 5 of 10 replies with a question (Hank's gate is 7); that's a voice and prompt matter for characters and backend1, and CI's talk gate still runs Hank only.
+- 2026-12-16 [backend2]: A mushroom spot picked bare is now still sent to clients, with `caps: 0`, instead of being left out of the `fungi` message (visuals' request for Astra's Batch 2b patches, PM's OK). The client keeps drawing the patch's permanent base and draws no caps, and should offer no pick there; the server refuses one as `empty` anyway. Spots out of season or outside their time window are still left out: those aren't growing now, which is different from picked bare. When the patch regrows, the next spot list carries its cap count again.
 - 2026-12-16 [backend2]: Creature colour forms (docs/design/specs/creature-colour-forms.md) are one form gene per individual with two copies, inherited one from each parent: a dominant copy shows on its own, a recessive form needs both copies, carriers look wild. One 1-based numbering over each preset's whole forms list, append only (agreed with visuals). Starting allele frequencies come from the target visible share of each rarity (recessive √share, dominant 1 − √(1 − share)); each copy mutates 1 in 500 per birth; a unique form is at most one alive per species and never inherited; age and season forms are computed by visuals from born, sx (0 female, 1 male) and the New York date. Forms have their own random stream, so the genes and counts are unchanged, and they don't affect selection for now. Code: src/sim/dnaForms.ts and src/sim/dna.ts.
 - 2026-12-16 [backend2]: Conversation depth (npcs.md §5.3a, arcs.md §6.1: when the journal is offered and when guidance switches off) is the average of recognition + continuity over the last ~5 player turns, plus intimacy (the player sharing something personal and genuine), replacing insight + specificity + curiosity, which the judge no longer returns. Azia approved this default on 2026-12-16; characters updates §6.1 and §5.3a.
 - 2026-12-16 [backend2]: Creatures move the way small animals really do (agreed with visuals). A new `alert` mode is the freeze-and-look, held still. Flee is no longer one straight run but dash, freeze, scan: dashes of fleeDistM / fleeDashes, each followed by an `alert` freeze of 0.4–1.2 s facing the nearest player. The creature dashes on while a player is still inside fleeRadiusM; otherwise it goes back to grazing. A quarter of the quiet in-place pauses are a watchful `alert` with a head turn instead of graze. All tuning lives in `CREATURES` (src/sim/config.ts). `stalk` stays reserved for predators hunting prey later. Visuals' clips map one-to-one onto the modes (content/plans/<plan>.json modeClips), and the client turns the head toward the nearest player during freezes.
@@ -1865,6 +1904,38 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   - **Comparing:** `?props=old` keeps tent.py's flag and has no stake by the tent.
   - **Open question for Azia:** at her size the stake is much smaller than the old flag (about 1.3 m), so a claim is
     harder to spot from the trail at night.
+- 2026-12-16 [props]: # Astra's Batch 3 landmarks placed in the world (placement PR 1)
+
+  Azia approved placing Astra's Batch 3 landmarks (made by Azia with Astra) as the first placement PR:
+
+  - **The wishing well** at the `wishing-well` place, facing the end of its trail up from the root arch. New solid circle, r 0.95.
+  - **Bernardo's market stall**, Astra's model in place of the glade's procedural stall 0. It keeps that stall's solid
+    circle and its vendor and customer spots. Its lantern light moves to her lamp.
+    - Azia also chose (H3 option A) to move it 1 m toward the river: `bernardo-stand` goes from (−9.9, 99.5) to (−8.9, 99.3).
+      This makes room for the bringer's bottle home at (−14.5, 102), which a later PR places.
+    - The stall still stands on the market–dance trail, as the old one did (0.25 m from its middle, was 0.58 m).
+      Bending that trail is for visuals if Azia wants it.
+  - **The dance-ground hearth**: her bonfire under the game's own dance fire. It replaces the ring of logs and stones;
+    the flames, light and solid circle are the game's.
+  - **The communing orb's stand** under the game's orb, at its spot. New solid circle, r 0.8; the fae commune 1.25 m out.
+    Its glass holds a light in the orb's changing colour.
+  - **The town cooking fire** at `cooking-fire`: her bonfire, the spit and the pot on the spit's socket. It has the
+    game's fire motes (lower and warmer) and its own light. New solid circle, r 0.8.
+
+  Left out on purpose:
+  - the Forum board swap, until Astra's fixed board (lamp on the reader's left) arrives;
+  - stall 2, which keeps the procedural look;
+  - the Braid, which is not in v1.
+
+  `?props=old` keeps the procedural glade for comparing, with the same solids.
+
+  Details: docs/design/assets.md (Landmarks). The world's layout fingerprint changes only by:
+  - the new solids;
+  - the places' moved stand;
+  - stall 0 and its vendor moving 1 m;
+  - the new models.
+
+  Nothing seeded moves.
 - 2026-12-16 [props]: # Memorial trees grow through four stages
 
   Astra's memorial trees (Batch 6, made by Azia with Astra) come as four models per kin: seedling, sapling, young and
