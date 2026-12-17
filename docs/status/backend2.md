@@ -141,6 +141,9 @@ to the PM first; PM, 2026-12-17):**
 - **Augie's banned words:** characters' branch `characters/augie-banned` (c91c170b, no PR yet) adds the shared generic
   banned words to augie.voice.json (banned + section 10) and voices/augie.voice.md. Voice text reaches prompts, so
   characters opens it with the home change when the batch is due.
+- **J3, the writing buddy and the journal prompt (backend1, #437):** the buddy's turn context gains today's
+  `journal.prompt` as an NPC-side line, so the dialogue prompt changes. Backend1 sends the exact prompt diff before the
+  batch runs.
 - Add to this list anything else that changes a recorded prompt meanwhile; nothing that changes one merges before.
 
 **Next:** deals B2 (npc v5 proposal rule + context lines, with backend1) in the one re-record batch; the deal
