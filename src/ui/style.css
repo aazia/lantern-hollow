@@ -1776,6 +1776,39 @@ body.looking canvas {
   color: #ffe2b8;
   font: inherit;
 }
+/* ⚙ → Privacy and data → Delete my account (src/ui/accountDelete.ts): plain, the same weight for both choices */
+#noticesCard .delete-what {
+  max-width: 32em;
+  margin: 0;
+  padding-left: 1.2em;
+  text-align: left;
+  line-height: 1.5;
+}
+#noticesCard .delete-confirm {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: center;
+}
+#noticesCard .delete-confirm input {
+  width: 16em;
+  padding: 6px 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 210, 150, 0.5);
+  background: rgba(20, 16, 14, 0.8);
+  color: #ffe2b8;
+  font: inherit;
+  text-align: center;
+}
+#noticesCard .delete-confirm input::placeholder {
+  color: rgba(255, 226, 184, 0.35);
+}
+#noticesCard .delete-status:empty {
+  display: none;
+}
+#noticesCard button:disabled {
+  opacity: 0.45;
+}
 #adultsCard button:hover,
 #adultsCard button:focus-visible,
 #noticesCard button:hover,
