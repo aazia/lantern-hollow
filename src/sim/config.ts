@@ -470,6 +470,18 @@ export const CREATURES = {
 /** NPC errands (chess; src/sim/errand.ts) [DEFAULT]: a brisk walk, a little faster than the routine's stroll. */
 export const ERRAND = { speedMps: 1.8 } as const;
 
+/** Cooking (src/sim/cooking.ts, content/rules/cooking.json). [DEFAULT, Azia to confirm] */
+export const COOKING = {
+  /** How near a fire you must stand to cook (the town's fire places). */
+  reachM: 3,
+  /**
+   * Cooking at your own standing tent: OFF (Azia, 2026-12-16: for now only the town fire). Later a story unlocks a
+   * fire by your tent per player (docs/design/decisions/2026-12-16-backend2-own-fires.md); the server asks
+   * TownDeps.tentFire, which defaults to this.
+   */
+  tentFire: false,
+} as const;
+
 /**
  * Hank walks to a new settler with the knife (survival.md §16.7 step 6) [DEFAULT, Azia to confirm]. A welcome gift
  * owed (src/sim/gifts.ts) and the giver free: after `afterMs` in town (the welcome and the tent first), he walks over
