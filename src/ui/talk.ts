@@ -244,6 +244,13 @@ export function npcThinking(npcId: string, text: string): void {
   else thinking = line(text, 'thinking');
 }
 
+/** The NPCs whose talk with you ran deep (npcSay `deep`, backend2's #462). Test builds only send it: never shown to the
+ *  player (decision #161, relationship values stay off screen); read by the Hank slice through __h.talk(). */
+const deepWith = new Set<string>();
+export function ranDeep(npcId: string): void {
+  deepWith.add(npcId);
+}
+
 /** An NPC said something to you. */
 export function npcSaid(
   npcId: string,
@@ -323,9 +330,12 @@ export function talkState(): {
   suggested: string | null;
   /** NPCs whose opener waits for you (a bubble over them: Space to answer). */
   waiting: string[];
+  /** NPCs whose talk with you ran deep (test builds only). */
+  deep: string[];
 } {
   return {
     waiting: [...openers.keys()],
+    deep: [...deepWith],
     open: npcTalkOpen(),
     with: withId,
     suggested: suggestion?.line ?? null,

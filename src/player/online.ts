@@ -43,6 +43,7 @@ import {
   talkBagChanged,
   talkError,
   talkingWith,
+  ranDeep,
 } from '../ui/talk.ts';
 import { setFungi } from './fungi.ts';
 import { onChess, onChessRefused, onChessWaiting, setChessSender, type ChessOp } from '../ui/chess/play.ts';
@@ -114,6 +115,7 @@ export function route(m: ServerMessage): void {
       creaturesGone(m.gone);
       break;
     case 'npcSay': {
+      if (m.deep) ranDeep(m.npcId);
       const t = townsfolk().find((x) => x.id === m.npcId);
       npcSaid(
         m.npcId,
