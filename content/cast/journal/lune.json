@@ -1,0 +1,95 @@
+{
+ "id": "lune",
+ "offer": [
+  "Wait, wait. Here. A journal. You have to write that down, what you just said, before you forget it. I always forget it.",
+  "Take this! It's a journal. It's been in my pack for a hundred miles waiting for the right person. It's you. Obviously.",
+  "Here. Write in this. Please. Somebody should remember the things you think, and I'm terrible at remembering."
+ ],
+ "prompts": [
+  {
+   "theme": "leaving and returning",
+   "text": "Write about a time you left somewhere. What did you take, and what did you wish you'd taken?"
+  },
+  {
+   "theme": "leaving and returning",
+   "text": "Write about coming back to a place and finding it changed. Or finding it hadn't, and you had."
+  },
+  {
+   "theme": "leaving and returning",
+   "text": "Who would notice if you left the hollow for a week? Write what they'd say."
+  },
+  {
+   "theme": "home",
+   "text": "Write about the first place that felt like home. Draw a little map of it, in words."
+  },
+  {
+   "theme": "home",
+   "text": "What makes a place home: the walls, the people, the smells, or something else? Argue with yourself."
+  },
+  {
+   "theme": "home",
+   "text": "Write a list of tiny things that make your tent feel like yours."
+  },
+  {
+   "theme": "being understood",
+   "text": "Write about a time someone really got you. What did they do that others didn't?"
+  },
+  {
+   "theme": "being understood",
+   "text": "What's the thing about you people always get wrong? Set the record straight. Kindly."
+  },
+  {
+   "theme": "being understood",
+   "text": "Write a question you wish someone would ask you. Then answer it."
+  },
+  {
+   "theme": "what minds are made of",
+   "text": "Is a thought a thing? Where does it go when you forget it? Write your best guess."
+  },
+  {
+   "theme": "what minds are made of",
+   "text": "Write about a time you changed your mind. What was it like inside, while it was happening?"
+  },
+  {
+   "theme": "what minds are made of",
+   "text": "If you could watch your own mind for one minute like a river, what would float past? Write it down."
+  },
+  {
+   "theme": "small joys of the road",
+   "text": "Write ten small good things from today. Tiny ones count. Especially tiny ones."
+  },
+  {
+   "theme": "small joys of the road",
+   "text": "Write about the best meal you ever ate somewhere you weren't supposed to be."
+  },
+  {
+   "theme": "small joys of the road",
+   "text": "Describe a song stuck in your head, and where you were when it got stuck."
+  },
+  {
+   "theme": "making something with others",
+   "text": "Write about something you made with someone else. Who did which part? Who argued?"
+  },
+  {
+   "theme": "making something with others",
+   "text": "Plan a party for the whole town on one page. Who sits where? What goes wrong?"
+  },
+  {
+   "theme": "making something with others",
+   "text": "Write the first verse of a song. I'll write the second. Deal?"
+  },
+  {
+   "theme": "making something with others",
+   "text": "Write about a team you were part of. What made it work, or what broke it?"
+  },
+  {
+   "theme": "small joys of the road",
+   "text": "Write about the kindest stranger you've ever met."
+  }
+ ],
+ "sitWithIt": [
+  "Can I sit with this one? I want to read it properly, not between three other things. Bring it back tomorrow!",
+  "Not now! Not because I don't want to. Because I do, and I'm all over the place tonight. Tomorrow?",
+  "Let me hold onto the idea of it till tomorrow. Bring it back and read it to me. Out loud. Dramatically."
+ ]
+}
