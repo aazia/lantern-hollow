@@ -53,7 +53,14 @@ export function loadCast(files: readonly { cast: unknown; voice: unknown }[]): N
   return npcs;
 }
 
-export const CAST: readonly Npc[] = loadCast(FILES);
+/** Every NPC with files: the founders and the newcomers who arrive one an evening (ARRIVALS). */
+export const ALL_CAST: readonly Npc[] = loadCast(FILES);
+
+/**
+ * The founders: the town at launch, before anyone arrives (ARRIVALS.founders). What tools, recorded fixtures (the
+ * wellbeing and voice replays) and most tests run against; the server's residents start from these.
+ */
+export const CAST: readonly Npc[] = ALL_CAST.filter((n) => ['hank', 'bagel', 'simone'].includes(n.id));
 
 export function npcById(id: string): Npc | undefined {
   return CAST.find((n) => n.id === id);

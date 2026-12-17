@@ -28,7 +28,7 @@ import { sharesGossip } from '../../src/sim/gossip.ts';
 import { decideOpener, Encounters, OPENER, type Temperament } from '../../src/sim/openers.ts';
 import { createRng, type Rng, type RngState } from '../../src/sim/rng.ts';
 import { temperamentOf } from '../../src/sim/npcTurn.ts';
-import { CAST, FIRST_NPC, type Npc } from '../../src/sim/cast.ts';
+import { ALL_CAST, FIRST_NPC, type Npc } from '../../src/sim/cast.ts';
 import type { Llm } from '../llm/llm.ts';
 import { getMeta, migrate, setMeta } from '../migrations/index.ts';
 import type { Sql } from '../sql.ts';
@@ -282,7 +282,7 @@ export class TownCore {
       ...ARRIVALS.order.filter((id) => getMeta(d.sql, `arrived:${id}`) !== undefined),
     ]);
     this.residents = new Map(
-      CAST.filter((npc) => inTown.has(npc.id) || !ARRIVALS.order.includes(npc.id)).map(
+      ALL_CAST.filter((npc) => inTown.has(npc.id) || !ARRIVALS.order.includes(npc.id)).map(
         (npc): [string, Resident] => [npc.id, this.makeResident(npc, COLLIDERS)],
       ),
     );
@@ -468,7 +468,7 @@ export class TownCore {
   /** A newcomer joins the town (ARRIVALS): from now on it has a day, talks, and is in every snapshot. */
   private addResident(npcId: string): void {
     if (this.residents.has(npcId)) return;
-    const npc = CAST.find((n) => n.id === npcId);
+    const npc = ALL_CAST.find((n) => n.id === npcId);
     if (!npc) return this.log({ ev: 'arrival', npc: npcId, step: 'no_cast' });
     (this.residents as Map<string, Resident>).set(npcId, this.makeResident(npc, this.solid));
     this.routeChangedNow();

@@ -9,7 +9,7 @@ import { ArrivalFile } from '../../shared/cast.ts';
 import type { ServerMessage } from '../../shared/messages.ts';
 import { PLACES } from '../../shared/places.ts';
 import { arrivalDue, fillFirstWords, firstEvening, frogEntries, sceneLines } from '../../src/sim/arrivals.ts';
-import { CAST } from '../../src/sim/cast.ts';
+import { ALL_CAST, CAST } from '../../src/sim/cast.ts';
 import { atNewYork, hollowTime, localHour } from '../../src/sim/clock.ts';
 import { ARRIVALS } from '../../src/sim/config.ts';
 import { frogHelp } from '../../src/sim/frog-help.ts';
@@ -54,6 +54,10 @@ describe('when each comes (pure)', () => {
 });
 
 describe("characters' arrival files", () => {
+  it('CAST is the founders, the same list as ARRIVALS.founders (fixtures are recorded against it)', () => {
+    expect(CAST.map((n) => n.id)).toEqual([...ARRIVALS.founders]);
+  });
+
   it('one per newcomer, each naming only NPCs already in town, with its own memory and a frog answer', () => {
     expect(FILES.map((f) => f.id)).toEqual([...ARRIVALS.order]);
     FILES.forEach((f, i) => {
@@ -63,8 +67,8 @@ describe("characters' arrival files", () => {
       for (const id of Object.keys(f.memory))
         expect(before.has(id) || id === f.id, `${f.id} memory: ${id}`).toBe(true);
       expect(f.memory[f.id], f.id).toBeDefined();
-      expect(CAST.some((n) => n.id === f.id)).toBe(true);
-      expect(f.frog?.people).toMatch(new RegExp(CAST.find((n) => n.id === f.id)!.name.split(' ')[0]!));
+      expect(ALL_CAST.some((n) => n.id === f.id)).toBe(true);
+      expect(f.frog?.people).toMatch(new RegExp(ALL_CAST.find((n) => n.id === f.id)!.name.split(' ')[0]!));
       expect(PLACES.some((p) => p.id === (ARRIVALS.stage[f.id] ?? 'cooking-fire'))).toBe(true);
     });
   });
