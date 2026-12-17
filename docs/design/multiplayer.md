@@ -14,6 +14,12 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   name), moving and animating smoothly. Network state is absolute snapshots (position,
   heading, animation) about 10×/s, interpolated on other clients. Messages can drop and the
   game must not care.
+  **Looks, as built (2026-12-17):** the look made at settler creation (shared/settler.ts
+  `SettlerLook`, one schema for creation, storage and the wire) goes out once per arrival, not
+  in snapshots: your own in `welcome.look` and `settled.look`, everyone's on their entry in
+  `welcome.players` and `joined`. A first settler or a rebirth re-sends `joined`. A stored look
+  that no longer checks out is never forwarded (the drifter default is drawn), and a deleted
+  account's look is never sent again.
 - **Player chat (typing only):** speech bubbles above heads, readable within ~10 m
   (proximity), plus a global channel in a chat log. Voice: not planned; players use a call
   app alongside if they want.

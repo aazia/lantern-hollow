@@ -166,7 +166,7 @@ import { MemoryStore, type Person, type SummariseJob } from './memory.ts';
 import { conversationStart, insertLine } from './dialogue.ts';
 import type { LifeContext } from '../../src/sim/npcTurn.ts';
 import { ARRIVAL } from '../../shared/places.ts';
-import { defaultLook, memorialShape, parseSettler } from '../../shared/settler.ts';
+import { defaultLook, lookOf, memorialShape, parseSettler, type SettlerLook } from '../../shared/settler.ts';
 import { KEEPER, KEEPER_RANGE_M, WELL, Wellkeeper } from './wellkeeper.ts';
 import { TownDirector } from './director.ts';
 import { NpcTalks, type TalkJob } from './npc-talk.ts';
@@ -183,6 +183,8 @@ import {
   type FarewellPayload,
   type TalkDeps,
 } from './dialogue.ts';
+import { OPS_BOOT_GAP_MS, OPS_STALE_MS, OpsAlerts } from './ops-alerts.ts';
+import { Invites, type InviteRefusal } from './invites.ts';
 import { JobQueue, type JobHandler } from './jobs.ts';
 import { Outbox, type Transmit } from './net.ts';
 
@@ -198,6 +200,9 @@ export interface TownDeps {
   /** New accounts make their first settler before they play (welcome.needsSettler, `settle`). The platform turns it
    *  on; tests leave it off unless they're about it. Accounts made before it was first on are never held. */
   firstSettler?: boolean;
+  /** A new account needs an invite code (accounts.md §17). Production turns it on; dev, tests and the gated preview
+   *  leave it off unless they're about it. */
+  invites?: boolean;
   /** The newcomers arrive one an evening (ARRIVALS). The platform turns it on; tests leave it off unless they're about
    *  it (each arrival plans routes and walks), so a test that ticks through evenings keeps the founders' town. */
   /** Test builds only (LLM_MODE not live): extra signals e2e can read, such as npcSay `deep`. Never in production,
@@ -264,6 +269,9 @@ export class TownCore {
   readonly clock: Clock;
   readonly outbox: Outbox;
   readonly jobs: JobQueue;
+  /** Ops alerts for Azia (engineering.md §19.10). */
+  readonly ops: OpsAlerts;
+  private deadSeen = 0;
   readonly rng: Rng;
   /** Every cast NPC, by id (src/sim/cast.ts). */
   readonly residents: ReadonlyMap<string, Resident>;
@@ -283,6 +291,7 @@ export class TownCore {
   readonly deals: DealStore;
   readonly wildlife: Wildlife;
   readonly reports: ReportStore;
+  readonly invites: Invites;
   readonly bugs: BugReports;
   readonly journal: JournalStore;
   readonly bedside: BedsideStore;
@@ -316,6 +325,9 @@ export class TownCore {
   private readonly groups: TalkGroups;
   /** One turn at a time per NPC (group talk): each player turn waits for the one before it. */
   private readonly turnChain = new Map<string, Promise<void>>();
+  /** A free NPC held in place while a settler types their first line to it (npcs.md §5.5g): who, until when, and
+   *  whether the hold paused a walking route (then the hold resumes it). In memory: a restart just lets it walk on. */
+  private readonly typingHold = new Map<string, { playerId: string; until: number; paused: boolean }>();
   /** When each player last used a deal (an act or a suggested card): a card may be open, so no silence nudge. */
   private readonly dealAt = new Map<string, number>();
   private readonly depth = new Map<string, number[]>();
@@ -358,6 +370,7 @@ export class TownCore {
     this.survival = new SurvivalStore(d.sql, d.clock, survivalContent(), this.log);
     this.reports = new ReportStore(d.sql, d.clock);
     this.groups = new TalkGroups(d.sql);
+    this.invites = new Invites({ sql: d.sql, clock: d.clock });
     this.journal = new JournalStore({
       sql: d.sql,
       clock: d.clock,
@@ -604,6 +617,11 @@ export class TownCore {
       }),
       log: this.log,
     });
+    this.ops = new OpsAlerts({ sql: d.sql, clock: d.clock, log: (e) => this.log(e) });
+    // A long gap since the last tick means the alarm stopped (or the world was down): Azia should know.
+    const lastAt = Number(getMeta(d.sql, 'last_tick_at') ?? 0);
+    if (lastAt && d.clock.now() - lastAt > OPS_BOOT_GAP_MS)
+      this.ops.raise('tick_stalled', { onBoot: true, gapMin: Math.round((d.clock.now() - lastAt) / 60_000) });
     this.jobs = new JobQueue(d.sql, d.clock, this.rng, {
       plan: this.perNpc((r) => r.mind.planHandler(d.llm)) as JobHandler<never, never>,
       reflect: this.perNpc((r) => r.mind.reflectHandler(d.llm)) as JobHandler<never, never>,
@@ -672,7 +690,7 @@ export class TownCore {
     email: string,
     name: string,
     adult: boolean,
-  ): { playerId: string; pose: Pose } | { refused: 'adults_only' } {
+  ): { playerId: string; pose: Pose } | { refused: 'adults_only' | InviteRefusal } {
     const now = this.clock.now();
     return this.sql.tx(() => {
       const p = this.sql.one<{ id: string; x: number; y: number; z: number; rot_y: number }>(
@@ -690,6 +708,8 @@ export class TownCore {
         return { playerId: p.id, pose: { x: p.x, y: p.y, z: p.z, rotY: p.rot_y } };
       }
       if (!adult) return { refused: 'adults_only' as const };
+      const invite = this.d.invites ? this.invites.check(email) : null;
+      if (invite && 'refused' in invite) return invite;
       const id = `p_${now.toString(36)}${this.rng.int(2 ** 30).toString(36)}`;
       // New arrivals appear by the arrival area until onboarding (P6) places them properly.
       // The arrival bank (content/world/places.json), within a metre or so, so arrivals don't stack.
@@ -711,6 +731,7 @@ export class TownCore {
         now,
         now,
       );
+      if (invite) this.invites.use(invite.id, id); // in the same transaction: a code makes one account
       return { playerId: id, pose };
     });
   }
@@ -737,7 +758,7 @@ export class TownCore {
     if (!this.joinedAt.has(playerId)) this.joinedAt.set(playerId, now);
     this.live.set(playerId, { ...(this.live.get(playerId) ?? pose), name, atMs: now, dirty: false });
     const missed = seqAck > 0 ? this.outbox.since(playerId, seqAck) : null;
-    const snap = this.snapshot();
+    const snap = this.snapshot({ looks: true });
     this.outbox.unsequenced(playerId, {
       type: 'welcome',
       playerId,
@@ -745,6 +766,7 @@ export class TownCore {
       tick: this.tickNo(now),
       ...snap,
       resumed: missed !== null,
+      ...this.lookOrNone(playerId),
       noticesSeen:
         this.sql.one<{ n: number | null }>('SELECT notices_seen AS n FROM players WHERE id = ?', playerId)
           ?.n ?? null,
@@ -827,7 +849,7 @@ export class TownCore {
       };
     const errand = this.errands.get(npcId);
     if (errand) return errandPose(errand, now);
-    const partner = conv.with(now);
+    const partner = conv.with(now) ?? this.typingHold.get(npcId)?.playerId;
     return conv.pose(now, partner ? this.live.get(partner) : undefined);
   }
 
@@ -965,6 +987,41 @@ export class TownCore {
     this.routeChangedNow();
   }
 
+  /**
+   * Walk back to the route from somewhere off it (rule, PM 2026-12-17: a route never snaps to where it would be now).
+   * The route stays paused where it stopped until it arrives; a talk then holds it as for any errand home.
+   */
+  private walkHome(r: Resident, from: { x: number; z: number }): void {
+    const now = this.clock.now();
+    if (this.errands.get(r.npc.id)) return;
+    const pausedRoute = r.conv.pauseRoute(now);
+    const home = r.conv.pose(now);
+    if (distance2d(from, home) < 0.5) {
+      if (pausedRoute && !r.conv.with(now)) r.conv.resume(now);
+      return;
+    }
+    this.errands.put(
+      setOut(
+        {
+          npcId: r.npc.id,
+          kind: 'seat',
+          leg: 'home',
+          speedMps: ERRAND.speedMps,
+          seat: home,
+          face: home,
+          pausedRoute,
+        },
+        from,
+        home,
+        COLLIDERS,
+        now,
+      ),
+    );
+    this.errandSeen.set(r.npc.id, 'home');
+    this.log({ ev: 'errand', npc: r.npc.id, leg: 'home', from: 'bedside' });
+    this.routeChangedNow();
+  }
+
   /** The bedside needs this NPC (bedside wins over chess): the errand just ends, and the NPC sits by the bed. */
   private dropErrand(npcId: string): void {
     if (!this.errands.get(npcId)) return;
@@ -1019,7 +1076,9 @@ export class TownCore {
     const greeted = this.visitGreeted.get(e.npcId);
     if (greeted === 'greeting') return; // the line is on its way
     if (greeted === 'greeted') {
-      if (!this.inTalk(r, playerId, now)) this.endVisit(e, now, 'done'); // the talk is over: home
+      // The talk is over (and they're not typing to it): home.
+      if (!this.inTalk(r, playerId, now) && this.typingHold.get(e.npcId)?.playerId !== playerId)
+        this.endVisit(e, now, 'done');
       return;
     }
     const owed = this.giftFor(r.npc, playerId, now);
@@ -1094,7 +1153,13 @@ export class TownCore {
       for (const r of this.residents.values()) {
         const id = r.npc.id;
         if (!WELCOME_GIFTS.byNpc[id]) continue;
-        if (r.conv.with(now) || this.bedside.sittingWith(id) || this.errands.get(id)) continue;
+        if (
+          r.conv.with(now) ||
+          this.bedside.sittingWith(id) ||
+          this.errands.get(id) ||
+          this.typingHold.has(id)
+        )
+          continue;
         if ((this.visitRetryAt.get(`${id}:${playerId}`) ?? 0) > now) continue;
         if (distance2d(p, this.npcPose(id)) <= OPENER.range) continue; // right here: walking up does it
         // Just talked with them: they've met, and he doesn't come looking straight after. Later, if still owed.
@@ -1139,6 +1204,7 @@ export class TownCore {
           !r.conv.with(now) &&
           !this.bedside.sittingWith(r.npc.id) &&
           !this.errands.get(r.npc.id) &&
+          !this.typingHold.has(r.npc.id) && // someone's typing to it
           (this.visitRetryAt.get(`${r.npc.id}:${playerId}`) ?? 0) <= now,
       )
       .map((r) => ({
@@ -1206,7 +1272,7 @@ export class TownCore {
     const npcId = r.npc.id;
     const from = this.npcPose(npcId);
     const spot = standPoint(from, p, KNIFE_VISIT.standOffM);
-    const to = nearestOpen(spot.x, spot.z, PLAYER_RADIUS, COLLIDERS) ?? spot;
+    const to = standClear(spot, p);
     const e = setOut(
       {
         npcId,
@@ -1411,6 +1477,7 @@ export class TownCore {
           return true;
         },
       }),
+      injected: (playerId) => this.ops.raise('injection_hit', { player: playerId, npc: r.npc.id }),
       npcAt: () => this.npcPose(r.npc.id),
       fallbackLine: (playerId) => {
         const v = this.bedside.open(playerId);
@@ -1827,7 +1894,13 @@ export class TownCore {
     const row = this.sql.one<{ name: string }>('SELECT name FROM players WHERE id = ?', playerId);
     if (!row) return;
     const settled = () =>
-      this.outbox.unsequenced(playerId, { type: 'settled', replyTo: msg.msgId, playerId, name: row.name });
+      this.outbox.unsequenced(playerId, {
+        type: 'settled',
+        replyTo: msg.msgId,
+        playerId,
+        name: row.name,
+        ...this.lookOrNone(playerId),
+      });
     if (
       this.sql.one('SELECT 1 AS x FROM idempotency WHERE player_id = ? AND msg_id = ?', playerId, msg.msgId)
     )
@@ -1860,12 +1933,13 @@ export class TownCore {
       );
     });
     this.settledCache.set(playerId, true);
+    this.looks.delete(playerId);
     row.name = name;
     const me = this.live.get(playerId);
     if (me) me.name = name;
     this.log({ ev: 'settled', player: playerId });
     settled();
-    const mine = this.snapshot().players.find((x) => x.id === playerId);
+    const mine = this.snapshot({ looks: true }).players.find((x) => x.id === playerId);
     if (mine) this.outbox.reliable(null, { type: 'joined', player: mine }, now, playerId);
   }
 
@@ -1980,6 +2054,7 @@ export class TownCore {
       this.feed(playerId, r.npc.id);
     }
     this.bedside.end(playerId);
+    this.walkHome(r, { x: visit.seat_x, z: visit.seat_z }); // from the bedside, never a snap back to its route
     r.mind.remember(
       'thought',
       `Sat with ${this.live.get(playerId)?.name ?? 'a settler'} while they were very ill.`,
@@ -2774,8 +2849,11 @@ export class TownCore {
     const email = this.emailOf(playerId);
     if (!email) return null;
     // An NPC on its way to visit any of their lives goes home first (#397); otherwise its route stays paused for good.
-    for (const id of accountIds(this.sql, email)) this.forgetPlayerErrands(id);
+    const lives = accountIds(this.sql, email);
+    for (const id of lives) this.forgetPlayerErrands(id);
     const r = deleteAccount(this.sql, email, emailHash, this.clock.now());
+    // No look of theirs is ever sent again (a ghost or joined entry); a memorial keeps only its tree shape.
+    for (const id of lives) this.looks.delete(id);
     this.live.delete(playerId);
     this.admins.delete(playerId);
     return r;
@@ -2832,6 +2910,14 @@ export class TownCore {
 
   /** Send a player their journal, whole (only ever to its owner). */
   sendJournal(playerId: string): void {
+    const buddy = this.journal.buddyOf(playerId);
+    if (buddy)
+      this.journal.ensurePrompt(
+        playerId,
+        JOURNAL_BANKS.get(buddy),
+        hollowTime(this.clock.now()).dayKey,
+        this.rng.next(),
+      );
     const journal = this.journal.view(playerId);
     if (journal) this.outbox.unsequenced(playerId, { type: 'journal', journal });
   }
@@ -2999,8 +3085,82 @@ export class TownCore {
   /** The player is typing to this NPC: the conversation stays open (it's theirs) and the idle clock restarts. */
   typing(playerId: string, npcId: string): void {
     const r = this.residents.get(npcId);
-    if (r && this.inTalk(r, playerId, this.clock.now()))
-      r.conv.touch(r.conv.row().busy_with ?? playerId, this.clock.now(), false);
+    if (!r) return;
+    const now = this.clock.now();
+    const busy = r.conv.with(now);
+    // In the talk (its host, or a member of its group talk): the conversation stays open.
+    if (this.inTalk(r, playerId, now)) return r.conv.touch(busy ?? playerId, now, false);
+    // Their first line to a free NPC: it stops and faces them while they type, so it's still there to answer.
+    const me = this.live.get(playerId);
+    if (me && !this.notAlive(playerId) && this.stopForTalk(npcId, playerId, me, now)) {
+      this.typingHold.set(npcId, { playerId, until: now + CONVERSATION.typingHoldMs, paused: false });
+      return;
+    }
+    if (
+      busy ||
+      !me ||
+      this.notAlive(playerId) ||
+      this.bedside.sittingWith(npcId) ||
+      this.errands.get(npcId) ||
+      this.chessTable.npcBusy(npcId) ||
+      distance2d(me, this.npcPose(npcId)) > WORLD.talkRange
+    )
+      return;
+    const had = this.typingHold.get(npcId);
+    const paused = had ? had.paused : r.conv.pauseRoute(now);
+    this.typingHold.set(npcId, { playerId, until: now + CONVERSATION.typingHoldMs, paused });
+    if (!had) {
+      this.log({ ev: 'typing_hold', npc: npcId, paused });
+      this.routeChangedNow();
+    }
+  }
+
+  /**
+   * An NPC walking home from an errand stops for someone within talk range who's typing to it or talking (PM,
+   * 2026-12-17): it stands where it is, facing them, as a visit that has already arrived, so the talk holds it and,
+   * once the talk is over, it walks home from there (never snapping to where its route would be). True if it stopped.
+   */
+  private stopForTalk(npcId: string, playerId: string, me: { x: number; z: number }, now: number): boolean {
+    const e = this.errands.get(npcId);
+    if (!e || e.leg !== 'home' || !this.residents.has(npcId)) return false;
+    const here = errandPose(e, now);
+    if (distance2d(me, here) > WORLD.talkRange) return false;
+    const at = { x: here.x, z: here.z };
+    this.errands.put({
+      npcId,
+      kind: 'visit',
+      playerId,
+      since: now,
+      leg: 'out',
+      path: [at, { ...at }],
+      startedAt: now,
+      arriveAt: now,
+      speedMps: e.speedMps,
+      seat: at,
+      face: { x: me.x, z: me.z },
+      pausedRoute: e.pausedRoute,
+    });
+    this.errandSeen.set(npcId, 'seated');
+    this.visitGreeted.set(npcId, 'greeted'); // nothing to hand over: it's here to talk
+    this.log({ ev: 'errand', npc: npcId, leg: 'stopped_for_talk' });
+    this.routeChangedNow();
+    return true;
+  }
+
+  /** Each tick: a typing hold ends after the quiet, or once a conversation has the NPC (it holds the pause then). */
+  private releaseTypingHolds(now: number): void {
+    for (const [npcId, h] of this.typingHold) {
+      const r = this.residents.get(npcId);
+      const e = this.errands.get(npcId);
+      const ours = e?.kind === 'visit' && e.leg === 'out' && e.playerId === h.playerId; // stopped for them
+      const claimed = !!r?.conv.with(now) || (!!e && !ours) || !!this.bedside.sittingWith(npcId);
+      if (!claimed && h.until > now) continue;
+      this.typingHold.delete(npcId);
+      if (r && !claimed && h.paused && r.conv.row().plan_still === 0) {
+        r.conv.resume(now);
+        this.routeChangedNow();
+      }
+    }
   }
 
   talk(playerId: string, msg: Extract<ClientMessage, { type: 'talk' }>): Promise<void> {
@@ -3032,6 +3192,8 @@ export class TownCore {
       );
       return Promise.resolve();
     }
+    const me = this.live.get(playerId);
+    if (me) this.stopForTalk(msg.npcId, playerId, me, this.clock.now());
     // One turn at a time per NPC: in a group talk, a line that arrives mid-reply waits its turn.
     const run = (this.turnChain.get(msg.npcId) ?? Promise.resolve()).then(() =>
       talk(this.talkDeps(r), {
@@ -3099,7 +3261,24 @@ export class TownCore {
   }
 
   /** From the alarm: file approved prompts, and while Azia is online tell her how her changes are moving. */
+  /**
+   * The watchdog (from the Worker's cron, every 5 minutes): is the world still ticking? The alarm drives the tick, so a
+   * stopped alarm can't report itself. Stale: an alert. The caller re-arms the alarm.
+   */
+  watchdog(): { lastTickAt: number | null; stale: boolean } {
+    const now = this.clock.now();
+    const lastTickAt = Number(getMeta(this.sql, 'last_tick_at') ?? 0) || null;
+    // Never ticked yet (a brand-new world): not stale; the first tick comes within a minute.
+    const stale = lastTickAt !== null && now - lastTickAt > OPS_STALE_MS;
+    if (stale) this.ops.raise('tick_stalled', { minutes: Math.round((now - lastTickAt) / 60_000) });
+    return { lastTickAt, stale };
+  }
+
   async keeperTick(): Promise<void> {
+    if (this.jobs.stats.dead > this.deadSeen) {
+      this.ops.raise('job_dead', { jobs: this.jobs.stats.dead - this.deadSeen });
+      this.deadSeen = this.jobs.stats.dead;
+    }
     purgeSeenAlerts(this.sql, this.clock);
     await this.keeper.fileQueued('wellkeeper', true);
     await this.bugs.fileIssues(this.d.llm.mode === 'live' ? this.d.github : undefined);
@@ -3138,7 +3317,25 @@ export class TownCore {
     this.outbox.reliable(null, { type: 'left', playerId }, now);
   }
 
-  snapshot(): { players: EntityState[]; npcs: NpcState[] } {
+  /** Each life's look (shared/settler.ts lookOf), read once from its settler record. Cleared when it changes. */
+  private readonly looks = new Map<string, SettlerLook | null>();
+  private lookOrNone(playerId: string): { look?: SettlerLook } {
+    const look = this.lookFor(playerId);
+    return look ? { look } : {};
+  }
+  lookFor(playerId: string): SettlerLook | null {
+    if (!this.looks.has(playerId)) {
+      const row = this.sql.one<{ s: string | null }>(
+        'SELECT settler AS s FROM players WHERE id = ?',
+        playerId,
+      );
+      this.looks.set(playerId, lookOf(row?.s ?? null));
+    }
+    return this.looks.get(playerId) ?? null;
+  }
+
+  /** Who and what is here. `looks`: with each settler's look (welcome and joined only; never every tick in `snap`). */
+  snapshot(opts: { looks?: boolean } = {}): { players: EntityState[]; npcs: NpcState[] } {
     const online = new Set(this.d.tx.connected());
     const players = [...this.live.entries()]
       .filter(([id]) => online.has(id) && !this.dead(id))
@@ -3150,6 +3347,7 @@ export class TownCore {
         z: p.z,
         rotY: p.rotY,
         ...(this.ghosts.isGhost(id) && { ghost: true as const }),
+        ...(opts.looks && this.lookOrNone(id)),
       }));
     return {
       players,
@@ -3191,6 +3389,7 @@ export class TownCore {
 
     const t = hollowTime(now);
     this.sql.tx(() => {
+      this.releaseTypingHolds(now);
       for (const r of this.residents.values()) {
         this.endOrWrapUp(r, now);
         this.followPlan(r, now, t);
@@ -3220,6 +3419,7 @@ export class TownCore {
       this.outbox.trim();
       this.sql.run('DELETE FROM idempotency WHERE at < ?', now - 86_400_000);
       setMeta(this.sql, 'last_tick', String(n));
+      setMeta(this.sql, 'last_tick_at', String(now));
       setMeta(this.sql, 'rng', JSON.stringify(this.rng.state()));
     });
     if (online) {
@@ -3243,7 +3443,7 @@ export class TownCore {
   private directorTick(now: number): void {
     const last = Number(getMeta(this.sql, 'director_at') ?? now - SIM_CONFIG.tickMs);
     const free = [...this.residents.values()]
-      .filter((r) => !r.conv.row().busy_with)
+      .filter((r) => !r.conv.row().busy_with && !this.typingHold.has(r.npc.id))
       .map((r) => ({ id: r.npc.id, x: this.npcPose(r.npc.id).x, z: this.npcPose(r.npc.id).z }));
     const players = this.snapshot().players.map((p) => ({ id: p.id, x: p.x, z: p.z }));
     const pick = this.director.tick(
@@ -3271,7 +3471,12 @@ export class TownCore {
     const { conv, npc } = res;
     const r = conv.row();
     if (!r.busy_with) {
-      if (r.paused_at !== null && r.plan_still === 0) conv.resume(now); // a pause nobody holds (e.g. a crash)
+      // A pause nobody holds (e.g. a crash). An errand (walking home included), a bedside or a typing hold holds it:
+      // resuming under an errand let the route clock run on, and the NPC jumped ahead when it got home (PM,
+      // 2026-12-17: Hank ~41 m mid-talk).
+      const held =
+        this.typingHold.has(npc.id) || !!this.errands.get(npc.id) || !!this.bedside.sittingWith(npc.id);
+      if (r.paused_at !== null && r.plan_still === 0 && !held) conv.resume(now);
       return;
     }
     // Group talk: members who walked off, logged off or died are out; the talk goes on with the rest.
@@ -3653,6 +3858,25 @@ export class TownCore {
         );
     }
   }
+}
+
+/**
+ * Where an NPC can stand to talk with someone: the spot, nudged clear of trees and stones, unless that pushes it out of
+ * talk range (it could greet from there but not be talked to). Then round the person, nearest the spot first.
+ */
+function standClear(spot: { x: number; z: number }, p: { x: number; z: number }): { x: number; z: number } {
+  const near = WORLD.talkRange - 1;
+  const first = nearestOpen(spot.x, spot.z, PLAYER_RADIUS, COLLIDERS) ?? spot;
+  if (distance2d(first, p) <= near) return first;
+  const r = Math.max(0.5, distance2d(spot, p));
+  const base = Math.atan2(spot.z - p.z, spot.x - p.x);
+  for (let k = 1; k <= 6; k++)
+    for (const sign of [1, -1]) {
+      const a = base + sign * k * (Math.PI / 6);
+      const o = nearestOpen(p.x + r * Math.cos(a), p.z + r * Math.sin(a), PLAYER_RADIUS, COLLIDERS);
+      if (o && distance2d(o, p) <= near) return o;
+    }
+  return first;
 }
 
 /** The named place nearest a spot (content/world/places.json), for how NPCs remember where something happened. */
