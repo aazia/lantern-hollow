@@ -26,6 +26,9 @@ snapshots are range-limited. The cast's tents (shared/npc-tents.ts) are solid on
 another's as its NPC arrives. **First words:** for its first 3 days in town (`firstWordsDays`), a newcomer that meets a
 settler it has never spoken with comes over, whatever its mood, and opens with one of characters' `firstWords` lines
 ({name} cleaned as in NPC turns). No AI. From then on the two talk as usual.
+When a tent goes up or comes down, each NPC's routes are re-planned, but each leg keeps its path unless the change
+could reach a cell or line its search actually tested (`LegCache` in src/sim/paths.ts); the result is exactly a full
+re-plan (tests/unit/paths-cache.test.ts), at a fraction of the cost for most pitches.
 
 ### 14.1 The agent loop (per NPC)
 - **Morning plan (1 LLM call per NPC per in-game day):** from their identity, current

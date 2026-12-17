@@ -97,7 +97,7 @@ import {
   sitSpot,
   weakMaxSpeed,
 } from '../../src/sim/bedside.ts';
-import { type Collider, nearestOpen } from '../../src/core/collide.ts';
+import { type Collider, nearestOpen, type XZ } from '../../src/core/collide.ts';
 import { bedPose, doorPose, tentColliders } from '../../src/core/tents.ts';
 import { npcTentColliders } from '../../shared/npc-tents.ts';
 import { heightAt } from '../../src/core/terrain.ts';
@@ -127,7 +127,7 @@ import eventsShared from '../../content/cast/events/shared.json' with { type: 'j
 import { COLLIDERS, PLAYER_RADIUS } from '../../shared/colliders.ts';
 import { WORLD } from '../../shared/world.ts';
 import { mayStateIntent } from '../../src/sim/wellbeing.ts';
-import { planRoutes } from '../../src/sim/paths.ts';
+import { type LegCache, newLegCache, NPC_RADIUS, planRoutes, type Routes } from '../../src/sim/paths.ts';
 import {
   errandPose,
   errandState,
@@ -264,6 +264,8 @@ export class TownCore {
   readonly camps: CampStore;
   /** What stops a living body: the world's colliders and every standing tent (back 80%; src/core/tents.ts). */
   private solid: readonly Collider[] = COLLIDERS;
+  /** Each NPC's legs planned so far: a tent re-plans only the legs whose search it can reach (src/sim/paths.ts). */
+  private readonly legCaches = new Map<string, LegCache>();
   readonly deals: DealStore;
   readonly wildlife: Wildlife;
   readonly reports: ReportStore;
@@ -598,7 +600,12 @@ export class TownCore {
     this.d.sql.run('INSERT OR IGNORE INTO npc_state (id, name) VALUES (?, ?)', npc.id, npc.name);
     return {
       npc,
-      conv: new Conversation(this.d.sql, npc.id, planRoutes(npc.cast.spots, colliders), this.routeChanged),
+      conv: new Conversation(
+        this.d.sql,
+        npc.id,
+        this.routesOf(npc.id, npc.cast.spots, colliders),
+        this.routeChanged,
+      ),
       mind: new Mind(this.d.sql, this.d.clock, this.rng, npc),
     };
   }
@@ -613,7 +620,8 @@ export class TownCore {
     const pitched = solid.length !== this.solid.length;
     this.solid = solid;
     if (pitched)
-      for (const r of this.residents.values()) r.conv.reroute(planRoutes(r.npc.cast.spots, solid), true);
+      for (const r of this.residents.values())
+        r.conv.reroute(this.routesOf(r.npc.id, r.npc.cast.spots, solid), true);
     (this.residents as Map<string, Resident>).set(npcId, this.makeResident(npc, this.solid));
     this.routeChangedNow();
     this.outbox.unsequenced(null, { type: 'townsfolk', npcIds: [...this.residents.keys()] });
@@ -2433,7 +2441,8 @@ export class TownCore {
    */
   private refreshTents(notify = true): void {
     this.solid = this.solids();
-    for (const r of this.residents.values()) r.conv.reroute(planRoutes(r.npc.cast.spots, this.solid), notify);
+    for (const r of this.residents.values())
+      r.conv.reroute(this.routesOf(r.npc.id, r.npc.cast.spots, this.solid), notify);
   }
 
   /** What walks go round: the world's colliders, settlers' tents, and the cast's tents standing (props' #414: Bernardo's
@@ -2442,6 +2451,13 @@ export class TownCore {
     const tents = this.camps.all().flatMap((c) => (c.tent ? [c.tent] : []));
     const here = [...(this.residents?.keys() ?? []), ...(arriving ? [arriving] : [])];
     return [...COLLIDERS, ...tentColliders(tents, TENT_RULES.shapes), ...npcTentColliders(here)];
+  }
+
+  /** An NPC's routes round these colliders, reusing its legs that nothing new can touch. */
+  private routesOf(npcId: string, spots: readonly XZ[], colliders: readonly Collider[]): Routes {
+    let cache = this.legCaches.get(npcId);
+    if (!cache) this.legCaches.set(npcId, (cache = newLegCache()));
+    return planRoutes(spots, colliders, NPC_RADIUS, cache);
   }
 
   /** Waking in your tent: you step out of the door, facing out, so the walls don't hold you in. */
