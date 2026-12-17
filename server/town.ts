@@ -14,6 +14,19 @@ import { anthropicTransport } from './llm/anthropic.ts';
 import { Llm, sqlFixtures } from './llm/llm.ts';
 import { RateLimiter } from './ratelimit.ts';
 import { doSql } from './do-sql.ts';
+import { r2Backups } from './backup-store.ts';
+import {
+  backupDue,
+  dailyBackup,
+  dump,
+  fingerprint,
+  manualKey,
+  markBackupDone,
+  markBackupTried,
+  restore,
+} from './core/backup.ts';
+import { SCHEMA_VERSION } from './migrations/index.ts';
+import type { Sql } from './sql.ts';
 import { exportAccount } from './core/account-data.ts';
 
 /** Survives hibernation with the socket (16 KB max). */
@@ -33,6 +46,7 @@ const clock = { now: () => Date.now() };
 
 export class Town extends DurableObject<Env> {
   private core!: TownCore;
+  private sql!: Sql;
   private llm!: Llm;
   private readonly limiter = new RateLimiter();
   private flushTimer: ReturnType<typeof setTimeout> | undefined;
@@ -43,43 +57,66 @@ export class Town extends DurableObject<Env> {
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong'));
     void ctx.blockConcurrencyWhile(async () => {
       const sql = doSql(ctx.storage);
-      this.llm = new Llm({
-        sql,
-        clock,
-        mode: env.LLM_MODE,
-        ...(env.ANTHROPIC_API_KEY && { transport: anthropicTransport(env.ANTHROPIC_API_KEY) }),
-        fixtures: sqlFixtures(sql, clock),
-        onAlert: (f, usd) => {
-          log({ ev: 'budget_alert', fraction: f, monthUsd: usd });
-          this.core.ops.raise('budget', {
-            percent: Math.round(f * 100),
-            monthUsd: Math.round(usd * 100) / 100,
-          });
-        },
-        onHardDay: () => this.core.ops.raise('hard_day', { capUsd: Number(env.HARD_DAILY_USD) }),
-        onCircuitOpen: (failures) => this.core.ops.raise('error_spike', { failures }),
-        ...(Number(env.HARD_DAILY_USD) > 0 && { hardDailyUsd: Number(env.HARD_DAILY_USD) }),
-        log,
-      });
-      const gh = githubFor(env); // none unless LLM_MODE is live and a token is set
-      this.core = new TownCore({
-        sql,
-        clock,
-        llm: this.llm,
-        tx: this.transmit(),
-        worldName: env.WORLD_NAME,
-        chess: env.CHESS === 'on',
-        firstSettler: true,
-        docs: DESIGN_DOCS,
-        ...(gh && { github: gh }),
-        log,
-      });
-      for (const ws of ctx.getWebSockets()) {
-        const a = ws.deserializeAttachment() as Attachment | null;
-        if (a) this.core.restore(a.playerId, a.name, a.pose, a.admin);
-      }
+      this.sql = sql;
+      await this.backupBeforeMigrating(sql);
+      this.boot(sql);
       if ((await ctx.storage.getAlarm()) === null) await ctx.storage.setAlarm(Date.now() + 1_000);
     });
+  }
+
+  /** A backup before any migration runs (backend.md §20.9): only when the stored schema is behind this code's. */
+  private async backupBeforeMigrating(sql: Sql): Promise<void> {
+    if (!this.env.BACKUPS) return;
+    const hasMeta = sql.one("SELECT 1 AS x FROM sqlite_master WHERE type = 'table' AND name = 'meta'");
+    if (!hasMeta) return; // a brand-new world: nothing to keep
+    const from = Number(
+      sql.one<{ value: string }>("SELECT value FROM meta WHERE key = 'schema_version'")?.value ?? 0,
+    );
+    if (from >= SCHEMA_VERSION) return;
+    const now = Date.now();
+    const key = manualKey(this.env.WORLD_NAME, `premigrate-${from}-${SCHEMA_VERSION}`, now);
+    const { bytes } = await r2Backups(this.env.BACKUPS).put(key, dump(sql, this.env.WORLD_NAME, now));
+    log({ ev: 'backup_done', why: 'premigrate', key, bytes });
+  }
+
+  /** The town over its storage: the AI client and the core (which runs the migrations). Again after a restore. */
+  private boot(sql: Sql): void {
+    const { env } = this;
+    this.llm = new Llm({
+      sql,
+      clock,
+      mode: env.LLM_MODE,
+      ...(env.ANTHROPIC_API_KEY && { transport: anthropicTransport(env.ANTHROPIC_API_KEY) }),
+      fixtures: sqlFixtures(sql, clock),
+      onAlert: (f, usd) => {
+        log({ ev: 'budget_alert', fraction: f, monthUsd: usd });
+        this.core.ops.raise('budget', {
+          percent: Math.round(f * 100),
+          monthUsd: Math.round(usd * 100) / 100,
+        });
+      },
+      onHardDay: () => this.core.ops.raise('hard_day', { capUsd: Number(env.HARD_DAILY_USD) }),
+      onCircuitOpen: (failures) => this.core.ops.raise('error_spike', { failures }),
+      ...(Number(env.HARD_DAILY_USD) > 0 && { hardDailyUsd: Number(env.HARD_DAILY_USD) }),
+      log,
+    });
+    const gh = githubFor(env); // none unless LLM_MODE is live and a token is set
+    this.core = new TownCore({
+      sql,
+      clock,
+      llm: this.llm,
+      tx: this.transmit(),
+      worldName: env.WORLD_NAME,
+      chess: env.CHESS === 'on',
+      firstSettler: true,
+      docs: DESIGN_DOCS,
+      ...(gh && { github: gh }),
+      log,
+    });
+    for (const ws of this.ctx.getWebSockets()) {
+      const a = ws.deserializeAttachment() as Attachment | null;
+      if (a) this.core.restore(a.playerId, a.name, a.pose, a.admin);
+    }
   }
 
   override async fetch(req: Request): Promise<Response> {
@@ -95,6 +132,8 @@ export class Town extends DurableObject<Env> {
     }
     if (url.pathname.startsWith('/admin/')) {
       if (!isAdmin(id, this.env)) return new Response('forbidden', { status: 403 });
+      if (url.pathname.startsWith('/admin/backup') || url.pathname === '/admin/restore')
+        return this.backupAdmin(req, url, id.email);
       return handleAdmin(req, url, id, {
         core: this.core,
         llm: this.llm,
@@ -231,6 +270,11 @@ export class Town extends DurableObject<Env> {
       if (this.core.rebirth(a.playerId, m)) {
         for (const w of this.ctx.getWebSockets(a.playerId)) w.close(4004, 'a new life');
       }
+    } else if (m.type === 'bugReport') {
+      ws.serializeAttachment(a);
+      this.core.bugReport(a.playerId, m);
+    } else if (m.type === 'noticesSeen') {
+      this.core.noticesSeen(a.playerId, m.version);
     } else if (m.type === 'settle') {
       ws.serializeAttachment(a);
       this.core.settle(a.playerId, m);
@@ -263,6 +307,79 @@ export class Town extends DurableObject<Env> {
 
   override async webSocketError(ws: WebSocket): Promise<void> {
     this.closed(ws);
+  }
+
+  /** The daily backup (backend.md §20.9): once a New York night; a failure is logged and tried again later. */
+  private async nightlyBackup(): Promise<void> {
+    if (!this.env.BACKUPS) return;
+    const now = Date.now();
+    const day = backupDue(this.sql, now);
+    if (!day) return;
+    markBackupTried(this.sql, now);
+    try {
+      const r = await dailyBackup(this.sql, r2Backups(this.env.BACKUPS), this.env.WORLD_NAME, now, day);
+      markBackupDone(this.sql, day);
+      log({ ev: 'backup_done', why: 'daily', ...r });
+    } catch (e) {
+      log({ ev: 'backup_failed', why: 'daily', day, error: e instanceof Error ? e.message : String(e) });
+      this.core.ops.raise('backup_failed', { day });
+    }
+  }
+
+  private audit(actor: string, action: string, detail: string): void {
+    this.sql.run(
+      'INSERT INTO audit_log (at, actor, action, detail) VALUES (?, ?, ?, ?)',
+      Date.now(),
+      actor,
+      action,
+      detail,
+    );
+  }
+
+  /**
+   * Admin backups (audited): GET /admin/backups lists them; POST /admin/backup?why=predeploy|manual takes one now;
+   * POST /admin/restore {key} replaces this world with one, only where RESTORE_ALLOWED is "on". A restore drops every
+   * connection (4006) and boots the town afresh over the restored storage; clients reconnect into it.
+   */
+  private async backupAdmin(req: Request, url: URL, actor: string): Promise<Response> {
+    const json = (v: unknown, status = 200) =>
+      new Response(JSON.stringify(v), { status, headers: { 'content-type': 'application/json' } });
+    if (!this.env.BACKUPS) return json({ error: 'no backup bucket here' }, 501);
+    const store = r2Backups(this.env.BACKUPS);
+    const world = this.env.WORLD_NAME;
+    if (req.method === 'GET' && url.pathname === '/admin/backups')
+      return json(await store.list(url.searchParams.get('world') === '*' ? 'backups/' : `backups/${world}/`));
+    if (req.method === 'POST' && url.pathname === '/admin/backup') {
+      const why = url.searchParams.get('why') === 'predeploy' ? 'predeploy' : 'manual';
+      const now = Date.now();
+      const key = manualKey(world, why, now);
+      // Dumped and fingerprinted in one synchronous step: nothing ticks in between, so they describe the same world.
+      const lines = dump(this.sql, world, now);
+      const tables = fingerprint(this.sql);
+      const { bytes } = await store.put(key, lines);
+      this.audit(actor, 'backup', key);
+      log({ ev: 'backup_done', why, key, bytes });
+      return json({ key, bytes, tables });
+    }
+    if (req.method === 'POST' && url.pathname === '/admin/restore') {
+      if (this.env.RESTORE_ALLOWED !== 'on') return json({ error: 'restore is not allowed here' }, 403);
+      const body = (await req.json().catch(() => null)) as { key?: unknown } | null;
+      const key = typeof body?.key === 'string' ? body.key : '';
+      if (!key.startsWith('backups/')) return json({ error: 'key: a backups/… object' }, 400);
+      const lines = await store.get(key);
+      if (!lines) return json({ error: 'no such backup' }, 404);
+      const r = await this.ctx.blockConcurrencyWhile(async () => {
+        for (const ws of this.ctx.getWebSockets()) ws.close(4006, 'the hollow was restored');
+        const done = restore(this.sql, lines);
+        const tables = fingerprint(this.sql); // before the town boots and anything ticks
+        this.boot(this.sql);
+        this.audit(actor, 'restore', key);
+        return { ...done, tables };
+      });
+      log({ ev: 'restore_done', key, ...r });
+      return json({ key, ...r });
+    }
+    return json({ error: 'not found' }, 404);
   }
 
   /**
@@ -302,6 +419,7 @@ export class Town extends DurableObject<Env> {
     try {
       this.reapDeadSockets();
       next = this.core.tick().nextAt;
+      await this.nightlyBackup();
       await this.core.jobs.runDue();
       await this.core.keeperTick();
     } catch (e) {

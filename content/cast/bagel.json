@@ -200,5 +200,11 @@
       "text": "whether you can be at home somewhere you never chose",
       "why": "He calls the hollow Spirit's guesthouse and can't decide if it's a joke."
     }
-  ]
+  ],
+  "welcome": {
+    "lines": [
+      "Hm. {name}. You arrived like the first scene of something. There's dry ground near {place}; make your claim there, away from the water. Then find Simone. She'll cast you better than I would.",
+      "So. {name}, is it. A self needs a place before it can be anything. Try the ground near {place}, dry and clear of the clearings. Tonight, the stars. At dawn, a tent, and a small frog who explains things."
+    ]
+  }
 }

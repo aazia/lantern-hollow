@@ -376,6 +376,42 @@ const PresetFields = z.strictObject({
   }),
 });
 
+/**
+ * A memorial tree's shape (survival.md §16.6; agreed with props, 2026-12-16): the dead life's kin, build, hair, parts
+ * and glow, so the tree reads as them. From that life's settler record only, never a later life's.
+ */
+export const MemorialShape = PresetFields.pick({
+  kin: true,
+  size: true,
+  morphs: true,
+  hair: true,
+  parts: true,
+}).extend({ glow: warmColour });
+export type MemorialShape = z.infer<typeof MemorialShape>;
+
+/** The shape from a stored settler record (JSON), or the plain drifter's when it's missing or doesn't parse. */
+export function memorialShape(settlerJson: string | null): MemorialShape {
+  const fallback = (): MemorialShape => {
+    const d = defaultLook('drifter');
+    return { kin: d.kin, size: d.size, morphs: d.morphs, hair: d.hair, parts: d.parts, glow: d.palette.glow };
+  };
+  if (!settlerJson) return fallback();
+  try {
+    const look = (JSON.parse(settlerJson) as { look?: Partial<SettlerLook> } | null)?.look;
+    const r = MemorialShape.safeParse({
+      kin: look?.kin,
+      size: look?.size,
+      morphs: look?.morphs,
+      hair: look?.hair,
+      parts: look?.parts,
+      glow: look?.palette?.glow,
+    });
+    return r.success ? r.data : fallback();
+  } catch {
+    return fallback();
+  }
+}
+
 const playerText = (max: number) =>
   z
     .string()

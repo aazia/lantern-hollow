@@ -210,5 +210,11 @@
       "text": "whether you can film someone without taking something from them",
       "why": "He uses people as material and knows it."
     }
-  ]
+  ],
+  "welcome": {
+    "lines": [
+      "{name}. Opening shot. Good. There's dry ground by {place}: your first location. Away from the water. Tonight, stars. Dawn, your tent. Then find Simone.",
+      "Don't move. {name}, right? Hold that. Now: dry ground near {place}, clear of the river. That's your set. The tent goes up at dawn. The frog inside it does the exposition."
+    ]
+  }
 }

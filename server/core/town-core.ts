@@ -1,12 +1,20 @@
 // The Town: authoritative state and rules for one world (§13.1, §20). Platform-free; the Durable Object in
 // server/town.ts feeds it sockets and alarms, and tools/sim/run.ts feeds it a fake clock.
-import type { ClientMessage, EntityState, NpcState, ServerPayload } from '../../shared/messages.ts';
+import type {
+  ClientMessage,
+  EntityState,
+  NpcState,
+  ServerMessage,
+  ServerPayload,
+} from '../../shared/messages.ts';
 import {
+  COOKING,
   CREATURES,
   DEALS,
   ERRAND,
   FUNGI,
   KNIFE_VISIT,
+  WELCOME,
   PRIORITY,
   SIM_CONFIG,
   TURN_EXTRAS,
@@ -64,10 +72,12 @@ import {
 } from '../../src/sim/mycelium.ts';
 import type { GhostCause } from '../../shared/messages.ts';
 import { giftDue, giftFallback, giftLine, WELCOME_GIFTS } from '../../src/sim/gifts.ts';
+import { chooseWelcomer, fillWelcome, freePlace, WELCOME_PLACEHOLDER } from '../../src/sim/welcome.ts';
 import { SurvivalStore } from './survival-store.ts';
 import { CampStore } from './camps.ts';
 import { Wildlife } from './wildlife.ts';
 import { ReportStore } from './reports.ts';
+import { BugReports } from './bugs.ts';
 import { BedsideStore } from './bedside.ts';
 import { GhostStore } from './ghosts.ts';
 import { GHOST, GHOST_REFUSAL, LIVES, loseLife, onLastDay, plainName } from '../../src/sim/ghost.ts';
@@ -92,7 +102,7 @@ import { parseGeneRules } from '../../src/sim/dna.ts';
 import GENES_JSON from '../../content/rules/genes.json' with { type: 'json' };
 import { CREATURE_FILES } from '../creature-names.ts';
 import type { PlayerPos } from '../../src/sim/creatures.ts';
-import { atCamp, pitchProblem, TentsFile } from '../../src/sim/tents.ts';
+import { atCamp, canPitch, pitchProblem, TentsFile } from '../../src/sim/tents.ts';
 import TENTS_JSON from '../../content/rules/tents.json' with { type: 'json' };
 import { PLACES } from '../../shared/places.ts';
 import { COLLIDERS, PLAYER_RADIUS } from '../../shared/colliders.ts';
@@ -131,7 +141,7 @@ import { MemoryStore, type Person, type SummariseJob } from './memory.ts';
 import { conversationStart, insertLine } from './dialogue.ts';
 import type { LifeContext } from '../../src/sim/npcTurn.ts';
 import { ARRIVAL } from '../../shared/places.ts';
-import { defaultLook, parseSettler } from '../../shared/settler.ts';
+import { defaultLook, memorialShape, parseSettler } from '../../shared/settler.ts';
 import { KEEPER, KEEPER_RANGE_M, WELL, Wellkeeper } from './wellkeeper.ts';
 import { TownDirector } from './director.ts';
 import { NpcTalks, type TalkJob } from './npc-talk.ts';
@@ -159,6 +169,8 @@ export interface TownDeps {
   tx: Transmit;
   /** Chess open (docs/design/chess.md)? Off until Azia places the boards on staging and production. Default on. */
   chess?: boolean;
+  /** May this player cook at their own standing tent? Default COOKING.tentFire (off); a later story unlocks it. */
+  tentFire?: (playerId: string) => boolean;
   /** New accounts make their first settler before they play (welcome.needsSettler, `settle`). The platform turns it
    *  on; tests leave it off unless they're about it. Accounts made before it was first on are never held. */
   firstSettler?: boolean;
@@ -216,6 +228,7 @@ export class TownCore {
   readonly deals: DealStore;
   readonly wildlife: Wildlife;
   readonly reports: ReportStore;
+  readonly bugs: BugReports;
   readonly bedside: BedsideStore;
   /** NPC errands (chess): walking to a seat, sitting, walking home. */
   readonly errands: ErrandStore;
@@ -284,6 +297,7 @@ export class TownCore {
     this.memory = new MemoryStore(d.sql, d.clock, this.rng);
     this.survival = new SurvivalStore(d.sql, d.clock, survivalContent(), this.log);
     this.reports = new ReportStore(d.sql, d.clock);
+    this.bugs = new BugReports({ sql: d.sql, clock: d.clock, log: (e) => this.log(e) });
     this.bedside = new BedsideStore(d.sql, d.clock);
     this.errands = new ErrandStore(d.sql);
     this.chessTable = new ChessTable({
@@ -507,6 +521,9 @@ export class TownCore {
       tick: this.tickNo(now),
       ...snap,
       resumed: missed !== null,
+      noticesSeen:
+        this.sql.one<{ n: number | null }>('SELECT notices_seen AS n FROM players WHERE id = ?', playerId)
+          ?.n ?? null,
       ...(this.needsSettler(playerId) && { needsSettler: true as const }),
       ...(this.dead(playerId) && { between: true as const }),
       you: {
@@ -776,7 +793,8 @@ export class TownCore {
       return;
     }
     const owed = this.giftFor(r.npc, playerId, now);
-    if (!owed) return this.endVisit(e, now, 'not_owed'); // picked one up, or care began
+    const welcoming = this.welcomedAt(playerId) === null; // a welcome walk (and Hank's carries the knife too)
+    if (!owed && !welcoming) return this.endVisit(e, now, 'not_owed'); // picked one up, care began, or welcomed
     const since = e.since ?? e.startedAt;
     const replans = this.visitReplans.get(e.npcId) ?? 0;
     const step = visitStep(
@@ -800,12 +818,14 @@ export class TownCore {
     }
     if (step === 'greet') {
       this.visitGreeted.set(e.npcId, 'greeting');
-      this.log({ ev: 'visit', npc: e.npcId, player: playerId, step: 'arrived' });
+      this.log({ ev: 'visit', npc: e.npcId, player: playerId, step: 'arrived', welcome: welcoming });
       const stillNear = () => {
         const q = this.live.get(playerId);
         return !!q && distance2d(q, this.npcPose(e.npcId)) <= OPENER.resetRange;
       };
-      void this.greet(r, playerId, p.name, owed, stillNear).then((sent) => {
+      const line = welcoming ? this.welcomeLine(r, p, playerId) : undefined;
+      void this.greet(r, playerId, p.name, owed, stillNear, line).then((sent) => {
+        if (sent && welcoming) this.markWelcomed(playerId, this.clock.now());
         const cur = this.errands.get(e.npcId);
         if (!cur || cur.kind !== 'visit' || cur.leg !== 'out') return void this.visitGreeted.delete(e.npcId);
         if (sent) this.visitGreeted.set(e.npcId, 'greeted');
@@ -825,9 +845,22 @@ export class TownCore {
     const players = [...this.live.entries()].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
     for (const [playerId, p] of players) {
       const came = this.joinedAt.get(playerId);
-      if (came === undefined || now - came < KNIFE_VISIT.afterMs) continue;
-      if (visiting.has(playerId) || this.notAlive(playerId)) continue;
+      if (came === undefined || visiting.has(playerId) || this.notAlive(playerId)) continue;
       if ([...this.residents.values()].some((r) => r.conv.with(now) === playerId)) continue; // talking: not now
+      if (this.welcomedAt(playerId) === null) {
+        // The welcome first (§16.7 step 2); the knife waits for it. Settled already, or already talking with the
+        // town on their own: past the welcome. Nobody free to come in time: no welcome this time.
+        if (this.camps.of(playerId) || this.hasTalked(playerId) || now - came > WELCOME.giveUpMs)
+          this.markWelcomed(playerId, 0);
+        else {
+          if (now - came >= WELCOME.afterMs) this.startWelcome(playerId, p, now);
+          continue;
+        }
+      }
+      if (now - came < KNIFE_VISIT.afterMs) continue;
+      // The knife after the welcome: once they've claimed a spot, and not straight after the welcome walk.
+      const welcomed = this.welcomedAt(playerId) ?? 0;
+      if (!this.camps.of(playerId) || now - welcomed < WELCOME.knifeGapMs) continue;
       for (const r of this.residents.values()) {
         const id = r.npc.id;
         if (!WELCOME_GIFTS.byNpc[id]) continue;
@@ -844,6 +877,92 @@ export class TownCore {
         break;
       }
     }
+  }
+
+  /** When this player was welcomed (0: settled before any welcome), or null if not yet. */
+  private welcomedAt(playerId: string): number | null {
+    const v = getMeta(this.sql, `welcomed:${playerId}`);
+    return v === undefined || v === null ? null : Number(v);
+  }
+
+  /** Has this player ever said anything to an NPC? */
+  private hasTalked(playerId: string): boolean {
+    return !!this.sql.one(
+      "SELECT 1 AS x FROM lines WHERE player_id = ? AND source = 'player' LIMIT 1",
+      playerId,
+    );
+  }
+
+  private markWelcomed(playerId: string, at: number): void {
+    setMeta(this.sql, `welcomed:${playerId}`, String(at));
+  }
+
+  /**
+   * The most active free NPC (near the settler if any are) sets out to welcome them (§16.7 step 2). Activity counts only
+   * rows that exist: days with a player in `lines`, and the director's events (talks, moments) in the window.
+   */
+  private startWelcome(playerId: string, p: { x: number; z: number }, now: number): void {
+    const since = now - WELCOME.activityDays * 86_400_000;
+    const cands = [...this.residents.values()]
+      .filter(
+        (r) =>
+          !r.conv.with(now) &&
+          !this.bedside.sittingWith(r.npc.id) &&
+          !this.errands.get(r.npc.id) &&
+          (this.visitRetryAt.get(`${r.npc.id}:${playerId}`) ?? 0) <= now,
+      )
+      .map((r) => ({
+        id: r.npc.id,
+        distM: distance2d(p, this.npcPose(r.npc.id)),
+        score: this.activity(r.npc.id, since),
+      }));
+    const id = chooseWelcomer(cands, WELCOME.nearM);
+    const r = id ? this.residents.get(id) : undefined;
+    if (!r) return; // nobody free: next tick
+    this.log({ ev: 'visit', npc: r.npc.id, player: playerId, step: 'out', welcome: true });
+    this.planVisit(r, playerId, p, now);
+  }
+
+  /** Recent activity: distinct (player, day) pairs it talked with, plus the director's events it was in. */
+  private activity(npcId: string, since: number): number {
+    const talks =
+      this.sql.one<{ n: number }>(
+        `SELECT COUNT(DISTINCT player_id || ':' || CAST(at / 86400000 AS INTEGER)) AS n FROM lines
+           WHERE npc_id = ? AND source = 'player' AND at >= ?`,
+        npcId,
+        since,
+      )?.n ?? 0;
+    const events =
+      this.sql.one<{ n: number }>(
+        `SELECT COUNT(*) AS n FROM director_log WHERE at >= ? AND actors LIKE ?`,
+        since,
+        `%"${npcId}"%`,
+      )?.n ?? 0;
+    return talks + events;
+  }
+
+  /** The welcomer's pre-written line, filled: the settler's name, and a named place with free ground near them. */
+  private welcomeLine(r: Resident, p: Live, playerId: string): string {
+    const lines = r.npc.cast.welcome?.lines ?? WELCOME_PLACEHOLDER.lines;
+    const camps = this.camps
+      .all()
+      .map((c) => c.tent ?? c.claim)
+      .filter((c): c is NonNullable<typeof c> => !!c);
+    // Only somewhere a tent can actually go (the same checks as a claim, without the search for a nearby spot).
+    const occupied = this.camps.occupied();
+    const shape = Object.keys(TENT_RULES.shapes)[0] ?? '';
+    const fits = (x: number, z: number) =>
+      canPitch({
+        at: { x, z },
+        shape,
+        playerId,
+        camps: occupied,
+        places: PLACES,
+        rules: TENT_RULES,
+        colliders: COLLIDERS,
+      });
+    const place = freePlace(p, PLACES, camps, WELCOME.placeFreeM, fits);
+    return fillWelcome(this.rng.pick([...lines]), p.name, place);
   }
 
   /** Walk (or re-plan the walk) to stand a little short of the player, facing them. */
@@ -969,6 +1088,7 @@ export class TownCore {
     name: string,
     owed: string | null,
     stillNear: () => boolean,
+    line?: string,
   ): Promise<boolean> {
     let gave = false;
     const item = owed ? survivalContent().defs.get(owed) : undefined;
@@ -982,7 +1102,11 @@ export class TownCore {
             },
           }
         : undefined;
-    return open(this.talkDeps(r), { playerId, playerName: name, ...(gift && { gift }) }, stillNear)
+    return open(
+      this.talkDeps(r),
+      { playerId, playerName: name, ...(gift && { gift }), ...(line !== undefined && { line }) },
+      stillNear,
+    )
       .then((sent) => {
         if (gave && owed) {
           this.sendBody(playerId, this.survival.get(playerId));
@@ -1476,11 +1600,13 @@ export class TownCore {
     });
   }
 
-  private memorials(): { id: string; name: string; x: number; z: number; diedAt: number; growth: number }[] {
+  private memorials(): Extract<ServerMessage, { type: 'memorials' }>['memorials'] {
     const now = this.clock.now();
+    // The shape is the dead life's own settler record (memorials.player_id is that life): a life's record is never
+    // written after it dies, so this is the shape at death. A deleted account's tree has no record: the drifter's.
     return this.sql
-      .all<{ id: string; name: string; x: number; z: number; died_at: number }>(
-        'SELECT id, name, x, z, died_at FROM memorials ORDER BY died_at',
+      .all<{ id: string; name: string; x: number; z: number; died_at: number; settler: string | null }>(
+        'SELECT m.id, m.name, m.x, m.z, m.died_at, p.settler FROM memorials m LEFT JOIN players p ON p.id = m.player_id ORDER BY m.died_at',
       )
       .map((m) => ({
         id: m.id,
@@ -1489,6 +1615,7 @@ export class TownCore {
         z: m.z,
         diedAt: m.died_at,
         growth: memorialGrowth(m.died_at, now),
+        shape: memorialShape(m.settler),
       }));
   }
 
@@ -1670,6 +1797,10 @@ export class TownCore {
       if (!spot?.at || spot.at.world !== 'land' || !me)
         return this.refuse(playerId, msg.msgId, 'no such spot');
       if (distance2d(me, spot.at) > FUNGI.pickM) return this.refuse(playerId, msg.msgId, 'too far');
+    }
+    if (a.type === 'cook') {
+      const fire = this.fireNear(playerId);
+      if (fire !== true) return this.refuse(playerId, msg.msgId, fire);
     }
     const r = this.survival.act(playerId, msg.msgId, a, undefined, { adult: this.adult() });
     if ('error' in r) return this.refuse(playerId, msg.msgId, r.error);
@@ -1993,6 +2124,28 @@ export class TownCore {
     for (const [playerId, evs] of by) this.sendAgreements(playerId, evs);
   }
 
+  /**
+   * At a fire you can cook on: within reach of one of the town's fire places, or (once unlocked; off for now, Azia
+   * 2026-12-16) at your own standing tent (§16.2:
+   * the tent is for cooking). Else the refusal, which says where the nearest town fire is (a new settler's tent only
+   * stands at dawn, so their first meal is cooked there).
+   */
+  private fireNear(playerId: string): true | string {
+    const me = this.live.get(playerId);
+    const fires = PLACES.filter((p) => p.kind === 'fire');
+    if (me && fires.some((f) => distance2d(me, f) <= COOKING.reachM)) return true;
+    if ((this.d.tentFire?.(playerId) ?? COOKING.tentFire) && this.atOwnTent(playerId)) return true;
+    const fire = me ? [...fires].sort((a, b) => distance2d(me, a) - distance2d(me, b))[0] : fires[0];
+    if (!fire) return 'no fire here';
+    const by = PLACES.filter((p) => p.kind !== 'fire' && p.id !== 'arrival').sort(
+      (a, b) => distance2d(fire, a) - distance2d(fire, b),
+    )[0];
+    // Inside a sentence: "The cooking fire" reads "the town's cooking fire", "The ancient hall" "the ancient hall".
+    const what = fire.name.replace(/^The /, '');
+    const near = by?.name.replace(/^The /, 'the ');
+    return near ? `no fire here. The town's ${what} is by ${near}` : `no fire here. Try the town's ${what}`;
+  }
+
   /** Inside the claim circle of your own standing tent. */
   private atOwnTent(playerId: string): boolean {
     const tent = this.camps.of(playerId)?.tent;
@@ -2019,6 +2172,7 @@ export class TownCore {
       playerId,
       camps: this.camps.occupied(),
       places: PLACES,
+      memorials: this.sql.all<{ x: number; z: number }>('SELECT x, z FROM memorials'),
       rules: TENT_RULES,
       colliders: COLLIDERS,
     });
@@ -2254,6 +2408,47 @@ export class TownCore {
     done();
   }
 
+  /**
+   * A bug report (⚙ → Report a bug): a 'bug' petition in the well plus the report with its context; a live game files
+   * it on GitHub from the alarm. Only the reporter hears back. A retry of the same message gets the same answer.
+   */
+  bugReport(playerId: string, msg: Extract<ClientMessage, { type: 'bugReport' }>): void {
+    if (!this.live.has(playerId)) return;
+    const now = this.clock.now();
+    const done = () => this.outbox.unsequenced(playerId, { type: 'bugReported', replyTo: msg.msgId });
+    if (
+      this.sql.one('SELECT 1 AS x FROM idempotency WHERE player_id = ? AND msg_id = ?', playerId, msg.msgId)
+    )
+      return done();
+    const r = this.bugs.file(playerId, msg.text, msg.context);
+    if ('error' in r) {
+      this.outbox.unsequenced(playerId, {
+        type: 'error',
+        code: 'bug_refused',
+        replyTo: msg.msgId,
+        reason: r.error,
+      });
+      return;
+    }
+    this.sql.run(
+      "INSERT INTO idempotency (player_id, msg_id, status, at) VALUES (?, ?, 'done', ?)",
+      playerId,
+      msg.msgId,
+      now,
+    );
+    this.log({ ev: 'bug_report', id: r.id }); // ids only: never the player's words (§15)
+    done();
+  }
+
+  /** The first-login notices were seen: kept per account, the highest version wins. No reply. */
+  noticesSeen(playerId: string, version: number): void {
+    this.sql.run(
+      'UPDATE players SET notices_seen = MAX(COALESCE(notices_seen, 0), ?) WHERE id = ?',
+      version,
+      playerId,
+    );
+  }
+
   /** A banned settler can't come back (specs/trials.md §2: Azia's ban). */
   isBanned(email: string): boolean {
     const p = this.sql.one<{ id: string }>('SELECT id FROM players WHERE email = ?', email);
@@ -2479,6 +2674,7 @@ export class TownCore {
     }
     purgeSeenAlerts(this.sql, this.clock);
     await this.keeper.fileQueued('wellkeeper', true);
+    await this.bugs.fileIssues(this.d.llm.mode === 'live' ? this.d.github : undefined);
     if (this.admins.size === 0) return;
     for (const text of await this.keeper.checkProgress())
       for (const a of this.admins) this.outbox.reliable(a, { type: 'adminNews', text }, this.clock.now());
