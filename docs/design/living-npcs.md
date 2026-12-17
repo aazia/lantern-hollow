@@ -26,6 +26,10 @@ snapshots are range-limited. The cast's tents (shared/npc-tents.ts) are solid on
 another's as its NPC arrives. **First words:** for its first 3 days in town (`firstWordsDays`), a newcomer that meets a
 settler it has never spoken with comes over, whatever its mood, and opens with one of characters' `firstWords` lines
 ({name} cleaned as in NPC turns). No AI. From then on the two talk as usual.
+Each newcomer's walk in from its entry is planned when the world is built (`npx tsx tools/world/arrival-paths.ts` →
+content/world/arrival-paths.json, stored with a hash of the colliders), so the town doesn't search a long path at
+19:30. When the colliders change the file is stale: the server plans the walk as before, and
+tests/unit/arrival-paths.test.ts fails with the command to regenerate it.
 
 ### 14.1 The agent loop (per NPC)
 - **Morning plan (1 LLM call per NPC per in-game day):** from their identity, current
