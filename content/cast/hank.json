@@ -224,6 +224,12 @@
       "Kettle's still warm, if you want to stay."
     ]
   },
+  "caught": [
+    "Checking a snare.",
+    "Wrong path. Night.",
+    "Thought I saw a capcrab. Didn't.",
+    "Mm. Leaving."
+  ],
   "welcome": {
     "lines": [
       "You'll be {name}. Take this. Knife's yours; keep it sharp. Dry ground near {place}, away from the water. Tent's up by dawn; stars till then. I'll teach you to hunt when you're ready.",

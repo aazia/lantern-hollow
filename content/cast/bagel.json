@@ -213,6 +213,12 @@
       "We can sit. Even an ogre can sit."
     ]
   },
+  "caught": [
+    "Hm. I was thinking. Behind a stem. It happens.",
+    "A philosopher must observe the world. I will observe it elsewhere.",
+    "Do not look at me so, {name}. I am going.",
+    "Hm. Caught. Well. Every spirit is, eventually."
+  ],
   "welcome": {
     "lines": [
       "Hm. {name}. You arrived like the first scene of something. There's dry ground near {place}; make your claim there, away from the water. Then find Simone. She'll cast you better than I would.",

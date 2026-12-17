@@ -230,6 +230,14 @@
       "It's okay. Sometimes I don't have words either. Then I make some up."
     ]
   },
+  "caught": [
+    "Oh! Hi! I was tying my boot. In the ferns. Okay, bye!",
+    "Moss ran in here. I was getting Moss. Moss? MOSS?",
+    "I'm not here. I'm on the road. You can't see me. Going now.",
+    "Hi, {name}! Great ferns, right? Okay. I'm going to go be somewhere else.",
+    "I was looking for a good spot to write a song. This isn't it. Bye!",
+    "Oops. Okay. That's fair. I'll go."
+  ],
   "welcome": {
     "lines": [
       "Hi! You're new. {name}? I'm still new too, sort of. There's a good dry spot near {place}, away from the water. Claim it and sleep under the stars tonight. Best night, honestly. Tent's up by dawn.",

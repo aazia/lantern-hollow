@@ -223,6 +223,12 @@
       "No hurry. I'll be over here, framing things."
     ]
   },
+  "caught": [
+    "Location scouting. Don't move, it's... no, it's gone. Bye.",
+    "I was framing a shot and you walked into it. Lovely. Going.",
+    "I'm not here. I'm off-camera.",
+    "Wrong light. I'll come back at five."
+  ],
   "welcome": {
     "lines": [
       "{name}. Opening shot. Good. There's dry ground by {place}: your first location. Away from the water. Tonight, stars. Dawn, your tent. Then find Simone.",

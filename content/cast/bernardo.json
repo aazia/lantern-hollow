@@ -221,6 +221,12 @@
       "We could sit. There's a step there, if you like."
     ]
   },
+  "caught": [
+    "Oh! I, ah. I was looking for my pencil. Sorry. Sorry.",
+    "Is this not the way to the market? It isn't. Sorry.",
+    "I'll just. Yes. Excuse me.",
+    "Goodness, is that the time? I've soup on. Goodnight, {name}."
+  ],
   "welcome": {
     "lines": [
       "Ah! A new arrival. {name}, is it? I'll make a note. Not a big note. There's dry ground by {place}, if you're after a spot for your tent. The frog inside it will explain the rest. It explains everything.",
