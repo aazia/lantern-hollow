@@ -14,6 +14,7 @@ import { headOf, removeSettler, setSettlers, upsertSettler } from './others.ts';
 import { chatLine, setChatSender } from '../ui/chat.ts';
 import { setForum } from '../ui/forum.ts';
 import { enableRelationships, setRelationshipsUrl } from '../ui/admin-relationships.ts';
+import { enableOps, setOpsUrls } from '../ui/admin-ops.ts';
 import { setCamps, setCastArrived } from './camps.ts';
 import { setSleepCloser, slept } from '../ui/pitch.ts';
 import { setInventory } from '../ui/inventory.ts';
@@ -234,6 +235,7 @@ export function route(m: ServerMessage): void {
     case 'adminWelcome':
       setAlerts(m.alerts);
       enableRelationships();
+      enableOps();
       break;
     case 'adminAlert':
       addAlert(m.alert);
@@ -402,6 +404,7 @@ export function initOnline(): void {
   const q = `as=${encodeURIComponent(as)}`;
   setSeenUrl((id) => `/admin/alerts/${encodeURIComponent(id)}/seen?${q}`);
   setRelationshipsUrl(`/admin/relationships?${q}`);
+  setOpsUrls(`/admin/ops-alerts?${q}`, (id) => `/admin/ops-alerts/${encodeURIComponent(id)}/seen?${q}`);
   setExportUrl(`/me/export?${q}`);
   // adults only (accounts.md §17): a device that has said yes says so on every connection; otherwise the server asks
   // for it only if this is a new account (4005), and the card asks the player
