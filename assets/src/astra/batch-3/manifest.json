@@ -750,6 +750,177 @@
    "material": "forum-board_glow",
    "double_sided": true,
    "bytes": 98256
+  },
+  {
+   "id": "the-braid",
+   "file": "the-braid.glb",
+   "lod": 0,
+   "triangles": 8000,
+   "height_m": 5.7,
+   "footprint_m": [
+    7.3,
+    1.7
+   ],
+   "markers": [
+    "post_L",
+    "lamp",
+    "post_R",
+    "lamp.001"
+   ],
+   "sockets": {
+    "post_L": [
+     -2.516499,
+     -0.0,
+     0.0,
+     0.426022
+    ],
+    "lamp": [
+     -2.972243,
+     1.866549,
+     -0.0,
+     1
+    ],
+    "post_R": [
+     2.516499,
+     0.0,
+     -0.0,
+     0.426022
+    ],
+    "lamp.001": [
+     2.972243,
+     1.866549,
+     -0.0,
+     1
+    ]
+   },
+   "fit_review": false,
+   "notes": "The Braid. ",
+   "inventory_id": "the-braid",
+   "from_m": 0,
+   "lod1_from_m": 25.0,
+   "lod2_from_m": 60.0,
+   "target_triangles": 8000,
+   "state": "standard",
+   "pivot": "between posts",
+   "motion": "lanterns flicker",
+   "collider": "two circles at the posts",
+   "material": "the-braid_glow",
+   "double_sided": true,
+   "bytes": 372408
+  },
+  {
+   "id": "the-braid",
+   "file": "the-braid_lod1.glb",
+   "lod": 1,
+   "triangles": 2500,
+   "height_m": 5.7,
+   "footprint_m": [
+    7.3,
+    1.7
+   ],
+   "markers": [
+    "post_L",
+    "lamp",
+    "post_R",
+    "lamp.001"
+   ],
+   "sockets": {
+    "post_L": [
+     -2.516499,
+     -0.0,
+     0.0,
+     0.426022
+    ],
+    "lamp": [
+     -2.972243,
+     1.866549,
+     -0.0,
+     1
+    ],
+    "post_R": [
+     2.516499,
+     0.0,
+     -0.0,
+     0.426022
+    ],
+    "lamp.001": [
+     2.972243,
+     1.866549,
+     -0.0,
+     1
+    ]
+   },
+   "fit_review": false,
+   "notes": "The Braid. ",
+   "inventory_id": "the-braid",
+   "from_m": 25.0,
+   "lod1_from_m": 25.0,
+   "lod2_from_m": 60.0,
+   "target_triangles": 2500,
+   "state": "standard",
+   "pivot": "between posts",
+   "motion": "lanterns flicker",
+   "collider": "two circles at the posts",
+   "material": "the-braid_glow",
+   "double_sided": true,
+   "bytes": 193164
+  },
+  {
+   "id": "the-braid",
+   "file": "the-braid_lod2.glb",
+   "lod": 2,
+   "triangles": 700,
+   "height_m": 5.7,
+   "footprint_m": [
+    7.3,
+    1.7
+   ],
+   "markers": [
+    "post_L",
+    "lamp",
+    "post_R",
+    "lamp.001"
+   ],
+   "sockets": {
+    "post_L": [
+     -2.516499,
+     -0.0,
+     0.0,
+     0.426022
+    ],
+    "lamp": [
+     -2.972243,
+     1.866549,
+     -0.0,
+     1
+    ],
+    "post_R": [
+     2.516499,
+     0.0,
+     -0.0,
+     0.426022
+    ],
+    "lamp.001": [
+     2.972243,
+     1.866549,
+     -0.0,
+     1
+    ]
+   },
+   "fit_review": false,
+   "notes": "The Braid. ",
+   "inventory_id": "the-braid",
+   "from_m": 60.0,
+   "lod1_from_m": 25.0,
+   "lod2_from_m": 60.0,
+   "target_triangles": 700,
+   "state": "standard",
+   "pivot": "between posts",
+   "motion": "lanterns flicker",
+   "collider": "two circles at the posts",
+   "material": "the-braid_glow",
+   "double_sided": true,
+   "bytes": 123916
   }
  ]
 }

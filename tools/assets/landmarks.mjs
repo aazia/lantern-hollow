@@ -2,7 +2,8 @@
 // Azia with Astra), in one file the game reads by node name:
 //   <id>, <id>_lod1, <id>_lod2   the meshes (one each; extras.glow marks her `_glow` materials: bright paint may glow)
 //   <id>@<socket>                her empty marker nodes (lamp, glow, pot), from level 0, at their local positions
-// ids: wishing-well, market-stall-bernardo, bonfire, bonfire-communing-orb, cooking-set-spit, cooking-set-pot, forum-board.
+// ids: wishing-well, market-stall-bernardo, bonfire, bonfire-communing-orb, cooking-set-spit, cooking-set-pot, forum-board,
+// the-braid.
 // Her models are metres, +Y up, front +Z, pivot at the base: nothing here moves, scales or re-centres them.
 // Usage: node tools/assets/landmarks.mjs [out]   (default assets/models/landmarks.glb; meshopt, maps as WebP)
 import fs from 'node:fs';
@@ -13,7 +14,7 @@ import { Document, NodeIO } from '@gltf-transform/core';
 import { mergeDocuments, dedup, prune, unpartition } from '@gltf-transform/functions';
 import { ROOT } from './kits.mjs';
 
-export const IDS = ['wishing-well', 'market-stall-bernardo', 'bonfire', 'bonfire-communing-orb', 'cooking-set-spit', 'cooking-set-pot', 'forum-board'];
+export const IDS = ['wishing-well', 'market-stall-bernardo', 'bonfire', 'bonfire-communing-orb', 'cooking-set-spit', 'cooking-set-pot', 'forum-board', 'the-braid'];
 const LODS = ['', '_lod1', '_lod2'];
 const SRC = path.join(ROOT, 'assets/src/astra/batch-3');
 const out = path.resolve(ROOT, process.argv[2] || 'assets/models/landmarks.glb');
