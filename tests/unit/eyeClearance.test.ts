@@ -36,6 +36,13 @@ describe('eyeClearance: the ground is kept out of the eye', () => {
     expect(eyeClearance(0, 0, 0.5, Math.PI, h).lift).toBeGreaterThan(0);
     expect(eyeClearance(0, 0, 0.5, Math.PI, h, CROUCH_CLEAR)).toEqual({ lift: 0, tilt: 0 });
   });
+  it('tilts in smoothly: a millimetre of rise ahead gives next to no tilt', () => {
+    // a ledge ahead (x > 0.1) standing 1 mm higher than the clearance allows
+    const ledge = (x: number) => (x > 0.1 ? EYE - EYE_CLEAR + 0.001 : 0);
+    const c = eyeClearance(0, 0, EYE, -Math.PI / 2, ledge);
+    expect(c.tilt).toBeGreaterThan(0);
+    expect(c.tilt).toBeLessThan(0.01);
+  });
   it('is the same for the same place (no state, no randomness)', () => {
     const h = (x: number, z: number) => Math.sin(x * 3) + Math.cos(z * 2);
     expect(eyeClearance(1.3, -2.1, 0.5, 0.7, h)).toEqual(eyeClearance(1.3, -2.1, 0.5, 0.7, h));

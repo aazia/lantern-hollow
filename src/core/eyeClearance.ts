@@ -49,7 +49,7 @@ export function eyeClearance(
   }
   return {
     lift: Math.min(MAX_LIFT, lift),
-    // whatever the lift can't clear in front, the tilt shows past
-    tilt: Math.min(MAX_TILT, Math.max(0, front - MAX_LIFT) / EYE_PROBE + (front > 0 ? 0.08 : 0)),
+    // a small nod that grows with the rise (no step at the first millimetre), plus whatever the lift can't clear
+    tilt: Math.min(MAX_TILT, Math.max(0, front - MAX_LIFT) / EYE_PROBE + Math.min(0.08, front * 2)),
   };
 }
