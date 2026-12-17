@@ -15,6 +15,7 @@ import { closeMap, toggleMap } from '../ui/map.ts';
 import { typingIn } from '../ui/tuning.ts';
 import { MOVE_KEYS } from './controls.ts';
 import { askDive } from './move.ts';
+import { toggleView } from './view.ts';
 import { ctl } from './keys.ts';
 import { inWater } from './player.ts';
 import { cancelPitch, confirmPitch } from '../ui/pitch.ts';
@@ -59,6 +60,7 @@ export function initInput1(): void {
     else if (e.code === 'KeyJ') toggleJournal();
     else if (e.code === 'KeyF') toggleFullscreen();
     else if (e.code === 'KeyM' && G.mode === 'land') toggleMap();
+    else if (e.code === 'KeyV') toggleView();
     else if (G.ui === 'actions' && /^(Digit|Numpad)[1-9]$/.test(e.code)) pick(Number(e.code.slice(-1)) - 1);
     else if (e.code === 'Enter') {
       e.preventDefault();

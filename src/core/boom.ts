@@ -14,7 +14,7 @@ export const BOOM = {
   /** Above the ground and decks by at least this much, m. */
   aboveGround: 0.2,
   /** Shorter than this and it's first person again, m. */
-  minLength: 0.5,
+  minLength: 0.9,
   /** How finely the boom is tested along its length, m. */
   step: 0.05,
 } as const;
