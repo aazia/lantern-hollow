@@ -97,6 +97,7 @@ import TENTS_JSON from '../../content/rules/tents.json' with { type: 'json' };
 import { PLACES } from '../../shared/places.ts';
 import { COLLIDERS, PLAYER_RADIUS } from '../../shared/colliders.ts';
 import { WORLD } from '../../shared/world.ts';
+import { mayStateIntent } from '../../src/sim/wellbeing.ts';
 import { planRoutes } from '../../src/sim/paths.ts';
 import {
   errandPose,
@@ -494,7 +495,7 @@ export class TownCore {
       resumed: missed !== null,
       ...(this.dead(playerId) && { between: true as const }),
       you: {
-        canWhisper: true, // adults only (Azia, 2026-12-16): everyone may whisper
+        canWhisper: this.canWhisper(playerId), // adults only (Azia, 2026-12-16): everyone may whisper
         lives: { left: this.livesLeft(playerId), of: LIVES },
       },
     });
@@ -2144,22 +2145,106 @@ export class TownCore {
       return true;
     });
     if (!fresh) return;
-    this.reports.logChat(playerId, me.x, me.z, msg.text); // kept 7 days for report snapshots, never logged
     const mode = msg.mode ?? 'say';
+    if (mode === 'say') {
+      this.reports.logChat(playerId, me.x, me.z, msg.text); // kept 7 days for report snapshots, never logged
+      const line = {
+        type: 'chat' as const,
+        fromId: playerId,
+        fromName: me.name,
+        mode,
+        text: msg.text,
+        x: me.x,
+        z: me.z,
+      };
+      return void this.outbox.reliable(null, line, now);
+    }
+    this.whisper(playerId, me, msg, now);
+  }
+
+  /**
+   * A whisper (multiplayer.md §12, Azia 2026-12-16): private and addressed. It reaches the one named player at any
+   * distance, plus the sender's echo; no other player ever receives it. NPCs within WORLD.whisperM of either of them
+   * may overhear the words (untrusted, for gossip and memory, paraphrased), unless it may state an intent (§16.10).
+   */
+  private whisper(
+    playerId: string,
+    me: { x: number; z: number; name: string },
+    msg: Extract<ClientMessage, { type: 'chat' }>,
+    now: number,
+  ): void {
+    const refuse = (reason: 'unknown_player' | 'offline' | 'not_allowed') =>
+      this.outbox.unsequenced(playerId, {
+        type: 'error',
+        code: 'whisper_refused',
+        replyTo: msg.msgId,
+        reason,
+      });
+    if (!this.canWhisper(playerId)) return refuse('not_allowed');
+    const toId = msg.to;
+    if (!toId || toId === playerId) return refuse('unknown_player');
+    const known = this.sql.one<{ name: string }>(
+      'SELECT name FROM players WHERE id = ? AND died_at IS NULL',
+      toId,
+    );
+    if (!known) return refuse('unknown_player');
+    const them = this.live.get(toId);
+    if (!them) return refuse('offline');
+    this.reports.logChat(playerId, me.x, me.z, msg.text); // moderation and reports as for chat
     const line = {
       type: 'chat' as const,
       fromId: playerId,
       fromName: me.name,
-      mode,
+      mode: 'whisper' as const,
+      to: toId,
+      toName: them.name,
       text: msg.text,
       x: me.x,
       z: me.z,
     };
-    if (mode === 'say') return void this.outbox.reliable(null, line, now);
-    // A whisper (multiplayer.md §12): only those within WHISPER_M of the speaker now, the speaker included.
-    for (const [id, p] of this.live)
-      if (id === playerId || Math.hypot(p.x - me.x, p.z - me.z) <= WORLD.whisperM)
-        this.outbox.reliable(id, line, now);
+    this.outbox.reliable(toId, line, now);
+    this.outbox.reliable(playerId, line, now);
+    if (mayStateIntent(msg.text)) return; // never gossip (§16.10)
+    for (const id of this.residents.keys()) {
+      const at = this.npcPose(id);
+      const near = (p: { x: number; z: number }) => Math.hypot(at.x - p.x, at.z - p.z) <= WORLD.whisperM;
+      if (near(me) || near(them))
+        this.overheardWhisper({
+          npcId: id,
+          fromId: playerId,
+          fromName: me.name,
+          toName: them.name,
+          text: msg.text,
+        });
+    }
+  }
+
+  /** Who may whisper (adults only; everyone is an adult since 2026-12-16). Same answer as welcome's `canWhisper`. */
+  private canWhisper(_playerId: string): boolean {
+    return true;
+  }
+
+  /**
+   * An NPC overheard a whisper: one tainted memory about the whisperer, the words kept as said. They only ever reach a
+   * prompt as a nonce record (kind 'overheard', security.md §15). Paraphrase, gossip and the Forum's exclusion are
+   * backend2's (agreed 2026-12-16).
+   */
+  private overheardWhisper(e: {
+    npcId: string;
+    fromId: string;
+    fromName: string;
+    toName: string;
+    text: string;
+  }): void {
+    this.residents
+      .get(e.npcId)
+      ?.mind.remember(
+        'overheard',
+        `Overheard ${e.fromName} whisper to ${e.toName}: ${e.text}`,
+        4,
+        e.fromId,
+        true,
+      );
   }
 
   /** The player is typing to this NPC: the conversation stays open (it's theirs) and the idle clock restarts. */
