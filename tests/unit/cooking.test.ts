@@ -190,7 +190,7 @@ describe('cooking on the server', { timeout: 30_000 }, () => {
     const kip = t.joinAt('Kip', { x: 60, z: 40 });
     t.give(kip, [{ item: 'capcrab-meat', qty: 1, madeAt: T }]);
     const id = t.act(kip, { type: 'cook', slot: 0 });
-    expect(t.refused(id)).toBe("no fire near: the cooking fire is by Bernardo's stand");
+    expect(t.refused(id)).toBe("no fire here. The town's cooking fire is by Bernardo's stand");
     expect(t.bag(kip)).toEqual([{ item: 'capcrab-meat', qty: 1, madeAt: T }]);
   });
 
@@ -199,7 +199,7 @@ describe('cooking on the server', { timeout: 30_000 }, () => {
     const kip = t.joinAt('Kip', { x: 60, z: 40 });
     t.act(kip, { type: 'pitch', x: 60, z: 40, shape: 'dome', colour: '#c06040' });
     t.give(kip, [{ item: 'petalfish-meat', qty: 1, madeAt: T }]);
-    expect(t.refused(t.act(kip, { type: 'cook', slot: 0 }))).toMatch(/^no fire near/); // only a claim tonight
+    expect(t.refused(t.act(kip, { type: 'cook', slot: 0 }))).toMatch(/^no fire here/); // only a claim tonight
     // Away until dawn (offline, as a player would), then back at the standing tent.
     t.core.leave(kip);
     t.online.delete(kip);
@@ -211,7 +211,7 @@ describe('cooking on the server', { timeout: 30_000 }, () => {
     expect(t.bag(kip).map((s) => s.item)).toEqual(['grilled-fish']);
     const mo = t.joinAt('Mo', { x: 60.5, z: 40 });
     t.give(mo, [{ item: 'petalfish-meat', qty: 1, madeAt: t.clock.now() }]);
-    expect(t.refused(t.act(mo, { type: 'cook', slot: 0 }))).toMatch(/^no fire near/);
+    expect(t.refused(t.act(mo, { type: 'cook', slot: 0 }))).toMatch(/^no fire here/);
   });
 
   it('the Hank slice’s meal: cook the catch at the fire, eat it, and hunger rises more than raw would', () => {

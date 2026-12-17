@@ -697,19 +697,10 @@
    "id": "cooking",
    "menu": "Survival and food",
    "feature": "survival.cooking",
-   "source": "survival.md §16.3",
-   "questions": [
-    "how do I cook",
-    "is raw food bad"
-   ],
-   "keywords": [
-    "cook",
-    "cooking",
-    "fire",
-    "raw",
-    "meal"
-   ],
-   "answer": "Cooked food does more for you than raw. Find a fire, press A, cook. I eat my flies raw. I'm a frog."
+   "source": "survival.md §16.3; backend2 #359",
+   "questions": ["how do I cook", "is raw food bad", "where can I cook", "why won't it cook"],
+   "keywords": ["cook", "cooking", "fire", "raw", "meal", "roast", "grill", "egg", "rotten"],
+   "answer": "Stand by a fire and press A: Cook. One raw thing at a time: meat becomes a fire-roast, a petalfish comes off grilled, a gillfinch egg bakes in the stones. Cooked fills you about twice as much as raw, and it's fresh off the fire. Rotten food won't cook. Your first night, use the town fire by Bernardo's stand; from the next dawn you can cook at your own tent. I eat my flies raw. I'm a frog."
   },
   {
    "id": "spoilage",

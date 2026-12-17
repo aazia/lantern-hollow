@@ -1699,15 +1699,14 @@ export class TownCore {
     if (me && fires.some((f) => distance2d(me, f) <= COOKING.reachM)) return true;
     if (this.atOwnTent(playerId)) return true;
     const fire = me ? [...fires].sort((a, b) => distance2d(me, a) - distance2d(me, b))[0] : fires[0];
-    if (!fire) return 'no fire near';
+    if (!fire) return 'no fire here';
     const by = PLACES.filter((p) => p.kind !== 'fire' && p.id !== 'arrival').sort(
       (a, b) => distance2d(fire, a) - distance2d(fire, b),
     )[0];
-    // Inside a sentence: "The cooking fire" reads "the cooking fire".
-    const mid = (n: string) => n.replace(/^The /, 'the ');
-    return by
-      ? `no fire near: ${mid(fire.name)} is by ${mid(by.name)}`
-      : `no fire near: try ${mid(fire.name)}`;
+    // Inside a sentence: "The cooking fire" reads "the town's cooking fire", "The ancient hall" "the ancient hall".
+    const what = fire.name.replace(/^The /, '');
+    const near = by?.name.replace(/^The /, 'the ');
+    return near ? `no fire here. The town's ${what} is by ${near}` : `no fire here. Try the town's ${what}`;
   }
 
   /** Inside the claim circle of your own standing tent. */
