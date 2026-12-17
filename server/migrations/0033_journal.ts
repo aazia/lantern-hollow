@@ -1,8 +1,8 @@
-// Migration 32: the journal and the writing buddy (arcs.md §6.1). One journal per player, from the NPC who becomes their
+// Migration 33: the journal and the writing buddy (arcs.md §6.1). One journal per player, from the NPC who becomes their
 // writing buddy; entries (drafts, and pieces shared with the buddy with the buddy's response); the buddy's daily
 // prompts. Private: drafts are never read by AI or code (Azia, 2026-12-16).
 export default {
-  id: 32,
+  id: 33,
   name: 'journal',
   sql: `
 CREATE TABLE journals (player_id TEXT PRIMARY KEY, buddy_npc TEXT NOT NULL, given_at INTEGER NOT NULL);
