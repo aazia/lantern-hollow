@@ -1,12 +1,12 @@
 {
- "$comment": "The two linked chess boards (docs/design/chess.md), with numbers from Astra's delivery (assets/src/astra/chess/manifest.json; tests/unit/chess-boards.test.ts holds them equal). x, z: the board's centre in the world, PLACEHOLDER spots until the placement PR; rotY: its turn (three's rotation.y). Everything else is in the board's own frame AFTER the one Z reflection her art needs (her z negated): files run along +x from a1, ranks along -z, so white's end is +z and black's -z. kind: 'table' (sit at a seat) or 'ground' (stand behind your end, walk among the pieces). square: one square's side, m; surfaceY: the playing surface above the board's ground; a1: a1's centre [x, z]; stand: where each side sits or stands [x, z]; reach: how near your stand spot you must be to play; solids: [x, z, r] circles everyone walks round; court: the playing grid's half-size, a box NPC routes go round (ground boards only); npcNear: an NPC this near a board plays you there. Read by the game and the server (src/sim/chess-boards.ts).",
+ "$comment": "The two linked chess boards (docs/design/chess.md), with numbers from Astra's delivery (assets/src/astra/chess/manifest.json; tests/unit/chess-boards.test.ts holds them equal). x, z: the board's centre in the world, the centre of its cleared site (content/world/clearings.json, visuals'; tests/unit/chess-boards.test.ts holds them equal); rotY: its turn (three's rotation.y): the Bone Garden across its court, the Heartwood with White's back to the giant's stem, looking over the board to the river. Everything else is in the board's own frame AFTER the one Z reflection her art needs (her z negated): files run along +x from a1, ranks along -z, so white's end is +z and black's -z. kind: 'table' (sit at a seat) or 'ground' (stand behind your end, walk among the pieces). square: one square's side, m; surfaceY: the playing surface above the board's ground; a1: a1's centre [x, z]; stand: where each side sits or stands [x, z]; reach: how near your stand spot you must be to play; solids: [x, z, r] circles everyone walks round; court: the playing grid's half-size, a box NPC routes go round (ground boards only); npcNear: an NPC this near a board plays you there. Read by the game and the server (src/sim/chess-boards.ts).",
  "npcNear": 6,
  "boards": {
   "heartwood": {
    "name": "the Heartwood board",
-   "x": -12,
-   "z": 112,
-   "rotY": 0,
+   "x": 14.7,
+   "z": 131.9,
+   "rotY": 1.5707963267948966,
    "kind": "table",
    "square": 0.09,
    "surfaceY": 0.42,
@@ -17,9 +17,9 @@
   },
   "bone": {
    "name": "the Bone Garden",
-   "x": 22,
-   "z": -24,
-   "rotY": 0,
+   "x": 26,
+   "z": -72,
+   "rotY": 1.5707963267948966,
    "kind": "ground",
    "square": 1.8,
    "surfaceY": 0,

@@ -82,7 +82,14 @@ import { ghostState } from './ui/ghost.ts';
 import { hideSelf, setView, viewState } from './player/view.ts';
 import { fungiState } from './player/fungi.ts';
 import { chessState, updChess } from './ui/chess/play.ts';
-import { chess3dState, chessCamera, initChess3d, squareOnScreen, updChess3d } from './ui/chess/scene.ts';
+import {
+  chess3dState,
+  chessCamera,
+  chessOnly,
+  initChess3d,
+  squareOnScreen,
+  updChess3d,
+} from './ui/chess/scene.ts';
 import { bugContext, bugState, initBug } from './ui/bug.ts';
 import { boardState } from './ui/chess/board.ts';
 import { livesState } from './ui/lives.ts';
@@ -399,6 +406,7 @@ function initMain2() {
       chess: chessState,
       chess3d: chess3dState,
       chessSquare: (id: 'heartwood' | 'bone', sq: string) => squareOnScreen(id, sq, camera),
+      chessOnly: (on: boolean) => chessOnly(scene, on),
       notices: noticesState,
       firstSettler: firstSettlerState,
       arrival: arrivalState,

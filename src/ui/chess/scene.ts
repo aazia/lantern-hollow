@@ -87,6 +87,28 @@ async function mesh(L: GLTFLoader, file: string): Promise<THREE.Mesh> {
   return m;
 }
 
+/** Everything the boards put in the world, so a test can show only them (chessOnly). */
+const mine = new Set<THREE.Object3D>();
+function own(scene: THREE.Scene, o: THREE.Object3D): void {
+  mine.add(o);
+  scene.add(o);
+}
+
+/** For tests: show only the boards and their pieces (and the lights), so no grass blade or passing moth can cover a
+ *  square the test reads; off puts everything back as it was. */
+const hidden: THREE.Object3D[] = [];
+export function chessOnly(scene: THREE.Scene, on: boolean): void {
+  if (!on) {
+    for (const o of hidden.splice(0)) o.visible = true;
+    return;
+  }
+  for (const o of scene.children)
+    if (!mine.has(o) && !(o instanceof THREE.Light) && o.visible) {
+      o.visible = false;
+      hidden.push(o);
+    }
+}
+
 async function loadSite(L: GLTFLoader, scene: THREE.Scene, id: BoardId): Promise<void> {
   const c = CHESS_BOARDS.boards[id],
     f = FILE[id];
@@ -102,7 +124,7 @@ async function loadSite(L: GLTFLoader, scene: THREE.Scene, id: BoardId): Promise
   const levels = await Promise.all(['', '_lod1', '_lod2'].map((s) => mesh(L, f + s)));
   levels.forEach((m, i) => lod.addLevel(m, BOARD_LODS[i]));
   mirror.add(lod);
-  scene.add(root);
+  own(scene, root);
   const designs = new Map<string, Design>();
   await Promise.all(
     ['w', 'b'].flatMap((side) =>
@@ -113,7 +135,7 @@ async function loadSite(L: GLTFLoader, scene: THREE.Scene, id: BoardId): Promise
           const im = new THREE.InstancedMesh(m.geometry, m.material, CAP);
           im.count = 0;
           im.name = m.name;
-          scene.add(im);
+          own(scene, im);
           return im;
         };
         designs.set(`${side}-${kind}`, { near: inst(n), far: inst(fr) });
@@ -284,7 +306,7 @@ function markMesh(scene: THREE.Scene, square: number): THREE.InstancedMesh {
   im.count = 0;
   im.renderOrder = 2;
   im.frustumCulled = false;
-  scene.add(im);
+  own(scene, im);
   return im;
 }
 function drawMarks(id: BoardId, s: Site, pick: ReturnType<typeof boardPick>): void {
