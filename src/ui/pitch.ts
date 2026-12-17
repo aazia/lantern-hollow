@@ -52,11 +52,13 @@ export function spotProblem(x: number, z: number, shape: string): string | null 
     memorials: memorials(),
     rules: RULES,
     colliders: collidersData(),
+    facing: G.yaw, // "to your left", not "south-west": you can only turn
   });
 }
 
 export const hasKit = (): boolean => bagNow().items.some((s) => s.item === 'tent-kit');
-export const canPitch = (): boolean => canAct() && hasKit() && G.mode === 'land';
+/** With the kit, on land, and no camp yet: a tent is pitched once, so a marked spot stays (Azia). */
+export const canPitch = (): boolean => canAct() && hasKit() && G.mode === 'land' && !myCamp();
 /** Before your tent stands (it goes up at dawn) you sleep under the stars at your claim (#258). */
 export const underStars = (): boolean => {
   const c = myCamp();
@@ -112,6 +114,7 @@ export function updPitch(): void {
 /** Enter (or A again) while choosing: pitch here, if the spot will do. */
 export function confirmPitch(): void {
   if (G.ui !== 'pitch') return;
+  if (myCamp()) return cancelPitch(); // a spot was marked while choosing (another tab): it stays
   if (why) return note(`Not here: ${why}.`);
   const look = myLook();
   act({ type: 'pitch', x: Math.round(spot.x * 100) / 100, z: Math.round(spot.z * 100) / 100, ...look });

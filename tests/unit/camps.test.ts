@@ -86,6 +86,33 @@ describe('pitching (pure rules)', () => {
     );
   });
 
+  it('with your facing, the hint says where to turn, never a compass point (you can only turn)', () => {
+    const bank = { x: riverX(118) - (riverW(118) + 3), z: 118 };
+    const compass = pitchProblem({ ...base, at: bank }) ?? '';
+    const words = (facing: number) => pitchProblem({ ...base, at: bank, facing }) ?? '';
+    expect(words(0)).toMatch(/there's room .+ (ahead|behind you|to your (left|right))/);
+    expect(words(0)).not.toMatch(/north|south|east|west/);
+    // turning to face the room makes it "ahead"; turning your back on it, "behind you"
+    const m = compass.match(/(about (\d+) m|a few steps) (.+)$/);
+    expect(m).not.toBeNull();
+    const dir = [
+      'east',
+      'north-east',
+      'north',
+      'north-west',
+      'west',
+      'south-west',
+      'south',
+      'south-east',
+    ].indexOf(m?.[3] ?? '');
+    expect(dir).toBeGreaterThanOrEqual(0);
+    // compass angle a (from +x toward +z); forward (−sin y, −cos y) points along it when y = −a − π/2
+    const a = (dir * Math.PI) / 4;
+    expect(words(-a - Math.PI / 2)).toMatch(/ahead$/);
+    expect(words(-a + Math.PI / 2)).toMatch(/behind you$/);
+    expect(words(-a)).toMatch(/to your (left|right)$/);
+  });
+
   it('the hollow has room for 50 camps, 6 apart, outside the water, the clearings and the trees', () => {
     const camps: { playerId: string; x: number; z: number; shape: string }[] = [];
     for (let z = -140; z <= 140 && camps.length < 50; z += 2)
