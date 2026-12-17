@@ -20,7 +20,7 @@ fallthrough = false
 [assets]
 directory = "./dist"
 binding = "ASSETS"
-run_worker_first = ["/ws", "/admin/*"]
+run_worker_first = ["/ws", "/admin/*", "/me/*"]
 
 [[durable_objects.bindings]]
 name = "TOWN"
