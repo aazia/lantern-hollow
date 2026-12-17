@@ -458,7 +458,7 @@
    "id": "eavesdrop",
    "menu": "Multiplayer and chat",
    "feature": "multiplayer.overhearing",
-   "source": "multiplayer.md §12 (not built yet; client PR #89)",
+   "source": "multiplayer.md §12; overheard NPC talk: src/npc/overheard.ts (townsfolk hearing settlers' chat not built yet)",
    "questions": [
     "can npcs hear me",
     "is someone listening",
@@ -472,7 +472,7 @@
     "spy",
     "gossip"
    ],
-   "answer": "Not yet. The town folk can't hear settlers' chat, so your words are safe from them for now. One day they'll listen in, and some will gossip. I'll warn you. Probably."
+   "answer": "Settlers near you see your chat in a bubble over your head, so anyone in the ferns can read it. The townsfolk don't listen in on settlers' chat, not yet. But when two of them talk, walk close and you'll overhear them. Ribbit. That's how gossip starts."
   },
   {
    "id": "report",
@@ -633,7 +633,7 @@
     "claim",
     "under the stars"
    ],
-   "answer": "At your tent, press A and choose Sleep. That's the proper way to leave. The first night, before your tent stands, choose Sleep under the stars at your claim; you'll wake there. To wake, reload the page. Close the window anywhere and you'll be put to bed anyway, but it's rude to the frog."
+   "answer": "At your tent, press A and choose Sleep. That's the proper way to leave. The first night, before your tent stands, choose Sleep under the stars at your claim; you'll wake there. To wake, just come back. Close the window anywhere and you'll be put to bed anyway, but it's rude to the frog."
   },
   {
    "id": "pantry",
@@ -753,8 +753,17 @@
    "menu": "Survival and food",
    "feature": "onboarding.knife",
    "source": "survival.md §16.7; backend2 #366",
-   "questions": ["where do I get a knife", "how do I get a knife", "who gave me this knife"],
-   "keywords": ["knife", "blade", "hank", "gift"],
+   "questions": [
+    "where do I get a knife",
+    "how do I get a knife",
+    "who gave me this knife"
+   ],
+   "keywords": [
+    "knife",
+    "blade",
+    "hank",
+    "gift"
+   ],
    "answer": "Hank brings you one. A little while after you arrive he comes to find you and hands it over, and it's yours to keep. You'll need it to hunt and for a few mushrooms. Ask him to teach you. Ribbit. Say thank you. He pretends not to care."
   },
   {
@@ -801,7 +810,7 @@
     "sneak",
     "creep"
    ],
-   "answer": "Creatures live all over: capcrabs on the banks, puffhoppers in the meadow, gillfinches under the caps, some only at night. Some are best left alone. Carry Hank's knife, creep up, crouching (↓) if you can, and press A: Hunt. Run at them and they scatter. He'll teach you if you ask. When a kind gets scarce, the hollow keeps it safe till it recovers. Ribbit. Hunt one look too much, red crests say, and over the weeks there'll be fewer of them."
+   "answer": "Creatures live all over: capcrabs on the banks, puffhoppers in the meadow, gillfinches under the caps, some only at night. Some are best left alone. Carry Hank's knife, creep up, crouching (↓) if you can, and press A: Hunt. Run at them and they scatter. He'll teach you if you ask. When a kind gets scarce, the hollow keeps it safe till it recovers. Ribbit. Hunt the red-crested ones too often and, over the weeks, you'll see fewer red crests."
   },
   {
    "id": "journal",

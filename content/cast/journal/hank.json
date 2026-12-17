@@ -1,0 +1,95 @@
+{
+ "id": "hank",
+ "offer": [
+  "Here. Journal. You think out loud like someone who should be writing it down. Don't make a fuss about it.",
+  "Take this. It's a journal. Somebody gave me one once. Helped more than I let on.",
+  "Here. For what you were saying. Write it down. Things stay truer on paper."
+ ],
+ "prompts": [
+  {
+   "theme": "the land",
+   "text": "Walk somewhere you haven't been. Write down three things you'd have missed if you'd hurried."
+  },
+  {
+   "theme": "the land",
+   "text": "Describe one patch of ground here like you'd describe it to someone who'll never see it."
+  },
+  {
+   "theme": "the land",
+   "text": "Write about a place that taught you something. What did it know that you didn't?"
+  },
+  {
+   "theme": "the land",
+   "text": "Pick one track you saw today. Write the animal that made it, where it was going, and why."
+  },
+  {
+   "theme": "self-reliance",
+   "text": "Write about the first time you did something hard by yourself. Who did you wish was there?"
+  },
+  {
+   "theme": "self-reliance",
+   "text": "What do you know how to do that nobody taught you? How did you learn it?"
+  },
+  {
+   "theme": "self-reliance",
+   "text": "Write about asking for help. When did it come easy? When didn't it?"
+  },
+  {
+   "theme": "solitude",
+   "text": "Spend an hour alone today, no talking. Write what your head did with the quiet."
+  },
+  {
+   "theme": "solitude",
+   "text": "Write about being lonely and being alone. Where's the line, for you?"
+  },
+  {
+   "theme": "solitude",
+   "text": "Who do you miss when you're by yourself? Write to them. Short."
+  },
+  {
+   "theme": "wildness",
+   "text": "Write about the wildest thing you've ever done. Was it brave, or just loud?"
+  },
+  {
+   "theme": "wildness",
+   "text": "Describe a creature here you don't understand. Watch it a while first. Then write."
+  },
+  {
+   "theme": "wildness",
+   "text": "What part of you hasn't been tamed? Write it a little space to run."
+  },
+  {
+   "theme": "simplicity",
+   "text": "Write down everything you own. Cross out what you wouldn't carry ten miles."
+  },
+  {
+   "theme": "simplicity",
+   "text": "Write about a meal you remember. Who cooked it. What it tasted like. Nothing else."
+  },
+  {
+   "theme": "simplicity",
+   "text": "What's one thing you could stop doing tomorrow? Write what you'd do with the time."
+  },
+  {
+   "theme": "what you can do with your hands",
+   "text": "Make something today, anything. Write what your hands knew before your head did."
+  },
+  {
+   "theme": "what you can do with your hands",
+   "text": "Write about someone's hands you remember. What were they always doing?"
+  },
+  {
+   "theme": "what you can do with your hands",
+   "text": "Describe how to do one thing you're good at, step by step, so someone could learn it from the page."
+  },
+  {
+   "theme": "what you can do with your hands",
+   "text": "Write about something you fixed. Or tried to."
+  }
+ ],
+ "sitWithIt": [
+  "Let me sit with this one. I read slow. Bring it back tomorrow.",
+  "Not tonight. Want to read it right. Come find me tomorrow.",
+  "I'll get to it. Leave it with you for now. Bring it back when I've got a quiet evening."
+ ]
+}
