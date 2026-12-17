@@ -202,5 +202,11 @@
       "text": "whether a garden is ever finished, or a person",
       "why": "She keeps planting things she won't see flower."
     }
-  ]
+  ],
+  "welcome": {
+    "lines": [
+      "Oh, a new face! {name}, isn't it? Lovely. There's free ground by {place}, darling: press A and choose Pitch your tent here, and it's yours. The tent stands at dawn, so tonight it's you and the stars on your own claim. A shows what you can do wherever you are. Now sit a minute and tell me where you've drifted from.",
+      "{name}! You'll want a spot before anything else, and there's room near {place}. The kit's in your pack: A, then Pitch your tent here. It's yours the moment you choose; the tent rises at dawn, so the first night's under the stars. Press A anywhere to see what you can do. And talk to me, darling. I collect newcomers."
+    ]
+  }
 }

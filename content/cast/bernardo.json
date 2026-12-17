@@ -208,5 +208,11 @@
       "text": "which small thing this week deserves to be remembered",
       "why": "The Forum only holds so much, and he hates choosing what's forgotten."
     }
-  ]
+  ],
+  "welcome": {
+    "lines": [
+      "Ah! A new arrival. {name}, is it? I'll make a note. Not a big note. There's free ground by {place}, if you're after a spot. Press A and choose Pitch your tent here: it claims the place, and the tent stands at dawn, so tonight, I'm afraid, it's the stars over your claim. A shows what you can do wherever you are. Once you're up, do find Simone.",
+      "Welcome, welcome, {name}. I write the Forum; you may appear in it. Favourably. Probably. You'll want ground: there's some free near {place}. The kit's in your pack: A, then Pitch your tent here. The spot is yours, the tent rises at dawn, and the first night is under the stars. A shows your options anywhere. Then Simone. Everyone goes to Simone."
+    ]
+  }
 }

@@ -223,5 +223,11 @@
       "No hurry. Sit if you want.",
       "Kettle's still warm, if you want to stay."
     ]
+  },
+  "welcome": {
+    "lines": [
+      "{name}. Here. This knife's yours now. There's free ground by {place}: press A and choose Pitch your tent here. It stands at dawn, so tonight you sleep under the stars on your claim. A shows what you can do anywhere. Tent up, go find Simone. And when you want to learn to hunt, ask me.",
+      "You'll be {name}. Take this. It's yours now; keep it sharp. Ground's free near {place}. Kit's in your pack: A, then Pitch your tent here. Tent's up by dawn; first night's under the stars. A tells you what any spot is good for. Find Simone once you're settled. I'll teach you to hunt when you're ready."
+    ]
   }
 }

@@ -210,5 +210,11 @@
       "text": "whether you can film someone without taking something from them",
       "why": "He uses people as material and knows it."
     }
-  ]
+  ],
+  "welcome": {
+    "lines": [
+      "{name}. Opening shot. Good. There's free ground by {place}: your first location. Kit's in your pack: A, then Pitch your tent here. It's yours now; the tent's up at dawn, so tonight you sleep under the stars. Nice light, actually. A shows what you can do anywhere. Tent up, then find Simone.",
+      "Hm. {name}. You arrived like the first scene of something. Free ground near {place}. Press A and choose Pitch your tent here: you claim it now, the tent stands at dawn, the first night's under the stars. Anywhere you stand, A shows what you can do. After that, go find Simone. She'll cast you better than I would."
+    ]
+  }
 }
