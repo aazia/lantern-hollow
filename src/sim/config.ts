@@ -466,6 +466,12 @@ export const CREATURES = {
 /** NPC errands (chess; src/sim/errand.ts) [DEFAULT]: a brisk walk, a little faster than the routine's stroll. */
 export const ERRAND = { speedMps: 1.8 } as const;
 
+/** Cooking (src/sim/cooking.ts, content/rules/cooking.json). [DEFAULT, Azia to confirm] */
+export const COOKING = {
+  /** How near a fire you must stand to cook (the town's fire places; your own tent uses its claim circle). */
+  reachM: 3,
+} as const;
+
 export const FUNGI = {
   pickM: 3,
   ask: { windowMs: 10 * 60_000, max: 2 },

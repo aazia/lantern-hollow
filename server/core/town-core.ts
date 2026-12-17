@@ -1,7 +1,16 @@
 // The Town: authoritative state and rules for one world (§13.1, §20). Platform-free; the Durable Object in
 // server/town.ts feeds it sockets and alarms, and tools/sim/run.ts feeds it a fake clock.
 import type { ClientMessage, EntityState, NpcState, ServerPayload } from '../../shared/messages.ts';
-import { CREATURES, DEALS, ERRAND, FUNGI, PRIORITY, SIM_CONFIG, TURN_EXTRAS } from '../../src/sim/config.ts';
+import {
+  COOKING,
+  CREATURES,
+  DEALS,
+  ERRAND,
+  FUNGI,
+  PRIORITY,
+  SIM_CONFIG,
+  TURN_EXTRAS,
+} from '../../src/sim/config.ts';
 import type { DealProposal, DealTerms, Refusal } from '../../shared/deals.ts';
 import { hollowTime, startOfHollowDay, type Clock } from '../../src/sim/clock.ts';
 import { checkMove, distance2d, type Pose } from '../../src/sim/movement.ts';
@@ -1353,6 +1362,10 @@ export class TownCore {
         return this.refuse(playerId, msg.msgId, 'no such spot');
       if (distance2d(me, spot.at) > FUNGI.pickM) return this.refuse(playerId, msg.msgId, 'too far');
     }
+    if (a.type === 'cook') {
+      const fire = this.fireNear(playerId);
+      if (fire !== true) return this.refuse(playerId, msg.msgId, fire);
+    }
     const r = this.survival.act(playerId, msg.msgId, a, undefined, { adult: this.adult() });
     if ('error' in r) return this.refuse(playerId, msg.msgId, r.error);
     this.sendBody(playerId, r.player);
@@ -1673,6 +1686,28 @@ export class TownCore {
       by.set(e.playerId, [...(by.get(e.playerId) ?? []), { dealId: e.dealId, kind: e.kind }]);
     }
     for (const [playerId, evs] of by) this.sendAgreements(playerId, evs);
+  }
+
+  /**
+   * At a fire you can cook on: within reach of one of the town's fire places, or at your own standing tent (§16.2:
+   * the tent is for cooking). Else the refusal, which says where the nearest town fire is (a new settler's tent only
+   * stands at dawn, so their first meal is cooked there).
+   */
+  private fireNear(playerId: string): true | string {
+    const me = this.live.get(playerId);
+    const fires = PLACES.filter((p) => p.kind === 'fire');
+    if (me && fires.some((f) => distance2d(me, f) <= COOKING.reachM)) return true;
+    if (this.atOwnTent(playerId)) return true;
+    const fire = me ? [...fires].sort((a, b) => distance2d(me, a) - distance2d(me, b))[0] : fires[0];
+    if (!fire) return 'no fire near';
+    const by = PLACES.filter((p) => p.kind !== 'fire' && p.id !== 'arrival').sort(
+      (a, b) => distance2d(fire, a) - distance2d(fire, b),
+    )[0];
+    // Inside a sentence: "The cooking fire" reads "the cooking fire".
+    const mid = (n: string) => n.replace(/^The /, 'the ');
+    return by
+      ? `no fire near: ${mid(fire.name)} is by ${mid(by.name)}`
+      : `no fire near: try ${mid(fire.name)}`;
   }
 
   /** Inside the claim circle of your own standing tent. */

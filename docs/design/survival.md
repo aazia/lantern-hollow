@@ -89,6 +89,12 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
 - Food comes from gathering, gardening, scavenging, hunting, cooking and trade. Cooked
   food is better than raw; some foods are risky (alien biology: a mushroom can feed you or
   poison you, and players learn which).
+- **Cooking** (built for the Hank slice, 2026-12-16): at a fire (A → Cook), one raw item at a time becomes a cooked
+  one, fresh off the fire and safe: raw meat a fire-roast, raw fish a grilled petalfish, a gillfinch egg a stone-baked
+  egg. Rotten food doesn't cook. Fires are the town's cooking fire (by Bernardo's stand) and your own standing tent;
+  on your first night, before the tent stands at dawn, it's the town fire. Recipes are data
+  (`content/rules/cooking.json`); stew, broth, the bean bake, drying and smoking come later. Rules:
+  `src/sim/cooking.ts`. [DEFAULT, Azia to confirm]
 - **Mushrooms** (Azia, 2026-12-16; the guide is `docs/design/drafts/mushrooms.md`) are data:
   `content/rules/fungi.json` plus their items, so a new species needs no code. Each grows in its
   places, in its New York months and time of day. **Hank is the one who names them**, once you're
