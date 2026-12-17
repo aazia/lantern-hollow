@@ -17,5 +17,10 @@ export const JournalBank = z.strictObject({
     .refine((ps) => new Set(ps.map((p) => p.text)).size === ps.length, 'prompts must be unique'),
   /** When a shared piece needs time (J4): never implies the piece was read. */
   sitWithIt: z.array(line).min(1).max(10),
+  /**
+   * When the model finds a stated intent in a shared piece (§16.10, J4): the buddy's only response, and Azia is alerted. In voice, with care, never out of the world, never a helpline; true even if the piece is fiction.
+   * [Azia to confirm]. Fires only on the model's stated intent (dialogue's rule): the buddy's only words then.
+   */
+  careShared: z.array(line).min(1).max(10),
 });
 export type JournalBank = z.infer<typeof JournalBank>;

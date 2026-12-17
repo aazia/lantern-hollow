@@ -137,6 +137,8 @@ export const SIM_CONFIG = {
     /** Journal drafts: autosave every few seconds while writing. */
     journalSave: { capacity: 10, perSec: 0.5 },
     journalDelete: { capacity: 5, perSec: 0.2 },
+    /** Sharing a page with the buddy: a few a day is plenty. */
+    journalShare: { capacity: 3, perSec: 0.02 },
     /** Delete my account: a few tries (a mistyped name), not a flood. */
     deleteAccount: { capacity: 3, perSec: 0.01 },
     bugReport: { capacity: 2, perSec: 0.02 },

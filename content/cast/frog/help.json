@@ -920,7 +920,7 @@
    "id": "journal-share",
    "menu": "The journal",
    "feature": "journal.sharing",
-   "source": "arcs.md §6.1",
+   "source": "arcs.md §6.1; backend1 J4",
    "questions": [
     "how do I show my writing",
     "how do I hand in my writing"
@@ -932,7 +932,7 @@
     "piece",
     "read my"
    ],
-   "answer": "Paste your piece into a conversation with your writing buddy, or tell them it's ready next time you see them. They remember what they asked for."
+   "answer": "Open the page and press Share with your buddy. Only that page goes to them, and once it's shared it stays as it is. Everything else stays private. They'll read it and write back, and you can talk about it next time you see them. Ribbit. Brave. I'd never."
   },
   {
    "id": "death",

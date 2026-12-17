@@ -156,6 +156,10 @@ export const ClientMessage = z.discriminatedUnion('type', [
   }),
   /** Delete one of your journal entries. Answered by a fresh `journal`, or `error journal_refused` (`not_found`). */
   z.object({ type: z.literal('journalDelete'), ...clientEnvelope, entryId: z.string().max(40) }),
+  /** Share one page with your writing buddy (arcs.md §6.1, J4). Only that page is read, and it stays as it is from now
+   *  on. Answered by `journalShared` and a fresh `journal`, or `error journal_refused` (`no_journal`, `not_found`,
+   *  `already_shared`, `empty`, `not_now`). The buddy's response arrives later in `journal`. */
+  z.object({ type: z.literal('journalShare'), ...clientEnvelope, entryId: z.string().max(40) }),
   /**
    * A new account's first settler, from settler creation (shared/settler.ts SettlerDraft), while welcome said
    * `needsSettler`. Answered by `settled` (and `joined` to everyone with the new name), or `error settle_refused`:
@@ -631,6 +635,14 @@ export const ServerMessage = z.discriminatedUnion('type', [
     replyTo: z.string(),
     entryId: z.string(),
     updatedAt: z.number(),
+  }),
+  /** A page is shared with your buddy (J4): it is final now. */
+  z.object({
+    type: z.literal('journalShared'),
+    ...serverEnvelope,
+    replyTo: z.string(),
+    entryId: z.string(),
+    sharedAt: z.number(),
   }),
   /** Your account is deleted; the socket closes next (4007). */
   z.object({ type: z.literal('accountDeleted'), ...serverEnvelope, replyTo: z.string() }),

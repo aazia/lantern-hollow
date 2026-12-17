@@ -36,7 +36,13 @@ import { onMindToday } from '../../src/sim/mind.ts';
 import { sharesGossip } from '../../src/sim/gossip.ts';
 import { decideOpener, Encounters, OPENER, type Temperament } from '../../src/sim/openers.ts';
 import { createRng, type Rng, type RngState } from '../../src/sim/rng.ts';
-import { cleanName, temperamentOf } from '../../src/sim/npcTurn.ts';
+import { cleanName, dialogueSystemFor, temperamentOf } from '../../src/sim/npcTurn.ts';
+import {
+  JOURNAL_RESPONSE_TASK,
+  JournalResponseOutput,
+  journalResponseText,
+} from '../../src/sim/prompts/journalResponse.v1.ts';
+import { JOURNAL } from '../../src/sim/journal.ts';
 import { ALL_CAST, FIRST_NPC, type Npc } from '../../src/sim/cast.ts';
 import type { Llm } from '../llm/llm.ts';
 import { getMeta, migrate, setMeta } from '../migrations/index.ts';
@@ -171,7 +177,13 @@ import { TownDirector } from './director.ts';
 import { NpcTalks, type TalkJob } from './npc-talk.ts';
 import { ForumDesk } from './forum.ts';
 import { purgeSeenAlerts, recordAlert, unseenAlerts } from './alerts.ts';
-import type { TextRecord } from '../../src/sim/records.ts';
+import {
+  looksLikeInjection,
+  makeNonce,
+  recordsRule,
+  renderRecords,
+  type TextRecord,
+} from '../../src/sim/records.ts';
 import type { Github } from '../github.ts';
 import {
   applyFarewell,
@@ -261,6 +273,12 @@ export interface Resident {
   npc: Npc;
   conv: Conversation;
   mind: Mind;
+}
+
+/** A shared page waiting for its buddy's response (J4). */
+interface JournalResponseJob {
+  entryId: string;
+  npcId: string;
 }
 
 export class TownCore {
@@ -622,6 +640,7 @@ export class TownCore {
       npcTalk: this.talks.handler() as JobHandler<never, never>,
       forum: this.forum.handler() as JobHandler<never, never>,
       farewell: this.farewellHandler() as JobHandler<never, never>,
+      journalResponse: this.journalResponseHandler() as JobHandler<never, never>,
       summarise: this.memory.summariseHandler(d.llm) as JobHandler<never, never>,
     });
   }
@@ -1345,7 +1364,10 @@ export class TownCore {
     // A welcome gift owed (Hank's knife, survival.md §16.7 step 6): he comes over to give it, mood or not.
     const owed = talkingWith ? null : this.giftFor(r.npc, playerId, now);
     // A newcomer's first words to a settler it hasn't met (its first days in town): it comes over, mood or not.
-    const first = talkingWith || owed ? undefined : this.firstWordsFor(r.npc.id, name, last, now);
+    const first =
+      talkingWith || owed
+        ? undefined
+        : (this.firstWordsFor(r.npc.id, name, last, now) ?? this.sitWithItFor(r.npc.id, playerId, now));
     const verdict =
       owed || first
         ? { open: true as const }
@@ -2879,6 +2901,177 @@ export class TownCore {
   }
 
   /** Send a player their journal, whole (only ever to its owner). */
+  /**
+   * Share one page with the buddy (arcs.md §6.1, J4). The page is final from now on; the buddy's response is a job (the
+   * model reads it as a nonce record, §15) and arrives later in `journal`.
+   */
+  journalShare(playerId: string, msg: Extract<ClientMessage, { type: 'journalShare' }>): void {
+    const refuse = (reason: string) =>
+      this.outbox.unsequenced(playerId, {
+        type: 'error',
+        code: 'journal_refused',
+        replyTo: msg.msgId,
+        reason,
+      });
+    if (this.dead(playerId) || this.bedside.open(playerId)) return refuse('not_now');
+    const r = this.sql.tx(() => this.journal.share(playerId, msg.entryId));
+    if ('error' in r) return refuse(r.error);
+    this.jobs.enqueue(
+      'journalResponse',
+      { entryId: msg.entryId, npcId: r.npcId } satisfies JournalResponseJob,
+      { priority: PRIORITY.reflection, dedupeKey: `journal:${msg.entryId}:${hollowTime(r.sharedAt).dayKey}` },
+    );
+    this.log({ ev: 'journal_shared', player: playerId, npc: r.npcId }); // never the page
+    this.outbox.unsequenced(playerId, {
+      type: 'journalShared',
+      replyTo: msg.msgId,
+      entryId: msg.entryId,
+      sharedAt: r.sharedAt,
+    });
+    this.sendJournal(playerId);
+  }
+
+  /** A settler's name as others see it (never their email). */
+  private playerName(playerId: string): string {
+    return (
+      this.sql.one<{ name: string }>('SELECT name FROM players WHERE id = ?', playerId)?.name ?? 'someone'
+    );
+  }
+
+  /** Once a day: shared pages still waiting (the AI was away) get another try, for JOURNAL.respondWithinDays. */
+  private journalSweep(now: number): void {
+    for (const w of this.journal.waiting(now - JOURNAL.respondWithinDays * 86_400_000)) {
+      const npcId = this.journal.buddyOf(w.playerId);
+      if (npcId)
+        this.jobs.enqueue('journalResponse', { entryId: w.id, npcId } satisfies JournalResponseJob, {
+          priority: PRIORITY.reflection,
+          dedupeKey: `journal:${w.id}:${hollowTime(now).dayKey}`,
+        });
+    }
+  }
+
+  /**
+   * The buddy, meeting a settler whose shared page is still waiting for them, says it needs time (characters'
+   * sitWithIt: never implying it was read). Once per page.
+   */
+  private sitWithItFor(npcId: string, playerId: string, now: number): string | undefined {
+    if (this.journal.buddyOf(playerId) !== npcId) return undefined;
+    const lines = JOURNAL_BANKS.get(npcId)?.sitWithIt;
+    if (!lines?.length) return undefined;
+    const page = this.journal
+      .waiting(now - JOURNAL.respondWithinDays * 86_400_000, playerId)
+      .find((w) => !getMeta(this.sql, `journal_sat:${w.id}`));
+    if (!page) return undefined;
+    setMeta(this.sql, `journal_sat:${page.id}`, String(now));
+    return this.rng.pick(lines);
+  }
+
+  /**
+   * The buddy's response to a shared page (J4). §16.10 exactly as in conversation: the model's `intent` decides (dark
+   * writing and fiction are not special). Intent: Azia is alerted and the buddy's only words are a careShared line;
+   * nothing is scored, remembered or gossiped. No model (mock, AI down, budget): nothing is invented, and the keyword
+   * pre-filter alone alerts Azia (once per page), as dialogue does; the buddy's sitWithIt line stands in.
+   */
+  private journalResponseHandler(): JobHandler<
+    JournalResponseJob,
+    | { kind: 'skip' }
+    | { kind: 'none' }
+    | { kind: 'model'; out: JournalResponseOutput; quotes: Record<string, string> }
+  > {
+    return {
+      run: async (j) => {
+        const page = this.journal.sharedPage(j.entryId);
+        const r = this.residents.get(j.npcId);
+        if (!page || page.response !== null || !r) return { kind: 'skip' };
+        if (this.d.llm.mode === 'mock') return { kind: 'none' };
+        const nonce = makeNonce(this.rng);
+        const playerName = this.playerName(page.playerId);
+        const text = page.title.trim() ? `${page.title.trim()}\n\n${page.body}` : page.body;
+        const record: TextRecord = {
+          id: `journal_${j.entryId}`,
+          source: 'player',
+          speakerId: page.playerId,
+          speakerName: playerName,
+          kind: 'said',
+          taint: true,
+          flagged: looksLikeInjection(text),
+          text,
+        };
+        const lines = pickQuotes(BANK_LINES, r.npc.id, text);
+        const user = [
+          `Records for this turn use nonce "${nonce}".`,
+          `${playerName} shared this page of their journal with you:\n${renderRecords([record], nonce)}`,
+          quotesSection(lines),
+          'Write back to them, in JSON.',
+        ]
+          .filter(Boolean)
+          .join('\n\n');
+        const res = await this.d.llm.call({
+          job: 'reflection',
+          system: `${dialogueSystemFor(r.npc)}\n\n${JOURNAL_RESPONSE_TASK}\n\n${recordsRule()}`,
+          user,
+          nonce,
+          schema: JournalResponseOutput,
+          priority: PRIORITY.reflection,
+          npcId: r.npc.id,
+          playerId: page.playerId,
+          mock: () => ({ response: '', craftNote: '', question: '', quote_used: null, intent: false }),
+        });
+        if (!res.ok) return { kind: 'none' };
+        const quotes = Object.fromEntries(
+          lines.map((l) => [l.id, l.kind === 'quote' ? `"${l.text}" (${l.author}, ${l.work})` : '']),
+        );
+        return { kind: 'model', out: res.value, quotes };
+      },
+      apply: (res, j) => {
+        const page = this.journal.sharedPage(j.entryId);
+        if (res.kind === 'skip' || !page || page.response !== null) return;
+        const alert = (source: 'model' | 'keyword') => {
+          recordAlert(
+            this.sql,
+            this.clock,
+            this.rng,
+            {
+              playerId: page.playerId,
+              playerName: this.playerName(page.playerId),
+              npcId: j.npcId,
+              text: `[a shared journal page] ${page.title} ${page.body}`.slice(0, 2_000),
+              source,
+            },
+            `journal_${j.entryId}`,
+          );
+          this.log({ ev: 'wellbeing_alert', player: page.playerId, source, from: 'journal' }); // never the page
+        };
+        if (res.kind === 'none') {
+          if (
+            !getMeta(this.sql, `journal_alerted:${j.entryId}`) &&
+            mayStateIntent(`${page.title} ${page.body}`)
+          ) {
+            alert('keyword');
+            setMeta(this.sql, `journal_alerted:${j.entryId}`, String(this.clock.now()));
+          }
+          return;
+        }
+        let text: string;
+        if (res.out.intent) {
+          alert('model');
+          const care = JOURNAL_BANKS.get(j.npcId)?.careShared;
+          // Every bank has care lines (shared/journal.ts); a buddy without one says nothing rather than critique.
+          text = care?.length ? this.rng.pick(care) : '';
+          if (!text) return void this.journal.respond(j.entryId, '');
+        } else {
+          const quote = res.out.quote_used ? (res.quotes[res.out.quote_used] ?? '') : '';
+          text = journalResponseText(res.out, quote || null);
+        }
+        if (this.journal.respond(j.entryId, text)) {
+          this.log({ ev: 'journal_response', player: page.playerId, npc: j.npcId, care: res.out.intent });
+          if (this.d.tx.connected().includes(page.playerId)) this.sendJournal(page.playerId);
+        }
+      },
+      fallback: () => {},
+    };
+  }
+
   sendJournal(playerId: string): void {
     const buddy = this.journal.buddyOf(playerId);
     if (buddy)
@@ -3356,6 +3549,7 @@ export class TownCore {
       this.reports.noteTogether(this.creaturePlayers());
       if (now - Number(getMeta(this.sql, 'last_daily_purge') ?? 0) >= 86_400_000) {
         this.reports.purge();
+        this.journalSweep(now);
         setMeta(this.sql, 'last_daily_purge', String(now));
       }
       if (this.camps.dawn()) {

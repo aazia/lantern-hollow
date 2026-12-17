@@ -34,17 +34,23 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
     dialogue prompt, so it waits until replay fixtures can be recorded again.
 - **Writing and handing it in:**
   - The player writes in the journal (J) at any time. Drafts are saved.
-  - To share, the player pastes the piece into the conversation with the buddy. If the
-    player is still in the conversation where the prompt was given, they can paste it
-    right there.
-  - Or the player can leave, come back later (hours or days), and tell the buddy it's
-    ready ("I finished the piece you asked for"). The buddy remembers the pending prompt
-    (stored as `pendingPrompt` on the player's buddy record) and asks to read it.
-  - If the player comes back without it, the buddy may ask how it's going, in character.
+  - To share, the player opens the page and presses **Share with {buddy}** (`journalShare
+    {entryId}`). Only that page goes to the buddy, and from then on it is final. A page written
+    for the day's prompt answers it.
 - **Discussion:** the buddy reads the piece, responds in character (what moved them, one
   craft note, a question about it, a fitting quote from their quote bank), and the two
   discuss it. Scored with the same rubric as conversation. Finished pieces are saved in
   the journal with the buddy's response.
+- **As built (J4, 2026-12-17):**
+  - **The response:** the buddy's response (journalResponse.v1) reads the page as a nonce record (§15). It writes
+    what moved them, one craft note, a question and at most one verified quote, all saved under the page.
+  - **§16.10, exactly as in conversation:** the model's `intent` decides, and dark writing or fiction is not
+    special. With a stated intent, Azia is alerted and the buddy's only words are one of characters' `careShared`
+    lines; nothing is scored, remembered or gossiped. With no model (mock, AI away, budget), nothing is invented:
+    the keyword pre-filter alone alerts Azia (once per page), and the buddy, meeting the player, says one of its
+    `sitWithIt` lines (once per page). A daily sweep tries again for 7 days.
+  - **Not yet (on the re-record list):** scoring the discussion with the conversation rubric, and the buddy raising
+    the page or the day's prompt in conversation.
 - Players with the same buddy can be invited to a shared writing-club meeting at the
   NPC's home.
 - **Drafts are private and unread (Azia, 2026-12-16):** nothing reads a draft, neither AI nor code

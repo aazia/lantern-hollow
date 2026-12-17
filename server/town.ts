@@ -315,6 +315,8 @@ export class Town extends DurableObject<Env> {
       this.core.journalSave(a.playerId, m);
     } else if (m.type === 'journalDelete') {
       this.core.journalDelete(a.playerId, m);
+    } else if (m.type === 'journalShare') {
+      this.core.journalShare(a.playerId, m);
     } else if (m.type === 'settle') {
       ws.serializeAttachment(a);
       this.core.settle(a.playerId, m);

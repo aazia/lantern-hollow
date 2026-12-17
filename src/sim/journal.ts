@@ -8,6 +8,8 @@ export const JOURNAL = {
   entriesMax: 200,
   /** A buddy's daily prompt doesn't come round again within this many days (J3), as far as its bank allows. */
   noRepeatDays: 60,
+  /** A shared page waits this long for the buddy's response (re-tried daily while the AI is away), then stays as is. */
+  respondWithinDays: 7,
 } as const;
 
 /**
