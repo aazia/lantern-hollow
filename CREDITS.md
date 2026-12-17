@@ -31,6 +31,10 @@ Changes: restyled to fit the game (repainted colours, simplified, rescaled) when
 - Chess boards and pieces: made by Azia with Astra (ChatGPT), 2026-12. The Heartwood board and the Bone Garden,
   each with twelve piece designs (54 files with their levels of detail) in `assets/models/chess/`; manifest and
   Astra's validation in `assets/src/astra/chess/`.
+- Event props (Batch 9): made by Azia with Astra (ChatGPT), 2026-12. The paper lantern, lantern pole, lantern crate,
+  reading stone, sitting rock, towel pile and line, and three small palms (Mooncup, Riverfall, Spires), three levels of
+  detail each, built into `assets/models/event-props/` by `tools/assets/event-props.mjs` (her manifest and checksums in
+  `assets/src/astra/batch-9-event-props/`).
 - Bridges, game size (Batch 3c): made by Azia with Astra (ChatGPT), 2026-12. The fallen stem, the goblin plank
   bridge (broken and mended) and the root arch, three levels of detail each, built into `assets/models/bridges/` by
   `tools/assets/bridges.mjs` from her files (kept in Drive; her manifest and checksums are in
