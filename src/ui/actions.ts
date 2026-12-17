@@ -13,7 +13,7 @@ import { bagNow } from './inventory.ts';
 import { canReadForum, openForum } from './forum.ts';
 import { canDeal, dealPartner, openDeal } from './deal.ts';
 import { isGhost } from './ghost.ts';
-import { canPitch, canSleep, sleep, startPitch, underStars } from './pitch.ts';
+import { canPitch, canSleep, hasClaim, sleep, startPitch, underStars } from './pitch.ts';
 import { act, canAct } from './survival.ts';
 
 /**
@@ -93,8 +93,13 @@ export const ACTIONS: Action[] = [
   },
   {
     id: 'pitch',
-    label: 'Pitch your tent here',
-    hint: 'Choose a spot for your camp',
+    // once you've marked a spot, pitching again moves it (the server re-claims); once the tent stands, never
+    get label() {
+      return hasClaim() ? 'Move your tent spot' : 'Pitch your tent here';
+    },
+    get hint() {
+      return hasClaim() ? 'Your tent goes up at dawn where you mark it' : 'Choose a spot for your camp';
+    },
     when: (c) => c.mode === 'land' && !c.busy && canPitch(),
     run: () => void startPitch(),
   },

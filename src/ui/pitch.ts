@@ -49,11 +49,15 @@ export function spotProblem(x: number, z: number, shape: string): string | null 
     places: PLACES,
     rules: RULES,
     colliders: collidersData(),
+    facing: G.yaw, // "to your left", not "south-west": you can only turn
   });
 }
 
 export const hasKit = (): boolean => bagNow().items.some((s) => s.item === 'tent-kit');
-export const canPitch = (): boolean => canAct() && hasKit() && G.mode === 'land';
+/** You've marked a spot and the tent hasn't gone up yet. */
+export const hasClaim = (): boolean => !!myCamp()?.claim && !myCamp()?.tent;
+/** With the kit, on land, and no tent standing yet (a claim can still be moved). */
+export const canPitch = (): boolean => canAct() && hasKit() && G.mode === 'land' && !myCamp()?.tent;
 /** Before your tent stands (it goes up at dawn) you sleep under the stars at your claim (#258). */
 export const underStars = (): boolean => {
   const c = myCamp();
