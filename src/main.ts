@@ -72,6 +72,7 @@ import { pitchState, spotProblem, updPitch } from './ui/pitch.ts';
 import { forumState, initForum, updForum } from './ui/forum.ts';
 import { dealState, updDeal } from './ui/deal.ts';
 import { ghostState } from './ui/ghost.ts';
+import { hideSelf, setView, viewState } from './player/view.ts';
 import { fungiState } from './player/fungi.ts';
 import { chessState, updChess } from './ui/chess/play.ts';
 import { chess3dState, chessCamera, initChess3d, squareOnScreen, updChess3d } from './ui/chess/scene.ts';
@@ -146,6 +147,7 @@ function step(dt: number, draw = true): void {
     const v = view ?? viewAt(1);
     camera.position.set(v.x, v.y + Math.sin(t * 0.8) * 0.08, v.z);
     resetLook();
+    hideSelf();
     camera.rotation.set(v.pitch, v.yaw, Math.sin(t * 0.5) * 0.02);
     camera.updateMatrixWorld();
     const uw = G.UW;
@@ -159,7 +161,7 @@ function step(dt: number, draw = true): void {
     }
     compM.uniforms.uUW.value = 1;
   } else {
-    if (view) placeLandCamera(view);
+    if (view) placeLandCamera(view, dt);
     else {
       camera.position.set(P.x + Math.sin(t * 0.15) * 0.4, P.y + CONFIG.camera.eye + 0.1, P.z);
       G.yaw += Math.sin(t * 0.2) * 0.0006 * (dt * 60); // the intro's slow drift, the same at any frame rate
@@ -378,6 +380,11 @@ function initMain2() {
       forum: forumState,
       /** The deal card and the journal's Promises (src/ui/deal.ts). */
       deal: dealState,
+      /** The view (src/player/view.ts): first or third person, the boom's length, whether your body shows. */
+      view: (v?: 'first' | 'third') => {
+        if (v) setView(v);
+        return viewState();
+      },
       /** Being a ghost (src/ui/ghost.ts). */
       ghost: ghostState,
       fungi: fungiState,
