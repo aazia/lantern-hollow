@@ -21,6 +21,7 @@ import { cancelPitch, confirmPitch } from '../ui/pitch.ts';
 import { closeForum } from '../ui/forum.ts';
 import { closeDeal } from '../ui/deal.ts';
 import { closeRelationships } from '../ui/admin-relationships.ts';
+import { closeOps } from '../ui/admin-ops.ts';
 import { closeReport } from '../ui/report.ts';
 import { G } from '../state.ts';
 
@@ -68,6 +69,7 @@ export function initInput1(): void {
       closeForum();
       closeDeal();
       closeRelationships();
+      closeOps();
       closeReport();
       closeTalk();
       closeActions();
@@ -99,6 +101,7 @@ export function initInput1(): void {
     if (G.ui === 'forum') closeForum(t);
     if (G.ui === 'deal') closeDeal(t);
     if (G.ui === 'relationships') closeRelationships(t);
+    if (G.ui === 'ops') closeOps(t);
     if (G.ui === 'talk') closeTalk(t);
     if (G.ui === 'chat') closeChat(t);
     if (G.ui === 'actions') closeActions(t);
