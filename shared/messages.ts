@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { Deal, DealEvent, DealItem, DealTerms, REFUSALS } from './deals.ts';
 import { ChessGame, ChessOp, CHESS_BOARD_IDS } from './chess.ts';
 import { ForumItem } from './forum.ts';
-import { MemorialShape } from './settler.ts';
+import { MemorialShape, SettlerLook } from './settler.ts';
 import { MAX_CHAT_CHARS, MAX_NAME_CHARS, MAX_SAY_CHARS } from './protocol.ts';
 import { Inventory, MAX_SLOTS, MAX_STACK } from './items.ts';
 
@@ -144,6 +144,18 @@ export const ClientMessage = z.discriminatedUnion('type', [
    *  "DELETE" when there's no living settler. Answered by `accountDeleted` and then the socket closing with 4007, or
    *  `error delete_refused` (`mismatch`, `failed`). */
   z.object({ type: z.literal('deleteAccount'), ...clientEnvelope, confirm: z.string().max(64) }),
+  /** Save a journal draft (arcs.md §6.1): a new entry without `entryId`, or an edit of one. Answered by
+   *  `journalSaved` and a fresh `journal`, or `error journal_refused` (`no_journal`, `not_found`, `too_many`). */
+  z.object({
+    type: z.literal('journalSave'),
+    ...clientEnvelope,
+    entryId: z.string().max(40).optional(),
+    title: z.string().max(120),
+    body: z.string().max(20_000),
+    promptId: z.string().max(40).optional(),
+  }),
+  /** Delete one of your journal entries. Answered by a fresh `journal`, or `error journal_refused` (`not_found`). */
+  z.object({ type: z.literal('journalDelete'), ...clientEnvelope, entryId: z.string().max(40) }),
   /**
    * A new account's first settler, from settler creation (shared/settler.ts SettlerDraft), while welcome said
    * `needsSettler`. Answered by `settled` (and `joined` to everyone with the new name), or `error settle_refused`:
@@ -225,6 +237,9 @@ export const EntityState = z.object({
   name: z.string(),
   ...pos,
   ghost: z.literal(true).optional(),
+  /** How to draw them (shared/settler.ts): in `welcome.players` and `joined` only, never in `snap`. Missing: the
+   *  drifter default (not yet settled, or a stored look that no longer checks out). */
+  look: SettlerLook.optional(),
 });
 export type EntityState = z.infer<typeof EntityState>;
 
@@ -309,6 +324,8 @@ export const ServerMessage = z.discriminatedUnion('type', [
     players: z.array(EntityState),
     npcs: z.array(NpcState),
     resumed: z.boolean(),
+    /** Your own look (also on your entry in `players`); missing before your first settler is made. */
+    look: SettlerLook.optional(),
     /** The highest first-login notices version this account has seen (`noticesSeen`), or null: show them once per
      *  account, not per device. The server always sends it; optional so older fixtures still parse (missing = null). */
     noticesSeen: z.number().int().nullable().optional(),
@@ -351,6 +368,9 @@ export const ServerMessage = z.discriminatedUnion('type', [
     fallback: z.boolean(),
     /** true for the wellbeing path (§16.10): an in-character caring reply; never stored. */
     care: z.boolean(),
+    /** Test builds only (LLM_MODE not live): on the reply where this conversation first runs deep (guidance off,
+     *  npcs.md §5.3a), for e2e to see it. Never sent by the live town: depth is a relationship value (#161). */
+    deep: z.literal(true).optional(),
   }),
   z.object({
     type: z.literal('npcThinking'),
@@ -371,6 +391,7 @@ export const ServerMessage = z.discriminatedUnion('type', [
       'not_joined',
       'act_refused',
       'report_refused',
+      'journal_refused',
       'delete_refused',
       'bug_refused',
       'whisper_refused',
@@ -524,7 +545,8 @@ export const ServerMessage = z.discriminatedUnion('type', [
     deals: z.array(Deal).max(32),
     events: z.array(DealEvent).optional(),
   }),
-  /** What a survival action or a gift did (ate, found, full, xp…), for messages and sounds. `from`: an NPC's gift. */
+  /** What a survival action or a gift did (ate, found, full, xp…), for messages and sounds. `from`: an NPC's gift.
+   *  A town event's keepsake comes as { kind: 'gift', item, note }: `note` is characters' keepsake line, to show. */
   z.object({
     type: z.literal('survival'),
     ...serverEnvelope,
@@ -578,6 +600,38 @@ export const ServerMessage = z.discriminatedUnion('type', [
   }),
   /** Your report is in the well. Nothing else happens anywhere. */
   z.object({ type: z.literal('reportDone'), ...serverEnvelope, replyTo: z.string() }),
+  /** Your journal (arcs.md §6.1), whole: on joining if you have one, when it's given, and after every change. Only
+   *  ever to its owner. `prompt`: your buddy's pending prompt, if any. */
+  z.object({
+    type: z.literal('journal'),
+    ...serverEnvelope,
+    journal: z.object({
+      buddy: z.object({ npcId: z.string(), name: z.string() }),
+      prompt: z
+        .object({ id: z.string(), npcId: z.string(), dayKey: z.string(), text: z.string() })
+        .nullable(),
+      entries: z.array(
+        z.object({
+          id: z.string(),
+          title: z.string(),
+          body: z.string(),
+          promptId: z.string().nullable(),
+          sharedAt: z.number().nullable(),
+          response: z.string().nullable(),
+          createdAt: z.number(),
+          updatedAt: z.number(),
+        }),
+      ),
+    }),
+  }),
+  /** A draft is saved: its id (new or the same). */
+  z.object({
+    type: z.literal('journalSaved'),
+    ...serverEnvelope,
+    replyTo: z.string(),
+    entryId: z.string(),
+    updatedAt: z.number(),
+  }),
   /** Your account is deleted; the socket closes next (4007). */
   z.object({ type: z.literal('accountDeleted'), ...serverEnvelope, replyTo: z.string() }),
   /** Your bug report is in the well (and, on a live game, on its way to GitHub). */
@@ -591,6 +645,7 @@ export const ServerMessage = z.discriminatedUnion('type', [
     replyTo: z.string(),
     playerId: z.string(),
     name: z.string(),
+    look: SettlerLook.optional(),
   }),
   /** A note to you from the town's keepers (Azia's warning, specs/trials.md §2), once, on arrival. */
   z.object({ type: z.literal('notice'), ...serverEnvelope, from: z.string(), text: z.string() }),
@@ -614,6 +669,31 @@ export const ServerMessage = z.discriminatedUnion('type', [
         /** Shaped like them (agreed with props): that life's kin, build, hair, parts and glow. The server always sends
          *  it; optional so older fixtures still parse (missing: draw the plain drifter). */
         shape: MemorialShape.optional(),
+      }),
+    ),
+  }),
+  /**
+   * The town project's events (specs/town-project-v1.md; src/sim/town-events.ts), on hello and whenever one changes:
+   * the one coming up or under way, and the last few that ended. `session`/`of`: which evening (the reading circle
+   * has three); startsAt/endsAt are that evening's. Props show set-up pieces from `setupAt` until `endsAt`.
+   */
+  z.object({
+    type: z.literal('townEvents'),
+    ...serverEnvelope,
+    events: z.array(
+      z.object({
+        id: z.string(),
+        kind: z.string(),
+        name: z.string(),
+        placeId: z.string(),
+        x: finite,
+        z: finite,
+        session: z.number().int().min(1),
+        of: z.number().int().min(1),
+        setupAt: z.number(),
+        startsAt: z.number(),
+        endsAt: z.number(),
+        state: z.enum(['announced', 'happening', 'done', 'fizzled']),
       }),
     ),
   }),

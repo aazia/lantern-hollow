@@ -2,7 +2,14 @@
 // alarms, and the admin API. All rules live in core/.
 import { DurableObject } from 'cloudflare:workers';
 import { ClientMessage, type ServerMessage } from '../shared/messages.ts';
-import { MAX_MESSAGE_BYTES, MIN_PROTOCOL_VERSION, PROTOCOL_VERSION, RELAY_HZ } from '../shared/protocol.ts';
+import {
+  LONG_MESSAGE_TYPES,
+  MAX_LONG_MESSAGE_BYTES,
+  MAX_MESSAGE_BYTES,
+  MIN_PROTOCOL_VERSION,
+  PROTOCOL_VERSION,
+  RELAY_HZ,
+} from '../shared/protocol.ts';
 import type { Pose } from '../src/sim/movement.ts';
 import { handleAdmin } from './admin.ts';
 import { TownCore } from './core/town-core.ts';
@@ -112,6 +119,7 @@ export class Town extends DurableObject<Env> {
       chess: env.CHESS === 'on',
       firstSettler: true,
       arrivals: true,
+      testSignals: env.LLM_MODE !== 'live',
       docs: DESIGN_DOCS,
       ...(gh && { github: gh }),
       log,
@@ -200,13 +208,19 @@ export class Town extends DurableObject<Env> {
     const a = ws.deserializeAttachment() as Attachment;
     const now = Date.now();
     const size = typeof data === 'string' ? data.length : data.byteLength;
-    if (size > MAX_MESSAGE_BYTES) return this.drop(ws, a, 'oversized');
+    if (size > MAX_LONG_MESSAGE_BYTES) return this.drop(ws, a, 'oversized');
     let raw: unknown;
     try {
       raw = JSON.parse(typeof data === 'string' ? data : new TextDecoder().decode(data));
     } catch {
       return this.drop(ws, a, 'not_json');
     }
+    // Only a journal draft may be long; everything else keeps the small cap.
+    if (
+      size > MAX_MESSAGE_BYTES &&
+      !LONG_MESSAGE_TYPES.includes((raw as { type?: unknown } | null)?.type as string)
+    )
+      return this.drop(ws, a, 'oversized');
     const parsed = ClientMessage.safeParse(raw);
     if (!parsed.success) return this.drop(ws, a, 'schema');
     const m = parsed.data;
@@ -283,6 +297,10 @@ export class Town extends DurableObject<Env> {
       this.core.noticesSeen(a.playerId, m.version);
     } else if (m.type === 'deleteAccount') {
       await this.deleteAccount(ws, a.playerId, m.msgId, m.confirm);
+    } else if (m.type === 'journalSave') {
+      this.core.journalSave(a.playerId, m);
+    } else if (m.type === 'journalDelete') {
+      this.core.journalDelete(a.playerId, m);
     } else if (m.type === 'settle') {
       ws.serializeAttachment(a);
       this.core.settle(a.playerId, m);

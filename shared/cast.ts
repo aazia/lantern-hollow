@@ -275,3 +275,82 @@ export const ArrivalFile = z.strictObject({
   frog: z.strictObject({ people: text.max(600) }).optional(),
 });
 export type ArrivalFile = z.infer<typeof ArrivalFile>;
+
+/** Only these {slots}, each any number of times: a line with another slot (a typo) fails the file. */
+const slotted = (max: number, slots: readonly string[]) =>
+  text
+    .max(max)
+    .refine(
+      (l) => [...l.matchAll(/\{([A-Za-z]+)\}/g)].every((m) => slots.includes(m[1] as string)),
+      `only the slots ${slots.map((s) => `{${s}}`).join(' ') || '(none)'}`,
+    );
+const evLine = (slots: readonly string[]) => slotted(300, slots);
+
+/**
+ * A town event's words (docs/design/drafts/town-events.md; src/sim/town-events.ts): content/cast/events/<kind>.json, by
+ * characters. Keyed by NPC id; lines for NPCs not in town are skipped. propose, invitations and song are written now
+ * and played later (the people layer's AI-shaped parts); the rest plays as written, with no AI.
+ */
+export const EventLinesFile = z.strictObject({
+  kind: npcId,
+  propose: z
+    .array(evLine(['when', 'place', 'text']))
+    .max(4)
+    .optional(),
+  mentions: z.record(npcId, evLine(['when', 'place', 'text'])),
+  invitations: z
+    .record(
+      npcId,
+      z
+        .array(evLine(['name', 'when', 'place', 'text']))
+        .min(1)
+        .max(2),
+    )
+    .optional(),
+  atEvent: z.record(
+    npcId,
+    z.strictObject({ arrive: evLine(['text']), beat: evLine(['name', 'text']), leave: evLine(['text']) }),
+  ),
+  perEvening: z
+    .array(
+      z.strictObject({
+        evening: z.enum(['first', 'middle', 'last']),
+        npc: npcId,
+        line: evLine(['name', 'text']),
+      }),
+    )
+    .optional(),
+  song: text.max(600).optional(),
+  texts: z.array(text.max(200)).min(1).max(10).optional(),
+  keepsake: evLine(['date']),
+  forum: z.strictObject({
+    done: slotted(600, ['names', 'date']),
+    fizzled: slotted(600, ['EVENT', 'event', 'date']),
+  }),
+});
+export type EventLinesFile = z.infer<typeof EventLinesFile>;
+
+/** Words shared by every town event: content/cast/events/shared.json. */
+export const EventSharedFile = z.strictObject({
+  memories: z.record(npcId, evLine(['names', 'event'])),
+  fizzle: z.strictObject({
+    among: z.record(npcId, evLine(['event'])),
+    hurt: z
+      .array(evLine(['event']))
+      .min(1)
+      .max(4),
+    memory: evLine(['event']),
+  }),
+  steward: z
+    .strictObject({
+      ask: z
+        .array(evLine(['name', 'when', 'event']))
+        .min(1)
+        .max(3),
+      accepted: evLine(['name', 'when', 'event']),
+      reminder: evLine(['when', 'event']),
+      standIn: evLine(['event']),
+    })
+    .optional(),
+});
+export type EventSharedFile = z.infer<typeof EventSharedFile>;

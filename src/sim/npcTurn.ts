@@ -102,6 +102,8 @@ export interface LifeContext {
   deals?: string;
   /** Mushrooms they carry and can't name (src/sim/fungi.ts UNNAMED_LINE): code-made, no names or ids. Hank only. */
   mushrooms?: string;
+  /** A town event coming up or under way (src/sim/town-events.ts mentionLine): code-made, no player in it. */
+  townEvent?: string;
 }
 
 const lifeLines = (life: LifeContext | undefined, nonce: string): string[] =>
@@ -115,6 +117,7 @@ const lifeLines = (life: LifeContext | undefined, nonce: string): string[] =>
         life.gift ?? '',
         life.deals ?? '',
         life.mushrooms ?? '',
+        life.townEvent ?? '',
         life.guidance ?? '',
         life.quotes ?? '',
         life.onMind
@@ -224,7 +227,8 @@ export function buildFarewell(
   return { system: `${npcSystem(npc)}\n\n${recordsRule()}`, user, nonce };
 }
 
-const cleanName = (n: string): string => n.replace(/[^\p{L}\p{N} _-]/gu, '').slice(0, 32) || 'someone';
+/** A player's name as NPC text may carry it: letters, digits, space, _ and -, at most 32. */
+export const cleanName = (n: string): string => n.replace(/[^\p{L}\p{N} _-]/gu, '').slice(0, 32) || 'someone';
 
 const first = (n: Npc): string => n.name.split(' ')[0] ?? n.name;
 
