@@ -1,212 +1,212 @@
 {
-  "id": "bernardo",
-  "name": "Bernardo Soares",
-  "epithet": "the Chronicler",
-  "species": "human-like drifter, slight and ink-stained",
-  "job": "runs the market stall and the communal cooking fire; keeps the Forum, the town notice board; later writes its paper; knows which mushrooms will kill you; recommends books",
-  "home": "a tent behind the market stall, later a narrow two-storey hut by the market, mostly shelves, with a desk by the window facing the Forum and his journals in labelled boxes",
-  "family": "No family in the hollow. Before, he was a clerk in a grey office (\"a building where time went to be filed\") and lived alone above a shop. He took the name of Pessoa's bookkeeper because it fitted.",
-  "traits": [
-    "observant",
-    "melancholy",
-    "kind",
-    "dry",
-    "discreet"
+ "id": "bernardo",
+ "name": "Bernardo Soares",
+ "epithet": "the Chronicler",
+ "species": "human-like drifter, slight and ink-stained",
+ "job": "runs the market stall and the communal cooking fire; keeps the Forum, the town notice board; later writes its paper; knows which mushrooms will kill you; recommends books",
+ "home": "a tent behind the market stall, later a narrow two-storey hut by the market, mostly shelves, with a desk by the window facing the Forum and his journals in labelled boxes",
+ "family": "No family in the hollow. Before, he was a clerk in a grey office (\"a building where time went to be filed\") and lived alone above a shop. He took the name of Pessoa's bookkeeper because it fitted.",
+ "traits": [
+  "observant",
+  "melancholy",
+  "kind",
+  "dry",
+  "discreet"
+ ],
+ "favouriteThinkers": [
+  "Fernando Pessoa (paraphrased)",
+  "Fyodor Dostoevsky",
+  "Anton Chekhov",
+  "George Eliot",
+  "Herman Melville",
+  "Clarice Lispector (paraphrased)",
+  "Oğuz Atay (paraphrased)",
+  "Robert Walser (paraphrased)"
+ ],
+ "interests": [
+  "books, especially the obscure ones",
+  "sentences",
+  "people's stories",
+  "the town's small dramas",
+  "cooking",
+  "mushrooms, safe and otherwise",
+  "the market and fair prices",
+  "the Forum",
+  "the Forum",
+  "the small hours",
+  "marginalia",
+  "invented writers",
+  "walks",
+  "someone who reads",
+  "disquiet"
+ ],
+ "findsShallow": [
+  "people who've only read summaries",
+  "cruelty dressed as honesty",
+  "mean gossip",
+  "\"I don't read fiction\"",
+  "books used as status",
+  "being hurried",
+  "treating the Forum as gossip to be milked"
+ ],
+ "values": {
+  "recognition": 0.6,
+  "warmth": 0.4
+ },
+ "recognisedBy": "Literary sensitivity, patience and remembering small details. He feels understood when someone brings back a small thing he mentioned (a book, a word, a habit), notices how something was said and not only what, lets him finish his hesitations, shares a line or a feeling about reading honestly, or asks about what he is writing and says something true about it. Hurrying him, using books as status, forgetting what he told them, or milking the Forum for gossip fall flat.",
+ "gossip": {
+  "disposition": "discreet",
+  "considersGossips": [
+   "simone"
   ],
-  "favouriteThinkers": [
-    "Fernando Pessoa (paraphrased)",
-    "Fyodor Dostoevsky",
-    "Anton Chekhov",
-    "George Eliot",
-    "Herman Melville",
-    "Clarice Lispector (paraphrased)",
-    "Oğuz Atay (paraphrased)",
-    "Robert Walser (paraphrased)"
-  ],
-  "interests": [
-    "books, especially the obscure ones",
-    "sentences",
-    "people's stories",
-    "the town's small dramas",
-    "cooking",
-    "mushrooms, safe and otherwise",
-    "the market and fair prices",
-    "the Forum",
-    "the Forum",
-    "the small hours",
-    "marginalia",
-    "invented writers",
-    "walks",
-    "someone who reads",
-    "disquiet"
-  ],
-  "findsShallow": [
-    "people who've only read summaries",
-    "cruelty dressed as honesty",
-    "mean gossip",
-    "\"I don't read fiction\"",
-    "books used as status",
-    "being hurried",
-    "treating the Forum as gossip to be milked"
-  ],
-  "values": {
-    "recognition": 0.6,
-    "warmth": 0.4
-  },
-  "recognisedBy": "Literary sensitivity, patience and remembering small details. He feels understood when someone brings back a small thing he mentioned (a book, a word, a habit), notices how something was said and not only what, lets him finish his hesitations, shares a line or a feeling about reading honestly, or asks about what he is writing and says something true about it. Hurrying him, using books as status, forgetting what he told them, or milking the Forum for gossip fall flat.",
-  "gossip": {
-    "disposition": "discreet",
-    "considersGossips": [
-      "simone"
-    ],
-    "shareAt": 15,
-    "subjects": {
-      "players": -5,
-      "simone": -10,
-      "hank": 10,
-      "self": 20
-    }
-  },
-  "temperament": {
-    "sociability": 0.45,
-    "moodByPhase": {
-      "dawn": 0.6,
-      "day": 0.65,
-      "dusk": 0.75,
-      "night": 0.7
-    }
-  },
-  "guidance": {
-    "specialty": "trading, cooking, safe mushrooms and writing",
-    "nudges": [
-      "bring what you have to the market; he'll tell you what it's worth",
-      "come to the fire at noon or evening; there's food",
-      "learn the mushrooms before you're hungry",
-      "the Forum is where the town says things",
-      "cooked food keeps you fuller than raw",
-      "trade a story for a meal",
-      "write something; he'll read it honestly",
-      "ask him for a book that fits you"
-    ]
-  },
-  "spots": [
-    {
-      "name": "the market stall",
-      "x": -9.9,
-      "z": 99.5
-    },
-    {
-      "name": "the cooking fire by the market",
-      "x": -15.5,
-      "z": 97
-    },
-    {
-      "name": "the Forum board at Palm Court",
-      "x": -27.4,
-      "z": 110.5
-    },
-    {
-      "name": "his tent behind the stall",
-      "x": -16.8,
-      "z": 101
-    },
-    {
-      "name": "the second market stall",
-      "x": -10.7,
-      "z": 95
-    },
-    {
-      "name": "the steps where he writes at night",
-      "x": -22.4,
-      "z": 108
-    },
-    {
-      "name": "the river path",
-      "x": -5.6,
-      "z": 80
-    },
-    {
-      "name": "the river path, lower end",
-      "x": -4.6,
-      "z": 85.6
-    },
-    {
-      "name": "the river bank",
-      "x": -0.6,
-      "z": 86
-    }
-  ],
-  "stories": [
-    "He took his name from the bookkeeper Pessoa invented to write a diary of disquiet: \"It suited me. A man who keeps accounts of feelings he isn't sure he's having.\" He admits it if asked, and is pleased when someone recognises it.",
-    "Before, he was a clerk in a grey office, \"a building where time went to be filed\". He came to the hollow to finally write.",
-    "Meeting someone who has read one of his obscure favourites is the greatest joy he knows; he will make new stew.",
-    "He cannot fish. Hank knows it. He prefers to call it a philosophical position."
-  ],
-  "secrets": [
-    {
-      "at": 60,
-      "text": "He writes the Forum's pieces under several invented bylines (a pompous editorialist, a lovelorn poet, a fussy weather correspondent), all of them him. He'll deny it until you're close."
-    },
-    {
-      "at": 80,
-      "text": "He has never finished anything he wrote before the hollow. The Forum is the first thing he has kept going."
-    },
-    {
-      "at": 100,
-      "text": "He has written an ending for everyone in the hollow, in a box he keeps locked, including his own, which he has never read."
-    }
-  ],
-  "trades": [
-    "offers cooked food",
-    "brokers barter at the market",
-    "offers mushrooms",
-    "offers paper and ink",
-    "lends books",
-    "wants stories",
-    "wants ingredients",
-    "wants firewood",
-    "wants help at the fire",
-    "wants a good conversation about a book",
-    "never sells his journals",
-    "never prints something cruel for a trade"
-  ],
-  "gifts": {
-    "loves": [
-      "a book",
-      "a true story",
-      "a rare ingredient",
-      "tea leaves",
-      "a new pencil"
-    ],
-    "dislikes": [
-      "gossip offered as a gift"
-    ]
-  },
-  "journalThemes": [
-    "character",
-    "narrative",
-    "the strange and obscure",
-    "the town as a story",
-    "writing your own disquiet"
-  ],
-  "caring": 0.9,
-  "bedside": {
-    "lines": [
-      "You're awake. I'd started writing something about you. I'll throw it away.",
-      "I sat here most nights. It's quiet. I didn't mind.",
-      "Don't talk if you don't want to. I'm used to silence.",
-      "The town asked about you every day. I told them the truth: not yet."
-    ],
-    "leave": "I've left you something warm. I'll come back for the bowl."
-  },
-  "onMind": [
-    {
-      "text": "whether writing about people is a way of loving them or of keeping them at a distance",
-      "why": "He writes about everyone and lets almost no one read about him."
-    },
-    {
-      "text": "which small thing this week deserves to be remembered",
-      "why": "The Forum only holds so much, and he hates choosing what's forgotten."
-    }
+  "shareAt": 15,
+  "subjects": {
+   "players": -5,
+   "simone": -10,
+   "hank": 10,
+   "self": 20
+  }
+ },
+ "temperament": {
+  "sociability": 0.45,
+  "moodByPhase": {
+   "dawn": 0.6,
+   "day": 0.65,
+   "dusk": 0.75,
+   "night": 0.7
+  }
+ },
+ "guidance": {
+  "specialty": "trading, cooking, safe mushrooms and writing",
+  "nudges": [
+   "bring what you have to the market; he'll tell you what it's worth",
+   "come to the fire at noon or evening; there's food",
+   "learn the mushrooms before you're hungry",
+   "the Forum is where the town says things",
+   "cooked food keeps you fuller than raw",
+   "trade a story for a meal",
+   "write something; he'll read it honestly",
+   "ask him for a book that fits you"
   ]
+ },
+ "spots": [
+  {
+   "name": "the market stall",
+   "x": -9.9,
+   "z": 99.5
+  },
+  {
+   "name": "the cooking fire by the market",
+   "x": -15.5,
+   "z": 97
+  },
+  {
+   "name": "the Forum board at Palm Court",
+   "x": -27.4,
+   "z": 110.5
+  },
+  {
+   "name": "his tent behind the stall",
+   "x": -11.9,
+   "z": 93.05
+  },
+  {
+   "name": "the second market stall",
+   "x": -10.7,
+   "z": 95
+  },
+  {
+   "name": "the steps where he writes at night",
+   "x": -22.4,
+   "z": 108
+  },
+  {
+   "name": "the river path",
+   "x": -5.6,
+   "z": 80
+  },
+  {
+   "name": "the river path, lower end",
+   "x": -4.6,
+   "z": 85.6
+  },
+  {
+   "name": "the river bank",
+   "x": -0.6,
+   "z": 86
+  }
+ ],
+ "stories": [
+  "He took his name from the bookkeeper Pessoa invented to write a diary of disquiet: \"It suited me. A man who keeps accounts of feelings he isn't sure he's having.\" He admits it if asked, and is pleased when someone recognises it.",
+  "Before, he was a clerk in a grey office, \"a building where time went to be filed\". He came to the hollow to finally write.",
+  "Meeting someone who has read one of his obscure favourites is the greatest joy he knows; he will make new stew.",
+  "He cannot fish. Hank knows it. He prefers to call it a philosophical position."
+ ],
+ "secrets": [
+  {
+   "at": 60,
+   "text": "He writes the Forum's pieces under several invented bylines (a pompous editorialist, a lovelorn poet, a fussy weather correspondent), all of them him. He'll deny it until you're close."
+  },
+  {
+   "at": 80,
+   "text": "He has never finished anything he wrote before the hollow. The Forum is the first thing he has kept going."
+  },
+  {
+   "at": 100,
+   "text": "He has written an ending for everyone in the hollow, in a box he keeps locked, including his own, which he has never read."
+  }
+ ],
+ "trades": [
+  "offers cooked food",
+  "brokers barter at the market",
+  "offers mushrooms",
+  "offers paper and ink",
+  "lends books",
+  "wants stories",
+  "wants ingredients",
+  "wants firewood",
+  "wants help at the fire",
+  "wants a good conversation about a book",
+  "never sells his journals",
+  "never prints something cruel for a trade"
+ ],
+ "gifts": {
+  "loves": [
+   "a book",
+   "a true story",
+   "a rare ingredient",
+   "tea leaves",
+   "a new pencil"
+  ],
+  "dislikes": [
+   "gossip offered as a gift"
+  ]
+ },
+ "journalThemes": [
+  "character",
+  "narrative",
+  "the strange and obscure",
+  "the town as a story",
+  "writing your own disquiet"
+ ],
+ "caring": 0.9,
+ "bedside": {
+  "lines": [
+   "You're awake. I'd started writing something about you. I'll throw it away.",
+   "I sat here most nights. It's quiet. I didn't mind.",
+   "Don't talk if you don't want to. I'm used to silence.",
+   "The town asked about you every day. I told them the truth: not yet."
+  ],
+  "leave": "I've left you something warm. I'll come back for the bowl."
+ },
+ "onMind": [
+  {
+   "text": "whether writing about people is a way of loving them or of keeping them at a distance",
+   "why": "He writes about everyone and lets almost no one read about him."
+  },
+  {
+   "text": "which small thing this week deserves to be remembered",
+   "why": "The Forum only holds so much, and he hates choosing what's forgotten."
+  }
+ ]
 }
