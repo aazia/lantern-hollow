@@ -5,7 +5,7 @@ import { glowPts, type GlowPt } from '../render/materials.ts';
 import { scene, uS, uT } from '../render/renderer.ts';
 import { GL, GW } from './ground.ts';
 import { H, R, T, V, WY, rand, rx, type RGB } from './terrain.ts';
-import { inSite } from '../core/terrain.ts';
+import { inPond, inSite } from '../core/terrain.ts';
 import { G } from '../state.ts';
 
 let shaftMat: THREE.ShaderMaterial,
@@ -66,9 +66,9 @@ export function dpush(x: number, y: number, z: number, r: number, g: number, b: 
   G.dk++;
 }
 export function initParticles1(): void {
-  // nothing grows in a site (src/core/clearings.ts): the low glows of plants dropped there go too (caps overhead stay)
+  // nothing grows in a site or a pond: the low glows of plants dropped there go too (caps overhead stay)
   points(
-    glowPts.filter((g) => !(inSite(g[0], g[2], 0.3) && g[1] - H(g[0], g[2]) < 2.5)),
+    glowPts.filter((g) => !((inSite(g[0], g[2], 0.3) || inPond(g[0], g[2])) && g[1] - H(g[0], g[2]) < 2.5)),
     false,
   );
   {

@@ -3,6 +3,7 @@
 // src/world/terrain.ts, which re-exports them; float order is behaviour (the movement golden checks it).
 import { TERRAIN_DATA } from './terrain-data.ts';
 import { type Site, siteDistance, siteWeight } from './clearings.ts';
+import { type Pond, POND_REACH, pondGround, pondPlace } from './ponds.ts';
 
 /** The water surface's height; ground below it is river or shallows. */
 export const WATER_Y = -0.8;
@@ -94,6 +95,19 @@ function levelOf(s: Site): number {
   }
   return y;
 }
+/** The ponds (content/world/ponds.json), carved in by src/core/ponds.ts. */
+export const PONDS: readonly Pond[] = TERRAIN_DATA.ponds as Pond[];
+/** The pond at (x, z) (inside its rim, or within `pad` m of it), if any. */
+export function pondAt(x: number, z: number, pad = 0): Pond | undefined {
+  return PONDS.find((p) => pondPlace(p, x, z).out < pad);
+}
+/** Whether (x, z) is in a pond: inside its rim or the rim's first 0.3 m, or lower than the water within 1 m of it
+ *  (the wading gap's ramp). Nothing grows there and nobody camps there. */
+export function inPond(x: number, z: number): boolean {
+  if (pondAt(x, z, 0.3)) return true;
+  const p = pondAt(x, z, POND_REACH);
+  return p !== undefined && heightAt(x, z) < p.water + 0.05;
+}
 /** The sites (content/world/clearings.json): the chess boards' clearings. */
 export const SITES: readonly Site[] = TERRAIN_DATA.sites as Site[];
 /** Terrain height at (x, z). Inside a site the land is level (src/core/clearings.ts), easing back over its edge. */
@@ -110,6 +124,7 @@ export function heightAt(x: number, z: number): number {
       const k = siteWeight(s, x, z) * nearWater;
       if (k > 0) h = lerp(h, levelOf(s), k);
     }
+  for (const p of PONDS) if (Math.abs(x - p.x) < p.a + POND_REACH + 1 && Math.abs(z - p.z) < p.a + POND_REACH + 1) h = pondGround(p, x, z, h);
   return lerp(h, -2.3 - fbm(x * 0.1, z * 0.1) * 0.6, sstep(w + 3.5, w - 0.5, d));
 }
 /** The terrain as it was before any site was levelled: things a site moved (a tree standing back) work out their seeded

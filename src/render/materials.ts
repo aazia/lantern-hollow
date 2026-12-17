@@ -3,7 +3,7 @@
 import { nearFade } from './nearFade.ts';
 import type * as THREE from 'three';
 import { PATHS, pathDistance } from '../core/paths.ts';
-import { inSite } from '../core/terrain.ts';
+import { inPond, inSite } from '../core/terrain.ts';
 import { painted, type PaintedOptions } from '../art/painted.js';
 import { C, T, V, lerp, pick } from '../world/terrain.ts';
 import { scene, uT } from './renderer.ts';
@@ -153,7 +153,7 @@ export function limb(
 }
 /** Far enough from every path (and out of every site) that offPaths leaves a plant as it is (no drop, no shortening). */
 export const clearOfPaths = (x: number, z: number): boolean =>
-  pathDistance(x, z) - PATHS.width / 2 >= 1.5 && !inSite(x, z, 0.3);
+  pathDistance(x, z) - PATHS.width / 2 >= 1.5 && !inSite(x, z, 0.3) && !inPond(x, z);
 /**
  * A material for plants big enough to be solid (they have colliders): the dawn clearing must not hide them, or a
  * claimed camp would hold an invisible wall. Tents can't be pitched on them anyway (their spot avoids colliders).
@@ -168,7 +168,7 @@ function offPaths(items: InstItem[]): InstItem[] {
   const out: InstItem[] = [];
   for (const it of items) {
     const d = pathDistance(it.x, it.z) - half;
-    if (d < 0.3 || inSite(it.x, it.z, 0.3)) continue; // and nothing grows in a site (src/core/clearings.ts)
+    if (d < 0.3 || inSite(it.x, it.z, 0.3) || inPond(it.x, it.z)) continue; // nor in a site or a pond (src/core/clearings.ts, ponds.ts)
     if (d < 1.5) {
       const k = 0.55 + 0.45 * ((d - 0.3) / 1.2);
       out.push({ ...it, sy: (it.sy ?? it.sx) * k });

@@ -5,6 +5,8 @@ import { ctex } from '../render/materials.ts';
 import { renderer, scene } from '../render/renderer.ts';
 import { C, H, T, WY, fbm, inVillage, rw, rx, sstep } from './terrain.ts';
 import { PATHS, pathDistance } from '../core/paths.ts';
+import { PONDS } from '../core/terrain.ts';
+import { pondPlace } from '../core/ponds.ts';
 
 let GW: number,
   GL: number,
@@ -27,7 +29,8 @@ export function initGround1(): void {
       cFar = C('#14261f'),
       cPur = C('#2c1a42'),
       cTeal = C('#0f4a48'),
-      cPath = C('#4a3a2a');
+      cPath = C('#4a3a2a'),
+      cWet = C('#0d2a1c');
     for (let i = 0; i < p.count; i++) {
       const x = p.getX(i),
         z = p.getZ(i);
@@ -40,6 +43,12 @@ export function initGround1(): void {
       tc.lerp(cTeal, sstep(0.6, 0.8, fbm(x * 0.05 - 30, z * 0.05 + 9)) * 0.6 * sstep(2, 6, d));
       if (inVillage(x, z)) tc.lerp(cPath, 0.55 * sstep(0.3, 0.7, fbm(x * 0.6, z * 0.6)));
       tc.lerp(cBed, sstep(1.5, -0.5, d));
+      // round a pond: wet, dark, mossy soil, so the water's edge is soft (src/world/ponds.ts)
+      for (const pd of PONDS) {
+        if (Math.abs(x - pd.x) > pd.a + 3 || Math.abs(z - pd.z) > pd.a + 3) continue;
+        const o = pondPlace(pd, x, z).out;
+        tc.lerp(cWet, sstep(1.6, 0.1, o) * (0.6 + 0.25 * fbm(x * 0.9, z * 0.9)));
+      }
       const n = 0.75 + 0.5 * fbm(x * 0.5, z * 0.5);
       col.push(tc.r * n, tc.g * n, tc.b * n);
     }
