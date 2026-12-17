@@ -277,6 +277,10 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
 - Your friends (other players) obviously still know it's you.
 
 ### 16.7 First arrival (onboarding)
+> **Replaced for new settlers (Azia, 2026-12-17):** see docs/design/drafts/first-session-brief.md
+> (frog at home, Hank, Bagel, Simone, the Dreamseed, the farewell). Where they differ, the brief wins until this
+> section is rewritten.
+
 1. **Arrival:** the player wakes at the arrival point by the river. Tiny tutorial hints
    for turning and walking appear on screen.
 2. **The welcome:** the **most active NPC** in town (highest recent activity: number of
