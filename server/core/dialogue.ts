@@ -118,6 +118,8 @@ export interface TalkGroupDeps {
   markPrivate(playerId: string, now: number): void;
   /** Someone joined: tell everyone in it who's there (talkGroup). */
   changed(): void;
+  /** A settler's line the group heard: kept for report snapshots like public chat (7 days, reports only). */
+  heard?(playerId: string, text: string): void;
 }
 
 /** The group a speaker is talking in: null when it's one-to-one, or when they talk alone (private) or nobody else
@@ -443,6 +445,7 @@ function heard(d: TalkDeps, t: TalkIntent, out: Stored): void {
   const now = d.clock.now();
   const members = d.group?.members() ?? [];
   if (!members.some((m) => m.id === t.playerId && m.privateSince === null)) return;
+  d.group?.heard?.(t.playerId, t.text);
   for (const m of members) {
     if (m.id === t.playerId || m.privateSince !== null) continue;
     const base = { type: 'talkHeard', npcId: t.npcId } as const;
@@ -747,8 +750,22 @@ export async function writeFarewell(
   d: TalkDeps,
   f: FarewellPayload,
 ): Promise<{ text: string; fallback: boolean }> {
-  const history = recentLines(d.sql, d.npc.id, f.playerId, '');
-  const req = buildFarewell(d.npc, history, f.playerName, f.reason, d.busyWith(), d.rng, d.life(f.playerId));
+  // A group's goodbye is said to everyone there, from the group's lines (never a private member's).
+  const group = groupTurn(d, f.playerId);
+  const history = group
+    ? groupLines(d.sql, d.npc.id, f.playerId, group, '')
+    : recentLines(d.sql, d.npc.id, f.playerId, '');
+  const others = group?.listeners.map((m) => cleanName(m.name)) ?? [];
+  const req = buildFarewell(
+    d.npc,
+    history,
+    f.playerName,
+    f.reason,
+    d.busyWith(),
+    d.rng,
+    d.life(f.playerId),
+    others,
+  );
   const res = await d.llm.call({
     job: 'dialogue',
     system: req.system,
