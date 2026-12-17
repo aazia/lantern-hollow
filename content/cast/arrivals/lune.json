@@ -1,0 +1,44 @@
+{
+ "id": "lune",
+ "entry": {
+  "x": 21.7,
+  "z": 130
+ },
+ "atFire": [
+  "Oh! People. Real ones. Hello! I've been walking for, honestly, I lost count.",
+  "This is Moss. He's friendly. He's scared of frogs, so if you have one, keep it in your tent.",
+  "Can I sit? I'm Lune. I'm staying. For now. Probably.",
+  "I'll play you something. It's new. It's about a road that ends at a fire. So, tonight, I suppose."
+ ],
+ "reactions": {
+  "hank": [
+   "Moth-folk. Long way from anywhere.",
+   "She walks like she's still going somewhere."
+  ],
+  "bagel": [
+   "Hm. Another arrival. The town learns it is a town by being arrived at."
+  ],
+  "simone": [
+   "Oh, I like her already. Which means she'll break my heart. Wonderful."
+  ]
+ },
+ "welcomes": {
+  "hank": "Spring's upstream, past the reeds. Water's good. Don't tell anyone.",
+  "bagel": "You are welcome here. You will want to leave. Most interesting people do.",
+  "simone": "Darling, sit by me. Tell me everything you've seen. Start with the worst part."
+ },
+ "firstWords": [
+  "Hi, {name}! You were here before me. What's it like? Tell me the secret parts.",
+  "I'm making a list of everyone. You're on it, {name}. That's good. Mostly."
+ ],
+ "memory": {
+  "hank": "A wanderer came in tonight. Lune. Moth-folk, with a six-legged dog. She'll leave again; you can tell.",
+  "bagel": "Lune arrived. The town now has someone who will leave it. That changes everything.",
+  "simone": "Lune came. Instant friend. Instant problem.",
+  "lune": "I found a town. Hank, Bagel, Simone, and the settlers who came before me. I sang for them. I think I'll stay a while."
+ },
+ "forum": "A NEWCOMER. A wanderer of the moth-folk, named Lune, arrived at the fire last night with a six-legged dog called Moss and, by her own account, no plans. She sang. The town is the better for it, in your correspondent's opinion, which he keeps to himself.",
+ "frog": {
+  "people": "Four townsfolk now. Hank, the hunter, at the forest edge. Bagel, the big ogre, at Palm Court. Simone, the fairy, in her gardens. And Lune, just arrived: a wanderer with a hammock by the river path and a dog called Moss. More may turn up. Ribbit. Moss is scared of me. Correctly."
+ }
+}

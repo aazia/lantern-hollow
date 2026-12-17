@@ -1,5 +1,6 @@
 // Lantern Hollow: boot. Loads the models, builds the world module by module in the original order (the world
 // comes from one seeded random stream, so order is behaviour), then runs the loop. ?shot exposes test hooks.
+import { exportState } from './ui/exportData.ts';
 import * as THREE_ from 'three';
 import { initDom1, intro } from './ui/dom.ts';
 import { initModels1, loadModels } from './world/models.ts';
@@ -58,12 +59,14 @@ import { notesShown } from './ui/notes.ts';
 import { initSurvival, survivalState } from './ui/survival.ts';
 import { campsState, insidesDraws, updCamps } from './player/camps.ts';
 import { tentFrogsState } from './world/tentFrog.ts';
+import { memorialsState, updMemorials } from './world/memorials.ts';
 import { pitchState, spotProblem, updPitch } from './ui/pitch.ts';
 import { forumState, initForum, updForum } from './ui/forum.ts';
 import { dealState, updDeal } from './ui/deal.ts';
 import { ghostState } from './ui/ghost.ts';
 import { fungiState } from './player/fungi.ts';
 import { chessState, updChess } from './ui/chess/play.ts';
+import { chess3dState, initChess3d, squareOnScreen, updChess3d } from './ui/chess/scene.ts';
 import { bugState, initBug } from './ui/bug.ts';
 import { boardState } from './ui/chess/board.ts';
 import { livesState } from './ui/lives.ts';
@@ -89,6 +92,8 @@ import { initAudio1 } from './audio/audio.ts';
 import { initQuality1, setQuality } from './render/quality.ts';
 import { initIntro1, start } from './ui/intro.ts';
 import { arrivalState, initArrival, updArrival } from './ui/arrival.ts';
+import { frogState, initFrog, updFrogCard } from './ui/frog.ts';
+import { frogPos } from './npc/frog.ts';
 import { initAnim1, tmpV } from './npc/anim.ts';
 import { initReef1, uwH } from './world/reef.ts';
 import { updGoblins } from './npc/goblinUpdate.ts';
@@ -158,6 +163,7 @@ function step(dt: number, draw = true): void {
     updSplash(dt);
     updSmall(dt, t);
     updCamps(camera, dt);
+    updMemorials(dt);
     for (let i = G.dk; i < dynN; i++) DA.aS.setX(i, 0);
     DA.position.needsUpdate = DA.aC.needsUpdate = DA.aS.needsUpdate = true;
     if (G.started) {
@@ -165,7 +171,9 @@ function step(dt: number, draw = true): void {
       updDialogue();
       updActions();
       updArrival();
+      updFrogCard();
     }
+    updChess3d(camera); // the boards' pieces and their detail by distance, after the camera moved
     if (G.frame % 15 === 1) assignLights();
     pool.forEach((L, i) => {
       const a = poolA[i];
@@ -355,8 +363,13 @@ function initMain2() {
       ghost: ghostState,
       fungi: fungiState,
       chess: chessState,
+      chess3d: chess3dState,
+      chessSquare: (id: 'heartwood' | 'bone', sq: string) => squareOnScreen(id, sq, camera),
       notices: noticesState,
       arrival: arrivalState,
+      frog: frogState,
+      exportData: exportState,
+      frogAt: frogPos,
       bug: bugState,
       board: boardState,
       lives: livesState,
@@ -371,6 +384,8 @@ function initMain2() {
       insidesDraws,
       /** The tent frogs alive (src/world/tentFrog.ts). */
       tentFrogs: tentFrogsState,
+      /** Memorial trees standing in the world (src/world/memorials.ts). */
+      memorialTrees: memorialsState,
       tentPitch: pitchState,
       spotProblem,
       /** The report menu and box (src/ui/report.ts); what the server would answer, until it can. */
@@ -463,12 +478,14 @@ function build() {
   initSettings();
   initOnline();
   initLook();
+  initChess3d(scene);
   // settler creation (accounts.md §17 step 5): ?create until accounts open it for a player with no living settler
   // creation's "Enter the hollow" steps you straight in: the intro card would only ask the same again
   if (new URLSearchParams(location.search).has('create'))
     showNotices(() => openCreation(undefined, { done: () => start() }));
   initIntro1();
   initArrival();
+  initFrog();
   initAnim1();
   initReef1();
   initMain2();

@@ -3,6 +3,7 @@
 // wellbeing promise (§16.10). Wording: docs/design/drafts/notices.md (Azia edits it there; this copies it).
 // Seen once per device for now (localStorage, NOTICES_VERSION); once backend's `noticesSeen` lands, per account.
 // ⚙ → "Privacy and data" shows the first screen again. Text is set with textContent only (security.md §15).
+import { exportSection } from './exportData.ts';
 import { G } from '../state.ts';
 
 /** Raise when the wording changes enough that everyone should read it again. */
@@ -108,6 +109,8 @@ function render(): void {
     }
     parts.push(d);
   }
+  // ⚙ → Privacy and data: the first screen, then what you can do about it
+  if (only) parts.push(exportSection());
   const row = document.createElement('div');
   row.className = 'choices';
   const go = document.createElement('button');
