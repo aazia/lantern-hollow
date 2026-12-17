@@ -88,6 +88,7 @@ import {
 } from '../../src/sim/bedside.ts';
 import { type Collider, nearestOpen } from '../../src/core/collide.ts';
 import { bedPose, doorPose, tentColliders } from '../../src/core/tents.ts';
+import { npcTentColliders } from '../../shared/npc-tents.ts';
 import { heightAt } from '../../src/core/terrain.ts';
 import { REPORTS } from '../../src/sim/reports.ts';
 import { CreatureFile, zonesFromSpawns } from '../../src/sim/species.ts';
@@ -484,6 +485,12 @@ export class TownCore {
     if (this.residents.has(npcId)) return;
     const npc = ALL_CAST.find((n) => n.id === npcId);
     if (!npc) return this.log({ ev: 'arrival', npc: npcId, step: 'no_cast' });
+    // Its tent goes up as it arrives (if it has one that isn't already standing): the others walk round it from now.
+    const solid = this.solids(npcId);
+    const pitched = solid.length !== this.solid.length;
+    this.solid = solid;
+    if (pitched)
+      for (const r of this.residents.values()) r.conv.reroute(planRoutes(r.npc.cast.spots, solid), true);
     (this.residents as Map<string, Resident>).set(npcId, this.makeResident(npc, this.solid));
     this.routeChangedNow();
     this.outbox.unsequenced(null, { type: 'townsfolk', npcIds: [...this.residents.keys()] });
@@ -2253,9 +2260,16 @@ export class TownCore {
    * down, and send the residents round them. Routes keep their timing; only the paths change.
    */
   private refreshTents(notify = true): void {
-    const tents = this.camps.all().flatMap((c) => (c.tent ? [c.tent] : []));
-    this.solid = tents.length ? [...COLLIDERS, ...tentColliders(tents, TENT_RULES.shapes)] : COLLIDERS;
+    this.solid = this.solids();
     for (const r of this.residents.values()) r.conv.reroute(planRoutes(r.npc.cast.spots, this.solid), notify);
+  }
+
+  /** What walks go round: the world's colliders, settlers' tents, and the cast's tents standing (props' #414: Bernardo's
+   *  always, another's once its NPC lives here; `arriving` counts as here already). */
+  private solids(arriving?: string): Collider[] {
+    const tents = this.camps.all().flatMap((c) => (c.tent ? [c.tent] : []));
+    const here = [...(this.residents?.keys() ?? []), ...(arriving ? [arriving] : [])];
+    return [...COLLIDERS, ...tentColliders(tents, TENT_RULES.shapes), ...npcTentColliders(here)];
   }
 
   /** Waking in your tent: you step out of the door, facing out, so the walls don't hold you in. */

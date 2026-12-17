@@ -6,6 +6,8 @@ import augieFile from '../../content/cast/arrivals/augie.json' with { type: 'jso
 import bernardoFile from '../../content/cast/arrivals/bernardo.json' with { type: 'json' };
 import luneFile from '../../content/cast/arrivals/lune.json' with { type: 'json' };
 import { ArrivalFile } from '../../shared/cast.ts';
+import { npcTentColliders } from '../../shared/npc-tents.ts';
+import type { Collider } from '../../src/core/collide.ts';
 import type { ServerMessage } from '../../shared/messages.ts';
 import { PLACES } from '../../shared/places.ts';
 import { arrivalDue, fillFirstWords, firstEvening, frogEntries, sceneLines } from '../../src/sim/arrivals.ts';
@@ -203,5 +205,28 @@ describe('in the town', { timeout: 60_000 }, () => {
     expect(t.core.arrivals.arriveNow('lune')).toBe(true);
     expect(t.core.residents.has('lune')).toBe(true);
     expect(t.core.arrivals.arriveNow('augie')).toBe(false); // her scene is still on
+  });
+
+  it("the cast's tents are solid: Bernardo's from the start, Augie's once he lives here (props' #414)", () => {
+    const t = makeTown({ start: atNewYork(OPEN, 10), arrivals: true });
+    const solid = () => (t.core as unknown as { solid: readonly Collider[] }).solid;
+    const has = (cs: readonly Collider[]) =>
+      cs.every((c) => solid().some((s) => JSON.stringify(s) === JSON.stringify(c)));
+    const always = npcTentColliders([]);
+    const augies = npcTentColliders(['augie']).filter(
+      (c) => !always.some((a) => JSON.stringify(a) === JSON.stringify(c)),
+    );
+    expect(always.length).toBeGreaterThan(0);
+    expect(augies.length).toBeGreaterThan(0);
+    expect(has(always)).toBe(true);
+    expect(solid().some((s) => augies.some((c) => JSON.stringify(c) === JSON.stringify(s)))).toBe(false);
+    // Lune, then (her scene over) Augie: his tent goes up as he arrives.
+    expect(t.core.arrivals.arriveNow('lune')).toBe(true);
+    for (let i = 0; i < 30 && !t.core.arrivals.arriveNow('augie'); i++) {
+      t.clock.advance(MIN);
+      t.core.tick();
+    }
+    expect(t.core.residents.has('augie')).toBe(true);
+    expect(has(augies)).toBe(true);
   });
 });
