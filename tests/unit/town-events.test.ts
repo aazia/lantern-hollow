@@ -119,7 +119,15 @@ describe('the rules (pure)', () => {
 });
 
 /** The runner on a real database, with a stand-in town around it. */
-function runner(opts: { residents?: string[]; swim?: boolean; words?: boolean } = {}) {
+function runner(
+  opts: {
+    residents?: string[];
+    swim?: boolean;
+    words?: boolean;
+    stands?: (placeId: string) => readonly { x: number; z: number }[];
+    open?: (at: { x: number; z: number }) => { x: number; z: number } | null;
+  } = {},
+) {
   const sql = nodeSql();
   migrate(sql);
   const clock = manualClock(WINTER);
@@ -131,6 +139,7 @@ function runner(opts: { residents?: string[]; swim?: boolean; words?: boolean } 
   const memories: { npcs: string[]; players: string[]; summary: string }[] = [];
   const thoughts: [string, string, string][] = []; // npc, text, kind
   const said: { talkId: string; lines: EventLine[] }[] = [];
+  const seats = new Map<string, { x: number; z: number }>();
   const notes: string[] = [];
   const broadcasts: number[] = [];
   const director: string[][] = [];
@@ -148,7 +157,12 @@ function runner(opts: { residents?: string[]; swim?: boolean; words?: boolean } 
     place,
     residents: () => residents,
     npcFree: (id) => id !== 'hank', // Hank is busy
-    sendNpc: (id) => void sent.push(id),
+    sendNpc: (id, seat) => {
+      sent.push(id);
+      seats.set(id, seat);
+    },
+    ...(opts.stands && { stands: opts.stands }),
+    ...(opts.open && { open: opts.open }),
     npcAt: (id) => sent.includes(id),
     releaseNpc: (id) => void released.push(id),
     playersNear: (at, r) =>
@@ -188,6 +202,7 @@ function runner(opts: { residents?: string[]; swim?: boolean; words?: boolean } 
     at,
     said,
     notes,
+    seats,
   };
 }
 
@@ -268,6 +283,30 @@ describe('the runner', () => {
     expect(next!.startsAt - r.clock.now()).toBeGreaterThanOrEqual(
       TOWN_EVENTS.spacingDays[0] * DAY - 3 * HOUR,
     );
+  });
+
+  it("the NPCs stand at the place's stands (event-sets.json), the rest round the ring, each moved to open ground", () => {
+    const opened: { x: number; z: number }[] = [];
+    const r = runner({
+      residents: ['lune', 'simone', 'bagel'],
+      stands: (id) => (id === 'cooking-fire' ? [{ x: -14, z: 94.4 }] : []),
+      // open ground is half a metre east of wherever they asked
+      open: (at) => (opened.push(at), { x: at.x + 0.5, z: at.z }),
+    });
+    r.ev.tick(r.clock.now());
+    const [v] = r.ev.view();
+    run(r, v!.startsAt - r.clock.now() + 5 * 60_000);
+    expect(r.ev.view()[0]?.state).toBe('happening');
+    const order = [...r.seats.keys()];
+    expect(order).toHaveLength(3);
+    // the first stands at the stand; the others at their ring spots (r 3 round the fire); all moved
+    expect(r.seats.get(order[0]!)).toEqual({ x: -13.5, z: 94.4 });
+    const fire = r.at('cooking-fire');
+    for (const id of order.slice(1)) {
+      const s = r.seats.get(id)!;
+      expect(Math.hypot(s.x - 0.5 - fire.x, s.z - fire.z)).toBeCloseTo(3, 5);
+    }
+    expect(opened).toHaveLength(3);
   });
 
   it('one player only: it fizzles, no keepsakes, and Lune minds', () => {

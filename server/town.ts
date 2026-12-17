@@ -335,6 +335,8 @@ export class Town extends DurableObject<Env> {
       this.core.chess(a.playerId, m);
     } else if (m.type === 'typing') {
       this.core.typing(a.playerId, m.npcId);
+    } else if (m.type === 'talkLeave') {
+      this.core.talkLeave(a.playerId, m.npcId);
     } else if (m.type === 'ping') {
       ws.serializeAttachment(a);
       this.send(ws, { type: 'pong', v: PROTOCOL_VERSION, seq: 0, serverTime: now });

@@ -220,11 +220,17 @@ export function buildFarewell(
   busy: string | undefined,
   rng: Rng,
   life?: LifeContext,
+  /** Group talk (multiplayer.md §12): the others there, names already cleaned. Empty: the one-to-one goodbye, its
+   *  prompt exactly as it always was. */
+  others: readonly string[] = [],
 ): DialogueRequest {
   const nonce = makeNonce(rng);
   const who = cleanName(playerName);
+  const later = busy ? ` (you'll get back to ${busy})` : '';
   // The only farewell the NPC starts (src/sim/conversation.ts): minutes of real silence from someone still nearby.
-  const why = `${who} is still nearby but has said nothing for a few minutes. Say, kindly and in your own way, that you'll pick this up another time${busy ? ` (you'll get back to ${busy})` : ''}.`;
+  const why = others.length
+    ? `${[who, ...others].join(', ')} are still here with you, but nobody has said anything for a few minutes. Say to all of them, kindly and in your own way, that you'll pick this up another time${later}. Don't bring up anything private about anyone.`
+    : `${who} is still nearby but has said nothing for a few minutes. Say, kindly and in your own way, that you'll pick this up another time${later}.`;
   const user = [
     `Records for this turn use nonce "${nonce}".`,
     ...lifeLines(life, nonce),
