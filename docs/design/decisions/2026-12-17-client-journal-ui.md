@@ -15,4 +15,4 @@ Built against backend1's J1 shapes (agreed 2026-12-17), behind a mock until thei
 - `journal_refused` is one plain line in the page; the draft stays.
 - Private: drafts are only in memory here (never localStorage, the console or a bug report; a test checks the bug
   report and localStorage). The test hook gives a draft's length, never its words.
-The words are placeholders in one table (src/ui/journal.ts WORDS) until characters send theirs.
+The words are characters' ([DEFAULT, Azia to confirm]), in one table (src/ui/journal.ts WORDS).

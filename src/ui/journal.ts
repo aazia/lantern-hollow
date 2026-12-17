@@ -32,10 +32,10 @@ export interface JournalSender {
   share?: (entryId: string) => string;
 }
 
-/** Placeholder words until characters send theirs (one table, so they're easy to swap). */
+/** characters' words, [DEFAULT, Azia to confirm]. */
 const WORDS = {
   pieces: 'Your pages',
-  empty: 'Nothing written yet.',
+  empty: 'Nothing written yet. Start anywhere.',
   newPage: 'A new page',
   untitled: 'Untitled',
   titleLabel: 'Title',
@@ -46,11 +46,12 @@ const WORDS = {
   unsaved: 'Not saved yet.',
   back: 'All pages',
   del: 'Delete this page',
-  delSure: 'Delete it for good?',
+  delSure: "Delete this page for good? It can't be brought back.",
   delYes: 'Delete',
   keep: 'Keep it',
+  notYet: 'Not yet',
   share: (n: string) => `Share with ${n}`,
-  shareSure: (n: string) => `Only this page goes to ${n}, and it can't be changed after.`,
+  shareSure: (n: string) => `Only this page goes to ${n}. Once it's shared, it stays as it is.`,
   shareYes: 'Share it',
   shared: 'Shared',
   sharedNote: (n: string) => `Shared with ${n}. It stays as it is now.`,
@@ -59,11 +60,11 @@ const WORDS = {
   writeToIt: 'Write to this',
   left: (n: number) => `${n} characters left`,
   refused: {
-    not_found: 'That page is shared already, so it stays as it is.',
+    not_found: 'This page is shared, so it stays as it is. Start a new one to keep going.',
     too_many: 'Your journal is full. Delete a page to write another.',
-    no_journal: "You don't have a journal yet.",
+    no_journal: "You don't have a journal yet. Someone will give you one, when the moment's right.",
   } as Record<string, string>,
-  notConnected: "You're not connected right now; your words are kept here until you are.",
+  notConnected: "You're not connected just now. Your words are kept here until you are.",
 };
 
 let data: JournalData | null = null;
@@ -293,7 +294,7 @@ function renderEditor(box: HTMLElement): void {
         }
         if (root) render(root);
       }),
-      button(WORDS.keep, 'no', () => {
+      button(asking === 'del' ? WORDS.keep : WORDS.notYet, 'no', () => {
         asking = null;
         if (root) render(root);
       }),

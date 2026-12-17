@@ -112,7 +112,7 @@ test("a shared page is final and shows the buddy's answer; share and delete each
   await page.locator('#journal textarea.body').fill('changed');
   await page.click('#journal .acts .save');
   await page.evaluate(() => __h.journal.refused('journal2', 'not_found'));
-  await expect(page.locator('#journal .status')).toHaveText('That page is shared already, so it stays as it is.');
+  await expect(page.locator('#journal .status')).toHaveText('This page is shared, so it stays as it is. Start a new one to keep going.');
   expect((await st(page)).dirty).toBe(true);
   await page.click('#journal .acts .delete');
   await page.click('#journal .confirm .yes');
