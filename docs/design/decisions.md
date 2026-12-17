@@ -1107,6 +1107,20 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
 - 2026-12-16 [client]: ---
   date: 2026-12-16
   session: client
+  topic: Chess D1 - Astra's Stage C boards in the world, from her sockets, behind ?chess
+  files: [docs/design/chess.md, content/world/chess-boards.json]
+  ---
+  Astra's Stage C art (54 GLBs, approved by Azia) replaces the earlier files; same ids, same sockets. The board data is
+  rebuilt from her markers (square_a1, the two stand spots, the stem, the Bone Garden's ten rib feet) with one Z
+  reflection, so a1 is the dark square at White's near left (checked by geometry and by pixels in
+  tests/e2e/chess3d.spec.mjs). Boards are LOD models; pieces are instanced, full detail within 6 m. You choose a board by
+  standing within reach of either stand spot (`standPose`; `seatPose` stays as a deprecated alias until the server moves).
+  Still behind ?chess. The Bone Garden stays at its old spot until visuals' clearing at candidate B (22, −72), rotated
+  90°, lands; the Heartwood site needs its grass cleared (visuals). Leaving a game no longer reopens the board when its
+  ending arrives.
+- 2026-12-16 [client]: ---
+  date: 2026-12-16
+  session: client
   topic: Chess board seen from above, A → Play chess, the NPC thinking in a Worker, watching
   files: [src/ui/chess/board.ts, src/ui/chess/play.ts, src/ui/chess/worker.ts, src/ui/chess/think.ts]
   ---
@@ -1322,6 +1336,19 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   From the Hank-slice playthrough: after creating a settler, the intro card came back asking "Step into the hollow".
   Creation's "Enter the hollow" is now that step: it starts the game (sound, bag bar, controls line) directly. The intro
   card stays the first screen for returning players, who skip creation.
+- 2026-12-16 [client]: ---
+  date: 2026-12-16
+  session: client
+  topic: ⚙ → Privacy and data offers "Export my data"
+  files: [docs/design/accounts.md, docs/design/drafts/account-delete.md]
+  ---
+  With backend1's GET /me/export (#396): the privacy screen (⚙ → Privacy and data) now ends with characters' export
+  section: what the file holds, "Export my data", "Gathering your things…", then "Your file is ready." and a Download
+  link. Solo it waits ("You can export once you're connected to the hollow."). Lines added with characters, [DEFAULT, Azia to
+  confirm]: too soon (429) "You made a copy not long ago. You can make another in an hour." ("in {n} minutes" when the
+  server says); no account yet (404) "There's nothing to export yet.";
+  unreachable "Couldn't reach the hollow just now. Try again in a moment." Deleting the account follows when the server
+  half lands.
 - 2026-12-16 [client]: ---
   date: 2026-12-16
   session: client
@@ -1785,6 +1812,21 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
 - 2026-12-16 [client]: ---
   date: 2026-12-16
   session: client
+  topic: The tent frog's help is in the game - Space by your frog, or ⚙ → Help anywhere
+  files: [docs/design/npcs.md]
+  ---
+  PM-approved plan, with Azia's yes to the ⚙ entry:
+  - When your tent stands, props' frog sits on its lily pad by the door (src/world/tentFrog.ts, found with
+    `tentFrogOf`); it croaks when you open its help. Not solid. Only your own frog answers for now.
+  - Space in front of it opens its help card: characters' help.json by topic (npcs.md §5.9 order), each question with its
+    answer, and a box to ask in your own words, matched on words and keywords (no AI). Nothing found: "Ribbit. Don't
+    know that one. Ask {a townsperson}." The first time it introduces itself; after that, a welcome-home or idle line.
+  - ⚙ → "Help (the frog's notes)" opens the same card anywhere (the first night there's no frog yet).
+  - Walking away from the frog, Esc, or a click outside closes it. Text only.
+  Later: context hints, naming your frog, and the awakening lines.
+- 2026-12-16 [client]: ---
+  date: 2026-12-16
+  session: client
   topic: Pitching your tent, camps in the world, and sleeping to log off
   files: [src/ui/pitch.ts, src/player/camps.ts, src/ui/actions.ts, src/player/input.ts]
   ---
@@ -1835,6 +1877,31 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   - **Who uses it:** the client and tests now. The server will too if it ever needs the stage, for example for a line
     about "the sapling where Kip fell".
   - **This replaces** the three-stage proposal (with 0.35 and 0.7) that backend1 had agreed.
+- 2026-12-16 [props]: # Memorial trees in the world
+
+  Where a settler died for good, Astra's memorial tree (Batch 6, made by Azia with Astra) now grows in the world.
+  Before this, only the map showed them.
+
+  - **Which tree:** her model for the dead life's kin and the stage of its growth (`memorialStage`, PR #399).
+  - **Posing:** a TypeScript port of her reference adapter, read and never run. The person's shape shows more as the
+    tree grows: none in a seedling, 0.4 in a sapling, 0.8 in a young tree, all of it when mature. Her rig's ranges,
+    bone stretches and stoop, and the top kept at her four metres all apply.
+  - **Size:** growth × size, so a seedling is 0.32 m and a mature tree 4 m. It faces the river.
+  - **Changing stage:** the new tree fades in over the old one for 3 s; the seedling is walkable.
+  - **Not solid:** people walk up to grieve. Plants are cleared 1.5 m round each tree.
+  - **Name:** the hover tag says "In memory of {name}", as plain text.
+  - **Before the server sends the shape** (Azia, 2026-12-16): a plain tree of the dead life's kin, or drifter if it's
+    unknown. That means size 1, neutral morphs, no crown and no accents, and never anything from a later life. Kin and
+    shape come from backend1's change to the memorials message. Until then the message is stripped of extra fields,
+    so every tree is a plain drifter.
+  - **Hair:** her five crowns are none, short, long, bun and combed_forward. The settler's newer hair types take the
+    nearest: braids and ponytail are long, curls and cropped are short, and tuft is combed_forward.
+  - **Not yet:** her optional accents (ear, wing, antennae, tusk and ruff buds) come with the shape. Her day/night
+    colour blend isn't wired either: the trees keep her painted dusk colours.
+  - **Storage** (PM and Azia, 2026-12-16): only the built trees (6.2 MB) and her manifest, rig and checksums are in the
+    repo. Her 27.6 MB of sources stay in Drive, and the build tool checks them against the sums.
+  - **Tents are kept about 1.5 m off memorial trees** (Azia, 2026-12-16). That's backend1's placement check, not this
+    change.
 - 2026-12-16 [props]: # The tent frog in the world (tent insides PR T3)
 
   The third of the three approved tent-insides PRs.
