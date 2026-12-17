@@ -56,6 +56,11 @@ export interface PitchCheck {
   rules: TentsFile;
   /** The world's colliders (shared/colliders.ts). Water and clearings come from src/core/terrain.ts. */
   colliders: readonly Collider[];
+  /**
+   * The player's facing (the camera's yaw: forward is (−sin, −cos)). Given, the hint says where to turn ("ahead and
+   * to your left"); a player can only turn, and has no compass. Left out (the server), it names a compass point.
+   */
+  facing?: number;
 }
 
 /** How far a tent reaches from its centre: the corner of its footprint. */
@@ -84,11 +89,31 @@ export function nearbySpot(x: number, z: number, reach: number, colliders: reado
 }
 
 const COMPASS = ['east', 'north-east', 'north', 'north-west', 'west', 'south-west', 'south', 'south-east'];
-/** "a few steps north-east": +z is north on the hollow's map. */
-function hint(from: { x: number; z: number }, to: { x: number; z: number }): string {
-  const d = Math.hypot(to.x - from.x, to.z - from.z);
-  const a = Math.atan2(to.z - from.z, to.x - from.x);
-  const dir = COMPASS[((Math.round(a / (Math.PI / 4)) % 8) + 8) % 8];
+/** Counter-clockwise from ahead, in eighths. */
+const TURNS = [
+  'ahead',
+  'ahead and to your left',
+  'to your left',
+  'behind you, to your left',
+  'behind you',
+  'behind you, to your right',
+  'to your right',
+  'ahead and to your right',
+];
+/** "a few steps north-east" (+z is north on the hollow's map), or with a facing, "about 6 m to your left". */
+function hint(from: { x: number; z: number }, to: { x: number; z: number }, facing?: number): string {
+  const dx = to.x - from.x,
+    dz = to.z - from.z;
+  const d = Math.hypot(dx, dz);
+  const eighth = (a: number) => ((Math.round(a / (Math.PI / 4)) % 8) + 8) % 8;
+  let dir: string | undefined;
+  if (facing === undefined) dir = COMPASS[eighth(Math.atan2(dz, dx))];
+  else {
+    // ahead is (−sin, −cos), right (cos, −sin): the angle from ahead, counter-clockwise (toward the left)
+    const ahead = -Math.sin(facing) * dx - Math.cos(facing) * dz,
+      right = Math.cos(facing) * dx - Math.sin(facing) * dz;
+    dir = TURNS[eighth(Math.atan2(-right, ahead))];
+  }
   return `${d < 3 ? 'a few steps' : `about ${Math.round(d)} m`} ${dir}`;
 }
 
@@ -132,7 +157,7 @@ export function pitchProblem(c: PitchCheck): string | null {
   if (!p) return null;
   if (!p.ground) return p.why;
   const spot = nearbySpot(c.at.x, c.at.z, tentReach(c.rules, c.shape), c.colliders);
-  return spot ? `${p.why}: there's room ${hint(c.at, spot)}` : p.why;
+  return spot ? `${p.why}: there's room ${hint(c.at, spot, c.facing)}` : p.why;
 }
 
 /** When a claim made at `ms` goes up: the next dawn (05:30 New York). Off by an hour on clock-change days. */
