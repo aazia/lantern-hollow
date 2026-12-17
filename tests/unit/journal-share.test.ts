@@ -6,7 +6,7 @@ import { FIRST_NPC } from '../../src/sim/cast.ts';
 import { JOURNAL } from '../../src/sim/journal.ts';
 import { JOURNAL_BANKS } from '../../src/sim/journal-banks.ts';
 import { JOURNAL_RESPONSE_TASK } from '../../src/sim/prompts/journalResponse.v1.ts';
-import type { LlmRequest } from '../../server/llm/types.ts';
+import type { TransportRequest } from '../../server/llm/types.ts';
 import { makeTown, reply } from './harness.ts';
 
 type Of<T extends ServerMessage['type']> = Extract<ServerMessage, { type: T }>;
@@ -23,7 +23,7 @@ const answer = {
 };
 
 function setup(opts: { mode?: 'mock' | 'live'; out?: object | (() => never); walk?: boolean } = {}) {
-  const seen: LlmRequest<unknown>[] = [];
+  const seen: TransportRequest[] = [];
   const logs: Record<string, unknown>[] = [];
   const t = makeTown({
     ...(!opts.walk && { busy: {} }),
