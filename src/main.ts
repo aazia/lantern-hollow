@@ -38,7 +38,7 @@ import { initPathGlow1 } from './world/pathGlow.ts';
 import { initBridges1 } from './world/bridges.ts';
 import { initVillage1 } from './world/village.ts';
 import { initParticles1, dynN, DA } from './world/particles.ts';
-import { initGoblins1 } from './npc/goblins.ts';
+import { goblins, initGoblins1 } from './npc/goblins.ts';
 import { initFairies1, updFairies } from './npc/fairies.ts';
 import { initFae1 } from './npc/fae.ts';
 import { initRiverLife1, updSplash } from './world/riverLife.ts';
@@ -338,6 +338,7 @@ function initMain2() {
       pushMove: () => updOnline(performance.now()),
       sent: sentState,
       townsfolk: townsfolkState,
+      goblins: () => goblins.map((b) => ({ x: b.g.position.x, z: b.g.position.z, act: b.act ?? null })),
       /** The server's creatures near you (src/npc/wild.ts). */
       wild: wildState,
       /** Pretend it is this hour in New York (null: the real clock), for NPCs' evening habits. */
