@@ -472,6 +472,18 @@ export const CREATURES = {
 /** NPC errands (chess; src/sim/errand.ts) [DEFAULT]: a brisk walk, a little faster than the routine's stroll. */
 export const ERRAND = { speedMps: 1.8 } as const;
 
+/** Cooking (src/sim/cooking.ts, content/rules/cooking.json). [DEFAULT, Azia to confirm] */
+export const COOKING = {
+  /** How near a fire you must stand to cook (the town's fire places). */
+  reachM: 3,
+  /**
+   * Cooking at your own standing tent: OFF (Azia, 2026-12-16: for now only the town fire). Later a story unlocks a
+   * fire by your tent per player (docs/design/decisions/2026-12-16-backend2-own-fires.md); the server asks
+   * TownDeps.tentFire, which defaults to this.
+   */
+  tentFire: false,
+} as const;
+
 /**
  * Hank walks to a new settler with the knife (survival.md §16.7 step 6) [DEFAULT, Azia to confirm]. A welcome gift
  * owed (src/sim/gifts.ts) and the giver free: after `afterMs` in town (the welcome and the tent first), he walks over
@@ -480,6 +492,22 @@ export const ERRAND = { speedMps: 1.8 } as const;
  * gives up after `giveUpMs`, goes home and tries again after `retryAfterMs`,
  * which is also how long after they last talked he waits before coming over.
  */
+/**
+ * The welcome (survival.md §16.7 step 2) [DEFAULT, Azia to confirm]. `afterMs` after a new settler (no camp) comes in,
+ * the most active free NPC within `nearM` (else anywhere) walks over and says its pre-written welcome; then talk goes
+ * on as usual. Activity: the last `activityDays` of talks with players and the director's log. No free NPC by
+ * `giveUpMs` after arriving: no welcome this time. Hank's knife visit waits `knifeGapMs` after a welcome, and for the
+ * settler's claim. {place} in a line: the nearest named place with no camp within `placeFreeM`.
+ */
+export const WELCOME = {
+  afterMs: 30_000,
+  nearM: 80,
+  activityDays: 7,
+  giveUpMs: 10 * 60_000,
+  knifeGapMs: 60_000,
+  placeFreeM: 15,
+} as const;
+
 export const KNIFE_VISIT = {
   afterMs: 90_000,
   standOffM: 1.5,

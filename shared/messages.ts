@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { Deal, DealEvent, DealItem, DealTerms, REFUSALS } from './deals.ts';
 import { ChessGame, ChessOp, CHESS_BOARD_IDS } from './chess.ts';
 import { ForumItem } from './forum.ts';
+import { MemorialShape } from './settler.ts';
 import { MAX_CHAT_CHARS, MAX_NAME_CHARS, MAX_SAY_CHARS } from './protocol.ts';
 import { Inventory, MAX_SLOTS, MAX_STACK } from './items.ts';
 
@@ -193,6 +194,8 @@ export const ClientMessage = z.discriminatedUnion('type', [
       }),
       /** Pick at a mushroom spot from `fungi` (within ~3 m of its `at`). */
       z.object({ type: z.literal('pick'), spotId: itemId }),
+      /** Cook one of the item in this bag slot, at a fire: the town's cooking fire (by Bernardo's stand). */
+      z.object({ type: z.literal('cook'), slot: z.number().int().min(0).max(MAX_SLOTS) }),
       /** Sleep in your tent: the safe way to log off. The server answers `slept`; then the client closes. */
       z.object({ type: z.literal('sleep') }),
       /** A ghost reaches for something to practise embodiment (survival.md §16.6); answered by `ghost`. */
@@ -606,6 +609,9 @@ export const ServerMessage = z.discriminatedUnion('type', [
         z: finite,
         diedAt: finite,
         growth: z.number(),
+        /** Shaped like them (agreed with props): that life's kin, build, hair, parts and glow. The server always sends
+         *  it; optional so older fixtures still parse (missing: draw the plain drifter). */
+        shape: MemorialShape.optional(),
       }),
     ),
   }),

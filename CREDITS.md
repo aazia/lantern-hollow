@@ -42,6 +42,9 @@ Changes: restyled to fit the game (repainted colours, simplified, rescaled) when
 - Tent furniture: made by Azia with Astra (ChatGPT), 2026-12. The stool, pantry box, food bowl and mat (each at two
   levels of detail) in `assets/src/astra/tent-insides/`, with her layouts in `content/rules/tent-layouts.json`;
   merged into `assets/models/tents.glb` by `tools/assets/tents.mjs`.
+- Batch 3 landmarks: made by Azia with Astra (ChatGPT), 2026-12. The wishing well, Bernardo's market stall, the
+  bonfire, the communing-orb stand and the cooking spit and pot (each at three levels of detail) in
+  `assets/src/astra/batch-3/`; merged into `assets/models/landmarks.glb` by `tools/assets/landmarks.mjs`.
 
 ## Animation (CC0)
 
