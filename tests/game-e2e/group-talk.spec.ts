@@ -1,5 +1,5 @@
 // Group talk live (multiplayer.md §12, #468/#471): Fern talks with Hank, Moss walks up and joins; each sees the other's
-// lines and Hank's answers; when Moss goes (disconnects), Fern hears so. Approach as in npc-talk.spec.ts.
+// lines and Hank's answers; when Moss closes the box (Esc: talkLeave), Fern hears so at once, Moss still standing there. Approach as in npc-talk.spec.ts.
 import { expect, test, type Page } from '@playwright/test';
 
 type H = {
@@ -137,7 +137,7 @@ test('two settlers talk with Hank together', async ({ browser }) => {
   await expect.poll(async () => (await talk(b)).group, { timeout: 15000 }).toEqual(['Fern']);
   await expect(b.locator('#npcTalk .talk-with')).toHaveText('with Fern');
   await expect.poll(async () => (await talk(a)).lines, { timeout: 30000 }).toEqual(expect.arrayContaining(['Moss joins you.', 'Moss: Hello both. Is the water cold this time of year?', expect.stringMatching(/^Hank Walden: ./)]));
-  await b.context().close(); // Moss goes: the server's leave (walking off or disconnecting)
-  await expect.poll(async () => (await talk(a)).lines, { timeout: 60000 }).toContain('Moss leaves.');
+  await b.keyboard.press('Escape'); // Moss closes the box, still standing by: talkLeave (#487)
+  await expect.poll(async () => (await talk(a)).lines, { timeout: 10000 }).toContain('Moss leaves.');
   expect([...ea, ...eb].filter((e) => !/WebSocket|net::/.test(e))).toEqual([]);
 });

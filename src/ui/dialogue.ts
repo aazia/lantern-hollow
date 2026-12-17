@@ -70,7 +70,7 @@ function el(): HTMLElement {
 }
 
 export function toggleTalk(): void {
-  if (G.ui === 'talk') return closeTalk();
+  if (G.ui === 'talk') return closeTalk(null, true);
   if (G.ui !== 'none' || G.mode !== 'land') return;
   const w = nearestInFront();
   // a townsperson who can answer wins; else your own frog, if it's the one in front of you
@@ -87,10 +87,10 @@ export function toggleTalk(): void {
   G.ui = 'talk';
 }
 
-/** Close the talk box; with a click target, only if the click was outside it. */
-export function closeTalk(clicked: Node | null = null): void {
+/** Close the talk box; with a click target, only if the click was outside it. `leave`: you closed it yourself. */
+export function closeTalk(clicked: Node | null = null, leave = false): void {
   if (G.ui !== 'talk' || (clicked && (box?.contains(clicked) || npcTalkContains(clicked)))) return;
-  if (npcTalkOpen()) closeNpcTalk();
+  if (npcTalkOpen()) closeNpcTalk(leave);
   if (box) box.hidden = true;
   with_ = null;
   G.ui = 'none';

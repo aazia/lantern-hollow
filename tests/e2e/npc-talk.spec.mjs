@@ -63,7 +63,7 @@ test('Space near Hank opens a real conversation: you type, he thinks, he answers
   expect(errors).toEqual([]);
 });
 
-test('too far does nothing; Esc, a click outside and walking away each close it', async ({ page }) => {
+test('too far does nothing; Esc, a click outside, Space and walking away each close it; only closing it yourself says you left', async ({ page }) => {
   const { step } = await openGame(page);
   await step(1);
   await page.evaluate(() => __h.fakeOnline());
@@ -71,11 +71,15 @@ test('too far does nothing; Esc, a click outside and walking away each close it'
   await page.keyboard.press('Space');
   await expect(page.locator('#npcTalk')).toHaveCount(0);
   await meet(page, step, 2);
-  for (const close of ['esc', 'click', 'walk']) {
+  for (const close of ['esc', 'click', 'space', 'walk']) {
     await page.keyboard.press('Space');
     await expect(page.locator('#npcTalk')).toBeVisible();
     if (close === 'esc') await page.keyboard.press('Escape');
     if (close === 'click') await page.mouse.click(5, 5);
+    if (close === 'space') {
+      await page.locator('#npcTalk input').blur();
+      await page.keyboard.press('Space');
+    }
     if (close === 'walk') {
       await page.evaluate(() => __h.set(__h.P.x + 10, __h.P.z + 10, 0, 0));
       await step(2);
@@ -84,6 +88,8 @@ test('too far does nothing; Esc, a click outside and walking away each close it'
     expect(await page.evaluate(() => __h.ui())).toBe('none');
     if (close === 'walk') await meet(page, step, 2);
   }
+  // talkLeave (backend2's #487): once for each close of your own; walking away the server sees itself
+  expect((await page.evaluate(() => __h.sent())).talkLeave).toEqual(['hank', 'hank', 'hank']);
 });
 
 test('an NPC who ends the talk closes the box; an opener waits in a bubble for Space', async ({ page }) => {

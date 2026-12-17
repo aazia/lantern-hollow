@@ -25,6 +25,8 @@ export interface TalkSender {
   typing(npcId: string): void;
   /** Show Hank a mushroom you carry; false if it couldn't be sent. */
   ask?(itemId: string): boolean;
+  /** You closed the box (Esc, a click outside, Space again): your part of the talk ends now (backend2's #487). */
+  leave?(npcId: string): void;
 }
 let sender: TalkSender | null = null;
 /** Set by src/player/online.ts while connected. */
@@ -94,7 +96,7 @@ function el(): HTMLElement {
     if (e.code === 'Enter' || e.code === 'NumpadEnter') {
       e.preventDefault();
       send();
-    } else if (e.code === 'Escape') closeNpcTalk();
+    } else if (e.code === 'Escape') closeNpcTalk(true);
   });
   input.addEventListener('input', () => {
     const typing = input.value.trim() !== '';
@@ -371,8 +373,12 @@ export function npcTalkContains(n: Node): boolean {
   return !!box?.contains(n);
 }
 
-export function closeNpcTalk(): void {
+/** Close the box; `leave` when you closed it yourself (Esc, a click outside, Space again), so the NPC (and anyone
+ *  talking with you) knows straight away. Walking away, a goodbye or opening the deal card don't say it: the server
+ *  sees the first two itself, and a deal goes on with the same conversation. */
+export function closeNpcTalk(leave = false): void {
   if (!box || box.hidden) return;
+  if (leave && withId) sender?.leave?.(withId);
   clearTimeout(byeTimer);
   box.hidden = true;
   frameOn(null);
