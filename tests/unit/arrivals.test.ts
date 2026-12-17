@@ -116,7 +116,12 @@ describe('in the town', { timeout: 60_000 }, () => {
   const start = atNewYork(OPEN, 19.25); // 19:15 on opening day
   const fire = PLACES.find((p) => p.id === 'cooking-fire')!;
   const town = () =>
-    makeTown({ start, busy: {}, script: async () => reply({ say: 'Evening.', intent: false }) });
+    makeTown({
+      start,
+      arrivals: true,
+      busy: {},
+      script: async () => reply({ say: 'Evening.', intent: false }),
+    });
   const run = (t: ReturnType<typeof town>, ms: number, step = 15_000) => {
     for (let left = ms; left > 0; left -= step) {
       t.clock.advance(Math.min(step, left));
@@ -172,7 +177,7 @@ describe('in the town', { timeout: 60_000 }, () => {
     expect(t.core.residents.has('lune')).toBe(true);
     run(t, 3 * 60 * MIN, 5 * MIN); // to 22:45
     expect(t.core.residents.has('augie')).toBe(false);
-    const again = makeTown({ sql: t.sql, start: t.clock.now() });
+    const again = makeTown({ sql: t.sql, start: t.clock.now(), arrivals: true });
     expect(again.core.residents.has('lune')).toBe(true);
     expect(again.core.residents.has('augie')).toBe(false);
     again.clock.set(atNewYork(t.clock.now() + DAY, 19.4));
@@ -193,7 +198,7 @@ describe('in the town', { timeout: 60_000 }, () => {
   });
 
   it('arriveNow brings only the next in the order (staging and tests)', () => {
-    const t = makeTown({ start: atNewYork(OPEN, 10) });
+    const t = makeTown({ start: atNewYork(OPEN, 10), arrivals: true });
     expect(t.core.arrivals.arriveNow('augie')).toBe(false);
     expect(t.core.arrivals.arriveNow('lune')).toBe(true);
     expect(t.core.residents.has('lune')).toBe(true);

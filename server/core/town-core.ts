@@ -167,6 +167,9 @@ export interface TownDeps {
   /** New accounts make their first settler before they play (welcome.needsSettler, `settle`). The platform turns it
    *  on; tests leave it off unless they're about it. Accounts made before it was first on are never held. */
   firstSettler?: boolean;
+  /** The newcomers arrive one an evening (ARRIVALS). The platform turns it on; tests leave it off unless they're about
+   *  it (each arrival plans routes and walks), so a test that ticks through evenings keeps the founders' town. */
+  arrivals?: boolean;
   worldName: string;
   /** Override every NPC's temperament (tests). */
   temperament?: Temperament;
@@ -2635,7 +2638,7 @@ export class TownCore {
       }
       this.directorTick(now);
       this.stepErrands(now);
-      this.arrivals.tick(now);
+      if (this.d.arrivals) this.arrivals.tick(now);
       this.visitTick(now);
       this.hungerTick(now);
       this.dealTick();
