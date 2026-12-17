@@ -47,12 +47,15 @@ test('tall mushrooms and puffballs each have a collider at their foot, in meshes
   expect(errors).toEqual([]);
 });
 
-test('the woodpile and a washing-line post stop you', async ({ page }) => {
+test('the woodpile and a lantern post stop you; a post by a trail does not', async ({ page }) => {
   test.setTimeout(120_000);
   const { errors, step } = await openGame(page);
   const pile = near(24.6977, 67.2, 0.22);
-  const post = near(17.9748, 72.6, 0.08);
-  expect(pile && post, 'the woodpile and the post are in colliders.json').toBeTruthy();
+  const post = near(22.8462, 76.4959, 0.06);
+  expect(pile && post, 'the woodpile and the lantern post are in colliders.json').toBeTruthy();
+  // thin solids by a trail aren't solid (decisions/2026-12-16-visuals-trail-fix.md): the washing line's post beside
+  // the plank-bridge trail
+  expect(near(17.9748, 72.6, 0.08), 'the washing-line post by the trail').toBeFalsy();
   // side-on to the woodpile (its logs lie along x, so come from −z toward the middle one), then toward the post
   const a = await walkInto(page, step, [pile.x, pile.z], Math.PI);
   expect(a, 'stopped at the woodpile').toBeGreaterThan(pile.r + PLAYER_R - 0.03);

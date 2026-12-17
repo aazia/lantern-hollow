@@ -67,7 +67,9 @@ describe('content/world/paths.json', () => {
       expect(isWater((b.a[0] + b.b[0]) / 2, (b.a[1] + b.b[1]) / 2), b.id).toBe(true);
     }
   });
-  it('the places the trails were drawn for sit on a trail', () => {
+  // a trail reaches each place it was drawn for: through it, or to the rim of what stands at its centre (the dance
+  // orb, the brew pot; decisions/2026-12-16-visuals-trail-fix.md), so the trail itself is never under something solid
+  it('the trails reach the places they were drawn for (within 2 m)', () => {
     const P = (PLACES as { places: { id: string; x: number; z: number }[] }).places;
     for (const id of [
       'arrival',
@@ -80,7 +82,7 @@ describe('content/world/paths.json', () => {
     ]) {
       const p = P.find((q) => q.id === id);
       expect(p, id).toBeDefined();
-      if (p) expect(onPath(p.x, p.z), id).toBe(true);
+      if (p) expect(pathDistance(p.x, p.z), id).toBeLessThan(2);
     }
   });
 });

@@ -36,6 +36,7 @@ import { initGlade1 } from './world/glade.ts';
 import { initBoard1 } from './world/board.ts';
 import { initPathGlow1 } from './world/pathGlow.ts';
 import { initBridges1 } from './world/bridges.ts';
+import { initOpenTrails1 } from './world/openTrails.ts';
 import { initVillage1 } from './world/village.ts';
 import { initParticles1, dynN, DA } from './world/particles.ts';
 import { initGoblins1 } from './npc/goblins.ts';
@@ -431,6 +432,7 @@ function build() {
   initBoard1();
   initPathGlow1();
   initBridges1();
+  initOpenTrails1(); // after every builder: thin solids by a trail aren't solid
   initLights1();
   initPost1();
   initPlayer1();
