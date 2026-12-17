@@ -87,6 +87,7 @@ import { talkState } from './ui/talk.ts';
 import { bubbleTexts, updBubbles } from './ui/bubbles.ts';
 import { ghostsState, settlersState, updOthers } from './player/others.ts';
 import { creationResult, creationState, openCreation, setSurpriseSeed } from './ui/creation/flow.ts';
+import { firstSettlerState } from './ui/firstSettler.ts';
 import { noticesState, showNotices } from './ui/notices.ts';
 import { initAudio1 } from './audio/audio.ts';
 import { initQuality1, setQuality } from './render/quality.ts';
@@ -366,6 +367,7 @@ function initMain2() {
       chess3d: chess3dState,
       chessSquare: (id: 'heartwood' | 'bone', sq: string) => squareOnScreen(id, sq, camera),
       notices: noticesState,
+      firstSettler: firstSettlerState,
       arrival: arrivalState,
       frog: frogState,
       exportData: exportState,
@@ -479,7 +481,8 @@ function build() {
   initOnline();
   initLook();
   initChess3d(scene);
-  // settler creation (accounts.md §17 step 5): ?create until accounts open it for a player with no living settler
+  // settler creation (accounts.md §17 step 5): online, a welcome with needsSettler opens it (src/ui/firstSettler.ts);
+  // ?create opens it locally, with no server
   // creation's "Enter the hollow" steps you straight in: the intro card would only ask the same again
   if (new URLSearchParams(location.search).has('create'))
     showNotices(() => openCreation(undefined, { done: () => start() }));
