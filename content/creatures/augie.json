@@ -1,0 +1,97 @@
+{
+  "id": "augie",
+  "name": "Augie Obscura",
+  "plan": "biped",
+  "size": 1.0,
+  "about": "the director, fairy-folk like Simone: sees upside down, shadow plays, the image invention chain (docs/design/character-sheets/augie.md; not in the kit yet: long scarf (\u2192 neckcloth), loose pages; tuft hair \u2192 combed_forward, dragonfly wings \u2192 wings.fae)",
+  "morphs": {
+    "stoop": 0.6,
+    "slender": 0.6,
+    "girth": -0.3,
+    "arm_length": 0.6,
+    "hand_size": 0.4,
+    "leg_length": -0.1,
+    "age": 0
+  },
+  "palette": {
+    "back": "#cfc4cc",
+    "belly": "#d8ced4",
+    "pattern": "#4a4048",
+    "accent": "#a83a32",
+    "glow": "#ffb060",
+    "eye": "#e8c860",
+    "metal": "#8a8070"
+  },
+  "cloth": {
+    "outer": "#6a5a70",
+    "mid": "#d8ccb4",
+    "lower": "#3a3a48",
+    "feet": "#2e2e38",
+    "neck": "#a83a32",
+    "lining": "#e0a060"
+  },
+  "clothes": [
+    {
+      "type": "tunic",
+      "colour": "mid"
+    },
+    {
+      "type": "waistcoat",
+      "colour": "lower"
+    },
+    {
+      "type": "trousers",
+      "colour": "feet"
+    },
+    {
+      "type": "neckcloth",
+      "colour": "neck"
+    }
+  ],
+  "hair": {
+    "type": "combed_forward",
+    "colour": "#2e2a34"
+  },
+  "parts": [
+    {
+      "type": "eye.almond",
+      "socket": "eye",
+      "scale": 1.15
+    },
+    {
+      "type": "brow.soft",
+      "socket": "brow",
+      "scale": 1.0,
+      "colour": "#2e2a34"
+    },
+    {
+      "type": "ear.fae",
+      "socket": "ear",
+      "scale": 1.0
+    },
+    {
+      "type": "wings.fae",
+      "socket": "wing",
+      "scale": 1.0
+    },
+    {
+      "type": "pencil",
+      "socket": "ear",
+      "scale": 1.0,
+      "mirror": false
+    }
+  ],
+  "keepsakes": [],
+  "pattern": {
+    "type": "none",
+    "scale": 3,
+    "contrast": 0.3
+  },
+  "glow": {
+    "strength": 0.0
+  },
+  "anim": {
+    "speed": 0.9,
+    "default": "idle"
+  }
+}
