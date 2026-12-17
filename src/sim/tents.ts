@@ -104,7 +104,7 @@ function problemOf(c: PitchCheck): { why: string; ground: boolean } | null {
   const reach = tentReach(c.rules, c.shape);
   for (const m of c.memorials ?? [])
     if (Math.hypot(m.x - c.at.x, m.z - c.at.z) < reach + TENTS.memorialClear)
-      return 'too close to a memorial tree; leave it some room';
+      return { why: 'too close to a memorial tree; leave it some room', ground: false };
   const { x, z } = c.at;
   const why = isWater(x, z)
     ? "that's the river"
