@@ -6,7 +6,7 @@ import type { TransportRequest } from '../../server/llm/types.ts';
 import type { ServerMessage } from '../../shared/messages.ts';
 import { FIRST_NPC } from '../../src/sim/cast.ts';
 import { CONVERSATION } from '../../src/sim/conversation.ts';
-import { buildDialogue } from '../../src/sim/npcTurn.ts';
+import { buildDialogue, buildFarewell, linesFor } from '../../src/sim/npcTurn.ts';
 import { createRng } from '../../src/sim/rng.ts';
 import { makeTown, reply } from './harness.ts';
 
@@ -302,5 +302,87 @@ describe('leaving', () => {
     await t.talk(mo, 'hi');
     expect(heardBy(t.sent, far)).toEqual([]);
     expect(t.sent.some((s) => s.to === null && s.m.type === 'talkHeard')).toBe(false);
+  });
+});
+
+describe('PR B: the group goodbye and reports', () => {
+  it('the lull goodbye in a group is written for everyone there, from the group lines', async () => {
+    const calls: TransportRequest[] = [];
+    const t = makeTown({ busy: {}, script: async (req) => (calls.push(req), echo(req)) });
+    const kip = t.join('Kip');
+    const mo = t.join('Mo', 1.5);
+    await t.talk(kip, 'hello');
+    await t.talk(mo, 'The ferns are taller this week.');
+    await wait(t, CONVERSATION.idleMs + 10_000);
+    const bye = calls.map((c) => c.user).find((u) => u.includes('pick this up another time')) ?? '';
+    expect(bye).toContain('Kip, Mo are still here with you');
+    expect(bye).toContain('The ferns are taller this week.');
+    expect(heardBy(t.sent, mo).at(-1)?.kind).toBe('npc');
+  });
+
+  it('the one-to-one goodbye prompt is byte-identical with no others', () => {
+    const a = buildFarewell(FIRST_NPC, [], 'Kip', 'idle', undefined, createRng('7'));
+    const b = buildFarewell(FIRST_NPC, [], 'Kip', 'idle', undefined, createRng('7'), undefined, []);
+    expect(b).toEqual(a);
+    expect(a.user).toContain('Kip is still nearby but has said nothing');
+  });
+
+  it('a host who talks alone (§16.10) gets their own goodbye; the others hear a plain pre-written one', async () => {
+    const calls: TransportRequest[] = [];
+    const t = makeTown({
+      busy: {},
+      script: async (req) => {
+        calls.push(req);
+        return req.user.includes('no reason to go on')
+          ? reply({ say: "I'm here. Sit with me a minute.", intent: true })
+          : reply({ say: 'Take care of that heart of yours, Kip.', intent: false });
+      },
+    });
+    const kip = t.join('Kip');
+    const mo = t.join('Mo', 1.5);
+    await t.talk(kip, 'hello');
+    await t.talk(mo, 'hi');
+    await t.talk(kip, "I think there's no reason to go on.");
+    await wait(t, CONVERSATION.idleMs + 10_000);
+    const byes = calls.map((c) => c.user).filter((u) => u.includes('pick this up another time'));
+    expect(byes).toHaveLength(1);
+    expect(byes[0]).toContain('Kip is still nearby'); // Kip's own, one-to-one goodbye
+    const moBye = heardBy(t.sent, mo).at(-1);
+    expect(moBye?.fallback).toBe(true);
+    expect(linesFor(FIRST_NPC).bye).toContain(moBye?.text);
+  });
+
+  it("a group line goes into a report's snapshot, as public chat does", async () => {
+    const t = makeTown({ busy: {}, script: echo });
+    const kip = t.join('Kip');
+    const mo = t.join('Mo', 1.5);
+    await wait(t, 5_000); // they were near each other
+    await t.talk(kip, 'hello');
+    await t.talk(mo, 'Kip, your tent is in my way and I will flatten it.');
+    t.core.report(kip, { type: 'report', v: 1, msgId: 'rep-1', seqAck: 0, playerId: mo, reason: 'threats' });
+    const snap = JSON.parse(
+      t.sql.one<{ snapshot: string }>('SELECT snapshot FROM reports')?.snapshot ?? '{}',
+    ) as {
+      chat: { playerId: string; text: string }[];
+    };
+    expect(snap.chat.map((c) => c.text)).toContain('Kip, your tent is in my way and I will flatten it.');
+  });
+
+  it('a care turn never reaches a report snapshot', async () => {
+    const t = makeTown({
+      busy: {},
+      script: async (req) =>
+        req.user.includes('no reason to go on')
+          ? reply({ say: "I'm here.", intent: true })
+          : reply({ say: 'Mm.', intent: false }),
+    });
+    const kip = t.join('Kip');
+    const mo = t.join('Mo', 1.5);
+    await wait(t, 5_000);
+    await t.talk(kip, 'hello');
+    await t.talk(mo, "There's no reason to go on.");
+    expect(
+      t.sql.one<{ n: number }>('SELECT COUNT(*) AS n FROM chat_log WHERE text LIKE ?', '%no reason%')?.n,
+    ).toBe(0);
   });
 });

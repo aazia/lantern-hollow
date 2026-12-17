@@ -36,7 +36,7 @@ import { onMindToday } from '../../src/sim/mind.ts';
 import { sharesGossip } from '../../src/sim/gossip.ts';
 import { decideOpener, Encounters, OPENER, type Temperament } from '../../src/sim/openers.ts';
 import { createRng, type Rng, type RngState } from '../../src/sim/rng.ts';
-import { cleanName, temperamentOf } from '../../src/sim/npcTurn.ts';
+import { cleanName, linesFor, temperamentOf } from '../../src/sim/npcTurn.ts';
 import { ALL_CAST, FIRST_NPC, type Npc } from '../../src/sim/cast.ts';
 import type { Llm } from '../llm/llm.ts';
 import { getMeta, migrate, setMeta } from '../migrations/index.ts';
@@ -1481,6 +1481,10 @@ export class TownCore {
         },
         markPrivate: (playerId, now) => this.groups.markPrivate(r.npc.id, playerId, now),
         changed: () => this.groupChanged(r.npc.id, []),
+        heard: (playerId, text) => {
+          const me = this.live.get(playerId);
+          if (me) this.reports.logChat(playerId, me.x, me.z, text); // report snapshots, as for chat
+        },
       },
       log: this.log,
     };
@@ -3344,6 +3348,9 @@ export class TownCore {
   ): void {
     const before = this.groups.members(res.npc.id);
     if (!before.length) return;
+    // A host who talks alone (§16.10) got a one-to-one goodbye: the others hear a plain pre-written one instead.
+    const alone = before.some((m) => m.id === hostId && m.privateSince !== null);
+    if (goodbye && alone) goodbye = { text: this.rng.pick(linesFor(res.npc).bye), fallback: true };
     for (const m of before) {
       if (m.id === hostId) continue;
       if (goodbye)
