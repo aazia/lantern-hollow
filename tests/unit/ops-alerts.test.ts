@@ -2,7 +2,16 @@
 // watchdog that notices a world that stopped ticking.
 import { describe, expect, it } from 'vitest';
 import { makeTown, reply } from './harness.ts';
-import { OPS_BOOT_GAP_MS, OPS_DEDUPE_MS, OPS_STALE_MS } from '../../server/core/ops-alerts.ts';
+import {
+  OPS_BOOT_GAP_MS,
+  OPS_DEDUPE_MS,
+  OPS_PUSH_MS,
+  OPS_STALE_MS,
+  OpsAlerts,
+  WELLBEING_PING,
+  WELLBEING_PUSH_MS,
+} from '../../server/core/ops-alerts.ts';
+import { alertsGithubFor } from '../../server/github.ts';
 
 const town = () => makeTown({ busy: {}, script: async () => reply({ say: 'Evening.', intent: false }) });
 
@@ -70,5 +79,65 @@ describe('ops alerts', () => {
       kind: 'tick_stalled',
       detail: { onBoot: true, gapMin: 11 },
     });
+  });
+});
+
+describe('pushes to Azia (part 3)', () => {
+  const pushed = () => {
+    const t = town();
+    const out: { title: string; body: string }[] = [];
+    const ops = new OpsAlerts({
+      sql: t.sql,
+      clock: t.clock,
+      push: (title, body) => out.push({ title, body }),
+    });
+    return { t, ops, out };
+  };
+
+  it('one per kind per 6 hours, numbers only: no ids, no player text', () => {
+    const { t, ops, out } = pushed();
+    ops.raise('injection_hit', { player: 'p_secretid', npc: 'hank' });
+    ops.raise('injection_hit', { player: 'p_secretid', npc: 'hank' });
+    ops.raise('job_dead', { jobs: 3 });
+    expect(out.map((o) => o.title)).toEqual(['Lantern Hollow: injection hit', 'Lantern Hollow: job dead']);
+    expect(JSON.stringify(out)).not.toMatch(/p_secretid|hank/);
+    expect(out[1]?.body).toContain('- jobs: 3');
+    t.clock.advance(OPS_PUSH_MS - 1);
+    ops.raise('job_dead', { jobs: 1 });
+    expect(out).toHaveLength(2);
+    t.clock.advance(2);
+    ops.raise('job_dead', { jobs: 1 });
+    expect(out).toHaveLength(3);
+  });
+
+  it('a wellbeing ping says only that one is waiting, at most once an hour', () => {
+    const { t, ops, out } = pushed();
+    expect(ops.ping('wellbeing')).toBe(true);
+    expect(ops.ping('wellbeing')).toBe(false);
+    expect(out).toEqual([{ title: WELLBEING_PING, body: WELLBEING_PING }]);
+    t.clock.advance(WELLBEING_PUSH_MS);
+    expect(ops.ping('wellbeing')).toBe(true);
+  });
+
+  it('a dialogue wellbeing alert pings through the town', async () => {
+    const out: string[] = [];
+    const t = makeTown({
+      busy: {},
+      pushAlert: (title) => out.push(title),
+      script: async () => reply({ say: 'Stay with me a moment.', intent: true }),
+    });
+    const kip = t.join('Kip');
+    await t.talk(kip, 'I am going to kill myself tonight.');
+    expect(out).toEqual([WELLBEING_PING]);
+  });
+
+  it('only into a private alerts repo, never the public game repo, and only live', () => {
+    const f = (async () => new Response('{}')) as typeof fetch;
+    const base = { LLM_MODE: 'live', GITHUB_ISSUES_TOKEN: 'real-looking-token' };
+    expect(alertsGithubFor(base, f)).toBeUndefined();
+    expect(alertsGithubFor({ ...base, ALERTS_REPO: 'aazia/lantern-hollow' }, f)).toBeUndefined();
+    expect(alertsGithubFor({ ...base, ALERTS_REPO: 'not a repo' }, f)).toBeUndefined();
+    expect(alertsGithubFor({ ...base, LLM_MODE: 'mock', ALERTS_REPO: 'aazia/alerts' }, f)).toBeUndefined();
+    expect(alertsGithubFor({ ...base, ALERTS_REPO: 'aazia/alerts' }, f)).toBeDefined();
   });
 });

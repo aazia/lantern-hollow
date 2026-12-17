@@ -16,7 +16,7 @@ import { TownCore } from './core/town-core.ts';
 import type { Env } from './env.ts';
 import { isAdmin, readIdentity } from './identity.ts';
 import { DESIGN_DOCS } from './docs-bundle.ts';
-import { githubFor } from './github.ts';
+import { alertsGithubFor, githubFor } from './github.ts';
 import { anthropicTransport } from './llm/anthropic.ts';
 import { Llm, sqlFixtures } from './llm/llm.ts';
 import { RateLimiter } from './ratelimit.ts';
@@ -111,6 +111,15 @@ export class Town extends DurableObject<Env> {
       log,
     });
     const gh = githubFor(env); // none unless LLM_MODE is live and a token is set
+    const alertsGh = alertsGithubFor(env); // none unless live, with a token and a private ALERTS_REPO
+    const pushAlert = alertsGh
+      ? (title: string, body: string) =>
+          void alertsGh
+            .createIssue(title, body, ['alert'])
+            .catch((e: unknown) =>
+              log({ ev: 'alert_push_failed', error: e instanceof Error ? e.message : 'failed' }),
+            )
+      : undefined;
     this.core = new TownCore({
       sql,
       clock,
@@ -123,6 +132,7 @@ export class Town extends DurableObject<Env> {
       arrivals: true,
       testSignals: env.LLM_MODE !== 'live',
       docs: DESIGN_DOCS,
+      ...(pushAlert && { pushAlert }),
       ...(gh && { github: gh }),
       log,
     });

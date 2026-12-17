@@ -67,6 +67,13 @@ the **deploy-production** workflow, never from a laptop.
 4. If the smoke test fails, the workflow rolls back to the version before (`wrangler rollback`) and smoke-tests that.
 5. After a good deploy, log in and play for a minute: talk to an NPC, check `/admin/ops-alerts`.
 
+**Alert emails (once, by Azia):**
+1. On GitHub, make a **private** repo for alerts, e.g. `aazia/lantern-alerts`. Never the game repo: it's public.
+2. Give the fine-grained `GITHUB_ISSUES_TOKEN` "Issues: read and write" on that repo too.
+3. Set the Worker var `ALERTS_REPO = "aazia/lantern-alerts"`; it's not a secret.
+4. In GitHub notification settings, make sure email is on for issues in repos she owns ("Watching" the repo).
+Check: an ops alert, e.g. a failed backup, files an issue titled "Lantern Hollow: …".
+
 **Rolling back by hand:** `npx wrangler rollback --env production --message "<why>"` (to the version before), or
 `npx wrangler versions list --env production` and roll back to a given id. Code only: the world's data stays.
 Migrations are additive only, so older code runs on the newer schema. Its `migrate()` skips, because the database is

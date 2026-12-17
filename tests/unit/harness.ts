@@ -37,6 +37,7 @@ export function makeTown(
     temperament?: Temperament;
     busy?: BusyWith;
     github?: import('../../server/github.ts').Github;
+    pushAlert?: import('../../server/core/ops-alerts.ts').AlertPush;
     /** New accounts make their first settler before playing (town-core firstSettler). */
     firstSettler?: boolean;
     /** New accounts need an invite code (town-core invites). */
@@ -89,6 +90,7 @@ export function makeTown(
     ...(opts.temperament && { temperament: opts.temperament }),
     ...(opts.busy && { busy: opts.busy }),
     ...(opts.github && { github: opts.github }),
+    ...(opts.pushAlert && { pushAlert: opts.pushAlert }),
     ...(opts.docs !== undefined && { docs: opts.docs }),
     ...(opts.chess !== undefined && { chess: opts.chess }),
     ...(opts.tentFire && { tentFire: opts.tentFire }),

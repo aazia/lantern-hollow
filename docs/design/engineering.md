@@ -182,8 +182,13 @@ outside.
   every 5 minutes asks the town for its last tick; over 3 minutes stale raises it and re-arms the
   alarm; a gap over 10 minutes on boot too), `injection_hit` (player id and NPC), `error_spike`
   (the AI circuit opened), `job_dead`, `backup_failed`, `account_delete_failed`. A repeat of an
-  unseen kind within 6 hours is counted, not added. Pushing them beyond the admin view waits on
-  Azia's choice of channel.
+  unseen kind within 6 hours is counted, not added.
+  **Pushes (part 3, Azia 2026-12-17):** each alert also files a GitHub issue, which GitHub emails
+  her. The issues go in her **private** alerts repo (`ALERTS_REPO`), never the public game repo.
+  - At most one per kind per 6 hours, carrying numbers only (no ids).
+  - A wellbeing alert sends a ping, at most hourly, that says only "A wellbeing alert is waiting in
+    the admin view".
+  - Live only, with `GITHUB_ISSUES_TOKEN`. Without `ALERTS_REPO` nothing is pushed.
 
 ## 19.11 Asset pipeline
 - Raw assets in `assets/src/` (outside the bundle); a build step optimises them into

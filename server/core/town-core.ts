@@ -184,7 +184,7 @@ import {
   type FarewellPayload,
   type TalkDeps,
 } from './dialogue.ts';
-import { OPS_BOOT_GAP_MS, OPS_STALE_MS, OpsAlerts } from './ops-alerts.ts';
+import { OPS_BOOT_GAP_MS, OPS_STALE_MS, OpsAlerts, type AlertPush } from './ops-alerts.ts';
 import { Invites, type InviteRefusal } from './invites.ts';
 import { JobQueue, type JobHandler } from './jobs.ts';
 import { Outbox, type Transmit } from './net.ts';
@@ -217,6 +217,8 @@ export interface TownDeps {
   docs?: string;
   /** GitHub (Issues only), if Azia set a token: approved prompts are filed and followed there. */
   github?: Github;
+  /** Pushes ops alerts and wellbeing pings to Azia (her private alerts repo); none in tests and local runs. */
+  pushAlert?: AlertPush;
   /** Override what the NPC is busy with by time of day (tests). */
   busy?: BusyWith;
   log?: (e: Record<string, unknown>) => void;
@@ -621,7 +623,12 @@ export class TownCore {
       }),
       log: this.log,
     });
-    this.ops = new OpsAlerts({ sql: d.sql, clock: d.clock, log: (e) => this.log(e) });
+    this.ops = new OpsAlerts({
+      sql: d.sql,
+      clock: d.clock,
+      log: (e) => this.log(e),
+      ...(d.pushAlert && { push: d.pushAlert }),
+    });
     // A long gap since the last tick means the alarm stopped (or the world was down): Azia should know.
     const lastAt = Number(getMeta(d.sql, 'last_tick_at') ?? 0);
     if (lastAt && d.clock.now() - lastAt > OPS_BOOT_GAP_MS)
@@ -1528,6 +1535,7 @@ export class TownCore {
         r.mind.remember('thought', thought, importance, playerId, true),
       alert: ({ lineId, ...a }) => {
         const alert = recordAlert(this.sql, this.clock, this.rng, a, lineId);
+        this.ops.ping('wellbeing');
         // Reliable, to every one of Azia's sockets; if she is offline she gets it with adminWelcome on arrival.
         for (const admin of this.admins)
           this.outbox.reliable(admin, { type: 'adminAlert', alert }, this.clock.now());
