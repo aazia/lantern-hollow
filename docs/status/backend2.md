@@ -155,6 +155,11 @@ rockets `appears: dusk`, `caps` per spot to clients, 18+ age comments, lantern-g
 (20 serial, 15 under 3x load) all passed; no real clock, unseeded randomness or near-timeout test found. CI now
 uploads a JUnit report on failure (#264): if it recurs, the artifact names the test.
 
+**Arrivals (Azia: Lune the first evening, Augie the second, Bernardo the third):** `backend2/arrivals`, no AI.
+Dynamic residents (meta `arrived:<id>`), characters' scenes at the fire, memories, the Forum piece as written,
+`townsfolk` message, Moss as `companion`, `frogHelp` with `after` gates. Next: the newcomer's first words to each
+settler once #386 (pre-written opener line) is on main; npcTentColliders in refreshTents once props lands it.
+
 **Blocked:** nothing.
 **Found:** `tests/unit/openers.test.ts` fixed 5 ms wait fails now and then under load; PM passed it to backend1
 (cause: it assumes Wren's turn holds the lease within 5 ms; fix: wait for an observable signal).
