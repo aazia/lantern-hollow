@@ -301,6 +301,29 @@
    "answer": "Walk up close and press Space when they're right in front of you. Type, press Enter, and give them a moment to think. If someone speaks to you first, Space answers. Walking away, Esc or a click outside ends it. Ribbit. They remember what you say, so say something worth remembering."
   },
   {
+   "id": "group-talk",
+   "menu": "Talking to people",
+   "feature": "multiplayer.group-talk",
+   "source": "multiplayer.md §12; backend2 #468 (server), client UI",
+   "questions": [
+    "can I join a conversation",
+    "can friends talk to an NPC together",
+    "how do group conversations work",
+    "someone is already talking to them"
+   ],
+   "keywords": [
+    "join",
+    "group",
+    "together",
+    "friends",
+    "conversation",
+    "already talking",
+    "busy",
+    "four"
+   ],
+   "answer": "Someone already talking with one of the townsfolk? Walk up and press Space to join in, up to four settlers at once. They answer one of you at a time. Walk away to leave. If they're busy with someone just now, come back later. Ribbit. More voices, more gossip."
+  },
+  {
    "id": "people",
    "menu": "Talking to people",
    "feature": "npc.in-town",

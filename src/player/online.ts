@@ -51,6 +51,9 @@ import {
   talkBagChanged,
   talkError,
   talkingWith,
+  onTalkGroup,
+  onTalkHeard,
+  setTalkSelf,
   ranDeep,
 } from '../ui/talk.ts';
 import { setFungi } from './fungi.ts';
@@ -109,6 +112,7 @@ export function route(m: ServerMessage): void {
       livesOnWelcome(m);
       selfLook(m.look); // your own body, seen over the shoulder (src/player/view.ts)
       myId = m.playerId;
+      setTalkSelf(m.playerId);
       myName = m.players.find((p) => p.id === m.playerId)?.name ?? null;
       placeMe(m.players, true);
       setServerClock(m.serverTime);
@@ -176,6 +180,12 @@ export function route(m: ServerMessage): void {
       break;
     case 'chessWaiting':
       onChessWaiting(m);
+      break;
+    case 'talkHeard':
+      onTalkHeard(m);
+      break;
+    case 'talkGroup':
+      onTalkGroup(m.npcId, m.members);
       break;
     case 'accountDeleted':
       // gone for good: never reconnect (the server closes the socket next), and only the closing line shows
