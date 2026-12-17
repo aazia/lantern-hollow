@@ -364,6 +364,34 @@
    "answer": "They talk among themselves, now and then. Walk close and you'll overhear it in bubbles over their heads. Stay quiet and listen. Ribbit. That's how I learn everything."
   },
   {
+   "id": "gatherings",
+   "menu": "Talking to people",
+   "feature": "town.events",
+   "source": "specs/town-project-v1.md; backend2 #400",
+   "questions": [
+    "what are the gatherings",
+    "when is the lantern evening",
+    "what is the reading circle",
+    "is there a swim",
+    "how do I get a keepsake",
+    "why did the gathering fizzle"
+   ],
+   "keywords": [
+    "gathering",
+    "event",
+    "lantern",
+    "lantern evening",
+    "reading circle",
+    "swim",
+    "dawn swim",
+    "keepsake",
+    "fizzle",
+    "lune",
+    "party"
+   ],
+   "answer": "Once Lune's in town, there's a gathering every week or so, in turn: a lantern evening at the cooking fire, a reading circle by Palm Court over three evenings, and a dawn swim at the river bend. Evenings start at seven, the swim at half past six in the morning, New York time. The townsfolk talk about it in the days before. If two settlers or more come, everyone who came takes home a keepsake. Fewer, and it fizzles, and Lune minds. Ribbit. Bring a light to the lanterns."
+  },
+  {
    "id": "hank-banjo",
    "menu": "Talking to people",
    "feature": "npc.hank.banjo",
