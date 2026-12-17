@@ -82,7 +82,7 @@ import { adultsState } from './ui/adults.ts';
 import { finalState } from './ui/final.ts';
 import { relationshipsState } from './ui/admin-relationships.ts';
 import { updWild, wildState } from './npc/wild.ts';
-import { initInventory, setInventory, setJournal, showBar } from './ui/inventory.ts';
+import { bagNow, initInventory, setInventory, setJournal, showBar } from './ui/inventory.ts';
 import { initFullscreen } from './ui/fullscreen.ts';
 import { initSettings } from './ui/settings.ts';
 import { cursorFxState, initCursorFx } from './ui/cursorFx.ts';
@@ -416,6 +416,8 @@ function initMain2() {
       notes: notesShown,
       /** The stomach, its cue strength and the notes on screen (src/ui/survival.ts). */
       survival: survivalState,
+      /** What you carry (the server's last `inventory`). */
+      bag: bagNow,
       /** Overheard NPC–NPC lines still waiting for their moment (src/npc/overheard.ts). */
       overheard: overheardQueue,
       talk: talkState,
@@ -505,8 +507,9 @@ function build() {
   // settler creation (accounts.md §17 step 5): online, a welcome with needsSettler opens it (src/ui/firstSettler.ts);
   // ?create opens it locally, with no server
   // creation's "Enter the hollow" steps you straight in: the intro card would only ask the same again
-  if (new URLSearchParams(location.search).has('create'))
-    showNotices(() => openCreation(undefined, { done: () => start() }));
+  // online (`as=`), the server's welcome.needsSettler opens it instead, and sends what's made (src/ui/firstSettler.ts)
+  const qs = new URLSearchParams(location.search);
+  if (qs.has('create') && !qs.has('as')) showNotices(() => openCreation(undefined, { done: () => start() }));
   initIntro1();
   initArrival();
   initFrog();

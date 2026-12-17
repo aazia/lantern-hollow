@@ -362,8 +362,10 @@ export function initOnline(): void {
   setExportUrl(`/me/export?${q}`);
   // adults only (accounts.md §17): a device that has said yes says so on every connection; otherwise the server asks
   // for it only if this is a new account (4005), and the card asks the player
+  // a local test account makes its first settler only when asked (`&create=1`, server/town.ts); pass that on
+  const create = new URLSearchParams(location.search).get('create') === '1' ? '&create=1' : '';
   const wsUrl = (adultOk: boolean) =>
-    `${location.origin.replace(/^http/, 'ws')}/ws?${q}${adultOk ? '&adult=1' : ''}`;
+    `${location.origin.replace(/^http/, 'ws')}/ws?${q}${create}${adultOk ? '&adult=1' : ''}`;
   adultUrl = wsUrl;
   net = new NetClient(wsUrl(saidAdult()), as, { message: route, status });
   setTalkSender({
