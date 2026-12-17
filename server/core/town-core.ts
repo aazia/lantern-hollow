@@ -279,7 +279,11 @@ export class TownCore {
     this.memory = new MemoryStore(d.sql, d.clock, this.rng);
     this.survival = new SurvivalStore(d.sql, d.clock, survivalContent(), this.log);
     this.reports = new ReportStore(d.sql, d.clock);
-    this.journal = new JournalStore({ sql: d.sql, clock: d.clock });
+    this.journal = new JournalStore({
+      sql: d.sql,
+      clock: d.clock,
+      nameOf: (id) => this.residents.get(id)?.npc.name ?? id,
+    });
     this.bugs = new BugReports({ sql: d.sql, clock: d.clock, log: (e) => this.log(e) });
     this.bedside = new BedsideStore(d.sql, d.clock);
     this.errands = new ErrandStore(d.sql);
@@ -2223,7 +2227,12 @@ export class TownCore {
       });
       return;
     }
-    this.outbox.unsequenced(playerId, { type: 'journalSaved', replyTo: msg.msgId, entryId: r.entryId });
+    this.outbox.unsequenced(playerId, {
+      type: 'journalSaved',
+      replyTo: msg.msgId,
+      entryId: r.entryId,
+      updatedAt: r.updatedAt,
+    });
     this.sendJournal(playerId);
   }
 

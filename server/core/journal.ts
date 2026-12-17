@@ -10,7 +10,7 @@ export type JournalView = Extract<ServerMessage, { type: 'journal' }>['journal']
 export type JournalRefusal = 'no_journal' | 'not_found' | 'too_many';
 
 export class JournalStore {
-  constructor(private readonly d: { sql: Sql; clock: Clock }) {}
+  constructor(private readonly d: { sql: Sql; clock: Clock; nameOf: (npcId: string) => string }) {}
 
   buddyOf(playerId: string): string | null {
     return (
@@ -53,7 +53,7 @@ export class JournalStore {
         updatedAt: e.updated_at,
       }));
     return {
-      buddy,
+      buddy: { npcId: buddy, name: this.d.nameOf(buddy) },
       prompt: prompt
         ? { id: prompt.id, npcId: prompt.npc_id, dayKey: prompt.day_key, text: prompt.text }
         : null,
@@ -77,7 +77,7 @@ export class JournalStore {
   save(
     playerId: string,
     entry: { entryId?: string | undefined; title: string; body: string; promptId?: string | undefined },
-  ): { entryId: string } | { error: JournalRefusal } {
+  ): { entryId: string; updatedAt: number } | { error: JournalRefusal } {
     const { sql, clock } = this.d;
     if (!this.buddyOf(playerId)) return { error: 'no_journal' };
     const now = clock.now();
@@ -96,7 +96,7 @@ export class JournalStore {
         entry.entryId,
         playerId,
       );
-      return { entryId: entry.entryId };
+      return { entryId: entry.entryId, updatedAt: now };
     }
     const n =
       sql.one<{ n: number }>('SELECT COUNT(*) AS n FROM journal_entries WHERE player_id = ?', playerId)?.n ??
@@ -118,7 +118,7 @@ export class JournalStore {
       now,
       now,
     );
-    return { entryId: id };
+    return { entryId: id, updatedAt: now };
   }
 
   /** Delete one of their entries (drafts and shared pieces alike: it's their journal). */

@@ -573,7 +573,7 @@ export const ServerMessage = z.discriminatedUnion('type', [
     type: z.literal('journal'),
     ...serverEnvelope,
     journal: z.object({
-      buddy: z.string(),
+      buddy: z.object({ npcId: z.string(), name: z.string() }),
       prompt: z
         .object({ id: z.string(), npcId: z.string(), dayKey: z.string(), text: z.string() })
         .nullable(),
@@ -592,7 +592,13 @@ export const ServerMessage = z.discriminatedUnion('type', [
     }),
   }),
   /** A draft is saved: its id (new or the same). */
-  z.object({ type: z.literal('journalSaved'), ...serverEnvelope, replyTo: z.string(), entryId: z.string() }),
+  z.object({
+    type: z.literal('journalSaved'),
+    ...serverEnvelope,
+    replyTo: z.string(),
+    entryId: z.string(),
+    updatedAt: z.number(),
+  }),
   /** Your account is deleted; the socket closes next (4007). */
   z.object({ type: z.literal('accountDeleted'), ...serverEnvelope, replyTo: z.string() }),
   /** Your bug report is in the well (and, on a live game, on its way to GitHub). */
