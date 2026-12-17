@@ -1,0 +1,112 @@
+{
+  "about": "Fairy lights strung between neighbouring giant mushrooms (Azia; docs/design/decisions/2026-12-16-visuals-fairy-lights.md). Pairs are chosen by tools/world/fairy-lights.ts from the built world, not by hand: run it again after the giants change. a and b are the two giants' positions (x, z), from and to their rim hooks, sag in metres at the middle.",
+  "count": 6,
+  "near": [
+    "dance-ground",
+    "bernardo-stand",
+    "arrival"
+  ],
+  "within": 60,
+  "span": [
+    8,
+    28
+  ],
+  "sag": 0.12,
+  "clear": {
+    "ground": 4,
+    "routes": 6,
+    "caps": 0.8
+  },
+  "look": {
+    "spacing": 0.7,
+    "colors": [
+      "#ffc168",
+      "#ffad64",
+      "#ffd890",
+      "#ffc178",
+      "#ffb070",
+      "#9ff0f0"
+    ],
+    "twinkle": 0.25
+  },
+  "pairs": [
+    {
+      "a": [
+        17.64,
+        100
+      ],
+      "b": [
+        -18.58,
+        96.81
+      ],
+      "from": "light_hook_06",
+      "to": "light_hook_05",
+      "sag": 2.89
+    },
+    {
+      "a": [
+        -15.59,
+        126.04
+      ],
+      "b": [
+        -9.71,
+        131.15
+      ],
+      "from": "light_hook_03",
+      "to": "light_hook_02",
+      "sag": 1.05
+    },
+    {
+      "a": [
+        17.64,
+        100
+      ],
+      "b": [
+        -9.71,
+        131.15
+      ],
+      "from": "light_hook_07",
+      "to": "light_hook_01",
+      "sag": 2.26
+    },
+    {
+      "a": [
+        -12.58,
+        128.62
+      ],
+      "b": [
+        -18.58,
+        96.81
+      ],
+      "from": "light_hook_02",
+      "to": "light_hook_03",
+      "sag": 2.4
+    },
+    {
+      "a": [
+        18.96,
+        86
+      ],
+      "b": [
+        -8.87,
+        70
+      ],
+      "from": "light_hook_06",
+      "to": "light_hook_03",
+      "sag": 1.71
+    },
+    {
+      "a": [
+        13.42,
+        116
+      ],
+      "b": [
+        -12.58,
+        128.62
+      ],
+      "from": "light_hook_05",
+      "to": "light_hook_00",
+      "sag": 2.71
+    }
+  ]
+}

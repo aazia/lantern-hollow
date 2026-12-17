@@ -21,6 +21,9 @@ export interface ModelInfo {
   stalk?: [THREE_.Color, THREE_.Color];
   /** Drawn at its own height in metres (with a little jitter), not the height its place asks for: the Moonbell. */
   fixedH?: number;
+  /** Batch 1 giants and the Moonbell: the main cap's rim hooks for fairy lights (light_hook_00..07), in the 1 m-tall
+   * space. */
+  hooks?: Record<string, THREE_.Vector3>;
 }
 /** The loaded mushroom models by name ('a', 'b', 'c', 'parasol', 'spotted', 'bell', 'funnel'). */
 export type Models = Record<string, ModelInfo>;
@@ -388,7 +391,7 @@ function measureGiant(scene: THREE_.Object3D, srcH = ASTRA_H): Omit<ModelInfo, '
   const marks: Record<string, THREE_.Object3D> = {};
   scene.traverse((o) => {
     const n = String(o.userData.name ?? o.name);
-    if (/^(stem|gill)/.test(n)) marks[n] = o;
+    if (/^(stem|gill|light_hook_)/.test(n)) marks[n] = o;
   });
   const stem = marks.stem,
     gill0 = marks.gill;
@@ -449,7 +452,10 @@ function measureGiant(scene: THREE_.Object3D, srcH = ASTRA_H): Omit<ModelInfo, '
         z = g.reduce((s, q) => s + q[1], 0) / g.length;
       return [x, z, Math.max(0.01, ...g.map((q) => Math.hypot(q[0] - x, q[1] - z)))];
     });
-  return { gill, gills, capR, stemR, feet };
+  const hooks: Record<string, THREE_.Vector3> = {};
+  for (const [n, o] of Object.entries(marks))
+    if (n.startsWith('light_hook_')) hooks[n] = o.getWorldPosition(new THREE_.Vector3()).multiplyScalar(k);
+  return { gill, gills, capR, stemR, feet, hooks };
 }
 
 /** Astra's batch 1 giants: three levels of detail each (switching at GIANT_LOD_AT), measured from level 0. */
