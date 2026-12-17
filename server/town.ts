@@ -60,6 +60,7 @@ export class Town extends DurableObject<Env> {
         tx: this.transmit(),
         worldName: env.WORLD_NAME,
         chess: env.CHESS === 'on',
+        firstSettler: true,
         docs: DESIGN_DOCS,
         ...(gh && { github: gh }),
         log,
@@ -112,6 +113,11 @@ export class Town extends DurableObject<Env> {
       return new Response(null, { status: 101, webSocket: gone[0] });
     }
     const { playerId, pose } = joined;
+    // Local test accounts (bots, e2e) skip settler creation unless the URL asks for it (`&create=1`). Staging, behind
+    // its gate, is like production: a new account makes its settler first.
+    const local = ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname);
+    if (this.env.DEV_IDENTITY === 'true' && local && url.searchParams.get('create') !== '1')
+      this.core.defaultSettler(playerId);
     const pair = new WebSocketPair();
     const [client, server] = [pair[0], pair[1]];
     this.ctx.acceptWebSocket(server, [playerId]);
@@ -151,6 +157,17 @@ export class Town extends DurableObject<Env> {
       });
       return ws.close(4001, 'protocol');
     }
+    // A new account waits at the arrival bank until its first settler is made (welcome.needsSettler).
+    const gate = this.core.gate(a.playerId, m.type);
+    if (gate === 'drop') return;
+    if (gate === 'refuse')
+      return this.send(ws, {
+        type: 'error',
+        v: PROTOCOL_VERSION,
+        seq: 0,
+        code: 'settle_first',
+        replyTo: m.msgId,
+      });
     if (!this.limiter.allow(a.playerId, m.type, now)) {
       // Movement floods are just dropped; other floods get told.
       if (m.type !== 'move')
@@ -197,6 +214,9 @@ export class Town extends DurableObject<Env> {
       if (this.core.rebirth(a.playerId, m)) {
         for (const w of this.ctx.getWebSockets(a.playerId)) w.close(4004, 'a new life');
       }
+    } else if (m.type === 'settle') {
+      ws.serializeAttachment(a);
+      this.core.settle(a.playerId, m);
     } else if (m.type === 'report') {
       ws.serializeAttachment(a);
       this.core.report(a.playerId, m);
