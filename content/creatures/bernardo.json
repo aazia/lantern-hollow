@@ -1,0 +1,100 @@
+{
+  "id": "bernardo",
+  "name": "Bernardo Soares",
+  "plan": "biped",
+  "size": 1.1,
+  "about": "the Chronicler: market stall, cooking fire, Forum, journal (docs/design/character-sheets/bernardo.md; not in the kit yet: spectacles, satchel; cardigan \u2192 coat.long, his book \u2192 book.huge in a pocket, as Hank's)",
+  "morphs": {
+    "slender": 0.6,
+    "shoulders": -0.4,
+    "stoop": 0.35,
+    "hand_size": 0.1,
+    "leg_length": 0.2,
+    "head": -0.1,
+    "nose_length": 0.2,
+    "age": 0
+  },
+  "palette": {
+    "back": "#e2c4a8",
+    "belly": "#efd6be",
+    "pattern": "#b8967a",
+    "accent": "#d08a78",
+    "glow": "#ffa850",
+    "eye": "#7a8a98",
+    "metal": "#b89040"
+  },
+  "cloth": {
+    "outer": "#4a5a78",
+    "mid": "#e0d8c8",
+    "lower": "#4a4440",
+    "feet": "#3a3028",
+    "neck": "#6a4a3a",
+    "lining": "#8a6040"
+  },
+  "clothes": [
+    {
+      "type": "tunic",
+      "colour": "mid"
+    },
+    {
+      "type": "coat.long",
+      "colour": "outer"
+    },
+    {
+      "type": "trousers",
+      "colour": "lower"
+    },
+    {
+      "type": "boots",
+      "colour": "feet"
+    }
+  ],
+  "hair": {
+    "type": "short",
+    "colour": "#4a3a34"
+  },
+  "parts": [
+    {
+      "type": "eye.almond",
+      "socket": "eye",
+      "scale": 0.95
+    },
+    {
+      "type": "brow.soft",
+      "socket": "brow",
+      "scale": 1.0,
+      "colour": "#4a3a34"
+    },
+    {
+      "type": "ear.round",
+      "socket": "ear",
+      "scale": 1.0
+    },
+    {
+      "type": "pencil",
+      "socket": "ear",
+      "scale": 1.0,
+      "mirror": false
+    },
+    {
+      "type": "book.huge",
+      "socket": "pocketL",
+      "scale": 0.4,
+      "mirror": false,
+      "colour": "#6a4a3a"
+    }
+  ],
+  "keepsakes": [],
+  "pattern": {
+    "type": "none",
+    "scale": 3,
+    "contrast": 0.3
+  },
+  "glow": {
+    "strength": 0.3
+  },
+  "anim": {
+    "speed": 0.95,
+    "default": "idle"
+  }
+}
