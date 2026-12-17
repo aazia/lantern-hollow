@@ -5,6 +5,7 @@
 // uses (tools/map/paint.py), sampled into short segments and bucketed on a grid so "is this on a path?" is cheap.
 import { PATHS_DATA } from './paths-data.ts';
 import { heightAt, WATER_Y } from './terrain.ts';
+import { caveDeckAt } from '../sim/caves.ts';
 
 type XZ = readonly [number, number];
 /** One bridge: from bank a to bank b, `width` of deck, `rise` metres above the straight line at the middle. */
@@ -138,7 +139,8 @@ export function deckTop(x: number, z: number): number {
  *  Decks above that are ignored, so swimming or walking under a high bridge never snaps you up onto it, and with
  *  decks stacked (the canopy walk over B3) you land on the one you're on. */
 export function deckAt(x: number, z: number, y: number): number {
-  let h = -Infinity;
+  // the cave mouths' sills and steps are walkable stone too (src/sim/caves.ts)
+  let h = caveDeckAt(x, z, y, STEP);
   for (const on of bridgesAt(x, z)) {
     const d = deckHeight(on.b, on.t);
     if (d <= y + STEP && d > h) h = d;
