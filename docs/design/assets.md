@@ -168,6 +168,10 @@ instead of starting a new pipeline:
 - **The cast's tents** (`content/world/npc-tents.json`): Bernardo's and Augie's homes, regular tents drawn like a
   settler's (furniture and stake, no frog) by `src/player/camps.ts`, solid through `shared/npc-tents.ts`.
   Bernardo's stands from the start, Augie's from his arrival.
+- **Bridges** (Astra's Batch 3c, game size, made by Azia with Astra; her manifest and checksums in
+  `assets/src/astra/batch-3c-bridges/`): `assets/models/bridges/`, built by `tools/assets/bridges.mjs`, drawn by
+  `src/world/bridges.ts` at bank A with no turn, levels at 30 and 70 m. B2 has broken and mended models under one
+  parent; v1 shows it broken (`setBridgeState`). Walking stays on deckHeight, which her decks match.
 - **Memorial trees** (Astra's Batch 6, made by Azia with Astra; her manifest, rig and checksums in
   `assets/src/astra/batch-6-memorials/`, the 27.6 MB of sources in Drive): `tools/assets/memorials.mjs` builds one
   glb per kin, stage and level into `assets/models/memorials/` (meshopt, every shape key, the 17-bone rig and her

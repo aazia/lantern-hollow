@@ -203,6 +203,18 @@
       "why": "She keeps planting things she won't see flower."
     }
   ],
+  "nudges": {
+    "first": [
+      "Darling, you've gone somewhere. Take me with you.",
+      "You went quiet just then. That's the interesting part. What was it?",
+      "Say the thing you nearly said."
+    ],
+    "second": [
+      "It's all right. I'll just look at you until you're ready. I'm very good at it.",
+      "Shall I guess what you're thinking? I warn you, I'm usually right.",
+      "Don't worry about the silence. It suits you."
+    ]
+  },
   "welcome": {
     "lines": [
       "Oh, a new face! {name}, isn't it? Lovely. There's dry ground by {place}, darling, away from the water. Claim it, and your tent stands at dawn. Now sit a minute and tell me where you've drifted from.",

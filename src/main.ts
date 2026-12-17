@@ -37,7 +37,7 @@ import { initGlade1 } from './world/glade.ts';
 import { initBoard1 } from './world/board.ts';
 import { initLandmarks1, loadLandmarks, updLandmarks } from './world/landmarks.ts';
 import { initPathGlow1 } from './world/pathGlow.ts';
-import { initBridges1 } from './world/bridges.ts';
+import { bridgesState, initBridges1, loadBridges, setBridgeState } from './world/bridges.ts';
 import { initVillage1 } from './world/village.ts';
 import { initParticles1, dynN, DA } from './world/particles.ts';
 import { goblins, initGoblins1 } from './npc/goblins.ts';
@@ -398,6 +398,8 @@ function initMain2() {
       tentFrogs: tentFrogsState,
       /** Memorial trees standing in the world (src/world/memorials.ts). */
       memorialTrees: memorialsState,
+      bridges: bridgesState,
+      setBridgeState,
       tentPitch: pitchState,
       spotProblem,
       /** The report menu and box (src/ui/report.ts); what the server would answer, until it can. */
@@ -508,7 +510,7 @@ function build() {
 }
 initDom1();
 initModels1();
-Promise.all([loadModels(), loadLandmarks()]).then(([m]) => {
+Promise.all([loadModels(), loadLandmarks(), loadBridges()]).then(([m]) => {
   G.MODELS = m;
   setTimeout(build, 40);
 });
