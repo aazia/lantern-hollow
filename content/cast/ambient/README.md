@@ -1,6 +1,6 @@
 # Ambient chatter (CLAUDE.md §0)
 
-Pre-written exchanges between pairs of founders, used **when the AI budget is tight** instead of
+Pre-written exchanges between pairs of townsfolk (all six; about 10 per pair, 17 Dec), used **when the AI budget is tight** instead of
 a live NPC–NPC conversation. One file per pair, `<a>-<b>.json` (ids in alphabetical order).
 
 - `exchanges[]`: `id`, `when` (`any`, `day`, `evening`, `night`; New York time), `lines[]` of

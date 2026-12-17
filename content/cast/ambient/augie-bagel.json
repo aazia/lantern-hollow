@@ -75,6 +75,106 @@
           "text": "Count something else for a while."
         }
       ]
+    },
+    {
+      "id": "augie-bagel-5",
+      "when": "any",
+      "lines": [
+        {
+          "by": "augie",
+          "text": "Could you argue with someone over there? By the water. The light's better."
+        },
+        {
+          "by": "bagel",
+          "text": "I argue where the argument is."
+        },
+        {
+          "by": "augie",
+          "text": "Then bring it to the water."
+        }
+      ]
+    },
+    {
+      "id": "augie-bagel-6",
+      "when": "day",
+      "lines": [
+        {
+          "by": "bagel",
+          "text": "You look at everything as if it were already over."
+        },
+        {
+          "by": "augie",
+          "text": "Everything is, eventually. I'm just early."
+        }
+      ]
+    },
+    {
+      "id": "augie-bagel-7",
+      "when": "evening",
+      "lines": [
+        {
+          "by": "augie",
+          "text": "Your shadow's enormous right now."
+        },
+        {
+          "by": "bagel",
+          "text": "So is the rest of me."
+        },
+        {
+          "by": "augie",
+          "text": "No. The shadow's more honest."
+        }
+      ]
+    },
+    {
+      "id": "augie-bagel-8",
+      "when": "night",
+      "lines": [
+        {
+          "by": "bagel",
+          "text": "Hm. You are awake."
+        },
+        {
+          "by": "augie",
+          "text": "I'm always awake at night."
+        },
+        {
+          "by": "bagel",
+          "text": "Then you know things the day forgets."
+        }
+      ]
+    },
+    {
+      "id": "augie-bagel-9",
+      "when": "any",
+      "lines": [
+        {
+          "by": "bagel",
+          "text": "What is your film about?"
+        },
+        {
+          "by": "augie",
+          "text": "Being seen."
+        },
+        {
+          "by": "bagel",
+          "text": "Hm. Then we are working on the same problem."
+        }
+      ]
+    },
+    {
+      "id": "augie-bagel-10",
+      "when": "evening",
+      "lines": [
+        {
+          "by": "augie",
+          "text": "Say that again, slower. I want to hear where it turns."
+        },
+        {
+          "by": "bagel",
+          "text": "It turns at 'but'. It always turns at 'but'."
+        }
+      ]
     }
   ]
 }

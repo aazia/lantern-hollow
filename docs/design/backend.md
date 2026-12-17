@@ -168,6 +168,9 @@ Browser ──HTTPS──▶ Worker (edge router)
 - **Restore is tested**: monthly, restore last night's backup into staging and run the
   smoke tests. A backup that's never been restored doesn't count.
 - **Export/import world** (admin) for disasters and for moving hosts.
+- **Built (2026-12-16):** server/core/backup.ts (dump, restore, schedule, retention), server/backup-store.ts (R2,
+  gzip), the admin endpoints `/admin/backup`, `/admin/backups`, `/admin/restore` (RESTORE_ALLOWED only), and
+  `npm run backup:restore-check` in CI. How to use them: docs/runbook.md. Point-in-time recovery: runbook only.
 
 ## 20.10 Identity, permissions and admin
 - Identity comes only from the verified Access JWT (email) → mapped to a player id in the

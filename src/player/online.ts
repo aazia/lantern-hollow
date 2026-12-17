@@ -48,6 +48,13 @@ import { setItemLabels } from '../ui/items.ts';
 import { devIdentity } from './identity.ts';
 import { askAdult, saidAdult } from '../ui/adults.ts';
 import { P } from './player.ts';
+
+/** A whisper the server wouldn't pass on (`error whisper_refused`). */
+const WHISPER_REFUSED: Record<string, string> = {
+  offline: "They're asleep just now.",
+  unknown_player: 'Nobody here by that name.',
+  not_allowed: "You can't whisper to them just now.",
+};
 import { G } from '../state.ts';
 
 type Status = 'connecting' | 'online' | 'reconnecting' | 'refresh' | 'left' | 'adults';
@@ -133,6 +140,8 @@ export function route(m: ServerMessage): void {
         if (m.replyTo && asks.delete(m.replyTo)) askRefused(m.reason);
         else if (!onDealRefused(m.replyTo, m.reason)) onActRefused(m.reason);
       } else if (m.code === 'report_refused') reportRefused(m.reason);
+      else if (m.code === 'whisper_refused')
+        chatLine(WHISPER_REFUSED[m.reason ?? ''] ?? 'Nobody here by that name.', 'note');
       else if (m.code === 'chess_refused') onChessRefused(m.reason ?? '');
       else if (m.code === 'ghost') talkError('ghost', talkingName() ?? 'They');
       else if (m.code === 'rebirth_refused') onRebirthRefused(m.replyTo, m.reason);
@@ -154,6 +163,12 @@ export function route(m: ServerMessage): void {
       removeSettler(m.playerId);
       break;
     case 'chat': {
+      if (m.mode === 'whisper') {
+        // private: in your log only, never a bubble over anyone
+        if (m.fromId === myId) chatLine(`you whisper to ${m.toName ?? 'them'}: ${m.text}`, 'whisper');
+        else chatLine(`${m.fromName} whispers to you: ${m.text}`, 'whisper');
+        break;
+      }
       const who = m.fromId === myId ? 'You' : m.fromName;
       chatLine(`${who}: ${m.text}`);
       if (inBubbleRange(m.x, m.z)) addBubble(who, m.text, m.x, m.z, () => headOf(m.fromId));
@@ -259,6 +274,10 @@ export function fakeConnection(): void {
     rebirthsForTests.push(settler);
     return `rebirth${rebirthsForTests.length}`;
   });
+  setChatSender((text, to) => {
+    chatForTests.push(to ? { text, to } : { text });
+    return true;
+  });
   setSettleSender((settler) => {
     settlesForTests.push(settler);
     return `settle${settlesForTests.length}`;
@@ -272,6 +291,7 @@ export function fakeConnection(): void {
   );
 }
 const chessForTests: ChessOp[] = [];
+const chatForTests: { text: string; to?: string }[] = [];
 const rebirthsForTests: unknown[] = [];
 const settlesForTests: unknown[] = [];
 const asksForTests: string[] = [];
@@ -288,6 +308,7 @@ export const sentState = () => ({
   settle: [...settlesForTests],
   ask: [...asksForTests],
   chess: [...chessForTests],
+  chat: [...chatForTests],
 });
 
 /** For tests: feed a message as if it came from the server (parsed the same way the client parses). */
@@ -371,9 +392,9 @@ export function initOnline(): void {
   setRebirthSender((settler) => (net && online ? net.rebirth(settler) : ''));
   setSettleSender((settler) => (net && online ? net.settle(settler) : ''));
   setSleepCloser(() => net?.close());
-  setChatSender((text) => {
+  setChatSender((text, to) => {
     if (!net || !online) return false;
-    net.chat(text);
+    net.chat(text, to);
     return true;
   });
   net.connect();

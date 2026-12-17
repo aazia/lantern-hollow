@@ -27,6 +27,7 @@
     "test:injection": "npm run docs:bundle && vitest run --config vitest.config.ts tests/injection",
     "test:talk": "tsx tools/sim/talk.ts",
     "test:wellbeing": "tsx tools/wellbeing/run.ts",
+    "backup:restore-check": "npm run build:serve && tsx tools/backup/restore-check.ts",
     "test:sim": "tsx tools/sim/run.ts --days 7 --llm mock --check",
     "deploy:staging": "npm run build:serve && wrangler deploy --env staging",
     "petitions:file": "tsx tools/petitions/file.ts",
