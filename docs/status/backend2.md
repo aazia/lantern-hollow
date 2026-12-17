@@ -141,6 +141,9 @@ to the PM first; PM, 2026-12-17):**
 - **Augie's banned words:** characters' branch `characters/augie-banned` (c91c170b, no PR yet) adds the shared generic
   banned words to augie.voice.json (banned + section 10) and voices/augie.voice.md. Voice text reaches prompts, so
   characters opens it with the home change when the batch is due.
+- **J3, the writing buddy and the journal prompt (backend1, #437):** the buddy's turn context gains today's
+  `journal.prompt` as an NPC-side line, so the dialogue prompt changes. Backend1 sends the exact prompt diff before the
+  batch runs.
 - Add to this list anything else that changes a recorded prompt meanwhile; nothing that changes one merges before.
 
 **Next:** deals B2 (npc v5 proposal rule + context lines, with backend1) in the one re-record batch; the deal
@@ -169,6 +172,11 @@ rockets `appears: dusk`, `caps` per spot to clients, 18+ age comments, lantern-g
 **Unreproduced flake (2026-12-16):** one test:unit failure in ~41 runs on the deals branches, output not kept. 35 reruns
 (20 serial, 15 under 3x load) all passed; no real clock, unseeded randomness or near-timeout test found. CI now
 uploads a JUnit report on failure (#264): if it recurs, the artifact names the test.
+
+**Arrivals (Azia: Lune the first evening, Augie the second, Bernardo the third):** `backend2/arrivals`, no AI.
+Dynamic residents (meta `arrived:<id>`), characters' scenes at the fire, memories, the Forum piece as written,
+`townsfolk` message, Moss as `companion`, `frogHelp` with `after` gates. Next: the newcomer's first words to each
+settler once #386 (pre-written opener line) is on main; npcTentColliders in refreshTents once props lands it.
 
 **Blocked:** nothing.
 **Found:** `tests/unit/openers.test.ts` fixed 5 ms wait fails now and then under load; PM passed it to backend1

@@ -28,6 +28,8 @@ import {
 import { SCHEMA_VERSION } from './migrations/index.ts';
 import type { Sql } from './sql.ts';
 import { exportAccount } from './core/account-data.ts';
+import { accountEmails, bannedByHash, DeleteIncomplete, reapplyDeletions } from './core/account-delete.ts';
+import { getMeta, setMeta } from './migrations/index.ts';
 
 /** Survives hibernation with the socket (16 KB max). */
 interface Attachment {
@@ -109,6 +111,7 @@ export class Town extends DurableObject<Env> {
       worldName: env.WORLD_NAME,
       chess: env.CHESS === 'on',
       firstSettler: true,
+      arrivals: true,
       docs: DESIGN_DOCS,
       ...(gh && { github: gh }),
       log,
@@ -151,7 +154,10 @@ export class Town extends DurableObject<Env> {
 
     // A banned settler (specs/trials.md §2): the socket opens and closes at once with 4003, so the browser can read
     // why (a refused upgrade only shows as a failed connection) and stops reconnecting.
-    if (this.core.isBanned(id.email)) {
+    if (
+      this.core.isBanned(id.email) ||
+      bannedByHash(doSql(this.ctx.storage), await this.emailHash(id.email))
+    ) {
       const gone = new WebSocketPair();
       gone[1].accept();
       gone[1].close(4003, 'this settler has left the hollow');
@@ -275,6 +281,8 @@ export class Town extends DurableObject<Env> {
       this.core.bugReport(a.playerId, m);
     } else if (m.type === 'noticesSeen') {
       this.core.noticesSeen(a.playerId, m.version);
+    } else if (m.type === 'deleteAccount') {
+      await this.deleteAccount(ws, a.playerId, m.msgId, m.confirm);
     } else if (m.type === 'settle') {
       ws.serializeAttachment(a);
       this.core.settle(a.playerId, m);
@@ -370,11 +378,21 @@ export class Town extends DurableObject<Env> {
       if (!lines) return json({ error: 'no such backup' }, 404);
       const r = await this.ctx.blockConcurrencyWhile(async () => {
         for (const ws of this.ctx.getWebSockets()) ws.close(4006, 'the hollow was restored');
+        // Deleted accounts stay deleted (backend.md §20.10): keep the list and the salt from before the restore, then
+        // delete again everyone on it who the backup brings back.
+        const gone = this.sql.all<{ email_hash: string; at: number; banned: number }>(
+          'SELECT email_hash, at, banned FROM deleted_accounts',
+        );
+        const salt = getMeta(this.sql, 'account_salt');
         const done = restore(this.sql, lines);
+        if (salt) setMeta(this.sql, 'account_salt', salt);
+        const hashes = new Map<string, string>();
+        for (const email of accountEmails(this.sql)) hashes.set(email, await this.emailHash(email));
+        const redeleted = reapplyDeletions(this.sql, hashes, gone, Date.now());
         const tables = fingerprint(this.sql); // before the town boots and anything ticks
         this.boot(this.sql);
         this.audit(actor, 'restore', key);
-        return { ...done, tables };
+        return { ...done, redeleted, tables };
       });
       log({ ev: 'restore_done', key, ...r });
       return json({ key, ...r });
@@ -412,6 +430,80 @@ export class Town extends DurableObject<Env> {
         'cache-control': 'no-store',
       },
     });
+  }
+
+  /**
+   * A salted hash of an account's email (SHA-256): all that's kept of a deleted account (backend.md §20.10). The salt
+   * is made once per world with real randomness and kept in meta.
+   */
+  private async emailHash(email: string): Promise<string> {
+    const sql = doSql(this.ctx.storage);
+    let salt = getMeta(sql, 'account_salt');
+    if (!salt) {
+      salt = [...crypto.getRandomValues(new Uint8Array(16))]
+        .map((b) => b.toString(16).padStart(2, '0'))
+        .join('');
+      setMeta(sql, 'account_salt', salt);
+    }
+    const digest = await crypto.subtle.digest(
+      'SHA-256',
+      new TextEncoder().encode(`${salt}:${email.toLowerCase()}`),
+    );
+    return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('');
+  }
+
+  /**
+   * Delete my account (backend.md §20.10): checked against the settler's name (or DELETE), done in one transaction,
+   * audited by hash only; then every socket of theirs closes with 4007. If anything would still name them, nothing is
+   * changed, they're told it failed, and it's logged loudly for Azia.
+   */
+  private async deleteAccount(
+    ws: WebSocket,
+    playerId: string,
+    msgId: string,
+    confirm: string,
+  ): Promise<void> {
+    const refuse = (reason: 'mismatch' | 'failed') =>
+      this.send(ws, {
+        type: 'error',
+        v: PROTOCOL_VERSION,
+        seq: 0,
+        code: 'delete_refused',
+        replyTo: msgId,
+        reason,
+      });
+    if (!this.core.deleteConfirmed(playerId, confirm)) return refuse('mismatch');
+    const email = this.core.emailOf(playerId);
+    if (!email) return refuse('failed');
+    const hash = await this.emailHash(email);
+    try {
+      const r = this.core.deleteMine(playerId, hash);
+      if (!r) return refuse('failed');
+      const sql = doSql(this.ctx.storage);
+      sql.run(
+        'INSERT INTO audit_log (at, actor, action, detail) VALUES (?, ?, ?, ?)',
+        Date.now(),
+        `deleted:${hash.slice(0, 8)}`,
+        'account_deleted',
+        JSON.stringify({ lives: r.ids, deleted: r.deleted, anonymised: r.anonymised }),
+      );
+      log({ ev: 'account_deleted', lives: r.ids, tables: Object.keys(r.deleted).length });
+    } catch (e) {
+      // ev name is what alerts watch for (§20.10: a deletion that leaves them named fails loudly).
+      log({
+        ev: 'account_delete_failed',
+        leftovers: e instanceof DeleteIncomplete ? e.leftovers : [],
+        error: e instanceof Error ? e.message.slice(0, 200) : 'unknown',
+      });
+      this.core.ops.raise('account_delete_failed', {
+        leftovers: e instanceof DeleteIncomplete ? e.leftovers.length : -1,
+      });
+      return refuse('failed');
+    }
+    for (const w of this.ctx.getWebSockets(playerId)) {
+      this.send(w, { type: 'accountDeleted', v: PROTOCOL_VERSION, seq: 0, replyTo: msgId });
+      w.close(4007, 'account deleted');
+    }
   }
 
   override async alarm(): Promise<void> {

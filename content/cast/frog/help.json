@@ -860,7 +860,7 @@
     "prompt",
     "j key"
    ],
-   "answer": "You don't get one from me. Talk properly with someone, really talk, and when the moment's right they'll give you a journal. They become your writing buddy, with a new prompt every day. Press J to write. Until then, J just shows your Promises. Ribbit. I've never been given one. I'm not bitter."
+   "answer": "Not yet. When journals come, you won't get one from me: talk properly with someone, really talk, and when the moment's right they'll give you one and become your writing buddy. For now J shows your Promises. Ribbit. I've never been given one. I'm not bitter."
   },
   {
    "id": "journal-share",
@@ -1134,7 +1134,7 @@
     "plank",
     "lanterns"
    ],
-   "answer": "Cleared trails link every place, and at night tiny mushrooms light their edges. Three ways over the river: the fallen mushroom stem by the arrival bank and the market, the goblins' lantern bridge by the plaza, and the high root arch by the wishing well, which you can swim under. Walk down one bank to the well and back up the other: it's a good long loop. On a bridge, ↓ only crouches; step off onto the bank to dive. Ribbit. Or just swim. I do."
+   "answer": "Cleared trails link every place, and at night tiny mushrooms light their edges. Three ways over the river: the fallen mushroom stem by the arrival bank and the market, the goblins' plank bridge by the plaza, missing half its boards just now but it holds (Hank means to mend it), and the high root arch by the wishing well, which you can swim under. Walk down one bank to the well and back up the other: it's a good long loop. On a bridge, ↓ only crouches; step off onto the bank to dive. Ribbit. Or just swim. I do."
   },
   {
    "id": "cursor",

@@ -39,6 +39,8 @@ export function makeTown(
     github?: import('../../server/github.ts').Github;
     /** New accounts make their first settler before playing (town-core firstSettler). */
     firstSettler?: boolean;
+    /** The newcomers arrive on their evenings (town-core arrivals). */
+    arrivals?: boolean;
     /** A docs bundle for the Well-keeper (`# FILE:` markers), as server/docs-bundle.ts makes. */
     docs?: string;
     /** Structured log events from the town (ev: …). */
@@ -87,6 +89,7 @@ export function makeTown(
     ...(opts.chess !== undefined && { chess: opts.chess }),
     ...(opts.tentFire && { tentFire: opts.tentFire }),
     ...(opts.firstSettler !== undefined && { firstSettler: opts.firstSettler }),
+    ...(opts.arrivals !== undefined && { arrivals: opts.arrivals }),
     tx: { deliver: (to, m) => sent.push({ to, m }), connected: () => [...online] },
   });
   /** Join a player standing right next to the first NPC. */

@@ -250,3 +250,28 @@ export const NearDeathWords = z.strictObject({
   deathBy: z.partialRecord(z.enum(GHOST_CAUSES), Screen).optional(),
 });
 export type NearDeathWords = z.infer<typeof NearDeathWords>;
+
+/**
+ * An NPC's arrival in town (docs/design/drafts/arrivals.md; src/sim/arrivals.ts): content/cast/arrivals/<id>.json, by
+ * characters. Pre-written and trusted: the scene plays without AI. `entry` is where they appear before walking to the
+ * fire. reactions/welcomes are keyed by the NPCs already in town (checked against the order by tests); memory also
+ * holds the newcomer's own note. firstWords: the newcomer's first line to each settler in its first days ({name} at
+ * most once). forum: the template piece for that night's Forum when the AI can't write it. frog.people: the frog's
+ * "people" answer once this NPC is in town.
+ */
+const arrivalLine = text.max(300);
+export const ArrivalFile = z.strictObject({
+  id: npcId,
+  entry: z.strictObject({ x: z.number(), z: z.number() }),
+  atFire: z.array(arrivalLine).min(1).max(4),
+  reactions: z.record(npcId, z.array(arrivalLine).min(1).max(2)),
+  welcomes: z.record(npcId, arrivalLine),
+  firstWords: z
+    .array(arrivalLine.refine((l) => (l.match(/\{name\}/g) ?? []).length <= 1, '{name} at most once'))
+    .min(1)
+    .max(3),
+  memory: z.record(npcId, arrivalLine),
+  forum: text.max(600),
+  frog: z.strictObject({ people: text.max(600) }).optional(),
+});
+export type ArrivalFile = z.infer<typeof ArrivalFile>;

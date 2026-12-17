@@ -20,6 +20,8 @@ const sq = (page, s) => page.locator(`#chessBoard .sq[data-sq="${s}"]`);
 
 /** Online, standing at the Heartwood board, Hank nearby. */
 async function atBoard(page, step) {
+  // these tests play on the flat board (the 3D views have chess3d.spec)
+  await page.evaluate(() => localStorage.setItem('lh_chess_view', 'flat'));
   await step(1);
   await page.evaluate(() => __h.fakeOnline());
   await page.evaluate(({ x, z }) => __h.set(x, z + 1.2, 0, 0), H);

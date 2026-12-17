@@ -1792,6 +1792,9 @@ body.looking canvas {
   z-index: 21;
   width: min(92vmin, 640px);
   padding: 12px 14px 14px;
+  /* a short window scrolls the panel, so its buttons are always reachable */
+  max-height: calc(100vh - 12px);
+  overflow-y: auto;
   border-radius: 16px;
   background: rgba(16, 14, 26, 0.92);
   color: #f2e8d8;
@@ -2158,6 +2161,67 @@ body.looking canvas {
   display: inline-block;
   margin-top: 4px;
   color: #ffd9a0;
+}
+/* chess in 3D (src/ui/chess/scene.ts): the panel shrinks to its names, the view buttons and the controls */
+#chessBoard .chess-modes {
+  display: flex;
+  gap: 6px;
+  margin: 6px 0;
+}
+#chessBoard .chess-modes[hidden] {
+  display: none;
+}
+#chessBoard .chess-modes button {
+  min-height: 0;
+  padding: 5px 10px;
+  border-radius: 10px;
+  font-size: 13px;
+}
+#chessBoard .chess-modes button[aria-pressed='true'] {
+  outline: 2px solid #ffd9a0;
+}
+#chessBoard.compact {
+  /* out of the way of the board: the top-left corner */
+  top: 12px;
+  left: 12px;
+  transform: none;
+  width: min(calc(100vw - 24px), 340px);
+}
+#chessBoard.compact .chess-grid {
+  display: none;
+}
+/* at a 3D board the key hints would sit on the near rows; they're for walking, and you aren't */
+body:has(#chessBoard.compact:not([hidden])) #hud {
+  visibility: hidden;
+}
+/* a short window: the 3D panel is one slim row (no names; the status, the views, the buttons) */
+@media (max-height: 480px) {
+  #chessBoard.compact {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
+    top: 6px;
+    left: 6px;
+    width: auto;
+    max-width: calc(100vw - 110px);
+    padding: 4px 8px;
+    font-size: 11px;
+  }
+  #chessBoard.compact .chess-head {
+    display: none;
+  }
+  #chessBoard.compact .chess-modes,
+  #chessBoard.compact .chess-buttons {
+    margin: 0;
+    gap: 4px;
+  }
+  #chessBoard.compact .chess-modes button,
+  #chessBoard.compact .chess-buttons button {
+    min-height: 0;
+    padding: 2px 7px;
+    font-size: 11px;
+  }
 }
 /* things on the map named only on hover (src/ui/map.ts HOVER_ONLY): memorial trees, bridges, townsfolk's tents, caves */
 #map .map-mark.hover-name {
