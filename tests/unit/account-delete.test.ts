@@ -11,6 +11,7 @@ import {
   reapplyDeletions,
   scan,
 } from '../../server/core/account-delete.ts';
+import { KNIFE_VISIT, SIM_CONFIG } from '../../src/sim/config.ts';
 import { makeTown, reply } from './harness.ts';
 
 const HASH = 'f'.repeat(64);
@@ -104,5 +105,23 @@ describe('account delete', () => {
       if (cols.some((c) => PLAYER_ID_COLUMNS.test(c)) && !handled.has(name)) missing.push(name);
     }
     expect(missing).toEqual([]);
+  });
+
+  it('an NPC on its way to visit them walks home instead of freezing (#397)', async () => {
+    const t = makeTown({ busy: {}, script: async () => reply({ say: 'Here. Take it.', intent: false }) });
+    const n = t.core.npcPose('hank');
+    const kip = t.joinAt('Kip', { x: n.x + (n.x > 0 ? -30 : 30), z: n.z });
+    for (let left = KNIFE_VISIT.afterMs + SIM_CONFIG.tickMs; left > 0; left -= SIM_CONFIG.tickMs) {
+      t.clock.advance(SIM_CONFIG.tickMs);
+      t.core.tick();
+      await new Promise((r) => setTimeout(r, 0));
+    }
+    expect(t.core.errands.get('hank')).toEqual(
+      expect.objectContaining({ kind: 'visit', leg: 'out', playerId: kip }),
+    );
+    t.core.leave(kip);
+    expect(t.core.deleteMine(kip, HASH)?.leftovers).toEqual([]);
+    expect(t.core.errands.all().some((e) => e.playerId === kip)).toBe(false);
+    expect(t.core.errands.get('hank')?.leg ?? 'home').toBe('home');
   });
 });
