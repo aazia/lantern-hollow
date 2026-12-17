@@ -14,11 +14,38 @@ import { townsfolk } from '../npc/townsfolk.ts';
 import { myCamp } from '../player/camps.ts';
 import { settlersState } from '../player/others.ts';
 import { memorials } from '../player/memorials.ts';
+import { PATHS } from '../core/paths.ts';
+import augie from '../../content/cast/augie.json';
+import bernardo from '../../content/cast/bernardo.json';
 
 const ICONS = PLACES_FILE.icons;
+
+/** Townsfolk who keep a tent (their routine's tent spot), shown once they're in the hollow (Augie arrives later). */
+const NPC_TENTS = [bernardo, augie].flatMap((c) => {
+  const s = c.spots.find((p) => /\btent\b/.test(p.name));
+  return s ? [{ id: c.id, name: `${c.name.split(' ')[0]}'s tent`, x: s.x, z: s.z }] : [];
+});
+
+/** A bridge's state (visuals' #418: B2 is broken in v1 until Hank mends it). */
+export type BridgeState = 'whole' | 'broken';
+const bridgeStates = new Map<string, BridgeState>([['b2-planks', 'broken']]);
+/** For the world (src/world/bridges.ts): a bridge broke or was mended. */
+export function setMapBridge(id: string, state: BridgeState): void {
+  bridgeStates.set(id, state);
+  if (box && !box.hidden) draw();
+}
+
+/** The goblins' cave mouths (visuals' caves pass, src/world/village.ts): each a small mark, named on hover. */
+let caves: { id: string; x: number; z: number }[] = [];
+export function setMapCaves(list: readonly { id: string; x: number; z: number }[]): void {
+  caves = list.map(({ id, x, z }) => ({ id, x, z }));
+  if (box && !box.hidden) draw();
+}
 let box: HTMLElement | null = null;
 let sheet: HTMLElement;
 let marks: HTMLElement;
+/** The world's things (bridges, caves), under people's marks. */
+let things: HTMLElement;
 let you: HTMLImageElement;
 
 /** World x, z to a position on the map, in percent of its width and height (x right, z up the image). */
@@ -66,6 +93,8 @@ function el(): HTMLElement {
     place(d, p.x, p.z);
     places.append(d);
   }
+  things = document.createElement('div');
+  things.className = 'map-things';
   marks = document.createElement('div');
   marks.className = 'map-marks';
   you = document.createElement('img');
@@ -73,7 +102,7 @@ function el(): HTMLElement {
   you.src = ICONS.you;
   you.alt = 'You';
   you.title = 'You';
-  sheet.append(img, places, marks, you);
+  sheet.append(img, places, things, marks, you);
   box.append(sheet);
   document.body.append(box);
   return box;
@@ -87,7 +116,7 @@ function label(text: string): HTMLElement {
 }
 
 function mark(
-  kind: 'npc' | 'player' | 'tent' | 'memorial',
+  kind: 'npc' | 'player' | 'tent' | 'memorial' | 'npc-tent' | 'bridge' | 'bridge broken' | 'cave',
   name: string,
   x: number,
   z: number,
@@ -95,9 +124,11 @@ function mark(
 ): HTMLElement {
   const m = document.createElement('div');
   m.className = `map-mark ${kind}`;
+  // places and things name themselves on hover; people (and your tent) are always named
+  if (HOVER_ONLY.has(kind)) m.classList.add('hover-name');
   m.title = title;
   // a memorial tree has no painted icon yet (visuals'): a small drawn mark until it does
-  const src = (ICONS as Record<string, string | undefined>)[kind];
+  const src = (ICONS as Record<string, string | undefined>)[kind === 'npc-tent' ? 'tent' : kind];
   const i = src
     ? Object.assign(document.createElement('img'), { src, alt: '' })
     : document.createElement('i');
@@ -106,6 +137,7 @@ function mark(
   return m;
 }
 
+const HOVER_ONLY = new Set(['memorial', 'npc-tent', 'bridge', 'bridge broken', 'cave']);
 const SIDES = ['below', 'above', 'right', 'left'] as const;
 type Rect = { l: number; t: number; r: number; b: number };
 const hits = (a: Rect, b: Rect): boolean => a.l < b.r && b.l < a.r && a.t < b.b && b.t < a.b;
@@ -123,7 +155,7 @@ function layoutLabels(): void {
   for (const it of items) taken.push(rect((it.firstElementChild as HTMLElement).getBoundingClientRect()));
   for (const it of items) {
     const lbl = it.querySelector<HTMLElement>('.lbl');
-    if (!lbl) continue;
+    if (!lbl || it.classList.contains('hover-name')) continue;
     lbl.hidden = false;
     let ok = false;
     for (const side of SIDES) {
@@ -147,7 +179,19 @@ function draw(): void {
   const tent = mine?.tent ?? mine?.claim;
   if (tent) list.push(mark('tent', 'Your tent', tent.x, tent.z));
   // memorial trees (survival.md §16.6): the name of the life that ended, for good
-  for (const t of memorials()) list.push(mark('memorial', t.name, t.x, t.z, `${t.name}'s tree`));
+  for (const t of memorials()) list.push(mark('memorial', `${t.name}'s tree`, t.x, t.z));
+  // the bridges are painted on the sheet; their names on hover, and a broken one marked as broken
+  const world: HTMLElement[] = [];
+  for (const b of PATHS.bridges) {
+    const broken = bridgeStates.get(b.id) === 'broken';
+    const name = broken ? `${b.name} (broken)` : b.name;
+    world.push(mark(broken ? 'bridge broken' : 'bridge', name, (b.a[0] + b.b[0]) / 2, (b.a[1] + b.b[1]) / 2));
+  }
+  for (const c of caves) world.push(mark('cave', 'A goblin cave', c.x, c.z));
+  things.replaceChildren(...world);
+  // townsfolk's tents, once they're here
+  const here = new Set(townsfolk().map((t) => t.id));
+  for (const t of NPC_TENTS) if (here.has(t.id)) list.push(mark('npc-tent', t.name, t.x, t.z));
   for (const t of townsfolk()) list.push(mark('npc', t.name, t.obj.position.x, t.obj.position.z));
   for (const s of settlersState()) list.push(mark('player', s.name, s.x, s.z));
   marks.replaceChildren(...list);
@@ -186,6 +230,7 @@ export function mapState(): {
   open: boolean;
   places: string[];
   marks: { kind: string; name: string }[];
+  things: { kind: string; name: string }[];
   you: { left: string; top: string; transform: string } | null;
 } {
   return {
@@ -197,7 +242,13 @@ export function mapState(): {
       : [],
     marks: box
       ? [...marks.children].map((m) => ({
-          kind: (m as HTMLElement).className.replace('map-mark ', ''),
+          kind: (m as HTMLElement).className.replace('map-mark ', '').replace(' hover-name', ''),
+          name: (m as HTMLElement).title,
+        }))
+      : [],
+    things: box
+      ? [...things.children].map((m) => ({
+          kind: (m as HTMLElement).className.replace('map-mark ', '').replace(' hover-name', ''),
           name: (m as HTMLElement).title,
         }))
       : [],

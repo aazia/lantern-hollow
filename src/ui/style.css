@@ -2136,3 +2136,46 @@ body.looking canvas {
   margin-top: 4px;
   color: #ffd9a0;
 }
+/* things on the map named only on hover (src/ui/map.ts HOVER_ONLY): memorial trees, bridges, townsfolk's tents, caves */
+#map .map-mark.hover-name {
+  cursor: var(--cur-hover);
+}
+#map .map-mark.hover-name .lbl {
+  display: none;
+}
+#map .map-mark.hover-name:hover {
+  z-index: 5;
+}
+#map .map-mark.hover-name:hover .lbl {
+  display: block;
+  background: rgba(20, 14, 36, 0.92);
+}
+/* a bridge: painted on the sheet; a small hover target at its middle, and a break mark when it's broken */
+#map .map-mark.bridge > i {
+  display: block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+#map .map-mark.bridge.broken > i {
+  width: 20px;
+  height: 5px;
+  border-radius: 0;
+  background: linear-gradient(90deg, #ffb46a 0 40%, transparent 40% 60%, #ffb46a 60%);
+  transform: rotate(-20deg);
+  box-shadow: 0 0 0 1px rgba(20, 14, 36, 0.7);
+}
+/* townsfolk's tents: the tent icon, smaller and warmer than your own */
+#map .map-mark.npc-tent img {
+  width: 14px;
+  height: 14px;
+  filter: sepia(0.6) brightness(0.9);
+}
+#map .map-mark.cave > i {
+  display: block;
+  width: 9px;
+  height: 7px;
+  border-radius: 9px 9px 2px 2px;
+  background: #1c1426;
+  box-shadow: 0 0 0 1.5px #ffd27a;
+}
