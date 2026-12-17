@@ -474,6 +474,30 @@ export const ERRAND = { speedMps: 1.8 } as const;
  * gives up after `giveUpMs`, goes home and tries again after `retryAfterMs`,
  * which is also how long after they last talked he waits before coming over.
  */
+/**
+ * The NPCs who aren't there at launch arrive one an evening, in this order (Azia, 2026-12-17: Lune the town's first
+ * evening, Augie the second, Bernardo the third). The town opens when its first settler signs up; the first evening is
+ * that day's `hour` (New York), or the next day's if they signed up later. An arrival waits for the one before it and
+ * never shares an evening with it; one missed (the server was down) happens on a later tick that evening, before
+ * `lastHour`, or the next evening. `firstWordsDays`: how long the newcomer greets each settler with a pre-written line.
+ */
+export const ARRIVALS = {
+  founders: ['hank', 'bagel', 'simone'] as readonly string[],
+  order: ['lune', 'augie', 'bernardo'] as readonly string[],
+  /** Where each scene plays (a places.json id): the cooking fire, but Bernardo comes out at his own stand. */
+  stage: { lune: 'cooking-fire', augie: 'cooking-fire', bernardo: 'bernardo-stand' } as Readonly<
+    Record<string, string>
+  >,
+  hour: 19.5,
+  lastHour: 23,
+  firstWordsDays: 3,
+  /** Who walks at an NPC's heels (drawn by clients; no server entity): Lune's six-legged dog. */
+  companions: { lune: 'moss' } as Readonly<Record<string, string>>,
+  /** The scene: seconds between its lines, and who counts as there. */
+  lineGapMs: 6_000,
+  witnessM: 20,
+} as const;
+
 export const KNIFE_VISIT = {
   afterMs: 90_000,
   standOffM: 1.5,
