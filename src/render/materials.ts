@@ -1,5 +1,6 @@
 // Geometry and material helpers shared by the world: canvas textures, merging, tubes, instancing, sway, painted materials.
 // (Split from the single-file client in P2; behaviour unchanged.)
+import { nearFade } from './nearFade.ts';
 import type * as THREE from 'three';
 import { PATHS, pathDistance } from '../core/paths.ts';
 import { painted, type PaintedOptions } from '../art/painted.js';
@@ -185,6 +186,8 @@ export function inst(
     clearable(mat);
     mat.userData.clearable = true;
   }
+  // walk-through plants dissolve right in front of the eye instead of filling the screen (src/render/nearFade.ts)
+  if (!mat.userData.solid) nearFade(mat);
   // land plants never grow on a path (content/world/paths.json), and are shorter near its edge; filtered here, after
   // the world's random stream has drawn them, so nothing else in the seeded world moves
   if (sc === scene) items = offPaths(items);
