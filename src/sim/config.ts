@@ -507,6 +507,10 @@ export const TOWN_EVENTS = {
   setupHour: 6,
   /** How far round the place the NPCs who come stand. */
   ringM: 3,
+  /** The NPCs say their arrive lines this long after an evening starts (they've walked over); the beat at mid-evening. */
+  arriveAfterMs: 2 * 60_000,
+  /** Characters' lines at a gathering go out this far apart, to players within presentM. */
+  lineGapMs: 6_000,
 } as const;
 
 /**

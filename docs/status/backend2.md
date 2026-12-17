@@ -165,10 +165,14 @@ story, decision own-fires); Hank walks to a new settler with the knife (`backend
 `visit`, migration 29, `KNIFE_VISIT`) #366 merged. Voice fixture #370. Welcome #386 (the most active NPC walks up at
 30 s with characters' line; {place} only where a tent can go). forgetPlayerErrands #397 (for backend1's account delete).
 
-**Town events (engine, PR 1, no AI):** `backend2/town-events`, migration 32 (after backend1's 30 and 31). Lantern evening
-→ reading circle → river swim once Lune lives in town; `townEvents` message; code-made NPC mention; two players or it
-fizzles; keepsakes. swim-bend waits for visuals' wading beach. Next: arrivals plan (b) to the PM, then people layer PR 2
-(announce the cost first), then whisper paraphrase/gossip with backend1.
+**Town events:** engine #400 merged (migration 32; lantern evening → reading circle → river swim once Lune lives in
+town; two players or it fizzles; keepsakes; swim-bend waits for visuals' wading beach). Arrivals #410 merged (Lune,
+Augie, Bernardo one an evening; the cast's tents solid on the server). People layer PR 2 (`backend2/town-events-people`,
+no AI): characters' words from content/cast/events/ for mentions, arrive/beat/leave bubbles, the song after Lune's
+intro, dated keepsake notes, memories naming who came, fizzle lines and Lune's private hurt, Bernardo's Forum piece.
+Next: first words (newcomer greets each settler, 3 days), Augie's walk-in path planned at load, then whisper
+paraphrase/gossip with backend1. Later and on the re-record list when built: Lune's proposal, invitations, the steward,
+the AI song.
 
 **Mushroom windows (Azia):** #344 merged; was `backend2/fungi-windows`: time windows over clock marks, jellylamp `lit`, dusk
 rockets `appears: dusk`, `caps` per spot to clients, 18+ age comments, lantern-giant label.
