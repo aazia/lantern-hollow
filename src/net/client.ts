@@ -1,6 +1,6 @@
 // The browser's one way to the server (§19.2 rule 5, §20.4): reconnect with backoff and jitter, resume from
 // the last seq seen, retry unanswered talk messages with the same msgId (the server answers each msgId once).
-import { ServerMessage, type ClientMessage } from '../../shared/messages.ts';
+import { ServerMessage, type BugContext, type ClientMessage } from '../../shared/messages.ts';
 import { MOVE_SEND_HZ, PROTOCOL_VERSION } from '../../shared/protocol.ts';
 import { TypingThrottle } from './typing.ts';
 
@@ -31,7 +31,10 @@ export class NetClient {
   private lastMoveAt = 0;
   private readonly typingThrottle = new TypingThrottle();
   /** Talk and survival actions not yet answered: resent with the same msgId after a reconnect (applied once). */
-  private pending = new Map<string, Outgoing & { type: 'talk' | 'act' | 'report' | 'deal' | 'chess' }>();
+  private pending = new Map<
+    string,
+    Outgoing & { type: 'talk' | 'act' | 'report' | 'bugReport' | 'deal' | 'chess' }
+  >();
   private heartbeat: ReturnType<typeof setInterval> | undefined;
   private stopped = false;
 
@@ -78,6 +81,7 @@ export class NetClient {
         m.type === 'npcSay' ||
         m.type === 'survival' ||
         m.type === 'reportDone' ||
+        m.type === 'bugReported' ||
         m.type === 'dealDone' ||
         m.type === 'dealCard' ||
         m.type === 'dealWares' ||
@@ -170,6 +174,21 @@ export class NetClient {
     this.pending.set(msgId, m);
     this.raw(m, msgId);
     return msgId;
+  }
+
+  /** ⚙ → Report a bug. Answered by `bugReported` or `error bug_refused`; retried with the same msgId after a
+   *  reconnect (the server takes it once). */
+  bugReport(text: string, context: BugContext): string {
+    const msgId = crypto.randomUUID();
+    const m = { type: 'bugReport' as const, text, context };
+    this.pending.set(msgId, m);
+    this.raw(m, msgId);
+    return msgId;
+  }
+
+  /** The first-login notices were seen (per account; the highest version wins). No reply. */
+  noticesSeen(version: number): void {
+    this.raw({ type: 'noticesSeen', version }, crypto.randomUUID());
   }
 
   /** Between lives: the new person from settler creation. Not retried after a reconnect: a second one would only be

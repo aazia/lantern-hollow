@@ -60,6 +60,24 @@ let at = -1;
 let onDone: (() => void) | null = null;
 let only = false;
 
+let tellServer: ((version: number) => void) | null = null;
+/** online.ts: how to tell the server the notices were seen (per account), or null offline. */
+export function setNoticesSync(fn: ((version: number) => void) | null): void {
+  tellServer = fn;
+}
+function markSeen(): void {
+  try {
+    localStorage.setItem(KEY, String(NOTICES_VERSION));
+  } catch {
+    /* private mode: shown again next time, which is fine */
+  }
+}
+/** The welcome's `noticesSeen`: seen on another device counts here; seen here and not yet told, the server is told. */
+export function noticesFromServer(version: number | null): void {
+  if ((version ?? 0) >= NOTICES_VERSION) markSeen();
+  else if (noticesSeen()) tellServer?.(NOTICES_VERSION);
+}
+
 export function noticesSeen(): boolean {
   try {
     return Number(localStorage.getItem(KEY)) >= NOTICES_VERSION;
@@ -130,12 +148,10 @@ function next(): void {
     render();
     return;
   }
-  if (!only)
-    try {
-      localStorage.setItem(KEY, String(NOTICES_VERSION));
-    } catch {
-      /* private mode: shown again next time, which is fine */
-    }
+  if (!only) {
+    markSeen();
+    tellServer?.(NOTICES_VERSION);
+  }
   if (card) card.hidden = true;
   at = -1;
   if (G.ui === 'notices') G.ui = 'none';

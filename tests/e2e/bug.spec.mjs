@@ -82,3 +82,28 @@ test('console errors ride along with a report (at most 20, each at most 200 char
   expect(r.context.errors[19].startsWith('boom 24')).toBe(true);
   expect(Math.max(...r.context.errors.map((e) => e.length))).toBeLessThanOrEqual(200);
 });
+
+test('online, a report goes to the server (and what was kept goes too); a refusal says so in words', async ({ page }) => {
+  const { errors, step } = await openGame(page);
+  await step(2);
+  // one kept from before (offline)
+  await page.locator('#setBtn').click();
+  await page.locator('#bugOpen').click();
+  await page.locator('#bugText').fill('kept from before');
+  await page.locator('#bugCard button', { hasText: 'Send' }).click();
+  await expect(page.locator('#bugCard .bugStatus')).toHaveText("Saved. It will go when you're online.");
+  await page.evaluate(() => __h.fakeOnline());
+  const welcome = { type: 'welcome', v: 1, seq: 1, playerId: 'p_me', serverTime: Date.now(), tick: 0, resumed: false, players: [], npcs: [], noticesSeen: null };
+  await page.evaluate((m) => __h.net(m), welcome);
+  let sent = (await page.evaluate(() => __h.sent())).bugReport;
+  expect(sent.map((r) => r.text)).toEqual(['kept from before']);
+  expect(Object.keys(sent[0].context).sort()).toEqual(KEYS.filter((k) => k !== 'gpu' || 'gpu' in sent[0].context));
+  await page.locator('#bugText').fill('the river swallowed my knife');
+  await page.locator('#bugCard button', { hasText: 'Send' }).click();
+  await expect(page.locator('#bugCard .bugStatus')).toHaveText('Sent. Thank you.');
+  sent = (await page.evaluate(() => __h.sent())).bugReport;
+  expect(sent.map((r) => r.text)).toEqual(['kept from before', 'the river swallowed my knife']);
+  await page.evaluate(() => __h.net({ type: 'error', v: 1, seq: 2, code: 'bug_refused', reason: 'too_often', replyTo: 'b2' }));
+  await expect(page.locator('#bugCard .bugStatus')).toContainText('a lot of reports today');
+  expect(errors).toEqual([]);
+});
