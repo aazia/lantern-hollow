@@ -202,5 +202,17 @@
       "text": "whether a garden is ever finished, or a person",
       "why": "She keeps planting things she won't see flower."
     }
-  ]
+  ],
+  "nudges": {
+    "first": [
+      "Darling, you've gone somewhere. Take me with you.",
+      "You went quiet just then. That's the interesting part. What was it?",
+      "Say the thing you nearly said."
+    ],
+    "second": [
+      "It's all right. I'll just look at you until you're ready. I'm very good at it.",
+      "Shall I guess what you're thinking? I warn you, I'm usually right.",
+      "Don't worry about the silence. It suits you."
+    ]
+  }
 }

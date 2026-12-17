@@ -217,5 +217,17 @@
       "text": "whether a mind is inside a person or between people",
       "why": "She reads Hegel as the world and the mind as one, and wants it to be true."
     }
-  ]
+  ],
+  "nudges": {
+    "first": [
+      "Hey. You okay? You went all quiet. Quiet's fine. Just checking.",
+      "What is it? I can see you thinking. Your face does a thing.",
+      "Okay, I'll wait. I'm bad at waiting. Go on."
+    ],
+    "second": [
+      "Want to just sit? I'll sit. Moss is already sitting.",
+      "No rush. I'll hum something. Badly.",
+      "It's okay. Sometimes I don't have words either. Then I make some up."
+    ]
+  }
 }
