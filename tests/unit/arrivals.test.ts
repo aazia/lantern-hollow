@@ -7,7 +7,8 @@ import bernardoFile from '../../content/cast/arrivals/bernardo.json' with { type
 import luneFile from '../../content/cast/arrivals/lune.json' with { type: 'json' };
 import { ArrivalFile } from '../../shared/cast.ts';
 import { npcTentColliders } from '../../shared/npc-tents.ts';
-import type { Collider } from '../../src/core/collide.ts';
+import { isOpen, type Collider } from '../../src/core/collide.ts';
+import { COLLIDERS, PLAYER_RADIUS } from '../../shared/colliders.ts';
 import type { ServerMessage } from '../../shared/messages.ts';
 import { PLACES } from '../../shared/places.ts';
 import {
@@ -237,7 +238,14 @@ describe('in the town', { timeout: 60_000 }, () => {
     const name = 'Mo<b>';
     const isFirst = (text: string) => words.some((w) => fillFirstWords(w, cleanName(name)) === text);
     const lune = t.core.npcPose('lune');
-    const mo = t.joinAt(name, { x: lune.x + 40, z: lune.z });
+    // Walk up to her across open ground: a direction whose 40 m line meets no stem (positions depend on her route).
+    const dirs = Array.from({ length: 16 }, (_, i) => ({ x: Math.cos(i * 0.3927), z: Math.sin(i * 0.3927) }));
+    const dir = dirs.find((v) =>
+      Array.from({ length: 40 }, (_, k) => k + 1).every((k) =>
+        isOpen(lune.x + v.x * k, lune.z + v.z * k, PLAYER_RADIUS, COLLIDERS),
+      ),
+    ) ?? { x: 1, z: 0 };
+    const mo = t.joinAt(name, { x: lune.x + dir.x * 21, z: lune.z + dir.z * 21 }); // just beyond approach()'s start
     const approach = async () => {
       const at = t.core.npcPose('lune');
       for (let d = 20; d >= 1; d -= 1) {
@@ -247,9 +255,9 @@ describe('in the town', { timeout: 60_000 }, () => {
           v: 1,
           msgId: `mv-${Math.random()}`,
           seqAck: 0,
-          x: at.x + d,
+          x: at.x + dir.x * d,
           y: 0,
-          z: at.z,
+          z: at.z + dir.z * d,
           rotY: 0,
         });
         if (r?.opener) await r.opener;
@@ -264,9 +272,9 @@ describe('in the town', { timeout: 60_000 }, () => {
           v: 1,
           msgId: `mv-${Math.random()}`,
           seqAck: 0,
-          x: at.x + d,
+          x: at.x + dir.x * d,
           y: 0,
-          z: at.z,
+          z: at.z + dir.z * d,
           rotY: 0,
         });
       }

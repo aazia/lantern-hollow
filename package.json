@@ -30,6 +30,7 @@
     "backup:restore-check": "npm run build:serve && tsx tools/backup/restore-check.ts",
     "test:sim": "tsx tools/sim/run.ts --days 7 --llm mock --check",
     "deploy:staging": "npm run build:serve && wrangler deploy --env staging",
+    "smoke:staging": "node tools/smoke/staging.mjs",
     "petitions:file": "tsx tools/petitions/file.ts",
     "decisions": "node tools/decisions/join.ts",
     "decisions:check": "node tools/decisions/join.ts --check",

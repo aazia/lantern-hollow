@@ -1,9 +1,8 @@
 # Backend-2 status (temporary helper; one branch + PR per task, Azia merges)
 
-**2026-12-17 (group talk):** v1 audit #465 merged. **Group conversations PR A: PR open** (migration 36; it waits
-for 34 alerts and 35 invites to merge first, since migration ids must run 1..N). The client needs to join on Space and
-to show `talkHeard`/`talkGroup`. Next: PR B (group farewell prompt, report snapshot), then NPCs reacting to chat (#8),
-then gardening (#9).
+**2026-12-17 (group talk A, main merged):** 34/35 on main; #468 rebased onto them by a merge (migration 36),
+ready again. #475 (hold for talk) merged. B on `backend2/group-talk-b` (opens after #468). #8 A (chat reactions,
+migration 37) on `backend2/chat-react`, tests in progress.
 
 Worktree: `../lantern-hollow-backend2`. Every PR carries this file, so it conflicts between my PRs: after one
 merges I merge main into the others and keep the newest text.

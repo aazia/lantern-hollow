@@ -15,6 +15,8 @@ export interface Env {
   ADMIN_EMAIL: string;
   /** "true" only in local dev: the dev identity picker replaces Cloudflare Access (§13.6). */
   DEV_IDENTITY?: string;
+  /** "on": a new account needs an invite code (accounts.md §17). */
+  INVITES?: string;
   /** Cloudflare Access team domain (e.g. "lanternhollow.cloudflareaccess.com") and application AUD tag. */
   ACCESS_TEAM_DOMAIN?: string;
   ACCESS_AUD?: string;

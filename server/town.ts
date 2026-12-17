@@ -37,6 +37,7 @@ import type { Sql } from './sql.ts';
 import { exportAccount } from './core/account-data.ts';
 import { accountEmails, bannedByHash, DeleteIncomplete, reapplyDeletions } from './core/account-delete.ts';
 import { getMeta, setMeta } from './migrations/index.ts';
+import { inviteHash } from './invite-hash.ts';
 
 /** Survives hibernation with the socket (16 KB max). */
 interface Attachment {
@@ -97,7 +98,15 @@ export class Town extends DurableObject<Env> {
       mode: env.LLM_MODE,
       ...(env.ANTHROPIC_API_KEY && { transport: anthropicTransport(env.ANTHROPIC_API_KEY) }),
       fixtures: sqlFixtures(sql, clock),
-      onAlert: (f, usd) => log({ ev: 'budget_alert', fraction: f, monthUsd: usd }),
+      onAlert: (f, usd) => {
+        log({ ev: 'budget_alert', fraction: f, monthUsd: usd });
+        this.core.ops.raise('budget', {
+          percent: Math.round(f * 100),
+          monthUsd: Math.round(usd * 100) / 100,
+        });
+      },
+      onHardDay: () => this.core.ops.raise('hard_day', { capUsd: Number(env.HARD_DAILY_USD) }),
+      onCircuitOpen: (failures) => this.core.ops.raise('error_spike', { failures }),
       ...(Number(env.HARD_DAILY_USD) > 0 && { hardDailyUsd: Number(env.HARD_DAILY_USD) }),
       log,
     });
@@ -110,6 +119,7 @@ export class Town extends DurableObject<Env> {
       worldName: env.WORLD_NAME,
       chess: env.CHESS === 'on',
       firstSettler: true,
+      invites: env.INVITES === 'on',
       arrivals: true,
       testSignals: env.LLM_MODE !== 'live',
       docs: DESIGN_DOCS,
@@ -126,6 +136,13 @@ export class Town extends DurableObject<Env> {
     const id = await readIdentity(req, this.env.INTERNAL_SECRET, Date.now());
     if (!id) return new Response('forbidden', { status: 403 });
     const url = new URL(req.url);
+    // The Worker's cron (server/worker.ts scheduled): only it can sign a request, and it never forwards /internal/.
+    if (url.pathname === '/internal/watchdog') {
+      const r = this.core.watchdog();
+      // Whatever happened to the alarm, start it again: a stopped world restarts on its own within 5 minutes.
+      if ((await this.ctx.storage.getAlarm()) === null) await this.ctx.storage.setAlarm(Date.now() + 1_000);
+      return new Response(JSON.stringify(r), { headers: { 'content-type': 'application/json' } });
+    }
     if (url.pathname.startsWith('/admin/')) {
       if (!isAdmin(id, this.env)) return new Response('forbidden', { status: 403 });
       if (url.pathname.startsWith('/admin/backup') || url.pathname === '/admin/restore')
@@ -142,6 +159,16 @@ export class Town extends DurableObject<Env> {
       });
     }
     if (url.pathname === '/me/export' && req.method === 'GET') return this.exportMine(id.email);
+    // An invite code, typed before a new account connects: in the body (never a URL, so no log holds it), hashed here.
+    if (url.pathname === '/me/invite' && req.method === 'POST') {
+      const body = (await req.json().catch(() => null)) as { code?: unknown } | null;
+      const typed = typeof body?.code === 'string' ? body.code.slice(0, 40) : null;
+      const r = this.core.invites.claim(id.email, await inviteHash(typed));
+      return new Response(JSON.stringify(r), {
+        status: 'ok' in r ? 200 : r.refused === 'invite_wait' ? 429 : 400,
+        headers: { 'content-type': 'application/json', 'cache-control': 'no-store' },
+      });
+    }
     if (url.pathname !== '/ws' || req.headers.get('Upgrade') !== 'websocket')
       return new Response('not found', { status: 404 });
 
@@ -160,11 +187,13 @@ export class Town extends DurableObject<Env> {
     // connects). Without it nothing is stored, and the socket closes at once with 4005 so the browser can say why.
     // Dev identities are test players, all adults.
     const adult = url.searchParams.get('adult') === '1' || this.env.DEV_IDENTITY === 'true';
+    // Invite codes (accounts.md §17): a new account also needs a code held for it (POST /me/invite first), or the socket
+    // closes with 4008 and the reason.
     const joined = this.core.connect(id.email, id.name, adult);
     if ('refused' in joined) {
       const gone = new WebSocketPair();
       gone[1].accept();
-      gone[1].close(4005, 'adults_only');
+      gone[1].close(joined.refused === 'adults_only' ? 4005 : 4008, joined.refused);
       return new Response(null, { status: 101, webSocket: gone[0] });
     }
     const { playerId, pose } = joined;
@@ -333,6 +362,7 @@ export class Town extends DurableObject<Env> {
       log({ ev: 'backup_done', why: 'daily', ...r });
     } catch (e) {
       log({ ev: 'backup_failed', why: 'daily', day, error: e instanceof Error ? e.message : String(e) });
+      this.core.ops.raise('backup_failed', { day });
     }
   }
 
@@ -496,6 +526,9 @@ export class Town extends DurableObject<Env> {
         ev: 'account_delete_failed',
         leftovers: e instanceof DeleteIncomplete ? e.leftovers : [],
         error: e instanceof Error ? e.message.slice(0, 200) : 'unknown',
+      });
+      this.core.ops.raise('account_delete_failed', {
+        leftovers: e instanceof DeleteIncomplete ? e.leftovers.length : -1,
       });
       return refuse('failed');
     }

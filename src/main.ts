@@ -1,6 +1,7 @@
 // Lantern Hollow: boot. Loads the models, builds the world module by module in the original order (the world
 // comes from one seeded random stream, so order is behaviour), then runs the loop. ?shot exposes test hooks.
 import { exportState } from './ui/exportData.ts';
+import { deleteState } from './ui/accountDelete.ts';
 import * as THREE_ from 'three';
 import { initDom1, intro } from './ui/dom.ts';
 import { initModels1, loadModels } from './world/models.ts';
@@ -82,6 +83,7 @@ import { livesState } from './ui/lives.ts';
 import { adultsState } from './ui/adults.ts';
 import { finalState } from './ui/final.ts';
 import { relationshipsState } from './ui/admin-relationships.ts';
+import { opsState } from './ui/admin-ops.ts';
 import { updWild, wildState } from './npc/wild.ts';
 import { bagNow, initInventory, setInventory, setJournal, showBar } from './ui/inventory.ts';
 import { initFullscreen } from './ui/fullscreen.ts';
@@ -396,6 +398,7 @@ function initMain2() {
       arrival: arrivalState,
       frog: frogState,
       exportData: exportState,
+      deleteAccount: deleteState,
       frogAt: frogPos,
       bug: bugState,
       /** What a bug report would say about the game now (the journal test checks no draft is in it). */
@@ -408,6 +411,7 @@ function initMain2() {
       ghosts: ghostsState,
       /** Azia's relationship panel (src/ui/admin-relationships.ts). */
       relationships: relationshipsState,
+      ops: opsState,
       /** Camps drawn from the server, and choosing a tent spot (src/player/camps.ts, src/ui/pitch.ts). */
       camps: campsState,
       insidesDraws,

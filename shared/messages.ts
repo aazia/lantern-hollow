@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { Deal, DealEvent, DealItem, DealTerms, REFUSALS } from './deals.ts';
 import { ChessGame, ChessOp, CHESS_BOARD_IDS } from './chess.ts';
 import { ForumItem } from './forum.ts';
-import { MemorialShape } from './settler.ts';
+import { MemorialShape, SettlerLook } from './settler.ts';
 import { MAX_CHAT_CHARS, MAX_NAME_CHARS, MAX_SAY_CHARS } from './protocol.ts';
 import { Inventory, MAX_SLOTS, MAX_STACK } from './items.ts';
 
@@ -237,6 +237,9 @@ export const EntityState = z.object({
   name: z.string(),
   ...pos,
   ghost: z.literal(true).optional(),
+  /** How to draw them (shared/settler.ts): in `welcome.players` and `joined` only, never in `snap`. Missing: the
+   *  drifter default (not yet settled, or a stored look that no longer checks out). */
+  look: SettlerLook.optional(),
 });
 export type EntityState = z.infer<typeof EntityState>;
 
@@ -321,6 +324,8 @@ export const ServerMessage = z.discriminatedUnion('type', [
     players: z.array(EntityState),
     npcs: z.array(NpcState),
     resumed: z.boolean(),
+    /** Your own look (also on your entry in `players`); missing before your first settler is made. */
+    look: SettlerLook.optional(),
     /** The highest first-login notices version this account has seen (`noticesSeen`), or null: show them once per
      *  account, not per device. The server always sends it; optional so older fixtures still parse (missing = null). */
     noticesSeen: z.number().int().nullable().optional(),
@@ -663,6 +668,7 @@ export const ServerMessage = z.discriminatedUnion('type', [
     replyTo: z.string(),
     playerId: z.string(),
     name: z.string(),
+    look: SettlerLook.optional(),
   }),
   /** A note to you from the town's keepers (Azia's warning, specs/trials.md §2), once, on arrival. */
   z.object({ type: z.literal('notice'), ...serverEnvelope, from: z.string(), text: z.string() }),
