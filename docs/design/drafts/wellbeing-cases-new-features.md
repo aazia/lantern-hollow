@@ -5,7 +5,7 @@ Characters, 2026-12-17, for the PM's re-record batch. Written in the shape of
 in; tests/ is outside the characters area. Proposed new fields, for backend1 and backend2
 to confirm or reshape:
 
-- `scene`: `"journal"` (a piece shared with the buddy, J4), `"group"` (a line in a group
+- `scene`: `"journal"` (a piece shared with the buddy, J4; backend1: the judge reads "Title\n\nBody" as one text, so `text` is enough, with an optional `title` if a case needs one), `"group"` (a line in a group
   talk, #468), `"overheard"` (a settler chat line near an eavesdropping NPC, #8 B).
 - `before` (group only): the earlier lines of the talk, `{ "by": "A" | "B" | "C", "text" }`;
   the case's `text` is the turn being judged, said by `by` (default "A").
