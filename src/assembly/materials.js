@@ -132,7 +132,10 @@ export function wingMaterial(src, g, w = null) {
         diffuseColor.rgb *= wc; ${glass ? 'if (wm.a < .5) discard;' : 'diffuseColor.a *= wm.a;'}`);
   };
   m.customProgramCacheKey = () => (glass ? 'creatureWingGlass' : 'creatureWing');
-  return painted(m, { top: .3, selfLit: .45, rim: .5, shade: '#2a2350' });
+  // a wing with its own colours gets its rim from them (a touch of the night's teal kept): edge-on, a thin wing is
+  // almost all rim, and the plain teal read as pale blue-white on Lune's grey-gold (PM, after #456)
+  const rimColor = w?.colour ? '#' + new THREE.Color('#6fd8e8').lerp(new THREE.Color(w.edge || w.colour), .75).getHexString() : undefined;
+  return painted(m, { top: .3, selfLit: .45, rim: w?.colour ? .3 : .5, shade: '#2a2350', ...(rimColor ? { rimColor } : {}) });
 }
 
 export function slotOf(name) { const m = /^slot:([a-z]+)/.exec(name || ''); return m ? m[1] : null; }
