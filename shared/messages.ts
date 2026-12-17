@@ -291,8 +291,8 @@ export const ServerMessage = z.discriminatedUnion('type', [
     npcs: z.array(NpcState),
     resumed: z.boolean(),
     /** The highest first-login notices version this account has seen (`noticesSeen`), or null: show them once per
-     *  account, not per device. */
-    noticesSeen: z.number().int().nullable(),
+     *  account, not per device. The server always sends it; optional so older fixtures still parse (missing = null). */
+    noticesSeen: z.number().int().nullable().optional(),
     /** Between lives: this life is over and no new one is made yet (the final card, then settler creation). */
     between: z.literal(true).optional(),
     /** What this player may do (content levels): `canWhisper` only for adults. Never their age or band, and nothing
