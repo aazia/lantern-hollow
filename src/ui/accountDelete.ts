@@ -27,9 +27,10 @@ const T = {
     "This can't be undone. If you come back later, you'll start as someone new.",
   ],
   first: 'Want a copy first?',
-  labelName: "To confirm, type your settler's name.",
-  labelWord: 'To confirm, type DELETE.',
-  mismatch: "That's not quite it. Type the name exactly as it shows above.",
+  labelName: (n: string) => `To confirm, type your settler's name: ${n}`,
+  labelWord: 'To confirm, type DELETE',
+  mismatchName: (n: string) => `That's not quite it. Type ${n}, exactly as it's written above.`,
+  mismatchWord: 'Type DELETE, in capitals.',
   go: 'Delete my account',
   keep: 'Keep my account',
   done: 'Your account has been deleted. Thank you for the time you spent in the hollow.',
@@ -69,7 +70,7 @@ export function renderDelete(c: HTMLElement, keep: () => void): void {
   exp.querySelector('p:not(.exportStatus)')?.remove();
   const label = document.createElement('label');
   label.className = 'delete-confirm';
-  label.textContent = name ? T.labelName : T.labelWord;
+  label.textContent = name ? T.labelName(name) : T.labelWord;
   box = document.createElement('input');
   box.type = 'text';
   box.id = 'deleteConfirm';
@@ -103,7 +104,11 @@ export function renderDelete(c: HTMLElement, keep: () => void): void {
     // only once they've typed as much as the name, so it doesn't scold mid-word
     const typed = box?.value.trim() ?? '';
     status.textContent =
-      typed && !matches() && typed.length >= (name ?? 'DELETE').length && !pending ? T.mismatch : '';
+      typed && !matches() && typed.length >= (name ?? 'DELETE').length && !pending
+        ? name
+          ? T.mismatchName(name)
+          : T.mismatchWord
+        : '';
   });
   box.addEventListener('keydown', (e) => {
     if (e.code === 'Escape') keep();

@@ -38,12 +38,12 @@ test("online: what's lost, the export first, the name typed (any case), then one
   await expect(page.locator('#noticesCard .delete-what li')).toHaveCount(5);
   await expect(page.locator('#noticesCard .delete-what')).toContainText('Any memorial trees stay, without a name.');
   await expect(page.locator('#noticesCard .exportGo')).toBeVisible();
-  await expect(page.locator('#noticesCard .delete-confirm')).toContainText("To confirm, type your settler's name.");
+  await expect(page.locator('#noticesCard .delete-confirm')).toContainText("To confirm, type your settler's name: Juniper Ash");
   expect((await del(page)).placeholder).toBe('Juniper Ash');
   await expect(page.locator('#deleteKeep')).toBeFocused();
   // a wrong name: said once it's as long as the name, and the button stays off
   await page.locator('#deleteConfirm').fill('Juniper Oak');
-  expect(await del(page)).toMatchObject({ canDelete: false, status: "That's not quite it. Type the name exactly as it shows above." });
+  expect(await del(page)).toMatchObject({ canDelete: false, status: "That's not quite it. Type Juniper Ash, exactly as it's written above." });
   await page.locator('#deleteConfirm').fill('  juniper   ash ');
   expect(await del(page)).toMatchObject({ canDelete: true, status: '' });
   // a failure changes nothing and says so; then it works
@@ -71,9 +71,9 @@ test('between lives: type DELETE; Esc keeps the account', async ({ page }) => {
   // after a final death: no living settler (welcome says `between`)
   await page.evaluate((m) => __h.net(m), welcome('Juniper', { between: true }));
   await openDelete(page);
-  await expect(page.locator('#noticesCard .delete-confirm')).toContainText('To confirm, type DELETE.');
-  await page.locator('#deleteConfirm').fill('Juniper');
-  expect((await del(page)).canDelete).toBe(false);
+  await expect(page.locator('#noticesCard .delete-confirm')).toContainText('To confirm, type DELETE');
+  await page.locator('#deleteConfirm').fill('delete');
+  expect(await del(page)).toMatchObject({ canDelete: false, status: 'Type DELETE, in capitals.' });
   await page.locator('#deleteConfirm').fill('DELETE');
   expect((await del(page)).canDelete).toBe(true);
   await page.locator('#deleteConfirm').press('Escape');
