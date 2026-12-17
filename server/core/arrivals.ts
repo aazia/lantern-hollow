@@ -6,7 +6,7 @@
 import type { ArrivalFile } from '../../shared/cast.ts';
 import type { ServerPayload } from '../../shared/messages.ts';
 import type { XZ } from '../../src/core/collide.ts';
-import { arrivalDue, sceneLines } from '../../src/sim/arrivals.ts';
+import { arrivalDue, arrivalSeat, sceneLines } from '../../src/sim/arrivals.ts';
 import type { Clock } from '../../src/sim/clock.ts';
 import { ARRIVALS } from '../../src/sim/config.ts';
 import type { PrintItem } from '../../src/sim/forum.ts';
@@ -99,7 +99,7 @@ export class Arrivals {
       return;
     }
     // The newcomer stands at the stage; the free residents in a half ring facing it.
-    const seat = { x: stage.x + 1.2, z: stage.z };
+    const seat = arrivalSeat(stage);
     const { arriveAt } = this.d.sendNpc(npcId, seat, stage, f.entry);
     const others = this.d.residents().filter((id) => id !== npcId && this.d.npcFree(id));
     others.forEach((id, i) => {
