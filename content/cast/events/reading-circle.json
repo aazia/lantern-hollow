@@ -1,0 +1,105 @@
+{
+  "kind": "reading-circle",
+  "propose": [
+    "Bernardo, you've got all those books. Pick us something hard, and we'll read it together. Three evenings. {when}?",
+    "I want to read something with everyone. Out loud. Badly, probably. Palm Court, {when}?"
+  ],
+  "mentions": {
+    "hank": "Reading circle {when}. Don't know if I'll say much. I'll listen.",
+    "bagel": "A reading circle, {when}. I shall be patient with everyone. For about a page.",
+    "simone": "Reading circle {when}. Bernardo picked something dreary, I'm sure. I'll find what's underneath.",
+    "augie": "Reading circle, {when}. I'm doing the shadows. Don't tell Bagel.",
+    "lune": "The reading circle starts {when}. Three evenings. I'll try to make all three.",
+    "bernardo": "I've chosen {text} for {when}. I'm told it's difficult. I chose it for that. Mostly."
+  },
+  "invitations": {
+    "hank": [
+      "Reading thing at Palm Court {when}. Come. I'll need someone to sit with.",
+      "You read? Come {when}. Bagel talks, but it's worth it."
+    ],
+    "bagel": [
+      "Come to the reading circle, {when}. Bring your disagreement. That is the only entry fee.",
+      "{name}. Three evenings, one passage. We will not finish it. That is the point."
+    ],
+    "simone": [
+      "Reading circle {when}, darling. Come and watch Bagel argue with a dead man.",
+      "Come {when}. I'll read too much into it and you can stop me. Or don't."
+    ],
+    "augie": [
+      "{when}, Palm Court. Come and read. I'll make the words move on the wall.",
+      "The reading circle. Come. Sit where the light falls. I'll find you."
+    ],
+    "lune": [
+      "Will you come to the reading circle {when}? I need people who'll say what they think.",
+      "Three evenings, {when}. Come to one. Come to all three if you can."
+    ],
+    "bernardo": [
+      "The reading circle, {when}. I've copied the passage out by hand. Do come. Please.",
+      "Will you come {when}? Everyone who comes to all three gets a line in the paper."
+    ]
+  },
+  "atEvent": {
+    "hank": {
+      "arrive": "Evening.",
+      "beat": "Sounds like he's saying you only know a thing when you've lost it.",
+      "leave": "That was good. Night."
+    },
+    "bagel": {
+      "arrive": "Sit, sit. We begin.",
+      "beat": "No. Read it again. He is not saying what you want him to say.",
+      "leave": "Tomorrow, the same passage. It will be different. We will be."
+    },
+    "simone": {
+      "arrive": "Oh, this one's about love, of course.",
+      "beat": "Everyone's pretending this is about ideas. It's about a broken heart.",
+      "leave": "Goodnight. I'll dream about the third paragraph."
+    },
+    "augie": {
+      "arrive": "Keep reading. Don't look at me. Look at the wall.",
+      "beat": "There. That's the sentence, in the dark.",
+      "leave": "Same time tomorrow. I'll bring more shadows."
+    },
+    "lune": {
+      "arrive": "Did I miss it? I didn't miss it.",
+      "beat": "I don't understand it, but I like how it sounds.",
+      "leave": "I have to go early. I'm sorry. Tell me what I missed."
+    },
+    "bernardo": {
+      "arrive": "Copies here. Please don't fold them.",
+      "beat": "If I might, just one small point. No. It'll keep.",
+      "leave": "I'll write it up kindly. Everyone was very clever."
+    }
+  },
+  "perEvening": [
+    {
+      "evening": "first",
+      "npc": "bernardo",
+      "line": "Tonight we begin {text}. Slowly. I'll read the first part, if nobody minds."
+    },
+    {
+      "evening": "middle",
+      "npc": "bagel",
+      "line": "Last night we thought we understood {text}. Tonight we discover we did not."
+    },
+    {
+      "evening": "last",
+      "npc": "lune",
+      "line": "Last night of {text}. Say the thing you've been saving. Go on."
+    }
+  ],
+  "texts": [
+    "Plato's cave, from the Republic",
+    "Thoreau's \"Where I Lived, and What I Lived For\"",
+    "Hegel on the struggle for recognition",
+    "Hume on miracles",
+    "the fourth part of Descartes' Discourse on the Method",
+    "Prospero's farewell, from The Tempest",
+    "Kant's preface to the Critique of Pure Reason",
+    "Bergson on duration, from Time and Free Will"
+  ],
+  "keepsake": "From the reading circle, {date}. Someone underlined one line twice.",
+  "forum": {
+    "done": "THE READING CIRCLE CONCLUDES. Three evenings under the palms, one passage, no agreement. Present at all three: {names}. Mr Bagel was patient for nearly a page. Hank said the best thing anyone said; your correspondent was too slow to write it down.",
+    "fizzled": "THE {EVENT}. A small gathering under the palms: the town's own, mostly. Lune hopes to try again soon. Your correspondent read the passage to himself, and leaves it there."
+  }
+}
