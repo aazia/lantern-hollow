@@ -25,6 +25,9 @@ test('goblins with lanterns; the carriers go into a cave, vanish, and come back 
         expect(g.visible).toBe(false);
         // at home: in the dark past a threshold
         expect(Math.min(...mouths.map((m) => Math.hypot(m.x - g.x, m.z - g.z)))).toBeLessThan(1.5);
+        // and out of reach: no one to talk to in the dark
+        const talk = await page.evaluate(() => __h.people().filter((w) => w.kind === 'Goblin'));
+        expect(talk.some((w) => Math.hypot(w.x - g.x, w.z - g.z) < 0.01)).toBe(false);
       } else expect(g.visible).toBe(true);
       if (seen.home && g.visit === 'out') seen.back++;
     }
