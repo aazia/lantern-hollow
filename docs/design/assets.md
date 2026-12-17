@@ -177,6 +177,15 @@ instead of starting a new pipeline:
   holds three levels (8 / 20 m) of frog and pad, and her idle, blink, croak and hop clips for each. Only the level on
   screen animates, within 30 m; a new level takes over the clip time. `src/world/tentFrog.ts` draws it; `tentFrogOf()`
   (`src/player/camps.ts`) gives client's frog card the player's own. Not solid. `?props=old` has none.
+- **Landmarks** (Astra's Batch 3, made by Azia with Astra, 2026-12; `assets/src/astra/batch-3/`, sources and
+  her manifest with SHA256SUMS): `tools/assets/landmarks.mjs` (asset `game-landmarks`) packs the wishing well,
+  Bernardo's market stall, the bonfire, the communing-orb stand and the cooking spit and pot into
+  `assets/models/landmarks.glb`, three levels each (her switch distances) plus her sockets as `<id>@<socket>`
+  nodes. `src/world/landmarks.ts` loads it beside the other models before the world is built and places them
+  from `src/world/landmarkSpots.ts` (named places; the dance hearth and orb stand on the glade's DANCE and COMM).
+  It draws no seeded random numbers: its glow points are its own, not the shared `glowPts` (each of those takes
+  a phase from the stream). The procedural stall 0, dance-fire ring and small orb stay built but hidden; the game's
+  flames, fire light and orb colour stay. `?props=old` keeps the procedural look (same solids).
 - **People are the same framework (the biped plan).** Settlers, goblins, the Upper Years and
   the cast are presets of `tools/blender/plans/biped.py` (plan data marked `"wild": false`,
   so random species never roll a person). On top of a creature genome a person has a cloth

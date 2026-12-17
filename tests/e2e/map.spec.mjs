@@ -148,3 +148,40 @@ test('N toggles sound now; M no longer does', async ({ page }) => {
   expect(await on()).not.toBe(a);
   await expect(page.locator('#keys')).toContainText('M for the map · N for sound');
 });
+
+test("the world's things: bridges named on hover, the plank bridge broken (then mended); townsfolk's tents once they're here; caves", async ({ page }) => {
+  const { errors, step } = await openGame(page);
+  await step(1);
+  await page.keyboard.press('KeyM');
+  let m = await map(page);
+  expect(m.things).toEqual([
+    { kind: 'bridge', name: 'The fallen mushroom stem' },
+    { kind: 'bridge broken', name: 'The goblin plank bridge (broken)' },
+    { kind: 'bridge', name: 'The root arch' },
+  ]);
+  expect(m.marks).toEqual([]); // solo: no townsfolk, so no townsfolk's tents
+  // named on hover only
+  await expect(page.locator('#map .map-things .lbl:visible')).toHaveCount(0);
+  await page.locator('#map .map-mark.bridge.broken').hover();
+  await expect(page.locator('#map .map-things .lbl:visible')).toHaveText(['The goblin plank bridge (broken)']);
+  // Hank mends it (the world tells the map)
+  await page.evaluate(() => __h.mapBridge('b2-planks', 'whole'));
+  expect((await map(page)).things[1]).toEqual({ kind: 'bridge', name: 'The goblin plank bridge' });
+  // the goblins' caves, when the world has them
+  await page.evaluate(() => __h.mapCaves([{ id: 'c1', x: 44, z: 62 }, { id: 'c2', x: 40, z: 70 }]));
+  expect((await map(page)).things.filter((t) => t.kind === 'cave')).toHaveLength(2);
+  await page.keyboard.press('KeyM');
+  // online: Bernardo is here, Augie not yet: only Bernardo's tent; Augie's appears when he arrives
+  const npc = (id, name, x, z) => ({ id, name, x, y: 0, z, rotY: 0, routeOffsetMs: 0, pausedAt: 1, spots: [] });
+  const welcome = (npcs) => ({ type: 'welcome', v: 1, seq: 1, playerId: 'p_me', serverTime: Date.now(), tick: 0, resumed: false, players: [], npcs });
+  await page.evaluate((m) => __h.net(m), welcome([npc('bernardo', 'Bernardo Soares', -10, 96)]));
+  await step(5);
+  await page.keyboard.press('KeyM');
+  expect((await map(page)).marks.filter((t) => t.kind === 'npc-tent')).toEqual([{ kind: 'npc-tent', name: "Bernardo's tent" }]);
+  await page.evaluate((m) => __h.net({ ...m, type: 'snap', seq: 2 }), welcome([npc('bernardo', 'Bernardo Soares', -10, 96), npc('augie', 'Augie Obscura', 14, -30)]));
+  await step(20); // the open map redraws a few times a second
+  expect((await map(page)).marks.filter((t) => t.kind === 'npc-tent').map((t) => t.name)).toEqual(["Bernardo's tent", "Augie's tent"]);
+  // their names show on hover only, like places
+  await expect(page.locator('#map .map-mark.npc-tent .lbl:visible')).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
