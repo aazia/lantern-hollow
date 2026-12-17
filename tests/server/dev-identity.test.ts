@@ -2,6 +2,7 @@
 // or behind the staging password gate. A Worker deployed by mistake from the dev config gets no identities at all.
 import { describe, expect, it } from 'vitest';
 import type { Env } from '../../server/env.ts';
+import { gate } from '../../server/gate.ts';
 import { identify } from '../../server/identity.ts';
 
 const env = (more: Partial<Env> = {}): Env => ({ DEV_IDENTITY: 'true', ...more }) as Env;
@@ -26,12 +27,37 @@ describe('dev identities', () => {
     }
   });
 
-  it('work behind the staging password gate', async () => {
-    const r = await identify(
-      at('https://lantern-hollow-staging.aziiia.workers.dev/ws?as=Kip'),
-      env({ STAGING_PASSWORD: 'set' }),
+  it('a bare request (no gate, not localhost) with ?as=admin gets 403', async () => {
+    const r = await identify(at('https://lantern-hollow-dev.aziiia.workers.dev/admin/state?as=admin'), env());
+    expect(r).toEqual({
+      ok: false,
+      status: 403,
+      reason: 'dev identity is for local and gated previews only',
+    });
+  });
+
+  it('work behind the staging gate only for a request that passed it (its cookie), not because the gate exists', async () => {
+    const staging = 'https://lantern-hollow-staging.aziiia.workers.dev/ws?as=Kip';
+    const e = env({ STAGING_PASSWORD: 'reed' });
+    // The real cookie: what the gate sets after the password is typed.
+    const typed = await gate(
+      new Request('https://lantern-hollow-staging.aziiia.workers.dev/__gate', {
+        method: 'POST',
+        body: new URLSearchParams({ password: 'reed' }),
+      }),
+      e,
     );
-    expect(r).toMatchObject({ ok: true, identity: { name: 'Kip' } });
+    const cookie = (typed?.headers.get('Set-Cookie') ?? '').split(';')[0] ?? '';
+    expect(cookie).toMatch(/^lh_gate=/);
+    expect(await identify(new Request(staging, { headers: { Cookie: cookie } }), e)).toMatchObject({
+      ok: true,
+      identity: { name: 'Kip' },
+    });
+    expect(await identify(at(staging), e)).toMatchObject({ ok: false, status: 403 });
+    expect(await identify(new Request(staging, { headers: { Cookie: 'lh_gate=forged' } }), e)).toMatchObject({
+      ok: false,
+      status: 403,
+    });
   });
 
   it('a Host header cannot fake a local address (only the URL the platform gives counts)', async () => {
