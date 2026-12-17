@@ -1,0 +1,203 @@
+{
+ "_note": "The tent frog's scripted welcome (Azia's playtest, 2026-12-17): multiple choice only, no free text, no AI. Starts when a new settler first enters the world after creation. Each beat: the frog says `say`; each choice is a reply the player picks. `reply` (optional) is the frog's answer to that choice, shown before moving on. `set` stores a choice (tent.shape, tent.canvas as hex); `preview` drives the floating tent preview while a choice is highlighted. `next` names the next beat; no `next` ends the welcome. Slot: {name}, the settler's name. Characters' words; format agreed with client. [DEFAULT, Azia to confirm]",
+ "id": "frog-welcome",
+ "start": "hello",
+ "beats": [
+  {
+   "id": "hello",
+   "say": "Hello! Welcome to Lantern Hollow, {name}. I'm the frog. I'll be living in your tent, so we'd best get acquainted. Ribbit.",
+   "choices": [
+    {
+     "label": "Hello, frog.",
+     "next": "tent"
+    },
+    {
+     "label": "Did you just say ribbit?",
+     "reply": "I did. I'll be saying it a lot. You'll get used to it.",
+     "next": "tent"
+    }
+   ]
+  },
+  {
+   "id": "tent",
+   "say": "First things first. Do you have a tent?",
+   "choices": [
+    {
+     "label": "No.",
+     "reply": "Nobody does, at first. Lucky for you, I come with one.",
+     "next": "shape"
+    }
+   ]
+  },
+  {
+   "id": "shape",
+   "say": "Which shape do you fancy?",
+   "choices": [
+    {
+     "label": "Ridge",
+     "preview": {
+      "shape": "ridge"
+     },
+     "set": {
+      "tent.shape": "ridge"
+     },
+     "reply": "A classic. Pointy at both ends, like me when I'm cross.",
+     "next": "canvas"
+    },
+    {
+     "label": "Dome",
+     "preview": {
+      "shape": "dome"
+     },
+     "set": {
+      "tent.shape": "dome"
+     },
+     "reply": "Round and snug. Good for rain, and for sulking.",
+     "next": "canvas"
+    },
+    {
+     "label": "Lean-to",
+     "preview": {
+      "shape": "lean-to"
+     },
+     "set": {
+      "tent.shape": "lean-to"
+     },
+     "reply": "Open to the stars. Brave. I'll take the dry corner.",
+     "next": "canvas"
+    }
+   ]
+  },
+  {
+   "id": "canvas",
+   "say": "And the canvas?",
+   "choices": [
+    {
+     "label": "Undyed",
+     "preview": {
+      "canvas": "#d8ccb0"
+     },
+     "set": {
+      "tent.canvas": "#d8ccb0"
+     },
+     "reply": "Plain. Honest. Shows the mud, but so does everyone.",
+     "next": "pitch"
+    },
+    {
+     "label": "Moss",
+     "preview": {
+      "canvas": "#6a8a5a"
+     },
+     "set": {
+      "tent.canvas": "#6a8a5a"
+     },
+     "reply": "You'll blend right in. I approve.",
+     "next": "pitch"
+    },
+    {
+     "label": "Rust",
+     "preview": {
+      "canvas": "#a85a3a"
+     },
+     "set": {
+      "tent.canvas": "#a85a3a"
+     },
+     "reply": "Warm. Like sleeping inside a sunset.",
+     "next": "pitch"
+    },
+    {
+     "label": "Plum",
+     "preview": {
+      "canvas": "#6a4a6a"
+     },
+     "set": {
+      "tent.canvas": "#6a4a6a"
+     },
+     "reply": "Very mysterious. The moths will talk.",
+     "next": "pitch"
+    },
+    {
+     "label": "Teal",
+     "preview": {
+      "canvas": "#3a7a7a"
+     },
+     "set": {
+      "tent.canvas": "#3a7a7a"
+     },
+     "reply": "Like the river at night. Good choice.",
+     "next": "pitch"
+    },
+    {
+     "label": "Ochre",
+     "preview": {
+      "canvas": "#c0903a"
+     },
+     "set": {
+      "tent.canvas": "#c0903a"
+     },
+     "reply": "Sunny. You'll find it from anywhere.",
+     "next": "pitch"
+    }
+   ]
+  },
+  {
+   "id": "pitch",
+   "say": "It's in your bag. Find a dry spot away from the water, press A, and choose Pitch your tent here. It goes up at dawn, so tonight you sleep under the stars.",
+   "choices": [
+    {
+     "label": "Under the stars. Lovely.",
+     "next": "food"
+    },
+    {
+     "label": "Why not straight away?",
+     "reply": "Tents are shy. Give it the night.",
+     "next": "food"
+    }
+   ]
+  },
+  {
+   "id": "food",
+   "say": "You'll get hungry here. Pick mushrooms, hunt with a knife, and cook at the town fire by the market. Cooked food goes further.",
+   "choices": [
+    {
+     "label": "Which mushrooms are safe?",
+     "reply": "Ask Hank before you eat anything strange. Always ask Hank first.",
+     "next": "people"
+    },
+    {
+     "label": "Where do I get a knife?",
+     "reply": "Hank will find you and bring you one. He pretends not to care. He cares.",
+     "next": "people"
+    }
+   ]
+  },
+  {
+   "id": "people",
+   "say": "Now, the townsfolk. Walk up to anyone and press Space, then just talk: say whatever you like. Hank, Bagel, Simone, whoever's about. They remember what you tell them.",
+   "choices": [
+    {
+     "label": "Who should I meet first?",
+     "reply": "Simone. She knows everyone, and everything about everyone.",
+     "next": "bye"
+    },
+    {
+     "label": "What do I say?",
+     "reply": "Something true. They like that best.",
+     "next": "bye"
+    }
+   ]
+  },
+  {
+   "id": "bye",
+   "say": "That's the lot. Once your tent stands, I'm in it. Come and ask me anything. Off you go. Ribbit.",
+   "choices": [
+    {
+     "label": "Thanks, frog."
+    },
+    {
+     "label": "See you at the tent."
+    }
+   ]
+  }
+ ]
+}
