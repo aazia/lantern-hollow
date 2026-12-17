@@ -130,6 +130,7 @@ import readingCircleLines from '../../content/cast/events/reading-circle.json' w
 import riverSwimLines from '../../content/cast/events/river-swim.json' with { type: 'json' };
 import eventsShared from '../../content/cast/events/shared.json' with { type: 'json' };
 import { COLLIDERS, PLAYER_RADIUS } from '../../shared/colliders.ts';
+import { EVENT_SETS } from '../../shared/event-sets.ts';
 import { WORLD } from '../../shared/world.ts';
 import { mayStateIntent } from '../../src/sim/wellbeing.ts';
 import { type LegCache, newLegCache, NPC_RADIUS, planRoutes, type Routes } from '../../src/sim/paths.ts';
@@ -426,6 +427,9 @@ export class TownCore {
         );
       },
       sendNpc: (id, seat, face) => void this.sendNpc(id, seat, face),
+      stands: (placeId) =>
+        (EVENT_SETS.find((e) => e.place === placeId)?.stands ?? []).map(([x, z]) => ({ x, z })),
+      open: (at) => nearestOpen(at.x, at.z, PLAYER_RADIUS, this.solid),
       npcAt: (id, seat) => {
         const e = this.errands.get(id);
         return !!e && e.kind === 'seat' && e.leg === 'out' && distance2d(e.seat, seat) < 0.01;
