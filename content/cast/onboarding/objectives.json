@@ -1,0 +1,89 @@
+{
+  "_note": "Characters' prewritten lines for Azia's first-session brief (docs/design/drafts/first-session-brief.md). Said as written, no AI. Bold item and key names are marked **like this**. Slots: {name} the settler; others as noted. [DEFAULT, Azia to confirm] except the frog's farewell, which is Azia's approved copy, word for word.",
+  "_keys": "Key glyphs are tokens: {key:up}, {key:left}, {key:right}, {key:down}, {key:shift}, {key:V}, {key:A}, {key:M}, {key:I}, {key:space}. Counts: {n}/{of}.",
+  "move": {
+    "title": "Try moving!",
+    "line": "Walk with {key:up}. Turn with {key:left} and {key:right}."
+  },
+  "view": {
+    "title": "A different perspective",
+    "line": "Press {key:V} to change your view. Keep the one you like."
+  },
+  "home": {
+    "title": "Make yourself at home",
+    "line": "Walk up to your tent and press {key:A}."
+  },
+  "map": {
+    "title": "Finding your way",
+    "line": "Open the map with {key:M}. Find your tent and Hank."
+  },
+  "findHank": {
+    "title": "Find Hank",
+    "line": "He's the little face on your map."
+  },
+  "knife": {
+    "title": "A little something",
+    "line": "Take the knife from Hank."
+  },
+  "track": {
+    "title": "Your first hunt",
+    "line": "Follow the tracks with Hank."
+  },
+  "hunt": {
+    "title": "Your first hunt",
+    "line": "Crouch with {key:down}, creep close, then {key:A} → Hunt."
+  },
+  "collect": {
+    "title": "Your first hunt",
+    "line": "Pick up what you caught."
+  },
+  "cook": {
+    "title": "Supper",
+    "line": "At the town fire, press {key:A} → Cook."
+  },
+  "eat": {
+    "title": "Supper",
+    "line": "Press {key:A} → Eat."
+  },
+  "findBagel": {
+    "title": "Introductions",
+    "line": "Say hello to Bagel at Palm Court."
+  },
+  "speak": {
+    "title": "Introductions",
+    "line": "Press {key:space} and say hello."
+  },
+  "findSimone": {
+    "title": "Introductions",
+    "line": "Find Simone in her gardens."
+  },
+  "pick": {
+    "title": "A little foraging",
+    "line": "Walk to the mushroom and press {key:A} → Pick."
+  },
+  "bag": {
+    "title": "What's in your bag?",
+    "line": "Press {key:I}, then choose the mushroom to look at it."
+  },
+  "offer": {
+    "title": "An offering",
+    "line": "Press {key:A} near Simone → Offer."
+  },
+  "pair": {
+    "title": "Something special",
+    "line": "Find two lacepipes. {n}/{of}",
+    "feature": "Look for the gold cup at the top."
+  },
+  "bringBack": {
+    "title": "Something special",
+    "line": "Bring the mushrooms back to Simone."
+  },
+  "barter": {
+    "title": "One mushroom for a Dreamseed",
+    "line": "Press {key:A} near Simone → Ask to barter."
+  },
+  "plant": {
+    "title": "Something to grow",
+    "line": "Go home. On open ground, press {key:A} → Plant → Dreamseed."
+  }
+}
