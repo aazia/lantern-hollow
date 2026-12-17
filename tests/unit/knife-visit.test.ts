@@ -142,7 +142,7 @@ describe('Hank brings the knife (server)', () => {
 
   it('a deleted account: he walks home, and no errand names the player', async () => {
     const t = town();
-    const kip = t.joinAt('Kip', awayFromHank(t, 30));
+    const kip = settled(t, t.joinAt('Kip', awayFromHank(t, 30)), awayFromHank(t, 30));
     await run(t, KNIFE_VISIT.afterMs + SIM_CONFIG.tickMs);
     expect(visit(t)?.leg).toBe('out');
     t.core.leave(kip);
