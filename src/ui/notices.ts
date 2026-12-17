@@ -31,6 +31,9 @@ export const SCREENS: readonly Screen[] = [
     more: [
       'Deleted when you delete your account: your account, settler, bag and storage, private journal entries and ' +
         'drafts, chat logs, and the record of what your conversations cost (kept only as totals).',
+      // Azia's words, exactly (2026-12-16)
+      'Your journal drafts are never read by the AI or by anyone; only pieces you choose to share with your writing ' +
+        'buddy are.',
       'Kept without your name: what the townsfolk remember of you, as paraphrase with anything identifying taken ' +
         'out; Forum pieces you helped write, signed “a drifter”; your memorial trees, unnamed.',
       "The game's own logs of what happened and what the AI cost stay in the game for 90 days, then move to " +
