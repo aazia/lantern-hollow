@@ -47,7 +47,14 @@ import { initFauna1, updSmall } from './world/fauna.ts';
 import { initLights1, pool, poolA, assignLights } from './render/lights.ts';
 import { initPost1, brightM, blurM, rayM, compM, pass } from './render/post.ts';
 import { collidersData, initPlayer1, P, U } from './player/player.ts';
-import { advanceMove, moveState, placeLandCamera, resetMoveView, viewAt } from './player/move.ts';
+import {
+  advanceMove,
+  eyeClearState,
+  moveState,
+  placeLandCamera,
+  resetMoveView,
+  viewAt,
+} from './player/move.ts';
 import { ctl } from './player/keys.ts';
 import { initTuning } from './ui/tuning.ts';
 import { CONFIG } from './config.ts';
@@ -347,6 +354,7 @@ function initMain2() {
       /** Send your pose now (shot mode has no real-time loop to send it). */
       pushMove: () => updOnline(performance.now()),
       sent: sentState,
+      eyeClear: eyeClearState,
       townsfolk: townsfolkState,
       goblins: () => goblins.map((b) => ({ x: b.g.position.x, z: b.g.position.z, act: b.act ?? null })),
       /** The server's creatures near you (src/npc/wild.ts). */
