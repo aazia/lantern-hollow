@@ -44,32 +44,24 @@ export interface TreeLook {
   glow?: string;
 }
 
-/** The look of a memorial from the message (kin and shape are read if present; otherwise the plain tree). */
+/**
+ * The look of a memorial from the message's `shape` (shared/settler.ts MemorialShape: that life's own kin, size,
+ * morphs, hair and glow, never a later life's). Without one (older fixtures) it is the plain drifter's tree. Her rig's
+ * part accents (wings, ears, antennae) wait on her accent models; `parts` is not drawn yet.
+ */
 export function treeLook(m: Memorial): TreeLook {
-  const x = m as Memorial & {
-    kin?: unknown;
-    shape?: {
-      kin?: unknown;
-      size?: unknown;
-      morphs?: unknown;
-      hair?: { type?: unknown; colour?: unknown };
-      glow?: unknown;
-    };
-  };
-  const k = x.kin ?? x.shape?.kin;
-  const kin: KinId = (KIN_IDS as readonly unknown[]).includes(k) ? (k as KinId) : 'drifter';
-  const s = x.shape;
-  if (!s) return { kin, size: 1, morphs: {}, crown: 'none' };
-  const hex = (v: unknown) => (typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v) ? v : undefined);
+  const s = m.shape;
+  if (!s) return { kin: 'drifter', size: 1, morphs: {}, crown: 'none' };
+  const kin: KinId = (KIN_IDS as readonly string[]).includes(s.kin) ? (s.kin as KinId) : 'drifter';
+  const hex = (v: string | undefined) => (v && /^#[0-9a-f]{6}$/i.test(v) ? v : undefined);
   const morphs: Record<string, number> = {};
-  if (s.morphs && typeof s.morphs === 'object')
-    for (const [name, v] of Object.entries(s.morphs as Record<string, unknown>))
-      if (typeof v === 'number' && RIG.morphs.some((r) => r.name === name)) morphs[name] = v;
+  for (const [name, v] of Object.entries(s.morphs ?? {}))
+    if (typeof v === 'number' && RIG.morphs.some((r) => r.name === name)) morphs[name] = v;
   return {
     kin,
     size: typeof s.size === 'number' ? clamp(s.size, 0.92, 1.08) : 1,
     morphs,
-    crown: CROWN[typeof s.hair?.type === 'string' ? s.hair.type : 'none'] ?? 'none',
+    crown: CROWN[s.hair?.type ?? 'none'] ?? 'none',
     hairColour: hex(s.hair?.colour),
     glow: hex(s.glow),
   };
