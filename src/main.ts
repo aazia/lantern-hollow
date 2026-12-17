@@ -493,8 +493,9 @@ function build() {
   // settler creation (accounts.md §17 step 5): online, a welcome with needsSettler opens it (src/ui/firstSettler.ts);
   // ?create opens it locally, with no server
   // creation's "Enter the hollow" steps you straight in: the intro card would only ask the same again
-  if (new URLSearchParams(location.search).has('create'))
-    showNotices(() => openCreation(undefined, { done: () => start() }));
+  // online (`as=`), the server's welcome.needsSettler opens it instead, and sends what's made (src/ui/firstSettler.ts)
+  const qs = new URLSearchParams(location.search);
+  if (qs.has('create') && !qs.has('as')) showNotices(() => openCreation(undefined, { done: () => start() }));
   initIntro1();
   initArrival();
   initFrog();
