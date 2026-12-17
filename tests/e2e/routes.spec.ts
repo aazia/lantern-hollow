@@ -27,13 +27,7 @@ const REACH_M = 2;
 const STEP_M = 0.5;
 
 /** Problems known today, being fixed in content (characters): remove each line as its fix lands. */
-const KNOWN = new Set<string>([
-  // Hank's legs to and from his motorhome cross an unseen solid round (29.6, 78.4), there on main too (a settler set
-  // down there is pushed 2.1 m), that planRoutes doesn't know. The goblin houses' colliders used to bend the leg
-  // round it; with the houses gone (visuals' caves) it runs straight. Characters/PM to fix the spot or the solid.
-  'hank: the goblin plaza → his old motorhome',
-  'hank: his old motorhome → his camp at the forest edge',
-]);
+const KNOWN = new Set<string>([]);
 
 test('every NPC route spot and leg is on open ground', async ({ page }) => {
   test.setTimeout(180_000);
