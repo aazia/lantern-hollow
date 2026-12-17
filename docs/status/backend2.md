@@ -171,7 +171,8 @@ Augie, Bernardo one an evening; the cast's tents solid on the server). People la
 no AI): characters' words from content/cast/events/ for mentions, arrive/beat/leave bubbles, the song after Lune's
 intro, dated keepsake notes, memories naming who came, fizzle lines and Lune's private hurt, Bernardo's Forum piece.
 People layer #446 merged. First words (`backend2/first-words`): a newcomer's own pre-written line to each settler it
-hasn't met, in its first 3 days, no AI. Next: Augie's walk-in path, then whisper
+hasn't met, in its first 3 days, no AI (#449 merged). Arrival paths (`backend2/arrival-paths`): newcomers' walks in
+planned at build time, stored with a colliders hash. Next: incremental route re-plan on tent pitches, then whisper
 paraphrase/gossip with backend1. Later and on the re-record list when built: Lune's proposal, invitations, the steward,
 the AI song.
 

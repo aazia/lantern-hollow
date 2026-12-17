@@ -119,6 +119,8 @@ import bernardoArrival from '../../content/cast/arrivals/bernardo.json' with { t
 import luneArrival from '../../content/cast/arrivals/lune.json' with { type: 'json' };
 import { ArrivalFile, EventLinesFile, EventSharedFile } from '../../shared/cast.ts';
 import { Arrivals } from './arrivals.ts';
+import arrivalPathsJson from '../../content/world/arrival-paths.json' with { type: 'json' };
+import { ArrivalPathsFile, collidersHash, storedPath } from '../../src/sim/arrival-paths.ts';
 import { fillFirstWords, firstWordsDue } from '../../src/sim/arrivals.ts';
 import lanternEveningLines from '../../content/cast/events/lantern-evening.json' with { type: 'json' };
 import readingCircleLines from '../../content/cast/events/reading-circle.json' with { type: 'json' };
@@ -214,6 +216,9 @@ const POSE_SAVE_MS = 60_000;
 
 /** The town project's events (a kind whose place isn't on the map yet is skipped until it is). */
 const TOWN_EVENTS_FILE = TownEventsFile.parse(townEventsJson);
+/** Newcomers' walks in, planned at build time (tools/world/arrival-paths.ts), and the world they were planned in. */
+const ARRIVAL_PATHS = ArrivalPathsFile.parse(arrivalPathsJson);
+const COLLIDERS_HASH = collidersHash(COLLIDERS);
 /** Characters' arrival scenes (content/cast/arrivals/), checked at load. */
 const ARRIVAL_FILES: ReadonlyMap<string, ArrivalFile> = new Map(
   [luneArrival, augieArrival, bernardoArrival].map((f) => {
@@ -854,12 +859,16 @@ export class TownCore {
       return { arriveAt: had.arriveAt };
     const from = start ?? this.npcPose(npcId);
     const pausedRoute = had ? had.pausedRoute : r.conv.pauseRoute(now);
+    // A newcomer walking in: its path was planned when the world was built, if the world hasn't changed since.
+    const planned = start ? storedPath(ARRIVAL_PATHS, COLLIDERS_HASH, from, seat) : undefined;
+    if (start) this.log({ ev: 'arrival_path', npc: npcId, stored: !!planned });
     const e = setOut(
       { npcId, kind: 'seat', leg: 'out', speedMps: ERRAND.speedMps, seat, face: faceTo, pausedRoute },
       from,
       seat,
       COLLIDERS,
       now,
+      planned,
     );
     this.errands.put(e);
     this.errandSeen.set(npcId, 'walking');

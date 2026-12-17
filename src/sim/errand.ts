@@ -52,8 +52,10 @@ export function setOut(
   to: XZ,
   colliders: readonly Collider[],
   now: number,
+  /** A path already planned for this walk (a newcomer's, src/sim/arrival-paths.ts): used as it is. */
+  planned?: readonly XZ[],
 ): Errand {
-  const path = planPath(from, to, colliders);
+  const path = planned ? [...planned] : planPath(from, to, colliders);
   return { ...e, path, startedAt: now, arriveAt: now + walkMs(path, e.speedMps) };
 }
 
