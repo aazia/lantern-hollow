@@ -8,6 +8,7 @@ import { closeChat, openChat } from '../ui/chat.ts';
 import { toggleFullscreen } from '../ui/fullscreen.ts';
 import { closePanels, toggleBag, toggleJournal } from '../ui/inventory.ts';
 import { closeSettings } from '../ui/settings.ts';
+import { closeBug } from '../ui/bug.ts';
 import { closeTalk, toggleTalk } from '../ui/dialogue.ts';
 import { closeMap, toggleMap } from '../ui/map.ts';
 import { typingIn } from '../ui/tuning.ts';
@@ -70,6 +71,7 @@ export function initInput1(): void {
       closeActions();
       closePanels();
       closeSettings();
+      closeBug();
     }
   });
   // releases always count, even inside a field, so no key stays stuck down
@@ -99,6 +101,7 @@ export function initInput1(): void {
     if (G.ui === 'actions') closeActions(t);
     closePanels(t);
     closeSettings(t);
+    closeBug(t);
   });
   // a mouse click leaves no focus on a button or option, so Space (talk), Enter (chat) and the arrows (walking)
   // never also press or change it
