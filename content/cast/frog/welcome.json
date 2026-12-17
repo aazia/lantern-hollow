@@ -142,7 +142,7 @@
   },
   {
    "id": "pitch",
-   "say": "It's in your bag. Find a dry spot away from the water, press A, and choose Pitch your tent here. It goes up at dawn, so tonight you sleep under the stars.",
+   "say": "It's in your bag. Find a dry spot away from the water, press A, and choose Pitch your tent here. It goes up at the next dawn; until then, you sleep under the stars at your spot.",
    "choices": [
     {
      "label": "Under the stars. Lovely.",
