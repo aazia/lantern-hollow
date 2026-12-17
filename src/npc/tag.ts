@@ -5,8 +5,7 @@ import { inWater } from '../player/player.ts';
 import { camera } from '../render/renderer.ts';
 import { tagEl } from '../ui/dom.ts';
 import { dflies, frogs, jellies, moths, snails } from '../world/fauna.ts';
-import { H, V, at } from '../world/terrain.ts';
-import { houses } from '../world/village.ts';
+import { V } from '../world/terrain.ts';
 import { camF, tmpV } from './anim.ts';
 import { faes } from './fae.ts';
 import { fairies } from './fairies.ts';
@@ -67,26 +66,6 @@ export function updTag(dt: number): void {
     moths.forEach((m) => look(m.g.position.clone(), ['Luna moth', 'drawn to the lantern flowers'], 8));
     jellies.forEach((j) => look(j.g.position.clone(), ['Sky jelly', 'drifting on the night air'], 25));
     dflies.forEach((d) => look(d.g.position.clone(), ['Dragonfly', 'hunting gnats over the water'], 8));
-    houses.forEach((h, i) =>
-      look(
-        V(h.x, H(h.x, h.z) + 1, h.z),
-        [
-          'Goblin house',
-          at(
-            [
-              "Mossbottom's place",
-              'the stew house',
-              'a crooked little home',
-              'the spore store',
-              "Old Burl's cottage",
-              'a house with a leaky roof',
-            ],
-            i,
-          ),
-        ],
-        10,
-      ),
-    );
     if (!best && inWater()) best = ['The river', 'press ↓ to dive into the reef below'];
   }
   // while you talk with someone, the card doesn't name whoever else is behind them; while you choose a tent spot the
