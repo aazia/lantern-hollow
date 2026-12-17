@@ -412,6 +412,15 @@ export function memorialShape(settlerJson: string | null): MemorialShape {
   }
 }
 
+/**
+ * A settler's look, on the wire and in storage (one schema: creation sends it, the server stores it, and every client
+ * gets it in `welcome`, `joined` and `settled` to draw that settler). Enums, colours, numbers and catalogue ids only.
+ */
+export const SettlerLook = PresetFields.superRefine((p, ctx) => {
+  for (const problem of lookProblems(p)) ctx.addIssue({ code: 'custom', message: problem });
+});
+export type SettlerLook = z.infer<typeof SettlerLook>;
+
 const playerText = (max: number) =>
   z
     .string()
@@ -428,12 +437,20 @@ export const SettlerDraft = z.strictObject({
   }),
   driftedFrom: playerText(DRIFTED_FROM_MAX),
   leavingBehind: playerText(LEAVING_BEHIND_MAX),
-  look: PresetFields.superRefine((p, ctx) => {
-    for (const problem of lookProblems(p)) ctx.addIssue({ code: 'custom', message: problem });
-  }),
+  look: SettlerLook,
 });
 export type SettlerDraft = z.infer<typeof SettlerDraft>;
-export type SettlerLook = SettlerDraft['look'];
+
+/** A stored life's look (players.settler JSON), or null when it's missing or no longer valid: never forwarded unchecked. */
+export function lookOf(settlerJson: string | null): SettlerLook | null {
+  if (!settlerJson) return null;
+  try {
+    const r = SettlerLook.safeParse((JSON.parse(settlerJson) as { look?: unknown } | null)?.look);
+    return r.success ? r.data : null;
+  } catch {
+    return null;
+  }
+}
 
 /** The saved preset (§12): the look plus the server-assigned id and the plan. */
 export type SettlerPreset = SettlerLook & { id: string; plan: 'biped' };

@@ -113,10 +113,14 @@ export function layerMaterial(src, colour, { density = 1, length = 1, regionMin 
 /** Wings: a mask painting (R value root->edge, G leading edge, B eyespot rings, A shape)
  *  coloured from the palette: back (or wing) at the root, belly (or wingEdge) at the edge,
  *  accent, pattern. People set wing/wingEdge, so their wings aren't skin-coloured. */
-export function wingMaterial(src, g) {
+export function wingMaterial(src, g, w = null) {
   const P = g.palette;
-  const m = new THREE.MeshLambertMaterial({ map: src.map, alphaTest: .5, side: THREE.DoubleSide });
-  const u = { uRoot: { value: new THREE.Color(P.wing || P.back) }, uEdge: { value: new THREE.Color(P.wingEdge || P.belly) }, uLead: { value: new THREE.Color(P.accent) }, uRing: { value: new THREE.Color(P.pattern) } };
+  // a part's own colours win (w: { colour, edge, ring, lead, opacity }); glassy wings (opacity < 1) blend, keeping the
+  // painted shape's cut-out
+  const glass = (w?.opacity ?? 1) < 1;
+  const m = new THREE.MeshLambertMaterial({ map: src.map, side: THREE.DoubleSide, ...(glass ? { transparent: true, opacity: w.opacity, depthWrite: false } : { alphaTest: .5 }) });
+  const u = { uRoot: { value: new THREE.Color(w?.colour || P.wing || P.back) }, uEdge: { value: new THREE.Color(w?.edge || w?.colour || P.wingEdge || P.belly) },
+    uLead: { value: new THREE.Color(w?.lead || P.accent) }, uRing: { value: new THREE.Color(w?.ring || P.pattern) } };
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, u);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uRoot, uEdge, uLead, uRing;')
@@ -125,10 +129,13 @@ export function wingMaterial(src, g) {
         vec3 wc = mix(uRoot, uEdge, smoothstep(.45, 1., wm.r)) * (.6 + .4 * wm.r);
         wc = mix(wc, uLead, wm.g * .9);
         wc = mix(wc, uRing, wm.b * .92);
-        diffuseColor.rgb *= wc; diffuseColor.a *= wm.a;`);
+        diffuseColor.rgb *= wc; ${glass ? 'if (wm.a < .5) discard;' : 'diffuseColor.a *= wm.a;'}`);
   };
-  m.customProgramCacheKey = () => 'creatureWing';
-  return painted(m, { top: .3, selfLit: .45, rim: .5, shade: '#2a2350' });
+  m.customProgramCacheKey = () => (glass ? 'creatureWingGlass' : 'creatureWing');
+  // a wing with its own colours gets its rim from them (a touch of the night's teal kept): edge-on, a thin wing is
+  // almost all rim, and the plain teal read as pale blue-white on Lune's grey-gold (PM, after #456)
+  const rimColor = w?.colour ? '#' + new THREE.Color('#6fd8e8').lerp(new THREE.Color(w.edge || w.colour), .75).getHexString() : undefined;
+  return painted(m, { top: .3, selfLit: .45, rim: w?.colour ? .3 : .5, shade: '#2a2350', ...(rimColor ? { rimColor } : {}) });
 }
 
 export function slotOf(name) { const m = /^slot:([a-z]+)/.exec(name || ''); return m ? m[1] : null; }
@@ -149,9 +156,9 @@ export function irisMaterial(src, colour) {
   return painted(m, { top: .2, selfLit: .55, rim: .2, shade: '#2a2350' });
 }
 
-export function partMaterial(src, g, own) {
+export function partMaterial(src, g, own, wing = null) {
   const slot = slotOf(src.name) || 'back', P = own && !/glow|white|eye|wing/.test(slotOf(src.name) || '') ? { ...g.palette, back: own, belly: own, accent: own, coat: own, pattern: own } : g.palette;
-  if (slot === 'wing') return wingMaterial(src, g);
+  if (slot === 'wing') return wingMaterial(src, g, wing);
   if (slot === 'iris') return irisMaterial(src, P.eye || '#6a4a2a');
   const col = { metal: P.metal || '#b8945a', lining: g.cloth?.lining || P.pattern, back: P.back, belly: P.belly, accent: P.accent, coat: P.coat, pattern: P.pattern, bone: '#ece4d8', dark: '#1a1418', eye: P.eye || '#ffffff', white: '#ffffff', glow: P.glow, glow2: P.glow2 || P.glow, eyeglow: P.eyeGlow || P.glow }[slot] || P.back;
   if (slot === 'glow' || slot === 'glow2' || slot === 'eyeglow' || slot === 'white') {

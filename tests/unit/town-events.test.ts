@@ -20,9 +20,24 @@ import {
   whenPhrase,
 } from '../../src/sim/town-events.ts';
 import { nodeSql } from '../../tools/sim/node-sql.ts';
+import lanternLines from '../../content/cast/events/lantern-evening.json' with { type: 'json' };
+import circleLines from '../../content/cast/events/reading-circle.json' with { type: 'json' };
+import swimLines from '../../content/cast/events/river-swim.json' with { type: 'json' };
+import sharedLines from '../../content/cast/events/shared.json' with { type: 'json' };
+import { EventLinesFile, EventSharedFile } from '../../shared/cast.ts';
+import { cleanName } from '../../src/sim/npcTurn.ts';
+import type { EventLine } from '../../src/sim/town-events.ts';
+import { fillSlots, gatheringLines, ownMention, splitPiece } from '../../src/sim/town-events.ts';
 import { makeTown, T0 } from './harness.ts';
 
 const F = TownEventsFile.parse(file);
+const LINES = new Map(
+  [lanternLines, circleLines, swimLines].map((f) => {
+    const l = EventLinesFile.parse(f);
+    return [l.kind, l] as const;
+  }),
+);
+const SHARED = EventSharedFile.parse(sharedLines);
 const DAY = 86_400_000;
 const HOUR = 3_600_000;
 const WINTER = Date.UTC(2026, 11, 16, 15, 0); // 10:00 New York, a Wednesday
@@ -104,7 +119,7 @@ describe('the rules (pure)', () => {
 });
 
 /** The runner on a real database, with a stand-in town around it. */
-function runner(opts: { residents?: string[]; swim?: boolean } = {}) {
+function runner(opts: { residents?: string[]; swim?: boolean; words?: boolean } = {}) {
   const sql = nodeSql();
   migrate(sql);
   const clock = manualClock(WINTER);
@@ -114,7 +129,9 @@ function runner(opts: { residents?: string[]; swim?: boolean } = {}) {
   const released: string[] = [];
   const gifts: [string, string][] = [];
   const memories: { npcs: string[]; players: string[]; summary: string }[] = [];
-  const thoughts: [string, string][] = [];
+  const thoughts: [string, string, string][] = []; // npc, text, kind
+  const said: { talkId: string; lines: EventLine[] }[] = [];
+  const notes: string[] = [];
   const broadcasts: number[] = [];
   const director: string[][] = [];
   const place = (id: string) =>
@@ -140,17 +157,38 @@ function runner(opts: { residents?: string[]; swim?: boolean } = {}) {
         .map(([id, p]) => ({ id, name: p.name })),
     playerName: (id) => players.get(id)?.name ?? 'someone',
     npcName: (id) => id,
-    give: (p, item) => void gifts.push([p, item]),
+    give: (p, item, note) => {
+      gifts.push([p, item]);
+      if (note) notes.push(note);
+    },
+    lines: opts.words === false ? new Map() : LINES,
+    ...(opts.words !== false && { shared: SHARED }),
+    say: (_at, talkId, lines) => void said.push({ talkId, lines: [...lines] }),
     rememberGathering: (npcs, ps, summary) =>
       void memories.push({ npcs: [...npcs], players: ps.map((p) => p.id), summary }),
-    thought: (npc, text) => void thoughts.push([npc, text]),
+    remember: (npc, kind, text) => void thoughts.push([npc, text, kind]),
     directorLog: (actors) => void director.push([...actors]),
     broadcast: (m) => void broadcasts.push(m.events.length),
     log: () => {},
   };
   const ev = new TownEvents(d);
   const at = (id: string) => place(PLACES.find((p) => p.id === id)?.id ?? id) as { x: number; z: number };
-  return { sql, clock, ev, players, sent, released, gifts, memories, thoughts, broadcasts, director, at };
+  return {
+    sql,
+    clock,
+    ev,
+    players,
+    sent,
+    released,
+    gifts,
+    memories,
+    thoughts,
+    broadcasts,
+    director,
+    at,
+    said,
+    notes,
+  };
 }
 
 /** Tick every 5 minutes until `ms` has passed. */
@@ -212,7 +250,16 @@ describe('the runner', () => {
     expect(r.memories[0]?.summary).toMatch(
       /^The lantern evening at the cooking fire on \d+ \w+: Kip and Mo came\.$/,
     );
-    expect(r.thoughts).toEqual([]);
+    // Each NPC who came keeps characters' note naming who came (no hurt thought: it went well).
+    expect(r.thoughts.length).toBeGreaterThan(0);
+    for (const [npc, text, kind] of r.thoughts) {
+      expect(kind).toBe('thought');
+      expect(r.memories[0]?.npcs).toContain(npc);
+      expect(text).toContain('Kip and Mo');
+      expect(text).not.toMatch(/\{/);
+    }
+    // The keepsake carries its words, dated.
+    expect(r.notes[0]).toMatch(/^From the lantern evening, \d+ \w+\./);
 
     // The next one is the reading circle, a week or more on, and announced at once.
     r.ev.tick(r.clock.now());
@@ -231,7 +278,22 @@ describe('the runner', () => {
     run(r, v.endsAt - r.clock.now() + 10 * 60_000);
     expect(r.ev.view()[0]?.state).toBe('fizzled');
     expect(r.gifts).toEqual([]);
-    expect(r.thoughts.map(([n]) => n)).toEqual(['lune']);
+    // Lune minds privately: a thought and a memory note, from characters' words; never said aloud.
+    expect(r.thoughts.map(([n, , k]) => [n, k])).toEqual([
+      ['lune', 'thought'],
+      ['lune', 'reflection'],
+    ]);
+    expect(SHARED.fizzle.hurt.map((h) => fillSlots(h, { event: 'lantern evening' }))).toContain(
+      r.thoughts[0]?.[1],
+    );
+    expect(r.thoughts[1]?.[1]).toBe(fillSlots(SHARED.fizzle.memory, { event: 'lantern evening' }));
+    const aloud = r.said.flatMap((x) => x.lines.map((l) => l.text));
+    for (const h of [...SHARED.fizzle.hurt, SHARED.fizzle.memory])
+      expect(aloud).not.toContain(fillSlots(h, { event: 'lantern evening' }));
+    // Too few came: the "just us" lines instead of the leave lines.
+    const end = r.said.at(-1);
+    expect(end?.talkId).toMatch(/:among$/);
+    for (const l of end?.lines ?? []) expect(l.text).toBe(SHARED.fizzle.among[l.npcId]);
     expect(r.memories[0]?.summary).toMatch(/hardly anyone came/);
   });
 
@@ -295,5 +357,116 @@ describe('in the town', () => {
       t.core.tick();
     }
     expect(t.core.townEvents.view()).toEqual([]);
+  });
+});
+
+describe("the people layer: characters' words (content/cast/events/)", () => {
+  const lantern = LINES.get('lantern-evening')!;
+  const circle = LINES.get('reading-circle')!;
+
+  it('every kind has its words, and a line with a slot its field does not take fails the file', () => {
+    expect([...LINES.keys()].sort()).toEqual(Object.keys(F.kinds).sort());
+    const bad = structuredClone(lanternLines) as { mentions: Record<string, string> };
+    bad.mentions.hank = 'See you {name} at {when}.';
+    expect(EventLinesFile.safeParse(bad).success).toBe(false);
+    const typo = structuredClone(sharedLines) as { fizzle: { memory: string } };
+    typo.fizzle.memory = 'Hardly anyone came to the {evnt}.';
+    expect(EventSharedFile.safeParse(typo).success).toBe(false);
+  });
+
+  it("arrive / beat / leave for the NPCs there; {name} lines skipped with nobody to name; the song after Lune's intro", () => {
+    const o = { evening: 0, of: 1, players: ['Kip'] };
+    const arrive = gatheringLines(lantern, 'arrive', ['lune', 'simone'], o);
+    expect(arrive.map((l) => [l.npcId, l.toNpcId])).toEqual([
+      ['lune', 'simone'],
+      ['simone', 'lune'],
+    ]);
+    expect(arrive.map((l) => l.text)).toEqual([lantern.atEvent.lune!.arrive, lantern.atEvent.simone!.arrive]);
+    const beat = gatheringLines(lantern, 'beat', ['lune', 'simone'], o);
+    expect(beat.map((l) => l.text)).toEqual([
+      lantern.atEvent.lune!.beat,
+      lantern.song,
+      fillSlots(lantern.atEvent.simone!.beat, { name: 'Kip' }),
+    ]);
+    // Nobody there to name: Simone's {name} beat is left out, not said with a hole in it.
+    const alone = gatheringLines(lantern, 'beat', ['simone'], { ...o, players: [] });
+    expect(alone).toEqual([]);
+    // Someone not in the file (or not in town) says nothing.
+    expect(gatheringLines(lantern, 'leave', ['nobody'], o)).toEqual([]);
+  });
+
+  it("the reading circle: the evening's own line replaces that NPC's beat, with the passage filled", () => {
+    const text = circle.texts![0]!;
+    const at = (evening: number) =>
+      gatheringLines(circle, 'beat', ['bernardo', 'bagel', 'lune'], { evening, of: 3, players: [], text });
+    expect(at(0).find((l) => l.npcId === 'bernardo')?.text).toBe(
+      `Tonight we begin ${text}. Slowly. I'll read the first part, if nobody minds.`,
+    );
+    expect(at(1).find((l) => l.npcId === 'bagel')?.text).toMatch(/^Last night we thought we understood /);
+    expect(at(2).find((l) => l.npcId === 'lune')?.text).toMatch(/^Last night of /);
+    for (const l of [...at(0), ...at(1), ...at(2)]) expect(l.text).not.toMatch(/\{/);
+  });
+
+  it('an NPC mentions it in its own words when it has some', () => {
+    const own = ownMention(lantern, 'hank', { when: 'Friday evening', place: 'the cooking fire' });
+    expect(own).toBe(fillSlots(lantern.mentions.hank!, { when: 'Friday evening' }));
+    expect(own).not.toMatch(/\{/);
+    expect(ownMention(lantern, 'nobody', { when: 'x', place: 'y' })).toBeUndefined();
+  });
+
+  it('at the gathering: arrive lines once they are there, the beat at mid-evening, leave at the end; names cleaned', () => {
+    const r = runner();
+    r.ev.tick(r.clock.now());
+    const v = r.ev.view()[0]!;
+    // Before Lune's in town nothing here changes the founders' prompts; with an event on, each NPC has its own words.
+    expect(r.ev.mention(r.clock.now(), 'simone')).toContain(
+      fillSlots(lantern.mentions.simone!, { when: whenPhrase(v.startsAt, r.clock.now()) }),
+    );
+    run(r, v.startsAt - r.clock.now() - 10 * 60_000);
+    const fire = r.at('cooking-fire');
+    r.players.set('p1', { ...fire, name: 'Kip<script>' });
+    r.players.set('p2', { x: fire.x + 5, z: fire.z, name: 'Mo' });
+    run(r, 20 * 60_000);
+    expect(r.said.map((s) => s.talkId.split(':').at(-1))).toEqual(['arrive']);
+    run(r, v.endsAt - r.clock.now() + 10 * 60_000);
+    expect(r.said.map((s) => s.talkId.split(':').at(-1))).toEqual(['arrive', 'beat', 'leave']);
+    const all = r.said.flatMap((s) => s.lines.map((l) => l.text));
+    expect(all).toContain(fillSlots(lantern.atEvent.simone!.beat, { name: cleanName('Kip<script>') }));
+    expect(all.join(' ')).not.toMatch(/[<>{}]/);
+
+    // That night's Forum: the done piece, Bernardo's, printed as written with the names that came.
+    const [piece] = r.ev.forumPieces(0);
+    expect(piece?.headline).toBe('LANTERNS ON THE RIVER');
+    expect(piece?.body).toContain('Present: Kipscript and Mo, and all of us.');
+    expect(r.ev.forumPieces(r.clock.now())).toEqual([]);
+  });
+
+  it('a fizzled piece names nobody; without the words it falls back to the code-made lines', () => {
+    const r = runner();
+    r.ev.tick(r.clock.now());
+    const v = r.ev.view()[0]!;
+    const fire = r.at('cooking-fire');
+    r.players.set('p1', { ...fire, name: 'Kip' });
+    run(r, v.endsAt - r.clock.now() + 10 * 60_000);
+    const [piece] = r.ev.forumPieces(0);
+    expect(piece?.headline).toBe('THE LANTERN EVENING');
+    expect(piece?.body).not.toContain('Kip');
+
+    const bare = runner({ words: false });
+    bare.ev.tick(bare.clock.now());
+    expect(bare.ev.mention(bare.clock.now(), 'hank')).toMatch(/^Coming up in the hollow: a lantern evening/);
+    bare.players.set('p1', { ...fire, name: 'Kip' });
+    run(bare, bare.ev.view()[0]!.endsAt - bare.clock.now() + 10 * 60_000);
+    expect(bare.said).toEqual([]);
+    expect(bare.ev.forumPieces(0)).toEqual([]);
+    expect(bare.thoughts.map(([n]) => n)).toEqual(['lune']);
+  });
+
+  it('splits a piece into its capitals headline and body', () => {
+    expect(splitPiece('THE DAWN SWIM. The river was cold.')).toEqual({
+      headline: 'THE DAWN SWIM',
+      body: 'The river was cold.',
+    });
+    expect(splitPiece('no headline here')).toEqual({ headline: 'In town', body: 'no headline here' });
   });
 });

@@ -18,6 +18,7 @@ import {
   WELCOME,
   PRIORITY,
   SIM_CONFIG,
+  TOWN_EVENTS,
   TURN_EXTRAS,
 } from '../../src/sim/config.ts';
 import type { DealProposal, DealTerms, Refusal } from '../../shared/deals.ts';
@@ -35,7 +36,7 @@ import { onMindToday } from '../../src/sim/mind.ts';
 import { sharesGossip } from '../../src/sim/gossip.ts';
 import { decideOpener, Encounters, OPENER, type Temperament } from '../../src/sim/openers.ts';
 import { createRng, type Rng, type RngState } from '../../src/sim/rng.ts';
-import { temperamentOf } from '../../src/sim/npcTurn.ts';
+import { cleanName, temperamentOf } from '../../src/sim/npcTurn.ts';
 import { ALL_CAST, FIRST_NPC, type Npc } from '../../src/sim/cast.ts';
 import type { Llm } from '../llm/llm.ts';
 import { getMeta, migrate, setMeta } from '../migrations/index.ts';
@@ -99,7 +100,7 @@ import {
   sitSpot,
   weakMaxSpeed,
 } from '../../src/sim/bedside.ts';
-import { type Collider, nearestOpen } from '../../src/core/collide.ts';
+import { type Collider, nearestOpen, type XZ } from '../../src/core/collide.ts';
 import { bedPose, doorPose, tentColliders } from '../../src/core/tents.ts';
 import { npcTentColliders } from '../../shared/npc-tents.ts';
 import { heightAt } from '../../src/core/terrain.ts';
@@ -119,12 +120,19 @@ import { TownEvents } from './town-events.ts';
 import augieArrival from '../../content/cast/arrivals/augie.json' with { type: 'json' };
 import bernardoArrival from '../../content/cast/arrivals/bernardo.json' with { type: 'json' };
 import luneArrival from '../../content/cast/arrivals/lune.json' with { type: 'json' };
-import { ArrivalFile } from '../../shared/cast.ts';
+import { ArrivalFile, EventLinesFile, EventSharedFile } from '../../shared/cast.ts';
 import { Arrivals } from './arrivals.ts';
+import arrivalPathsJson from '../../content/world/arrival-paths.json' with { type: 'json' };
+import { ArrivalPathsFile, collidersHash, storedPath } from '../../src/sim/arrival-paths.ts';
+import { fillFirstWords, firstWordsDue } from '../../src/sim/arrivals.ts';
+import lanternEveningLines from '../../content/cast/events/lantern-evening.json' with { type: 'json' };
+import readingCircleLines from '../../content/cast/events/reading-circle.json' with { type: 'json' };
+import riverSwimLines from '../../content/cast/events/river-swim.json' with { type: 'json' };
+import eventsShared from '../../content/cast/events/shared.json' with { type: 'json' };
 import { COLLIDERS, PLAYER_RADIUS } from '../../shared/colliders.ts';
 import { WORLD } from '../../shared/world.ts';
 import { mayStateIntent } from '../../src/sim/wellbeing.ts';
-import { planRoutes } from '../../src/sim/paths.ts';
+import { type LegCache, newLegCache, NPC_RADIUS, planRoutes, type Routes } from '../../src/sim/paths.ts';
 import {
   errandPose,
   errandState,
@@ -148,7 +156,7 @@ import { dealBanks, dealRules, hankFungiLines, survivalContent } from './surviva
 /** How often online players' hunger is brought up to date (survival.md §16.3); the band is sent when it changes. */
 const SURVIVAL_TICK_MS = 10_000;
 import { TELLS } from '../../src/sim/tells.ts';
-import { guidanceOn, guidanceSection } from '../../src/sim/guidance.ts';
+import { deepTalk, guidanceOn, guidanceSection } from '../../src/sim/guidance.ts';
 import { pickQuotes, quotesSection } from '../../src/sim/quotes.ts';
 import { BANK_LINES } from './quote-bank.ts';
 import { capDailyGain, friendshipDelta, rFor } from '../../src/sim/friendship.ts';
@@ -157,7 +165,7 @@ import { MemoryStore, type Person, type SummariseJob } from './memory.ts';
 import { conversationStart, insertLine } from './dialogue.ts';
 import type { LifeContext } from '../../src/sim/npcTurn.ts';
 import { ARRIVAL } from '../../shared/places.ts';
-import { defaultLook, memorialShape, parseSettler } from '../../shared/settler.ts';
+import { defaultLook, lookOf, memorialShape, parseSettler, type SettlerLook } from '../../shared/settler.ts';
 import { KEEPER, KEEPER_RANGE_M, WELL, Wellkeeper } from './wellkeeper.ts';
 import { TownDirector } from './director.ts';
 import { NpcTalks, type TalkJob } from './npc-talk.ts';
@@ -191,6 +199,9 @@ export interface TownDeps {
   firstSettler?: boolean;
   /** The newcomers arrive one an evening (ARRIVALS). The platform turns it on; tests leave it off unless they're about
    *  it (each arrival plans routes and walks), so a test that ticks through evenings keeps the founders' town. */
+  /** Test builds only (LLM_MODE not live): extra signals e2e can read, such as npcSay `deep`. Never in production,
+   *  since they show relationship state (#161). */
+  testSignals?: boolean;
   arrivals?: boolean;
   worldName: string;
   /** Override every NPC's temperament (tests). */
@@ -211,6 +222,9 @@ const POSE_SAVE_MS = 60_000;
 
 /** The town project's events (a kind whose place isn't on the map yet is skipped until it is). */
 const TOWN_EVENTS_FILE = TownEventsFile.parse(townEventsJson);
+/** Newcomers' walks in, planned at build time (tools/world/arrival-paths.ts), and the world they were planned in. */
+const ARRIVAL_PATHS = ArrivalPathsFile.parse(arrivalPathsJson);
+const COLLIDERS_HASH = collidersHash(COLLIDERS);
 /** Characters' arrival scenes (content/cast/arrivals/), checked at load. */
 const ARRIVAL_FILES: ReadonlyMap<string, ArrivalFile> = new Map(
   [luneArrival, augieArrival, bernardoArrival].map((f) => {
@@ -218,6 +232,14 @@ const ARRIVAL_FILES: ReadonlyMap<string, ArrivalFile> = new Map(
     return [a.id, a];
   }),
 );
+/** Characters' words for them (content/cast/events/), checked at load. */
+const EVENT_LINES: ReadonlyMap<string, EventLinesFile> = new Map(
+  [lanternEveningLines, readingCircleLines, riverSwimLines].map((f) => {
+    const l = EventLinesFile.parse(f);
+    return [l.kind, l];
+  }),
+);
+const EVENT_SHARED = EventSharedFile.parse(eventsShared);
 
 /** Speed from the last accepted pose to this one, smoothed over moves (their timing jitters). Very close moves keep
  *  the last value. After standing still for a while (CREATURES.stillAfterMs) it starts from zero. */
@@ -253,6 +275,10 @@ export class TownCore {
   readonly camps: CampStore;
   /** What stops a living body: the world's colliders and every standing tent (back 80%; src/core/tents.ts). */
   private solid: readonly Collider[] = COLLIDERS;
+  /** Each NPC's legs planned so far: a tent re-plans only the legs whose search it can reach (src/sim/paths.ts). */
+  private readonly legCaches = new Map<string, LegCache>();
+  /** Test builds: the conversations whose first deep turn was already marked on the wire (npcSay `deep`). */
+  private readonly deepSignalled = new Set<string>();
   readonly deals: DealStore;
   readonly wildlife: Wildlife;
   readonly reports: ReportStore;
@@ -407,11 +433,34 @@ export class TownCore {
           .map(([id, p]) => ({ id, name: p.name })),
       playerName: (id) => this.playerPerson(id).name,
       npcName: (id) => this.residents.get(id)?.npc.name ?? id,
-      give: (playerId, item) => {
+      give: (playerId, item, note) => {
         if (this.survival.give('town', playerId, item) === null) return;
         if (this.live.has(playerId)) {
           this.sendBody(playerId, this.survival.get(playerId));
-          this.outbox.unsequenced(playerId, { type: 'survival', events: [{ kind: 'gift', item }] });
+          this.outbox.unsequenced(playerId, {
+            type: 'survival',
+            events: [{ kind: 'gift', item, ...(note !== undefined && { note }) }],
+          });
+        }
+      },
+      lines: EVENT_LINES,
+      shared: EVENT_SHARED,
+      say: (at, talkId, lines) => {
+        for (const [id, p] of this.live.entries()) {
+          if (this.notAlive(id) || distance2d(p, at) > TOWN_EVENTS.presentM) continue;
+          lines.forEach((l, i) =>
+            this.outbox.unsequenced(id, {
+              type: 'npcLine',
+              talkId,
+              npcId: l.npcId,
+              toNpcId: l.toNpcId,
+              text: l.text,
+              i,
+              n: lines.length,
+              gapMs: TOWN_EVENTS.lineGapMs,
+              ambient: false,
+            }),
+          );
         }
       },
       rememberGathering: (npcIds, players, summary) => {
@@ -436,8 +485,8 @@ export class TownCore {
           taint: false,
         });
       },
-      thought: (npcId, text, importance) =>
-        this.residents.get(npcId)?.mind.remember('thought', text, importance, null, false),
+      remember: (npcId, kind, text, importance) =>
+        this.residents.get(npcId)?.mind.remember(kind, text, importance, null, false),
       directorLog: (actors, at) =>
         this.director.logEvent({ kind: 'moment', actors: [...actors], at, nearPlayers: true }),
       broadcast: (m) => this.outbox.unsequenced(null, m),
@@ -530,7 +579,7 @@ export class TownCore {
       llm: d.llm,
       director: this.director,
       seed: d.worldName,
-      pinned: (since) => this.arrivals.forumPieces(since),
+      pinned: (since) => [...this.arrivals.forumPieces(since), ...this.townEvents.forumPieces(since)],
       playerNames: () => this.sql.all<{ name: string }>('SELECT name FROM players').map((p) => p.name),
       log: this.log,
     });
@@ -564,7 +613,12 @@ export class TownCore {
     this.d.sql.run('INSERT OR IGNORE INTO npc_state (id, name) VALUES (?, ?)', npc.id, npc.name);
     return {
       npc,
-      conv: new Conversation(this.d.sql, npc.id, planRoutes(npc.cast.spots, colliders), this.routeChanged),
+      conv: new Conversation(
+        this.d.sql,
+        npc.id,
+        this.routesOf(npc.id, npc.cast.spots, colliders),
+        this.routeChanged,
+      ),
       mind: new Mind(this.d.sql, this.d.clock, this.rng, npc),
     };
   }
@@ -579,7 +633,8 @@ export class TownCore {
     const pitched = solid.length !== this.solid.length;
     this.solid = solid;
     if (pitched)
-      for (const r of this.residents.values()) r.conv.reroute(planRoutes(r.npc.cast.spots, solid), true);
+      for (const r of this.residents.values())
+        r.conv.reroute(this.routesOf(r.npc.id, r.npc.cast.spots, solid), true);
     (this.residents as Map<string, Resident>).set(npcId, this.makeResident(npc, this.solid));
     this.routeChangedNow();
     this.outbox.unsequenced(null, { type: 'townsfolk', npcIds: [...this.residents.keys()] });
@@ -676,7 +731,7 @@ export class TownCore {
     if (!this.joinedAt.has(playerId)) this.joinedAt.set(playerId, now);
     this.live.set(playerId, { ...(this.live.get(playerId) ?? pose), name, atMs: now, dirty: false });
     const missed = seqAck > 0 ? this.outbox.since(playerId, seqAck) : null;
-    const snap = this.snapshot();
+    const snap = this.snapshot({ looks: true });
     this.outbox.unsequenced(playerId, {
       type: 'welcome',
       playerId,
@@ -684,6 +739,7 @@ export class TownCore {
       tick: this.tickNo(now),
       ...snap,
       resumed: missed !== null,
+      ...this.lookOrNone(playerId),
       noticesSeen:
         this.sql.one<{ n: number | null }>('SELECT notices_seen AS n FROM players WHERE id = ?', playerId)
           ?.n ?? null,
@@ -820,12 +876,16 @@ export class TownCore {
       return { arriveAt: had.arriveAt };
     const from = start ?? this.npcPose(npcId);
     const pausedRoute = had ? had.pausedRoute : r.conv.pauseRoute(now);
+    // A newcomer walking in: its path was planned when the world was built, if the world hasn't changed since.
+    const planned = start ? storedPath(ARRIVAL_PATHS, COLLIDERS_HASH, from, seat) : undefined;
+    if (start) this.log({ ev: 'arrival_path', npc: npcId, stored: !!planned });
     const e = setOut(
       { npcId, kind: 'seat', leg: 'out', speedMps: ERRAND.speedMps, seat, face: faceTo, pausedRoute },
       from,
       seat,
       COLLIDERS,
       now,
+      planned,
     );
     this.errands.put(e);
     this.errandSeen.set(npcId, 'walking');
@@ -1219,18 +1279,21 @@ export class TownCore {
     const last = lastContact(this.sql, r.npc.id, playerId);
     // A welcome gift owed (Hank's knife, survival.md §16.7 step 6): he comes over to give it, mood or not.
     const owed = talkingWith ? null : this.giftFor(r.npc, playerId, now);
-    const verdict = owed
-      ? { open: true as const }
-      : decideOpener(
-          this.d.temperament ?? temperamentOf(r.npc),
-          {
-            phase: hollowTime(now).phase,
-            npcBusyWithOther: !!talkingWith && talkingWith !== playerId,
-            msSinceLastOpener: now - last.opener,
-            msSinceLastTalk: now - last.talk,
-          },
-          this.rng,
-        );
+    // A newcomer's first words to a settler it hasn't met (its first days in town): it comes over, mood or not.
+    const first = talkingWith || owed ? undefined : this.firstWordsFor(r.npc.id, name, last, now);
+    const verdict =
+      owed || first
+        ? { open: true as const }
+        : decideOpener(
+            this.d.temperament ?? temperamentOf(r.npc),
+            {
+              phase: hollowTime(now).phase,
+              npcBusyWithOther: !!talkingWith && talkingWith !== playerId,
+              msSinceLastOpener: now - last.opener,
+              msSinceLastTalk: now - last.talk,
+            },
+            this.rng,
+          );
     this.log({
       ev: 'encounter',
       npc: r.npc.id,
@@ -1243,7 +1306,20 @@ export class TownCore {
       const p = this.live.get(playerId);
       return !!p && distance2d(p, npcAt()) <= OPENER.resetRange;
     };
-    return this.greet(r, playerId, name, owed, stillNear);
+    if (first) this.log({ ev: 'first_words', npc: r.npc.id, player: playerId });
+    return this.greet(r, playerId, name, owed, stillNear, first);
+  }
+
+  /** The newcomer's own first words to this settler, if they're due (src/sim/arrivals.ts firstWordsDue). */
+  private firstWordsFor(
+    npcId: string,
+    name: string,
+    contact: { talk: number; opener: number },
+    now: number,
+  ): string | undefined {
+    const lines = ARRIVAL_FILES.get(npcId)?.firstWords;
+    if (!lines?.length || !firstWordsDue(this.arrivals.arrived().get(npcId), now, contact)) return undefined;
+    return fillFirstWords(this.rng.pick(lines), cleanName(name));
   }
 
   /** The NPC opens a conversation, handing over a welcome gift if one is owed (`owed`). True if a line was sent. */
@@ -1318,10 +1394,18 @@ export class TownCore {
           ),
           remembered: this.memory.context(this.npcPerson(r.npc), player),
           ...(TURN_EXTRAS.enabled ? this.turnExtrasFor(r.npc, playerId, player) : {}),
-          ...this.townEventLine(),
+          ...this.townEventLine(r.npc.id),
         };
       },
       judged: (playerId, j, lineId) => this.befriend(r.npc, playerId, j, lineId),
+      ...(this.d.testSignals && {
+        deepSignal: (playerId: string) => {
+          const key = this.conversationKey(r.npc.id, playerId);
+          if (this.deepSignalled.has(key) || !deepTalk(this.depth.get(key) ?? [])) return false;
+          this.deepSignalled.add(key);
+          return true;
+        },
+      }),
       npcAt: () => this.npcPose(r.npc.id),
       fallbackLine: (playerId) => {
         const v = this.bedside.open(playerId);
@@ -1714,7 +1798,13 @@ export class TownCore {
     const row = this.sql.one<{ name: string }>('SELECT name FROM players WHERE id = ?', playerId);
     if (!row) return;
     const settled = () =>
-      this.outbox.unsequenced(playerId, { type: 'settled', replyTo: msg.msgId, playerId, name: row.name });
+      this.outbox.unsequenced(playerId, {
+        type: 'settled',
+        replyTo: msg.msgId,
+        playerId,
+        name: row.name,
+        ...this.lookOrNone(playerId),
+      });
     if (
       this.sql.one('SELECT 1 AS x FROM idempotency WHERE player_id = ? AND msg_id = ?', playerId, msg.msgId)
     )
@@ -1747,12 +1837,13 @@ export class TownCore {
       );
     });
     this.settledCache.set(playerId, true);
+    this.looks.delete(playerId);
     row.name = name;
     const me = this.live.get(playerId);
     if (me) me.name = name;
     this.log({ ev: 'settled', player: playerId });
     settled();
-    const mine = this.snapshot().players.find((x) => x.id === playerId);
+    const mine = this.snapshot({ looks: true }).players.find((x) => x.id === playerId);
     if (mine) this.outbox.reliable(null, { type: 'joined', player: mine }, now, playerId);
   }
 
@@ -2384,7 +2475,8 @@ export class TownCore {
    */
   private refreshTents(notify = true): void {
     this.solid = this.solids();
-    for (const r of this.residents.values()) r.conv.reroute(planRoutes(r.npc.cast.spots, this.solid), notify);
+    for (const r of this.residents.values())
+      r.conv.reroute(this.routesOf(r.npc.id, r.npc.cast.spots, this.solid), notify);
   }
 
   /** What walks go round: the world's colliders, settlers' tents, and the cast's tents standing (props' #414: Bernardo's
@@ -2393,6 +2485,13 @@ export class TownCore {
     const tents = this.camps.all().flatMap((c) => (c.tent ? [c.tent] : []));
     const here = [...(this.residents?.keys() ?? []), ...(arriving ? [arriving] : [])];
     return [...COLLIDERS, ...tentColliders(tents, TENT_RULES.shapes), ...npcTentColliders(here)];
+  }
+
+  /** An NPC's routes round these colliders, reusing its legs that nothing new can touch. */
+  private routesOf(npcId: string, spots: readonly XZ[], colliders: readonly Collider[]): Routes {
+    let cache = this.legCaches.get(npcId);
+    if (!cache) this.legCaches.set(npcId, (cache = newLegCache()));
+    return planRoutes(spots, colliders, NPC_RADIUS, cache);
   }
 
   /** Waking in your tent: you step out of the door, facing out, so the walls don't hold you in. */
@@ -2653,8 +2752,11 @@ export class TownCore {
     const email = this.emailOf(playerId);
     if (!email) return null;
     // An NPC on its way to visit any of their lives goes home first (#397); otherwise its route stays paused for good.
-    for (const id of accountIds(this.sql, email)) this.forgetPlayerErrands(id);
+    const lives = accountIds(this.sql, email);
+    for (const id of lives) this.forgetPlayerErrands(id);
     const r = deleteAccount(this.sql, email, emailHash, this.clock.now());
+    // No look of theirs is ever sent again (a ghost or joined entry); a memorial keeps only its tree shape.
+    for (const id of lives) this.looks.delete(id);
     this.live.delete(playerId);
     this.admins.delete(playerId);
     return r;
@@ -3001,7 +3103,25 @@ export class TownCore {
     this.outbox.reliable(null, { type: 'left', playerId }, now);
   }
 
-  snapshot(): { players: EntityState[]; npcs: NpcState[] } {
+  /** Each life's look (shared/settler.ts lookOf), read once from its settler record. Cleared when it changes. */
+  private readonly looks = new Map<string, SettlerLook | null>();
+  private lookOrNone(playerId: string): { look?: SettlerLook } {
+    const look = this.lookFor(playerId);
+    return look ? { look } : {};
+  }
+  lookFor(playerId: string): SettlerLook | null {
+    if (!this.looks.has(playerId)) {
+      const row = this.sql.one<{ s: string | null }>(
+        'SELECT settler AS s FROM players WHERE id = ?',
+        playerId,
+      );
+      this.looks.set(playerId, lookOf(row?.s ?? null));
+    }
+    return this.looks.get(playerId) ?? null;
+  }
+
+  /** Who and what is here. `looks`: with each settler's look (welcome and joined only; never every tick in `snap`). */
+  snapshot(opts: { looks?: boolean } = {}): { players: EntityState[]; npcs: NpcState[] } {
     const online = new Set(this.d.tx.connected());
     const players = [...this.live.entries()]
       .filter(([id]) => online.has(id) && !this.dead(id))
@@ -3013,6 +3133,7 @@ export class TownCore {
         z: p.z,
         rotY: p.rotY,
         ...(this.ghosts.isGhost(id) && { ghost: true as const }),
+        ...(opts.looks && this.lookOrNone(id)),
       }));
     return {
       players,
@@ -3385,8 +3506,8 @@ export class TownCore {
   }
 
   /** A town event coming up or under way, for the NPC's turn (code-made; no player in it). */
-  private townEventLine(): { townEvent?: string } {
-    const line = this.townEvents.mention(this.clock.now());
+  private townEventLine(npcId: string): { townEvent?: string } {
+    const line = this.townEvents.mention(this.clock.now(), npcId);
     return line ? { townEvent: line } : {};
   }
 

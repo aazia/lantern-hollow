@@ -41,6 +41,8 @@ export function makeTown(
     firstSettler?: boolean;
     /** The newcomers arrive on their evenings (town-core arrivals). */
     arrivals?: boolean;
+    /** Test-build signals on the wire (npcSay `deep`), as a non-live town sends them. */
+    testSignals?: boolean;
     /** A docs bundle for the Well-keeper (`# FILE:` markers), as server/docs-bundle.ts makes. */
     docs?: string;
     /** Structured log events from the town (ev: …). */
@@ -90,6 +92,7 @@ export function makeTown(
     ...(opts.tentFire && { tentFire: opts.tentFire }),
     ...(opts.firstSettler !== undefined && { firstSettler: opts.firstSettler }),
     ...(opts.arrivals !== undefined && { arrivals: opts.arrivals }),
+    ...(opts.testSignals !== undefined && { testSignals: opts.testSignals }),
     tx: { deliver: (to, m) => sent.push({ to, m }), connected: () => [...online] },
   });
   /** Join a player standing right next to the first NPC. */

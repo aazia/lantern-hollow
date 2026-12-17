@@ -18,6 +18,8 @@ export function makePanel(
   label: string,
   onOpen: (el: HTMLElement) => void,
   button?: HTMLElement,
+  /** After it closes (e.g. the journal saves what's typed). */
+  onClose?: () => void,
 ): Panel {
   const el = document.createElement('div');
   el.id = id;
@@ -37,6 +39,7 @@ export function makePanel(
       if (G.ui !== ui || (clicked && (el.contains(clicked) || button?.contains(clicked)))) return;
       el.hidden = true;
       G.ui = 'none';
+      onClose?.();
     },
     toggle() {
       if (G.ui === ui) p.close();
