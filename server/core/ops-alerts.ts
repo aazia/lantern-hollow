@@ -3,6 +3,7 @@
 // player text, ever (security.md §15, survival.md §16.10).
 import type { Clock } from '../../src/sim/clock.ts';
 import type { Sql } from '../sql.ts';
+import { getMeta, setMeta } from '../migrations/index.ts';
 
 export const OPS_KINDS = [
   /** Monthly AI spend crossed 50% or 80% of the budget. */
@@ -31,6 +32,18 @@ export const OPS_BOOT_GAP_MS = 10 * 60_000;
 /** A repeat of an unseen alert of the same kind within this window is counted, not added. */
 export const OPS_DEDUPE_MS = 6 * 3_600_000;
 
+/**
+ * Pushes to Azia (part 3, Azia 2026-12-17): an issue in her private alerts repo, which GitHub emails her. At most one
+ * per kind per 6 hours; a wellbeing ping at most once an hour. Numbers only, and never player text: a wellbeing ping
+ * says only that one is waiting in the admin view.
+ */
+export const OPS_PUSH_MS = 6 * 3_600_000;
+export const WELLBEING_PUSH_MS = 3_600_000;
+export const WELLBEING_PING = 'A wellbeing alert is waiting in the admin view';
+
+/** Where a push goes: title and body, both free of player text and ids. */
+export type AlertPush = (title: string, body: string) => void;
+
 export interface OpsAlert {
   id: string;
   at: number;
@@ -43,7 +56,39 @@ export interface OpsAlert {
 }
 
 export class OpsAlerts {
-  constructor(private readonly d: { sql: Sql; clock: Clock; log?: (e: Record<string, unknown>) => void }) {}
+  constructor(
+    private readonly d: {
+      sql: Sql;
+      clock: Clock;
+      log?: (e: Record<string, unknown>) => void;
+      push?: AlertPush;
+    },
+  ) {}
+
+  /** Push to Azia, throttled per kind (meta `ops_push:<kind>`). Ops pushes carry numbers only, never ids. */
+  ping(kind: OpsKind | 'wellbeing', detail: Record<string, number | string | boolean> = {}): boolean {
+    const { sql, clock, push } = this.d;
+    if (!push) return false;
+    const now = clock.now();
+    const key = `ops_push:${kind}`;
+    const every = kind === 'wellbeing' ? WELLBEING_PUSH_MS : OPS_PUSH_MS;
+    if (now - Number(getMeta(sql, key) ?? 0) < every) return false;
+    setMeta(sql, key, String(now));
+    if (kind === 'wellbeing') {
+      push(WELLBEING_PING, WELLBEING_PING);
+      return true;
+    }
+    const numbers = Object.entries(detail).filter(([, v]) => typeof v !== 'string');
+    push(
+      `Lantern Hollow: ${kind.replace(/_/g, ' ')}`,
+      [
+        `An ops alert (${kind}) is waiting in the admin view.`,
+        ...numbers.map(([k, v]) => `- ${k}: ${String(v)}`),
+        `At most one of these per kind every ${OPS_PUSH_MS / 3_600_000} hours.`,
+      ].join('\n'),
+    );
+    return true;
+  }
 
   /** Raise (or count again) an alert. Returns whether it's new (a fresh row), for a push to follow. */
   raise(kind: OpsKind, detail: Record<string, number | string | boolean> = {}): boolean {
@@ -56,6 +101,7 @@ export class OpsAlerts {
       now - OPS_DEDUPE_MS,
     );
     this.d.log?.({ ev: 'ops_alert', kind, ...detail });
+    this.ping(kind, detail);
     if (open) {
       sql.run(
         'UPDATE ops_alerts SET count = count + 1, last_at = ?, detail = ? WHERE id = ?',

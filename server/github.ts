@@ -14,6 +14,20 @@ export function githubFor(
   return github(env.GITHUB_ISSUES_TOKEN, fetcher);
 }
 
+/**
+ * Issues for Azia's alerts (ops alerts part 3), in her PRIVATE alerts repo: the game repo is public, so an alert filed
+ * there would be public. Live only, like githubFor; none unless ALERTS_REPO names another repo.
+ */
+export function alertsGithubFor(
+  env: { LLM_MODE: string; GITHUB_ISSUES_TOKEN?: string | undefined; ALERTS_REPO?: string | undefined },
+  fetcher: typeof fetch = fetch,
+): Github | undefined {
+  const repo = env.ALERTS_REPO?.trim();
+  if (env.LLM_MODE !== 'live' || !env.GITHUB_ISSUES_TOKEN || !repo) return undefined;
+  if (!/^[\w.-]+\/[\w.-]+$/.test(repo) || repo.toLowerCase() === REPO.toLowerCase()) return undefined;
+  return github(env.GITHUB_ISSUES_TOKEN, fetcher, repo);
+}
+
 export interface IssueState {
   state: 'open' | 'closed';
   labels: string[];
@@ -26,9 +40,9 @@ export interface Github {
   comments(n: number): Promise<string[]>;
 }
 
-export function github(token: string, fetcher: typeof fetch = fetch): Github {
+export function github(token: string, fetcher: typeof fetch = fetch, repo: string = REPO): Github {
   const call = async (method: string, path: string, body?: unknown): Promise<unknown> => {
-    const res = await fetcher(`https://api.github.com/repos/${REPO}${path}`, {
+    const res = await fetcher(`https://api.github.com/repos/${repo}${path}`, {
       method,
       headers: {
         authorization: `Bearer ${token}`,
