@@ -106,6 +106,7 @@ import {
   etaMs,
   setOut,
   standPoint,
+  visitStep,
   wireErrand,
   type Errand,
   type ErrandState,
@@ -219,6 +220,8 @@ export class TownCore {
   /** Visits arrived: the greeting under way, or given and talking (by NPC). Memory: after a restart, a gift still
    *  owed is offered again, and one already given just sends the NPC home. */
   private readonly visitGreeted = new Map<string, 'greeting' | 'greeted'>();
+  /** Re-plans in the visit under way (by NPC). Memory: a restart allows a few more. */
+  private readonly visitReplans = new Map<string, number>();
   /** A visit given up (`npc:player`): not again before this time. Memory: a restart means one early retry at most. */
   private readonly visitRetryAt = new Map<string, number>();
   /** When each player came into town on this connection (a visit waits KNIFE_VISIT.afterMs). Memory. */
@@ -740,11 +743,28 @@ export class TownCore {
     const owed = this.giftFor(r.npc, playerId, now);
     const welcoming = this.welcomedAt(playerId) === null; // a welcome walk (and Hank's carries the knife too)
     if (!owed && !welcoming) return this.endVisit(e, now, 'not_owed'); // picked one up, care began, or welcomed
-    if (now - (e.since ?? e.startedAt) > KNIFE_VISIT.giveUpMs) return this.endVisit(e, now, 'gave_up');
-    const arrived = errandState(e, now) === 'seated';
-    // Where he stands may sit a little off (nudged clear of a tree): greet within the opener's reset range.
-    const gap = distance2d(p, errandPose(e, now));
-    if (arrived && gap <= OPENER.resetRange) {
+    const since = e.since ?? e.startedAt;
+    const replans = this.visitReplans.get(e.npcId) ?? 0;
+    const step = visitStep(
+      {
+        arrived: errandState(e, now) === 'seated',
+        chasing: e.startedAt !== since,
+        visitMs: now - since,
+        walkMs: now - e.startedAt,
+        // Where he stands may sit a little off (nudged clear of a tree): greeted within the opener's reset range.
+        gapM: distance2d(p, errandPose(e, now)),
+        // `face` is where the player was when this walk was planned.
+        movedM: distance2d(p, e.face),
+        replans,
+      },
+      { greetM: OPENER.resetRange, ...KNIFE_VISIT },
+    );
+    if (step === 'give_up') return this.endVisit(e, now, 'gave_up');
+    if (step === 'replan') {
+      this.visitReplans.set(e.npcId, replans + 1);
+      return this.planVisit(r, playerId, p, now, e);
+    }
+    if (step === 'greet') {
       this.visitGreeted.set(e.npcId, 'greeting');
       this.log({ ev: 'visit', npc: e.npcId, player: playerId, step: 'arrived', welcome: welcoming });
       const stillNear = () => {
@@ -759,11 +779,7 @@ export class TownCore {
         if (sent) this.visitGreeted.set(e.npcId, 'greeted');
         else this.endVisit(cur, this.clock.now(), 'not_greeted');
       });
-      return;
     }
-    // `face` is where the player was when he set out: re-plan when they've moved on from there.
-    const moved = distance2d(p, e.face) > KNIFE_VISIT.retargetM || arrived;
-    if (moved && now - e.startedAt >= KNIFE_VISIT.retargetEveryMs) this.planVisit(r, playerId, p, now, e);
   }
 
   /** Free NPCs who owe a settler a welcome gift set out to them, once the settler has been in town a while. */
@@ -921,6 +937,7 @@ export class TownCore {
   /** Home again. Given up or turned away: not again for a while. */
   private endVisit(e: Errand, now: number, why: string): void {
     this.visitGreeted.delete(e.npcId);
+    this.visitReplans.delete(e.npcId);
     if (e.playerId !== undefined && why !== 'gone' && why !== 'done')
       this.visitRetryAt.set(`${e.npcId}:${e.playerId}`, now + KNIFE_VISIT.retryAfterMs);
     this.log({ ev: 'visit', npc: e.npcId, player: e.playerId, step: 'home', why });
