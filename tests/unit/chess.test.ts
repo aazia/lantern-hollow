@@ -4,13 +4,14 @@
 import { describe, expect, it } from 'vitest';
 import type { ChessOp } from '../../shared/chess.ts';
 import type { ServerMessage } from '../../shared/messages.ts';
-import { CHESS_BOARDS } from '../../src/sim/chess-boards.ts';
+import { CHESS_BOARDS, standPose } from '../../src/sim/chess-boards.ts';
 import { SIM_CONFIG } from '../../src/sim/config.ts';
 import { makeTown, reply } from './harness.ts';
 
 type Chess = Extract<ServerMessage, { type: 'chess' }>;
 const HW = CHESS_BOARDS.boards.heartwood;
-const BONE = CHESS_BOARDS.boards.bone;
+// the Bone Garden is played from behind your end of the court, not its centre: tests stand 1 m from black's spot
+const BONE = { ...CHESS_BOARDS.boards.bone, x: standPose('bone', 'b').x - 1, z: standPose('bone', 'b').z };
 const C = SIM_CONFIG.chess;
 
 /** A town; with `sql` and `start`, the same town after a restart (a new TownCore over the same database). */
@@ -93,7 +94,7 @@ describe('chess: matching and the lock', () => {
 
   it('too far from the board to sit', () => {
     const t = town();
-    const kip = t.joinAt('Kip', { x: HW.x + CHESS_BOARDS.sitReach + 3, z: HW.z });
+    const kip = t.joinAt('Kip', { x: HW.x + HW.reach + 3, z: HW.z });
     expect(t.act(kip, { op: 'sit', board: 'heartwood' })).toBe('too_far');
   });
 });
