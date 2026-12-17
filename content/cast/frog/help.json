@@ -557,7 +557,8 @@
     "can I move my tent",
     "why is there no tent yet",
     "why can't I pitch here",
-    "how do I confirm my tent"
+    "how do I confirm my tent",
+    "can I move my tent spot"
    ],
    "keywords": [
     "tent",
@@ -580,9 +581,10 @@
     "confirm",
     "cancel",
     "wet",
-    "in the way"
+    "in the way",
+    "move"
    ],
-   "answer": "Your tent kit's in your bag. Press A and choose Pitch your tent here: a ghost of it appears, and you walk it round until it's right. Enter or A to settle it, Esc to change your mind. If a spot won't do, it tells you why: too wet, a clearing everyone shares, something in the way, or too near another camp. The tent stands at dawn, so the first night you Sleep under the stars at your claim. One camp each. Ribbit. I come with it. Lucky you."
+   "answer": "Your tent kit's in your bag. Press A and choose Pitch your tent here: a ghost of it appears, and you walk it round until it's right. Enter or A to settle it, Esc to change your mind. If a spot won't do, it tells you why and where there's room. The tent stands at dawn, so the first night you Sleep under the stars at your claim. Changed your mind before then? Press A where you'd rather be: Move your tent spot. One camp each. Ribbit. I come with it. Lucky you."
   },
   {
    "id": "sleep",
