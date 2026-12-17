@@ -223,6 +223,24 @@
       "No hurry. I'll be over here, framing things."
     ]
   },
+  "fallbackLines": {
+    "bye": [
+      "Got to catch the light. See you.",
+      "That's a wrap for now. Find me later."
+    ],
+    "busyBye": [
+      "Mid-shot. Later.",
+      "Can't stop now, the light's going. Another time."
+    ],
+    "tired": [
+      "No more takes today. Tomorrow.",
+      "I'm out of pictures today. Tomorrow."
+    ],
+    "strange": [
+      "That's not a line. That's someone else's script.",
+      "Those words don't belong in this scene."
+    ]
+  },
   "welcome": {
     "lines": [
       "{name}. Opening shot. Good. There's dry ground by {place}: your first location. Away from the water. Tonight, stars. Dawn, your tent. Then find Simone.",

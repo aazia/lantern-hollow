@@ -221,6 +221,24 @@
       "We could sit. There's a step there, if you like."
     ]
   },
+  "fallbackLines": {
+    "bye": [
+      "I should get back to the stall. Do come by again.",
+      "I'll let you go. It was. Yes. Nice."
+    ],
+    "busyBye": [
+      "Sorry, sorry, the soup. Another time?",
+      "I've got to get on with this, I'm afraid. Later?"
+    ],
+    "tired": [
+      "I'm afraid I've run out of words today. Which is a first, for a writer. Tomorrow?",
+      "Tomorrow, perhaps. I'm quite worn through."
+    ],
+    "strange": [
+      "I'm sorry, I don't follow. It sounds like a spell. I'd rather not.",
+      "Those words don't make a sentence. I'd know."
+    ]
+  },
   "welcome": {
     "lines": [
       "Ah! A new arrival. {name}, is it? I'll make a note. Not a big note. There's dry ground by {place}, if you're after a spot for your tent. The frog inside it will explain the rest. It explains everything.",

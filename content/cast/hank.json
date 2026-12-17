@@ -224,6 +224,24 @@
       "Kettle's still warm, if you want to stay."
     ]
   },
+  "fallbackLines": {
+    "bye": [
+      "Got to check the traps. See you.",
+      "I'll let you be. Come by the fire sometime."
+    ],
+    "busyBye": [
+      "Hands are full. Later.",
+      "Can't stop now. Another time."
+    ],
+    "tired": [
+      "Done talking for today. Tomorrow.",
+      "Worn out. Come back tomorrow."
+    ],
+    "strange": [
+      "Don't know those words. Say it plain.",
+      "That sounded like a spell. Not my kind of thing."
+    ]
+  },
   "welcome": {
     "lines": [
       "You'll be {name}. Take this. Knife's yours; keep it sharp. Dry ground near {place}, away from the water. Tent's up by dawn; stars till then. I'll teach you to hunt when you're ready.",

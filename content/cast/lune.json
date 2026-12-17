@@ -230,6 +230,24 @@
       "It's okay. Sometimes I don't have words either. Then I make some up."
     ]
   },
+  "fallbackLines": {
+    "bye": [
+      "Okay, I've got to go. See you on the road!",
+      "I'll let you go. Come find me later?"
+    ],
+    "busyBye": [
+      "Sorry! Middle of something. Back soon!",
+      "Can't stop, can't stop. Later!"
+    ],
+    "tired": [
+      "I'm out of words today. That never happens. Tomorrow?",
+      "Tomorrow. I'm all used up today."
+    ],
+    "strange": [
+      "Huh. Those are weird words. Are you trying to cast a spell on me?",
+      "That didn't sound like you. That sounded like a spell."
+    ]
+  },
   "welcome": {
     "lines": [
       "Hi! You're new. {name}? I'm still new too, sort of. There's a good dry spot near {place}, away from the water. Claim it and sleep under the stars tonight. Best night, honestly. Tent's up by dawn.",

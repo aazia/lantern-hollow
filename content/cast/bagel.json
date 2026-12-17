@@ -213,6 +213,24 @@
       "We can sit. Even an ogre can sit."
     ]
   },
+  "fallbackLines": {
+    "bye": [
+      "Hm. I have thinking to do. Come back, and we will continue.",
+      "Go. The argument will keep. They always do."
+    ],
+    "busyBye": [
+      "Forgive me, Palm Court calls. Another time.",
+      "I am in the middle of something. Later, we argue."
+    ],
+    "tired": [
+      "Even Spirit must rest. Tomorrow.",
+      "My thoughts have gone thin today. Tomorrow, they will be thick again."
+    ],
+    "strange": [
+      "Hm. Those words do not mean anything. Or they mean to do something to me.",
+      "That is not a sentence. That is an incantation. I decline."
+    ]
+  },
   "welcome": {
     "lines": [
       "Hm. {name}. You arrived like the first scene of something. There's dry ground near {place}; make your claim there, away from the water. Then find Simone. She'll cast you better than I would.",
