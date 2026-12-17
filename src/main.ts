@@ -82,7 +82,7 @@ import { cursorFxState, initCursorFx } from './ui/cursorFx.ts';
 import { fakeConnection, feed, initOnline, sentState, updOnline } from './player/online.ts';
 import { setTownHour, townsfolkState, updTownsfolk } from './npc/townsfolk.ts';
 import { overheardQueue, updOverheard } from './npc/overheard.ts';
-import { mapState, updMap } from './ui/map.ts';
+import { mapState, setMapBridge, setMapCaves, updMap } from './ui/map.ts';
 import { applyLook, initLook, lookState, reduced, resetLook } from './player/look.ts';
 import { talkState } from './ui/talk.ts';
 import { bubbleTexts, updBubbles } from './ui/bubbles.ts';
@@ -404,6 +404,8 @@ function initMain2() {
       overheard: overheardQueue,
       talk: talkState,
       map: mapState,
+      mapBridge: setMapBridge,
+      mapCaves: setMapCaves,
       look: lookState,
       flatten: flattenState,
       bubbles: bubbleTexts,
