@@ -1,5 +1,6 @@
 // The name tag shown for the creature or person you look at.
 // (Split from the single-file client in P2; behaviour unchanged.)
+import { bubbleNearTop } from '../ui/bubbles.ts';
 import { inWater } from '../player/player.ts';
 import { camera } from '../render/renderer.ts';
 import { tagEl } from '../ui/dom.ts';
@@ -88,8 +89,9 @@ export function updTag(dt: number): void {
     );
     if (!best && inWater()) best = ['The river', 'press ↓ to dive into the reef below'];
   }
-  // while you talk with someone, the card doesn't name whoever else is behind them
-  if (G.ui === 'talk') {
+  // while you talk with someone, the card doesn't name whoever else is behind them; while you choose a tent spot the
+  // hint has the top of the screen; and a speech bubble up there isn't covered by it
+  if (G.ui === 'talk' || G.ui === 'pitch' || bubbleNearTop()) {
     best = null;
     G.tagT = 0;
   }
