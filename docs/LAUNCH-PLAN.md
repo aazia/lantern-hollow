@@ -94,8 +94,8 @@ checks the result before moving on. Rough effort is in focused sessions with Cla
    runner + one NPC talking through the server. *(3–5 sessions)*
 
 ### Stage B — The first playable evening (v1)
-**First milestone (Azia, 2026-12-16): the Hank slice.** Arrival, tent, knife, one hunt, one
-meal and one deep talk with Hank, end to end, before the rest of Stage B.
+**First milestone (Azia, 2026-12-19): the tutorial** (docs/design/drafts/first-session-v1.md): arrival,
+frog, Simone's mushroom errand, the frog's farewell, end to end. (The Hank slice of 12-16 is deferred.)
 5. **Controls + A-key actions + inventory UI + cursor rules.** *(1–2 sessions)*
 6. **Sign-up and onboarding:** title screen, Access login, invite codes, notices, settler
    creation (CLAUDE.md §17), then arrival, welcome NPC, tent claiming and dawn clearing, sleeping to
@@ -111,9 +111,8 @@ meal and one deep talk with Hank, end to end, before the rest of Stage B.
 7b. **NPC–NPC conversations + The Forum** (the town paper, formerly the Hollow Chronicle): NPCs meet on their routines, talk
    (one AI call per exchange), remember it, gain or lose affinity, gossip about it, and the
    notice board shows what happened. *(2–3 sessions)*
-8. **Survival basics:** hunger (online and offline), gathering, scavenging, gardening,
-   eating, the knife, 4–6 original creatures, simple hunting, food spoilage.
-   *(4–6 sessions)*
+8. **Survival basics: DEFERRED (Azia, 2026-12-19)** hunger, gardening, eating, the knife, creatures,
+   hunting, spoilage; code and assets kept, systems off. Foraging and the bag stay.
 9. **Multiplayer social:** chat, proximity bubbles, whisper, overhearing (approach and
    eavesdrop), group conversations. *(3–4 sessions)*
 10. **Journal and writing buddy.** *(2 sessions)*
