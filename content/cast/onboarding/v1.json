@@ -1,0 +1,25 @@
+{
+  "_note": "PLACEHOLDERS for the 19 Dec tutorial (docs/design/drafts/first-session-v1.md), for characters to rewrite; the keys are what the code reads. frog.farewell is Azia's suggested copy. The other onboarding files still hold the older brief's lines.",
+  "frog": {
+    "map": [
+      "See the little clock, up in the corner? The map sits under it.",
+      "Press **M** and have a proper look."
+    ],
+    "toSimone": ["Go and find **Simone**. She's on your map."],
+    "farewell": [
+      "Well, you've certainly been busy.",
+      "It seems like you have everything you need to start your journey, I suppose.",
+      "Oh! Whenever you're ready to call it a day, go up to your tent, press **A** and select **Save and Quit**.",
+      "You know where I am if you need me."
+    ]
+  },
+  "simone": {
+    "notice": ["Oh! Someone new. Stay there, darling, I'm coming over."],
+    "suggest": "We should take those together sometime.",
+    "together": "Not yet, darling. Let's pick a good evening for it."
+  },
+  "objectives": {
+    "map": { "title": "Finding your way", "line": "Open the map with {key:M}. Find Simone." },
+    "farewell": { "title": "A word from your frog", "line": "Listen to your frog." }
+  }
+}

@@ -160,16 +160,6 @@ export class Wildlife {
     return { result, gone: { id: key, why: 'hunted' } };
   }
 
-  /** Is there something to hunt this close? (the first session's tracking). */
-  anyHuntableNear(at: { x: number; z: number }, m: number): boolean {
-    const now = this.clock.now();
-    return Object.entries(this.out).some(([key, c]) => {
-      if (!this.huntable.has(parseCreatureId(key)?.species ?? '')) return false;
-      const p = posAt(c.motion, now);
-      return Math.hypot(p.x - at.x, p.z - at.z) <= m;
-    });
-  }
-
   /** How many are out now (tests, admin). */
   outCount(): number {
     return Object.keys(this.out).length;

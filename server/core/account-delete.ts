@@ -58,6 +58,7 @@ const DELETE_BY: [table: string, column: string, where?: string][] = [
   ['town_event_seen', 'player_id'],
   ['npc_group', 'player_id'],
   ['lessons', 'player_id'],
+  ['item_requests', 'player_id'],
   ['episode_people', 'who'],
   ['together', 'a'],
   ['together', 'b'],

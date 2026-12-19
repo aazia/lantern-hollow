@@ -2,7 +2,14 @@
 import { z } from 'zod';
 
 /** Things only the screen knows. Walking and turning the server sees for itself. */
-export const LESSON_REPORTS = ['view', 'tentInspected', 'mapOpened', 'mapClosed'] as const;
+export const LESSON_REPORTS = [
+  'view',
+  'mapOpened',
+  'mapClosed',
+  'bagOpened',
+  'bagClosed',
+  'dialogueClosed',
+] as const;
 export type LessonReport = (typeof LESSON_REPORTS)[number];
 
 export const LessonView = z.object({

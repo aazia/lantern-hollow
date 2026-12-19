@@ -312,6 +312,10 @@ export class Town extends DurableObject<Env> {
       this.core.bugReport(a.playerId, m);
     } else if (m.type === 'lessonReport') {
       this.core.lessonReport(a.playerId, m);
+    } else if (m.type === 'offer') {
+      this.core.offer(a.playerId, m);
+    } else if (m.type === 'together') {
+      this.core.together(a.playerId, m);
     } else if (m.type === 'lessonSkip') {
       this.core.lessonSkip(a.playerId);
     } else if (m.type === 'noticesSeen') {

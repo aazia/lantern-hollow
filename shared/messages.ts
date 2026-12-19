@@ -151,6 +151,15 @@ export const ClientMessage = z.discriminatedUnion('type', [
     step: z.string().max(32),
     what: z.enum(LESSON_REPORTS),
   }),
+  /** A → Offer: give an NPC the item they asked for (`requests`). Nothing comes back. */
+  z.object({
+    type: z.literal('offer'),
+    ...clientEnvelope,
+    npcId: z.string().max(40),
+    item: z.string().max(60),
+  }),
+  /** A near them → Take mushrooms together (open for `requests.together`). */
+  z.object({ type: z.literal('together'), ...clientEnvelope, npcId: z.string().max(40) }),
   /** Leave the lessons. */
   z.object({ type: z.literal('lessonSkip'), ...clientEnvelope }),
   /** Delete my account (backend.md §20.10): `confirm` is the living settler's name (case and spaces ignored), or
@@ -689,6 +698,23 @@ export const ServerMessage = z.discriminatedUnion('type', [
   }),
   /** The first session's card, on join and whenever it changes; `lesson` null: the lessons are over. */
   z.object({ type: z.literal('lesson'), ...serverEnvelope, lesson: LessonView.nullable() }),
+  /** What NPCs have asked this settler for, and whom "Take mushrooms together" is open with. */
+  z.object({
+    type: z.literal('requests'),
+    ...serverEnvelope,
+    open: z
+      .array(z.object({ npcId: z.string(), item: z.string(), qty: z.number().int().positive() }))
+      .max(32),
+    together: z.array(z.string()).max(32),
+  }),
+  /** Prewritten lines an NPC says to this settler. */
+  z.object({
+    type: z.literal('npcLines'),
+    ...serverEnvelope,
+    replyTo: z.string().optional(),
+    npcId: z.string(),
+    lines: z.array(z.string()).max(8),
+  }),
   /** A note to you from the town's keepers (Azia's warning, specs/trials.md §2), once, on arrival. */
   z.object({ type: z.literal('notice'), ...serverEnvelope, from: z.string(), text: z.string() }),
   /** Every camp in the town (survival.md §16.2), on join and whenever one changes: the standing tent and/or a claim

@@ -1343,6 +1343,26 @@
     "lookalike"
    ],
    "answer": "Two can look alike, one good and one bad, and at night they're hard to tell apart. Nobody eats them yet. Ribbit. Ask Hank what they are."
+  },
+  {
+   "id": "offer",
+   "menu": "Talking to people",
+   "feature": "npc.offer",
+   "source": "first-session-v1.md Quest 8 (Azia, 2026-12-19)",
+   "questions": [
+    "how do I give something",
+    "how do I offer a mushroom",
+    "can I give gifts",
+    "what is take mushrooms together"
+   ],
+   "keywords": [
+    "offer",
+    "give",
+    "gift",
+    "together",
+    "lacepipe"
+   ],
+   "answer": "When someone has asked you for something, stand close, press A and choose Offer. Only what they asked for, and nothing comes back: it isn't a trade. Ribbit. Afterwards you can suggest taking the mushrooms together."
   }
  ]
 }
