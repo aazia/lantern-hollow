@@ -113,7 +113,9 @@ test('the hand-painted cursors: images with hotspots and a system fallback, per 
   await page.click('#setBtn');
   await page.locator('#settings input[value="huge"]').check();
   // (by the panel, at the edge, it's the 32 px set: src/ui/cursors.ts; tests/e2e/cursor.spec.mjs)
-  await page.mouse.move(640, 360);
+  const { width, height } = page.viewportSize(); // CI's window is small: the middle of whichever it is
+  const middle = () => page.mouse.move(width / 2, height / 2);
+  await middle();
   expect(await cur('canvas')).toMatch(/url\(".*default.*"\) 10 10, default$/);
   // someone to talk to in front of you: the talk cursor over the forest
   await page.mouse.click(4, 4);
@@ -122,7 +124,7 @@ test('the hand-painted cursors: images with hotspots and a system fallback, per 
     const px = g.x + 1.6, pz = g.z;
     __h.set(px, pz, Math.atan2(-(g.x - px), -(g.z - pz)), 0.05);
   });
-  await page.mouse.move(640, 360); // away from the edge, where the 32 px set is used
+  await page.mouse.move(width / 2 + 1, height / 2); // away from the edge, where the 32 px set is used
   await step(12);
   expect(await cur('canvas')).toMatch(/url\(".*talk.*"\) \d+ \d+, pointer$/);
   expect(errors).toEqual([]);
