@@ -1,5 +1,5 @@
 // Migration 38: the first session's tutorial (src/sim/first-session.ts), one row per settler, so it resumes after a
-// disconnect or a restart; and what NPCs have asked settlers for (server/core/item-requests.ts); and errands may now be a meeting of two NPCs (rebuilt: the kind's CHECK can't be altered).
+// disconnect or a restart; and what NPCs have asked settlers for (server/core/item-requests.ts); and errands may now be a meeting of two NPCs, or a walk with a settler (rebuilt: the kind's CHECK can't be altered).
 export default {
   id: 38,
   name: 'lessons',
@@ -19,13 +19,14 @@ CREATE TABLE npc_errands_new (
   face_x REAL NOT NULL,
   face_z REAL NOT NULL,
   paused_route INTEGER NOT NULL,
-  kind TEXT NOT NULL DEFAULT 'seat' CHECK (kind IN ('seat', 'visit', 'meet')),
+  kind TEXT NOT NULL DEFAULT 'seat' CHECK (kind IN ('seat', 'visit', 'meet', 'follow', 'lead')),
   player_id TEXT,
   since INTEGER,
   with_npc TEXT,
-  talked_at INTEGER
+  talked_at INTEGER,
+  place TEXT
 );
-INSERT INTO npc_errands_new SELECT *, NULL, NULL FROM npc_errands;
+INSERT INTO npc_errands_new SELECT *, NULL, NULL, NULL FROM npc_errands;
 DROP TABLE npc_errands;
 ALTER TABLE npc_errands_new RENAME TO npc_errands;
 `,

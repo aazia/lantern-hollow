@@ -175,6 +175,8 @@ import { chessBusyLine } from './chess-lines.ts';
 /** The meeting after the tutorial: how long they stay talking, and when a walk that never ends is given up. */
 /** How near you must be to offer or suggest something (talking is ~3 m, CLAUDE.md §3). */
 const REACH_M = 3.5;
+/** Walking with a settler: how long at most, how long it waits once there, and how far is left behind. [DEFAULT] */
+const WALK = { maxMs: 180_000, waitMs: 30_000, loseM: 25, followM: 4, everyMs: 4_000 };
 const MEET = { talkMs: 90_000, giveUpMs: 300_000 };
 
 const TENT_SITES = TentSitesFile.parse(TENT_SITES_JSON).sites;
@@ -197,7 +199,9 @@ import { ARRIVAL } from '../../shared/places.ts';
 import V1_LINES from '../../content/cast/onboarding/v1.json' with { type: 'json' };
 import SIMONE_LINES from '../../content/cast/onboarding/simone.json' with { type: 'json' };
 import { LESSONS, WITH_SIMONE, type LessonEvent, type LessonSpot } from '../../src/sim/first-session.ts';
+import { placeById } from '../../shared/places.ts';
 import { ItemRequests } from './item-requests.ts';
+import type { Go } from '../../src/sim/in-game.ts';
 import {
   defaultLook,
   lookOf,
@@ -1124,6 +1128,7 @@ export class TownCore {
         this.stepVisit(e, now);
     this.lessonTick(now);
     this.meetTick(now);
+    this.walkTick(now);
     for (const npcId of [...this.visitGreeted.keys()]) {
       const e = this.errands.get(npcId);
       if (!e || e.kind !== 'visit' || e.leg !== 'out') this.visitGreeted.delete(npcId); // dropped (bedside), or home
@@ -1550,6 +1555,7 @@ export class TownCore {
         const lines = r.npc.cast.bedside?.lines ?? BEDSIDE_PLACEHOLDER.lines;
         return lines[Math.min(v.said + 1, lines.length - 1)];
       },
+      go: (playerId, go) => this.startGo(r.npc.id, playerId, go),
       proposed: (playerId, p) => {
         if (this.features.deals) this.suggestDeal(playerId, r.npc.id, p);
       },
@@ -2146,6 +2152,77 @@ export class TownCore {
       this.errandSeen.set(r.npc.id, errandState(e, now));
     }
     this.routeChangedNow();
+  }
+
+  /** An NPC agreed, in its reply, to walk with this settler (or to stop). Only one that's free does. */
+  private startGo(npcId: string, playerId: string, go: Go): void {
+    const r = this.residents.get(npcId);
+    const me = this.live.get(playerId);
+    const had = this.errands.get(npcId);
+    const walking = had && (had.kind === 'follow' || had.kind === 'lead') && had.playerId === playerId;
+    if (!r || !me || this.notAlive(playerId)) return;
+    if (go.mode === 'stop') {
+      if (walking) this.releaseNpc(npcId);
+      return;
+    }
+    // Busy with a board, a visit, a meeting, someone else's walk or a bedside: it stays put.
+    if ((had && !walking && had.leg !== 'home') || this.bedside.sittingWith(npcId)) return;
+    const now = this.clock.now();
+    let to: { x: number; z: number } | undefined = me;
+    if (go.mode === 'lead')
+      to = go.place === 'their-tent' ? this.camps.of(playerId)?.tent : placeById(go.place);
+    if (!to) return;
+    const from = this.npcPose(npcId);
+    const spot = standClear(standPoint(from, to, go.mode === 'follow' ? KNIFE_VISIT.standOffM : 1.5), me);
+    this.walkWith(
+      {
+        npcId,
+        kind: go.mode,
+        playerId,
+        since: now,
+        ...(go.mode === 'lead' && { place: go.place }),
+        leg: 'out',
+        speedMps: ERRAND.speedMps,
+        seat: spot,
+        face: { x: to.x, z: to.z },
+        pausedRoute: had ? had.pausedRoute : r.conv.pauseRoute(now),
+      },
+      from,
+      now,
+    );
+    this.log({
+      ev: 'walk',
+      npc: npcId,
+      player: playerId,
+      mode: go.mode,
+      ...(go.mode === 'lead' && { place: go.place }),
+    });
+  }
+
+  private walkWith(e: Omit<Errand, 'path' | 'startedAt' | 'arriveAt'>, from: Pose, now: number): void {
+    const next = setOut(e, from, e.seat, COLLIDERS, now);
+    this.errands.put(next);
+    this.errandSeen.set(e.npcId, errandState(next, now));
+    this.routeChangedNow();
+  }
+
+  /** Walks under way: over when they're left behind or it's gone on long enough; a follow keeps up. */
+  private walkTick(now: number): void {
+    for (const e of this.errands.all()) {
+      if ((e.kind !== 'follow' && e.kind !== 'lead') || e.leg !== 'out') continue;
+      const me = e.playerId === undefined ? undefined : this.live.get(e.playerId);
+      const at = this.npcPose(e.npcId);
+      const gap = me ? distance2d(me, at) : Infinity;
+      const long = now - (e.since ?? now) > WALK.maxMs;
+      const there = e.kind === 'lead' && now - e.arriveAt > WALK.waitMs;
+      if (!me || this.notAlive(e.playerId as string) || long || there || gap > WALK.loseM) {
+        this.releaseNpc(e.npcId);
+        continue;
+      }
+      if (e.kind !== 'follow' || gap <= WALK.followM || now - e.startedAt < WALK.everyMs) continue;
+      const seat = standClear(standPoint(at, me, KNIFE_VISIT.standOffM), me);
+      this.walkWith({ ...e, seat, face: { x: me.x, z: me.z } }, at, now);
+    }
   }
 
   /** A meeting: when both have arrived they talk; a while later they go their ways. */

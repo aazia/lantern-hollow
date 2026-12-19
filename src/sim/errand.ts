@@ -11,7 +11,9 @@ import type { Collider, XZ } from '../core/collide.ts';
 export interface Errand {
   npcId: string;
   /** Sit at a seat (chess), or walk over to a player and stand with them (a visit). */
-  kind: 'seat' | 'visit' | 'meet';
+  kind: 'seat' | 'visit' | 'meet' | 'follow' | 'lead';
+  /** A lead: where it's taking them (src/sim/in-game.ts). */
+  place?: string;
   /** A meeting: the other NPC walking to it, and when their talk began. */
   with?: string;
   talkedAt?: number;
