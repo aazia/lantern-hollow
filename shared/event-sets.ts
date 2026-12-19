@@ -4,7 +4,7 @@
 import { z } from 'zod';
 import EVENT_SETS_JSON from '../content/world/event-sets.json' with { type: 'json' };
 
-/** Astra's Batch 9 ids (stand-ins until hers arrive), the tent kit's furniture, and the copied pages. */
+/** Astra's Batch 9 ids (her models; stand-ins if they can't load), the tent kit's furniture, and the copied pages. */
 export const SET_MODELS = [
   'paper-lantern',
   'lantern-pole',
@@ -13,7 +13,9 @@ export const SET_MODELS = [
   'sitting-rock',
   'towel-pile',
   'towel-line',
-  'palm-small',
+  'palm-small-a',
+  'palm-small-b',
+  'palm-small-c',
   'inside-stool',
   'inside-mat',
   'pages',
@@ -35,11 +37,22 @@ export const SetPiece = z
     phase: z.enum(SET_PHASES),
     /** A solid circle (metres): only for `always` pieces, so the world's colliders never change with an event. */
     solid: z.number().positive().max(3).optional(),
+    /** Where the solid's centre is in the model's own space (x, z), when it isn't at its foot (a palm's root). */
+    solidAt: XZ.optional(),
   })
   .refine((p) => p.solid === undefined || p.phase === 'always', {
     message: 'only an always piece may be solid',
   });
 export type SetPiece = z.infer<typeof SetPiece>;
+
+/** Where a piece's solid stands in the world: its foot, or its `solidAt` turned with it. */
+export function solidCentre(p: SetPiece): [number, number] {
+  const [dx, dz] = p.solidAt ?? [0, 0];
+  const c = Math.cos(p.rotY),
+    s = Math.sin(p.rotY);
+  // three.js's turn about +Y: x' = x cos + z sin, z' = -x sin + z cos
+  return [p.x + dx * c + dz * s, p.z - dx * s + dz * c];
+}
 
 export const EventSet = z
   .object({

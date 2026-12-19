@@ -37,7 +37,7 @@ import { initFungiSpots1 } from './world/fungi.ts';
 import { initGlade1 } from './world/glade.ts';
 import { initBoard1 } from './world/board.ts';
 import { initLandmarks1, loadLandmarks, updLandmarks } from './world/landmarks.ts';
-import { eventSetsState, initEventSets1, updEventSets } from './world/eventSets.ts';
+import { eventSetsState, initEventSets1, loadEventProps, updEventSets } from './world/eventSets.ts';
 import { initPathGlow1 } from './world/pathGlow.ts';
 import { bridgesState, initBridges1, loadBridges, setBridgeState } from './world/bridges.ts';
 import { initVillage1 } from './world/village.ts';
@@ -544,7 +544,7 @@ function build() {
 }
 initDom1();
 initModels1();
-Promise.all([loadModels(), loadLandmarks(), loadBridges()]).then(([m]) => {
+Promise.all([loadModels(), loadLandmarks(), loadBridges(), loadEventProps()]).then(([m]) => {
   G.MODELS = m;
   setTimeout(build, 40);
 });

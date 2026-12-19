@@ -5,6 +5,9 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
 ## 6. Special arcs
 
 ### 6.1 The journal and the writing buddy (one per player)
+**Off for now (Azia, 2026-12-17):** `JOURNAL.enabled = false` (src/sim/journal.ts). No buddy offers a journal, no
+prompts are made, nothing is sent, saves are refused, and the client has no J key or journal button. The code and the
+data stay (migration 33), so it can come back by flipping the flag. Sharing (J4, #501) is parked.
 - There are as many journals as players. **Every player gets exactly one**, from whichever
   NPC they connect with best.
 - **Trigger:** the journal is offered *during a conversation*, when that conversation
