@@ -1,6 +1,7 @@
 // A TownCore on node:sqlite with a fake clock, fake sockets and a scriptable AI transport.
 import type { ServerMessage } from '../../shared/messages.ts';
 import { manualClock } from '../../src/sim/clock.ts';
+import { ALL_FEATURES, type Features } from '../../src/sim/features.ts';
 import { TownCore } from '../../server/core/town-core.ts';
 import type { Pose } from '../../src/sim/movement.ts';
 import { Llm } from '../../server/llm/llm.ts';
@@ -38,6 +39,7 @@ export function makeTown(
     busy?: BusyWith;
     github?: import('../../server/github.ts').Github;
     journal?: boolean;
+    features?: Partial<Features>;
     /** New accounts make their first settler before playing (town-core firstSettler). */
     firstSettler?: boolean;
     /** New accounts need an invite code (town-core invites). */
@@ -91,6 +93,8 @@ export function makeTown(
     ...(opts.busy && { busy: opts.busy }),
     ...(opts.github && { github: opts.github }),
     ...(opts.journal !== undefined && { journal: opts.journal }),
+    // The deferred systems run in tests unless a test says otherwise, so their code stays covered.
+    features: opts.features ?? ALL_FEATURES,
     ...(opts.docs !== undefined && { docs: opts.docs }),
     ...(opts.chess !== undefined && { chess: opts.chess }),
     ...(opts.tentFire && { tentFire: opts.tentFire }),
