@@ -19,6 +19,7 @@ import { SURF, uwH } from '../world/reef.ts';
 import { H, WY, lerp, rx } from '../world/terrain.ts';
 import { deckAt } from '../core/paths.ts';
 import { hungerSlow } from './body.ts';
+import { underwaterOn } from '../ui/features.ts';
 import { onMoveEvent } from './dive.ts';
 import { ctl } from './keys.ts';
 import { P, U, collidersData } from './player.ts';
@@ -85,6 +86,7 @@ const state = (): MoveState => ({
 
 /** ↓ in the river (`key`, which waits out the cool-down after surfacing) or A → Dive here (`menu`). */
 export function askDive(by: 'key' | 'menu'): void {
+  if (!underwaterOn()) return;
   if (diveAsk !== 'menu') diveAsk = by;
 }
 /** A → Surface. */
@@ -92,7 +94,7 @@ export function askSurface(): void {
   surfaceAsk = true;
 }
 /** Could a dive start now (A's menu)? */
-export const diveOpen = (): boolean => canDive(state(), env(), 'menu');
+export const diveOpen = (): boolean => underwaterOn() && canDive(state(), env(), 'menu');
 
 function oneStep(e: Env): void {
   const c = ctl.state;
