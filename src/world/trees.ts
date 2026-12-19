@@ -147,11 +147,12 @@ function tree(x: number, z: number, s: number): void {
 // rocks and the mossy cliff
 /** Rocks this big (radius, metres) stand only out at the edge of the hollow (Azia); smaller ones stay where drawn. */
 const BIG_ROCK = 1.2;
-/** How far from the water's edge the big ones go. */
-const EDGE = 34;
+/** Where the big ones go: this far from the river's middle, plus their own radius, so just outside where you can walk
+ * (src/core/collide.ts keeps you within 38). */
+const EDGE = 38.5;
 function rock(drawnX: number, z: number, s: number, sy: number): void {
   // moved after its draws, so nothing else in the seeded world moves
-  const x = s < BIG_ROCK ? drawnX : rx(z) + Math.sign(drawnX - rx(z)) * (rw(z) + EDGE + s);
+  const x = s < BIG_ROCK ? drawnX : rx(z) + Math.sign(drawnX - rx(z)) * (EDGE + s);
   const g = new T.SphereGeometry(1, 40, 28),
     p = g.getAttribute('position'),
     ph = R() * 50;

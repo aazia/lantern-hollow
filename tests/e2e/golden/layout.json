@@ -1,11 +1,11 @@
 {
-  "colliders": "f72d749e",
+  "colliders": "97070d9a",
   "heights": "a631f1b6",
   "places": "39f213b0",
   "land": {
-    "instanced": "713a3bb7",
-    "meshes": "3cd7967e",
-    "nInst": 114,
-    "nMesh": 2222
+    "instanced": "17bffd5f",
+    "meshes": "e490509f",
+    "nInst": 109,
+    "nMesh": 1485
   }
 }
