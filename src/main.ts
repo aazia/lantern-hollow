@@ -90,6 +90,7 @@ import { bagNow, initInventory, setInventory, setJournal, showBar } from './ui/i
 import { initFullscreen } from './ui/fullscreen.ts';
 import { initSettings } from './ui/settings.ts';
 import { cursorFxState, initCursorFx } from './ui/cursorFx.ts';
+import { cursorEdgeState } from './ui/cursors.ts';
 import { fakeConnection, feed, initOnline, sentState, updOnline } from './player/online.ts';
 import { setTownHour, townsfolkState, updTownsfolk } from './npc/townsfolk.ts';
 import { overheardQueue, updOverheard } from './npc/overheard.ts';
@@ -332,6 +333,7 @@ function initMain2() {
       setInventory,
       setJournal,
       fx: cursorFxState,
+      cursorEdge: cursorEdgeState,
       /** A fingerprint of the world as built (tests/e2e/layout.spec.mjs). */
       layout: layoutPrint,
       /** The world's colliders as data (content/world/colliders.json is generated from this). */
