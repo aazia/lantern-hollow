@@ -19,9 +19,8 @@ async function arrive(page, step, over = { needsSettler: true }) {
 }
 async function makeSettler(page, name) {
   await page.click('#creation .surprise');
-  while ((await page.evaluate(() => __h.creation.state())).step < 9) await page.click('#creation .nav .skip');
-  await page.fill('#creation .field input >> nth=0', name);
-  await page.click('#creation .nav .next');
+  while ((await page.evaluate(() => __h.creation.state())).step < 5) await page.click('#creation .nav .skip');
+  await page.fill('#creation .step .field input', name);
   await page.click('#creation .nav .enter');
 }
 
@@ -48,11 +47,10 @@ test('a taken name reopens creation with the reason; already_settled lets you in
   await arrive(page, step);
   await makeSettler(page, 'Juniper');
   await feed(page, { type: 'error', v: 1, seq: 2, code: 'settle_refused', replyTo: 'settle1', reason: 'name_taken' });
-  expect(await page.evaluate(() => __h.creation.state())).toMatchObject({ open: true, step: 10 });
-  await expect(page.locator('#creation .problems li')).toContainText('already goes by that name');
-  await page.click('#creation .problems .fix');
-  await page.fill('#creation .field input >> nth=0', 'Bramble');
-  await page.click('#creation .nav .next');
+  expect(await page.evaluate(() => __h.creation.state())).toMatchObject({ open: true, step: 5 });
+  await expect(page.locator('#creation .name-popup')).toContainText('already goes by that name');
+  await page.locator('#creation .name-popup input').fill('Bramble');
+  await page.keyboard.press('Enter');
   await page.click('#creation .nav .enter');
   expect((await settles(page)).map((s) => s.name)).toEqual(['Juniper', 'Bramble']);
   // held meanwhile: other answers say settle_first, quietly

@@ -26,20 +26,16 @@ Items marked **[DEFAULT, Azia to confirm]** are usable defaults until Azia decid
   the cursor never hides.
 
 ## 2. The flow (one screen per step, live 3D preview on the right)
-1. **Kin** (species family)
-2. **Body**
-3. **Face**
-4. **Colours** (skin, eyes, hair)
-5. **Hair**
-6. **Clothes**
-7. **One small thing** (the accessory)
-8. **Your tent**
-9. **Name, where you drifted from, and what you're leaving behind**
-10. **Look at yourself:** the settler at the riverbank at dusk (the fixed riverbank camera),
-    turning slowly, with a lantern; "Back" or "Enter the hollow".
+(Azia, 2026-12-17, first-session brief. It overrides the choices described in §3–§8 and §10–13 wherever they differ.)
+1. **Skin and eyes** (and cursor size)
+2. **Hair** (style and colour)
+3. **Clothes** (and their colours)
+4. **Your tent** (shape and canvas; the preview shows the tent)
+5. **Name** (letters, spaces and hyphens; problems show in a popup with the name field), then "Enter the hollow".
 
-The preview always shows the settler at true scale beside a faint outline of a 1.0 settler
-and, for fun, a goblin (0.85) and Hank (1.3).
+**Fixed for everyone:** drifter; size 1; the longest legs and arms, slender, the smallest shoulders, no belly, regular
+hands, upright; a neutral face, no freckles; one glow; no keepsake; no "drifted from" or "leaving behind". Drag to turn
+the preview; nothing turns on its own.
 
 ## 3. Kin (species family)
 Six kin (decided by Azia 2026-12-15), each a starting set of parts and morph ranges on the same biped. All
