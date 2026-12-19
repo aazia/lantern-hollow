@@ -73,7 +73,7 @@ export function initInput1(): void {
       closeRelationships();
       closeOps();
       closeReport();
-      closeTalk();
+      closeTalk(null, true);
       closeActions();
       closePanels();
       closeSettings();
@@ -104,7 +104,7 @@ export function initInput1(): void {
     if (G.ui === 'deal') closeDeal(t);
     if (G.ui === 'relationships') closeRelationships(t);
     if (G.ui === 'ops') closeOps(t);
-    if (G.ui === 'talk') closeTalk(t);
+    if (G.ui === 'talk') closeTalk(t, true);
     if (G.ui === 'chat') closeChat(t);
     if (G.ui === 'actions') closeActions(t);
     closePanels(t);

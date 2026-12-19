@@ -232,6 +232,11 @@ export class NetClient {
     if (this.typingThrottle.shouldSend(npcId, nowMs)) this.raw({ type: 'typing', npcId });
   }
 
+  /** You closed the talk box: your part of this NPC's talk ends now (backend2's #487). Not retried. */
+  talkLeave(npcId: string): void {
+    this.raw({ type: 'talkLeave', npcId });
+  }
+
   /** Chat to other players (multiplayer.md §12), or a whisper to one (`to`). Not retried: a lost line is re-typed,
    *  never sent twice. */
   chat(text: string, to?: string): string {

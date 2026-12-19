@@ -295,6 +295,7 @@ export function route(m: ServerMessage): void {
 
 const sentForTests: { npcId: string; text: string }[] = [];
 const deletesForTests: string[] = [];
+const leftForTests: string[] = [];
 let typedForTests = 0;
 /** For tests (no server): talk as if connected, keeping what would be sent. */
 export function fakeConnection(): void {
@@ -310,6 +311,7 @@ export function fakeConnection(): void {
       return true;
     },
     typing: () => void typedForTests++,
+    leave: (npcId) => void leftForTests.push(npcId),
     ask: (itemId) => {
       asksForTests.push(itemId);
       talkingTo = 'hank';
@@ -386,6 +388,7 @@ const reportsForTests: { playerId: string; reason: string }[] = [];
 export const sentState = () => ({
   talk: [...sentForTests],
   deleteAccount: [...deletesForTests],
+  talkLeave: [...leftForTests],
   typing: typedForTests,
   act: [...actsForTests],
   report: [...reportsForTests],
@@ -464,6 +467,9 @@ export function initOnline(): void {
     // throttled in NetClient (src/net/typing.ts), so every keystroke can call it
     typing: (npcId) => {
       if (net && online) net.typing(npcId, Date.now());
+    },
+    leave: (npcId) => {
+      if (net && online) net.talkLeave(npcId);
     },
     ask: (itemId) => {
       if (!net || !online) return false;
