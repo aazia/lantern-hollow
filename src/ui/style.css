@@ -12,6 +12,20 @@
   box-sizing: border-box;
   min-width: 0;
 }
+/* Things the browser gives its own cursor (links, disclosure triangles, pickers, checkboxes): the painted one instead,
+   so nothing in the game shows a plain arrow or hand. Text fields keep their text cursor. */
+a,
+summary,
+select,
+label,
+input[type='checkbox'],
+input[type='radio'],
+input[type='range'],
+input[type='color'],
+input[type='number'],
+input[type='file'] {
+  cursor: var(--cur-hover);
+}
 html,
 body {
   margin: 0;
@@ -1392,7 +1406,7 @@ body.looking canvas {
   color: #f0c878;
 }
 #relationships summary {
-  cursor: pointer;
+  cursor: var(--cur-hover);
   padding: 2px 0;
 }
 #relationships ul {
@@ -2089,7 +2103,7 @@ body.looking canvas {
   opacity: 0.85;
 }
 #noticesCard summary {
-  cursor: pointer;
+  cursor: var(--cur-hover);
   margin-bottom: 6px;
 }
 #noticesCard details p {
