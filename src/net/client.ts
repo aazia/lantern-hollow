@@ -4,11 +4,14 @@ import { ServerMessage, type ClientMessage } from '../../shared/messages.ts';
 import { MOVE_SEND_HZ, PROTOCOL_VERSION } from '../../shared/protocol.ts';
 import { TypingThrottle } from './typing.ts';
 
-type Status = 'connecting' | 'online' | 'reconnecting' | 'refresh' | 'left' | 'adults';
+type Status = 'connecting' | 'online' | 'reconnecting' | 'refresh' | 'left' | 'adults' | 'invite';
 /** The server's close code for a settler who has been banned (backend1's #226): never reconnect. */
 export const CLOSE_LEFT = 4003;
 /** A new account without `adult=1` (accounts.md §17: adults only): nothing was stored; ask, then connect again. */
 export const CLOSE_ADULTS_ONLY = 4005;
+/** A new account with no invite code held (accounts.md §17): nothing was stored; ask for one, then connect again.
+ *  Never reconnects by itself. */
+export const CLOSE_INVITE_NEEDED = 4008;
 /** The server made your new life (`reborn`) and closes the old one's socket: reconnect now, as the new person. */
 export const CLOSE_REBORN = 4004;
 type Outgoing = ClientMessage extends infer M
@@ -114,6 +117,11 @@ export class NetClient {
       if (e.code === CLOSE_ADULTS_ONLY) {
         this.stopped = true;
         this.h.status('adults');
+        return;
+      }
+      if (e.code === CLOSE_INVITE_NEEDED) {
+        this.stopped = true;
+        this.h.status('invite');
         return;
       }
       if (e.code === CLOSE_REBORN) {

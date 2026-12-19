@@ -58,6 +58,7 @@ function start(myName: string): void {
           reconnecting: 'Reconnecting…',
           refresh: 'The hollow has changed. Refresh to continue.',
           left: 'this settler has left the hollow',
+          invite: 'a new account needs an invite code (the game asks for it)',
           adults: 'a new account needs adult=1 (18+)',
         }[s];
       },

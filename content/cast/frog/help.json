@@ -567,6 +567,28 @@
    "answer": "Settlers near you see your chat in a bubble over your head, so anyone in the ferns can read it. When two townsfolk talk, walk close and you'll overhear them. Ribbit. That's how gossip starts."
   },
   {
+   "id": "invite",
+   "menu": "Multiplayer and chat",
+   "feature": "accounts.invite",
+   "source": "accounts.md §17 step 3; backend1 #477, client invite screen",
+   "questions": [
+    "how do I bring a friend",
+    "can my friend play",
+    "how do I invite someone",
+    "where do I get an invite code"
+   ],
+   "keywords": [
+    "invite",
+    "friend",
+    "code",
+    "join",
+    "bring",
+    "sign up",
+    "new player"
+   ],
+   "answer": "Ask Azia. She hands out the invite codes, one for each new person. Your friend types theirs the first time they come in, and never again. The hollow stays small on purpose: fifty settlers at most. Ribbit. Bring someone good. We'll all be living with them."
+  },
+  {
    "id": "report",
    "menu": "Multiplayer and chat",
    "feature": "multiplayer.report",
