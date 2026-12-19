@@ -5,7 +5,8 @@ import { describe, expect, it } from 'vitest';
 import PLACES from '../../content/world/places.json' with { type: 'json' };
 import COLLIDERS from '../../content/world/colliders.json' with { type: 'json' };
 import RULES from '../../content/rules/town-events.json' with { type: 'json' };
-import { EVENT_SETS, EventSetsFile } from '../../shared/event-sets.ts';
+import { EVENT_SETS, EventSetsFile, solidCentre } from '../../shared/event-sets.ts';
+import TRUNKS from '../../assets/models/event-props/trunks.json' with { type: 'json' };
 import EVENT_SETS_JSON from '../../content/world/event-sets.json' with { type: 'json' };
 import { floatAt, setsShown, type EventTimes } from '../../src/sim/event-sets.ts';
 import { bankDistance, isWater, riverX } from '../../src/core/terrain.ts';
@@ -15,7 +16,7 @@ const cols = (COLLIDERS as { kind?: string; x: number; z: number; r: number; y0?
   (c) => (c.kind ?? 'circle') === 'circle' && c.y0 === undefined && c.r >= 0.1,
 );
 /** Gap from (x, z) to the nearest solid, leaving out the piece's own circle. */
-const gap = (x: number, z: number, own = 0) =>
+const gap = (x: number, z: number, own = 0): number =>
   Math.min(
     ...cols
       .filter((c) => !(own && Math.hypot(c.x - x, c.z - z) < 0.01 && Math.abs(c.r - own) < 0.01))
@@ -39,11 +40,28 @@ describe('event sets: the data', () => {
   });
   it('the solid pieces are in colliders.json (from tools/world/colliders.mjs)', () => {
     for (const s of EVENT_SETS)
-      for (const p of s.pieces.filter((q) => q.solid))
+      for (const p of s.pieces.filter((q) => q.solid)) {
+        const [x, z] = solidCentre(p);
         expect(
-          cols.some((c) => Math.hypot(c.x - p.x, c.z - p.z) < 0.01 && Math.abs(c.r - p.solid!) < 0.01),
+          cols.some((c) => Math.hypot(c.x - x, c.z - z) < 0.01 && Math.abs(c.r - p.solid!) < 0.01),
           p.id,
         ).toBe(true);
+      }
+  });
+  it('each palm (Azia: yes, 2026-12-17) is solid round its trunk as the tool measured it, and frames the circle', () => {
+    const rc = EVENT_SETS.find((s) => s.kind === 'reading-circle')!;
+    const palms = rc.pieces.filter((p) => p.model.startsWith('palm-small'));
+    expect(palms.map((p) => p.model).sort()).toEqual(['palm-small-a', 'palm-small-b', 'palm-small-c']);
+    for (const p of palms) {
+      const t = (TRUNKS as Record<string, { x: number; z: number; r: number }>)[p.model]!;
+      expect(p.phase, p.id).toBe('always');
+      expect(p.solid, p.id).toBeCloseTo(t.r, 2);
+      expect(p.solidAt, p.id).toEqual([t.x, t.z]);
+      // round the circle, outside its seats and stands, clear of the stone
+      const d = Math.hypot(p.x - -21.1, p.z - 112.2);
+      expect(d, p.id).toBeGreaterThan(3.8);
+      expect(d, p.id).toBeLessThan(5);
+    }
   });
 });
 
@@ -53,7 +71,8 @@ describe('event sets: where things stand', () => {
       for (const p of s.pieces.filter((q) => q.model !== 'pages')) {
         // (the pages lie on the stone)
         const r = p.solid ?? 0.15;
-        expect(gap(p.x, p.z, p.solid), `${s.kind} ${p.id}`).toBeGreaterThanOrEqual(r);
+        const [cx, cz] = solidCentre(p);
+        expect(gap(cx, cz, p.solid), `${s.kind} ${p.id}`).toBeGreaterThanOrEqual(r);
         expect(bankDistance(p.x, p.z), `${s.kind} ${p.id}`).toBeGreaterThan(1);
         expect(trailGap(p.x, p.z), `${s.kind} ${p.id}`).toBeGreaterThanOrEqual(0.2);
       }

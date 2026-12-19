@@ -83,7 +83,7 @@ import { ReportStore } from './reports.ts';
 import { BugReports } from './bugs.ts';
 import { JournalStore } from './journal.ts';
 import { JOURNAL_BANKS } from '../../src/sim/journal-banks.ts';
-import { journalDepth } from '../../src/sim/journal.ts';
+import { JOURNAL, journalDepth } from '../../src/sim/journal.ts';
 import { journalReady } from '../../src/sim/gates.ts';
 import { deleteAccount, type DeleteReport } from './account-delete.ts';
 import { accountIds } from './account-data.ts';
@@ -235,6 +235,8 @@ export interface TownDeps {
   temperament?: Temperament;
   /** The design docs, for the Well-keeper (bundled by the DO; empty in Node). */
   docs?: string;
+  /** The journal on or off (default JOURNAL.enabled: off for now, Azia 2026-12-17). Tests of the journal turn it on. */
+  journal?: boolean;
   /** GitHub (Issues only), if Azia set a token: approved prompts are filed and followed there. */
   github?: Github;
   /** Override what the NPC is busy with by time of day (tests). */
@@ -2973,7 +2975,13 @@ export class TownCore {
    */
   private maybeGiveJournal(r: Resident, playerId: string, msgId: string): void {
     const bank = JOURNAL_BANKS.get(r.npc.id);
-    if (!bank || this.journal.buddyOf(playerId) || this.notAlive(playerId) || this.bedside.open(playerId))
+    if (
+      !this.journalOn ||
+      !bank ||
+      this.journal.buddyOf(playerId) ||
+      this.notAlive(playerId) ||
+      this.bedside.open(playerId)
+    )
       return;
     const depth = journalDepth(this.depth.get(this.conversationKey(r.npc.id, playerId)) ?? []);
     const friendship = this.memory.bond(r.npc.id, { kind: 'player', id: playerId });
@@ -3014,8 +3022,14 @@ export class TownCore {
     this.log({ ev: 'journal_given', npc: r.npc.id, player: playerId });
   }
 
+  /** The journal is on (Azia turned it off for now, 2026-12-17). */
+  private get journalOn(): boolean {
+    return this.d.journal ?? JOURNAL.enabled;
+  }
+
   /** Send a player their journal, whole (only ever to its owner). */
   sendJournal(playerId: string): void {
+    if (!this.journalOn) return;
     const buddy = this.journal.buddyOf(playerId);
     if (buddy)
       this.journal.ensurePrompt(
@@ -3030,7 +3044,7 @@ export class TownCore {
 
   /** Save a journal draft. Private: never logged, never read by AI or code (arcs.md §6.1, Azia 2026-12-16). */
   journalSave(playerId: string, msg: Extract<ClientMessage, { type: 'journalSave' }>): void {
-    const r = this.journal.save(playerId, msg);
+    const r = this.journalOn ? this.journal.save(playerId, msg) : { error: 'no_journal' as const };
     if ('error' in r) {
       this.outbox.unsequenced(playerId, {
         type: 'error',
@@ -3050,7 +3064,7 @@ export class TownCore {
   }
 
   journalDelete(playerId: string, msg: Extract<ClientMessage, { type: 'journalDelete' }>): void {
-    if (!this.journal.remove(playerId, msg.entryId)) {
+    if (!this.journalOn || !this.journal.remove(playerId, msg.entryId)) {
       this.outbox.unsequenced(playerId, {
         type: 'error',
         code: 'journal_refused',
