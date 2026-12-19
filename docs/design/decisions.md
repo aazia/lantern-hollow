@@ -1978,6 +1978,18 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
 - 2026-12-16 [client]: ---
   date: 2026-12-16
   session: client
+  topic: Tent-spot hints say where to turn; a tent is pitched once
+  files: [docs/design/survival.md]
+  ---
+  From the Hank-slice playthrough:
+  - When a spot won't do, the hint points to room nearby in words relative to where you face ("about 6 m ahead and to
+    your left", "behind you"), never a compass point: players can only turn and have no compass. The server's own
+    refusals (rarely seen; the client checks first) keep compass words.
+  - A tent is pitched once (Azia, 2026-12-17): after you mark a spot, A offers no pitch and Enter can't confirm one.
+    There is no "Move your tent spot".
+- 2026-12-16 [client]: ---
+  date: 2026-12-16
+  session: client
   topic: Pitching your tent, camps in the world, and sleeping to log off
   files: [src/ui/pitch.ts, src/player/camps.ts, src/ui/actions.ts, src/player/input.ts]
   ---
@@ -2443,6 +2455,15 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
     refusal, and the 18+ question is checked first.
   - **Switch:** `INVITES=on` in production only. Dev, tests and the gated preview stay off unless a test is about invites.
   - **Client:** an invite screen at sign-up step 3 posts the code, then connects with `adult=1` as before.
+- 2026-12-17 [backend1]: ### 2026-12-17 · backend1 · Azia, 2026-12-17: journal off for now
+  - **Azia:** "Get rid of the journal for now." It's behind a flag, `JOURNAL.enabled = false` (src/sim/journal.ts),
+    which the server and the client both read:
+    - no buddy offers a journal (no notebook is given), no daily prompts are made, and no `journal` message is sent;
+    - `journalSave` and `journalDelete` are refused (`no_journal`);
+    - the client hides the J key and the on-screen journal button.
+  - **Kept:** the code and the data (migration 33's tables, export and delete), so turning the flag on brings it back
+    as it was. Tests of the journal turn it on for their town.
+  - **Parked:** sharing with the buddy (J4, #501, draft). The frog says journals are put away for now.
 - 2026-12-17 [backend1]: ---
   date: 2026-12-17
   session: backend1
@@ -2723,6 +2744,47 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   farewell, and Simone's return visit. It replaces the river arrival, manual campsite choice, dawn wait, rotating
   greeter and timed knife visit. Existing players keep their homes and progress. Its vision line goes into CLAUDE.md §1
   word for word. survival.md §16.7 and drafts/first-hour.md are updated as each part ships; until then, the brief wins.
+- 2026-12-17 [pm]: # v1 cuts and the default camera (Azia, 2026-12-17)
+
+  No journal or writing buddy in v1 (the code stays behind a flag). No swimming or underwater reef world in v1 (behind a
+  flag). The default camera is high behind the settler, almost bird's-eye like Animal Crossing; V cycles it, over the
+  shoulder and first person. CLAUDE.md §0, §2, §3 and §9 are updated to match. The river swim gathering is replaced by
+  another event (to be chosen by Azia).
+- 2026-12-17 [props]: # Astra's Batch 9 replaces the event stand-ins; three palms frame the reading circle (props)
+
+  Step (c) of the approved event set-dressing plan. The palms are Azia's yes (2026-12-17, via the PM).
+
+  - **Her models:** the 30 files at three levels, built into assets/models/event-props/ with one shared atlas.webp
+    (0.73 MB in all).
+    - The tool checks every file against her checksums first and reads them only as data. Her sources stay in Drive,
+      as for the bridges.
+    - Levels switch at her distances: 20 m and 50 m for the small props, and as her manifest gives for the rest.
+    - Her `_glow` meshes (the lanterns' paper, the stone's candle, the palms' seeds) are unlit.
+    - Her lanterns get only a faint near-white tint each, because her paper is painted warm already. The floated ones
+      use her level 1, instanced.
+    - Her pole's hook is on its +X side, so the game turns the model a quarter turn to keep the hook facing the fire,
+      as the stand-in's did. Strings tie at her `string` socket, lanterns hang from her `hang` socket, and the pages
+      lie at the stone's `page` socket.
+    - The stand-ins stay only as the fallback if her models can't load.
+  - **Palms:** Mooncup (A) south of the reading circle at (−22, 108), Spires (C) north-west at (−22.5, 116.05),
+    and Riverfall (B), the widest, on Palm Court's open corner at (−24.29, 109.35). The east side stays open toward
+    visuals' pond.
+    - Mooncup was first east, at (−16.9, 112.4), until the pond was planned: an ellipse at (−13.5, 112.5),
+      semi-axes 3.57 × 2.51 m, with a rim of 1.54 m or more. It now stands 9.6 m from the pond's centre, clear of its
+      rim + 1 m + its own trunk whichever way the long axis runs (6.53 m needed).
+    - Each is 4.1–4.3 m from the stone, outside the seats and stands (at least 0.73 m clear) and off the trails.
+    - Spires and Riverfall are at least 1 m from every solid, the Braid's posts and the orb-keeper's bottle
+      included; Mooncup is 1.5 m.
+  - **The trunk rule:** each palm is solid round its trunk up to a settler's height (1 m), root flare and lean
+    included, as tools/assets/event-props.mjs measures from her mesh (trunks.json): A r 0.42, B r 0.51 (its centre
+    0.1 m off the model's origin, kept as `solidAt`), C r 0.42.
+    - This is the giants' "stem or body" idea measured directly. Their 1.8× stem rule, applied to her slender
+      0.2 m trunks, would miss the 0.42 m root flare and B's 0.43 m lean.
+    - The fronds above are passable.
+  - **Colliders:** colliders.json 1065 → 1068 (the three trunks). arrival-paths.json was re-run; only its hash
+    changed.
+  - **`?props=old`:** draws none of it; the stone and the palms stay solid.
+  - **Not placed yet:** the sitting rock and the towels, for the swim, wait for visuals' swim-bend beach.
 - 2026-12-17 [props]: # Set dressing for the town project's gatherings (props, plan approved by the PM)
 
   The lantern evening and the reading circle get their props; the river swim's follow once visuals' swim-bend beach
