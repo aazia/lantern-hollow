@@ -26,7 +26,7 @@ describe('pickPrompt (pure)', () => {
 
 describe('the daily prompt (J3)', () => {
   it('one per New York day from the buddy’s bank; yesterday’s lapses; nothing without a journal', () => {
-    const t = makeTown({ busy: {}, script: async () => reply({ say: 'Mm.', intent: false }) });
+    const t = makeTown({ journal: true, busy: {}, script: async () => reply({ say: 'Mm.', intent: false }) });
     const kip = t.join('Kip');
     const journal = () =>
       (t.sent.filter((s) => s.m.type === 'journal' && s.to === kip).at(-1)?.m as Of<'journal'> | undefined)

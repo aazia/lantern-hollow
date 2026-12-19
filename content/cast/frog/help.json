@@ -937,7 +937,7 @@
     "prompt",
     "j key"
    ],
-   "answer": "You don't get one from me. Talk properly with someone, really talk, and when the moment's right they'll give you a journal. They become your writing buddy, with a new prompt every day. Press J to write. Your pages are yours: nobody reads them, not the townsfolk, not the game. Ribbit. I've never been given one. I'm not bitter."
+   "answer": "Journals are put away for now. Nobody's handing them out, not even the ones who love a good sentence. Talk to people anyway. Ribbit. I'll tell you if they come back."
   },
   {
    "id": "journal-share",
@@ -955,7 +955,7 @@
     "piece",
     "read my"
    ],
-   "answer": "Paste your piece into a conversation with your writing buddy, or tell them it's ready next time you see them. They remember what they asked for."
+   "answer": "There's nothing to share yet: journals are put away for now. Ribbit. Write on a leaf if you must."
   },
   {
    "id": "death",

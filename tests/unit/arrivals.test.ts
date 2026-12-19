@@ -238,10 +238,11 @@ describe('in the town', { timeout: 60_000 }, () => {
     const name = 'Mo<b>';
     const isFirst = (text: string) => words.some((w) => fillFirstWords(w, cleanName(name)) === text);
     const lune = t.core.npcPose('lune');
-    // Walk up to her across open ground: a direction whose 40 m line meets no stem (positions depend on her route).
+    // Walk up to her across open ground: a direction whose 25 m line meets no stem (positions depend on her route;
+    // the walk starts 21 m out and leaves to 25 m).
     const dirs = Array.from({ length: 16 }, (_, i) => ({ x: Math.cos(i * 0.3927), z: Math.sin(i * 0.3927) }));
     const dir = dirs.find((v) =>
-      Array.from({ length: 40 }, (_, k) => k + 1).every((k) =>
+      Array.from({ length: 25 }, (_, k) => k + 1).every((k) =>
         isOpen(lune.x + v.x * k, lune.z + v.z * k, PLAYER_RADIUS, COLLIDERS),
       ),
     ) ?? { x: 1, z: 0 };
@@ -265,7 +266,7 @@ describe('in the town', { timeout: 60_000 }, () => {
     };
     const leave = () => {
       const at = t.core.npcPose('lune');
-      for (let d = 2; d <= 40; d += 1) {
+      for (let d = 2; d <= 25; d += 1) {
         t.clock.advance(200);
         t.core.move(mo, {
           type: 'move',
