@@ -4,6 +4,7 @@ import { Deal, DealEvent, DealItem, DealTerms, REFUSALS } from './deals.ts';
 import { ChessGame, ChessOp, CHESS_BOARD_IDS } from './chess.ts';
 import { ForumItem } from './forum.ts';
 import { MemorialShape, SettlerLook } from './settler.ts';
+import { LESSON_REPORTS, LessonView } from './lessons.ts';
 import { MAX_CHAT_CHARS, MAX_NAME_CHARS, MAX_SAY_CHARS } from './protocol.ts';
 import { Inventory, MAX_SLOTS, MAX_STACK } from './items.ts';
 
@@ -143,6 +144,15 @@ export const ClientMessage = z.discriminatedUnion('type', [
     ...clientEnvelope,
     version: z.number().int().min(1).max(1_000_000),
   }),
+  /** The first session: something only the screen knows happened on this step (shared/lessons.ts). */
+  z.object({
+    type: z.literal('lessonReport'),
+    ...clientEnvelope,
+    step: z.string().max(32),
+    what: z.enum(LESSON_REPORTS),
+  }),
+  /** Leave the lessons. */
+  z.object({ type: z.literal('lessonSkip'), ...clientEnvelope }),
   /** Delete my account (backend.md §20.10): `confirm` is the living settler's name (case and spaces ignored), or
    *  "DELETE" when there's no living settler. Answered by `accountDeleted` and then the socket closing with 4007, or
    *  `error delete_refused` (`mismatch`, `failed`). */
@@ -674,7 +684,11 @@ export const ServerMessage = z.discriminatedUnion('type', [
     playerId: z.string(),
     name: z.string(),
     look: SettlerLook.optional(),
+    /** A new arrival is moved here, beside the tent that's already theirs: the client takes this pose. */
+    pose: z.object({ x: z.number(), y: z.number(), z: z.number(), rotY: z.number() }).optional(),
   }),
+  /** The first session's card, on join and whenever it changes; `lesson` null: the lessons are over. */
+  z.object({ type: z.literal('lesson'), ...serverEnvelope, lesson: LessonView.nullable() }),
   /** A note to you from the town's keepers (Azia's warning, specs/trials.md §2), once, on arrival. */
   z.object({ type: z.literal('notice'), ...serverEnvelope, from: z.string(), text: z.string() }),
   /** Every camp in the town (survival.md §16.2), on join and whenever one changes: the standing tent and/or a claim

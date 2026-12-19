@@ -78,6 +78,7 @@ import { giftDue, giftFallback, giftLine, WELCOME_GIFTS } from '../../src/sim/gi
 import { chooseWelcomer, fillWelcome, freePlace, WELCOME_PLACEHOLDER } from '../../src/sim/welcome.ts';
 import { SurvivalStore } from './survival-store.ts';
 import { CampStore } from './camps.ts';
+import { Lessons } from './lessons.ts';
 import { Wildlife } from './wildlife.ts';
 import { ReportStore } from './reports.ts';
 import { BugReports } from './bugs.ts';
@@ -113,7 +114,15 @@ import { parseGeneRules } from '../../src/sim/dna.ts';
 import GENES_JSON from '../../content/rules/genes.json' with { type: 'json' };
 import { CREATURE_FILES } from '../creature-names.ts';
 import type { PlayerPos } from '../../src/sim/creatures.ts';
-import { atCamp, canPitch, pitchProblem, TentsFile } from '../../src/sim/tents.ts';
+import { atCamp, canPitch, pitchProblem, TENTS, TentsFile, tentReach } from '../../src/sim/tents.ts';
+import TENT_SITES_JSON from '../../content/world/tent-sites.json' with { type: 'json' };
+import {
+  arrivalPose,
+  DREAMSEED,
+  reservedGardens,
+  TentSitesFile,
+  type TentSite,
+} from '../../src/sim/tent-sites.ts';
 import TENTS_JSON from '../../content/rules/tents.json' with { type: 'json' };
 import { PLACES } from '../../shared/places.ts';
 import townEventsJson from '../../content/rules/town-events.json' with { type: 'json' };
@@ -152,6 +161,8 @@ import { ChessTable } from './chess.ts';
 import { chessBusyLine } from './chess-lines.ts';
 
 /** Visuals' tent shapes and claim radius (content/rules/tents.json), validated once. */
+const TENT_SITES = TentSitesFile.parse(TENT_SITES_JSON).sites;
+const RECIPES = COOKING_JSON.recipes as Cooking;
 const TENT_RULES = TentsFile.parse(TENTS_JSON);
 import { DealStore } from './deals-store.ts';
 import { dealBanks, dealRules, hankFungiLines, survivalContent } from './survival-content.ts';
@@ -168,7 +179,19 @@ import { MemoryStore, type Person, type SummariseJob } from './memory.ts';
 import { conversationStart, insertLine } from './dialogue.ts';
 import type { LifeContext } from '../../src/sim/npcTurn.ts';
 import { ARRIVAL } from '../../shared/places.ts';
-import { defaultLook, lookOf, memorialShape, parseSettler, type SettlerLook } from '../../shared/settler.ts';
+import { LESSONS, WITH_HANK, type LessonEvent } from '../../src/sim/first-session.ts';
+import HANK_LINES from '../../content/cast/onboarding/hank.json' with { type: 'json' };
+import COOKING_JSON from '../../content/rules/cooking.json' with { type: 'json' };
+import { cookable, type Cooking } from '../../src/sim/cooking.ts';
+import {
+  defaultLook,
+  lookOf,
+  memorialShape,
+  newArrivalProblems,
+  parseSettler,
+  type SettlerDraft,
+  type SettlerLook,
+} from '../../shared/settler.ts';
 import { KEEPER, KEEPER_RANGE_M, WELL, Wellkeeper } from './wellkeeper.ts';
 import { TownDirector } from './director.ts';
 import { NpcTalks, type TalkJob } from './npc-talk.ts';
@@ -205,6 +228,9 @@ export interface TownDeps {
   /** A new account needs an invite code (accounts.md §17). Production turns it on; dev, tests and the gated preview
    *  leave it off unless they're about it. */
   invites?: boolean;
+  /** The first-session brief's arrival: stricter settler choices, and a tent standing from the first frame. Off until
+   *  the client and the lessons are ready. */
+  newArrival?: boolean;
   /** The newcomers arrive one an evening (ARRIVALS). The platform turns it on; tests leave it off unless they're about
    *  it (each arrival plans routes and walks), so a test that ticks through evenings keeps the founders' town. */
   /** Test builds only (LLM_MODE not live): extra signals e2e can read, such as npcSay `deep`. Never in production,
@@ -288,6 +314,7 @@ export class TownCore {
   readonly memory: MemoryStore;
   readonly survival: SurvivalStore;
   readonly camps: CampStore;
+  readonly lessons: Lessons;
   /** What stops a living body: the world's colliders and every standing tent (back 80%; src/core/tents.ts). */
   private solid: readonly Collider[] = COLLIDERS;
   /** Each NPC's legs planned so far: a tent re-plans only the legs whose search it can reach (src/sim/paths.ts). */
@@ -415,6 +442,7 @@ export class TownCore {
       this.log,
     );
     this.camps = new CampStore(d.sql, d.clock);
+    this.lessons = new Lessons(d.sql, d.clock);
     this.refreshTents(false);
     this.deals = new DealStore(
       d.sql,
@@ -809,6 +837,7 @@ export class TownCore {
     if (this.d.chess !== false) this.chessTable.back(playerId); // the game on the boards, and your seat if you had one
     this.arrive(playerId, firstSocket);
     this.sendAgreements(playerId);
+    this.sendLesson(playerId);
     if (firstSocket) {
       const me = snap.players.find((p) => p.id === playerId);
       if (me) this.outbox.reliable(null, { type: 'joined', player: me }, now, playerId);
@@ -842,6 +871,7 @@ export class TownCore {
     if (v.corrected)
       this.outbox.unsequenced(playerId, { type: 'snap', tick: this.tickNo(now), ...this.snapshot() });
     this.creatureStep(false);
+    this.lessonMoved(playerId, cur, v.pose);
     const opener = this.maybeOpen(playerId, cur.name, v.pose, now);
     return opener ? { pose: v.pose, opener } : { pose: v.pose };
   }
@@ -1072,7 +1102,10 @@ export class TownCore {
 
   /** On the tick: visits under way follow their player, greet on arrival and go home when done; then new ones start. */
   private visitTick(now: number): void {
-    for (const e of this.errands.all()) if (e.kind === 'visit' && e.leg === 'out') this.stepVisit(e, now);
+    for (const e of this.errands.all())
+      if (e.kind === 'visit' && e.leg === 'out' && !(e.playerId !== undefined && this.learning(e.playerId)))
+        this.stepVisit(e, now);
+    this.lessonTick(now);
     for (const npcId of [...this.visitGreeted.keys()]) {
       const e = this.errands.get(npcId);
       if (!e || e.kind !== 'visit' || e.leg !== 'out') this.visitGreeted.delete(npcId); // dropped (bedside), or home
@@ -1148,6 +1181,7 @@ export class TownCore {
     for (const [playerId, p] of players) {
       const came = this.joinedAt.get(playerId);
       if (came === undefined || visiting.has(playerId) || this.notAlive(playerId)) continue;
+      if (this.learning(playerId)) continue; // the lessons bring Hank themselves
       if ([...this.residents.values()].some((r) => this.inTalk(r, playerId, now))) continue; // talking: not now
       if (this.welcomedAt(playerId) === null) {
         // The welcome first (§16.7 step 2); the knife waits for it. Settled already, or already talking with the
@@ -1813,7 +1847,7 @@ export class TownCore {
     );
     if (!old?.died_at) return refuse('not_between');
     const p = parseSettler(msg.settler);
-    if (!p.ok) return refuse('bad_settler');
+    if (!p.ok || !this.arrivalAllows(p.settler)) return refuse('bad_settler');
     const name = p.settler.name.replace(/\s+/g, ' ').trim();
     const taken =
       name.toLowerCase() === old.name.toLowerCase() ||
@@ -1849,10 +1883,162 @@ export class TownCore {
         now,
         playerId,
       );
+      // [DEFAULT, Azia to confirm] A new life gets the same ready home (no lessons).
+      this.giveHome(id, p.settler.look.tent);
     });
     this.log({ ev: 'reborn', player: playerId, as: id });
+    this.homeUp(id);
     this.outbox.unsequenced(playerId, { type: 'reborn', replyTo: msg.msgId, playerId: id });
     return true;
+  }
+
+  /** The lesson card, when this settler has one. */
+  private sendLesson(playerId: string): void {
+    const lesson = this.lessons.view(playerId);
+    if (lesson) this.outbox.unsequenced(playerId, { type: 'lesson', lesson });
+  }
+
+  private lessonStep(playerId: string, e: LessonEvent): void {
+    const lesson = this.lessons.apply(playerId, e);
+    if (lesson !== undefined) this.outbox.unsequenced(playerId, { type: 'lesson', lesson });
+  }
+
+  /** Walking forward and turning, from the moves the server accepted. */
+  private lessonMoved(playerId: string, from: Pose, to: Pose): void {
+    if (this.lessons.get(playerId)?.step !== 'move') return;
+    // The game's forward is (−sin yaw, −cos yaw); a left turn raises yaw.
+    const forwardM = -(to.x - from.x) * Math.sin(to.rotY) - (to.z - from.z) * Math.cos(to.rotY);
+    const d = to.rotY - from.rotY;
+    this.lessonStep(playerId, { kind: 'moved', forwardM, turnRad: Math.atan2(Math.sin(d), Math.cos(d)) });
+  }
+
+  lessonReport(playerId: string, m: Extract<ClientMessage, { type: 'lessonReport' }>): void {
+    const tent = this.camps.of(playerId)?.tent;
+    const me = this.live.get(playerId);
+    const atHome = !!tent && !!me && atCamp(tent, me, TENT_RULES);
+    this.lessonStep(playerId, { kind: 'report', step: m.step, what: m.what, atHome });
+  }
+
+  private isRaw(playerId: string, slot: number): boolean {
+    const bag = this.survival.get(playerId).bag.items;
+    return cookable(RECIPES, survivalContent().defs, bag, this.clock.now()).some((c) => c.slot === slot);
+  }
+
+  lessonSkip(playerId: string): void {
+    // Skipping keeps the essential starter equipment.
+    if (this.learning(playerId)) this.giveKnife(playerId);
+    this.lessonStep(playerId, { kind: 'skip' });
+  }
+
+  private learning(playerId: string): boolean {
+    const step = this.lessons.get(playerId)?.step;
+    return step !== undefined && step !== 'done';
+  }
+
+  /** Hank in the lessons: notices them, walks over, gives the knife, and stays near while he teaches. */
+  private lessonTick(now: number): void {
+    const hank = this.residents.get('hank');
+    if (!hank) return;
+    for (const [playerId, p] of this.live) {
+      const step = this.lessons.get(playerId)?.step;
+      if (step === undefined || this.notAlive(playerId)) continue;
+      const e = this.errands.get('hank');
+      const mine = e?.kind === 'visit' && e.playerId === playerId && e.leg === 'out' ? e : undefined;
+      const gap = distance2d(p, this.npcPose('hank'));
+      if (step === 'track' && this.wildlife.anyHuntableNear(p, LESSONS.trackM))
+        this.lessonStep(playerId, { kind: 'nearPrey' });
+      if (step !== 'findHank' && !WITH_HANK.has(step)) {
+        if (mine) this.endVisit(mine, now, 'done');
+        continue;
+      }
+      if (step === 'findHank' && gap <= LESSONS.meetM) {
+        this.giveKnife(playerId);
+        this.lessonStep(playerId, { kind: 'met' });
+        continue;
+      }
+      // Come over (or keep up). Busy with someone else: he finishes first, and this tries again.
+      if (step === 'findHank' && !mine && gap > LESSONS.noticeM) continue;
+      if (e && !mine) continue;
+      if (hank.conv.with(now) || this.bedside.sittingWith('hank') || this.typingHold.has('hank')) continue;
+      if (gap <= (mine ? LESSONS.followM : LESSONS.meetM)) continue;
+      if (mine && now - mine.startedAt < LESSONS.followEveryMs) continue;
+      this.planVisit(hank, playerId, p, now, mine);
+      if (step === 'findHank') this.lessonStep(playerId, { kind: 'noticed' });
+    }
+  }
+
+  /** Once ever, like every gift (the gifts table). */
+  private giveKnife(playerId: string): void {
+    const event = this.survival.give('hank', playerId, 'knife');
+    if (!event) return;
+    this.sendBody(playerId, this.survival.get(playerId));
+    this.outbox.unsequenced(playerId, { type: 'survival', from: 'hank', events: [event] });
+  }
+
+  private arrivalAllows(settler: SettlerDraft): boolean {
+    return !this.d.newArrival || newArrivalProblems(settler).length === 0;
+  }
+
+  /**
+   * A new arrival's home (first-session brief): the best ready-made site still free gets their tent, standing at once,
+   * and they stand by its door facing their frog. Its garden stays reserved (reservedGardens). Call inside the
+   * transaction that makes the settler. No site left: they keep their tent kit and pitch it themselves.
+   */
+  private giveHome(playerId: string, tent: { shape: string; canvas: string }): void {
+    if (!this.d.newArrival) return;
+    const camps = this.camps.occupied();
+    const memorials = this.sql.all<{ x: number; z: number }>('SELECT x, z FROM memorials');
+    const reserved = reservedGardens(TENT_SITES, camps);
+    const reach = tentReach(TENT_RULES, tent.shape);
+    const free = (s: TentSite) =>
+      camps.every(
+        (c) =>
+          Math.hypot(c.x - s.garden.x, c.z - s.garden.z) >= DREAMSEED.radius + tentReach(TENT_RULES, c.shape),
+      ) &&
+      memorials.every(
+        (m) => Math.hypot(m.x - s.garden.x, m.z - s.garden.z) >= DREAMSEED.radius + TENTS.memorialClear,
+      ) &&
+      reserved.every((g) => Math.hypot(g.x - s.x, g.z - s.z) >= g.r + reach) &&
+      canPitch({
+        at: s,
+        shape: tent.shape,
+        playerId,
+        camps,
+        places: PLACES,
+        memorials,
+        rules: TENT_RULES,
+        colliders: COLLIDERS,
+      });
+    const site = TENT_SITES.find(free);
+    if (!site) return this.log({ ev: 'no_tent_site', player: playerId });
+    this.camps.stand(playerId, { x: site.x, z: site.z, shape: tent.shape, colour: tent.canvas });
+    const pose = arrivalPose(site, tent.shape);
+    this.sql.run(
+      'UPDATE players SET x = ?, y = ?, z = ?, rot_y = ? WHERE id = ?',
+      pose.x,
+      heightAt(pose.x, pose.z),
+      pose.z,
+      pose.rotY,
+      playerId,
+    );
+  }
+
+  /** Where a new arrival's home puts them, for `settled`. */
+  private homePose(playerId: string): { pose?: Pose } {
+    const tent = this.d.newArrival ? this.camps.of(playerId)?.tent : undefined;
+    if (!tent) return {};
+    const at = arrivalPose(tent, tent.shape);
+    return { pose: { x: at.x, y: heightAt(at.x, at.z), z: at.z, rotY: at.rotY } };
+  }
+
+  /** After the transaction: the tent is solid and seen by everyone, and its owner is at its door. */
+  private homeUp(playerId: string): void {
+    const { pose } = this.homePose(playerId);
+    if (!pose) return;
+    const me = this.live.get(playerId);
+    if (me) this.live.set(playerId, { ...me, ...pose, atMs: this.clock.now(), dirty: false });
+    this.refreshTents();
+    this.outbox.unsequenced(null, { type: 'camps', camps: this.camps.all() });
   }
 
   private readonly settledCache = new Map<string, boolean>();
@@ -1915,6 +2101,7 @@ export class TownCore {
         playerId,
         name: row.name,
         ...this.lookOrNone(playerId),
+        ...this.homePose(playerId),
       });
     if (
       this.sql.one('SELECT 1 AS x FROM idempotency WHERE player_id = ? AND msg_id = ?', playerId, msg.msgId)
@@ -1922,7 +2109,7 @@ export class TownCore {
       return settled();
     if (!this.needsSettler(playerId)) return refuse('already_settled');
     const p = parseSettler(msg.settler);
-    if (!p.ok) return refuse('bad_settler');
+    if (!p.ok || !this.arrivalAllows(p.settler)) return refuse('bad_settler');
     const name = p.settler.name.replace(/\s+/g, ' ').trim();
     if (
       this.sql.one(
@@ -1946,6 +2133,9 @@ export class TownCore {
         msg.msgId,
         now,
       );
+      // With the settler in one transaction: two arriving together can't be given the same site.
+      this.giveHome(playerId, p.settler.look.tent);
+      if (this.d.newArrival) this.lessons.start(playerId);
     });
     this.settledCache.set(playerId, true);
     this.looks.delete(playerId);
@@ -1953,7 +2143,9 @@ export class TownCore {
     const me = this.live.get(playerId);
     if (me) me.name = name;
     this.log({ ev: 'settled', player: playerId });
+    this.homeUp(playerId);
     settled();
+    this.sendLesson(playerId);
     const mine = this.snapshot({ looks: true }).players.find((x) => x.id === playerId);
     if (mine) this.outbox.reliable(null, { type: 'joined', player: mine }, now, playerId);
   }
@@ -2162,6 +2354,8 @@ export class TownCore {
     if (a.type === 'pitch') return this.pitch(playerId, msg.msgId, a);
     if (a.type === 'sleep') return this.sleep(playerId, msg.msgId);
     if (a.type === 'hunt') return this.hunt(playerId, msg.msgId, a.creatureId);
+    if (a.type === 'eat' && this.lessons.get(playerId)?.step === 'cook' && this.isRaw(playerId, a.slot))
+      return this.refuse(playerId, msg.msgId, HANK_LINES.rawRefused[0] as string);
     // The pantry is in the tent: you have to be at your standing tent to use it.
     if ((a.type === 'pantryPut' || a.type === 'pantryTake') && !this.atOwnTent(playerId))
       return this.refuse(playerId, msg.msgId, 'not at your tent');
@@ -2183,6 +2377,8 @@ export class TownCore {
     this.outbox.unsequenced(playerId, { type: 'survival', replyTo: msg.msgId, events: r.events });
     // Every pick changes a patch's cap count (and a bare one dims its links): everyone who can see it is told.
     if (a.type === 'pick') this.sendFungiAll();
+    if (a.type === 'cook') this.lessonStep(playerId, { kind: 'cooked' });
+    if (a.type === 'eat') this.lessonStep(playerId, { kind: 'ate' });
     // A lethal meal (the bluewart): a ghost, as starving is (survival.md §16.6).
     if (r.events.some((e) => e.kind === 'ate' && e.died)) this.becomeGhost(playerId, 'poisoned');
   }
@@ -2538,6 +2734,14 @@ export class TownCore {
   ): void {
     const me = this.live.get(playerId);
     if (!me) return;
+    const ok = () => this.outbox.unsequenced(playerId, { type: 'survival', replyTo: msgId, events: [] });
+    // One spot each, claimed or standing: moving camp isn't in v1. A resend of the pitch that made it is still a yes.
+    const had = this.camps.of(playerId);
+    if (had) {
+      const t = had.claim ?? had.tent;
+      const same = t && t.x === a.x && t.z === a.z && t.shape === a.shape && t.colour === a.colour;
+      return same ? ok() : this.refuse(playerId, msgId, 'you already have a tent spot');
+    }
     if (this.survival.carries(playerId, 'tent-kit') === 0)
       return this.refuse(playerId, msgId, 'you need a tent kit');
     // You pitch where you stand (give or take the claim circle), not across the map.
@@ -2550,13 +2754,14 @@ export class TownCore {
       camps: this.camps.occupied(),
       places: PLACES,
       memorials: this.sql.all<{ x: number; z: number }>('SELECT x, z FROM memorials'),
+      reserved: reservedGardens(TENT_SITES, this.camps.occupied()),
       rules: TENT_RULES,
       colliders: COLLIDERS,
     });
     if (problem) return this.refuse(playerId, msgId, problem);
     this.camps.claim(playerId, { x: a.x, z: a.z, shape: a.shape, colour: a.colour });
     this.log({ ev: 'pitched', player: playerId, x: Math.round(a.x), z: Math.round(a.z) });
-    this.outbox.unsequenced(playerId, { type: 'survival', replyTo: msgId, events: [] });
+    ok();
     this.outbox.unsequenced(null, { type: 'camps', camps: this.camps.all() });
   }
 
@@ -2669,6 +2874,7 @@ export class TownCore {
     const me = this.live.get(playerId);
     if (!me) return;
     const { result, gone } = this.wildlife.hunt(playerId, msgId, creatureId, me, this.survival);
+    this.lessonStep(playerId, { kind: 'error' in result ? 'missed' : 'hunted' });
     if ('error' in result) return this.refuse(playerId, msgId, result.error);
     this.sendBody(playerId, result.player);
     this.outbox.unsequenced(playerId, { type: 'survival', replyTo: msgId, events: result.events });

@@ -17,6 +17,8 @@ export interface Env {
   DEV_IDENTITY?: string;
   /** "on": a new account needs an invite code (accounts.md §17). */
   INVITES?: string;
+  /** "on": the first-session arrival (stricter settler choices, a tent at once). Off until client and lessons ship. */
+  NEW_ARRIVAL?: string;
   /** Cloudflare Access team domain (e.g. "lanternhollow.cloudflareaccess.com") and application AUD tag. */
   ACCESS_TEAM_DOMAIN?: string;
   ACCESS_AUD?: string;

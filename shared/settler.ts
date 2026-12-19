@@ -541,6 +541,41 @@ export function parseSettler(
     : { ok: false, problems: r.error.issues.map((i) => `${i.path.join('.') || 'settler'}: ${i.message}`) };
 }
 
+// ---------- new arrivals (Azia's first-session brief) ----------
+
+/** Every new arrival glows the same (Azia: "same glow"). */
+export const NEW_GLOW = '#ffc070';
+/** Every new arrival's one body (Azia: max legs and arms, size 1, slender, small shoulders). */
+export const NEW_MORPHS = {
+  slender: MORPHS.slender.max,
+  shoulders: MORPHS.shoulders.min,
+  leg_length: MORPHS.leg_length.max,
+  arm_length: MORPHS.arm_length.max,
+} as const satisfies Partial<Record<Morph, number>>;
+
+/** A new arrival's look before they choose their colours, hair, clothes and tent. */
+export const newArrivalLook = (): SettlerLook => ({ ...defaultLook('drifter'), morphs: { ...NEW_MORPHS } });
+
+/**
+ * What a new arrival may not choose (first-session brief): no kin, one build, no face, one glow, no keepsake or
+ * history, no apostrophes. Checked only when a settler is made; stored records keep reading through SettlerLook.
+ */
+export function newArrivalProblems(d: SettlerDraft): string[] {
+  const out: string[] = [];
+  const p = d.look;
+  if (/['’]/.test(d.name)) out.push('no apostrophes in names');
+  if (d.driftedFrom || d.leavingBehind) out.push('no history at arrival');
+  if (p.kin !== 'drifter') out.push('new arrivals are drifters');
+  const fixed: Partial<Record<Morph, number>> = NEW_MORPHS;
+  if (p.size !== 1 || MORPH_NAMES.some((m) => (p.morphs[m] ?? 0) !== (fixed[m] ?? 0)))
+    out.push('the build is fixed');
+  if (p.lid !== 'open' || p.expression !== 'neutral' || p.parts.some((part) => part.scale !== 1))
+    out.push('the face is fixed');
+  if (p.palette.glow !== NEW_GLOW) out.push('everyone has the same glow');
+  if (p.keepsakes.length > 0) out.push('no keepsake at arrival');
+  return out;
+}
+
 // ---------- the default and the live clamp ----------
 
 export function defaultLook(kin: KinId = 'drifter'): SettlerLook {
