@@ -2929,6 +2929,13 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
 - 2026-12-20 [pm]: ---
   date: 2026-12-20
   session: pm
+  topic: Daytime look, warm golden late morning, following New York time
+  ---
+  - **Decision (Azia, 2026-12-20):** the world look follows New York time. Daytime is warm golden late morning; dusk and night in the evenings keep the glowing palette of `docs/reference/look.png`. Visuals builds day as the daytime palette and drives palettes from the world clock.
+  - **Where:** CLAUDE.md §4 (Time of day).
+- 2026-12-20 [pm]: ---
+  date: 2026-12-20
+  session: pm
   topic: Vision premise, mushroom expeditions next, field guide in v1 (J), deadly mushrooms make death reachable, voice chat to be costed
   ---
   - **Decision (Azia, 2026-12-20):** the premise "a strange forest where you and your friends discover extraordinary mushrooms, meet eccentric inhabitants, get into ridiculous situations, and gradually become part of a community that remembers everything" joins CLAUDE.md §1. Mushroom expeditions are the next thing built after the tutorial. The field guide is in v1, opened with J. A mix of mushrooms or a single deadly one can kill, so near death, bedside, ghost and memorial are reachable in v1. Proximity voice chat is planned and costed before any decision. A dawn swim event is off and not replaced.
