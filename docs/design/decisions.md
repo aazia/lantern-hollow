@@ -2534,6 +2534,19 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
 - 2026-12-17 [backend1]: ---
   date: 2026-12-17
   session: backend1
+  topic: New arrivals choose less and have a home from the first frame (first-session brief)
+  files: [shared/settler.ts, src/sim/tent-sites.ts, tools/world/tent-sites.ts, server/core/town-core.ts]
+  ---
+  - Behind `NEW_ARRIVAL = "on"`, off everywhere until the client and the lessons are ready.
+  - At creation: drifter only, one build, no face choices, one glow (`#ffc070`), no keepsake or history, no apostrophes.
+    Stored records read as before.
+  - The server takes the best free site from content/world/tent-sites.json, stands the tent at once and puts the settler
+    by its door facing the frog. Room for a mature Dreamseed beside it stays reserved (radius 1.2, height 2.6)
+    [DEFAULT, Azia to confirm]. Overhead room isn't checked yet (colliders are ground level).
+  - A new life after final death gets the same ready home [DEFAULT, Azia to confirm].
+- 2026-12-17 [backend1]: ---
+  date: 2026-12-17
+  session: backend1
   topic: Ops alerts in the admin view, and a watchdog cron
   files: [server/core/ops-alerts.ts, server/migrations/0034_ops_alerts.ts, server/worker.ts, wrangler.toml]
   ---
@@ -2548,6 +2561,15 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
 
   **Open.** How alerts reach Azia beyond the admin view (a GitHub issue, Cloudflare email, or something else),
   and whether a wellbeing alert sends a text-free "an alert is waiting" push. That is Azia's to decide, via the PM.
+- 2026-12-17 [backend1]: ---
+  date: 2026-12-17
+  session: backend1
+  topic: One tent spot each (survival.md §16.2)
+  files: [server/core/town-core.ts, content/cast/frog/help.json]
+  ---
+  The server refuses a second pitch once a settler has a claim or a standing tent: "you already have a tent spot". Moving
+  camp isn't in v1. A resend of the same pitch is still answered as done. Final death removes the camp, so a new life can
+  pitch.
 - 2026-12-17 [backend1]: ---
   date: 2026-12-17
   session: backend1
@@ -2630,6 +2652,20 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   `act {type:'cook', slot}`. The server's `cooked` event shows as characters' line "You cook {the raw item} over the
   fire: {what came off it}, hot and fresh." Refusals: rotten "That's gone rotten. Fire won't save it.", not cookable
   "That won't cook."; anything else (e.g. no fire here) reads as the server sent it.
+- 2026-12-17 [client]: ---
+  date: 2026-12-17
+  session: client
+  topic: The painted cursor never turns into the system one
+  files: [CLAUDE.md]
+  ---
+  Azia's playtest (17 Dec): "sometimes the custom mouse, sometimes a regular one". The cause is Chromium's rule for big
+  cursors. An image over 32 px is shown only while it fits wholly inside the page; otherwise the browser uses the next
+  cursor in the list, the system arrow (blink EventHandler::SelectCursor). Ours are 64, 96 or 128 px, so near the right
+  and bottom edges, where the ⚙, fullscreen and bag buttons and the keybar sit, the painted cursor dropped to the plain
+  one. Near an edge the set now switches to its painted 32 px images (already in the set). Back inside, it returns to
+  the chosen size. The few things the browser styles itself (links, summaries, labels, pickers, checkboxes) now use the
+  painted hover cursor too; text fields keep the text cursor. A new e2e sweeps every point of the page for a non-painted
+  cursor in the world, map, bag, settings, privacy, fullscreen and creation, and checks the edge switch at each size.
 - 2026-12-17 [client]: ---
   date: 2026-12-17
   session: client
@@ -2724,6 +2760,16 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   means in a line ("The world stopped ticking", "A prompt-injection attempt"…; an unknown kind shows as it is), when, how
   many times, its numbers-and-ids detail as text, and Seen (POST …/:id/seen; a failure says so and keeps it). Fetched on
   adminWelcome, on opening and on Refresh; never stored.
+- 2026-12-17 [client]: ---
+  date: 2026-12-17
+  session: client
+  topic: Simpler creation; NPCs never see kin, drifted-from, leaving-behind or the keepsake
+  files: [docs/design/accounts.md, docs/design/settler-creation.md, src/ui/creation/flow.ts, src/ui/creation/look.ts]
+  ---
+  Azia's first-session brief. Creation is five screens: skin and eyes, hair, clothes, tent, name. One body and face for
+  everyone; no apostrophes in names; drag to turn the preview.
+  NPCs never see a settler's kin, where they drifted from, what they're leaving behind or their keepsake. New settlers
+  choose none of these; anything older records hold stays private.
 - 2026-12-17 [pm]: # V key in CLAUDE.md §3 (Azia, 2026-12-17)
 
   Azia approved adding the V = view line to CLAUDE.md §3 (controls): first person stays the
@@ -2860,3 +2906,30 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   - **Tests:** tests/unit/creatures-wings.test.ts covers sanitising, own colours over the palette, glass vs solid, and both presets.
   - **Rim (PM, after #456):** a wing with its own colours takes its rim light 75% from its edge colour (the night's teal keeps the rest) at 0.3 instead of 0.5. Edge-on, a thin wing is almost all rim, and Lune's read pale blue-white. Wings without their own colours are unchanged.
   - **Rollback:** revert this change. Presets without the new fields look exactly as before.
+- 2026-12-19 [backend1]: ---
+  date: 2026-12-19
+  session: backend1
+  topic: v1 cut - hunting, cooking and eating, hunger, spoilage, deals and intro visits are switched off (Azia)
+  files: [src/sim/features.ts, server/core/town-core.ts, server/core/survival-store.ts, content/cast/frog/help.json]
+  ---
+  - Code, content and tests stay. `src/sim/features.ts` has one switch each; all are off in v1.
+  - The server refuses eat, cook, hunt and every deal action; hunger doesn't fall online or away and arrivals read full.
+  - No welcome or knife visit. Creatures still live and can be watched. Mushroom picking stays.
+  - Planting and the Dreamseed have no switch: neither can be done yet.
+  - `welcome.off` tells the client what to hide. Test servers set `DEFERRED_SYSTEMS = "on"`; production never does.
+- 2026-12-19 [pm]: ---
+  date: 2026-12-19
+  session: pm
+  topic: V1 scope cut - no onboarding world; hunting, cooking, hunger, spoilage, barter, gardening and the Dreamseed deferred; new tutorial
+  ---
+  - **Decision:** Azia replaced the first-session brief (17 Dec). There is no private onboarding world: the player enters the shared world, the server picks the tent site, the tent stands at once and the frog starts the tutorial. Hunting and tracking, cooking and eating, hunger and starvation, spoilage, all bartering, gardening and planting, and the Dreamseed storyline are deferred (code and assets kept; systems switched off, interfaces and objectives removed). The tutorial is the frog (move, V, clock and map, find Simone) and Simone (pick, bag, a special pair 0/2, offer one), then the frog's farewell and two NPCs meeting. No Hank or Bagel introductions.
+  - **Why:** focus v1 on foraging, exploration, autonomous NPCs, conversation, memory and friendship.
+  - **Where:** `docs/design/drafts/first-session-v1.md` (supersedes `first-session-brief.md`); CLAUDE.md §0; LAUNCH-PLAN Stage B.
+  - **Consequences:** backend1's private-instance, trade and planting plans are cancelled; the creation, tent-from-the-first-frame and lesson-engine work stays.
+- 2026-12-20 [pm]: ---
+  date: 2026-12-20
+  session: pm
+  topic: Vision premise, mushroom expeditions next, field guide in v1 (J), deadly mushrooms make death reachable, voice chat to be costed
+  ---
+  - **Decision (Azia, 2026-12-20):** the premise "a strange forest where you and your friends discover extraordinary mushrooms, meet eccentric inhabitants, get into ridiculous situations, and gradually become part of a community that remembers everything" joins CLAUDE.md §1. Mushroom expeditions are the next thing built after the tutorial. The field guide is in v1, opened with J. A mix of mushrooms or a single deadly one can kill, so near death, bedside, ghost and memorial are reachable in v1. Proximity voice chat is planned and costed before any decision. A dawn swim event is off and not replaced.
+  - **Where:** `docs/design/drafts/mushroom-effects-idea.md`, `field-guide.md`; backend1 owes the plans.

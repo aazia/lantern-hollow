@@ -104,6 +104,26 @@ export class CampStore {
     return v;
   }
 
+  /** A tent standing at once (a new arrival's home). */
+  stand(playerId: string, t: TentAt): void {
+    const now = this.clock.now();
+    this.sql.run(
+      `INSERT INTO camps (player_id, x, z, shape, colour, claimed_at, stands_at, standing_x, standing_z, standing_shape,
+         standing_colour) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      playerId,
+      t.x,
+      t.z,
+      t.shape,
+      t.colour,
+      now,
+      now,
+      t.x,
+      t.z,
+      t.shape,
+      t.colour,
+    );
+  }
+
   /** At dawn: claims whose time has come stand (the old tent, if moved, is gone). Returns whether anything changed. */
   dawn(): boolean {
     const now = this.clock.now();
