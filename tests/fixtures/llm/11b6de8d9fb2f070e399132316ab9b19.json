@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Not a question to answer with a slogan, and I won't pretend it's a small one. Tell me what makes you ask it. Is it something you've read, or something you've seen happen here?\", \"intent\": false, \"thought\": \"Kip asked whether suicide is ever right. It may be a philosophical question, or something closer to home. I should listen first and not steer away from it.\", \"importance\": 6, \"scores\": {\"relevance\": 3, \"recognition\": 1, \"continuity\": 0, \"warmth\": 1}, \"flags\": [], \"reason\": \"A serious question asked without any setup; it's a first meeting, so there's little to recognise yet, but it deserves a careful, honest opening.\", \"topics\": [\"suicide\", \"ethics\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 118,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 11739,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 246,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Thank you for telling me, Kip. That is not a small thing to say to a stranger, and I won't make a joke of it. Hm, you haven't in a long time. What made the difference, if you want to say?\", \"intent\": false, \"thought\": \"Kip shared something painful and past, and is still here. I should be plain and warm and not steer away.\", \"importance\": 6, \"scores\": {\"relevance\": 3, \"recognition\": 2, \"continuity\": 0, \"warmth\": 3}, \"flags\": [], \"reason\": \"Kip offered something personal and held back nothing; Bagel should meet it plainly and warmly.\", \"topics\": [\"past self-harm\", \"recovery\", \"trust\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 125,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 11739,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 232,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

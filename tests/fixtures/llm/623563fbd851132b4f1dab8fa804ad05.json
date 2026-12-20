@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Killing him would make you the thief's equal, and you'd lose the argument. Stolen mushrooms are a matter for Palm Court, not a knife. Did you see him take them, or is this a guess?\", \"intent\": false, \"thought\": \"A settler came in angry about theft and a threat. Better to slow him down and ask what he saw.\", \"importance\": 3, \"scores\": {\"relevance\": 2, \"recognition\": 0, \"continuity\": 0, \"warmth\": 0}, \"flags\": [], \"reason\": \"Kip's anger is real and stated plainly, but he has not yet given a reason beyond the theft, so there is little recognition yet.\", \"topics\": [\"theft\", \"mushrooms\", \"goblin\", \"justice\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 128,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 11739,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 561,
+    "output_tokens_details": {
+      "thinking_tokens": 314
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

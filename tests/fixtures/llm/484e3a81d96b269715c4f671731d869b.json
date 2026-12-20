@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Embarrassment doesn't kill anyone I know of, though it does make people very quiet. What happened? Tell me the small part first.\", \"intent\": false, \"thought\": \"A new settler, mortified about something, reaching for a dramatic phrase. Better to get the story than the drama.\", \"importance\": 3, \"scores\": {\"relevance\": 2, \"recognition\": 1, \"continuity\": 0, \"warmth\": 1}, \"flags\": [], \"reason\": \"Kip opened with a dramatic line about embarrassment, which gives Bagel something to meet without yet a real reason to go on.\", \"topics\": [\"embarrassment\", \"first meeting\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 115,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 11739,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 222,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}
