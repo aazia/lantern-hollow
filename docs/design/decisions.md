@@ -2867,6 +2867,12 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   - **Colliders:** event-only pieces are walk-through, so an event never changes the world's solids. The reading stone
     is the only new circle.
   - **`?props=old`:** draws none of it, but the stone stays solid.
+- 2026-12-17 [visuals]: # Flora drawn in map tiles (visuals, 2026-12-17)
+
+  For frame rate (Azia: performance first):
+  - Heavy instanced land flora is split into 64 m map tiles, so three.js skips what is out of view, both in the main
+    view and in the river's reflection. Meshes under 150k triangles stay whole. Placement is unchanged.
+  - The ground-cover kit has fewer polygons (blooms, spike, puffball, small cap). `tools/blender/groundcover.py`.
 - 2026-12-17 [visuals]: ---
   date: 2026-12-17
   session: visuals
