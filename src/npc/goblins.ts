@@ -63,6 +63,8 @@ export interface Goblin extends Walker {
   walk?: boolean;
 }
 
+/** Two leaders and their followers, built first. */
+const LANTERN_WALK = 6;
 let gNames: string[], gDo: string[], goblins: Goblin[], fishers: Goblin[];
 function goblin(x: number, z: number, opts: GoblinOpts): Goblin {
   const g = new T.Group(),
@@ -369,6 +371,18 @@ export function initGoblins1(): void {
       doing: 'delivering stew bowls',
     });
   }
+  onlyTheLanternWalk();
+}
+/** Wanderers and village workers are gone (Azia, 2026-12-17); only the lantern walk stays (CLAUDE.md §9). They are
+ * built first and taken away after, so the world's random stream draws exactly what it did before. */
+function onlyTheLanternWalk(): void {
+  for (const b of goblins.splice(LANTERN_WALK)) {
+    scene.remove(b.g);
+    if (b.ext) scene.remove(b.ext.bob, b.ext.line);
+    const light = anchors.findIndex((a) => a.p === b.lp);
+    if (light >= 0) anchors.splice(light, 1);
+  }
+  fishers.length = 0;
 }
 /** The lantern walk (the leaders and who follow them) leaves the world when the server says it's off. The other goblins
  *  and their own lanterns stay. */

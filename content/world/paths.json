@@ -1,6 +1,6 @@
 {
  "about": "Paths and bridges (Azia, 2026-12-16; decisions/2026-12-16-visuals-paths.md; sheet docs/contact-sheets/paths/). Each path is a list of [x, z] waypoints, joined by a Catmull-Rom curve (src/core/paths.ts), `width` metres wide: no plants grow on it and nobody camps on it. Bridges span the river from a to b: `width` of deck, `rise` metres above a straight line between the banks at the middle (an arch; negative sags). Glow: tiny mushrooms along the edges at night, `spacing` metres apart. The well moved off the river's edge with this change.",
- "width": 1.4,
+ "width": 2.4,
  "glow": {
   "spacing": 3.2
  },
@@ -22,8 +22,8 @@
      104.5
     ],
     [
-     -9.4,
-     100.8
+     -11.7,
+     101.4
     ],
     [
      -12.6,
@@ -40,11 +40,15 @@
    "name": "Market to the dance ground",
    "points": [
     [
-     -9.4,
-     100.8
+     -7.3,
+     104.5
     ],
     [
-     -8.2,
+     -5.4,
+     99.5
+    ],
+    [
+     -5.2,
      95
     ],
     [
@@ -114,8 +118,8 @@
      84
     ],
     [
-     15.6,
-     78
+     15.3,
+     77.7
     ],
     [
      19.8,
@@ -173,7 +177,7 @@
     ],
     [
      27,
-     67.5
+     68.2
     ],
     [
      34.5,
@@ -209,7 +213,7 @@
    "points": [
     [
      27,
-     67.5
+     68.2
     ],
     [
      31,

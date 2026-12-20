@@ -1,5 +1,6 @@
 // Name labels over people's heads (settlers and townsfolk): one click-through layer, text only, placed each frame
 // by projecting a world point. Hidden behind the camera, off screen, underwater, or farther than `range`.
+import { eyePos } from '../player/view.ts';
 import * as THREE from 'three';
 import { camera } from '../render/renderer.ts';
 import { G } from '../state.ts';
@@ -22,7 +23,7 @@ export function makeLabel(text: string, cls = ''): HTMLElement {
 
 /** Put a label over a world point (top of a head); returns whether it shows. */
 export function placeLabel(el: HTMLElement, at: THREE.Vector3, visible: boolean, range = 25): boolean {
-  const far = at.distanceTo(camera.position) > range;
+  const far = at.distanceTo(eyePos()) > range;
   v.copy(at).project(camera);
   const show =
     visible &&

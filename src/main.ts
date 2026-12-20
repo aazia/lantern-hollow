@@ -393,8 +393,8 @@ function initMain2() {
       forum: forumState,
       /** The deal card and the journal's Promises (src/ui/deal.ts). */
       deal: dealState,
-      /** The view (src/player/view.ts): first or third person, the boom's length, whether your body shows. */
-      view: (v?: 'first' | 'third') => {
+      /** The view (src/player/view.ts): high, over the shoulder or first person, the boom's length, whether your body shows. */
+      view: (v?: 'high' | 'third' | 'first') => {
         if (v) setView(v);
         return viewState();
       },
