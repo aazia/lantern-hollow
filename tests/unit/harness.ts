@@ -42,6 +42,8 @@ export function makeTown(
     firstSettler?: boolean;
     /** New accounts need an invite code (town-core invites). */
     invites?: boolean;
+    /** The first-session arrival (town-core newArrival). */
+    newArrival?: boolean;
     /** The newcomers arrive on their evenings (town-core arrivals). */
     arrivals?: boolean;
     /** Test-build signals on the wire (npcSay `deep`), as a non-live town sends them. */
@@ -96,6 +98,7 @@ export function makeTown(
     ...(opts.tentFire && { tentFire: opts.tentFire }),
     ...(opts.firstSettler !== undefined && { firstSettler: opts.firstSettler }),
     ...(opts.invites !== undefined && { invites: opts.invites }),
+    ...(opts.newArrival !== undefined && { newArrival: opts.newArrival }),
     ...(opts.arrivals !== undefined && { arrivals: opts.arrivals }),
     ...(opts.testSignals !== undefined && { testSignals: opts.testSignals }),
     tx: { deliver: (to, m) => sent.push({ to, m }), connected: () => [...online] },

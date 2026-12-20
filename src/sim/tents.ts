@@ -51,6 +51,8 @@ export interface PitchCheck {
   places: readonly { name: string; kind: string; x: number; z: number }[];
   /** Memorial trees: a tent leaves them room (TENTS.memorialClear). */
   memorials?: readonly { x: number; z: number }[];
+  /** Ground kept for someone's planting (src/sim/tent-sites.ts reservedGardens). */
+  reserved?: readonly { x: number; z: number; r: number }[];
   rules: TentsFile;
   /** The world's colliders (shared/colliders.ts). Water and clearings come from src/core/terrain.ts. */
   colliders: readonly Collider[];
@@ -130,6 +132,9 @@ function problemOf(c: PitchCheck): { why: string; ground: boolean } | null {
   for (const m of c.memorials ?? [])
     if (Math.hypot(m.x - c.at.x, m.z - c.at.z) < reach + TENTS.memorialClear)
       return { why: 'too close to a memorial tree; leave it some room', ground: false };
+  for (const g of c.reserved ?? [])
+    if (Math.hypot(g.x - c.at.x, g.z - c.at.z) < reach + g.r)
+      return { why: 'something of a neighbour’s will grow there', ground: false };
   const { x, z } = c.at;
   const why = isWater(x, z)
     ? "that's the river"
