@@ -41,6 +41,7 @@ export const EXPORT_TABLES: Record<string, { column: string; where?: string; col
   npc_group: { column: 'player_id' },
   lessons: { column: 'player_id' },
   item_requests: { column: 'player_id' },
+  chat_reactions: { column: 'player_id' },
   /** The journal (arcs.md §6.1): who gave it, every entry (drafts and shared pieces, with the buddy's responses), the
    *  buddy's prompts. Theirs, so all of it. */
   journals: { column: 'player_id' },

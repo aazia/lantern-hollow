@@ -2,7 +2,16 @@
 // read by the Town DO and the fast-forward runner. Budget figures from hosting.md §13.4.
 
 export type JobKind =
-  'dialogue' | 'npcTalk' | 'chronicle' | 'reflection' | 'background' | 'admin' | 'adminPrompt' | 'eval';
+  | 'dialogue'
+  | 'npcTalk'
+  | 'chronicle'
+  | 'reflection'
+  | 'background'
+  | 'admin'
+  | 'adminPrompt'
+  | 'eval'
+  /** An NPC decides whether to react to settlers' chat it overheard (multiplayer.md §12). */
+  | 'overhear';
 
 export const SIM_CONFIG = {
   tickMs: 5_000,
@@ -37,6 +46,7 @@ export const SIM_CONFIG = {
     adminPrompt: 'claude-opus-5-5',
     /** Offline evals (the blind voice-attribution judge, §14.9): never in the game. [DEFAULT] */
     eval: 'claude-sonnet-5-5',
+    overhear: 'claude-haiku-5-5',
   } satisfies Record<JobKind, string>,
 
   /** USD per million tokens. Check against current Anthropic pricing when changing models. */
@@ -74,6 +84,7 @@ export const SIM_CONFIG = {
       admin: 60_000,
       adminPrompt: 300_000,
       eval: 180_000,
+      overhear: 20_000,
     } satisfies Record<JobKind, number>,
     maxRetries: 2,
     /** Includes thinking tokens (Haiku 5.5 thinks adaptively), so leave room above the visible reply. */
@@ -87,6 +98,7 @@ export const SIM_CONFIG = {
       // Includes thinking. Kept under ~21k so a non-streaming call stays allowed by the SDK.
       adminPrompt: 20_000,
       eval: 12_000,
+      overhear: 1200,
     } satisfies Record<JobKind, number>,
     /** Circuit breaker: this many failures inside the window opens it for coolDownMs. */
     breaker: { failures: 5, windowMs: 60_000, coolDownMs: 120_000 },
@@ -102,6 +114,7 @@ export const SIM_CONFIG = {
       admin: 'low',
       adminPrompt: 'high',
       eval: 'medium',
+      overhear: 'low',
     } satisfies Record<JobKind, 'low' | 'medium' | 'high'>,
   },
 

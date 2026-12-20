@@ -155,6 +155,26 @@ import { COLLIDERS, PLAYER_RADIUS } from '../../shared/colliders.ts';
 import { EVENT_SETS } from '../../shared/event-sets.ts';
 import { WORLD } from '../../shared/world.ts';
 import { mayStateIntent } from '../../src/sim/wellbeing.ts';
+import {
+  buildOverhear,
+  CHAT_REACT,
+  interestScore,
+  mockOverhear,
+  OverhearOutput,
+  reactionAllowed,
+  type HeardLine,
+} from '../../src/sim/chat-react.ts';
+import { dropBanned } from '../../src/sim/repeats.ts';
+import { TOWN_BANNED } from '../../shared/cast.ts';
+import { ChatReactions } from './chat-react.ts';
+
+/** A decision an NPC is asked for about chat it overheard (multiplayer.md §12). */
+interface ChatReactJob {
+  id: string;
+  npcId: string;
+  playerId: string;
+  lines: HeardLine[];
+}
 import { type LegCache, newLegCache, NPC_RADIUS, planRoutes, type Routes } from '../../src/sim/paths.ts';
 import {
   errandPose,
@@ -340,6 +360,9 @@ export class TownCore {
   readonly wildlife: Wildlife;
   readonly reports: ReportStore;
   readonly invites: Invites;
+  readonly chatReact: ChatReactions;
+  /** Public chat of the last few minutes, in memory only (whispers never): what NPCs nearby may have overheard. */
+  private recentSay: HeardLine[] = [];
   readonly bugs: BugReports;
   readonly journal: JournalStore;
   private readonly features: Readonly<Features>;
@@ -421,6 +444,7 @@ export class TownCore {
     this.reports = new ReportStore(d.sql, d.clock);
     this.groups = new TalkGroups(d.sql);
     this.invites = new Invites({ sql: d.sql, clock: d.clock });
+    this.chatReact = new ChatReactions(d.sql, d.clock);
     this.journal = new JournalStore({
       sql: d.sql,
       clock: d.clock,
@@ -684,6 +708,7 @@ export class TownCore {
       forum: this.forum.handler() as JobHandler<never, never>,
       farewell: this.farewellHandler() as JobHandler<never, never>,
       summarise: this.memory.summariseHandler(d.llm) as JobHandler<never, never>,
+      chatReact: this.chatReactHandler() as JobHandler<never, never>,
     });
   }
 
@@ -1143,9 +1168,11 @@ export class TownCore {
         this.endVisit(e, now, 'done');
       return;
     }
-    const owed = this.giftFor(r.npc, playerId, now);
-    const welcoming = this.welcomedAt(playerId) === null; // a welcome walk (and Hank's carries the knife too)
-    if (!owed && !welcoming) return this.endVisit(e, now, 'not_owed'); // picked one up, care began, or welcomed
+    // Walking over to chime in on chat it overheard (multiplayer.md §12): its line, no gift, no welcome.
+    const chime = this.chatReact.approaching(e.npcId, playerId);
+    const owed = chime ? null : this.giftFor(r.npc, playerId, now);
+    const welcoming = !chime && this.welcomedAt(playerId) === null; // a welcome walk (and Hank's carries the knife)
+    if (!chime && !owed && !welcoming) return this.endVisit(e, now, 'not_owed'); // picked one up, care, or welcomed
     const since = e.since ?? e.startedAt;
     const replans = this.visitReplans.get(e.npcId) ?? 0;
     const step = visitStep(
@@ -1174,9 +1201,13 @@ export class TownCore {
         const q = this.live.get(playerId);
         return !!q && distance2d(q, this.npcPose(e.npcId)) <= OPENER.resetRange;
       };
-      const line = welcoming ? this.welcomeLine(r, p, playerId) : undefined;
+      const line = chime ?? (welcoming ? this.welcomeLine(r, p, playerId) : undefined);
       void this.greet(r, playerId, p.name, owed, stillNear, line).then((sent) => {
         if (sent && welcoming) this.markWelcomed(playerId, this.clock.now());
+        if (chime) {
+          this.chatReact.done(e.npcId);
+          if (sent) this.chimeHeard(r, playerId, chime);
+        }
         const cur = this.errands.get(e.npcId);
         if (!cur || cur.kind !== 'visit' || cur.leg !== 'out') return void this.visitGreeted.delete(e.npcId);
         if (sent) this.visitGreeted.set(e.npcId, 'greeted');
@@ -1359,11 +1390,162 @@ export class TownCore {
     this.routeChangedNow();
   }
 
+  /**
+   * Public chat near NPCs (multiplayer.md §12): a cheap pass in code; only a line that touches what a free NPC cares
+   * about becomes a decision job, within the limits. Most chat stops here. Overhearing is a surprise: nothing tells
+   * the settlers, and a settler never learns why an NPC didn't react.
+   */
+  private overheard(
+    playerId: string,
+    me: { x: number; z: number; name: string },
+    text: string,
+    now: number,
+  ): void {
+    const C = CHAT_REACT;
+    this.recentSay = [
+      ...this.recentSay.filter((l) => now - l.at < C.windowMs),
+      { at: now, playerId, name: me.name, x: me.x, z: me.z, text },
+    ].slice(-50);
+    if (!this.chatReactAllowed(playerId, me, now)) return;
+    const past = this.chatReact.past(now);
+    let best: { r: Resident; lines: HeardLine[]; score: number } | null = null;
+    for (const r of this.residents.values()) {
+      const id = r.npc.id;
+      const at = this.npcPose(id);
+      if (distance2d(me, at) > C.hearM) continue;
+      if (
+        r.conv.with(now) ||
+        this.bedside.sittingWith(id) ||
+        this.errands.get(id) ||
+        this.chessTable.npcBusy(id)
+      )
+        continue;
+      const lines = this.recentSay.filter((l) => distance2d(l, at) <= C.hearM).slice(-C.maxLines);
+      // §16.10: nothing is overheard where someone may have said they mean to die (as for whispers).
+      if (lines.some((l) => mayStateIntent(l.text))) return;
+      if (reactionAllowed(past, id, me, now) !== 'ok') continue;
+      const others = [...this.residents.values()].filter((o) => o !== r).map((o) => o.npc.name);
+      const score = interestScore(r.npc, lines, others);
+      if (score >= C.threshold && (!best || score > best.score)) best = { r, lines, score };
+    }
+    if (!best) return;
+    const id = this.chatReact.start(best.r.npc.id, playerId, me);
+    this.log({ ev: 'chat_react', npc: best.r.npc.id, step: 'deciding', score: best.score });
+    this.jobs.enqueue(
+      'chatReact',
+      { id, npcId: best.r.npc.id, playerId, lines: best.lines } satisfies ChatReactJob,
+      {
+        priority: PRIORITY.overhear,
+        dedupeKey: `react:${id}`,
+      },
+    );
+  }
+
+  /**
+   * Who may set off a reaction (the hook a block feature would fill): not a ghost, not in their first minutes, not
+   * mid-talk with an NPC, and not someone a settler nearby has an open report about [DEFAULT, Azia to confirm].
+   * Never tells anyone why.
+   */
+  private chatReactAllowed(playerId: string, me: { x: number; z: number }, now: number): boolean {
+    if (this.notAlive(playerId)) return false;
+    const created = this.sql.one<{ c: number }>(
+      'SELECT created_at AS c FROM players WHERE id = ?',
+      playerId,
+    )?.c;
+    if (created === undefined || now - created < CHAT_REACT.newPlayerMs) return false;
+    if ([...this.residents.values()].some((r) => this.inTalk(r, playerId, now))) return false; // host or group member
+    const near = [...this.live.entries()]
+      .filter(([id, p]) => id !== playerId && distance2d(p, me) <= CHAT_REACT.hearM * 2)
+      .map(([id]) => id);
+    return !(
+      near.length &&
+      this.sql.one(
+        `SELECT 1 AS x FROM reports WHERE reported = ? AND status = 'open' AND reporter IN (${near.map(() => '?').join(', ')})`,
+        playerId,
+        ...near,
+      )
+    );
+  }
+
+  private chatReactHandler(): JobHandler<ChatReactJob, OverhearOutput | null> {
+    return {
+      run: async (j) => {
+        const r = this.resident(j.npcId);
+        const req = buildOverhear(r.npc, j.lines, this.rng);
+        const res = await this.d.llm.call({
+          job: 'overhear',
+          system: req.system,
+          user: req.user,
+          nonce: req.nonce,
+          schema: OverhearOutput,
+          priority: PRIORITY.overhear,
+          playerId: j.playerId,
+          npcId: j.npcId,
+          mock: () => mockOverhear(r.npc, j.lines),
+        });
+        return res.ok ? res.value : null;
+      },
+      apply: (out, j) => this.chatReacted(j, out),
+      fallback: (j) => this.chatReacted(j, null), // AI trouble: it simply didn't react
+    };
+  }
+
+  /** The NPC decided: keep what it took from it (its own paraphrase, tainted), and maybe walk over. */
+  private chatReacted(j: ChatReactJob, out: OverhearOutput | null): void {
+    const now = this.clock.now();
+    const r = this.residents.get(j.npcId);
+    if (!r) return;
+    if (!out) return this.chatReact.decided(j.id, { action: 'ignore', juiciness: 0, line: '' }, false);
+    const name = cleanName(j.lines.find((l) => l.playerId === j.playerId)?.name ?? 'someone');
+    const gossip = out.gossip.trim();
+    // Never their words: the NPC's own one-line take, about the settler, untrusted (it only reaches a prompt as a
+    // record in that settler's own talks; the Forum and NPC–NPC talk read untainted thoughts only).
+    if (gossip) r.mind.remember('overheard', `Overheard ${name} talking: ${gossip}`, 3, j.playerId, true);
+    const line = dropBanned(out.line, [...r.npc.voice.banned, ...TOWN_BANNED]).text.trim();
+    const p = this.live.get(j.playerId);
+    const go =
+      out.action === 'approach' &&
+      !!line &&
+      !!p &&
+      !this.notAlive(j.playerId) &&
+      !r.conv.with(now) &&
+      !this.bedside.sittingWith(j.npcId) &&
+      !this.errands.get(j.npcId) &&
+      distance2d(p, this.npcPose(j.npcId)) <= CHAT_REACT.hearM * 2;
+    this.chatReact.decided(j.id, { action: out.action, juiciness: out.juiciness, line }, go);
+    this.log({ ev: 'chat_react', npc: j.npcId, step: out.action, go });
+    if (go && p) this.planVisit(r, j.playerId, p, now);
+  }
+
+  /** Everyone else close by hears the line it walked over with: it says it aloud (once group talk is in, they join). */
+  private chimeHeard(r: Resident, playerId: string, line: string): void {
+    const now = this.clock.now();
+    const at = this.npcPose(r.npc.id);
+    for (const [id, q] of this.live)
+      if (id !== playerId && !this.notAlive(id) && distance2d(q, at) <= CHAT_REACT.hearM)
+        this.outbox.reliable(
+          id,
+          {
+            type: 'npcSay',
+            npcId: r.npc.id,
+            toPlayerId: playerId,
+            replyTo: `chime:${now}`,
+            text: line,
+            fallback: false,
+            care: false,
+          },
+          now,
+        );
+  }
+
   /** Home again. Given up or turned away: not again for a while. */
   private endVisit(e: Errand, now: number, why: string): void {
     this.visitGreeted.delete(e.npcId);
     this.visitReplans.delete(e.npcId);
-    if (e.playerId !== undefined && why !== 'gone' && why !== 'done')
+    // A chime that didn't happen holds nothing back: a gift owed may still come.
+    const chime = e.playerId !== undefined && this.chatReact.approaching(e.npcId, e.playerId) !== null;
+    this.chatReact.done(e.npcId);
+    if (e.playerId !== undefined && why !== 'gone' && why !== 'done' && !chime)
       this.visitRetryAt.set(`${e.npcId}:${e.playerId}`, now + KNIFE_VISIT.retryAfterMs);
     this.log({ ev: 'visit', npc: e.npcId, player: e.playerId, step: 'home', why });
     this.releaseNpc(e.npcId);
@@ -3434,7 +3616,8 @@ export class TownCore {
         x: me.x,
         z: me.z,
       };
-      return void this.outbox.reliable(null, line, now);
+      this.outbox.reliable(null, line, now);
+      return this.overheard(playerId, me, msg.text, now);
     }
     this.whisper(playerId, me, msg, now);
   }
@@ -3864,6 +4047,7 @@ export class TownCore {
       this.reports.noteTogether(this.creaturePlayers());
       if (now - Number(getMeta(this.sql, 'last_daily_purge') ?? 0) >= 86_400_000) {
         this.reports.purge();
+        this.chatReact.purge();
         setMeta(this.sql, 'last_daily_purge', String(now));
       }
       if (this.camps.dawn()) {
