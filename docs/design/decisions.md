@@ -2906,6 +2906,17 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   - **Tests:** tests/unit/creatures-wings.test.ts covers sanitising, own colours over the palette, glass vs solid, and both presets.
   - **Rim (PM, after #456):** a wing with its own colours takes its rim light 75% from its edge colour (the night's teal keeps the rest) at 0.3 instead of 0.5. Edge-on, a thin wing is almost all rim, and Lune's read pale blue-white. Wings without their own colours are unchanged.
   - **Rollback:** revert this change. Presets without the new fields look exactly as before.
+- 2026-12-19 [backend1]: ---
+  date: 2026-12-19
+  session: backend1
+  topic: v1 cut - hunting, cooking and eating, hunger, spoilage, deals and intro visits are switched off (Azia)
+  files: [src/sim/features.ts, server/core/town-core.ts, server/core/survival-store.ts, content/cast/frog/help.json]
+  ---
+  - Code, content and tests stay. `src/sim/features.ts` has one switch each; all are off in v1.
+  - The server refuses eat, cook, hunt and every deal action; hunger doesn't fall online or away and arrivals read full.
+  - No welcome or knife visit. Creatures still live and can be watched. Mushroom picking stays.
+  - Planting and the Dreamseed have no switch: neither can be done yet.
+  - `welcome.off` tells the client what to hide. Test servers set `DEFERRED_SYSTEMS = "on"`; production never does.
 - 2026-12-19 [pm]: ---
   date: 2026-12-19
   session: pm
