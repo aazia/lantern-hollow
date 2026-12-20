@@ -2989,6 +2989,18 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   ---
   - **Decision (Azia, 2026-12-20):** the premise "a strange forest where you and your friends discover extraordinary mushrooms, meet eccentric inhabitants, get into ridiculous situations, and gradually become part of a community that remembers everything" joins CLAUDE.md §1. Mushroom expeditions are the next thing built after the tutorial. The field guide is in v1, opened with J. A mix of mushrooms or a single deadly one can kill, so near death, bedside, ghost and memorial are reachable in v1. Proximity voice chat is planned and costed before any decision. A dawn swim event is off and not replaced.
   - **Where:** `docs/design/drafts/mushroom-effects-idea.md`, `field-guide.md`; backend1 owes the plans.
+- 2026-12-20 [visuals]: # The look follows New York time (visuals, 2026-12-20)
+
+  Azia: the look is daytime, warm golden late morning, and it follows the real New York hour; dusk and night in the evenings.
+  - **Data:** content/world/look.json holds three whole-look palettes (night = the old look, exactly; dusk; day) and keyframes by
+    hour: night until 5, dusk 6.5, day 8.5 to 17, dusk 19, night from 20.5. Between keys every value blends smoothly.
+  - **Core:** src/sim/daylight.ts (`lookAt(hour)`, `etHour(date)`), pure, with unit tests. Adapter: src/render/daylight.ts paints sky,
+    moon/sun light, hemisphere, haze, river, exposure, bloom, god rays and the glow-prop point lights (`lamps`: a small accent by day).
+  - **Shaders:** sky, haze and water read shared uniforms instead of baked numbers; night is pixel-identical (riverbank baseline unchanged).
+  - **Tuning panel:** its look values scale the palette about where they started.
+  - **Tests and shots:** ?shot holds hour 23 (night), so every picture and baseline stays; `?hour=11` (or `__h.lookHour(11)`) shows the day.
+  - **Client clock:** the browser's own time, converted to New York; nothing needed from the server.
+  - Self-lit flora and emissive props are not yet dimmed by day (only their point lights are): a later pass.
 - 2026-12-20 [visuals]: # Azia's world fixes (visuals, 2026-12-20)
 
   Playtest fixes, one change. Everything is moved or dropped after the world's random draws, so the seeded stream and
