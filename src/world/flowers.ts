@@ -215,9 +215,15 @@ export function initFlowers1(): void {
         new T.MeshBasicMaterial({ vertexColors: true }),
         capItems([...caps[0], ...caps[1], ...caps[2]]),
       );
-      inst(KIT.smallstem, solidMat(stemMat()), stems(stS)).name = 'solidStems';
-      inst(capG, solidMat(new T.MeshBasicMaterial({ vertexColors: true })), capItems(capS)).name =
-        'solidCaps';
+      inst(KIT.smallstem, solidMat(stemMat()), stems(stS), undefined, undefined, 'solidStems');
+      inst(
+        capG,
+        solidMat(new T.MeshBasicMaterial({ vertexColors: true })),
+        capItems(capS),
+        undefined,
+        undefined,
+        'solidCaps',
+      );
       const sr = halfWidth(KIT.smallstem);
       for (const it of stems(stS)) colliders.push([it.x, it.z, sr * it.sx]);
     } else {
@@ -282,7 +288,7 @@ export function initFlowers1(): void {
         mat(),
         drawn.filter((it) => !isSolid(it)),
       );
-      inst(kit, solidMat(mat()), solid).name = 'solidPuffballs';
+      inst(kit, solidMat(mat()), solid, undefined, undefined, 'solidPuffballs');
       for (const it of solid) colliders.push([it.x, it.z, r1 * it.sx * 0.9]);
     } else
       inst(new T.SphereGeometry(1, 20, 14), new T.MeshLambertMaterial({ emissive: C('#2a2838') }), items);

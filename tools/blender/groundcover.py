@@ -172,7 +172,7 @@ def blooms():
             u = rnd.random(); th = rnd.uniform(0, 2 * math.pi)
             rr = .055 * math.sqrt(u)
             pc = tip + Vector((math.cos(th) * rr, math.sin(th) * rr, .03 * (1 - u)))
-            blob(b, pc, .016, .016, .013, lambda n, u=u: ramp([(0, '#b8305a'), (.5, '#ff6a84'), (1, '#ffc6c6')], (1 - u) * .7 + .3 * (.5 + .5 * n.z)), 8, 4)
+            blob(b, pc, .016, .016, .013, lambda n, u=u: ramp([(0, '#b8305a'), (.5, '#ff6a84'), (1, '#ffc6c6')], (1 - u) * .7 + .3 * (.5 + .5 * n.z)), 5, 3)
     return b.build()
 
 
@@ -185,15 +185,15 @@ def spike():
         a = i * 2.4
         r = .05 * (1 - t) + .015
         c = Vector((math.cos(a) * r * .6, math.sin(a) * r * .6, t))
-        blob(b, c, r, r, r * .8, lambda n, t=t: ramp([(0, '#4a2a9a'), (.5, '#8a5ae0'), (1, '#d8c0ff')], t * .7 + .3 * (.5 + .5 * n.z)), 6, 4)
+        blob(b, c, r, r, r * .8, lambda n, t=t: ramp([(0, '#4a2a9a'), (.5, '#8a5ae0'), (1, '#d8c0ff')], t * .7 + .3 * (.5 + .5 * n.z)), 5, 3)
     return b.build()
 
 
 # --- puffball: soft lumpy ball, pale with a shaded bottom
 def puffball():
     b = Builder('puffball')
-    blob(b, (0, 0, .5), .5, .5, .45, lambda n: ramp([(0, '#5a5078'), (.45, '#c8c0e0'), (1, '#f4f0ff')], .5 + .5 * n.z), 24, 16, .06, 3)
-    return b.build(subdiv=1)
+    blob(b, (0, 0, .5), .5, .5, .45, lambda n: ramp([(0, '#5a5078'), (.45, '#c8c0e0'), (1, '#f4f0ff')], .5 + .5 * n.z), 18, 12, .06, 3)
+    return b.build()
 
 
 # --- rock: chunky stone, blue-grey sides, moss painted on the tops
@@ -211,8 +211,8 @@ def small():
     stalk(s, (0, 0, 0), (0, 0, 1), .09, .06, hexc('#5a4a8a'), hexc('#efe6ff'), 10, 6)
     c = Builder('smallcap')
     # white-to-grey so the game's per-instance colour shows through; darker underside
-    blob(c, (0, 0, 1.0), .42, .42, .26, lambda n: [v for v in mix(hexc('#6a6070'), hexc('#ffffff'), .5 + .5 * n.z)], 16, 8, .04, 9)
-    return [s.build(), c.build(subdiv=1)]
+    blob(c, (0, 0, 1.0), .42, .42, .26, lambda n: [v for v in mix(hexc('#6a6070'), hexc('#ffffff'), .5 + .5 * n.z)], 20, 9, .04, 9)
+    return [s.build(), c.build()]
 
 
 objs = [grass(), fern(), blooms(), spike(), puffball(), rock()] + small()

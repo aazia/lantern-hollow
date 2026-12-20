@@ -62,6 +62,5 @@ export function initPathGlow1(): void {
     }
   }
   const capG = KIT.smallcap.clone().translate(0, -1, 0);
-  const m = inst(capG, new THREE.MeshBasicMaterial({ vertexColors: true }), items);
-  m.name = 'pathGlow';
+  inst(capG, new THREE.MeshBasicMaterial({ vertexColors: true }), items, undefined, undefined, 'pathGlow');
 }
