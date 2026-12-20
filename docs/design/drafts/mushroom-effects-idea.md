@@ -73,3 +73,22 @@ temporary (a few minutes), no damage, no stat rewards, no real-world mushroom fa
 1. **Pockmark** (Giggles): common, funny, safe, shows the idea at once.
 2. **Veil lace** (the veil): rewards exploration and fits "something to discover".
 3. **Lacepipe pair** (the shared dream): is the "Take mushrooms together" scene Simone already promises.
+
+## The core loop, as Azia imagines it (20 Dec)
+
+Four friends enter the Hollow together. They hear from Simone that a particularly strange mushroom grows somewhere
+beyond the dark grove, and go looking. One gets lost. Another finds a completely different mushroom. Someone takes
+it without knowing what it does and shrinks to the size of a frog. They return to the communal area, where Bagel
+tries to have a serious philosophical conversation with a six-inch-tall person. The NPCs remember. The next day,
+Hank asks whether their friend has returned to normal size yet.
+
+The point: turn ridiculous multiplayer moments into **persistent social history**, which most friend-group games cannot do.
+
+**PM notes (what it would take; nothing is built):**
+- Ingredients that already exist: NPC memory and continuity, the Forum, group conversation, the NPCs' morning plans,
+  and the "Simone remembers" pattern from the deferred Dreamseed visit.
+- Needed: (1) a settler "state" fact when an effect starts and ends (what, when, where, who was there), stored where NPC
+  memory can read it; (2) NPCs reacting to a visible state in the moment (Bagel to the tiny settler) from that fact, never
+  from player text; (3) a next-day follow-up, as a short plan or memory line ("ask whether they're back to normal"); (4)
+  Simone's tip as a recorded errand with a place, not just words (the rumour has to be true: the mushroom exists there).
+- The shared dark grove is not built yet, so the beyond-the-dark-grove errand waits for it.
