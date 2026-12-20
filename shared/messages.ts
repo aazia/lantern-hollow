@@ -321,6 +321,8 @@ export const ServerMessage = z.discriminatedUnion('type', [
   z.object({
     type: z.literal('welcome'),
     ...serverEnvelope,
+    /** Deferred systems that are off (src/sim/features.ts): hide their actions and HUD. */
+    off: z.array(z.string().max(20)).max(16).optional(),
     playerId: z.string(),
     serverTime: z.number(),
     tick: z.number().int(),

@@ -81,6 +81,7 @@ import { CampStore } from './camps.ts';
 import { Wildlife } from './wildlife.ts';
 import { ReportStore } from './reports.ts';
 import { BugReports } from './bugs.ts';
+import { FEATURES, offFeatures, type Features } from '../../src/sim/features.ts';
 import { JournalStore } from './journal.ts';
 import { JOURNAL_BANKS } from '../../src/sim/journal-banks.ts';
 import { JOURNAL, journalDepth } from '../../src/sim/journal.ts';
@@ -237,6 +238,8 @@ export interface TownDeps {
   docs?: string;
   /** The journal on or off (default JOURNAL.enabled: off for now, Azia 2026-12-17). Tests of the journal turn it on. */
   journal?: boolean;
+  /** Which deferred systems run (default FEATURES: none, v1's cut). */
+  features?: Partial<Features>;
   /** GitHub (Issues only), if Azia set a token: approved prompts are filed and followed there. */
   github?: Github;
   /** Override what the NPC is busy with by time of day (tests). */
@@ -317,6 +320,7 @@ export class TownCore {
   readonly invites: Invites;
   readonly bugs: BugReports;
   readonly journal: JournalStore;
+  private readonly features: Readonly<Features>;
   readonly bedside: BedsideStore;
   /** NPC errands (chess): walking to a seat, sitting, walking home. */
   readonly errands: ErrandStore;
@@ -390,7 +394,8 @@ export class TownCore {
       ),
     );
     this.memory = new MemoryStore(d.sql, d.clock, this.rng);
-    this.survival = new SurvivalStore(d.sql, d.clock, survivalContent(), this.log);
+    this.features = { ...FEATURES, ...d.features };
+    this.survival = new SurvivalStore(d.sql, d.clock, survivalContent(), this.log, this.features);
     this.reports = new ReportStore(d.sql, d.clock);
     this.groups = new TalkGroups(d.sql);
     this.invites = new Invites({ sql: d.sql, clock: d.clock });
@@ -787,6 +792,7 @@ export class TownCore {
     const snap = this.snapshot({ looks: true });
     this.outbox.unsequenced(playerId, {
       type: 'welcome',
+      off: offFeatures(this.features),
       playerId,
       serverTime: now,
       tick: this.tickNo(now),
@@ -1151,6 +1157,7 @@ export class TownCore {
 
   /** Free NPCs who owe a settler a welcome gift set out to them, once the settler has been in town a while. */
   private startVisits(now: number): void {
+    if (!this.features.introVisits) return;
     const visiting = new Set(
       this.errands
         .all()
@@ -1511,7 +1518,9 @@ export class TownCore {
         const lines = r.npc.cast.bedside?.lines ?? BEDSIDE_PLACEHOLDER.lines;
         return lines[Math.min(v.said + 1, lines.length - 1)];
       },
-      proposed: (playerId, p) => this.suggestDeal(playerId, r.npc.id, p),
+      proposed: (playerId, p) => {
+        if (this.features.deals) this.suggestDeal(playerId, r.npc.id, p);
+      },
       mindRaised: (playerId) => this.mindHeard(r.npc, playerId),
       dealNotesDelivered: (_playerId, ids) => this.deals.delivered(ids),
       turnDone: (playerId, j: Judgement | null, msgId) => {
@@ -2205,6 +2214,7 @@ export class TownCore {
     for (const playerId of new Set(this.d.tx.connected())) {
       if (newHour && this.live.has(playerId) && !this.notAlive(playerId)) this.sendFungi(playerId);
       if (!this.live.has(playerId) || this.notAlive(playerId)) continue; // a ghost doesn't hunger
+      if (!this.features.hunger) continue;
       const r = this.survival.tick(playerId);
       if (r.changed)
         this.outbox.unsequenced(playerId, { type: 'needs', hunger: r.player.needs.hunger, stomach: r.band });
@@ -2215,6 +2225,8 @@ export class TownCore {
   /** A survival action (eat, drop, pantry). Rules are backend2's (src/sim/survival.ts); a retry resends the state. */
   act(playerId: string, msg: Extract<ClientMessage, { type: 'act' }>): void {
     if (!this.live.has(playerId)) return;
+    const needs = ({ eat: 'cooking', cook: 'cooking', hunt: 'hunting' } as const)[msg.action.type as 'eat'];
+    if (needs && !this.features[needs]) return this.refuse(playerId, msg.msgId, 'not now');
     const now = this.clock.now();
     const seen = this.sql.tx(() => {
       if (
@@ -2444,6 +2456,7 @@ export class TownCore {
   }
 
   deal(playerId: string, msg: Extract<ClientMessage, { type: 'deal' }>): void {
+    if (!this.features.deals) return this.refuse(playerId, msg.msgId, 'not now');
     this.dealAt.set(playerId, this.clock.now());
     const me = this.live.get(playerId);
     if (!me) return;
@@ -2570,6 +2583,7 @@ export class TownCore {
 
   /** Due dates on the tick: online players hear about theirs now; the rest see them in "Promises" on arrival. */
   private dealTick(): void {
+    if (!this.features.deals) return; // open promises wait: nobody is marked for breaking one they can't keep
     const events = this.deals.tick();
     const online = new Set(this.d.tx.connected());
     const by = new Map<string, { dealId: string; kind: 'remind' | 'late' | 'broken' }[]>();
