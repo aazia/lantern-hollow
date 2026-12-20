@@ -3,6 +3,7 @@
 import { cone, glowB, lam, mesh, sph, toLayer } from '../render/materials.ts';
 import { scene } from '../render/renderer.ts';
 import { wingMatF } from '../render/textures.ts';
+import { takeOutIfOff } from '../ui/features.ts';
 import { stalls } from '../world/glade.ts';
 import type * as THREE from 'three';
 import { pair } from './anim.ts';
@@ -218,6 +219,14 @@ export function initFae1(): void {
       z = COMM[1] + Math.sin(a) * 1.25;
     const f = fae(x, z, 'commune');
     f.yaw = Math.atan2(COMM[0] - x, COMM[1] - z);
+  }
+}
+/** The stall vendors, and the customers who walk up to them, leave the glade when the server says they're off. The
+ *  dancers and communers stay. */
+export function dropGladeVendors(): void {
+  for (const f of takeOutIfOff('gladeVendors', faes, (f) => f.role === 'vendor' || f.role === 'cust')) {
+    f.g.parent?.remove(f.g);
+    if (f.stall) f.stall.vendor = undefined;
   }
 }
 export { offers, wants, faes, gladePt };

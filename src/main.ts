@@ -44,7 +44,7 @@ import { initVillage1 } from './world/village.ts';
 import { initParticles1, dynN, DA } from './world/particles.ts';
 import { goblins, initGoblins1 } from './npc/goblins.ts';
 import { initFairies1, updFairies } from './npc/fairies.ts';
-import { initFae1 } from './npc/fae.ts';
+import { faes, initFae1 } from './npc/fae.ts';
 import { initRiverLife1, updSplash } from './world/riverLife.ts';
 import { initFauna1, updSmall } from './world/fauna.ts';
 import { initLights1, pool, poolA, assignLights } from './render/lights.ts';
@@ -377,7 +377,14 @@ function initMain2() {
       sent: sentState,
       eyeClear: eyeClearState,
       townsfolk: townsfolkState,
-      goblins: () => goblins.map((b) => ({ x: b.g.position.x, z: b.g.position.z, act: b.act ?? null })),
+      goblins: () =>
+        goblins.map((b) => ({
+          x: b.g.position.x,
+          z: b.g.position.z,
+          act: b.act ?? null,
+          walk: b.walk === true,
+        })),
+      faes: () => faes.map((f) => f.role),
       /** The server's creatures near you (src/npc/wild.ts). */
       wild: wildState,
       /** Pretend it is this hour in New York (null: the real clock), for NPCs' evening habits. */

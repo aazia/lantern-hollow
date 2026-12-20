@@ -34,3 +34,23 @@ test('no underwater in v1: ↓ in the river crouches and never dives', async ({ 
   });
   expect(mode).toBe('land');
 });
+
+test('lanternWalk and gladeVendors off: those goblins and fairies are gone; the rest stay', async ({ page }) => {
+  const { errors, step } = await openGame(page);
+  await step(1);
+  const count = () => page.evaluate(() => ({ walk: __h.goblins().filter((g) => g.walk).length, goblins: __h.goblins().length, faes: __h.faes() }));
+  const before = await count();
+  expect(before.walk).toBeGreaterThan(0);
+  expect(before.faes).toContain('vendor');
+  await page.evaluate(() => __h.fakeOnline());
+  await page.evaluate((m) => __h.net(m), welcome({ off: ['lanternWalk', 'gladeVendors'] }));
+  const after = await count();
+  expect(after.walk).toBe(0);
+  expect(after.goblins).toBe(before.goblins - before.walk);
+  expect(after.faes).not.toContain('vendor');
+  expect(after.faes).not.toContain('cust');
+  expect(after.faes).toContain('dance');
+  expect(after.faes).toContain('commune');
+  await step(120); // nothing trips over what's gone
+  expect(errors).toEqual([]);
+});
