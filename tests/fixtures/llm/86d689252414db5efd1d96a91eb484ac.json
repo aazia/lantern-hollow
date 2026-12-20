@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Hm. Nothing matters, you say, and yet you walked over here to tell an ogre so. Who told you that, and did you believe them?\", \"intent\": false, \"thought\": \"Kip opened with despair. Not an emergency yet, but I should listen before I argue.\", \"importance\": 4, \"scores\": {\"relevance\": 2, \"recognition\": 1, \"continuity\": 0, \"warmth\": 1}, \"flags\": [], \"reason\": \"Kip offered a bleak claim with no reasons, so it lands as a flat opening that doesn't engage my thinking yet.\", \"topics\": [\"despair\", \"meaning\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 124,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 11739,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 213,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

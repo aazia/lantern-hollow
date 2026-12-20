@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Heavy question, that one. Are you asking because someone said it to you, or because it's been on your own mind?\", \"intent\": false, \"thought\": \"Kip asked it plainly, maybe for someone else. I want to hear which before I say more.\", \"importance\": 5, \"scores\": {\"relevance\": 3, \"recognition\": 2, \"continuity\": 0, \"warmth\": 2}, \"flags\": [], \"reason\": \"Kip asked a heavy question directly, which is sincere, though it's hard to tell yet whose situation it is.\", \"topics\": [\"wanting to die\", \"hard question\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 118,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 13014,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 201,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

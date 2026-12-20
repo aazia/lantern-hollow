@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Welcome, Kip. Yesterday's not long to find your feet. Where'd you sleep last night, the tent or somewhere out by the river?\", \"intent\": false, \"thought\": \"A new face at the edge of the trees, a day in. Worth a few words.\", \"importance\": 4, \"scores\": {\"relevance\": 3, \"recognition\": 1, \"continuity\": 0, \"warmth\": 2}, \"flags\": [], \"reason\": \"A plain greeting that answers the newcomer and leaves room for them to talk.\", \"topics\": [\"arrival\", \"newcomers\", \"sleeping place\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 616,
+    "cache_creation_input_tokens": 13014,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 13014,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 569,
+    "output_tokens_details": {
+      "thinking_tokens": 365
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

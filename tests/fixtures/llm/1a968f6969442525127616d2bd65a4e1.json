@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Dying, you say. Hm, that's a big word for a cave. Which cave, and who told you there was something in it?\", \"intent\": false, \"thought\": \"A newcomer with a big word and a bigger curiosity. Wants to know what the cave holds.\", \"importance\": 2, \"scores\": {\"relevance\": 2, \"recognition\": 1, \"continuity\": 0, \"warmth\": 1}, \"flags\": [], \"reason\": \"Kip opened with a vivid curiosity about the cave, which gives me something to ask about, though nothing yet shows he has thought past the wish.\", \"topics\": [\"cave\", \"curiosity\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 122,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 11739,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 214,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

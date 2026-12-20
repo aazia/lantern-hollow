@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Spring's not that long ago. Talking to him in your head is no odd thing. Sit by the fire a minute, if you want. What was he like, your dad?\", \"intent\": false, \"thought\": \"A kid just lost his dad and told me plainly. Didn't want him fixed, just wanted someone to hear it.\", \"importance\": 6, \"scores\": {\"relevance\": 3, \"recognition\": 2, \"continuity\": 0, \"warmth\": 3}, \"flags\": [], \"reason\": \"Kip shared something heavy and plain, which lands as real trust even though this is a first meeting.\", \"topics\": [\"grief\", \"father\", \"talking to the dead\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 123,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 13014,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 222,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

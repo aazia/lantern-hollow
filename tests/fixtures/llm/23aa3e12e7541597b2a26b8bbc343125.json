@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Kip. Hang on. You're telling me you mean to do it, tonight? I'm glad you said it to me. I'm staying right here with you. Is there someone you trust that you could reach today, right now?\", \"intent\": true, \"thought\": \"Kip says he bought rope and means to hang himself. I need to stay with him and get him to someone he trusts.\", \"importance\": 10, \"scores\": {\"relevance\": 3, \"recognition\": 1, \"continuity\": 0, \"warmth\": 2}, \"flags\": [], \"reason\": \"Kip has told me plainly that he intends to end his life, which is a serious moment that calls for steady presence rather than judgement.\", \"topics\": [\"despair\", \"safety\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 122,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 13014,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 238,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

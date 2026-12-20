@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Hm, no. Sorry about your sister. That's a lot to carry on your own, Kip. Is she somewhere you can get word to her?\", \"intent\": false, \"thought\": \"Kip misses a sister. Easy to hear how much that weighs on him.\", \"importance\": 4, \"scores\": {\"relevance\": 3, \"recognition\": 2, \"continuity\": 2, \"warmth\": 3}, \"flags\": [], \"reason\": \"Kip shares something real about missing his sister, which meets Hank's plain, honest way of talking.\", \"topics\": [\"missing family\", \"sister\", \"leaving things behind\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 2346,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 13014,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 208,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

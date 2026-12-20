@@ -1337,6 +1337,26 @@
     "lacepipe"
    ],
    "answer": "When someone has asked you for something, stand close, press A and choose Offer. Only what they asked for, and nothing comes back: it isn't a trade. Ribbit. Afterwards you can suggest taking the mushrooms together."
+  },
+  {
+   "id": "walking-together",
+   "menu": "Talking to people",
+   "feature": "npc.walk",
+   "source": "Azia playtest 2026-12-19; src/sim/in-game.ts",
+   "questions": [
+    "can someone come with me",
+    "can they show me the way",
+    "how do I get an npc to follow me",
+    "will they walk with me"
+   ],
+   "keywords": [
+    "follow",
+    "lead",
+    "walk with",
+    "come with",
+    "show me"
+   ],
+   "answer": "Ask them, in your own words. If they agree, they really come: following you, or leading the way somewhere they know. Say you're done and they'll stop, and if you wander too far they give up. Ribbit. Don't run."
   }
  ]
 }

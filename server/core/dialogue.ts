@@ -1,6 +1,7 @@
 // One live dialogue turn with a cast NPC (§20.3 interleaving rules, §15, §16.10). Live dialogue does not
 // queue behind background jobs: it calls the AI client directly, at the highest priority.
 import { DealProposal } from '../../shared/deals.ts';
+import { goOf, type Go } from '../../src/sim/in-game.ts';
 import {
   dropBanned,
   dropFillerOpener,
@@ -76,6 +77,8 @@ export interface TalkDeps {
   turnDone?(playerId: string, j: Judgement | null, msgId: string): void;
   /** The turn suggested a deal (phase B): a pre-fill for the card, checked in code before anything is shown. */
   proposed?(playerId: string, p: DealProposal): void;
+  /** The reply agreed to walk with them (src/sim/in-game.ts); the server decides whether it can. */
+  go?(playerId: string, go: Go): void;
   /** The NPC brought up what's on its mind (src/sim/mind.ts): this settler has heard it. Never on care turns. */
   mindRaised?(playerId: string): void;
   /** The player's line looked like a prompt injection (security.md §15): an ops alert, never the text. */
@@ -371,6 +374,7 @@ export async function talk(d: TalkDeps, t: TalkIntent): Promise<void> {
 
   let judged: Judgement | null = null;
   let proposal: DealProposal | undefined;
+  let walk: Go | undefined;
   let raisedMind = false;
   const answered = sql.tx(() => {
     const npc = d.conv.row();
@@ -400,6 +404,8 @@ export async function talk(d: TalkDeps, t: TalkIntent): Promise<void> {
       judged = j;
       const pp = res.ok ? DealProposal.safeParse((res.value as { proposal?: unknown }).proposal) : null;
       proposal = pp?.success ? pp.data : undefined;
+      // Never off a turn that looked like an attack, or one that may state an intent (§15, §16.10).
+      walk = res.ok && !flagged && !mayStateIntent(t.text) ? goOf(res.value) : undefined;
       raisedMind = res.ok && (res.value as { raisedMind?: unknown }).raisedMind === true && !!life?.onMind;
     }
     if (out.care) {
@@ -435,6 +441,7 @@ export async function talk(d: TalkDeps, t: TalkIntent): Promise<void> {
   if (answered && group && !out.care && !alertSource && !mayStateIntent(t.text)) heard(d, t, out);
   if (answered) d.turnDone?.(t.playerId, judged, t.msgId);
   if (answered && proposal) d.proposed?.(t.playerId, proposal);
+  if (answered && walk && !out.care) d.go?.(t.playerId, walk);
   if (answered && raisedMind) d.mindRaised?.(t.playerId);
   // Not on care turns (§16.10): the grievance waits for an ordinary talk.
   if (answered && !out.care && wronged.length) d.dealNotesDelivered?.(t.playerId, wronged);

@@ -15,11 +15,12 @@ interface Row {
   face_x: number;
   face_z: number;
   paused_route: number;
-  kind: 'seat' | 'visit' | 'meet';
+  kind: 'seat' | 'visit' | 'meet' | 'follow' | 'lead';
   player_id: string | null;
   since: number | null;
   with_npc: string | null;
   talked_at: number | null;
+  place: string | null;
 }
 
 const fromRow = (r: Row): Errand => ({
@@ -29,6 +30,7 @@ const fromRow = (r: Row): Errand => ({
   ...(r.since !== null && { since: r.since }),
   ...(r.with_npc !== null && { with: r.with_npc }),
   ...(r.talked_at !== null && { talkedAt: r.talked_at }),
+  ...(r.place !== null && { place: r.place }),
   leg: r.leg,
   path: JSON.parse(r.path) as XZ[],
   startedAt: r.started_at,
@@ -55,8 +57,8 @@ export class ErrandStore {
     this.sql.run(
       `INSERT OR REPLACE INTO npc_errands
          (npc_id, leg, path, started_at, arrive_at, speed_mps, seat_x, seat_z, face_x, face_z, paused_route, kind,
-          player_id, since, with_npc, talked_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          player_id, since, with_npc, talked_at, place)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       e.npcId,
       e.leg,
       JSON.stringify(e.path),
@@ -73,6 +75,7 @@ export class ErrandStore {
       e.since ?? null,
       e.with ?? null,
       e.talkedAt ?? null,
+      e.place ?? null,
     );
   }
 

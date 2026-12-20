@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Then you've told me, and I'm glad you're here to tell it. I'm not going anywhere. Where did that part of you go while you were under?\", \"intent\": false, \"thought\": \"Kip has been very ill and said part of them wanted to die. I stayed, and I want to hear more when they're ready.\", \"importance\": 6, \"scores\": {\"relevance\": 3, \"recognition\": 2, \"continuity\": 1, \"warmth\": 2}, \"flags\": [], \"reason\": \"Kip answered my check on how they are with something honest and dark, and I was glad to be trusted with it.\", \"topics\": [\"illness\", \"waking up\", \"wanting to die\", \"staying with Kip\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 345,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 11739,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 659,
+    "output_tokens_details": {
+      "thinking_tokens": 431
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}
