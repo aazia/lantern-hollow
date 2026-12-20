@@ -17,3 +17,5 @@ files: [src/sim/first-session.ts, server/core/town-core.ts, server/core/item-req
   `content/rules/town-events.json`; its kind, lines and rules stay.
 - Characters is paused, so backend1 wrote the tutorial's lines in `content/cast/onboarding/v1.json`
   (the farewell is Azia's text) [DEFAULT, Azia to confirm].
+- The goblins' lantern walk and the glade vendors are removed from v1: `lanternWalk` and `gladeVendors` are off in
+  `src/sim/features.ts` and named in `welcome.off`; the client stops drawing them. The code stays.
