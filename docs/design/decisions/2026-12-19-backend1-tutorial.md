@@ -11,3 +11,9 @@ files: [src/sim/first-session.ts, server/core/town-core.ts, server/core/item-req
 - "Take mushrooms together" gives one line from Simone and uses nothing [DEFAULT, Azia to confirm].
 - After the farewell, two free townsfolk walk to each other (a `meet` errand) and talk as they would anyway.
 - Lines the brief doesn't have yet are placeholders in content/cast/onboarding/v1.json, for characters.
+
+**20 Dec (Azia, via PM):**
+- The dawn swim is off for v1 and nothing replaces it: `river-swim` is out of the chain in
+  `content/rules/town-events.json`; its kind, lines and rules stay.
+- Characters is paused, so backend1 wrote the tutorial's lines in `content/cast/onboarding/v1.json`
+  (the farewell is Azia's text) [DEFAULT, Azia to confirm].
