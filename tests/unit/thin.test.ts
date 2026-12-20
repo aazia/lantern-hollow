@@ -31,7 +31,8 @@ const grid = (n: number): [number, number][] => {
 describe('foliage thinning', () => {
   it('foliage.json is valid, and thins only "a little" (grass by half: Azia)', () => {
     const f = Schema.parse(FOLIAGE);
-    for (const [layer, v] of Object.entries(f.keep)) expect(v).toBeGreaterThanOrEqual(/grass/i.test(layer) ? 0.3 : 0.6);
+    for (const [layer, v] of Object.entries(f.keep))
+      expect(v).toBeGreaterThanOrEqual(/grass/i.test(layer) ? 0.3 : 0.6);
   });
   it('the hash is in [0, 1) and the same every time', () => {
     for (const [x, z] of grid(500)) {
