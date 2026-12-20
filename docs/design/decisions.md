@@ -2924,6 +2924,16 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   - No welcome or knife visit. Creatures still live and can be watched. Mushroom picking stays.
   - Planting and the Dreamseed have no switch: neither can be done yet.
   - `welcome.off` tells the client what to hide. Test servers set `DEFERRED_SYSTEMS = "on"`; production never does.
+- 2026-12-19 [client]: ---
+  date: 2026-12-19
+  session: client
+  topic: The client hides what v1 leaves out
+  files: [src/ui/features.ts]
+  ---
+  - Actions and HUD for hunting, cooking and eating, hunger, spoilage and deals are hidden when `welcome.off` names them.
+  - Underwater has no server switch: the client doesn't dive unless the page has `?underwater` (the reef's tests use it).
+    The code and the reef stay.
+  - Mushroom picking stays. The cooking fire stays on the map and in the world (PM, 2026-12-19).
 - 2026-12-19 [pm]: ---
   date: 2026-12-19
   session: pm
