@@ -151,11 +151,10 @@ test('the Hank slice: arrive, settle, pitch, Hank brings the knife, hunt, eat, a
       await page.locator('#noticesCard button', { hasText: 'Continue' }).click();
     await expect.poll(() => hk(page, (h) => h.creation.state().open), { message: 'creation did not open' }).toBe(true);
     await page.click('#creation .surprise');
-    while ((await hk(page, (h) => h.creation.state().step)) < 9) await page.click('#creation .nav .skip');
-    // settler names are letters, spaces, apostrophes and hyphens: digits spelt as letters
+    while ((await hk(page, (h) => h.creation.state().step)) < 5) await page.click('#creation .nav .skip');
+    // settler names are letters, spaces and hyphens: digits spelt as letters
     const settler = 'Slice ' + [...String(Date.now() % 100000)].map((d) => 'abcdefghij'[Number(d)]).join('');
-    await page.fill('#creation .field input >> nth=0', settler);
-    await page.click('#creation .nav .next');
+    await page.fill('#creation .step .field input', settler);
     await page.click('#creation .nav .enter');
     await expect
       .poll(() => hk(page, (h) => JSON.stringify(h.firstSettler())), { timeout: 20_000, message: 'never settled' })
@@ -289,21 +288,27 @@ test('the Hank slice: arrive, settle, pitch, Hank brings the knife, hunt, eat, a
       const me = await hk(page, (h) => ({ x: h.P.x, z: h.P.z }));
       return { now, m: Math.hypot(now.tx - me.x, now.tz - me.z) };
     };
+    const talking = () => hk(page, (h) => h.talk().open);
     const approach = async () => {
-      if ((await gap()).m < 3 && (await hk(page, (h) => h.talk().open))) return;
-      for (let i = 0; i < 12; i++) {
-        const { now, m } = await gap();
-        if (m < 2.2) {
-          await settle();
-          await face(page, { x: now.tx, z: now.tz });
-          break;
-        }
+      if ((await gap()).m < 3 && (await talking())) return;
+      for (let i = 0; i < 20; i++) {
         // walking keys are off while the talk box has the focus: close it first
-        if (await hk(page, (h) => h.talk().open)) await page.keyboard.press('Escape');
-        await walkTo(page, { x: now.tx, z: now.tz }, 2.0).catch(() => {});
+        if (await talking()) await page.keyboard.press('Escape');
+        const { now, m } = await gap();
+        if (m >= 2.2) {
+          await walkTo(page, { x: now.tx, z: now.tz }, 2.0).catch(() => {});
+          continue;
+        }
+        await settle();
+        await face(page, { x: now.tx, z: now.tz });
+        await page.keyboard.press('Space');
+        // he may have stepped out of reach meanwhile: then follow again
+        for (let w = 0; w < 6; w++) {
+          if (await talking()) return;
+          await page.waitForTimeout(500);
+        }
       }
-      if (!(await hk(page, (h) => h.talk().open))) await page.keyboard.press('Space');
-      await expect.poll(() => hk(page, (h) => h.talk().open), { timeout: 10_000 }).toBe(true);
+      throw new Error(`no talk opened with Hank; ${JSON.stringify((await gap()).now)}`);
     };
     // in mock, a turn of 60+ characters is judged deep enough (backend2's #462): three in a row run the talk deep
     const said = [

@@ -713,7 +713,7 @@
     "in the way",
     "memorial"
    ],
-   "answer": "Your tent kit's in your bag. Press A and choose Pitch your tent here: a ghost of it appears, and you walk it round until it's right. Enter or A to settle it, Esc to change your mind. If a spot won't do, it tells you why: too wet, a clearing everyone shares, something in the way, too near another camp, or too close to a memorial tree. The tent stands at dawn, so the first night you Sleep under the stars at your claim. One camp each. Ribbit. I come with it. Lucky you."
+   "answer": "Your tent kit's in your bag. Press A and choose Pitch your tent here: a ghost of it appears, and you walk it round until it's right. Enter or A to settle it, Esc to change your mind. If a spot won't do, it tells you why: too wet, a clearing everyone shares, something in the way, too near another camp, or too close to a memorial tree. The tent stands at dawn, so the first night you Sleep under the stars at your claim. One camp each, and it stays put for now. Ribbit. I come with it. Lucky you."
   },
   {
    "id": "sleep",
@@ -1266,7 +1266,7 @@
     "color",
     "keepsake"
    ],
-   "answer": "You choose when you first arrive: your kin, body, face, colours, hair, clothes, one small thing from home, your tent and your name. That's how every other settler sees you too. After that you are who you are. Only a new life starts the choosing again. Ribbit. I liked you the first time."
+   "answer": "You choose when you first arrive: your skin, eyes, hair, clothes, your tent and your name. That's how every other settler sees you too. After that you are who you are. Only a new life starts the choosing again. Ribbit. I liked you the first time."
   },
   {
    "id": "mushrooms-pick",

@@ -2538,6 +2538,14 @@ export class TownCore {
   ): void {
     const me = this.live.get(playerId);
     if (!me) return;
+    const ok = () => this.outbox.unsequenced(playerId, { type: 'survival', replyTo: msgId, events: [] });
+    // One spot each, claimed or standing: moving camp isn't in v1. A resend of the pitch that made it is still a yes.
+    const had = this.camps.of(playerId);
+    if (had) {
+      const t = had.claim ?? had.tent;
+      const same = t && t.x === a.x && t.z === a.z && t.shape === a.shape && t.colour === a.colour;
+      return same ? ok() : this.refuse(playerId, msgId, 'you already have a tent spot');
+    }
     if (this.survival.carries(playerId, 'tent-kit') === 0)
       return this.refuse(playerId, msgId, 'you need a tent kit');
     // You pitch where you stand (give or take the claim circle), not across the map.
@@ -2556,7 +2564,7 @@ export class TownCore {
     if (problem) return this.refuse(playerId, msgId, problem);
     this.camps.claim(playerId, { x: a.x, z: a.z, shape: a.shape, colour: a.colour });
     this.log({ ev: 'pitched', player: playerId, x: Math.round(a.x), z: Math.round(a.z) });
-    this.outbox.unsequenced(playerId, { type: 'survival', replyTo: msgId, events: [] });
+    ok();
     this.outbox.unsequenced(null, { type: 'camps', camps: this.camps.all() });
   }
 
