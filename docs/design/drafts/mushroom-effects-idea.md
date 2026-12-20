@@ -92,3 +92,39 @@ The point: turn ridiculous multiplayer moments into **persistent social history*
   from player text; (3) a next-day follow-up, as a short plan or memory line ("ask whether they're back to normal"); (4)
   Simone's tip as a recorded errand with a place, not just words (the rumour has to be true: the mushroom exists there).
 - The shared dark grove is not built yet, so the beyond-the-dark-grove errand waits for it.
+
+## Make the NPCs part of the chaos; things friends can only do together (Azia, 20 Dec)
+
+Autonomous NPCs could be the game's biggest advantage. Examples: Simone tells one player a secret about another
+player's relationship with Hank. Bagel is offended because everyone keeps interrupting his argument. Two players try
+to arrange a romantic encounter between Simone and Hank, with disastrous results. Augie persuades everyone into an
+absurd artistic project. Bernardo writes about something embarrassing from the previous evening and publishes it in the
+Forum. Lune invites everyone to a midnight gathering where something unexpected happens. The humour is not scripted: it
+comes from serious, autonomous personalities colliding with unpredictable players. NPCs should sometimes **start
+adventures** rather than wait to be approached. Solo players should still enjoy the game, possibly with NPC companions.
+
+**Things friends can only do together**
+
+| Activity | Social mechanic |
+| --- | --- |
+| Giant mushroom foraging | Some specimens need two settlers to collect. |
+| Rare mushroom hunts | Friends search different areas and report discoveries. |
+| Shared mushroom trips | Participants experience unusual phenomena together. |
+| Night expeditions | Friends cross unfamiliar ground and find nocturnal species. |
+| NPC matchmaking | Players try to influence relationships between residents. |
+| Mushroom identification | Friends compare observations and discoveries. |
+| Hide-and-seek | Temporary mushroom effects change size or visibility. |
+| Communal gatherings | NPCs and players join unpredictable conversations. |
+| Forum chronicles | The community builds a shared written history. |
+
+**PM notes (nothing built):**
+- Already in v1 or built: NPC memory, gossip dispositions, the Forum with Bernardo, group conversations, Lune's events,
+  morning plans, the director, and (backend1 P3) NPCs that follow or lead after an agreement. The NPC-started adventure
+  is the director proposing a plan to a resident and a place, using that same follow/lead machinery.
+- Needs design before building: two-person pickups (a "needs two" flag on a specimen, checked on the server, honouring
+  the pair rules for transfers); matchmaking (the full relationship graph is after launch, v1 has affinity only).
+- **§15 and §16.10:** "Simone tells one player a secret about another player" means NPCs repeating what a player
+  said privately. Whispers are private from players but NPCs may overhear and gossip; that rule already allows
+  gossip, but it needs a line on what may be repeated and to whom (no private health, family or wellbeing talk,
+  never verbatim). Azia to confirm before any of it is built.
+- Hide-and-seek and the "unusual phenomena" depend on the effects table above.
