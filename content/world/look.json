@@ -1,0 +1,42 @@
+{
+  "about": "The hollow's look by New York hour (Azia, 2026-12-20: golden late morning by day; dusk and night in the evenings, CLAUDE.md Time). Each palette is the whole look; between two keyframes every value is blended smoothly (src/sim/daylight.ts). Colours are sRGB hex. `night` is exactly the look before the day was added. sky*: the sky dome (horizon and zenith colours linear, as the shader takes them); sun*: the light and the disc (the moon at night), `elevation` its height (0 horizon, 1 overhead) and `glow` its halo; hemi*: ambient light; fog*: haze (`high` far up, `sun` the haze toward the sun); water*: the river's two blues (linear, as the shader takes them); stars and aurora fade out by day; exposure, bloom, bloomThreshold and godRays are the post-processing; lamps scales every point light the glowing things cast (1 at night, a small accent by day). Hours are 0-24: night until 5, dawn colours at 6.5, day from 8.5 to 17, dusk colours at 19, night from 20.5.",
+  "keys": [
+    { "hour": 0, "look": "night" },
+    { "hour": 5, "look": "night" },
+    { "hour": 6.5, "look": "dusk" },
+    { "hour": 8.5, "look": "day" },
+    { "hour": 17, "look": "day" },
+    { "hour": 19, "look": "dusk" },
+    { "hour": 20.5, "look": "night" },
+    { "hour": 24, "look": "night" }
+  ],
+  "looks": {
+    "night": {
+      "skyHorizon": [0.02, 0.04, 0.1], "skyZenith": [0.004, 0.004, 0.03], "skyGlowWide": [0.044, 0.33, 0.55], "skyGlowTight": [0.55, 1.65, 2.2], "skyDisc": 8,
+      "stars": 1, "aurora": 1,
+      "sunColor": "#8fd0ff", "sunIntensity": 0.65, "sunElevation": 0.35, "sunGlow": [0.05, 0.3, 0.42],
+      "hemiSky": "#4f86c0", "hemiGround": "#1c1030", "hemiIntensity": 0.6,
+      "fogColor": "#0f3150", "fogDensity": 1, "fogHigh": [0.004, 0.012, 0.045],
+      "waterDeep": [0.0006, 0.0025, 0.011], "waterMid": [0.0018, 0.008, 0.028], "waterTint": [0.5, 0.6, 0.8],
+      "exposure": 0.95, "bloom": 0.7, "bloomThreshold": 0.45, "godRays": 1.6, "lamps": 1
+    },
+    "dusk": {
+      "skyHorizon": [0.8, 0.3, 0.14], "skyZenith": [0.03, 0.04, 0.16], "skyGlowWide": [0.5, 0.28, 0.18], "skyGlowTight": [1.2, 0.6, 0.3], "skyDisc": 5,
+      "stars": 0.35, "aurora": 0.3,
+      "sunColor": "#ffb27a", "sunIntensity": 1.0, "sunElevation": 0.1, "sunGlow": [0.5, 0.25, 0.12],
+      "hemiSky": "#9a86c8", "hemiGround": "#3a2a3a", "hemiIntensity": 0.8,
+      "fogColor": "#5a4a6a", "fogDensity": 0.7, "fogHigh": [0.05, 0.05, 0.14],
+      "waterDeep": [0.004, 0.006, 0.02], "waterMid": [0.012, 0.02, 0.05], "waterTint": [0.8, 0.6, 0.6],
+      "exposure": 0.95, "bloom": 0.6, "bloomThreshold": 0.55, "godRays": 1.2, "lamps": 0.7
+    },
+    "day": {
+      "skyHorizon": [0.75, 0.6, 0.38], "skyZenith": [0.07, 0.2, 0.55], "skyGlowWide": [0.55, 0.42, 0.22], "skyGlowTight": [1.2, 0.95, 0.55], "skyDisc": 10,
+      "stars": 0, "aurora": 0,
+      "sunColor": "#ffe2b0", "sunIntensity": 2.6, "sunElevation": 0.55, "sunGlow": [0.5, 0.34, 0.14],
+      "hemiSky": "#a8d0ff", "hemiGround": "#4a5a30", "hemiIntensity": 1.7,
+      "fogColor": "#d6e6cc", "fogDensity": 0.65, "fogHigh": [0.3, 0.5, 0.8],
+      "waterDeep": [0.02, 0.08, 0.1], "waterMid": [0.05, 0.16, 0.2], "waterTint": [0.8, 0.9, 1],
+      "exposure": 1.0, "bloom": 0.3, "bloomThreshold": 0.85, "godRays": 0.5, "lamps": 0.12
+    }
+  }
+}
