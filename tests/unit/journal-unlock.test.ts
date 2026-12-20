@@ -43,6 +43,7 @@ const shallow = { relevance: 2, recognition: 1, continuity: 0, warmth: 2 };
 
 function town(scores: typeof deep) {
   const t = makeTown({
+    journal: true,
     busy: {},
     script: async () =>
       reply({
