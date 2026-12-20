@@ -2,6 +2,7 @@
 // (Split from the single-file client in P2; behaviour unchanged.)
 import type * as THREE from 'three';
 import { pair, type Walker } from './anim.ts';
+import { takeOutIfOff } from '../ui/features.ts';
 import { anchors, cone, cyl, glowB, lam, limb, mesh, sph, toLayer } from '../render/materials.ts';
 import { scene } from '../render/renderer.ts';
 import { wood } from '../world/glade.ts';
@@ -32,6 +33,8 @@ export interface GoblinOpts {
   route?: THREE.Vector3[];
   layer?: number;
   ext?: FisherGear;
+  /** One of the lantern walk's (src/ui/features.ts: off in v1). */
+  walk?: boolean;
 }
 export interface Goblin extends Walker {
   g: THREE.Group;
@@ -57,6 +60,7 @@ export interface Goblin extends Walker {
   /** Kids: angle round the plaza. Wanderers: seconds spent on the current target. */
   ka?: number;
   tt?: number;
+  walk?: boolean;
 }
 
 let gNames: string[], gDo: string[], goblins: Goblin[], fishers: Goblin[];
@@ -176,6 +180,7 @@ function goblin(x: number, z: number, opts: GoblinOpts): Goblin {
     ri: 0,
     home: V(x, 0, z),
     ext: opts.ext ?? null,
+    walk: opts.walk,
   };
   if (lantern) anchors.push({ p: gb.lp, r: 7, i: 1.6, c: C('#ffb060'), dyn: 1 });
   if (opts.layer) toLayer(g, 1);
@@ -262,18 +267,32 @@ export function initGoblins1(): void {
       side: s,
       dir: -1,
       doing: 'leading the lantern walk downstream',
+      walk: true,
     });
-    goblin(lead.g.position.x - 0.6, z0 + 1.4, { lead, sack: 1, side: s, doing: 'following the lantern' });
-    goblin(lead.g.position.x + 0.4, z0 + 2.8, { lead, lantern: 1, side: s, doing: 'following the lantern' });
+    goblin(lead.g.position.x - 0.6, z0 + 1.4, {
+      lead,
+      sack: 1,
+      side: s,
+      doing: 'following the lantern',
+      walk: true,
+    });
+    goblin(lead.g.position.x + 0.4, z0 + 2.8, {
+      lead,
+      lantern: 1,
+      side: s,
+      doing: 'following the lantern',
+      walk: true,
+    });
     const z1 = 40,
       l2 = goblin(rx(z1) + (rw(z1) + 6), z1, {
         lantern: 1,
         side: 1,
         dir: 1,
         doing: 'leading the lantern walk upstream',
+        walk: true,
       });
-    goblin(l2.g.position.x + 0.5, z1 - 1.4, { lead: l2, sack: 1, side: 1 });
-    goblin(l2.g.position.x - 0.3, z1 - 2.8, { lead: l2, side: 1 });
+    goblin(l2.g.position.x + 0.5, z1 - 1.4, { lead: l2, sack: 1, side: 1, walk: true });
+    goblin(l2.g.position.x - 0.3, z1 - 2.8, { lead: l2, side: 1, walk: true });
     for (let i = 0; i < 12; i++) {
       const [x, z, sd] = bankPt(3, 16, i < 2 ? rand(112, 124) : undefined);
       goblin(x, z, { lantern: R() < 0.5, sack: R() < 0.4, side: sd });
@@ -349,6 +368,15 @@ export function initGoblins1(): void {
       layer: 1,
       doing: 'delivering stew bowls',
     });
+  }
+}
+/** The lantern walk (the leaders and who follow them) leaves the world when the server says it's off. The other goblins
+ *  and their own lanterns stay. */
+export function dropLanternWalk(): void {
+  for (const b of takeOutIfOff('lanternWalk', goblins, (g) => g.walk === true)) {
+    b.g.parent?.remove(b.g);
+    const i = anchors.findIndex((a) => a.p === b.lp);
+    if (i >= 0) anchors.splice(i, 1);
   }
 }
 export { goblins };
