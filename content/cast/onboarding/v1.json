@@ -1,11 +1,27 @@
 {
-  "_note": "PLACEHOLDERS for the 19 Dec tutorial (docs/design/drafts/first-session-v1.md), for characters to rewrite; the keys are what the code reads. frog.farewell is Azia's suggested copy. The other onboarding files still hold the older brief's lines.",
+  "_note": "Every line and objective the 19 Dec tutorial says that differs from, or once lived in, the older brief's files (docs/design/drafts/first-session-v1.md). Written by backend1 while characters is paused (Azia, 20 Dec), from the draft and the voice bibles; frog.farewell is Azia's text. Said as written, no AI. [DEFAULT, Azia to confirm]",
   "frog": {
-    "map": [
-      "See the little clock, up in the corner? The map sits under it.",
-      "Press **M** and have a proper look."
+    "move": [
+      "Oh, good. You're awake. Go on, then. Let's see if your legs work.",
+      "Hold **Shift** to run, if you're in a hurry. I never am."
     ],
-    "toSimone": ["Go and find **Simone**. She's on your map."],
+    "view": [
+      "Legs: working. Marvellous. Ribbit.",
+      "Now press **V**. Same hollow, different eyes. Try each one, and keep the one you like."
+    ],
+    "map": [
+      "Good choice. I'd have picked the same. I've only got the one, mind.",
+      "See the little clock, up in the corner? The map sits under it.",
+      "Press **M** and have a proper look. Ribbit."
+    ],
+    "mapFound": [
+      "See the little faces moving about? Very useful when you're looking for somebody. Even more useful when you're avoiding them.",
+      "**M** again puts it away."
+    ],
+    "toSimone": [
+      "Now go and find **Simone**. She grows things, and she'll want to meet you.",
+      "She's on your map, so you've no excuse."
+    ],
     "farewell": [
       "Well, you've certainly been busy.",
       "It seems like you have everything you need to start your journey, I suppose.",
@@ -14,12 +30,44 @@
     ]
   },
   "simone": {
-    "notice": ["Oh! Someone new. Stay there, darling, I'm coming over."],
-    "suggest": "We should take those together sometime.",
-    "together": "Not yet, darling. Let's pick a good evening for it."
+    "notice": [
+      "Oh! Someone new. Stay there, darling, I'm coming over."
+    ],
+    "pick": [
+      "I'm Simone, and you've arrived just in time. Look, something's coming up at my feet.",
+      "Walk up to it, press **A**, and pick it. Gently. It's had a very short life."
+    ],
+    "bag": [
+      "There! Your first one. Press **I**, find it, and look at it properly.",
+      "Everything has a face, if you look."
+    ],
+    "pairAsk": [
+      "Beautiful, isn't it? It's yours to keep.",
+      "Now, something special. Two **lacepipes**: one for you, one for me. Tall and blue, with a gold cup at the top."
+    ],
+    "oneOfTwo": [
+      "One! Now find its twin. They hate being apart."
+    ],
+    "offer": [
+      "Both! Oh, bring them here, darling.",
+      "Come close, press **A**, and choose Offer. Then the mushroom."
+    ],
+    "thanks": "Oh, thank you. I'll keep it on my windowsill until it sulks.",
+    "suggest": "We should take those together sometime. Some evening when the light goes soft.",
+    "together": "Not yet, darling. Let's choose a good evening for it."
   },
   "objectives": {
-    "map": { "title": "Finding your way", "line": "Open the map with {key:M}. Find Simone." },
-    "farewell": { "title": "A word from your frog", "line": "Listen to your frog." }
+    "map": {
+      "title": "Finding your way",
+      "line": "Open the map with {key:M}. Find Simone."
+    },
+    "findSimone": {
+      "title": "Find Simone",
+      "line": "She's the little face on your map."
+    },
+    "farewell": {
+      "title": "A word from your frog",
+      "line": "Listen to your frog."
+    }
   }
 }

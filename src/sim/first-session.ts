@@ -2,9 +2,7 @@
 // feeds it what it saw (moves, picks, the offer) and what the client reports (things only the screen knows). Lines and
 // objectives are prewritten (content/cast/onboarding/), never AI.
 import { z } from 'zod';
-import FROG_JSON from '../../content/cast/onboarding/frog.json' with { type: 'json' };
 import OBJECTIVES_JSON from '../../content/cast/onboarding/objectives.json' with { type: 'json' };
-import SIMONE_JSON from '../../content/cast/onboarding/simone.json' with { type: 'json' };
 import V1_JSON from '../../content/cast/onboarding/v1.json' with { type: 'json' };
 import type { LessonReport, LessonView } from '../../shared/lessons.ts';
 
@@ -140,50 +138,42 @@ export function advance(s: LessonState, e: LessonEvent): LessonState {
 export function viewOf(s: LessonState): LessonView | null {
   if (s.step === 'done') return null;
   const O = OBJECTIVES_JSON;
-  const f = FROG_JSON;
-  const m = SIMONE_JSON;
   const v = V1_JSON;
   const objective = {
     move: O.move,
     view: O.view,
     map: v.objectives.map,
-    findSimone: O.findSimone,
+    findSimone: v.objectives.findSimone,
     pick: O.pick,
     bag: O.bag,
     pair: O.pair,
     offer: O.offer,
     farewell: v.objectives.farewell,
   }[s.step];
-  const by =
-    (speaker: string) =>
-    (sayId: string, ...lines: string[]) => ({ sayId, speaker, lines });
+  const by = (speaker: 'frog' | 'simone') => (sayId: string, lines: string[]) => ({ sayId, speaker, lines });
   const frog = by('frog');
   const simone = by('simone');
   const t = ticked(s);
   const said = () => {
     switch (s.step) {
       case 'move':
-        return frog('move', f.move.say, f.move.shift);
+        return frog('move', v.frog.move);
       case 'view':
-        return frog('view', f.move.done, f.view.say);
+        return frog('view', v.frog.view);
       case 'map':
-        return s.mapOpened
-          ? frog('map-found', f.map.found, f.map.close)
-          : frog('map', f.view.done, ...v.frog.map);
+        return s.mapOpened ? frog('map-found', v.frog.mapFound) : frog('map', v.frog.map);
       case 'findSimone':
-        return s.noticed
-          ? simone('simone-notice', ...v.simone.notice)
-          : frog('findSimone', ...v.frog.toSimone);
+        return s.noticed ? simone('simone-notice', v.simone.notice) : frog('findSimone', v.frog.toSimone);
       case 'pick':
-        return simone('pick', m.demo, m.pick);
+        return simone('pick', v.simone.pick);
       case 'bag':
-        return simone('bag', m.picked, m.bag.say);
+        return simone('bag', v.simone.bag);
       case 'pair':
-        return s.pair === 1 ? simone('pair-1', m.oneOfTwo) : simone('pair', m.bag.done, m.pairAsk);
+        return s.pair === 1 ? simone('pair-1', v.simone.oneOfTwo) : simone('pair', v.simone.pairAsk);
       case 'offer':
-        return simone('offer', m.twoOfTwo, m.offerHow);
+        return simone('offer', v.simone.offer);
       default:
-        return frog('farewell', ...v.frog.farewell);
+        return frog('farewell', v.frog.farewell);
     }
   };
   return {

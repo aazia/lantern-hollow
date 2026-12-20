@@ -195,7 +195,6 @@ import { conversationStart, insertLine } from './dialogue.ts';
 import type { LifeContext } from '../../src/sim/npcTurn.ts';
 import { ARRIVAL } from '../../shared/places.ts';
 import V1_LINES from '../../content/cast/onboarding/v1.json' with { type: 'json' };
-import SIMONE_LINES from '../../content/cast/onboarding/simone.json' with { type: 'json' };
 import { LESSONS, WITH_SIMONE, type LessonEvent, type LessonSpot } from '../../src/sim/first-session.ts';
 import { ItemRequests } from './item-requests.ts';
 import {
@@ -2022,7 +2021,7 @@ export class TownCore {
       type: 'npcLines',
       replyTo: m.msgId,
       npcId: m.npcId,
-      lines: [SIMONE_LINES.offerDone, V1_LINES.simone.suggest],
+      lines: [V1_LINES.simone.thanks, V1_LINES.simone.suggest],
     });
     this.sendRequests(playerId);
     this.lessonStep(playerId, { kind: 'offered' });
