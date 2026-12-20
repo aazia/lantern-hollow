@@ -1,5 +1,6 @@
 // Lantern Hollow: boot. Loads the models, builds the world module by module in the original order (the world
 // comes from one seeded random stream, so order is behaviour), then runs the loop. ?shot exposes test hooks.
+import { lookHour, now as lookNow, setLookHour, updDaylight } from './render/daylight.ts';
 import { exportState } from './ui/exportData.ts';
 import { deleteState } from './ui/accountDelete.ts';
 import * as THREE_ from 'three';
@@ -143,6 +144,7 @@ function step(dt: number, draw = true): void {
   updMap(dt);
   updJournal(dt);
   updBubbles(dt); // every mode: underwater they hide instead of hanging on screen
+  updDaylight(); // the look for the hour, before anything is drawn (also on frames the tests step without drawing)
   updGhost(dt, camera.aspect); // the ghost look fades in and out even on frames that aren't drawn
   // the player moves in fixed steps of core time (src/core/move.ts); the camera is drawn between the last two
   const moving = G.mode === 'uw' || G.started;
@@ -208,7 +210,7 @@ function step(dt: number, draw = true): void {
       }
       L.position.copy(a.p);
       L.distance = a.r;
-      L.intensity = a.i * LI;
+      L.intensity = a.i * LI * lookNow.lamps;
       L.color.copy(a.c);
     });
     const cp = camera.position;
@@ -240,10 +242,10 @@ function step(dt: number, draw = true): void {
   }
   if (!draw) return;
   // look values from the tuning panel (same numbers unless changed there)
-  fog.density = CONFIG.look.fog;
-  compM.uniforms.uE.value = CONFIG.look.exposure;
-  compM.uniforms.uB.value = CONFIG.look.bloom;
-  brightM.uniforms.uTh.value = CONFIG.look.bloomThreshold;
+  fog.density = lookNow.fogDensity;
+  compM.uniforms.uE.value = lookNow.exposure;
+  compM.uniforms.uB.value = lookNow.bloom;
+  brightM.uniforms.uTh.value = lookNow.bloomThreshold;
   brightM.uniforms.t.value = rtMain.texture;
   pass(brightM, blurs[0][0]);
   blurs.forEach((p, i) => {
@@ -260,7 +262,7 @@ function step(dt: number, draw = true): void {
     const front = mp.z < 1 && G.mode !== 'uw';
     rayM.uniforms.uM.value.set(mp.x * 0.5 + 0.5, mp.y * 0.5 + 0.5);
     rayM.uniforms.uOn.value =
-      front && G.Q === 'high' ? clamp(CONFIG.look.godRays - Math.hypot(mp.x, mp.y) * 0.6, 0, 1) : 0;
+      front && G.Q === 'high' ? clamp(lookNow.godRays - Math.hypot(mp.x, mp.y) * 0.6, 0, 1) : 0;
     pass(rayM, rtRay);
   }
   pass(compM, null);
@@ -389,6 +391,11 @@ function initMain2() {
       wild: wildState,
       /** Pretend it is this hour in New York (null: the real clock), for NPCs' evening habits. */
       townHour: setTownHour,
+      /** Hold the look at this New York hour (null: follow the clock; ?hour= and ?shot start fixed). */
+      lookHour: (h?: number | null) => {
+        if (h !== undefined) setLookHour(h);
+        return lookHour();
+      },
       /** The Forum panel (src/ui/forum.ts). */
       forum: forumState,
       /** The deal card and the journal's Promises (src/ui/deal.ts). */
