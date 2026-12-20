@@ -155,6 +155,10 @@ export const SIM_CONFIG = {
     deleteAccount: { capacity: 3, perSec: 0.01 },
     bugReport: { capacity: 2, perSec: 0.02 },
     noticesSeen: { capacity: 3, perSec: 0.1 },
+    lessonReport: { capacity: 10, perSec: 1 },
+    lessonSkip: { capacity: 2, perSec: 0.1 },
+    offer: { capacity: 5, perSec: 1 },
+    together: { capacity: 3, perSec: 0.5 },
     /** A first settler: a few tries (a taken name), like rebirth. */
     settle: { capacity: 5, perSec: 0.1 },
     /** Between lives: a few tries at a new settler (a taken name), not a flood. */

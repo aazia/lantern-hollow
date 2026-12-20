@@ -415,13 +415,12 @@
     "lantern evening",
     "reading circle",
     "swim",
-    "dawn swim",
     "keepsake",
     "fizzle",
     "lune",
     "party"
    ],
-   "answer": "Every week or so there's a gathering, in turn: a lantern evening at the cooking fire, a reading circle by Palm Court over three evenings, and a dawn swim at the river bend. Evenings start at seven, the swim at half past six in the morning, New York time. The townsfolk talk about it in the days before, and from the morning you'll see it being set up: lantern strings round the fire, or seats and pages by the mossy stone near Palm Court. If two settlers or more come, everyone who came gets a keepsake in their bag. Fewer, and it fizzles, and Lune minds. Ribbit. Bring a light to the lanterns.",
+   "answer": "Every week or so there's a gathering, in turn: a lantern evening at the cooking fire, and a reading circle by Palm Court over three evenings. Both start at seven in the evening, New York time. There's no dawn swim just now. The townsfolk talk about it in the days before, and from the morning you'll see it being set up: lantern strings round the fire, or seats and pages by the mossy stone near Palm Court. If two settlers or more come, everyone who came gets a keepsake in their bag. Fewer, and it fizzles, and Lune minds. Ribbit. Bring a light to the lanterns.",
    "after": "lune"
   },
   {
@@ -1318,6 +1317,26 @@
     "lookalike"
    ],
    "answer": "Two can look alike, one good and one bad, and at night they're hard to tell apart. Nobody eats them yet. Ribbit. Ask Hank what they are."
+  },
+  {
+   "id": "offer",
+   "menu": "Talking to people",
+   "feature": "npc.offer",
+   "source": "first-session-v1.md Quest 8 (Azia, 2026-12-19)",
+   "questions": [
+    "how do I give something",
+    "how do I offer a mushroom",
+    "can I give gifts",
+    "what is take mushrooms together"
+   ],
+   "keywords": [
+    "offer",
+    "give",
+    "gift",
+    "together",
+    "lacepipe"
+   ],
+   "answer": "When someone has asked you for something, stand close, press A and choose Offer. Only what they asked for, and nothing comes back: it isn't a trade. Ribbit. Afterwards you can suggest taking the mushrooms together."
   }
  ]
 }
