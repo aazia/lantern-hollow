@@ -500,7 +500,7 @@
     "look at the deal",
     "suggest"
    ],
-   "answer": "Talk to someone and press Make a deal, or press A near them. If they suggest one while you're talking, press Look at the deal: the card opens filled in, and it goes if you close the talk or walk off. Trade, Borrow or Promise: choose what you'd give and what you'd like, change anything, and nothing's agreed till you press Agree. What you owe is on your Promises page (J). Break a promise and they'll remember, and word gets around. Ribbit. Keep your word. People notice. So do I."
+   "answer": "Trading, borrowing and promises aren't part of the hollow yet. Talk all you like; nothing changes hands on a card. Ribbit. Not yet."
   },
   {
    "id": "chat",
@@ -613,7 +613,7 @@
     "menu",
     "number keys"
    ],
-   "answer": "A shows what you can do right where you stand: pitch your tent, pick a mushroom, cook at the town fire, hunt, eat, sleep, dive in the river, and more as the hollow grows. Pick with the mouse or the number keys 1–9. A, Esc or a click outside closes it."
+   "answer": "A shows what you can do right where you stand: pitch your tent, pick a mushroom, sleep, dive in the river, and more as the hollow grows. Pick with the mouse or the number keys 1–9. A, Esc or a click outside closes it."
   },
   {
    "id": "hints",
@@ -652,7 +652,7 @@
     "i key",
     "carry"
    ],
-   "answer": "Press I, or click the bag on screen. Everything you're carrying is in there. Click a thing to Eat it or Drop it. Mine is one fly. It's enough."
+   "answer": "Press I, or click the bag on screen. Everything you're carrying is in there. Click a thing to see it or drop it. Mine is one fly. It's enough."
   },
   {
    "id": "bug",
@@ -713,7 +713,7 @@
     "in the way",
     "memorial"
    ],
-   "answer": "Your tent kit's in your bag. Press A and choose Pitch your tent here: a ghost of it appears, and you walk it round until it's right. Enter or A to settle it, Esc to change your mind. If a spot won't do, it tells you why: too wet, a clearing everyone shares, something in the way, too near another camp, or too close to a memorial tree. The tent stands at dawn, so the first night you Sleep under the stars at your claim. One camp each. Ribbit. I come with it. Lucky you."
+   "answer": "Your tent kit's in your bag. Press A and choose Pitch your tent here: a ghost of it appears, and you walk it round until it's right. Enter or A to settle it, Esc to change your mind. If a spot won't do, it tells you why: too wet, a clearing everyone shares, something in the way, too near another camp, or too close to a memorial tree. The tent stands at dawn, so the first night you Sleep under the stars at your claim. One camp each, and it stays put for now. Ribbit. I come with it. Lucky you."
   },
   {
    "id": "sleep",
@@ -771,7 +771,7 @@
     "take food",
     "stock"
    ],
-   "answer": "The pantry's in your tent, once it stands: put food in and take it out there. While you're away you get hungry much more slowly, and you eat from it, best first. Going away for a few days? Stock it. Ribbit. Being away can't kill you, but you'll come back very weak."
+   "answer": "The pantry's in your tent, once it stands: put things in and take them out there. Ribbit. They keep."
   },
   {
    "id": "hunger",
@@ -799,7 +799,7 @@
     "stomach",
     "food"
    ],
-   "answer": "Your stomach tells you, in words and in how you feel: fed, peckish, hungry, starving. Press A and Eat, and I'll pick your best bite. Or press I and choose Eat or Drop. Ribbit. Starving slows you down and blurs the edges. Don't wait for that."
+   "answer": "You don't get hungry here yet. Nothing to feed, nothing to starve. Ribbit. I still eat flies. For the company."
   },
   {
    "id": "food-find",
@@ -822,7 +822,7 @@
     "seeds",
     "harvest"
    ],
-   "answer": "Gather what grows, scavenge, plant a garden, hunt, or trade. Press A wherever you are to see what's possible there. Some mushrooms feed you and some don't. You'll learn which. Hopefully in that order."
+   "answer": "You don't need food yet. Mushrooms grow all over and you can pick them: press A by one. Hunting, cooking and gardening aren't part of the hollow yet."
   },
   {
    "id": "cooking",
@@ -831,7 +831,7 @@
    "source": "survival.md §16.3; backend2 #359",
    "questions": ["how do I cook", "is raw food bad", "where can I cook", "why won't it cook"],
    "keywords": ["cook", "cooking", "fire", "raw", "meal", "roast", "grill", "egg", "rotten"],
-   "answer": "Stand by the town fire and press A: Cook. One raw thing at a time: meat becomes a fire-roast, a petalfish comes off grilled, a gillfinch egg bakes in the stones. Cooked fills you about twice as much as raw, and it's fresh off the fire. Rotten food won't cook. The fire is the town's, by Bernardo's stand: everyone cooks there. I eat my flies raw. I'm a frog."
+   "answer": "There's no cooking yet, or eating. The fire's for sitting round. Ribbit. I eat my flies raw anyway."
   },
   {
    "id": "spoilage",
@@ -850,7 +850,7 @@
     "old food",
     "go off"
    ],
-   "answer": "Food goes fresh, then stale, then rotten. Eat the old stuff first. Rotten food is a bad idea even by frog standards."
+   "answer": "Nothing goes off at the moment. Ribbit. Keep it as long as you like."
   },
   {
    "id": "knife",
@@ -868,7 +868,7 @@
     "hank",
     "gift"
    ],
-   "answer": "Hank brings you one. A little while after you arrive he comes to find you and hands it over, and it's yours to keep. You'll need it to hunt and for a few mushrooms. Ask him to teach you. Ribbit. Say thank you. He pretends not to care."
+   "answer": "Hank has knives. Talk to him and he may hand you one; a few mushrooms need it. Ribbit. Say thank you. He pretends not to care."
   },
   {
    "id": "hunting",
@@ -914,7 +914,7 @@
     "sneak",
     "creep"
    ],
-   "answer": "Creatures live all over: capcrabs on the banks, puffhoppers in the meadow, gillfinches under the caps, some only at night. Some are best left alone. Carry Hank's knife, creep up, crouching (↓) if you can, and press A: Hunt. Run at them and they scatter. He'll teach you if you ask. When a kind gets scarce, the hollow keeps it safe till it recovers. Ribbit. Hunt the red-crested ones too often and, over the weeks, you'll see fewer red crests."
+   "answer": "Creatures live all over: capcrabs on the banks, puffhoppers in the meadow, gillfinches under the caps, some only at night. There's no hunting yet, so watch them as long as you like. Run at them and they scatter."
   },
   {
    "id": "journal",
@@ -1266,7 +1266,7 @@
     "color",
     "keepsake"
    ],
-   "answer": "You choose when you first arrive: your kin, body, face, colours, hair, clothes, one small thing from home, your tent and your name. That's how every other settler sees you too. After that you are who you are. Only a new life starts the choosing again. Ribbit. I liked you the first time."
+   "answer": "You choose when you first arrive: your skin, eyes, hair, clothes, your tent and your name. That's how every other settler sees you too. After that you are who you are. Only a new life starts the choosing again. Ribbit. I liked you the first time."
   },
   {
    "id": "mushrooms-pick",
@@ -1286,7 +1286,7 @@
     "picking",
     "season"
    ],
-   "answer": "Mushrooms grow all over: the riverbank, the meadow, under the caps, on old logs and stumps. Stand by one and press A: Pick. A few need Hank's knife, and some only come up in their season, or at night, or after rain. Ribbit. They go off, so eat or trade them while they're fresh."
+   "answer": "Mushrooms grow all over: the riverbank, the meadow, under the caps, on old logs and stumps. Stand by one and press A: Pick. A few need a knife, and some only come up in their season, or at night, or after rain."
   },
   {
    "id": "mushrooms-name",
@@ -1342,7 +1342,7 @@
     "toxic",
     "lookalike"
    ],
-   "answer": "Some will make you very ill, and the bluewart can kill you. Two can look alike, one good and one bad, and at night they're hard to tell apart. Eat one and live, and you've got a hunch, not a name. Ribbit. Ask Hank first. Always ask Hank first."
+   "answer": "Two can look alike, one good and one bad, and at night they're hard to tell apart. Nobody eats them yet. Ribbit. Ask Hank what they are."
   }
  ]
 }

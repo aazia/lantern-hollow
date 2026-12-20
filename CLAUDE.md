@@ -45,7 +45,7 @@ Rules for these docs:
 Build v1 first and nothing else. Everything not listed waits until after launch.
 - Graphics pass, controls, A-key actions, inventory, tuning panel.
 - Cloudflare server, login with invite codes, sign-up and settler creation.
-- Arrival onboarding, tent claiming, sleeping to log off.
+- Arrival: the server picks the tent site, the tent stands at once, the frog's tutorial (docs/design/drafts/first-session-v1.md, Azia 2026-12-19), sleeping to log off.
 - The 6 AI NPCs (Bagel the Hegel ogre, Simone de Bouquet the fairy, Hank Walden the goblin, the Chronicler, Lune the moth-folk wanderer, Augie Obscura the fairy director; §5.1, §5.7) with memory, continuity, friendship scoring (insight + warmth), voice
   bibles, real quote banks, gossip dispositions.
 - **NPC–NPC conversations and The Forum** (the town's paper, Bernardo's; formerly "the Hollow Chronicle"; the town visibly alive), using
@@ -55,14 +55,8 @@ Build v1 first and nothing else. Everything not listed waits until after launch.
   they can be overheard.
   Each one should matter (a disagreement, a confidence, news). The Forum lists only
   notable ones. Azia turns the rate up if the town feels empty.
-- Survival basics: hunger (online/offline), gathering, scavenging, gardening, eating,
-  the knife, 4–6 original creatures, simple hunting, food spoilage.
-- **Creature DNA** (creatures only; plants after launch): every creature is an individual
-  with small inherited genes and quirks (colour, size, a missing antenna, an odd eye),
-  babies take traits from both parents with small mutations, and light selection from
-  hunting and predators makes species drift and, in time, become new varieties (§16.4).
-- Simple deals with NPCs (trade, lend/return, one promise with a due date) via the deal
-  card, with trust and consequences (§21.7).
+- Mushroom foraging and picking, the bag. **Deferred (Azia, 2026-12-19; code and assets kept, systems off):** hunting,
+  cooking and eating, hunger, spoilage, all bartering and deals, gardening, the Dreamseed, creature DNA.
 - Multiplayer: chat, proximity bubbles, whisper, overhearing (approach and eavesdrop),
   group conversations.
 - **NPCs with their own lives (light):** goals, a morning plan that drives their day, private
@@ -75,11 +69,11 @@ Build v1 first and nothing else. Everything not listed waits until after launch.
   never changes their relationship.
 - **Report a player:** right-click a player → "Report to the wishing well" → write why → submit.
   Azia reviews and can ban; trials at Palm Court come later (docs/design/trials.md).
-- **The first milestone is the Hank slice:** arrival, tent, knife, one hunt, one meal, one deep
-  talk with Hank, end to end, before the rest of v1.
+- **The first milestone is the tutorial:** arrival, frog, Simone's mushroom errand, the frog's farewell, end to end.
 - Chess: two linked boards; vs a player or nearby NPC.
 - No journal or writing buddy in v1, and no swimming or underwater world in v1 (Azia, 2026-12-17).
-- Near death, bedside scene, ghost and embodiment, final death and memorial tree.
+- **Next after the tutorial (Azia, 2026-12-20):** mushroom expeditions: a Use action, mushroom effects (data), the field guide (J; species start unknown, learned by experiment, observation or talk), conditions for some species, NPCs remembering effects; a mix of mushrooms or a deadly one can kill. Drafts: docs/design/drafts/mushroom-effects-idea.md, field-guide.md.
+- Near death, bedside scene, ghost and embodiment, final death and memorial tree (reached through poisonous mushrooms, since hunger is deferred).
 - Security (§15), wellbeing (§16.10), budgets, backups, admin view basics.
 **Build v1 systems data-driven so the late game (§14.13, NPCs reshaping the world) is
 possible later:** creatures from a parametric generator, items/currency/structures/weather
@@ -97,6 +91,7 @@ play; optional fullscreen (§3).
 by another person changes what is possible.** It ties recognition, the social making of the
 self, memory and freedom to the actual mechanics.
 Every time a player leaves the Hollow, there should be something they are curious to discover, something they are looking forward to doing, and someone they are looking forward to seeing.
+**The premise (Azia, 2026-12-20):** a strange forest where you and your friends discover extraordinary mushrooms, meet eccentric inhabitants, get into ridiculous situations, and gradually become part of a community that remembers everything. The core loop is the mushroom expedition and its social consequences.
 **What makes it distinctive: the townspeople's own social lives. That comes first.** The
 defining moment: you log in after three days away and find that Hank and Simone have
 fallen out over something Bagel said, that Bernardo has written a rather cowardly account
@@ -171,7 +166,7 @@ player who says they are about to kill themselves gets care and Azia is alerted.
 - **A = actions here:** shows what can be done at your location (pitch a tent at first;
   later plant a seed or mushroom, set a creature trap, scavenge, harvest, cook...).
   Pick with the mouse or number keys.
-- I = inventory, also clickable on-screen.
+- I = inventory, J = mushroom field guide (once built), both also clickable on-screen.
 - M = map: a painted map of the hollow, whole from the start, showing named places, you
   and your tent, where the NPCs are, and other players online. N = sound on/off (the
   speaker button stays clickable).

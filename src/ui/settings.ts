@@ -2,7 +2,7 @@
 // are remembered on this device. The size picks which of the hand-painted cursor images the CSS uses (cursors.ts,
 // --cur-* in style.css) and scales the sparkles.
 import { openFrogNotes } from './frog.ts';
-import { applyCursorSet } from './cursors.ts';
+import { applyCursorSet, watchCursorEdges } from './cursors.ts';
 import { setCursorFx, setCursorFxScale } from './cursorFx.ts';
 import { makePanel } from './panel.ts';
 import { showPrivacy } from './notices.ts';
@@ -130,5 +130,6 @@ export function initSettings(): void {
   close = p.close;
   const s = read('lh_cursor_size');
   setCursorSize(isSize(s) ? s : 'normal');
+  watchCursorEdges();
   setCursorFx(read('lh_cursor_fx') !== '0');
 }

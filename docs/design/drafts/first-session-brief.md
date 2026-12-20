@@ -1,5 +1,7 @@
 # First session and the first return: implementation brief (Azia, 17 Dec 2026)
 
+> **SUPERSEDED on 19 Dec 2026 by `first-session-v1.md`** (no onboarding world; hunting, cooking, hunger, barter, gardening and the Dreamseed deferred). Kept for the later version that brings them back.
+
 Azia's brief, copied word for word from her Google Doc ("Lantern-Hollow-Claude-Brief", 17 Dec 2026).
 It replaces survival.md §16.7 (first arrival) for new settlers. The design files are updated as each part
 ships. Until then, **this file wins** wherever it disagrees with survival.md §16.7, docs/design/drafts/first-hour.md
