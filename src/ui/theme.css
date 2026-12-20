@@ -211,3 +211,20 @@ button {
     padding: 8px;
   }
 }
+
+/* short windows (and CI's 480×270): the panels give the world its room back */
+@media (max-height: 560px) {
+  :is(#talk, #npcTalk, #actions, #inventory, #journal, #settings, #deal, #report, #bugCard, #frogCard, #chessBoard,
+    #chessChoice) {
+    padding: 14px 24px 16px;
+    border-image-width: 30px 38px;
+    border-image-outset: 13px 6px 15px;
+  }
+  #npcTalk {
+    min-height: 0;
+    bottom: 36px;
+  }
+  #npcTalk .talk-log {
+    max-height: 22vh;
+  }
+}
