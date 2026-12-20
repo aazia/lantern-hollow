@@ -506,7 +506,7 @@
    "id": "chat",
    "menu": "Multiplayer and chat",
    "feature": "multiplayer.chat",
-   "source": "CLAUDE.md §3, multiplayer.md §12; client PR #43, #89",
+   "source": "CLAUDE.md §3, multiplayer.md §12; client PR #43, #89; backend2 #8 (chat reactions)",
    "questions": [
     "how do I talk to other players",
     "how do I chat",
@@ -521,7 +521,7 @@
     "friends",
     "type"
    ],
-   "answer": "Enter opens the chat with other settlers; Enter again sends it. Click outside or walk away to close it. Everyone in the hollow sees it in their chat log, and anyone nearby also sees it in a bubble over your head. Ribbit. I keep secrets very well. Nobody asks a frog."
+   "answer": "Enter opens the chat with other settlers; Enter again sends it. Click outside or walk away to close it. Everyone in the hollow sees it in their chat log, and anyone nearby also sees it in a bubble over your head. Townsfolk nearby hear it too: say their name, or something they care about, and one might wander over. Ribbit. I keep secrets very well. Nobody asks a frog."
   },
   {
    "id": "whisper",
