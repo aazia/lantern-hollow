@@ -221,22 +221,35 @@ test('the Hank slice: arrive, settle, pitch, Hank brings the knife, hunt, eat, a
         .sort((a, b) => Math.hypot(a.x - me.x, a.z - me.z) - Math.hypot(b.x - me.x, b.z - me.z))[0];
       if (!prey) throw new Error('no huntable creature out anywhere near');
       tried.add(prey.id);
-      try {
-        await walkTo(page, prey, 1.2);
-      } catch {
-        refusals.push(`couldn't reach the ${prey.species} at (${prey.x.toFixed(1)}, ${prey.z.toFixed(1)})`);
-        continue;
-      }
-      await face(page, prey);
-      await page.keyboard.press('KeyA');
+      // h.wild() is where each creature is drawn, which trails where it is (what A → Hunt goes by) until frames are
+      // stepped, and on a slow machine by metres: let the drawing catch up before walking, and follow one that moved
+      const caughtUp = async () => {
+        await hk(page, (h) => {
+          for (let i = 0; i < 60; i++) h.step(1 / 60, false);
+        });
+        return (await hk(page, (h) => h.wild())).find((c) => c.id === prey.id);
+      };
       const hunt = action(page, /Hunt /);
-      if (!(await hunt.count())) {
-        const d = await hk(page, (h) => h.wild()).then((w) => w.find((c) => c.id === prey.id));
+      let why = `no Hunt offered by the ${prey.species}`;
+      let offered = false;
+      for (let go = 0; go < 3 && !offered; go++) {
+        try {
+          await walkTo(page, (await caughtUp()) ?? prey, 1.2);
+        } catch {
+          why = `couldn't reach the ${prey.species}`;
+          break;
+        }
+        const d = await caughtUp();
+        await face(page, d ?? prey);
+        await page.keyboard.press('KeyA');
+        offered = (await hunt.count()) > 0;
+        if (offered) break;
         const at = await hk(page, (h) => ({ x: h.P.x, z: h.P.z, ui: h.ui() }));
-        refusals.push(
-          `no Hunt offered by the ${prey.species} at ${d ? Math.hypot(d.x - at.x, d.z - at.z).toFixed(1) + ' m' : '(gone)'}, ui ${at.ui}`,
-        );
+        why = `no Hunt offered by the ${prey.species} at ${d ? Math.hypot(d.x - at.x, d.z - at.z).toFixed(1) + ' m' : '(gone)'}, ui ${at.ui}`;
         await page.keyboard.press('Escape');
+      }
+      if (!offered) {
+        refusals.push(why);
         continue;
       }
       const notesBefore = (await hk(page, (h) => h.notes())).length;

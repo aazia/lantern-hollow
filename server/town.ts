@@ -123,6 +123,7 @@ export class Town extends DurableObject<Env> {
       firstSettler: true,
       invites: env.INVITES === 'on',
       arrivals: true,
+      newArrival: env.NEW_ARRIVAL === 'on',
       testSignals: env.LLM_MODE !== 'live',
       docs: DESIGN_DOCS,
       ...(gh && { github: gh }),

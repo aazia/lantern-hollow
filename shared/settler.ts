@@ -541,6 +541,29 @@ export function parseSettler(
     : { ok: false, problems: r.error.issues.map((i) => `${i.path.join('.') || 'settler'}: ${i.message}`) };
 }
 
+// ---------- new arrivals (Azia's first-session brief) ----------
+
+/** Every new arrival glows the same (Azia: "same glow"). */
+export const NEW_GLOW = '#ffc070';
+
+/**
+ * What a new arrival may not choose (first-session brief): no kin, one build, no face, one glow, no keepsake or
+ * history, no apostrophes. Checked only when a settler is made; stored records keep reading through SettlerLook.
+ */
+export function newArrivalProblems(d: SettlerDraft): string[] {
+  const out: string[] = [];
+  const p = d.look;
+  if (/['’]/.test(d.name)) out.push('no apostrophes in names');
+  if (d.driftedFrom || d.leavingBehind) out.push('no history at arrival');
+  if (p.kin !== 'drifter') out.push('new arrivals are drifters');
+  if (Object.values(p.morphs).some((v) => v !== 0)) out.push('the build is fixed');
+  if (p.lid !== 'open' || p.expression !== 'neutral' || p.parts.some((part) => part.scale !== 1))
+    out.push('the face is fixed');
+  if (p.palette.glow !== NEW_GLOW) out.push('everyone has the same glow');
+  if (p.keepsakes.length > 0) out.push('no keepsake at arrival');
+  return out;
+}
+
 // ---------- the default and the live clamp ----------
 
 export function defaultLook(kin: KinId = 'drifter'): SettlerLook {
