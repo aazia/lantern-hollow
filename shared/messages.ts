@@ -321,6 +321,8 @@ export const ServerMessage = z.discriminatedUnion('type', [
   z.object({
     type: z.literal('welcome'),
     ...serverEnvelope,
+    /** Deferred systems that are off (src/sim/features.ts): hide their actions and HUD. */
+    off: z.array(z.string().max(20)).max(16).optional(),
     playerId: z.string(),
     serverTime: z.number(),
     tick: z.number().int(),
@@ -672,6 +674,8 @@ export const ServerMessage = z.discriminatedUnion('type', [
     playerId: z.string(),
     name: z.string(),
     look: SettlerLook.optional(),
+    /** A new arrival is moved here, beside the tent that's already theirs: the client takes this pose. */
+    pose: z.object({ x: z.number(), y: z.number(), z: z.number(), rotY: z.number() }).optional(),
   }),
   /** A note to you from the town's keepers (Azia's warning, specs/trials.md §2), once, on arrival. */
   z.object({ type: z.literal('notice'), ...serverEnvelope, from: z.string(), text: z.string() }),

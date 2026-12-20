@@ -1,5 +1,6 @@
 // Town Durable Object (§13.1, §20.1): one per world. A thin shell around TownCore: hibernating WebSockets,
 // alarms, and the admin API. All rules live in core/.
+import { ALL_FEATURES } from '../src/sim/features.ts';
 import { DurableObject } from 'cloudflare:workers';
 import { ClientMessage, type ServerMessage } from '../shared/messages.ts';
 import {
@@ -117,10 +118,12 @@ export class Town extends DurableObject<Env> {
       llm: this.llm,
       tx: this.transmit(),
       worldName: env.WORLD_NAME,
+      ...(env.DEFERRED_SYSTEMS === 'on' && { features: ALL_FEATURES }),
       chess: env.CHESS === 'on',
       firstSettler: true,
       invites: env.INVITES === 'on',
       arrivals: true,
+      newArrival: env.NEW_ARRIVAL === 'on',
       testSignals: env.LLM_MODE !== 'live',
       docs: DESIGN_DOCS,
       ...(gh && { github: gh }),

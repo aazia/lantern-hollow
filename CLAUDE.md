@@ -72,7 +72,8 @@ Build v1 first and nothing else. Everything not listed waits until after launch.
 - **The first milestone is the tutorial:** arrival, frog, Simone's mushroom errand, the frog's farewell, end to end.
 - Chess: two linked boards; vs a player or nearby NPC.
 - No journal or writing buddy in v1, and no swimming or underwater world in v1 (Azia, 2026-12-17).
-- Near death, bedside scene, ghost and embodiment, final death and memorial tree.
+- **Next after the tutorial (Azia, 2026-12-20):** mushroom expeditions: a Use action, mushroom effects (data), the field guide (J; species start unknown, learned by experiment, observation or talk), conditions for some species, NPCs remembering effects; a mix of mushrooms or a deadly one can kill. Drafts: docs/design/drafts/mushroom-effects-idea.md, field-guide.md.
+- Near death, bedside scene, ghost and embodiment, final death and memorial tree (reached through poisonous mushrooms, since hunger is deferred).
 - Security (§15), wellbeing (§16.10), budgets, backups, admin view basics.
 **Build v1 systems data-driven so the late game (§14.13, NPCs reshaping the world) is
 possible later:** creatures from a parametric generator, items/currency/structures/weather
@@ -90,6 +91,7 @@ play; optional fullscreen (§3).
 by another person changes what is possible.** It ties recognition, the social making of the
 self, memory and freedom to the actual mechanics.
 Every time a player leaves the Hollow, there should be something they are curious to discover, something they are looking forward to doing, and someone they are looking forward to seeing.
+**The premise (Azia, 2026-12-20):** a strange forest where you and your friends discover extraordinary mushrooms, meet eccentric inhabitants, get into ridiculous situations, and gradually become part of a community that remembers everything. The core loop is the mushroom expedition and its social consequences.
 **What makes it distinctive: the townspeople's own social lives. That comes first.** The
 defining moment: you log in after three days away and find that Hank and Simone have
 fallen out over something Bagel said, that Bernardo has written a rather cowardly account
@@ -164,7 +166,7 @@ player who says they are about to kill themselves gets care and Azia is alerted.
 - **A = actions here:** shows what can be done at your location (pitch a tent at first;
   later plant a seed or mushroom, set a creature trap, scavenge, harvest, cook...).
   Pick with the mouse or number keys.
-- I = inventory, also clickable on-screen.
+- I = inventory, J = mushroom field guide (once built), both also clickable on-screen.
 - M = map: a painted map of the hollow, whole from the start, showing named places, you
   and your tent, where the NPCs are, and other players online. N = sound on/off (the
   speaker button stays clickable).
@@ -181,6 +183,7 @@ glowing salmon-orange gill undersides; pale stems with warm rim light; dark glas
 saturated moss; coral-pink and violet flowers; dark silhouetted foreground; god rays and
 drifting dust; high contrast, saturated, never washed out. Motion everywhere (swaying
 grass, drifting particles, flickering lamps).
+**Time of day (Azia, 2026-12-20):** the look follows New York time. By day it is **warm golden late morning** (teal shade, lavender caps kept, glow props as small accents); dusk and night in the evenings use the glowing palette above (`look.png`).
 
 ## 8a. Architecture: three layers (details in docs/design/engineering.md §19.2)
 Goal: a future Godot/Unity/Unreal client rewrites only the adapter. New code follows this now;
