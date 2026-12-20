@@ -183,6 +183,7 @@ glowing salmon-orange gill undersides; pale stems with warm rim light; dark glas
 saturated moss; coral-pink and violet flowers; dark silhouetted foreground; god rays and
 drifting dust; high contrast, saturated, never washed out. Motion everywhere (swaying
 grass, drifting particles, flickering lamps).
+**Time of day (Azia, 2026-12-20):** the look follows New York time. By day it is **warm golden late morning** (teal shade, lavender caps kept, glow props as small accents); dusk and night in the evenings use the glowing palette above (`look.png`).
 
 ## 8a. Architecture: three layers (details in docs/design/engineering.md §19.2)
 Goal: a future Godot/Unity/Unreal client rewrites only the adapter. New code follows this now;
