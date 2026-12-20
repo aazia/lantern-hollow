@@ -53,7 +53,10 @@ body {
 }
 :is(#talk, #npcTalk, #actions, #inventory, #journal, #settings, #deal, #report, #bugCard, #frogCard, #chessBoard,
   #chessChoice) {
-  padding: 16px 26px;
+  padding: 30px 40px 32px;
+}
+#npcTalk {
+  min-height: 150px;
 }
 /* smaller pieces: the same petrol with a gold line */
 :is(#tag, #reportMenu, #notes p, #pitchHint, #stomach, .settler-name, #arrivalHint, #chat input, #chat-names button,
