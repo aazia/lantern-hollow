@@ -377,7 +377,13 @@ function initMain2() {
       sent: sentState,
       eyeClear: eyeClearState,
       townsfolk: townsfolkState,
-      goblins: () => goblins.map((b) => ({ x: b.g.position.x, z: b.g.position.z, act: b.act ?? null, walk: b.walk === true })),
+      goblins: () =>
+        goblins.map((b) => ({
+          x: b.g.position.x,
+          z: b.g.position.z,
+          act: b.act ?? null,
+          walk: b.walk === true,
+        })),
       faes: () => faes.map((f) => f.role),
       /** The server's creatures near you (src/npc/wild.ts). */
       wild: wildState,
