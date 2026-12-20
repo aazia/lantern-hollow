@@ -1,10 +1,30 @@
 // The third-person camera's boom (src/core/boom.ts): full length in the open, short of anything in the way, first
 // person when there's no room.
 import { describe, it, expect } from 'vitest';
-import { BOOM, boomBlocked, boomCamera, type BoomWorld } from '../../src/core/boom.ts';
+import { BOOM, HIGH, boomBlocked, boomCamera, type BoomWorld } from '../../src/core/boom.ts';
 
 const flat: BoomWorld = { colliders: [], caps: [], height: () => 0, deck: () => -Infinity };
 const eye = { x: 0, y: 0.92, z: 0 };
+
+describe('the high view', () => {
+  it('sits about 6 m back and 4.5 m up, looking down 35 degrees, in the open', () => {
+    const b = boomCamera(eye, 0, HIGH.pitch, flat, HIGH);
+    expect(b.length).toBeCloseTo(HIGH.length, 6);
+    expect(b.z).toBeGreaterThan(5.5);
+    expect(b.z).toBeLessThan(6.5);
+    expect(b.y - eye.y).toBeGreaterThan(4.5);
+    expect(b.y - eye.y).toBeLessThan(5.5);
+    expect(Math.atan2(b.y - (eye.y + HIGH.up), b.z)).toBeCloseTo(-HIGH.pitch, 6);
+  });
+  it('comes in for a stem behind you, and is first person only when there is no room at all', () => {
+    const stem = { kind: 'circle' as const, x: 0, z: 4, r: 0.5 };
+    const b = boomCamera(eye, 0, HIGH.pitch, { ...flat, colliders: [stem] }, HIGH);
+    expect(b.length).toBeGreaterThan(HIGH.minLength);
+    expect(b.length).toBeLessThan(HIGH.length);
+    const wall = { kind: 'circle' as const, x: 0, z: 0.9, r: 0.5 };
+    expect(boomCamera(eye, 0, HIGH.pitch, { ...flat, colliders: [wall] }, HIGH).length).toBe(0);
+  });
+});
 
 describe('the third-person boom', () => {
   it('reaches its full length straight back and up in the open (yaw 0 looks along -z)', () => {

@@ -1301,7 +1301,7 @@
       "species": "curlwisp",
       "place": "riverbank",
       "at": {
-        "x": -4.06,
+        "x": -4.45,
         "z": -11.82
       }
     },
@@ -1429,8 +1429,8 @@
       "species": "candleflame",
       "place": "market",
       "at": {
-        "x": -7.05,
-        "z": 99.91
+        "x": -8.18,
+        "z": 97.96
       }
     },
     {

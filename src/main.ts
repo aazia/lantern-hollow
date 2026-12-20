@@ -37,7 +37,7 @@ import { initFungiSpots1 } from './world/fungi.ts';
 import { initGlade1 } from './world/glade.ts';
 import { initBoard1 } from './world/board.ts';
 import { initLandmarks1, loadLandmarks, updLandmarks } from './world/landmarks.ts';
-import { eventSetsState, initEventSets1, updEventSets } from './world/eventSets.ts';
+import { eventSetsState, initEventSets1, loadEventProps, updEventSets } from './world/eventSets.ts';
 import { initPathGlow1 } from './world/pathGlow.ts';
 import { bridgesState, initBridges1, loadBridges, setBridgeState } from './world/bridges.ts';
 import { initVillage1 } from './world/village.ts';
@@ -90,6 +90,7 @@ import { bagNow, initInventory, setInventory, setJournal, showBar } from './ui/i
 import { initFullscreen } from './ui/fullscreen.ts';
 import { initSettings } from './ui/settings.ts';
 import { cursorFxState, initCursorFx } from './ui/cursorFx.ts';
+import { cursorEdgeState } from './ui/cursors.ts';
 import { fakeConnection, feed, initOnline, sentState, updOnline } from './player/online.ts';
 import { setTownHour, townsfolkState, updTownsfolk } from './npc/townsfolk.ts';
 import { overheardQueue, updOverheard } from './npc/overheard.ts';
@@ -332,6 +333,7 @@ function initMain2() {
       setInventory,
       setJournal,
       fx: cursorFxState,
+      cursorEdge: cursorEdgeState,
       /** A fingerprint of the world as built (tests/e2e/layout.spec.mjs). */
       layout: layoutPrint,
       /** The world's colliders as data (content/world/colliders.json is generated from this). */
@@ -384,8 +386,8 @@ function initMain2() {
       forum: forumState,
       /** The deal card and the journal's Promises (src/ui/deal.ts). */
       deal: dealState,
-      /** The view (src/player/view.ts): first or third person, the boom's length, whether your body shows. */
-      view: (v?: 'first' | 'third') => {
+      /** The view (src/player/view.ts): high, over the shoulder or first person, the boom's length, whether your body shows. */
+      view: (v?: 'high' | 'third' | 'first') => {
         if (v) setView(v);
         return viewState();
       },
@@ -542,7 +544,7 @@ function build() {
 }
 initDom1();
 initModels1();
-Promise.all([loadModels(), loadLandmarks(), loadBridges()]).then(([m]) => {
+Promise.all([loadModels(), loadLandmarks(), loadBridges(), loadEventProps()]).then(([m]) => {
   G.MODELS = m;
   setTimeout(build, 40);
 });

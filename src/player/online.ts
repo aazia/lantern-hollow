@@ -251,6 +251,11 @@ export function route(m: ServerMessage): void {
       myName = m.name;
       onSettled(m);
       selfLook(m.look);
+      {
+        // a new arrival's home: the server has put you at your tent's door (absent while its flag is off)
+        const { pose } = m as { pose?: { x: number; z: number; rotY: number } };
+        if (pose) placeMe([{ id: myId, ...pose }], true);
+      }
       break;
     case 'journal':
       // the one sent on joining is the journal you already had (no gift line); a gift comes from a talk, much later

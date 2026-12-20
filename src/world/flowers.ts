@@ -12,7 +12,6 @@ import {
   tints,
   type InstItem,
 } from '../render/materials.ts';
-import { orbMat } from '../render/textures.ts';
 import { FOLIAGE, thin } from './foliage.ts';
 import { KIT } from './models.ts';
 import { giantStems, shroomTops } from './mushrooms.ts';
@@ -42,12 +41,6 @@ function halfWidth(g: THREE.BufferGeometry): number {
   g.computeBoundingBox();
   const b = g.boundingBox;
   return b ? Math.max(b.max.x - b.min.x, b.max.z - b.min.z) / 2 : 0;
-}
-/** Height of a kit piece at scale 1. */
-function tall(g: THREE.BufferGeometry): number {
-  g.computeBoundingBox();
-  const b = g.boundingBox;
-  return b ? b.max.y - b.min.y : 0;
 }
 /** A colour times k (each channel). */
 const times = (c: RGB, k: number): RGB => [c[0] * k, c[1] * k, c[2] * k];

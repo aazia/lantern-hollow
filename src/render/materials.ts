@@ -207,6 +207,7 @@ export function inst(
   // land plants never grow on a path (content/world/paths.json), and are shorter near its edge; filtered here, after
   // the world's random stream has drawn them, so nothing else in the seeded world moves
   if (sc === scene) items = offPaths(items);
+  if (!items.length) return [];
   const tris = (geo.index ?? geo.getAttribute('position')).count / 3;
   const tiled = sc === scene && tris * items.length >= TILE_MIN_TRIS;
   return (tiled ? byTile(items) : [items]).map((part) => {

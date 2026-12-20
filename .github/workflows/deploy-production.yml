@@ -55,7 +55,8 @@ jobs:
         # The reason goes through an env var, never straight into the script (no injection from the input).
         env:
           REASON: ${{ inputs.reason }}
-        run: npx wrangler deploy --env production --message "$GITHUB_SHA: $REASON"
+        run: |
+          npx wrangler deploy --env production --message "$GITHUB_SHA: $REASON"
       - name: Smoke test
         id: smoke
         run: node tools/smoke/production.mjs "${{ vars.PRODUCTION_URL }}"
