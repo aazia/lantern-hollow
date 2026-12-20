@@ -2916,6 +2916,27 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
 - 2026-12-19 [backend1]: ---
   date: 2026-12-19
   session: backend1
+  topic: The v1 tutorial on the server (first-session-v1.md): frog, Simone, one offer (behind NEW_ARRIVAL)
+  files: [src/sim/first-session.ts, server/core/town-core.ts, server/core/item-requests.ts, shared/messages.ts, content/cast/onboarding/v1.json]
+  ---
+  - Steps: move, view, map, find Simone, pick, bag, the pair (0/2), offer, the frog's farewell. No Hank or Bagel.
+  - Tutorial mushrooms are private to the learner (one glowcap at Simone's feet, two lacepipes 6–9 m off), so they are
+    always there to find and the shared patches are untouched. [DEFAULT] species and distances.
+  - Offering needs a recorded request (`item_requests`): once, nothing in return, no friendship score.
+  - "Take mushrooms together" gives one line from Simone and uses nothing [DEFAULT, Azia to confirm].
+  - After the farewell, two free townsfolk walk to each other (a `meet` errand) and talk as they would anyway.
+  - Lines the brief doesn't have yet are placeholders in content/cast/onboarding/v1.json, for characters.
+
+  **20 Dec (Azia, via PM):**
+  - The dawn swim is off for v1 and nothing replaces it: `river-swim` is out of the chain in
+    `content/rules/town-events.json`; its kind, lines and rules stay.
+  - Characters is paused, so backend1 wrote the tutorial's lines in `content/cast/onboarding/v1.json`
+    (the farewell is Azia's text) [DEFAULT, Azia to confirm].
+  - The goblins' lantern walk and the glade vendors are removed from v1: `lanternWalk` and `gladeVendors` are off in
+    `src/sim/features.ts` and named in `welcome.off`; the client stops drawing them. The code stays.
+- 2026-12-19 [backend1]: ---
+  date: 2026-12-19
+  session: backend1
   topic: v1 cut - hunting, cooking and eating, hunger, spoilage, deals and intro visits are switched off (Azia)
   files: [src/sim/features.ts, server/core/town-core.ts, server/core/survival-store.ts, content/cast/frog/help.json]
   ---
@@ -2924,6 +2945,16 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   - No welcome or knife visit. Creatures still live and can be watched. Mushroom picking stays.
   - Planting and the Dreamseed have no switch: neither can be done yet.
   - `welcome.off` tells the client what to hide. Test servers set `DEFERRED_SYSTEMS = "on"`; production never does.
+- 2026-12-19 [client]: ---
+  date: 2026-12-19
+  session: client
+  topic: The client hides what v1 leaves out
+  files: [src/ui/features.ts]
+  ---
+  - Actions and HUD for hunting, cooking and eating, hunger, spoilage and deals are hidden when `welcome.off` names them.
+  - Underwater has no server switch: the client doesn't dive unless the page has `?underwater` (the reef's tests use it).
+    The code and the reef stay.
+  - Mushroom picking stays. The cooking fire stays on the map and in the world (PM, 2026-12-19).
 - 2026-12-19 [pm]: ---
   date: 2026-12-19
   session: pm
@@ -2933,6 +2964,17 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   - **Why:** focus v1 on foraging, exploration, autonomous NPCs, conversation, memory and friendship.
   - **Where:** `docs/design/drafts/first-session-v1.md` (supersedes `first-session-brief.md`); CLAUDE.md §0; LAUNCH-PLAN Stage B.
   - **Consequences:** backend1's private-instance, trade and planting plans are cancelled; the creation, tent-from-the-first-frame and lesson-engine work stays.
+- 2026-12-20 [client]: ---
+  date: 2026-12-20
+  session: client
+  topic: Astra's UI look, part 1
+  files: [src/ui/theme.css, src/ui/art]
+  ---
+  - Astra's approved art (panel, wildthings, wordmark; webp) and her three OFL fonts live in `src/ui/art/`, licences beside them.
+  - `src/ui/theme.css` loads after `style.css` and only paints: nine-sliced leaf panels, amber Fraunces headings, ivory Lora text. Layout stays in `style.css`.
+  - Title: lantern, wordmark, "Come in" (the existing entry), a privacy link. The controls line stays until the shortcut bar (part 2) replaces it.
+  - Daytime (Azia, 2026-12-20): the dark panels stay as they are over a day world.
+  - The lantern walk and the glade vendors are skipped when `welcome.off` names `lanternWalk` / `gladeVendors` (backend1's #525).
 - 2026-12-20 [pm]: ---
   date: 2026-12-20
   session: pm
@@ -2947,3 +2989,17 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   ---
   - **Decision (Azia, 2026-12-20):** the premise "a strange forest where you and your friends discover extraordinary mushrooms, meet eccentric inhabitants, get into ridiculous situations, and gradually become part of a community that remembers everything" joins CLAUDE.md §1. Mushroom expeditions are the next thing built after the tutorial. The field guide is in v1, opened with J. A mix of mushrooms or a single deadly one can kill, so near death, bedside, ghost and memorial are reachable in v1. Proximity voice chat is planned and costed before any decision. A dawn swim event is off and not replaced.
   - **Where:** `docs/design/drafts/mushroom-effects-idea.md`, `field-guide.md`; backend1 owes the plans.
+- 2026-12-20 [visuals]: # Azia's world fixes (visuals, 2026-12-20)
+
+  Playtest fixes, one change. Everything is moved or dropped after the world's random draws, so the seeded stream and
+  everything else placed stays as it was.
+  - **Removed:** the little code-made fairies, goblin wanderers and village workers, moths, puffballs, dandelions, orb pods
+    and little mushrooms taller than 1.2 m (orbs on sticks). Kept: the lantern walk, the Upper Years. Lantern flowers
+    became low amber glow mushrooms.
+  - **Paths:** 2.4 m wide and cobbled (in the ground shader); nothing stands on them: giants, trunks and rocks step
+    aside (`besidePath`), two goblin houses are not built, the walk goes round Bernardo's stall. Tests: paths-clear.
+  - **Rocks:** 1.2 m and bigger stand only at the world's edge (38.5 m from the river's middle, plus their radius).
+  - **Grass:** half as much, 60% as tall (foliage.json). Small mushrooms keep 1.2 m from a giant's stem.
+  - **Camera (P8):** the default is high behind: 6 m back, 4.5 m up, 35° down (src/core/boom.ts HIGH). V cycles high,
+    shoulder, first person. Under ?shot the default stays first person (the tests' fixed eye). Tags, labels, sound and
+    lights measure from you, not the camera (`eyePos`).

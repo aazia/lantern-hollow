@@ -33,7 +33,7 @@
     "quality",
     "map"
    ],
-   "answer": "Arrow keys move you: ← → turn, ↑ walks, tap ↑ twice to jump, ↓ crouches or dives. A shows what you can do, Space talks, Enter chats, M opens the map, V changes your view, N for sound. The mouse clicks things, and dragging with it looks around. Ask me about any of them."
+   "answer": "Arrow keys move you: ← → turn, ↑ walks, tap ↑ twice to jump, ↓ crouches. A shows what you can do, Space talks, Enter chats, M opens the map, V changes your view, N for sound. The mouse clicks things, and dragging with it looks around. Ask me about any of them."
   },
   {
    "id": "look-around",
@@ -130,7 +130,7 @@
     "shift",
     "look"
    ],
-   "answer": "← and → turn you. ↑ walks forward; hold Shift to run. Tap ↑ twice quickly to jump. ↓ crouches, and in the river ↓ dives into the reef below. Ribbit. Arrows only. Your mouse doesn't steer."
+   "answer": "← and → turn you. ↑ walks forward; hold Shift to run. Tap ↑ twice quickly to jump. ↓ crouches. Ribbit. Arrows only. Your mouse doesn't steer."
   },
   {
    "id": "jump",
@@ -148,7 +148,7 @@
     "double",
     "tap"
    ],
-   "answer": "Tap ↑ twice quickly. Holding it won't jump you, and slow taps won't either. Underwater, tap twice and keep holding to rise. I do it all day. Show-off, I know."
+   "answer": "Tap ↑ twice quickly. Holding it won't jump you, and slow taps won't either. I do it all day. Show-off, I know."
   },
   {
    "id": "crouch",
@@ -167,32 +167,7 @@
     "down",
     "dive"
    ],
-   "answer": "↓ crouches on land and on bridges. In the river, ↓ dives into the reef below. Crouching is good for looking at small things. Like me."
-  },
-  {
-   "id": "swim",
-   "menu": "Controls",
-   "feature": "controls.swim",
-   "source": "CLAUDE.md §3; client PR #43",
-   "questions": [
-    "how do I swim",
-    "how do I dive",
-    "how do I get out of the water",
-    "how do I go up underwater",
-    "how do I surface"
-   ],
-   "keywords": [
-    "swim",
-    "dive",
-    "water",
-    "river",
-    "underwater",
-    "surface",
-    "reef",
-    "rise",
-    "sink"
-   ],
-   "answer": "Underwater: ↑ swims forward, ← → turn, ↓ sinks. Tap ↑ twice and keep holding to rise. Swim up to the top to surface. Ribbit. You're welcome in my element."
+   "answer": "↓ crouches on land and on bridges. Crouching is good for looking at small things. Like me."
   },
   {
    "id": "mouse",
@@ -440,13 +415,12 @@
     "lantern evening",
     "reading circle",
     "swim",
-    "dawn swim",
     "keepsake",
     "fizzle",
     "lune",
     "party"
    ],
-   "answer": "Every week or so there's a gathering, in turn: a lantern evening at the cooking fire, a reading circle by Palm Court over three evenings, and a dawn swim at the river bend. Evenings start at seven, the swim at half past six in the morning, New York time. The townsfolk talk about it in the days before, and from the morning you'll see it being set up: lantern strings round the fire, or seats and pages by the mossy stone near Palm Court. If two settlers or more come, everyone who came gets a keepsake in their bag. Fewer, and it fizzles, and Lune minds. Ribbit. Bring a light to the lanterns.",
+   "answer": "Every week or so there's a gathering, in turn: a lantern evening at the cooking fire, and a reading circle by Palm Court over three evenings. Both start at seven in the evening, New York time. There's no dawn swim just now. The townsfolk talk about it in the days before, and from the morning you'll see it being set up: lantern strings round the fire, or seats and pages by the mossy stone near Palm Court. If two settlers or more come, everyone who came gets a keepsake in their bag. Fewer, and it fizzles, and Lune minds. Ribbit. Bring a light to the lanterns.",
    "after": "lune"
   },
   {
@@ -613,7 +587,7 @@
     "menu",
     "number keys"
    ],
-   "answer": "A shows what you can do right where you stand: pitch your tent, pick a mushroom, sleep, dive in the river, and more as the hollow grows. Pick with the mouse or the number keys 1–9. A, Esc or a click outside closes it."
+   "answer": "A shows what you can do right where you stand: pitch your tent, pick a mushroom, sleep, and more as the hollow grows. Pick with the mouse or the number keys 1–9. A, Esc or a click outside closes it."
   },
   {
    "id": "hints",
@@ -1211,7 +1185,7 @@
     "plank",
     "lanterns"
    ],
-   "answer": "Cleared trails link every place, and at night tiny mushrooms light their edges. Three ways over the river: the fallen mushroom stem by the arrival bank and the market, the goblins' plank bridge by the plaza, missing half its boards just now but it holds (Hank means to mend it), and the high root arch by the wishing well, which you can swim under. Walk down one bank to the well and back up the other: it's a good long loop. On a bridge, ↓ only crouches; step off onto the bank to dive. Ribbit. Or just swim. I do."
+   "answer": "Cleared trails link every place, and at night tiny mushrooms light their edges. Three ways over the river: the fallen mushroom stem by the arrival bank and the market, the goblins' plank bridge by the plaza, missing half its boards just now but it holds (Hank means to mend it), and the high root arch by the wishing well. Walk down one bank to the well and back up the other: it's a good long loop. On a bridge, ↓ only crouches; step off onto the bank to dive. Ribbit. Or just swim. I do."
   },
   {
    "id": "cursor",
@@ -1343,6 +1317,26 @@
     "lookalike"
    ],
    "answer": "Two can look alike, one good and one bad, and at night they're hard to tell apart. Nobody eats them yet. Ribbit. Ask Hank what they are."
+  },
+  {
+   "id": "offer",
+   "menu": "Talking to people",
+   "feature": "npc.offer",
+   "source": "first-session-v1.md Quest 8 (Azia, 2026-12-19)",
+   "questions": [
+    "how do I give something",
+    "how do I offer a mushroom",
+    "can I give gifts",
+    "what is take mushrooms together"
+   ],
+   "keywords": [
+    "offer",
+    "give",
+    "gift",
+    "together",
+    "lacepipe"
+   ],
+   "answer": "When someone has asked you for something, stand close, press A and choose Offer. Only what they asked for, and nothing comes back: it isn't a trade. Ribbit. Afterwards you can suggest taking the mushrooms together."
   }
  ]
 }

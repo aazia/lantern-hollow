@@ -14,6 +14,7 @@ import { ITEMS, freshness, theItem, withThe } from './items.ts';
 import { bagNow } from './inventory.ts';
 import { canReadForum, openForum } from './forum.ts';
 import { canDeal, dealPartner, openDeal } from './deal.ts';
+import { isOff } from './features.ts';
 import { isGhost } from './ghost.ts';
 import { canPitch, canSleep, sleep, startPitch, underStars } from './pitch.ts';
 import { act, canAct } from './survival.ts';
@@ -134,7 +135,7 @@ export const ACTIONS: Action[] = [
       return `Hunt the ${w ? speciesName(w.species) : 'creature'}`;
     },
     hint: 'With your knife',
-    when: (c) => c.mode === 'land' && !c.busy && canAct() && huntable() !== null,
+    when: (c) => c.mode === 'land' && !c.busy && !isOff('hunting') && canAct() && huntable() !== null,
     run: () => {
       const w = huntable();
       if (w) act({ type: 'hunt', creatureId: w.id });
@@ -175,7 +176,7 @@ export const ACTIONS: Action[] = [
       return `Cook ${toCook()?.name ?? 'something'}`;
     },
     hint: 'Over the fire',
-    when: (c) => c.mode === 'land' && !c.busy && canAct() && toCook() !== null,
+    when: (c) => c.mode === 'land' && !c.busy && !isOff('cooking') && canAct() && toCook() !== null,
     run: () => {
       const f = toCook();
       if (f) act({ type: 'cook', slot: f.slot });
@@ -187,7 +188,7 @@ export const ACTIONS: Action[] = [
       return `Eat ${bestFood()?.name ?? 'something'}`;
     },
     hint: 'From your bag',
-    when: (c) => c.mode === 'land' && !c.busy && canAct() && bestFood() !== null,
+    when: (c) => c.mode === 'land' && !c.busy && !isOff('cooking') && canAct() && bestFood() !== null,
     run: () => {
       const f = bestFood();
       if (f) act({ type: 'eat', slot: f.slot });

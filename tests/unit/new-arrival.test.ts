@@ -4,7 +4,13 @@ import { describe, expect, it } from 'vitest';
 import type { ServerMessage } from '../../shared/messages.ts';
 import { COLLIDERS } from '../../shared/colliders.ts';
 import { PLACES } from '../../shared/places.ts';
-import { defaultLook, newArrivalProblems, type SettlerDraft } from '../../shared/settler.ts';
+import {
+  defaultLook,
+  NEW_MORPHS,
+  newArrivalLook,
+  newArrivalProblems,
+  type SettlerDraft,
+} from '../../shared/settler.ts';
 import SITES_JSON from '../../content/world/tent-sites.json' with { type: 'json' };
 import TENTS_JSON from '../../content/rules/tents.json' with { type: 'json' };
 import { isOpen } from '../../src/core/collide.ts';
@@ -20,7 +26,7 @@ const draft = (name: string): SettlerDraft => ({
   name,
   driftedFrom: '',
   leavingBehind: '',
-  look: defaultLook(),
+  look: newArrivalLook(),
 });
 
 function town() {
@@ -86,11 +92,12 @@ describe('a new arrival', () => {
       draft("O'Wren"),
       { ...draft('Wren'), driftedFrom: 'the salt marshes' },
       { ...draft('Wren'), look: defaultLook('moth-kin') },
-      { ...draft('Wren'), look: { ...defaultLook(), morphs: { belly: 0.2 } } },
-      { ...draft('Wren'), look: { ...defaultLook(), lid: 'sleepy' } },
+      { ...draft('Wren'), look: defaultLook() }, // the old default body
+      { ...draft('Wren'), look: { ...newArrivalLook(), morphs: { ...NEW_MORPHS, belly: 0.2 } } },
+      { ...draft('Wren'), look: { ...newArrivalLook(), lid: 'sleepy' } },
       {
         ...draft('Wren'),
-        look: { ...defaultLook(), palette: { ...defaultLook().palette, glow: '#ffa050' } },
+        look: { ...newArrivalLook(), palette: { ...newArrivalLook().palette, glow: '#ffa050' } },
       },
     ];
     const t = town();

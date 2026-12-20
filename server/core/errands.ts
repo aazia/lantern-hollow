@@ -1,4 +1,4 @@
-// NPC errands in SQL (migrations 27 and 29; rules in src/sim/errand.ts). TownCore decides; this only stores.
+// NPC errands in SQL (migrations 27, 29 and 38; rules in src/sim/errand.ts). TownCore decides; this only stores.
 import type { Sql } from '../sql.ts';
 import type { Errand } from '../../src/sim/errand.ts';
 import type { XZ } from '../../src/core/collide.ts';
@@ -15,9 +15,11 @@ interface Row {
   face_x: number;
   face_z: number;
   paused_route: number;
-  kind: 'seat' | 'visit';
+  kind: 'seat' | 'visit' | 'meet';
   player_id: string | null;
   since: number | null;
+  with_npc: string | null;
+  talked_at: number | null;
 }
 
 const fromRow = (r: Row): Errand => ({
@@ -25,6 +27,8 @@ const fromRow = (r: Row): Errand => ({
   kind: r.kind,
   ...(r.player_id !== null && { playerId: r.player_id }),
   ...(r.since !== null && { since: r.since }),
+  ...(r.with_npc !== null && { with: r.with_npc }),
+  ...(r.talked_at !== null && { talkedAt: r.talked_at }),
   leg: r.leg,
   path: JSON.parse(r.path) as XZ[],
   startedAt: r.started_at,
@@ -51,8 +55,8 @@ export class ErrandStore {
     this.sql.run(
       `INSERT OR REPLACE INTO npc_errands
          (npc_id, leg, path, started_at, arrive_at, speed_mps, seat_x, seat_z, face_x, face_z, paused_route, kind,
-          player_id, since)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          player_id, since, with_npc, talked_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       e.npcId,
       e.leg,
       JSON.stringify(e.path),
@@ -67,6 +71,8 @@ export class ErrandStore {
       e.kind,
       e.playerId ?? null,
       e.since ?? null,
+      e.with ?? null,
+      e.talkedAt ?? null,
     );
   }
 

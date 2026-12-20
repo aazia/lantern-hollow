@@ -40,12 +40,14 @@ const LINES = new Map(
 const SHARED = EventSharedFile.parse(sharedLines);
 const DAY = 86_400_000;
 const HOUR = 3_600_000;
+/** The chain with the swim back in it: its rules stay built. */
+const SWIM_ON = { ...F, chain: [...F.chain, 'river-swim'] };
 const WINTER = Date.UTC(2026, 11, 16, 15, 0); // 10:00 New York, a Wednesday
 const SUMMER = Date.UTC(2027, 6, 14, 15, 0); // 11:00 New York
 
 describe('the rules (pure)', () => {
   it('the file is whole: every chain kind, keepsake and (but the swim, waiting on the wading beach) place exists', () => {
-    expect(F.chain).toEqual(['lantern-evening', 'reading-circle', 'river-swim']);
+    expect(F.chain).toEqual(['lantern-evening', 'reading-circle']); // the dawn swim is off for v1
     for (const k of Object.values(F.kinds)) {
       expect(
         items.some((i) => i.id === k.keepsake && i.tags.includes('keepsake')),
@@ -101,8 +103,9 @@ describe('the rules (pure)', () => {
     expect(nextKind(F, null)).toBe('lantern-evening');
     expect(nextKind(F, 'lantern-evening')).toBe('reading-circle');
     expect(nextKind(F, 'river-swim')).toBe('lantern-evening');
+    expect(nextKind(F, 'reading-circle')).toBe('lantern-evening');
     const noSwim = (p: string) => p !== 'swim-bend';
-    expect(nextKind(F, 'reading-circle', noSwim)).toBe('lantern-evening');
+    expect(nextKind(SWIM_ON, 'reading-circle', noSwim)).toBe('lantern-evening');
     expect(nextKind(F, null, () => false)).toBeNull();
   });
 
@@ -153,7 +156,7 @@ function runner(
     sql,
     clock,
     rng: createRng('events'),
-    file: F,
+    file: opts.swim ? SWIM_ON : F,
     place,
     residents: () => residents,
     npcFree: (id) => id !== 'hank', // Hank is busy
