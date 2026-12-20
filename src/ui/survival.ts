@@ -2,6 +2,7 @@
 // the screen blurring as hunger bites, short notes for what happened (you ate, found, were given), and the bag's
 // Eat and Drop. The server decides everything; the client asks (`act`) and shows the answer. Text only (§15).
 import type { ClientMessage, ServerMessage } from '../../shared/messages.ts';
+import { isOff } from './features.ts';
 import { hungerCue, setNeeds, stomachNow, type Stomach } from '../player/body.ts';
 import { itemName, knowsItem, theItem } from './items.ts';
 
@@ -52,9 +53,9 @@ function away(ms: number): string {
 export function onNeeds(m: Extract<ServerMessage, { type: 'needs' }>): void {
   setNeeds(m.hunger, m.stomach);
   chip.textContent = WORDS[m.stomach];
-  chip.hidden = m.stomach === 'fed';
+  chip.hidden = m.stomach === 'fed' || isOff('hunger');
   chip.dataset.stomach = m.stomach;
-  edge.style.setProperty('--cue', hungerCue().toFixed(3));
+  edge.style.setProperty('--cue', isOff('hunger') ? '0' : hungerCue().toFixed(3));
 }
 
 export function onSurvival(m: Extract<ServerMessage, { type: 'survival' }>): void {
