@@ -54,7 +54,7 @@ function render(el: HTMLElement): void {
     label.append(r, ' ' + s[0]?.toUpperCase() + s.slice(1));
     size.append(label);
   }
-  // the view (V): first person or over the shoulder (decisions/2026-12-17-visuals-third-person.md)
+  // the view (V): high behind, over the shoulder or first person (decisions/2026-12-17-visuals-third-person.md)
   const viewSet = document.createElement('fieldset');
   const viewLegend = document.createElement('legend');
   viewLegend.textContent = 'View (V)';
@@ -63,6 +63,7 @@ function render(el: HTMLElement): void {
   for (const [v, name] of [
     ['first', 'First person'],
     ['third', 'Over the shoulder'],
+    ['high', 'High behind'],
   ] as const) {
     const label = document.createElement('label');
     const r = document.createElement('input');

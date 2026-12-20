@@ -25,28 +25,15 @@ async function walkInto(page, step, [x, z], from, d = 1.6) {
   return closest;
 }
 
-test('tall mushrooms and puffballs each have a collider at their foot, in meshes the dawn clearing leaves alone', async ({ page }) => {
+test('tall little mushrooms and puffballs are not built (Azia: orbs on sticks, eggs): no solid meshes and no colliders for them', async ({ page }) => {
   test.setTimeout(120_000);
   const { errors } = await openGame(page);
-  const solid = await page.evaluate(() => {
-    const out = {};
-    __h.scene.traverse((o) => {
-      if (!o.isInstancedMesh || !o.name.startsWith('solid')) return;
-      const m = new o.matrixWorld.constructor(), pts = [];
-      for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, m); pts.push([m.elements[12], m.elements[14], Math.hypot(m.elements[0], m.elements[2])]); }
-      // one mesh per map tile: gather them
-      const all = (out[o.name] ??= { pts: [], clearable: false });
-      all.pts.push(...pts);
-      all.clearable ||= !!o.material.userData.clearable;
-    });
+  const names = await page.evaluate(() => {
+    const out = [];
+    __h.scene.traverse((o) => { if (o.isInstancedMesh && o.name.startsWith('solid')) out.push(o.name); });
     return out;
   });
-  expect(Object.keys(solid).sort()).toEqual(['solidCaps', 'solidPuffballs', 'solidStems']);
-  for (const k of Object.keys(solid)) expect(solid[k].clearable, `${k} is not cleared at dawn`).toBe(false);
-  expect(solid.solidStems.pts.length).toBeGreaterThan(50);
-  for (const k of ['solidStems', 'solidPuffballs'])
-    for (const [x, z] of solid[k].pts)
-      expect(COLLIDERS.some((c) => Math.abs(c.x - x) < 1e-3 && Math.abs(c.z - z) < 1e-3), `${k} at ${x.toFixed(2)}, ${z.toFixed(2)}`).toBe(true);
+  expect(names).toEqual([]);
   expect(errors).toEqual([]);
 });
 

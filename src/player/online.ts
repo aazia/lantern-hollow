@@ -4,6 +4,8 @@
 // results: it never decides who is admin or what anyone carries.
 import { onDeleteRefused, setDeleteSender } from '../ui/accountDelete.ts';
 import { showDeleted } from '../ui/notices.ts';
+import { dropGladeVendors } from '../npc/fae.ts';
+import { dropLanternWalk } from '../npc/goblins.ts';
 import { setOff } from '../ui/features.ts';
 import { needsSettler } from '../ui/firstSettler.ts';
 import { isBetween } from '../ui/final.ts';
@@ -110,6 +112,8 @@ export function route(m: ServerMessage): void {
     case 'welcome':
       welcomedAt = performance.now();
       setOff(m.off); // before anything draws an action or a HUD word
+      dropLanternWalk();
+      dropGladeVendors();
       onWelcome(m);
       onWelcomeSettler(m);
       livesOnWelcome(m);

@@ -1,6 +1,6 @@
 // Procedural sound: ambience and creature sounds, the sound toggle.
 // (Split from the single-file client in P2; behaviour unchanged.)
-import { camera } from '../render/renderer.ts';
+import { eyePos } from '../player/view.ts';
 import { snd } from '../ui/dom.ts';
 import { clamp, pick } from '../world/terrain.ts';
 import { G } from '../state.ts';
@@ -127,8 +127,9 @@ function pan(node: AudioNode, v: number): AudioNode {
   return node;
 }
 export function panOf(p: { x: number; z: number }): number {
-  const dx = p.x - camera.position.x,
-    dz = p.z - camera.position.z,
+  const at = eyePos(),
+    dx = p.x - at.x,
+    dz = p.z - at.z,
     l = Math.hypot(dx, dz) || 1;
   return (dx * Math.cos(G.yaw) - dz * Math.sin(G.yaw)) / l;
 }

@@ -10,7 +10,7 @@ import { stalkTint, GILL_LOOK } from './models.ts';
 import type { Models } from './models.ts';
 import type { Pt } from './terrain.ts';
 import PLACES from '../../content/world/places.json' with { type: 'json' };
-import { PATHS, onPath } from '../core/paths.ts';
+import { PATHS, onPath, besidePath } from '../core/paths.ts';
 import FUNGI from '../../content/rules/fungi.json' with { type: 'json' };
 import augie from '../../content/cast/augie.json' with { type: 'json' };
 import bagel from '../../content/cast/bagel.json' with { type: 'json' };
@@ -63,6 +63,8 @@ function capStd(
 /** Solid circles that would reach a trail (0.3 m margin), an NPC's route leg (0.5 m), a ground fungi spot (0.6 m), within 2 m of a bridge's end or 3 m of a place: shrunk
  * until they don't, but never below `rMin` (today's stem circle). Batch 1 giants are wider at the foot than the old
  * models; this keeps their new solids off the routes. Each shrink is kept for the review (__h.giantShrinks). */
+/** Where each giant's stem stands and how wide it is: x, z, radius. */
+export const giantStems: [number, number, number][] = [];
 export const giantShrinks: { x: number; z: number; from: number; to: number }[] = [];
 const ENDS = PATHS.bridges.flatMap((b) => [b.a, b.b]);
 const SPOTS = PLACES.places.filter((p) => p.id !== 'river');
@@ -156,7 +158,10 @@ function shroomModel(models: Models, x: number, z: number, s: number, type: Shro
     j = rand(0.85, 1.05),
     sc = M.fixedH ? M.fixedH * (1 + (j - 0.95) * 0.5) : s * j; // the Moonbell keeps its own 5.5 m (±5%)
   o.scale.setScalar(sc);
-  o.position.set(x, y - sc * 0.02, z);
+  // a giant standing in a path steps aside (Azia: nothing on the paths). After its draws, and its cap's scatter spot
+  // (shroomTops) stays where it was, so the rest of the seeded world doesn't move.
+  const [px, pz] = besidePath(x, z, M.stemR * sc * 1.8, (a, b) => Math.abs(a - rx(b)) - rw(b) > 1);
+  o.position.set(px, px === x && pz === z ? y - sc * 0.02 : H(px, pz) - sc * 0.02, pz);
   o.rotation.y = R() * 6.28;
   scene.add(o);
   o.updateMatrixWorld(true);
@@ -196,11 +201,12 @@ function shroomModel(models: Models, x: number, z: number, s: number, type: Shro
       p: new T.Vector3(x + gx * Math.cos(a), under.y, z - gx * Math.sin(a)),
       r: SPOTTED_UNDER.capR * so,
     });
-  } else shroomTops.push({ p: under, r: capR });
+  } else shroomTops.push({ p: under.clone().add(new T.Vector3(x - px, 0, z - pz)), r: capR });
   // today's models: the stem circle as it always was; batch 1 giants: their own, kept off routes (fit)
   const r0 = 0.07 * sc * 1.8;
-  const stemCol = M.feet ? fit(x, z, M.stemR * sc * 1.8, r0) : M.stemR * sc * 1.8;
-  colliders.push([x, z, stemCol]);
+  const stemCol = M.feet ? fit(px, pz, M.stemR * sc * 1.8, r0) : M.stemR * sc * 1.8;
+  colliders.push([px, pz, stemCol]);
+  giantStems.push([px, pz, stemCol]);
   // batch 1 giants: the other caps glow too, and side stems and small mushrooms are solid where they meet the ground
   // (no draws from the seeded stream here, so nothing else in the world moves)
   for (const g of M.gills ?? []) {
@@ -222,7 +228,7 @@ function shroomModel(models: Models, x: number, z: number, s: number, type: Shro
   // camera part C (decisions/2026-12-16-visuals-camera-colliders.md): side caps and low gills at eye height are solid
   // too, so the eye never pushes into them. Only for the giants with their own feet (batch 1 and the Moonbell).
   if (M.feet)
-    for (const [cx, cz, cr] of eyeBand(M, o, x, z, stemCol)) {
+    for (const [cx, cz, cr] of eyeBand(M, o, px, pz, stemCol)) {
       const r = fit(cx, cz, cr, 0);
       if (r > 0.1) colliders.push([cx, cz, r]);
     }
@@ -554,6 +560,7 @@ export function initMushrooms1(): void {
   spotW = [];
   shroomTops = [];
   giantShrinks.length = 0;
+  giantStems.length = 0;
   // a painted giant mushroom from the Blender set; s = its height in metres
   MODEL_FOR = {
     dome: ['a', 'b', 'c'],
