@@ -1,0 +1,938 @@
+[
+  {
+    "id": "upper-years-dwellings-orb-keeper",
+    "file": "batch-3b-places/upper-years-dwellings-orb-keeper.glb",
+    "lod": 0,
+    "triangles": 9993,
+    "height_m": 7.34424,
+    "footprint_m": [
+      5.668936,
+      5.485363
+    ],
+    "markers": [
+      "door_hinge",
+      "threshold",
+      "deck_a",
+      "stairs_left",
+      "deck_b",
+      "stairs_right"
+    ],
+    "sockets": {
+      "door_hinge": [
+        -0.635,
+        0.6,
+        1.42,
+        1
+      ],
+      "threshold": [
+        -0.16,
+        0.6,
+        1.43,
+        1
+      ],
+      "deck_a": [
+        -2.04,
+        0.6,
+        2.03,
+        1
+      ],
+      "stairs_left": [
+        -2.626,
+        0.0,
+        2.03,
+        1
+      ],
+      "deck_b": [
+        2.04,
+        0.6,
+        2.03,
+        1
+      ],
+      "stairs_right": [
+        2.626,
+        0.0,
+        2.03,
+        1
+      ]
+    },
+    "fit_review": false,
+    "notes": "The orb-keeper. Closed entry at boardwalk level for future access. liquid_glow is a separate child. Painted inward glass, use front-sided rendering. No interior.",
+    "inventory_id": "upper-years-dwellings",
+    "from_m": 0,
+    "lod1_from_m": 30.0,
+    "lod2_from_m": 70.0,
+    "target_triangles": 10000,
+    "state": "standard",
+    "pivot": "base centre",
+    "motion": "the liquid glows and moves slowly (ours), the cloths sway",
+    "collider": "the bottle, stump and stilts are solid (you can touch the glass); the boardwalk is walkable (we send heights)",
+    "material": "upper-years-dwellings-orb-keeper",
+    "double_sided": false,
+    "door_triangle_range": [
+      8301,
+      936
+    ],
+    "liquid_triangles": 756,
+    "door": "Closed, unrigged insert for later use. No interior.",
+    "boardwalk_height_m": 0.6,
+    "bytes": 502156
+  },
+  {
+    "id": "upper-years-dwellings-orb-keeper",
+    "file": "batch-3b-places/upper-years-dwellings-orb-keeper_lod1.glb",
+    "lod": 1,
+    "triangles": 2993,
+    "height_m": 7.34424,
+    "footprint_m": [
+      5.633615,
+      5.483396
+    ],
+    "markers": [
+      "door_hinge",
+      "threshold",
+      "deck_a",
+      "stairs_left",
+      "deck_b",
+      "stairs_right"
+    ],
+    "sockets": {
+      "door_hinge": [
+        -0.635,
+        0.6,
+        1.42,
+        1
+      ],
+      "threshold": [
+        -0.16,
+        0.6,
+        1.43,
+        1
+      ],
+      "deck_a": [
+        -2.04,
+        0.6,
+        2.03,
+        1
+      ],
+      "stairs_left": [
+        -2.626,
+        0.0,
+        2.03,
+        1
+      ],
+      "deck_b": [
+        2.04,
+        0.6,
+        2.03,
+        1
+      ],
+      "stairs_right": [
+        2.626,
+        0.0,
+        2.03,
+        1
+      ]
+    },
+    "fit_review": false,
+    "notes": "The orb-keeper. Closed entry at boardwalk level for future access. liquid_glow is a separate child. Painted inward glass, use front-sided rendering. No interior.",
+    "inventory_id": "upper-years-dwellings",
+    "from_m": 30.0,
+    "lod1_from_m": 30.0,
+    "lod2_from_m": 70.0,
+    "target_triangles": 3000,
+    "state": "standard",
+    "pivot": "base centre",
+    "motion": "the liquid glows and moves slowly (ours), the cloths sway",
+    "collider": "the bottle, stump and stilts are solid (you can touch the glass); the boardwalk is walkable (we send heights)",
+    "material": "upper-years-dwellings-orb-keeper",
+    "double_sided": false,
+    "door_triangle_range": [
+      2447,
+      306
+    ],
+    "liquid_triangles": 240,
+    "door": "Closed, unrigged insert for later use. No interior.",
+    "boardwalk_height_m": 0.6,
+    "bytes": 257624
+  },
+  {
+    "id": "upper-years-dwellings-orb-keeper",
+    "file": "batch-3b-places/upper-years-dwellings-orb-keeper_lod2.glb",
+    "lod": 2,
+    "triangles": 950,
+    "height_m": 7.34424,
+    "footprint_m": [
+      5.633615,
+      5.483396
+    ],
+    "markers": [
+      "door_hinge",
+      "threshold",
+      "deck_a",
+      "stairs_left",
+      "deck_b",
+      "stairs_right"
+    ],
+    "sockets": {
+      "door_hinge": [
+        -0.635,
+        0.6,
+        1.42,
+        1
+      ],
+      "threshold": [
+        -0.16,
+        0.6,
+        1.43,
+        1
+      ],
+      "deck_a": [
+        -2.04,
+        0.6,
+        2.03,
+        1
+      ],
+      "stairs_left": [
+        -2.626,
+        0.0,
+        2.03,
+        1
+      ],
+      "deck_b": [
+        2.04,
+        0.6,
+        2.03,
+        1
+      ],
+      "stairs_right": [
+        2.626,
+        0.0,
+        2.03,
+        1
+      ]
+    },
+    "fit_review": false,
+    "notes": "The orb-keeper. Closed entry at boardwalk level for future access. liquid_glow is a separate child. Painted inward glass, use front-sided rendering. No interior.",
+    "inventory_id": "upper-years-dwellings",
+    "from_m": 70.0,
+    "lod1_from_m": 30.0,
+    "lod2_from_m": 70.0,
+    "target_triangles": 900,
+    "state": "standard",
+    "pivot": "base centre",
+    "motion": "the liquid glows and moves slowly (ours), the cloths sway",
+    "collider": "the bottle, stump and stilts are solid (you can touch the glass); the boardwalk is walkable (we send heights)",
+    "material": "upper-years-dwellings-orb-keeper",
+    "double_sided": false,
+    "door_triangle_range": [
+      802,
+      84
+    ],
+    "liquid_triangles": 64,
+    "door": "Closed, unrigged insert for later use. No interior.",
+    "boardwalk_height_m": 0.6,
+    "bytes": 129384
+  },
+  {
+    "id": "upper-years-dwellings-planter",
+    "file": "batch-3b-places/upper-years-dwellings-planter.glb",
+    "lod": 0,
+    "triangles": 9993,
+    "height_m": 7.27424,
+    "footprint_m": [
+      5.635582,
+      5.485363
+    ],
+    "markers": [
+      "door_hinge",
+      "threshold",
+      "deck_a",
+      "stairs_left",
+      "deck_b",
+      "stairs_right"
+    ],
+    "sockets": {
+      "door_hinge": [
+        -0.635,
+        0.6,
+        1.42,
+        1
+      ],
+      "threshold": [
+        -0.16,
+        0.6,
+        1.43,
+        1
+      ],
+      "deck_a": [
+        -2.04,
+        0.6,
+        2.03,
+        1
+      ],
+      "stairs_left": [
+        -2.626,
+        0.0,
+        2.03,
+        1
+      ],
+      "deck_b": [
+        2.04,
+        0.6,
+        2.03,
+        1
+      ],
+      "stairs_right": [
+        2.626,
+        0.0,
+        2.03,
+        1
+      ]
+    },
+    "fit_review": false,
+    "notes": "The planter. Closed entry at boardwalk level for future access. liquid_glow is a separate child. Painted inward glass, use front-sided rendering. No interior.",
+    "inventory_id": "upper-years-dwellings",
+    "from_m": 0,
+    "lod1_from_m": 30.0,
+    "lod2_from_m": 70.0,
+    "target_triangles": 10000,
+    "state": "standard",
+    "pivot": "base centre",
+    "motion": "the liquid glows and moves slowly (ours), the cloths sway",
+    "collider": "the bottle, stump and stilts are solid (you can touch the glass); the boardwalk is walkable (we send heights)",
+    "material": "upper-years-dwellings-planter",
+    "double_sided": false,
+    "door_triangle_range": [
+      8301,
+      936
+    ],
+    "liquid_triangles": 756,
+    "door": "Closed, unrigged insert for later use. No interior.",
+    "boardwalk_height_m": 0.6,
+    "bytes": 503184
+  },
+  {
+    "id": "upper-years-dwellings-planter",
+    "file": "batch-3b-places/upper-years-dwellings-planter_lod1.glb",
+    "lod": 1,
+    "triangles": 2993,
+    "height_m": 7.27424,
+    "footprint_m": [
+      5.633615,
+      5.483396
+    ],
+    "markers": [
+      "door_hinge",
+      "threshold",
+      "deck_a",
+      "stairs_left",
+      "deck_b",
+      "stairs_right"
+    ],
+    "sockets": {
+      "door_hinge": [
+        -0.635,
+        0.6,
+        1.42,
+        1
+      ],
+      "threshold": [
+        -0.16,
+        0.6,
+        1.43,
+        1
+      ],
+      "deck_a": [
+        -2.04,
+        0.6,
+        2.03,
+        1
+      ],
+      "stairs_left": [
+        -2.626,
+        0.0,
+        2.03,
+        1
+      ],
+      "deck_b": [
+        2.04,
+        0.6,
+        2.03,
+        1
+      ],
+      "stairs_right": [
+        2.626,
+        0.0,
+        2.03,
+        1
+      ]
+    },
+    "fit_review": false,
+    "notes": "The planter. Closed entry at boardwalk level for future access. liquid_glow is a separate child. Painted inward glass, use front-sided rendering. No interior.",
+    "inventory_id": "upper-years-dwellings",
+    "from_m": 30.0,
+    "lod1_from_m": 30.0,
+    "lod2_from_m": 70.0,
+    "target_triangles": 3000,
+    "state": "standard",
+    "pivot": "base centre",
+    "motion": "the liquid glows and moves slowly (ours), the cloths sway",
+    "collider": "the bottle, stump and stilts are solid (you can touch the glass); the boardwalk is walkable (we send heights)",
+    "material": "upper-years-dwellings-planter",
+    "double_sided": false,
+    "door_triangle_range": [
+      2447,
+      306
+    ],
+    "liquid_triangles": 240,
+    "door": "Closed, unrigged insert for later use. No interior.",
+    "boardwalk_height_m": 0.6,
+    "bytes": 258496
+  },
+  {
+    "id": "upper-years-dwellings-planter",
+    "file": "batch-3b-places/upper-years-dwellings-planter_lod2.glb",
+    "lod": 2,
+    "triangles": 950,
+    "height_m": 7.27424,
+    "footprint_m": [
+      5.633615,
+      5.483396
+    ],
+    "markers": [
+      "door_hinge",
+      "threshold",
+      "deck_a",
+      "stairs_left",
+      "deck_b",
+      "stairs_right"
+    ],
+    "sockets": {
+      "door_hinge": [
+        -0.635,
+        0.6,
+        1.42,
+        1
+      ],
+      "threshold": [
+        -0.16,
+        0.6,
+        1.43,
+        1
+      ],
+      "deck_a": [
+        -2.04,
+        0.6,
+        2.03,
+        1
+      ],
+      "stairs_left": [
+        -2.626,
+        0.0,
+        2.03,
+        1
+      ],
+      "deck_b": [
+        2.04,
+        0.6,
+        2.03,
+        1
+      ],
+      "stairs_right": [
+        2.626,
+        0.0,
+        2.03,
+        1
+      ]
+    },
+    "fit_review": false,
+    "notes": "The planter. Closed entry at boardwalk level for future access. liquid_glow is a separate child. Painted inward glass, use front-sided rendering. No interior.",
+    "inventory_id": "upper-years-dwellings",
+    "from_m": 70.0,
+    "lod1_from_m": 30.0,
+    "lod2_from_m": 70.0,
+    "target_triangles": 900,
+    "state": "standard",
+    "pivot": "base centre",
+    "motion": "the liquid glows and moves slowly (ours), the cloths sway",
+    "collider": "the bottle, stump and stilts are solid (you can touch the glass); the boardwalk is walkable (we send heights)",
+    "material": "upper-years-dwellings-planter",
+    "double_sided": false,
+    "door_triangle_range": [
+      802,
+      84
+    ],
+    "liquid_triangles": 64,
+    "door": "Closed, unrigged insert for later use. No interior.",
+    "boardwalk_height_m": 0.6,
+    "bytes": 129372
+  },
+  {
+    "id": "upper-years-dwellings-bringer",
+    "file": "batch-3b-places/upper-years-dwellings-bringer.glb",
+    "lod": 0,
+    "triangles": 9993,
+    "height_m": 7.61424,
+    "footprint_m": [
+      5.669501,
+      5.485363
+    ],
+    "markers": [
+      "door_hinge",
+      "threshold",
+      "deck_a",
+      "stairs_left",
+      "deck_b",
+      "stairs_right"
+    ],
+    "sockets": {
+      "door_hinge": [
+        -0.635,
+        0.6,
+        1.42,
+        1
+      ],
+      "threshold": [
+        -0.16,
+        0.6,
+        1.43,
+        1
+      ],
+      "deck_a": [
+        -2.04,
+        0.6,
+        2.03,
+        1
+      ],
+      "stairs_left": [
+        -2.626,
+        0.0,
+        2.03,
+        1
+      ],
+      "deck_b": [
+        2.04,
+        0.6,
+        2.03,
+        1
+      ],
+      "stairs_right": [
+        2.626,
+        0.0,
+        2.03,
+        1
+      ]
+    },
+    "fit_review": false,
+    "notes": "The bringer. Closed entry at boardwalk level for future access. liquid_glow is a separate child. Painted inward glass, use front-sided rendering. No interior.",
+    "inventory_id": "upper-years-dwellings",
+    "from_m": 0,
+    "lod1_from_m": 30.0,
+    "lod2_from_m": 70.0,
+    "target_triangles": 10000,
+    "state": "standard",
+    "pivot": "base centre",
+    "motion": "the liquid glows and moves slowly (ours), the cloths sway",
+    "collider": "the bottle, stump and stilts are solid (you can touch the glass); the boardwalk is walkable (we send heights)",
+    "material": "upper-years-dwellings-bringer",
+    "double_sided": false,
+    "door_triangle_range": [
+      8301,
+      936
+    ],
+    "liquid_triangles": 756,
+    "door": "Closed, unrigged insert for later use. No interior.",
+    "boardwalk_height_m": 0.6,
+    "bytes": 503624
+  },
+  {
+    "id": "upper-years-dwellings-bringer",
+    "file": "batch-3b-places/upper-years-dwellings-bringer_lod1.glb",
+    "lod": 1,
+    "triangles": 2993,
+    "height_m": 7.61424,
+    "footprint_m": [
+      5.633615,
+      5.483396
+    ],
+    "markers": [
+      "door_hinge",
+      "threshold",
+      "deck_a",
+      "stairs_left",
+      "deck_b",
+      "stairs_right"
+    ],
+    "sockets": {
+      "door_hinge": [
+        -0.635,
+        0.6,
+        1.42,
+        1
+      ],
+      "threshold": [
+        -0.16,
+        0.6,
+        1.43,
+        1
+      ],
+      "deck_a": [
+        -2.04,
+        0.6,
+        2.03,
+        1
+      ],
+      "stairs_left": [
+        -2.626,
+        0.0,
+        2.03,
+        1
+      ],
+      "deck_b": [
+        2.04,
+        0.6,
+        2.03,
+        1
+      ],
+      "stairs_right": [
+        2.626,
+        0.0,
+        2.03,
+        1
+      ]
+    },
+    "fit_review": false,
+    "notes": "The bringer. Closed entry at boardwalk level for future access. liquid_glow is a separate child. Painted inward glass, use front-sided rendering. No interior.",
+    "inventory_id": "upper-years-dwellings",
+    "from_m": 30.0,
+    "lod1_from_m": 30.0,
+    "lod2_from_m": 70.0,
+    "target_triangles": 3000,
+    "state": "standard",
+    "pivot": "base centre",
+    "motion": "the liquid glows and moves slowly (ours), the cloths sway",
+    "collider": "the bottle, stump and stilts are solid (you can touch the glass); the boardwalk is walkable (we send heights)",
+    "material": "upper-years-dwellings-bringer",
+    "double_sided": false,
+    "door_triangle_range": [
+      2447,
+      306
+    ],
+    "liquid_triangles": 240,
+    "door": "Closed, unrigged insert for later use. No interior.",
+    "boardwalk_height_m": 0.6,
+    "bytes": 258736
+  },
+  {
+    "id": "upper-years-dwellings-bringer",
+    "file": "batch-3b-places/upper-years-dwellings-bringer_lod2.glb",
+    "lod": 2,
+    "triangles": 950,
+    "height_m": 7.61424,
+    "footprint_m": [
+      5.633615,
+      5.483396
+    ],
+    "markers": [
+      "door_hinge",
+      "threshold",
+      "deck_a",
+      "stairs_left",
+      "deck_b",
+      "stairs_right"
+    ],
+    "sockets": {
+      "door_hinge": [
+        -0.635,
+        0.6,
+        1.42,
+        1
+      ],
+      "threshold": [
+        -0.16,
+        0.6,
+        1.43,
+        1
+      ],
+      "deck_a": [
+        -2.04,
+        0.6,
+        2.03,
+        1
+      ],
+      "stairs_left": [
+        -2.626,
+        0.0,
+        2.03,
+        1
+      ],
+      "deck_b": [
+        2.04,
+        0.6,
+        2.03,
+        1
+      ],
+      "stairs_right": [
+        2.626,
+        0.0,
+        2.03,
+        1
+      ]
+    },
+    "fit_review": false,
+    "notes": "The bringer. Closed entry at boardwalk level for future access. liquid_glow is a separate child. Painted inward glass, use front-sided rendering. No interior.",
+    "inventory_id": "upper-years-dwellings",
+    "from_m": 70.0,
+    "lod1_from_m": 30.0,
+    "lod2_from_m": 70.0,
+    "target_triangles": 900,
+    "state": "standard",
+    "pivot": "base centre",
+    "motion": "the liquid glows and moves slowly (ours), the cloths sway",
+    "collider": "the bottle, stump and stilts are solid (you can touch the glass); the boardwalk is walkable (we send heights)",
+    "material": "upper-years-dwellings-bringer",
+    "double_sided": false,
+    "door_triangle_range": [
+      802,
+      84
+    ],
+    "liquid_triangles": 64,
+    "door": "Closed, unrigged insert for later use. No interior.",
+    "boardwalk_height_m": 0.6,
+    "bytes": 129372
+  },
+  {
+    "id": "upper-years-dwellings-eldest",
+    "file": "batch-3b-places/upper-years-dwellings-eldest.glb",
+    "lod": 0,
+    "triangles": 9993,
+    "height_m": 7.94424,
+    "footprint_m": [
+      5.635582,
+      5.485363
+    ],
+    "markers": [
+      "door_hinge",
+      "threshold",
+      "deck_a",
+      "stairs_left",
+      "deck_b",
+      "stairs_right"
+    ],
+    "sockets": {
+      "door_hinge": [
+        -0.635,
+        0.6,
+        1.42,
+        1
+      ],
+      "threshold": [
+        -0.16,
+        0.6,
+        1.43,
+        1
+      ],
+      "deck_a": [
+        -2.04,
+        0.6,
+        2.03,
+        1
+      ],
+      "stairs_left": [
+        -2.626,
+        0.0,
+        2.03,
+        1
+      ],
+      "deck_b": [
+        2.04,
+        0.6,
+        2.03,
+        1
+      ],
+      "stairs_right": [
+        2.626,
+        0.0,
+        2.03,
+        1
+      ]
+    },
+    "fit_review": false,
+    "notes": "The Eldest. Closed entry at boardwalk level for future access. liquid_glow is a separate child. Painted inward glass, use front-sided rendering. No interior.",
+    "inventory_id": "upper-years-dwellings",
+    "from_m": 0,
+    "lod1_from_m": 30.0,
+    "lod2_from_m": 70.0,
+    "target_triangles": 10000,
+    "state": "standard",
+    "pivot": "base centre",
+    "motion": "the liquid glows and moves slowly (ours), the cloths sway",
+    "collider": "the bottle, stump and stilts are solid (you can touch the glass); the boardwalk is walkable (we send heights)",
+    "material": "upper-years-dwellings-eldest",
+    "double_sided": false,
+    "door_triangle_range": [
+      8301,
+      936
+    ],
+    "liquid_triangles": 756,
+    "door": "Closed, unrigged insert for later use. No interior.",
+    "boardwalk_height_m": 0.6,
+    "bytes": 505096
+  },
+  {
+    "id": "upper-years-dwellings-eldest",
+    "file": "batch-3b-places/upper-years-dwellings-eldest_lod1.glb",
+    "lod": 1,
+    "triangles": 2993,
+    "height_m": 7.94424,
+    "footprint_m": [
+      5.633615,
+      5.483396
+    ],
+    "markers": [
+      "door_hinge",
+      "threshold",
+      "deck_a",
+      "stairs_left",
+      "deck_b",
+      "stairs_right"
+    ],
+    "sockets": {
+      "door_hinge": [
+        -0.635,
+        0.6,
+        1.42,
+        1
+      ],
+      "threshold": [
+        -0.16,
+        0.6,
+        1.43,
+        1
+      ],
+      "deck_a": [
+        -2.04,
+        0.6,
+        2.03,
+        1
+      ],
+      "stairs_left": [
+        -2.626,
+        0.0,
+        2.03,
+        1
+      ],
+      "deck_b": [
+        2.04,
+        0.6,
+        2.03,
+        1
+      ],
+      "stairs_right": [
+        2.626,
+        0.0,
+        2.03,
+        1
+      ]
+    },
+    "fit_review": false,
+    "notes": "The Eldest. Closed entry at boardwalk level for future access. liquid_glow is a separate child. Painted inward glass, use front-sided rendering. No interior.",
+    "inventory_id": "upper-years-dwellings",
+    "from_m": 30.0,
+    "lod1_from_m": 30.0,
+    "lod2_from_m": 70.0,
+    "target_triangles": 3000,
+    "state": "standard",
+    "pivot": "base centre",
+    "motion": "the liquid glows and moves slowly (ours), the cloths sway",
+    "collider": "the bottle, stump and stilts are solid (you can touch the glass); the boardwalk is walkable (we send heights)",
+    "material": "upper-years-dwellings-eldest",
+    "double_sided": false,
+    "door_triangle_range": [
+      2447,
+      306
+    ],
+    "liquid_triangles": 240,
+    "door": "Closed, unrigged insert for later use. No interior.",
+    "boardwalk_height_m": 0.6,
+    "bytes": 258252
+  },
+  {
+    "id": "upper-years-dwellings-eldest",
+    "file": "batch-3b-places/upper-years-dwellings-eldest_lod2.glb",
+    "lod": 2,
+    "triangles": 950,
+    "height_m": 7.94424,
+    "footprint_m": [
+      5.633615,
+      5.483396
+    ],
+    "markers": [
+      "door_hinge",
+      "threshold",
+      "deck_a",
+      "stairs_left",
+      "deck_b",
+      "stairs_right"
+    ],
+    "sockets": {
+      "door_hinge": [
+        -0.635,
+        0.6,
+        1.42,
+        1
+      ],
+      "threshold": [
+        -0.16,
+        0.6,
+        1.43,
+        1
+      ],
+      "deck_a": [
+        -2.04,
+        0.6,
+        2.03,
+        1
+      ],
+      "stairs_left": [
+        -2.626,
+        0.0,
+        2.03,
+        1
+      ],
+      "deck_b": [
+        2.04,
+        0.6,
+        2.03,
+        1
+      ],
+      "stairs_right": [
+        2.626,
+        0.0,
+        2.03,
+        1
+      ]
+    },
+    "fit_review": false,
+    "notes": "The Eldest. Closed entry at boardwalk level for future access. liquid_glow is a separate child. Painted inward glass, use front-sided rendering. No interior.",
+    "inventory_id": "upper-years-dwellings",
+    "from_m": 70.0,
+    "lod1_from_m": 30.0,
+    "lod2_from_m": 70.0,
+    "target_triangles": 900,
+    "state": "standard",
+    "pivot": "base centre",
+    "motion": "the liquid glows and moves slowly (ours), the cloths sway",
+    "collider": "the bottle, stump and stilts are solid (you can touch the glass); the boardwalk is walkable (we send heights)",
+    "material": "upper-years-dwellings-eldest",
+    "double_sided": false,
+    "door_triangle_range": [
+      802,
+      84
+    ],
+    "liquid_triangles": 64,
+    "door": "Closed, unrigged insert for later use. No interior.",
+    "boardwalk_height_m": 0.6,
+    "bytes": 129368
+  }
+]

@@ -12,7 +12,6 @@ Licences were checked on each model's Sketchfab page on 2026-12-15.
 
 Source files are in `assets/src/sketchfab/<folder>/model.glb` (details in SOURCES.json).
 Changes: restyled to fit the game (repainted colours, simplified, rescaled) when used.
-
 - **Stylized Lantern** by Izzy (`lamp-post`): https://sketchfab.com/3d-models/a1d81e3e271d47ee8ab7c9a5625eea47, licence [CC Attribution](http://creativecommons.org/licenses/by/4.0/)
 - **Free low poly stylized candle** by Scritta (`candle`): https://sketchfab.com/3d-models/57e2176e3b2b473db69c39a05b2ad732, licence [CC Attribution](http://creativecommons.org/licenses/by/4.0/)
 - **Stylized Basic Props** by Murat Can ÜNAL (`basic-props`): https://sketchfab.com/3d-models/e40c858864054c968595ccb15c59384d, licence [CC Attribution](http://creativecommons.org/licenses/by/4.0/)
@@ -31,6 +30,9 @@ Changes: restyled to fit the game (repainted colours, simplified, rescaled) when
 - Chess boards and pieces: made by Azia with Astra (ChatGPT), 2026-12. The Heartwood board and the Bone Garden,
   each with twelve piece designs (54 files with their levels of detail) in `assets/models/chess/`; manifest and
   Astra's validation in `assets/src/astra/chess/`.
+- Bottle homes (Batch 3b): made by Azia with Astra (ChatGPT), 2026-12. The Upper Years' four homes (orb-keeper,
+  planter, bringer, eldest; three levels of detail each) in `assets/src/astra/batch-3b/`, merged into
+  `assets/models/landmarks.glb` by `tools/assets/landmarks.mjs`.
 - Event props (Batch 9): made by Azia with Astra (ChatGPT), 2026-12. The paper lantern, lantern pole, lantern crate,
   reading stone, sitting rock, towel pile and line, and three small palms (Mooncup, Riverfall, Spires), three levels of
   detail each, built into `assets/models/event-props/` by `tools/assets/event-props.mjs` (her manifest and checksums in
@@ -58,7 +60,6 @@ Changes: restyled to fit the game (repainted colours, simplified, rescaled) when
 
 Real passages the townsfolk may quote word for word (content/cast/quotes/, npcs.md §5.2). Each was checked
 against the source text. Public-domain texts are from Project Gutenberg; translations are the public-domain ones named.
-
 - Algernon Charles Swinburne, *"Hermaphroditus", in Poems and Ballads (First Series)* (1866). Project Gutenberg eBook #35402.
 - David Hume, *An Enquiry Concerning Human Understanding* (1748). Project Gutenberg eBook #9662.
 - F. Scott Fitzgerald, *This Side of Paradise* (1920). Project Gutenberg eBook #805.
@@ -107,7 +108,6 @@ No CC-BY-NC assets so far (they would be flagged here, to replace if the game ev
 Real-life photos and paintings shown only on `docs/contact-sheets/*/ref/` as "what this is drawn
 from" boards (assets.md §18.1a). Inspiration only; nothing in the game copies them. All from
 Wikimedia Commons, licences checked on each file page on 2026-12-16.
-
 - **Knife with Sheath, Belt and Chopsticks**, The Metropolitan Museum of Art, 36.25.1007a–d (hank): CC0
 - **Longbows** by Richard Webb, geograph.org.uk 542824 (hank): [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/)
 - **At the Camp—Spinning Yarns and Whittling** by Eastman Johnson, The Met 2010.86 (hank): CC0

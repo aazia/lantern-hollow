@@ -16,7 +16,15 @@ import { dpush, glowMat } from './particles.ts';
 import { scene } from '../render/renderer.ts';
 import { fireRing, orb, orbC, stalls } from './glade.ts';
 import { COMM, DANCE, H, pal } from './terrain.ts';
-import { LOD_AT, ORB_STAND_R, SOCKETS, type LandmarkSpot, landmarkSpots } from './landmarkSpots.ts';
+import {
+  HOME_CLEAR,
+  LOD_AT,
+  ORB_STAND_R,
+  SOCKETS,
+  type LandmarkSpot,
+  landmarkSpots,
+} from './landmarkSpots.ts';
+import { clearClaims } from './tents.ts';
 
 const URL_ = 'assets/models/landmarks.glb';
 /** ?props=old: the glade as it was before Astra's landmarks (colliders and lights stay the same). */
@@ -91,6 +99,13 @@ export function initLandmarks1(): void {
     }
   }
   if (OLD) return;
+  // no grass or flowers through the bottle homes' boardwalks (the same clearing as tents and memorial trees)
+  clearClaims(
+    placed
+      .filter(({ spot }) => spot.id.startsWith('home-'))
+      .map(({ spot }) => ({ x: spot.x, z: spot.z, r: HOME_CLEAR })),
+    'homes',
+  );
   for (const { spot, g } of placed) {
     for (const name of spot.lamps ?? []) {
       const lp = world(g, sock(name));
@@ -159,7 +174,12 @@ function glowPoints(list: GlowPt[]): THREE.Points {
   return p;
 }
 
-let kit: { nodes: Record<string, THREE.Mesh>; two: THREE.Material; one: THREE.Material } | null = null;
+let kit: {
+  nodes: Record<string, THREE.Mesh>;
+  two: THREE.Material;
+  one: THREE.Material;
+  liquid: THREE.Material;
+} | null = null;
 /** The loaded meshes by name and the two painted materials (one shared atlas), made once. */
 function kitOf(root: THREE.Object3D): NonNullable<typeof kit> {
   if (kit) return kit;
@@ -177,7 +197,15 @@ function kitOf(root: THREE.Object3D): NonNullable<typeof kit> {
       selfLit: 0.35,
       rim: 0.25,
     });
-  kit = { nodes, two: mat(THREE.DoubleSide), one: mat(THREE.FrontSide) };
+  // a bottle home's liquid: lit from inside, unlit by the world (she leaves its movement to us; it holds still for now)
+  const liquid = new THREE.MeshBasicMaterial({
+    map,
+    vertexColors: true,
+    color: '#d8f4ff',
+    transparent: true,
+    opacity: 0.85,
+  });
+  kit = { nodes, two: mat(THREE.DoubleSide), one: mat(THREE.FrontSide), liquid };
   return kit;
 }
 
@@ -187,14 +215,18 @@ function kitOf(root: THREE.Object3D): NonNullable<typeof kit> {
  */
 export function landmarkLOD(id: string): THREE.LOD | null {
   if (!model) return null;
-  const { nodes, two, one } = kitOf(model);
+  const { nodes, two, one, liquid } = kitOf(model);
   if (!nodes[id]) return null;
   const level = (name: string): THREE.Object3D => {
     const src = nodes[name];
     if (!src) return new THREE.Group();
     const m = new THREE.Mesh(
       src.geometry,
-      (src.material as THREE.Material).side === THREE.DoubleSide ? two : one,
+      id.endsWith('-liquid')
+        ? liquid
+        : (src.material as THREE.Material).side === THREE.DoubleSide
+          ? two
+          : one,
     );
     m.position.copy(src.position);
     m.quaternion.copy(src.quaternion);

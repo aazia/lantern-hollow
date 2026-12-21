@@ -11,7 +11,8 @@ import MANIFEST from '../../assets/src/astra/batch-3/manifest.json' with { type:
 import COLLIDERS from '../../content/world/colliders.json' with { type: 'json' };
 import { placeById } from '../../shared/places.ts';
 import { pathDistance } from '../../src/core/paths.ts';
-import { LOD_AT, SOCKETS, landmarkSpots } from '../../src/world/landmarkSpots.ts';
+import { HOME_R, HOME_SPOTS, LOD_AT, SOCKETS, landmarkSpots } from '../../src/world/landmarkSpots.ts';
+import MANIFEST_3B from '../../assets/src/astra/batch-3b/manifest.json' with { type: 'json' };
 
 const DIR = 'assets/src/astra/batch-3';
 const IDS = [
@@ -96,6 +97,10 @@ describe("Astra's Batch 3 landmarks", () => {
     const spots = landmarkSpots();
     expect(spots.map((s) => s.id).sort()).toEqual([
       'cooking-fire',
+      'home-bringer',
+      'home-eldest',
+      'home-orb-keeper',
+      'home-planter',
       'market-stall-bernardo',
       'the-braid',
       'wishing-well',
@@ -144,6 +149,65 @@ describe("Astra's Batch 3 landmarks", () => {
       // a post is off every trail (half its 1.4 m width plus the post), and colliders.json holds it
       expect(pathDistance(x, z)).toBeGreaterThan(0.7 + rad);
       expect(circles.some((c) => Math.hypot(c.x - x, c.z - z) < 0.01 && c.r === rad)).toBe(true);
+    }
+  });
+});
+
+// Batch 3b: the Upper Years' bottle homes (plan B: a solid circle, no walkable deck yet; on the map, hills untouched)
+describe("Astra's bottle homes", () => {
+  const D3B = 'assets/src/astra/batch-3b';
+  const homes = MANIFEST_3B as unknown as {
+    id: string;
+    file: string;
+    lod: number;
+    lod1_from_m: number;
+    lod2_from_m: number;
+  }[];
+  it('her 12 files, each matching her checksum', () => {
+    const sums = fs
+      .readFileSync(path.join(D3B, 'SHA256SUMS.txt'), 'utf8')
+      .trim()
+      .split('\n')
+      .map((l) => l.split(/\s+/));
+    expect(sums).toHaveLength(12);
+    for (const [sum, f] of sums)
+      expect(
+        crypto
+          .createHash('sha256')
+          .update(fs.readFileSync(path.join(D3B, f ?? '')))
+          .digest('hex'),
+        f,
+      ).toBe(sum);
+    expect(homes).toHaveLength(12);
+  });
+  it('her switch distances, for the home and its liquid', () => {
+    for (const e of homes.filter((h) => h.lod === 0)) {
+      expect(LOD_AT[e.id], e.id).toEqual([e.lod1_from_m, e.lod2_from_m]);
+      expect(LOD_AT[`${e.id}-liquid`], e.id).toEqual([e.lod1_from_m, e.lod2_from_m]);
+    }
+  });
+  it('each on its map place (hills not flattened), solid, and clear of every other solid bigger than a stem', () => {
+    const list = (
+      Array.isArray(COLLIDERS) ? COLLIDERS : (COLLIDERS as { colliders: unknown[] }).colliders
+    ) as {
+      x: number;
+      z: number;
+      r?: number;
+    }[];
+    for (const [home, x, z] of HOME_SPOTS) {
+      const p = placeById(`home-${home}`) as { x: number; z: number; flat?: boolean } | undefined;
+      expect(p, home).toBeDefined();
+      expect([p?.x, p?.z, p?.flat], home).toEqual([x, z, false]);
+      expect(
+        circleAt(x, z).map((c) => c.r),
+        home,
+      ).toContain(HOME_R);
+      for (const c of list)
+        if (c.r !== undefined && c.r >= 0.1 && !(c.x === x && c.z === z))
+          expect(Math.hypot(c.x - x, c.z - z) - c.r - HOME_R, `${home} vs (${c.x}, ${c.z})`).toBeGreaterThan(
+            0,
+          );
+      expect(pathDistance(x, z), home).toBeGreaterThan(HOME_R);
     }
   });
 });

@@ -57,7 +57,7 @@
       "inputs": ["assets/src/astra/batch-6-memorials/SHA256SUMS.txt", "tools/assets/memorials.mjs"], "budget": { "tris": 6000 } },
     { "id": "game-landmarks", "kind": "optimize", "note": "Astra's Batch 3 landmarks (assets/src/astra/batch-3, made by Azia with Astra): wishing well, Bernardo's stall, bonfire, communing-orb stand, cooking spit and pot, compressed; the game looks up <id>, <id>_lod1, <id>_lod2 and the <id>@<socket> markers by name (src/world/landmarks.ts).",
       "run": ["node", "tools/assets/landmarks.mjs"],
-      "inputs": ["assets/src/astra/batch-3/*.glb", "tools/assets/landmarks.mjs"], "outputs": ["assets/models/landmarks.glb"], "budget": { "tris": 8000 } },
+      "inputs": ["assets/src/astra/batch-3/*.glb", "assets/src/astra/batch-3b/*.glb", "tools/assets/landmarks.mjs"], "outputs": ["assets/models/landmarks.glb"], "budget": { "tris": 10000 } },
     { "id": "game-board", "kind": "optimize", "note": "compress only: the game looks up forum_board, forum_board_lod1 and forum_board_glow by name",
       "run": ["sh", "-c", "npx gltf-transform optimize assets/src/models/board.glb assets/models/board.glb --compress meshopt --simplify false --join false --palette false --instance false | tail -1"],
       "inputs": ["assets/src/models/board.glb"], "after": ["board"] },
