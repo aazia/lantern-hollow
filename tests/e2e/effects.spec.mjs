@@ -78,7 +78,7 @@ test('your own fizz makes you quicker; shrink slower; both end', async ({ page }
   expect(errors).toEqual([]);
 });
 
-test('a private effect washes your view in its colour; a loud world goes quiet', async ({ page }) => {
+test('a private effect washes your view in its colour', async ({ page }) => {
   const { errors, step } = await openGame(page);
   await step(1);
   await net(page, welcome());
