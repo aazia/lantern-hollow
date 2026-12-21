@@ -1,0 +1,9 @@
+{
+  "$comment": "Simone's tip (plan B6): about once a day, once you have found a mushroom, she tells you where something you haven't found yet grows and what it looks like, never its name. The place is real and showing now (the server chooses it); the words come from here and content/rules/field-guide.json. Written by backend1 while Characters is paused. {name}, {where} (on the riverbank), {when} (at dusk, only for a mushroom that shows at one time), {look} (what it looks like, as the field guide shows it). giver: the NPC; cooldownH: hours between tips.",
+  "giver": "simone",
+  "cooldownH": 20,
+  "lines": {
+    "timed": "{name}, someone told me, or a moth did: {where}, {when}, there's {look}. I haven't checked. Do, and tell me what it is.",
+    "untimed": "{name}, I hear there's {look} growing {where}. I haven't been. Do go, and tell me what it is."
+  }
+}
