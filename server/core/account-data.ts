@@ -47,6 +47,8 @@ export const EXPORT_TABLES: Record<string, { column: string; where?: string; col
   effect_events: { column: 'player_id' },
   follow_ups: { column: 'player_id' },
   tips: { column: 'player_id' },
+  voice_blocks: { column: 'player_id' },
+  voice_log: { column: 'player_id' },
   field_guide_facts: { column: 'player_id' },
   /** The journal (arcs.md §6.1): who gave it, every entry (drafts and shared pieces, with the buddy's responses), the
    *  buddy's prompts. Theirs, so all of it. */
@@ -58,6 +60,7 @@ export const EXPORT_TABLES: Record<string, { column: string; where?: string; col
 /** Tables with player ids that are left out, and why. */
 export const EXPORT_EXCLUDED: Record<string, string> = {
   bans: 'moderation record about them, Azia only',
+  voice_bans: 'moderation record about them, Azia only',
   invites: "Azia's own record of the code she gave them (her label is her note)",
   report_pauses: 'moderation record about them, Azia only',
   wellbeing_alerts:

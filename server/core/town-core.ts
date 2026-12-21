@@ -38,6 +38,9 @@ import { decideOpener, Encounters, OPENER, type Temperament } from '../../src/si
 import tipsJson from '../../content/cast/tips/v1.json' with { type: 'json' };
 import { tipLine, TipsFile } from '../../src/sim/tips.ts';
 import { Tips } from './tips.ts';
+import { VoiceHub } from './voice.ts';
+import type { Sfu } from './voice-sfu.ts';
+import { VOICE } from '../../src/sim/voice.ts';
 import witnessJson from '../../content/cast/witness/v1.json' with { type: 'json' };
 import { sightSummary, WITNESS, WitnessFile, witnessLine } from '../../src/sim/witness.ts';
 import { Witness } from './witness.ts';
@@ -301,6 +304,8 @@ export interface TownDeps {
   docs?: string;
   /** The journal on or off (default JOURNAL.enabled: off for now, Azia 2026-12-17). Tests of the journal turn it on. */
   journal?: boolean;
+  /** The media server for voice (plan A); null or missing: voice is off. */
+  sfu?: Sfu | null;
   /** Which deferred systems run (default FEATURES: none, v1's cut). */
   features?: Partial<Features>;
   /** GitHub (Issues only), if Azia set a token: approved prompts are filed and followed there. */
@@ -384,6 +389,9 @@ export class TownCore {
   private readonly guide: FieldGuide;
   private readonly witness: Witness;
   private readonly tips: Tips;
+  /** Proximity voice (plan A). Public: the DO's /voice routes call it. */
+  readonly voice: VoiceHub;
+  private voiceAt = 0;
   /** What stops a living body: the world's colliders and every standing tent (back 80%; src/core/tents.ts). */
   private solid: readonly Collider[] = COLLIDERS;
   /** Each NPC's legs planned so far: a tent re-plans only the legs whose search it can reach (src/sim/paths.ts). */
@@ -520,6 +528,14 @@ export class TownCore {
     this.guide = new FieldGuide(d.sql);
     this.witness = new Witness(d.sql, d.clock);
     this.tips = new Tips(d.sql);
+    this.voice = new VoiceHub({
+      sql: d.sql,
+      clock: d.clock,
+      sfu: d.sfu ?? null,
+      poseOf: (id) => this.live.get(id),
+      canVoice: (id) => this.live.has(id) && !this.notAlive(id),
+      send: (id, m) => this.outbox.unsequenced(id, m),
+    });
     this.refreshTents(false);
     this.deals = new DealStore(
       d.sql,
@@ -890,6 +906,7 @@ export class TownCore {
           ?.n ?? null,
       ...(this.needsSettler(playerId) && { needsSettler: true as const }),
       ...(this.dead(playerId) && { between: true as const }),
+      ...(this.voice.on && { voice: true as const }),
       you: {
         canWhisper: this.canWhisper(playerId), // adults only (Azia, 2026-12-16): everyone may whisper
         lives: { left: this.livesLeft(playerId), of: LIVES },
@@ -4329,6 +4346,7 @@ export class TownCore {
     this.savePoses([playerId]);
     if (this.ghosts.isGhost(playerId)) this.ghosts.left(playerId);
     else if (!this.dead(playerId)) this.putToBed(playerId); // a ghost has no body to put to bed
+    void this.voice.leave(playerId);
     this.chessTable.away(playerId); // a seat or game is held for a while (chess.md)
     this.live.delete(playerId);
     this.joinedAt.delete(playerId);
@@ -4425,6 +4443,10 @@ export class TownCore {
       this.townEvents.tick(now);
       this.visitTick(now);
       this.hungerTick(now);
+      if (this.voice.on && now - this.voiceAt >= VOICE.tickMs) {
+        this.voiceAt = now;
+        void this.voice.tick();
+      }
       this.dealTick();
       this.chessTable.tick();
       this.wildlife.ecology();

@@ -1,5 +1,7 @@
 // Town Durable Object (§13.1, §20.1): one per world. A thin shell around TownCore: hibernating WebSockets,
 // alarms, and the admin API. All rules live in core/.
+import { cloudflareSfu } from './voice/cloudflare.ts';
+import { handleVoice } from './core/voice-http.ts';
 import { ALL_FEATURES } from '../src/sim/features.ts';
 import { DurableObject } from 'cloudflare:workers';
 import { ClientMessage, type ServerMessage } from '../shared/messages.ts';
@@ -120,6 +122,7 @@ export class Town extends DurableObject<Env> {
       worldName: env.WORLD_NAME,
       ...(env.DEFERRED_SYSTEMS === 'on' && { features: ALL_FEATURES }),
       chess: env.CHESS === 'on',
+      sfu: env.VOICE === 'on' ? cloudflareSfu(env) : null,
       firstSettler: true,
       invites: env.INVITES === 'on',
       arrivals: true,
@@ -172,6 +175,7 @@ export class Town extends DurableObject<Env> {
         headers: { 'content-type': 'application/json', 'cache-control': 'no-store' },
       });
     }
+    if (url.pathname.startsWith('/voice/')) return this.voiceHttp(req, url, id.email);
     if (url.pathname !== '/ws' || req.headers.get('Upgrade') !== 'websocket')
       return new Response('not found', { status: 404 });
 
@@ -344,6 +348,8 @@ export class Town extends DurableObject<Env> {
     } else if (m.type === 'chess') {
       ws.serializeAttachment(a);
       this.core.chess(a.playerId, m);
+    } else if (m.type === 'voiceTalk') {
+      this.core.voice.talk(a.playerId, m.talking);
     } else if (m.type === 'typing') {
       this.core.typing(a.playerId, m.npcId);
     } else if (m.type === 'talkLeave') {
@@ -449,6 +455,35 @@ export class Town extends DurableObject<Env> {
    * "Export my data" (backend.md §20.10): everything tied to this account, every life, as a JSON download. At most
    * once an hour per account; each export is in the audit log.
    */
+  /**
+   * Voice over HTTPS (plan A2): the browser asks us, we ask the media server, so the secret never leaves here and a
+   * settler can only pull voices the rules say are in earshot. POST /voice/start, /publish, /pull, /renegotiate, /leave.
+   */
+  private async voiceHttp(req: Request, url: URL, email: string): Promise<Response> {
+    const json = (status: number, body: unknown) =>
+      new Response(JSON.stringify(body), {
+        status,
+        headers: { 'content-type': 'application/json', 'cache-control': 'no-store' },
+      });
+    if (req.method !== 'POST') return json(405, { reason: 'POST only' });
+    const hub = this.core.voice;
+    if (!hub.on) return json(404, { reason: 'voice is off' });
+    const row = doSql(this.ctx.storage).one<{ id: string }>('SELECT id FROM players WHERE email = ?', email);
+    if (!row) return json(403, { reason: 'not here' });
+    if (!this.limiter.allow(row.id, 'voice', Date.now())) return json(429, { reason: 'slow down' });
+    const raw = await req.text();
+    if (raw.length > 20_000) return json(413, { reason: 'too big' });
+    let body: unknown;
+    try {
+      body = raw ? JSON.parse(raw) : {};
+    } catch {
+      return json(400, { reason: 'not json' });
+    }
+    const op = url.pathname.slice('/voice/'.length);
+    const r = await handleVoice(hub, row.id, op, body);
+    return json(r.status, r.body);
+  }
+
   private exportMine(email: string): Response {
     const sql = doSql(this.ctx.storage);
     const now = Date.now();

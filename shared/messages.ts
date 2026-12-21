@@ -86,6 +86,8 @@ export const ClientMessage = z.discriminatedUnion('type', [
   z.object({ type: z.literal('ping'), ...clientEnvelope }),
   /** "Still here, typing to this NPC" (Azia's playtest): at most every 3 s while the talk box is in use. No text; never
    *  stored or retried. It only keeps the conversation open (src/sim/conversation.ts). */
+  /** Push to talk: you started or stopped talking (voice, plan A). Only counts once you have joined voice. */
+  z.object({ type: z.literal('voiceTalk'), ...clientEnvelope, talking: z.boolean() }),
   z.object({ type: z.literal('typing'), ...clientEnvelope, npcId: z.string().max(32) }),
   /** The talk box was closed (Esc, a click outside): this player's part in the talk with the NPC ends now, one-to-one
    *  or group, as if they'd walked away (multiplayer.md §12, npcs.md §5.5g). */
@@ -368,6 +370,8 @@ export const ServerMessage = z.discriminatedUnion('type', [
     needsSettler: z.literal(true).optional(),
     /** Between lives: this life is over and no new one is made yet (the final card, then settler creation). */
     between: z.literal(true).optional(),
+    /** Voice (plan A) is on here: the client may offer to join. Missing: off. */
+    voice: z.literal(true).optional(),
     /** What this player may do (content levels): `canWhisper` only for adults. Never their age or band, and nothing
      *  about anyone else. The client hides `/w` and the whisper toggle when false. */
     you: z
@@ -390,6 +394,16 @@ export const ServerMessage = z.discriminatedUnion('type', [
     creatures: z.array(CreatureState).optional(),
   }),
   z.object({ type: z.literal('joined'), ...serverEnvelope, player: EntityState }),
+  /** Voice (plan A): the settlers you can hear now, nearest first; pull only these. Sent when it changes, to those who
+   *  have joined voice. */
+  z.object({ type: z.literal('voice'), ...serverEnvelope, hear: z.array(z.string()).max(12) }),
+  /** Someone you hear started or stopped talking (a speaking ring over them). */
+  z.object({
+    type: z.literal('voiceTalking'),
+    ...serverEnvelope,
+    playerId: z.string(),
+    talking: z.boolean(),
+  }),
   /** The weather (src/sim/weather.ts): raining now, and whether the ground is wet (raining now or just before). On
    *  arrival and each new hour. The client may draw it; mushrooms that need rain follow `wet`. */
   z.object({ type: z.literal('weather'), ...serverEnvelope, raining: z.boolean(), wet: z.boolean() }),
