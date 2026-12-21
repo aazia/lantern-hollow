@@ -48,6 +48,7 @@ import { initLandmarks1, loadLandmarks, updLandmarks } from './world/landmarks.t
 import { eventSetsState, initEventSets1, loadEventProps, updEventSets } from './world/eventSets.ts';
 import { initPathGlow1 } from './world/pathGlow.ts';
 import { bridgesState, initBridges1, loadBridges, setBridgeState } from './world/bridges.ts';
+import { initOpenTrails1 } from './world/openTrails.ts';
 import { initVillage1 } from './world/village.ts';
 import { initParticles1, dynN, DA } from './world/particles.ts';
 import { goblins, initGoblins1 } from './npc/goblins.ts';
@@ -545,6 +546,7 @@ function build() {
   initBoard1();
   initPathGlow1();
   initBridges1();
+  initOpenTrails1(); // after every builder: thin solids by a trail aren't solid
   initLights1();
   initPost1();
   initPlayer1();
