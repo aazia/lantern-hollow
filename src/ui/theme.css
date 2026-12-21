@@ -689,3 +689,8 @@ body:has(#sayCard:not([hidden])) #hud {
     animation: none;
   }
 }
+
+/* what people say sits under the menus and panels you open meanwhile, never over them */
+:is(#actions, #inventory, #journal, #settings) {
+  z-index: 6;
+}
