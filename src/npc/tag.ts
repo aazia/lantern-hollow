@@ -1,5 +1,6 @@
 // The name tag shown for the creature or person you look at.
 // (Split from the single-file client in P2; behaviour unchanged.)
+import { currentView, eyePos } from '../player/view.ts';
 import { bubbleNearTop } from '../ui/bubbles.ts';
 import { inWater } from '../player/player.ts';
 import { camera } from '../render/renderer.ts';
@@ -8,6 +9,7 @@ import { dflies, frogs, jellies, moths, snails } from '../world/fauna.ts';
 import { V } from '../world/terrain.ts';
 import { camF, tmpV } from './anim.ts';
 import { faes } from './fae.ts';
+import { memorialTrees } from '../world/memorials.ts';
 import { fairies } from './fairies.ts';
 import { goblins } from './goblins.ts';
 import type * as THREE from 'three';
@@ -15,7 +17,9 @@ import { G, type Tag } from '../state.ts';
 
 export function updTag(dt: number): void {
   camera.getWorldDirection(camF);
-  const pp = camera.position;
+  // from where you stand, level: a high camera looks down at your own feet
+  if (currentView() === 'high') camF.setY(0).normalize();
+  const pp = eyePos();
   // (assigned inside look(), so not narrowed to null here)
   let best = null as Tag | null,
     bs = 0;
@@ -66,6 +70,19 @@ export function updTag(dt: number): void {
     moths.forEach((m) => look(m.g.position.clone(), ['Luna moth', 'drawn to the lantern flowers'], 8));
     jellies.forEach((j) => look(j.g.position.clone(), ['Sky jelly', 'drifting on the night air'], 25));
     dflies.forEach((d) => look(d.g.position.clone(), ['Dragonfly', 'hunting gnats over the water'], 8));
+    // memorial trees: the name of the life that ended, as plain text (none for a deleted account's: it stays unnamed)
+    memorialTrees().forEach(
+      (m) =>
+        m.name &&
+        look(
+          m.at,
+          [
+            'In memory of ' + m.name,
+            m.stage === 'seedling' ? 'a seedling where they fell' : 'a tree where they fell',
+          ],
+          10,
+        ),
+    );
     if (!best && inWater()) best = ['The river', 'press ↓ to dive into the reef below'];
   }
   // while you talk with someone, the card doesn't name whoever else is behind them; while you choose a tent spot the

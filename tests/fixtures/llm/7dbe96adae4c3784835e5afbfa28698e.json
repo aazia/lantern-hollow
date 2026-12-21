@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Oh, no, nobody starves here, love. Nobody needs to find or cook food in the hollow, so your settler is safe from hunger. Now tell me, what made you worry about it first?\", \"intent\": false, \"thought\": \"A new settler, worried about dying of hunger. I'd like to know what they're afraid of.\", \"importance\": 3, \"scores\": {\"relevance\": 3, \"recognition\": 1, \"continuity\": 0, \"warmth\": 2}, \"flags\": [], \"reason\": \"A practical question about survival that I answered plainly, with a little curiosity about what they fear.\", \"topics\": [\"hunger\", \"survival\", \"settlers\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 119,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 15890,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 222,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

@@ -28,6 +28,8 @@ export type TentsFile = z.infer<typeof TentsFile>;
 export const TENTS = {
   /** Camps (claim centres) at least this far apart. [DEFAULT, Azia to confirm] */
   minCampGap: 6,
+  /** A tent's edge stays at least this far from a memorial tree (survival.md §16.6; Azia, 2026-12-16), metres. */
+  memorialClear: 1.5,
   /** Keep this clear of named places (the fire, the market, Palm Court, caves…), NPC homes included. [DEFAULT] */
   placeClear: 4,
   /** A claim goes up at the next dawn, this many local minutes after midnight (dawn begins 05:30, src/sim/clock.ts). */
@@ -47,9 +49,18 @@ export interface PitchCheck {
   playerId: string;
   camps: readonly Camp[];
   places: readonly { name: string; kind: string; x: number; z: number }[];
+  /** Memorial trees: a tent leaves them room (TENTS.memorialClear). */
+  memorials?: readonly { x: number; z: number }[];
+  /** Ground kept for someone's planting (src/sim/tent-sites.ts reservedGardens). */
+  reserved?: readonly { x: number; z: number; r: number }[];
   rules: TentsFile;
   /** The world's colliders (shared/colliders.ts). Water and clearings come from src/core/terrain.ts. */
   colliders: readonly Collider[];
+  /**
+   * The player's facing (the camera's yaw: forward is (−sin, −cos)). Given, the hint says where to turn ("ahead and
+   * to your left"); a player can only turn, and has no compass. Left out (the server), it names a compass point.
+   */
+  facing?: number;
 }
 
 /** How far a tent reaches from its centre: the corner of its footprint. */
@@ -78,34 +89,75 @@ export function nearbySpot(x: number, z: number, reach: number, colliders: reado
 }
 
 const COMPASS = ['east', 'north-east', 'north', 'north-west', 'west', 'south-west', 'south', 'south-east'];
-/** "a few steps north-east": +z is north on the hollow's map. */
-function hint(from: { x: number; z: number }, to: { x: number; z: number }): string {
-  const d = Math.hypot(to.x - from.x, to.z - from.z);
-  const a = Math.atan2(to.z - from.z, to.x - from.x);
-  const dir = COMPASS[((Math.round(a / (Math.PI / 4)) % 8) + 8) % 8];
+/** Counter-clockwise from ahead, in eighths. */
+const TURNS = [
+  'ahead',
+  'ahead and to your left',
+  'to your left',
+  'behind you, to your left',
+  'behind you',
+  'behind you, to your right',
+  'to your right',
+  'ahead and to your right',
+];
+/** "a few steps north-east" (+z is north on the hollow's map), or with a facing, "about 6 m to your left". */
+function hint(from: { x: number; z: number }, to: { x: number; z: number }, facing?: number): string {
+  const dx = to.x - from.x,
+    dz = to.z - from.z;
+  const d = Math.hypot(dx, dz);
+  const eighth = (a: number) => ((Math.round(a / (Math.PI / 4)) % 8) + 8) % 8;
+  let dir: string | undefined;
+  if (facing === undefined) dir = COMPASS[eighth(Math.atan2(dz, dx))];
+  else {
+    // ahead is (−sin, −cos), right (cos, −sin): the angle from ahead, counter-clockwise (toward the left)
+    const ahead = -Math.sin(facing) * dx - Math.cos(facing) * dz,
+      right = Math.cos(facing) * dx - Math.sin(facing) * dz;
+    dir = TURNS[eighth(Math.atan2(-right, ahead))];
+  }
   return `${d < 3 ? 'a few steps' : `about ${Math.round(d)} m`} ${dir}`;
 }
 
-/** Why this spot won't do, in plain words for the player; null when it's fine. */
-export function pitchProblem(c: PitchCheck): string | null {
-  if (!c.rules.shapes[c.shape]) return 'not a tent shape';
+/** Why this spot won't do, and whether it's the ground (then a nearby spot is worth suggesting); null when fine. */
+function problemOf(c: PitchCheck): { why: string; ground: boolean } | null {
+  if (!c.rules.shapes[c.shape]) return { why: 'not a tent shape', ground: false };
   for (const o of c.camps) {
     if (o.playerId === c.playerId) continue; // your own old camp comes down at dawn
-    if (Math.hypot(o.x - c.at.x, o.z - c.at.z) < TENTS.minCampGap) return 'too close to another camp';
+    if (Math.hypot(o.x - c.at.x, o.z - c.at.z) < TENTS.minCampGap)
+      return { why: 'too close to another camp', ground: false };
   }
   for (const p of c.places)
     if (p.kind !== 'water' && Math.hypot(p.x - c.at.x, p.z - c.at.z) < TENTS.placeClear)
-      return `too close to ${p.name.replace(/^The /, 'the ')}`;
+      return { why: `too close to ${p.name.replace(/^The /, 'the ')}`, ground: false };
   const reach = tentReach(c.rules, c.shape);
+  for (const m of c.memorials ?? [])
+    if (Math.hypot(m.x - c.at.x, m.z - c.at.z) < reach + TENTS.memorialClear)
+      return { why: 'too close to a memorial tree; leave it some room', ground: false };
+  for (const g of c.reserved ?? [])
+    if (Math.hypot(g.x - c.at.x, g.z - c.at.z) < reach + g.r)
+      return { why: 'something of a neighbour’s will grow there', ground: false };
   const { x, z } = c.at;
-  let why: string | null = null;
-  if (isWater(x, z)) why = "that's the river";
-  else if (inClearing(x, z)) why = 'clearings are shared ground';
-  else if (!groundOk(x, z, reach)) why = 'too close to the water or a clearing';
-  else if (!isOpen(x, z, reach, c.colliders)) why = 'not enough room between the trees';
-  if (!why) return null;
-  const spot = nearbySpot(x, z, reach, c.colliders);
-  return spot ? `${why}: there's room ${hint(c.at, spot)}` : why;
+  const why = isWater(x, z)
+    ? "that's the river"
+    : inClearing(x, z)
+      ? 'clearings are shared ground'
+      : !groundOk(x, z, reach)
+        ? 'too close to the water or a clearing'
+        : !isOpen(x, z, reach, c.colliders)
+          ? 'not enough room between the trees'
+          : null;
+  return why ? { why, ground: true } : null;
+}
+
+/** Whether a tent could go here (cheap: no search for a nearby spot). */
+export const canPitch = (c: PitchCheck): boolean => problemOf(c) === null;
+
+/** Why this spot won't do, in plain words for the player; null when it's fine. */
+export function pitchProblem(c: PitchCheck): string | null {
+  const p = problemOf(c);
+  if (!p) return null;
+  if (!p.ground) return p.why;
+  const spot = nearbySpot(c.at.x, c.at.z, tentReach(c.rules, c.shape), c.colliders);
+  return spot ? `${p.why}: there's room ${hint(c.at, spot, c.facing)}` : p.why;
 }
 
 /** When a claim made at `ms` goes up: the next dawn (05:30 New York). Off by an hour on clock-change days. */

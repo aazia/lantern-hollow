@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\":\"Snares aren't something I do with anyone right now, nobody needs the food. Mushrooms are yours to pick, or we could just sit by the river. What had you wanting a snare in the first place?\",\"intent\":false,\"thought\":\"A new one trying to catch his own food with grass. Wants to learn, and I can't teach that now.\",\"importance\":3,\"scores\":{\"relevance\":2,\"recognition\":2,\"continuity\":1,\"warmth\":1},\"flags\":[],\"reason\":\"Kip asked for snaring help, which I can't teach here, and I turned them toward mushrooms and asked what drove the idea.\",\"topics\":[\"snares\",\"mushrooms\",\"learning to live here\"],\"quote_used\":null}",
+  "usage": {
+    "input_tokens": 1601,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 13014,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 506,
+    "output_tokens_details": {
+      "thinking_tokens": 276
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

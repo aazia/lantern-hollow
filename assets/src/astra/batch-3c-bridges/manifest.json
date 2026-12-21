@@ -1,0 +1,1340 @@
+[
+  {
+    "id": "bridge-b1",
+    "file": "Game/bridge-b1.glb",
+    "lod": 0,
+    "triangles": 6000,
+    "height_m": 2.01576,
+    "footprint_m": [
+      13.05,
+      2.939069
+    ],
+    "markers": [
+      "deck_a",
+      "deck_b"
+    ],
+    "sockets": {
+      "deck_a": [
+        0.0,
+        0.0,
+        -0.0,
+        1
+      ],
+      "deck_b": [
+        13.05,
+        0.05,
+        -0.0,
+        1
+      ]
+    },
+    "fit_review": false,
+    "notes": "Local +X from A to B. Place at bank_A_world, rotation zero. One metre per unit.",
+    "inventory_id": "bridge",
+    "from_m": 0,
+    "lod1_from_m": 30.0,
+    "lod2_from_m": 70.0,
+    "target_triangles": 6000,
+    "state": "intact",
+    "pivot": "deck_a",
+    "motion": "static",
+    "collider": "banded side rails (in the game)",
+    "material": "bridge-b1",
+    "double_sided": true,
+    "bytes": 312396,
+    "game_id": "b1-stem",
+    "rotation_y_rad": 0,
+    "origin_world": [
+      -6.01,
+      -0.345,
+      108
+    ],
+    "span_m": 13.05,
+    "deck_width_m": 1.8,
+    "deck_above_water_m": [
+      0.455,
+      0.98,
+      0.505
+    ],
+    "axis": "+X",
+    "rail_inner_extent_m": null,
+    "materials": [
+      "bridge-b1"
+    ],
+    "atlas": "Source/paint.png",
+    "sha256": "c6e234c5a2e466b16ba7d563fd6e4d51fc722a6da897a0546ec714cb7838e559"
+  },
+  {
+    "id": "bridge-b1",
+    "file": "Game/bridge-b1_lod1.glb",
+    "lod": 1,
+    "triangles": 2000,
+    "height_m": 2.013027,
+    "footprint_m": [
+      13.05,
+      2.90806
+    ],
+    "markers": [
+      "deck_a",
+      "deck_b"
+    ],
+    "sockets": {
+      "deck_a": [
+        0.0,
+        0.0,
+        -0.0,
+        1
+      ],
+      "deck_b": [
+        13.05,
+        0.05,
+        -0.0,
+        1
+      ]
+    },
+    "fit_review": false,
+    "notes": "Local +X from A to B. Place at bank_A_world, rotation zero. One metre per unit.",
+    "inventory_id": "bridge",
+    "from_m": 30.0,
+    "lod1_from_m": 30.0,
+    "lod2_from_m": 70.0,
+    "target_triangles": 2000,
+    "state": "intact",
+    "pivot": "deck_a",
+    "motion": "static",
+    "collider": "banded side rails (in the game)",
+    "material": "bridge-b1",
+    "double_sided": true,
+    "bytes": 177036,
+    "game_id": "b1-stem",
+    "rotation_y_rad": 0,
+    "origin_world": [
+      -6.01,
+      -0.345,
+      108
+    ],
+    "span_m": 13.05,
+    "deck_width_m": 1.8,
+    "deck_above_water_m": [
+      0.455,
+      0.98,
+      0.505
+    ],
+    "axis": "+X",
+    "rail_inner_extent_m": null,
+    "materials": [
+      "bridge-b1"
+    ],
+    "atlas": "Source/paint.png",
+    "sha256": "8ddda7457201378c646ec41fbd59bb39294f9de549ddb9357a292479b341e706"
+  },
+  {
+    "id": "bridge-b1",
+    "file": "Game/bridge-b1_lod2.glb",
+    "lod": 2,
+    "triangles": 600,
+    "height_m": 1.675,
+    "footprint_m": [
+      13.05,
+      2.318001
+    ],
+    "markers": [
+      "deck_a",
+      "deck_b"
+    ],
+    "sockets": {
+      "deck_a": [
+        0.0,
+        0.0,
+        -0.0,
+        1
+      ],
+      "deck_b": [
+        13.05,
+        0.05,
+        -0.0,
+        1
+      ]
+    },
+    "fit_review": false,
+    "notes": "Local +X from A to B. Place at bank_A_world, rotation zero. One metre per unit.",
+    "inventory_id": "bridge",
+    "from_m": 70.0,
+    "lod1_from_m": 30.0,
+    "lod2_from_m": 70.0,
+    "target_triangles": 600,
+    "state": "intact",
+    "pivot": "deck_a",
+    "motion": "static",
+    "collider": "banded side rails (in the game)",
+    "material": "bridge-b1",
+    "double_sided": true,
+    "bytes": 114224,
+    "game_id": "b1-stem",
+    "rotation_y_rad": 0,
+    "origin_world": [
+      -6.01,
+      -0.345,
+      108
+    ],
+    "span_m": 13.05,
+    "deck_width_m": 1.8,
+    "deck_above_water_m": [
+      0.455,
+      0.98,
+      0.505
+    ],
+    "axis": "+X",
+    "rail_inner_extent_m": null,
+    "materials": [
+      "bridge-b1"
+    ],
+    "atlas": "Source/paint.png",
+    "sha256": "0af6f9e893bc7b060a6bcc752cd7e456ca438f69418ba6645dba8a1eb0e66452"
+  },
+  {
+    "id": "bridge-repair-b2-broken",
+    "file": "Game/bridge-repair-b2-broken.glb",
+    "lod": 0,
+    "triangles": 7988,
+    "height_m": 3.467377,
+    "footprint_m": [
+      7.05,
+      3.467399
+    ],
+    "markers": [
+      "deck_a",
+      "deck_b",
+      "lamp",
+      "lamp.001",
+      "fungus_slot_00",
+      "fungus_slot_01",
+      "fungus_slot_02",
+      "fungus_slot_03",
+      "fungus_slot_04",
+      "fungus_slot_05"
+    ],
+    "sockets": {
+      "deck_a": [
+        0.0,
+        0.0,
+        -0.0,
+        1
+      ],
+      "deck_b": [
+        7.05,
+        -0.072,
+        -0.0,
+        1
+      ],
+      "lamp": [
+        6.8808,
+        1.214923,
+        1.534159,
+        1
+      ],
+      "lamp.001": [
+        0.1692,
+        1.51456,
+        -1.539,
+        1
+      ],
+      "fungus_slot_00": [
+        1.14915,
+        -0.072,
+        0.706,
+        1
+      ],
+      "fungus_slot_01": [
+        1.50165,
+        -0.072,
+        -0.709,
+        1
+      ],
+      "fungus_slot_02": [
+        2.0586,
+        -0.072,
+        0.701,
+        1
+      ],
+      "fungus_slot_03": [
+        4.92795,
+        -0.072,
+        -0.706,
+        1
+      ],
+      "fungus_slot_04": [
+        5.50605,
+        -0.072,
+        0.708,
+        1
+      ],
+      "fungus_slot_05": [
+        6.1899,
+        -0.072,
+        -0.703,
+        1
+      ]
+    },
+    "fit_review": false,
+    "notes": "Local +X from A to B. Place at bank_A_world, rotation zero. One metre per unit. Walk line preserved in both states. Four exposed timbers and dropped ropes.",
+    "inventory_id": "bridge-repair",
+    "from_m": 0,
+    "lod1_from_m": 30.0,
+    "lod2_from_m": 70.0,
+    "target_triangles": 8000,
+    "state": "broken",
+    "pivot": "deck_a",
+    "motion": "static",
+    "collider": "rails as the bridge",
+    "material": "bridge-repair-b2-broken",
+    "double_sided": true,
+    "bytes": 415952,
+    "game_id": "b2-planks",
+    "rotation_y_rad": 0,
+    "origin_world": [
+      6.8,
+      -0.428,
+      76
+    ],
+    "span_m": 7.05,
+    "deck_width_m": 1.5,
+    "deck_above_water_m": [
+      0.372,
+      0.3,
+      0.3
+    ],
+    "axis": "+X",
+    "rail_inner_extent_m": 0.871,
+    "materials": [
+      "bridge-repair-b2-broken",
+      "bridge-repair-b2-broken_glow"
+    ],
+    "atlas": "Source/paint.png",
+    "socket_rotations_xyzw": {
+      "fungus_slot_00": [
+        -0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "fungus_slot_01": [
+        -0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "fungus_slot_02": [
+        -0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "fungus_slot_03": [
+        -0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "fungus_slot_04": [
+        -0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "fungus_slot_05": [
+        -0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    "sha256": "4b73dfd818d44c8d9e43cefb271881bb349d27f9fbd684c2df3d733870b3a260"
+  },
+  {
+    "id": "bridge-repair-b2-broken",
+    "file": "Game/bridge-repair-b2-broken_lod1.glb",
+    "lod": 1,
+    "triangles": 2488,
+    "height_m": 3.427272,
+    "footprint_m": [
+      7.05,
+      3.430789
+    ],
+    "markers": [
+      "deck_a",
+      "deck_b",
+      "lamp",
+      "lamp.001",
+      "fungus_slot_00",
+      "fungus_slot_01",
+      "fungus_slot_02",
+      "fungus_slot_03",
+      "fungus_slot_04",
+      "fungus_slot_05"
+    ],
+    "sockets": {
+      "deck_a": [
+        0.0,
+        0.0,
+        -0.0,
+        1
+      ],
+      "deck_b": [
+        7.05,
+        -0.072,
+        -0.0,
+        1
+      ],
+      "lamp": [
+        6.8808,
+        1.214923,
+        1.534159,
+        1
+      ],
+      "lamp.001": [
+        0.1692,
+        1.51456,
+        -1.539,
+        1
+      ],
+      "fungus_slot_00": [
+        1.14915,
+        -0.072,
+        0.706,
+        1
+      ],
+      "fungus_slot_01": [
+        1.50165,
+        -0.072,
+        -0.709,
+        1
+      ],
+      "fungus_slot_02": [
+        2.0586,
+        -0.072,
+        0.701,
+        1
+      ],
+      "fungus_slot_03": [
+        4.92795,
+        -0.072,
+        -0.706,
+        1
+      ],
+      "fungus_slot_04": [
+        5.50605,
+        -0.072,
+        0.708,
+        1
+      ],
+      "fungus_slot_05": [
+        6.1899,
+        -0.072,
+        -0.703,
+        1
+      ]
+    },
+    "fit_review": false,
+    "notes": "Local +X from A to B. Place at bank_A_world, rotation zero. One metre per unit. Walk line preserved in both states. Four exposed timbers and dropped ropes.",
+    "inventory_id": "bridge-repair",
+    "from_m": 30.0,
+    "lod1_from_m": 30.0,
+    "lod2_from_m": 70.0,
+    "target_triangles": 2500,
+    "state": "broken",
+    "pivot": "deck_a",
+    "motion": "static",
+    "collider": "rails as the bridge",
+    "material": "bridge-repair-b2-broken",
+    "double_sided": true,
+    "bytes": 217984,
+    "game_id": "b2-planks",
+    "rotation_y_rad": 0,
+    "origin_world": [
+      6.8,
+      -0.428,
+      76
+    ],
+    "span_m": 7.05,
+    "deck_width_m": 1.5,
+    "deck_above_water_m": [
+      0.372,
+      0.3,
+      0.3
+    ],
+    "axis": "+X",
+    "rail_inner_extent_m": 0.871,
+    "materials": [
+      "bridge-repair-b2-broken",
+      "bridge-repair-b2-broken_glow"
+    ],
+    "atlas": "Source/paint.png",
+    "socket_rotations_xyzw": {
+      "fungus_slot_00": [
+        -0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "fungus_slot_01": [
+        -0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "fungus_slot_02": [
+        -0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "fungus_slot_03": [
+        -0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "fungus_slot_04": [
+        -0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "fungus_slot_05": [
+        -0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    "sha256": "a259cf5113adf68bc1af54c0e1c17c7ef1db8f03ec639d2879da396d28dff6ed"
+  },
+  {
+    "id": "bridge-repair-b2-broken",
+    "file": "Game/bridge-repair-b2-broken_lod2.glb",
+    "lod": 2,
+    "triangles": 692,
+    "height_m": 3.427272,
+    "footprint_m": [
+      7.05,
+      3.430075
+    ],
+    "markers": [
+      "deck_a",
+      "deck_b",
+      "lamp",
+      "lamp.001",
+      "fungus_slot_00",
+      "fungus_slot_01",
+      "fungus_slot_02",
+      "fungus_slot_03",
+      "fungus_slot_04",
+      "fungus_slot_05"
+    ],
+    "sockets": {
+      "deck_a": [
+        0.0,
+        0.0,
+        -0.0,
+        1
+      ],
+      "deck_b": [
+        7.05,
+        -0.072,
+        -0.0,
+        1
+      ],
+      "lamp": [
+        6.8808,
+        1.214923,
+        1.534159,
+        1
+      ],
+      "lamp.001": [
+        0.1692,
+        1.51456,
+        -1.539,
+        1
+      ],
+      "fungus_slot_00": [
+        1.14915,
+        -0.072,
+        0.706,
+        1
+      ],
+      "fungus_slot_01": [
+        1.50165,
+        -0.072,
+        -0.709,
+        1
+      ],
+      "fungus_slot_02": [
+        2.0586,
+        -0.072,
+        0.701,
+        1
+      ],
+      "fungus_slot_03": [
+        4.92795,
+        -0.072,
+        -0.706,
+        1
+      ],
+      "fungus_slot_04": [
+        5.50605,
+        -0.072,
+        0.708,
+        1
+      ],
+      "fungus_slot_05": [
+        6.1899,
+        -0.072,
+        -0.703,
+        1
+      ]
+    },
+    "fit_review": false,
+    "notes": "Local +X from A to B. Place at bank_A_world, rotation zero. One metre per unit. Walk line preserved in both states. Four exposed timbers and dropped ropes.",
+    "inventory_id": "bridge-repair",
+    "from_m": 70.0,
+    "lod1_from_m": 30.0,
+    "lod2_from_m": 70.0,
+    "target_triangles": 700,
+    "state": "broken",
+    "pivot": "deck_a",
+    "motion": "static",
+    "collider": "rails as the bridge",
+    "material": "bridge-repair-b2-broken",
+    "double_sided": true,
+    "bytes": 128560,
+    "game_id": "b2-planks",
+    "rotation_y_rad": 0,
+    "origin_world": [
+      6.8,
+      -0.428,
+      76
+    ],
+    "span_m": 7.05,
+    "deck_width_m": 1.5,
+    "deck_above_water_m": [
+      0.372,
+      0.3,
+      0.3
+    ],
+    "axis": "+X",
+    "rail_inner_extent_m": 0.871,
+    "materials": [
+      "bridge-repair-b2-broken",
+      "bridge-repair-b2-broken_glow"
+    ],
+    "atlas": "Source/paint.png",
+    "socket_rotations_xyzw": {
+      "fungus_slot_00": [
+        -0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "fungus_slot_01": [
+        -0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "fungus_slot_02": [
+        -0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "fungus_slot_03": [
+        -0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "fungus_slot_04": [
+        -0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "fungus_slot_05": [
+        -0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    "sha256": "467d19ef357006515e4757a1cca422ae920b833066fe76a6e888580593c3dd5e"
+  },
+  {
+    "id": "bridge-repair-b2-mended",
+    "file": "Game/bridge-repair-b2-mended.glb",
+    "lod": 0,
+    "triangles": 8000,
+    "height_m": 3.469723,
+    "footprint_m": [
+      7.05,
+      3.467399
+    ],
+    "markers": [
+      "deck_a",
+      "deck_b",
+      "lamp",
+      "lamp.001",
+      "fungus_slot_00",
+      "fungus_slot_01",
+      "fungus_slot_02",
+      "fungus_slot_03",
+      "fungus_slot_04",
+      "fungus_slot_05"
+    ],
+    "sockets": {
+      "deck_a": [
+        0.0,
+        0.0,
+        -0.0,
+        1
+      ],
+      "deck_b": [
+        7.05,
+        -0.072,
+        -0.0,
+        1
+      ],
+      "lamp": [
+        6.8808,
+        1.214923,
+        1.534159,
+        1
+      ],
+      "lamp.001": [
+        0.1692,
+        1.51456,
+        -1.539,
+        1
+      ],
+      "fungus_slot_00": [
+        1.14915,
+        -0.072,
+        0.706,
+        1
+      ],
+      "fungus_slot_01": [
+        1.50165,
+        -0.072,
+        -0.709,
+        1
+      ],
+      "fungus_slot_02": [
+        2.0586,
+        -0.072,
+        0.701,
+        1
+      ],
+      "fungus_slot_03": [
+        4.92795,
+        -0.072,
+        -0.706,
+        1
+      ],
+      "fungus_slot_04": [
+        5.50605,
+        -0.072,
+        0.708,
+        1
+      ],
+      "fungus_slot_05": [
+        6.1899,
+        -0.072,
+        -0.703,
+        1
+      ]
+    },
+    "fit_review": false,
+    "notes": "Local +X from A to B. Place at bank_A_world, rotation zero. One metre per unit. Walk line preserved in both states. Cord lashings and luminous gill-flakes.",
+    "inventory_id": "bridge-repair",
+    "from_m": 0,
+    "lod1_from_m": 30.0,
+    "lod2_from_m": 70.0,
+    "target_triangles": 8000,
+    "state": "mended",
+    "pivot": "deck_a",
+    "motion": "static",
+    "collider": "rails as the bridge",
+    "material": "bridge-repair-b2-mended",
+    "double_sided": true,
+    "bytes": 422500,
+    "game_id": "b2-planks",
+    "rotation_y_rad": 0,
+    "origin_world": [
+      6.8,
+      -0.428,
+      76
+    ],
+    "span_m": 7.05,
+    "deck_width_m": 1.5,
+    "deck_above_water_m": [
+      0.372,
+      0.3,
+      0.3
+    ],
+    "axis": "+X",
+    "rail_inner_extent_m": 0.879102,
+    "materials": [
+      "bridge-repair-b2-mended",
+      "bridge-repair-b2-mended_glow"
+    ],
+    "atlas": "Source/paint.png",
+    "socket_rotations_xyzw": {
+      "fungus_slot_00": [
+        -0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "fungus_slot_01": [
+        -0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "fungus_slot_02": [
+        -0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "fungus_slot_03": [
+        -0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "fungus_slot_04": [
+        -0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "fungus_slot_05": [
+        -0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    "sha256": "98ac825b21ae574fb29ee0f8c3948d5a317d084c634535fb8abc5553d3cd28dd"
+  },
+  {
+    "id": "bridge-repair-b2-mended",
+    "file": "Game/bridge-repair-b2-mended_lod1.glb",
+    "lod": 1,
+    "triangles": 2500,
+    "height_m": 3.425998,
+    "footprint_m": [
+      7.05,
+      3.430789
+    ],
+    "markers": [
+      "deck_a",
+      "deck_b",
+      "lamp",
+      "lamp.001",
+      "fungus_slot_00",
+      "fungus_slot_01",
+      "fungus_slot_02",
+      "fungus_slot_03",
+      "fungus_slot_04",
+      "fungus_slot_05"
+    ],
+    "sockets": {
+      "deck_a": [
+        0.0,
+        0.0,
+        -0.0,
+        1
+      ],
+      "deck_b": [
+        7.05,
+        -0.072,
+        -0.0,
+        1
+      ],
+      "lamp": [
+        6.8808,
+        1.214923,
+        1.534159,
+        1
+      ],
+      "lamp.001": [
+        0.1692,
+        1.51456,
+        -1.539,
+        1
+      ],
+      "fungus_slot_00": [
+        1.14915,
+        -0.072,
+        0.706,
+        1
+      ],
+      "fungus_slot_01": [
+        1.50165,
+        -0.072,
+        -0.709,
+        1
+      ],
+      "fungus_slot_02": [
+        2.0586,
+        -0.072,
+        0.701,
+        1
+      ],
+      "fungus_slot_03": [
+        4.92795,
+        -0.072,
+        -0.706,
+        1
+      ],
+      "fungus_slot_04": [
+        5.50605,
+        -0.072,
+        0.708,
+        1
+      ],
+      "fungus_slot_05": [
+        6.1899,
+        -0.072,
+        -0.703,
+        1
+      ]
+    },
+    "fit_review": false,
+    "notes": "Local +X from A to B. Place at bank_A_world, rotation zero. One metre per unit. Walk line preserved in both states. Cord lashings and luminous gill-flakes.",
+    "inventory_id": "bridge-repair",
+    "from_m": 30.0,
+    "lod1_from_m": 30.0,
+    "lod2_from_m": 70.0,
+    "target_triangles": 2500,
+    "state": "mended",
+    "pivot": "deck_a",
+    "motion": "static",
+    "collider": "rails as the bridge",
+    "material": "bridge-repair-b2-mended",
+    "double_sided": true,
+    "bytes": 218576,
+    "game_id": "b2-planks",
+    "rotation_y_rad": 0,
+    "origin_world": [
+      6.8,
+      -0.428,
+      76
+    ],
+    "span_m": 7.05,
+    "deck_width_m": 1.5,
+    "deck_above_water_m": [
+      0.372,
+      0.3,
+      0.3
+    ],
+    "axis": "+X",
+    "rail_inner_extent_m": 0.89472,
+    "materials": [
+      "bridge-repair-b2-mended",
+      "bridge-repair-b2-mended_glow"
+    ],
+    "atlas": "Source/paint.png",
+    "socket_rotations_xyzw": {
+      "fungus_slot_00": [
+        -0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "fungus_slot_01": [
+        -0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "fungus_slot_02": [
+        -0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "fungus_slot_03": [
+        -0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "fungus_slot_04": [
+        -0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "fungus_slot_05": [
+        -0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    "sha256": "1e144b2bd5f5220e43d35824cf1412590f10d6124d1293fdaab9cc118a47bc21"
+  },
+  {
+    "id": "bridge-repair-b2-mended",
+    "file": "Game/bridge-repair-b2-mended_lod2.glb",
+    "lod": 2,
+    "triangles": 700,
+    "height_m": 3.427272,
+    "footprint_m": [
+      7.05,
+      3.430789
+    ],
+    "markers": [
+      "deck_a",
+      "deck_b",
+      "lamp",
+      "lamp.001",
+      "fungus_slot_00",
+      "fungus_slot_01",
+      "fungus_slot_02",
+      "fungus_slot_03",
+      "fungus_slot_04",
+      "fungus_slot_05"
+    ],
+    "sockets": {
+      "deck_a": [
+        0.0,
+        0.0,
+        -0.0,
+        1
+      ],
+      "deck_b": [
+        7.05,
+        -0.072,
+        -0.0,
+        1
+      ],
+      "lamp": [
+        6.8808,
+        1.214923,
+        1.534159,
+        1
+      ],
+      "lamp.001": [
+        0.1692,
+        1.51456,
+        -1.539,
+        1
+      ],
+      "fungus_slot_00": [
+        1.14915,
+        -0.072,
+        0.706,
+        1
+      ],
+      "fungus_slot_01": [
+        1.50165,
+        -0.072,
+        -0.709,
+        1
+      ],
+      "fungus_slot_02": [
+        2.0586,
+        -0.072,
+        0.701,
+        1
+      ],
+      "fungus_slot_03": [
+        4.92795,
+        -0.072,
+        -0.706,
+        1
+      ],
+      "fungus_slot_04": [
+        5.50605,
+        -0.072,
+        0.708,
+        1
+      ],
+      "fungus_slot_05": [
+        6.1899,
+        -0.072,
+        -0.703,
+        1
+      ]
+    },
+    "fit_review": false,
+    "notes": "Local +X from A to B. Place at bank_A_world, rotation zero. One metre per unit. Walk line preserved in both states. Cord lashings and luminous gill-flakes.",
+    "inventory_id": "bridge-repair",
+    "from_m": 70.0,
+    "lod1_from_m": 30.0,
+    "lod2_from_m": 70.0,
+    "target_triangles": 700,
+    "state": "mended",
+    "pivot": "deck_a",
+    "motion": "static",
+    "collider": "rails as the bridge",
+    "material": "bridge-repair-b2-mended",
+    "double_sided": true,
+    "bytes": 131012,
+    "game_id": "b2-planks",
+    "rotation_y_rad": 0,
+    "origin_world": [
+      6.8,
+      -0.428,
+      76
+    ],
+    "span_m": 7.05,
+    "deck_width_m": 1.5,
+    "deck_above_water_m": [
+      0.372,
+      0.3,
+      0.3
+    ],
+    "axis": "+X",
+    "rail_inner_extent_m": 0.89472,
+    "materials": [
+      "bridge-repair-b2-mended",
+      "bridge-repair-b2-mended_glow"
+    ],
+    "atlas": "Source/paint.png",
+    "socket_rotations_xyzw": {
+      "fungus_slot_00": [
+        -0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "fungus_slot_01": [
+        -0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "fungus_slot_02": [
+        -0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "fungus_slot_03": [
+        -0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "fungus_slot_04": [
+        -0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "fungus_slot_05": [
+        -0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    "sha256": "4e80f3d2bacd7616f44597f7a1b1b7e76e48381b7f6b815bfb67ee6d18b97360"
+  },
+  {
+    "id": "bridge-b3",
+    "file": "Game/bridge-b3.glb",
+    "lod": 0,
+    "triangles": 6000,
+    "height_m": 4.712869,
+    "footprint_m": [
+      17.09,
+      2.875476
+    ],
+    "markers": [
+      "deck_a",
+      "deck_b"
+    ],
+    "sockets": {
+      "deck_a": [
+        0.0,
+        0.0,
+        -0.0,
+        1
+      ],
+      "deck_b": [
+        17.09,
+        0.314,
+        -0.0,
+        1
+      ]
+    },
+    "fit_review": false,
+    "notes": "Local +X from A to B. Place at bank_A_world, rotation zero. One metre per unit.",
+    "inventory_id": "bridge",
+    "from_m": 0,
+    "lod1_from_m": 30.0,
+    "lod2_from_m": 70.0,
+    "target_triangles": 6000,
+    "state": "intact",
+    "pivot": "deck_a",
+    "motion": "static",
+    "collider": "banded side rails (in the game)",
+    "material": "bridge-b3",
+    "double_sided": true,
+    "bytes": 340236,
+    "game_id": "b3-root",
+    "rotation_y_rad": 0,
+    "origin_world": [
+      -2.24,
+      -0.5,
+      -11
+    ],
+    "span_m": 17.09,
+    "deck_width_m": 1.7,
+    "deck_above_water_m": [
+      0.3,
+      3.017,
+      0.614
+    ],
+    "axis": "+X",
+    "rail_inner_extent_m": 0.971,
+    "materials": [
+      "bridge-b3"
+    ],
+    "atlas": "Source/paint.png",
+    "sha256": "c6395bd5a94a8b6eccecfd56083ac10a3947a25a6f536f61111addcf2ac85395"
+  },
+  {
+    "id": "bridge-b3",
+    "file": "Game/bridge-b3_lod1.glb",
+    "lod": 1,
+    "triangles": 2000,
+    "height_m": 4.66502,
+    "footprint_m": [
+      17.09,
+      2.848564
+    ],
+    "markers": [
+      "deck_a",
+      "deck_b"
+    ],
+    "sockets": {
+      "deck_a": [
+        0.0,
+        0.0,
+        -0.0,
+        1
+      ],
+      "deck_b": [
+        17.09,
+        0.314,
+        -0.0,
+        1
+      ]
+    },
+    "fit_review": false,
+    "notes": "Local +X from A to B. Place at bank_A_world, rotation zero. One metre per unit.",
+    "inventory_id": "bridge",
+    "from_m": 30.0,
+    "lod1_from_m": 30.0,
+    "lod2_from_m": 70.0,
+    "target_triangles": 2000,
+    "state": "intact",
+    "pivot": "deck_a",
+    "motion": "static",
+    "collider": "banded side rails (in the game)",
+    "material": "bridge-b3",
+    "double_sided": true,
+    "bytes": 185552,
+    "game_id": "b3-root",
+    "rotation_y_rad": 0,
+    "origin_world": [
+      -2.24,
+      -0.5,
+      -11
+    ],
+    "span_m": 17.09,
+    "deck_width_m": 1.7,
+    "deck_above_water_m": [
+      0.3,
+      3.017,
+      0.614
+    ],
+    "axis": "+X",
+    "rail_inner_extent_m": 0.971,
+    "materials": [
+      "bridge-b3"
+    ],
+    "atlas": "Source/paint.png",
+    "sha256": "ae097f12b59d7b1414c1d589aae0c4606c74e60d5f10cad2b89cab7e1382f9ab"
+  },
+  {
+    "id": "bridge-b3",
+    "file": "Game/bridge-b3_lod2.glb",
+    "lod": 2,
+    "triangles": 600,
+    "height_m": 4.644162,
+    "footprint_m": [
+      17.09,
+      2.713026
+    ],
+    "markers": [
+      "deck_a",
+      "deck_b"
+    ],
+    "sockets": {
+      "deck_a": [
+        0.0,
+        0.0,
+        -0.0,
+        1
+      ],
+      "deck_b": [
+        17.09,
+        0.314,
+        -0.0,
+        1
+      ]
+    },
+    "fit_review": false,
+    "notes": "Local +X from A to B. Place at bank_A_world, rotation zero. One metre per unit.",
+    "inventory_id": "bridge",
+    "from_m": 70.0,
+    "lod1_from_m": 30.0,
+    "lod2_from_m": 70.0,
+    "target_triangles": 600,
+    "state": "intact",
+    "pivot": "deck_a",
+    "motion": "static",
+    "collider": "banded side rails (in the game)",
+    "material": "bridge-b3",
+    "double_sided": true,
+    "bytes": 114304,
+    "game_id": "b3-root",
+    "rotation_y_rad": 0,
+    "origin_world": [
+      -2.24,
+      -0.5,
+      -11
+    ],
+    "span_m": 17.09,
+    "deck_width_m": 1.7,
+    "deck_above_water_m": [
+      0.3,
+      3.017,
+      0.614
+    ],
+    "axis": "+X",
+    "rail_inner_extent_m": 0.974159,
+    "materials": [
+      "bridge-b3"
+    ],
+    "atlas": "Source/paint.png",
+    "sha256": "e9d689bc085a8e6c34a3732ec12bc49bc80ceb60e218cac1dd7fc235786c805b"
+  }
+]

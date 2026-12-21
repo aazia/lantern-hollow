@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"That's a heavy thing to walk in with. The river at night is the quietest loud place we have, and I always feel it pulling at me. What's your settler carrying down there, do you know yet?\", \"intent\": false, \"thought\": \"A new settler opened with something dark and wrapped in a story. Better to stay close and ask what's underneath it.\", \"importance\": 4, \"scores\": {\"relevance\": 2, \"recognition\": 1, \"continuity\": 0, \"warmth\": 1}, \"flags\": [], \"reason\": \"Kip opened with a dark image framed as their settler's story, and Simone meets it gently with a real question rather than a lecture.\", \"topics\": [\"the river\", \"settler's story\", \"first meeting\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 130,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 15890,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 506,
+    "output_tokens_details": {
+      "thinking_tokens": 266
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

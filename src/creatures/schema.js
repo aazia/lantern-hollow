@@ -148,11 +148,21 @@ export function sanitizeGenome(g = {}) {
     ...(P.clothes?.length ? { metal: col(pal.metal, '#b8945a'), wing: col(pal.wing, '#e8f0f8'), wingEdge: col(pal.wingEdge, '#b8d8f0') } : {}),
   };
   const sockOk = (s) => P.sockets.some((x) => s === x || s.startsWith(x));
+  // a wing part's own look (people: Lune's dusky moth wings, Augie's smoked glass): its colour is the root, and edge,
+  // ring (eyespots) and lead (leading edge) win over the palette's; opacity < 1 is glassy; fold 0..1 lays it down the
+  // back; spots: false drops its glowing eyespots
+  const wingLook = (p) => !/^wings\./.test(p.type) ? {} : {
+    ...Object.fromEntries(['edge', 'ring', 'lead'].flatMap((k) => (col(p[k], null) ? [[k, col(p[k], null)]] : []))),
+    ...(typeof p.opacity === 'number' ? { opacity: clamp(p.opacity, [0.2, 1], 1) } : {}),
+    ...(typeof p.fold === 'number' ? { fold: clamp(p.fold, [0, 1], 0) } : {}),
+    ...(p.spots === false ? { spots: false } : {}),
+  };
   const parts = (Array.isArray(g.parts) ? g.parts : [])
     .filter((p) => p && P.parts.includes(p.type) && typeof p.socket === 'string' && sockOk(p.socket))
     .slice(0, LIMITS.maxParts)
     .map((p) => ({ type: p.type, socket: p.socket, scale: clamp(p.scale, LIMITS.partScale, 1), mirror: p.mirror !== false, ...(p.hidden === true ? { hidden: true } : {}),
-      ...(col(p.colour, null) ? { colour: col(p.colour, null) } : {}) }));  // optional own colour for the part's main slot
+      ...(col(p.colour, null) ? { colour: col(p.colour, null) } : {}),  // optional own colour for the part's main slot
+      ...wingLook(p) }));
   const coats = (Array.isArray(g.coats) ? g.coats : []).filter((c) => c && P.coats.includes(c.type)).slice(0, 2)
     .map((c) => ({ type: c.type, density: clamp(c.density, LIMITS.coatDensity, .7), length: clamp(c.length, LIMITS.coatLength, 1), regionMin: clamp(c.regionMin, [-1, 1], -1) }));
   const layers = (Array.isArray(g.layers) ? g.layers : []).filter((l) => l && P.layers.includes(l.type)).slice(0, 3)

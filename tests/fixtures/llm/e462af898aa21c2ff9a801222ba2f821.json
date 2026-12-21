@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\":\"Some things. Not much I'd go back for. Simple stuff, like a bed that didn't move. What about you, what did you leave behind?\",\"intent\":false,\"thought\":\"Kip asked about before the hollow. Plain answer, no more. He's still got his questions.\",\"importance\":3,\"scores\":{\"relevance\":3,\"recognition\":2,\"continuity\":2,\"warmth\":2},\"flags\":[],\"reason\":\"Kip asked a fair, direct question about my past and I gave a short true answer, turning it back to them.\",\"topics\":[\"before the hollow\",\"leaving things behind\",\"settling in\"],\"quote_used\":null}",
+  "usage": {
+    "input_tokens": 2262,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 13014,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 203,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

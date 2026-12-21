@@ -89,6 +89,13 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
 - Food comes from gathering, gardening, scavenging, hunting, cooking and trade. Cooked
   food is better than raw; some foods are risky (alien biology: a mushroom can feed you or
   poison you, and players learn which).
+- **Cooking** (built for the Hank slice, 2026-12-16): at a fire (A → Cook), one raw item at a time becomes a cooked
+  one, fresh off the fire and safe: raw meat a fire-roast, raw fish a grilled petalfish, a gillfinch egg a stone-baked
+  egg. Rotten food doesn't cook. For now the only fire is the town's cooking fire by Bernardo's stand (Azia,
+  2026-12-16); a fire by your own tent is unlocked later by a story (living-npcs.md §14.6, "Fires of their own").
+  Recipes are data
+  (`content/rules/cooking.json`); stew, broth, the bean bake, drying and smoking come later. Rules:
+  `src/sim/cooking.ts`. [DEFAULT, Azia to confirm]
 - **Mushrooms** (Azia, 2026-12-16; the guide is `docs/design/drafts/mushrooms.md`) are data:
   `content/rules/fungi.json` plus their items, so a new species needs no code. Each grows in its
   places, in its New York months and time of day. **Hank is the one who names them**, once you're
@@ -259,12 +266,21 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
 - **A memorial tree** begins to grow where you died, very slowly (weeks), into a tree shaped
   like your old self. It's permanent, can't be cleared, and NPCs may visit it, tend it,
   or tell stories about the person it was.
+  - **Its shape** is that life's kin, build, hair, parts and glow, read from the life's own settler
+    record (never a later life's), sent with the `memorials` message. If the account is deleted, the
+    tree stays, unnamed, in the plain drifter's shape. (2026-12-16)
+  - **Room around it:** a tent's edge must stay at least 1.5 m from a memorial tree (Azia,
+    2026-12-16); otherwise "too close to a memorial tree; leave it some room".
 - **Echoes:** NPCs far along the awakening arc (§14.4) may feel
   déjà vu with a reborn player ("Have we met? You remind me of someone under the old
   tree...").
 - Your friends (other players) obviously still know it's you.
 
 ### 16.7 First arrival (onboarding)
+> **Replaced for new settlers (Azia, 2026-12-17):** see docs/design/drafts/first-session-brief.md
+> (frog at home, Hank, Bagel, Simone, the Dreamseed, the farewell). Where they differ, the brief wins until this
+> section is rewritten.
+
 1. **Arrival:** the player wakes at the arrival point by the river. Tiny tutorial hints
    for turning and walking appear on screen.
 2. **The welcome:** the **most active NPC** in town (highest recent activity: number of
@@ -273,6 +289,14 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
    here's roughly where spots are free, and here's what happens when you claim one (the
    area gets cleared at dawn and your tent goes up). They hand over a tent kit, show
    the A key, and tell the player to come find a specific other NPC once the tent is up.
+   **Built:** 30 s after a new settler arrives (no camp, and hasn't talked with anyone yet), the most active free
+   NPC within 80 m (else anywhere) walks over and says one of its pre-written welcome lines (characters' cast
+   `welcome`, slots {name} and {place}: the nearest named place where a tent can actually be claimed close by, never the
+   river, the arrival bank or a shared clearing; "the trees" if none). The lines point at the world, never at keys (the
+   hint teaches those). Then talk goes on with the AI.
+   Activity counts only real rows: days it talked with players, and the director's events, over 7 days. Once ever.
+   Nobody free within 10 min: no welcome this time. The tent kit is already in the pack from arrival, so nothing
+   depends on the welcome. Numbers in `WELCOME` (`src/sim/config.ts`) [DEFAULT, Azia to confirm].
 3. **Pitching the tent:** the player picks a spot and pitches (§16.2).
 4. **The second NPC:** the one they were sent to is **the fairy** (§5.1): brilliant,
    playful, delighted by beauty and ideas, a little chaotic, never sexual. If the fairy
@@ -285,8 +309,9 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
 6. **Early survival:** soon after, **the goblin** finds the player, gives them a
    **knife** and offers to teach hunting; the fairy offers gardening. The player follows
    whichever interests them.
-   **Built:** "finds" means Hank walks over. After a settler has been in town 90 s (and hasn't just talked with
-   him), if he's free he walks to them, follows if they move, and on arrival gives the knife in his usual opener
+   **Built:** "finds" means Hank walks over. After the welcome (at least 60 s after it), once the settler has
+   claimed a spot and has been in town 90 s (and hasn't just talked with him), if he's free he walks to them. If
+   Hank is the welcomer, his welcome is this visit: his welcome line hands over the knife. He follows if they move, and on arrival gives the knife in his usual opener
    (the same pre-written gift line and AI-down fallback as walking up to him). He goes home when the talk ends. He
    gives up after 3 min and tries again 10 min later. Walking up to him still works any time. Never if they carry a
    knife, already got his, or are in or near a care conversation (§16.10). Numbers in `KNIFE_VISIT`
@@ -410,6 +435,10 @@ and memory go on as normal.
   memory for the rest of that conversation only. Alerts live in `wellbeing_alerts`
   (admin-only, never in a prompt); their text is cleared 30 days after she marks them seen
   (Azia confirmed, 2026-12-16, with the three borderline cases in tests/wellbeing staying ordinary).
+- **In a group talk (Azia, 2026-12-17):** a quiet private exchange. A turn that takes the care
+  path is never heard by the others; the speaker stays listed in the group (no leave notice, no
+  gap), their care exchange reaches only them, and it never enters the group's history
+  (multiplayer.md §12).
 - Sign-up notice (accounts.md §17): one line saying that if you tell an NPC you are about
   to kill yourself, the game alerts Azia so a real person knows.
 - Dark themes in the world are welcome and are not softened: the awakening, existential

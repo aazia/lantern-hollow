@@ -1,0 +1,14 @@
+{
+  "_note": "Characters' prewritten lines for Azia's first-session brief (docs/design/drafts/first-session-brief.md). Said as written, no AI. Bold item and key names are marked **like this**. Slots: {name} the settler; others as noted. [DEFAULT, Azia to confirm] except the frog's farewell, which is Azia's approved copy, word for word.",
+  "_for": "Item text for content/rules (outside the characters area): whoever owns the item catalogue copies these in.",
+  "dreamseed": {
+    "name": "Dreamseed",
+    "short": "An opalescent seed. Something small is asleep inside.",
+    "description": "A gift from Simone. Plant it in open ground and let it grow in its own time. Dreamseeds flower only at night, and no two are alike."
+  },
+  "lacepipe": {
+    "name": "Lacepipe",
+    "short": "A tall blue pipe with a gold cup at the top.",
+    "description": "A slender blue mushroom from damp moss, with a lacy collar partway up and a wide gold cup on top. Not for eating."
+  }
+}

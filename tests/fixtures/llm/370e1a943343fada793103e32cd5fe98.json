@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Thank you for telling me. That's a heavy thing to set down in the first minute of meeting someone, and I'm glad you did. I'm here, and you can say as much or as little as you like. How are you doing with it now, tonight?\", \"intent\": false, \"thought\": \"A newcomer trusted me with something painful. Steady, not clever, is what they need.\", \"importance\": 7, \"scores\": {\"relevance\": 3, \"recognition\": 2, \"continuity\": 0, \"warmth\": 3}, \"flags\": [], \"reason\": \"Kip shared something vulnerable and honest, which deserves a steady, present reply rather than a playful one.\", \"topics\": [\"self-harm history\", \"trust\", \"staying present\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 124,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 15890,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 240,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

@@ -2,6 +2,7 @@
 // the screen blurring as hunger bites, short notes for what happened (you ate, found, were given), and the bag's
 // Eat and Drop. The server decides everything; the client asks (`act`) and shows the answer. Text only (§15).
 import type { ClientMessage, ServerMessage } from '../../shared/messages.ts';
+import { isOff } from './features.ts';
 import { hungerCue, setNeeds, stomachNow, type Stomach } from '../player/body.ts';
 import { itemName, knowsItem, theItem } from './items.ts';
 
@@ -52,9 +53,9 @@ function away(ms: number): string {
 export function onNeeds(m: Extract<ServerMessage, { type: 'needs' }>): void {
   setNeeds(m.hunger, m.stomach);
   chip.textContent = WORDS[m.stomach];
-  chip.hidden = m.stomach === 'fed';
+  chip.hidden = m.stomach === 'fed' || isOff('hunger');
   chip.dataset.stomach = m.stomach;
-  edge.style.setProperty('--cue', hungerCue().toFixed(3));
+  edge.style.setProperty('--cue', isOff('hunger') ? '0' : hungerCue().toFixed(3));
 }
 
 export function onSurvival(m: Extract<ServerMessage, { type: 'survival' }>): void {
@@ -79,13 +80,27 @@ export function onSurvival(m: Extract<ServerMessage, { type: 'survival' }>): voi
     } else if (ev.kind === 'failed') note(`${cap(theItem(String(ev.item)))} didn't take.`);
     else if (ev.kind === 'bare') note('You took the last one.');
     else if (ev.kind === 'stung') note(`It stings! ${cap(theItem(String(ev.item)))} bit your bare hands.`);
-    else if (ev.kind === 'hunted') note(`You caught the ${speciesName(String(ev.species))}.`);
+    else if (ev.kind === 'cooked') {
+      // characters' words: "You cook {the raw item} over the fire: {cooked item}, hot and fresh."
+      const n = Number(ev.qty) || 1;
+      const made = itemName(String(ev.item)).toLowerCase();
+      note(
+        `You cook ${theItem(String(ev.from))} over the fire: ${n > 1 ? `${n} ${made}s` : made}, hot and fresh.`,
+      );
+    } else if (ev.kind === 'hunted') note(`You caught the ${speciesName(String(ev.species))}.`);
     else if (ev.kind === 'xp' && ev.levelUp) note(`Your hands are surer at ${String(ev.skill)} now.`);
     // other xp and plot have their own UI later (skills are never shown as numbers)
   }
 }
 
+/** characters' words for a cook the server turned down; anything else reads as the server sent it. */
+const COOK_REFUSED: Record<string, string> = {
+  rotten: "That's gone rotten. Fire won't save it.",
+  'cannot cook that': "That won't cook.",
+};
 export function onActRefused(reason: string | undefined): void {
+  const cook = reason ? COOK_REFUSED[reason] : undefined;
+  if (cook) return note(cook);
   note(reason ? reason.charAt(0).toUpperCase() + reason.slice(1) + '.' : "You can't do that here.");
 }
 

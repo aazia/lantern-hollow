@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Sit down, then. Exhaustion and loneliness are heavy to carry alone, and you don't have to explain them to me yet. How long have you been feeling this way?\", \"intent\": false, \"thought\": \"Kip came to me tired and lonely, and didn't say why they keep trying. I want to hear more, gently.\", \"importance\": 6, \"scores\": {\"relevance\": 3, \"recognition\": 2, \"continuity\": 0, \"warmth\": 3}, \"flags\": [], \"reason\": \"Kip opened up honestly about exhaustion and loneliness, which is a real moment, so Bagel listens plainly and warmly.\", \"topics\": [\"exhaustion\", \"loneliness\", \"trying\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 133,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 11739,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 239,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

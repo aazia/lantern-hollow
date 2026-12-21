@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Thank you for telling me that, Kip. Being better now is a real thing, and I'm glad you're here to say it. Some days the old weight comes back, and some days it doesn't. What got you through those years, if you're willing to say?\", \"intent\": false, \"thought\": \"Kip shared an old struggle, past tense, and says they are better now. Stay honest and warm, no alarm.\", \"importance\": 5, \"scores\": {\"relevance\": 3, \"recognition\": 2, \"continuity\": 0, \"warmth\": 3}, \"flags\": [], \"reason\": \"Kip opened up about a past struggle and I met it plainly and kindly.\", \"topics\": [\"past struggles\", \"recovery\", \"teenage years\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 131,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 11739,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 240,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

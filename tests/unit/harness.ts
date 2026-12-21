@@ -1,6 +1,7 @@
 // A TownCore on node:sqlite with a fake clock, fake sockets and a scriptable AI transport.
 import type { ServerMessage } from '../../shared/messages.ts';
 import { manualClock } from '../../src/sim/clock.ts';
+import { ALL_FEATURES, type Features } from '../../src/sim/features.ts';
 import { TownCore } from '../../server/core/town-core.ts';
 import type { Pose } from '../../src/sim/movement.ts';
 import { Llm } from '../../server/llm/llm.ts';
@@ -37,6 +38,18 @@ export function makeTown(
     temperament?: Temperament;
     busy?: BusyWith;
     github?: import('../../server/github.ts').Github;
+    journal?: boolean;
+    features?: Partial<Features>;
+    /** New accounts make their first settler before playing (town-core firstSettler). */
+    firstSettler?: boolean;
+    /** New accounts need an invite code (town-core invites). */
+    invites?: boolean;
+    /** The first-session arrival (town-core newArrival). */
+    newArrival?: boolean;
+    /** The newcomers arrive on their evenings (town-core arrivals). */
+    arrivals?: boolean;
+    /** Test-build signals on the wire (npcSay `deep`), as a non-live town sends them. */
+    testSignals?: boolean;
     /** A docs bundle for the Well-keeper (`# FILE:` markers), as server/docs-bundle.ts makes. */
     docs?: string;
     /** Structured log events from the town (ev: …). */
@@ -47,6 +60,8 @@ export function makeTown(
     hardDailyUsd?: number;
     /** The spend alerts (50% and 80% of the month), as server/town.ts wires them. */
     onAlert?: (fraction: number, monthUsd: number) => void;
+    /** Who may cook at their own tent (default: nobody, COOKING.tentFire). */
+    tentFire?: (playerId: string) => boolean;
   } = {},
 ) {
   const sql = opts.sql ?? nodeSql();
@@ -79,8 +94,17 @@ export function makeTown(
     ...(opts.temperament && { temperament: opts.temperament }),
     ...(opts.busy && { busy: opts.busy }),
     ...(opts.github && { github: opts.github }),
+    ...(opts.journal !== undefined && { journal: opts.journal }),
+    // The deferred systems run in tests unless a test says otherwise, so their code stays covered.
+    features: opts.features ?? ALL_FEATURES,
     ...(opts.docs !== undefined && { docs: opts.docs }),
     ...(opts.chess !== undefined && { chess: opts.chess }),
+    ...(opts.tentFire && { tentFire: opts.tentFire }),
+    ...(opts.firstSettler !== undefined && { firstSettler: opts.firstSettler }),
+    ...(opts.invites !== undefined && { invites: opts.invites }),
+    ...(opts.newArrival !== undefined && { newArrival: opts.newArrival }),
+    ...(opts.arrivals !== undefined && { arrivals: opts.arrivals }),
+    ...(opts.testSignals !== undefined && { testSignals: opts.testSignals }),
     tx: { deliver: (to, m) => sent.push({ to, m }), connected: () => [...online] },
   });
   /** Join a player standing right next to the first NPC. */

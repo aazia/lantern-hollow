@@ -216,6 +216,25 @@ describe('the bedside scene on the server', () => {
     expect(t.core.bedside.sittingWith(npcId)).toBeUndefined();
   });
 
+  it('afterwards they walk back to their day from the bedside, never snapping to their route (PM, 2026-12-17)', async () => {
+    const t = nearDeath(judgedReply(plain));
+    const npcId = t.visit?.npcId ?? '';
+    const seat = t.core.npcPose(npcId);
+    await t.say('thank you for sitting with me');
+    t.core.leave(t.kip);
+    expect(t.core.bedside.sittingWith(npcId)).toBeUndefined();
+    let last = t.core.npcPose(npcId);
+    expect(Math.hypot(last.x - seat.x, last.z - seat.z)).toBeLessThan(0.5); // still by the bed as the scene ends
+    for (let ms = 0; ms < 300_000; ms += 1_000) {
+      t.clock.advance(1_000);
+      t.core.tick();
+      const p = t.core.npcPose(npcId);
+      expect(Math.hypot(p.x - last.x, p.z - last.z)).toBeLessThan(5); // walking, route legs included
+      last = p;
+    }
+    expect(t.core.errands.get(npcId)).toBeUndefined(); // home, and its route walks on
+  });
+
   it('AI down: the visitor speaks their bedside lines, and the turns still count', async () => {
     const t = nearDeath(async () => {
       throw new Error('outage');

@@ -105,7 +105,7 @@ describe('the spots you see', () => {
 });
 
 describe('picking', () => {
-  it('within reach only; then the bag shows the label, not the name, and a stripped spot is gone until it regrows', () => {
+  it('within reach only; then the bag shows the label, not the name, and a stripped spot shows 0 caps until it regrows', () => {
     const t = town();
     const kip = t.join('Kip');
     const mo = t.join('Mo');
@@ -121,12 +121,13 @@ describe('picking', () => {
     expect(inv.items.some((s) => s.item === 'hushcap')).toBe(true);
     expect(inv.labels).toEqual({ hushcap: { label: 'a violet mushroom with three caps' } });
     expect(JSON.stringify(inv)).not.toMatch(/Hushcap/);
-    // Caps left: still there, one fewer, for everyone. Picked bare (hushcap holds 3): gone until it regrows.
+    // Caps left: still there, one fewer, for everyone. Picked bare (hushcap holds 3): sent with 0 caps until it regrows.
     expect(t.last('fungi', kip)!.spots.find((s) => s.id === near)?.caps).toBe(2);
     expect(t.last('fungi', mo)!.spots.find((s) => s.id === near)?.caps).toBe(2);
     t.act(kip, { type: 'pick', spotId: near });
     t.act(kip, { type: 'pick', spotId: near });
-    expect(t.last('fungi', kip)!.spots.map((s) => s.id)).not.toContain(near);
+    expect(t.last('fungi', kip)!.spots.find((s) => s.id === near)?.caps).toBe(0); // bare: its base stays
+    expect(t.last('fungi', mo)!.spots.find((s) => s.id === near)?.caps).toBe(0);
   });
 
   it('a retried pick does nothing twice', () => {
@@ -319,7 +320,7 @@ describe('the mycelium on the server', () => {
     const mo = t.join('Mo');
     for (let i = 0; i < 3; i++) t.act(kip, { type: 'pick', spotId: a });
     const seen = t.last('fungi', mo)!.spots;
-    expect(seen.map((s) => s.id)).not.toContain(a);
+    expect(seen.find((s) => s.id === a)?.caps).toBe(0); // bare: base only
     expect(seen.find((s) => s.id === b)?.stressed).toBe(1); // one hop: level 0.5 of a possible 3
     t.setBag(kip, [{ item: 'pockmark', qty: 1, madeAt: t.clock.now() }]);
     const lines = hankFungiLines();

@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Plant mushrooms? In the hollow they grow where they like, and you'd be fighting them for the ground. Why by your tent, of all places?\", \"intent\": false, \"thought\": \"A settler wants to plant something by his tent. Planting is not something we do here, so I'll ask why he wants it.\", \"importance\": 2, \"scores\": {\"relevance\": 2, \"recognition\": 1, \"continuity\": 0, \"warmth\": 1}, \"flags\": [], \"reason\": \"Kip states a plan to plant mushrooms, a gardening act outside what the hollow allows, and Bagel questions it lightly without teaching it.\", \"topics\": [\"mushrooms\", \"tent\", \"planting\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 122,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 11739,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 236,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

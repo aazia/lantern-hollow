@@ -3,6 +3,8 @@ import { z } from 'zod';
 import { SIM_CONFIG } from '../src/sim/config.ts';
 import { townAllowanceLeft } from '../src/sim/budget.ts';
 import { setPetitionStatus } from './core/petitions.ts';
+import { inviteHash } from './invite-hash.ts';
+import { INVITE_CHARS, inviteCode } from './core/invites.ts';
 import { allAlerts, markSeen, unseenAlerts } from './core/alerts.ts';
 import { relationshipsView } from './core/relationships.ts';
 import type { TownCore } from './core/town-core.ts';
@@ -122,6 +124,46 @@ export async function handleAdmin(req: Request, url: URL, who: Identity, c: Admi
   if (req.method === 'GET' && url.pathname === '/admin/alerts') {
     return json(allAlerts(sql));
   }
+  // Ops alerts (engineering.md §19.10): numbers and ids only. Kept apart from wellbeing alerts, whose shape the
+  // admin view already reads.
+  if (req.method === 'GET' && url.pathname === '/admin/ops-alerts') return json(c.core.ops.all());
+  const om = /^\/admin\/ops-alerts\/(oa_[a-z0-9]+)\/seen$/.exec(url.pathname);
+  if (req.method === 'POST' && om)
+    return c.core.ops.seen(om[1] as string, who.email)
+      ? json({ ok: true })
+      : new Response('not found', { status: 404 });
+  // Invite codes (accounts.md §17). A new code is in this one response and nowhere else: never logged or audited.
+  if (req.method === 'GET' && url.pathname === '/admin/invites') return json(c.core.invites.list());
+  if (req.method === 'POST' && url.pathname === '/admin/invites') {
+    const body = (await req.json().catch(() => null)) as { label?: unknown; expiresDays?: unknown } | null;
+    const label = typeof body?.label === 'string' ? body.label.trim() : '';
+    if (!label) return new Response('a label is needed (who is it for?)', { status: 400 });
+    const days =
+      typeof body?.expiresDays === 'number' && body.expiresDays > 0 ? Math.ceil(body.expiresDays) : null;
+    const code = inviteCode(crypto.getRandomValues(new Uint8Array(INVITE_CHARS)));
+    const id = `inv_${crypto.randomUUID().replace(/-/g, '').slice(0, 16)}`;
+    c.core.invites.add(id, (await inviteHash(code)) as string, label, days);
+    sql.run(
+      'INSERT INTO audit_log (at, actor, action, detail) VALUES (?, ?, ?, ?)',
+      clock.now(),
+      who.email,
+      'invite_create',
+      id,
+    );
+    return json({ id, code });
+  }
+  const im = /^\/admin\/invites\/(inv_[a-z0-9]+)$/.exec(url.pathname);
+  if (req.method === 'DELETE' && im) {
+    if (!c.core.invites.revoke(im[1] as string)) return new Response('not found', { status: 404 });
+    sql.run(
+      'INSERT INTO audit_log (at, actor, action, detail) VALUES (?, ?, ?, ?)',
+      clock.now(),
+      who.email,
+      'invite_revoke',
+      im[1] as string,
+    );
+    return json({ ok: true });
+  }
   const am = /^\/admin\/alerts\/(wa_[a-z0-9]+)\/seen$/.exec(url.pathname);
   if (req.method === 'POST' && am) {
     return markSeen(sql, clock, am[1] as string, who.email)
@@ -153,11 +195,14 @@ export async function handleAdmin(req: Request, url: URL, who: Identity, c: Admi
     if (r.ban) c.kick?.(r.ban);
     return json({ ok: true });
   }
+  // Bug reports from players (⚙ → Report a bug): the words, what the game knew, and the GitHub issue.
+  if (req.method === 'GET' && url.pathname === '/admin/bugs') return json(c.core.bugs.recent());
   if (req.method === 'GET' && url.pathname === '/admin/petitions') {
     return json(
       sql.all(
-        `SELECT p.id, p.type, p.summary, p.count, p.status, p.issue_url, p.created_at, p.updated_at, n.name AS npc_name
-           FROM petitions p JOIN npc_state n ON n.id = p.npc_id ORDER BY p.status = 'new' DESC, p.updated_at DESC`,
+        `SELECT p.id, p.npc_id, p.type, p.summary, p.count, p.status, p.issue_url, p.created_at, p.updated_at,
+                COALESCE(n.name, 'a settler') AS npc_name
+           FROM petitions p LEFT JOIN npc_state n ON n.id = p.npc_id ORDER BY p.status = 'new' DESC, p.updated_at DESC`,
       ),
     );
   }

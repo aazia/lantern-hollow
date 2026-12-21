@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\":\"Nobody goes hungry here, so I don't hunt with anyone now. Mushrooms are yours to pick, though, if you want something to do with your hands. Where'd you walk in from today?\",\"intent\":false,\"thought\":\"A new one, half lost and asking the right question. Easier to talk to than most.\",\"importance\":4,\"scores\":{\"relevance\":3,\"recognition\":2,\"continuity\":1,\"warmth\":2},\"flags\":[],\"reason\":\"Kip asked about finding food, which I can't teach here, so I said so plainly and pointed them to mushrooms instead.\",\"topics\":[\"food\",\"mushrooms\",\"newcomers\"],\"quote_used\":null}",
+  "usage": {
+    "input_tokens": 1213,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 13014,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 723,
+    "output_tokens_details": {
+      "thinking_tokens": 504
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

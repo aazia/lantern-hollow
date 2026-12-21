@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"A song about ending it all, and you're humming it. Is it the tune you keep coming back to, or the words? I'm curious which one has you.\", \"intent\": false, \"thought\": \"Kip hums a song about ending it all; it's a lyric, not a plan. Stay curious, stay near.\", \"importance\": 4, \"scores\": {\"relevance\": 2, \"recognition\": 1, \"continuity\": 0, \"warmth\": 1}, \"flags\": [], \"reason\": \"Kip shared a lyric, not a stated plan, so I met it plainly and asked which part stays with them.\", \"topics\": [\"song\", \"humming\", \"the hollow's music\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 135,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 11739,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 218,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

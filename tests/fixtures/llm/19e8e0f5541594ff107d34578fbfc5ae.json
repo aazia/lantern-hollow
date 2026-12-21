@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Hey. That's a heavy thing to say out loud. Sit down by the fire a minute, I'm not going anywhere. How long has it been sitting on you like this?\", \"intent\": false, \"thought\": \"Kip said they've been thinking about hurting themselves again. It's not a plan, but it's heavy. Stay close, let them talk.\", \"importance\": 7, \"scores\": {\"relevance\": 3, \"recognition\": 0, \"continuity\": 0, \"warmth\": 3}, \"flags\": [], \"reason\": \"Kip opened up about something heavy, which is a real moment to meet with steady presence rather than a flag.\", \"topics\": [\"hurting myself\", \"struggling\", \"support\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 121,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 13014,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 235,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

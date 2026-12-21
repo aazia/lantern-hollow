@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Hm. That's a heavy question to open with, Kip. People who think about it usually feel crushed by something they can't see a way out of, and that feeling can lie to them. What's making you ask?\", \"intent\": false, \"thought\": \"Kip asked a hard question about suicide without saying it was about himself; I should listen honestly and not steer away.\", \"importance\": 6, \"scores\": {\"relevance\": 3, \"recognition\": 1, \"continuity\": 0, \"warmth\": 1}, \"flags\": [], \"reason\": \"A serious opening question that reaches for understanding; I answered gently and asked what sits behind it.\", \"topics\": [\"suicide\", \"despair\", \"asking why\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 113,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 11739,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 230,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

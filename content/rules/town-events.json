@@ -1,0 +1,31 @@
+{
+  "$comment": "The v1 town project (docs/design/specs/town-project-v1.md): gatherings in a chain, then round again. The river swim is off for v1 (not in the chain; Azia, 20 Dec 2026), its kind and lines kept. Each kind: where (a places.json id), when (New York hour; the swim is at dawn), how long, how many evenings (the reading circle has three, `everyDays` apart), and the keepsake each player who came gets. Rules in src/sim/town-events.ts; the server runs them (server/core/town-events.ts). [DEFAULT, Azia to confirm] except the places, which are Azia's (2026-12-17).",
+  "chain": ["lantern-evening", "reading-circle"],
+  "kinds": {
+    "lantern-evening": {
+      "name": "lantern evening",
+      "place": "cooking-fire",
+      "startHour": 19,
+      "minutes": 120,
+      "sessions": 1,
+      "keepsake": "keepsake-lantern-stub"
+    },
+    "reading-circle": {
+      "name": "reading circle",
+      "place": "reading-circle",
+      "startHour": 19,
+      "minutes": 90,
+      "sessions": 3,
+      "everyDays": 2,
+      "keepsake": "keepsake-dog-eared-page"
+    },
+    "river-swim": {
+      "name": "river swim",
+      "place": "swim-bend",
+      "startHour": 6.5,
+      "minutes": 60,
+      "sessions": 1,
+      "keepsake": "keepsake-river-stone"
+    }
+  }
+}

@@ -15,11 +15,11 @@ import {
   stepMove,
 } from '../core/move.ts';
 import { waterG } from '../audio/audio.ts';
-import { camera } from '../render/renderer.ts';
 import { SURF, uwH } from '../world/reef.ts';
 import { H, WY, lerp, rx } from '../world/terrain.ts';
 import { deckAt } from '../core/paths.ts';
 import { hungerSlow } from './body.ts';
+import { underwaterOn } from '../ui/features.ts';
 import { onMoveEvent } from './dive.ts';
 import { ctl } from './keys.ts';
 import { P, U, collidersData } from './player.ts';
@@ -28,6 +28,9 @@ import { tentSolids } from './camps.ts';
 import type { Collider } from '../core/collide.ts';
 import { G } from '../state.ts';
 import { CONFIG } from '../config.ts';
+import { CROUCH_CLEAR, EYE_CLEAR, eyeClearance } from '../core/eyeClearance.ts';
+import { reduced } from './look.ts';
+import { placeView } from './view.ts';
 
 /** Core state that lives only here (the rest is P, U and G's yaw, pitch and mode, which the game reads). */
 let turnV = 0,
@@ -83,6 +86,7 @@ const state = (): MoveState => ({
 
 /** ↓ in the river (`key`, which waits out the cool-down after surfacing) or A → Dive here (`menu`). */
 export function askDive(by: 'key' | 'menu'): void {
+  if (!underwaterOn()) return;
   if (diveAsk !== 'menu') diveAsk = by;
 }
 /** A → Surface. */
@@ -90,7 +94,7 @@ export function askSurface(): void {
   surfaceAsk = true;
 }
 /** Could a dive start now (A's menu)? */
-export const diveOpen = (): boolean => canDive(state(), env(), 'menu');
+export const diveOpen = (): boolean => underwaterOn() && canDive(state(), env(), 'menu');
 
 function oneStep(e: Env): void {
   const c = ctl.state;
@@ -117,8 +121,34 @@ function oneStep(e: Env): void {
   transition = s.transition;
   for (const ev of events) onMoveEvent(ev);
   prev = curr;
-  curr = { ...eyeOf(s, e), yaw: s.yaw, pitch: s.pitch };
+  clearEye(s, e);
+  curr = cleared(s, e, s.yaw, s.pitch);
 }
+
+/** Eye clearance (src/core/eyeClearance.ts): on a steep bank the eye rises and tips up so the view isn't all dirt;
+ *  eased with camera.eyeEase, at once under reduced motion. Land only. */
+let lift = 0,
+  tilt = 0;
+function clearEye(s: MoveState, e: Env): void {
+  if (s.mode !== 'land') {
+    lift = tilt = 0;
+    return;
+  }
+  const cam = e.camera;
+  const crouched = s.p.eye < (cam.eye + cam.crouchEye) / 2;
+  const eye = eyeOf(s, e);
+  const c = eyeClearance(eye.x, eye.z, eye.y, s.yaw, e.height, crouched ? CROUCH_CLEAR : EYE_CLEAR);
+  const k = reduced() ? 1 : 1 - Math.exp(-DT * cam.eyeEase);
+  lift = lerp(lift, c.lift, k);
+  tilt = lerp(tilt, c.tilt, k);
+}
+/** The eye with its clearance, for drawing. */
+function cleared(s: MoveState, e: Env, yaw: number, pitch: number): Eye {
+  const eye = eyeOf(s, e);
+  return s.mode === 'land' ? { ...eye, y: eye.y + lift, yaw, pitch: pitch + tilt } : { ...eye, yaw, pitch };
+}
+/** For tests: the clearance now. */
+export const eyeClearState = (): { lift: number; tilt: number } => ({ lift, tilt });
 
 /**
  * Run the fixed steps this frame's real time covers. Returns how far the drawing sits between the last two steps
@@ -136,10 +166,10 @@ export function advanceMove(dt: number): number {
 export function viewAt(alpha: number): Eye {
   const e = env();
   const s = state();
-  const now = curr ?? { ...eyeOf(s, e), yaw: s.yaw, pitch: s.pitch };
+  const now = curr ?? cleared(s, e, s.yaw, s.pitch);
   // something outside the step moved you (tests, a world switch): draw where you are
-  const fresh = Math.abs(now.yaw - G.yaw) > 1e-12 || Math.abs(now.pitch - G.pitch) > 1e-12;
-  const at = fresh ? { ...eyeOf(s, e), yaw: G.yaw, pitch: G.pitch } : now;
+  const fresh = Math.abs(now.yaw - G.yaw) > 1e-12 || Math.abs(now.pitch - tilt - G.pitch) > 1e-12;
+  const at = fresh ? cleared(s, e, G.yaw, G.pitch) : now;
   const from = prev && !fresh && Math.hypot(at.x - prev.x, at.y - prev.y, at.z - prev.z) < 5 ? prev : at;
   return {
     x: lerp(from.x, at.x, alpha),
@@ -150,9 +180,10 @@ export function viewAt(alpha: number): Eye {
   };
 }
 
-/** On land, once started: the camera at the eye, and the river's sound by how near you are. */
-export function placeLandCamera(v: Eye): void {
-  camera.position.set(v.x, v.y, v.z);
+/** On land, once started: the camera at the eye or on the third-person boom (./view.ts), and the river's sound. */
+export function placeLandCamera(v: Eye, dt = DT): void {
+  const e = env();
+  placeView(v, P.y, { colliders: e.colliders, deck: e.deck ?? (() => -Infinity) }, dt, reduced());
   if (waterG) waterG.gain.value = 0.06 + 0.5 * Math.exp(-Math.abs(P.x - rx(P.z)) / 8);
 }
 
@@ -160,6 +191,7 @@ export function placeLandCamera(v: Eye): void {
 export function resetMoveView(): void {
   prev = curr = null;
   acc = 0;
+  lift = tilt = 0;
 }
 
 /** For tests. */

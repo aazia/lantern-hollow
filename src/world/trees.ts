@@ -2,6 +2,7 @@
 // (Split from the single-file client in P2; behaviour unchanged.)
 import type * as THREE from 'three';
 import { colliders, colorize, glowPts, taperTube } from '../render/materials.ts';
+import { besidePath } from '../core/paths.ts';
 import { C, H, R, T, V, bankPt, fbm, lerp, pick, rand, rw, rx, sstep, vn, type Pt } from './terrain.ts';
 
 /** A colossal tree: its foot, height, radius, which bank, and the trunk's centre at height fraction t. */
@@ -36,6 +37,9 @@ function tree(x: number, z: number, s: number): void {
     (Math.sin(t * 3 + ph) - Math.sin(ph)) * r * 0.8,
     (Math.cos(t * 2.3 + ph) - Math.cos(ph)) * r * 0.6,
   ];
+  // a trunk standing in a path steps aside (Azia: nothing on the paths). Only the trunk and its collider move: roots and
+  // branches are drawn from where it grew, so the seeded world around it stays as it was
+  const [tx, tz] = besidePath(x, z, r * 1.35, (a, b) => Math.abs(a - rx(b)) - rw(b) > 1);
   const g = new T.CylinderGeometry(r * 0.45, r, h, 30, 28, true);
   g.translate(0, h / 2, 0);
   const p = g.getAttribute('position');
@@ -47,7 +51,7 @@ function tree(x: number, z: number, s: number): void {
     const k =
       1 + 0.2 * Math.sin(Math.atan2(Z, X) * 5 + yy * 0.22 + ph) + 0.15 * vn(X * 0.7 + ph, yy * 0.3 + Z * 0.7);
     const o = off(t);
-    p.setXYZ(i, X * k + o[0] + x, yy + y, Z * k + o[1] + z);
+    p.setXYZ(i, X * k + o[0] + tx, yy + y, Z * k + o[1] + tz);
   }
   g.computeVertexNormals();
   woodGeos.push(colorize(g, barkCol));
@@ -81,7 +85,7 @@ function tree(x: number, z: number, s: number): void {
     },
   };
   trees.push(tr);
-  colliders.push([x, z, r * 1.35]);
+  colliders.push([tx, tz, r * 1.35]);
   for (let i = 0; i < 2; i++) {
     const A = tr.at(rand(0.35, 0.75)),
       dir = -s,
@@ -141,7 +145,14 @@ function tree(x: number, z: number, s: number): void {
   }
 }
 // rocks and the mossy cliff
-function rock(x: number, z: number, s: number, sy: number): void {
+/** Rocks this big (radius, metres) stand only out at the edge of the hollow (Azia); smaller ones stay where drawn. */
+const BIG_ROCK = 1.2;
+/** Where the big ones go: this far from the river's middle, plus their own radius, so just outside where you can walk
+ * (src/core/collide.ts keeps you within 38). */
+const EDGE = 38.5;
+function rock(drawnX: number, z: number, s: number, sy: number): void {
+  // moved after its draws, so nothing else in the seeded world moves
+  const x = s < BIG_ROCK ? drawnX : rx(z) + Math.sign(drawnX - rx(z)) * (EDGE + s);
   const g = new T.SphereGeometry(1, 40, 28),
     p = g.getAttribute('position'),
     ph = R() * 50;

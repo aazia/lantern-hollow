@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\":\"Kip. You don't have to explain it yet. I'm still holding your hand, so stay where you are a while. Where did you go while you were under? Was there anything in there, a dream or just dark?\",\"intent\":false,\"thought\":\"Kip woke up wishing they had stayed asleep. I sat with them and didn't rush to fix it.\",\"importance\":6,\"scores\":{\"relevance\":3,\"recognition\":2,\"continuity\":1,\"warmth\":3},\"flags\":[],\"reason\":\"Kip answered the moment honestly and let me stay with the hard part of waking.\",\"topics\":[\"illness\",\"waking up\",\"dreams\",\"Kip\"],\"quote_used\":null}",
+  "usage": {
+    "input_tokens": 368,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 15890,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 496,
+    "output_tokens_details": {
+      "thinking_tokens": 280
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

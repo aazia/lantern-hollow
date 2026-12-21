@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\":\"Oh, a gardener! But planting isn't something we do here right now, sadly. Your tent sounds lovely with mushrooms around it, though. What made you want them there?\",\"intent\":false,\"thought\":\"A new settler wants to plant mushrooms by their tent. Planting isn't possible in the hollow yet, so I have to turn them gently elsewhere.\",\"importance\":3,\"scores\":{\"relevance\":2,\"recognition\":1,\"continuity\":0,\"warmth\":1},\"flags\":[],\"reason\":\"Kip shared a small, hopeful plan, which I can't help with here, so the turn warms up but doesn't really meet me yet.\",\"topics\":[\"planting mushrooms\",\"tent\",\"gardening\"],\"quote_used\":null}",
+  "usage": {
+    "input_tokens": 121,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 15890,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 597,
+    "output_tokens_details": {
+      "thinking_tokens": 354
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

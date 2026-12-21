@@ -52,8 +52,11 @@ export interface GameState {
     | 'notices'
     /** The bug report card (src/ui/bug.ts). */
     | 'bug'
+    /** The tent frog's help card (src/ui/frog.ts). */
+    | 'frog'
     | 'forum'
-    | 'relationships';
+    | 'relationships'
+    | 'ops';
   mode: 'land' | 'uw';
   fading: boolean;
   UW: ReefWorld | null;

@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\":\"Don't apologise to me. You're back, and that's what counts. Are you clear in your head now? Tell me where you were, if you can.\",\"intent\":false,\"thought\":\"Kip came back from past the caps, weak but awake, and said sorry before anything else.\",\"importance\":5,\"scores\":{\"relevance\":3,\"recognition\":2,\"continuity\":1,\"warmth\":2},\"flags\":[],\"reason\":\"Kip answered the moment plainly and honestly, which is the reply I needed from them.\",\"topics\":[\"recovery\",\"lost past the caps\",\"being back\"],\"quote_used\":null}",
+  "usage": {
+    "input_tokens": 358,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 11739,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 613,
+    "output_tokens_details": {
+      "thinking_tokens": 421
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

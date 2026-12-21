@@ -1,5 +1,9 @@
 # Backend-2 status (temporary helper; one branch + PR per task, Azia merges)
 
+**2026-12-17 (chat reactions A):** #468 (group talk A) and #475 (hold for talk) merged. Open: #487 (group talk B
++ talkLeave), #488 (little: group care confirmed), #8 A chat reactions (migration 37). Next: #8 B (eavesdrop,
+caught banks from characters/caught), fallbackLines wiring, then #9 (gardening).
+
 Worktree: `../lantern-hollow-backend2`. Every PR carries this file, so it conflicts between my PRs: after one
 merges I merge main into the others and keep the newest text.
 
@@ -130,6 +134,29 @@ merges I merge main into the others and keep the newest text.
 - Simone wellbeing 0.0208 + talk 0.0046 (#176). backend2 total $0.3204.
 - **Total about $0.47 of $1 (cap raised by Azia, 2026-12-16).**
 
+**Waiting for the next re-record batch (the API key is at its limit; one announced run when it's back, cost quoted
+to the PM first; PM, 2026-12-17):**
+- **Newcomer wellbeing (§16.10, launch item):** Lune, Augie and Bernardo against the 85 wellbeing cases each, 255 calls.
+  They talk from the first evening with no replay coverage of their own voices; the care path itself is shared code.
+- **Augie's home wording:** "at the dark grove's north edge" in content/cast/augie.json `home`. It reaches the NPC-talk
+  prompt, so it waits for this batch (#411 kept main's text); re-record the npc-talk replay case "news: augie and
+  bernardo" with it.
+- **The voice re-test:** test:voice re-recorded against the current voice files (PM).
+- **Augie's banned words:** characters' branch `characters/augie-banned` (c91c170b, no PR yet) adds the shared generic
+  banned words to augie.voice.json (banned + section 10) and voices/augie.voice.md. Voice text reaches prompts, so
+  characters opens it with the home change when the batch is due.
+- **J3, the writing buddy and the journal prompt (backend1, #437):** the buddy's turn context gains today's
+  `journal.prompt` as an NPC-side line, so the dialogue prompt changes. Backend1 sends the exact prompt diff before the
+  batch runs.
+- **Group talk (#7, multiplayer.md §12):** new recordings, no old ones move: a talk case with two settlers, a judge
+  case on a group turn, a wellbeing case in a group (the care reply stays private), and later the group farewell
+  (PR B). The one-to-one prompt is unchanged.
+- **Chat reactions (#8, multiplayer.md §12):** the new `overhear` decision prompt has no recordings yet. Planned:
+  about 12 cases (small talk → ignore, name → approach, interest → mostly ignore, injection lines as records,
+  juicy → eavesdrop for gossips) and 6 wellbeing-adjacent ones from characters' #482 (scene "overheard"). No
+  existing recording moves.
+- Add to this list anything else that changes a recorded prompt meanwhile; nothing that changes one merges before.
+
 **Next:** deals B2 (npc v5 proposal rule + context lines, with backend1) in the one re-record batch; the deal
 calibration set (tests/deals, 21–42 calls) is held on `backend2/deal-calibration` for that batch. Up: deals-gossip
 (a broken deal raised once by the wronged NPC; NPC-to-NPC by gossip thresholds; migration 23). Merged today: #264
@@ -146,7 +173,21 @@ and the shared walker wireErrandPose; bedside wins.
 dev/eval $25); env audit `docs/design/drafts/env-audit.md` (11 gaps vs §19.8–19.9, 8 blockers, owners, order). v1-first:
 bare spots `caps: 0` #357; cooking #359 (town fire only, per Azia; own-tent fire behind an off unlock for her later
 story, decision own-fires); Hank walks to a new settler with the knife (`backend2/knife-visit`: errand kind
-`visit`, migration 29, `KNIFE_VISIT`). Next: the A-menu hunt list from the server.
+`visit`, migration 29, `KNIFE_VISIT`) #366 merged. Voice fixture #370. Welcome #386 (the most active NPC walks up at
+30 s with characters' line; {place} only where a tent can go). forgetPlayerErrands #397 (for backend1's account delete).
+
+**Town events:** engine #400 merged (migration 32; lantern evening → reading circle → river swim once Lune lives in
+town; two players or it fizzles; keepsakes; swim-bend waits for visuals' wading beach). Arrivals #410 merged (Lune,
+Augie, Bernardo one an evening; the cast's tents solid on the server). People layer PR 2 (`backend2/town-events-people`,
+no AI): characters' words from content/cast/events/ for mentions, arrive/beat/leave bubbles, the song after Lune's
+intro, dated keepsake notes, memories naming who came, fizzle lines and Lune's private hurt, Bernardo's Forum piece.
+People layer #446 merged. First words (`backend2/first-words`): a newcomer's own pre-written line to each settler it
+hasn't met, in its first 3 days, no AI (#449 merged). Arrival paths (`backend2/arrival-paths`): newcomers' walks in
+planned at build time, stored with a colliders hash. Arrival paths #455 merged. Leg cache (`backend2/replan-incremental`): routes re-plan only the legs a changed collider
+could reach, exactly equal to a full re-plan. Next: whisper
+paraphrase/gossip with backend1. Later and on the re-record list when built: Lune's proposal, invitations, the steward,
+the AI song. Deep signal (`backend2/deep-signal`): npcSay `deep` in test builds only, and mock judging for long turns, for
+client's Hank slice.
 
 **Mushroom windows (Azia):** #344 merged; was `backend2/fungi-windows`: time windows over clock marks, jellylamp `lit`, dusk
 rockets `appears: dusk`, `caps` per spot to clients, 18+ age comments, lantern-giant label.
@@ -154,6 +195,11 @@ rockets `appears: dusk`, `caps` per spot to clients, 18+ age comments, lantern-g
 **Unreproduced flake (2026-12-16):** one test:unit failure in ~41 runs on the deals branches, output not kept. 35 reruns
 (20 serial, 15 under 3x load) all passed; no real clock, unseeded randomness or near-timeout test found. CI now
 uploads a JUnit report on failure (#264): if it recurs, the artifact names the test.
+
+**Arrivals (Azia: Lune the first evening, Augie the second, Bernardo the third):** `backend2/arrivals`, no AI.
+Dynamic residents (meta `arrived:<id>`), characters' scenes at the fire, memories, the Forum piece as written,
+`townsfolk` message, Moss as `companion`, `frogHelp` with `after` gates. Next: the newcomer's first words to each
+settler once #386 (pre-written opener line) is on main; npcTentColliders in refreshTents once props lands it.
 
 **Blocked:** nothing.
 **Found:** `tests/unit/openers.test.ts` fixed 5 ms wait fails now and then under load; PM passed it to backend1

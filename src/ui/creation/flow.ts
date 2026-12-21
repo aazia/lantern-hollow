@@ -1,71 +1,38 @@
-// Settler creation (accounts.md §17 step 5, settler-creation.md): ten steps, one per screen, a live preview on the
+// Settler creation (accounts.md §17 step 5, settler-creation.md): five steps, one per screen, a live preview on the
 // right. Mouse for everything; 1–9 pick the step's first row of options, Enter goes on (CLAUDE.md §3). Every step
 // can be skipped and "Surprise me" fills them all. The rules, ranges and the final check are shared/settler.ts (the
-// server's too); player text is only ever set as text (security.md §15). Opened with ?create until accounts (P5)
-// open it for a player with no living settler; the result waits in memory for the server to take it.
-import { hollowTime, type DayPhase } from '../../sim/clock.ts';
+// server's too); player text is only ever set as text (security.md §15). Opened for a new account by a welcome
+// with needsSettler (src/ui/firstSettler.ts), after a final death (src/ui/final.ts), or locally with ?create.
 import {
-  ACCESSORIES,
   COAT_LENGTHS,
-  DRIFTED_FROM_MAX,
-  EXPRESSIONS,
-  EYE,
   GARMENT_SLOTS,
   HAIR_TYPES,
-  KIN,
-  KIN_IDS,
-  LEAVING_BEHIND_MAX,
-  LIDS,
   NAME,
-  PATTERN_CONTRAST,
-  PATTERNS,
-  SIZE,
   SettlerDraft,
   TENT_CANVAS,
   TENT_SHAPES,
   clampColour,
   clampSettler,
   defaultLook,
-  morphRange,
   nameProblem,
   type ClothSlot,
   type GarmentSlot,
-  type KinId,
-  type Morph,
-  type Range,
 } from '../../../shared/settler.ts';
 import { G } from '../../state.ts';
 import { CURSOR_SIZES, setCursorSize, type CursorSize } from '../settings.ts';
-import { buildOf, buildRange, rng, surprise, withBuild, withKin, withSkin, type Look } from './look.ts';
+import { fixedLook, rng, surprise, withSkin, type Look } from './look.ts';
 import { createPreview, type SettlerPreview } from './preview.ts';
 import { SWATCHES, type Swatch } from './swatches.ts';
 
-const STEPS = [
-  'Kin',
-  'Body',
-  'Face',
-  'Colours',
-  'Hair',
-  'Clothes',
-  'One small thing',
-  'Your tent',
-  'Name',
-  'Look at yourself',
-] as const;
+const STEPS = ['Skin and eyes', 'Hair', 'Clothes', 'Your tent', 'Name'] as const;
+const TENT_STEP = 3;
+const NAME_STEP = STEPS.length - 1;
 
 const nice = (s: string) => (s.split('.').pop() ?? s).replace(/[-_]/g, ' ').replace(/^./, (c) => c.toUpperCase());
-const MORPH_LABEL: Partial<Record<Morph, string>> = {
-  belly: 'Belly',
-  shoulders: 'Shoulders',
-  leg_length: 'Leg length',
-  arm_length: 'Arm length',
-  hand_size: 'Hands',
-  stoop: 'Posture',
-  brow: 'Brow',
-  nose_length: 'Nose',
-  forehead: 'Forehead',
-  jowls: 'Cheeks',
-};
+
+/** The server's name rules, and no apostrophes (first-session brief). */
+const nameTrouble = (name: string): string | null =>
+  /['’]/.test(name) ? 'no apostrophes' : nameProblem(name);
 
 interface Result {
   draft: SettlerDraft;
@@ -73,14 +40,14 @@ interface Result {
 let root: HTMLElement | null = null;
 let preview: SettlerPreview | null = null;
 let step = 0;
-let look: Look = defaultLook();
-let text = { name: '', driftedFrom: '', leavingBehind: '' };
+let look: Look = fixedLook(defaultLook());
+let name = '';
 let result: Result | null = null;
+/** Why the server turned the settler down, when it isn't the name (shown on the last screen). */
+let refused = '';
 /** Who takes the new settler (beginning again after a final death, src/ui/final.ts); none for ?create. */
-const WHEN: Record<DayPhase, string> = { dawn: 'at dawn', day: 'by day', dusk: 'at dusk', night: 'at night' };
 let onDone: ((draft: SettlerDraft) => void) | null = null;
 let seed = Date.now() >>> 0;
-const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', txt = ''): HTMLElementTagNameMap[K] {
   const e = document.createElement(tag);
@@ -91,7 +58,6 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', txt = ''): 
 
 function set(next: Look): void {
   look = next;
-  preview?.show(look);
   render();
 }
 
@@ -118,23 +84,6 @@ function options(label: string, opts: readonly Opt[], current: string, pick: (id
     box.append(b);
   });
   return box;
-}
-
-function slider(label: string, r: Range, value: number, change: (v: number) => void, ends?: [string, string]) {
-  const wrap = el('label', 'slider');
-  const name = el('span', '', label);
-  const input = el('input');
-  input.type = 'range';
-  input.min = String(r.min);
-  input.max = String(r.max);
-  input.step = '0.01';
-  input.value = String(value);
-  input.setAttribute('aria-label', label);
-  input.addEventListener('input', () => change(Number(input.value)));
-  wrap.append(name);
-  if (ends) wrap.append(el('small', '', ends[0]), input, el('small', '', ends[1]));
-  else wrap.append(input);
-  return wrap;
 }
 
 /** Named swatches plus a free colour picker that is clamped to the hollow's range (§6). */
@@ -178,20 +127,6 @@ function field(label: string, max: number, value: string, change: (v: string) =>
 
 // ---------- the steps ----------
 
-const kinParts = (k: KinId) => KIN[k].parts;
-const has = (type: string) => look.parts.some((p) => p.type === type);
-const partScale = (type: string) => look.parts.find((p) => p.type === type)?.scale ?? 1;
-const withPart = (type: string, on: boolean, scale?: number): Look => {
-  const spec = kinParts(look.kin).find((p) => p.type === type);
-  const rest = look.parts.filter((p) => p.type !== type);
-  if (!on) return clampSettler({ ...look, parts: rest });
-  const socket = type === EYE.type ? EYE.socket : (spec?.socket ?? '');
-  return clampSettler({ ...look, parts: [...rest, { type, socket, scale: scale ?? partScale(type) }] });
-};
-const morph = (m: Morph) =>
-  slider(MORPH_LABEL[m] ?? nice(m), morphRange(look.kin, m), look.morphs[m] ?? 0, (v) =>
-    set(clampSettler({ ...look, morphs: { ...look.morphs, [m]: v } })),
-  );
 const garment = (slot: GarmentSlot) => look.clothes.find((g) => slotOfType(g.type) === slot);
 function slotOfType(type: string): GarmentSlot | undefined {
   return (Object.keys(GARMENT_SLOTS) as GarmentSlot[]).find((s) =>
@@ -204,29 +139,11 @@ function body(): HTMLElement[] {
   switch (step) {
     case 0: {
       out.push(
-        options(
-          'Kin',
-          KIN_IDS.map((k) => ({ id: k, label: KIN[k].label })),
-          look.kin,
-          (k) => set(withKin(look, k as KinId)),
-          true,
+        swatches('Skin', SWATCHES.skin, look.palette.back, (hex) => set(withSkin(look, hex))),
+        swatches('Eyes', SWATCHES.eye, look.palette.eye, (hex) =>
+          set(clampSettler({ ...look, palette: { ...look.palette, eye: hex } })),
         ),
-      );
-      for (const p of kinParts(look.kin).filter((x) => !x.required)) {
-        out.push(
-          options(
-            nice(p.type),
-            [
-              { id: 'off', label: 'No' },
-              { id: 'on', label: 'Yes', ...(p.new && { soon: true }) },
-            ],
-            has(p.type) ? 'on' : 'off',
-            (v) => set(withPart(p.type, v === 'on')),
-          ),
-        );
-      }
-      // §14: cursor size is offered on the first screen
-      out.push(
+        // §14: cursor size is offered on the first screen
         options(
           'Cursor size',
           (Object.keys(CURSOR_SIZES) as CursorSize[]).map((s) => ({ id: s, label: nice(s) })),
@@ -241,63 +158,6 @@ function body(): HTMLElement[] {
     }
     case 1:
       out.push(
-        slider('Height', SIZE, look.size, (v) => set(clampSettler({ ...look, size: v }))),
-        slider('Build', buildRange(look.kin), buildOf(look), (v) => set(withBuild(look, v)), ['slender', 'sturdy']),
-        ...(['belly', 'shoulders', 'leg_length', 'arm_length', 'hand_size', 'stoop'] as Morph[]).map(morph),
-      );
-      break;
-    case 2: {
-      const ear = kinParts(look.kin).find((p) => p.required && p.socket === 'ear');
-      out.push(
-        options(
-          'Resting face',
-          EXPRESSIONS.map((x) => ({ id: x, label: nice(x) })),
-          look.expression,
-          (x) => set(clampSettler({ ...look, expression: x as Look['expression'] })),
-          true,
-        ),
-        options(
-          'Eye shape',
-          LIDS.map((x) => ({ id: x, label: nice(x) })),
-          look.lid,
-          (x) => set(clampSettler({ ...look, lid: x as Look['lid'] })),
-        ),
-        slider('Eyes', EYE.scale, partScale(EYE.type), (v) => set(withPart(EYE.type, true, v))),
-        ...(['brow', 'nose_length', 'forehead', 'jowls'] as Morph[]).map(morph),
-      );
-      if (ear) out.push(slider('Ears', ear.scale, partScale(ear.type), (v) => set(withPart(ear.type, true, v))));
-      out.push(
-        options(
-          'Freckles and markings',
-          PATTERNS.map((x) => ({ id: x, label: nice(x) })),
-          look.pattern.type,
-          (x) => set(clampSettler({ ...look, pattern: { ...look.pattern, type: x as Look['pattern']['type'] } })),
-        ),
-      );
-      if (look.pattern.type !== 'none')
-        out.push(
-          slider('How strong', PATTERN_CONTRAST, look.pattern.contrast, (v) =>
-            set(clampSettler({ ...look, pattern: { ...look.pattern, contrast: v } })),
-          ),
-        );
-      break;
-    }
-    case 3: {
-      const pal = (k: keyof Look['palette']) => (hex: string) =>
-        set(clampSettler({ ...look, palette: { ...look.palette, [k]: hex } }));
-      out.push(
-        swatches('Skin', SWATCHES.skin, look.palette.back, (hex) => set(withSkin(look, hex))),
-        swatches('Flush', SWATCHES.flush, look.palette.accent, pal('accent')),
-        swatches('Eyes', SWATCHES.eye, look.palette.eye, pal('eye')),
-        swatches('Hair', SWATCHES.hair, look.hair.colour, (hex) =>
-          set(clampSettler({ ...look, hair: { ...look.hair, colour: hex } })),
-        ),
-        swatches('Glow', SWATCHES.glow, look.palette.glow, pal('glow'), true),
-      );
-      break;
-    }
-    case 4:
-      out.push(
         options(
           'Hair',
           HAIR_TYPES.map((h) => ({ id: h.type, label: nice(h.type), ...(h.new && { soon: true }) })),
@@ -305,9 +165,12 @@ function body(): HTMLElement[] {
           (t) => set(clampSettler({ ...look, hair: { ...look.hair, type: t } })),
           true,
         ),
+        swatches('Hair colour', SWATCHES.hair, look.hair.colour, (hex) =>
+          set(clampSettler({ ...look, hair: { ...look.hair, colour: hex } })),
+        ),
       );
       break;
-    case 5: {
+    case 2: {
       let first = true;
       for (const slot of Object.keys(GARMENT_SLOTS) as GarmentSlot[]) {
         const s = GARMENT_SLOTS[slot];
@@ -360,22 +223,7 @@ function body(): HTMLElement[] {
         );
       break;
     }
-    case 6:
-      out.push(
-        el('p', 'lede', 'The one thing you brought from wherever you drifted from.'),
-        options(
-          'One small thing',
-          [
-            { id: '', label: 'Nothing' },
-            ...ACCESSORIES.map((a) => ({ id: a.type, label: nice(a.type), ...(a.new && { soon: true }) })),
-          ],
-          look.keepsakes[0]?.type ?? '',
-          (t) => set(clampSettler({ ...look, keepsakes: t ? [{ type: t, socket: 'lapel' }] : [] })),
-          true,
-        ),
-      );
-      break;
-    case 7:
+    case TENT_STEP:
       out.push(
         options(
           'Shape',
@@ -392,29 +240,12 @@ function body(): HTMLElement[] {
         ),
       );
       break;
-    case 8: {
-      const problem = el('p', 'problem');
-      const showProblem = () => {
-        problem.textContent = text.name ? (nameProblem(text.name) ?? '') : '';
-      };
-      showProblem();
+    case NAME_STEP: {
       out.push(
-        field('Your name', NAME.max, text.name, (v) => {
-          text.name = v;
-          showProblem();
-        }),
-        problem,
-        field('Where did you drift from?', DRIFTED_FROM_MAX, text.driftedFrom, (v) => (text.driftedFrom = v), 'The townsfolk may ask.'),
-        field('What are you leaving behind?', LEAVING_BEHIND_MAX, text.leavingBehind, (v) => (text.leavingBehind = v), 'Optional.'),
+        field('Your name', NAME.max, name, (v) => (name = v)),
+        el('p', 'lede', 'Letters, spaces and hyphens. It is what everyone will call you.'),
       );
-      break;
-    }
-    case 9: {
-      // the hollow's clock is New York's (CLAUDE.md, Time): name the time it really is (characters, #389)
-      const when = WHEN[hollowTime(Date.now()).phase];
-      out.push(el('p', 'lede', `${text.name ? text.name.trim() : 'You'}, at the riverbank ${when}.`));
-      const problems = el('ul', 'problems');
-      out.push(problems);
+      if (refused) out.push(el('p', 'problem', refused));
       break;
     }
   }
@@ -429,15 +260,12 @@ function go(to: number): void {
 }
 
 function finish(): void {
-  const r = SettlerDraft.safeParse({ ...text, look });
+  const trouble = nameTrouble(name);
+  if (trouble) return nameDialog(trouble);
+  const r = SettlerDraft.safeParse({ name, driftedFrom: '', leavingBehind: '', look });
   if (!r.success) {
-    listProblems(
-      r.error.issues.map((i) => ({
-        name: i.path[0] === 'name',
-        text: `${i.path[0] === 'name' ? 'Name' : nice(String(i.path.at(-1) ?? ''))}: ${i.message}`,
-      })),
-    );
-    return;
+    refused = r.error.issues.map((i) => `${nice(String(i.path.at(-1) ?? ''))}: ${i.message}`).join(' ');
+    return go(NAME_STEP);
   }
   result = { draft: r.data };
   const done = onDone;
@@ -446,20 +274,37 @@ function finish(): void {
   done?.(r.data);
 }
 
-/** The last step's list of problems, with a way back to the name when the name is the problem. */
-function listProblems(items: { name: boolean; text: string }[]): void {
-  root?.querySelector('.problems')?.replaceChildren(
-    ...items.map((p) => {
-      const li = el('li', '', p.text + ' ');
-      if (p.name) {
-        const fix = el('button', 'fix', 'Choose a name');
-        fix.type = 'button';
-        fix.addEventListener('click', () => go(8));
-        li.append(fix);
-      }
-      return li;
-    }),
-  );
+/** A name that won't do: the reason and the name field together, in the middle of the screen. */
+function nameDialog(reason: string): void {
+  root?.querySelector('.name-popup')?.remove();
+  const back = el('div', 'name-popup');
+  const box = el('div', 'name-box');
+  box.setAttribute('role', 'alertdialog');
+  box.setAttribute('aria-modal', 'true');
+  box.setAttribute('aria-label', 'Your name');
+  const why = el('p', 'problem', reason.replace(/^./, (c) => c.toUpperCase()) + '.');
+  const input = field('Your name', NAME.max, name, (v) => (name = v));
+  const retry = () => {
+    const still = nameTrouble(name);
+    if (still) return nameDialog(still);
+    back.remove();
+    refused = '';
+    render();
+  };
+  const ok = el('button', 'ok', 'Use this name');
+  ok.type = 'button';
+  ok.addEventListener('click', retry);
+  box.addEventListener('keydown', (e) => {
+    e.stopPropagation(); // Enter here answers the popup, not the screen behind it
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      retry();
+    }
+  });
+  box.append(why, input, ok);
+  back.append(box);
+  root?.append(back);
+  box.querySelector('input')?.focus();
 }
 
 function render(): void {
@@ -493,6 +338,7 @@ function render(): void {
     last ? btn('Enter the hollow', 'enter', finish) : btn('Next', 'next', () => go(step + 1)),
   );
   root.dataset.step = String(step + 1);
+  preview?.show(look, step === TENT_STEP ? 'tent' : 'settler');
 }
 
 function onKey(e: KeyboardEvent): void {
@@ -526,8 +372,9 @@ export function openCreation(
 ): void {
   if (root) return;
   onDone = opts.done ?? null;
-  look = clampSettler(start);
-  step = opts.problem ? STEPS.length - 1 : 0;
+  look = fixedLook(clampSettler(start));
+  step = opts.problem ? NAME_STEP : 0;
+  refused = opts.problem && !opts.problem.name ? opts.problem.text : '';
   result = null;
   root = el('section');
   root.id = 'creation';
@@ -543,7 +390,6 @@ export function openCreation(
   left.append(el('nav', 'rail'), el('div', 'step'), el('div', 'nav'));
   const right = el('div', 'right');
   preview = createPreview();
-  preview.spin(!reduced());
   const lightBtn = el('button', 'light', 'Daylight');
   lightBtn.type = 'button';
   lightBtn.addEventListener('click', () => {
@@ -557,9 +403,8 @@ export function openCreation(
   document.body.append(root);
   G.ui = 'creation';
   addEventListener('keydown', onKey);
-  preview.show(look);
   render();
-  if (opts.problem) listProblems([opts.problem]);
+  if (opts.problem?.name) nameDialog(opts.problem.text);
 }
 
 export function closeCreation(): void {
@@ -583,7 +428,7 @@ export function creationState() {
     open: !!root,
     step: step + 1,
     look,
-    text: { ...text },
+    text: { name },
     preview: preview?.state() ?? null,
   };
 }
@@ -595,5 +440,5 @@ export function setSurpriseSeed(s: number): void {
 
 /** Reset the text fields (a new life starts with none: §13). */
 export function resetCreationText(): void {
-  text = { name: '', driftedFrom: '', leavingBehind: '' };
+  name = '';
 }

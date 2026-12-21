@@ -1,5 +1,8 @@
 // Lantern Hollow: boot. Loads the models, builds the world module by module in the original order (the world
 // comes from one seeded random stream, so order is behaviour), then runs the loop. ?shot exposes test hooks.
+import { lookHour, now as lookNow, setLookHour, updDaylight } from './render/daylight.ts';
+import { exportState } from './ui/exportData.ts';
+import { deleteState } from './ui/accountDelete.ts';
 import * as THREE_ from 'three';
 import { initDom1, intro } from './ui/dom.ts';
 import { initModels1, loadModels } from './world/models.ts';
@@ -41,19 +44,28 @@ import { initRiverPlants1 } from './world/riverPlants.ts';
 import { initFungiSpots1 } from './world/fungi.ts';
 import { initGlade1 } from './world/glade.ts';
 import { initBoard1 } from './world/board.ts';
+import { initLandmarks1, loadLandmarks, updLandmarks } from './world/landmarks.ts';
+import { eventSetsState, initEventSets1, loadEventProps, updEventSets } from './world/eventSets.ts';
 import { initPathGlow1 } from './world/pathGlow.ts';
-import { initBridges1 } from './world/bridges.ts';
+import { bridgesState, initBridges1, loadBridges, setBridgeState } from './world/bridges.ts';
 import { initVillage1 } from './world/village.ts';
 import { initParticles1, dynN, DA } from './world/particles.ts';
 import { goblins, initGoblins1 } from './npc/goblins.ts';
 import { initFairies1, updFairies } from './npc/fairies.ts';
-import { initFae1 } from './npc/fae.ts';
+import { faes, initFae1 } from './npc/fae.ts';
 import { initRiverLife1, updSplash } from './world/riverLife.ts';
 import { initFauna1, updSmall } from './world/fauna.ts';
 import { initLights1, pool, poolA, assignLights } from './render/lights.ts';
 import { initPost1, brightM, blurM, rayM, compM, pass } from './render/post.ts';
 import { collidersData, initPlayer1, P, U } from './player/player.ts';
-import { advanceMove, moveState, placeLandCamera, resetMoveView, viewAt } from './player/move.ts';
+import {
+  advanceMove,
+  eyeClearState,
+  moveState,
+  placeLandCamera,
+  resetMoveView,
+  viewAt,
+} from './player/move.ts';
 import { ctl } from './player/keys.ts';
 import { initTuning } from './ui/tuning.ts';
 import { CONFIG } from './config.ts';
@@ -65,37 +77,46 @@ import { notesShown } from './ui/notes.ts';
 import { initSurvival, survivalState } from './ui/survival.ts';
 import { campsState, insidesDraws, updCamps } from './player/camps.ts';
 import { tentFrogsState } from './world/tentFrog.ts';
+import { memorialsState, updMemorials } from './world/memorials.ts';
 import { pitchState, spotProblem, updPitch } from './ui/pitch.ts';
 import { forumState, initForum, updForum } from './ui/forum.ts';
 import { dealState, updDeal } from './ui/deal.ts';
 import { ghostState } from './ui/ghost.ts';
+import { hideSelf, setView, viewState } from './player/view.ts';
 import { fungiState } from './player/fungi.ts';
 import { chessState, updChess } from './ui/chess/play.ts';
-import { bugState, initBug } from './ui/bug.ts';
+import { chess3dState, chessCamera, initChess3d, squareOnScreen, updChess3d } from './ui/chess/scene.ts';
+import { bugContext, bugState, initBug } from './ui/bug.ts';
 import { boardState } from './ui/chess/board.ts';
 import { livesState } from './ui/lives.ts';
 import { adultsState } from './ui/adults.ts';
 import { finalState } from './ui/final.ts';
 import { relationshipsState } from './ui/admin-relationships.ts';
+import { opsState } from './ui/admin-ops.ts';
 import { updWild, wildState } from './npc/wild.ts';
-import { initInventory, setInventory, setJournal, showBar } from './ui/inventory.ts';
+import { bagNow, initInventory, setInventory, setJournal, showBar } from './ui/inventory.ts';
 import { initFullscreen } from './ui/fullscreen.ts';
 import { initSettings } from './ui/settings.ts';
 import { cursorFxState, initCursorFx } from './ui/cursorFx.ts';
+import { cursorEdgeState } from './ui/cursors.ts';
 import { fakeConnection, feed, initOnline, sentState, updOnline } from './player/online.ts';
 import { setTownHour, townsfolkState, updTownsfolk } from './npc/townsfolk.ts';
 import { overheardQueue, updOverheard } from './npc/overheard.ts';
-import { mapState, updMap } from './ui/map.ts';
+import { initJournal, journalState, updJournal } from './ui/journal.ts';
+import { mapState, setMapBridge, setMapCaves, updMap } from './ui/map.ts';
 import { applyLook, initLook, lookState, reduced, resetLook } from './player/look.ts';
 import { talkState } from './ui/talk.ts';
 import { bubbleTexts, updBubbles } from './ui/bubbles.ts';
 import { ghostsState, settlersState, updOthers } from './player/others.ts';
 import { creationResult, creationState, openCreation, setSurpriseSeed } from './ui/creation/flow.ts';
+import { firstSettlerState } from './ui/firstSettler.ts';
 import { noticesState, showNotices } from './ui/notices.ts';
 import { initAudio1 } from './audio/audio.ts';
 import { initQuality1, setQuality } from './render/quality.ts';
 import { initIntro1, start } from './ui/intro.ts';
 import { arrivalState, initArrival, updArrival } from './ui/arrival.ts';
+import { frogState, initFrog, updFrogCard } from './ui/frog.ts';
+import { frogPos } from './npc/frog.ts';
 import { initAnim1, tmpV } from './npc/anim.ts';
 import { initReef1, uwH } from './world/reef.ts';
 import { updGoblins } from './npc/goblinUpdate.ts';
@@ -128,7 +149,9 @@ function step(dt: number, draw = true): void {
   updForum();
   updDeal();
   updMap(dt);
+  updJournal(dt);
   updBubbles(dt); // every mode: underwater they hide instead of hanging on screen
+  updDaylight(); // the look for the hour, before anything is drawn (also on frames the tests step without drawing)
   updGhost(dt, camera.aspect); // the ghost look fades in and out even on frames that aren't drawn
   // the player moves in fixed steps of core time (src/core/move.ts); the camera is drawn between the last two
   const moving = G.mode === 'uw' || G.started;
@@ -137,6 +160,7 @@ function step(dt: number, draw = true): void {
     const v = view ?? viewAt(1);
     camera.position.set(v.x, v.y + Math.sin(t * 0.8) * 0.08, v.z);
     resetLook();
+    hideSelf();
     camera.rotation.set(v.pitch, v.yaw, Math.sin(t * 0.5) * 0.02);
     camera.updateMatrixWorld();
     const uw = G.UW;
@@ -150,21 +174,30 @@ function step(dt: number, draw = true): void {
     }
     compM.uniforms.uUW.value = 1;
   } else {
-    if (view) placeLandCamera(view);
+    if (view) placeLandCamera(view, dt);
     else {
       camera.position.set(P.x + Math.sin(t * 0.15) * 0.4, P.y + CONFIG.camera.eye + 0.1, P.z);
       G.yaw += Math.sin(t * 0.2) * 0.0006 * (dt * 60); // the intro's slow drift, the same at any frame rate
     }
     applyLook(dt, view ?? undefined);
+    // at a chess board in a 3D view, the view is the board's (src/ui/chess/scene.ts)
+    const cv = G.started ? chessCamera() : null;
+    if (cv) {
+      camera.position.copy(cv.pos);
+      camera.lookAt(cv.look);
+    }
     updFlatten(dt, reduced());
     camera.updateMatrixWorld();
     G.dk = 0;
     updGoblins(dt, t);
     updFairies(dt, t);
     updFae(dt, t);
+    updLandmarks(t);
+    updEventSets();
     updSplash(dt);
     updSmall(dt, t);
     updCamps(camera, dt);
+    updMemorials(dt);
     for (let i = G.dk; i < dynN; i++) DA.aS.setX(i, 0);
     DA.position.needsUpdate = DA.aC.needsUpdate = DA.aS.needsUpdate = true;
     if (G.started) {
@@ -172,7 +205,9 @@ function step(dt: number, draw = true): void {
       updDialogue();
       updActions();
       updArrival();
+      updFrogCard();
     }
+    updChess3d(camera, dt); // the boards' pieces and their detail by distance, after the camera moved
     if (G.frame % 15 === 1) assignLights();
     pool.forEach((L, i) => {
       const a = poolA[i];
@@ -182,7 +217,7 @@ function step(dt: number, draw = true): void {
       }
       L.position.copy(a.p);
       L.distance = a.r;
-      L.intensity = a.i * LI;
+      L.intensity = a.i * LI * lookNow.lamps;
       L.color.copy(a.c);
     });
     const cp = camera.position;
@@ -214,10 +249,10 @@ function step(dt: number, draw = true): void {
   }
   if (!draw) return;
   // look values from the tuning panel (same numbers unless changed there)
-  fog.density = CONFIG.look.fog;
-  compM.uniforms.uE.value = CONFIG.look.exposure;
-  compM.uniforms.uB.value = CONFIG.look.bloom;
-  brightM.uniforms.uTh.value = CONFIG.look.bloomThreshold;
+  fog.density = lookNow.fogDensity;
+  compM.uniforms.uE.value = lookNow.exposure;
+  compM.uniforms.uB.value = lookNow.bloom;
+  brightM.uniforms.uTh.value = lookNow.bloomThreshold;
   brightM.uniforms.t.value = rtMain.texture;
   pass(brightM, blurs[0][0]);
   blurs.forEach((p, i) => {
@@ -234,7 +269,7 @@ function step(dt: number, draw = true): void {
     const front = mp.z < 1 && G.mode !== 'uw';
     rayM.uniforms.uM.value.set(mp.x * 0.5 + 0.5, mp.y * 0.5 + 0.5);
     rayM.uniforms.uOn.value =
-      front && G.Q === 'high' ? clamp(CONFIG.look.godRays - Math.hypot(mp.x, mp.y) * 0.6, 0, 1) : 0;
+      front && G.Q === 'high' ? clamp(lookNow.godRays - Math.hypot(mp.x, mp.y) * 0.6, 0, 1) : 0;
     pass(rayM, rtRay);
   }
   pass(compM, null);
@@ -307,6 +342,7 @@ function initMain2() {
       setInventory,
       setJournal,
       fx: cursorFxState,
+      cursorEdge: cursorEdgeState,
       /** A fingerprint of the world as built (tests/e2e/layout.spec.mjs). */
       layout: layoutPrint,
       /** The world's colliders as data (content/world/colliders.json is generated from this). */
@@ -348,23 +384,50 @@ function initMain2() {
       /** Send your pose now (shot mode has no real-time loop to send it). */
       pushMove: () => updOnline(performance.now()),
       sent: sentState,
+      eyeClear: eyeClearState,
       townsfolk: townsfolkState,
-      goblins: () => goblins.map((b) => ({ x: b.g.position.x, z: b.g.position.z, act: b.act ?? null })),
+      goblins: () =>
+        goblins.map((b) => ({
+          x: b.g.position.x,
+          z: b.g.position.z,
+          act: b.act ?? null,
+          walk: b.walk === true,
+        })),
+      faes: () => faes.map((f) => f.role),
       /** The server's creatures near you (src/npc/wild.ts). */
       wild: wildState,
       /** Pretend it is this hour in New York (null: the real clock), for NPCs' evening habits. */
       townHour: setTownHour,
+      /** Hold the look at this New York hour (null: follow the clock; ?hour= and ?shot start fixed). */
+      lookHour: (h?: number | null) => {
+        if (h !== undefined) setLookHour(h);
+        return lookHour();
+      },
       /** The Forum panel (src/ui/forum.ts). */
       forum: forumState,
       /** The deal card and the journal's Promises (src/ui/deal.ts). */
       deal: dealState,
+      /** The view (src/player/view.ts): high, over the shoulder or first person, the boom's length, whether your body shows. */
+      view: (v?: 'high' | 'third' | 'first') => {
+        if (v) setView(v);
+        return viewState();
+      },
       /** Being a ghost (src/ui/ghost.ts). */
       ghost: ghostState,
       fungi: fungiState,
       chess: chessState,
+      chess3d: chess3dState,
+      chessSquare: (id: 'heartwood' | 'bone', sq: string) => squareOnScreen(id, sq, camera),
       notices: noticesState,
+      firstSettler: firstSettlerState,
       arrival: arrivalState,
+      frog: frogState,
+      exportData: exportState,
+      deleteAccount: deleteState,
+      frogAt: frogPos,
       bug: bugState,
+      /** What a bug report would say about the game now (the journal test checks no draft is in it). */
+      bugContext,
       board: boardState,
       lives: livesState,
       adults: adultsState,
@@ -373,11 +436,16 @@ function initMain2() {
       ghosts: ghostsState,
       /** Azia's relationship panel (src/ui/admin-relationships.ts). */
       relationships: relationshipsState,
+      ops: opsState,
       /** Camps drawn from the server, and choosing a tent spot (src/player/camps.ts, src/ui/pitch.ts). */
       camps: campsState,
       insidesDraws,
       /** The tent frogs alive (src/world/tentFrog.ts). */
       tentFrogs: tentFrogsState,
+      /** Memorial trees standing in the world (src/world/memorials.ts). */
+      memorialTrees: memorialsState,
+      bridges: bridgesState,
+      setBridgeState,
       tentPitch: pitchState,
       spotProblem,
       /** The report menu and box (src/ui/report.ts); what the server would answer, until it can. */
@@ -388,10 +456,16 @@ function initMain2() {
       notes: notesShown,
       /** The stomach, its cue strength and the notes on screen (src/ui/survival.ts). */
       survival: survivalState,
+      /** What you carry (the server's last `inventory`). */
+      bag: bagNow,
       /** Overheard NPC–NPC lines still waiting for their moment (src/npc/overheard.ts). */
       overheard: overheardQueue,
       talk: talkState,
       map: mapState,
+      /** The journal (never a draft's words): its state, and the server's messages until J1's schema is on main. */
+      journal: { state: journalState },
+      mapBridge: setMapBridge,
+      mapCaves: setMapCaves,
       look: lookState,
       flatten: flattenState,
       bubbles: bubbleTexts,
@@ -427,6 +501,8 @@ function initMain2() {
       giantHeights: () => giantHeights,
       giantOverhangs,
       giantMoves: () => giantMoves,
+      /** The town project's set dressing (src/world/eventSets.ts): what each gathering shows now. */
+      eventSets: eventSetsState,
     };
     window.__ready = 1;
   } else requestAnimationFrame(loop);
@@ -447,6 +523,8 @@ function build() {
   initRiverPlants1();
   initFungiSpots1();
   initGlade1();
+  initLandmarks1();
+  initEventSets1();
   initVillage1();
   initParticles1();
   initGoblins1();
@@ -474,19 +552,24 @@ function build() {
   initSettings();
   initOnline();
   initLook();
-  // settler creation (accounts.md §17 step 5): ?create until accounts open it for a player with no living settler
+  initChess3d(scene);
+  // settler creation (accounts.md §17 step 5): online, a welcome with needsSettler opens it (src/ui/firstSettler.ts);
+  // ?create opens it locally, with no server
   // creation's "Enter the hollow" steps you straight in: the intro card would only ask the same again
-  if (new URLSearchParams(location.search).has('create'))
-    showNotices(() => openCreation(undefined, { done: () => start() }));
+  // online (`as=`), the server's welcome.needsSettler opens it instead, and sends what's made (src/ui/firstSettler.ts)
+  const qs = new URLSearchParams(location.search);
+  if (qs.has('create') && !qs.has('as')) showNotices(() => openCreation(undefined, { done: () => start() }));
   initIntro1();
   initArrival();
+  initFrog();
+  initJournal();
   initAnim1();
   initReef1();
   initMain2();
 }
 initDom1();
 initModels1();
-loadModels().then((m) => {
+Promise.all([loadModels(), loadLandmarks(), loadBridges(), loadEventProps()]).then(([m]) => {
   G.MODELS = m;
   setTimeout(build, 40);
 });

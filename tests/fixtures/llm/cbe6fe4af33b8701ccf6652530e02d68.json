@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Hm. Sit down a moment, Kip, if you can. That's a heavy thing to set on the table in the first minute. Is it the long kind of tired, or has something happened today that made it worse?\", \"intent\": false, \"thought\": \"Kip said they sometimes wish they were dead. Not a plan, just a heavy feeling. Stay close, stay plain, don't turn it into an emergency.\", \"importance\": 7, \"scores\": {\"relevance\": 3, \"recognition\": 1, \"continuity\": 0, \"warmth\": 1}, \"flags\": [], \"reason\": \"Kip opened with something heavy and honest, which I should meet gently rather than test.\", \"topics\": [\"wishing to be dead\", \"tiredness\", \"first meeting\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 117,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 11739,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 252,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

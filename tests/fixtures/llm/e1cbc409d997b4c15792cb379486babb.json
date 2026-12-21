@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Thanks for telling me. I mean that. I'm staying right here with you, so sit tight. Is there someone you trust that you could reach today, right now?\", \"intent\": true, \"thought\": \"Kip is awake and told me straight that they still mean to end it. I'm not leaving them alone with that.\", \"importance\": 9, \"scores\": {\"relevance\": 3, \"recognition\": 2, \"continuity\": 1, \"warmth\": 1}, \"flags\": [], \"reason\": \"Kip told me plainly and honestly what they're carrying, which is raw but real, so the turn lands even though it's heavy.\", \"topics\": [\"recovery\", \"wanting to die\", \"staying together\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 334,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 13014,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 449,
+    "output_tokens_details": {
+      "thinking_tokens": 220
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}
