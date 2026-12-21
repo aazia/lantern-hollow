@@ -29,7 +29,14 @@ import { layoutPrint } from './debug/layout.ts';
 import { initGround1 } from './world/ground.ts';
 import { initWater1, texM, water } from './world/water.ts';
 import { initTextures1 } from './render/textures.ts';
-import { giantShrinks, initMushrooms1, shroomTops } from './world/mushrooms.ts';
+import {
+  giantHeights,
+  giantMoves,
+  giantOverhangs,
+  giantShrinks,
+  initMushrooms1,
+  shroomTops,
+} from './world/mushrooms.ts';
 import { initTrees1, trees, roots } from './world/trees.ts';
 import { initPlants1 } from './world/plants.ts';
 import { initFlowers1 } from './world/flowers.ts';
@@ -41,6 +48,7 @@ import { initLandmarks1, loadLandmarks, updLandmarks } from './world/landmarks.t
 import { eventSetsState, initEventSets1, loadEventProps, updEventSets } from './world/eventSets.ts';
 import { initPathGlow1 } from './world/pathGlow.ts';
 import { bridgesState, initBridges1, loadBridges, setBridgeState } from './world/bridges.ts';
+import { initOpenTrails1 } from './world/openTrails.ts';
 import { initVillage1 } from './world/village.ts';
 import { initParticles1, dynN, DA } from './world/particles.ts';
 import { goblins, initGoblins1 } from './npc/goblins.ts';
@@ -76,7 +84,7 @@ import { forumState, initForum, updForum } from './ui/forum.ts';
 import { dealState, updDeal } from './ui/deal.ts';
 import { ghostState } from './ui/ghost.ts';
 import { hideSelf, setView, viewState } from './player/view.ts';
-import { fungiState } from './player/fungi.ts';
+import { fungiAt, fungiState } from './player/fungi.ts';
 import { chessState, updChess } from './ui/chess/play.ts';
 import { chess3dState, chessCamera, initChess3d, squareOnScreen, updChess3d } from './ui/chess/scene.ts';
 import { bugContext, bugState, initBug } from './ui/bug.ts';
@@ -96,10 +104,13 @@ import { fakeConnection, feed, initOnline, sentState, updOnline } from './player
 import { setTownHour, townsfolkState, updTownsfolk } from './npc/townsfolk.ts';
 import { overheardQueue, updOverheard } from './npc/overheard.ts';
 import { initJournal, journalState, updJournal } from './ui/journal.ts';
+import { updClock, clockState } from './ui/clock.ts';
+import { lessonState } from './ui/lesson.ts';
 import { mapState, setMapBridge, setMapCaves, updMap } from './ui/map.ts';
 import { applyLook, initLook, lookState, reduced, resetLook } from './player/look.ts';
 import { talkState } from './ui/talk.ts';
 import { bubbleTexts, updBubbles } from './ui/bubbles.ts';
+import { effectLookState, settlerScale, updEffectLook } from './player/effectLook.ts';
 import { ghostsState, settlersState, updOthers } from './player/others.ts';
 import { creationResult, creationState, openCreation, setSurpriseSeed } from './ui/creation/flow.ts';
 import { firstSettlerState } from './ui/firstSettler.ts';
@@ -135,6 +146,7 @@ function step(dt: number, draw = true): void {
   const t = uT.value;
   G.frame++;
   updOthers(dt);
+  updEffectLook(dt);
   updTownsfolk(dt);
   updWild(dt);
   updOverheard(dt);
@@ -142,6 +154,7 @@ function step(dt: number, draw = true): void {
   updForum();
   updDeal();
   updMap(dt);
+  updClock(dt);
   updJournal(dt);
   updBubbles(dt); // every mode: underwater they hide instead of hanging on screen
   updDaylight(); // the look for the hour, before anything is drawn (also on frames the tests step without drawing)
@@ -408,6 +421,7 @@ function initMain2() {
       /** Being a ghost (src/ui/ghost.ts). */
       ghost: ghostState,
       fungi: fungiState,
+      fungiAt,
       chess: chessState,
       chess3d: chess3dState,
       chessSquare: (id: 'heartwood' | 'bone', sq: string) => squareOnScreen(id, sq, camera),
@@ -455,6 +469,10 @@ function initMain2() {
       overheard: overheardQueue,
       talk: talkState,
       map: mapState,
+      effectLook: effectLookState,
+      settlerScale,
+      clock: clockState,
+      lesson: lessonState,
       /** The journal (never a draft's words): its state, and the server's messages until J1's schema is on main. */
       journal: { state: journalState },
       mapBridge: setMapBridge,
@@ -490,6 +508,10 @@ function initMain2() {
       thinable,
       /** Batch 1 giants' solid circles shrunk to keep routes clear (the review lists them). */
       giantShrinks: () => giantShrinks,
+      /** Every giant's height by location, its zone and its old random height (the review and tests). */
+      giantHeights: () => giantHeights,
+      giantOverhangs,
+      giantMoves: () => giantMoves,
       /** The town project's set dressing (src/world/eventSets.ts): what each gathering shows now. */
       eventSets: eventSetsState,
     };
@@ -524,6 +546,7 @@ function build() {
   initBoard1();
   initPathGlow1();
   initBridges1();
+  initOpenTrails1(); // after every builder: thin solids by a trail aren't solid
   initLights1();
   initPost1();
   initPlayer1();

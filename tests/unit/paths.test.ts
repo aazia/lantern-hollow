@@ -67,7 +67,9 @@ describe('content/world/paths.json', () => {
       expect(isWater((b.a[0] + b.b[0]) / 2, (b.a[1] + b.b[1]) / 2), b.id).toBe(true);
     }
   });
-  it('the places the trails were drawn for sit on a trail', () => {
+  // a trail reaches each place it was drawn for: through it, or to the rim of what stands at its centre (the dance
+  // orb, the brew pot; decisions/2026-12-16-visuals-trail-fix.md), so the trail itself is never under something solid
+  it('the trails reach the places they were drawn for (within 2 m)', () => {
     const P = (PLACES as { places: { id: string; x: number; z: number }[] }).places;
     for (const id of [
       'arrival',
@@ -80,7 +82,7 @@ describe('content/world/paths.json', () => {
     ]) {
       const p = P.find((q) => q.id === id);
       expect(p, id).toBeDefined();
-      if (p) expect(onPath(p.x, p.z), id).toBe(true);
+      if (p) expect(pathDistance(p.x, p.z), id).toBeLessThan(2);
     }
   });
 });
@@ -210,5 +212,16 @@ describe('walking on a bridge deck (src/core/move.ts)', () => {
       stepMove(b, it, eb);
     }
     expect(a).toEqual(b);
+  });
+});
+
+describe('thin solids by a trail (decisions/2026-12-16-visuals-trail-fix.md)', () => {
+  it('a thin unbanded post at a trail is not solid; a thick one, a banded rail or a far post is', async () => {
+    const { thinBesideTrail, THIN_R, TRAIL_MARGIN } = await import('../../src/core/paths.ts');
+    const [x, z] = PATHS.paths[0]?.points[1] ?? [0, 0];
+    expect(thinBesideTrail(x, z, 0.05)).toBe(true);
+    expect(thinBesideTrail(x, z, THIN_R + 0.01)).toBe(false);
+    expect(thinBesideTrail(x, z, 0.05, true)).toBe(false);
+    expect(thinBesideTrail(x + PATHS.width / 2 + TRAIL_MARGIN + 3, z, 0.05)).toBe(false);
   });
 });

@@ -124,10 +124,16 @@ export class Bot {
   }
 
   /** Walk to a fixed spot at a legal speed. */
+  /** Walk to a point, round anything solid (planRoutes, as walkToNpc does), taking the server's corrections. */
   async walkTo(to: { x: number; z: number }, within = 1.5): Promise<void> {
+    let via: { x: number; z: number }[] = [];
     for (let i = 0; i < 600; i++) {
-      const dx = to.x - this.pose.x, dz = to.z - this.pose.z, d = Math.hypot(dx, dz);
-      if (d < within) return;
+      this.takeCorrection();
+      if (Math.hypot(to.x - this.pose.x, to.z - this.pose.z) < within) return;
+      if (i % 20 === 0) via = [...(planRoutes([this.pose, to], COLLIDERS, PLAYER_RADIUS).legs[0] ?? [])];
+      while (via[0] && Math.hypot(via[0].x - this.pose.x, via[0].z - this.pose.z) < 0.5) via.shift();
+      const t = via[0] ?? to;
+      const dx = t.x - this.pose.x, dz = t.z - this.pose.z, d = Math.hypot(dx, dz) || 1;
       const step = Math.min(d, 0.8);
       this.pose = { ...this.pose, x: this.pose.x + (dx / d) * step, z: this.pose.z + (dz / d) * step };
       this.send({ type: 'move', ...this.pose });
@@ -135,6 +141,7 @@ export class Bot {
     }
     throw new Error('never got there');
   }
+
 
   async walkAwayFromNpc(metres: number): Promise<void> {
     for (let i = 0; i < 200; i++) {

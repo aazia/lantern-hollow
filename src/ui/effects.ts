@@ -4,7 +4,10 @@
 import type { ServerMessage } from '../../shared/messages.ts';
 import EFFECT_FILE from '../../content/rules/effects.json';
 import { parseEffects, canUse } from '../sim/effects.ts';
+import { bodyLook, moveMods } from './effectMods.ts';
 import { note } from './notes.ts';
+
+export { bodyLook, moveMods };
 
 const FX = parseEffects(EFFECT_FILE);
 /** Whether the bag offers Use for this item. */
@@ -34,5 +37,12 @@ export function effectOf(playerId: string, localNow: number = Date.now()): Shown
   }
   return e;
 }
+
+let selfId = '';
+/** Who you are, so `myEffect()` and the movement mods know which effect is yours. */
+export const setEffectSelf = (id: string): void => {
+  selfId = id;
+};
+export const myEffect = (localNow: number = Date.now()): Shown | undefined => effectOf(selfId, localNow);
 
 export const clearEffect = (playerId: string): void => void on.delete(playerId);

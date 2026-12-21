@@ -8,10 +8,10 @@ import { PATHS, pathDistance } from '../../src/core/paths.ts';
 
 type C = { kind?: string; x: number; z: number; r: number; y0?: number };
 const places = (PLACES as { places: { x: number; z: number }[] }).places;
-/** Path ends that arrive at a place (within 1.5 m of one). */
+/** Path ends that arrive at a place (within 2 m of one, as paths.test.ts has it). */
 const ends = PATHS.paths
   .flatMap((p) => [p.points[0]!, p.points[p.points.length - 1]!])
-  .filter(([x, z]) => places.some((q) => Math.hypot(q.x - x, q.z - z) < 1.5));
+  .filter(([x, z]) => places.some((q) => Math.hypot(q.x - x, q.z - z) < 2));
 /** How far round a place's path end its own things may stand. */
 const PLACE_R = 4;
 

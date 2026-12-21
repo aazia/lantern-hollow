@@ -10,8 +10,9 @@ import { stalkTint, GILL_LOOK } from './models.ts';
 import type { Models } from './models.ts';
 import type { Pt } from './terrain.ts';
 import PLACES from '../../content/world/places.json' with { type: 'json' };
-import { PATHS, onPath, besidePath } from '../core/paths.ts';
+import { PATHS, onPath, pathDistance, besidePath } from '../core/paths.ts';
 import FUNGI from '../../content/rules/fungi.json' with { type: 'json' };
+import GIANTS from '../../content/world/giants.json' with { type: 'json' };
 import augie from '../../content/cast/augie.json' with { type: 'json' };
 import bagel from '../../content/cast/bagel.json' with { type: 'json' };
 import bernardo from '../../content/cast/bernardo.json' with { type: 'json' };
@@ -107,6 +108,111 @@ function clear(x: number, z: number, r: number): boolean {
     SPOTS.every((p) => Math.hypot(p.x - x, p.z - z) >= r + 3)
   );
 }
+/** A hash of a position in [0, 1): each giant's own pick within its zone, the same on every load. */
+function hash01(x: number, z: number, k: number): number {
+  const h = Math.sin(x * 12.9898 + z * 78.233 + k * 37.719) * 43758.5453;
+  return h - Math.floor(h);
+}
+/** How far (x, z) is from the nearest trail or NPC route leg, and from the nearest place (its edge, 3 m out) or
+ * bridge end. */
+function routeDistance(x: number, z: number): { trail: number; place: number } {
+  const trail = pathDistance(x, z) - PATHS.width / 2;
+  const legs = Math.min(...LEGS.map((l) => legDist(x, z, l)));
+  const ends = Math.min(...ENDS.map(([ex, ez]) => Math.hypot(ex - x, ez - z)));
+  const places = Math.min(...SPOTS.map((p) => Math.hypot(p.x - x, p.z - z) - 3));
+  return { trail: Math.min(trail, legs), place: Math.min(ends, places) };
+}
+const lerpR = (r: readonly number[], t: number): number => (r[0] ?? 0) + ((r[1] ?? 0) - (r[0] ?? 0)) * t;
+const DANCE = PLACES.places.find((p) => p.id === GIANTS.ring.place) ?? { x: 0, z: 0 };
+/** Every giant's height and the zone it reads as, for the review and the tests (__h.giantHeights). */
+const OLD_HEIGHTS = typeof location !== 'undefined' && /[?&]heights=old\b/.test(location.search);
+export const giantHeights: { x: number; z: number; h: number; zone: string; was: number; type: string }[] =
+  [];
+/** A giant's height from where it stands (content/world/giants.json): tallest along the river and round the dance
+ * ground's edge, medium in the meadow and beside the dance floor, shorter in the dark grove, small near routes and
+ * places. Blended across zone edges; the giant's own pick within a zone comes from its position. */
+export function giantHeight(x: number, z: number): { h: number; zone: string } {
+  const Z = GIANTS.zones,
+    t = hash01(x, z, 1);
+  const bank = Math.abs(x - rx(z)) - rw(z);
+  const wRiver = 1 - sstep(GIANTS.riverBand[0] ?? 8, GIANTS.riverBand[1] ?? 14, bank);
+  const wGrove = 1 - sstep(GIANTS.groveZ[0] ?? -10, GIANTS.groveZ[1] ?? -4, z);
+  const dd = Math.hypot(x - DANCE.x, z - DANCE.z);
+  const R = GIANTS.ring;
+  const wEdge = sstep(R.floor, R.edge[0] ?? 10, dd) * (1 - sstep(R.edge[1] ?? 18, R.fade, dd));
+  const wFloor = 1 - sstep(R.floor, R.edge[0] ?? 10, dd);
+  let h = lerpR(Z.meadow, t),
+    zone = 'meadow';
+  h = lerp(h, lerpR(Z.river, t), wRiver * (1 - wGrove));
+  h = lerp(h, lerpR(Z.grove, t), wGrove);
+  h = lerp(h, lerpR(Z.ringEdge, t), wEdge);
+  h = lerp(h, lerpR(Z.danceFloor, t), wFloor);
+  const best = Math.max(wRiver * (1 - wGrove), wGrove, wEdge, wFloor);
+  if (best > 0.5)
+    zone = best === wFloor ? 'danceFloor' : best === wEdge ? 'ringEdge' : best === wGrove ? 'grove' : 'river';
+  // beside a trail: medium at most (river giants line the bank trails); by a place or a bridge end: small
+  const rd = routeDistance(x, z);
+  const side = 1 - sstep(GIANTS.near.trails[0] ?? 1, GIANTS.near.trails[1] ?? 5, rd.trail);
+  if (h > lerpR(Z.trailside, t)) h = lerp(h, lerpR(Z.trailside, t), side);
+  if (side > 0.5) zone = 'trailside';
+  const near = 1 - sstep(GIANTS.near.places[0] ?? 3, GIANTS.near.places[1] ?? 10, rd.place);
+  h = lerp(h, lerpR(Z.near, t), near);
+  if (near > 0.5) zone = 'near';
+  return { h: Math.min(GIANTS.clamp[1] ?? 41, Math.max(GIANTS.clamp[0] ?? 7, h)), zone };
+}
+/** Bridge decks, sampled every metre, and places: no giant's cap hangs over one lower than overhang.clear above it. */
+const LANDMARKS: [number, number][] = [
+  ...PATHS.bridges.flatMap((b) => {
+    const n = Math.max(1, Math.ceil(Math.hypot(b.b[0] - b.a[0], b.b[1] - b.a[1])));
+    return Array.from({ length: n + 1 }, (_, i): [number, number] => [
+      b.a[0] + ((b.b[0] - b.a[0]) * i) / n,
+      b.a[1] + ((b.b[1] - b.a[1]) * i) / n,
+    ]);
+  }),
+  ...SPOTS.map((p): [number, number] => [p.x, p.z]),
+];
+/** Whether a giant of height sc at (x, z), cap reaching capR × sc around its gill at gillY × sc, hangs low over a
+ * bridge deck or a place. */
+function overhangs(x: number, z: number, sc: number, capR: number, gillY: number, off = 0): boolean {
+  // as the world measures it (giantOverhangs): the cap may sit off the stem by its gill's offset, turned any way, and
+  // its underside counts from the landmark's own ground
+  const y = H(x, z) + gillY * sc;
+  return LANDMARKS.some(
+    ([lx, lz]) => Math.hypot(lx - x, lz - z) < (capR + off) * sc && y - H(lx, lz) < GIANTS.overhang.clear,
+  );
+}
+/** Giants moved off a landmark (Azia): where they were drawn, and where they stand. */
+export const giantMoves: { from: [number, number]; to: [number, number] }[] = [];
+/** A giant whose cap would hang low over a bridge deck or a place even at the smallest height steps away from it,
+ * a quarter metre at a time, just far enough to clear (Azia: "a few metres, just enough to clear"). */
+function clearSpot(x: number, z: number, capR: number, gillY: number, off: number): [number, number] {
+  const sc = GIANTS.clamp[0] ?? 7,
+    x0 = x,
+    z0 = z;
+  for (let k = 0; k < 60 && overhangs(x, z, sc, capR, gillY, off); k++) {
+    let best: [number, number] = [x, z + 1],
+      bd = Infinity;
+    for (const [lx, lz] of LANDMARKS) {
+      const d = Math.hypot(lx - x, lz - z);
+      if (d < (capR + off) * sc && d < bd) [best, bd] = [[lx, lz], d];
+    }
+    const d = bd || 1;
+    x += ((x - best[0]) / d) * 0.25;
+    z += ((z - best[1]) / d) * 0.25;
+  }
+  if (x !== x0 || z !== z0) giantMoves.push({ from: [x0, z0], to: [x, z] });
+  return [x, z];
+}
+/** For the tests: giants whose cap still hangs low over a bridge deck or a place (should be none). */
+export function giantOverhangs(): [number, number][] {
+  return shroomTops
+    .filter((t) =>
+      LANDMARKS.some(
+        ([lx, lz]) => Math.hypot(lx - t.p.x, lz - t.p.z) < t.r && t.p.y - H(lx, lz) < GIANTS.overhang.clear,
+      ),
+    )
+    .map((t) => [t.p.x, t.p.z]);
+}
 function fit(x: number, z: number, r: number, rMin: number): number {
   if (clear(x, z, r)) return r;
   let lo = rMin,
@@ -147,22 +253,53 @@ function stalkFor(
 }
 /** Batch 1's spotted giant in its 1 m space: its main gill's offset and its cap radius (src/world/models.ts
  * measureGiant on assets/models/giants/giant-mushroom-spotted.glb). */
-const SPOTTED_UNDER = { gx: -0.038193541765213015, capR: 0.39438948902501064 };
+const SPOTTED_UNDER = { gx: -0.038193541765213015, gy: 0.547002124786377, capR: 0.39438948902501064 };
 function shroomModel(models: Models, x: number, z: number, s: number, type: ShroomType): void {
   const M = models[pick(MODEL_FOR[type] || MODEL_FOR.dome)];
   if (!M || !M.gill || M.capR === undefined) throw new Error(`mushroom model for ${type} is incomplete`);
   const gill = M.gill,
     capR0 = M.capR,
-    o = M.root.clone(),
-    y = H(x, z),
+    o = M.root.clone();
+  // the Moonbell stands where the red spotted giant would have: that giant's place, height and overhang are worked
+  // out with its measurements (SPOTTED_UNDER), and then the Moonbell is drawn at its own height
+  const gv = M.fixedH ? new T.Vector3(SPOTTED_UNDER.gx, SPOTTED_UNDER.gy, 0) : gill,
+    cv = M.fixedH ? SPOTTED_UNDER.capR : capR0;
+  const off = Math.hypot(gv.x, gv.z);
+  if (!OLD_HEIGHTS) [x, z] = clearSpot(x, z, cv, gv.y, off);
+  const y = H(x, z),
     j = rand(0.85, 1.05),
-    sc = M.fixedH ? M.fixedH * (1 + (j - 0.95) * 0.5) : s * j; // the Moonbell keeps its own 5.5 m (±5%)
+    sc0 = s * j; // still drawn, so the seeded stream (and everything placed after) stays the same
+  // heights by location (content/world/giants.json); ?heights=old keeps the old random ones, for comparison
+  let sc = sc0;
+  if (!OLD_HEIGHTS) {
+    const g = giantHeight(x, z);
+    sc = g.h;
+    // a cap must not hang low over a bridge deck or a place: shrink until it clears (to 7 m at least)
+    while (sc > (GIANTS.clamp[0] ?? 7) && overhangs(x, z, sc, cv, gv.y, off))
+      sc = Math.max(GIANTS.clamp[0] ?? 7, sc - 0.5);
+  }
+  // the height its zone gives (for the Moonbell, the spotted giant's): small mushrooms scatter under that cap
+  const scV = sc;
+  if (!OLD_HEIGHTS) {
+    // some kinds stand shorter than their zone (giants.json kindScale: the green parasol, Azia)
+    const k = (GIANTS.kindScale as Record<string, number | string>)[type];
+    if (typeof k === 'number') sc = Math.max(GIANTS.clamp[0] ?? 7, sc * k);
+    giantHeights.push({ x, z, h: sc, zone: giantHeight(x, z).zone, was: sc0, type });
+  }
+  if (M.fixedH) sc = M.fixedH * (1 + (j - 0.95) * 0.5); // the Moonbell keeps its own 5.5 m (±5%)
   o.scale.setScalar(sc);
   // a giant standing in a path steps aside (Azia: nothing on the paths). After its draws, and its cap's scatter spot
   // (shroomTops) stays where it was, so the rest of the seeded world doesn't move.
   const [px, pz] = besidePath(x, z, M.stemR * sc * 1.8, (a, b) => Math.abs(a - rx(b)) - rw(b) > 1);
   o.position.set(px, px === x && pz === z ? y - sc * 0.02 : H(px, pz) - sc * 0.02, pz);
   o.rotation.y = R() * 6.28;
+  if (!OLD_HEIGHTS) {
+    // grove giants lean a little, gnarled (up to groveTilt degrees, from their position)
+    const lean =
+      ((GIANTS.groveTilt * Math.PI) / 180) * (1 - sstep(GIANTS.groveZ[0] ?? -10, GIANTS.groveZ[1] ?? -4, z));
+    o.rotation.x = (hash01(x, z, 2) * 2 - 1) * lean;
+    o.rotation.z = (hash01(x, z, 3) * 2 - 1) * lean;
+  }
   scene.add(o);
   o.updateMatrixWorld(true);
   const under = gill.clone().applyMatrix4(o.matrixWorld),
@@ -191,16 +328,15 @@ function shroomModel(models: Models, x: number, z: number, s: number, type: Shro
     glowC.b * 0.4 * gk,
     capR * 2.2,
   ]);
-  if (M.fixedH) {
-    // small mushrooms still scatter under the cap the red spotted giant had here (its gill and cap radius, measured
-    // from batch 1's file), so the seeded world around the Moonbells stays as it was
-    const so = s * j,
-      a = o.rotation.y,
-      gx = SPOTTED_UNDER.gx * so;
-    shroomTops.push({
-      p: new T.Vector3(x + gx * Math.cos(a), under.y, z - gx * Math.sin(a)),
-      r: SPOTTED_UNDER.capR * so,
-    });
+  if (M.fixedH || sc !== scV) {
+    // small mushrooms still scatter under the cap the zone gave (for the Moonbell, the red spotted giant's), so the
+    // world around stays as it was
+    const v = new T.Object3D();
+    v.position.set(x, y - scV * 0.02, z);
+    v.rotation.copy(o.rotation);
+    v.scale.setScalar(scV);
+    v.updateMatrix();
+    shroomTops.push({ p: gv.clone().applyMatrix4(v.matrix), r: cv * scV });
   } else shroomTops.push({ p: under.clone().add(new T.Vector3(x - px, 0, z - pz)), r: capR });
   // today's models: the stem circle as it always was; batch 1 giants: their own, kept off routes (fit)
   const r0 = 0.07 * sc * 1.8;
@@ -560,7 +696,8 @@ export function initMushrooms1(): void {
   spotW = [];
   shroomTops = [];
   giantShrinks.length = 0;
-  giantStems.length = 0;
+  giantHeights.length = 0;
+  giantMoves.length = 0;
   // a painted giant mushroom from the Blender set; s = its height in metres
   MODEL_FOR = {
     dome: ['a', 'b', 'c'],
