@@ -25,7 +25,7 @@ import {
 } from '../../src/sim/survival.ts';
 import type { Clock } from '../../src/sim/clock.ts';
 import type { Sql } from '../sql.ts';
-import type { FungusKnowledge } from '../../src/sim/fungi.ts';
+import type { Conditions, FungusKnowledge } from '../../src/sim/fungi.ts';
 import type { Mycelium } from '../../src/sim/mycelium.ts';
 import type { Refills } from '../../src/sim/skills/scavenging.ts';
 
@@ -117,7 +117,7 @@ export class SurvivalStore {
     /** For a hunt: the creature population, and where to save it (same transaction). */
     hunt?: { population: PopulationState; genes: GeneRules; save(p: PopulationState): void },
     /** `adult`: from the content level (default false: adult-only species can't be picked). */
-    who: { adult?: boolean } = {},
+    who: { adult?: boolean; conditions?: Conditions } = {},
   ): ActResult {
     const now = this.clock.now();
     return this.sql.tx(() => {
@@ -130,6 +130,7 @@ export class SurvivalStore {
         content: this.content,
         ...(hunt && { population: hunt.population, genes: hunt.genes }),
         adult: who.adult === true,
+        ...(who.conditions && { conditions: who.conditions }),
       });
       if ('error' in r) return { error: r.error };
       if (r.population) hunt?.save(r.population);
