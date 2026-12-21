@@ -1,13 +1,10 @@
-// The Hank slice, end to end (CLAUDE.md §0, the first milestone): arrival → first settler → tent → Hank's knife →
-// one hunt → (cook: TODO until #359) → one meal → one deep talk with Hank, in the real game against wrangler dev with
-// mock AI (no live calls, blank secrets: playwright.game.config.mjs). Each stage runs even if one before it broke, so
+// The v1 slice, end to end (CLAUDE.md §0, the first milestone): arrival → first settler → the tent that already stands →
+// the first session (frog: move, view, map; Simone: pick, bag, the pair, one offer; the frog's farewell) → one deep talk
+// with Hank, in the real game against wrangler dev with mock AI (no live calls, blank secrets: playwright.game.config.mjs). Each stage runs even if one before it broke, so
 // one run reports every step; what broke is printed as SLICE lines at the end, and the test fails if anything did.
 import { expect, test, type Page } from '@playwright/test';
 import { planRoutes } from '../../src/sim/paths.ts';
 import { COLLIDERS, PLAYER_RADIUS } from '../../shared/colliders.ts';
-import HARVESTS from '../../content/rules/harvests.json' with { type: 'json' };
-
-const HUNTABLE = new Set(HARVESTS.hunt.map((h) => h.species));
 
 type Slot = { item: string; qty: number };
 type H = {
@@ -23,6 +20,10 @@ type H = {
   wild(): { id: string; species: string; x: number; z: number; gone: string | null }[];
   talk(): { open: boolean; lines: string[]; waiting: string[]; deep: string[] };
   camps(): unknown;
+  lesson(): { step: string | null; card: boolean; say: string | null };
+  map(): { open: boolean };
+  clock(): { targets: string[] };
+  fungiAt(): { id: string; x: number; z: number }[];
   tentPitch(): { choosing: boolean };
   firstSettler(): { held: boolean; asking: boolean };
   creation: { state(): { open: boolean; step: number } };
@@ -99,7 +100,7 @@ async function choose(page: Page, text: RegExp): Promise<void> {
   }
 }
 
-test('the Hank slice: arrive, settle, pitch, Hank brings the knife, hunt, eat, a deep talk with Hank', async ({
+test('the v1 slice: arrive, settle, the first session end to end, a deep talk with Hank', async ({
   page,
 }) => {
   test.setTimeout(1_200_000);
@@ -162,130 +163,113 @@ test('the Hank slice: arrive, settle, pitch, Hank brings the knife, hunt, eat, a
     await expect(page.locator('#intro')).toHaveClass(/off/);
   });
 
-  await stage('3 the welcome: a tent kit in the bag', async () => {
+  // ---- the v1 first session (docs/design/drafts/first-session-v1.md): the tent stands at once, the frog leads through
+  // moving, the view and the map, Simone through picking, the bag and the pair, and one offer ends it ----
+  const lesson = () => hk(page, (h) => h.lesson());
+  const stepIs = (step: string, why: string) =>
+    expect.poll(async () => (await lesson()).step, { timeout: 60_000, message: why }).toBe(step);
+  const simonePos = async () => {
+    const s = (await hk(page, (h) => h.townsfolk())).find((t) => t.id === 'simone');
+    if (!s) throw new Error('Simone is not in town');
+    return { x: s.tx, z: s.tz };
+  };
+
+  await stage('3 the welcome: a tent already stands, a tent kit in the bag, the frog speaks, the objective is to move', async () => {
     await expect.poll(() => has(page, 'tent-kit').then((s) => s.length), { timeout: 20_000 }).toBe(1);
+    await expect.poll(() => hk(page, (h) => JSON.stringify(h.camps())), { timeout: 20_000 }).toMatch(/"tent":true/);
+    await stepIs('move', 'the lesson card never started');
+    await expect(page.locator('#lessonCard h2')).toHaveText('Try moving!');
+    await expect(page.locator('#sayCard')).toContainText('Go on, then');
   });
 
-  await stage('4 tent: A → pitch → mark the spot → a claim that stands at dawn', async () => {
-    // a little way off the arrival bank, on open ground
-    // the nearest ground the game itself would take for any tent shape (no clearing, river, place, camp, or crowding);
-    // the preview stands 2.8 m ahead of you (src/ui/pitch.ts AHEAD), so stand that far short of it, facing it
-    const spot = await hk(page, (h) => {
-      const ok = (x: number, z: number) => ['ridge', 'dome', 'lean-to'].every((t) => h.spotProblem(x, z, t) === null);
-      for (let r = 4; r <= 24; r += 1)
-        for (let k = 0; k < 24; k++) {
-          const a = (k / 24) * Math.PI * 2;
-          const x = h.P.x + r * Math.cos(a), z = h.P.z + r * Math.sin(a);
-          if (ok(x, z)) return { x, z, sx: h.P.x + (r - 2.8) * Math.cos(a), sz: h.P.z + (r - 2.8) * Math.sin(a) };
-        }
-      return null;
-    });
-    if (!spot) throw new Error('no ground a tent can take within 24 m of the arrival');
-    await walkTo(page, { x: spot.sx, z: spot.sz }, 0.15);
-    await face(page, spot);
-    await page.keyboard.press('KeyA');
-    await action(page, /Pitch your tent here/).click();
-    await expect.poll(() => hk(page, (h) => h.tentPitch().choosing)).toBe(true);
-    await page.keyboard.press('Enter');
+  await stage('4 move: walk forward and turn both ways, and the card moves on to the view', async () => {
+    const at = await hk(page, (h) => ({ x: h.P.x, z: h.P.z, yaw: h.yaw() }));
+    // forward: the server counts metres it saw you walk; turning: it counts the turn between your moves
+    await walkTo(page, { x: at.x - Math.sin(at.yaw) * -3, z: at.z + Math.cos(at.yaw) * 3 }, 0.3).catch(() => {});
+    for (const turn of [1.2, -1.2, 0, 1.2, -1.2]) {
+      await hk(page, (h) => h.pushMove());
+      await page.evaluate(`(() => { const h = window.__h; h.set(h.P.x, h.P.z, h.yaw() + ${turn}, 0); h.step(1/60, false); h.pushMove(); })()`);
+      await page.waitForTimeout(300);
+    }
+    await stepIs('view', 'walking and turning never moved the lesson on');
+  });
+
+  await stage('5 view: V changes the view, then the map step', async () => {
+    await page.keyboard.press('KeyV');
+    await stepIs('map', 'pressing V was not enough for the lesson');
+  });
+
+  await stage('6 map: M opens and closes it, then find Simone (the map marks her)', async () => {
+    await page.keyboard.press('KeyM');
+    await expect.poll(() => hk(page, (h) => h.map().open)).toBe(true);
+    await page.keyboard.press('KeyM');
+    await expect.poll(() => hk(page, (h) => h.map().open)).toBe(false);
+    await stepIs('findSimone', 'opening and closing the map was not enough');
+    await expect(page.locator('#minimap')).toBeVisible();
+    // the minimap redraws a few times a second as frames go by (?shot steps them by hand)
     await expect
-      .poll(() => hk(page, (h) => JSON.stringify(h.camps())), { timeout: 20_000 })
-      .toMatch(/claim|tent/);
+      .poll(() => hk(page, (h) => (h.step(0.3, false), h.clock().targets)))
+      .toContain('Simone de Bouquet');
   });
 
-  await stage("5 Hank's knife: he walks over, greets you, and the knife is in your bag", async () => {
-    await expect.poll(() => hk(page, (h) => h.townsfolk().some((t) => t.id === 'hank')), { timeout: 30_000 }).toBe(true);
-    // stay put; he comes to you (survival.md §16.7 step 6). How long depends on how fast the tent went up: past 30 s
-    // another townsperson walks over to welcome you first, and Hank waits out their talk (about 200 s if you say
-    // nothing, as here), so the knife can be five or six minutes after arriving. A wall-clock deadline, not a count
-    for (const end = Date.now() + 420_000; Date.now() < end && (await has(page, 'knife')).length === 0; ) {
+  await stage('7 find Simone: walk towards her; she notices you and comes over', async () => {
+    const s = await simonePos();
+    await walkTo(page, s, 9).catch(() => {});
+    // she walks over by herself (within about 10 m); standing still, wait for the step to move on
+    for (const end = Date.now() + 120_000; Date.now() < end && (await lesson()).step === 'findSimone'; ) {
       await hk(page, (h) => (h.step(1 / 60, false), h.pushMove()));
+      const now = await simonePos();
+      const me = await hk(page, (h) => ({ x: h.P.x, z: h.P.z }));
+      if (Math.hypot(now.x - me.x, now.z - me.z) > 3) await walkTo(page, now, 2.5).catch(() => {});
       await page.waitForTimeout(500);
     }
-    const where = await hk(page, (h) => ({ me: { x: h.P.x, z: h.P.z }, hank: h.townsfolk().find((t) => t.id === 'hank') }));
-    expect((await has(page, 'knife')).length, `no knife after 7 minutes; ${JSON.stringify(where)}`).toBe(1);
-    // his greeting is an opener: a bubble over him (waiting for Space) while the box is closed, or a line in it
-    const t = await hk(page, (h) => h.talk());
-    expect(t.lines.length + (t.waiting.includes('hank') ? 1 : 0), 'Hank gave the knife without a word').toBeGreaterThan(0);
+    await stepIs('pick', 'meeting Simone did not start the picking lesson');
   });
 
-  await stage('6 hunt: walk to a creature, A → Hunt → meat in the bag', async () => {
-    const meat = async () =>
-      (await hk(page, (h) => h.bag().items)).filter((s) => s.item.endsWith('-meat')).length;
-    const before = await meat();
-    const refusals: string[] = [];
-    const tried = new Set<string>();
-    for (let tries = 0; tries < 8 && (await meat()) <= before; tries++) {
-      const me = await hk(page, (h) => ({ x: h.P.x, z: h.P.z }));
-      const prey = (await hk(page, (h) => h.wild()))
-        .filter((w) => !w.gone && HUNTABLE.has(w.species) && !tried.has(w.id))
-        .sort((a, b) => Math.hypot(a.x - me.x, a.z - me.z) - Math.hypot(b.x - me.x, b.z - me.z))[0];
-      if (!prey) throw new Error('no huntable creature out anywhere near');
-      tried.add(prey.id);
-      // h.wild() is where each creature is drawn, which trails where it is (what A → Hunt goes by) until frames are
-      // stepped, and on a slow machine by metres: let the drawing catch up before walking, and follow one that moved
-      const caughtUp = async () => {
-        await hk(page, (h) => {
-          for (let i = 0; i < 60; i++) h.step(1 / 60, false);
-        });
-        return (await hk(page, (h) => h.wild())).find((c) => c.id === prey.id);
-      };
-      const hunt = action(page, /Hunt /);
-      let why = `no Hunt offered by the ${prey.species}`;
-      let offered = false;
-      for (let go = 0; go < 3 && !offered; go++) {
-        try {
-          await walkTo(page, (await caughtUp()) ?? prey, 1.2);
-        } catch {
-          why = `couldn't reach the ${prey.species}`;
-          break;
-        }
-        const d = await caughtUp();
-        await face(page, d ?? prey);
-        await page.keyboard.press('KeyA');
-        offered = (await hunt.count()) > 0;
-        if (offered) break;
-        const at = await hk(page, (h) => ({ x: h.P.x, z: h.P.z, ui: h.ui() }));
-        why = `no Hunt offered by the ${prey.species} at ${d ? Math.hypot(d.x - at.x, d.z - at.z).toFixed(1) + ' m' : '(gone)'}, ui ${at.ui}`;
-        await page.keyboard.press('Escape');
-      }
-      if (!offered) {
-        refusals.push(why);
-        continue;
-      }
-      const notesBefore = (await hk(page, (h) => h.notes())).length;
-      await hunt.click();
-      // meat, or the server's word on why not (a note): whichever comes first
-      await expect
-        .poll(async () => (await meat()) > before || (await hk(page, (h) => h.notes())).length > notesBefore, {
-          timeout: 20_000,
-          message: `no meat and no word from the server after Hunt; the socket: ${wire.slice(-8).join(', ')}`,
-        })
-        .toBe(true);
-      if ((await meat()) <= before) refusals.push((await hk(page, (h) => h.notes())).slice(notesBefore).join(' / '));
+  await stage('8 pick: A → Pick the mushroom that is coming up', async () => {
+    const spot = (await hk(page, (h) => h.fungiAt())).find((f) => f.id.startsWith('lesson-demo'));
+    if (!spot) throw new Error('no tutorial mushroom in the ground');
+    await walkTo(page, spot, 1.5);
+    await face(page, spot);
+    await page.keyboard.press('KeyA');
+    await choose(page, /Pick /);
+    await stepIs('bag', 'picking the mushroom did not move the lesson on');
+  });
+
+  await stage('9 bag: I opens the bag, I closes it', async () => {
+    await page.keyboard.press('KeyI');
+    await expect.poll(() => hk(page, (h) => h.ui())).toBe('inventory');
+    await page.keyboard.press('KeyI');
+    await stepIs('pair', 'opening and closing the bag did not move the lesson on');
+  });
+
+  await stage('10 pair: find the two lacepipes (the count goes 1 / 2, 2 / 2)', async () => {
+    for (let n = 1; n <= 2; n++) {
+      const spot = (await hk(page, (h) => h.fungiAt())).find((f) => f.id.startsWith('lesson-pair'));
+      if (!spot) throw new Error(`no lacepipe in the ground for number ${n}`);
+      await walkTo(page, spot, 1.5);
+      await face(page, spot);
+      await page.keyboard.press('KeyA');
+      await choose(page, /Pick /);
+      if (n === 1) await expect(page.locator('#lessonCard .lesson-count')).toHaveText('1 / 2', { timeout: 20_000 });
+      await hk(page, (h) => h.step(1 / 60, false));
     }
-    if (refusals.length) console.log(`SLICE-NOTE 6 hunt refused before it worked: ${refusals.join(' | ')}`);
-    expect(await meat(), `no meat after 6 tries; the server said: ${refusals.join(' | ')}`).toBeGreaterThan(before);
-  });
-  await stage('6b cook: walk to the town fire, A → Cook → the roast in the bag', async () => {
-    await walkTo(page, { x: -15.5, z: 99 }, 0.5);
-    await face(page, { x: -15.5, z: 97 });
-    await page.keyboard.press('KeyA');
-    await choose(page, /Cook /);
-    await expect
-      .poll(async () => (await hk(page, (h) => h.bag().items)).some((s) => /roast|grilled/.test(s.item)), {
-        timeout: 20_000,
-        message: 'nothing cooked came off the fire',
-      })
-      .toBe(true);
+    await stepIs('offer', 'two lacepipes did not move the lesson on');
   });
 
-  await stage('7 eat: A → Eat → the stomach fills', async () => {
-    // a new settler starts fed, so the stomach's word may not move: the server's "ate" note is the sign
+  await stage('11 offer: near Simone, A → Offer, her thanks, then the frog\'s farewell', async () => {
+    for (const end = Date.now() + 60_000; Date.now() < end; ) {
+      const s = await simonePos();
+      const me = await hk(page, (h) => ({ x: h.P.x, z: h.P.z }));
+      if (Math.hypot(s.x - me.x, s.z - me.z) <= 2.5) break;
+      await walkTo(page, s, 2).catch(() => {});
+    }
     await page.keyboard.press('KeyA');
-    await choose(page, /Eat /);
-    await expect
-      .poll(() => hk(page, (h) => h.notes().some((n) => /^You eat /.test(n))), { timeout: 20_000, message: 'no "You eat" note' })
-      .toBe(true);
+    await choose(page, /Offer /);
+    await stepIs('farewell', 'the offer did not end the lessons');
+    await expect(page.locator('#sayCard')).toContainText('You know where I am');
+    await page.locator('#sayCard .say-close').click();
+    await expect.poll(async () => (await lesson()).card, { timeout: 30_000, message: 'the card stayed after the farewell' }).toBe(false);
   });
 
   await stage('8 a deep talk with Hank: walk up, Space, five turns, he answers each', async () => {
@@ -325,9 +309,9 @@ test('the Hank slice: arrive, settle, pitch, Hank brings the knife, hunt, eat, a
     };
     // in mock, a turn of 60+ characters is judged deep enough (backend2's #462): three in a row run the talk deep
     const said = [
-      'Thank you for the knife, Hank. I used it on my very first hunt today.',
-      'It was harder than I thought it would be, taking a life just for a meal.',
-      'You said a good knife is a kind of promise. What did you mean by that?',
+      'Hello, Hank. I only got here today, and the frog and Simone have been showing me round.',
+      'It is stranger than I thought it would be, to start again somewhere with nobody who knows me.',
+      'Somebody told me you know the mushrooms here. What would you want a newcomer to learn first?',
       'I lost someone before I came here, and I still talk to them.',
       'Do you ever miss where you came from?',
     ];

@@ -78,6 +78,10 @@ export function nearestFungus(x: number, z: number, reach = PICK_REACH): FungusS
   return best;
 }
 
+/** For tests: where each spot is (the tutorial's mushrooms are found by id). */
+export const fungiAt = (): { id: string; x: number; z: number }[] =>
+  spots.filter((s) => !bare(s)).map((s) => ({ id: s.id, x: s.at.x, z: s.at.z }));
+
 /** For tests. */
 export function fungiState(): { id: string; label: string; drawn: boolean }[] {
   return spots.map((s) => ({ id: s.id, label: s.label, drawn: drawn.has(s.id) }));
