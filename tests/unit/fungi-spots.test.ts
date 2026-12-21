@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import FUNGI from '../../content/rules/fungi.json' with { type: 'json' };
 import PLACES from '../../content/world/places.json' with { type: 'json' };
 import COLLIDERS from '../../content/world/colliders.json' with { type: 'json' };
-import { bankDistance, heightAt, inSite, WATER_Y } from '../../src/core/terrain.ts';
+import { bankDistance, heightAt, inPond, inSite, WATER_Y } from '../../src/core/terrain.ts';
 import { PATHS, pathDistance } from '../../src/core/paths.ts';
 import { FungiFile } from '../../src/sim/fungi.ts';
 
@@ -76,6 +76,7 @@ describe('fungi spots: where they are', () => {
       expect(pathDistance(x, z) - PATHS.width / 2, s.id).toBeGreaterThanOrEqual(1);
       expect(dry(x, z), s.id).toBe(true);
       expect(inSite(x, z, 1), `${s.id} in a site`).toBe(false);
+      expect(inPond(x, z), `${s.id} in a pond`).toBe(false);
       if (substrate.get(s.species) !== 'trunk') expect(inSolid(x, z, 0.15), s.id).toBe(false);
       expect(reachable(x, z), s.id).toBe(true);
     }

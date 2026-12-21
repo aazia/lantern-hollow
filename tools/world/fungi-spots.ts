@@ -8,7 +8,7 @@
 import fs from 'node:fs';
 import { chromium } from '@playwright/test';
 import { serve } from '../server.mjs';
-import { heightAt, bankDistance, inSite, riverX, riverW, WATER_Y } from '../../src/core/terrain.ts';
+import { heightAt, bankDistance, inPond, inSite, riverX, riverW, WATER_Y } from '../../src/core/terrain.ts';
 import { pathDistance, PATHS, deckHeight } from '../../src/core/paths.ts';
 import PLACES from '../../content/world/places.json' with { type: 'json' };
 import COLLIDERS from '../../content/world/colliders.json' with { type: 'json' };
@@ -175,7 +175,8 @@ function candidates(species: { substrate: string }, where: string, R: () => numb
     out.push({ x: POND.x + Math.cos(a) * POND.a * f, z: POND.z + Math.sin(a) * POND.b * f });
   }
   if (where === 'riverbank' || where === 'meadow' || where === 'dark-grove')
-    for (let k = 0; k < 400; k++) {
+    // 1200 draws: the meadow's rules (5 m off the water, clear of caps and trees, off trails, ponds and sites) leave few
+    for (let k = 0; k < 1200; k++) {
       const zr = -55 + R() * 200,
         x =
           where === 'riverbank'
@@ -199,6 +200,7 @@ function ok(at: At, where: string, solidOk: boolean): boolean {
   if (where === 'b2-planks') return true;
   if (!dry(at.x, at.z)) return false;
   if (inSite(at.x, at.z, 1)) return false; // nothing grows in a site (the chess clearings, src/core/clearings.ts)
+  if (inPond(at.x, at.z)) return false; // nor in a pond (src/core/ponds.ts)
   if (!solidOk && inSolid(at.x, at.z, 0.15)) return false;
   if (at.y === undefined && slope(at.x, at.z) > (where === 'riverbank' ? 1.8 : 0.6)) return false;
   return reachable(at.x, at.z);

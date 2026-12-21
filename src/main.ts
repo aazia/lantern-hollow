@@ -28,6 +28,7 @@ import { flattenState, initMaterials1, thinable, updFlatten } from './render/mat
 import { layoutPrint } from './debug/layout.ts';
 import { initGround1 } from './world/ground.ts';
 import { initWater1, texM, water } from './world/water.ts';
+import { initPonds1 } from './world/ponds.ts';
 import { initTextures1 } from './render/textures.ts';
 import {
   giantHeights,
@@ -536,6 +537,7 @@ function build() {
   initLandmarks1();
   initEventSets1();
   initVillage1();
+  initPonds1(); // after the glows are gathered (its highlights); draws no seeded randomness
   initParticles1();
   initGoblins1();
   initFairies1();
