@@ -66,3 +66,40 @@ for (const [q, on] of [['', true], ['&gills=old', false]])
     expect(keys).toEqual([on ? 'gill' : 'plain']);
     expect(errors).toEqual([]);
   });
+test('heights by location (content/world/giants.json): 7–41 m, each in its zone, no cap low over a bridge or a place', async ({ page }) => {
+  const { errors, draw } = await openGame(page);
+  await draw(2);
+  const r = await page.evaluate(() => ({ hs: __h.giantHeights() }));
+  expect(r.hs.length).toBe(75);
+  for (const g of r.hs) {
+    expect(g.h, `${g.x},${g.z}`).toBeGreaterThanOrEqual(7);
+    expect(g.h, `${g.x},${g.z}`).toBeLessThanOrEqual(41);
+  }
+  // the green parasol stands at 0.7 of its zone's height (Azia: smaller), never under 7 m
+  const ps = r.hs.filter((g) => g.type === 'parasol');
+  expect(ps.length).toBeGreaterThan(3);
+  for (const g of ps) expect(g.h).toBeLessThanOrEqual(41 * 0.7 + 0.01);
+  // the river reads tallest, the grove shorter, and the zones are all there
+  const med = (zone) => {
+    // the parasol stands shorter than its zone (kindScale), so it is left out of the zone medians
+    const v = r.hs.filter((g) => g.zone === zone && g.type !== 'parasol').map((g) => g.h).sort((a, b) => a - b);
+    return v[v.length >> 1];
+  };
+  expect(med('river')).toBeGreaterThan(med('meadow'));
+  expect(med('meadow')).toBeGreaterThan(med('grove'));
+  // caps: every giant's cap (its underside and reach, measured in the world) clears bridge decks and places by 6 m
+  // Azia: the two giants whose caps hung over the cooking fire and Palm Court moved just far enough to clear
+  const low = await page.evaluate(() => __h.giantOverhangs());
+  const moves = await page.evaluate(() => __h.giantMoves());
+  expect(moves).toHaveLength(2);
+  for (const m of moves) expect(Math.hypot(m.to[0] - m.from[0], m.to[1] - m.from[1])).toBeLessThan(6);
+  expect(low).toEqual([]);
+  expect(errors).toEqual([]);
+});
+
+test('?heights=old keeps the old random heights', async ({ page }) => {
+  const { errors, draw } = await openGame(page, '&heights=old');
+  await draw(2);
+  expect(await page.evaluate(() => __h.giantHeights().length)).toBe(0);
+  expect(errors).toEqual([]);
+});

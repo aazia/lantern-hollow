@@ -1154,7 +1154,7 @@
     "hover",
     "names"
    ],
-   "answer": "Press M for the map. It shows the whole hollow from the start: you and which way you're facing, your tent, the townsfolk, and whoever else is awake. The places are dots; point at one to see its name. M again, Esc or a click outside puts it away. Ribbit."
+   "answer": "The little clock in the corner is the hollow's time, which is New York time: a sun by day, a moon by night. Under it, the round map shows what's near you; click it or press M for the whole map. It shows the whole hollow from the start: you and which way you're facing, your tent, the townsfolk, and whoever else is awake. The places are dots; point at one to see its name. M again, Esc or a click outside puts it away. Ribbit."
   },
   {
    "id": "paths",

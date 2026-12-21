@@ -1,6 +1,7 @@
 // Places the fungi spots (content/rules/fungi.json `spots`): writes each spot's `at` from the world as the game builds
 // it, by its place and its species' substrate (decisions 2026-12-16-visuals-fungi-spots).
 //   npx tsx tools/world/fungi-spots.ts     regenerate the `at` of every spot (ids, species and places are kept)
+//   npx tsx tools/world/fungi-spots.ts --keep   after a world change: keep every spot still valid, place only the rest
 // Run it again after the world moves (hills, giants, trees, paths, colliders). tests/unit/fungi-spots.test.ts checks
 // every spot: on its ground or wood, off the trails, outside solids, dry, and a settler can stand within 3 m.
 // Giant trees' big surface roots stand in for logs and stumps until Astra's logs and stumps arrive.
@@ -209,7 +210,27 @@ const F = JSON.parse(fs.readFileSync(FILE, 'utf8'));
 const species = new Map<string, { substrate: string }>(F.species.map((s: { id: string; substrate: string }) => [s.id, s]));
 const placed: (At & { sp: string })[] = [];
 const missing: string[] = [];
+// --keep: spots still valid where they are stay put (an approved layout survives a change to the world); only the
+// others are placed again
+const KEEP = process.argv.includes('--keep');
+const kept = new Set<string>();
+if (KEEP)
+  for (const s of F.spots) {
+    const sp = species.get(s.species);
+    if (!s.at || !sp) continue;
+    const at = s.at as At;
+    const clash = placed.some(
+      (p) =>
+        (p.world ?? 'land') === (at.world ?? 'land') &&
+        Math.hypot(p.x - at.x, p.z - at.z) < (p.sp === s.species ? (SMALL.has(s.place) ? 3 : 8) : 3),
+    );
+    if (!clash && ok(at, s.place, sp.substrate === 'trunk')) {
+      kept.add(s.id);
+      placed.push({ ...at, sp: s.species });
+    }
+  }
 for (const s of F.spots) {
+  if (kept.has(s.id)) continue;
   const sp = species.get(s.species);
   if (!sp) throw new Error(`${s.id}: no species ${s.species}`);
   const R = rng(s.id);
@@ -235,4 +256,5 @@ for (const s of F.spots) {
   placed.push({ ...pick, sp: s.species });
 }
 fs.writeFileSync(FILE, JSON.stringify(F, null, 2) + '\n');
+if (KEEP) console.log(`kept ${kept.size}; placed again: ${F.spots.filter((s: { id: string }) => !kept.has(s.id)).map((s: { id: string }) => s.id).join(', ')}`);
 console.log(`${FILE}: ${F.spots.length - missing.length} of ${F.spots.length} spots placed${missing.length ? '; no room for ' + missing.join(', ') : ''}`);

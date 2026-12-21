@@ -20,6 +20,8 @@ export const LESSONS = {
   demoSpecies: 'glowcap',
   pairSpecies: 'lacepipe',
   pairAtM: [6, 9],
+  /** Further rings tried when the first sixteen leave too few good spots (a pond, a path, a clearing). */
+  pairMoreM: [7.5, 4.5, 11, 13],
   pickM: 3,
 } as const;
 
@@ -187,4 +189,26 @@ export function viewOf(s: LessonState): LessonView | null {
       marker: { npc: 'simone' },
     }),
   };
+}
+
+/**
+ * Where the tutorial's pair of mushrooms may grow, best first: the original sixteen (alternating near and far round
+ * the settler), then more rings, so one pond or clearing never leaves too few. Deterministic. The server keeps the
+ * first that is open ground and at least 3 m from the others.
+ */
+export function pairCandidates(at: { x: number; z: number }): { x: number; z: number; key: number }[] {
+  const out: { x: number; z: number; key: number }[] = [];
+  const [near, far] = LESSONS.pairAtM;
+  for (let i = 0; i < 16; i++) {
+    const a = (i * 5 * Math.PI) / 8;
+    const d = i % 2 ? far : near;
+    out.push({ x: at.x + Math.cos(a) * d, z: at.z + Math.sin(a) * d, key: i });
+  }
+  LESSONS.pairMoreM.forEach((d, r) => {
+    for (let k = 0; k < 12; k++) {
+      const a = (k * Math.PI) / 6 + d * 0.37;
+      out.push({ x: at.x + Math.cos(a) * d, z: at.z + Math.sin(a) * d, key: 16 + r * 12 + k });
+    }
+  });
+  return out;
 }
