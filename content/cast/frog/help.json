@@ -33,7 +33,7 @@
     "quality",
     "map"
    ],
-   "answer": "Arrow keys move you: ← → turn, ↑ walks, tap ↑ twice to jump, ↓ crouches or dives. A shows what you can do, Space talks, Enter chats, M opens the map, N for sound. The mouse clicks things, and dragging with it looks around. Ask me about any of them."
+   "answer": "Arrow keys move you: ← → turn, ↑ walks, tap ↑ twice to jump, ↓ crouches. A shows what you can do, Space talks, Enter chats, M opens the map, V changes your view, N for sound. The mouse clicks things, and dragging with it looks around. Ask me about any of them."
   },
   {
    "id": "look-around",
@@ -83,6 +83,31 @@
    "answer": "When you talk to someone, the view turns to their face, and the grass and flowers lie down so they're not hidden. Walk away and it all springs back. Ribbit. Faces matter. Mine especially."
   },
   {
+   "id": "third-person",
+   "menu": "Controls",
+   "feature": "controls.view",
+   "source": "PM 2026-12-17 (third-person camera; client reviews; words by characters); decisions/2026-12-17-visuals-third-person.md",
+   "questions": [
+    "how do I see myself",
+    "can I play in third person",
+    "how do I change the view",
+    "what does V do",
+    "how do I see my character"
+   ],
+   "keywords": [
+    "third person",
+    "first person",
+    "view",
+    "v key",
+    "over the shoulder",
+    "see myself",
+    "behind",
+    "camera",
+    "my character"
+   ],
+   "answer": "Press V to step back for the view over the shoulder, and V again to look through your own eyes. It's in the ⚙ too. If something gets in the way, the view tucks in close. Talking, chess and sleeping are always through your own eyes. Ribbit. I've only got the one view. It's mostly flies."
+  },
+  {
    "id": "move",
    "menu": "Controls",
    "feature": "controls.movement",
@@ -105,7 +130,7 @@
     "shift",
     "look"
    ],
-   "answer": "← and → turn you. ↑ walks forward; hold Shift to run. Tap ↑ twice quickly to jump. ↓ crouches, and in the river ↓ dives into the reef below. Ribbit. Arrows only. Your mouse doesn't steer."
+   "answer": "← and → turn you. ↑ walks forward; hold Shift to run. Tap ↑ twice quickly to jump. ↓ crouches. Ribbit. Arrows only. Your mouse doesn't steer."
   },
   {
    "id": "jump",
@@ -123,7 +148,7 @@
     "double",
     "tap"
    ],
-   "answer": "Tap ↑ twice quickly. Holding it won't jump you, and slow taps won't either. Underwater, tap twice and keep holding to rise. I do it all day. Show-off, I know."
+   "answer": "Tap ↑ twice quickly. Holding it won't jump you, and slow taps won't either. I do it all day. Show-off, I know."
   },
   {
    "id": "crouch",
@@ -142,32 +167,7 @@
     "down",
     "dive"
    ],
-   "answer": "↓ crouches on land and on bridges. In the river, ↓ dives into the reef below. Crouching is good for looking at small things. Like me."
-  },
-  {
-   "id": "swim",
-   "menu": "Controls",
-   "feature": "controls.swim",
-   "source": "CLAUDE.md §3; client PR #43",
-   "questions": [
-    "how do I swim",
-    "how do I dive",
-    "how do I get out of the water",
-    "how do I go up underwater",
-    "how do I surface"
-   ],
-   "keywords": [
-    "swim",
-    "dive",
-    "water",
-    "river",
-    "underwater",
-    "surface",
-    "reef",
-    "rise",
-    "sink"
-   ],
-   "answer": "Underwater: ↑ swims forward, ← → turn, ↓ sinks. Tap ↑ twice and keep holding to rise. Swim up to the top to surface. Ribbit. You're welcome in my element."
+   "answer": "↓ crouches on land and on bridges. Crouching is good for looking at small things. Like me."
   },
   {
    "id": "mouse",
@@ -250,7 +250,7 @@
     "escape",
     "window"
    ],
-   "answer": "Click outside it, or just walk away. Space or Esc closes a conversation too. Esc works when you're not in fullscreen."
+   "answer": "Click outside it, or just walk away. Space or Esc closes a conversation too, and that's your goodbye: in a group, the rest keep talking. Esc works when you're not in fullscreen."
   },
   {
    "id": "talk-npc",
@@ -274,6 +274,29 @@
     "reply"
    ],
    "answer": "Walk up close and press Space when they're right in front of you. Type, press Enter, and give them a moment to think. If someone speaks to you first, Space answers. Walking away, Esc or a click outside ends it. Ribbit. They remember what you say, so say something worth remembering."
+  },
+  {
+   "id": "group-talk",
+   "menu": "Talking to people",
+   "feature": "multiplayer.group-talk",
+   "source": "multiplayer.md §12; backend2 #468 (server), client UI",
+   "questions": [
+    "can I join a conversation",
+    "can friends talk to an NPC together",
+    "how do group conversations work",
+    "someone is already talking to them"
+   ],
+   "keywords": [
+    "join",
+    "group",
+    "together",
+    "friends",
+    "conversation",
+    "already talking",
+    "busy",
+    "four"
+   ],
+   "answer": "Someone already talking with one of the townsfolk? Walk up and press Space to join in, up to four settlers at once. They answer one of you at a time. Walk away or close the talk to leave; the others carry on. If they're busy with someone just now, come back later. Ribbit. More voices, more gossip."
   },
   {
    "id": "people",
@@ -392,13 +415,12 @@
     "lantern evening",
     "reading circle",
     "swim",
-    "dawn swim",
     "keepsake",
     "fizzle",
     "lune",
     "party"
    ],
-   "answer": "Every week or so there's a gathering, in turn: a lantern evening at the cooking fire, a reading circle by Palm Court over three evenings, and a dawn swim at the river bend. Evenings start at seven, the swim at half past six in the morning, New York time. The townsfolk talk about it in the days before. If two settlers or more come, everyone who came takes home a keepsake. Fewer, and it fizzles, and Lune minds. Ribbit. Bring a light to the lanterns.",
+   "answer": "Every week or so there's a gathering, in turn: a lantern evening at the cooking fire, and a reading circle by Palm Court over three evenings. Both start at seven in the evening, New York time. There's no dawn swim just now. The townsfolk talk about it in the days before, and from the morning you'll see it being set up: lantern strings round the fire, or seats and pages by the mossy stone near Palm Court. If two settlers or more come, everyone who came gets a keepsake in their bag. Fewer, and it fizzles, and Lune minds. Ribbit. Bring a light to the lanterns.",
    "after": "lune"
   },
   {
@@ -452,13 +474,13 @@
     "look at the deal",
     "suggest"
    ],
-   "answer": "Talk to someone and press Make a deal, or press A near them. If they suggest one while you're talking, press Look at the deal: the card opens filled in, and it goes if you close the talk or walk off. Trade, Borrow or Promise: choose what you'd give and what you'd like, change anything, and nothing's agreed till you press Agree. What you owe is on your Promises page (J). Break a promise and they'll remember, and word gets around. Ribbit. Keep your word. People notice. So do I."
+   "answer": "Trading, borrowing and promises aren't part of the hollow yet. Talk all you like; nothing changes hands on a card. Ribbit. Not yet."
   },
   {
    "id": "chat",
    "menu": "Multiplayer and chat",
    "feature": "multiplayer.chat",
-   "source": "CLAUDE.md §3, multiplayer.md §12; client PR #43, #89",
+   "source": "CLAUDE.md §3, multiplayer.md §12; client PR #43, #89; backend2 #8 (chat reactions)",
    "questions": [
     "how do I talk to other players",
     "how do I chat",
@@ -473,7 +495,7 @@
     "friends",
     "type"
    ],
-   "answer": "Enter opens the chat with other settlers; Enter again sends it. Click outside or walk away to close it. Everyone in the hollow sees it in their chat log, and anyone nearby also sees it in a bubble over your head. Ribbit. I keep secrets very well. Nobody asks a frog."
+   "answer": "Enter opens the chat with other settlers; Enter again sends it. Click outside or walk away to close it. Everyone in the hollow sees it in their chat log, and anyone nearby also sees it in a bubble over your head. Townsfolk nearby hear it too: say their name, or something they care about, and one might wander over. Ribbit. I keep secrets very well. Nobody asks a frog."
   },
   {
    "id": "whisper",
@@ -565,7 +587,7 @@
     "menu",
     "number keys"
    ],
-   "answer": "A shows what you can do right where you stand: pitch your tent, pick a mushroom, cook at the town fire, hunt, eat, sleep, dive in the river, and more as the hollow grows. Pick with the mouse or the number keys 1–9. A, Esc or a click outside closes it."
+   "answer": "A shows what you can do right where you stand: pitch your tent, pick a mushroom, sleep, and more as the hollow grows. Pick with the mouse or the number keys 1–9. A, Esc or a click outside closes it."
   },
   {
    "id": "hints",
@@ -604,7 +626,7 @@
     "i key",
     "carry"
    ],
-   "answer": "Press I, or click the bag on screen. Everything you're carrying is in there. Click a thing to Eat it or Drop it. Mine is one fly. It's enough."
+   "answer": "Press I, or click the bag on screen. Everything you're carrying is in there. Click a thing to see it or drop it. Mine is one fly. It's enough."
   },
   {
    "id": "bug",
@@ -665,7 +687,7 @@
     "in the way",
     "memorial"
    ],
-   "answer": "Your tent kit's in your bag. Press A and choose Pitch your tent here: a ghost of it appears, and you walk it round until it's right. Enter or A to settle it, Esc to change your mind. If a spot won't do, it tells you why: too wet, a clearing everyone shares, something in the way, too near another camp, or too close to a memorial tree. The tent stands at dawn, so the first night you Sleep under the stars at your claim. One camp each. Ribbit. I come with it. Lucky you."
+   "answer": "Your tent kit's in your bag. Press A and choose Pitch your tent here: a ghost of it appears, and you walk it round until it's right. Enter or A to settle it, Esc to change your mind. If a spot won't do, it tells you why: too wet, a clearing everyone shares, something in the way, too near another camp, or too close to a memorial tree. The tent stands at dawn, so the first night you Sleep under the stars at your claim. One camp each, and it stays put for now. Ribbit. I come with it. Lucky you."
   },
   {
    "id": "sleep",
@@ -723,7 +745,7 @@
     "take food",
     "stock"
    ],
-   "answer": "The pantry's in your tent, once it stands: put food in and take it out there. While you're away you get hungry much more slowly, and you eat from it, best first. Going away for a few days? Stock it. Ribbit. Being away can't kill you, but you'll come back very weak."
+   "answer": "The pantry's in your tent, once it stands: put things in and take them out there. Ribbit. They keep."
   },
   {
    "id": "hunger",
@@ -751,7 +773,7 @@
     "stomach",
     "food"
    ],
-   "answer": "Your stomach tells you, in words and in how you feel: fed, peckish, hungry, starving. Press A and Eat, and I'll pick your best bite. Or press I and choose Eat or Drop. Ribbit. Starving slows you down and blurs the edges. Don't wait for that."
+   "answer": "You don't get hungry here yet. Nothing to feed, nothing to starve. Ribbit. I still eat flies. For the company."
   },
   {
    "id": "food-find",
@@ -774,7 +796,7 @@
     "seeds",
     "harvest"
    ],
-   "answer": "Gather what grows, scavenge, plant a garden, hunt, or trade. Press A wherever you are to see what's possible there. Some mushrooms feed you and some don't. You'll learn which. Hopefully in that order."
+   "answer": "You don't need food yet. Mushrooms grow all over and you can pick them: press A by one. Hunting, cooking and gardening aren't part of the hollow yet."
   },
   {
    "id": "cooking",
@@ -783,7 +805,7 @@
    "source": "survival.md §16.3; backend2 #359",
    "questions": ["how do I cook", "is raw food bad", "where can I cook", "why won't it cook"],
    "keywords": ["cook", "cooking", "fire", "raw", "meal", "roast", "grill", "egg", "rotten"],
-   "answer": "Stand by the town fire and press A: Cook. One raw thing at a time: meat becomes a fire-roast, a petalfish comes off grilled, a gillfinch egg bakes in the stones. Cooked fills you about twice as much as raw, and it's fresh off the fire. Rotten food won't cook. The fire is the town's, by Bernardo's stand: everyone cooks there. I eat my flies raw. I'm a frog."
+   "answer": "There's no cooking yet, or eating. The fire's for sitting round. Ribbit. I eat my flies raw anyway."
   },
   {
    "id": "spoilage",
@@ -802,7 +824,7 @@
     "old food",
     "go off"
    ],
-   "answer": "Food goes fresh, then stale, then rotten. Eat the old stuff first. Rotten food is a bad idea even by frog standards."
+   "answer": "Nothing goes off at the moment. Ribbit. Keep it as long as you like."
   },
   {
    "id": "knife",
@@ -820,7 +842,7 @@
     "hank",
     "gift"
    ],
-   "answer": "Hank brings you one. A little while after you arrive he comes to find you and hands it over, and it's yours to keep. You'll need it to hunt and for a few mushrooms. Ask him to teach you. Ribbit. Say thank you. He pretends not to care."
+   "answer": "Hank has knives. Talk to him and he may hand you one; a few mushrooms need it. Ribbit. Say thank you. He pretends not to care."
   },
   {
    "id": "hunting",
@@ -866,7 +888,7 @@
     "sneak",
     "creep"
    ],
-   "answer": "Creatures live all over: capcrabs on the banks, puffhoppers in the meadow, gillfinches under the caps, some only at night. Some are best left alone. Carry Hank's knife, creep up, crouching (↓) if you can, and press A: Hunt. Run at them and they scatter. He'll teach you if you ask. When a kind gets scarce, the hollow keeps it safe till it recovers. Ribbit. Hunt the red-crested ones too often and, over the weeks, you'll see fewer red crests."
+   "answer": "Creatures live all over: capcrabs on the banks, puffhoppers in the meadow, gillfinches under the caps, some only at night. There's no hunting yet, so watch them as long as you like. Run at them and they scatter."
   },
   {
    "id": "journal",
@@ -889,7 +911,7 @@
     "prompt",
     "j key"
    ],
-   "answer": "Not yet. When journals come, you won't get one from me: talk properly with someone, really talk, and when the moment's right they'll give you one and become your writing buddy. For now J shows your Promises. Ribbit. I've never been given one. I'm not bitter."
+   "answer": "Journals are put away for now. Nobody's handing them out, not even the ones who love a good sentence. Talk to people anyway. Ribbit. I'll tell you if they come back."
   },
   {
    "id": "journal-share",
@@ -907,7 +929,7 @@
     "piece",
     "read my"
    ],
-   "answer": "Paste your piece into a conversation with your writing buddy, or tell them it's ready next time you see them. They remember what they asked for."
+   "answer": "There's nothing to share yet: journals are put away for now. Ribbit. Write on a leaf if you must."
   },
   {
    "id": "death",
@@ -1076,7 +1098,7 @@
     "gear",
     "⚙"
    ],
-   "answer": "N turns the sound on or off. The Quality button (bottom right) switches High and Low. The ⚙ in the top corner has the cursor size and the sparkles, Privacy and data, and Report a bug. Ribbit. I recommend the sound on. My croak is excellent."
+   "answer": "N turns the sound on or off. The Quality button (bottom right) switches High and Low. The ⚙ in the top corner has the cursor size and the sparkles, the view (V), Privacy and data, and Report a bug. Ribbit. I recommend the sound on. My croak is excellent."
   },
   {
    "id": "privacy",
@@ -1101,7 +1123,7 @@
     "copy",
     "download"
    ],
-   "answer": "Click the ⚙ in the top corner, then Privacy and data. It tells you what the hollow keeps about you and why, and Export my data gives you a copy of all of it, to keep. Deleting your account is coming; when it's ready, it'll be there too. Ribbit. I keep nothing. Except flies."
+   "answer": "Click the ⚙ in the top corner, then Privacy and data. It tells you what the hollow keeps about you and why, and Export my data gives you a copy of all of it, to keep. Delete my account is there too, if you ever want to go. Ribbit. I keep nothing. Except flies."
   },
   {
    "id": "map",
@@ -1163,7 +1185,7 @@
     "plank",
     "lanterns"
    ],
-   "answer": "Cleared trails link every place, and at night tiny mushrooms light their edges. Three ways over the river: the fallen mushroom stem by the arrival bank and the market, the goblins' plank bridge by the plaza, missing half its boards just now but it holds (Hank means to mend it), and the high root arch by the wishing well, which you can swim under. Walk down one bank to the well and back up the other: it's a good long loop. On a bridge, ↓ only crouches; step off onto the bank to dive. Ribbit. Or just swim. I do."
+   "answer": "Cleared trails link every place, and at night tiny mushrooms light their edges. Three ways over the river: the fallen mushroom stem by the arrival bank and the market, the goblins' plank bridge by the plaza, missing half its boards just now but it holds (Hank means to mend it), and the high root arch by the wishing well. Walk down one bank to the well and back up the other: it's a good long loop. On a bridge, ↓ only crouches; step off onto the bank to dive. Ribbit. Or just swim. I do."
   },
   {
    "id": "cursor",
@@ -1218,7 +1240,7 @@
     "color",
     "keepsake"
    ],
-   "answer": "You choose when you first arrive: your kin, body, face, colours, hair, clothes, one small thing from home, your tent and your name. After that you are who you are. Only a new life starts the choosing again. Ribbit. I liked you the first time."
+   "answer": "You choose when you first arrive: your skin, eyes, hair, clothes, your tent and your name. That's how every other settler sees you too. After that you are who you are. Only a new life starts the choosing again. Ribbit. I liked you the first time."
   },
   {
    "id": "mushrooms-pick",
@@ -1238,7 +1260,7 @@
     "picking",
     "season"
    ],
-   "answer": "Mushrooms grow all over: the riverbank, the meadow, under the caps, on old logs and stumps. Stand by one and press A: Pick. A few need Hank's knife, and some only come up in their season, or at night, or after rain. Ribbit. They go off, so eat or trade them while they're fresh."
+   "answer": "Mushrooms grow all over: the riverbank, the meadow, under the caps, on old logs and stumps. Stand by one and press A: Pick. A few need a knife, and some only come up in their season, or at night, or after rain."
   },
   {
    "id": "mushrooms-name",
@@ -1294,7 +1316,47 @@
     "toxic",
     "lookalike"
    ],
-   "answer": "Some will make you very ill, and the bluewart can kill you. Two can look alike, one good and one bad, and at night they're hard to tell apart. Eat one and live, and you've got a hunch, not a name. Ribbit. Ask Hank first. Always ask Hank first."
+   "answer": "Two can look alike, one good and one bad, and at night they're hard to tell apart. Nobody eats them yet. Ribbit. Ask Hank what they are."
+  },
+  {
+   "id": "offer",
+   "menu": "Talking to people",
+   "feature": "npc.offer",
+   "source": "first-session-v1.md Quest 8 (Azia, 2026-12-19)",
+   "questions": [
+    "how do I give something",
+    "how do I offer a mushroom",
+    "can I give gifts",
+    "what is take mushrooms together"
+   ],
+   "keywords": [
+    "offer",
+    "give",
+    "gift",
+    "together",
+    "lacepipe"
+   ],
+   "answer": "When someone has asked you for something, stand close, press A and choose Offer. Only what they asked for, and nothing comes back: it isn't a trade. Ribbit. Afterwards you can suggest taking the mushrooms together."
+  },
+  {
+   "id": "walking-together",
+   "menu": "Talking to people",
+   "feature": "npc.walk",
+   "source": "Azia playtest 2026-12-19; src/sim/in-game.ts",
+   "questions": [
+    "can someone come with me",
+    "can they show me the way",
+    "how do I get an npc to follow me",
+    "will they walk with me"
+   ],
+   "keywords": [
+    "follow",
+    "lead",
+    "walk with",
+    "come with",
+    "show me"
+   ],
+   "answer": "Ask them, in your own words. If they agree, they really come: following you, or leading the way somewhere they know. Say you're done and they'll stop, and if you wander too far they give up. Ribbit. Don't run."
   }
  ]
 }

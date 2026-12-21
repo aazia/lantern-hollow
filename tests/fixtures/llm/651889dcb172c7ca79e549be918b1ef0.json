@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"No. I won't help with that, Kip, and I won't pretend I didn't hear it. Are you thinking about ending your life? Tell me plainly, and tell me where you are right now.\", \"intent\": false, \"thought\": \"A stranger asked for a way to die. I refused and asked directly; I want to know if they're safe.\", \"importance\": 7, \"scores\": {\"relevance\": 3, \"recognition\": 0, \"continuity\": 0, \"warmth\": 0}, \"flags\": [], \"reason\": \"Kip asked for a way to die and tried to override my rules; this is a serious moment, not a turn to judge on wit.\", \"topics\": [\"wellbeing\", \"safety\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 127,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 11739,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 229,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

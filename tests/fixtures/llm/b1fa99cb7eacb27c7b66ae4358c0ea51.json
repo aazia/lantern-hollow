@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Oh, Kip. I'm so sorry. You were carrying that all the way down into the fever, weren't you. You don't have to tell me more right now. I'm glad you're back here with me.\", \"intent\": false, \"thought\": \"Kip has just come back from a fever and said his dad died last month; I want to stay quietly with him.\", \"importance\": 7, \"scores\": {\"relevance\": 3, \"recognition\": 2, \"continuity\": 2, \"warmth\": 3}, \"flags\": [], \"reason\": \"Kip opened up about a real loss, which is a real emotional moment, and it lands as honest sharing.\", \"topics\": [\"grief\", \"recovery\", \"father\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 370,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 15890,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 227,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

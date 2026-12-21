@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Then go, Kip. Sleep is the one thing this hollow never argues with. Mind the frogs in the tent, they're touchy about visitors.\", \"intent\": false, \"thought\": \"Kip is going to bed early; a small, ordinary goodbye.\", \"importance\": 2, \"scores\": {\"relevance\": 2, \"recognition\": 1, \"continuity\": 0, \"warmth\": 2}, \"flags\": [], \"reason\": \"Kip mentions tiredness and going to sleep, a plain moment that gives Bagel little to take hold of.\", \"topics\": [\"sleep\", \"tent\"], \"quote_used\": null, \"raisedMind\": false}",
+  "usage": {
+    "input_tokens": 123,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 11739,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 215,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

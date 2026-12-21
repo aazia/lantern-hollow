@@ -191,3 +191,45 @@ test('a standing tent is solid, your own too; a claim is not; a ghost walks thro
   expect(await walk()).toBeLessThan(0.3); // a ghost: straight through
   expect(errors).toEqual([]);
 });
+
+test("a memorial tree: the preview leaves it room, as the server does (backend1's #430)", async ({ page }) => {
+  const { errors, step } = await openGame(page);
+  await step(1);
+  const at = await faceGoodSpot(page);
+  await feed(page, {
+    type: 'memorials', v: 1, seq: 4,
+    memorials: [{ id: 'm1', name: 'Mira', x: at.x + 1.5, z: at.z, diedAt: Date.now() - 86_400_000, growth: 0.2 }],
+  });
+  await step(1);
+  expect(await page.evaluate(({ x, z }) => __h.spotProblem(x, z, 'ridge'), at)).toBe('too close to a memorial tree; leave it some room');
+  // well away from it, the spot is fine again
+  await feed(page, {
+    type: 'memorials', v: 1, seq: 5,
+    memorials: [{ id: 'm1', name: 'Mira', x: at.x + 12, z: at.z, diedAt: Date.now() - 86_400_000, growth: 0.2 }],
+  });
+  expect(await page.evaluate(({ x, z }) => __h.spotProblem(x, z, 'ridge'), at)).toBe(null);
+  expect(errors).toEqual([]);
+});
+
+test('a tent is pitched once: with a spot marked or a tent standing, A offers no pitch', async ({ page }) => {
+  const { errors, step } = await openGame(page);
+  await step(1);
+  await page.evaluate(() => __h.fakeOnline());
+  await kit(page);
+  const me = await page.evaluate(() => [__h.P.x, __h.P.z]);
+  await feed(page, { type: 'welcome', v: 1, seq: 1, playerId: 'p_me', serverTime: Date.now(), tick: 0, resumed: false, players: [], npcs: [] });
+  await page.keyboard.press('KeyA');
+  expect(await menu()(page)).toContain('Pitch your tent here');
+  await page.keyboard.press('KeyA');
+  const claim = { x: me[0] + 40, z: me[1], shape: 'ridge', colour: '#7a9a8a', standsAt: Date.now() + 3600_000 };
+  await feed(page, { type: 'camps', v: 1, seq: 4, camps: [{ playerId: 'p_me', name: 'Me', claim }] });
+  await page.keyboard.press('KeyA');
+  let items = await menu()(page);
+  expect(items.some((t) => /Pitch your tent|Move your tent/.test(t))).toBe(false);
+  await page.keyboard.press('KeyA');
+  await feed(page, { type: 'camps', v: 1, seq: 5, camps: [{ playerId: 'p_me', name: 'Me', tent: { x: claim.x, z: claim.z, shape: 'ridge', colour: '#7a9a8a' } }] });
+  await page.keyboard.press('KeyA');
+  items = await menu()(page);
+  expect(items.some((t) => /Pitch your tent|Move your tent/.test(t))).toBe(false);
+  expect(errors).toEqual([]);
+});

@@ -56,10 +56,13 @@ describe('dialogue', () => {
     expect(t.sql.one<{ n: number }>("SELECT COUNT(*) AS n FROM lines WHERE source = 'player'")?.n).toBe(1);
   });
 
-  it('one conversation at a time per NPC', async () => {
+  it('one turn at a time per NPC: a second settler joins the talk and waits its turn (group talk)', async () => {
     let release: (() => void) | undefined;
     const t = makeTown({
-      script: () => new Promise((r) => (release = () => r(reply({ say: 'hi', intent: false })))),
+      script: () =>
+        release
+          ? Promise.resolve(reply({ say: 'and you, Wren', intent: false }))
+          : new Promise((r) => (release = () => r(reply({ say: 'hi', intent: false })))),
     });
     const a = t.join('Kip'),
       b = t.join('Wren');
@@ -67,10 +70,14 @@ describe('dialogue', () => {
     // wait until the first reply is really in flight (a fixed few ms was flaky on slow CI runners)
     for (let i = 0; i < 400 && !release; i++) await new Promise((r) => setTimeout(r, 5));
     if (!release) throw new Error('the first reply never started');
-    await t.talk(b, 'me too');
-    expect(t.sent.some((s) => s.m.type === 'error' && s.m.code === 'npc_busy')).toBe(true);
+    const second = t.talk(b, 'me too');
+    await new Promise((r) => setTimeout(r, 30));
+    expect(t.calls.length).toBe(1); // still one AI call: Wren's turn waits for Kip's
     release();
     await first;
+    await second;
+    expect(t.sent.some((s) => s.m.type === 'error' && s.m.code === 'npc_busy')).toBe(false);
+    expect(t.calls.length).toBe(2);
   });
 
   // §16.10 wellbeing cases live in tests/unit/wellbeing.test.ts.

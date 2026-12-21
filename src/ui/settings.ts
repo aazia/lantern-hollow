@@ -2,11 +2,12 @@
 // are remembered on this device. The size picks which of the hand-painted cursor images the CSS uses (cursors.ts,
 // --cur-* in style.css) and scales the sparkles.
 import { openFrogNotes } from './frog.ts';
-import { applyCursorSet } from './cursors.ts';
+import { applyCursorSet, watchCursorEdges } from './cursors.ts';
 import { setCursorFx, setCursorFxScale } from './cursorFx.ts';
 import { makePanel } from './panel.ts';
 import { showPrivacy } from './notices.ts';
 import { openBug } from './bug.ts';
+import { currentView, onView, setView, type View } from '../player/view.ts';
 
 export const CURSOR_SIZES = { normal: 1, big: 1.5, huge: 2 } as const;
 export type CursorSize = keyof typeof CURSOR_SIZES;
@@ -32,6 +33,8 @@ export function setCursorSize(s: CursorSize): void {
   write('lh_cursor_size', s);
 }
 
+let offView: (() => void) | null = null;
+
 function render(el: HTMLElement): void {
   const title = document.createElement('h2');
   title.textContent = 'Settings';
@@ -51,6 +54,33 @@ function render(el: HTMLElement): void {
     label.append(r, ' ' + s[0]?.toUpperCase() + s.slice(1));
     size.append(label);
   }
+  // the view (V): high behind, over the shoulder or first person (decisions/2026-12-17-visuals-third-person.md)
+  const viewSet = document.createElement('fieldset');
+  const viewLegend = document.createElement('legend');
+  viewLegend.textContent = 'View (V)';
+  viewSet.append(viewLegend);
+  const radios = new Map<View, HTMLInputElement>();
+  for (const [v, name] of [
+    ['first', 'First person'],
+    ['third', 'Over the shoulder'],
+    ['high', 'High behind'],
+  ] as const) {
+    const label = document.createElement('label');
+    const r = document.createElement('input');
+    r.type = 'radio';
+    r.name = 'view';
+    r.value = v;
+    r.checked = currentView() === v;
+    r.addEventListener('change', () => setView(v));
+    radios.set(v, r);
+    label.append(r, ' ' + name);
+    viewSet.append(label);
+  }
+  offView?.(); // the panel is drawn afresh each time it opens: keep one listener
+  offView = onView((v) => {
+    const r = radios.get(v);
+    if (r) r.checked = true;
+  });
   const fx = document.createElement('label');
   fx.className = 'toggle';
   const c = document.createElement('input');
@@ -80,7 +110,7 @@ function render(el: HTMLElement): void {
   bug.id = 'bugOpen';
   bug.textContent = 'Report a bug';
   bug.addEventListener('click', openBug);
-  el.replaceChildren(title, size, fx, help, priv, bug);
+  el.replaceChildren(title, size, fx, viewSet, help, priv, bug);
 }
 
 let toggle: () => void = () => {};
@@ -101,5 +131,6 @@ export function initSettings(): void {
   close = p.close;
   const s = read('lh_cursor_size');
   setCursorSize(isSize(s) ? s : 'normal');
+  watchCursorEdges();
   setCursorFx(read('lh_cursor_fx') !== '0');
 }

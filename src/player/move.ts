@@ -15,11 +15,11 @@ import {
   stepMove,
 } from '../core/move.ts';
 import { waterG } from '../audio/audio.ts';
-import { camera } from '../render/renderer.ts';
 import { SURF, uwH } from '../world/reef.ts';
 import { H, WY, lerp, rx } from '../world/terrain.ts';
 import { deckAt } from '../core/paths.ts';
 import { hungerSlow } from './body.ts';
+import { underwaterOn } from '../ui/features.ts';
 import { onMoveEvent } from './dive.ts';
 import { ctl } from './keys.ts';
 import { P, U, collidersData } from './player.ts';
@@ -30,6 +30,7 @@ import { G } from '../state.ts';
 import { CONFIG } from '../config.ts';
 import { CROUCH_CLEAR, EYE_CLEAR, eyeClearance } from '../core/eyeClearance.ts';
 import { reduced } from './look.ts';
+import { placeView } from './view.ts';
 
 /** Core state that lives only here (the rest is P, U and G's yaw, pitch and mode, which the game reads). */
 let turnV = 0,
@@ -85,6 +86,7 @@ const state = (): MoveState => ({
 
 /** ↓ in the river (`key`, which waits out the cool-down after surfacing) or A → Dive here (`menu`). */
 export function askDive(by: 'key' | 'menu'): void {
+  if (!underwaterOn()) return;
   if (diveAsk !== 'menu') diveAsk = by;
 }
 /** A → Surface. */
@@ -92,7 +94,7 @@ export function askSurface(): void {
   surfaceAsk = true;
 }
 /** Could a dive start now (A's menu)? */
-export const diveOpen = (): boolean => canDive(state(), env(), 'menu');
+export const diveOpen = (): boolean => underwaterOn() && canDive(state(), env(), 'menu');
 
 function oneStep(e: Env): void {
   const c = ctl.state;
@@ -178,9 +180,10 @@ export function viewAt(alpha: number): Eye {
   };
 }
 
-/** On land, once started: the camera at the eye, and the river's sound by how near you are. */
-export function placeLandCamera(v: Eye): void {
-  camera.position.set(v.x, v.y, v.z);
+/** On land, once started: the camera at the eye or on the third-person boom (./view.ts), and the river's sound. */
+export function placeLandCamera(v: Eye, dt = DT): void {
+  const e = env();
+  placeView(v, P.y, { colliders: e.colliders, deck: e.deck ?? (() => -Infinity) }, dt, reduced());
   if (waterG) waterG.gain.value = 0.06 + 0.5 * Math.exp(-Math.abs(P.x - rx(P.z)) / 8);
 }
 

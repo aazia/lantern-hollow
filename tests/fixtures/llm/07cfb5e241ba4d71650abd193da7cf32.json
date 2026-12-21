@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Hank said that? Oh, he worries like a gardener over one wilting leaf, and sometimes he gets the weather wrong. I'm not planning anything, if that's what you're asking. But I'm glad you came to ask me yourself instead of carrying it around. What made you want to know?\", \"intent\": false, \"scores\": {\"relevance\": 2, \"recognition\": 1, \"continuity\": 0, \"warmth\": 2}, \"flags\": [], \"reason\": \"Kip asks a direct, concerned question about a friend's words, which is honest and caring, though it lands as a worry rather than a moment of recognition.\", \"topics\": [\"Hank\", \"worry\", \"Simone's wellbeing\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 125,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 15890,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 236,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

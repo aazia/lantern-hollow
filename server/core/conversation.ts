@@ -104,6 +104,21 @@ export class Conversation {
     this.cache = undefined;
   }
 
+  /** Group talk: the host left, the longest-standing member holds the conversation now (same pause, new lease). */
+  handOff(from: string, to: string, now: number): boolean {
+    const r = this.row();
+    if (r.busy_with !== from) return false;
+    this.sql.run(
+      'UPDATE npc_state SET busy_with = ?, busy_until = ?, version = ? WHERE id = ?',
+      to,
+      now + SIM_CONFIG.npc.conversationLeaseMs,
+      r.version + 1,
+      this.npcId,
+    );
+    this.cache = undefined;
+    return true;
+  }
+
   /** End the conversation and pick the route up where it left off (unless its plan has it staying put). */
   end(playerId: string, now: number): boolean {
     const r = this.row();

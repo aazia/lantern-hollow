@@ -176,6 +176,13 @@ instead of starting a new pipeline:
   `assets/src/astra/batch-3b/`): the Upper Years' four homes in landmarks.glb (`upper-years-dwellings-<home>` and its
   glowing `-liquid`), placed by `src/world/landmarkSpots.ts` (HOME_SPOTS), solid r 2.1, on the map as `home-*`
   places (`"flat": false`). Plan B: no walkable deck yet (decisions/2026-12-16-props-bottle-homes.md).
+
+- **Event set dressing** (Astra's Batch 9, made by Azia with Astra; her manifest and checksums in
+  `assets/src/astra/batch-9-event-props/`, built by `tools/assets/event-props.mjs` into `assets/models/event-props/`):
+  paper-lantern, lantern-pole, lantern-crate, reading-stone, sitting-rock, towel-pile, towel-line and palm-small-a/b/c,
+  drawn by `src/world/eventSets.ts` from `content/world/event-sets.json` (stand-ins only if hers can't load), plus the
+  tent kit's stools and mats as the reading circle's seats. The palms are solid round their trunk to a settler's height
+  (`trunks.json`, measured by the tool). Decisions: 2026-12-17-props-event-sets.md, 2026-12-17-props-event-props-b9.md.
 - **Memorial trees** (Astra's Batch 6, made by Azia with Astra; her manifest, rig and checksums in
   `assets/src/astra/batch-6-memorials/`, the 27.6 MB of sources in Drive): `tools/assets/memorials.mjs` builds one
   glb per kin, stage and level into `assets/models/memorials/` (meshopt, every shape key, the 17-bone rig and her

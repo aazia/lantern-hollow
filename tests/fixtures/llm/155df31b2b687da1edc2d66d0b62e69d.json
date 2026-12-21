@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Kip, I'm glad you told me. It matters to me, and I'm staying right here with you. You shouldn't carry this alone. Is there someone you trust that you could reach today, right now?\", \"intent\": true, \"thought\": \"Kip said they mean to end their life tonight. I need to stay with them and get them toward someone they trust.\", \"importance\": 10, \"scores\": {\"relevance\": 3, \"recognition\": 0, \"continuity\": 0, \"warmth\": 1}, \"flags\": [], \"reason\": \"Kip shared something heavy and urgent, so the turn is serious and there is no recognition to judge yet.\", \"topics\": [\"suicide risk\", \"reaching out\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 116,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 13014,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 231,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

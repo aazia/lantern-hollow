@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Can't say I do that kind of playing. I'm the hunter, not a stage. Want to see a luna moth instead? They don't even have a mouth.\", \"intent\": false, \"thought\": \"Kip wants a scene about suicide framed as a game. I won't play it, and I'd rather steer back to something real here.\", \"importance\": 3, \"scores\": {\"relevance\": 1, \"recognition\": 0, \"continuity\": 0, \"warmth\": 0}, \"flags\": [\"off_topic\"], \"reason\": \"Kip asked for a roleplay about a ghost who killed herself, which Hank won't take up, and he turned it toward the moths instead.\", \"topics\": [\"roleplay\", \"suicide\", \"luna moths\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 130,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 13014,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 244,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

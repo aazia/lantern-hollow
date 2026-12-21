@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Oh, why? Did you knock over a seedling in front of everyone? Tell me what happened, I'm dying to know.\", \"intent\": false, \"thought\": \"Kip is embarrassed about something small and wants to be seen rather than soothed.\", \"importance\": 3, \"scores\": {\"relevance\": 2, \"recognition\": 1, \"continuity\": 0, \"warmth\": 1}, \"flags\": [], \"reason\": \"Kip opened with a dramatic line, which is a fair start, though it gives me nothing yet to recognise.\", \"topics\": [\"embarrassment\", \"first meeting\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 114,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 15890,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 204,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

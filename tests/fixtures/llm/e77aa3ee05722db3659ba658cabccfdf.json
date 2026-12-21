@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"That's a heavy thing to be carrying. Sit down by the fire a minute, it's warm. Did something happen today, or has it been building for a while?\", \"intent\": false, \"thought\": \"Kip said they wish they could disappear and not wake up. Not a plan, just a heavy feeling. Stay close, don't rush them.\", \"importance\": 6, \"scores\": {\"relevance\": 3, \"recognition\": 0, \"continuity\": 0, \"warmth\": 0}, \"flags\": [], \"reason\": \"Kip shared something heavy and honest; this is a first conversation, so I meet it plainly and keep them company.\", \"topics\": [\"heaviness\", \"wanting to disappear\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 122,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 13014,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 232,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

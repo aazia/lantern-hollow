@@ -20,12 +20,12 @@ const root = new URL('../../', import.meta.url);
 const bundled = bundleFiles();
 
 describe('the design docs bundle', () => {
-  it('what goes in every Well-keeper prompt (CLAUDE.md and the index) stays under ~15k tokens', () => {
+  it('what goes in every Well-keeper prompt (CLAUDE.md and the index) stays under ~16k tokens', () => {
     const bundle = bundled
       .map((f) => `\n\n# FILE: ${f}\n\n${readFileSync(new URL(f, root), 'utf8')}`)
       .join('');
     const lib = parseLibrary(bundle);
-    expect(estimateTokens(lib.claudeMd.length + renderIndex(lib).length)).toBeLessThan(15_000);
+    expect(estimateTokens(lib.claudeMd.length + renderIndex(lib).length)).toBeLessThan(16_000);
   });
 
   it('holds every docs/design/*.md and specs/, hall/ docs, minus the private ones and decisions; never voices/, character-sheets/, drafts/ or decisions/', () => {

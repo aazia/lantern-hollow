@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\":\"Glad you're still here too. Sit down a minute, fire's warm. How are you doing today, really?\",\"intent\":false,\"thought\":\"Kip told me something heavy and trusted me with it. Keep it plain and stay close.\",\"importance\":6,\"scores\":{\"relevance\":3,\"recognition\":2,\"continuity\":0,\"warmth\":3},\"flags\":[],\"reason\":\"Kip shared something personal and honest, and that matters to me, so I'm answering it plainly and staying with them.\",\"topics\":[\"past attempt\",\"being still here\",\"checking in\"],\"quote_used\":null}",
+  "usage": {
+    "input_tokens": 124,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 13014,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 460,
+    "output_tokens_details": {
+      "thinking_tokens": 270
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

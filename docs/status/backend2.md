@@ -1,5 +1,9 @@
 # Backend-2 status (temporary helper; one branch + PR per task, Azia merges)
 
+**2026-12-17 (chat reactions A):** #468 (group talk A) and #475 (hold for talk) merged. Open: #487 (group talk B
++ talkLeave), #488 (little: group care confirmed), #8 A chat reactions (migration 37). Next: #8 B (eavesdrop,
+caught banks from characters/caught), fallbackLines wiring, then #9 (gardening).
+
 Worktree: `../lantern-hollow-backend2`. Every PR carries this file, so it conflicts between my PRs: after one
 merges I merge main into the others and keep the newest text.
 
@@ -144,6 +148,13 @@ to the PM first; PM, 2026-12-17):**
 - **J3, the writing buddy and the journal prompt (backend1, #437):** the buddy's turn context gains today's
   `journal.prompt` as an NPC-side line, so the dialogue prompt changes. Backend1 sends the exact prompt diff before the
   batch runs.
+- **Group talk (#7, multiplayer.md §12):** new recordings, no old ones move: a talk case with two settlers, a judge
+  case on a group turn, a wellbeing case in a group (the care reply stays private), and later the group farewell
+  (PR B). The one-to-one prompt is unchanged.
+- **Chat reactions (#8, multiplayer.md §12):** the new `overhear` decision prompt has no recordings yet. Planned:
+  about 12 cases (small talk → ignore, name → approach, interest → mostly ignore, injection lines as records,
+  juicy → eavesdrop for gossips) and 6 wellbeing-adjacent ones from characters' #482 (scene "overheard"). No
+  existing recording moves.
 - Add to this list anything else that changes a recorded prompt meanwhile; nothing that changes one merges before.
 
 **Next:** deals B2 (npc v5 proposal rule + context lines, with backend1) in the one re-record batch; the deal
@@ -172,9 +183,11 @@ no AI): characters' words from content/cast/events/ for mentions, arrive/beat/le
 intro, dated keepsake notes, memories naming who came, fizzle lines and Lune's private hurt, Bernardo's Forum piece.
 People layer #446 merged. First words (`backend2/first-words`): a newcomer's own pre-written line to each settler it
 hasn't met, in its first 3 days, no AI (#449 merged). Arrival paths (`backend2/arrival-paths`): newcomers' walks in
-planned at build time, stored with a colliders hash. Next: incremental route re-plan on tent pitches, then whisper
+planned at build time, stored with a colliders hash. Arrival paths #455 merged. Leg cache (`backend2/replan-incremental`): routes re-plan only the legs a changed collider
+could reach, exactly equal to a full re-plan. Next: whisper
 paraphrase/gossip with backend1. Later and on the re-record list when built: Lune's proposal, invitations, the steward,
-the AI song.
+the AI song. Deep signal (`backend2/deep-signal`): npcSay `deep` in test builds only, and mock judging for long turns, for
+client's Hank slice.
 
 **Mushroom windows (Azia):** #344 merged; was `backend2/fungi-windows`: time windows over clock marks, jellylamp `lit`, dusk
 rockets `appears: dusk`, `caps` per spot to clients, 18+ age comments, lantern-giant label.
