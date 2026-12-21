@@ -29,7 +29,14 @@ import { layoutPrint } from './debug/layout.ts';
 import { initGround1 } from './world/ground.ts';
 import { initWater1, texM, water } from './world/water.ts';
 import { initTextures1 } from './render/textures.ts';
-import { giantShrinks, initMushrooms1, shroomTops } from './world/mushrooms.ts';
+import {
+  giantHeights,
+  giantMoves,
+  giantOverhangs,
+  giantShrinks,
+  initMushrooms1,
+  shroomTops,
+} from './world/mushrooms.ts';
 import { initTrees1, trees, roots } from './world/trees.ts';
 import { initPlants1 } from './world/plants.ts';
 import { initFlowers1 } from './world/flowers.ts';
@@ -76,7 +83,7 @@ import { forumState, initForum, updForum } from './ui/forum.ts';
 import { dealState, updDeal } from './ui/deal.ts';
 import { ghostState } from './ui/ghost.ts';
 import { hideSelf, setView, viewState } from './player/view.ts';
-import { fungiState } from './player/fungi.ts';
+import { fungiAt, fungiState } from './player/fungi.ts';
 import { chessState, updChess } from './ui/chess/play.ts';
 import { chess3dState, chessCamera, initChess3d, squareOnScreen, updChess3d } from './ui/chess/scene.ts';
 import { bugContext, bugState, initBug } from './ui/bug.ts';
@@ -413,6 +420,7 @@ function initMain2() {
       /** Being a ghost (src/ui/ghost.ts). */
       ghost: ghostState,
       fungi: fungiState,
+      fungiAt,
       chess: chessState,
       chess3d: chess3dState,
       chessSquare: (id: 'heartwood' | 'bone', sq: string) => squareOnScreen(id, sq, camera),
@@ -499,6 +507,10 @@ function initMain2() {
       thinable,
       /** Batch 1 giants' solid circles shrunk to keep routes clear (the review lists them). */
       giantShrinks: () => giantShrinks,
+      /** Every giant's height by location, its zone and its old random height (the review and tests). */
+      giantHeights: () => giantHeights,
+      giantOverhangs,
+      giantMoves: () => giantMoves,
       /** The town project's set dressing (src/world/eventSets.ts): what each gathering shows now. */
       eventSets: eventSetsState,
     };

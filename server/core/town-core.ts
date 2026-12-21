@@ -233,7 +233,13 @@ import { conversationStart, insertLine } from './dialogue.ts';
 import type { LifeContext } from '../../src/sim/npcTurn.ts';
 import { ARRIVAL } from '../../shared/places.ts';
 import V1_LINES from '../../content/cast/onboarding/v1.json' with { type: 'json' };
-import { LESSONS, WITH_SIMONE, type LessonEvent, type LessonSpot } from '../../src/sim/first-session.ts';
+import {
+  LESSONS,
+  pairCandidates,
+  WITH_SIMONE,
+  type LessonEvent,
+  type LessonSpot,
+} from '../../src/sim/first-session.ts';
 import { placeById } from '../../shared/places.ts';
 import { ItemRequests } from './item-requests.ts';
 import type { Go } from '../../src/sim/in-game.ts';
@@ -2255,11 +2261,8 @@ export class TownCore {
     const need = 2 - s.pair - there.length;
     if (need <= 0) return;
     const spots: LessonSpot[] = [];
-    const [near, far] = LESSONS.pairAtM;
-    for (let i = 0; i < 16 && spots.length < need; i++) {
-      const a = (i * 5 * Math.PI) / 8;
-      const d = i % 2 ? far : near;
-      const p = { x: me.x + Math.cos(a) * d, z: me.z + Math.sin(a) * d };
+    for (const { key: i, ...p } of pairCandidates(me)) {
+      if (spots.length >= need) break;
       if (!groundOk(p.x, p.z, 0.3) || !isOpen(p.x, p.z, 0.3, this.solid)) continue;
       if ([...there, ...spots].some((o) => distance2d(o, p) < 3)) continue;
       spots.push(at(`lesson-pair-${this.clock.now()}-${i}`, LESSONS.pairSpecies, p));
