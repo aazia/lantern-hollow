@@ -15,6 +15,9 @@ import { bagNow } from './inventory.ts';
 import { canReadForum, openForum } from './forum.ts';
 import { canDeal, dealPartner, openDeal } from './deal.ts';
 import { isOff } from './features.ts';
+import { openRequests, sendOffer, sendTogether } from './lesson.ts';
+import { npcName } from './deal.ts';
+import { townsfolk } from '../npc/townsfolk.ts';
 import { isGhost } from './ghost.ts';
 import { canPitch, canSleep, sleep, startPitch, underStars } from './pitch.ts';
 import { act, canAct } from './survival.ts';
@@ -43,6 +46,20 @@ const RECIPES = COOKING.recipes as Cooking;
 const FIRES = PLACES.filter((p) => p.kind === 'fire');
 const byFire = (x: number, z: number): boolean => FIRES.some((f) => Math.hypot(f.x - x, f.z - z) <= 3);
 /** The first thing in your bag that cooks (raw meat, fish), when you're at the fire. */
+/** How near you must be to hand something over, or sit down together (the server checks too). */
+const HAND_OVER_M = 3;
+const near = (id: string): boolean => {
+  const t = townsfolk().find((n) => n.id === id);
+  return !!t && Math.hypot(P.x - t.obj.position.x, P.z - t.obj.position.z) <= HAND_OVER_M;
+};
+/** What an NPC near you has asked for, when you carry it. */
+export function offerTo(): { npcId: string; item: string } | null {
+  const have = new Map(bagNow().items.map((s) => [s.item, s.qty]));
+  for (const r of openRequests().open) if (near(r.npcId) && (have.get(r.item) ?? 0) >= r.qty) return r;
+  return null;
+}
+/** Whom "Take mushrooms together" is open with, if they're near. */
+export const togetherWith = (): string | null => openRequests().together.find(near) ?? null;
 export function toCook(now = Date.now()): { slot: number; name: string } | null {
   if (!byFire(P.x, P.z)) return null;
   const c = cookable(RECIPES, ITEMS, bagNow().items, now)[0];
@@ -139,6 +156,32 @@ export const ACTIONS: Action[] = [
     run: () => {
       const w = huntable();
       if (w) act({ type: 'hunt', creatureId: w.id });
+    },
+  },
+  {
+    id: 'offer',
+    get label() {
+      const o = offerTo();
+      return o ? `Offer ${theItem(o.item)} to ${npcName(o.npcId)}` : 'Offer';
+    },
+    hint: 'They asked for it',
+    when: (c) => c.mode === 'land' && !c.busy && offerTo() !== null,
+    run: () => {
+      const o = offerTo();
+      if (o) sendOffer(o.npcId, o.item);
+    },
+  },
+  {
+    id: 'together',
+    get label() {
+      const id = togetherWith();
+      return `Take mushrooms together${id ? ` with ${npcName(id)}` : ''}`;
+    },
+    hint: 'Sit down and share them',
+    when: (c) => c.mode === 'land' && !c.busy && togetherWith() !== null,
+    run: () => {
+      const id = togetherWith();
+      if (id) sendTogether(id);
     },
   },
   {
