@@ -292,6 +292,7 @@ button {
   min-height: 28px;
   padding: 2px 12px;
   font-size: 13px;
+}
 
 /* ---- Astra's HUD: the clock and the minimap, the objective card, what people say, the shortcut pill ---- */
 #clock {
