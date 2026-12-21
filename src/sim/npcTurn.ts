@@ -153,6 +153,9 @@ export function buildDialogue(
   alreadySaid: readonly TextRecord[] = [],
   /** Set on the one retry after a reply that only repeated itself. */
   repeated = false,
+  /** Group talk (multiplayer.md §12): the other settlers listening, names already cleaned. Empty: one-to-one, and
+   *  the prompt is exactly as it always was. */
+  listeners: readonly string[] = [],
 ): DialogueRequest {
   const nonce = makeNonce(rng);
   const recent = history.slice(-HISTORY_LINES);
@@ -168,6 +171,7 @@ export function buildDialogue(
       ? `Earlier in this conversation:\n${renderRecords(recent, nonce)}`
       : 'This is the start of the conversation.',
     `What ${said.speakerName} just said to you:\n${renderRecords([said], nonce)}`,
+    listeners.length ? groupNote(listeners) : '',
     ...busyNote(busy),
     repeated
       ? `Your first try only repeated things you'd already said. Say something new this time, as ${first(npc)}, in JSON.`
@@ -177,6 +181,11 @@ export function buildDialogue(
     .join('\n\n');
   return { system: `${dialogueSystemFor(npc)}\n\n${recordsRule()}`, user, nonce };
 }
+
+/** Group talk: who else hears the reply, and that private things stay private (trusted text, cleaned names). */
+const groupNote = (listeners: readonly string[]): string =>
+  `Also here, listening: ${listeners.join(', ')} (settlers). Everyone here hears your reply. Answer the one who just ` +
+  `spoke; you may bring the others in. Don't bring up anything private about anyone in front of the others.`;
 
 /** The opener turn: the player just walked up, and the NPC feels like talking. */
 export function buildOpener(
@@ -211,11 +220,17 @@ export function buildFarewell(
   busy: string | undefined,
   rng: Rng,
   life?: LifeContext,
+  /** Group talk (multiplayer.md §12): the others there, names already cleaned. Empty: the one-to-one goodbye, its
+   *  prompt exactly as it always was. */
+  others: readonly string[] = [],
 ): DialogueRequest {
   const nonce = makeNonce(rng);
   const who = cleanName(playerName);
+  const later = busy ? ` (you'll get back to ${busy})` : '';
   // The only farewell the NPC starts (src/sim/conversation.ts): minutes of real silence from someone still nearby.
-  const why = `${who} is still nearby but has said nothing for a few minutes. Say, kindly and in your own way, that you'll pick this up another time${busy ? ` (you'll get back to ${busy})` : ''}.`;
+  const why = others.length
+    ? `${[who, ...others].join(', ')} are still here with you, but nobody has said anything for a few minutes. Say to all of them, kindly and in your own way, that you'll pick this up another time${later}. Don't bring up anything private about anyone.`
+    : `${who} is still nearby but has said nothing for a few minutes. Say, kindly and in your own way, that you'll pick this up another time${later}.`;
   const user = [
     `Records for this turn use nonce "${nonce}".`,
     ...lifeLines(life, nonce),

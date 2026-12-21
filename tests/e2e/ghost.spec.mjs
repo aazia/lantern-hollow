@@ -120,7 +120,7 @@ test('a ghost walks through a tree; alive, the same walk stops at its trunk (Azi
       const { x, z } = __h.P;
       const c = __h
         .colliders()
-        .filter((k) => k.kind === 'circle' && k.r >= 1 && k.y0 === undefined)
+        .filter((k) => k.kind === 'circle' && k.r >= 1 && k.r <= 2 && k.y0 === undefined) // trunk-sized: crossable in the walk
         .sort((a, b) => Math.hypot(a.x - x, a.z - z) - Math.hypot(b.x - x, b.z - z))[0];
       const d = Math.hypot(x - c.x, z - c.z) || 1;
       const dx = (x - c.x) / d,

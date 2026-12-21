@@ -19,6 +19,15 @@ export const BOOM = {
   step: 0.05,
 } as const;
 
+/** How far the camera sits and when it gives up (first person). */
+export interface Rig {
+  length: number;
+  up: number;
+  minLength: number;
+}
+/** The high view (Azia: almost bird's-eye, the default): about 6 m back and 4.5 m up, looking down 35 degrees. */
+export const HIGH = { length: 7.5, up: 0.5, minLength: 1.2, pitch: -0.61 } as const;
+
 /** A giant's cap as the camera sees it: the underside's centre and radius; solid from there up to `thick` above. */
 export interface Cap {
   x: number;
@@ -73,20 +82,20 @@ export function boomBlocked(x: number, y: number, z: number, w: BoomWorld): bool
 
 /**
  * Where the third-person camera goes for an eye at `eye` looking along yaw and pitch (the game's: yaw 0 looks along
- * -z, pitch up is positive): back along the view from a pivot BOOM.up above the eye, as far as BOOM.length or until
- * something is in the way. Shorter than BOOM.minLength: first person (the eye itself, length 0).
+ * -z, pitch up is positive): back along the view from a pivot rig.up above the eye, as far as rig.length or until
+ * something is in the way. Shorter than rig.minLength: first person (the eye itself, length 0).
  */
-export function boomCamera(eye: { x: number; y: number; z: number }, yaw: number, pitch: number, w: BoomWorld): BoomResult {
+export function boomCamera(eye: { x: number; y: number; z: number }, yaw: number, pitch: number, w: BoomWorld, rig: Rig = BOOM): BoomResult {
   const cp = Math.cos(pitch),
     // the view looks along (-sin yaw cos p, sin p, -cos yaw cos p); the boom reaches the other way
     bx = Math.sin(yaw) * cp,
     by = -Math.sin(pitch),
     bz = Math.cos(yaw) * cp;
   const px = eye.x,
-    py = eye.y + BOOM.up,
+    py = eye.y + rig.up,
     pz = eye.z;
   // only what the boom could reach
-  const reach = BOOM.length + BOOM.clear;
+  const reach = rig.length + BOOM.clear;
   const near = (x: number, z: number, r: number) => Math.hypot(x - px, z - pz) < reach + r;
   w = {
     ...w,
@@ -96,10 +105,10 @@ export function boomCamera(eye: { x: number; y: number; z: number }, yaw: number
   // the pivot itself in something (under a low cap): no room for a boom
   if (boomBlocked(px, py, pz, w)) return { ...eye, length: 0 };
   let free = 0;
-  for (let d = BOOM.step; d <= BOOM.length + 1e-9; d += BOOM.step) {
+  for (let d = BOOM.step; d <= rig.length + 1e-9; d += BOOM.step) {
     if (boomBlocked(px + bx * d, py + by * d, pz + bz * d, w)) break;
     free = d;
   }
-  if (free < BOOM.minLength) return { ...eye, length: 0 };
+  if (free < rig.minLength) return { ...eye, length: 0 };
   return { x: px + bx * free, y: py + by * free, z: pz + bz * free, length: free };
 }

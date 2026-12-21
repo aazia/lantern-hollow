@@ -2,6 +2,11 @@
 import { test, expect } from '@playwright/test';
 import { openGame } from './helpers.mjs';
 
+// an admin's Ops button counts the ops alerts on adminWelcome (src/ui/admin-ops.ts): none here
+test.beforeEach(({ page }) =>
+  page.route('**/admin/ops-alerts**', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '[]' })),
+);
+
 const adminWelcome = { type: 'adminWelcome', v: 1, seq: 1, keeper: { id: 'k', name: 'Well-keeper', x: 0, z: 0, rotY: 0 }, well: { x: 0, z: 0 },
   pending: [],
   alerts: [] };

@@ -1,6 +1,6 @@
 {
  "about": "Paths and bridges (Azia, 2026-12-16; decisions/2026-12-16-visuals-paths.md; sheet docs/contact-sheets/paths/). Each path is a list of [x, z] waypoints, joined by a Catmull-Rom curve (src/core/paths.ts), `width` metres wide: no plants grow on it and nobody camps on it. Bridges span the river from a to b: `width` of deck, `rise` metres above a straight line between the banks at the middle (an arch; negative sags). Glow: tiny mushrooms along the edges at night, `spacing` metres apart. The well moved off the river's edge with this change.",
- "width": 1.4,
+ "width": 2.4,
  "glow": {
   "spacing": 3.2
  },
@@ -18,12 +18,12 @@
      111
     ],
     [
-     -8.9,
-     104.3
+     -9.13,
+     104.26
     ],
     [
-     -8.3,
-     101.8
+     -8.2,
+     102.23
     ],
     [
      -11.4,
@@ -34,8 +34,8 @@
      98.2
     ],
     [
-     -14.1,
-     97.57
+     -13.79,
+     97.7
     ]
    ]
   },
@@ -44,12 +44,12 @@
    "name": "Market to the dance ground",
    "points": [
     [
-     -8.3,
-     101.8
+     -8.14,
+     102.48
     ],
     [
-     -6.7,
-     98.8
+     -6.02,
+     98.65
     ],
     [
      -6.13,
@@ -62,8 +62,8 @@
    "name": "To the hall and Palm Court",
    "points": [
     [
-     -8.9,
-     104.3
+     -9.14,
+     104.27
     ],
     [
      -13.5,
@@ -74,8 +74,8 @@
      107.2
     ],
     [
-     -21.8,
-     107.4
+     -24,
+     106
     ],
     [
      -26.7,
@@ -118,8 +118,8 @@
      84
     ],
     [
-     15.6,
-     78
+     15.3,
+     77.7
     ],
     [
      19.07,
@@ -220,12 +220,12 @@
      70.3
     ],
     [
-     24.8,
-     69.0
+     24.84,
+     69.59
     ],
     [
-     23.3,
-     67.0
+     21.71,
+     66.69
     ],
     [
      23.6,

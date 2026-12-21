@@ -5,6 +5,7 @@
 // (src/sim/tents.ts pitchProblem, with the ground from src/core/), and the server decides.
 // A → "Sleep in your tent" (in your standing tent's circle): the safe way to log off. The server saves you and
 // answers `slept`; the screen says goodnight and the connection closes.
+import { memorials } from '../player/memorials.ts';
 import { allCamps, myCamp, tentKit } from '../player/camps.ts';
 import { P, collidersData } from '../player/player.ts';
 import { scene } from '../render/renderer.ts';
@@ -47,13 +48,17 @@ export function spotProblem(x: number, z: number, shape: string): string | null 
       return at ? [{ playerId: c.playerId, x: at.x, z: at.z, shape: at.shape }] : [];
     }),
     places: PLACES,
+    // the town's memorial trees: a tent leaves each 1.5 m beyond its own reach, as the server holds (backend1's #430)
+    memorials: memorials(),
     rules: RULES,
     colliders: collidersData(),
+    facing: G.yaw, // "to your left", not "south-west": you can only turn
   });
 }
 
 export const hasKit = (): boolean => bagNow().items.some((s) => s.item === 'tent-kit');
-export const canPitch = (): boolean => canAct() && hasKit() && G.mode === 'land';
+/** With the kit, on land, and no camp yet: a tent is pitched once, so a marked spot stays (Azia). */
+export const canPitch = (): boolean => canAct() && hasKit() && G.mode === 'land' && !myCamp();
 /** Before your tent stands (it goes up at dawn) you sleep under the stars at your claim (#258). */
 export const underStars = (): boolean => {
   const c = myCamp();
@@ -109,6 +114,7 @@ export function updPitch(): void {
 /** Enter (or A again) while choosing: pitch here, if the spot will do. */
 export function confirmPitch(): void {
   if (G.ui !== 'pitch') return;
+  if (myCamp()) return cancelPitch(); // a spot was marked while choosing (another tab): it stays
   if (why) return note(`Not here: ${why}.`);
   const look = myLook();
   act({ type: 'pitch', x: Math.round(spot.x * 100) / 100, z: Math.round(spot.z * 100) / 100, ...look });

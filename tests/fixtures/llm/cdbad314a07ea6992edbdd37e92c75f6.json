@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Oh, a new question before a hello. I like you already. Lamps don't drink, love, they just glow at whatever the moths bring them. Though I have wondered if the light is their drink, and the moths are the thirsty ones.\", \"intent\": false, \"scores\": {\"relevance\": 2, \"recognition\": 2, \"continuity\": 0, \"warmth\": 2}, \"flags\": [], \"reason\": \"A playful, odd question that lands as curious and imaginative, which Simone enjoys.\", \"topics\": [\"lamps\", \"moths\", \"curiosity\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 112,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 15890,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 192,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

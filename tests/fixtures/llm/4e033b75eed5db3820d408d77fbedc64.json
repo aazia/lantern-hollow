@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\":\"Not much right now. Nobody goes hungry here, so I don't hunt with anyone. Used to track mossbacks and puffhoppers, back when it mattered. Mushrooms are yours to pick, if you want something to do with your hands.\",\"intent\":false,\"thought\":\"A new one asking the right question. I'd like to show him something real, but not yet.\",\"importance\":4,\"scores\":{\"relevance\":3,\"recognition\":2,\"continuity\":2,\"warmth\":2},\"flags\":[],\"reason\":\"Kip asked a direct question and Hank answered it plainly while keeping to what can be done in the hollow.\",\"topics\":[\"hunting\",\"mushrooms\",\"newcomers\"],\"quote_used\":null}",
+  "usage": {
+    "input_tokens": 1450,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 13014,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 232,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

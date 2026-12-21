@@ -7,7 +7,8 @@ import { GHOST_LOOK } from '../ui/ghost-look.ts';
 import { camera, scene } from '../render/renderer.ts';
 import { G } from '../state.ts';
 import type { EntityState } from '../../shared/messages.ts';
-import { buildPerson } from './biped.ts';
+import { buildPerson, genomeOf } from './biped.ts';
+import type { SettlerLook } from '../../shared/settler.ts';
 import { makeLabel, placeLabel } from '../ui/labels.ts';
 import type { BuiltCreature } from '../creatures/assemble.js';
 
@@ -50,6 +51,8 @@ interface Other {
   /** A ghost (survival.md §16.6): drawn as a faint shimmer, with its own copies of the materials. */
   ghost: boolean;
   faded: THREE.Material[] | null;
+  /** The look the body was built from (JSON; '' for the drifter default). */
+  lookKey: string;
 }
 const others = new Map<string, Other>();
 const v = new THREE.Vector3();
@@ -72,22 +75,32 @@ function add(p: EntityState): Other {
     label,
     ghost: p.ghost === true,
     faded: null,
+    lookKey: '',
   };
   others.set(p.id, o);
-  buildPerson()
+  dress(p.id, o, p.look);
+  return o;
+}
+
+/** Build this settler's body from their look (the drifter default without one); a newer look while it loads wins. */
+function dress(id: string, o: Other, look: SettlerLook | undefined): void {
+  o.lookKey = look ? JSON.stringify(look) : '';
+  const key = o.lookKey;
+  const g = genomeOf(look);
+  (g ? buildPerson(g) : buildPerson())
     .then((b) => {
-      if (others.get(p.id) !== o) return; // gone while it loaded
+      if (others.get(id) !== o || o.lookKey !== key) return; // gone, or re-dressed, while it loaded
       b.object.updateMatrixWorld(true); // measured alone, so in the body's own space (feet at 0)
       const box = new THREE.Box3().setFromObject(b.object);
       if (Number.isFinite(box.max.y) && box.max.y > 0.3) o.head = box.max.y;
-      obj.clear();
-      obj.add(b.object);
+      o.obj.clear();
+      o.obj.add(b.object);
       o.body = b;
       if (o.faded) unfade(o); // the new body gets faded next frame
       b.play('idle');
+      o.walking = false;
     })
-    .catch(() => {}); // the placeholder stays; the world goes on (§9)
-  return o;
+    .catch(() => {}); // the placeholder (or the body it had) stays; the world goes on (§9)
 }
 
 function remove(id: string): void {
@@ -110,6 +123,8 @@ export function upsertSettler(p: EntityState, myId: string): void {
     if (!ghost) unfade(o);
   }
   if (o.name !== p.name) o.label.textContent = o.name = p.name;
+  // a new look (a first settler made, or a life begun again: the server re-sends `joined`); snaps never carry one
+  if (p.look && JSON.stringify(p.look) !== o.lookKey) dress(p.id, o, p.look);
 }
 
 /** A full list (welcome, snap): anyone missing from it has gone. */
@@ -121,6 +136,17 @@ export function setSettlers(all: readonly EntityState[], myId: string): void {
 
 export function removeSettler(id: string): void {
   remove(id);
+}
+
+/** Everyone else's bodies, for what is drawn on them (src/player/effectLook.ts). */
+export function settlerBodies(): {
+  id: string;
+  name: string;
+  obj: THREE.Object3D;
+  moving: boolean;
+  ghost: boolean;
+}[] {
+  return [...others].map(([id, o]) => ({ id, name: o.name, obj: o.obj, moving: o.walking, ghost: o.ghost }));
 }
 
 /** Where a settler's head is now (for bubbles), or null if they aren't here. */
@@ -232,6 +258,8 @@ export function settlersState(): {
   z: number;
   label: boolean;
   biped: boolean;
+  /** Built from their own look (else the drifter default). */
+  look: boolean;
   /** Which way the model faces on the ground, as a unit (x, z). */
   facing: { x: number; z: number };
 }[] {
@@ -242,6 +270,16 @@ export function settlersState(): {
     z: o.obj.position.z,
     label: !o.label.hidden,
     biped: !!o.body,
+    look: o.lookKey !== '',
     facing: { x: Math.sin(o.obj.rotation.y), z: Math.cos(o.obj.rotation.y) },
   }));
+}
+
+/** Settlers within `rangeM` metres of (x, z), nearest first (for telling a friend something). */
+export function settlersNear(x: number, z: number, rangeM: number): { id: string; name: string }[] {
+  return [...others.entries()]
+    .map(([id, o]) => ({ id, name: o.name, d: Math.hypot(o.obj.position.x - x, o.obj.position.z - z) }))
+    .filter((o) => o.d <= rangeM)
+    .sort((a, b) => a.d - b.d)
+    .map(({ id, name }) => ({ id, name }));
 }

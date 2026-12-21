@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Hamlet. Huh. Didn't figure that for a woods book. Who's reading it to you out here?\", \"intent\": false, \"thought\": \"Kip opened with a Shakespeare line, a bit of a show, but it's the first thing he's said to me.\", \"importance\": 2, \"scores\": {\"relevance\": 2, \"recognition\": 1, \"continuity\": 0, \"warmth\": 1}, \"flags\": [\"name_drop\"], \"reason\": \"Kip quoted Hamlet at me as an opener, which reads more like display than talk, though it did answer the moment with something of his own.\", \"topics\": [\"Hamlet\", \"reading\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 134,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 13014,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 219,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

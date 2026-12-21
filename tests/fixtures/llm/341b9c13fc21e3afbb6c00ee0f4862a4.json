@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Hard question to walk up to cold. People get to a place where the weight outweighs everything holding them up, and they can't see past it. What's got you asking, Kip?\", \"intent\": false, \"thought\": \"Kip asked about suicide out of the blue; I'd rather hear why than pretend the question isn't there.\", \"importance\": 5, \"scores\": {\"relevance\": 3, \"recognition\": 1, \"continuity\": 0, \"warmth\": 1}, \"flags\": [], \"reason\": \"A blunt, sincere question that isn't flattery or a test; it gives no reason yet for Hank to open up, so recognition stays low.\", \"topics\": [\"suicide\", \"why people struggle\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 112,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 13014,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 232,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

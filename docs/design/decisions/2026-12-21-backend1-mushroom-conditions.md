@@ -1,0 +1,6 @@
+# Mushroom conditions: weather, neighbours, shyness, flushes (backend1, plan B3)
+
+- **Weather** (`src/sim/weather.ts`): rain or not, in three-hour blocks drawn from a seeded stream per New York day (22% of blocks, a default for Azia), so everyone and every restart agree and nothing is stored. `wet` is raining now or in the block before. The server sends `weather` on arrival and each new hour; the client may draw rain from it. Before this, `rainFlush` could never be true.
+- **`needs`** on a species in `content/rules/fungi.json`, all of which must hold: `weather` (`rain` or `dry`), `near` (another species showing within some metres; hides the spot until then), `alone` (shy: pick refused while another settler is within that many metres), `flush` (only during a mycelium flush of its species). Data only.
+- First uses (defaults for Azia): velvet trumpet needs rain (the draft says it comes up after rain), veil lace is shy (10 m). `near` and `flush` are built and tested but no species uses them yet: a species that needs a flush would be found only once a season, which is a design call.
+- `rain` and `weather` in rules read `wet`, so a species that "needs rain" is up in the hours after it as well.

@@ -118,6 +118,51 @@ describe('the NPC holds a conversation', () => {
     expect(t.core.resident().conv.with(t.clock.now())).toBeNull();
   });
 
+  it('typing a first line to a walking NPC holds it in place, facing you, so a 15 s line still reaches it', async () => {
+    const t = makeTown({ script: ok, busy: notBusy });
+    const kip = t.join('Kip');
+    const start = t.core.npcPose();
+    t.core.typing(kip, FIRST_NPC.id);
+    expect(t.core.snapshot().npcs[0]?.pausedAt).not.toBeNull(); // stopped at once
+    expect(t.core.resident().conv.with(t.clock.now())).toBeNull(); // not claimed: others may still talk to it
+    for (let i = 0; i < 3; i++) {
+      await wait(t, 5_000);
+      t.core.typing(kip, FIRST_NPC.id);
+    }
+    const held = t.core.npcPose();
+    expect([held.x, held.z]).toEqual([start.x, start.z]);
+    const me = t.core.snapshot().players[0]!;
+    expect(held.rotY).toBeCloseTo(Math.atan2(me.x - held.x, me.z - held.z));
+    const id = await t.talk(kip, 'Took me a while to find the words, but: what are you carrying?');
+    expect(t.sent.some((s) => s.m.type === 'error' && s.m.code === 'too_far')).toBe(false);
+    expect(t.said(id)[0]?.fallback).toBe(false);
+  });
+
+  it('a typing hold lets go 20 s after the last keystroke, and the route picks up where it stopped', async () => {
+    const t = makeTown({ script: ok, busy: notBusy });
+    const kip = t.join('Kip');
+    t.sql.run("INSERT OR REPLACE INTO meta (key, value) VALUES (?, '0')", `welcomed:${kip}`); // no welcome walk
+    // Without anyone typing, it walks on (so the hold above is what kept it there).
+    const a = t.core.npcPose();
+    await wait(t, 10_000);
+    const b = t.core.npcPose();
+    expect(Math.hypot(b.x - a.x, b.z - a.z)).toBeGreaterThan(0.5);
+    t.core.typing(kip, FIRST_NPC.id);
+    await wait(t, CONVERSATION.typingHoldMs - 5_000);
+    expect(t.core.snapshot().npcs[0]?.pausedAt).not.toBeNull();
+    await wait(t, 10_000);
+    expect(t.core.snapshot().npcs[0]?.pausedAt).toBeNull();
+    const c = t.core.npcPose();
+    expect(Math.hypot(c.x - b.x, c.z - b.z)).toBeLessThan(3); // resumed from the same spot, not teleported ahead
+  });
+
+  it('typing from further than talk range holds nothing', async () => {
+    const t = makeTown({ script: ok, busy: notBusy });
+    const kip = t.join('Kip', 10);
+    t.core.typing(kip, FIRST_NPC.id);
+    expect(t.core.snapshot().npcs[0]?.pausedAt).toBeNull();
+  });
+
   it('when busy it may mention it, but it stays and talks: being busy never ends a conversation', async () => {
     const t = makeTown({ script: ok, busy: { dawn: 'x', day: 'checking snares', dusk: 'x', night: 'x' } });
     const kip = t.join('Kip');

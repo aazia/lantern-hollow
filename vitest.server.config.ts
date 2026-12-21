@@ -7,7 +7,7 @@ export default defineConfig({
     cloudflareTest({
       wrangler: { configPath: './wrangler.toml' },
       // GITHUB_ISSUES_TOKEN blank: the tests never see the real token from .dev.vars (decisions 2026-12-15).
-      miniflare: { bindings: { INTERNAL_SECRET: 'test-secret-not-real', LLM_MODE: 'mock', GITHUB_ISSUES_TOKEN: '' } },
+      miniflare: { bindings: { INTERNAL_SECRET: 'test-secret-not-real', LLM_MODE: 'mock', DEFERRED_SYSTEMS: 'on', GITHUB_ISSUES_TOKEN: '' } },
     }),
   ],
   test: { include: ['tests/server/**/*.test.ts'] },

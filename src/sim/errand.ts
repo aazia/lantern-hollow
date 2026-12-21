@@ -1,5 +1,5 @@
 // An NPC errand: the NPC leaves its routine, walks around trees to a point, stays there until released, then walks
-// back to where its routine paused. Two kinds: 'seat' (chess, docs/design/chess.md; backend1 owns the game: it sits
+// back to where its routine paused. Three kinds: 'meet' (two NPCs walk to each other and talk), 'seat' (chess, docs/design/chess.md; backend1 owns the game: it sits
 // facing a board) and 'visit' (survival.md §16.7 step 6: Hank walks to a new settler with the knife and stands with
 // them; server/core/town-core.ts follows the player and gives up in time).
 // Pure and timestamp-based: where it is follows from when it set out, so ticks and restarts catch up (§20.5).
@@ -11,7 +11,12 @@ import type { Collider, XZ } from '../core/collide.ts';
 export interface Errand {
   npcId: string;
   /** Sit at a seat (chess), or walk over to a player and stand with them (a visit). */
-  kind: 'seat' | 'visit';
+  kind: 'seat' | 'visit' | 'meet' | 'follow' | 'lead';
+  /** A lead: where it's taking them (src/sim/in-game.ts). */
+  place?: string;
+  /** A meeting: the other NPC walking to it, and when their talk began. */
+  with?: string;
+  talkedAt?: number;
   /** A visit: the player it's going to, and when the visit began (re-planned walks keep it). */
   playerId?: string;
   since?: number;

@@ -497,6 +497,35 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
 - 2026-12-16 [backend1]: ---
   date: 2026-12-16
   session: backend1
+  topic: Delete my account, code-only anonymisation for launch
+  files: [server/core/account-delete.ts, server/town.ts, server/migrations/0031_deleted_accounts.ts]
+  ---
+  - **Asking:** `deleteAccount {confirm}`, where confirm is the living settler's name (case and spaces ignored), or
+    "DELETE" when there's no living settler.
+    - On success: `accountDeleted`, then every socket of theirs closes with 4007.
+    - Otherwise: `error delete_refused` (`mismatch` | `failed`).
+  - **Deleted outright:**
+    - every life's player row; survival (bag), camp, ghost, bedside;
+    - their conversation lines and chat; deals, notes, trust;
+    - what NPCs noted about them, bonds with them; bug reports, care alerts;
+    - an NPC on its way to visit them; internal bookkeeping.
+  - **Kept, unlinked:**
+    - memorial trees (unnamed);
+    - NPC memories, episodes, gossip and the Forum, anonymised as "a drifter";
+    - reports by or about them (moderation, tagged `deleted:<hash8>`);
+    - AI cost rows (no player).
+  - **Anonymisation is code only for launch (Azia):** whole-word name replacement across every text column of every
+    table, plus email and id replacement, then a scan that must find nothing. Any hit rolls the whole deletion back
+    and logs `account_delete_failed`. The AI paraphrase pass comes after launch.
+  - **By salted email hash only** (`deleted_accounts`):
+    - that it was deleted, so a restore re-applies it;
+    - whether it was banned, so the ban survives a fresh sign-up (PM).
+    - The salt is random, made once per world, and kept in meta.
+  - **Audit:** `account_deleted` with counts, under the hash tag.
+  - **Guard test:** every table with a player-id column must be deleted or unlinked on purpose.
+- 2026-12-16 [backend1]: ---
+  date: 2026-12-16
+  session: backend1
   topic: Export my data
   files: [server/core/account-data.ts, server/town.ts, server/worker.ts, wrangler.toml]
   ---
@@ -533,6 +562,26 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
     reaches only players within `WORLD.whisperM` (2 m) of the speaker, and the speaker. NPCs don't react to whispers
     in v1.
   - This supersedes 2026-12-16-backend1-content-level.md.
+- 2026-12-16 [backend1]: ---
+  date: 2026-12-16
+  session: backend1
+  topic: Backups to R2 and a tested restore
+  files: [server/core/backup.ts, server/backup-store.ts, server/town.ts, wrangler.toml, tools/backup/restore-check.ts]
+  ---
+  - **Format:** gzipped JSON lines (a header with the schema version and every table's and index's CREATE statement,
+    then each table's columns and rows), taken inside one transaction. Platform tables (`sqlite_…`, `_cf_…`, the local
+    simulator's `__…`) are left out.
+  - **When:** nightly from 3 am New York in the Durable Object's alarm, retried after 30 min on failure (not through
+    the AI job queue, which is shaped for AI work); before any migration; by hand before every production deploy
+    (`POST /admin/backup?why=predeploy`).
+  - **Kept:** 30 daily, 12 monthly, 10 of each other kind, pruned by the nightly run.
+  - **Restore** rebuilds every table from the backup's own schema in one transaction, then runs the migrations (an
+    older backup comes back at today's schema), then boots the town afresh and drops every connection (4006). Only
+    where `RESTORE_ALLOWED = "on"`: dev and staging; never production except by hand for a disaster.
+  - **Proof:** `npm run backup:restore-check` restores a lived-in dev Town into a fresh one and compares every table's
+    rows and checksums, then a settler reconnects and talks; it runs in CI's server-e2e job.
+  - **Buckets:** `lantern-hollow-backups-staging` (approved by Azia; waiting for R2 to be enabled on the account),
+    production's at launch. Point-in-time recovery: documented in the runbook, not wired.
 - 2026-12-16 [backend1]: ---
   date: 2026-12-16
   session: backend1
@@ -895,6 +944,7 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
 - 2026-12-16 [backend2]: A mushroom spot picked bare is now still sent to clients, with `caps: 0`, instead of being left out of the `fungi` message (visuals' request for Astra's Batch 2b patches, PM's OK). The client keeps drawing the patch's permanent base and draws no caps, and should offer no pick there; the server refuses one as `empty` anyway. Spots out of season or outside their time window are still left out: those aren't growing now, which is different from picked bare. When the patch regrows, the next spot list carries its cap count again.
 - 2026-12-16 [backend2]: Creature colour forms (docs/design/specs/creature-colour-forms.md) are one form gene per individual with two copies, inherited one from each parent: a dominant copy shows on its own, a recessive form needs both copies, carriers look wild. One 1-based numbering over each preset's whole forms list, append only (agreed with visuals). Starting allele frequencies come from the target visible share of each rarity (recessive √share, dominant 1 − √(1 − share)); each copy mutates 1 in 500 per birth; a unique form is at most one alive per species and never inherited; age and season forms are computed by visuals from born, sx (0 female, 1 male) and the New York date. Forms have their own random stream, so the genes and counts are unchanged, and they don't affect selection for now. Code: src/sim/dnaForms.ts and src/sim/dna.ts.
 - 2026-12-16 [backend2]: Conversation depth (npcs.md §5.3a, arcs.md §6.1: when the journal is offered and when guidance switches off) is the average of recognition + continuity over the last ~5 player turns, plus intimacy (the player sharing something personal and genuine), replacing insight + specificity + curiosity, which the judge no longer returns. Azia approved this default on 2026-12-16; characters updates §6.1 and §5.3a.
+- 2026-12-16 [backend2]: Cooking is built for the Hank slice (Azia: yes; PM-approved plan). The new `cook` action cooks one item from a bag slot at a fire into its cooked form, which comes off the fire fresh and safe. Any raw meat becomes a fire-roast (35 hunger), raw fish becomes a grilled petalfish, and a gillfinch egg becomes a stone-baked egg. Rotten food doesn't cook, and a split stack needs a free slot. Recipes are data in `content/rules/cooking.json`, matched by item or by tags, and are checked against the items at load. A fire is any place of kind "fire" in `content/world/places.json` within `COOKING.reachM` (3 m), which today means only the town's cooking fire by Bernardo's stand (Azia, 2026-12-16: not at your own tent for now). Cooking at your own standing tent exists in code behind a per-player unlock that is off for everyone (`COOKING.tentFire = false`, TownDeps `tentFire`), for the later story in `2026-12-16-backend2-own-fires.md`. Away from the fire, the refusal says where it is: "no fire here. The town's cooking fire is by Bernardo's stand" (characters' wording). There is no cooking skill in v1. Stew, broth, the bean bake, drying and smoking come later, because they need several ingredients or time. Nothing burns at a pitched tent yet (props: the camp has no fire or cookpot piece; Astra's Batch 3 cooking set and bonfire exist but are unplaced), so a tent cookfire is a later art call for the PM and Azia, with that story. Numbers are [DEFAULT, Azia to confirm].
 - 2026-12-16 [backend2]: Creatures move the way small animals really do (agreed with visuals). A new `alert` mode is the freeze-and-look, held still. Flee is no longer one straight run but dash, freeze, scan: dashes of fleeDistM / fleeDashes, each followed by an `alert` freeze of 0.4–1.2 s facing the nearest player. The creature dashes on while a player is still inside fleeRadiusM; otherwise it goes back to grazing. A quarter of the quiet in-place pauses are a watchful `alert` with a head turn instead of graze. All tuning lives in `CREATURES` (src/sim/config.ts). `stalk` stays reserved for predators hunting prey later. Visuals' clips map one-to-one onto the modes (content/plans/<plan>.json modeClips), and the client turns the head toward the nearest player during freezes.
 - 2026-12-16 [backend2]: Broken deals now have two consequences beyond the wronged NPC's own trust (Azia, 2026-12-16). The wronged NPC raises it once, at the settler's next ordinary talk with them: the turn's trusted context carries a code-made line (items, a day word, never the settler's name) and characters' `wrongedHow` stage direction from content/cast/deals/<npc>.json, or with the AI down the bank's `wronged` line. It is marked delivered as soon as a turn carries it, whatever the model does with it; never in the bedside scene, opener or farewell, never on a care turn, and dropped if the deal is mended first. After that the deal shows only as lower, hidden trust, and it leaves the per-turn deal lines. Gossip about deals is on (`DEALS.gossip`): in each real NPC–NPC talk (never ambient chatter), each side passes on the broken, unmended deals it knows of if its cast gossip threshold for news about settlers (#270, `shareAt` and `subjects.players`) is met at its affinity with the listener, one hop per talk. Hearers get stricter by heardShare of the break (less once mended), for 30 days [DEFAULT], and in talks with that settler know "Hank told you this settler didn't keep a promise to Hank" without raising it themselves [DEFAULT]. The facts are made by code and kept in deal_notes and deal_heard (migration 23); they never enter the gossip table or The Forum.
 - 2026-12-16 [backend2]: Deals phase B (agreements.md §21.3, §21.6; security.md §15): a dialogue turn may suggest a deal, but only as a pre-fill for the deal card. The turn's optional `proposal` gives kind, items and days (never timestamps, never another NPC). Code (`fromProposal` in `src/sim/deals.ts`) keeps only what the card itself could offer: real, tradable items in the player's bag and the NPC's stock, and for a lend only what that NPC lends. Anything else is dropped, never shrunk. The NPC's rules (`evaluate`) give the verdict, never the model, and nothing binds without the player's Agree. A malformed proposal is dropped and never costs the reply, and none is read on a care turn (§16.10). The red-team corpus for deals is `tests/injection/deals.test.ts` (`npm run test:injection`, run in CI with a mock model that obeys every attack). Phase B2 adds the prompt rule and the code-made shelf and agreements lines in the same re-record as #238 and the reply-length answer, starting on Haiku; whether proposal turns need a stronger tier (§21.6) is Azia's call.
@@ -930,6 +980,7 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   **The recorded cases also check:** a batch median of 12 words or fewer, and every line at two sentences or fewer.
 
   **No Earth animals:** both the talk and Forum prompts (`forum.v3`) name the hollow's own animals (src/sim/fauna.ts, from content/creatures). Code refuses any talk or Forum item that names an Earth animal. Quoted text, Minerva's owl and Hank's white rabbit pass.
+- 2026-12-16 [backend2]: Azia's idea for later (2026-12-16), recorded for when the director can tell it: after the town's first real disagreement, people are upset and don't want to sit together at the town fire, so one NPC decides to build a fire by his own home, and then more NPCs do the same. A settler who talks to an NPC about it gains the chance to build a fire by their own tent, and from then on can cook there. Until then everyone cooks only at the town's cooking fire by Bernardo's stand. The server already has the hook: TownDeps `tentFire(playerId)`, defaulting to `COOKING.tentFire = false`, lets a player cook inside their own standing tent's claim circle once unlocked, and nobody is unlocked today. This is post-v1. The director has a `tension` talk reason but no town-wide "first disagreement" event, NPC homes and fires aren't built, the per-player unlock still needs to be stored, and nothing is drawn at a tent yet: props has no fire or cookpot piece, while Astra's Batch 3 cooking set and bonfire exist but are unplaced. The design note is in living-npcs.md §14.6, "Fires of their own".
 - 2026-12-16 [backend2]: The hollow's plants are data: `content/rules/plants.json` gives each plant type named in a creature diet a biomass cap, a regrowth rate and a biome, and `src/sim/plants.ts` validates it into the state `createState` takes. Each cap is about 15 times its eaters' daily need, so the best regrowth feeds them 1.5 times over [DEFAULT]. `night_bloom`, Simone's moonflowers, feeds the luna moth's caterpillars. Plant DNA and seasons wait until after launch. The food web was retuned so no species crashes when all twelve live together:
   - a predator now has one belly, its catch shared across all its prey (multi-prey Holling type II, about 0.4 prey a day when full), instead of a full meal from each prey species;
   - prey below their `minViable` hide and can't be caught;
@@ -1203,6 +1254,22 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
 - 2026-12-16 [client]: ---
   date: 2026-12-16
   session: client
+  topic: Chess D2 - play on the 3D board: at the board, from above, or flat
+  files: [docs/design/chess.md]
+  ---
+  Per the approved PR D plan, behind ?chess:
+  - Once the 3D boards are in, an open game is seen **at the board** by default: seated eye height (0.95 m) at the
+    Heartwood, an overlook from 6 m behind your end at the Bone Garden. **From above** looks straight down with your
+    side at the bottom. **Flat board** is the 2D panel as before (the fallback). Your choice is remembered.
+  - In the 3D views the panel shrinks to the top-left corner (names, the view buttons, the status, Resign and Leave),
+    and you click the pieces and squares on the board itself; your picked piece, where it can go and the last move are
+    marked on the squares.
+  - A move travels for half a second (a small arc on the table; a lift and glide at the Bone Garden); a taken piece
+    shrinks away. Reduced motion: pieces simply move.
+  Not in D2: the mover pointing, spores on a capture, the Bone Garden NPC stand pose (backend2), and piece obstacles (D3).
+- 2026-12-16 [client]: ---
+  date: 2026-12-16
+  session: client
   topic: Chess engine in shared core; the NPC thinks in the player's browser
   files: [src/core/chess/engine.ts, src/core/chess/chess.js, src/sim/chess-boards.ts, tools/chess/calibrate.ts, docs/design/chess.md]
   ---
@@ -1411,6 +1478,16 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   server says); no account yet (404) "There's nothing to export yet.";
   unreachable "Couldn't reach the hollow just now. Try again in a moment." Deleting the account follows when the server
   half lands.
+- 2026-12-16 [client]: ---
+  date: 2026-12-16
+  session: client
+  topic: Eye clearance wired into the land camera
+  files: [docs/design/decisions/2026-12-16-visuals-camera-eye.md]
+  ---
+  Visuals' eyeClearance (camera part B) now moves the land camera. src/player/move.ts asks it each fixed step at the
+  eye (EYE_CLEAR standing, CROUCH_CLEAR crouched), eases its lift and tilt with camera.eyeEase (at once under reduced
+  motion), and adds them to the drawn eye's height and pitch. Your own pitch is untouched, the reef world never uses
+  it, and a teleport starts from none. src/core/move.ts eyeOf stays pure.
 - 2026-12-16 [client]: ---
   date: 2026-12-16
   session: client
@@ -1901,6 +1978,18 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
 - 2026-12-16 [client]: ---
   date: 2026-12-16
   session: client
+  topic: Tent-spot hints say where to turn; a tent is pitched once
+  files: [docs/design/survival.md]
+  ---
+  From the Hank-slice playthrough:
+  - When a spot won't do, the hint points to room nearby in words relative to where you face ("about 6 m ahead and to
+    your left", "behind you"), never a compass point: players can only turn and have no compass. The server's own
+    refusals (rarely seen; the client checks first) keep compass words.
+  - A tent is pitched once (Azia, 2026-12-17): after you mark a spot, A offers no pitch and Enter can't confirm one.
+    There is no "Move your tent spot".
+- 2026-12-16 [client]: ---
+  date: 2026-12-16
+  session: client
   topic: Pitching your tent, camps in the world, and sleeping to log off
   files: [src/ui/pitch.ts, src/player/camps.ts, src/ui/actions.ts, src/player/input.ts]
   ---
@@ -1939,6 +2028,91 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
 - 2026-12-16 [pm]: Azia: "there needs to be a way to look up and down maybe with the mouse". She chose drag to look: hold the right mouse button (or the left on empty world) and drag to look up/down and around; releasing eases back to level; no pointer lock, cursor always visible, UI clicks unaffected; keyboard turning stays. Also, from her playtest ("yes, flatten and focus camera on them"): while talking, the camera frames the NPC and the grass around both of you flattens so tiny characters aren't hidden.
 - 2026-12-16 [pm]: Relationship values are never shown to players (Azia): no numbers, meters, hearts, bars, labels like "friend" or "close", or toasts such as "+3 friendship" anywhere in player UI, for friendship and every other relationship value (affinity, respect, trust, debts). Players experience relationships only through NPC behaviour. Each cast NPC gets a "relationship tells" table in cast-profiles.md (stranger / acquaintance / friend / close / 100: greetings, body language, topics raised, invitations, and how they act when the relationship cools from neglect or a slight), and the NPC prompt is driven by those tells. Unlocks are gradual: behaviours of the next band start appearing occasionally before its threshold, more often as it nears. The server never sends relationship values to any client, with one exception: an admin-only debug panel (Azia's account, the admin role in hosting.md) shows the real values and recent changes with their reasons. A server test fails if any player-facing message carries a relationship value. Audit on 2026-12-16: no player UI, message or help answer shows friendship today. npcs.md §5.3 already said "Players never see a number"; it is widened to every relationship value.
 - 2026-12-16 [pm]: Azia: "there needs to be a map in the game so players can find their way around. it should open when you press m". M opens the map; the sound toggle moves to N (the on-screen speaker button stays). The map is whole from the start (no fog of war) and shows named places (Palm Court, the ancient hall, Bernardo's stand, the river, the reef, the goblin caves, the Forum board), you and your tent, where the NPCs are now, and other players who are online. Painted to match the game's look. Added to v1.
+- 2026-12-16 [props]: # The Upper Years' bottle homes in the game (plan B)
+
+  Astra's four Batch 3b bottle homes stand round the fairy glade's edges, on the spots the PM approved (plan B: a
+  solid footprint, no walkable deck yet, map entries). Doors are closed and there's no way in
+  (decisions/2026-12-16-characters-bottle-homes.md).
+
+  | Home | Spot | Turn (rotY) | Front faces |
+  |---|---|---|---|
+  | orb-keeper (H1) | (−18.79, 117.71) | −3.074 | the hall trail, 10.5 m south (re-aimed) |
+  | planter (H2) | (−11.5, 85) | 0.884 | its nearest trail |
+  | bringer (H3) | (−14.5, 102) | 0.281 | its nearest trail |
+  | eldest (H4) | (−10.5, 124) | 2.727 | its nearest trail |
+
+  - **Models:** her files (checksummed, in assets/src/astra/batch-3b/) join landmarks.glb. Each home's separate
+    liquid_glow mesh becomes its own model, `<id>-liquid`. It's drawn unlit and slightly see-through, so the bottle
+    glows from inside. It holds still for now: she left the liquid's movement to us.
+    - Levels switch at her 30 and 70 m.
+    - landmarks.glb grows from 0.56 to 1.36 MB; all twelve files share one atlas.
+  - **Solid:** one circle, r 2.1, over the bottle (3 m across), stump and stilts. Her boardwalk and steps reach past
+    it (about 2.6 m to the sides) and aren't walkable yet.
+    - 2.1 rather than a full-footprint 2.4: the eldest's home stands 2.34 m from a harvest spot (fungus-pockmark-2).
+      Regenerating the fungi spots would have moved 48 of 60 of them, so the circle stays clear of it instead.
+  - **Grass and flowers** are cleared 3 m round each home, the same clearing as tents and memorial trees, so nothing
+    grows through the boardwalk.
+  - **On the map:** home-orb-keeper, home-planter, home-bringer and home-eldest in places.json.
+    - New `kind: "home"`.
+    - New `"flat": false`, with visuals' OK: the hills aren't flattened round them, so terrain-data.ts doesn't change.
+      Flattening would have dented the hill south of the planter's home by up to 1.65 m.
+    - Tents keep their usual 4 m from them.
+    - The cooking-fire hint skips homes, so it still says "by Bernardo's stand" rather than "by the bringer's
+      bottle".
+  - **Known on main:** a giant's low cap overhangs the eldest's home until visuals' #326 (giant heights) lands, as
+    the Batch 3b layout notes said.
+  - **`?props=old`:** hides the homes but keeps their solids, like every landmark.
+- 2026-12-16 [props]: # The Braid in v1: across the hall trail before Palm Court
+
+  Azia: "i want the braid in v1". Placement A, approved via the PM.
+
+  ## Where it stands
+  - Astra's Braid (Batch 3, made by Azia with Astra), a 5.7 m arch, at (−18.48, 107.1).
+  - It stands across the hall trail, the only trail into Palm Court, about 8 m before the court.
+  - It is square to the trail's leg from (−13.5, 106.6) to (−19.5, 107.2), so you walk through it.
+
+  ## Its posts
+  - Two solid circles, r 0.43, at her post_L and post_R (5.03 m apart). That leaves about 4.2 m clear between them.
+  - Each post is 2.4 m from any trail's middle and 2.2 m clear of other solids.
+  - The ground under the two posts differs by 0.14 m.
+
+  ## Lights
+  - Her two lamps each get one light and one glow point.
+  - The glow points are the landmarks' own, so they add no seeded random draws.
+
+  ## Room around it
+  - Headroom: the only giant near it is the one over Palm Court (cap top y 8.1, r 4.7).
+    - That cap's edge stops 2.7 m short of the nearest post and 3.5 m short of the arch's top.
+    - The arch's top is at y 7.7.
+  - The ancient hall (`ancient-hall`, −24, 106) is still a placeholder with no footprint, 5.6 m from the Braid.
+    - Whoever builds the hall should keep it clear of the arch and of the trail through it.
+
+  ## Comparing
+  `?props=old` hides it; its solids stay.
+- 2026-12-16 [props]: # Astra's bridges in the game
+
+  Astra's Batch 3c game-size bridges replace the placeholder decks (PM approved; visuals OK'd the change to their
+  src/world/bridges.ts, mesh only).
+
+  - **What shows:** B1 the fallen stem, B2 the goblin plank bridge and B3 the root arch, each with three levels of
+    detail (lighter from 30 m, lightest from 70 m).
+    - Built into assets/models/bridges/ by tools/assets/bridges.mjs: her checksums are checked, the 384 px atlas she
+      embedded in all 12 files is shared, and the models are compressed. 0.62 MB in all, from her 2.8 MB.
+    - Her sources stay in Drive, like the memorial trees'.
+  - **Placement:** each stands at its bank A at the deck's height there, with no turn, as she baked it.
+  - **Walking does not change:** her decks meet deckHeight at both ends of every bridge (B1 −0.345/−0.295, B2
+    −0.428/−0.500, B3 −0.500/−0.186). Rail colliders, routes, terrain and the trails are untouched.
+  - **B2 has two states**, broken and mended, under one parent:
+    - v1 shows it broken;
+    - `setBridgeState('b2-planks', 'mended')` swaps it, ready for Hank's repair when that exists.
+    - The goblins' two lantern glows moved to her two lamp markers. It's the same number of glow points, so no
+      random draws change.
+    - Her six fungus slots stay on the models, unused (she says they create no spawns).
+  - **Loaded before the world is built**, like the giant mushrooms (main.ts waits for both), so every frame, and
+    the riverbank shot, shows the same bridges. If loading fails, or under `?props=old`, the placeholder decks
+    show.
+  - **Goldens:** the riverbank images change (B1 is in view), and so does the layout's mesh count (+17: the
+    merged placeholder out, her 18 level meshes in).
 - 2026-12-16 [props]: # Astra's claim stake (tent insides PR T2)
 
   The second of the three approved tent-insides PRs.
@@ -1953,6 +2127,18 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   - **Comparing:** `?props=old` keeps tent.py's flag and has no stake by the tent.
   - **Open question for Azia:** at her size the stake is much smaller than the old flag (about 1.3 m), so a claim is
     harder to spot from the trail at night.
+- 2026-12-16 [props]: # The Forum board: Astra's model, lamp on the right as delivered
+
+  Azia: "just use the lamp on the right".
+
+  This supersedes the earlier call to keep the lamp on the reader's left and ask Astra to move it.
+
+  - The game uses Astra's Batch 3 Forum board as delivered. Her lamp hangs on the reader's right.
+  - The board stays where it was: content/world/places.json `forum-board`, by Palm Court, facing the end of its trail.
+  - It keeps the same solid circle (r 0.55), one lamp light and one glow, now at her lamp socket.
+  - Asking Astra for a fixed board is no longer needed.
+  - The model comes from assets/models/landmarks.glb (tools/assets/landmarks.mjs).
+  - src/world/board.ts falls back to tools/blender/board.py's board when that model isn't there, and under `?props=old`.
 - 2026-12-16 [props]: # Astra's Batch 3 landmarks placed in the world (placement PR 1)
 
   Azia approved placing Astra's Batch 3 landmarks (made by Azia with Astra) as the first placement PR:
@@ -2091,6 +2277,17 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
     - three goblin houses, which become cave mouths in the looks pass.
   - **Proof:** tests/e2e/camera-clear.spec.mjs "a giant at eye height is inside its colliders". Rays from 8 sides at 3 heights; every hit must be within 0.2 m of a collider. Giants shrunk off a trail are left out. It fails without the new colliders (a Moonbell's cap is 0.93 m out at 1.4 m).
   - **Shared:** content/world/colliders.json, so the server walks round the same caps.
+- 2026-12-16 [visuals]: # Camera part B: the ground is kept out of your eye (visuals, 2026-12-16)
+
+  - **Why:** against a steep bank or hillside the ground can come within a hand of the eye, and the view is all dirt (the Hank playthrough). This is part B of the camera plan (A: near-fade, C: solids match their colliders).
+  - **What:** a pure core function, src/core/eyeClearance.ts `eyeClearance(x, z, eyeY, yaw, height, clear?) → { lift, tilt }`.
+    - It looks at the ground 8 ways round the eye, 0.35 m out.
+    - Where the ground comes within `clear` of the eye (0.3 m standing; 0.12 m crouched, so crouching still brings you low), it lifts the eye just enough, at most 0.4 m.
+    - When the rise is ahead of you (within 45°), it tips the view up, at most 0.3 rad.
+    On open ground both are exactly 0.
+  - **How often:** over 17,000 random dry spots, it lifts a standing eye at 0.2% of them (at most 0.06 m) and a crouched one at 6.4% (at most 0.32 m). So it acts only at banks and steep hills.
+  - **Wiring:** client owns src/player/move.ts. Its `eyeOf` adds the lift to the eye and the tilt to the pitch, eased with `camera.eyeEase`; reduced motion is instant. The core stays pure, with unit tests in tests/unit/eyeClearance.test.ts.
+  - **Next:** the third-person boom (approved) reuses this for its terrain clearance.
 - 2026-12-16 [visuals]: # Camera near-fade: plants dissolve at your eye (visuals, 2026-12-16)
 
   - **Why:** the camera is your eye, 0.92 m up, among plants as tall as you. In the Hank playthrough, blades you walked through filled the screen (shots 15 and 27). This is part A of the camera fix. Part C is solids matching their colliders, and part B is eye clearance on slopes (client wires it into move.ts).
@@ -2195,6 +2392,27 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   - It is drawn inside the existing final composite (no extra pass); when alive it is off and the picture is
     pixel-identical (the riverbank golden checks it). Cost while a ghost, measured in paired 6-frame blocks at
     1280×720, device pixel ratio 2: about 0.3 ms at High, 0.15 ms at Low. Reduced motion stills the waver and the creeping frost. Every value is in src/ui/ghost-look.ts.
+- 2026-12-16 [visuals]: Giant mushrooms take their height from where they stand (Azia; the PM approved the plan). Their places, types and turns are unchanged, and the old random height is still drawn so nothing else in the seeded world moves. The numbers live in content/world/giants.json, so Azia can tune them without code; `?heights=old` shows the old heights.
+
+  - Zones, blended at their edges, each giant picking its height within its zone from a hash of its position:
+    - River: within 8 m of the bank, tallest (28–41 m).
+    - Dance ground: its ring's edge tall (28–38 m); beside the dance floor medium (16–22 m).
+    - Meadow: 16–26 m.
+    - Dark grove (south of z −4): shorter (10–18 m), leaning up to 6° so they read gnarled.
+  - **Near routes (changed from the plan, and why):** the bank trails run right beside most river giants, so "small near trails" would have shrunk the river's best-known giants to 7–12 m (the dance-ground spotted one from 18.6 m to 11.6 m).
+    - Beside a trail or an NPC route: a medium cap of 12–18 m ("trailside"). Their caps clear the trail overhead.
+    - By a named place or a bridge end: small (7–12 m).
+  - **Caps:** a cap must not hang lower than 6 m over a bridge deck or a place; the giant shrinks until it clears.
+    - Two small giants already overhung before this change: one by the cooking fire, one by Palm Court. Even at 7 m they still do, so tests/e2e/giants.spec.mjs lists them as known until they are moved, which is Azia's call.
+  - **Solids:** taller giants have wider stems, kept off routes by the batch 1 guard.
+  - **Fungi spots:** four spots that the wider stems now cover were placed again (`tools/world/fungi-spots.ts --keep`, which keeps every spot that is still valid): hushcap-3, dusk-rockets-1, pockmark-2 and speckled-sweetcap-2. The other 56 did not move.
+  - **Cost:** frame time is unchanged within noise at High and Low.
+
+  **Azia's answers (2026-12-16, via the PM):**
+  - Giants beside a trail stay medium, as built.
+  - The two giants whose caps hung over the cooking fire and Palm Court move just far enough to clear: 0.5 m and 1.5 m. Any giant whose cap would still hang low at the 7 m minimum steps away a quarter metre at a time, and the seeded draws don't change. The overhang check now predicts the cap the way the world measures it: off the stem by the gill's offset, and counted from the landmark's own ground.
+  - A tall "cathedral" ring at the dance ground: later, maybe.
+  - **The green parasol stands at 0.7 of its zone's height** (Azia, `kindScale` in giants.json): 8.8–24.6 m across its 7 places, never under 7 m; same places.
 - 2026-12-16 [visuals]: The giant mushrooms are now Astra's batch 1 models (made by Azia with Astra, ChatGPT): 7 types with 3 detail levels each, in assets/models/giants/. Our Blender giants and their pipeline stay as they are, and `?giants=old` loads them, both for comparison and as the rollback. Azia reviews the result before anything deploys.
 
   - **Same world:** every giant keeps its place, height and turn, with no change to the seeded draws. Heights by location are a separate step that comes next.
@@ -2300,7 +2518,287 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   Solids: mushrooms and puffballs at least 1.5 m tall (foliage.json solidFrom; a settler is 1 m) get a collider about their stem or body. Smaller ones stay walk-through, as do grass, ferns, flowers, spikes, lantern flowers, dandelions, reeds and pads. Only plants clear of the trails count (near a trail they're drawn shorter). Solid plants are drawn in their own meshes, which the dawn clearing of a claimed camp does not hide, so a camp never holds an invisible wall; tent spots already avoid colliders. Also solid now: the woodpile, the washing-line posts (the line is overhead), the house fences and the lantern posts. Already solid: trunks, rocks, giant mushroom stems, houses, the cauldron, stalls, the bonfire, the Forum board and the bridge rails.
 
   Tents are not in this change. They are placed by players, so client and backend1 make them solid from the shape boxes in content/rules/tents.json (the back 80% of the depth, the doorway open, sleep through the sleep action).
+- 2026-12-17 [backend1]: ---
+  date: 2026-12-17
+  session: backend1
+  topic: Invite codes, as built
+  files: [server/core/invites.ts, server/invite-hash.ts, server/migrations/0035_invites.ts, server/admin.ts, server/town.ts]
+  ---
+  - **Gap (from backend2's v1 audit):** any email that passed Access got an account on first connect.
+  - **Decision (plan approved by the PM):** a new account needs an invite code (accounts.md §17), checked and marked used
+    in the same transaction that makes the account. Returning players and rebirths never need one.
+  - **Secrecy:** only the code's hash is stored. A new code is shown once, in the admin view, and never logged, audited or
+    alerted. The audit log records the invite's id, not the code.
+  - **Never in a URL (client's point):** query strings end up in edge logs, so the code is typed into `POST /me/invite`
+    (a request body) and held for that email for 10 minutes. The socket that follows uses it.
+  - **Refusals:** `POST /me/invite` answers 400 `invite_invalid` or 429 `invite_wait` with `retryAt`. A new account's
+    socket with no code held closes with 4008 `invite_needed`. Five wrong tries in an hour from
+    one email means waiting, even with a good code; 50-bit codes make guessing hopeless anyway. Nothing is stored for a
+    refusal, and the 18+ question is checked first.
+  - **Switch:** `INVITES=on` in production only. Dev, tests and the gated preview stay off unless a test is about invites.
+  - **Client:** an invite screen at sign-up step 3 posts the code, then connects with `adult=1` as before.
+- 2026-12-17 [backend1]: ### 2026-12-17 · backend1 · Azia, 2026-12-17: journal off for now
+  - **Azia:** "Get rid of the journal for now." It's behind a flag, `JOURNAL.enabled = false` (src/sim/journal.ts),
+    which the server and the client both read:
+    - no buddy offers a journal (no notebook is given), no daily prompts are made, and no `journal` message is sent;
+    - `journalSave` and `journalDelete` are refused (`no_journal`);
+    - the client hides the J key and the on-screen journal button.
+  - **Kept:** the code and the data (migration 33's tables, export and delete), so turning the flag on brings it back
+    as it was. Tests of the journal turn it on for their town.
+  - **Parked:** sharing with the buddy (J4, #501, draft). The frog says journals are put away for now.
+- 2026-12-17 [backend1]: ---
+  date: 2026-12-17
+  session: backend1
+  topic: The buddy's daily prompt (J3)
+  files: [server/core/journal.ts, src/sim/journal.ts, docs/design/arcs.md]
+  ---
+  - **One per New York day**, made the first time that day's journal is sent; yesterday's pending prompt lapses.
+  - **Source:** characters' bank for the buddy.
+  - **No repeats** within min(60 days, bank size − 1): a bank of 20 is a shuffled cycle. To get the full 60 days, a bank
+    needs more than 60 prompts; characters offered more if wanted.
+  - **In the journal only for now.** The buddy raising it in conversation changes the dialogue prompt, so it waits
+    until replay fixtures can be recorded again (the API key is at its usage limit until 2027-01-01).
+- 2026-12-17 [backend1]: ---
+  date: 2026-12-17
+  session: backend1
+  topic: Journal storage and messages (J1); drafts are never read
+  files: [server/migrations/0033_journal.ts, server/core/journal.ts, shared/messages.ts, shared/protocol.ts, docs/design/arcs.md]
+  ---
+  - **Drafts are private and unread (Azia):** no AI or code reads a draft: no scoring, no keyword checks, no logging.
+    - A draft is only stored, sent back to its owner, exported and deleted.
+    - Only a piece the player shares with their buddy is read (J4).
+  - **Migration 33:** `journals`, `journal_entries`, `journal_prompts` (the PM's allocation: delete 31, events 32).
+  - **Messages, agreed with client:**
+    - Server → client: `journal` (whole, to its owner only), `journalSaved {entryId, updatedAt}`.
+    - Client → server: `journalSave {entryId?, title, body, promptId?}`, `journalDelete {entryId}`.
+    - Refusals: `error journal_refused` (`no_journal`, `not_found`, `too_many`).
+    - The buddy's answer to a shared piece is the entry's `response` field (J4).
+  - **Limits:** title 120 characters, body 20,000 characters (JS string length), 200 entries.
+    - A shared piece can't be edited, but can be deleted.
+    - Only `journalSave` may be larger than 4 KB on the wire, up to 64 KB.
+  - **Account data:** the export includes all three tables; delete removes them.
+- 2026-12-17 [backend1]: ---
+  date: 2026-12-17
+  session: backend1
+  topic: The journal is given (J2) and the buddies' banks schema
+  files: [server/core/town-core.ts, src/sim/journal.ts, shared/journal.ts, src/sim/journal-banks.ts, docs/design/arcs.md]
+  ---
+  - **When it's given:** in a conversation, after a judged turn, if the player has no journal, when both hold:
+    - depth (recognition + continuity, averaged over the last 5 judged turns, from 3 on, with no intimacy bonus) ≥ 4;
+    - friendship ≥ 40.
+    - The first NPC to get there is the buddy for good.
+    - Never on a care turn (no judgement) or at the bedside.
+  - **How:** the NPC's reply first, then one of its offer lines (a stored line, so it remembers giving it), then the
+    `journal` message. Logged as `journal_given` with no text.
+  - **Banks:** `shared/journal.ts` `JournalBank` (zod) for characters' `content/cast/journal/<npc>.json`.
+    - Each bank has offer lines, at least 20 unique prompts and sit-with-it lines.
+    - A test checks every prompt's theme is one of that NPC's `journalThemes`, and that all themes are used.
+- 2026-12-17 [backend1]: ---
+  date: 2026-12-17
+  session: backend1
+  topic: Memorial trees shaped like the life that died; tents leave them room
+  files: [shared/settler.ts, shared/messages.ts, server/core/town-core.ts, src/sim/tents.ts]
+  ---
+  - **Shape (agreed with props, PM approved):** each tree in `memorials` carries `shape`: that life's `kin`, `size`,
+    `morphs`, `hair`, `parts` and `palette.glow`. Pattern, expression and keepsakes are left out for now.
+  - **No migration:** final death keeps the life's players row, and its settler record is never written after death (a
+    new life is a new row). So the shape is read by joining the tree to its life: always the shape at death, never a
+    later life's.
+  - **Fallback:** a missing or unreadable record gives the plain drifter's shape (`defaultLook('drifter')`).
+    - **Deleted accounts:** this is also what a deleted account's tree shows. The life's row goes with the account and
+      the tree stays, unnamed, as a plain drifter (PM approved: a shape is a personal detail).
+    - **Export:** gets the shape for free with the dead life's settler record.
+  - **Keep-out:** a tent's edge must stay `TENTS.memorialClear` (1.5 m) from any memorial tree (Azia). Otherwise it's
+    refused with characters' line: "too close to a memorial tree; leave it some room".
+    - **Client preview:** `memorials` is optional in `pitchProblem`, so the client's preview keeps working until it
+      passes the trees.
+  - **Frog:** the tent-pitch answer names the new reason, with "memorial" as a keyword.
+- 2026-12-17 [backend1]: ---
+  date: 2026-12-17
+  session: backend1
+  topic: New arrivals choose less and have a home from the first frame (first-session brief)
+  files: [shared/settler.ts, src/sim/tent-sites.ts, tools/world/tent-sites.ts, server/core/town-core.ts]
+  ---
+  - Behind `NEW_ARRIVAL = "on"`, off everywhere until the client and the lessons are ready.
+  - At creation: drifter only, one build, no face choices, one glow (`#ffc070`), no keepsake or history, no apostrophes.
+    Stored records read as before.
+  - The server takes the best free site from content/world/tent-sites.json, stands the tent at once and puts the settler
+    by its door facing the frog. Room for a mature Dreamseed beside it stays reserved (radius 1.2, height 2.6)
+    [DEFAULT, Azia to confirm]. Overhead room isn't checked yet (colliders are ground level).
+  - A new life after final death gets the same ready home [DEFAULT, Azia to confirm].
+- 2026-12-17 [backend1]: ---
+  date: 2026-12-17
+  session: backend1
+  topic: Ops alerts in the admin view, and a watchdog cron
+  files: [server/core/ops-alerts.ts, server/migrations/0034_ops_alerts.ts, server/worker.ts, wrangler.toml]
+  ---
+  **Decision.** Ops alerts (§19.10) are rows in `ops_alerts` (migration 34), shown at `/admin/ops-alerts`
+  apart from wellbeing alerts. They carry numbers and ids only, never player text. A repeat of an unseen kind
+  within 6 hours bumps a count instead of adding a row. A Worker cron every 5 minutes is the watchdog: the
+  Durable Object's alarm drives the tick, so it can't report its own stop. Over 3 minutes stale raises
+  `tick_stalled` and re-arms the alarm.
+
+  **Why.** One place for everything Azia should know about the running world, cheap (the cron is free), and
+  safe to push later because nothing in it is a player's words.
+
+  **Open.** How alerts reach Azia beyond the admin view (a GitHub issue, Cloudflare email, or something else),
+  and whether a wellbeing alert sends a text-free "an alert is waiting" push. That is Azia's to decide, via the PM.
+- 2026-12-17 [backend1]: ---
+  date: 2026-12-17
+  session: backend1
+  topic: One tent spot each (survival.md §16.2)
+  files: [server/core/town-core.ts, content/cast/frog/help.json]
+  ---
+  The server refuses a second pitch once a settler has a claim or a standing tent: "you already have a tent spot". Moving
+  camp isn't in v1. A resend of the same pitch is still answered as done. Final death removes the camp, so a new life can
+  pitch.
+- 2026-12-17 [backend1]: ---
+  date: 2026-12-17
+  session: backend1
+  topic: The production environment, approval-gated deploys and rollback
+  files: [wrangler.toml, .github/workflows/deploy-production.yml, tools/smoke/production.mjs, docs/runbook.md]
+  ---
+  - **Gap (from backend2's v1 audit):** wrangler.toml had no production environment.
+  - **Decision (plan approved by the PM):** `[env.production]` is the Worker `lantern-hollow`, world `hollow`.
+    - **Settings:** live AI, `HARD_DAILY_USD = 12`, invites on, R2 backups and the watchdog cron.
+    - **Left out:** no dev identity, no restore, no chess.
+    - **Fails closed:** with no domain and Access set up yet, identity is refused with a 503.
+  - **Deploys:** only through the deploy-production workflow. It is started by hand from main, and its deploy job waits
+    for Azia's approval (the GitHub `production` environment). Then the checks, the deploy and the smoke test (everything
+    behind Access).
+  - **Rollback:** a failed smoke test rolls back to the version before automatically. Migrations stay additive only, so
+    the older code runs on the newer schema (its `migrate()` skips). A disaster restore is its own deliberate deploy (the
+    runbook).
+  - **Rollback drill:** on staging before the first production deploy, using the next real migration, never a made-up
+    one, which would push staging's schema version past the real migration with that number.
+  - **Azia, before the first deploy:** the domain, the Access app, the R2 bucket, the secrets, the GitHub environment with
+    herself as reviewer, a scoped Cloudflare token (not the all-access one), and Actions billing.
+- 2026-12-17 [backend1]: ---
+  date: 2026-12-17
+  session: backend1
+  topic: Settler looks on the wire
+  files: [shared/settler.ts, shared/messages.ts, server/core/town-core.ts]
+  ---
+  - **Gap (found by visuals):** settler creation stored each life's look, but the server never sent it, so every player
+    was drawn as the default settler.
+  - **Decision (plan approved by the PM, shape agreed with client):** one zod schema, `SettlerLook`, for creation,
+    storage and the wire. It is sent once per arrival, never in the every-tick `snap`:
+    - your own in `welcome.look` and `settled.look`;
+    - everyone's on their entry in `welcome.players` and `joined`.
+    - A first settler or a rebirth re-sends `joined`, and the client rebuilds that model in place. Embodiment changes no
+      look, so nothing is re-sent then.
+  - **Safety:** the look holds enums, colours, numbers and catalogue ids only. A stored look is re-checked before it's
+    sent; if it fails, none is sent and the client draws the drifter. A deleted account's look is never sent again.
+  - **No migration:** the look already lives in each life's `players.settler`.
+- 2026-12-17 [backend2]: Newcomers' walks in are planned at build time (living-npcs.md §14, "Arrivals"): `tools/world/arrival-paths.ts` plans each one from its entry to its arrival seat against the world's colliders and writes content/world/arrival-paths.json with a hash of those colliders; the server uses a stored walk only when the hash and both ends match, and otherwise plans it as before. This takes Augie's walk in from the dark grove (about 1 s to plan under load) out of the 19:30 tick. Anyone changing content/world/colliders.json (new giants, caves, landmarks) regenerates the file in the same PR: tests/unit/arrival-paths.test.ts fails with the command until they do. Re-planning only the route legs a new tent touches follows separately.
+- 2026-12-17 [backend2]: The NPCs who aren't there at launch arrive one an evening, in a fixed order (Azia, 2026-12-17, faster than the plan's weeks): Lune on the town's first evening, Augie the second, Bernardo the third, at 19:30 New York. The town "opens" at its first settler's sign-up; if that is after 19:30, Lune comes the next evening and the others follow on consecutive evenings. An arrival waits for the one before it and never shares an evening with it; one missed because the server was down happens later that evening (before 23:00) or the next. Each arrival is a pre-written scene with no AI: the newcomer appears at an entry point and walks to the cooking fire (Bernardo steps out of the tent behind his stall to his stand, the shy reveal), the free residents gather, and characters' lines play as overhearable bubbles. Every resident keeps characters' memory note, one episode names who was there, and that night's Forum leads with characters' piece as written. The residents are rebuilt from meta on restart, so who has come survives. Lune carries `companion: "moss"` for clients to draw Moss following her; Augie's and Bernardo's tents are props' world props, shown while their NPC is in the snapshot (Bernardo's from day one). The frog's help hides entries marked `after: <npc>` until that NPC is in town and swaps in the latest arrival's "people" answer. Lune arriving starts the town events chain, so the first gathering is at least two days after opening. Numbers in `ARRIVALS` are [DEFAULT, Azia to confirm] except the order and the one-an-evening pace, which are Azia's.
+- 2026-12-17 [backend2]: NPCs react to settlers' public chat (multiplayer.md §12, #8 part A). An NPC within 8 m hears public chat, never whispers (those keep their own overhearing rule). A cheap pass in code scores the last two minutes of lines said near it, at most six: its name 3, a favourite thinker 2, one of its interests 1, a name it knows 1, each counted once. Below 3, nothing happens and nothing calls the AI. At 3 or more, one small decision call (job `overhear`, haiku) gets the lines as nonce records (security.md §15) and answers ignore, approach or eavesdrop, with a line, juiciness and a gossip paraphrase in its own words. An approach walks over through the visit errand, stands about 2 m off within talk range, faces the speaker and says its line. Everyone else close by hears it, and players can answer it, so it becomes a group talk. In part A, eavesdrop keeps only the paraphrase; hiding and being caught come in part B. What it keeps is a tainted `overheard` memory about the speaker, never their words. The Forum never prints one. Limits [DEFAULT, Azia to confirm]: one reaction per area (15 m) every 20 s, 15 minutes per NPC, 6 decision calls an hour for the whole town. Nothing ever reacts to: a settler in their first 10 minutes, a settler who is mid-talk (host or group member), a ghost, an NPC that is busy (talk, bedside, errand, chess, typing hold), lines near which someone may have stated an intent to die (§16.10 pre-filter: nothing is overheard there), or a settler about whom someone nearby has an open report (never revealed to anyone). The decisions are stored in `chat_reactions` (migration 37), included in account export and delete. The decision prompt is new, so its replay recordings are on the re-record list; no recorded prompt changes.
+- 2026-12-17 [backend2]: Test builds can see when a conversation first runs deep: `npcSay` carries an optional `deep: true` on that reply (deep as guidance uses it, npcs.md §5.3a: the mean recognition + continuity of the last 3 judged turns ≥ 4), for e2e such as the Hank slice. Only a town with `testSignals` sends it, and the deployed town sets that only when `LLM_MODE` is not live, so players never receive it: depth is a relationship value (#161). In mock mode (no AI) a player turn of 60 or more characters is now judged as recognised and continuing (recognition 3, continuity 2), so three such turns reach deep talk; shorter turns stay unjudged as before. Live, replay and record modes are unchanged, and no recorded prompt changes.
+- 2026-12-17 [backend2]: A newcomer's first words are built (living-npcs.md §14, "Arrivals"): for `ARRIVALS.firstWordsDays` (3, [DEFAULT, Azia to confirm]) after Lune, Augie or Bernardo arrives, the first time it meets a settler it has never spoken with (neither has talked to the other), it comes over regardless of its mood, like Hank with the knife, and opens with one of characters' pre-written `firstWords` lines from content/cast/arrivals/<id>.json, the player's name cleaned as in NPC turns. No AI call and no recorded prompt changes; after that first opener, conversation runs as usual. Founders never do this.
+- 2026-12-17 [backend2]: Azia confirmed the care moment in a group talk (survival.md §16.10, multiplayer.md §12), as built in #468: a quiet private exchange. A turn that takes the care path is never heard by the other settlers in the group. The speaker stays listed, so the others see no leave and no gap. Their care exchange reaches only them and never enters the group's history. The group size of 4 stays [DEFAULT, Azia to confirm].
+- 2026-12-17 [backend2]: Group talk, part B (multiplayer.md §12). After a lull in a group conversation, the NPC's goodbye is written for everyone there, from the group's lines, and every member hears it once. With nobody else listening, the goodbye prompt is exactly the one-to-one one. If the host talks alone after a care turn (§16.10), the host gets their own one-to-one goodbye and the others hear a plain pre-written one, so nothing private reaches them. A settler's line that the group heard is kept like public chat (chat_log, 7 days, report snapshots only), so a report can show what was said in a group talk. Care turns and lines the pre-filter matches are never heard, so they are never kept. The group goodbye is a new recording, on the re-record list. Closing the talk box (Esc or a click outside) sends `talkLeave`: that settler's part in the talk ends at once, one-to-one or group, as if they had walked away, so the others see them leave instead of waiting for the lease (PM, 2026-12-17).
+- 2026-12-17 [backend2]: Group conversations (multiplayer.md §12) are built on the server. A settler in talk range of an NPC that is talking with someone else joins that talk instead of getting `npc_busy`, up to 4 people together [DEFAULT, Azia to confirm]. A talk that is private can't be joined: a care exchange (§16.10) or the bedside scene. The first settler (the host) keeps the NPC's conversation lease, and the others are rows in `npc_group` (migration 36). The NPC takes one turn at a time and makes one AI call per turn. The group turn's prompt adds one line naming who is listening and reads everyone's lines since the group formed. The speaker's own notes, deals and journal stay out of what the others hear, and each settler's line is judged for that settler only. With nobody else listening, the prompt is exactly the one-to-one prompt, so recorded fixtures don't move. The other members get `talkHeard` (the speaker's line and the NPC's answer) once the NPC has answered, and `talkGroup` on every join and leave. Members who walk off, log off or die are out. A leaving host hands the talk to the longest-standing member, and a lull's goodbye is said once and heard by everyone. **§16.10 in a group (Azia, 2026-12-17):** a turn that takes the care path, raises an alert or matches the pre-filter is never heard by the others. The speaker then talks with the NPC alone, unseen. They stay listed in the group, so the others see no leave notice and no gap. Their later lines never enter the group's history, and they no longer hear the others' turns. The group recordings (two settlers, a judged group turn, a care turn in a group) are on the re-record list.
+- 2026-12-17 [backend2]: NPC routes are re-planned incrementally when tents change (living-npcs.md §14, "Arrivals"): each NPC keeps its planned legs with the cells and straight lines its path search tested, and a collider that comes or goes re-plans only the legs it could reach (its bounding circle within the NPC's radius of a tested cell or line). The routes are exactly those of a full re-plan, which a randomised test over many pitches, strikes and boxes checks. Measured under load, a tent pitched away from an NPC's paths now costs 3–30 ms instead of 50–1200 ms per NPC; a tent along one of Augie's long legs from the dark grove still re-plans that leg (about 0.6–1 s instead of 1.2 s).
+- 2026-12-17 [backend2]: NPCs hold still for a talk (npcs.md §5.5g, PM 2026-12-17, from client's Hank slice). When a settler within talk range types to a free NPC, it stops and faces them for 20 s after the last keystroke, or until their line arrives. It isn't claimed, so others may still talk to it, and its route then resumes from where it stopped. An NPC walking home from an errand (after the knife visit, say) stops for anyone typing or talking to it within range, and walks home from that spot once the talk is over. The welcome and knife visits never take an NPC someone is typing to. Routes never snap ahead: the code that repairs a pause nobody holds no longer resumes a route while an errand or a bedside holds the NPC. That repair was why Hank jumped about 41 m mid-talk: his route clock ran on while he walked home, and he snapped to where it had got to. After the bedside scene the NPC also walks back to its route. A visit now stands within talk range of the settler, not just within greeting range (a spot nudged off a tree had left Hank 4.4 m away and unable to hear).
+- 2026-12-17 [backend2]: The town events' people layer is built without AI (specs/town-project-v1.md §2, "Built (the people layer)"): characters' words in `content/cast/events/` (one file per kind plus `shared.json`, schemas in shared/cast.ts that reject any slot a field doesn't take) play as written. NPCs mention an event in their own words; at each evening the NPCs there say arrive, beat and leave lines as overhearable bubbles (the reading circle's per-evening lines and its passage, Lune's song verse after her intro at the lantern evening); keepsakes carry dated words; each NPC who came keeps a note naming who came; a fizzle ends with "just us" lines and leaves Lune a private hurt thought and memory (never a bubble, per the PM); that night's Forum leads with Bernardo's written piece. Player names go through the same cleaning as in NPC turns. Recorded prompts are unchanged: nothing changes before an event is planned, and none is before Lune arrives. Lune's proposal, invitations, the steward and the AI song come later and join the re-record list then. Timings (`arriveAfterMs`, `lineGapMs`) are [DEFAULT, Azia to confirm].
+- 2026-12-17 [backend2]: The town project's events engine is built without AI (specs/town-project-v1.md §2, "Built"): once Lune lives in town, the lantern evening (at the town cooking fire), the reading circle (three evenings at its own place by Palm Court, `reading-circle` at (−21.1, 112.2)) and the river swim (at `swim-bend`, which visuals adds with the wading beach; until then the swim is passed over) run in turn, each 7–10 days after the last and announced at least 2 days ahead. Evenings start at 19:00 New York and the swim at 06:30. The free residents gather round the place; two players within 15 m at any one evening make it happen, otherwise it fizzles. Players who came get a keepsake (three new `keepsake` items), the NPCs keep a memory naming who came, and a fizzle leaves Lune a hurt thought. Every NPC turn carries a code-made line about the event coming up, and clients get a `townEvents` message. The steward, Lune's proposal, the song and the Forum write-up come with the people layer (PR 2). The state is in migration 32, numbered after backend1's 30 and 31 per the PM. Numbers are [DEFAULT, Azia to confirm]; the places and "two players or it fizzles" are Azia's.
 - 2026-12-17 [backend2]: The §16.7 welcome is built (PM-approved plan). Thirty seconds after a new settler first comes in (`WELCOME.afterMs`), if they have no camp and haven't talked with anyone yet, the most active free NPC walks over on the same visit errand Hank's knife uses (survival.md §16.7 step 6), and says one of its pre-written welcome lines. A free NPC is not talking, not at a bedside, and not on an errand; the choice is the most active within `nearM` (80 m), else the most active anywhere, with ties to the nearer. The lines are characters', in each cast file's `welcome` (two per NPC, at most 400 characters, slots {name} and {place} once each, checked by the schema). They point at dry ground near {place}, away from the water, and say the tent stands at dawn so the first night is under the stars; most send you on to Simone (Simone invites a talk instead). They never name keys: in the PM's words, the hint teaches the keys and the townspeople point at the world. The line goes out through the pre-written opener path, so the welcome itself costs no AI; the settler's reply is an ordinary AI turn, with the welcome in the history. Activity counts only rows that exist: distinct days the NPC talked with players in `lines`, plus the director's events it was in, over 7 days. {place} is the nearest named place with no camp within 15 m where a tent can actually be claimed close by (the claim's own checks, tried round the place). It is never water, the arrival bank, a shared clearing or an unbuilt placeholder, since tents are refused on all of those; with none, it is "the trees". Nothing else about any player goes into the line. A settler is welcomed once ever (meta `welcomed:<player>`). A settler with a camp already, one who has talked with an NPC, or one nobody free could reach within 10 minutes is marked as past the welcome. Hank's knife visit now waits for the welcome (at least 60 s after it) and for the settler's claim, as well as 90 s in town. If Hank is the welcomer, his welcome walk carries the knife: his lines hand it over and the gift is given in code with that line. The tent kit is still granted on arrival, so nothing depends on the welcome happening. The tent frog has a "who will welcome me" entry (characters). Numbers are [DEFAULT, Azia to confirm].
+- 2026-12-17 [characters]: # Onboarding lines and the special mushroom (characters, 2026-12-17)
+
+  For Azia's first-session brief (docs/design/drafts/first-session-brief.md): all prewritten lines live in
+  content/cast/onboarding/ (frog, hank, bagel, simone, objectives, planting, items), keyed by stable beat ids.
+  The frog's farewell is Azia's approved copy, word for word; everything else is [DEFAULT, Azia to confirm].
+  Simone's special pair is **lacepipe** (PM, 2026-12-17; speckled sweetcap is the backup): it is already
+  Simone's, and it leads into the future shared-mushroom scene. Quest specimens spawn outside the season rules.
+  Item text stays plain: no effects promised, and the Dreamseed never hints at its mature look.
+- 2026-12-17 [client]: ---
+  date: 2026-12-17
+  session: client
+  topic: Delete my account in ⚙
+  files: [docs/design/accounts.md]
+  ---
+  ⚙ → Privacy and data now has "Delete my account" beside "Export my data" (accounts.md §17, backend.md §20.10, on
+  backend1's #433). The screen uses characters' wording (docs/design/drafts/account-delete.md) [DEFAULT, Azia to confirm]:
+  what is lost in five plain lines (memorial trees stay, without a name), the export offered first, then one typed
+  confirmation: the living settler's name (case and spaces ignored, as the server checks), or DELETE between lives and
+  before a first settler. "Keep my account" sits beside it, focused first; Esc does the same. A refusal says nothing was
+  deleted. Once the server answers `accountDeleted`, the client stops reconnecting and shows only the closing line, and
+  the game is held. Online only: in solo play the screen explains it waits until you're connected.
+- 2026-12-17 [client]: ---
+  date: 2026-12-17
+  session: client
+  topic: Cook in the A menu
+  files: [docs/design/survival.md]
+  ---
+  With backend2's #359 on main: within 3 m of the town's cooking fire (places.json kind "fire"), A offers "Cook {the
+  item}" for the first raw thing in your bag that cooks (`cookable`, content/rules/cooking.json), and sends
+  `act {type:'cook', slot}`. The server's `cooked` event shows as characters' line "You cook {the raw item} over the
+  fire: {what came off it}, hot and fresh." Refusals: rotten "That's gone rotten. Fire won't save it.", not cookable
+  "That won't cook."; anything else (e.g. no fire here) reads as the server sent it.
+- 2026-12-17 [client]: ---
+  date: 2026-12-17
+  session: client
+  topic: The painted cursor never turns into the system one
+  files: [CLAUDE.md]
+  ---
+  Azia's playtest (17 Dec): "sometimes the custom mouse, sometimes a regular one". The cause is Chromium's rule for big
+  cursors. An image over 32 px is shown only while it fits wholly inside the page; otherwise the browser uses the next
+  cursor in the list, the system arrow (blink EventHandler::SelectCursor). Ours are 64, 96 or 128 px, so near the right
+  and bottom edges, where the ⚙, fullscreen and bag buttons and the keybar sit, the painted cursor dropped to the plain
+  one. Near an edge the set now switches to its painted 32 px images (already in the set). Back inside, it returns to
+  the chosen size. The few things the browser styles itself (links, summaries, labels, pickers, checkboxes) now use the
+  painted hover cursor too; text fields keep the text cursor. A new e2e sweeps every point of the page for a non-painted
+  cursor in the world, map, bag, settings, privacy, fullscreen and creation, and checks the edge switch at each size.
+- 2026-12-17 [client]: ---
+  date: 2026-12-17
+  session: client
+  topic: Group talk in the talk box
+  files: [docs/design/multiplayer.md]
+  ---
+  With backend2's #468 (multiplayer.md §12): Space on an NPC already talking with someone joins you in, through the same
+  talk box. Under the NPC's name a small line says who else is there ("with Kip, Mo", from `talkGroup`, leaving you out);
+  joins and leaves are plain notes in the box, in characters' words ("{name} joins you." / "{name} leaves.", the same for
+  walking away or disconnecting) [DEFAULT, Azia to confirm]. The others' lines and the NPC's answers to them
+  (`talkHeard`) show as "Name: text", text only. A line from the NPC to everyone (today the lull goodbye) ends the talk as
+  a goodbye does. `npc_busy` (full at four, or a private talk) now reads "{Name} is busy with someone just now. Try again
+  a little later.", which never says which. Nothing shows when a turn takes the care path (§16.10). The tent frog's
+  answer is characters' (their branch, picked into this PR).
+- 2026-12-17 [client]: ---
+  date: 2026-12-17
+  session: client
+  topic: The Hank slice, end to end
+  files: [CLAUDE.md]
+  ---
+  tests/game-e2e/hank-slice.spec.ts plays the first milestone (CLAUDE.md §0) against wrangler dev with mock AI, at
+  walking pace: arrival, the first settler, the tent, Hank's knife and greeting, a hunt, cooking at the town fire, a
+  meal, and five turns of talk with Hank. Each stage runs even if one before it broke, and reports what broke. Fixes it
+  found on the client: a local test account's `&create=1` now reaches the socket (it never did, so no first settler could
+  be made there); an NPC's opener bubble goes once you open the talk (its line was on screen twice); A offers Hunt only
+  within 2.0 m, half a metre inside the server's 2.5 m reach, because a moving creature left reach between the offer and
+  the server's check ("Too far.").
+- 2026-12-17 [client]: ---
+  date: 2026-12-17
+  session: client
+  topic: The journal's writing pages (J1 UI shell)
+  files: [docs/design/arcs.md]
+  ---
+  Built against backend1's J1 shapes (agreed 2026-12-17), behind a mock until their schema is on main:
+  - The J panel gains the writing pages once the server's `journal` arrives (no message, no journal): the buddy's
+    prompt (with "Write to this"), a new page, and the list newest first with a "shared" mark.
+  - A page has a title (≤ 120) and a body (≤ 20,000 characters, as JS counts them), with a quiet count in the last
+    thousand. It saves 5 s after you stop typing, on Save, on leaving the page and on closing the journal; one save at
+    a time, and what changed meanwhile follows when it lands (the server allows 10 at once, then 1 every 2 s).
+  - A shared page is final: read-only, with the buddy's `response` under it. Share (J4; the button shows only when the
+    connection can send it) and Delete each ask first.
+  - `journal_refused` is one plain line in the page; the draft stays.
+  - Private: drafts are only in memory here (never localStorage, the console or a bug report; a test checks the bug
+    report and localStorage). The test hook gives a draft's length, never its words.
+  The words are characters' ([DEFAULT, Azia to confirm]), in one table (src/ui/journal.ts WORDS).
+
+  On the real messages (J1, #434): `journal`, `journalSaved` and `error journal_refused` drive the page; NetClient
+  `journalSave`/`journalDelete`; no Share button until J4. The first journal of a session: arriving straight after
+  `welcome` (within 3 s) it is the one you already had, with no line; arriving while you talk with your buddy, characters'
+  "{buddy} gives you a journal. Press J to write in it."; any other way, "A journal, yours to keep. Press J to write in it."
 - 2026-12-17 [client]: ---
   date: 2026-12-17
   session: client
@@ -2333,6 +2831,33 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   Every preset gains `brow.soft` in its hair colour (the settler's parts are replaced whole, and the sketches leave
   brows out). The sheets' special animation lists wait for their clips. When the kit gains the missing parts, the
   presets take them.
+- 2026-12-17 [client]: ---
+  date: 2026-12-17
+  session: client
+  topic: Ops alerts in the admin view
+  files: [docs/design/engineering.md]
+  ---
+  Backend1's ops alerts (#444, engineering.md §19.10) get their own admin panel beside Relationships, apart from the
+  wellbeing banner (which is about a person, and stays as it is): an "Ops" button, only after `adminWelcome`, that shows
+  how many are unseen ("Ops (2)", warm when any wait); the panel lists them unseen first, newest first, each with what it
+  means in a line ("The world stopped ticking", "A prompt-injection attempt"…; an unknown kind shows as it is), when, how
+  many times, its numbers-and-ids detail as text, and Seen (POST …/:id/seen; a failure says so and keeps it). Fetched on
+  adminWelcome, on opening and on Refresh; never stored.
+- 2026-12-17 [client]: ---
+  date: 2026-12-17
+  session: client
+  topic: Simpler creation; NPCs never see kin, drifted-from, leaving-behind or the keepsake
+  files: [docs/design/accounts.md, docs/design/settler-creation.md, src/ui/creation/flow.ts, src/ui/creation/look.ts]
+  ---
+  Azia's first-session brief. Creation is five screens: skin and eyes, hair, clothes, tent, name. One body and face for
+  everyone; no apostrophes in names; drag to turn the preview.
+  NPCs never see a settler's kin, where they drifted from, what they're leaving behind or their keepsake. New settlers
+  choose none of these; anything older records hold stays private.
+- 2026-12-17 [pm]: # V key in CLAUDE.md §3 (Azia, 2026-12-17)
+
+  Azia approved adding the V = view line to CLAUDE.md §3 (controls): first person stays the
+  default; V or ⚙ switches to over the shoulder (visuals' #460). Talking, chess, the
+  bedside, the ghost and underwater are always first person.
 - 2026-12-17 [pm]: # Client e2e job timeout raised to 40 minutes
 
   **Date:** 2026-12-17 · **Session:** pm
@@ -2341,3 +2866,319 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   cancelled at the old 25-minute limit without any failing test. The limit is raised to 40 minutes so
   slow runners don't cancel green work. If the suite passes 30 minutes, split it into shards instead of
   raising the limit again.
+- 2026-12-17 [pm]: # The first session and the first return (Azia, 2026-12-17)
+
+  Azia's implementation brief, now in docs/design/drafts/first-session-brief.md, replaces the first arrival for new
+  settlers. It covers the frog at home, Hank, Bagel, Simone's errand, the Dreamseed barter and planting, the frog's
+  farewell, and Simone's return visit. It replaces the river arrival, manual campsite choice, dawn wait, rotating
+  greeter and timed knife visit. Existing players keep their homes and progress. Its vision line goes into CLAUDE.md §1
+  word for word. survival.md §16.7 and drafts/first-hour.md are updated as each part ships; until then, the brief wins.
+- 2026-12-17 [pm]: # v1 cuts and the default camera (Azia, 2026-12-17)
+
+  No journal or writing buddy in v1 (the code stays behind a flag). No swimming or underwater reef world in v1 (behind a
+  flag). The default camera is high behind the settler, almost bird's-eye like Animal Crossing; V cycles it, over the
+  shoulder and first person. CLAUDE.md §0, §2, §3 and §9 are updated to match. The river swim gathering is replaced by
+  another event (to be chosen by Azia).
+- 2026-12-17 [props]: # Astra's Batch 9 replaces the event stand-ins; three palms frame the reading circle (props)
+
+  Step (c) of the approved event set-dressing plan. The palms are Azia's yes (2026-12-17, via the PM).
+
+  - **Her models:** the 30 files at three levels, built into assets/models/event-props/ with one shared atlas.webp
+    (0.73 MB in all).
+    - The tool checks every file against her checksums first and reads them only as data. Her sources stay in Drive,
+      as for the bridges.
+    - Levels switch at her distances: 20 m and 50 m for the small props, and as her manifest gives for the rest.
+    - Her `_glow` meshes (the lanterns' paper, the stone's candle, the palms' seeds) are unlit.
+    - Her lanterns get only a faint near-white tint each, because her paper is painted warm already. The floated ones
+      use her level 1, instanced.
+    - Her pole's hook is on its +X side, so the game turns the model a quarter turn to keep the hook facing the fire,
+      as the stand-in's did. Strings tie at her `string` socket, lanterns hang from her `hang` socket, and the pages
+      lie at the stone's `page` socket.
+    - The stand-ins stay only as the fallback if her models can't load.
+  - **Palms:** Mooncup (A) south of the reading circle at (−22, 108), Spires (C) north-west at (−22.5, 116.05),
+    and Riverfall (B), the widest, on Palm Court's open corner at (−24.29, 109.35). The east side stays open toward
+    visuals' pond.
+    - Mooncup was first east, at (−16.9, 112.4), until the pond was planned: an ellipse at (−13.5, 112.5),
+      semi-axes 3.57 × 2.51 m, with a rim of 1.54 m or more. It now stands 9.6 m from the pond's centre, clear of its
+      rim + 1 m + its own trunk whichever way the long axis runs (6.53 m needed).
+    - Each is 4.1–4.3 m from the stone, outside the seats and stands (at least 0.73 m clear) and off the trails.
+    - Spires and Riverfall are at least 1 m from every solid, the Braid's posts and the orb-keeper's bottle
+      included; Mooncup is 1.5 m.
+  - **The trunk rule:** each palm is solid round its trunk up to a settler's height (1 m), root flare and lean
+    included, as tools/assets/event-props.mjs measures from her mesh (trunks.json): A r 0.42, B r 0.51 (its centre
+    0.1 m off the model's origin, kept as `solidAt`), C r 0.42.
+    - This is the giants' "stem or body" idea measured directly. Their 1.8× stem rule, applied to her slender
+      0.2 m trunks, would miss the 0.42 m root flare and B's 0.43 m lean.
+    - The fronds above are passable.
+  - **Colliders:** colliders.json 1065 → 1068 (the three trunks). arrival-paths.json was re-run; only its hash
+    changed.
+  - **`?props=old`:** draws none of it; the stone and the palms stay solid.
+  - **Not placed yet:** the sitting rock and the towels, for the swim, wait for visuals' swim-bend beach.
+- 2026-12-17 [props]: # Set dressing for the town project's gatherings (props, plan approved by the PM)
+
+  The lantern evening and the reading circle get their props; the river swim's follow once visuals' swim-bend beach
+  lands (the place, east bank (10.5, 98), is approved).
+
+  - **Data:** content/world/event-sets.json (schema in shared/event-sets.ts). Per event kind, at its place: the pieces,
+    each in a phase, plus lantern strings between poles, lights, the floated lanterns, and `stands`.
+    - Phases: `always` (part of the place; the only phase that may be solid), `setup` (from the event day's `setupAt`,
+      06:00 New York, until it ends) and `live` (from its start).
+    - `stands`: open ground beside the seats for the NPCs who come. The server switch to them is a separate PR, with
+      backend2's OK.
+  - **Rules:** src/sim/event-sets.ts (pure, unit-tested) reads the server's `townEvents`.
+    - An event announced or happening shows its set-up from setupAt to endsAt.
+    - Done or fizzled shows nothing.
+    - The floated lanterns are let go in the last 20 minutes of a happening lantern evening and drift downstream (−z),
+      following the stream's middle.
+    - Offline, solo or with an older server, only the `always` pieces show.
+  - **Lantern evening, at the cooking fire:**
+    - Five lantern poles on a 4.5 m arc round the fire's open side, three sagging strings of paper lanterns, and a
+      lantern on each pole's hook.
+    - A crate of paper lanterns by Bernardo's stall.
+    - 14 lanterns floated from the west bank by the fire, drawn at 1.6× to read beside the lily pads.
+    - Spots avoid the giant's stem west of the fire and the bringer's bottle north of it.
+  - **Reading circle:**
+    - A permanent reading stone at its centre, solid r 0.55, with the ground round it worn bare to 3.4 m (clearClaims),
+      so the place reads as a gathering place without palms. Palms are Azia's call.
+    - On its days: seven seats on a 2.6 m ring (the tent kit's stools and mats), copied pages on the stone, and two
+      small lanterns.
+  - **Stand-ins until Astra's Batch 9:** her ids are paper-lantern, lantern-pole, lantern-crate, reading-stone,
+    sitting-rock, towel-pile, towel-line and palm-small. They swap in place.
+  - **Lights:** each set's lights join the light pool's anchors only while it shows, so nothing changes on an ordinary
+    night. Nothing draws from the seeded stream or adds to glowPts.
+  - **Colliders:** event-only pieces are walk-through, so an event never changes the world's solids. The reading stone
+    is the only new circle.
+  - **`?props=old`:** draws none of it, but the stone stays solid.
+- 2026-12-17 [visuals]: # Flora drawn in map tiles (visuals, 2026-12-17)
+
+  For frame rate (Azia: performance first):
+  - Heavy instanced land flora is split into 64 m map tiles, so three.js skips what is out of view, both in the main
+    view and in the river's reflection. Meshes under 150k triangles stay whole. Placement is unchanged.
+  - The ground-cover kit has fewer polygons (blooms, spike, puffball, small cap). `tools/blender/groundcover.py`.
+- 2026-12-17 [visuals]: ---
+  date: 2026-12-17
+  session: visuals
+  topic: Third-person camera - V switches first person (default) and over the shoulder; the boom stops short of solid things
+  ---
+  - **Decision:** V, or ⚙ › View, switches between first person and "over the shoulder". The choice is remembered on this device (`lh_view`).
+    - **First person stays the default** (Azia, via the PM).
+    - **Over the shoulder:** the camera sits up to 2.2 m behind you, from a pivot 0.5 m above your eye, along your view.
+    - Talking, chess, sleep, the final card, the ghost and underwater are always first person, because they have their own cameras.
+  - **Who:** the PM approved the plan as written; client reviews the adapter files (move.ts, input.ts, settings.ts, main.ts).
+  - **How:**
+    - **Core:** `src/core/boom.ts` is pure. Along the boom it stops 0.25 m short of colliders (circles, boxes, banded bridge rails), giant caps (`shroomTops`, solid to 0.45 r above the underside), and the ground and decks (0.2 m above).
+    - With under 0.9 m of room, it's first person.
+    - **Adapter:** `src/player/view.ts` places the camera. Pulling in is instant, so the camera never passes through something; letting out eases over about 0.15 s, and reduced motion is instant.
+    - It draws your body with `buildPerson` (the default settler), turned to face your view. The body shows whenever the boom is out.
+  - **Your own look:** the client isn't sent its own settler preset yet, so you see the default settler, as others see you today. `setSelfLook(look)` switches it when backend1 and client send each settler's look (the PM has asked them).
+  - **Not yet:** dragging the mouse turns the view about the camera, not around you; an orbiting drag can come later. Bridge rails above your head block the boom (it's first person under them).
+  - **Tests:**
+    - tests/unit/boom.test.ts: open ground, yaw and pitch, a stem, too close, a rail's band, a cap, a slope, a box.
+    - tests/e2e/view.spec.mjs: V and the default; a walk round a giant stem keeps the camera out of it; ⚙ and V agree.
+  - **Frog help:** `third-person`, and the settings answer names the view.
+  - **Rollback:** revert this change. Nothing else reads `lh_view`.
+- 2026-12-17 [visuals]: ---
+  date: 2026-12-17
+  session: visuals
+  topic: Wing parts with their own look - Lune's dusky moth wings, Augie's smoked glass, folded
+  ---
+  - **Decision:** a wing part (`wings.*`) can carry its own look. Its `colour` (root), `edge`, `ring` (eyespots) and `lead` (leading edge) win over the palette's. `opacity` < 1 makes it glassy. `fold` 0..1 lays it down the back. `spots: false` drops its glowing eyespots.
+  - **Who:** PM after client's #429 (Lune's wings came out white: the wing shader read only the palette). Augie follows his sheet (2026-12-16: no longer a bat), so he gets no bat wings. PM confirmed.
+  - **Presets:**
+    - Lune (lune.md): dusty grey-gold #b8a888, pale crescent edge #efe0c0, dusky eyespots #6a5a7a, folded like a cape to about the knee.
+    - Augie (augie.md): smoked glass #6a5a70 at 45%, an amber leading edge #e0a060, folded tight down his back, no glowing spots.
+  - **How:**
+    - src/creatures/schema.js keeps these fields, clamped, on wing parts only.
+    - src/creatures/assemble.js passes them to src/assembly/materials.js wingMaterial. Glass blends without depth writes and cuts its painted shape itself (alpha test would lose it). It has its own program key.
+    - src/assembly/sockets.js turns a folded wing about its own y, mirrored on the left.
+  - **Not yet:** the kit's fae wing is the round moth wing, so Augie's are moth-shaped smoked glass rather than Simone's long dragonfly blades (the sheet's `wings.dragonfly` isn't in the kit). A narrow wing shape is a kit job for later.
+  - **Tests:** tests/unit/creatures-wings.test.ts covers sanitising, own colours over the palette, glass vs solid, and both presets.
+  - **Rim (PM, after #456):** a wing with its own colours takes its rim light 75% from its edge colour (the night's teal keeps the rest) at 0.3 instead of 0.5. Edge-on, a thin wing is almost all rim, and Lune's read pale blue-white. Wings without their own colours are unchanged.
+  - **Rollback:** revert this change. Presets without the new fields look exactly as before.
+- 2026-12-19 [backend1]: ---
+  date: 2026-12-19
+  session: backend1
+  topic: NPC talk sticks to what the game has, and agreeing to walk together makes the NPC follow or lead (Azia; §15)
+  files: [src/sim/in-game.ts, src/sim/prompts/npc.v4.ts, server/core/town-core.ts, server/core/dialogue.ts]
+  ---
+  - Dialogue prompt v5: a trusted note of what can be done (built from src/sim/features.ts); nothing else is offered.
+  - The reply may carry `go`: lead (to one of a closed list of places), follow, or stop. Only the model's reply can; it is
+    ignored on a flagged turn, a turn that may state an intent, a care turn, or when the NPC is busy.
+  - A walk ends when the settler is 25 m behind, after 3 minutes, or 30 s after arriving. [DEFAULT]
+
+  **20 Dec:** the first re-record showed Hank still teaching hunting, because his sheet says it is his job. The note now
+  says it overrides the sheet, for every cast member: a switched-off trade is theirs alone, never taught, suggested or
+  tipped. `npm run test:talk -- --check` fails on hunting, cooking or trade advice (`adviceOnWhatIsOff`).
+- 2026-12-19 [backend1]: ---
+  date: 2026-12-19
+  session: backend1
+  topic: The v1 tutorial on the server (first-session-v1.md): frog, Simone, one offer (behind NEW_ARRIVAL)
+  files: [src/sim/first-session.ts, server/core/town-core.ts, server/core/item-requests.ts, shared/messages.ts, content/cast/onboarding/v1.json]
+  ---
+  - Steps: move, view, map, find Simone, pick, bag, the pair (0/2), offer, the frog's farewell. No Hank or Bagel.
+  - Tutorial mushrooms are private to the learner (one glowcap at Simone's feet, two lacepipes 6–9 m off), so they are
+    always there to find and the shared patches are untouched. [DEFAULT] species and distances.
+  - Offering needs a recorded request (`item_requests`): once, nothing in return, no friendship score.
+  - "Take mushrooms together" gives one line from Simone and uses nothing [DEFAULT, Azia to confirm].
+  - After the farewell, two free townsfolk walk to each other (a `meet` errand) and talk as they would anyway.
+  - Lines the brief doesn't have yet are placeholders in content/cast/onboarding/v1.json, for characters.
+
+  **20 Dec (Azia, via PM):**
+  - The dawn swim is off for v1 and nothing replaces it: `river-swim` is out of the chain in
+    `content/rules/town-events.json`; its kind, lines and rules stay.
+  - Characters is paused, so backend1 wrote the tutorial's lines in `content/cast/onboarding/v1.json`
+    (the farewell is Azia's text) [DEFAULT, Azia to confirm].
+  - The goblins' lantern walk and the glade vendors are removed from v1: `lanternWalk` and `gladeVendors` are off in
+    `src/sim/features.ts` and named in `welcome.off`; the client stops drawing them. The code stays.
+- 2026-12-19 [backend1]: ---
+  date: 2026-12-19
+  session: backend1
+  topic: v1 cut - hunting, cooking and eating, hunger, spoilage, deals and intro visits are switched off (Azia)
+  files: [src/sim/features.ts, server/core/town-core.ts, server/core/survival-store.ts, content/cast/frog/help.json]
+  ---
+  - Code, content and tests stay. `src/sim/features.ts` has one switch each; all are off in v1.
+  - The server refuses eat, cook, hunt and every deal action; hunger doesn't fall online or away and arrivals read full.
+  - No welcome or knife visit. Creatures still live and can be watched. Mushroom picking stays.
+  - Planting and the Dreamseed have no switch: neither can be done yet.
+  - `welcome.off` tells the client what to hide. Test servers set `DEFERRED_SYSTEMS = "on"`; production never does.
+- 2026-12-19 [client]: ---
+  date: 2026-12-19
+  session: client
+  topic: The client hides what v1 leaves out
+  files: [src/ui/features.ts]
+  ---
+  - Actions and HUD for hunting, cooking and eating, hunger, spoilage and deals are hidden when `welcome.off` names them.
+  - Underwater has no server switch: the client doesn't dive unless the page has `?underwater` (the reef's tests use it).
+    The code and the reef stay.
+  - Mushroom picking stays. The cooking fire stays on the map and in the world (PM, 2026-12-19).
+- 2026-12-19 [pm]: ---
+  date: 2026-12-19
+  session: pm
+  topic: V1 scope cut - no onboarding world; hunting, cooking, hunger, spoilage, barter, gardening and the Dreamseed deferred; new tutorial
+  ---
+  - **Decision:** Azia replaced the first-session brief (17 Dec). There is no private onboarding world: the player enters the shared world, the server picks the tent site, the tent stands at once and the frog starts the tutorial. Hunting and tracking, cooking and eating, hunger and starvation, spoilage, all bartering, gardening and planting, and the Dreamseed storyline are deferred (code and assets kept; systems switched off, interfaces and objectives removed). The tutorial is the frog (move, V, clock and map, find Simone) and Simone (pick, bag, a special pair 0/2, offer one), then the frog's farewell and two NPCs meeting. No Hank or Bagel introductions.
+  - **Why:** focus v1 on foraging, exploration, autonomous NPCs, conversation, memory and friendship.
+  - **Where:** `docs/design/drafts/first-session-v1.md` (supersedes `first-session-brief.md`); CLAUDE.md §0; LAUNCH-PLAN Stage B.
+  - **Consequences:** backend1's private-instance, trade and planting plans are cancelled; the creation, tent-from-the-first-frame and lesson-engine work stays.
+- 2026-12-20 [client]: ---
+  date: 2026-12-20
+  session: client
+  topic: Astra's UI look, part 1
+  files: [src/ui/theme.css, src/ui/art]
+  ---
+  - Astra's approved art (panel, wildthings, wordmark; webp) and her three OFL fonts live in `src/ui/art/`, licences beside them.
+  - `src/ui/theme.css` loads after `style.css` and only paints: nine-sliced leaf panels, amber Fraunces headings, ivory Lora text. Layout stays in `style.css`.
+  - Title: lantern, wordmark, "Come in" (the existing entry), a privacy link. The controls line stays until the shortcut bar (part 2) replaces it.
+  - Daytime (Azia, 2026-12-20): the dark panels stay as they are over a day world.
+  - The lantern walk and the glade vendors are skipped when `welcome.off` names `lanternWalk` / `gladeVendors` (backend1's #525).
+- 2026-12-20 [pm]: ---
+  date: 2026-12-20
+  session: pm
+  topic: Daytime look, warm golden late morning, following New York time
+  ---
+  - **Decision (Azia, 2026-12-20):** the world look follows New York time. Daytime is warm golden late morning; dusk and night in the evenings keep the glowing palette of `docs/reference/look.png`. Visuals builds day as the daytime palette and drives palettes from the world clock.
+  - **Where:** CLAUDE.md §4 (Time of day).
+- 2026-12-20 [pm]: ---
+  date: 2026-12-20
+  session: pm
+  topic: Vision premise, mushroom expeditions next, field guide in v1 (J), deadly mushrooms make death reachable, voice chat to be costed
+  ---
+  - **Decision (Azia, 2026-12-20):** the premise "a strange forest where you and your friends discover extraordinary mushrooms, meet eccentric inhabitants, get into ridiculous situations, and gradually become part of a community that remembers everything" joins CLAUDE.md §1. Mushroom expeditions are the next thing built after the tutorial. The field guide is in v1, opened with J. A mix of mushrooms or a single deadly one can kill, so near death, bedside, ghost and memorial are reachable in v1. Proximity voice chat is planned and costed before any decision. A dawn swim event is off and not replaced.
+  - **Where:** `docs/design/drafts/mushroom-effects-idea.md`, `field-guide.md`; backend1 owes the plans.
+- 2026-12-20 [visuals]: # The look follows New York time (visuals, 2026-12-20)
+
+  Azia: the look is daytime, warm golden late morning, and it follows the real New York hour; dusk and night in the evenings.
+  - **Data:** content/world/look.json holds three whole-look palettes (night = the old look, exactly; dusk; day) and keyframes by
+    hour: night until 5, dusk 6.5, day 8.5 to 17, dusk 19, night from 20.5. Between keys every value blends smoothly.
+  - **Core:** src/sim/daylight.ts (`lookAt(hour)`, `etHour(date)`), pure, with unit tests. Adapter: src/render/daylight.ts paints sky,
+    moon/sun light, hemisphere, haze, river, exposure, bloom, god rays and the glow-prop point lights (`lamps`: a small accent by day).
+  - **Shaders:** sky, haze and water read shared uniforms instead of baked numbers; night is pixel-identical (riverbank baseline unchanged).
+  - **Tuning panel:** its look values scale the palette about where they started.
+  - **Tests and shots:** ?shot holds hour 23 (night), so every picture and baseline stays; `?hour=11` (or `__h.lookHour(11)`) shows the day.
+  - **Client clock:** the browser's own time, converted to New York; nothing needed from the server.
+  - Self-lit flora and emissive props are not yet dimmed by day (only their point lights are): a later pass.
+- 2026-12-20 [visuals]: # Azia's world fixes (visuals, 2026-12-20)
+
+  Playtest fixes, one change. Everything is moved or dropped after the world's random draws, so the seeded stream and
+  everything else placed stays as it was.
+  - **Removed:** the little code-made fairies, goblin wanderers and village workers, moths, puffballs, dandelions, orb pods
+    and little mushrooms taller than 1.2 m (orbs on sticks). Kept: the lantern walk, the Upper Years. Lantern flowers
+    became low amber glow mushrooms.
+  - **Paths:** 2.4 m wide and cobbled (in the ground shader); nothing stands on them: giants, trunks and rocks step
+    aside (`besidePath`), two goblin houses are not built, the walk goes round Bernardo's stall. Tests: paths-clear.
+  - **Rocks:** 1.2 m and bigger stand only at the world's edge (38.5 m from the river's middle, plus their radius).
+  - **Grass:** half as much, 60% as tall (foliage.json). Small mushrooms keep 1.2 m from a giant's stem.
+  - **Camera (P8):** the default is high behind: 6 m back, 4.5 m up, 35° down (src/core/boom.ts HIGH). V cycles high,
+    shoulder, first person. Under ?shot the default stays first person (the tests' fixed eye). Tags, labels, sound and
+    lights measure from you, not the camera (`eyePos`).
+- 2026-12-21 [backend1]: # The field guide on J (backend1, plan B2)
+
+  - Opens on **J**, as a page of the same panel as Promises (a journal still wins the title if one exists). Hidden until there is something in it.
+  - One entry per mushroom species found, or heard of (a friend told you). It always shows what the mushroom looks like; its **name** shows by the rule in `content/rules/field-guide.json` (`names`): `hank` (only after Hank has named it for you; the default) or `find` (as soon as you find one). A data switch for Azia to flip.
+  - Facts are made from what you do and are stored with how you learned them: using one (`effect:<id>`, experiment), where you picked it (`place:<place>`, observation), the time of day (`time:<phase>`, observation). Facts are words from data, never free text, so nothing a player writes reaches another player or a prompt.
+  - **Tell**: stand within 10 m of another settler and press Tell on a fact; at most 8 new tellings an hour. You can pass on only what you found out yourself; the friend keeps it as *heard* (marked with who told them) until they see or try it themselves, which confirms it. Hearsay cannot be passed on further.
+  - Migration 40: `field_guide` (found or heard-of) and `field_guide_facts` (fact, how, who told, confirmed). Owner data: in the account export and removed on account deletion. A fact someone told you keeps the teller's id; after the teller's account is deleted it shows without a name.
+  - Not in this PR: NPCs telling you facts through conversation (plan B2's "show to Hank" flow for other NPCs); it waits for B5 where the NPCs' memory of effects comes in, so their lines are written once.
+- 2026-12-21 [backend1]: # Mushroom conditions: weather, neighbours, shyness, flushes (backend1, plan B3)
+
+  - **Weather** (`src/sim/weather.ts`): rain or not, in three-hour blocks drawn from a seeded stream per New York day (22% of blocks, a default for Azia), so everyone and every restart agree and nothing is stored. `wet` is raining now or in the block before. The server sends `weather` on arrival and each new hour; the client may draw rain from it. Before this, `rainFlush` could never be true.
+  - **`needs`** on a species in `content/rules/fungi.json`, all of which must hold: `weather` (`rain` or `dry`), `near` (another species showing within some metres; hides the spot until then), `alone` (shy: pick refused while another settler is within that many metres), `flush` (only during a mycelium flush of its species). Data only.
+  - First uses (defaults for Azia): velvet trumpet needs rain (the draft says it comes up after rain), veil lace is shy (10 m). `near` and `flush` are built and tested but no species uses them yet: a species that needs a flush would be found only once a season, which is a design call.
+  - `rain` and `weather` in rules read `wet`, so a species that "needs rain" is up in the hours after it as well.
+- 2026-12-21 [backend1]: # Mushroom effects: Use on yourself (backend1, plan B1)
+
+  Azia approved plan B (mushroom expeditions) on 20 Dec; this is its first batch.
+
+  - `content/rules/effects.json`: effects are a few primitives from a closed set (scale, speed, jump, gravity, tint, glow, trail, mute, voice range, sway, dance, laugh, reveal), each at most 10 minutes; `uses` maps a mushroom item to the effects it can give (one is picked, seeded by the action message). The first set: pockmark giggles, veil lace shows hidden things (private), violet shelf stretches or shrinks, glowcap glows, beadtuft leaves beads, nettlecrown fizzes (faster, higher), jellylamp floats. Numbers are defaults for Azia to adjust.
+  - A new act, `use` (bag, Use): uses up one mushroom, on yourself only, one effect at a time. It is not eating: no hunger, no poison. Eating stays as it was (off in v1).
+  - Migration 39 `player_effects`: one row per player (effect, mushroom, started, ends, place). In the account export and removed with the account.
+  - The server sends `effect` to you (with the line) and, if the effect is visible, to everyone connected (without the line); a new arrival gets the ones in force. Clients end an effect themselves at `endsAt`. The server's speed cap moves with the effect's `speed`. Reach, talk and tent distances do not change with size; colliders stay on the client.
+  - The client draws the primitives later (visuals); this PR carries the data, the rules, the bag button and the frog's help answer.
+  - Held back until Azia answers: death by mushroom (B4); built so toxin conditions can plug in.
+- 2026-12-21 [backend1]: # Simone's tip (backend1, plan B6)
+
+  - Once you have found a mushroom, when Simone opens a conversation she would have opened anyway (never a forced one), she may add a tip: where something you haven't found grows, and what it looks like, never its name. At most one every 20 hours, never a species you have found or been pointed at.
+  - The spot is **real and showing now** (the server chooses it from the spots you can see, seeded by the day). The words are prewritten in `content/cast/tips/v1.json` (backend1, while Characters is paused) with the place and time from `content/rules/field-guide.json`. No AI call.
+  - The tip is also written into your field guide as told by Simone, unconfirmed, until you pick it yourself.
+  - Migration 42 `tips` (who, species, spot, place, when, followed). In the export; removed with the account.
+  - Not built: Simone offering to lead you there. NPC walks already exist (errands `lead`), but agreeing needs a reply, and a prewritten opener has none; a player who asks her in conversation can already get a walk to a place she knows.
+- 2026-12-21 [backend1]: # NPCs notice what a mushroom did to you (backend1, plan B5)
+
+  - When a settler uses a mushroom whose effect others can see, every NPC within 15 m (and not on an errand) **saw it**: it writes an episode ("Saw them glowing for a while.", code-made: no name, no player text, §15) and **owes the settler one line** the next time they meet.
+  - The line is **prewritten**, one per NPC per kind of sight (size, light, giddy, trail), in `content/cast/witness/v1.json`, written by backend1 while Characters is paused (Characters may rewrite in each voice). No AI call. It is said once, in the NPC's opener, mood or not, within 24 hours; a second sight inside two hours of the first adds no second line. A private effect (veil lace) is seen by nobody.
+  - Nobody explains the mushroom: they only say what they saw. This keeps §15 and means no NPC teaches mushroom effects before the field guide does.
+  - Migration 41: `effect_events` (who, effect, mushroom, when, where) and `follow_ups`. In the export, removed with the account.
+  - Field-guide facts told by NPCs (B2's open item) arrive with B6's tip, so those lines are written once.
+- 2026-12-21 [client]: ---
+  date: 2026-12-21
+  session: client
+  topic: Astra's UI part 2: clock, minimap, objective card, what people say, shortcut pill
+  files: [src/ui/clock.ts, src/ui/lesson.ts, src/ui/theme.css]
+  ---
+  - The clock is New York time with a sun from 6 am to 6 pm and a moon otherwise; the round minimap (north up, 42 m to the rim) sits under it, and clicking it or M opens the whole map.
+  - The minimap and the map pulse what the lesson `marker` points at (an NPC, a place id, or `home`); on the minimap a far target stays on the rim.
+  - The server's `lesson` card is drawn top left (title, **bold** and {key:X} as elements, move ticks, count, ✕ leaves the lessons); each `say` plays once in a leaf panel at the bottom, the frog with its portrait; the farewell stays until closed, then `dialogueClosed` is reported. V, M and I are reported on the current step.
+  - A → Offer (when someone within 3 m asked for what you carry) and A → Take mushrooms together (open per `requests.together`) send `offer` / `together`. `npcLines` show as that NPC speaking.
+  - The shortcut pill is bottom left and hides while someone is talking. The settings button is bottom right.
+  - Follow and lead errands need nothing new: they are the same wire errand the client already walks (it re-plans from where the NPC is, so the pose is continuous).
+  - NPCs on the minimap are initials on amber discs until there is portrait art for them.
+- 2026-12-21 [client]: ---
+  date: 2026-12-21
+  session: client
+  topic: Effects drawn on bodies, and the field guide as a book of cards
+  files: [src/player/effectLook.ts, src/ui/effectMods.ts, src/ui/guide.ts]
+  ---
+  - Effect primitives are drawn client-side on everyone's bodies (and yours over the shoulder): size, tint and glow (on copies of the body's materials, the originals put back), sway and dance, a trail of beads, sparks or lace, and a laugh bubble now and then.
+  - On you: `speed`, `jump` and `gravity` change how you move (the server's cap already moves with `speed`); `mute` quietens the world's sound; a private tint washes your view faintly.
+  - `reveal` (hidden things showing through) is not drawn: it needs art from visuals. `voiceRange` is reserved. Laughing has no sound yet, only a bubble.
+  - The field guide (J) is a card per mushroom: its name only when the server sends one (an empty outline until then), what it looks like, and three slots, what it does, where and when. Each shows what you found out and how you know it, or an empty outline with no words in it. Tell stays on facts you found out yourself.
+  - The weather message needs no client view for now: the rain is visuals' to draw.
+- 2026-12-21 [client]: ---
+  date: 2026-12-21
+  session: client
+  topic: The Hank slice follows the v1 first session
+  files: [tests/game-e2e/hank-slice.spec.ts, playwright.game.config.mjs]
+  ---
+  - The live game test (tests/game-e2e/hank-slice.spec.ts) now runs the v1 flow against a v1 server: the game e2e config sets `NEW_ARRIVAL:on` and no longer sets `DEFERRED_SYSTEMS:on`, so hunting, cooking, hunger and deals are off as they are for players.
+  - Steps: arrive, settle, the tent that already stands, the frog (move, view, map), Simone (pick, bag, the pair, one offer), the frog's farewell, then the deep talk with Hank. The knife, hunt, cook and eat steps are gone; their code and unit tests stay.
+  - The first session found a real bug: the speech panel covered the actions menu, so Pick could not be clicked. Menus and the bag now sit above it (tests/e2e/lesson-layers.spec.mjs).

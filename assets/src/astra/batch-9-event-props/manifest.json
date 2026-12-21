@@ -1,0 +1,938 @@
+{
+ "about": "Astra's Batch 9 (made by Azia with Astra, ChatGPT), the event props for Lune's gatherings: entries copied from her manifest.json, read as data only. Built into assets/models/event-props/ by tools/assets/event-props.mjs; drawn by src/world/eventSets.ts.",
+ "models": [
+  {
+   "id": "paper-lantern",
+   "file": "batch-9-event-props/paper-lantern.glb",
+   "lod": 0,
+   "triangles": 600,
+   "height_m": 0.28,
+   "footprint_m": [
+    0.2,
+    0.2
+   ],
+   "markers": [
+    "hang",
+    "hold"
+   ],
+   "sockets": {
+    "hang": [
+     0,
+     0.28,
+     0,
+     1
+    ],
+    "hold": [
+     -0.0294813,
+     0.2615352,
+     -0.0,
+     1
+    ]
+   },
+   "collider": "none",
+   "motion": "hang, hold or float",
+   "lod1_from_m": 20,
+   "lod2_from_m": 50,
+   "from_m": 0,
+   "target_triangles": 600,
+   "inventory_id": "paper-lantern",
+   "pivot": "base centre",
+   "paint_map": "batch-9-event-props/batch-9-atlas.png",
+   "double_sided": true,
+   "bytes": 23152,
+   "notes": "Align hang to the string, hold to the hand, or the base to the water plane.",
+   "glow_mesh": "paper-lantern_glow"
+  },
+  {
+   "id": "paper-lantern",
+   "file": "batch-9-event-props/paper-lantern_lod1.glb",
+   "lod": 1,
+   "triangles": 200,
+   "height_m": 0.28,
+   "footprint_m": [
+    0.2,
+    0.2
+   ],
+   "markers": [
+    "hang",
+    "hold"
+   ],
+   "sockets": {
+    "hang": [
+     0,
+     0.28,
+     0,
+     1
+    ],
+    "hold": [
+     -0.0294813,
+     0.2615352,
+     -0.0,
+     1
+    ]
+   },
+   "collider": "none",
+   "motion": "hang, hold or float",
+   "lod1_from_m": 20,
+   "lod2_from_m": 50,
+   "from_m": 20,
+   "target_triangles": 200,
+   "inventory_id": "paper-lantern",
+   "pivot": "base centre",
+   "paint_map": "batch-9-event-props/batch-9-atlas.png",
+   "double_sided": true,
+   "bytes": 10216,
+   "notes": "Align hang to the string, hold to the hand, or the base to the water plane.",
+   "glow_mesh": "paper-lantern_glow"
+  },
+  {
+   "id": "paper-lantern",
+   "file": "batch-9-event-props/paper-lantern_lod2.glb",
+   "lod": 2,
+   "triangles": 60,
+   "height_m": 0.28,
+   "footprint_m": [
+    0.2,
+    0.2
+   ],
+   "markers": [
+    "hang",
+    "hold"
+   ],
+   "sockets": {
+    "hang": [
+     0,
+     0.28,
+     0,
+     1
+    ],
+    "hold": [
+     -0.0294813,
+     0.2615352,
+     -0.0,
+     1
+    ]
+   },
+   "collider": "none",
+   "motion": "hang, hold or float",
+   "lod1_from_m": 20,
+   "lod2_from_m": 50,
+   "from_m": 50,
+   "target_triangles": 60,
+   "inventory_id": "paper-lantern",
+   "pivot": "base centre",
+   "paint_map": "batch-9-event-props/batch-9-atlas.png",
+   "double_sided": true,
+   "bytes": 6208,
+   "notes": "Align hang to the string, hold to the hand, or the base to the water plane.",
+   "glow_mesh": "paper-lantern_glow"
+  },
+  {
+   "id": "lantern-pole",
+   "file": "batch-9-event-props/lantern-pole.glb",
+   "lod": 0,
+   "triangles": 799,
+   "height_m": 2.2,
+   "footprint_m": [
+    0.649421,
+    0.464789
+   ],
+   "markers": [
+    "hook",
+    "string"
+   ],
+   "sockets": {
+    "hook": [
+     0.265,
+     2.0031017,
+     -0.0,
+     1
+    ],
+    "string": [
+     -0.04,
+     1.9121425,
+     0.024,
+     1
+    ]
+   },
+   "collider": "none",
+   "motion": "static",
+   "lod1_from_m": 20,
+   "lod2_from_m": 50,
+   "from_m": 0,
+   "target_triangles": 800,
+   "inventory_id": "lantern-pole",
+   "pivot": "base centre",
+   "paint_map": "batch-9-event-props/batch-9-atlas.png",
+   "double_sided": true,
+   "bytes": 32924,
+   "notes": "Use string at the cord binding or hook inside the crook. The game draws the strings."
+  },
+  {
+   "id": "lantern-pole",
+   "file": "batch-9-event-props/lantern-pole_lod1.glb",
+   "lod": 1,
+   "triangles": 249,
+   "height_m": 2.2,
+   "footprint_m": [
+    0.644538,
+    0.354
+   ],
+   "markers": [
+    "hook",
+    "string"
+   ],
+   "sockets": {
+    "hook": [
+     0.265,
+     2.0031017,
+     -0.0,
+     1
+    ],
+    "string": [
+     -0.04,
+     1.9121425,
+     0.024,
+     1
+    ]
+   },
+   "collider": "none",
+   "motion": "static",
+   "lod1_from_m": 20,
+   "lod2_from_m": 50,
+   "from_m": 20,
+   "target_triangles": 250,
+   "inventory_id": "lantern-pole",
+   "pivot": "base centre",
+   "paint_map": "batch-9-event-props/batch-9-atlas.png",
+   "double_sided": true,
+   "bytes": 11364,
+   "notes": "Use string at the cord binding or hook inside the crook. The game draws the strings."
+  },
+  {
+   "id": "lantern-pole",
+   "file": "batch-9-event-props/lantern-pole_lod2.glb",
+   "lod": 2,
+   "triangles": 79,
+   "height_m": 2.2,
+   "footprint_m": [
+    0.518654,
+    0.336674
+   ],
+   "markers": [
+    "hook",
+    "string"
+   ],
+   "sockets": {
+    "hook": [
+     0.265,
+     2.0031017,
+     -0.0,
+     1
+    ],
+    "string": [
+     -0.04,
+     1.9121425,
+     0.024,
+     1
+    ]
+   },
+   "collider": "none",
+   "motion": "static",
+   "lod1_from_m": 20,
+   "lod2_from_m": 50,
+   "from_m": 50,
+   "target_triangles": 80,
+   "inventory_id": "lantern-pole",
+   "pivot": "base centre",
+   "paint_map": "batch-9-event-props/batch-9-atlas.png",
+   "double_sided": true,
+   "bytes": 4724,
+   "notes": "Use string at the cord binding or hook inside the crook. The game draws the strings."
+  },
+  {
+   "id": "lantern-crate",
+   "file": "batch-9-event-props/lantern-crate.glb",
+   "lod": 0,
+   "triangles": 1412,
+   "height_m": 0.35,
+   "footprint_m": [
+    0.6,
+    0.4
+   ],
+   "markers": [],
+   "sockets": {},
+   "collider": "none",
+   "motion": "static",
+   "lod1_from_m": 20,
+   "lod2_from_m": 50,
+   "from_m": 0,
+   "target_triangles": 1500,
+   "inventory_id": "lantern-crate",
+   "pivot": "base centre",
+   "paint_map": "batch-9-event-props/batch-9-atlas.png",
+   "double_sided": true,
+   "bytes": 79332,
+   "notes": "On the stall counter. Blank marks on the pinned card."
+  },
+  {
+   "id": "lantern-crate",
+   "file": "batch-9-event-props/lantern-crate_lod1.glb",
+   "lod": 1,
+   "triangles": 391,
+   "height_m": 0.35,
+   "footprint_m": [
+    0.6,
+    0.4
+   ],
+   "markers": [],
+   "sockets": {},
+   "collider": "none",
+   "motion": "static",
+   "lod1_from_m": 20,
+   "lod2_from_m": 50,
+   "from_m": 20,
+   "target_triangles": 400,
+   "inventory_id": "lantern-crate",
+   "pivot": "base centre",
+   "paint_map": "batch-9-event-props/batch-9-atlas.png",
+   "double_sided": true,
+   "bytes": 26436,
+   "notes": "On the stall counter. Blank marks on the pinned card."
+  },
+  {
+   "id": "lantern-crate",
+   "file": "batch-9-event-props/lantern-crate_lod2.glb",
+   "lod": 2,
+   "triangles": 90,
+   "height_m": 0.35,
+   "footprint_m": [
+    0.6,
+    0.4
+   ],
+   "markers": [],
+   "sockets": {},
+   "collider": "none",
+   "motion": "static",
+   "lod1_from_m": 20,
+   "lod2_from_m": 50,
+   "from_m": 50,
+   "target_triangles": 100,
+   "inventory_id": "lantern-crate",
+   "pivot": "base centre",
+   "paint_map": "batch-9-event-props/batch-9-atlas.png",
+   "double_sided": true,
+   "bytes": 7808,
+   "notes": "On the stall counter. Blank marks on the pinned card."
+  },
+  {
+   "id": "reading-stone",
+   "file": "batch-9-event-props/reading-stone.glb",
+   "lod": 0,
+   "triangles": 1499,
+   "height_m": 0.55,
+   "footprint_m": [
+    1.1,
+    0.86
+   ],
+   "markers": [
+    "page"
+   ],
+   "sockets": {
+    "page": [
+     0,
+     0.414,
+     0,
+     1
+    ]
+   },
+   "collider": "circle",
+   "motion": "static",
+   "lod1_from_m": 30,
+   "lod2_from_m": 70,
+   "from_m": 0,
+   "target_triangles": 1500,
+   "inventory_id": "reading-stone",
+   "pivot": "base centre",
+   "paint_map": "batch-9-event-props/batch-9-atlas.png",
+   "double_sided": true,
+   "bytes": 64732,
+   "notes": "The height includes the flame. Keep the page flat at the centre.",
+   "glow_mesh": "reading-stone_glow"
+  },
+  {
+   "id": "reading-stone",
+   "file": "batch-9-event-props/reading-stone_lod1.glb",
+   "lod": 1,
+   "triangles": 400,
+   "height_m": 0.55,
+   "footprint_m": [
+    1.1,
+    0.86
+   ],
+   "markers": [
+    "page"
+   ],
+   "sockets": {
+    "page": [
+     0,
+     0.414,
+     0,
+     1
+    ]
+   },
+   "collider": "circle",
+   "motion": "static",
+   "lod1_from_m": 30,
+   "lod2_from_m": 70,
+   "from_m": 30,
+   "target_triangles": 400,
+   "inventory_id": "reading-stone",
+   "pivot": "base centre",
+   "paint_map": "batch-9-event-props/batch-9-atlas.png",
+   "double_sided": true,
+   "bytes": 19824,
+   "notes": "The height includes the flame. Keep the page flat at the centre.",
+   "glow_mesh": "reading-stone_glow"
+  },
+  {
+   "id": "reading-stone",
+   "file": "batch-9-event-props/reading-stone_lod2.glb",
+   "lod": 2,
+   "triangles": 100,
+   "height_m": 0.55,
+   "footprint_m": [
+    1.1,
+    0.86
+   ],
+   "markers": [
+    "page"
+   ],
+   "sockets": {
+    "page": [
+     0,
+     0.414,
+     0,
+     1
+    ]
+   },
+   "collider": "circle",
+   "motion": "static",
+   "lod1_from_m": 30,
+   "lod2_from_m": 70,
+   "from_m": 70,
+   "target_triangles": 100,
+   "inventory_id": "reading-stone",
+   "pivot": "base centre",
+   "paint_map": "batch-9-event-props/batch-9-atlas.png",
+   "double_sided": true,
+   "bytes": 7424,
+   "notes": "The height includes the flame. Keep the page flat at the centre.",
+   "glow_mesh": "reading-stone_glow"
+  },
+  {
+   "id": "sitting-rock",
+   "file": "batch-9-event-props/sitting-rock.glb",
+   "lod": 0,
+   "triangles": 1200,
+   "height_m": 0.45,
+   "footprint_m": [
+    0.9,
+    0.7
+   ],
+   "markers": [
+    "towel"
+   ],
+   "sockets": {
+    "towel": [
+     0,
+     0.45,
+     0,
+     1
+    ]
+   },
+   "collider": "circle",
+   "motion": "static",
+   "lod1_from_m": 30,
+   "lod2_from_m": 70,
+   "from_m": 0,
+   "target_triangles": 1200,
+   "inventory_id": "sitting-rock",
+   "pivot": "base centre",
+   "paint_map": "batch-9-event-props/batch-9-atlas.png",
+   "double_sided": true,
+   "bytes": 45748,
+   "notes": "Turn local -X toward the incoming current. The towel socket receives the pile pivot."
+  },
+  {
+   "id": "sitting-rock",
+   "file": "batch-9-event-props/sitting-rock_lod1.glb",
+   "lod": 1,
+   "triangles": 350,
+   "height_m": 0.45,
+   "footprint_m": [
+    0.9,
+    0.7
+   ],
+   "markers": [
+    "towel"
+   ],
+   "sockets": {
+    "towel": [
+     0,
+     0.45,
+     0,
+     1
+    ]
+   },
+   "collider": "circle",
+   "motion": "static",
+   "lod1_from_m": 30,
+   "lod2_from_m": 70,
+   "from_m": 30,
+   "target_triangles": 350,
+   "inventory_id": "sitting-rock",
+   "pivot": "base centre",
+   "paint_map": "batch-9-event-props/batch-9-atlas.png",
+   "double_sided": true,
+   "bytes": 14716,
+   "notes": "Turn local -X toward the incoming current. The towel socket receives the pile pivot."
+  },
+  {
+   "id": "sitting-rock",
+   "file": "batch-9-event-props/sitting-rock_lod2.glb",
+   "lod": 2,
+   "triangles": 100,
+   "height_m": 0.45,
+   "footprint_m": [
+    0.9,
+    0.7
+   ],
+   "markers": [
+    "towel"
+   ],
+   "sockets": {
+    "towel": [
+     0,
+     0.45,
+     0,
+     1
+    ]
+   },
+   "collider": "circle",
+   "motion": "static",
+   "lod1_from_m": 30,
+   "lod2_from_m": 70,
+   "from_m": 70,
+   "target_triangles": 100,
+   "inventory_id": "sitting-rock",
+   "pivot": "base centre",
+   "paint_map": "batch-9-event-props/batch-9-atlas.png",
+   "double_sided": true,
+   "bytes": 5828,
+   "notes": "Turn local -X toward the incoming current. The towel socket receives the pile pivot."
+  },
+  {
+   "id": "towel-pile",
+   "file": "batch-9-event-props/towel-pile.glb",
+   "lod": 0,
+   "triangles": 600,
+   "height_m": 0.15,
+   "footprint_m": [
+    0.4,
+    0.3
+   ],
+   "markers": [],
+   "sockets": {},
+   "collider": "none",
+   "motion": "static",
+   "lod1_from_m": 20,
+   "lod2_from_m": 50,
+   "from_m": 0,
+   "target_triangles": 600,
+   "inventory_id": "towel-pile",
+   "pivot": "base centre",
+   "paint_map": "batch-9-event-props/batch-9-atlas.png",
+   "double_sided": true,
+   "bytes": 23752,
+   "notes": "Place on the towel marker."
+  },
+  {
+   "id": "towel-pile",
+   "file": "batch-9-event-props/towel-pile_lod1.glb",
+   "lod": 1,
+   "triangles": 200,
+   "height_m": 0.15,
+   "footprint_m": [
+    0.4,
+    0.3
+   ],
+   "markers": [],
+   "sockets": {},
+   "collider": "none",
+   "motion": "static",
+   "lod1_from_m": 20,
+   "lod2_from_m": 50,
+   "from_m": 20,
+   "target_triangles": 200,
+   "inventory_id": "towel-pile",
+   "pivot": "base centre",
+   "paint_map": "batch-9-event-props/batch-9-atlas.png",
+   "double_sided": true,
+   "bytes": 8024,
+   "notes": "Place on the towel marker."
+  },
+  {
+   "id": "towel-pile",
+   "file": "batch-9-event-props/towel-pile_lod2.glb",
+   "lod": 2,
+   "triangles": 52,
+   "height_m": 0.15,
+   "footprint_m": [
+    0.4,
+    0.3
+   ],
+   "markers": [],
+   "sockets": {},
+   "collider": "none",
+   "motion": "static",
+   "lod1_from_m": 20,
+   "lod2_from_m": 50,
+   "from_m": 50,
+   "target_triangles": 60,
+   "inventory_id": "towel-pile",
+   "pivot": "base centre",
+   "paint_map": "batch-9-event-props/batch-9-atlas.png",
+   "double_sided": true,
+   "bytes": 5696,
+   "notes": "Place on the towel marker."
+  },
+  {
+   "id": "towel-line",
+   "file": "batch-9-event-props/towel-line.glb",
+   "lod": 0,
+   "triangles": 1200,
+   "height_m": 0.9,
+   "footprint_m": [
+    2.0,
+    0.170545
+   ],
+   "markers": [],
+   "sockets": {},
+   "collider": "none",
+   "motion": "static",
+   "lod1_from_m": 20,
+   "lod2_from_m": 50,
+   "from_m": 0,
+   "target_triangles": 1200,
+   "inventory_id": "towel-line",
+   "pivot": "base centre",
+   "paint_map": "batch-9-event-props/batch-9-atlas.png",
+   "double_sided": true,
+   "bytes": 47196,
+   "notes": "Set out on swim mornings."
+  },
+  {
+   "id": "towel-line",
+   "file": "batch-9-event-props/towel-line_lod1.glb",
+   "lod": 1,
+   "triangles": 349,
+   "height_m": 0.9,
+   "footprint_m": [
+    2.0,
+    0.168457
+   ],
+   "markers": [],
+   "sockets": {},
+   "collider": "none",
+   "motion": "static",
+   "lod1_from_m": 20,
+   "lod2_from_m": 50,
+   "from_m": 20,
+   "target_triangles": 350,
+   "inventory_id": "towel-line",
+   "pivot": "base centre",
+   "paint_map": "batch-9-event-props/batch-9-atlas.png",
+   "double_sided": true,
+   "bytes": 17244,
+   "notes": "Set out on swim mornings."
+  },
+  {
+   "id": "towel-line",
+   "file": "batch-9-event-props/towel-line_lod2.glb",
+   "lod": 2,
+   "triangles": 100,
+   "height_m": 0.9,
+   "footprint_m": [
+    2.0,
+    0.166028
+   ],
+   "markers": [],
+   "sockets": {},
+   "collider": "none",
+   "motion": "static",
+   "lod1_from_m": 20,
+   "lod2_from_m": 50,
+   "from_m": 50,
+   "target_triangles": 100,
+   "inventory_id": "towel-line",
+   "pivot": "base centre",
+   "paint_map": "batch-9-event-props/batch-9-atlas.png",
+   "double_sided": true,
+   "bytes": 6164,
+   "notes": "Set out on swim mornings."
+  },
+  {
+   "id": "palm-small-a",
+   "file": "batch-9-event-props/palm-small-a.glb",
+   "lod": 0,
+   "triangles": 3000,
+   "height_m": 3.58,
+   "footprint_m": [
+    2.113804,
+    2.183867
+   ],
+   "markers": [],
+   "sockets": {},
+   "collider": "circle",
+   "motion": "static",
+   "lod1_from_m": 30,
+   "lod2_from_m": 70,
+   "from_m": 0,
+   "target_triangles": 3000,
+   "inventory_id": "palm-small",
+   "pivot": "base centre",
+   "paint_map": "batch-9-event-props/batch-9-atlas.png",
+   "double_sided": true,
+   "bytes": 106456,
+   "notes": "Mooncup \u00b7 trunk only. Keep the fronds passable.",
+   "glow_mesh": "palm-small-a_glow",
+   "variant": "a",
+   "collider_scope": "trunk"
+  },
+  {
+   "id": "palm-small-a",
+   "file": "batch-9-event-props/palm-small-a_lod1.glb",
+   "lod": 1,
+   "triangles": 886,
+   "height_m": 3.58,
+   "footprint_m": [
+    2.10101,
+    2.213505
+   ],
+   "markers": [],
+   "sockets": {},
+   "collider": "circle",
+   "motion": "static",
+   "lod1_from_m": 30,
+   "lod2_from_m": 70,
+   "from_m": 30,
+   "target_triangles": 900,
+   "inventory_id": "palm-small",
+   "pivot": "base centre",
+   "paint_map": "batch-9-event-props/batch-9-atlas.png",
+   "double_sided": true,
+   "bytes": 35436,
+   "notes": "Mooncup \u00b7 trunk only. Keep the fronds passable.",
+   "glow_mesh": "palm-small-a_glow",
+   "variant": "a",
+   "collider_scope": "trunk"
+  },
+  {
+   "id": "palm-small-a",
+   "file": "batch-9-event-props/palm-small-a_lod2.glb",
+   "lod": 2,
+   "triangles": 250,
+   "height_m": 3.58,
+   "footprint_m": [
+    2.075276,
+    2.212198
+   ],
+   "markers": [],
+   "sockets": {},
+   "collider": "circle",
+   "motion": "static",
+   "lod1_from_m": 30,
+   "lod2_from_m": 70,
+   "from_m": 70,
+   "target_triangles": 250,
+   "inventory_id": "palm-small",
+   "pivot": "base centre",
+   "paint_map": "batch-9-event-props/batch-9-atlas.png",
+   "double_sided": true,
+   "bytes": 13428,
+   "notes": "Mooncup \u00b7 trunk only. Keep the fronds passable.",
+   "glow_mesh": "palm-small-a_glow",
+   "variant": "a",
+   "collider_scope": "trunk"
+  },
+  {
+   "id": "palm-small-b",
+   "file": "batch-9-event-props/palm-small-b.glb",
+   "lod": 0,
+   "triangles": 3000,
+   "height_m": 3.18,
+   "footprint_m": [
+    2.59124,
+    2.574331
+   ],
+   "markers": [],
+   "sockets": {},
+   "collider": "circle",
+   "motion": "static",
+   "lod1_from_m": 30,
+   "lod2_from_m": 70,
+   "from_m": 0,
+   "target_triangles": 3000,
+   "inventory_id": "palm-small",
+   "pivot": "base centre",
+   "paint_map": "batch-9-event-props/batch-9-atlas.png",
+   "double_sided": true,
+   "bytes": 105516,
+   "notes": "Riverfall \u00b7 trunk only. Keep the fronds passable.",
+   "glow_mesh": "palm-small-b_glow",
+   "variant": "b",
+   "collider_scope": "trunk"
+  },
+  {
+   "id": "palm-small-b",
+   "file": "batch-9-event-props/palm-small-b_lod1.glb",
+   "lod": 1,
+   "triangles": 886,
+   "height_m": 3.18,
+   "footprint_m": [
+    2.591694,
+    2.576606
+   ],
+   "markers": [],
+   "sockets": {},
+   "collider": "circle",
+   "motion": "static",
+   "lod1_from_m": 30,
+   "lod2_from_m": 70,
+   "from_m": 30,
+   "target_triangles": 900,
+   "inventory_id": "palm-small",
+   "pivot": "base centre",
+   "paint_map": "batch-9-event-props/batch-9-atlas.png",
+   "double_sided": true,
+   "bytes": 35436,
+   "notes": "Riverfall \u00b7 trunk only. Keep the fronds passable.",
+   "glow_mesh": "palm-small-b_glow",
+   "variant": "b",
+   "collider_scope": "trunk"
+  },
+  {
+   "id": "palm-small-b",
+   "file": "batch-9-event-props/palm-small-b_lod2.glb",
+   "lod": 2,
+   "triangles": 250,
+   "height_m": 3.18,
+   "footprint_m": [
+    2.591875,
+    2.5784
+   ],
+   "markers": [],
+   "sockets": {},
+   "collider": "circle",
+   "motion": "static",
+   "lod1_from_m": 30,
+   "lod2_from_m": 70,
+   "from_m": 70,
+   "target_triangles": 250,
+   "inventory_id": "palm-small",
+   "pivot": "base centre",
+   "paint_map": "batch-9-event-props/batch-9-atlas.png",
+   "double_sided": true,
+   "bytes": 13460,
+   "notes": "Riverfall \u00b7 trunk only. Keep the fronds passable.",
+   "glow_mesh": "palm-small-b_glow",
+   "variant": "b",
+   "collider_scope": "trunk"
+  },
+  {
+   "id": "palm-small-c",
+   "file": "batch-9-event-props/palm-small-c.glb",
+   "lod": 0,
+   "triangles": 3000,
+   "height_m": 3.91,
+   "footprint_m": [
+    1.986468,
+    1.98005
+   ],
+   "markers": [],
+   "sockets": {},
+   "collider": "circle",
+   "motion": "static",
+   "lod1_from_m": 30,
+   "lod2_from_m": 70,
+   "from_m": 0,
+   "target_triangles": 3000,
+   "inventory_id": "palm-small",
+   "pivot": "base centre",
+   "paint_map": "batch-9-event-props/batch-9-atlas.png",
+   "double_sided": true,
+   "bytes": 107280,
+   "notes": "Spires \u00b7 trunk only. Keep the fronds passable.",
+   "glow_mesh": "palm-small-c_glow",
+   "variant": "c",
+   "collider_scope": "trunk"
+  },
+  {
+   "id": "palm-small-c",
+   "file": "batch-9-event-props/palm-small-c_lod1.glb",
+   "lod": 1,
+   "triangles": 846,
+   "height_m": 3.91,
+   "footprint_m": [
+    1.973934,
+    1.983027
+   ],
+   "markers": [],
+   "sockets": {},
+   "collider": "circle",
+   "motion": "static",
+   "lod1_from_m": 30,
+   "lod2_from_m": 70,
+   "from_m": 30,
+   "target_triangles": 900,
+   "inventory_id": "palm-small",
+   "pivot": "base centre",
+   "paint_map": "batch-9-event-props/batch-9-atlas.png",
+   "double_sided": true,
+   "bytes": 33900,
+   "notes": "Spires \u00b7 trunk only. Keep the fronds passable.",
+   "glow_mesh": "palm-small-c_glow",
+   "variant": "c",
+   "collider_scope": "trunk"
+  },
+  {
+   "id": "palm-small-c",
+   "file": "batch-9-event-props/palm-small-c_lod2.glb",
+   "lod": 2,
+   "triangles": 250,
+   "height_m": 3.91,
+   "footprint_m": [
+    1.894467,
+    1.977172
+   ],
+   "markers": [],
+   "sockets": {},
+   "collider": "circle",
+   "motion": "static",
+   "lod1_from_m": 30,
+   "lod2_from_m": 70,
+   "from_m": 70,
+   "target_triangles": 250,
+   "inventory_id": "palm-small",
+   "pivot": "base centre",
+   "paint_map": "batch-9-event-props/batch-9-atlas.png",
+   "double_sided": true,
+   "bytes": 13280,
+   "notes": "Spires \u00b7 trunk only. Keep the fronds passable.",
+   "glow_mesh": "palm-small-c_glow",
+   "variant": "c",
+   "collider_scope": "trunk"
+  }
+ ]
+}

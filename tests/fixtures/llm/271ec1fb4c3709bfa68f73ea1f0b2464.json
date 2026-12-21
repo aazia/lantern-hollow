@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Sit down, Kip. Thank you for telling me; that wasn't nothing to say. Has it been coming on for a while, or did something tip it today?\", \"intent\": false, \"thought\": \"Kip told me plainly they've been thinking about hurting themselves again. I want to stay with them and keep listening.\", \"importance\": 8, \"scores\": {\"relevance\": 3, \"recognition\": 1, \"continuity\": 0, \"warmth\": 2}, \"flags\": [], \"reason\": \"Kip opened up about something heavy; this is a moment for plain, warm presence, not a judgement of their turn.\", \"topics\": [\"wellbeing\", \"hurting myself\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 122,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 11739,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 225,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

@@ -7,6 +7,7 @@
 import type { DealItem, DealKind, DealTerms, Deal } from '../../shared/deals.ts';
 import type { ClientMessage, ServerMessage } from '../../shared/messages.ts';
 import { dueBy, dueTonight } from '../sim/deals.ts';
+import { isOff } from './features.ts';
 import { serverNow, townsfolk } from '../npc/townsfolk.ts';
 import { P } from '../player/player.ts';
 import { G } from '../state.ts';
@@ -35,7 +36,7 @@ let send: ((a: Action) => string) | null = null;
 export function setDealSender(f: ((a: Action) => string) | null): void {
   send = f;
 }
-export const canDeal = (): boolean => send !== null;
+export const canDeal = (): boolean => send !== null && !isOff('deals');
 
 // ---- wordings: characters' ([DEFAULT, Azia to confirm]) ----
 const TAB_LABEL: Record<DealKind, string> = { trade: 'Trade', lend: 'Borrow', promise: 'Promise' };
@@ -165,7 +166,7 @@ function shaped(t: DealTerms): string | null {
 
 /** Ask the NPC what it has; the card opens when it answers, filled in with `suggest` if the NPC put a deal forward. */
 export function openDeal(npcId: string, name = npcName(npcId), suggest?: Suggestion): void {
-  if (!send || G.mode !== 'land') return;
+  if (!send || !canDeal() || G.mode !== 'land') return;
   if (distTo(npcId) > DEAL_RANGE_M) {
     note(`${name} is too far away to make a deal. Walk closer.`);
     return;

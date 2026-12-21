@@ -19,6 +19,8 @@ import { SURF, uwH } from '../world/reef.ts';
 import { H, WY, lerp, rx } from '../world/terrain.ts';
 import { deckAt } from '../core/paths.ts';
 import { hungerSlow } from './body.ts';
+import { moveMods, myEffect } from '../ui/effects.ts';
+import { underwaterOn } from '../ui/features.ts';
 import { onMoveEvent } from './dive.ts';
 import { ctl } from './keys.ts';
 import { P, U, collidersData } from './player.ts';
@@ -57,17 +59,18 @@ function solids(): readonly Collider[] {
 }
 
 function env(): Env {
+  const mods = moveMods(myEffect()?.prims);
   return {
     height: H,
     deck: deckAt,
     waterY: WY,
     // a ghost passes through solid things (Azia); the world's edges still hold (pushOut keeps you in the world)
     colliders: isGhost() ? [] : solids(),
-    slow: hungerSlow(),
+    slow: hungerSlow() * mods.speed,
     floorUW: uwH,
     surfaceUW: SURF,
     move: CONFIG.move,
-    jump: CONFIG.jump,
+    jump: { speed: CONFIG.jump.speed * mods.jump, gravity: CONFIG.jump.gravity * mods.gravity },
     camera: CONFIG.camera,
     controls: CONFIG.controls,
   };
@@ -85,6 +88,7 @@ const state = (): MoveState => ({
 
 /** ↓ in the river (`key`, which waits out the cool-down after surfacing) or A → Dive here (`menu`). */
 export function askDive(by: 'key' | 'menu'): void {
+  if (!underwaterOn()) return;
   if (diveAsk !== 'menu') diveAsk = by;
 }
 /** A → Surface. */
@@ -92,7 +96,7 @@ export function askSurface(): void {
   surfaceAsk = true;
 }
 /** Could a dive start now (A's menu)? */
-export const diveOpen = (): boolean => canDive(state(), env(), 'menu');
+export const diveOpen = (): boolean => underwaterOn() && canDive(state(), env(), 'menu');
 
 function oneStep(e: Env): void {
   const c = ctl.state;

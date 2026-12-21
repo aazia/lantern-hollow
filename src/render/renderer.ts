@@ -23,6 +23,11 @@ let renderer: THREE.WebGLRenderer,
   camera: THREE.PerspectiveCamera,
   uT: { value: number },
   uS: { value: number };
+/** The haze's far-up colour, its tint toward the sun and the sun's (moon's) direction: plain objects, shared by every
+ * material (src/render/daylight.ts paints them by the hour). */
+const uFogHigh = { value: { x: 0.004, y: 0.012, z: 0.045 } },
+  uFogSun = { value: { x: 0.05, y: 0.3, z: 0.42 } },
+  uSunDir = { value: { x: 0, y: 0, z: 0 } };
 export function initRenderer1(): void {
   // renderer and targets
   renderer = new T.WebGLRenderer({
@@ -64,17 +69,32 @@ export function initRenderer1(): void {
   MOONDIR = V(0.05, 0.35, -1).normalize();
   {
     const SC = T.ShaderChunk;
+    // every lit material gets the three shared uniforms; the programs made after this clone them by reference
+    for (const k of [
+      'basic',
+      'lambert',
+      'phong',
+      'standard',
+      'physical',
+      'toon',
+      'matcap',
+      'points',
+      'line',
+    ] as const) {
+      const u = T.ShaderLib[k]?.uniforms as Record<string, unknown> | undefined;
+      if (u) Object.assign(u, { uFogHigh, uFogSun, uSunDir });
+    }
     SC.fog_pars_vertex = '#ifdef USE_FOG\nvarying vec3 vFogW;\n#endif';
     SC.fog_vertex =
       '#ifdef USE_FOG\nvFogW=transpose(mat3(viewMatrix))*(mvPosition.xyz-viewMatrix[3].xyz);\n#endif';
     SC.fog_pars_fragment =
-      '#ifdef USE_FOG\nuniform vec3 fogColor;uniform float fogDensity;varying vec3 vFogW;\n#endif';
+      '#ifdef USE_FOG\nuniform vec3 fogColor;uniform float fogDensity;uniform vec3 uFogHigh,uFogSun,uSunDir;varying vec3 vFogW;\n#endif';
     SC.fog_fragment = `#ifdef USE_FOG
  vec3 fv=vFogW-cameraPosition;float fd=length(fv);vec3 fdir=fv/max(fd,1e-4);
  float dens=fogDensity*(.55+1.1*exp(-max(vFogW.y+1.,0.)*.16));
  float ff=1.-exp(-pow(fd*dens,1.3));
- vec3 fc=mix(fogColor,vec3(.004,.012,.045),smoothstep(3.,40.,vFogW.y));
- fc+=vec3(.05,.3,.42)*pow(max(dot(fdir,vec3(${MOONDIR.x.toFixed(4)},${MOONDIR.y.toFixed(4)},${MOONDIR.z.toFixed(4)})),0.),5.)*.55;
+ vec3 fc=mix(fogColor,uFogHigh,smoothstep(3.,40.,vFogW.y));
+ fc+=uFogSun*pow(max(dot(fdir,uSunDir),0.),5.)*.55;
  gl_FragColor.rgb=mix(gl_FragColor.rgb,fc,ff);
 #endif`;
   }
@@ -88,4 +108,22 @@ export function initRenderer1(): void {
   uT = { value: 0 };
   uS = { value: 600 };
 }
-export { renderer, LI, canvas, rtMain, rtRay, rtRefl, blurs, MOONDIR, scene, FOG, fog, camera, uT, uS };
+export {
+  uFogHigh,
+  uFogSun,
+  uSunDir,
+  renderer,
+  LI,
+  canvas,
+  rtMain,
+  rtRay,
+  rtRefl,
+  blurs,
+  MOONDIR,
+  scene,
+  FOG,
+  fog,
+  camera,
+  uT,
+  uS,
+};

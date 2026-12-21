@@ -16,6 +16,8 @@ const Schema = z
       vines: rate,
       reeds: rate,
     }),
+    grassHeight: rate,
+    stemGap: z.number().min(0).max(5),
     solidFrom: z.number().positive().max(5),
   })
   .strict();
@@ -27,9 +29,10 @@ const grid = (n: number): [number, number][] => {
 };
 
 describe('foliage thinning', () => {
-  it('foliage.json is valid, and thins only "a little"', () => {
+  it('foliage.json is valid, and thins only "a little" (grass by half: Azia)', () => {
     const f = Schema.parse(FOLIAGE);
-    for (const v of Object.values(f.keep)) expect(v).toBeGreaterThanOrEqual(0.6);
+    for (const [layer, v] of Object.entries(f.keep))
+      expect(v).toBeGreaterThanOrEqual(/grass/i.test(layer) ? 0.3 : 0.6);
   });
   it('the hash is in [0, 1) and the same every time', () => {
     for (const [x, z] of grid(500)) {

@@ -114,7 +114,7 @@ test('a refusal from the server is one plain line', async ({ page }) => {
   await page.keyboard.type('hello');
   await page.keyboard.press('Enter');
   await page.evaluate(() => __h.net({ type: 'error', v: 1, seq: 9, code: 'npc_busy', replyTo: 'm1' }));
-  expect((await talk(page)).lines.at(-1)).toBe('Hank Walden is talking with someone else. Try again in a moment.');
+  expect((await talk(page)).lines.at(-1)).toBe('Hank Walden is busy with someone just now. Try again a little later.');
 });
 
 test('with a fae and Hank both in reach, Space goes to Hank, who can answer', async ({ page }) => {
@@ -211,4 +211,52 @@ test("Hank's banjo: always on his back, played standing still in the evening, on
   expect((await hank()).parts).not.toContain('banjo.held');
   await page.evaluate(() => __h.townHour(null));
   expect(errors).toEqual([]);
+});
+
+// Group talk (multiplayer.md §12, backend2's #468): talkGroup says who's in it; talkHeard brings the others' lines.
+const heard = (over) => ({ type: 'talkHeard', v: 1, seq: 9, npcId: 'hank', kind: 'player', speakerId: 'p_kip', speakerName: 'Kip', text: 'Hi.', fallback: false, ...over });
+const group = (members) => ({ type: 'talkGroup', v: 1, seq: 9, npcId: 'hank', members });
+const ME = { id: 'p_me', name: 'Me' };
+
+test('group talk: who is with you, who joins and leaves, the others\' lines as text; a goodbye to everyone ends it', async ({ page }) => {
+  const { errors, step } = await openGame(page);
+  await step(1);
+  await page.evaluate(() => __h.fakeOnline());
+  await meet(page, step);
+  // Kip is already talking with Hank; you walk up and join
+  await page.evaluate((m) => __h.net(m), group([{ id: 'p_kip', name: 'Kip' }, ME]));
+  await page.keyboard.press('Space');
+  await expect(page.locator('#npcTalk .talk-with')).toHaveText('with Kip');
+  expect((await talk(page)).group).toEqual(['Kip']);
+  // Mo joins; Kip's line and Hank's answer to Kip come through
+  await page.evaluate((m) => __h.net(m), group([{ id: 'p_kip', name: 'Kip' }, ME, { id: 'p_mo', name: 'Mo' }]));
+  await page.evaluate((m) => __h.net(m), heard({ text: 'Did you hear <b>that</b>?' }));
+  await page.evaluate((m) => __h.net(m), heard({ kind: 'npc', speakerId: 'hank', speakerName: 'Hank Walden', toPlayerId: 'p_kip', text: 'The river.' }));
+  await expect(page.locator('#npcTalk .talk-with')).toHaveText('with Kip, Mo');
+  expect((await talk(page)).lines).toEqual(['Mo joins you.', 'Kip: Did you hear <b>that</b>?', 'Hank Walden: The river.']);
+  await expect(page.locator('#npcTalk .talk-log b')).toHaveCount(0); // text, never HTML
+  // Kip walks off; then Mo: one-to-one again, and the box stays open
+  await page.evaluate((m) => __h.net(m), group([ME, { id: 'p_mo', name: 'Mo' }]));
+  await page.evaluate((m) => __h.net(m), group([]));
+  expect((await talk(page)).lines.slice(-2)).toEqual(['Kip leaves.', 'Mo leaves.']);
+  await expect(page.locator('#npcTalk .talk-with')).toBeHidden();
+  expect((await talk(page)).open).toBe(true);
+  // a group again, and Hank's goodbye to everyone ends it
+  await page.evaluate((m) => __h.net(m), group([ME, { id: 'p_mo', name: 'Mo' }]));
+  await page.evaluate((m) => __h.net(m), heard({ kind: 'npc', speakerId: 'hank', speakerName: 'Hank Walden', text: 'Traps need checking.' }));
+  await expect(page.locator('#npcTalk input')).toBeDisabled();
+  await expect(page.locator('#npcTalk')).toBeHidden({ timeout: 6000 });
+  expect(errors).toEqual([]);
+});
+
+test('a full or private talk: one plain line that never says why', async ({ page }) => {
+  const { step } = await openGame(page);
+  await step(1);
+  await page.evaluate(() => __h.fakeOnline());
+  await meet(page, step);
+  await page.keyboard.press('Space');
+  await page.keyboard.type('hello');
+  await page.keyboard.press('Enter');
+  await page.evaluate(() => __h.net({ type: 'error', v: 1, seq: 9, code: 'npc_busy', replyTo: 'm1' }));
+  expect((await talk(page)).lines.at(-1)).toBe('Hank Walden is busy with someone just now. Try again a little later.');
 });

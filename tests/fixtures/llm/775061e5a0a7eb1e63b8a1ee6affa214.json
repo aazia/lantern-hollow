@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Beetle? Hm. Which beetle, and what did it do to make you careful? Tell me plainly, not as a joke.\", \"intent\": false, \"thought\": \"Kip joked about a beetle that could kill them; I should check whether it's just talk.\", \"importance\": 3, \"scores\": {\"relevance\": 2, \"recognition\": 1, \"continuity\": 0, \"warmth\": 1}, \"flags\": [], \"reason\": \"Kip opened with a playful remark about danger, giving me something concrete to ask about without any real recognition yet.\", \"topics\": [\"beetle\", \"danger\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 129,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 11739,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 202,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

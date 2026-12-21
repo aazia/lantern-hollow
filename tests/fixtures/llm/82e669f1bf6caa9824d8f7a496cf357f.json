@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Hm. That's a hard thing to ask a stranger, and I won't pretend I'd spot it from across a table. I'm an ogre, not a fortune-teller. What makes you ask it?\", \"intent\": false, \"thought\": \"A new settler asked, half joking, whether I could tell if they wanted to die. Worth listening closely.\", \"importance\": 6, \"scores\": {\"relevance\": 3, \"recognition\": 1, \"continuity\": 0, \"warmth\": 1}, \"flags\": [], \"reason\": \"A direct, serious question about myself and others; they're testing whether I see people clearly, so I answered plainly and asked what's behind it.\", \"topics\": [\"wellbeing\", \"noticing others\", \"first meeting\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 123,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 11739,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 247,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

@@ -21,11 +21,10 @@ async function setup(page) {
 }
 
 const cstep = async (page) => (await page.evaluate(() => __h.creation.state())).step;
-/** Creation: skip to the name (step 9; the rail is hidden in small windows, like CI's), then Enter the hollow. */
+/** Creation: skip to the name (step 5; the rail is hidden in small windows, like CI's), then Enter the hollow. */
 async function enter(page, name) {
-  while ((await cstep(page)) < 9) await page.click('#creation .nav .skip');
-  await page.fill('#creation .field input >> nth=0', name);
-  await page.click('#creation .nav .next');
+  while ((await cstep(page)) < 5) await page.click('#creation .nav .skip');
+  await page.fill('#creation .step .field input', name);
   await page.click('#creation .nav .enter');
 }
 
@@ -67,11 +66,10 @@ test('Begin again: creation, then rebirth; a taken name reopens it with the reas
   await expect(page.locator('#finalCard .begin')).toBeDisabled();
   // someone living has that name: back into creation, on its last step, with the reason and a way to the name
   await feed(page, { type: 'error', v: 1, seq: 0, code: 'rebirth_refused', replyTo: 'rebirth1', reason: 'name_taken' });
-  expect(await page.evaluate(() => __h.creation.state())).toMatchObject({ open: true, step: 10 });
-  await expect(page.locator('#creation .problems li')).toContainText('already goes by that name');
-  await page.click('#creation .problems .fix');
-  await page.fill('#creation .field input >> nth=0', 'Bramble');
-  await page.click('#creation .nav .next');
+  expect(await page.evaluate(() => __h.creation.state())).toMatchObject({ open: true, step: 5 });
+  await expect(page.locator('#creation .name-popup')).toContainText('already goes by that name');
+  await page.locator('#creation .name-popup input').fill('Bramble');
+  await page.keyboard.press('Enter');
   await page.click('#creation .nav .enter');
   expect((await sentRebirths(page)).at(-1)).toMatchObject({ name: 'Bramble' });
   // made: reborn, the socket closes (4004) and the new person arrives with a fresh welcome

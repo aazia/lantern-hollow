@@ -5,6 +5,9 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
 ## 6. Special arcs
 
 ### 6.1 The journal and the writing buddy (one per player)
+**Off for now (Azia, 2026-12-17):** `JOURNAL.enabled = false` (src/sim/journal.ts). No buddy offers a journal, no
+prompts are made, nothing is sent, saves are refused, and the client has no J key or journal button. The code and the
+data stay (migration 33), so it can come back by flipping the flag. Sharing (J4, #501) is parked.
 - There are as many journals as players. **Every player gets exactly one**, from whichever
   NPC they connect with best.
 - **Trigger:** the journal is offered *during a conversation*, when that conversation
@@ -26,6 +29,12 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   nature, longing, and screenplays (she prompts scenes and talks through your script); the goblin → land, self-reliance, wildness; Hegel → recognition,
   freedom, history), shaped by what the two of them have talked about.
   The buddy gives it in conversation and it's also written into the journal (J).
+  - **As built (J3, 2026-12-17):** one prompt per **New York** day (the world clock), made the
+    first time the journal is sent that day. It comes from characters' bank for the buddy
+    (`content/cast/journal/<npc>.json`, at least 20 each), and yesterday's unanswered one lapses.
+    No repeats within min(60 days, bank size − 1), so a bank of 20 goes round as a shuffled cycle.
+    For now it appears in the journal only. The buddy mentioning it in conversation changes the
+    dialogue prompt, so it waits until replay fixtures can be recorded again.
 - **Writing and handing it in:**
   - The player writes in the journal (J) at any time. Drafts are saved.
   - To share, the player pastes the piece into the conversation with the buddy. If the

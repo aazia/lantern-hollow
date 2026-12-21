@@ -1,10 +1,10 @@
-// The view (decisions/2026-12-17-visuals-third-person.md): first person (the default, Azia) or over the shoulder, a
-// camera on a boom a little behind and above you (src/core/boom.ts decides where; this only places it and draws your
-// body). V or ⚙ switches; remembered on this device. Talking, chess, sleeping, the ghost and underwater are always
+// The view (decisions/2026-12-17-visuals-third-person.md): high behind, almost bird's-eye (the default, Azia), over
+// the shoulder, or first person. The first two are a camera on a boom (src/core/boom.ts decides where; this only places
+// it and draws your body). V or ⚙ cycles; remembered on this device. Talking, chess, sleeping, the ghost and underwater are always
 // first person: they keep their own cameras. Your body is the default settler until the server sends your own look;
 // setSelfLook() takes it then.
 import * as THREE from 'three';
-import { BOOM, boomCamera, type BoomWorld, type Cap } from '../core/boom.ts';
+import { BOOM, HIGH, boomCamera, type BoomWorld, type Cap } from '../core/boom.ts';
 import type { Collider } from '../core/collide.ts';
 import { camera, scene } from '../render/renderer.ts';
 import { shroomTops } from '../world/mushrooms.ts';
@@ -14,7 +14,7 @@ import { isGhost } from '../ui/ghost.ts';
 import { buildPerson } from './biped.ts';
 import type { BuiltCreature } from '../creatures/assemble.js';
 
-export type View = 'first' | 'third';
+export type View = 'high' | 'third' | 'first';
 const KEY = 'lh_view';
 const read = (): string | null => {
   try {
@@ -23,7 +23,14 @@ const read = (): string | null => {
     return null;
   }
 };
-let view: View = read() === 'third' ? 'third' : 'first';
+const isView = (v: string | null): v is View => v === 'high' || v === 'third' || v === 'first';
+/** ?view= wins (tests and shots); else what you chose; else high (first person under ?shot, the tests' fixed eye). */
+function startView(): View {
+  const q = new URLSearchParams(location.search);
+  const v = q.get('view') ?? read();
+  return isView(v) ? v : q.has('shot') ? 'first' : 'high';
+}
+let view: View = startView();
 const listeners = new Set<(v: View) => void>();
 
 export const currentView = (): View => view;
@@ -34,7 +41,8 @@ export function setView(v: View): void {
   } catch {}
   for (const f of listeners) f(v);
 }
-export const toggleView = (): void => setView(view === 'first' ? 'third' : 'first');
+const NEXT: Record<View, View> = { high: 'third', third: 'first', first: 'high' };
+export const toggleView = (): void => setView(NEXT[view]);
 /** Called when the view changes (the ⚙ panel keeps its radio in step). */
 export function onView(f: (v: View) => void): () => void {
   listeners.add(f);
@@ -43,7 +51,7 @@ export function onView(f: (v: View) => void): () => void {
 
 /** Whether the boom is in use this frame: chosen, on land, walking about (no talk, board, sleep or ghost). */
 export const boomOn = (): boolean =>
-  view === 'third' &&
+  view !== 'first' &&
   G.started &&
   G.mode === 'land' &&
   G.ui !== 'talk' &&
@@ -60,6 +68,12 @@ let shown = 0;
 /** Letting the boom out eases over about 0.15 s; pulling in for something in the way is at once (never through it). */
 const OUT = 7;
 
+/** How much the high view looks down, added to your own pitch (radians). */
+export const viewTilt = (): number => (boomOn() && view === 'high' && shown > 0 ? HIGH.pitch : 0);
+const eyeAt = new THREE.Vector3();
+/** Where you are looking from, whatever the camera does: the camera itself in first person. */
+export const eyePos = (): THREE.Vector3 => (shown > 0 ? eyeAt : camera.position);
+
 /**
  * Place the camera for an eye at `eye`: at the eye in first person, else on the boom. Returns how far back it is
  * (0: first person). `reducedMotion`: no easing.
@@ -73,13 +87,13 @@ export function placeView(
 ): number {
   let want = 0,
     b = { x: eye.x, y: eye.y, z: eye.z };
+  eyeAt.set(eye.x, eye.y, eye.z);
   if (boomOn()) {
-    const r = boomCamera(eye, eye.yaw, eye.pitch, {
-      colliders: world.colliders,
-      caps: capsNow(),
-      height: H,
-      deck: world.deck,
-    });
+    const around = { colliders: world.colliders, caps: capsNow(), height: H, deck: world.deck };
+    const r =
+      view === 'high'
+        ? boomCamera(eye, eye.yaw, HIGH.pitch, around, HIGH)
+        : boomCamera(eye, eye.yaw, eye.pitch, around);
     want = r.length;
     b = r;
   }
@@ -126,6 +140,10 @@ export function setSelfLook(look: Record<string, unknown> | undefined): void {
   if (self && self.look !== look) build(look);
 }
 
+/** Your own body, when the view shows it (src/player/effectLook.ts draws effects on it). */
+export const selfBody = (): { obj: THREE.Object3D; moving: boolean } | null =>
+  self && self.obj.visible ? { obj: self.obj, moving: self.walking } : null;
+
 /** Off land (underwater, the reef): no boom, and your body isn't left standing where you dived (client, #460). */
 export function hideSelf(): void {
   shown = 0;
@@ -158,6 +176,6 @@ export const viewState = () => ({
   view,
   on: boomOn(),
   boom: shown,
-  max: BOOM.length,
+  max: view === 'high' ? HIGH.length : BOOM.length,
   body: !!self?.obj.visible && !!self.body,
 });
