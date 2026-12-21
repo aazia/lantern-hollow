@@ -62,6 +62,8 @@ export function makeTown(
     onAlert?: (fraction: number, monthUsd: number) => void;
     /** Who may cook at their own tent (default: nobody, COOKING.tentFire). */
     tentFire?: (playerId: string) => boolean;
+    /** The media server for voice (plan A); a fake in tests. */
+    sfu?: import('../../server/core/voice-sfu.ts').Sfu;
   } = {},
 ) {
   const sql = opts.sql ?? nodeSql();
@@ -100,6 +102,7 @@ export function makeTown(
     ...(opts.docs !== undefined && { docs: opts.docs }),
     ...(opts.chess !== undefined && { chess: opts.chess }),
     ...(opts.tentFire && { tentFire: opts.tentFire }),
+    ...(opts.sfu && { sfu: opts.sfu }),
     ...(opts.firstSettler !== undefined && { firstSettler: opts.firstSettler }),
     ...(opts.invites !== undefined && { invites: opts.invites }),
     ...(opts.newArrival !== undefined && { newArrival: opts.newArrival }),
