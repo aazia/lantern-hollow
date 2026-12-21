@@ -241,3 +241,55 @@ button {
 #effectWash[hidden] {
   display: none;
 }
+
+/* the field guide (J): one card per mushroom; what you haven't found out is an empty outline */
+#journal .guide {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 12px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.guide-entry {
+  padding: 10px 12px;
+  border: 1px solid #bf996399;
+  border-radius: 14px;
+  background: #02262dcc;
+}
+.guide-head b {
+  font: 700 19px/1.2 var(--lh-tales);
+  color: var(--lh-amber);
+}
+.guide-gap {
+  display: block;
+  height: 14px;
+  border: 1.5px dashed #bf996388;
+  border-radius: 8px;
+}
+.guide-gap.name {
+  width: 60%;
+  height: 20px;
+}
+.guide-look {
+  margin: 2px 0 8px;
+  color: var(--lh-foam);
+  font-style: italic;
+}
+.guide-slot {
+  display: grid;
+  gap: 2px;
+  margin-top: 6px;
+}
+.guide-slot small {
+  font: 700 11px var(--lh-hint);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--lh-amber);
+}
+.guide-slot button {
+  justify-self: start;
+  min-height: 28px;
+  padding: 2px 12px;
+  font-size: 13px;
+}
