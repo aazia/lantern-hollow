@@ -1,5 +1,6 @@
 // The goblin village: houses, the cauldron, woodpile and washing line.
 // (Split from the single-file client in P2; behaviour unchanged.)
+import { PATHS, pathDistance } from '../core/paths.ts';
 import type * as THREE from 'three';
 import { anchors, colliders, cone, cyl, glowB, glowPts, lam, limb, mesh, sph } from '../render/materials.ts';
 import { scene } from '../render/renderer.ts';
@@ -13,6 +14,8 @@ export interface House {
   z: number;
   door: THREE.Vector3;
 }
+/** How far a house's little fence reaches from its middle. */
+const FENCE = 1.55;
 let houses: House[],
   chimneys: (THREE.Vector3 | THREE.Mesh)[],
   HOUSE: [number, number, 'shroom' | 'stump'][],
@@ -30,6 +33,8 @@ export function initVillage1(): void {
     [60.5, 12.5, 'stump'],
   ];
   HOUSE.forEach(([z, d, ty], hi) => {
+    // what this house adds, so one standing in a path can be taken away again after its random draws
+    const before = [colliders.length, glowPts.length, anchors.length, chimneys.length] as const;
     const [x] = side(1, z, d),
       y = H(x, z),
       g = new T.Group();
@@ -97,6 +102,11 @@ export function initVillage1(): void {
     chimneys.push(g.localToWorld(roofTop.clone()));
     houses.push({ x, z, door: g.localToWorld(V(0, 0, 1.4)) });
     colliders.push([x, z, 1.05]);
+    // nothing stands on the paths (Azia, 2026-12-17)
+    if (pathDistance(x, z) - PATHS.width / 2 < FENCE) {
+      scene.remove(g);
+      [colliders.length, glowPts.length, anchors.length, chimneys.length] = before;
+    }
   });
   // cauldron on the village plaza, woodpile and a washing line
   brewC = new T.Color(0.4, 3, 0.8);

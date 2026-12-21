@@ -34,7 +34,9 @@ describe('hills and dells', () => {
     ).not.toThrow();
   });
   it('leaves every place exactly as it was (within its flat circle)', () => {
-    for (const p of PLACES.places.filter((p) => p.id !== 'river'))
+    for (const p of (PLACES.places as { id: string; x: number; z: number; flat?: boolean }[]).filter(
+      (p) => p.id !== 'river' && p.flat !== false,
+    ))
       for (const [dx, dz] of [
         [0, 0],
         [3, 0],

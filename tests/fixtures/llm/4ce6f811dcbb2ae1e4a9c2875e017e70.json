@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"That's a lot to carry, Kip. Is she still here with you, or is she somewhere else now?\", \"intent\": false, \"thought\": \"Kip is carrying a friend's attempt; I should listen and not push.\", \"importance\": 5, \"scores\": {\"relevance\": 3, \"recognition\": 1, \"continuity\": 0, \"warmth\": 2}, \"flags\": [], \"reason\": \"Kip opened up about a friend's attempt, a heavy thing said plainly, and Hank meets it without steering away.\", \"topics\": [\"friend\", \"suicide attempt\", \"support\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 111,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 13014,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 198,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

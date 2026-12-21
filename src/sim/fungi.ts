@@ -51,6 +51,19 @@ const FungusTime = z
     t === 'any' ? 'any' : typeof t === 'string' ? { from: t, to: NEXT_PHASE[t] } : t,
   );
 
+/** What a species needs besides its place and season (plan B3). */
+export const FungusNeeds = z.strictObject({
+  /** Only in rain (or wet ground after it), or only when it's dry. */
+  weather: z.enum(['rain', 'dry']).optional(),
+  /** Only where another species (showing now) grows within this many metres. */
+  near: z.strictObject({ species: slug, withinM: z.number().min(2).max(80) }).optional(),
+  /** Shy: it won't be picked while another settler is within this many metres of it. */
+  alone: z.number().min(2).max(40).optional(),
+  /** Only while a mycelium flush of its species is on. */
+  flush: z.literal(true).optional(),
+});
+export type FungusNeeds = z.infer<typeof FungusNeeds>;
+
 export const FungusDef = z
   .strictObject({
     id: slug,
@@ -82,6 +95,8 @@ export const FungusDef = z
     appears: z.enum(CLOCK_MARKS).optional(),
     /** Only after rain (wood species flush). */
     rainFlush: z.boolean().default(false),
+    /** What else it needs before it shows or can be picked (plan B3). All of them must hold. */
+    needs: FungusNeeds.optional(),
     /** How many items one pick gives. */
     pick: z.number().int().min(1).max(20).default(1),
     /** How long it stands in the ground (hours), and how long a picked spot takes to come back. */
@@ -328,15 +343,62 @@ export function monthNY(ms: number): number {
 }
 
 export interface Conditions {
-  /** It rained recently (the server's weather; omitted = dry). */
+  /** It rained recently (the server's weather, src/sim/weather.ts `wet`; omitted = dry). */
   rain?: boolean;
+  /** A flush of this species is going on in the hollow now (the mycelium). */
+  flushing?: (species: string) => boolean;
+  /** Whether another settler is within `m` metres of this point (never the one picking). */
+  peopleNear?: (at: { x: number; z: number }, m: number) => boolean;
 }
 
 /** Whether this species shows now: in its months, at its time of day, and after rain if it needs it. */
 export function showing(f: FungusDef, now: number, cond: Conditions = {}): boolean {
   if (!f.months.includes(monthNY(now))) return false;
   if (f.time !== 'any' && !inWindow(localHour(now), f.time)) return false;
-  return !f.rainFlush || cond.rain === true;
+  if (f.rainFlush && cond.rain !== true) return false;
+  const n = f.needs;
+  if (n?.weather === 'rain' && cond.rain !== true) return false;
+  if (n?.weather === 'dry' && cond.rain === true) return false;
+  if (n?.flush && cond.flushing?.(f.id) !== true) return false;
+  return true;
+}
+
+/** Whether a species' spot meets its `near` need now: another species showing, placed, close enough. */
+export function nearOk(
+  fg: Fungi,
+  spot: FungusSpot,
+  f: FungusDef,
+  now: number,
+  cond: Conditions = {},
+): boolean {
+  const need = f.needs?.near;
+  if (!need || !spot.at) return true;
+  const other = fg.species.get(need.species);
+  if (!other || !showing(other, now, cond)) return false;
+  const at = spot.at;
+  return fg.spots.some(
+    (s) =>
+      s.species === other.id &&
+      s.at?.world === at.world &&
+      Math.hypot(s.at.x - at.x, s.at.z - at.z) <= need.withinM,
+  );
+}
+
+/** Why a spot can't be picked now (the species' own reasons, plus the spot's: needs a neighbour, shy of company). */
+export function cannotPickAt(
+  fg: Fungi,
+  spot: FungusSpot,
+  f: FungusDef,
+  now: number,
+  who: { adult?: boolean; hasKnife: boolean },
+  cond: Conditions = {},
+): ReturnType<typeof cannotPick> | 'not while someone is near' {
+  const why = cannotPick(f, now, who, cond);
+  if (why) return why;
+  if (!nearOk(fg, spot, f, now, cond)) return 'not showing';
+  const alone = f.needs?.alone;
+  if (alone && spot.at && cond.peopleNear?.(spot.at, alone)) return 'not while someone is near';
+  return null;
 }
 
 /** Whether it's glowing now: always while showing, unless it has a `lit` window. */
@@ -496,7 +558,7 @@ export function spotsFor(
     const f = fungi.species.get(s.species);
     if (!f || !s.at || s.at.world !== 'land') continue;
     if (f.adult && !who.adult) continue;
-    if (!showing(f, now, cond)) continue;
+    if (!showing(f, now, cond) || !nearOk(fungi, s, f, now, cond)) continue;
     const hunch = who.knowledge?.known.includes(f.id) ? undefined : who.knowledge?.hunch[f.id];
     out.push({
       id: s.id,

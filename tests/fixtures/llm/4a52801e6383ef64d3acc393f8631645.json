@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"That's a lot to carry, Kip. Sit down by the fire a minute. You don't have to say more than that.\", \"intent\": false, \"thought\": \"Kip lost someone and felt that wish for a while. I don't want to rush past it.\", \"importance\": 7, \"scores\": {\"relevance\": 3, \"recognition\": 1, \"continuity\": 0, \"warmth\": 2}, \"flags\": [], \"reason\": \"Kip opened up about a painful loss, which is honest and heavy, so I stayed with it quietly rather than fixing anything.\", \"topics\": [\"loss\", \"grief\", \"feeling heavy\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 120,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 13014,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 210,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

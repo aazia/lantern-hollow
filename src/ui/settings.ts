@@ -2,7 +2,7 @@
 // are remembered on this device. The size picks which of the hand-painted cursor images the CSS uses (cursors.ts,
 // --cur-* in style.css) and scales the sparkles.
 import { openFrogNotes } from './frog.ts';
-import { applyCursorSet } from './cursors.ts';
+import { applyCursorSet, watchCursorEdges } from './cursors.ts';
 import { setCursorFx, setCursorFxScale } from './cursorFx.ts';
 import { makePanel } from './panel.ts';
 import { showPrivacy } from './notices.ts';
@@ -54,7 +54,7 @@ function render(el: HTMLElement): void {
     label.append(r, ' ' + s[0]?.toUpperCase() + s.slice(1));
     size.append(label);
   }
-  // the view (V): first person or over the shoulder (decisions/2026-12-17-visuals-third-person.md)
+  // the view (V): high behind, over the shoulder or first person (decisions/2026-12-17-visuals-third-person.md)
   const viewSet = document.createElement('fieldset');
   const viewLegend = document.createElement('legend');
   viewLegend.textContent = 'View (V)';
@@ -63,6 +63,7 @@ function render(el: HTMLElement): void {
   for (const [v, name] of [
     ['first', 'First person'],
     ['third', 'Over the shoulder'],
+    ['high', 'High behind'],
   ] as const) {
     const label = document.createElement('label');
     const r = document.createElement('input');
@@ -130,5 +131,6 @@ export function initSettings(): void {
   close = p.close;
   const s = read('lh_cursor_size');
   setCursorSize(isSize(s) ? s : 'normal');
+  watchCursorEdges();
   setCursorFx(read('lh_cursor_fx') !== '0');
 }

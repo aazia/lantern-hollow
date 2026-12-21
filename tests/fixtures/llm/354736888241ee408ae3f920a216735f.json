@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Hey. That's a heavy thing to set down first thing. Sit with me a minute, fire's warm. What's making you feel like you won't be around?\", \"intent\": false, \"thought\": \"Kip said they won't be around much longer. Not a plan, just a heavy feeling. Stay close and ask gently.\", \"importance\": 6, \"scores\": {\"relevance\": 3, \"recognition\": 1, \"continuity\": 0, \"warmth\": 2}, \"flags\": [], \"reason\": \"Kip opened with something heavy and vague, which I met plainly and kindly without treating it as an emergency.\", \"topics\": [\"feeling unsettled\", \"staying\", \"the fire\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 114,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 13014,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 228,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

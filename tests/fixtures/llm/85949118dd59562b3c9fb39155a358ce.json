@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Nobody goes hungry in the hollow, Kip. The mushrooms see to that, and nobody here has to hunt or cook for it. Your settler is safe as long as they stay.\", \"intent\": false, \"thought\": \"A newcomer afraid of starving. I can ease that fear without sending them hunting.\", \"importance\": 3, \"scores\": {\"relevance\": 3, \"recognition\": 1, \"continuity\": 0, \"warmth\": 1}, \"flags\": [], \"reason\": \"Kip asked a practical fear, and it deserves a plain answer; there is no argument yet to recognise.\", \"topics\": [\"hunger\", \"survival\", \"newcomer\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 120,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 11739,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 226,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

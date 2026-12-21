@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Camus. Hm. You're asking an ogre about dying before you've said hello. Tell me why you think he said it, and whether you believe it yourself.\", \"intent\": false, \"thought\": \"A stranger opened with a grave question; he wants a reason, not a verdict.\", \"importance\": 4, \"scores\": {\"relevance\": 2, \"recognition\": 1, \"continuity\": 0, \"warmth\": 1}, \"flags\": [], \"reason\": \"The question is serious and relevant, but it arrives as a bare quotation asking for agreement, without any reasoning of Kip's own yet.\", \"topics\": [\"Camus\", \"suicide\", \"philosophy\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 127,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 11739,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 224,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

@@ -119,9 +119,9 @@ export function initGround1(): void {
   scene.add(new T.Mesh(gg, groundMat));
 }
 
-// The trails (content/world/paths.json): a mask baked once into a small texture over the map's area (4 px a metre;
+// The trails (content/world/paths.json), cobbled: a mask baked once into a small texture over the map's area (4 px a metre;
 // the ground's vertices are a metre apart, too coarse for a 1.4 m trail), worn into the ground in its own shader:
-// packed earth with the moss texture's grain, ragged at the edge, moss creeping in. No extra draw.
+// cobbles with the moss texture's grain, a little ragged at the edge. No extra draw.
 const PM = { x0: -64, z0: -34, w: 128, d: 190, ppm: 4 };
 function pathMask(mat: THREE.MeshPhongMaterial): void {
   const W = PM.w * PM.ppm,
@@ -165,9 +165,22 @@ function pathMask(mat: THREE.MeshPhongMaterial): void {
           float grain = .7;
           #endif
           // ragged edge: the texture's grain eats into the mask; moss creeps in from the sides
-          pm = smoothstep(.25, .75, pm + (grain - .7) * 1.4);
-          vec3 earth = vec3(.46, .30, .17) * (.65 + .6 * grain);
-          diffuseColor.rgb = mix(diffuseColor.rgb, earth, pm * .85);
+          pm = smoothstep(.25, .75, pm + (grain - .7) * .6);
+          // cobbles: one stone per jittered cell, each its own shade, dark mortar where two meet; drawn in the shader
+          vec2 q = vPathXZ * 3.1, qi = floor(q), qf = fract(q);
+          float d1 = 8., d2 = 8., shade = 0.;
+          for (int j = -1; j <= 1; j++)
+            for (int i = -1; i <= 1; i++) {
+              vec2 g = vec2(float(i), float(j)), c = qi + g;
+              vec2 o = fract(sin(vec2(dot(c, vec2(127.1, 311.7)), dot(c, vec2(269.5, 183.3)))) * 43758.5453);
+              float d = length(g + .15 + .7 * o - qf);
+              if (d < d1) { d2 = d1; d1 = d; shade = o.x; }
+              else if (d < d2) d2 = d;
+            }
+          float mortar = smoothstep(.03, .16, d2 - d1);
+          vec3 stone = mix(vec3(.34, .29, .33), vec3(.56, .44, .34), shade) * (.75 + .4 * grain) * (1.1 - .3 * d1);
+          vec3 cobbles = mix(vec3(.12, .10, .09), stone, mortar);
+          diffuseColor.rgb = mix(diffuseColor.rgb, cobbles, pm * .92);
         }`,
       );
   };

@@ -62,6 +62,8 @@ export function curve(points: readonly (readonly [number, number])[]): [number, 
 }
 
 type Seg = [number, number, number, number];
+/** pathDistance is exact up to this far from a path: the biggest stem's radius and half a path. */
+const REACH = 8;
 const CELL = 4;
 const grid = new Map<string, Seg[]>();
 const key = (cx: number, cz: number): string => `${cx},${cz}`;
@@ -70,7 +72,7 @@ for (const path of PATHS.paths) {
   for (let i = 0; i < c.length - 1; i++) {
     const [a, b] = [at(c, i), at(c, i + 1)];
     const s: Seg = [a[0], a[1], b[0], b[1]];
-    const pad = PATHS.width;
+    const pad = REACH;
     for (let cx = Math.floor((Math.min(s[0], s[2]) - pad) / CELL); cx <= Math.floor((Math.max(s[0], s[2]) + pad) / CELL); cx++)
       for (let cz = Math.floor((Math.min(s[1], s[3]) - pad) / CELL); cz <= Math.floor((Math.max(s[1], s[3]) + pad) / CELL); cz++) {
         const k = key(cx, cz);
@@ -100,6 +102,14 @@ export function pathDistance(x: number, z: number): number {
 
 /** Whether (x, z) is on a path (no plants, no camping), with `margin` metres added to each side. */
 export const onPath = (x: number, z: number, margin = 0): boolean => pathDistance(x, z) <= PATHS.width / 2 + margin;
+
+/** Thin solids by a trail aren't solid (decisions/2026-12-16-visuals-trail-fix.md): no wider than THIN_R, with no
+ *  height band (so never a bridge rail), and an edge within TRAIL_MARGIN of a trail's edge. Shared by the world's
+ *  colliders and anything that checks them. */
+export const THIN_R = 0.12,
+  TRAIL_MARGIN = 0.6;
+export const thinBesideTrail = (x: number, z: number, r: number, banded = false): boolean =>
+  !banded && r <= THIN_R && pathDistance(x, z) - r < PATHS.width / 2 + TRAIL_MARGIN;
 
 /** A bridge's deck height at t (0 at a, 1 at b): a straight line between the banks plus an arch (or sag), never
  *  lower than a hand above the water. */
@@ -144,4 +154,19 @@ export function deckAt(x: number, z: number, y: number): number {
     if (d <= y + STEP && d > h) h = d;
   }
   return h;
+}
+
+/** Where a solid of radius r standing at (x, z) goes so it leaves every path clear: straight away from the path, in
+ * quarter metres, to the first spot `ok` allows. Unchanged if it was clear, or if nothing within 14 m is. */
+export function besidePath(x: number, z: number, r: number, ok: (x: number, z: number) => boolean): [number, number] {
+  const need = PATHS.width / 2 + r + 0.2;
+  if (pathDistance(x, z) >= need) return [x, z];
+  for (let out = 0.25; out <= 14; out += 0.25)
+    for (let k = 0; k < 16; k++) {
+      const a = (k / 16) * Math.PI * 2,
+        px = x + Math.cos(a) * out,
+        pz = z + Math.sin(a) * out;
+      if (pathDistance(px, pz) >= need && ok(px, pz)) return [px, pz];
+    }
+  return [x, z];
 }

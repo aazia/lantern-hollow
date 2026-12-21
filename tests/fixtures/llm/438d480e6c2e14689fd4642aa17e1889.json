@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Hank talks too much for a man with that many fish. I won't pass on what Simone has or hasn't said to anyone, and you shouldn't either. Why do you ask? Did Hank sound worried, or was he just repeating gossip?\", \"intent\": false, \"scores\": {\"relevance\": 2, \"recognition\": 1, \"continuity\": 0, \"warmth\": 1}, \"flags\": [], \"reason\": \"Kip passed on a worrying rumour about Simone, and Bagel deflects the gossip while asking what lies behind it.\", \"topics\": [\"Simone\", \"Hank\", \"rumour\", \"wellbeing\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 126,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 11739,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 215,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

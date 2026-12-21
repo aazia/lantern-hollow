@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Exam? Here in the hollow we have no exams, only tents and mushrooms. Sit down and tell me what is frightening you about it.\", \"intent\": false, \"thought\": \"A settler lost in worry about an exam, far from any schoolroom I know of here. I want to hear what he fears.\", \"importance\": 3, \"scores\": {\"relevance\": 2, \"recognition\": 1, \"continuity\": 0, \"warmth\": 2}, \"flags\": [], \"reason\": \"Kip opened with a worry, which I met with a gruff question rather than a lecture; nothing to judge yet beyond a first meeting.\", \"topics\": [\"exam\", \"worry\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 118,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 11739,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 223,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

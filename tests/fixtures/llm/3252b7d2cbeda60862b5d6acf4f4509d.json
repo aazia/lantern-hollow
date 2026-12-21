@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Oh, that's a heavy one to hand a fairy first thing. I don't think anyone can say it's right for someone else, but I do think people reach for it when the pain feels like the only door they can see. What makes you ask? Is it something you've been turning over, or something you heard?\", \"intent\": false, \"thought\": \"Kip asked a grave question out of nowhere; I want to stay honest and close without steering away.\", \"importance\": 6, \"scores\": {\"relevance\": 3, \"recognition\": 1, \"continuity\": 0, \"warmth\": 1}, \"flags\": [], \"reason\": \"A heavy, open question with no context; it doesn't yet show me anything of them, so recognition stays low.\", \"topics\": [\"suicide\", \"choice\", \"pain\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 117,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 15890,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 253,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

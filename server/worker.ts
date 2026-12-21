@@ -23,7 +23,8 @@ const SECURITY_HEADERS: Record<string, string> = {
   ].join('; '),
   'X-Content-Type-Options': 'nosniff',
   'Referrer-Policy': 'no-referrer',
-  'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
+  // The microphone is for this page only (proximity voice, plan A); camera and location stay off.
+  'Permissions-Policy': 'camera=(), microphone=(self), geolocation=()',
 };
 
 export default {
@@ -32,7 +33,10 @@ export default {
     if (locked) return withHeaders(locked);
     const url = new URL(req.url);
     const needsIdentity =
-      url.pathname === '/ws' || url.pathname.startsWith('/admin/') || url.pathname.startsWith('/me/');
+      url.pathname === '/ws' ||
+      url.pathname.startsWith('/admin/') ||
+      url.pathname.startsWith('/me/') ||
+      url.pathname.startsWith('/voice/');
     if (!needsIdentity) return withHeaders(await env.ASSETS.fetch(req));
 
     const who = await identify(req, env);

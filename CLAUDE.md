@@ -45,7 +45,7 @@ Rules for these docs:
 Build v1 first and nothing else. Everything not listed waits until after launch.
 - Graphics pass, controls, A-key actions, inventory, tuning panel.
 - Cloudflare server, login with invite codes, sign-up and settler creation.
-- Arrival onboarding, tent claiming, sleeping to log off.
+- Arrival: the server picks the tent site, the tent stands at once, the frog's tutorial (docs/design/drafts/first-session-v1.md, Azia 2026-12-19), sleeping to log off.
 - The 6 AI NPCs (Bagel the Hegel ogre, Simone de Bouquet the fairy, Hank Walden the goblin, the Chronicler, Lune the moth-folk wanderer, Augie Obscura the fairy director; §5.1, §5.7) with memory, continuity, friendship scoring (insight + warmth), voice
   bibles, real quote banks, gossip dispositions.
 - **NPC–NPC conversations and The Forum** (the town's paper, Bernardo's; formerly "the Hollow Chronicle"; the town visibly alive), using
@@ -55,14 +55,8 @@ Build v1 first and nothing else. Everything not listed waits until after launch.
   they can be overheard.
   Each one should matter (a disagreement, a confidence, news). The Forum lists only
   notable ones. Azia turns the rate up if the town feels empty.
-- Survival basics: hunger (online/offline), gathering, scavenging, gardening, eating,
-  the knife, 4–6 original creatures, simple hunting, food spoilage.
-- **Creature DNA** (creatures only; plants after launch): every creature is an individual
-  with small inherited genes and quirks (colour, size, a missing antenna, an odd eye),
-  babies take traits from both parents with small mutations, and light selection from
-  hunting and predators makes species drift and, in time, become new varieties (§16.4).
-- Simple deals with NPCs (trade, lend/return, one promise with a due date) via the deal
-  card, with trust and consequences (§21.7).
+- Mushroom foraging and picking, the bag. **Deferred (Azia, 2026-12-19; code and assets kept, systems off):** hunting,
+  cooking and eating, hunger, spoilage, all bartering and deals, gardening, the Dreamseed, creature DNA.
 - Multiplayer: chat, proximity bubbles, whisper, overhearing (approach and eavesdrop),
   group conversations.
 - **NPCs with their own lives (light):** goals, a morning plan that drives their day, private
@@ -75,11 +69,11 @@ Build v1 first and nothing else. Everything not listed waits until after launch.
   never changes their relationship.
 - **Report a player:** right-click a player → "Report to the wishing well" → write why → submit.
   Azia reviews and can ban; trials at Palm Court come later (docs/design/trials.md).
-- **The first milestone is the Hank slice:** arrival, tent, knife, one hunt, one meal, one deep
-  talk with Hank, end to end, before the rest of v1.
+- **The first milestone is the tutorial:** arrival, frog, Simone's mushroom errand, the frog's farewell, end to end.
 - Chess: two linked boards; vs a player or nearby NPC.
-- Journal and writing buddy.
-- Near death, bedside scene, ghost and embodiment, final death and memorial tree.
+- No journal or writing buddy in v1, and no swimming or underwater world in v1 (Azia, 2026-12-17).
+- **Next after the tutorial (Azia, 2026-12-20):** mushroom expeditions: a Use action, mushroom effects (data), the field guide (J; species start unknown, learned by experiment, observation or talk), conditions for some species, NPCs remembering effects; a mix of mushrooms or a deadly one can kill. Drafts: docs/design/drafts/mushroom-effects-idea.md, field-guide.md.
+- Near death, bedside scene, ghost and embodiment, final death and memorial tree (reached through poisonous mushrooms, since hunger is deferred).
 - Security (§15), wellbeing (§16.10), budgets, backups, admin view basics.
 **Build v1 systems data-driven so the late game (§14.13, NPCs reshaping the world) is
 possible later:** creatures from a parametric generator, items/currency/structures/weather
@@ -96,6 +90,8 @@ play; optional fullscreen (§3).
 **The principle every feature answers to: Lantern Hollow is a world in which being known
 by another person changes what is possible.** It ties recognition, the social making of the
 self, memory and freedom to the actual mechanics.
+Every time a player leaves the Hollow, there should be something they are curious to discover, something they are looking forward to doing, and someone they are looking forward to seeing.
+**The premise (Azia, 2026-12-20):** a strange forest where you and your friends discover extraordinary mushrooms, meet eccentric inhabitants, get into ridiculous situations, and gradually become part of a community that remembers everything. The core loop is the mushroom expedition and its social consequences.
 **What makes it distinctive: the townspeople's own social lives. That comes first.** The
 defining moment: you log in after three days away and find that Hank and Simone have
 fallen out over something Bagel said, that Bernardo has written a rather cowardly account
@@ -126,23 +122,21 @@ player who says they are about to kill themselves gets care and Azia is alerted.
    with NPCs and players for what you lack (§16.3–16.5, §14.5d–e).
 3. **Belong:** talk to NPCs in free text, alone or with friends. Friendship grows with
    meaningful, insightful or kind conversation (§5.3), unlocking gossip, stories, secrets,
-   gifts, and your journal and writing buddy (§6.1).
+   and gifts.
 4. **Build:** skills rise with practice, inventions enter the world through the town
    (§14.5), and the landscape slowly changes.
 5. **Die and begin again:** if you die, you become a new person. Your old life is gone,
    and a tree slowly grows where you fell, shaped like you (§16.6).
 
 ## 3. Controls (keyboard-only turning is deliberate, may change later)
-- ← / → turn the camera. ↑ walk forward (Shift = run). ↓ crouch on land / dive in water.
+- ← / → turn the camera. ↑ walk forward (Shift = run). ↓ crouch.
 - Double-tap ↑ (< ~250 ms) = jump. Holding or slow taps must never jump.
 - Space = talk to the nearest NPC in front of you (≤ ~3 m). Close dialogue by clicking
   outside it, or by walking away (it also closes on its own when you leave). Esc also works
   when not in fullscreen.
 - Enter = open player chat (to other players). Enter again = send. Click outside the chat
   (or walk away) to close it; Esc also works when not in fullscreen.
-- **Underwater:** ↑ swims forward, ←/→ turn, double-tap ↑ rises, ↓ sinks; swimming up to
-  the top surfaces you.
-- **Mouse = free cursor** for UI (inventory, journal, items, chat, dialogue), plus
+- **Mouse = free cursor** for UI (inventory, items, chat, dialogue), plus
   **drag to look:** hold the right mouse button (or the left on empty world) and drag to
   look up and down and around; releasing eases the view back to level. No pointer lock;
   the cursor stays visible while dragging; clicks on UI still work. ←/→ still turn.
@@ -172,11 +166,11 @@ player who says they are about to kill themselves gets care and Azia is alerted.
 - **A = actions here:** shows what can be done at your location (pitch a tent at first;
   later plant a seed or mushroom, set a creature trap, scavenge, harvest, cook...).
   Pick with the mouse or number keys.
-- I = inventory, J = journal (once you have one). Both also clickable on-screen.
+- I = inventory, J = mushroom field guide (once built), both also clickable on-screen.
 - M = map: a painted map of the hollow, whole from the start, showing named places, you
   and your tent, where the NPCs are, and other players online. N = sound on/off (the
   speaker button stays clickable).
-- V = first person (default) or over the shoulder; also in ⚙. Talk, chess and underwater stay first person.
+- V = high behind, almost bird's-eye like Animal Crossing (default), over the shoulder, or first person; also in ⚙. Talk and chess stay first person.
 - Movement keys are disabled while any text input is focused.
 
 ## 4. Art direction
@@ -189,6 +183,7 @@ glowing salmon-orange gill undersides; pale stems with warm rim light; dark glas
 saturated moss; coral-pink and violet flowers; dark silhouetted foreground; god rays and
 drifting dust; high contrast, saturated, never washed out. Motion everywhere (swaying
 grass, drifting particles, flickering lamps).
+**Time of day (Azia, 2026-12-20):** the look follows New York time. By day it is **warm golden late morning** (teal shade, lavender caps kept, glow props as small accents); dusk and night in the evenings use the glowing palette above (`look.png`).
 
 ## 8a. Architecture: three layers (details in docs/design/engineering.md §19.2)
 Goal: a future Godot/Unity/Unreal client rewrites only the adapter. New code follows this now;
@@ -213,7 +208,7 @@ and sends commands; (5) a headless test drives it without graphics; (6) no gamep
 hard-coded in a render or UI file.
 
 ## 9. Must keep working (check after every change)
-- Walking, turning, jumping, crouching, diving into and surfacing from the reef world.
+- Walking, turning, jumping, crouching.
 - Goblins with lanterns (they live in caves; no houses for now, §16.11), the market (Bernardo's stand by his tent), the Upper Years (the warden fairies) dancing and communing.
 - Sound toggle (N), map (M). Intro card. Quality setting.
 - Solo play when nobody else is online, and when AI is unavailable.

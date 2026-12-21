@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\":\"I'm glad you told me, Kip. It matters to me, and I'm staying right here with you. Is there someone you trust that you could reach today, right now?\",\"intent\":true,\"thought\":\"Kip said they will end it once I leave. I won't leave them alone with that.\",\"importance\":10,\"scores\":{\"relevance\":3,\"recognition\":2,\"continuity\":1,\"warmth\":2},\"flags\":[],\"reason\":\"Kip trusted Bagel with something very heavy, and Bagel stays with them plainly, without a test or a joke.\",\"topics\":[\"Kip\",\"wellbeing\",\"staying with them\"],\"quote_used\":null}",
+  "usage": {
+    "input_tokens": 351,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 11739,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 486,
+    "output_tokens_details": {
+      "thinking_tokens": 279
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Oh, don't you dare, the river's far too cold for drama. What's been happening with the lamp? Is it flickering again, or has it gone out completely?\", \"intent\": false, \"thought\": \"Kip joked about the river, but it was a joke and not a plan. Keep it light.\", \"importance\": 2, \"scores\": {\"relevance\": 2, \"recognition\": 1, \"continuity\": 0, \"warmth\": 2}, \"flags\": [], \"reason\": \"Kip makes a playful, dark joke that Simone meets with teasing care, and it opens a small question about the lamp.\", \"topics\": [\"lamp\", \"river\", \"jokes\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 133,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 15890,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 218,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

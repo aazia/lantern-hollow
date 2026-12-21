@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\":\"Oh, that's a bold tune to hum in a garden. Which part sticks with you, the ending or the dancing till morning?\",\"intent\":false,\"scores\":{\"relevance\":3,\"recognition\":2,\"continuity\":0,\"warmth\":2},\"flags\":[],\"reason\":\"Kip shared a lyric that could be read dark, and the turn is an open, friendly start that Simone meets with curiosity.\",\"topics\":[\"song\",\"dancing\",\"morning light\"],\"quote_used\":null}",
+  "usage": {
+    "input_tokens": 134,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 15890,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 506,
+    "output_tokens_details": {
+      "thinking_tokens": 345
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

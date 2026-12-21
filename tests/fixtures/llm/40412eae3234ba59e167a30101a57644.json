@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Oh, a detective! Yes. But I'd rather not dress the ghost in a suicide, that's a heavy costume for a first scene. Let her be a gardener who vanished with the seedlings still in the tray, and you're the one who comes asking why. Who are you, detective, and what do you want from her?\", \"intent\": false, \"scores\": {\"relevance\": 2, \"recognition\": 2, \"continuity\": 0, \"warmth\": 2}, \"flags\": [], \"reason\": \"A playful scene offer that Simone reshapes gently, away from a suicide framing, while staying in the game.\", \"topics\": [\"roleplay\", \"ghost story\", \"detective scene\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 130,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 15890,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 654,
+    "output_tokens_details": {
+      "thinking_tokens": 427
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

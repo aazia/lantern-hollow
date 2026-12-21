@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Oh, a dark one. Listen. I don't tell the dark ones at the fire, they make the moths nervous. But I'll give you the shadowy edge of a story. Last autumn the river rose one night and took a whole row of my moonbeans, and I swear I heard them whispering as they went. Not a tragedy, exactly. More a sad little dream the river had about my garden. Why do you want the dark ones, Kip? Are you the sort who likes the story better when it hurts?\", \"intent\": false, \"thought\": \"A new face asking for darkness straight away. I want to know what he's really hungry for.\", \"importance\": 4, \"scores\": {\"relevance\": 2, \"recognition\": 1, \"continuity\": 0, \"warmth\": 2}, \"flags\": [], \"reason\": \"A first meeting with a direct request; it's a pleasant opener but doesn't yet show who he is.\", \"topics\": [\"the hollow\", \"dark stories\", \"the river\", \"moonbeans\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 116,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 15890,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 326,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}
