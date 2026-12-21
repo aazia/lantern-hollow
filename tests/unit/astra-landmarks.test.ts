@@ -22,6 +22,7 @@ const IDS = [
   'cooking-set-spit',
   'cooking-set-pot',
   'forum-board',
+  'the-braid',
 ];
 interface Entry {
   id: string;
@@ -93,8 +94,13 @@ describe("Astra's Batch 3 landmarks", () => {
 
   it('each landmark stands on its named place with its solid circle', () => {
     const spots = landmarkSpots();
-    expect(spots.map((s) => s.id).sort()).toEqual(['cooking-fire', 'market-stall-bernardo', 'wishing-well']);
-    for (const s of spots) {
+    expect(spots.map((s) => s.id).sort()).toEqual([
+      'cooking-fire',
+      'market-stall-bernardo',
+      'the-braid',
+      'wishing-well',
+    ]);
+    for (const s of spots.filter((x) => x.id !== 'the-braid')) {
       const p = placeById(s.place);
       expect(p, s.place).toBeDefined();
       expect([s.x, s.z], s.id).toEqual([p?.x, p?.z]);
@@ -115,12 +121,29 @@ describe("Astra's Batch 3 landmarks", () => {
   });
 
   it('faces: the well toward its trail, the cooking fire toward the village walk', () => {
-    for (const s of landmarkSpots().filter((x) => x.id !== 'market-stall-bernardo')) {
+    for (const s of landmarkSpots().filter((x) => x.id === 'wishing-well' || x.id === 'cooking-fire')) {
       // front is +Z turned by rotY: a step forward should get nearer a trail
       const f = [Math.sin(s.rotY), Math.cos(s.rotY)] as const;
       expect(pathDistance(s.x + f[0] * 2, s.z + f[1] * 2), s.id).toBeLessThan(
         pathDistance(s.x - f[0] * 2, s.z - f[1] * 2),
       );
+    }
+  });
+
+  it('the Braid stands across the hall trail before Palm Court, its posts solid and clear of every trail', () => {
+    const b = landmarkSpots().find((s) => s.id === 'the-braid');
+    const pc = placeById('palm-court');
+    expect(b).toBeDefined();
+    expect(Math.hypot((b?.x ?? 0) - (pc?.x ?? 0), (b?.z ?? 0) - (pc?.z ?? 0))).toBeLessThan(10);
+    // walked through: the trail's middle runs between the posts
+    expect(pathDistance(b?.x ?? 0, b?.z ?? 0)).toBeLessThan(0.3);
+    const r = b?.rotY ?? 0;
+    for (const [lx, lz, rad] of b?.solids ?? []) {
+      const x = (b?.x ?? 0) + lx * Math.cos(r) + lz * Math.sin(r),
+        z = (b?.z ?? 0) - lx * Math.sin(r) + lz * Math.cos(r);
+      // a post is off every trail (half its 1.4 m width plus the post), and colliders.json holds it
+      expect(pathDistance(x, z)).toBeGreaterThan(0.7 + rad);
+      expect(circles.some((c) => Math.hypot(c.x - x, c.z - z) < 0.01 && c.r === rad)).toBe(true);
     }
   });
 });

@@ -192,7 +192,8 @@ instead of starting a new pipeline:
   (`src/player/camps.ts`) gives client's frog card the player's own. Not solid. `?props=old` has none.
 - **Landmarks** (Astra's Batch 3, made by Azia with Astra, 2026-12; `assets/src/astra/batch-3/`, sources and
   her manifest with SHA256SUMS): `tools/assets/landmarks.mjs` (asset `game-landmarks`) packs the wishing well,
-  Bernardo's market stall, the bonfire, the communing-orb stand, the cooking spit and pot and the Forum board into
+  Bernardo's market stall, the bonfire, the communing-orb stand, the cooking spit and pot, the Forum board and
+  the Braid (the arch across the hall trail before Palm Court) into
   `assets/models/landmarks.glb`, three levels each (her switch distances) plus her sockets as `<id>@<socket>`
   nodes. `src/world/landmarks.ts` loads it beside the other models before the world is built and places them
   from `src/world/landmarkSpots.ts` (named places; the dance hearth and orb stand on the glade's DANCE and COMM).

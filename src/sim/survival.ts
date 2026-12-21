@@ -98,6 +98,8 @@ export interface SurvivalContent {
 
 export type SurvivalAction =
   | { type: 'eat'; slot: number }
+  /** Use one of this mushroom on yourself (content/rules/effects.json); the server picks the effect. */
+  | { type: 'use'; slot: number }
   | { type: 'drop'; slot: number; qty: number }
   | { type: 'pantryPut'; slot: number; qty: number }
   | { type: 'pantryTake'; slot: number; qty: number }
@@ -117,6 +119,8 @@ export type SurvivalEvent =
   | { kind: 'ate'; item: string; gained: number; ill: boolean; band: HungerBand; died?: true }
   /** Picked bare-handed something that stings (the nettlecrown). */
   | { kind: 'stung'; item: string }
+  /** One used up (the server answers with the effect: `effect`). */
+  | { kind: 'used'; item: string }
   | { kind: 'found'; items: ItemStack[]; tiers?: Rarity[] }
   /** Found but no room in the bag: left where it was (the client can show it on the ground). */
   | { kind: 'full'; items: ItemStack[] }
@@ -376,6 +380,13 @@ export function apply(p: PlayerSurvival, w: WorldSurvival, a: SurvivalAction, ct
       const f = content.fungi?.byItem.get(stack.item);
       if (f && !ate.died) player.fungi = afterEating(p.fungi, f, ate.ill);
       return { player, world: w, events };
+    }
+    case 'use': {
+      const stack = slotOf(p.bag, a.slot);
+      if (!stack) return { error: 'no such slot' };
+      if (!content.fungi?.byItem.get(stack.item)) return { error: 'nothing to use that for' };
+      events.push({ kind: 'used', item: stack.item });
+      return { player: { ...p, bag: removeAt(p.bag, a.slot, 1).inv }, world: w, events };
     }
     case 'drop':
     case 'pantryPut':

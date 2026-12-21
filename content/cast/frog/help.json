@@ -1319,6 +1319,20 @@
    "answer": "Two can look alike, one good and one bad, and at night they're hard to tell apart. Nobody eats them yet. Ribbit. Ask Hank what they are."
   },
   {
+   "id": "mushrooms-use",
+   "menu": "Survival and food",
+   "feature": "fungi.use",
+   "source": "plan B1 (Azia's mushroom expeditions)",
+   "questions": [
+    "what does a mushroom do",
+    "can I use a mushroom",
+    "why does my mushroom have a Use button",
+    "what happens if I use a mushroom"
+   ],
+   "keywords": ["use", "effect", "effects", "giggle", "glow", "shrink", "stretch", "float", "bag"],
+   "answer": "Open your bag (I), pick a mushroom and press Use. A few do something odd for a few minutes: you might glow, or giggle, or change size. It's only ever for you, one at a time, and it wears off. Ribbit. Not every mushroom does anything. Try them and see."
+  },
+  {
    "id": "offer",
    "menu": "Talking to people",
    "feature": "npc.offer",
