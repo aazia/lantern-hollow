@@ -3098,6 +3098,12 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   - **Tell**: stand within 10 m of another settler and press Tell on a fact; at most 8 new tellings an hour. You can pass on only what you found out yourself; the friend keeps it as *heard* (marked with who told them) until they see or try it themselves, which confirms it. Hearsay cannot be passed on further.
   - Migration 40: `field_guide` (found or heard-of) and `field_guide_facts` (fact, how, who told, confirmed). Owner data: in the account export and removed on account deletion. A fact someone told you keeps the teller's id; after the teller's account is deleted it shows without a name.
   - Not in this PR: NPCs telling you facts through conversation (plan B2's "show to Hank" flow for other NPCs); it waits for B5 where the NPCs' memory of effects comes in, so their lines are written once.
+- 2026-12-21 [backend1]: # Mushroom conditions: weather, neighbours, shyness, flushes (backend1, plan B3)
+
+  - **Weather** (`src/sim/weather.ts`): rain or not, in three-hour blocks drawn from a seeded stream per New York day (22% of blocks, a default for Azia), so everyone and every restart agree and nothing is stored. `wet` is raining now or in the block before. The server sends `weather` on arrival and each new hour; the client may draw rain from it. Before this, `rainFlush` could never be true.
+  - **`needs`** on a species in `content/rules/fungi.json`, all of which must hold: `weather` (`rain` or `dry`), `near` (another species showing within some metres; hides the spot until then), `alone` (shy: pick refused while another settler is within that many metres), `flush` (only during a mycelium flush of its species). Data only.
+  - First uses (defaults for Azia): velvet trumpet needs rain (the draft says it comes up after rain), veil lace is shy (10 m). `near` and `flush` are built and tested but no species uses them yet: a species that needs a flush would be found only once a season, which is a design call.
+  - `rain` and `weather` in rules read `wet`, so a species that "needs rain" is up in the hours after it as well.
 - 2026-12-21 [backend1]: # Mushroom effects: Use on yourself (backend1, plan B1)
 
   Azia approved plan B (mushroom expeditions) on 20 Dec; this is its first batch.
