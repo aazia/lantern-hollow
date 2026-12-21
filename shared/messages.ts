@@ -86,6 +86,13 @@ export const ClientMessage = z.discriminatedUnion('type', [
   z.object({ type: z.literal('ping'), ...clientEnvelope }),
   /** "Still here, typing to this NPC" (Azia's playtest): at most every 3 s while the talk box is in use. No text; never
    *  stored or retried. It only keeps the conversation open (src/sim/conversation.ts). */
+  /** Block (or unblock) someone's voice, both ways (voice, plan A4). Their text chat is unaffected. */
+  z.object({
+    type: z.literal('voiceBlock'),
+    ...clientEnvelope,
+    playerId: z.string().min(1).max(64),
+    blocked: z.boolean(),
+  }),
   /** Push to talk: you started or stopped talking (voice, plan A). Only counts once you have joined voice. */
   z.object({ type: z.literal('voiceTalk'), ...clientEnvelope, talking: z.boolean() }),
   z.object({ type: z.literal('typing'), ...clientEnvelope, npcId: z.string().max(32) }),
@@ -397,6 +404,12 @@ export const ServerMessage = z.discriminatedUnion('type', [
   /** Voice (plan A): the settlers you can hear now, nearest first; pull only these. Sent when it changes, to those who
    *  have joined voice. */
   z.object({ type: z.literal('voice'), ...serverEnvelope, hear: z.array(z.string()).max(12) }),
+  /** Whose voice you have blocked, with names; yours alone. On arrival and after each change. */
+  z.object({
+    type: z.literal('voiceBlocks'),
+    ...serverEnvelope,
+    blocked: z.array(z.object({ playerId: z.string(), name: z.string() })).max(200),
+  }),
   /** Someone you hear started or stopped talking (a speaking ring over them). */
   z.object({
     type: z.literal('voiceTalking'),

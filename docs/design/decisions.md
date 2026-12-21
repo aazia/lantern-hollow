@@ -3161,6 +3161,12 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   - The tip is also written into your field guide as told by Simone, unconfirmed, until you pick it yourself.
   - Migration 42 `tips` (who, species, spot, place, when, followed). In the export; removed with the account.
   - Not built: Simone offering to lead you there. NPC walks already exist (errands `lead`), but agreeing needs a reply, and a prewritten opener has none; a player who asks her in conversation can already get a walk to a place she knows.
+- 2026-12-21 [backend1]: # Voice moderation: blocks, bans, the report timeline (backend1, plan A4)
+
+  See 2026-12-21-backend1-voice.md for the rules and media server.
+  - **Block a voice** (`voiceBlock`): both ways, in the database, applied at the next tick; the other person is not told. You get `voiceBlocks` (names, yours alone) on arrival and after each change. Text chat is unaffected. There is no per-listener "mute" on the server: muting someone for now is the client's own volume control.
+  - **Voice ban** (Azia only): `POST /admin/voice/ban {playerId, hours?}` (for good if no hours), `/admin/voice/unban`, `GET /admin/voice/log?player=`; each is audit-logged. A ban closes voice only. The banned are let go at the next tick and cannot rejoin. It is a separate call from the report decision, so a report can end in a voice ban without a site ban, and without changing the report statuses.
+  - **Reports** now carry a voice timeline in their snapshot: only the two people's own entries (joined, left, started and stopped talking) and, on each start, whether the other was in earshot. No audio, no one else's ids. Reports made before voice have none. The reporter-side clip stays out, as Azia decided.
 - 2026-12-21 [backend1]: # Proximity voice: rules and media server (backend1, plan A1 and A2)
 
   Azia said go on 20 Dec: voice in v1 at about $0, push to talk by default, no clip for reporters, NPCs ignore voice, a one-line "voice is not recorded or monitored" notice.

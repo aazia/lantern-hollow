@@ -348,6 +348,8 @@ export class Town extends DurableObject<Env> {
     } else if (m.type === 'chess') {
       ws.serializeAttachment(a);
       this.core.chess(a.playerId, m);
+    } else if (m.type === 'voiceBlock') {
+      this.core.voiceBlock(a.playerId, m);
     } else if (m.type === 'voiceTalk') {
       this.core.voice.talk(a.playerId, m.talking);
     } else if (m.type === 'typing') {
