@@ -1,10 +1,10 @@
 // Astra's Batch 3 landmarks in the world (src/world/landmarks.ts): the well, Bernardo's stall, the dance hearth, the
-// communing orb's stand and the cooking fire load, each part with three levels and one shown at a time; the pieces
+// communing orb's stand, the cooking fire and the Braid load, each part with three levels and one shown at a time; the pieces
 // they replace are hidden; ?props=old keeps the procedural glade with the same solids.
 import { test, expect } from '@playwright/test';
 import { openGame } from './helpers.mjs';
 
-const IDS = ['wishing-well', 'market-stall-bernardo', 'cooking-fire', 'dance-hearth', 'communing-orb'];
+const IDS = ['wishing-well', 'market-stall-bernardo', 'cooking-fire', 'the-braid', 'dance-hearth', 'communing-orb'];
 const landmarks = (page) =>
   page.evaluate(() =>
     __h.scene.children
@@ -18,7 +18,7 @@ const landmarks = (page) =>
 
 test('the landmarks stand in the world, three levels each, one shown at a time', async ({ page }) => {
   const { errors, draw } = await openGame(page);
-  await page.waitForFunction(() => __h.scene.children.filter((o) => o.name.startsWith('landmark:')).length === 5, null, {
+  await page.waitForFunction(() => __h.scene.children.filter((o) => o.name.startsWith('landmark:')).length === 6, null, {
     timeout: 60000,
   });
   // stand by the cooking fire so the glade's landmarks are near

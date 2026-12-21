@@ -83,9 +83,20 @@ export function initLandmarks1(): void {
     },
   ];
   placed = spots.map((spot) => ({ spot, g: ground(spot.x, spot.z, spot.rotY) }));
-  for (const { spot } of placed) if (spot.collider) colliders.push([spot.x, spot.z, spot.collider]);
+  for (const { spot, g } of placed) {
+    if (spot.collider) colliders.push([spot.x, spot.z, spot.collider]);
+    for (const [lx, lz, r] of spot.solids ?? []) {
+      const w = g.localToWorld(new THREE.Vector3(lx, 0, lz));
+      colliders.push([w.x, w.z, r]);
+    }
+  }
   if (OLD) return;
   for (const { spot, g } of placed) {
+    for (const name of spot.lamps ?? []) {
+      const lp = world(g, sock(name));
+      glows.push([lp.x, lp.y, lp.z, 1.1, 0.65, 0.25, 1.0]);
+      anchors.push({ p: lp, r: 6, i: 1.6, c: new THREE.Color('#ffb070') });
+    }
     if (spot.id === 'wishing-well') {
       const lp = world(g, sock('wishing-well@lamp'));
       glows.push([lp.x, lp.y, lp.z, 1.1, 0.65, 0.25, 1.1]);
