@@ -390,6 +390,9 @@ export const ServerMessage = z.discriminatedUnion('type', [
     creatures: z.array(CreatureState).optional(),
   }),
   z.object({ type: z.literal('joined'), ...serverEnvelope, player: EntityState }),
+  /** The weather (src/sim/weather.ts): raining now, and whether the ground is wet (raining now or just before). On
+   *  arrival and each new hour. The client may draw it; mushrooms that need rain follow `wet`. */
+  z.object({ type: z.literal('weather'), ...serverEnvelope, raining: z.boolean(), wet: z.boolean() }),
   /** Your field guide (plan B2, docs/design/decisions/2026-12-21-backend1-field-guide.md): yours alone. Sent on arrival and
    *  whenever it changes. `name` is there only when the naming rule allows (Hank has named it, or found-is-named). */
   z.object({
