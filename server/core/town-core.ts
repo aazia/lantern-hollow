@@ -64,7 +64,9 @@ import {
   UNNAMED_LINE,
   hankExtra,
   type AskOutcome,
+  type Conditions,
 } from '../../src/sim/fungi.ts';
+import { weatherAt } from '../../src/sim/weather.ts';
 import {
   creatureFell,
   daysWord,
@@ -896,6 +898,7 @@ export class TownCore {
     this.sendLesson(playerId);
     this.sendEffects(playerId);
     this.sendGuide(playerId);
+    this.sendWeather(playerId);
     if (firstSocket) {
       const me = snap.players.find((p) => p.id === playerId);
       if (me) this.outbox.reliable(null, { type: 'joined', player: me }, now, playerId);
@@ -2777,7 +2780,10 @@ export class TownCore {
       this.survival.updateMycelium((m, t) => tidy(seasonFlushes(m, fg, t), fg, t));
     }
     for (const playerId of new Set(this.d.tx.connected())) {
-      if (newHour && this.live.has(playerId) && !this.notAlive(playerId)) this.sendFungi(playerId);
+      if (newHour && this.live.has(playerId) && !this.notAlive(playerId)) {
+        this.sendFungi(playerId);
+        this.sendWeather(playerId);
+      }
       if (!this.live.has(playerId) || this.notAlive(playerId)) continue; // a ghost doesn't hunger
       if (!this.features.hunger) continue;
       const r = this.survival.tick(playerId);
@@ -2839,7 +2845,10 @@ export class TownCore {
       const fire = this.fireNear(playerId);
       if (fire !== true) return this.refuse(playerId, msg.msgId, fire);
     }
-    const r = this.survival.act(playerId, msg.msgId, a, undefined, { adult: this.adult() });
+    const r = this.survival.act(playerId, msg.msgId, a, undefined, {
+      adult: this.adult(),
+      conditions: this.conditionsFor(playerId),
+    });
     if ('error' in r) return this.refuse(playerId, msg.msgId, r.error);
     this.sendBody(playerId, r.player);
     this.outbox.unsequenced(playerId, { type: 'survival', replyTo: msg.msgId, events: r.events });
@@ -2999,6 +3008,27 @@ export class TownCore {
     return unnamedItems(p.bag.items, p.fungi, survivalContent().fungi ?? noFungi());
   }
 
+  /** What the weather, the mycelium and the company around say about mushrooms, for this player (plan B3). */
+  private conditionsFor(playerId: string): Conditions {
+    const now = this.clock.now();
+    const fg = survivalContent().fungi ?? noFungi();
+    const m = this.survival.mycelium();
+    return {
+      rain: weatherAt(now).wet,
+      flushing: (species) => !!flushOf(m, fg, species, now),
+      peopleNear: (at, metres) =>
+        [...this.live.entries()].some(
+          ([id, p]) => id !== playerId && !this.notAlive(id) && Math.hypot(p.x - at.x, p.z - at.z) <= metres,
+        ),
+    };
+  }
+
+  /** The weather, to one player (the client may draw rain from it). */
+  private sendWeather(playerId: string): void {
+    const w = weatherAt(this.clock.now());
+    this.outbox.unsequenced(playerId, { type: 'weather', raining: w.raining, wet: w.wet });
+  }
+
   /** The mushroom spots this player sees now (`fungi`). */
   private sendFungi(playerId: string): void {
     const p = this.survival.get(playerId);
@@ -3012,7 +3042,7 @@ export class TownCore {
       { adult: this.adult(), knowledge: p.fungi },
       survivalContent().defs,
       (id) => this.survival.ready(id),
-      {},
+      this.conditionsFor(playerId),
       (id, f) => ({ ...spotState(m, fg, id, now), caps: capsNow(m, fg, f, id, refills, now) }),
     );
     for (const s of this.lessons.get(playerId)?.spots ?? []) {

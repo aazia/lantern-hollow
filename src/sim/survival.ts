@@ -14,7 +14,7 @@ import { SURVIVAL } from './config.ts';
 import type { GeneRules } from './dna.ts';
 import {
   afterEating,
-  cannotPick,
+  cannotPickAt,
   noFungi,
   parseFungi,
   type Conditions,
@@ -442,7 +442,7 @@ export function apply(p: PlayerSurvival, w: WorldSurvival, a: SurvivalAction, ct
       const f = spot && fg.species.get(spot.species);
       if (!spot || !f) return { error: 'no such spot' };
       const hasKnife = p.bag.items.some((x) => defs.get(x.item)?.tool?.actions.includes('cut'));
-      const why = cannotPick(f, now, { adult: ctx.adult, hasKnife }, ctx.conditions);
+      const why = cannotPickAt(fg, spot, f, now, { adult: ctx.adult, hasKnife }, ctx.conditions);
       if (why) return { error: why };
       // A patch holds caps; picking takes one (the mycelium). The day's world limit still applies (gather).
       const cap = takeCap(w.mycelium, fg, f, spot.id, w.refills, now);
