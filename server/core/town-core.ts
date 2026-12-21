@@ -35,6 +35,9 @@ import { coin } from '../../src/sim/guidance.ts';
 import { onMindToday } from '../../src/sim/mind.ts';
 import { sharesGossip } from '../../src/sim/gossip.ts';
 import { decideOpener, Encounters, OPENER, type Temperament } from '../../src/sim/openers.ts';
+import { FieldGuide } from './field-guide.ts';
+import { FieldGuideFile, factId, guideView, type FieldGuideRules } from '../../src/sim/field-guide.ts';
+import fieldGuideJson from '../../content/rules/field-guide.json' with { type: 'json' };
 import { effectMaxSpeed, parseEffects, pickEffect, type EffectDef } from '../../src/sim/effects.ts';
 import { createRng, type Rng, type RngState } from '../../src/sim/rng.ts';
 import { cleanName, linesFor, temperamentOf } from '../../src/sim/npcTurn.ts';
@@ -302,6 +305,8 @@ const POSE_SAVE_MS = 60_000;
 const TOWN_EVENTS_FILE = TownEventsFile.parse(townEventsJson);
 /** Mushroom effects (content/rules/effects.json). */
 const EFFECTS = parseEffects(effectsJson);
+/** The field guide's rules (content/rules/field-guide.json). */
+const GUIDE: FieldGuideRules = FieldGuideFile.parse(fieldGuideJson);
 /** Newcomers' walks in, planned at build time (tools/world/arrival-paths.ts), and the world they were planned in. */
 const ARRIVAL_PATHS = ArrivalPathsFile.parse(arrivalPathsJson);
 const COLLIDERS_HASH = collidersHash(COLLIDERS);
@@ -358,6 +363,7 @@ export class TownCore {
   readonly camps: CampStore;
   readonly lessons: Lessons;
   private readonly requests: ItemRequests;
+  private readonly guide: FieldGuide;
   /** What stops a living body: the world's colliders and every standing tent (back 80%; src/core/tents.ts). */
   private solid: readonly Collider[] = COLLIDERS;
   /** Each NPC's legs planned so far: a tent re-plans only the legs whose search it can reach (src/sim/paths.ts). */
@@ -491,6 +497,7 @@ export class TownCore {
     this.camps = new CampStore(d.sql, d.clock);
     this.lessons = new Lessons(d.sql, d.clock);
     this.requests = new ItemRequests(d.sql, d.clock);
+    this.guide = new FieldGuide(d.sql);
     this.refreshTents(false);
     this.deals = new DealStore(
       d.sql,
@@ -888,6 +895,7 @@ export class TownCore {
     this.sendAgreements(playerId);
     this.sendLesson(playerId);
     this.sendEffects(playerId);
+    this.sendGuide(playerId);
     if (firstSocket) {
       const me = snap.players.find((p) => p.id === playerId);
       if (me) this.outbox.reliable(null, { type: 'joined', player: me }, now, playerId);
@@ -2810,6 +2818,7 @@ export class TownCore {
     if (a.type === 'reach') return this.reach(playerId, msg.msgId);
     if (this.ghosts.isGhost(playerId)) return this.refuse(playerId, msg.msgId, GHOST_REFUSAL);
     if (a.type === 'use') return this.useMushroom(playerId, msg.msgId, a.slot);
+    if (a.type === 'tell') return this.tellFact(playerId, msg.msgId, a);
     if (a.type === 'pitch') return this.pitch(playerId, msg.msgId, a);
     if (a.type === 'sleep') return this.sleep(playerId, msg.msgId);
     if (a.type === 'hunt') return this.hunt(playerId, msg.msgId, a.creatureId);
@@ -2835,7 +2844,10 @@ export class TownCore {
     this.sendBody(playerId, r.player);
     this.outbox.unsequenced(playerId, { type: 'survival', replyTo: msg.msgId, events: r.events });
     // Every pick changes a patch's cap count (and a bare one dims its links): everyone who can see it is told.
-    if (a.type === 'pick') this.sendFungiAll();
+    if (a.type === 'pick') {
+      this.sendFungiAll();
+      this.guideAfterPick(playerId, a.spotId);
+    }
     if (a.type === 'pick' || a.type === 'drop')
       this.lessonStep(playerId, { kind: 'picked', pair: this.pairCarried(playerId) });
     // A lethal meal (the bluewart): a ghost, as starving is (survival.md §16.6).
@@ -2865,6 +2877,57 @@ export class TownCore {
       ...(toSelf && { line: def.line }),
       prims,
     };
+  }
+
+  /** Your field guide, to you only. */
+  private sendGuide(playerId: string): void {
+    const fg = survivalContent().fungi ?? noFungi();
+    const defs = survivalContent().defs;
+    const k = this.survival.get(playerId).fungi;
+    const entries = guideView(
+      GUIDE,
+      this.guide.rows(playerId),
+      this.guide.facts(playerId),
+      (id) => {
+        const f = fg.species.get(id);
+        return f && { label: f.unknown, name: defs.get(f.item)?.name ?? f.unknown };
+      },
+      (id) => !!k?.known.includes(id),
+      (id) => EFFECTS.byId.get(id)?.line,
+      (id) => this.sql.one<{ name: string }>('SELECT name FROM players WHERE id = ?', id)?.name,
+    );
+    this.outbox.unsequenced(playerId, { type: 'guide', entries });
+  }
+
+  /** You picked one: it's found, and where and when go in the guide as what you saw. */
+  private guideAfterPick(playerId: string, spotId: string): void {
+    const spot = (survivalContent().fungi ?? noFungi()).spots.find((s) => s.id === spotId);
+    if (!spot) return;
+    const now = this.clock.now();
+    this.guide.found(playerId, spot.species, now);
+    this.guide.learn(playerId, spot.species, factId('place', spot.place), 'observation', now);
+    this.guide.learn(playerId, spot.species, factId('time', hollowTime(now).phase), 'observation', now);
+    this.sendGuide(playerId);
+  }
+
+  /** Tell a settler near you a fact you know (plan B2): within range, a few an hour, only what's in your guide. */
+  private tellFact(
+    playerId: string,
+    msgId: string,
+    a: { toPlayerId: string; species: string; fact: string },
+  ): void {
+    const now = this.clock.now();
+    const me = this.live.get(playerId);
+    const you = this.live.get(a.toPlayerId);
+    if (!me || !you || a.toPlayerId === playerId || this.notAlive(a.toPlayerId))
+      return this.refuse(playerId, msgId, 'they are not here');
+    if (distance2d(me, you) > GUIDE.tell.rangeM) return this.refuse(playerId, msgId, 'too far to tell them');
+    if (!this.guide.confirmed(playerId, a.species, a.fact))
+      return this.refuse(playerId, msgId, 'you have not found that out yourself');
+    if (this.guide.toldSince(playerId, now - 3_600_000) >= GUIDE.tell.perHour)
+      return this.refuse(playerId, msgId, 'you have told enough for now');
+    if (this.guide.told(a.toPlayerId, playerId, a.species, a.fact, now)) this.sendGuide(a.toPlayerId);
+    this.outbox.unsequenced(playerId, { type: 'survival', replyTo: msgId, events: [] });
   }
 
   /** On arrival: your own effect, and the visible ones on others. */
@@ -2912,6 +2975,12 @@ export class TownCore {
     this.sendBody(playerId, r.player);
     this.outbox.unsequenced(playerId, { type: 'survival', replyTo: msgId, events: r.events });
     this.outbox.unsequenced(playerId, this.effectMessage(playerId, def, endsAt, true));
+    const sp = (survivalContent().fungi ?? noFungi()).byItem.get(stack.item);
+    if (sp) {
+      this.guide.found(playerId, sp.id, now);
+      this.guide.learn(playerId, sp.id, factId('effect', def.id), 'experiment', now);
+      this.sendGuide(playerId);
+    }
     if (def.visible)
       for (const other of new Set(this.d.tx.connected()))
         if (other !== playerId && this.live.has(other))
@@ -3014,6 +3083,7 @@ export class TownCore {
         const player = this.survival.learn(playerId, () => r.knowledge);
         this.sendBody(playerId, player);
         this.sendFungi(playerId);
+        this.sendGuide(playerId);
         this.log({ ev: 'hank_named', player: playerId, species: f.id });
       }
       outcome = r.named ? { kind: 'named', species: f.id } : { kind: 'notYet', species: f.id };

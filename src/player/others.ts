@@ -263,3 +263,12 @@ export function settlersState(): {
     facing: { x: Math.sin(o.obj.rotation.y), z: Math.cos(o.obj.rotation.y) },
   }));
 }
+
+/** Settlers within `rangeM` metres of (x, z), nearest first (for telling a friend something). */
+export function settlersNear(x: number, z: number, rangeM: number): { id: string; name: string }[] {
+  return [...others.entries()]
+    .map(([id, o]) => ({ id, name: o.name, d: Math.hypot(o.obj.position.x - x, o.obj.position.z - z) }))
+    .filter((o) => o.d <= rangeM)
+    .sort((a, b) => a.d - b.d)
+    .map(({ id, name }) => ({ id, name }));
+}
