@@ -138,6 +138,17 @@ export function removeSettler(id: string): void {
   remove(id);
 }
 
+/** Everyone else's bodies, for what is drawn on them (src/player/effectLook.ts). */
+export function settlerBodies(): {
+  id: string;
+  name: string;
+  obj: THREE.Object3D;
+  moving: boolean;
+  ghost: boolean;
+}[] {
+  return [...others].map(([id, o]) => ({ id, name: o.name, obj: o.obj, moving: o.walking, ghost: o.ghost }));
+}
+
 /** Where a settler's head is now (for bubbles), or null if they aren't here. */
 export function headOf(id: string): THREE.Vector3 | null {
   const o = others.get(id);

@@ -279,13 +279,21 @@ export function setAudioUW(on: boolean): void {
   if (!actx || !filt) return;
   filt.frequency.setTargetAtTime(on ? 600 : 18000, actx.currentTime, 0.25);
 }
+let muffle = 1;
+/** A mushroom effect that quietens the world's sound (`mute`): 1 is normal, less is quieter. */
+export function setMuffle(f: number): void {
+  muffle = f;
+  if (!actx || !master || !uwOut || !soundOn) return;
+  master.gain.setTargetAtTime(0.6 * f, actx.currentTime, 0.3);
+  uwOut.gain.setTargetAtTime(0.6 * f, actx.currentTime, 0.3);
+}
 export function toggleSound(): void {
   if (!actx) initAudio();
   if (!actx || !master || !uwOut) return;
   soundOn = !soundOn;
   if (soundOn && actx.resume) actx.resume();
-  master.gain.setTargetAtTime(soundOn ? 0.6 : 0, actx.currentTime, 0.4);
-  uwOut.gain.setTargetAtTime(soundOn ? 0.6 : 0, actx.currentTime, 0.4);
+  master.gain.setTargetAtTime(soundOn ? 0.6 * muffle : 0, actx.currentTime, 0.4);
+  uwOut.gain.setTargetAtTime(soundOn ? 0.6 * muffle : 0, actx.currentTime, 0.4);
   snd.textContent = soundOn ? 'Sound off' : 'Sound on';
 }
 export function initAudio1(): void {

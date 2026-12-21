@@ -140,6 +140,10 @@ export function setSelfLook(look: Record<string, unknown> | undefined): void {
   if (self && self.look !== look) build(look);
 }
 
+/** Your own body, when the view shows it (src/player/effectLook.ts draws effects on it). */
+export const selfBody = (): { obj: THREE.Object3D; moving: boolean } | null =>
+  self && self.obj.visible ? { obj: self.obj, moving: self.walking } : null;
+
 /** Off land (underwater, the reef): no boom, and your body isn't left standing where you dived (client, #460). */
 export function hideSelf(): void {
   shown = 0;
