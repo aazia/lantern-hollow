@@ -5,7 +5,14 @@ import type { ServerMessage } from '../../shared/messages.ts';
 import type { LessonReport } from '../../shared/lessons.ts';
 import { itemSpans } from '../../shared/item-names.ts';
 import { newArrivalLook } from '../../shared/settler.ts';
-import { advance, LessonState, startLessons, viewOf, type LessonEvent } from '../../src/sim/first-session.ts';
+import {
+  advance,
+  LessonState,
+  pairCandidates,
+  startLessons,
+  viewOf,
+  type LessonEvent,
+} from '../../src/sim/first-session.ts';
 import { SIM_CONFIG } from '../../src/sim/config.ts';
 import { FEATURES } from '../../src/sim/features.ts';
 import { makeTown, reply } from './harness.ts';
@@ -173,5 +180,49 @@ describe('the tutorial on the server', () => {
     for (let i = 0; i < 2000 && t.core.errands.all().some((e) => e.kind === 'meet' && e.leg === 'out'); i++)
       tick();
     expect(t.core.errands.all().filter((e) => e.kind === 'meet' && e.leg === 'out')).toHaveLength(0);
+  });
+});
+
+describe('where the pair of mushrooms grows', () => {
+  it('the candidates are many, distinct and the same every time; the first sixteen are the original ring', () => {
+    const at = { x: -7.5, z: 112 };
+    const a = pairCandidates(at);
+    expect(a.length).toBeGreaterThanOrEqual(40);
+    expect(new Set(a.map((p) => `${p.x.toFixed(3)},${p.z.toFixed(3)}`)).size).toBe(a.length);
+    expect(pairCandidates(at)).toEqual(a);
+    expect(a.slice(0, 16).map((p) => p.key)).toEqual([...Array(16).keys()]);
+  });
+
+  it('a pond in the glade, and most of the first ring blocked, still leaves two spots', () => {
+    const t = town();
+    const kip = t.join('kip');
+    t.core.settle(kip, {
+      type: 'settle',
+      v: 1,
+      msgId: 's-1',
+      seqAck: 0,
+      settler: { name: 'Kip', driftedFrom: '', leavingBehind: '', look: newArrivalLook() },
+    });
+    const core = t.core as unknown as {
+      solid: unknown[];
+      live: Map<string, { x: number; z: number }>;
+      lessonGrow(id: string): void;
+    };
+    Object.assign(core.live.get(kip)!, { x: -7.5, z: 112 });
+    // visuals' pond (3.57 x 2.51 at -13.5, 112.5), and fifteen of the sixteen first candidates taken by something
+    const blocked = pairCandidates({ x: -7.5, z: 112 })
+      .slice(0, 16)
+      .filter((p) => p.key !== 3)
+      .map((p) => ({ kind: 'circle', x: p.x, z: p.z, r: 1.5 }));
+    core.solid = [
+      ...core.solid,
+      { kind: 'box', x: -13.5, z: 112.5, hw: 1.785, hd: 1.255, rotY: 0 },
+      ...blocked,
+    ];
+    t.sql.run('UPDATE lessons SET state = ?', JSON.stringify({ ...startLessons(), step: 'pair' }));
+    t.core.lessons.forget(kip);
+    core.lessonGrow(kip);
+    const spots = t.last(kip, 'fungi')!.spots.filter((s) => s.id.startsWith('lesson-pair'));
+    expect(spots).toHaveLength(2);
   });
 });
