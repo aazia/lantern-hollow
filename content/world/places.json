@@ -23,7 +23,7 @@
     { "id": "wishing-well", "name": "The wishing well", "kind": "landmark", "x": 15.27, "z": -14, "placeholder": true },
     { "id": "home-orb-keeper", "name": "The orb-keeper's bottle", "kind": "home", "x": -18.79, "z": 117.71, "flat": false },
     { "id": "home-planter", "name": "The planter's bottle", "kind": "home", "x": -11.5, "z": 85, "flat": false },
-    { "id": "home-bringer", "name": "The bringer's bottle", "kind": "home", "x": -15.6, "z": 102, "flat": false },
+    { "id": "home-bringer", "name": "The bringer's bottle", "kind": "home", "x": -16, "z": 102.6, "flat": false },
     { "id": "home-eldest", "name": "The Eldest's bottle", "kind": "home", "x": -10.5, "z": 124, "flat": false }
   ]
 }
