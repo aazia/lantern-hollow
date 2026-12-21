@@ -117,7 +117,7 @@ export function landmarkSpots(): LandmarkSpot[] {
 export const HOME_SPOTS: readonly (readonly [string, number, number, number])[] = [
   ['orb-keeper', -18.79, 117.71, -3.074],
   ['planter', -11.5, 85, 0.884],
-  ['bringer', -14.5, 102, 0.281],
+  ['bringer', -15.6, 102, 0.281],
   ['eldest', -10.5, 124, 2.727],
 ];
 /**
