@@ -2,7 +2,10 @@
 // Azia with Astra), in one file the game reads by node name:
 //   <id>, <id>_lod1, <id>_lod2   the meshes (one each; extras.glow marks her `_glow` materials: bright paint may glow)
 //   <id>@<socket>                her empty marker nodes (lamp, glow, pot), from level 0, at their local positions
-// ids: wishing-well, market-stall-bernardo, bonfire, bonfire-communing-orb, cooking-set-spit, cooking-set-pot, forum-board.
+// ids: wishing-well, market-stall-bernardo, bonfire, bonfire-communing-orb, cooking-set-spit, cooking-set-pot, forum-board,
+// the-braid; and from Batch 3b (assets/src/astra/batch-3b/) the Upper Years' four bottle homes,
+// upper-years-dwellings-<orb-keeper|planter|bringer|eldest>, whose separate liquid_glow mesh becomes the glowing model
+// <id>-liquid (<id>-liquid, _lod1, _lod2).
 // Her models are metres, +Y up, front +Z, pivot at the base: nothing here moves, scales or re-centres them.
 // Usage: node tools/assets/landmarks.mjs [out]   (default assets/models/landmarks.glb; meshopt, maps as WebP)
 import fs from 'node:fs';
@@ -13,9 +16,11 @@ import { Document, NodeIO } from '@gltf-transform/core';
 import { mergeDocuments, dedup, prune, unpartition } from '@gltf-transform/functions';
 import { ROOT } from './kits.mjs';
 
-export const IDS = ['wishing-well', 'market-stall-bernardo', 'bonfire', 'bonfire-communing-orb', 'cooking-set-spit', 'cooking-set-pot', 'forum-board'];
+export const HOMES = ['orb-keeper', 'planter', 'bringer', 'eldest'].map((h) => `upper-years-dwellings-${h}`);
+export const IDS = ['wishing-well', 'market-stall-bernardo', 'bonfire', 'bonfire-communing-orb', 'cooking-set-spit', 'cooking-set-pot', 'forum-board', 'the-braid', ...HOMES];
 const LODS = ['', '_lod1', '_lod2'];
 const SRC = path.join(ROOT, 'assets/src/astra/batch-3');
+const SRC_3B = path.join(ROOT, 'assets/src/astra/batch-3b');
 const out = path.resolve(ROOT, process.argv[2] || 'assets/models/landmarks.glb');
 const io = new NodeIO();
 
@@ -26,18 +31,26 @@ doc.getRoot().setDefaultScene(scene);
 
 for (const id of IDS)
   for (const lod of LODS) {
-    const file = path.join(SRC, `${id}${lod}.glb`);
+    const file = path.join(HOMES.includes(id) ? SRC_3B : SRC, `${id}${lod}.glb`);
     const src = await io.read(file);
     const map = mergeDocuments(doc, src);
     const nodes = src.getRoot().listNodes();
     const meshes = nodes.filter((n) => n.getMesh());
-    if (meshes.length !== 1 || meshes[0].getName() !== id) throw new Error(`${file}: expected one mesh node named ${id}`);
+    // a bottle home's second mesh is its liquid (identity transform under the body, as she made it)
+    const liquid = HOMES.includes(id) ? 'liquid_glow' : null;
+    const named = meshes.map((n) => n.getName()).sort().join(',');
+    if (named !== [id, liquid].filter(Boolean).sort().join(','))
+      throw new Error(`${file}: expected mesh nodes ${[id, liquid].filter(Boolean).join(' and ')}, got ${named}`);
     for (const n of nodes) {
       const m = map.get(n);
-      for (const p of m.listParents()) if (p.propertyType === 'Scene') p.removeChild(m);
+      for (const p of m.listParents()) if (p.propertyType === 'Scene' || p.propertyType === 'Node') p.removeChild(m);
       if (n.getMesh()) {
         const mat = n.getMesh().listPrimitives()[0].getMaterial();
-        m.setName(`${id}${lod}`).setExtras({ ...n.getExtras(), glow: /_glow$/.test(mat?.getName() ?? '') });
+        const isLiquid = n.getName() === liquid;
+        m.setName(isLiquid ? `${id}-liquid${lod}` : `${id}${lod}`).setExtras({
+          ...n.getExtras(),
+          glow: isLiquid || /_glow$/.test(mat?.getName() ?? ''),
+        });
         m.getMesh().setName(m.getName());
         scene.addChild(m);
       } else if (lod === '') {
@@ -69,5 +82,5 @@ try {
 }
 const tris = (name) => doc.getRoot().listMeshes().filter((m) => m.getName() === name)
   .reduce((t, m) => t + m.listPrimitives().reduce((a, p) => a + (p.getIndices()?.getCount() ?? 0) / 3, 0), 0);
-for (const id of IDS) console.log(`EXPORTED ${out}#${id} tris ${tris(id)}`);
+for (const id of IDS) console.log(`EXPORTED ${out}#${id} tris ${tris(id) + tris(`${id}-liquid`)}`);
 console.log(`landmarks: ${doc.getRoot().listMeshes().length} meshes, ${doc.getRoot().listTextures().length} textures, ${fs.statSync(out).size} bytes`);
