@@ -42,6 +42,7 @@ import { onJournal, onJournalRefused, onJournalSaved, setJournalSender } from '.
 import { onFinal, onReborn, onRebirthRefused, onWelcome, setRebirthSender } from '../ui/final.ts';
 import { onSettled, onSettleRefused, onWelcomeSettler, setSettleSender } from '../ui/firstSettler.ts';
 import { setMemorials } from './memorials.ts';
+import { clearEffect, onEffect, setEffectSkew } from '../ui/effects.ts';
 import { onActRefused, onNeeds, onSurvival, setActSender } from '../ui/survival.ts';
 import { setServerClock, setTownsfolk, townsfolk } from '../npc/townsfolk.ts';
 import { creaturesGone, setCreatures } from '../npc/wild.ts';
@@ -112,6 +113,7 @@ export function route(m: ServerMessage): void {
     case 'welcome':
       welcomedAt = performance.now();
       setOff(m.off); // before anything draws an action or a HUD word
+      setEffectSkew(m.serverTime, Date.now());
       dropLanternWalk();
       dropGladeVendors();
       onWelcome(m);
@@ -204,6 +206,7 @@ export function route(m: ServerMessage): void {
       upsertSettler(m.player, myId);
       break;
     case 'left':
+      clearEffect(m.playerId);
       removeSettler(m.playerId);
       break;
     case 'chat': {
@@ -275,6 +278,9 @@ export function route(m: ServerMessage): void {
       break;
     case 'survival':
       onSurvival(m);
+      break;
+    case 'effect':
+      onEffect(m);
       break;
     case 'adminWelcome':
       setAlerts(m.alerts);

@@ -197,6 +197,8 @@ export const ClientMessage = z.discriminatedUnion('type', [
     ...clientEnvelope,
     action: z.discriminatedUnion('type', [
       z.object({ type: z.literal('eat'), slot: z.number().int().min(0).max(MAX_SLOTS) }),
+      /** Use a mushroom on yourself (content/rules/effects.json); answered by `effect`. */
+      z.object({ type: z.literal('use'), slot: z.number().int().min(0).max(MAX_SLOTS) }),
       z.object({
         type: z.literal('drop'),
         slot: z.number().int().min(0).max(MAX_SLOTS),
@@ -380,6 +382,18 @@ export const ServerMessage = z.discriminatedUnion('type', [
     creatures: z.array(CreatureState).optional(),
   }),
   z.object({ type: z.literal('joined'), ...serverEnvelope, player: EntityState }),
+  /** A mushroom effect (content/rules/effects.json; plan B1) on someone, or `effect: null` when it's cleared. To the
+   *  one who used it (`line`: what it feels like) and, if the effect is `visible`, to everyone: others get no line.
+   *  `endsAt` is server ms; the client ends it itself. `prims`: the effect's primitives, which the client draws. */
+  z.object({
+    type: z.literal('effect'),
+    ...serverEnvelope,
+    playerId: z.string(),
+    effect: z.string().max(24).nullable(),
+    endsAt: z.number().optional(),
+    line: z.string().max(160).optional(),
+    prims: z.record(z.string(), z.union([z.number(), z.string(), z.boolean()])).optional(),
+  }),
   z.object({ type: z.literal('left'), ...serverEnvelope, playerId: z.string() }),
   z.object({
     type: z.literal('npcSay'),
