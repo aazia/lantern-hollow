@@ -1,7 +1,7 @@
 // Hank walks to a new settler with the knife (survival.md §16.7 step 6): after a while in town he comes over, follows
 // them if they move, hands it over with his usual opener, and walks home when the talk ends. He gives up in time,
 // never comes for a settler who has one, and a restart mid-walk carries on.
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { KNIFE_VISIT, SIM_CONFIG } from '../../src/sim/config.ts';
 import { standPoint, visitStep } from '../../src/sim/errand.ts';
 import { makeTown, reply } from './harness.ts';
@@ -169,7 +169,9 @@ describe('Hank brings the knife (server)', () => {
     const e = visit(t);
     expect((e?.arriveAt ?? 0) - (e?.startedAt ?? 0)).toBeGreaterThan(KNIFE_VISIT.giveUpMs);
     await run(t, (e?.arriveAt ?? 0) - t.clock.now() + 2 * SIM_CONFIG.tickMs, 30_000);
-    expect(t.core.survival.carries(kip, 'knife')).toBe(1);
+    // Only the last tick or two come after he arrives, and the greeting does real async work: wait for it, don't
+    // count turns of the event loop (main went red on a slow runner).
+    await vi.waitFor(() => expect(t.core.survival.carries(kip, 'knife')).toBe(1));
   });
 
   // (A settler who walks up to him gets it from the opener as before: survival-server.test.ts.)

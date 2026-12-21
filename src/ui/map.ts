@@ -15,6 +15,7 @@ import { myCamp } from '../player/camps.ts';
 import { settlersState } from '../player/others.ts';
 import { memorials } from '../player/memorials.ts';
 import { PATHS } from '../core/paths.ts';
+import { lessonMarker } from './lesson.ts';
 import augie from '../../content/cast/augie.json';
 import bernardo from '../../content/cast/bernardo.json';
 
@@ -171,6 +172,20 @@ function layoutLabels(): void {
   }
 }
 
+function lessonTarget(): { x: number; z: number } | null {
+  const m = lessonMarker();
+  if (!m) return null;
+  if (m.npc) {
+    const t = townsfolk().find((n) => n.id === m.npc);
+    return t ? { x: t.obj.position.x, z: t.obj.position.z } : null;
+  }
+  if (m.place === 'home') {
+    const c = myCamp();
+    return c?.tent ?? c?.claim ?? null;
+  }
+  return PLACES.find((p) => p.id === m.place) ?? null;
+}
+
 /** Redraw everyone's marks (they're few: six NPCs, at most fifty settlers). */
 function draw(): void {
   const list: HTMLElement[] = [];
@@ -194,6 +209,14 @@ function draw(): void {
   for (const t of NPC_TENTS) if (here.has(t.id)) list.push(mark('npc-tent', t.name, t.x, t.z));
   for (const t of townsfolk()) list.push(mark('npc', t.name, t.obj.position.x, t.obj.position.z));
   for (const s of settlersState()) list.push(mark('player', s.name, s.x, s.z));
+  // what the lesson points at gets a ring that pulses
+  const target = lessonTarget();
+  if (target) {
+    const ring = document.createElement('i');
+    ring.className = 'map-target';
+    place(ring, target.x, target.z);
+    list.unshift(ring);
+  }
   marks.replaceChildren(...list);
   place(you, P.x, P.z);
   you.style.transform = `translate(-50%, -50%) rotate(${facingDeg(G.yaw)}deg)`;

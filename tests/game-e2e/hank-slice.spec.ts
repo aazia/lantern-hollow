@@ -151,11 +151,10 @@ test('the Hank slice: arrive, settle, pitch, Hank brings the knife, hunt, eat, a
       await page.locator('#noticesCard button', { hasText: 'Continue' }).click();
     await expect.poll(() => hk(page, (h) => h.creation.state().open), { message: 'creation did not open' }).toBe(true);
     await page.click('#creation .surprise');
-    while ((await hk(page, (h) => h.creation.state().step)) < 9) await page.click('#creation .nav .skip');
-    // settler names are letters, spaces, apostrophes and hyphens: digits spelt as letters
+    while ((await hk(page, (h) => h.creation.state().step)) < 5) await page.click('#creation .nav .skip');
+    // settler names are letters, spaces and hyphens: digits spelt as letters
     const settler = 'Slice ' + [...String(Date.now() % 100000)].map((d) => 'abcdefghij'[Number(d)]).join('');
-    await page.fill('#creation .field input >> nth=0', settler);
-    await page.click('#creation .nav .next');
+    await page.fill('#creation .step .field input', settler);
     await page.click('#creation .nav .enter');
     await expect
       .poll(() => hk(page, (h) => JSON.stringify(h.firstSettler())), { timeout: 20_000, message: 'never settled' })
@@ -222,22 +221,35 @@ test('the Hank slice: arrive, settle, pitch, Hank brings the knife, hunt, eat, a
         .sort((a, b) => Math.hypot(a.x - me.x, a.z - me.z) - Math.hypot(b.x - me.x, b.z - me.z))[0];
       if (!prey) throw new Error('no huntable creature out anywhere near');
       tried.add(prey.id);
-      try {
-        await walkTo(page, prey, 1.2);
-      } catch {
-        refusals.push(`couldn't reach the ${prey.species} at (${prey.x.toFixed(1)}, ${prey.z.toFixed(1)})`);
-        continue;
-      }
-      await face(page, prey);
-      await page.keyboard.press('KeyA');
+      // h.wild() is where each creature is drawn, which trails where it is (what A → Hunt goes by) until frames are
+      // stepped, and on a slow machine by metres: let the drawing catch up before walking, and follow one that moved
+      const caughtUp = async () => {
+        await hk(page, (h) => {
+          for (let i = 0; i < 60; i++) h.step(1 / 60, false);
+        });
+        return (await hk(page, (h) => h.wild())).find((c) => c.id === prey.id);
+      };
       const hunt = action(page, /Hunt /);
-      if (!(await hunt.count())) {
-        const d = await hk(page, (h) => h.wild()).then((w) => w.find((c) => c.id === prey.id));
+      let why = `no Hunt offered by the ${prey.species}`;
+      let offered = false;
+      for (let go = 0; go < 3 && !offered; go++) {
+        try {
+          await walkTo(page, (await caughtUp()) ?? prey, 1.2);
+        } catch {
+          why = `couldn't reach the ${prey.species}`;
+          break;
+        }
+        const d = await caughtUp();
+        await face(page, d ?? prey);
+        await page.keyboard.press('KeyA');
+        offered = (await hunt.count()) > 0;
+        if (offered) break;
         const at = await hk(page, (h) => ({ x: h.P.x, z: h.P.z, ui: h.ui() }));
-        refusals.push(
-          `no Hunt offered by the ${prey.species} at ${d ? Math.hypot(d.x - at.x, d.z - at.z).toFixed(1) + ' m' : '(gone)'}, ui ${at.ui}`,
-        );
+        why = `no Hunt offered by the ${prey.species} at ${d ? Math.hypot(d.x - at.x, d.z - at.z).toFixed(1) + ' m' : '(gone)'}, ui ${at.ui}`;
         await page.keyboard.press('Escape');
+      }
+      if (!offered) {
+        refusals.push(why);
         continue;
       }
       const notesBefore = (await hk(page, (h) => h.notes())).length;
@@ -289,21 +301,27 @@ test('the Hank slice: arrive, settle, pitch, Hank brings the knife, hunt, eat, a
       const me = await hk(page, (h) => ({ x: h.P.x, z: h.P.z }));
       return { now, m: Math.hypot(now.tx - me.x, now.tz - me.z) };
     };
+    const talking = () => hk(page, (h) => h.talk().open);
     const approach = async () => {
-      if ((await gap()).m < 3 && (await hk(page, (h) => h.talk().open))) return;
-      for (let i = 0; i < 12; i++) {
-        const { now, m } = await gap();
-        if (m < 2.2) {
-          await settle();
-          await face(page, { x: now.tx, z: now.tz });
-          break;
-        }
+      if ((await gap()).m < 3 && (await talking())) return;
+      for (let i = 0; i < 20; i++) {
         // walking keys are off while the talk box has the focus: close it first
-        if (await hk(page, (h) => h.talk().open)) await page.keyboard.press('Escape');
-        await walkTo(page, { x: now.tx, z: now.tz }, 2.0).catch(() => {});
+        if (await talking()) await page.keyboard.press('Escape');
+        const { now, m } = await gap();
+        if (m >= 2.2) {
+          await walkTo(page, { x: now.tx, z: now.tz }, 2.0).catch(() => {});
+          continue;
+        }
+        await settle();
+        await face(page, { x: now.tx, z: now.tz });
+        await page.keyboard.press('Space');
+        // he may have stepped out of reach meanwhile: then follow again
+        for (let w = 0; w < 6; w++) {
+          if (await talking()) return;
+          await page.waitForTimeout(500);
+        }
       }
-      if (!(await hk(page, (h) => h.talk().open))) await page.keyboard.press('Space');
-      await expect.poll(() => hk(page, (h) => h.talk().open), { timeout: 10_000 }).toBe(true);
+      throw new Error(`no talk opened with Hank; ${JSON.stringify((await gap()).now)}`);
     };
     // in mock, a turn of 60+ characters is judged deep enough (backend2's #462): three in a row run the talk deep
     const said = [

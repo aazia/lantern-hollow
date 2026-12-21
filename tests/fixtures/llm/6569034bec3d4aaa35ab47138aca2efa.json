@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Yeah. I thought it might be something like that. I'm not going anywhere. What was it like out there, when that part got loud?\", \"intent\": false, \"thought\": \"He said it plainly, with his eyes open. I'll stay and let him talk.\", \"importance\": 6, \"scores\": {\"relevance\": 3, \"recognition\": 2, \"continuity\": 1, \"warmth\": 2}, \"flags\": [], \"reason\": \"Kip told Hank something hard and honest, and Hank stays with him without steering away.\", \"topics\": [\"illness\", \"wanting to die\", \"being back\", \"the woods\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 342,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 13014,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 456,
+    "output_tokens_details": {
+      "thinking_tokens": 254
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Sit down first, Kip. Then tell me who said it, and how they said it. Someone's words are heavy, and I'd rather hear the whole of it than guess.\", \"intent\": false, \"thought\": \"Kip asked about someone wanting to die; it may be about someone else. Meet it plainly and keep the door open.\", \"importance\": 6, \"scores\": {\"relevance\": 3, \"recognition\": 1, \"continuity\": 0, \"warmth\": 1}, \"flags\": [], \"reason\": \"A serious question arrived with no context, so Bagel answers gently and asks for the particulars rather than lecturing.\", \"topics\": [\"wanting to die\", \"care for others\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 119,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 11739,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 227,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

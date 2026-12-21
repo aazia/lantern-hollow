@@ -1,7 +1,7 @@
 // Shared creature animation: walking, head-watching, angle helpers, shared temporaries.
 // (Split from the single-file client in P2; behaviour unchanged.)
+import { eyePos } from '../player/view.ts';
 import type * as THREE from 'three';
-import { camera } from '../render/renderer.ts';
 import { T, V, clamp } from '../world/terrain.ts';
 import { G } from '../state.ts';
 
@@ -44,7 +44,7 @@ export function headWatch(
   o: { x: number; z: number },
   base = 0,
 ): boolean {
-  const pp = camera.position;
+  const pp = eyePos();
   let hy = base + Math.sin(t * 0.7 + b.phase) * 0.4;
   const watch = dP < 6;
   if (watch) hy = clamp(angWrap(Math.atan2(pp.x - o.x, pp.z - o.z) - b.yaw), -1.1, 1.1);

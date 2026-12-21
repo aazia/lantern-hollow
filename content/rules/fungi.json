@@ -1,5 +1,5 @@
 {
-  "$comment": "Mushrooms as data (docs/design/drafts/mushrooms.md; Azia's answers 2026-12-16). Adding a species is data only: a row here plus its item in content/items.json (no code). unknown: what a player sees before Hank names it (characters). months: New York months. time: any, a phase (dawn/day/dusk/night, until the next phase), or a window {from, to} over the clock marks dawn/day/noon/dusk/night/midnight, wrapping past midnight. lit: a window when it glows (the client gets lit). appears: picked bare, it comes back only at that mark, then stands (dusk rockets). hank.minFriendship: friendship with Hank needed for him to name it (0 commons, 15 rares, 40 the thinking gourd). adult: only adults pick it, and its items can't be traded (launch is 18+, #314: every player is an adult; tags and young versions kept as data). effect: what eating it does beyond hunger, adult and young versions (shown later). rainFlush: shows only after rain; none set until the server passes the weather. Spots have no positions yet (visuals adds them). [DEFAULT, Azia to confirm] numbers, backend2. The melting hat (slumphat) was cut by Azia. glowcap, lanterngill, pillowcap, bittercap and freckled-shelf keep their gather nodes and search tables in scavenging.json, so they have no spots here. network: the mycelium (docs/design/drafts/mycelium.md): spots of one species link to their nearest maxLinks within linkM metres (links.add/cut for hand fixes); a patch holds cluster.max caps and a pick takes one; picked bare, it and its links within stress.hops are stressed for stress.hours (regrow up to regrowX slower, hold down to capsX of their caps); a flush spreads one link per flush.hopH hours. [DEFAULT, Azia to confirm].",
+  "$comment": "Mushrooms as data (docs/design/drafts/mushrooms.md; Azia's answers 2026-12-16). Adding a species is data only: a row here plus its item in content/items.json (no code). unknown: what a player sees before Hank names it (characters). months: New York months. time: any, a phase (dawn/day/dusk/night, until the next phase), or a window {from, to} over the clock marks dawn/day/noon/dusk/night/midnight, wrapping past midnight. lit: a window when it glows (the client gets lit). appears: picked bare, it comes back only at that mark, then stands (dusk rockets). hank.minFriendship: friendship with Hank needed for him to name it (0 commons, 15 rares, 40 the thinking gourd). adult: only adults pick it, and its items can't be traded (launch is 18+, #314: every player is an adult; tags and young versions kept as data). effect: what eating it does beyond hunger, adult and young versions (shown later). rainFlush: shows only after rain (the server's weather, src/sim/weather.ts). needs (plan B3): weather (rain or dry; wet ground counts as rain), near (another species showing within withinM metres), alone (shy: not picked while another settler is within that many metres), flush (only during a mycelium flush of its species); which species need what is [DEFAULT, Azia to confirm]. Spots have no positions yet (visuals adds them). [DEFAULT, Azia to confirm] numbers, backend2. The melting hat (slumphat) was cut by Azia. glowcap, lanterngill, pillowcap, bittercap and freckled-shelf keep their gather nodes and search tables in scavenging.json, so they have no spots here. network: the mycelium (docs/design/drafts/mycelium.md): spots of one species link to their nearest maxLinks within linkM metres (links.add/cut for hand fixes); a patch holds cluster.max caps and a pick takes one; picked bare, it and its links within stress.hops are stressed for stress.hours (regrow up to regrowX slower, hold down to capsX of their caps); a flush spreads one link per flush.hopH hours. [DEFAULT, Azia to confirm].",
   "network": {
     "linkM": 35,
     "maxLinks": 4,
@@ -217,7 +217,8 @@
       "regrowH": 48,
       "hank": {
         "minFriendship": 0
-      }
+      },
+      "needs": { "weather": "rain" }
     },
     {
       "id": "bluewart",
@@ -466,6 +467,7 @@
       "hank": {
         "minFriendship": 15
       },
+      "needs": { "alone": 10 },
       "adult": true
     },
     {
@@ -1011,8 +1013,8 @@
       "species": "nettlecrown",
       "place": "meadow",
       "at": {
-        "x": 26.62,
-        "z": -1.92
+        "x": 24.5,
+        "z": -3.1
       }
     },
     {
@@ -1301,7 +1303,7 @@
       "species": "curlwisp",
       "place": "riverbank",
       "at": {
-        "x": -4.06,
+        "x": -4.45,
         "z": -11.82
       }
     },
@@ -1429,8 +1431,8 @@
       "species": "candleflame",
       "place": "market",
       "at": {
-        "x": -7.05,
-        "z": 99.91
+        "x": -8.18,
+        "z": 97.96
       }
     },
     {

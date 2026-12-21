@@ -1,6 +1,8 @@
 // Survival state on the server (survival.md §16.2–16.5): stores what backend2's pure rules (src/sim/survival.ts)
 // return, never decides a rule itself. One row per player (migration 15); `updated_at` is when the state was last
 // brought up to date, so the time since then, on coming back, is the time away.
+import { ALL_FEATURES, type Features } from '../../src/sim/features.ts';
+import { SURVIVAL } from '../../src/sim/config.ts';
 import type { PopulationState } from '../../src/sim/population.ts';
 import type { GeneRules } from '../../src/sim/dna.ts';
 import { addItems, countOf, removeItem } from '../../src/sim/inventory.ts';
@@ -23,7 +25,7 @@ import {
 } from '../../src/sim/survival.ts';
 import type { Clock } from '../../src/sim/clock.ts';
 import type { Sql } from '../sql.ts';
-import type { FungusKnowledge } from '../../src/sim/fungi.ts';
+import type { Conditions, FungusKnowledge } from '../../src/sim/fungi.ts';
 import type { Mycelium } from '../../src/sim/mycelium.ts';
 import type { Refills } from '../../src/sim/skills/scavenging.ts';
 
@@ -35,7 +37,13 @@ export class SurvivalStore {
     private readonly clock: Clock,
     private readonly content: SurvivalContent,
     private readonly log: (e: Record<string, unknown>) => void = () => {},
+    private readonly features: Readonly<Features> = ALL_FEATURES,
   ) {}
+
+  /** Time that counts against hunger: none while hunger is switched off. */
+  private elapsed(at: number | undefined, now: number): number {
+    return this.features.hunger && at !== undefined ? Math.max(0, now - at) : 0;
+  }
 
   private read(playerId: string): { p: PlayerSurvival; at: number } | null {
     const r = this.sql.one<{ state: string; updated_at: number }>(
@@ -76,8 +84,16 @@ export class SurvivalStore {
         return { player: p, awayMs: 0 };
       }
       const r = returnFromAway(had.p, had.at, now, this.content, createRng(`${playerId}:away:${had.at}`));
-      this.save(playerId, r.player, now);
-      return { player: r.player, awayMs: now - had.at };
+      const player = {
+        ...r.player,
+        // Switched off: nobody comes back hungry (or still starving from before), and nothing has gone off.
+        needs: this.features.hunger
+          ? r.player.needs
+          : { ...had.p.needs, hunger: SURVIVAL.hunger.max, zeroSince: undefined },
+        pantry: this.features.spoilage ? r.player.pantry : had.p.pantry,
+      };
+      this.save(playerId, player, now);
+      return { player, awayMs: now - had.at };
     });
   }
 
@@ -87,7 +103,7 @@ export class SurvivalStore {
     return this.sql.tx(() => {
       const had = this.read(playerId);
       const before = had?.p ?? newPlayer();
-      const r = tick(before, Math.max(0, now - (had?.at ?? now)), now);
+      const r = tick(before, this.elapsed(had?.at, now), now);
       this.save(playerId, r.player, now);
       return { player: r.player, band: r.band, changed: tick(before, 0, now).band !== r.band, died: r.died };
     });
@@ -101,19 +117,20 @@ export class SurvivalStore {
     /** For a hunt: the creature population, and where to save it (same transaction). */
     hunt?: { population: PopulationState; genes: GeneRules; save(p: PopulationState): void },
     /** `adult`: from the content level (default false: adult-only species can't be picked). */
-    who: { adult?: boolean } = {},
+    who: { adult?: boolean; conditions?: Conditions } = {},
   ): ActResult {
     const now = this.clock.now();
     return this.sql.tx(() => {
       const had = this.read(playerId);
       // Bring hunger up to date first, so eating counts against today's hunger.
-      const p = had ? tick(had.p, Math.max(0, now - had.at), now).player : newPlayer();
+      const p = had ? tick(had.p, this.elapsed(had.at, now), now).player : newPlayer();
       const r = apply(p, this.world(now), action, {
         now,
         rng: createRng(`${playerId}:${msgId}`),
         content: this.content,
         ...(hunt && { population: hunt.population, genes: hunt.genes }),
         adult: who.adult === true,
+        ...(who.conditions && { conditions: who.conditions }),
       });
       if ('error' in r) return { error: r.error };
       if (r.population) hunt?.save(r.population);
@@ -136,7 +153,7 @@ export class SurvivalStore {
     const now = this.clock.now();
     return this.sql.tx(() => {
       const had = this.read(playerId);
-      const p = had ? tick(had.p, Math.max(0, now - had.at), now).player : newPlayer();
+      const p = had ? tick(had.p, this.elapsed(had.at, now), now).player : newPlayer();
       let bag = p.bag;
       for (const { item, qty } of out) {
         const r = removeItem(bag, item, qty);
@@ -185,7 +202,7 @@ export class SurvivalStore {
       );
       if (done) return null;
       const had = this.read(playerId);
-      const p = had ? tick(had.p, Math.max(0, now - had.at), now).player : newPlayer();
+      const p = had ? tick(had.p, this.elapsed(had.at, now), now).player : newPlayer();
       const stack = { item, qty: 1 };
       const { inv, overflow } = addItems(p.bag, [stack], this.content.defs);
       const bag = overflow.length ? { capacity: p.bag.capacity, items: [...p.bag.items, stack] } : inv;
@@ -242,7 +259,7 @@ export class SurvivalStore {
     const now = this.clock.now();
     return this.sql.tx(() => {
       const had = this.read(playerId);
-      const p = had ? tick(had.p, Math.max(0, now - had.at), now).player : newPlayer();
+      const p = had ? tick(had.p, this.elapsed(had.at, now), now).player : newPlayer();
       const player = { ...p, fungi: f(p.fungi) };
       this.save(playerId, player, now);
       return player;

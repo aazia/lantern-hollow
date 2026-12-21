@@ -16,6 +16,7 @@ import { typingIn } from '../ui/tuning.ts';
 import { MOVE_KEYS } from './controls.ts';
 import { askDive } from './move.ts';
 import { toggleView } from './view.ts';
+import { report } from '../ui/lesson.ts';
 import { ctl } from './keys.ts';
 import { inWater } from './player.ts';
 import { cancelPitch, confirmPitch } from '../ui/pitch.ts';
@@ -57,12 +58,18 @@ export function initInput1(): void {
       askDive('key'); // the core waits out the cool-down
     else if (e.code === 'Space') toggleTalk();
     else if (e.code === 'KeyA') toggleActions();
-    else if (e.code === 'KeyI') toggleBag();
-    else if (e.code === 'KeyJ') toggleJournal();
+    else if (e.code === 'KeyI') {
+      toggleBag();
+      report(G.ui === 'inventory' ? 'bagOpened' : 'bagClosed');
+    } else if (e.code === 'KeyJ') toggleJournal();
     else if (e.code === 'KeyF') toggleFullscreen();
-    else if (e.code === 'KeyM' && G.mode === 'land') toggleMap();
-    else if (e.code === 'KeyV') toggleView();
-    else if (G.ui === 'actions' && /^(Digit|Numpad)[1-9]$/.test(e.code)) pick(Number(e.code.slice(-1)) - 1);
+    else if (e.code === 'KeyM' && G.mode === 'land') {
+      toggleMap();
+      report(G.ui === 'map' ? 'mapOpened' : 'mapClosed');
+    } else if (e.code === 'KeyV') {
+      toggleView();
+      report('view');
+    } else if (G.ui === 'actions' && /^(Digit|Numpad)[1-9]$/.test(e.code)) pick(Number(e.code.slice(-1)) - 1);
     else if (e.code === 'Enter') {
       e.preventDefault();
       openChat();

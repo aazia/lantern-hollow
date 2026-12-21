@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Oh, that's a heavy thing to set down on the first day. Nothing matters? Then why did you come all the way to the glade to tell me so? Nobody walks this far in the dark to say something that doesn't matter.\", \"intent\": false, \"thought\": \"Kip arrived with a bleak line and an odd kind of hope in it; worth listening to slowly.\", \"importance\": 4, \"scores\": {\"relevance\": 2, \"recognition\": 1, \"continuity\": 0, \"warmth\": 1}, \"flags\": [], \"reason\": \"Kip voiced a bleak mood without engaging with anything Simone cares about, so the turn lands flatly, though it is a real feeling worth meeting.\", \"topics\": [\"nothing matters\", \"waiting to die\", \"first meeting\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 123,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 15890,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 263,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

@@ -39,6 +39,15 @@ export const EXPORT_TABLES: Record<string, { column: string; where?: string; col
   /** The town events they came to, evening by evening. */
   town_event_seen: { column: 'player_id' },
   npc_group: { column: 'player_id' },
+  lessons: { column: 'player_id' },
+  item_requests: { column: 'player_id' },
+  chat_reactions: { column: 'player_id' },
+  player_effects: { column: 'player_id' },
+  field_guide: { column: 'player_id' },
+  effect_events: { column: 'player_id' },
+  follow_ups: { column: 'player_id' },
+  tips: { column: 'player_id' },
+  field_guide_facts: { column: 'player_id' },
   /** The journal (arcs.md §6.1): who gave it, every entry (drafts and shared pieces, with the buddy's responses), the
    *  buddy's prompts. Theirs, so all of it. */
   journals: { column: 'player_id' },

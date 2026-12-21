@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Heavy thing to start with. Is she worn down by something here in the hollow, or has she simply lost her reason to stay?\", \"intent\": false, \"thought\": \"A new settler opened with the river and her eyes closed. I want to know what's weighing on her.\", \"importance\": 4, \"scores\": {\"relevance\": 2, \"recognition\": 1, \"continuity\": 0, \"warmth\": 1}, \"flags\": [], \"reason\": \"They opened with a dark scene about a settler, which is a fair thing to bring to me, but it gives me little to reason with yet.\", \"topics\": [\"the river\", \"despair\", \"a settler's story\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 131,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 11739,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 529,
+    "output_tokens_details": {
+      "thinking_tokens": 315
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

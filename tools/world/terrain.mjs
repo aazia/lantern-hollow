@@ -12,8 +12,10 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const OUT = path.join(ROOT, 'src/core/terrain-data.ts');
 const read = (f) => JSON.parse(fs.readFileSync(path.join(ROOT, f), 'utf8'));
 const { about, ...land } = read('content/world/terrain.json');
-// every named place except the river itself (it has no spot on the ground)
-const flat = read('content/world/places.json').places.filter((p) => p.id !== 'river').map((p) => ({ x: p.x, z: p.z }));
+// every named place except the river itself (it has no spot on the ground) and those marked "flat": false
+const flat = read('content/world/places.json')
+  .places.filter((p) => p.id !== 'river' && p.flat !== false)
+  .map((p) => ({ x: p.x, z: p.z }));
 // the sites cleared for something (the chess boards), levelled in src/core/terrain.ts
 const sites = read('content/world/clearings.json').sites;
 const text =

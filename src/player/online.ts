@@ -4,6 +4,10 @@
 // results: it never decides who is admin or what anyone carries.
 import { onDeleteRefused, setDeleteSender } from '../ui/accountDelete.ts';
 import { showDeleted } from '../ui/notices.ts';
+import { dropGladeVendors } from '../npc/fae.ts';
+import { dropLanternWalk } from '../npc/goblins.ts';
+import { setOff } from '../ui/features.ts';
+import { onLesson, onNpcLines, onRequests, setLessonSender } from '../ui/lesson.ts';
 import { needsSettler } from '../ui/firstSettler.ts';
 import { isBetween } from '../ui/final.ts';
 import type { SettlerLook } from '../../shared/settler.ts';
@@ -39,6 +43,9 @@ import { onJournal, onJournalRefused, onJournalSaved, setJournalSender } from '.
 import { onFinal, onReborn, onRebirthRefused, onWelcome, setRebirthSender } from '../ui/final.ts';
 import { onSettled, onSettleRefused, onWelcomeSettler, setSettleSender } from '../ui/firstSettler.ts';
 import { setMemorials } from './memorials.ts';
+import { onGuide } from '../ui/guide.ts';
+import { onWeather } from '../ui/weather.ts';
+import { clearEffect, onEffect, setEffectSelf, setEffectSkew } from '../ui/effects.ts';
 import { onActRefused, onNeeds, onSurvival, setActSender } from '../ui/survival.ts';
 import { setServerClock, setTownsfolk, townsfolk } from '../npc/townsfolk.ts';
 import { creaturesGone, setCreatures } from '../npc/wild.ts';
@@ -108,6 +115,11 @@ export function route(m: ServerMessage): void {
   switch (m.type) {
     case 'welcome':
       welcomedAt = performance.now();
+      setOff(m.off); // before anything draws an action or a HUD word
+      setEffectSkew(m.serverTime, Date.now());
+      setEffectSelf(m.playerId);
+      dropLanternWalk();
+      dropGladeVendors();
       onWelcome(m);
       onWelcomeSettler(m);
       livesOnWelcome(m);
@@ -198,6 +210,7 @@ export function route(m: ServerMessage): void {
       upsertSettler(m.player, myId);
       break;
     case 'left':
+      clearEffect(m.playerId);
       removeSettler(m.playerId);
       break;
     case 'chat': {
@@ -251,6 +264,11 @@ export function route(m: ServerMessage): void {
       myName = m.name;
       onSettled(m);
       selfLook(m.look);
+      {
+        // a new arrival's home: the server has put you at your tent's door (absent while its flag is off)
+        const { pose } = m as { pose?: { x: number; z: number; rotY: number } };
+        if (pose) placeMe([{ id: myId, ...pose }], true);
+      }
       break;
     case 'journal':
       // the one sent on joining is the journal you already had (no gift line); a gift comes from a talk, much later
@@ -264,6 +282,24 @@ export function route(m: ServerMessage): void {
       break;
     case 'survival':
       onSurvival(m);
+      break;
+    case 'lesson':
+      onLesson(m.lesson);
+      break;
+    case 'requests':
+      onRequests(m);
+      break;
+    case 'npcLines':
+      onNpcLines(m.npcId, m.lines);
+      break;
+    case 'effect':
+      onEffect(m);
+      break;
+    case 'guide':
+      onGuide(m);
+      break;
+    case 'weather':
+      onWeather(m);
       break;
     case 'adminWelcome':
       setAlerts(m.alerts);
@@ -316,6 +352,12 @@ export function fakeConnection(): void {
       asks.add(`ask${asksForTests.length}`);
       return true;
     },
+  });
+  setLessonSender({
+    lessonReport: (step, what) => void lessonForTests.push({ op: 'report', step, what }),
+    lessonSkip: () => void lessonForTests.push({ op: 'skip' }),
+    offer: (npcId, item) => void lessonForTests.push({ op: 'offer', npcId, item }),
+    together: (npcId) => void lessonForTests.push({ op: 'together', npcId }),
   });
   setActSender((a) => {
     actsForTests.push(a);
@@ -382,12 +424,14 @@ const settlesForTests: unknown[] = [];
 const asksForTests: string[] = [];
 const dealsForTests: unknown[] = [];
 const actsForTests: unknown[] = [];
+const lessonForTests: unknown[] = [];
 const reportsForTests: { playerId: string; reason: string }[] = [];
 export const sentState = () => ({
   talk: [...sentForTests],
   deleteAccount: [...deletesForTests],
   typing: typedForTests,
   act: [...actsForTests],
+  lesson: [...lessonForTests],
   report: [...reportsForTests],
   deal: [...dealsForTests],
   rebirth: [...rebirthsForTests],
@@ -471,6 +515,12 @@ export function initOnline(): void {
       asks.add(net.ask(itemId));
       return true;
     },
+  });
+  setLessonSender({
+    lessonReport: (step, what) => net && online && net.lessonReport(step, what),
+    lessonSkip: () => net && online && net.lessonSkip(),
+    offer: (npcId, item) => net && online && net.offer(npcId, item),
+    together: (npcId) => net && online && net.together(npcId),
   });
   setActSender((a) => (net && online ? net.act(a) : ''));
   setDealSender((a) => (net && online ? net.deal(a) : ''));

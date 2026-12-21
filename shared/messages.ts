@@ -4,6 +4,7 @@ import { Deal, DealEvent, DealItem, DealTerms, REFUSALS } from './deals.ts';
 import { ChessGame, ChessOp, CHESS_BOARD_IDS } from './chess.ts';
 import { ForumItem } from './forum.ts';
 import { MemorialShape, SettlerLook } from './settler.ts';
+import { LESSON_REPORTS, LessonView } from './lessons.ts';
 import { MAX_CHAT_CHARS, MAX_NAME_CHARS, MAX_SAY_CHARS } from './protocol.ts';
 import { Inventory, MAX_SLOTS, MAX_STACK } from './items.ts';
 
@@ -143,6 +144,24 @@ export const ClientMessage = z.discriminatedUnion('type', [
     ...clientEnvelope,
     version: z.number().int().min(1).max(1_000_000),
   }),
+  /** The first session: something only the screen knows happened on this step (shared/lessons.ts). */
+  z.object({
+    type: z.literal('lessonReport'),
+    ...clientEnvelope,
+    step: z.string().max(32),
+    what: z.enum(LESSON_REPORTS),
+  }),
+  /** A → Offer: give an NPC the item they asked for (`requests`). Nothing comes back. */
+  z.object({
+    type: z.literal('offer'),
+    ...clientEnvelope,
+    npcId: z.string().max(40),
+    item: z.string().max(60),
+  }),
+  /** A near them → Take mushrooms together (open for `requests.together`). */
+  z.object({ type: z.literal('together'), ...clientEnvelope, npcId: z.string().max(40) }),
+  /** Leave the lessons. */
+  z.object({ type: z.literal('lessonSkip'), ...clientEnvelope }),
   /** Delete my account (backend.md §20.10): `confirm` is the living settler's name (case and spaces ignored), or
    *  "DELETE" when there's no living settler. Answered by `accountDeleted` and then the socket closing with 4007, or
    *  `error delete_refused` (`mismatch`, `failed`). */
@@ -178,6 +197,16 @@ export const ClientMessage = z.discriminatedUnion('type', [
     ...clientEnvelope,
     action: z.discriminatedUnion('type', [
       z.object({ type: z.literal('eat'), slot: z.number().int().min(0).max(MAX_SLOTS) }),
+      /** Use a mushroom on yourself (content/rules/effects.json); answered by `effect`. */
+      z.object({ type: z.literal('use'), slot: z.number().int().min(0).max(MAX_SLOTS) }),
+      /** Tell a settler near you something from your field guide (plan B2): a fact about a mushroom, by its ids. They
+       *  keep it as heard until they find it out themselves. Answered by `survival` with no events, or refused. */
+      z.object({
+        type: z.literal('tell'),
+        toPlayerId: z.string().min(1).max(64),
+        species: z.string().min(1).max(40),
+        fact: z.string().min(1).max(60),
+      }),
       z.object({
         type: z.literal('drop'),
         slot: z.number().int().min(0).max(MAX_SLOTS),
@@ -321,6 +350,8 @@ export const ServerMessage = z.discriminatedUnion('type', [
   z.object({
     type: z.literal('welcome'),
     ...serverEnvelope,
+    /** Deferred systems that are off (src/sim/features.ts): hide their actions and HUD. */
+    off: z.array(z.string().max(20)).max(16).optional(),
     playerId: z.string(),
     serverTime: z.number(),
     tick: z.number().int(),
@@ -359,6 +390,44 @@ export const ServerMessage = z.discriminatedUnion('type', [
     creatures: z.array(CreatureState).optional(),
   }),
   z.object({ type: z.literal('joined'), ...serverEnvelope, player: EntityState }),
+  /** The weather (src/sim/weather.ts): raining now, and whether the ground is wet (raining now or just before). On
+   *  arrival and each new hour. The client may draw it; mushrooms that need rain follow `wet`. */
+  z.object({ type: z.literal('weather'), ...serverEnvelope, raining: z.boolean(), wet: z.boolean() }),
+  /** Your field guide (plan B2, docs/design/decisions/2026-12-21-backend1-field-guide.md): yours alone. Sent on arrival and
+   *  whenever it changes. `name` is there only when the naming rule allows (Hank has named it, or found-is-named). */
+  z.object({
+    type: z.literal('guide'),
+    ...serverEnvelope,
+    entries: z.array(
+      z.object({
+        species: z.string(),
+        label: z.string(),
+        name: z.string().optional(),
+        found: z.boolean(),
+        facts: z.array(
+          z.object({
+            id: z.string(),
+            text: z.string(),
+            how: z.enum(['experiment', 'observation', 'told']),
+            confirmed: z.boolean(),
+            by: z.string().optional(),
+          }),
+        ),
+      }),
+    ),
+  }),
+  /** A mushroom effect (content/rules/effects.json; plan B1) on someone, or `effect: null` when it's cleared. To the
+   *  one who used it (`line`: what it feels like) and, if the effect is `visible`, to everyone: others get no line.
+   *  `endsAt` is server ms; the client ends it itself. `prims`: the effect's primitives, which the client draws. */
+  z.object({
+    type: z.literal('effect'),
+    ...serverEnvelope,
+    playerId: z.string(),
+    effect: z.string().max(24).nullable(),
+    endsAt: z.number().optional(),
+    line: z.string().max(160).optional(),
+    prims: z.record(z.string(), z.union([z.number(), z.string(), z.boolean()])).optional(),
+  }),
   z.object({ type: z.literal('left'), ...serverEnvelope, playerId: z.string() }),
   z.object({
     type: z.literal('npcSay'),
@@ -672,6 +741,27 @@ export const ServerMessage = z.discriminatedUnion('type', [
     playerId: z.string(),
     name: z.string(),
     look: SettlerLook.optional(),
+    /** A new arrival is moved here, beside the tent that's already theirs: the client takes this pose. */
+    pose: z.object({ x: z.number(), y: z.number(), z: z.number(), rotY: z.number() }).optional(),
+  }),
+  /** The first session's card, on join and whenever it changes; `lesson` null: the lessons are over. */
+  z.object({ type: z.literal('lesson'), ...serverEnvelope, lesson: LessonView.nullable() }),
+  /** What NPCs have asked this settler for, and whom "Take mushrooms together" is open with. */
+  z.object({
+    type: z.literal('requests'),
+    ...serverEnvelope,
+    open: z
+      .array(z.object({ npcId: z.string(), item: z.string(), qty: z.number().int().positive() }))
+      .max(32),
+    together: z.array(z.string()).max(32),
+  }),
+  /** Prewritten lines an NPC says to this settler. */
+  z.object({
+    type: z.literal('npcLines'),
+    ...serverEnvelope,
+    replyTo: z.string().optional(),
+    npcId: z.string(),
+    lines: z.array(z.string()).max(8),
   }),
   /** A note to you from the town's keepers (Azia's warning, specs/trials.md §2), once, on arrival. */
   z.object({ type: z.literal('notice'), ...serverEnvelope, from: z.string(), text: z.string() }),

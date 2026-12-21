@@ -138,6 +138,17 @@ export function removeSettler(id: string): void {
   remove(id);
 }
 
+/** Everyone else's bodies, for what is drawn on them (src/player/effectLook.ts). */
+export function settlerBodies(): {
+  id: string;
+  name: string;
+  obj: THREE.Object3D;
+  moving: boolean;
+  ghost: boolean;
+}[] {
+  return [...others].map(([id, o]) => ({ id, name: o.name, obj: o.obj, moving: o.walking, ghost: o.ghost }));
+}
+
 /** Where a settler's head is now (for bubbles), or null if they aren't here. */
 export function headOf(id: string): THREE.Vector3 | null {
   const o = others.get(id);
@@ -262,4 +273,13 @@ export function settlersState(): {
     look: o.lookKey !== '',
     facing: { x: Math.sin(o.obj.rotation.y), z: Math.cos(o.obj.rotation.y) },
   }));
+}
+
+/** Settlers within `rangeM` metres of (x, z), nearest first (for telling a friend something). */
+export function settlersNear(x: number, z: number, rangeM: number): { id: string; name: string }[] {
+  return [...others.entries()]
+    .map(([id, o]) => ({ id, name: o.name, d: Math.hypot(o.obj.position.x - x, o.obj.position.z - z) }))
+    .filter((o) => o.d <= rangeM)
+    .sort((a, b) => a.d - b.d)
+    .map(({ id, name }) => ({ id, name }));
 }

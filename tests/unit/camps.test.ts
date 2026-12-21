@@ -201,6 +201,28 @@ function camped() {
   return { t, kip };
 }
 
+describe('one tent spot each', () => {
+  const at = { type: 'pitch', x: 60, z: 40, shape: 'dome', colour: '#c06040' } as const;
+
+  it('a second pitch is refused while claimed and once standing; a resend of the first is still a yes', () => {
+    const t = town();
+    const kip = t.settle('Kip');
+    t.act(kip, at);
+    expect(t.refused(kip, t.act(kip, at))).toBeUndefined();
+    const elsewhere = { ...at, x: 63 };
+    expect(t.refused(kip, t.act(kip, elsewhere))).toBe('you already have a tent spot');
+    // Away for the night, as camped() does.
+    t.core.leave(kip);
+    t.online.delete(kip);
+    t.clock.advance(nextDawn(t.clock.now()) - t.clock.now() + 60_000);
+    t.core.tick();
+    t.settle('Kip');
+    expect(t.core.camps.of(kip)?.tent).toMatchObject({ x: 60, z: 40 });
+    expect(t.refused(kip, t.act(kip, elsewhere))).toBe('you already have a tent spot');
+    expect(t.core.camps.of(kip)?.claim).toBeUndefined();
+  });
+});
+
 describe('sleeping', () => {
   it('sleep in your own tent: saved, put to bed inside, and told; you wake there next time', () => {
     const { t, kip } = camped();

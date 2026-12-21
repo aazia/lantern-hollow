@@ -4,6 +4,7 @@
 //   up/down; let go and the view eases back. The cursor stays visible (grab state); no pointer lock.
 // - Talking: the view eases to the NPC's face and zooms in a little, and eases back when the talk ends.
 // Reduced motion: no easing (it snaps) and no zoom.
+import { viewTilt } from './view.ts';
 import * as THREE from 'three';
 import { camera, renderer } from '../render/renderer.ts';
 import { G } from '../state.ts';
@@ -91,7 +92,7 @@ export function applyLook(dt: number, view?: { yaw: number; pitch: number }): vo
     camera.fov = fov;
     camera.updateProjectionMatrix();
   }
-  camera.rotation.set(clampP((view?.pitch ?? G.pitch) + offP), (view?.yaw ?? G.yaw) + offY, 0);
+  camera.rotation.set(clampP((view?.pitch ?? G.pitch) + offP + viewTilt()), (view?.yaw ?? G.yaw) + offY, 0);
 }
 
 /** Underwater, or on leaving land: no offset, no zoom, no drag. */

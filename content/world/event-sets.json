@@ -1,5 +1,5 @@
 {
-  "about": "Set dressing for the town project's gatherings (docs/design/specs/town-project-v1.md; props' plan, PM-approved 2026-12-17). Per event kind, at its place: the pieces drawn, each in a phase: `always` (part of the place; the only phase that may be solid), `setup` (from the event day's setupAt until it ends, while announced or happening), `live` (from startsAt) and the floated lanterns in the last `float.minutes`. `stands`: open ground beside the seats where the NPCs who come stand (instead of a ring; checked against the solids in tests/unit/event-sets.test.ts). Models are Astra's Batch 9 ids (stand-ins until hers arrive) or the tent kit's (inside-stool, inside-mat).",
+  "about": "Set dressing for the town project's gatherings (docs/design/specs/town-project-v1.md; props' plan, PM-approved 2026-12-17). Per event kind, at its place: the pieces drawn, each in a phase: `always` (part of the place; the only phase that may be solid), `setup` (from the event day's setupAt until it ends, while announced or happening), `live` (from startsAt) and the floated lanterns in the last `float.minutes`. `stands`: open ground beside the seats where the NPCs who come stand (instead of a ring; checked against the solids in tests/unit/event-sets.test.ts). Models are Astra's Batch 9 ids (stand-ins if hers can't load) or the tent kit's (inside-stool, inside-mat). The palms (Azia, 2026-12-17) are solid round their trunk to a settler's height, as tools/assets/event-props.mjs measures it (assets/models/event-props/trunks.json).",
   "sets": [
     {
       "kind": "lantern-evening",
@@ -32,8 +32,8 @@
         {
           "id": "pole-4",
           "model": "lantern-pole",
-          "x": -12.32,
-          "z": 100.18,
+          "x": -13.9,
+          "z": 101.3,
           "rotY": -2.36,
           "phase": "setup"
         },
@@ -130,8 +130,8 @@
           96.22
         ],
         [
-          -12.5,
-          97
+          -15,
+          99
         ],
         [
           -16.28,
@@ -155,6 +155,45 @@
           "rotY": 0,
           "phase": "always",
           "solid": 0.55
+        },
+        {
+          "id": "palm-mooncup",
+          "model": "palm-small-a",
+          "x": -22.0,
+          "z": 108.25,
+          "rotY": 2.2,
+          "phase": "always",
+          "solid": 0.42,
+          "solidAt": [
+            -0.01,
+            0
+          ]
+        },
+        {
+          "id": "palm-spires",
+          "model": "palm-small-c",
+          "x": -22.5,
+          "z": 116.05,
+          "rotY": -0.6,
+          "phase": "always",
+          "solid": 0.42,
+          "solidAt": [
+            0.01,
+            0
+          ]
+        },
+        {
+          "id": "palm-riverfall",
+          "model": "palm-small-b",
+          "x": -24.29,
+          "z": 109.35,
+          "rotY": 0.9,
+          "phase": "always",
+          "solid": 0.51,
+          "solidAt": [
+            -0.1,
+            -0.01
+          ]
         },
         {
           "id": "pages",
@@ -263,8 +302,8 @@
           114.33
         ],
         [
-          -23.61,
-          112.87
+          -22.7,
+          113.6
         ],
         [
           -22.77,

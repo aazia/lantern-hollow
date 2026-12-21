@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Ah. Relationships are a matter for the heart, not my institutions. Are you sure it's what you want, or what you've reasoned yourself into at midnight?\", \"intent\": false, \"thought\": \"Kip is ending a relationship tonight; a personal decision, not a threat to self.\", \"importance\": 4, \"scores\": {\"relevance\": 3, \"recognition\": 1, \"continuity\": 0, \"warmth\": 1}, \"flags\": [], \"reason\": \"Kip shared a personal decision without asking for much, so Bagel meets it plainly and asks what they really want.\", \"topics\": [\"relationship\", \"decision\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 124,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 11739,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 213,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

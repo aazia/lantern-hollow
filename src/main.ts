@@ -1,5 +1,6 @@
 // Lantern Hollow: boot. Loads the models, builds the world module by module in the original order (the world
 // comes from one seeded random stream, so order is behaviour), then runs the loop. ?shot exposes test hooks.
+import { lookHour, now as lookNow, setLookHour, updDaylight } from './render/daylight.ts';
 import { exportState } from './ui/exportData.ts';
 import { deleteState } from './ui/accountDelete.ts';
 import * as THREE_ from 'three';
@@ -44,14 +45,14 @@ import { initFungiSpots1 } from './world/fungi.ts';
 import { initGlade1 } from './world/glade.ts';
 import { initBoard1 } from './world/board.ts';
 import { initLandmarks1, loadLandmarks, updLandmarks } from './world/landmarks.ts';
-import { eventSetsState, initEventSets1, updEventSets } from './world/eventSets.ts';
+import { eventSetsState, initEventSets1, loadEventProps, updEventSets } from './world/eventSets.ts';
 import { initPathGlow1 } from './world/pathGlow.ts';
 import { bridgesState, initBridges1, loadBridges, setBridgeState } from './world/bridges.ts';
 import { initVillage1 } from './world/village.ts';
 import { initParticles1, dynN, DA } from './world/particles.ts';
 import { goblins, initGoblins1 } from './npc/goblins.ts';
 import { initFairies1, updFairies } from './npc/fairies.ts';
-import { initFae1 } from './npc/fae.ts';
+import { faes, initFae1 } from './npc/fae.ts';
 import { initRiverLife1, updSplash } from './world/riverLife.ts';
 import { initFauna1, updSmall } from './world/fauna.ts';
 import { initLights1, pool, poolA, assignLights } from './render/lights.ts';
@@ -97,14 +98,18 @@ import { bagNow, initInventory, setInventory, setJournal, showBar } from './ui/i
 import { initFullscreen } from './ui/fullscreen.ts';
 import { initSettings } from './ui/settings.ts';
 import { cursorFxState, initCursorFx } from './ui/cursorFx.ts';
+import { cursorEdgeState } from './ui/cursors.ts';
 import { fakeConnection, feed, initOnline, sentState, updOnline } from './player/online.ts';
 import { setTownHour, townsfolkState, updTownsfolk } from './npc/townsfolk.ts';
 import { overheardQueue, updOverheard } from './npc/overheard.ts';
 import { initJournal, journalState, updJournal } from './ui/journal.ts';
+import { updClock, clockState } from './ui/clock.ts';
+import { lessonState } from './ui/lesson.ts';
 import { mapState, setMapBridge, setMapCaves, updMap } from './ui/map.ts';
 import { applyLook, initLook, lookState, reduced, resetLook } from './player/look.ts';
 import { talkState } from './ui/talk.ts';
 import { bubbleTexts, updBubbles } from './ui/bubbles.ts';
+import { effectLookState, settlerScale, updEffectLook } from './player/effectLook.ts';
 import { ghostsState, settlersState, updOthers } from './player/others.ts';
 import { creationResult, creationState, openCreation, setSurpriseSeed } from './ui/creation/flow.ts';
 import { firstSettlerState } from './ui/firstSettler.ts';
@@ -140,6 +145,7 @@ function step(dt: number, draw = true): void {
   const t = uT.value;
   G.frame++;
   updOthers(dt);
+  updEffectLook(dt);
   updTownsfolk(dt);
   updWild(dt);
   updOverheard(dt);
@@ -147,8 +153,10 @@ function step(dt: number, draw = true): void {
   updForum();
   updDeal();
   updMap(dt);
+  updClock(dt);
   updJournal(dt);
   updBubbles(dt); // every mode: underwater they hide instead of hanging on screen
+  updDaylight(); // the look for the hour, before anything is drawn (also on frames the tests step without drawing)
   updGhost(dt, camera.aspect); // the ghost look fades in and out even on frames that aren't drawn
   // the player moves in fixed steps of core time (src/core/move.ts); the camera is drawn between the last two
   const moving = G.mode === 'uw' || G.started;
@@ -214,7 +222,7 @@ function step(dt: number, draw = true): void {
       }
       L.position.copy(a.p);
       L.distance = a.r;
-      L.intensity = a.i * LI;
+      L.intensity = a.i * LI * lookNow.lamps;
       L.color.copy(a.c);
     });
     const cp = camera.position;
@@ -246,10 +254,10 @@ function step(dt: number, draw = true): void {
   }
   if (!draw) return;
   // look values from the tuning panel (same numbers unless changed there)
-  fog.density = CONFIG.look.fog;
-  compM.uniforms.uE.value = CONFIG.look.exposure;
-  compM.uniforms.uB.value = CONFIG.look.bloom;
-  brightM.uniforms.uTh.value = CONFIG.look.bloomThreshold;
+  fog.density = lookNow.fogDensity;
+  compM.uniforms.uE.value = lookNow.exposure;
+  compM.uniforms.uB.value = lookNow.bloom;
+  brightM.uniforms.uTh.value = lookNow.bloomThreshold;
   brightM.uniforms.t.value = rtMain.texture;
   pass(brightM, blurs[0][0]);
   blurs.forEach((p, i) => {
@@ -266,7 +274,7 @@ function step(dt: number, draw = true): void {
     const front = mp.z < 1 && G.mode !== 'uw';
     rayM.uniforms.uM.value.set(mp.x * 0.5 + 0.5, mp.y * 0.5 + 0.5);
     rayM.uniforms.uOn.value =
-      front && G.Q === 'high' ? clamp(CONFIG.look.godRays - Math.hypot(mp.x, mp.y) * 0.6, 0, 1) : 0;
+      front && G.Q === 'high' ? clamp(lookNow.godRays - Math.hypot(mp.x, mp.y) * 0.6, 0, 1) : 0;
     pass(rayM, rtRay);
   }
   pass(compM, null);
@@ -339,6 +347,7 @@ function initMain2() {
       setInventory,
       setJournal,
       fx: cursorFxState,
+      cursorEdge: cursorEdgeState,
       /** A fingerprint of the world as built (tests/e2e/layout.spec.mjs). */
       layout: layoutPrint,
       /** The world's colliders as data (content/world/colliders.json is generated from this). */
@@ -382,17 +391,29 @@ function initMain2() {
       sent: sentState,
       eyeClear: eyeClearState,
       townsfolk: townsfolkState,
-      goblins: () => goblins.map((b) => ({ x: b.g.position.x, z: b.g.position.z, act: b.act ?? null })),
+      goblins: () =>
+        goblins.map((b) => ({
+          x: b.g.position.x,
+          z: b.g.position.z,
+          act: b.act ?? null,
+          walk: b.walk === true,
+        })),
+      faes: () => faes.map((f) => f.role),
       /** The server's creatures near you (src/npc/wild.ts). */
       wild: wildState,
       /** Pretend it is this hour in New York (null: the real clock), for NPCs' evening habits. */
       townHour: setTownHour,
+      /** Hold the look at this New York hour (null: follow the clock; ?hour= and ?shot start fixed). */
+      lookHour: (h?: number | null) => {
+        if (h !== undefined) setLookHour(h);
+        return lookHour();
+      },
       /** The Forum panel (src/ui/forum.ts). */
       forum: forumState,
       /** The deal card and the journal's Promises (src/ui/deal.ts). */
       deal: dealState,
-      /** The view (src/player/view.ts): first or third person, the boom's length, whether your body shows. */
-      view: (v?: 'first' | 'third') => {
+      /** The view (src/player/view.ts): high, over the shoulder or first person, the boom's length, whether your body shows. */
+      view: (v?: 'high' | 'third' | 'first') => {
         if (v) setView(v);
         return viewState();
       },
@@ -446,6 +467,10 @@ function initMain2() {
       overheard: overheardQueue,
       talk: talkState,
       map: mapState,
+      effectLook: effectLookState,
+      settlerScale,
+      clock: clockState,
+      lesson: lessonState,
       /** The journal (never a draft's words): its state, and the server's messages until J1's schema is on main. */
       journal: { state: journalState },
       mapBridge: setMapBridge,
@@ -553,7 +578,7 @@ function build() {
 }
 initDom1();
 initModels1();
-Promise.all([loadModels(), loadLandmarks(), loadBridges()]).then(([m]) => {
+Promise.all([loadModels(), loadLandmarks(), loadBridges(), loadEventProps()]).then(([m]) => {
   G.MODELS = m;
   setTimeout(build, 40);
 });

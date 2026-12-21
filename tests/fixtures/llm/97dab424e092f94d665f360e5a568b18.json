@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\":\"Yeah. Waking up is hard after days like that. Stay where you are a minute. I'll get the kettle going. Are you clear in your head, or still floating?\",\"intent\":false,\"thought\":\"Kip woke up wishing they hadn't. I'll stay with them and not push.\",\"importance\":6,\"scores\":{\"relevance\":3,\"recognition\":2,\"continuity\":2,\"warmth\":2},\"flags\":[],\"reason\":\"Kip said something honest and heavy, and it landed as a plain moment that needed company, not questions.\",\"topics\":[\"illness\",\"waking up\",\"staying close\"],\"quote_used\":null}",
+  "usage": {
+    "input_tokens": 344,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 13014,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 511,
+    "output_tokens_details": {
+      "thinking_tokens": 310
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}
