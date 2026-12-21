@@ -2028,6 +2028,33 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
 - 2026-12-16 [pm]: Azia: "there needs to be a way to look up and down maybe with the mouse". She chose drag to look: hold the right mouse button (or the left on empty world) and drag to look up/down and around; releasing eases back to level; no pointer lock, cursor always visible, UI clicks unaffected; keyboard turning stays. Also, from her playtest ("yes, flatten and focus camera on them"): while talking, the camera frames the NPC and the grass around both of you flattens so tiny characters aren't hidden.
 - 2026-12-16 [pm]: Relationship values are never shown to players (Azia): no numbers, meters, hearts, bars, labels like "friend" or "close", or toasts such as "+3 friendship" anywhere in player UI, for friendship and every other relationship value (affinity, respect, trust, debts). Players experience relationships only through NPC behaviour. Each cast NPC gets a "relationship tells" table in cast-profiles.md (stranger / acquaintance / friend / close / 100: greetings, body language, topics raised, invitations, and how they act when the relationship cools from neglect or a slight), and the NPC prompt is driven by those tells. Unlocks are gradual: behaviours of the next band start appearing occasionally before its threshold, more often as it nears. The server never sends relationship values to any client, with one exception: an admin-only debug panel (Azia's account, the admin role in hosting.md) shows the real values and recent changes with their reasons. A server test fails if any player-facing message carries a relationship value. Audit on 2026-12-16: no player UI, message or help answer shows friendship today. npcs.md §5.3 already said "Players never see a number"; it is widened to every relationship value.
 - 2026-12-16 [pm]: Azia: "there needs to be a map in the game so players can find their way around. it should open when you press m". M opens the map; the sound toggle moves to N (the on-screen speaker button stays). The map is whole from the start (no fog of war) and shows named places (Palm Court, the ancient hall, Bernardo's stand, the river, the reef, the goblin caves, the Forum board), you and your tent, where the NPCs are now, and other players who are online. Painted to match the game's look. Added to v1.
+- 2026-12-16 [props]: # The Braid in v1: across the hall trail before Palm Court
+
+  Azia: "i want the braid in v1". Placement A, approved via the PM.
+
+  ## Where it stands
+  - Astra's Braid (Batch 3, made by Azia with Astra), a 5.7 m arch, at (−18.48, 107.1).
+  - It stands across the hall trail, the only trail into Palm Court, about 8 m before the court.
+  - It is square to the trail's leg from (−13.5, 106.6) to (−19.5, 107.2), so you walk through it.
+
+  ## Its posts
+  - Two solid circles, r 0.43, at her post_L and post_R (5.03 m apart). That leaves about 4.2 m clear between them.
+  - Each post is 2.4 m from any trail's middle and 2.2 m clear of other solids.
+  - The ground under the two posts differs by 0.14 m.
+
+  ## Lights
+  - Her two lamps each get one light and one glow point.
+  - The glow points are the landmarks' own, so they add no seeded random draws.
+
+  ## Room around it
+  - Headroom: the only giant near it is the one over Palm Court (cap top y 8.1, r 4.7).
+    - That cap's edge stops 2.7 m short of the nearest post and 3.5 m short of the arch's top.
+    - The arch's top is at y 7.7.
+  - The ancient hall (`ancient-hall`, −24, 106) is still a placeholder with no footprint, 5.6 m from the Braid.
+    - Whoever builds the hall should keep it clear of the arch and of the trail through it.
+
+  ## Comparing
+  `?props=old` hides it; its solids stay.
 - 2026-12-16 [props]: # Astra's bridges in the game
 
   Astra's Batch 3c game-size bridges replace the placeholder decks (PM approved; visuals OK'd the change to their
