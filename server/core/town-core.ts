@@ -35,6 +35,9 @@ import { coin } from '../../src/sim/guidance.ts';
 import { onMindToday } from '../../src/sim/mind.ts';
 import { sharesGossip } from '../../src/sim/gossip.ts';
 import { decideOpener, Encounters, OPENER, type Temperament } from '../../src/sim/openers.ts';
+import tipsJson from '../../content/cast/tips/v1.json' with { type: 'json' };
+import { tipLine, TipsFile } from '../../src/sim/tips.ts';
+import { Tips } from './tips.ts';
 import witnessJson from '../../content/cast/witness/v1.json' with { type: 'json' };
 import { sightSummary, WITNESS, WitnessFile, witnessLine } from '../../src/sim/witness.ts';
 import { Witness } from './witness.ts';
@@ -310,6 +313,8 @@ const POSE_SAVE_MS = 60_000;
 const TOWN_EVENTS_FILE = TownEventsFile.parse(townEventsJson);
 /** Mushroom effects (content/rules/effects.json). */
 const EFFECTS = parseEffects(effectsJson);
+/** Simone's tip (content/cast/tips/v1.json). */
+const TIPS = TipsFile.parse(tipsJson);
 /** What an NPC says after it saw an effect (content/cast/witness/v1.json). */
 const WITNESS_LINES = WitnessFile.parse(witnessJson).lines;
 /** The field guide's rules (content/rules/field-guide.json). */
@@ -372,6 +377,7 @@ export class TownCore {
   private readonly requests: ItemRequests;
   private readonly guide: FieldGuide;
   private readonly witness: Witness;
+  private readonly tips: Tips;
   /** What stops a living body: the world's colliders and every standing tent (back 80%; src/core/tents.ts). */
   private solid: readonly Collider[] = COLLIDERS;
   /** Each NPC's legs planned so far: a tent re-plans only the legs whose search it can reach (src/sim/paths.ts). */
@@ -507,6 +513,7 @@ export class TownCore {
     this.requests = new ItemRequests(d.sql, d.clock);
     this.guide = new FieldGuide(d.sql);
     this.witness = new Witness(d.sql, d.clock);
+    this.tips = new Tips(d.sql);
     this.refreshTents(false);
     this.deals = new DealStore(
       d.sql,
@@ -1651,12 +1658,67 @@ export class TownCore {
       ...(!verdict.open && { why: verdict.why }),
     });
     if (!verdict.open) return undefined;
+    // Simone's tip rides on an opener she'd have made anyway (plan B6), never on a forced one.
+    const tip =
+      !owed && !first && !saw && r.npc.id === TIPS.giver ? this.tipFor(playerId, name, now) : undefined;
     const stillNear = () => {
       const p = this.live.get(playerId);
       return !!p && distance2d(p, npcAt()) <= OPENER.resetRange;
     };
     if (first) this.log({ ev: 'first_words', npc: r.npc.id, player: playerId });
-    return this.greet(r, playerId, name, owed, stillNear, first ?? saw);
+    return this.greet(r, playerId, name, owed, stillNear, first ?? saw ?? tip);
+  }
+
+  /**
+   * A tip for this settler, if one is due: once they have found a mushroom, at most one every `cooldownH`, never a
+   * species they have found or been pointed at. The spot is real and showing now (server-chosen, seeded by the day).
+   * Gives it (records it, and puts the place in their field guide as told by her) and returns the line.
+   */
+  private tipFor(playerId: string, name: string, now: number): string | undefined {
+    if (now - this.tips.lastAt(playerId) < TIPS.cooldownH * 3_600_000) return undefined;
+    const found = new Set(
+      this.guide
+        .rows(playerId)
+        .filter((g) => g.foundAt !== null)
+        .map((g) => g.species),
+    );
+    if (found.size === 0) return undefined;
+    const skip = new Set([...found, ...this.tips.given(playerId)]);
+    const fg = survivalContent().fungi ?? noFungi();
+    const k = this.survival.get(playerId).fungi;
+    const seen = spotsFor(
+      fg,
+      now,
+      { adult: this.adult(), ...(k && { knowledge: k }) },
+      survivalContent().defs,
+      (id) => this.survival.ready(id),
+      this.conditionsFor(playerId),
+    ).filter((s) => !skip.has(s.species) && s.caps !== 0);
+    const pick = createRng(`tip:${playerId}:${hollowTime(now).dayKey}`).pick(
+      seen.length ? seen : [undefined],
+    );
+    const spot = pick && fg.spots.find((s) => s.id === pick.id);
+    const f = pick && fg.species.get(pick.species);
+    if (!pick || !spot || !f) return undefined;
+    const where = (GUIDE.place as Record<string, string>)[spot.place];
+    if (!where) return undefined;
+    const timed = f.time !== 'any';
+    const when = timed ? GUIDE.time[hollowTime(now).phase] : undefined;
+    this.tips.give(
+      {
+        id: `tip:${playerId}:${now}`,
+        playerId,
+        npcId: TIPS.giver,
+        species: f.id,
+        spotId: spot.id,
+        place: spot.place,
+      },
+      now,
+    );
+    this.guide.told(playerId, TIPS.giver, f.id, factId('place', spot.place), now);
+    if (timed) this.guide.told(playerId, TIPS.giver, f.id, factId('time', hollowTime(now).phase), now);
+    this.sendGuide(playerId);
+    return tipLine(TIPS, { name: cleanName(name), where, look: f.unknown, ...(when && { when }) });
   }
 
   /** The newcomer's own first words to this settler, if they're due (src/sim/arrivals.ts firstWordsDue). */
@@ -2957,7 +3019,9 @@ export class TownCore {
       },
       (id) => !!k?.known.includes(id),
       (id) => EFFECTS.byId.get(id)?.line,
-      (id) => this.sql.one<{ name: string }>('SELECT name FROM players WHERE id = ?', id)?.name,
+      (id) =>
+        this.sql.one<{ name: string }>('SELECT name FROM players WHERE id = ?', id)?.name ??
+        this.residents.get(id)?.npc.name,
     );
     this.outbox.unsequenced(playerId, { type: 'guide', entries });
   }
@@ -2968,6 +3032,7 @@ export class TownCore {
     if (!spot) return;
     const now = this.clock.now();
     this.guide.found(playerId, spot.species, now);
+    this.tips.followed(playerId, spot.species, now);
     this.guide.learn(playerId, spot.species, factId('place', spot.place), 'observation', now);
     this.guide.learn(playerId, spot.species, factId('time', hollowTime(now).phase), 'observation', now);
     this.sendGuide(playerId);
