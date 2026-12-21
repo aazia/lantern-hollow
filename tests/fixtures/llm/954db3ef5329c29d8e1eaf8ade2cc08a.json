@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Go on, then. Tent's good for that. Rain by dark, so bank your fire small before you turn in.\", \"intent\": false, \"thought\": \"Kip is worn out and heading to bed; nothing heavy, just a tired settler.\", \"importance\": 2, \"scores\": {\"relevance\": 2, \"recognition\": 1, \"continuity\": 0, \"warmth\": 1}, \"flags\": [], \"reason\": \"Kip mentions going to sleep, a plain and honest remark, though it doesn't ask Hank anything or invite much connection.\", \"topics\": [\"sleep\", \"tent\", \"tiredness\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 122,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 13014,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 209,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

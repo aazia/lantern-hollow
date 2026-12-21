@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Oh, which beetle? Tell me it's the big one by the river, the one that sulks at everybody. Are you hurt, or just rattled?\", \"intent\": false, \"scores\": {\"relevance\": 2, \"recognition\": 1, \"continuity\": 0, \"warmth\": 2}, \"flags\": [], \"reason\": \"Kip gave a playful, slightly alarmed remark about a beetle, which is a light first opening rather than a deep one.\", \"topics\": [\"beetle\", \"river\", \"caution\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 128,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 15890,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 175,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

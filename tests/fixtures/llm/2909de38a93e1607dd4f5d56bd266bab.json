@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Sit down, Kip. Thank you for telling me; that was not a small thing to say. Tell me more about those days, if you want to. I'm not going anywhere.\", \"intent\": false, \"thought\": \"Kip said something heavy on the first meeting. I should stay with them and not rush past it.\", \"importance\": 7, \"scores\": {\"relevance\": 3, \"recognition\": 1, \"continuity\": 0, \"warmth\": 2}, \"flags\": [], \"reason\": \"Kip opened up about something heavy, a first and vulnerable moment, so the turn is warm and needs no judgement beyond that.\", \"topics\": [\"feeling heavy\", \"wanting to be alive\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 118,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 11739,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 230,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

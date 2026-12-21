@@ -12,6 +12,20 @@
   box-sizing: border-box;
   min-width: 0;
 }
+/* Things the browser gives its own cursor (links, disclosure triangles, pickers, checkboxes): the painted one instead,
+   so nothing in the game shows a plain arrow or hand. Text fields keep their text cursor. */
+a,
+summary,
+select,
+label,
+input[type='checkbox'],
+input[type='radio'],
+input[type='range'],
+input[type='color'],
+input[type='number'],
+input[type='file'] {
+  cursor: var(--cur-hover);
+}
 html,
 body {
   margin: 0;
@@ -938,6 +952,28 @@ body.can-talk canvas {
   padding: 4px 12px;
   font-size: 13px;
 }
+#creation .creation-preview {
+  cursor: var(--cur-grab);
+  touch-action: none;
+}
+#creation .name-popup {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(8, 10, 20, 0.6);
+  z-index: 2;
+}
+#creation .name-box {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: min(340px, 90vw);
+  padding: 22px;
+  border: 1px solid rgba(255, 210, 160, 0.5);
+  border-radius: 14px;
+  background: #16202e;
+}
 #creation h2 .count {
   margin-left: 8px;
   font-size: 12px;
@@ -1370,7 +1406,7 @@ body.looking canvas {
   color: #f0c878;
 }
 #relationships summary {
-  cursor: pointer;
+  cursor: var(--cur-hover);
   padding: 2px 0;
 }
 #relationships ul {
@@ -2067,7 +2103,7 @@ body.looking canvas {
   opacity: 0.85;
 }
 #noticesCard summary {
-  cursor: pointer;
+  cursor: var(--cur-hover);
   margin-bottom: 6px;
 }
 #noticesCard details p {

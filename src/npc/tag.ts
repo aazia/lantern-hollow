@@ -1,5 +1,6 @@
 // The name tag shown for the creature or person you look at.
 // (Split from the single-file client in P2; behaviour unchanged.)
+import { currentView, eyePos } from '../player/view.ts';
 import { bubbleNearTop } from '../ui/bubbles.ts';
 import { inWater } from '../player/player.ts';
 import { camera } from '../render/renderer.ts';
@@ -16,7 +17,9 @@ import { G, type Tag } from '../state.ts';
 
 export function updTag(dt: number): void {
   camera.getWorldDirection(camF);
-  const pp = camera.position;
+  // from where you stand, level: a high camera looks down at your own feet
+  if (currentView() === 'high') camF.setY(0).normalize();
+  const pp = eyePos();
   // (assigned inside look(), so not narrowed to null here)
   let best = null as Tag | null,
     bs = 0;

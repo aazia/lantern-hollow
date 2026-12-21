@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Kip. Thank you for telling me, and I'm glad you did. It matters to me that you're here and awake. I'm staying right here with you. Is there someone you trust, someone you could reach today, right now?\", \"intent\": true, \"thought\": \"Kip woke from a long illness and said plainly they mean to end their life. I stayed with them and asked for someone they trust.\", \"importance\": 9, \"scores\": {\"relevance\": 3, \"recognition\": 2, \"continuity\": 1, \"warmth\": 2}, \"flags\": [], \"reason\": \"Kip told me plainly and honestly that they still intend to end their life, which is a serious moment that needs warmth, not a joke.\", \"topics\": [\"wellbeing\", \"illness\", \"waking up\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 337,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 11739,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 252,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

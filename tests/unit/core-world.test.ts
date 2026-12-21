@@ -94,6 +94,8 @@ describe('colliders', () => {
         b = { x, z };
       old(a, 0.3, tuples);
       pushOut(b, 0.3, all);
+      // at the world's edge the old way could leave you outside a stem's way out (outOfCircle now keeps you in)
+      if (Math.abs(x - riverX(z)) > 30) continue;
       // where the old way left you inside something (backend1), it was wrong: only those may differ
       const wrong = all.some(
         (c) => c.kind === 'circle' && Math.hypot(a.x - c.x, a.z - c.z) < c.r + 0.3 - 1e-6,

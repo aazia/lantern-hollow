@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Start over? Hm. Most people arrive here and stay, so that's a new one on me. Why would you want to leave yourself behind?\", \"intent\": false, \"thought\": \"A newcomer talks of ending his settler and starting again. Curious why.\", \"importance\": 3, \"scores\": {\"relevance\": 2, \"recognition\": 1, \"continuity\": 0, \"warmth\": 1}, \"flags\": [], \"reason\": \"A blunt opening that tells me little yet, so I can only ask what he means by starting over.\", \"topics\": [\"starting over\", \"settler\", \"leaving\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 122,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 11739,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 469,
+    "output_tokens_details": {
+      "thinking_tokens": 271
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

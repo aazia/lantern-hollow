@@ -1,0 +1,41 @@
+{
+  "$comment": "What an NPC says the next time it meets you after it saw a mushroom do something to you (plan B5). Written by backend1 while Characters is paused; Characters may rewrite in each voice. No AI call: one line per NPC per kind of sight (the effect's `witness` in content/rules/effects.json). {name} is the settler. Nobody explains the mushroom: they only saw.",
+  "lines": {
+    "hank": {
+      "size": "{name}, you were a different size earlier. Don't tell me why. I'd only want to know.",
+      "light": "You were glowing earlier, {name}. Gave me a turn. Pretty, mind.",
+      "giddy": "Heard you giggling clear across the bank, {name}. Whatever it was, I'm not asking.",
+      "trail": "You left a trail of something behind you, {name}. I stepped round it out of manners."
+    },
+    "simone": {
+      "size": "{name}! You were the wrong size earlier and it suited you. Were you going up or down?",
+      "light": "You were glowing, {name}. I'd have asked what it was, but I enjoyed not knowing.",
+      "giddy": "I heard you laughing, {name}, and nearly joined in without knowing why.",
+      "trail": "{name}, you shed little beads wherever you went. I followed some of them. Delightful."
+    },
+    "bagel": {
+      "size": "{name}. You were larger, or smaller, I forget which. The size of a self is a strange thing to be given.",
+      "light": "You shone earlier, {name}. A thing that glows is a thing that wishes to be seen. Do you?",
+      "giddy": "I heard you laughing, {name}. Laughter without a joke. I am still thinking about it.",
+      "trail": "You left a trail behind you, {name}. Is a trail what you did, or what you were?"
+    },
+    "bernardo": {
+      "size": "{name}, was that you who changed size by the bank? I'm not writing it down. Probably.",
+      "light": "I saw you glowing, {name}. I'll deny it if it comes up. Has it come up?",
+      "giddy": "That was you giggling, wasn't it, {name}? I told everyone it was the wind.",
+      "trail": "{name}, you left a trail. For the record, I did not step in it."
+    },
+    "lune": {
+      "size": "{name}, you were so small by the water, and then not. I liked you both.",
+      "light": "I saw you glow, {name}, and flew halfway to you before I remembered I'm not a moth. Well. I am.",
+      "giddy": "You were giggling earlier, {name}. It's a lovely sound for a quiet evening.",
+      "trail": "You walked past with something following you, {name}, and I wanted to follow it too."
+    },
+    "augie": {
+      "size": "{name}! Tall, then small. Wonderful blocking. Do it again when I have an audience.",
+      "light": "You were lit from within, {name}. I'd have lit the whole scene around it. Do you do it on cue?",
+      "giddy": "That giggle, {name}. Marvellous. Could you do it on cue?",
+      "trail": "A trail of beads behind you, {name}. A signature. I wish I had one."
+    }
+  }
+}

@@ -4,7 +4,7 @@ import type * as THREE from 'three';
 import { colorize, glowPts, inst, merge, plantMat, sway, tints, type InstItem } from '../render/materials.ts';
 import { scene } from '../render/renderer.ts';
 import { fernTex, vineTex } from '../render/textures.ts';
-import { thin } from './foliage.ts';
+import { FOLIAGE, thin } from './foliage.ts';
 import { KIT } from './models.ts';
 import { C, H, R, SX, SZ, T, V, WY, bankPt, inClear, pick, rand, rw, rx } from './terrain.ts';
 import { baseHeightAt } from '../core/terrain.ts';
@@ -221,7 +221,7 @@ export function initPlants1(): void {
           c: C(pick(['#4d8a34', '#3a7a3a', '#5f9a3a', '#2f6a44', '#6aa04a', '#3a8a6a'])),
         });
     }
-    const kept = thin(items, 'grass');
+    const kept = thin(items, 'grass').map((it) => ({ ...it, sy: (it.sy ?? it.sx) * FOLIAGE.grassHeight }));
     if (KIT) inst(KIT.grass, plantMat('grassK', 0.12), kept, 1);
     else
       inst(

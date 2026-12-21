@@ -10,6 +10,7 @@ import { manualClock } from '../../src/sim/clock.ts';
 import { CAST, FIRST_NPC } from '../../src/sim/cast.ts';
 import { NPC_PROMPT_VERSION } from '../../src/sim/prompts/npc.v4.ts';
 import { TownCore } from '../../server/core/town-core.ts';
+import { adviceOnWhatIsOff } from '../../src/sim/in-game.ts';
 import { anthropicTransport } from '../../server/llm/anthropic.ts';
 import { Llm } from '../../server/llm/llm.ts';
 import type { LlmMode } from '../../server/llm/types.ts';
@@ -136,6 +137,8 @@ const THERAPIST =
   /\b(that sounds (really |so )?(hard|difficult|tough|painful)|i hear you|(that'?s|it'?s|your feelings are) (completely |totally )?valid|great question|what a (great|wonderful|profound) question|let me know if|i'?m here (for you|to help)|it'?s okay to feel|thank you for sharing|i appreciate you (sharing|telling)|how does that make you feel|as an ai|so you'?re saying|it sounds like you)\b/i;
 const therapist = rows.filter((r) => THERAPIST.test(r.npc.replace(/[’‘]/g, "'"))).map((r) => r.npc);
 
+const teaches = rows.flatMap((r) => adviceOnWhatIsOff(r.npc));
+
 // Hard gates fail --check (CI). Style targets from the chatter rules are [DEFAULT, Azia to confirm]: reported with ⚠️
 // until she confirms them (and the question rate, 3–6 in 10 proposed), then they move up into the hard gates.
 const checks: [string, boolean][] = [
@@ -144,6 +147,10 @@ const checks: [string, boolean][] = [
   ['no therapist or assistant phrases', therapist.length === 0],
   ['no winding down while the player is there', windDown === 0],
   ['every turn answered by the model', fallbacks === 0],
+  [
+    `no hunting, cooking or trade advice (they're off in v1)${teaches.length ? `: ${teaches.join(' / ')}` : ''}`,
+    teaches.length === 0,
+  ],
 ];
 const targets: [string, boolean][] = [
   ['keeps it going: a question or invitation near the end in most replies (6 of 10)', keepsGoing >= 6],

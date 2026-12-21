@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Oh, what a question to open with. Burn them, mostly, out by the river when the lamps are low, and they say the smoke goes up to find the moon. I've only been to one, and I cried into my gloves like a fool. Why do you ask, were you thinking of someone?\", \"intent\": false, \"thought\": \"A newcomer asked about death customs with a quiet, serious curiosity. Worth remembering.\", \"importance\": 3, \"scores\": {\"relevance\": 3, \"recognition\": 2, \"continuity\": 0, \"warmth\": 2}, \"flags\": [], \"reason\": \"A curious, unprompted question about the hollow's customs that opens a real conversation.\", \"topics\": [\"moth-folk\", \"funerals\", \"customs\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 121,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 15890,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 249,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}
