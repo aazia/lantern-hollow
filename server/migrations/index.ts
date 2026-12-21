@@ -40,6 +40,7 @@ import m0037 from './0037_chat_reactions.ts';
 import m0038 from './0038_lessons.ts';
 import m0039 from './0039_player_effects.ts';
 import m0040 from './0040_field_guide.ts';
+import m0041 from './0041_witness.ts';
 
 export const MIGRATIONS = [
   m0001,
@@ -82,6 +83,7 @@ export const MIGRATIONS = [
   m0038,
   m0039,
   m0040,
+  m0041,
 ] as const;
 export const SCHEMA_VERSION = MIGRATIONS[MIGRATIONS.length - 1]?.id ?? 0;
 

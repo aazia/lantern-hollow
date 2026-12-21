@@ -35,6 +35,9 @@ import { coin } from '../../src/sim/guidance.ts';
 import { onMindToday } from '../../src/sim/mind.ts';
 import { sharesGossip } from '../../src/sim/gossip.ts';
 import { decideOpener, Encounters, OPENER, type Temperament } from '../../src/sim/openers.ts';
+import witnessJson from '../../content/cast/witness/v1.json' with { type: 'json' };
+import { sightSummary, WITNESS, WitnessFile, witnessLine } from '../../src/sim/witness.ts';
+import { Witness } from './witness.ts';
 import { FieldGuide } from './field-guide.ts';
 import { FieldGuideFile, factId, guideView, type FieldGuideRules } from '../../src/sim/field-guide.ts';
 import fieldGuideJson from '../../content/rules/field-guide.json' with { type: 'json' };
@@ -307,6 +310,8 @@ const POSE_SAVE_MS = 60_000;
 const TOWN_EVENTS_FILE = TownEventsFile.parse(townEventsJson);
 /** Mushroom effects (content/rules/effects.json). */
 const EFFECTS = parseEffects(effectsJson);
+/** What an NPC says after it saw an effect (content/cast/witness/v1.json). */
+const WITNESS_LINES = WitnessFile.parse(witnessJson).lines;
 /** The field guide's rules (content/rules/field-guide.json). */
 const GUIDE: FieldGuideRules = FieldGuideFile.parse(fieldGuideJson);
 /** Newcomers' walks in, planned at build time (tools/world/arrival-paths.ts), and the world they were planned in. */
@@ -366,6 +371,7 @@ export class TownCore {
   readonly lessons: Lessons;
   private readonly requests: ItemRequests;
   private readonly guide: FieldGuide;
+  private readonly witness: Witness;
   /** What stops a living body: the world's colliders and every standing tent (back 80%; src/core/tents.ts). */
   private solid: readonly Collider[] = COLLIDERS;
   /** Each NPC's legs planned so far: a tent re-plans only the legs whose search it can reach (src/sim/paths.ts). */
@@ -500,6 +506,7 @@ export class TownCore {
     this.lessons = new Lessons(d.sql, d.clock);
     this.requests = new ItemRequests(d.sql, d.clock);
     this.guide = new FieldGuide(d.sql);
+    this.witness = new Witness(d.sql, d.clock);
     this.refreshTents(false);
     this.deals = new DealStore(
       d.sql,
@@ -1620,8 +1627,11 @@ export class TownCore {
     const owed = talkingWith ? null : this.giftFor(r.npc, playerId, now);
     // A newcomer's first words to a settler it hasn't met (its first days in town): it comes over, mood or not.
     const first = talkingWith || owed ? undefined : this.firstWordsFor(r.npc.id, name, last, now);
+    // It saw a mushroom do something to them (plan B5): it comes over and says so, mood or not, once.
+    const sight = talkingWith || owed || first ? undefined : this.witness.due(r.npc.id, playerId);
+    const saw = sight ? witnessLine(WITNESS_LINES, r.npc.id, sight, cleanName(name)) : undefined;
     const verdict =
-      owed || first
+      owed || first || saw
         ? { open: true as const }
         : decideOpener(
             this.d.temperament ?? temperamentOf(r.npc),
@@ -1646,7 +1656,7 @@ export class TownCore {
       return !!p && distance2d(p, npcAt()) <= OPENER.resetRange;
     };
     if (first) this.log({ ev: 'first_words', npc: r.npc.id, player: playerId });
-    return this.greet(r, playerId, name, owed, stillNear, first);
+    return this.greet(r, playerId, name, owed, stillNear, first ?? saw);
   }
 
   /** The newcomer's own first words to this settler, if they're due (src/sim/arrivals.ts firstWordsDue). */
@@ -2888,6 +2898,50 @@ export class TownCore {
     };
   }
 
+  /** NPCs close enough saw it: each remembers it, and owes the settler a line the next time they meet. */
+  private npcsSaw(
+    playerId: string,
+    def: EffectDef,
+    species: string,
+    at: { x: number; z: number },
+    now: number,
+    msgId: string,
+  ): void {
+    if (!def.witness) return;
+    const sight = def.witness;
+    const near = [...this.residents.values()].filter(
+      (r) => !this.errands.get(r.npc.id) && distance2d(at, this.npcPose(r.npc.id)) <= WITNESS.rangeM,
+    );
+    if (!near.length) return;
+    const owed = this.witness.saw(
+      {
+        id: `fx:${playerId}:${msgId}`,
+        playerId,
+        effect: def.id,
+        species,
+        place: nearestPlace(at),
+        x: at.x,
+        z: at.z,
+      },
+      near.map((r) => ({ npcId: r.npc.id })),
+      sight,
+    );
+    for (const r of near) {
+      if (!owed.includes(r.npc.id)) continue;
+      this.memory.recordEpisode({
+        kind: 'sight',
+        startedAt: now,
+        endedAt: now,
+        place: nearestPlace(at),
+        people: [this.npcPerson(r.npc), this.playerPerson(playerId)],
+        summary: sightSummary(sight),
+        topics: ['mushroom'],
+        notable: 1,
+        taint: false,
+      });
+    }
+  }
+
   /** Your field guide, to you only. */
   private sendGuide(playerId: string): void {
     const fg = survivalContent().fungi ?? noFungi();
@@ -2990,6 +3044,7 @@ export class TownCore {
       this.guide.learn(playerId, sp.id, factId('effect', def.id), 'experiment', now);
       this.sendGuide(playerId);
     }
+    if (def.visible && def.witness && me) this.npcsSaw(playerId, def, stack.item, me, now, msgId);
     if (def.visible)
       for (const other of new Set(this.d.tx.connected()))
         if (other !== playerId && this.live.has(other))

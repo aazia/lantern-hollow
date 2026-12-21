@@ -1,8 +1,9 @@
 {
-  "$comment": "What using a mushroom does to you for a few minutes (docs/design/drafts/mushroom-expeditions.md, B1; Azia's plan B). effects: each one is a few primitives from a closed set (see src/sim/effects.ts), never code; seconds is at most 600. uses: item id -> the effects it can give (one is picked, seeded by the action). Use is on yourself only. visible: others near you see it too (the client draws what the primitives say); a private one is only yours. line: shown to the one who used it. [DEFAULT, Azia to confirm] numbers, backend1. Adding one is data only.",
+  "$comment": "What using a mushroom does to you for a few minutes (docs/design/drafts/mushroom-expeditions.md, B1; Azia's plan B). effects: each one is a few primitives from a closed set (see src/sim/effects.ts), never code; seconds is at most 600. uses: item id -> the effects it can give (one is picked, seeded by the action). Use is on yourself only. visible: others near you see it too (the client draws what the primitives say); a private one is only yours. line: shown to the one who used it. witness: what an NPC who saw it says later (size, light, giddy, trail: content/cast/witness/v1.json); none for a private effect. [DEFAULT, Azia to confirm] numbers, backend1. Adding one is data only.",
   "effects": [
     {
       "id": "giggles",
+      "witness": "giddy",
       "name": "Giggles",
       "seconds": 120,
       "line": "You can't stop giggling.",
@@ -21,6 +22,7 @@
     },
     {
       "id": "stretch",
+      "witness": "size",
       "name": "Stretch",
       "seconds": 120,
       "line": "You feel tall, taller than the grass has any right to be.",
@@ -29,6 +31,7 @@
     },
     {
       "id": "shrink",
+      "witness": "size",
       "name": "Shrink",
       "seconds": 120,
       "line": "Everything grows. Or is it you?",
@@ -38,6 +41,7 @@
     },
     {
       "id": "glow",
+      "witness": "light",
       "name": "Glow",
       "seconds": 300,
       "line": "You glow a faint, steady blue.",
@@ -47,6 +51,7 @@
     },
     {
       "id": "beads",
+      "witness": "trail",
       "name": "Beads",
       "seconds": 180,
       "line": "Little orange beads patter behind you as you walk.",
@@ -55,6 +60,7 @@
     },
     {
       "id": "fizz",
+      "witness": "giddy",
       "name": "Fizz",
       "seconds": 90,
       "line": "Your legs fizz. Walking feels like a good idea, and so does jumping.",
@@ -65,6 +71,7 @@
     },
     {
       "id": "float",
+      "witness": "light",
       "name": "Float",
       "seconds": 120,
       "line": "You feel light, and a little lit from inside.",
