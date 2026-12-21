@@ -102,6 +102,7 @@ import { mapState, setMapBridge, setMapCaves, updMap } from './ui/map.ts';
 import { applyLook, initLook, lookState, reduced, resetLook } from './player/look.ts';
 import { talkState } from './ui/talk.ts';
 import { bubbleTexts, updBubbles } from './ui/bubbles.ts';
+import { effectLookState, settlerScale, updEffectLook } from './player/effectLook.ts';
 import { ghostsState, settlersState, updOthers } from './player/others.ts';
 import { creationResult, creationState, openCreation, setSurpriseSeed } from './ui/creation/flow.ts';
 import { firstSettlerState } from './ui/firstSettler.ts';
@@ -137,6 +138,7 @@ function step(dt: number, draw = true): void {
   const t = uT.value;
   G.frame++;
   updOthers(dt);
+  updEffectLook(dt);
   updTownsfolk(dt);
   updWild(dt);
   updOverheard(dt);
@@ -459,6 +461,8 @@ function initMain2() {
       overheard: overheardQueue,
       talk: talkState,
       map: mapState,
+      effectLook: effectLookState,
+      settlerScale,
       clock: clockState,
       lesson: lessonState,
       /** The journal (never a draft's words): its state, and the server's messages until J1's schema is on main. */

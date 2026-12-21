@@ -41,6 +41,7 @@ import m0038 from './0038_lessons.ts';
 import m0039 from './0039_player_effects.ts';
 import m0040 from './0040_field_guide.ts';
 import m0041 from './0041_witness.ts';
+import m0042 from './0042_tips.ts';
 
 export const MIGRATIONS = [
   m0001,
@@ -84,6 +85,7 @@ export const MIGRATIONS = [
   m0039,
   m0040,
   m0041,
+  m0042,
 ] as const;
 export const SCHEMA_VERSION = MIGRATIONS[MIGRATIONS.length - 1]?.id ?? 0;
 
