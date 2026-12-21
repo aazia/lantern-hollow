@@ -1,0 +1,85 @@
+{
+  "$comment": "What using a mushroom does to you for a few minutes (docs/design/drafts/mushroom-expeditions.md, B1; Azia's plan B). effects: each one is a few primitives from a closed set (see src/sim/effects.ts), never code; seconds is at most 600. uses: item id -> the effects it can give (one is picked, seeded by the action). Use is on yourself only. visible: others near you see it too (the client draws what the primitives say); a private one is only yours. line: shown to the one who used it. [DEFAULT, Azia to confirm] numbers, backend1. Adding one is data only.",
+  "effects": [
+    {
+      "id": "giggles",
+      "name": "Giggles",
+      "seconds": 120,
+      "line": "You can't stop giggling.",
+      "visible": true,
+      "laugh": true,
+      "sway": 0.3
+    },
+    {
+      "id": "lace",
+      "name": "Lacework",
+      "seconds": 180,
+      "line": "The world goes lacy at the edges, and things you hadn't noticed show through.",
+      "visible": false,
+      "reveal": true,
+      "tint": "#e8d9ff"
+    },
+    {
+      "id": "stretch",
+      "name": "Stretch",
+      "seconds": 120,
+      "line": "You feel tall, taller than the grass has any right to be.",
+      "visible": true,
+      "scale": 2
+    },
+    {
+      "id": "shrink",
+      "name": "Shrink",
+      "seconds": 120,
+      "line": "Everything grows. Or is it you?",
+      "visible": true,
+      "scale": 0.5,
+      "speed": 0.8
+    },
+    {
+      "id": "glow",
+      "name": "Glow",
+      "seconds": 300,
+      "line": "You glow a faint, steady blue.",
+      "visible": true,
+      "glow": 0.8,
+      "tint": "#5fd0ff"
+    },
+    {
+      "id": "beads",
+      "name": "Beads",
+      "seconds": 180,
+      "line": "Little orange beads patter behind you as you walk.",
+      "visible": true,
+      "trail": "beads"
+    },
+    {
+      "id": "fizz",
+      "name": "Fizz",
+      "seconds": 90,
+      "line": "Your legs fizz. Walking feels like a good idea, and so does jumping.",
+      "visible": true,
+      "speed": 1.3,
+      "jump": 1.4,
+      "trail": "sparks"
+    },
+    {
+      "id": "float",
+      "name": "Float",
+      "seconds": 120,
+      "line": "You feel light, and a little lit from inside.",
+      "visible": true,
+      "gravity": 0.5,
+      "glow": 0.4
+    }
+  ],
+  "uses": {
+    "pockmark": ["giggles"],
+    "veil-lace": ["lace"],
+    "violet-shelf": ["stretch", "shrink"],
+    "glowcap": ["glow"],
+    "beadtuft": ["beads"],
+    "nettlecrown": ["fizz"],
+    "jellylamp": ["float"]
+  }
+}

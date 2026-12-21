@@ -35,6 +35,7 @@ import { coin } from '../../src/sim/guidance.ts';
 import { onMindToday } from '../../src/sim/mind.ts';
 import { sharesGossip } from '../../src/sim/gossip.ts';
 import { decideOpener, Encounters, OPENER, type Temperament } from '../../src/sim/openers.ts';
+import { effectMaxSpeed, parseEffects, pickEffect, type EffectDef } from '../../src/sim/effects.ts';
 import { createRng, type Rng, type RngState } from '../../src/sim/rng.ts';
 import { cleanName, linesFor, temperamentOf } from '../../src/sim/npcTurn.ts';
 import { ALL_CAST, FIRST_NPC, type Npc } from '../../src/sim/cast.ts';
@@ -136,6 +137,7 @@ import {
 } from '../../src/sim/tent-sites.ts';
 import TENTS_JSON from '../../content/rules/tents.json' with { type: 'json' };
 import { PLACES } from '../../shared/places.ts';
+import effectsJson from '../../content/rules/effects.json' with { type: 'json' };
 import townEventsJson from '../../content/rules/town-events.json' with { type: 'json' };
 import { TownEventsFile } from '../../src/sim/town-events.ts';
 import { TownEvents } from './town-events.ts';
@@ -298,6 +300,8 @@ const POSE_SAVE_MS = 60_000;
 
 /** The town project's events (a kind whose place isn't on the map yet is skipped until it is). */
 const TOWN_EVENTS_FILE = TownEventsFile.parse(townEventsJson);
+/** Mushroom effects (content/rules/effects.json). */
+const EFFECTS = parseEffects(effectsJson);
 /** Newcomers' walks in, planned at build time (tools/world/arrival-paths.ts), and the world they were planned in. */
 const ARRIVAL_PATHS = ArrivalPathsFile.parse(arrivalPathsJson);
 const COLLIDERS_HASH = collidersHash(COLLIDERS);
@@ -883,6 +887,7 @@ export class TownCore {
     this.arrive(playerId, firstSocket);
     this.sendAgreements(playerId);
     this.sendLesson(playerId);
+    this.sendEffects(playerId);
     if (firstSocket) {
       const me = snap.players.find((p) => p.id === playerId);
       if (me) this.outbox.reliable(null, { type: 'joined', player: me }, now, playerId);
@@ -904,7 +909,8 @@ export class TownCore {
       // Nothing solid stops a ghost (Azia, 2026-12-16): no colliders, but the world's edge and the speed cap still hold.
       colliders: this.ghosts.isGhost(playerId) ? [] : this.solid,
       radius: PLAYER_RADIUS,
-      maxSpeed: weakMaxSpeed(this.weakSince(playerId), now), // weak after the bedside scene or coming back
+      // weak after the bedside scene or coming back; a mushroom effect may speed or slow you (B1)
+      maxSpeed: effectMaxSpeed(weakMaxSpeed(this.weakSince(playerId), now), this.effectOf(playerId, now)),
     });
     this.live.set(playerId, {
       ...v.pose,
@@ -2803,6 +2809,7 @@ export class TownCore {
     if (this.dead(playerId)) return this.refuse(playerId, msg.msgId, 'this life is over');
     if (a.type === 'reach') return this.reach(playerId, msg.msgId);
     if (this.ghosts.isGhost(playerId)) return this.refuse(playerId, msg.msgId, GHOST_REFUSAL);
+    if (a.type === 'use') return this.useMushroom(playerId, msg.msgId, a.slot);
     if (a.type === 'pitch') return this.pitch(playerId, msg.msgId, a);
     if (a.type === 'sleep') return this.sleep(playerId, msg.msgId);
     if (a.type === 'hunt') return this.hunt(playerId, msg.msgId, a.creatureId);
@@ -2833,6 +2840,82 @@ export class TownCore {
       this.lessonStep(playerId, { kind: 'picked', pair: this.pairCarried(playerId) });
     // A lethal meal (the bluewart): a ghost, as starving is (survival.md §16.6).
     if (r.events.some((e) => e.kind === 'ate' && e.died)) this.becomeGhost(playerId, 'poisoned');
+  }
+
+  /** The effect this player is under now, if any. */
+  private effectOf(playerId: string, now: number): EffectDef | undefined {
+    const row = this.sql.one<{ effect: string; ends: number }>(
+      'SELECT effect, ends FROM player_effects WHERE player_id = ?',
+      playerId,
+    );
+    return row && row.ends > now ? EFFECTS.byId.get(row.effect) : undefined;
+  }
+
+  /** What `effect` says about someone: the visible part to everyone, the line only to them. */
+  private effectMessage(playerId: string, def: EffectDef, endsAt: number, toSelf: boolean): ServerPayload {
+    const prims: Record<string, number | string | boolean> = {};
+    for (const [k, v] of Object.entries(def))
+      if (!['id', 'name', 'seconds', 'line', 'visible'].includes(k))
+        prims[k] = v as number | string | boolean;
+    return {
+      type: 'effect',
+      playerId,
+      effect: def.id,
+      endsAt,
+      ...(toSelf && { line: def.line }),
+      prims,
+    };
+  }
+
+  /** On arrival: your own effect, and the visible ones on others. */
+  private sendEffects(playerId: string): void {
+    const now = this.clock.now();
+    const rows = this.sql.all<{ player_id: string; effect: string; ends: number }>(
+      'SELECT player_id, effect, ends FROM player_effects WHERE ends > ?',
+      now,
+    );
+    for (const r of rows) {
+      const def = EFFECTS.byId.get(r.effect);
+      if (!def || (r.player_id !== playerId && !def.visible)) continue;
+      if (r.player_id !== playerId && !this.live.has(r.player_id)) continue;
+      this.outbox.unsequenced(
+        playerId,
+        this.effectMessage(r.player_id, def, r.ends, r.player_id === playerId),
+      );
+    }
+  }
+
+  /**
+   * Use a mushroom on yourself (plan B1): one is used up, an effect from its list (seeded by the message, so a retry
+   * is the same) lasts a few minutes. One at a time. Never on anyone else. No hunger, no poison here: that is eating.
+   */
+  private useMushroom(playerId: string, msgId: string, slot: number): void {
+    const now = this.clock.now();
+    const stack = this.survival.get(playerId).bag.items[slot];
+    if (!stack || !EFFECTS.uses.has(stack.item)) return this.refuse(playerId, msgId, 'nothing happens');
+    if (this.effectOf(playerId, now)) return this.refuse(playerId, msgId, 'it is still working');
+    const def = pickEffect(EFFECTS, stack.item, createRng(`${playerId}:${msgId}:use`));
+    if (!def) return this.refuse(playerId, msgId, 'nothing happens');
+    const r = this.survival.act(playerId, msgId, { type: 'use', slot });
+    if ('error' in r) return this.refuse(playerId, msgId, r.error);
+    const endsAt = now + def.seconds * 1000;
+    const me = this.live.get(playerId);
+    this.sql.run(
+      'INSERT OR REPLACE INTO player_effects (player_id, effect, species, started, ends, place) VALUES (?, ?, ?, ?, ?, ?)',
+      playerId,
+      def.id,
+      stack.item,
+      now,
+      endsAt,
+      me ? nearestPlace(me) : null,
+    );
+    this.sendBody(playerId, r.player);
+    this.outbox.unsequenced(playerId, { type: 'survival', replyTo: msgId, events: r.events });
+    this.outbox.unsequenced(playerId, this.effectMessage(playerId, def, endsAt, true));
+    if (def.visible)
+      for (const other of new Set(this.d.tx.connected()))
+        if (other !== playerId && this.live.has(other))
+          this.outbox.unsequenced(other, this.effectMessage(playerId, def, endsAt, false));
   }
 
   /** Adult content: everyone in the hollow is an adult (adults only, Azia, 2026-12-16; new accounts need the 18+
