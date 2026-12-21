@@ -1347,6 +1347,36 @@
    "answer": "Press J. Once you find a mushroom, the field guide keeps what you found out about it: where you picked it, when, what it did when you used it. Stand near a friend and press Tell to pass on something you found out yourself. Simone sometimes mentions where something grows; it goes in the guide as hearsay until you see it. They'll keep it as heard until they try it themselves. Ribbit. Notes beat rumours."
   },
   {
+   "id": "voice",
+   "menu": "Multiplayer and chat",
+   "feature": "multiplayer.voice",
+   "requires": "voice",
+   "source": "plan A (Azia, 2026-12-20)",
+   "questions": [
+    "how do I talk with my voice",
+    "is there voice chat",
+    "how do I use the microphone",
+    "why can't people hear me"
+   ],
+   "keywords": ["voice", "microphone", "mic", "talk", "speak", "hear", "push to talk", "audio"],
+   "answer": "Voice is for people near you. Allow the microphone when asked, then hold the talk key to speak: whoever stands close hears you, and you hear them. Walk away and they fade. Nobody far off hears a thing, and the townsfolk don't listen. Ribbit. I only ever hear the river."
+  },
+  {
+   "id": "voice-privacy",
+   "menu": "Multiplayer and chat",
+   "feature": "multiplayer.voice-privacy",
+   "requires": "voice",
+   "source": "plan A (Azia, 2026-12-20)",
+   "questions": [
+    "is voice recorded",
+    "can someone listen to my voice chat",
+    "how do I block someone's voice",
+    "how do I report someone for voice"
+   ],
+   "keywords": ["recorded", "recording", "listen", "monitored", "block", "mute", "report", "privacy", "voice"],
+   "answer": "Voice is not recorded or monitored. Nothing is kept except that you joined and when you spoke, so a report can be looked at fairly. Block anyone's voice from the list of settlers nearby and they won't be told; you can still report them to the wishing well. Ribbit. I couldn't tell anyone anything. I'm a frog."
+  },
+  {
    "id": "offer",
    "menu": "Talking to people",
    "feature": "npc.offer",

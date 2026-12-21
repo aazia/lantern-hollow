@@ -1,0 +1,8 @@
+{
+  "$comment": "The words around proximity voice (plan A5). Written by backend1 while Characters is paused; Characters may rewrite. notice: the one line shown the first time you join voice, and kept true by docs/runbook.md (no audio is recorded, nothing listens). {key} is the talk key. The client shows these as they are; nothing here is a care line (§16.10).",
+  "notice": "Voice is not recorded or monitored.",
+  "howTo": "Hold {key} to talk to the people near you. Let go to stop. They hear you as you hear them, only close by.",
+  "blockHint": "You can block anyone's voice from the list of settlers nearby. They won't be told.",
+  "banned": "Voice is closed to you for now. Text chat still works.",
+  "unavailable": "Voice isn't available right now. Text chat still works."
+}

@@ -41,3 +41,6 @@ fix works, so use all layers below.
    languages, unicode tricks). `npm run test:injection` runs them against the prompts with
    mocked and real models and reports which got through. Run it after any prompt change.
 
+
+### Voice (plan A, v1)
+Voice is between players only. The browser never calls the media server: it asks our server, which holds the Cloudflare secrets, decides who may pull whom (within ~12 m, not blocked, not banned) and closes what is left behind. NPCs ignore voice, so nothing a player says aloud can reach a prompt (§15 is untouched). **No audio is recorded or listened to**, by anyone; the only record is who joined, who started and stopped talking and who was in earshot, for 14 days, used only for reports. **§16.10 gap, Azia's call:** someone who says aloud that they will hurt themselves reaches nobody, because nothing is listening; the care path is the text one. The notice says voice is not monitored.
