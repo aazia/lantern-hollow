@@ -93,3 +93,12 @@ already ahead. For data, see "Backups and restore" above.
   - The watchdog's DO logs don't show in the Worker's `wrangler tail`. Proof of a good boot is the scheduled event
     with outcome ok and no `watchdog_failed` line.
   - Not checked: playing N by hand on schema 36 (the password stays with Azia); she can do it whenever she likes.
+
+## Proximity voice (plan A)
+Voice runs on Cloudflare Realtime (SFU and TURN). It is **off** until two things are true: the `VOICE = "on"` var is set for that world, and all four secrets exist. Without either, the game works as before and `welcome` carries no `voice` flag.
+
+- **Secrets** (set by Azia with `wrangler secret put`, per environment; never in git, never printed): `CF_REALTIME_APP_ID`, `CF_REALTIME_APP_SECRET` (a Realtime SFU app), `CF_TURN_KEY_ID`, `CF_TURN_KEY_TOKEN` (a TURN key). Only the Worker uses them; the browser asks our server, which asks Cloudflare.
+- **Cost** (Cloudflare's pricing, checked 21 Dec 2026): $0.05 per GB of egress after the first 1,000 GB a month, which SFU and TURN share. Traffic into Cloudflare is free, and TURN is free alongside the SFU. Worst case at the 50-account cap, everyone talking all the time, is about 324 GB a month, so it should stay at $0.
+- **Usage alert (set this up before turning voice on):** in the Cloudflare dashboard, add a notification for Realtime usage at **100 GB** in a month, a tenth of the free allowance, so a bug or abuse shows up long before it costs anything. Check the month's Realtime egress in the dashboard's billing page the first week. If it climbs, `VOICE` off is the switch (everything else keeps working).
+- **What is kept:** no audio, ever. `voice_log` keeps who joined, who started and stopped talking and who was in earshot, for 14 days, for reports. A voice ban (`voice_bans`) closes voice only, not text.
+- **The voice notice** shown to players ("voice is not recorded or monitored") is in A5 and must stay true: do not add recording or listening without changing it first.

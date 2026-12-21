@@ -158,6 +158,10 @@ export const SIM_CONFIG = {
     lessonReport: { capacity: 10, perSec: 1 },
     lessonSkip: { capacity: 2, perSec: 0.1 },
     offer: { capacity: 5, perSec: 1 },
+    /** Push to talk: down and up, a few a second at most. */
+    voiceTalk: { capacity: 10, perSec: 4 },
+    /** The voice HTTP calls (join, publish, pull, answer): a handful when someone joins or walks about. */
+    voice: { capacity: 20, perSec: 2 },
     together: { capacity: 3, perSec: 0.5 },
     /** A first settler: a few tries (a taken name), like rebirth. */
     settle: { capacity: 5, perSec: 0.1 },

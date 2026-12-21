@@ -39,6 +39,13 @@ export interface Env {
   /** "on": hunting, cooking, hunger, spoilage, deals and intro visits run (src/sim/features.ts). For test servers;
    *  v1 has them off. */
   DEFERRED_SYSTEMS?: string;
+  /** "on": proximity voice (plan A). Also needs the four secrets below, else voice stays off. Off by default. */
+  VOICE?: string;
+  /** Secrets: Cloudflare Realtime SFU app and TURN key (server/voice/cloudflare.ts). Never sent to a browser. */
+  CF_REALTIME_APP_ID?: string;
+  CF_REALTIME_APP_SECRET?: string;
+  CF_TURN_KEY_ID?: string;
+  CF_TURN_KEY_TOKEN?: string;
   /** R2 bucket for backups (backend.md §20.9). Local dev simulates it; staging and production name a real bucket. */
   BACKUPS?: R2Bucket;
   /** "on": an admin may restore a backup over this world. Never set on production except by hand, for a disaster. */
