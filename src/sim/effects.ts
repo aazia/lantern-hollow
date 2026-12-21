@@ -9,12 +9,18 @@ const slug = z.string().regex(/^[a-z0-9-]+$/);
 /** Longest an effect may last. */
 export const MAX_EFFECT_SECONDS = 600;
 
+/** Kinds of sight an NPC can remember. */
+export const WITNESS_SIGHTS = ['size', 'light', 'giddy', 'trail'] as const;
+export type Sight = (typeof WITNESS_SIGHTS)[number];
+
 export const EffectDef = z.strictObject({
   id: slug.max(24),
   name: z.string().min(1).max(30),
   seconds: z.number().int().min(10).max(MAX_EFFECT_SECONDS),
   /** Shown to the one who used it. */
   line: z.string().min(1).max(160),
+  /** What an NPC who saw it says later (content/cast/witness/v1.json); only for a visible effect. */
+  witness: z.enum(WITNESS_SIGHTS).optional(),
   /** Whether people near you see it. A private effect is only yours. */
   visible: z.boolean(),
   // The primitives (closed set):
@@ -54,6 +60,8 @@ export const EffectsFile = z
   .superRefine((f, ctx) => {
     const ids = new Set<string>();
     for (const e of f.effects) {
+      if (e.witness && !e.visible)
+        ctx.addIssue({ code: 'custom', message: `${e.id}: a private effect has nothing to witness` });
       if (ids.has(e.id)) ctx.addIssue({ code: 'custom', message: `effect ${e.id} is listed twice` });
       ids.add(e.id);
     }

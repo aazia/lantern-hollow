@@ -1330,7 +1330,7 @@
     "what happens if I use a mushroom"
    ],
    "keywords": ["use", "effect", "effects", "giggle", "glow", "shrink", "stretch", "float", "bag"],
-   "answer": "Open your bag (I), pick a mushroom and press Use. A few do something odd for a few minutes: you might glow, or giggle, or change size. It's only ever for you, one at a time, and it wears off. Ribbit. Not every mushroom does anything. Try them and see."
+   "answer": "Open your bag (I), pick a mushroom and press Use. A few do something odd for a few minutes: you might glow, or giggle, or change size. It's only ever for you, one at a time, and it wears off. Someone nearby may notice, and mention it later. Ribbit. Not every mushroom does anything. Try them and see."
   },
   {
    "id": "field-guide",
