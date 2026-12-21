@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bodyLook, moveMods } from '../../src/ui/effects.ts';
+import { bodyLook, moveMods } from '../../src/ui/effectMods.ts';
 
 describe('what an effect changes on a body and on how you move', () => {
   it('changes nothing without an effect', () => {
