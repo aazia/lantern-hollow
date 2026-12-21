@@ -42,6 +42,7 @@ import { onJournal, onJournalRefused, onJournalSaved, setJournalSender } from '.
 import { onFinal, onReborn, onRebirthRefused, onWelcome, setRebirthSender } from '../ui/final.ts';
 import { onSettled, onSettleRefused, onWelcomeSettler, setSettleSender } from '../ui/firstSettler.ts';
 import { setMemorials } from './memorials.ts';
+import { onGuide } from '../ui/guide.ts';
 import { clearEffect, onEffect, setEffectSkew } from '../ui/effects.ts';
 import { onActRefused, onNeeds, onSurvival, setActSender } from '../ui/survival.ts';
 import { setServerClock, setTownsfolk, townsfolk } from '../npc/townsfolk.ts';
@@ -281,6 +282,9 @@ export function route(m: ServerMessage): void {
       break;
     case 'effect':
       onEffect(m);
+      break;
+    case 'guide':
+      onGuide(m);
       break;
     case 'adminWelcome':
       setAlerts(m.alerts);
