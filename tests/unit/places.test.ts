@@ -6,7 +6,18 @@ import MAP from '../../content/world/map.json' with { type: 'json' };
 import PLACES from '../../content/world/places.json' with { type: 'json' };
 import { initTerrain1, rx, rw } from '../../src/world/terrain.ts';
 
-const KINDS = ['arrival', 'civic', 'landmark', 'market', 'notice', 'fire', 'clearing', 'cave', 'water'];
+const KINDS = [
+  'arrival',
+  'civic',
+  'landmark',
+  'market',
+  'notice',
+  'fire',
+  'clearing',
+  'cave',
+  'water',
+  'home',
+];
 
 describe('map places', () => {
   it('every place is inside the painted map, with a unique id and a known kind', () => {
