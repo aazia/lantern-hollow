@@ -282,6 +282,68 @@ export class VoiceHub {
     }
   }
 
+  /** Block or unblock someone's voice (both ways): written, noted for reports, and the next tick applies it. */
+  block(id: string, other: string, blocked: boolean): boolean {
+    if (id === other || !this.d.sql.one('SELECT 1 AS x FROM players WHERE id = ?', other)) return false;
+    if (blocked) {
+      this.d.sql.run(
+        'INSERT OR IGNORE INTO voice_blocks (player_id, blocked_id, at) VALUES (?, ?, ?)',
+        id,
+        other,
+        this.d.clock.now(),
+      );
+      this.log(id, 'block', { who: other });
+    } else {
+      this.d.sql.run('DELETE FROM voice_blocks WHERE player_id = ? AND blocked_id = ?', id, other);
+    }
+    return true;
+  }
+
+  /** Who this settler has blocked, with their names (shown only to them). */
+  blocks(id: string): { playerId: string; name: string }[] {
+    return this.d.sql
+      .all<{ blocked_id: string; name: string | null }>(
+        'SELECT b.blocked_id, p.name FROM voice_blocks b LEFT JOIN players p ON p.id = b.blocked_id WHERE b.player_id = ? ORDER BY b.at',
+        id,
+      )
+      .map((r) => ({ playerId: r.blocked_id, name: r.name ?? 'someone' }));
+  }
+
+  /** Azia's voice ban (text chat is unaffected): for `hours`, or for good. They are let go at the next tick. */
+  ban(playerId: string, by: string, hours?: number): void {
+    const now = this.d.clock.now();
+    this.d.sql.run(
+      'INSERT OR REPLACE INTO voice_bans (player_id, at, until, by) VALUES (?, ?, ?, ?)',
+      playerId,
+      now,
+      hours ? now + hours * 3_600_000 : null,
+      by,
+    );
+    this.log(playerId, 'ban', { hours: hours ?? null });
+  }
+
+  unban(playerId: string): void {
+    this.d.sql.run('DELETE FROM voice_bans WHERE player_id = ?', playerId);
+  }
+
+  /** The voice timeline for some players since a time (no audio ever): what a report or Azia's view shows. */
+  timeline(ids: readonly string[], since: number) {
+    if (!ids.length) return [];
+    const marks = ids.map(() => '?').join(',');
+    return this.d.sql
+      .all<{ at: number; player_id: string; kind: string; detail: string | null }>(
+        `SELECT at, player_id, kind, detail FROM voice_log WHERE player_id IN (${marks}) AND at >= ? ORDER BY id`,
+        ...ids,
+        since,
+      )
+      .map((r) => ({
+        at: r.at,
+        playerId: r.player_id,
+        kind: r.kind,
+        ...(r.detail && { detail: JSON.parse(r.detail) as Record<string, unknown> }),
+      }));
+  }
+
   /** Who this settler hears now (for tests and the admin view). */
   hearing(id: string): string[] {
     return [...(this.hear.get(id) ?? [])];

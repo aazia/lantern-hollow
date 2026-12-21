@@ -930,6 +930,7 @@ export class TownCore {
     this.sendEffects(playerId);
     this.sendGuide(playerId);
     this.sendWeather(playerId);
+    if (this.voice.on) this.sendVoiceBlocks(playerId);
     if (firstSocket) {
       const me = snap.players.find((p) => p.id === playerId);
       if (me) this.outbox.reliable(null, { type: 'joined', player: me }, now, playerId);
@@ -3160,6 +3161,17 @@ export class TownCore {
     };
   }
 
+  /** Whose voice you have blocked (shown only to you). */
+  private sendVoiceBlocks(playerId: string): void {
+    this.outbox.unsequenced(playerId, { type: 'voiceBlocks', blocked: this.voice.blocks(playerId) });
+  }
+
+  /** Block or unblock someone's voice (plan A4). Both directions, until you undo it. */
+  voiceBlock(playerId: string, msg: Extract<ClientMessage, { type: 'voiceBlock' }>): void {
+    if (!this.voice.on || !this.live.has(playerId)) return;
+    if (this.voice.block(playerId, msg.playerId, msg.blocked)) this.sendVoiceBlocks(playerId);
+  }
+
   /** The weather, to one player (the client may draw rain from it). */
   private sendWeather(playerId: string): void {
     const w = weatherAt(this.clock.now());
@@ -3769,7 +3781,20 @@ export class TownCore {
         now - REPORTS.snapshotMs,
       )
       .map((c) => ({ playerId: c.player_id, x: c.x, z: c.z, at: c.claimed_at }));
-    const r = this.reports.report(playerId, msg.playerId, msg.reason, where, camps);
+    const voice = this.voice
+      .timeline([playerId, msg.playerId], now - REPORTS.snapshotMs)
+      .filter((e) => e.kind !== 'block')
+      .map((e) => {
+        const other = e.playerId === playerId ? msg.playerId : playerId;
+        const heard = (e.detail as { heard?: string[] } | undefined)?.heard;
+        return {
+          at: e.at,
+          playerId: e.playerId,
+          kind: e.kind,
+          ...(e.kind === 'talk' && { heardOther: !!heard?.includes(other) }),
+        };
+      });
+    const r = this.reports.report(playerId, msg.playerId, msg.reason, where, camps, voice);
     if ('error' in r) {
       this.outbox.unsequenced(playerId, {
         type: 'error',

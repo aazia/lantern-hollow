@@ -27,6 +27,17 @@ const ReportDecision = z.discriminatedUnion('action', [
   z.object({ action: z.literal('ban') }),
 ]);
 
+/** A voice admin call: who, and for how long a ban lasts (hours; missing = for good). */
+const VoiceAdmin = z.object({
+  playerId: z.string().min(1).max(64),
+  hours: z
+    .number()
+    .int()
+    .min(1)
+    .max(24 * 365)
+    .optional(),
+});
+
 export async function handleAdmin(req: Request, url: URL, who: Identity, c: AdminCtx): Promise<Response> {
   const { sql, clock } = c.core;
   if (req.method === 'GET' && url.pathname === '/admin/state') {
@@ -194,6 +205,45 @@ export async function handleAdmin(req: Request, url: URL, who: Identity, c: Admi
     if ('error' in r) return new Response(r.error, { status: r.error === 'no such report' ? 404 : 409 });
     if (r.ban) c.kick?.(r.ban);
     return json({ ok: true });
+  }
+  // Voice (plan A4): a voice ban closes voice only, never text; the timeline is who joined, talked and who was in
+  // earshot, never audio. By player id, from the report you are looking at.
+  const vb = /^\/admin\/voice\/(ban|unban|log)$/.exec(url.pathname);
+  if (vb) {
+    const q = VoiceAdmin.safeParse(
+      req.method === 'GET'
+        ? { playerId: url.searchParams.get('player') }
+        : await req.json().catch(() => null),
+    );
+    if (!q.success) return new Response('bad request', { status: 400 });
+    const target = q.data.playerId;
+    if (!sql.one('SELECT 1 AS x FROM players WHERE id = ?', target))
+      return new Response('no such player', { status: 404 });
+    if (vb[1] === 'log' && req.method === 'GET')
+      return json(c.core.voice.timeline([target], clock.now() - 14 * 86_400_000));
+    if (req.method === 'POST' && vb[1] === 'ban') {
+      c.core.voice.ban(target, who.email, q.data.hours);
+      sql.run(
+        'INSERT INTO audit_log (at, actor, action, detail) VALUES (?, ?, ?, ?)',
+        clock.now(),
+        who.email,
+        'voice_ban',
+        target,
+      );
+      return json({ ok: true });
+    }
+    if (req.method === 'POST' && vb[1] === 'unban') {
+      c.core.voice.unban(target);
+      sql.run(
+        'INSERT INTO audit_log (at, actor, action, detail) VALUES (?, ?, ?, ?)',
+        clock.now(),
+        who.email,
+        'voice_unban',
+        target,
+      );
+      return json({ ok: true });
+    }
+    return new Response('method not allowed', { status: 405 });
   }
   // Bug reports from players (⚙ → Report a bug): the words, what the game knew, and the GitHub issue.
   if (req.method === 'GET' && url.pathname === '/admin/bugs') return json(c.core.bugs.recent());

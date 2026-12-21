@@ -21,6 +21,9 @@ export interface Snapshot {
   chat: ChatLine[];
   /** Camps either pitched in the window. */
   camps: { playerId: string; x: number; z: number; at: number }[];
+  /** Voice timeline of the two (plan A4): who joined, started and stopped talking, and whether the other was in
+   *  earshot. Never audio, and nobody else's ids. Missing on reports made before voice. */
+  voice?: { at: number; playerId: string; kind: string; heardOther?: boolean }[];
 }
 
 export class ReportStore {
@@ -80,6 +83,7 @@ export class ReportStore {
     reason: string,
     where: Snapshot['where'],
     camps: Snapshot['camps'],
+    voice: Snapshot['voice'] = [],
   ): { id: string } | { error: string } {
     const now = this.clock.now();
     return this.sql.tx(() => {
@@ -123,7 +127,12 @@ export class ReportStore {
           z: l.z,
           text: l.text,
         }));
-      const snapshot: Snapshot = { where, chat: heardBy(lines, where), camps };
+      const snapshot: Snapshot = {
+        where,
+        chat: heardBy(lines, where),
+        camps,
+        ...(voice.length && { voice }),
+      };
       const n = this.sql.one<{ n: number }>('SELECT COUNT(*) AS n FROM reports')?.n ?? 0;
       const id = `r_${now.toString(36)}_${n.toString(36)}`;
       this.sql.run(

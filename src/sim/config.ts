@@ -160,6 +160,7 @@ export const SIM_CONFIG = {
     offer: { capacity: 5, perSec: 1 },
     /** Push to talk: down and up, a few a second at most. */
     voiceTalk: { capacity: 10, perSec: 4 },
+    voiceBlock: { capacity: 5, perSec: 0.5 },
     /** The voice HTTP calls (join, publish, pull, answer): a handful when someone joins or walks about. */
     voice: { capacity: 20, perSec: 2 },
     together: { capacity: 3, perSec: 0.5 },
