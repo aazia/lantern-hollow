@@ -267,7 +267,8 @@ export function updWild(dt: number): void {
   updPuffs(dt);
 }
 
-/** The nearest creature still out within `r` m of (x, z), for A → Hunt. */
+/** The nearest creature still out within `r` m of (x, z), for A → Hunt: measured where its motion has it now (as the
+ *  server measures), not where it's drawn, which eases a little behind (#457's "Too far." after an offered Hunt). */
 export function nearestWild(
   x: number,
   z: number,
@@ -275,9 +276,11 @@ export function nearestWild(
   only: ((species: string) => boolean) | null = null,
 ): { id: string; species: string; d: number } | null {
   let best: { id: string; species: string; d: number } | null = null;
+  const now = Date.now() + clockOffset;
   for (const w of wild.values()) {
     if (w.gone || (only && !only(w.species))) continue;
-    const d = Math.hypot(w.obj.position.x - x, w.obj.position.z - z);
+    const p = posOf(w.state, now);
+    const d = Math.hypot(p.x - x, p.z - z);
     if (d <= r && (!best || d < best.d)) best = { id: w.id, species: w.species, d };
   }
   return best;

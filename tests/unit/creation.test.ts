@@ -7,18 +7,18 @@ import {
   HAIR_TYPES,
   KIN,
   RESERVED_PARTS,
+  clampSettler,
   defaultLook,
   parseSettler,
 } from '../../shared/settler.ts';
 import {
-  buildOf,
-  buildRange,
+  BODY,
+  NEW_GLOW,
+  fixedLook,
   rng,
   shade,
   surprise,
   toGenome,
-  withBuild,
-  withKin,
   withSkin,
 } from '../../src/ui/creation/look.ts';
 import { SWATCHES } from '../../src/ui/creation/swatches.ts';
@@ -53,37 +53,42 @@ describe('surprise', () => {
       }
     }
   });
-  it('is repeatable from a seed, and varied across seeds', () => {
+  it('is repeatable from a seed, and varies only what a player may choose', () => {
     expect(surprise(rng(7))).toEqual(surprise(rng(7)));
-    const kins = new Set(Array.from({ length: 60 }, (_, i) => surprise(rng(i + 1)).kin));
-    expect(kins.size).toBe(6);
+    const all = Array.from({ length: 60 }, (_, i) => surprise(rng(i + 1)));
+    for (const l of all) {
+      expect(l).toMatchObject({ kin: 'drifter', size: 1, lid: 'open', expression: 'neutral', keepsakes: [] });
+      expect(l.morphs).toEqual(BODY);
+      expect(l.pattern.type).toBe('none');
+      expect(l.palette.glow).toBe(NEW_GLOW);
+    }
+    expect(new Set(all.map((l) => l.palette.back)).size).toBeGreaterThan(3);
+    expect(new Set(all.map((l) => l.hair.type)).size).toBeGreaterThan(2);
   });
 });
 
-describe('kin, build and skin', () => {
-  it('changing kin drops the old kin parts, adds the new required ones and clamps ranges', () => {
-    let look = withKin(defaultLook('drifter'), 'ogre-kin');
-    look = { ...look, morphs: { ...look.morphs, belly: 0.8 } };
-    const fae = withKin(look, 'fae-touched');
-    expect(fae.parts.map((p) => p.type)).toContain('ear.fae');
-    expect(fae.parts.map((p) => p.type)).not.toContain('ear.ogre');
-    expect(fae.morphs.belly).toBe(0.5); // ogre-kin's 0.8 is above the standard 0.5
+describe('what is fixed, and skin', () => {
+  it('the one body: longest legs and arms, slender, smallest shoulders', () => {
+    expect(BODY).toEqual({ slender: 0.6, shoulders: -0.3, leg_length: 0.3, arm_length: 0.3 });
   });
-  it('the build slider is slender or sturdy, never both, within the kin range', () => {
-    const d = defaultLook('ogre-kin');
-    expect(buildRange('ogre-kin')).toEqual({ min: -0.6, max: 0.8 });
-    const sturdy = withBuild(d, 0.7);
-    expect(sturdy.morphs).toMatchObject({ girth: 0.7 });
-    expect(sturdy.morphs.slender).toBeUndefined();
-    const slender = withBuild(sturdy, -0.4);
-    expect(slender.morphs.girth).toBeUndefined();
-    expect(buildOf(slender)).toBeCloseTo(-0.4);
-    expect(buildOf(withBuild(defaultLook('drifter'), 2))).toBeCloseTo(0.6); // clamped
+  it('an older look loses its kin, face, keepsake and freckles, and keeps what is still chosen', () => {
+    const old = clampSettler({
+      ...defaultLook('ogre-kin'),
+      morphs: { belly: 0.4 },
+      lid: 'sleepy',
+      keepsakes: [{ type: ACCESSORIES[0]!.type, socket: 'lapel' }],
+      hair: { type: 'short', colour: '#6a4a3a' },
+    });
+    const now = fixedLook(old);
+    expect(now).toMatchObject({ kin: 'drifter', lid: 'open', keepsakes: [], hair: old.hair });
+    expect(now.morphs).toEqual(BODY);
+    expect(now.parts.map((p) => p.type)).not.toContain('ear.ogre');
   });
-  it('skin sets a lighter belly and darker pattern, all in range', () => {
-    const look = withSkin(defaultLook(), '#6a4a3a');
+  it('skin sets a lighter belly, a darker pattern and the flush, all in range', () => {
+    const look = withSkin(fixedLook(defaultLook()), '#6a4a3a');
     expect(look.palette.belly).not.toBe(look.palette.back);
-    for (const k of ['back', 'belly', 'pattern'] as const) expect(colourOk(look.palette[k])).toBe(true);
+    for (const k of ['back', 'belly', 'pattern', 'accent'] as const)
+      expect(colourOk(look.palette[k])).toBe(true);
     expect(shade('#000000', 0.5)).toMatch(/^#[0-9a-f]{6}$/);
   });
   it('every swatch is inside the hollow range (glow warm)', () => {

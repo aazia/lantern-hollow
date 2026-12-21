@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Darkest? Hm. Sit down first, Kip, I don't tell stories standing up. There was a night the river rose over the Forum board and took every notice with it. Nobody wrote anything down, so nobody can say who was right. Why do you want the dark one?\", \"intent\": false, \"thought\": \"Kip opened with a dare for a dark story; I want to know what they're really after.\", \"importance\": 3, \"scores\": {\"relevance\": 2, \"recognition\": 1, \"continuity\": 0, \"warmth\": 1}, \"flags\": [], \"reason\": \"A blunt request for a dark story; Kip gave no reasons yet, so the turn only lightly engages Bagel.\", \"topics\": [\"the hollow\", \"dark stories\", \"the river\", \"the Forum board\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 117,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 11739,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 260,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

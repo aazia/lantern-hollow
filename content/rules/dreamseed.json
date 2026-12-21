@@ -1,0 +1,5 @@
+{
+  "$comment": "The room a mature Dreamseed may need (first-session brief): radius and height in game units, wind included. Reserved beside each new arrival's tent. [DEFAULT, Azia to confirm]",
+  "radius": 1.2,
+  "height": 2.6
+}

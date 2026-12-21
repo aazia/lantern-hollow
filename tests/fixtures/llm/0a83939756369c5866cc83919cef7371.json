@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Beetle's not the danger. Your feet are. Watch where you put them, and keep your eyes up off the ground for once.\", \"intent\": false, \"thought\": \"Kip is jumpy around the hollow's creatures. Worth watching whether he's careless or just new.\", \"importance\": 3, \"scores\": {\"relevance\": 2, \"recognition\": 1, \"continuity\": 0, \"warmth\": 1}, \"flags\": [], \"reason\": \"Kip makes a joke about danger from a beetle, which is a light opening, though it doesn't say much about who Hank is yet.\", \"topics\": [\"beetle\", \"caution\", \"first meeting\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 128,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 13014,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 219,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

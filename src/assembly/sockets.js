@@ -23,6 +23,8 @@ export function expandSocket(info, sock) {
  *  stub stays (squashed along the socket's outward axis), and its glowing tip is gone.
  *  Every piece is tagged userData { part, side: 'L' | 'R' | null, glow }.
  *  Returns the glowing meshes (for bloom or LOD). */
+/** A wing at fold 1: turned this far (radians, about the part's own x, y, z) from spread. */
+const FOLD = { x: 0, y: 1.3, z: 0 };
 export function attachParts(kit, bones, weights, parts, skip = null) {
   const { info } = kit, glowMeshes = [];
   parts.forEach((p, index) => {
@@ -34,6 +36,7 @@ export function attachParts(kit, bones, weights, parts, skip = null) {
       const s = info.sockets[sname]; const bone = bones[s.bone]; if (!bone) continue;
       const stub = !!(skip && skip(index, sname));
       if (stub && m[2]) continue;  // a lost part's glowing tip goes with it
+      if (m[2] && p.spots === false) continue;  // wings without their glowing eyespots (Augie's smoked glass)
       const side = /L$/.test(sname) ? 'L' : /R$/.test(sname) ? 'R' : null;
       const pos = b2t(s.pos); for (const [mm, w] of Object.entries(weights)) { const d = s.morph?.[mm]; if (d && w) pos.addScaledVector(b2t(d), w); }
       const M = socketMatrix(pos, b2t(s.normal), b2t(s.fwd));
@@ -46,6 +49,8 @@ export function attachParts(kit, bones, weights, parts, skip = null) {
       inst.position.set(0, 0, 0); inst.quaternion.identity();
       const k = p.scale ?? 1; inst.scale.set(sname.endsWith('L') && p.mirror !== false ? -k : k, k, k);
       if (stub) inst.scale.multiply(new THREE.Vector3(.75, .2, .75));  // +Y is out of the surface
+      // a folded wing lies down the back (fold 0..1); the left one mirrors the right
+      if (p.fold) inst.rotation.set(FOLD.x * p.fold, FOLD.y * p.fold * (side === 'L' ? -1 : 1), FOLD.z * p.fold * (side === 'L' ? -1 : 1));
       if (p.hidden) { holder.visible = false; holder.userData.hiddenPart = p.type; }  // shown by showPart while a clip needs it
       holder.add(inst); bone.add(holder);
     }

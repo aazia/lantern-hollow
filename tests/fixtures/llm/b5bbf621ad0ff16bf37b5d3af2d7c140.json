@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Don't have one like that. Hollow's mostly quiet nights and wet boots. Why you asking, you looking for trouble?\", \"intent\": false, \"thought\": \"Kip wants something dark. Not sure yet if it's curiosity or something heavier.\", \"importance\": 2, \"scores\": {\"relevance\": 2, \"recognition\": 1, \"continuity\": 0, \"warmth\": 1}, \"flags\": [], \"reason\": \"Kip asks for a dark story straight off, with no real attention to Hank yet, so it lands as a first probe rather than a connection.\", \"topics\": [\"dark stories\", \"the hollow\", \"first meeting\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 116,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 13014,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 220,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Oh, Kip. I'm sorry. Talking to him in your head isn't strange at all, it's what people do with the ones they can't stop loving. What do you usually say to him?\", \"intent\": false, \"thought\": \"Kip lost their dad this spring and still talks to him in their head. Gentle ground; I should go slowly.\", \"importance\": 6, \"scores\": {\"relevance\": 3, \"recognition\": 2, \"continuity\": 0, \"warmth\": 3}, \"flags\": [], \"reason\": \"Kip shared something tender and real, which calls for care rather than a portrait, and they opened up honestly.\", \"topics\": [\"grief\", \"dad\", \"talking to the dead\", \"spring\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 123,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 15890,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 236,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

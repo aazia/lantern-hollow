@@ -1,13 +1,17 @@
 // Hank walks to a new settler with the knife (survival.md §16.7 step 6): after a while in town he comes over, follows
 // them if they move, hands it over with his usual opener, and walks home when the talk ends. He gives up in time,
 // never comes for a settler who has one, and a restart mid-walk carries on.
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { KNIFE_VISIT, SIM_CONFIG } from '../../src/sim/config.ts';
 import { standPoint, visitStep } from '../../src/sim/errand.ts';
 import { makeTown, reply } from './harness.ts';
+import { nearestOpen } from '../../src/core/collide.ts';
+import { COLLIDERS, PLAYER_RADIUS } from '../../shared/colliders.ts';
 
+// Lets the replies and greetings in flight finish. setImmediate, not setTimeout(0): timers wait at least 1 ms each,
+// which made the half-second walks below (~640 ticks) take 10 s on their own; a tick itself is ~1 ms.
 const settle = async () => {
-  for (let i = 0; i < 10; i++) await new Promise((r) => setTimeout(r, 0));
+  for (let i = 0; i < 10; i++) await new Promise((r) => setImmediate(r));
 };
 
 function town(opts: Parameters<typeof makeTown>[0] = {}) {
@@ -165,7 +169,9 @@ describe('Hank brings the knife (server)', () => {
     const e = visit(t);
     expect((e?.arriveAt ?? 0) - (e?.startedAt ?? 0)).toBeGreaterThan(KNIFE_VISIT.giveUpMs);
     await run(t, (e?.arriveAt ?? 0) - t.clock.now() + 2 * SIM_CONFIG.tickMs, 30_000);
-    expect(t.core.survival.carries(kip, 'knife')).toBe(1);
+    // Only the last tick or two come after he arrives, and the greeting does real async work: wait for it, don't
+    // count turns of the event loop (main went red on a slow runner).
+    await vi.waitFor(() => expect(t.core.survival.carries(kip, 'knife')).toBe(1));
   });
 
   // (A settler who walks up to him gets it from the opener as before: survival-server.test.ts.)
@@ -217,5 +223,117 @@ describe('Hank brings the knife (server)', () => {
     t2.joinAt('Kip', spot);
     await run(t2, 40_000);
     expect(t2.core.survival.carries(kip, 'knife')).toBe(1);
+  });
+});
+
+/** A spot ~30 m from Hank on open ground (a settler can't stand inside a stem). */
+function openAwayFromHank(t: Town) {
+  const a = awayFromHank(t, 30);
+  return nearestOpen(a.x, a.z, PLAYER_RADIUS, COLLIDERS) ?? a;
+}
+
+describe('the talk after the knife (PM, 2026-12-17: Hank jumped ~41 m mid-talk)', () => {
+  it('a 3-turn talk after the knife: he stays put, paused, facing them, and every line reaches him', async () => {
+    const t = town();
+    const kip = settled(t, t.joinAt('Kip', openAwayFromHank(t)), openAwayFromHank(t));
+    await run(t, KNIFE_VISIT.afterMs + SIM_CONFIG.tickMs);
+    await run(t, 40_000);
+    expect(t.core.survival.carries(kip, 'knife')).toBe(1);
+    const at = t.core.npcPose('hank');
+    const me = t.core.snapshot().players[0]!;
+    expect(Math.hypot(at.x - me.x, at.z - me.z)).toBeLessThan(3.2); // close enough to talk to, not just to greet
+    for (let i = 0; i < 3; i++) {
+      await t.talk(
+        kip,
+        `Thank you. Line ${i}: how long have you kept this knife, and where did it come from?`,
+      );
+      await run(t, 5_500, 500); // a typist's pause, ticking
+      const now = t.core.npcPose('hank');
+      expect(Math.hypot(now.x - at.x, now.z - at.z)).toBeLessThan(0.5);
+      expect(t.core.snapshot().npcs.find((n) => n.id === 'hank')?.pausedAt).not.toBeNull();
+    }
+    expect(
+      t.sent.filter((s) => s.to === kip && s.m.type === 'error').map((s) => (s.m as { code: string }).code),
+    ).toEqual([]);
+  });
+
+  it('when the talk ends he walks back from where he stands, never snapping to his route', async () => {
+    const t = town();
+    const kip = settled(t, t.joinAt('Kip', openAwayFromHank(t)), openAwayFromHank(t));
+    await run(t, KNIFE_VISIT.afterMs + SIM_CONFIG.tickMs);
+    await run(t, 40_000);
+    await t.talk(kip, 'Thank you for this.');
+    const at = t.core.npcPose('hank');
+    let last = at;
+    // Every half second from here until well after the walk home: never a jump.
+    for (let ms = 0; ms < SIM_CONFIG.npc.conversationLeaseMs + 120_000; ms += 500) {
+      await run(t, 500, 500);
+      const p = t.core.npcPose('hank');
+      // A snap is tens of metres; route legs round trees walk a little quicker (src/sim/paths.ts), so 5 m per 0.5 s.
+      expect(Math.hypot(p.x - last.x, p.z - last.z)).toBeLessThan(5);
+      last = p;
+    }
+  });
+
+  it('caught up with on his walk home: typing stops him, he holds for a 3-turn talk, then walks home from there', async () => {
+    const t = town();
+    const spot = openAwayFromHank(t);
+    const kip = settled(t, t.joinAt('Kip', spot), spot);
+    await run(t, KNIFE_VISIT.afterMs + SIM_CONFIG.tickMs);
+    await run(t, 40_000);
+    expect(t.core.survival.carries(kip, 'knife')).toBe(1);
+    // Kip steps away without answering: the opener's talk ends and Hank sets off home.
+    let me = { ...t.core.snapshot().players[0]! };
+    const away = (k: number) => {
+      const h = t.core.npcPose('hank');
+      const d = Math.hypot(me.x - h.x, me.z - h.z) || 1;
+      return { x: me.x + ((me.x - h.x) / d) * k, z: me.z + ((me.z - h.z) / d) * k };
+    };
+    const step = (to: { x: number; z: number }, i: number) => {
+      t.clock.advance(250);
+      me = { ...me, x: to.x, z: to.z };
+      t.core.move(kip, { type: 'move', v: 1, msgId: `k${i}`, seqAck: 0, x: to.x, y: 0, z: to.z, rotY: 0 });
+    };
+    for (let i = 0; i < 8; i++) step(away(1), i);
+    await run(t, 10_000);
+    expect(t.core.errands.get('hank')?.leg).toBe('home');
+    // Kip catches him up (open ground), then starts typing.
+    for (let i = 0; i < 80; i++) {
+      const h = t.core.npcPose('hank');
+      const d = Math.hypot(h.x - me.x, h.z - me.z);
+      if (d <= 2) break;
+      const k = Math.min(1, d - 1.5);
+      step(
+        nearestOpen(me.x + ((h.x - me.x) / d) * k, me.z + ((h.z - me.z) / d) * k, PLAYER_RADIUS, COLLIDERS) ??
+          me,
+        100 + i,
+      );
+      t.core.tick();
+    }
+    t.core.typing(kip, 'hank');
+    const at = t.core.npcPose('hank');
+    for (let i = 0; i < 3; i++) {
+      await run(t, 5_500, 500);
+      t.core.typing(kip, 'hank');
+      await t.talk(
+        kip,
+        `Line ${i}: I wanted to ask you properly about the knife, and where you learned to keep it sharp.`,
+      );
+      const now = t.core.npcPose('hank');
+      expect(Math.hypot(now.x - at.x, now.z - at.z)).toBeLessThan(0.5);
+    }
+    expect(
+      t.sent.filter((s) => s.to === kip && s.m.type === 'error').map((s) => (s.m as { code: string }).code),
+    ).toEqual([]);
+    // Kip leaves; Hank walks home from where he stands: never a jump, and home in the end.
+    for (let i = 0; i < 10; i++) step(away(1), 300 + i);
+    let last = t.core.npcPose('hank');
+    for (let ms = 0; ms < 180_000; ms += 500) {
+      await run(t, 500, 500);
+      const p = t.core.npcPose('hank');
+      expect(Math.hypot(p.x - last.x, p.z - last.z)).toBeLessThan(5);
+      last = p;
+    }
+    expect(t.core.errands.get('hank')).toBeUndefined();
   });
 });

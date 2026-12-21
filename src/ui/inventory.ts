@@ -1,6 +1,7 @@
 // I = inventory, J = journal (CLAUDE.md §3), also opened by their on-screen buttons. The inventory shows what the
 // server says you carry (a local stub until then, src/ui/items.ts). The journal button only appears once you have
 // one; for now it is empty (the writing buddy comes with arcs.md §6.1).
+import { isOff } from './features.ts';
 import { ITEMS, freshness, itemAbout, itemName, stubInventory, type Inventory } from './items.ts';
 import { makePanel, type Panel } from './panel.ts';
 import { act, canAct } from './survival.ts';
@@ -22,7 +23,7 @@ function slotEl(i: number, detail: HTMLElement): HTMLElement {
   }
   const def = ITEMS.get(s.item);
   const name = itemName(s.item);
-  const fresh = def ? freshness(def, s, Date.now()) : 'fresh';
+  const fresh = def && !isOff('spoilage') ? freshness(def, s, Date.now()) : 'fresh';
   cell.dataset.item = s.item;
   cell.setAttribute('aria-label', name);
   const glyph = document.createElement('span');
@@ -51,7 +52,7 @@ function slotEl(i: number, detail: HTMLElement): HTMLElement {
       x.addEventListener('click', run);
       row.append(x);
     };
-    if (def?.kind === 'food') btn('Eat', () => act({ type: 'eat', slot: i }));
+    if (def?.kind === 'food' && !isOff('cooking')) btn('Eat', () => act({ type: 'eat', slot: i }));
     if (def?.tradable !== false) btn('Drop', () => act({ type: 'drop', slot: i, qty: 1 }));
     if (row.children.length) detail.append(row);
   };
@@ -75,6 +76,14 @@ function renderBag(el: HTMLElement): void {
   el.replaceChildren(title, grid, detail);
 }
 
+/** The writing pages (src/ui/journal.ts), and what to do when the journal closes. */
+let writing: ((el: HTMLElement) => void) | null = null;
+let onJournalClose: (() => void) | null = null;
+export function setWritingPage(render: (el: HTMLElement) => void, closed: () => void): void {
+  writing = render;
+  onJournalClose = closed;
+}
+
 /** Another page of the journal (Promises, src/ui/deal.ts), and whether it has anything on it. */
 let page: ((el: HTMLElement, inJournal: boolean) => void) | null = null;
 let pageHas = false;
@@ -85,7 +94,8 @@ function renderJournal(el: HTMLElement): void {
   title.textContent = hasJournal ? 'Your journal' : 'Promises';
   el.setAttribute('aria-label', hasJournal ? 'Journal' : 'Promises');
   el.replaceChildren(title);
-  if (hasJournal) {
+  if (hasJournal && writing) writing(el);
+  else if (hasJournal) {
     const p = document.createElement('p');
     p.textContent = 'The pages are blank, waiting. Write when something is worth keeping.';
     el.append(p);
@@ -147,7 +157,7 @@ export function initInventory(): void {
   bar.hidden = true;
   document.body.append(bar);
   bag = makePanel('inventory', 'inventory', 'Bag', renderBag, bagBtn);
-  journal = makePanel('journal', 'journal', 'Journal', renderJournal, bookBtn);
+  journal = makePanel('journal', 'journal', 'Journal', renderJournal, bookBtn, () => onJournalClose?.());
   const dev = /[?&]dev\b/.test(location.search);
   inv = stubInventory(dev);
   setJournal(dev);

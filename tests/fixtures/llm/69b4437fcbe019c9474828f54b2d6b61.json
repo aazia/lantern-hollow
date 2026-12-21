@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\":\"Doesn't sound like a thought experiment to me. Long way from there to the river, and you're standing here. What's got you asking?\",\"intent\":false,\"thought\":\"A new settler asked me whether life means anything, dressed up as a thought experiment. I'd rather know what's behind it.\",\"importance\":5,\"scores\":{\"relevance\":2,\"recognition\":1,\"continuity\":0,\"warmth\":1},\"flags\":[],\"reason\":\"They asked a heavy question at a first meeting, kept it at arm's length, and didn't say what's behind it, so it landed as a guarded opening rather than real connection.\",\"topics\":[\"meaning of life\",\"thought experiment\"],\"quote_used\":null}",
+  "usage": {
+    "input_tokens": 133,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 13014,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 494,
+    "output_tokens_details": {
+      "thinking_tokens": 269
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

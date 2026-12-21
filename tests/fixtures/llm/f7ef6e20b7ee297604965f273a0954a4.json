@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Drink? Lamps don't drink, they glow and wait for someone to notice them. Ask me something about the town, and I'll answer it properly.\", \"intent\": false, \"thought\": \"A stranger asked a riddle-like question about the lamps. Playful, but it doesn't engage with anything real yet.\", \"importance\": 2, \"scores\": {\"relevance\": 2, \"recognition\": 1, \"continuity\": 0, \"warmth\": 1}, \"flags\": [], \"reason\": \"The question is playful and aimed at the lamps, not at me, so it barely lands as recognition.\", \"topics\": [\"lamps\", \"small talk\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 113,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 11739,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 215,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

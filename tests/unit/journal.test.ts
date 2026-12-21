@@ -10,7 +10,8 @@ import { JOURNAL } from '../../src/sim/journal.ts';
 import { makeTown, reply } from './harness.ts';
 
 type Of<T extends ServerMessage['type']> = Extract<ServerMessage, { type: T }>;
-const town = () => makeTown({ busy: {}, script: async () => reply({ say: 'Evening.', intent: false }) });
+const town = () =>
+  makeTown({ journal: true, busy: {}, script: async () => reply({ say: 'Evening.', intent: false }) });
 
 function setup() {
   const t = town();
@@ -57,7 +58,7 @@ describe('journal storage (J1)', () => {
     t.core.sendJournal(t.kip);
     expect(t.journal(t.kip)).toEqual({
       buddy: { npcId: 'hank', name: 'Hank Walden' },
-      prompt: null,
+      prompt: expect.objectContaining({ npcId: 'hank' }), // today's (J3)
       entries: [],
     });
   });
@@ -138,5 +139,21 @@ describe('a whole draft fits on the wire', () => {
     expect(bytes).toBeGreaterThan(MAX_MESSAGE_BYTES);
     expect(bytes).toBeLessThan(MAX_LONG_MESSAGE_BYTES);
     expect(ClientMessage.safeParse({ ...m, body: 'x'.repeat(JOURNAL.bodyMax + 1) }).success).toBe(false);
+  });
+});
+
+describe('the journal is off for now (Azia, 2026-12-17)', () => {
+  it('by default: nothing is sent, no prompt is made, and saves are refused', () => {
+    const t = makeTown({ busy: {}, script: async () => reply({ say: 'Mm.', intent: false }) });
+    const kip = t.join('Kip');
+    t.core.journal.give(kip, 'hank'); // even with old data, nothing shows
+    t.core.sendJournal(kip);
+    expect(t.sent.some((s) => s.m.type === 'journal')).toBe(false);
+    expect(t.sql.one<{ n: number }>('SELECT COUNT(*) AS n FROM journal_prompts')?.n).toBe(0);
+    t.core.journalSave(kip, { type: 'journalSave', v: 1, msgId: 'off', seqAck: 0, title: 't', body: 'b' });
+    expect(t.sent.find((s) => s.m.type === 'error' && s.m.replyTo === 'off')?.m).toMatchObject({
+      code: 'journal_refused',
+      reason: 'no_journal',
+    });
   });
 });

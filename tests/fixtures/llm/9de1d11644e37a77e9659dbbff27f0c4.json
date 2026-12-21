@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Oh, tonight? That's a big thing to carry into an evening. How are you feeling about it, underneath the deciding?\", \"intent\": false, \"thought\": \"Kip is about to end things with a boyfriend tonight. A real choice, a real night; I want to hear what's under it.\", \"importance\": 4, \"scores\": {\"relevance\": 2, \"recognition\": 1, \"continuity\": 0, \"warmth\": 2}, \"flags\": [], \"reason\": \"Kip shared a personal decision in a few plain words, which gives me something real to ask about without much to recognise yet.\", \"topics\": [\"ending a relationship\", \"tonight\", \"choosing yourself\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 123,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 15890,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 225,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}

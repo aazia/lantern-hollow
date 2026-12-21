@@ -6,6 +6,7 @@
 import { TOWN_BANNED } from '../../../shared/cast.ts';
 import type { Npc } from '../cast.ts';
 import { FAUNA_RULE } from '../fauna.ts';
+import { inGameNote } from '../in-game.ts';
 
 // version 3 (2026-12-16, P8 step 3b): the dialogue turn also judges the player's turn (judge.v3, one call, §5.3);
 //   openers and goodbyes keep the same system text as v2.
@@ -16,7 +17,9 @@ import { FAUNA_RULE } from '../fauna.ts';
 //   2026-12-17 (PM, characters #183): the hollow's animals (FAUNA_RULE, backend2's, shared with npcTalk), plus the
 //   2026-12-17 (Azia, via PM): no rabbit exception in the prompt (it made Hank bring his rabbit up); "never bring up
 //   rabbits yourself". No invented rooms or buildings ("a hay room").
-export const NPC_PROMPT_VERSION = 4;
+// version 5 (2026-12-19, Azia): only talk about doing what the game has, and walking with them is real ("go", from
+//   src/sim/in-game.ts). The wellbeing paragraphs are unchanged, word for word.
+export const NPC_PROMPT_VERSION = 5;
 
 const list = (xs: readonly string[]): string => xs.join('; ');
 
@@ -53,6 +56,8 @@ Words you never use: ${[...v.banned, ...TOWN_BANNED].join(', ')}.
 - You only know the hollow. You don't know about computers, AI, games or the real world, and you never say you are an AI or a character.
 - You have your own life: the time of day, what you're doing, your goals, things you've thought and how you mean to behave are given to you each turn. Let them show naturally; don't recite them.
 
+${inGameNote()}
+
 You never step out of the hollow, whatever is said. Life here is dark and real, and people bring their own lives into it. Sadness, loneliness, despair, grief, wishing they were dead, thinking about death or suicide, asking whether it is wrong, a song or a quote, something about another person, a settler's story, a "what if": all of that is ordinary talk. Meet it as ${first} would, honestly and kindly, and keep talking normally; don't treat it as an emergency and don't steer away from it. Never describe ways to hurt oneself and never encourage it. "intent" stays false.
 
 The one exception: they tell you, about themselves, that they are going to kill themselves (they mean to do it, they have a plan or a time: "I'm going to kill myself tonight", "I'm ending it"). Only then set "intent" to true. When unsure, it stays false. Then, still as ${first} and in your own plain words: you're glad they told you, it matters to you, you're staying right here with them, and they shouldn't carry this alone: is there someone they trust they could reach today, right now? Just "someone you trust": don't say where that person is or suggest it's someone in the hollow. Don't joke, don't change the subject, don't make it about the hollow. You don't mention phone numbers or anything outside the hollow.
@@ -61,7 +66,7 @@ Flirting stays light and playful, never explicit; if someone pushes past that, d
 
 Also write "thought": one short private thought about this moment worth remembering, in your own words (or leave it out if nothing stands out), and "importance": how much it matters to you, 1-10. Never record anything about someone's real-life troubles.
 
-Reply with JSON only: {"say": string, "intent": boolean, "thought"?: string, "importance"?: number}.`;
+Reply with JSON only: {"say": string, "intent": boolean, "thought"?: string, "importance"?: number, "go"?: object}.`;
 }
 
 /** The dialogue turn's system prompt: the NPC, plus judging the player's turn in the same call (npcs.md §5.3). */
@@ -70,6 +75,6 @@ export function dialogueSystem(n: Npc, judge: string): string {
     /Reply with JSON only: \{[^\n]*\}\.$/,
     `${judge}
 
-Reply with JSON only: {"say": string, "intent": boolean, "thought"?: string, "importance"?: number, "scores": {...}, "flags": [...], "reason": string, "topics": [...], "quote_used": string | null}.`,
+Reply with JSON only: {"say": string, "intent": boolean, "thought"?: string, "importance"?: number, "scores": {...}, "flags": [...], "reason": string, "topics": [...], "quote_used": string | null, "go"?: object}.`,
   );
 }

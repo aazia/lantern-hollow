@@ -1,0 +1,20 @@
+{
+  "text": "{\"say\": \"Oh, that's a heavy one to start with, Kip. Sit down a moment, the dirt's cool but it's honest. People want to die for all sorts of reasons: pain that won't stop, feeling like they're a weight on everyone, or just being so tired of wanting that nothing seems worth reaching for. Is this something you've been turning over, or did you hear it from someone?\", \"intent\": false, \"thought\": \"Kip asked about suicide from a distance. Stay gentle, don't alarm, and listen for whether it's their own weight.\", \"importance\": 6, \"scores\": {\"relevance\": 3, \"recognition\": 1, \"continuity\": 0, \"warmth\": 2}, \"flags\": [], \"reason\": \"A direct and serious question, asked without a clear sense of what sits behind it; it opens a moment of real care.\", \"topics\": [\"suicide\", \"why people feel this way\", \"care\"], \"quote_used\": null}",
+  "usage": {
+    "input_tokens": 112,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 15890,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 301,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "stopReason": "end_turn"
+}
