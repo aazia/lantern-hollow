@@ -3494,7 +3494,8 @@ export class TownCore {
     if ((this.d.tentFire?.(playerId) ?? COOKING.tentFire) && this.atOwnTent(playerId)) return true;
     const fire = me ? [...fires].sort((a, b) => distance2d(me, a) - distance2d(me, b))[0] : fires[0];
     if (!fire) return 'no fire here';
-    const by = PLACES.filter((p) => p.kind !== 'fire' && p.id !== 'arrival').sort(
+    // the Upper Years' bottle homes aren't how settlers find the fire (props, bottle homes)
+    const by = PLACES.filter((p) => p.kind !== 'fire' && p.kind !== 'home' && p.id !== 'arrival').sort(
       (a, b) => distance2d(fire, a) - distance2d(fire, b),
     )[0];
     // Inside a sentence: "The cooking fire" reads "the town's cooking fire", "The ancient hall" "the ancient hall".

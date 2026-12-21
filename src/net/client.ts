@@ -155,6 +155,22 @@ export class NetClient {
     return msgId;
   }
 
+  /** The first session (shared/lessons.ts): something only the screen knows. Not retried; the server asks again by
+   *  waiting for the next one. */
+  lessonReport(step: string, what: Extract<ClientMessage, { type: 'lessonReport' }>['what']): void {
+    this.raw({ type: 'lessonReport', step, what });
+  }
+  lessonSkip(): void {
+    this.raw({ type: 'lessonSkip' });
+  }
+  /** A → Offer: give an NPC what they asked for. A → Take mushrooms together. Both only ask: pressed again if lost. */
+  offer(npcId: string, item: string): void {
+    this.raw({ type: 'offer', npcId, item });
+  }
+  together(npcId: string): void {
+    this.raw({ type: 'together', npcId });
+  }
+
   /** "What is this?": show Hank a mushroom you carry (by item id). Answered by his `npcSay` (replyTo), or an error. */
   ask(itemId: string): string {
     const msgId = crypto.randomUUID();

@@ -19,6 +19,7 @@ import { SURF, uwH } from '../world/reef.ts';
 import { H, WY, lerp, rx } from '../world/terrain.ts';
 import { deckAt } from '../core/paths.ts';
 import { hungerSlow } from './body.ts';
+import { moveMods, myEffect } from '../ui/effects.ts';
 import { underwaterOn } from '../ui/features.ts';
 import { onMoveEvent } from './dive.ts';
 import { ctl } from './keys.ts';
@@ -58,17 +59,18 @@ function solids(): readonly Collider[] {
 }
 
 function env(): Env {
+  const mods = moveMods(myEffect()?.prims);
   return {
     height: H,
     deck: deckAt,
     waterY: WY,
     // a ghost passes through solid things (Azia); the world's edges still hold (pushOut keeps you in the world)
     colliders: isGhost() ? [] : solids(),
-    slow: hungerSlow(),
+    slow: hungerSlow() * mods.speed,
     floorUW: uwH,
     surfaceUW: SURF,
     move: CONFIG.move,
-    jump: CONFIG.jump,
+    jump: { speed: CONFIG.jump.speed * mods.jump, gravity: CONFIG.jump.gravity * mods.gravity },
     camera: CONFIG.camera,
     controls: CONFIG.controls,
   };

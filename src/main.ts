@@ -96,10 +96,13 @@ import { fakeConnection, feed, initOnline, sentState, updOnline } from './player
 import { setTownHour, townsfolkState, updTownsfolk } from './npc/townsfolk.ts';
 import { overheardQueue, updOverheard } from './npc/overheard.ts';
 import { initJournal, journalState, updJournal } from './ui/journal.ts';
+import { updClock, clockState } from './ui/clock.ts';
+import { lessonState } from './ui/lesson.ts';
 import { mapState, setMapBridge, setMapCaves, updMap } from './ui/map.ts';
 import { applyLook, initLook, lookState, reduced, resetLook } from './player/look.ts';
 import { talkState } from './ui/talk.ts';
 import { bubbleTexts, updBubbles } from './ui/bubbles.ts';
+import { effectLookState, settlerScale, updEffectLook } from './player/effectLook.ts';
 import { ghostsState, settlersState, updOthers } from './player/others.ts';
 import { creationResult, creationState, openCreation, setSurpriseSeed } from './ui/creation/flow.ts';
 import { firstSettlerState } from './ui/firstSettler.ts';
@@ -135,6 +138,7 @@ function step(dt: number, draw = true): void {
   const t = uT.value;
   G.frame++;
   updOthers(dt);
+  updEffectLook(dt);
   updTownsfolk(dt);
   updWild(dt);
   updOverheard(dt);
@@ -142,6 +146,7 @@ function step(dt: number, draw = true): void {
   updForum();
   updDeal();
   updMap(dt);
+  updClock(dt);
   updJournal(dt);
   updBubbles(dt); // every mode: underwater they hide instead of hanging on screen
   updDaylight(); // the look for the hour, before anything is drawn (also on frames the tests step without drawing)
@@ -455,6 +460,10 @@ function initMain2() {
       overheard: overheardQueue,
       talk: talkState,
       map: mapState,
+      effectLook: effectLookState,
+      settlerScale,
+      clock: clockState,
+      lesson: lessonState,
       /** The journal (never a draft's words): its state, and the server's messages until J1's schema is on main. */
       journal: { state: journalState },
       mapBridge: setMapBridge,
