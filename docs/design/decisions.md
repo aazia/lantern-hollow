@@ -2028,6 +2028,40 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
 - 2026-12-16 [pm]: Azia: "there needs to be a way to look up and down maybe with the mouse". She chose drag to look: hold the right mouse button (or the left on empty world) and drag to look up/down and around; releasing eases back to level; no pointer lock, cursor always visible, UI clicks unaffected; keyboard turning stays. Also, from her playtest ("yes, flatten and focus camera on them"): while talking, the camera frames the NPC and the grass around both of you flattens so tiny characters aren't hidden.
 - 2026-12-16 [pm]: Relationship values are never shown to players (Azia): no numbers, meters, hearts, bars, labels like "friend" or "close", or toasts such as "+3 friendship" anywhere in player UI, for friendship and every other relationship value (affinity, respect, trust, debts). Players experience relationships only through NPC behaviour. Each cast NPC gets a "relationship tells" table in cast-profiles.md (stranger / acquaintance / friend / close / 100: greetings, body language, topics raised, invitations, and how they act when the relationship cools from neglect or a slight), and the NPC prompt is driven by those tells. Unlocks are gradual: behaviours of the next band start appearing occasionally before its threshold, more often as it nears. The server never sends relationship values to any client, with one exception: an admin-only debug panel (Azia's account, the admin role in hosting.md) shows the real values and recent changes with their reasons. A server test fails if any player-facing message carries a relationship value. Audit on 2026-12-16: no player UI, message or help answer shows friendship today. npcs.md §5.3 already said "Players never see a number"; it is widened to every relationship value.
 - 2026-12-16 [pm]: Azia: "there needs to be a map in the game so players can find their way around. it should open when you press m". M opens the map; the sound toggle moves to N (the on-screen speaker button stays). The map is whole from the start (no fog of war) and shows named places (Palm Court, the ancient hall, Bernardo's stand, the river, the reef, the goblin caves, the Forum board), you and your tent, where the NPCs are now, and other players who are online. Painted to match the game's look. Added to v1.
+- 2026-12-16 [props]: # The Upper Years' bottle homes in the game (plan B)
+
+  Astra's four Batch 3b bottle homes stand round the fairy glade's edges, on the spots the PM approved (plan B: a
+  solid footprint, no walkable deck yet, map entries). Doors are closed and there's no way in
+  (decisions/2026-12-16-characters-bottle-homes.md).
+
+  | Home | Spot | Turn (rotY) | Front faces |
+  |---|---|---|---|
+  | orb-keeper (H1) | (−18.79, 117.71) | −3.074 | the hall trail, 10.5 m south (re-aimed) |
+  | planter (H2) | (−11.5, 85) | 0.884 | its nearest trail |
+  | bringer (H3) | (−14.5, 102) | 0.281 | its nearest trail |
+  | eldest (H4) | (−10.5, 124) | 2.727 | its nearest trail |
+
+  - **Models:** her files (checksummed, in assets/src/astra/batch-3b/) join landmarks.glb. Each home's separate
+    liquid_glow mesh becomes its own model, `<id>-liquid`. It's drawn unlit and slightly see-through, so the bottle
+    glows from inside. It holds still for now: she left the liquid's movement to us.
+    - Levels switch at her 30 and 70 m.
+    - landmarks.glb grows from 0.56 to 1.36 MB; all twelve files share one atlas.
+  - **Solid:** one circle, r 2.1, over the bottle (3 m across), stump and stilts. Her boardwalk and steps reach past
+    it (about 2.6 m to the sides) and aren't walkable yet.
+    - 2.1 rather than a full-footprint 2.4: the eldest's home stands 2.34 m from a harvest spot (fungus-pockmark-2).
+      Regenerating the fungi spots would have moved 48 of 60 of them, so the circle stays clear of it instead.
+  - **Grass and flowers** are cleared 3 m round each home, the same clearing as tents and memorial trees, so nothing
+    grows through the boardwalk.
+  - **On the map:** home-orb-keeper, home-planter, home-bringer and home-eldest in places.json.
+    - New `kind: "home"`.
+    - New `"flat": false`, with visuals' OK: the hills aren't flattened round them, so terrain-data.ts doesn't change.
+      Flattening would have dented the hill south of the planter's home by up to 1.65 m.
+    - Tents keep their usual 4 m from them.
+    - The cooking-fire hint skips homes, so it still says "by Bernardo's stand" rather than "by the bringer's
+      bottle".
+  - **Known on main:** a giant's low cap overhangs the eldest's home until visuals' #326 (giant heights) lands, as
+    the Batch 3b layout notes said.
+  - **`?props=old`:** hides the homes but keeps their solids, like every landmark.
 - 2026-12-16 [props]: # The Braid in v1: across the hall trail before Palm Court
 
   Azia: "i want the braid in v1". Placement A, approved via the PM.
@@ -3056,6 +3090,14 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   - **Camera (P8):** the default is high behind: 6 m back, 4.5 m up, 35° down (src/core/boom.ts HIGH). V cycles high,
     shoulder, first person. Under ?shot the default stays first person (the tests' fixed eye). Tags, labels, sound and
     lights measure from you, not the camera (`eyePos`).
+- 2026-12-21 [backend1]: # The field guide on J (backend1, plan B2)
+
+  - Opens on **J**, as a page of the same panel as Promises (a journal still wins the title if one exists). Hidden until there is something in it.
+  - One entry per mushroom species found, or heard of (a friend told you). It always shows what the mushroom looks like; its **name** shows by the rule in `content/rules/field-guide.json` (`names`): `hank` (only after Hank has named it for you; the default) or `find` (as soon as you find one). A data switch for Azia to flip.
+  - Facts are made from what you do and are stored with how you learned them: using one (`effect:<id>`, experiment), where you picked it (`place:<place>`, observation), the time of day (`time:<phase>`, observation). Facts are words from data, never free text, so nothing a player writes reaches another player or a prompt.
+  - **Tell**: stand within 10 m of another settler and press Tell on a fact; at most 8 new tellings an hour. You can pass on only what you found out yourself; the friend keeps it as *heard* (marked with who told them) until they see or try it themselves, which confirms it. Hearsay cannot be passed on further.
+  - Migration 40: `field_guide` (found or heard-of) and `field_guide_facts` (fact, how, who told, confirmed). Owner data: in the account export and removed on account deletion. A fact someone told you keeps the teller's id; after the teller's account is deleted it shows without a name.
+  - Not in this PR: NPCs telling you facts through conversation (plan B2's "show to Hank" flow for other NPCs); it waits for B5 where the NPCs' memory of effects comes in, so their lines are written once.
 - 2026-12-21 [backend1]: # Mushroom effects: Use on yourself (backend1, plan B1)
 
   Azia approved plan B (mushroom expeditions) on 20 Dec; this is its first batch.

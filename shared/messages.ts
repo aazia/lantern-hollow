@@ -199,6 +199,14 @@ export const ClientMessage = z.discriminatedUnion('type', [
       z.object({ type: z.literal('eat'), slot: z.number().int().min(0).max(MAX_SLOTS) }),
       /** Use a mushroom on yourself (content/rules/effects.json); answered by `effect`. */
       z.object({ type: z.literal('use'), slot: z.number().int().min(0).max(MAX_SLOTS) }),
+      /** Tell a settler near you something from your field guide (plan B2): a fact about a mushroom, by its ids. They
+       *  keep it as heard until they find it out themselves. Answered by `survival` with no events, or refused. */
+      z.object({
+        type: z.literal('tell'),
+        toPlayerId: z.string().min(1).max(64),
+        species: z.string().min(1).max(40),
+        fact: z.string().min(1).max(60),
+      }),
       z.object({
         type: z.literal('drop'),
         slot: z.number().int().min(0).max(MAX_SLOTS),
@@ -382,6 +390,29 @@ export const ServerMessage = z.discriminatedUnion('type', [
     creatures: z.array(CreatureState).optional(),
   }),
   z.object({ type: z.literal('joined'), ...serverEnvelope, player: EntityState }),
+  /** Your field guide (plan B2, docs/design/decisions/2026-12-21-backend1-field-guide.md): yours alone. Sent on arrival and
+   *  whenever it changes. `name` is there only when the naming rule allows (Hank has named it, or found-is-named). */
+  z.object({
+    type: z.literal('guide'),
+    ...serverEnvelope,
+    entries: z.array(
+      z.object({
+        species: z.string(),
+        label: z.string(),
+        name: z.string().optional(),
+        found: z.boolean(),
+        facts: z.array(
+          z.object({
+            id: z.string(),
+            text: z.string(),
+            how: z.enum(['experiment', 'observation', 'told']),
+            confirmed: z.boolean(),
+            by: z.string().optional(),
+          }),
+        ),
+      }),
+    ),
+  }),
   /** A mushroom effect (content/rules/effects.json; plan B1) on someone, or `effect: null` when it's cleared. To the
    *  one who used it (`line`: what it feels like) and, if the effect is `visible`, to everyone: others get no line.
    *  `endsAt` is server ms; the client ends it itself. `prims`: the effect's primitives, which the client draws. */

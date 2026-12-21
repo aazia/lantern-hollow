@@ -1333,6 +1333,20 @@
    "answer": "Open your bag (I), pick a mushroom and press Use. A few do something odd for a few minutes: you might glow, or giggle, or change size. It's only ever for you, one at a time, and it wears off. Ribbit. Not every mushroom does anything. Try them and see."
   },
   {
+   "id": "field-guide",
+   "menu": "Survival and food",
+   "feature": "fungi.guide",
+   "source": "plan B2 (Azia's mushroom expeditions)",
+   "questions": [
+    "what is the field guide",
+    "where do I see what I found out about mushrooms",
+    "can I tell a friend about a mushroom",
+    "what does J do"
+   ],
+   "keywords": ["guide", "field guide", "notes", "tell", "friend", "journal", "found out"],
+   "answer": "Press J. Once you find a mushroom, the field guide keeps what you found out about it: where you picked it, when, what it did when you used it. Stand near a friend and press Tell to pass on something you found out yourself. They'll keep it as heard until they try it themselves. Ribbit. Notes beat rumours."
+  },
+  {
    "id": "offer",
    "menu": "Talking to people",
    "feature": "npc.offer",

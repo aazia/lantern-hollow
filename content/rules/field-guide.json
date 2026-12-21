@@ -1,0 +1,23 @@
+{
+  "$comment": "The field guide on J (docs/design/decisions/2026-12-21-backend1-field-guide.md, plan B2). names: 'hank' shows a species' NAME only once Hank has named it for you (until then what it looks like); 'find' shows the name as soon as you find one. A data switch, Azia's call. Facts are made from what happens: using one (effect), where you picked it (place), at what time of day (time); a fact a friend tells you is kept as heard until you see it yourself. place/time: the words after 'Found'. tell: how far away you may be to tell a friend a fact, and how many tellings an hour. [DEFAULT, Azia to confirm] numbers, backend1.",
+  "names": "hank",
+  "tell": { "rangeM": 10, "perHour": 8 },
+  "place": {
+    "riverbank": "on the riverbank",
+    "reef": "on the reef",
+    "meadow": "in the meadow",
+    "cap-litter": "in the litter under the big caps",
+    "giants": "on the giant stems",
+    "logs": "on an old log",
+    "b2-planks": "by the plank bridge",
+    "glade-pond": "by the glade pond",
+    "dark-grove": "in the dark grove",
+    "market": "near the market"
+  },
+  "time": {
+    "dawn": "at dawn",
+    "day": "in the daytime",
+    "dusk": "at dusk",
+    "night": "at night"
+  }
+}
