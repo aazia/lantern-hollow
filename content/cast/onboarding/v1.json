@@ -27,6 +27,12 @@
       "It seems like you have everything you need to start your journey, I suppose.",
       "Oh! Whenever you're ready to call it a day, go up to your tent, press **A** and select **Save and Quit**.",
       "You know where I am if you need me."
+    ],
+    "farewellNoTent": [
+      "Well, you've certainly been busy.",
+      "It seems like you have everything you need to start your journey, I suppose.",
+      "Oh! Whenever you're ready to call it a day, find yourself a quiet spot, press **A** and pitch your tent. Then **A** again to rest.",
+      "You know where I am if you need me."
     ]
   },
   "simone": {

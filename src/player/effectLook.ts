@@ -1,7 +1,8 @@
 // What mushroom effects look like (content/rules/effects.json, src/sim/effects.ts): the closed set of primitives the
 // server sends (`prims`), drawn here on your body and everyone's: size, tint and glow, sway and dance, a trail of
 // beads, sparks or lace, a laugh now and then, a quieter world, and a faint wash of colour over your own view.
-// Nothing here decides anything. `reveal` (hidden things showing through) waits for art from visuals.
+// Nothing here decides anything. `reveal` (the lace on the edges of the view and the hidden things showing through)
+// is drawn by src/world/veil.ts.
 import * as THREE from 'three';
 import { setMuffle } from '../audio/audio.ts';
 import { scene } from '../render/renderer.ts';
@@ -11,6 +12,7 @@ import { H } from '../world/terrain.ts';
 import { settlerBodies } from './others.ts';
 import { P } from './player.ts';
 import { selfBody } from './view.ts';
+import { updVeil } from '../world/veil.ts';
 
 type Prims = Shown['prims'];
 const num = (p: Prims, k: string, d: number): number => (typeof p[k] === 'number' ? (p[k] as number) : d);
@@ -153,6 +155,7 @@ export function updEffectLook(dt: number): void {
   }
   const me = selfBody();
   const mine = myEffect();
+  updVeil(dt, mine?.prims.reveal === true, mine ? str(mine.prims, 'tint') : undefined);
   if (me) onBody('self', 'You', me.obj, me.moving, mine?.prims, clockT, dt);
   for (const id of [...laughAt.keys()]) if (!seen.has(id)) laughAt.delete(id);
   // your own laugh is heard even when the camera is first person and there is no body: a bubble over you

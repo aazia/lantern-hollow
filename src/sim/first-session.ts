@@ -58,10 +58,12 @@ export const LessonState = z.object({
   pair: z.number().int(),
   /** Their tutorial mushrooms still in the ground. */
   spots: z.array(Spot),
+  /** No ready-made tent site was free for them, so no tent is standing: the frog must not send them to it. */
+  homeless: z.boolean().optional(),
 });
 export type LessonState = z.infer<typeof LessonState>;
 
-export const startLessons = (): LessonState => ({
+export const startLessons = (homeless = false): LessonState => ({
   step: 'move',
   forward: 0,
   left: 0,
@@ -71,6 +73,7 @@ export const startLessons = (): LessonState => ({
   noticed: false,
   pair: 0,
   spots: [],
+  ...(homeless && { homeless: true }),
 });
 
 export type LessonEvent =
@@ -175,7 +178,7 @@ export function viewOf(s: LessonState): LessonView | null {
       case 'offer':
         return simone('offer', v.simone.offer);
       default:
-        return frog('farewell', v.frog.farewell);
+        return frog('farewell', s.homeless ? v.frog.farewellNoTent : v.frog.farewell);
     }
   };
   return {

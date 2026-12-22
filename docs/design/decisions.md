@@ -3163,6 +3163,11 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   - The server sends `effect` to you (with the line) and, if the effect is visible, to everyone connected (without the line); a new arrival gets the ones in force. Clients end an effect themselves at `endsAt`. The server's speed cap moves with the effect's `speed`. Reach, talk and tent distances do not change with size; colliders stay on the client.
   - The client draws the primitives later (visuals); this PR carries the data, the rules, the bag button and the frog's help answer.
   - Held back until Azia answers: death by mushroom (B4); built so toxin conditions can plug in.
+- 2026-12-21 [backend1]: # The frog's farewell when no tent is standing (backend1)
+
+  - A new arrival is given a ready-made tent when a site is free (giveHome). If none is, they keep their tent kit and pitch it themselves; the tutorial state now records `homeless`, and the frog's farewell uses `frog.farewellNoTent` instead of "go up to your tent". Nothing else in the tutorial mentions the tent.
+  - New line, written by backend1 while Characters is paused, **for Characters to review** in the frog's voice: "find yourself a quiet spot, press **A** and pitch your tent. Then **A** again to rest." It names the real action labels, not "Save and Quit" (the open label question from the gap list).
+  - No migration: the lesson state is JSON with an optional flag.
 - 2026-12-21 [backend1]: # Simone's tip (backend1, plan B6)
 
   - Once you have found a mushroom, when Simone opens a conversation she would have opened anyway (never a forced one), she may add a tip: where something you haven't found grows, and what it looks like, never its name. At most one every 20 hours, never a species you have found or been pointed at.
@@ -3235,3 +3240,16 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   ---
   - **Decision (PM, from backend1's docs pass):** §3 now says J is a page of the same panel as the bag, and that Bag → Use applies a mushroom to yourself only.
   - **Where:** CLAUDE.md §3; docs/design/survival.md §16.12.
+- 2026-12-21 [visuals]: # The veil lace: the `reveal` effect's look (visuals, 2026-12-21)
+
+  The veil (content/rules/effects.json, `reveal`, tint #e8d9ff, 180 s) is drawn here; the effect state comes from the client (#539).
+  - **Lace on the edges of the view:** a scalloped doily of fine perforations, in the final composite (src/render/post.ts, `laceU`),
+    made in code, no art asset. It eases in and out (src/world/veil.ts, about a second); the effect's own end ends it.
+  - **Reduced motion:** the lace stays off (its edge breathes); the hidden things still show, without their shimmer.
+  - **Things you hadn't noticed:** 28 static things (content/world/veil.json, from tools/world/veil-spots.ts, kinds lacecap,
+    veilbloom, whisper-ring) drawn as pale outlines with a slow shimmer, seen through leaves, fading with distance. They are
+    always there but only drawn under the veil. Never solid, never on the map (first-session §3), not in the seeded world
+    (plain meshes on layer 1, so the river does not reflect them and the layout golden is untouched).
+  - **Tests:** tests/unit/veil.test.ts (spots on open ground, off trails and places), tests/e2e/veil.spec.mjs (shows, eases away,
+    reduced motion). Regenerate the spots after any world change: `npx tsx tools/world/veil-spots.ts`.
+  - **For characters:** the frog's help may want a line about the veil's lace (they write the words).

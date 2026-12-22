@@ -12,6 +12,8 @@ export type Shader<U> = THREE.ShaderMaterial & { uniforms: U };
 type Tex = THREE.IUniform<THREE.Texture | null>;
 const tex = (t: THREE.Texture | null = null): Tex => ({ value: t });
 const num = (v: number): THREE.IUniform<number> => ({ value: v });
+/** The veil's lace over the edges of the view (src/world/veil.ts): how much (0 off) and its colour, linear. */
+export const laceU = { uLace: num(0), uLaceC: { value: { x: 0.9, y: 0.85, z: 1 } } };
 
 let pScene: THREE.Scene,
   pCam: THREE.OrthographicCamera,
@@ -105,10 +107,11 @@ for(int i=0;i<40;i++){a+=sky(p)*w;w*=.965;p-=d;}gl_FragColor=vec4(vec3(a/40.)*uO
       uB: num(CONFIG.look.bloom),
       tR: tex(rtRay.texture),
       uUW: num(0),
+      ...laceU,
       tD: tex(rtMain.depthTexture),
       ...ghostU,
     },
-    `uniform sampler2D t,b0,b1,b2,tR,tD;uniform float uT,uE,uB,uUW;varying vec2 vUv;
+    `uniform sampler2D t,b0,b1,b2,tR,tD;uniform float uT,uE,uB,uUW,uLace;uniform vec3 uLaceC;varying vec2 vUv;
 ${GHOST_HEAD}
 vec3 aces(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
 vec3 pal(float h){return .5+.5*cos(6.283*(vec3(0.,.33,.67)+h));}
@@ -124,7 +127,13 @@ c+=texture2D(tR,uv).r*vec3(.25,.75,1.)*1.6*(1.-uUW);
 c+=bl;c*=uE;
 ${GHOST_GRADE}
 float L=dot(c,vec3(.2126,.7152,.0722));c=max(mix(vec3(L),c,1.15),0.);
-c*=1.-smoothstep(.12,.55,dot(q,q)*1.6)*.55;c=mix(c,c*vec3(.7,1.05,1.2),uUW*.5);
+c*=1.-smoothstep(.12,.55,dot(q,q)*1.6)*.55;
+if(uLace>0.){float r=length(q)*2.,a=atan(q.y,q.x);
+ float d=r-(.97+.04*abs(sin(a*13.)));
+ vec2 g=vUv*vec2(170.,100.)+.5*vec2(floor(vUv.y*100.)*.5,0.);float cell=length(fract(g)-.5);
+ float fill=smoothstep(0.,.3,d),rim=1.-smoothstep(0.,.012,abs(d)),holes=smoothstep(.26,.4,cell);
+ float lace=(fill*(.2+.55*holes)+rim*.75)*(.9+.1*sin(uT*1.4+a*5.));
+ c=mix(c,uLaceC*1.1,clamp(lace*uLace,0.,.8));}c=mix(c,c*vec3(.7,1.05,1.2),uUW*.5);
 c=pow(aces(c),vec3(1./2.2));
 ${GHOST_FROST}
 c+=(fract(sin(dot(vUv*1000.+uT,vec2(12.9898,78.233)))*43758.5453)-.5)/128.;gl_FragColor=vec4(c,1.);}`,
