@@ -2697,7 +2697,7 @@ export class TownCore {
       );
       // With the settler in one transaction: two arriving together can't be given the same site.
       this.giveHome(playerId, p.settler.look.tent);
-      if (this.d.newArrival) this.lessons.start(playerId);
+      if (this.d.newArrival) this.lessons.start(playerId, !this.camps.of(playerId));
     });
     this.settledCache.set(playerId, true);
     this.looks.delete(playerId);
