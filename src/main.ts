@@ -46,6 +46,7 @@ import { initGlade1 } from './world/glade.ts';
 import { initBoard1 } from './world/board.ts';
 import { initLandmarks1, loadLandmarks, updLandmarks } from './world/landmarks.ts';
 import { eventSetsState, initEventSets1, loadEventProps, updEventSets } from './world/eventSets.ts';
+import { initVeil, veilState } from './world/veil.ts';
 import { initPathGlow1 } from './world/pathGlow.ts';
 import { bridgesState, initBridges1, loadBridges, setBridgeState } from './world/bridges.ts';
 import { initOpenTrails1 } from './world/openTrails.ts';
@@ -514,6 +515,8 @@ function initMain2() {
       giantMoves: () => giantMoves,
       /** The town project's set dressing (src/world/eventSets.ts): what each gathering shows now. */
       eventSets: eventSetsState,
+      /** The veil-lace look (src/world/veil.ts): how far the lace and the hidden things are showing. */
+      veil: veilState,
     };
     window.__ready = 1;
   } else requestAnimationFrame(loop);
@@ -536,6 +539,7 @@ function build() {
   initGlade1();
   initLandmarks1();
   initEventSets1();
+  initVeil();
   initVillage1();
   initParticles1();
   initGoblins1();
