@@ -4,6 +4,7 @@
 // `**bold**` and `{key:X}` are turned into elements here, never parsed as markup.
 import type { LessonReport, LessonView } from '../../shared/lessons.ts';
 import { townsfolk } from '../npc/townsfolk.ts';
+import { frogHop } from '../npc/frog.ts';
 
 type Send = {
   lessonReport(step: string, what: LessonReport): void;
@@ -167,7 +168,10 @@ export function closeSay(): void {
   if (!say || say.hidden) return;
   window.clearTimeout(sayTimer);
   say.hidden = true;
-  if (sayStep === 'farewell') report('dialogueClosed');
+  if (sayStep === 'farewell') {
+    frogHop();
+    report('dialogueClosed');
+  }
 }
 export const sayOpen = (): boolean => !!say && !say.hidden;
 

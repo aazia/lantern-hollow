@@ -149,6 +149,17 @@ export function settlerBodies(): {
   return [...others].map(([id, o]) => ({ id, name: o.name, obj: o.obj, moving: o.walking, ghost: o.ghost }));
 }
 
+/** Where a settler stands now, or null when they aren't drawn (for how loud their voice is). */
+export function settlerPos(id: string): { x: number; z: number } | null {
+  const o = others.get(id);
+  return o ? { x: o.obj.position.x, z: o.obj.position.z } : null;
+}
+
+/** A ring on the name of everyone speaking now (voice). */
+export function markSpeaking(ids: ReadonlySet<string>): void {
+  for (const [id, o] of others) o.label.classList.toggle('speaking', ids.has(id));
+}
+
 /** Where a settler's head is now (for bubbles), or null if they aren't here. */
 export function headOf(id: string): THREE.Vector3 | null {
   const o = others.get(id);

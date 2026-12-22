@@ -138,10 +138,13 @@ export const ACTIONS: Action[] = [
   },
   {
     id: 'sleep',
-    get label() {
-      return underStars() ? 'Sleep under the stars' : 'Sleep in your tent';
+    // the frog's farewell says exactly this (content/cast/onboarding/v1.json); the hint says which kind of rest it is
+    label: 'Save and Quit',
+    get hint() {
+      return underStars()
+        ? 'Sleep under the stars and leave the hollow for now'
+        : 'Sleep in your tent and leave the hollow for now';
     },
-    hint: 'Rest here and leave the hollow for now',
     when: (c) => c.mode === 'land' && !c.busy && canSleep(),
     run: () => sleep(),
   },

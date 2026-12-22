@@ -1,5 +1,5 @@
 // Your camp (survival.md §16.2): A → Pitch your tent here shows visuals' claim preview ahead of you, judged by the
-// server's own rules; Enter pitches it. Camps from the server are drawn; A → Sleep in your tent says goodnight.
+// server's own rules; Enter pitches it. Camps from the server are drawn; A → Save and Quit says goodnight.
 import { test, expect } from '@playwright/test';
 import { openGame } from './helpers.mjs';
 
@@ -92,8 +92,8 @@ test('camps are drawn; in your own tent A → Sleep says goodnight, closes, and 
   // a standing tent is the tent, Astra's claim stake and the tent frog beside its door; a claim is its marker
   await expect.poll(() => page.evaluate(() => __h.camps().map((c) => c.drawn))).toEqual([3, 1]);
   await page.keyboard.press('KeyA');
-  expect(await menu()(page)).toContain('Sleep in your tent');
-  await page.locator('#actions button', { hasText: 'Sleep in your tent' }).click();
+  expect(await menu()(page)).toContain('Save and Quit');
+  await page.locator('#actions button', { hasText: 'Save and Quit' }).click();
   expect((await page.evaluate(() => __h.sent())).act).toEqual([{ type: 'sleep' }]);
   await feed(page, { type: 'slept', v: 1, seq: 5, replyTo: 'act1' });
   await expect(page.locator('#fadeT')).toHaveText("Goodnight. You sleep in your tent. Come back any time; you'll wake here.");
@@ -107,7 +107,7 @@ test('camps are drawn; in your own tent A → Sleep says goodnight, closes, and 
   expect(errors).toEqual([]);
 });
 
-test('before the tent stands, at your claim A → Sleep under the stars; away from it, no Sleep', async ({ page }) => {
+test('before the tent stands, at your claim A → Save and Quit (under the stars); away from it, no Save and Quit', async ({ page }) => {
   const { errors, step } = await openGame(page);
   await step(1);
   await page.evaluate(() => __h.fakeOnline());
@@ -119,9 +119,10 @@ test('before the tent stands, at your claim A → Sleep under the stars; away fr
   });
   await page.keyboard.press('KeyA');
   const items = await menu()(page);
-  expect(items).toContain('Sleep under the stars');
-  expect(items).not.toContain('Sleep in your tent');
-  await page.locator('#actions button', { hasText: 'Sleep under the stars' }).click();
+  expect(items).toContain('Save and Quit');
+  expect(items).not.toContain('Sleep in your tent'); // one label; the hint says which kind of rest
+  await expect(page.locator('#actions button', { hasText: 'Save and Quit' })).toContainText('Sleep under the stars');
+  await page.locator('#actions button', { hasText: 'Save and Quit' }).click();
   expect((await page.evaluate(() => __h.sent())).act).toEqual([{ type: 'sleep' }]);
   await feed(page, { type: 'slept', v: 1, seq: 5, replyTo: 'act1', underStars: true });
   await expect(page.locator('#fadeT')).toHaveText("Goodnight. You sleep under the stars at your spot. Come back any time; you'll wake here.");

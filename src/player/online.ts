@@ -28,6 +28,7 @@ import { setTownEvents } from '../world/eventSets.ts';
 import { setSleepCloser, slept } from '../ui/pitch.ts';
 import { setInventory } from '../ui/inventory.ts';
 import { reportDone, reportRefused, setReportSender } from '../ui/report.ts';
+import { setVoiceTransport, voice, voiceWelcome } from '../ui/voice.ts';
 import { note } from '../ui/notes.ts';
 import {
   onAgreements,
@@ -121,6 +122,7 @@ export function route(m: ServerMessage): void {
       dropLanternWalk();
       dropGladeVendors();
       onWelcome(m);
+      voiceWelcome(m.voice === true, m.playerId);
       onWelcomeSettler(m);
       livesOnWelcome(m);
       selfLook(m.look); // your own body, seen over the shoulder (src/player/view.ts)
@@ -301,6 +303,15 @@ export function route(m: ServerMessage): void {
     case 'weather':
       onWeather(m);
       break;
+    case 'voice':
+      voice().onVoice(m.hear);
+      break;
+    case 'voiceBlocks':
+      voice().onBlocks(m.blocked);
+      break;
+    case 'voiceTalking':
+      voice().onTalking(m.playerId, m.talking);
+      break;
     case 'adminWelcome':
       setAlerts(m.alerts);
       enableRelationships();
@@ -330,6 +341,7 @@ export function route(m: ServerMessage): void {
 }
 
 const sentForTests: { npcId: string; text: string }[] = [];
+const voiceForTests: string[] = [];
 const deletesForTests: string[] = [];
 let typedForTests = 0;
 /** For tests (no server): talk as if connected, keeping what would be sent. */
@@ -363,6 +375,11 @@ export function fakeConnection(): void {
     actsForTests.push(a);
     return `act${actsForTests.length}`;
   });
+  setVoiceTransport(
+    (op) => `/voice/${op}`,
+    (talking) => void voiceForTests.push(talking ? 'talk' : 'stop'),
+    (id, blocked) => void voiceForTests.push(`${blocked ? 'block' : 'unblock'} ${id}`),
+  );
   setReportSender((playerId, reason) => {
     reportsForTests.push({ playerId, reason });
     return `report${reportsForTests.length}`;
@@ -433,6 +450,7 @@ export const sentState = () => ({
   act: [...actsForTests],
   lesson: [...lessonForTests],
   report: [...reportsForTests],
+  voice: [...voiceForTests],
   deal: [...dealsForTests],
   rebirth: [...rebirthsForTests],
   settle: [...settlesForTests],
@@ -530,6 +548,11 @@ export function initOnline(): void {
   );
   // a report waiting while you reconnect is resent with the same msgId (NetClient), so it's sent even then
   setReportSender((playerId, reason) => (net ? net.report(playerId, reason) : ''));
+  setVoiceTransport(
+    (op) => `/voice/${op}?${q}`,
+    (talking) => net?.voiceTalk(talking),
+    (id, blocked) => net?.voiceBlock(id, blocked),
+  );
   setRebirthSender((settler) => (net && online ? net.rebirth(settler) : ''));
   setSettleSender((settler) => (net && online ? net.settle(settler) : ''));
   // the journal (J1): '' while offline, so the page keeps the draft and says it isn't connected; sharing waits for J4

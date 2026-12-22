@@ -720,7 +720,7 @@
     "claim",
     "under the stars"
    ],
-   "answer": "At your tent, press A and choose Sleep. That's the proper way to leave. The first night, before your tent stands, choose Sleep under the stars at your claim; you'll wake there. To wake, just come back. Close the window anywhere and you'll be put to bed anyway, but it's rude to the frog."
+   "answer": "At your tent, press A and choose Save and Quit. That's the proper way to leave. The first night, before your tent stands, it's the same choice at your claim, and you'll wake there. To wake, just come back. Close the window anywhere and you'll be put to bed anyway, but it's rude to the frog."
   },
   {
    "id": "pantry",
@@ -1385,6 +1385,15 @@
     "show me"
    ],
    "answer": "Ask them, in your own words. If they agree, they really come: following you, or leading the way somewhere they know. Say you're done and they'll stop, and if you wander too far they give up. Ribbit. Don't run."
+  },
+  {
+   "id": "voice",
+   "menu": "Talking out loud",
+   "feature": "voice.proximity",
+   "source": "client A3; backend1 voice",
+   "questions": ["can I talk out loud", "how do I use voice", "is there voice chat", "can they hear me"],
+   "keywords": ["voice", "microphone", "mic", "talk out loud", "hear", "speak", "mute", "block", "push to talk"],
+   "answer": "If the hollow has voice on, there's a Join voice button by the sound button. Allow the microphone, then hold B to talk: only settlers within earshot hear you, louder the nearer they are. Right-click someone to mute them for yourself, or block their voice both ways. Voice is not recorded or monitored. Ribbit. Pick your microphone in the settings (the gear)."
   }
  ]
 }
