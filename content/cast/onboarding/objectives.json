@@ -72,7 +72,8 @@
   "pair": {
     "title": "Something special",
     "line": "Find two lacepipes. {n}/{of}",
-    "feature": "Look for the gold cup at the top."
+    "feature": "Look for the gold cup at the top.",
+    "image": "lesson-lacepipe"
   },
   "bringBack": {
     "title": "Something special",

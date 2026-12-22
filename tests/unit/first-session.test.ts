@@ -2,7 +2,8 @@
 // server without graphics.
 import { describe, expect, it } from 'vitest';
 import type { ServerMessage } from '../../shared/messages.ts';
-import type { LessonReport } from '../../shared/lessons.ts';
+import { LESSON_IMAGES, LessonView, type LessonReport } from '../../shared/lessons.ts';
+import OBJECTIVES from '../../content/cast/onboarding/objectives.json' with { type: 'json' };
 import { itemSpans } from '../../shared/item-names.ts';
 import { newArrivalLook } from '../../shared/settler.ts';
 import {

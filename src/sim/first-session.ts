@@ -4,7 +4,7 @@
 import { z } from 'zod';
 import OBJECTIVES_JSON from '../../content/cast/onboarding/objectives.json' with { type: 'json' };
 import V1_JSON from '../../content/cast/onboarding/v1.json' with { type: 'json' };
-import type { LessonReport, LessonView } from '../../shared/lessons.ts';
+import { LessonImage, type LessonReport, type LessonView } from '../../shared/lessons.ts';
 
 export const LESSONS = {
   /** How far to walk and turn before the move lesson counts them. [DEFAULT] */
@@ -187,6 +187,7 @@ export function viewOf(s: LessonState): LessonView | null {
     line: objective.line,
     ticks: s.step === 'move' ? TICKS.map((id) => ({ id, done: t[id] })) : [],
     ...(s.step === 'pair' && { count: { n: s.pair, of: 2 } }),
+    ...(s.step === 'pair' && { image: LessonImage.parse(O.pair.image) }),
     say: said(),
     ...((s.step === 'map' || s.step === 'findSimone' || s.step === 'offer') && {
       marker: { npc: 'simone' },
