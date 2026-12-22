@@ -8,7 +8,7 @@
 import fs from 'node:fs';
 import { chromium } from '@playwright/test';
 import { serve } from '../server.mjs';
-import { heightAt, bankDistance, riverX, riverW, WATER_Y } from '../../src/core/terrain.ts';
+import { heightAt, bankDistance, inSite, riverX, riverW, WATER_Y } from '../../src/core/terrain.ts';
 import { pathDistance, PATHS, deckHeight } from '../../src/core/paths.ts';
 import PLACES from '../../content/world/places.json' with { type: 'json' };
 import COLLIDERS from '../../content/world/colliders.json' with { type: 'json' };
@@ -198,6 +198,7 @@ function ok(at: At, where: string, solidOk: boolean): boolean {
   if (where !== 'b2-planks' && !offTrail(at.x, at.z)) return false;
   if (where === 'b2-planks') return true;
   if (!dry(at.x, at.z)) return false;
+  if (inSite(at.x, at.z, 1)) return false; // nothing grows in a site (the chess clearings, src/core/clearings.ts)
   if (!solidOk && inSolid(at.x, at.z, 0.15)) return false;
   if (at.y === undefined && slope(at.x, at.z) > (where === 'riverbank' ? 1.8 : 0.6)) return false;
   return reachable(at.x, at.z);

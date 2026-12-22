@@ -183,9 +183,10 @@ export function initFlowers1(): void {
     for (let i = 0; i < 800; i++) {
       let x: number, z: number;
       if (R() < 0.5) {
-        const b = pick(shroomTops);
-        x = b.p.x + rand(-b.r, b.r);
-        z = b.p.z + rand(-b.r, b.r);
+        const b = pick(shroomTops),
+          c = b.scatter ?? b.p; // a giant that stood back for a site scatters where it was drawn (mushrooms.ts)
+        x = c.x + rand(-b.r, b.r);
+        z = c.z + rand(-b.r, b.r);
       } else [x, z] = bankPt(1.5, 25);
       if (inClear(x, z)) continue;
       const h = rand(0.4, 3.2);

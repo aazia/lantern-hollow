@@ -3,6 +3,7 @@
 import { nearFade } from './nearFade.ts';
 import type * as THREE from 'three';
 import { PATHS, pathDistance } from '../core/paths.ts';
+import { inSite } from '../core/terrain.ts';
 import { CHESS_BOARDS } from '../sim/chess-boards.ts';
 import { painted, type PaintedOptions } from '../art/painted.js';
 import { C, T, V, lerp, pick } from '../world/terrain.ts';
@@ -160,9 +161,9 @@ const BOARD_CLEAR = Object.values(CHESS_BOARDS.boards).map((b) => {
 });
 export const nearBoard = (x: number, z: number): boolean =>
   BOARD_CLEAR.some((c) => Math.hypot(x - c.x, z - c.z) < c.r);
-/** Far enough from every path (and off the chess boards' clearings) that offPaths leaves a plant as it is. */
+/** Far enough from every path (out of every site and the chess boards' clearings) that offPaths leaves a plant as it is. */
 export const clearOfPaths = (x: number, z: number): boolean =>
-  pathDistance(x, z) - PATHS.width / 2 >= 1.5 && !nearBoard(x, z);
+  pathDistance(x, z) - PATHS.width / 2 >= 1.5 && !inSite(x, z, 0.3) && !nearBoard(x, z);
 /**
  * A material for plants big enough to be solid (they have colliders): the dawn clearing must not hide them, or a
  * claimed camp would hold an invisible wall. Tents can't be pitched on them anyway (their spot avoids colliders).
@@ -178,7 +179,7 @@ function offPaths(items: InstItem[]): InstItem[] {
   const out: InstItem[] = [];
   for (const it of items) {
     const d = pathDistance(it.x, it.z) - half;
-    if (d < 0.3 || nearBoard(it.x, it.z)) continue;
+    if (d < 0.3 || inSite(it.x, it.z, 0.3) || nearBoard(it.x, it.z)) continue; // nothing grows in a site (src/core/clearings.ts) or a board's clearing
     if (d < 1.5) {
       const k = 0.55 + 0.45 * ((d - 0.3) / 1.2);
       out.push({ ...it, sy: (it.sy ?? it.sx) * k });

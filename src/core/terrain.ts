@@ -2,6 +2,7 @@
 // no DOM, no randomness, so the server (Workers) and the game compute the same ground. Moved verbatim from
 // src/world/terrain.ts, which re-exports them; float order is behaviour (the movement golden checks it).
 import { TERRAIN_DATA } from './terrain-data.ts';
+import { type Site, siteDistance, siteWeight } from './clearings.ts';
 
 /** The water surface's height; ground below it is river or shallows. */
 export const WATER_Y = -0.8;
@@ -77,14 +78,50 @@ export function lift(x: number, z: number, bank: number): number {
   }
   return v * f;
 }
-/** Terrain height at (x, z). */
+/** The land before any site is levelled (and before the river cuts it). */
+function landAt(x: number, z: number, d: number, w: number): number {
+  let h = fbm(x * 0.04 + 10, z * 0.04) * 3.2 - 0.3 + fbm(x * 0.18, z * 0.18) * 0.7;
+  h += Math.pow(Math.max(0, d - 26), 1.25) * 0.35;
+  return h + lift(x, z, d - w);
+}
+/** Each site's level: the land at its centre (worked out once). */
+const levels = new Map<string, number>();
+function levelOf(s: Site): number {
+  let y = levels.get(s.id);
+  if (y === undefined) {
+    y = landAt(s.x, s.z, Math.abs(s.x - riverX(s.z)), riverW(s.z));
+    levels.set(s.id, y);
+  }
+  return y;
+}
+/** The sites (content/world/clearings.json): the chess boards' clearings. */
+export const SITES: readonly Site[] = TERRAIN_DATA.sites as Site[];
+/** Terrain height at (x, z). Inside a site the land is level (src/core/clearings.ts), easing back over its edge. */
 export function heightAt(x: number, z: number): number {
   const d = Math.abs(x - riverX(z)),
     w = riverW(z);
-  let h = fbm(x * 0.04 + 10, z * 0.04) * 3.2 - 0.3 + fbm(x * 0.18, z * 0.18) * 0.7;
-  h += Math.pow(Math.max(0, d - 26), 1.25) * 0.35;
-  h += lift(x, z, d - w);
+  let h = landAt(x, z, d, w);
+  // a site's level eases out before the shallows (within 5.5 m of the water the land is as it was), so nothing near
+  // the water moves above or below it, and the world's seeded placement, which skips spots under water, is unchanged
+  const nearWater = sstep(w + 3.5, w + 5.5, d);
+  if (nearWater > 0)
+    for (const s of SITES) {
+      if (Math.abs(x - s.x) > 40 || Math.abs(z - s.z) > 40) continue;
+      const k = siteWeight(s, x, z) * nearWater;
+      if (k > 0) h = lerp(h, levelOf(s), k);
+    }
   return lerp(h, -2.3 - fbm(x * 0.1, z * 0.1) * 0.6, sstep(w + 3.5, w - 0.5, d));
+}
+/** The terrain as it was before any site was levelled: things a site moved (a tree standing back) work out their seeded
+ * choices from here, so the world's stream is unchanged (decisions/2026-12-17-visuals-chess-sites.md). */
+export function baseHeightAt(x: number, z: number): number {
+  const d = Math.abs(x - riverX(z)),
+    w = riverW(z);
+  return lerp(landAt(x, z, d, w), -2.3 - fbm(x * 0.1, z * 0.1) * 0.6, sstep(w + 3.5, w - 0.5, d));
+}
+/** Whether (x, z) is inside a site, or within `pad` of one. */
+export function inSite(x: number, z: number, pad = 0): boolean {
+  return SITES.some((s) => siteDistance(s, x, z) < pad);
 }
 /** Whether (x, z) is under water: the river and its shallows. */
 export function isWater(x: number, z: number): boolean {

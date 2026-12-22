@@ -1,0 +1,27 @@
+{
+ "$comment": "Sites cleared for something (decisions/2026-12-17-visuals-chess-sites.md), read by tools/world/terrain.mjs into src/core/terrain-data.ts (src/core/clearings.ts). Inside one the ground is level (its centre's height), nothing grows, giant stems keep keepOut m outside, caps may reach over it only overhead m up (0: any), and nobody camps. shape 'rect': centre x, z, half-width hw (its own x), half-depth hd (its own z), turned by rotY; 'ring': radius r. edge: how far outside the level ground eases back into the land. The chess boards stand at their centres (content/world/chess-boards.json, client's).",
+ "sites": [
+  {
+   "id": "bone-garden",
+   "x": 26,
+   "z": -72,
+   "shape": "rect",
+   "hw": 11.5,
+   "hd": 14,
+   "rotY": 0,
+   "edge": 6,
+   "keepOut": 2,
+   "overhead": 13
+  },
+  {
+   "id": "heartwood",
+   "x": 14.7,
+   "z": 131.9,
+   "shape": "ring",
+   "r": 3,
+   "edge": 2,
+   "keepOut": 0,
+   "overhead": 0
+  }
+ ]
+}

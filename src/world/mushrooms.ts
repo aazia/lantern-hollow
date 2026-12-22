@@ -11,6 +11,9 @@ import type { Models } from './models.ts';
 import type { Pt } from './terrain.ts';
 import PLACES from '../../content/world/places.json' with { type: 'json' };
 import { PATHS, onPath, pathDistance, besidePath } from '../core/paths.ts';
+import { SITES } from '../core/terrain.ts';
+import { type Site, siteDistance } from '../core/clearings.ts';
+import { landFor, movedForSites } from './sites.ts';
 import FUNGI from '../../content/rules/fungi.json' with { type: 'json' };
 import GIANTS from '../../content/world/giants.json' with { type: 'json' };
 import augie from '../../content/cast/augie.json' with { type: 'json' };
@@ -24,6 +27,9 @@ import simone from '../../content/cast/simone.json' with { type: 'json' };
 export interface ShroomTop {
   p: THREE.Vector3;
   r: number;
+  /** Where small mushrooms scatter round, if not under p: a giant that stood back for a site (src/core/clearings.ts)
+   * keeps its scatter where it was drawn, so the seeded stream after it (and every giant placed later) is unchanged. */
+  scatter?: { x: number; z: number };
 }
 export type ShroomType = 'dome' | 'amanita' | 'parasol' | 'bell' | 'funnel';
 /** A stem's radius profile along its height (t: 0 at the foot, 1 at the cap). */
@@ -182,7 +188,7 @@ function overhangs(x: number, z: number, sc: number, capR: number, gillY: number
   );
 }
 /** Giants moved off a landmark (Azia): where they were drawn, and where they stand. */
-export const giantMoves: { from: [number, number]; to: [number, number] }[] = [];
+export const giantMoves: { from: [number, number]; to: [number, number]; site?: boolean }[] = [];
 /** A giant whose cap would hang low over a bridge deck or a place even at the smallest height steps away from it,
  * a quarter metre at a time, just far enough to clear (Azia: "a few metres, just enough to clear"). */
 function clearSpot(x: number, z: number, capR: number, gillY: number, off: number): [number, number] {
@@ -202,6 +208,26 @@ function clearSpot(x: number, z: number, capR: number, gillY: number, off: numbe
   }
   if (x !== x0 || z !== z0) giantMoves.push({ from: [x0, z0], to: [x, z] });
   return [x, z];
+}
+/** Why a giant at (x, z) may not stand there for a site (src/core/clearings.ts): its stem is inside the site or, where
+ * the site keeps stems out, within keepOut of it (the stem taken as a quarter of the giant's height across), or its cap
+ * reaches over the site lower than its overhead. */
+function siteBlock(x: number, z: number, capR: number, gillY: number, off: number): Site | null {
+  for (const st of SITES) {
+    const d = siteDistance(st, x, z);
+    if (d > 60) continue;
+    const sc = giantHeight(x, z).h;
+    if (d < (st.keepOut > 0 ? st.keepOut + 0.25 * sc : 0)) return st;
+    if (st.overhead > 0 && d < (capR + off) * sc && H(x, z) + gillY * sc - H(st.x, st.z) < st.overhead)
+      return st;
+  }
+  return null;
+}
+/** A giant in a site's way lands where src/world/sites.ts says (the chess clearings). */
+function standClear(x: number, z: number, capR: number, gillY: number, off: number): [number, number] {
+  const [nx, nz] = landFor(x, z, 0.2 * giantHeight(x, z).h, (a, b) => siteBlock(a, b, capR, gillY, off));
+  if (nx !== x || nz !== z) giantMoves.push({ from: [x, z], to: [nx, nz], site: true });
+  return [nx, nz];
 }
 /** For the tests: giants whose cap still hangs low over a bridge deck or a place (should be none). */
 export function giantOverhangs(): [number, number][] {
@@ -266,6 +292,9 @@ function shroomModel(models: Models, x: number, z: number, s: number, type: Shro
     cv = M.fixedH ? SPOTTED_UNDER.capR : capR0;
   const off = Math.hypot(gv.x, gv.z);
   if (!OLD_HEIGHTS) [x, z] = clearSpot(x, z, cv, gv.y, off);
+  const drawnX = x,
+    drawnZ = z;
+  if (!OLD_HEIGHTS) [x, z] = standClear(x, z, cv, gv.y, off);
   const y = H(x, z),
     j = rand(0.85, 1.05),
     sc0 = s * j; // still drawn, so the seeded stream (and everything placed after) stays the same
@@ -338,6 +367,9 @@ function shroomModel(models: Models, x: number, z: number, s: number, type: Shro
     v.updateMatrix();
     shroomTops.push({ p: gv.clone().applyMatrix4(v.matrix), r: cv * scV });
   } else shroomTops.push({ p: under.clone().add(new T.Vector3(x - px, 0, z - pz)), r: capR });
+  const top = shroomTops[shroomTops.length - 1];
+  if (top && (drawnX !== x || drawnZ !== z))
+    top.scatter = { x: top.p.x + drawnX - x, z: top.p.z + drawnZ - z };
   // today's models: the stem circle as it always was; batch 1 giants: their own, kept off routes (fit)
   const r0 = 0.07 * sc * 1.8;
   const stemCol = M.feet ? fit(px, pz, M.stemR * sc * 1.8, r0) : M.stemR * sc * 1.8;
@@ -696,6 +728,7 @@ export function initMushrooms1(): void {
   spotW = [];
   shroomTops = [];
   giantShrinks.length = 0;
+  movedForSites.length = 0;
   giantHeights.length = 0;
   giantMoves.length = 0;
   // a painted giant mushroom from the Blender set; s = its height in metres

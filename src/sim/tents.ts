@@ -2,7 +2,7 @@
 // Pure. The shapes and claim radius are visuals' (content/rules/tents.json), validated here, never copied.
 import { z } from 'zod';
 import { startOfHollowDay } from './clock.ts';
-import { inClearing, isWater } from '../core/terrain.ts';
+import { inClearing, inSite, isWater } from '../core/terrain.ts';
 import { isOpen, nearestOpen, type Collider } from '../core/collide.ts';
 
 export const TentsFile = z
@@ -78,7 +78,7 @@ export function groundOk(x: number, z: number, reach: number): boolean {
       d = i === 0 ? 0 : reach;
     const px = x + Math.cos(a) * d,
       pz = z + Math.sin(a) * d;
-    if (isWater(px, pz) || inClearing(px, pz)) return false;
+    if (isWater(px, pz) || inClearing(px, pz) || inSite(px, pz, 1)) return false;
   }
   return true;
 }
@@ -138,7 +138,7 @@ function problemOf(c: PitchCheck): { why: string; ground: boolean } | null {
   const { x, z } = c.at;
   const why = isWater(x, z)
     ? "that's the river"
-    : inClearing(x, z)
+    : inClearing(x, z) || inSite(x, z, 1)
       ? 'clearings are shared ground'
       : !groundOk(x, z, reach)
         ? 'too close to the water or a clearing'

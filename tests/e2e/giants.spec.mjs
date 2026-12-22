@@ -91,8 +91,11 @@ test('heights by location (content/world/giants.json): 7–41 m, each in its zon
   // Azia: the two giants whose caps hung over the cooking fire and Palm Court moved just far enough to clear
   const low = await page.evaluate(() => __h.giantOverhangs());
   const moves = await page.evaluate(() => __h.giantMoves());
-  expect(moves).toHaveLength(2);
-  for (const m of moves) expect(Math.hypot(m.to[0] - m.from[0], m.to[1] - m.from[1])).toBeLessThan(6);
+  // two step off a bridge or a place; three more land clear of the chess sites (decisions 2026-12-17-visuals-chess-sites)
+  const own = moves.filter((m) => !m.site);
+  expect(own).toHaveLength(2);
+  for (const m of own) expect(Math.hypot(m.to[0] - m.from[0], m.to[1] - m.from[1])).toBeLessThan(6);
+  expect(moves.filter((m) => m.site)).toHaveLength(3);
   expect(low).toEqual([]);
   expect(errors).toEqual([]);
 });
