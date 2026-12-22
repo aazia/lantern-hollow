@@ -4,6 +4,7 @@ import { nearFade } from './nearFade.ts';
 import type * as THREE from 'three';
 import { PATHS, pathDistance } from '../core/paths.ts';
 import { inSite } from '../core/terrain.ts';
+import { CHESS_BOARDS } from '../sim/chess-boards.ts';
 import { painted, type PaintedOptions } from '../art/painted.js';
 import { C, T, V, lerp, pick } from '../world/terrain.ts';
 import { scene, uT } from './renderer.ts';
@@ -151,9 +152,18 @@ export function limb(
   g.translate(a.x, a.y, a.z);
   return g;
 }
-/** Far enough from every path (and out of every site) that offPaths leaves a plant as it is (no drop, no shortening). */
+/** The chess boards stand in a clearing: no plant grows through a table or over a court (client, chess D1). The radius
+ * reaches 1 m past a table's seats, or past a ground board's court corners and stands; it follows
+ * content/world/chess-boards.json, so it moves with a board. */
+const BOARD_CLEAR = Object.values(CHESS_BOARDS.boards).map((b) => {
+  const reach = Math.max(Math.hypot(...b.stand.w), Math.hypot(...b.stand.b), (b.court ?? 0) * Math.SQRT2);
+  return { x: b.x, z: b.z, r: reach + 1 };
+});
+export const nearBoard = (x: number, z: number): boolean =>
+  BOARD_CLEAR.some((c) => Math.hypot(x - c.x, z - c.z) < c.r);
+/** Far enough from every path (out of every site and the chess boards' clearings) that offPaths leaves a plant as it is. */
 export const clearOfPaths = (x: number, z: number): boolean =>
-  pathDistance(x, z) - PATHS.width / 2 >= 1.5 && !inSite(x, z, 0.3);
+  pathDistance(x, z) - PATHS.width / 2 >= 1.5 && !inSite(x, z, 0.3) && !nearBoard(x, z);
 /**
  * A material for plants big enough to be solid (they have colliders): the dawn clearing must not hide them, or a
  * claimed camp would hold an invisible wall. Tents can't be pitched on them anyway (their spot avoids colliders).
@@ -162,13 +172,14 @@ export function solidMat<M extends THREE.Material>(mat: M): M {
   mat.userData.solid = true;
   return mat;
 }
-/** Plants on a path go; plants within a metre and a bit of its edge are shorter (a trail reads from a distance). */
+/** Plants on a path or a chess board's clearing go; plants within a metre and a bit of a path's edge are shorter (a
+ * trail reads from a distance). */
 function offPaths(items: InstItem[]): InstItem[] {
   const half = PATHS.width / 2;
   const out: InstItem[] = [];
   for (const it of items) {
     const d = pathDistance(it.x, it.z) - half;
-    if (d < 0.3 || inSite(it.x, it.z, 0.3)) continue; // and nothing grows in a site (src/core/clearings.ts)
+    if (d < 0.3 || inSite(it.x, it.z, 0.3) || nearBoard(it.x, it.z)) continue; // nothing grows in a site (src/core/clearings.ts) or a board's clearing
     if (d < 1.5) {
       const k = 0.55 + 0.45 * ((d - 0.3) / 1.2);
       out.push({ ...it, sy: (it.sy ?? it.sx) * k });

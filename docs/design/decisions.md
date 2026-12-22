@@ -2264,6 +2264,15 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   - **Comparing:** `?props=old` loads the pre-repaint tents, without furniture.
 - 2026-12-16 [visuals]: Bagel is a preset of the shared biped body, not a model of his own. He is about 1.7 times a settler's height, with a big barrel body, a small bald head under a velvet cap, worn tusks, a plum coat over a teal waistcoat, and a huge oxblood book. His candle lantern, snuff box, pencil and cards are props hidden until a moment needs them, shown with `showPart`; the lantern is his only light at night. His clips (writing, the book, snuff, the stove, the keys, cards, stomping off, recognising you) and three signature poses are in the shared kit, so other people can use them. Clothes and surface sockets now follow the body's own morphed surface, which keeps very wide people dressed. Tusks now show on every person who has them (they were hidden inside the face). The contact sheet goes to Azia before he enters the game (assets §18.5).
   Azia approved the sheet as is (2026-12-16): size, small head on a big body, coat and waistcoat colours, the tusks, the hair and his pace are all right.
+- 2026-12-16 [visuals]: # Chess boards stand in a clearing (visuals, 2026-12-16)
+
+  - **Why:**
+    - Grass and flowers grew through the Heartwood table (client, chess D1: seen from White's seat).
+    - A blade over the board can hide the squares, as chess3d's "a1 is the dark square" test showed once the giants' heights shifted the scatter.
+  - **What:** src/render/materials.ts drops any land plant within a board's clearing, after the seeded stream has drawn it, as it does on paths, so nothing else in the world moves. Flowers there aren't solid either (`clearOfPaths`).
+    - The clearing reaches 1 m past a table's seats, or past a ground board's court corners and stands.
+    - It reads content/world/chess-boards.json, so it moves with a board when the placement PR moves Heartwood off the pond and the Bone Garden south.
+  - **Effect:** 5 small flower colliders go (colliders.json). The riverbank picture loses one thin far stalk (178 px at 480×270).
 - 2026-12-16 [visuals]: # Camera part C: giants are solid at eye height (visuals, 2026-12-16)
 
   - **Why:** your eye can come within 0.3 m of a collider. A survey cast rays inward at 0.4, 0.9 and 1.4 m above the ground at every solid. It found Moonbell side caps and low giant caps up to 1.2 m outside their colliders, so walking up to one filled the screen with cap (the Hank playthrough).
@@ -3219,3 +3228,10 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   - The live game test (tests/game-e2e/hank-slice.spec.ts) now runs the v1 flow against a v1 server: the game e2e config sets `NEW_ARRIVAL:on` and no longer sets `DEFERRED_SYSTEMS:on`, so hunting, cooking, hunger and deals are off as they are for players.
   - Steps: arrive, settle, the tent that already stands, the frog (move, view, map), Simone (pick, bag, the pair, one offer), the frog's farewell, then the deep talk with Hank. The knife, hunt, cook and eat steps are gone; their code and unit tests stay.
   - The first session found a real bug: the speech panel covered the actions menu, so Pick could not be clicked. Menus and the bag now sit above it (tests/e2e/lesson-layers.spec.mjs).
+- 2026-12-21 [pm]: ---
+  date: 2026-12-21
+  session: pm
+  topic: CLAUDE.md §3 names the J field guide page and the Bag Use action
+  ---
+  - **Decision (PM, from backend1's docs pass):** §3 now says J is a page of the same panel as the bag, and that Bag → Use applies a mushroom to yourself only.
+  - **Where:** CLAUDE.md §3; docs/design/survival.md §16.12.
