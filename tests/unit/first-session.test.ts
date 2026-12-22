@@ -226,3 +226,22 @@ describe('where the pair of mushrooms grows', () => {
     expect(spots).toHaveLength(2);
   });
 });
+
+describe('a settler with no tent standing', () => {
+  const farewell = (homeless: boolean) =>
+    viewOf({ ...startLessons(homeless), step: 'farewell' })!.say!.lines.join(' ');
+
+  it('is not sent to a tent that is not there; one with a tent still is', () => {
+    expect(farewell(false)).toContain('go up to your tent');
+    const no = farewell(true);
+    expect(no).not.toContain('go up to your tent');
+    expect(no).toContain('pitch your tent');
+    expect(no).toContain('You know where I am');
+  });
+
+  it('startLessons only carries the flag when it is set, so stored lessons stay as they were', () => {
+    expect('homeless' in startLessons()).toBe(false);
+    expect(startLessons(true).homeless).toBe(true);
+    expect(LessonState.safeParse(startLessons()).success).toBe(true);
+  });
+});
