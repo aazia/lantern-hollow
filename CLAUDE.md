@@ -166,7 +166,7 @@ player who says they are about to kill themselves gets care and Azia is alerted.
 - **A = actions here:** shows what can be done at your location (pitch a tent at first;
   later plant a seed or mushroom, set a creature trap, scavenge, harvest, cook...).
   Pick with the mouse or number keys.
-- I = inventory, J = mushroom field guide (once built), both also clickable on-screen.
+- I = inventory, J = mushroom field guide (a page of the same panel), both also clickable on-screen. Bag → Use: use a mushroom on yourself (never on someone else).
 - M = map: a painted map of the hollow, whole from the start, showing named places, you
   and your tent, where the NPCs are, and other players online. N = sound on/off (the
   speaker button stays clickable).

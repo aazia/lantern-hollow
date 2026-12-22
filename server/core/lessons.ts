@@ -34,8 +34,9 @@ export class Lessons {
     this.cache.set(playerId, s);
   }
 
-  start(playerId: string): void {
-    this.save(playerId, startLessons());
+  /** `homeless`: no tent is standing for them (no free site), so the frog's farewell sends them to pitch one. */
+  start(playerId: string, homeless = false): void {
+    this.save(playerId, startLessons(homeless));
   }
 
   /** Drop the cache entry (the row changed under us: account delete, a rolled-back transaction). */
