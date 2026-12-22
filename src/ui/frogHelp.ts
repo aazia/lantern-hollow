@@ -2,16 +2,21 @@
 // by a typed question matched on words (never AI: instant, free, always there, nothing to inject). Pure: no DOM.
 import HELP from '../../content/cast/frog/help.json';
 import PERSONALITY from '../../content/cast/frog/personality.json';
+import { isOff } from './features.ts';
 
 export interface HelpEntry {
   id: string;
   menu: string;
   feature: string;
+  /** A system that must be on for this answer to be true (src/ui/features.ts): hidden while it is off (`welcome.off`). */
+  requires?: string;
   questions: string[];
   keywords: string[];
   answer: string;
 }
 export const ENTRIES: readonly HelpEntry[] = (HELP as { entries: HelpEntry[] }).entries;
+/** The entries that are true here now: those whose system is off (voice, until it is switched on) stay hidden. */
+const live = (): HelpEntry[] => ENTRIES.filter((e) => !e.requires || !isOff(e.requires));
 export const LINES = (PERSONALITY as { lines: Record<string, string[]> }).lines;
 
 /** npcs.md §5.9's topic order; a menu not listed here comes after, in the order it first appears. */
@@ -31,7 +36,7 @@ const ORDER = [
 /** The topics in order, each with its entries. */
 export function topics(): { menu: string; entries: HelpEntry[] }[] {
   const by = new Map<string, HelpEntry[]>();
-  for (const e of ENTRIES) by.set(e.menu, [...(by.get(e.menu) ?? []), e]);
+  for (const e of live()) by.set(e.menu, [...(by.get(e.menu) ?? []), e]);
   const rank = (m: string) => (ORDER.includes(m) ? ORDER.indexOf(m) : ORDER.length);
   return [...by.keys()]
     .sort((a, b) => rank(a) - rank(b))
@@ -69,14 +74,14 @@ export function findAnswer(question: string): HelpEntry | null {
       .replace(/\s+/g, ' ')
       .trim();
   const asked = plain(question);
-  const exact = ENTRIES.find((e) => e.questions.some((v) => plain(v) === asked));
+  const exact = live().find((e) => e.questions.some((v) => plain(v) === asked));
   if (exact) return exact;
   const q = norm(question);
   const qw = new Set(words(question));
   if (!qw.size) return null;
   let best: HelpEntry | null = null,
     top = 0;
-  for (const e of ENTRIES) {
+  for (const e of live()) {
     let s = 0;
     for (const v of e.questions) {
       if (norm(v) === q) return e;

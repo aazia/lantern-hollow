@@ -894,7 +894,7 @@ export class TownCore {
     const snap = this.snapshot({ looks: true });
     this.outbox.unsequenced(playerId, {
       type: 'welcome',
-      off: offFeatures(this.features),
+      off: [...offFeatures(this.features), ...(this.voice.on ? [] : ['voice'])],
       playerId,
       serverTime: now,
       tick: this.tickNo(now),
@@ -906,7 +906,6 @@ export class TownCore {
           ?.n ?? null,
       ...(this.needsSettler(playerId) && { needsSettler: true as const }),
       ...(this.dead(playerId) && { between: true as const }),
-      ...(this.voice.on && { voice: true as const }),
       you: {
         canWhisper: this.canWhisper(playerId), // adults only (Azia, 2026-12-16): everyone may whisper
         lives: { left: this.livesLeft(playerId), of: LIVES },

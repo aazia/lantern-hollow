@@ -14,6 +14,8 @@ export const FrogEntry = z.strictObject({
   id: text,
   menu: text,
   feature: text,
+  /** A system that must be on for the answer to be true (a name in `welcome.off`, e.g. voice): hidden while it is off. */
+  requires: z.string().min(1).max(20).optional(),
   source: text,
   questions: z.array(text).min(1),
   keywords: z.array(text),

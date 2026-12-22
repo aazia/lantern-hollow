@@ -21,8 +21,10 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   that no longer checks out is never forwarded (the drifter default is drawn), and a deleted
   account's look is never sent again.
 - **Player chat (typing only):** speech bubbles above heads, readable within ~10 m
-  (proximity), plus a global channel in a chat log. Voice: not planned; players use a call
-  app alongside if they want.
+  (proximity), plus a global channel in a chat log. **Voice (v1, Azia 2026-12-20):** proximity voice
+  for players only, on Cloudflare Realtime: audible within ~12 m, push to talk, block a voice, Azia's voice
+  ban, no recording and no listening, NPCs ignore it (decisions 2026-12-21-backend1-voice.md and
+  -voice-moderation.md; docs/runbook.md for secrets and the usage alert). Off until `VOICE=on` and the secrets.
 - **NPCs overhear and react:**
   - Any NPC within the overhearing radius (~8 m, tunable) "hears" player chat.
   - A cheap first pass in code (keywords from the NPC's interests, their name, topics from

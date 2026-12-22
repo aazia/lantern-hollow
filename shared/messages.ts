@@ -359,7 +359,8 @@ export const ServerMessage = z.discriminatedUnion('type', [
   z.object({
     type: z.literal('welcome'),
     ...serverEnvelope,
-    /** Deferred systems that are off (src/sim/features.ts): hide their actions and HUD. */
+    /** Deferred systems that are off (src/sim/features.ts): hide their actions and HUD. `voice` is listed while voice
+     *  (plan A) is not switched on here. */
     off: z.array(z.string().max(20)).max(16).optional(),
     playerId: z.string(),
     serverTime: z.number(),
@@ -377,8 +378,6 @@ export const ServerMessage = z.discriminatedUnion('type', [
     needsSettler: z.literal(true).optional(),
     /** Between lives: this life is over and no new one is made yet (the final card, then settler creation). */
     between: z.literal(true).optional(),
-    /** Voice (plan A) is on here: the client may offer to join. Missing: off. */
-    voice: z.literal(true).optional(),
     /** What this player may do (content levels): `canWhisper` only for adults. Never their age or band, and nothing
      *  about anyone else. The client hides `/w` and the whisper toggle when false. */
     you: z
