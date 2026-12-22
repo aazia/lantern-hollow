@@ -10,5 +10,7 @@ export default defineConfig({
       miniflare: { bindings: { INTERNAL_SECRET: 'test-secret-not-real', LLM_MODE: 'mock', DEFERRED_SYSTEMS: 'on', GITHUB_ISSUES_TOKEN: '' } },
     }),
   ],
-  test: { include: ['tests/server/**/*.test.ts'] },
+  // The first request to a Durable Object starts the Town and runs every migration; on a loaded CI machine that can
+  // take longer than vitest's 5 s, so give these tests room (a hung test still fails, just later).
+  test: { include: ['tests/server/**/*.test.ts'], testTimeout: 30_000, hookTimeout: 30_000 },
 });
