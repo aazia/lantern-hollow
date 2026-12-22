@@ -444,3 +444,12 @@ and memory go on as normal.
 - Dark themes in the world are welcome and are not softened: the awakening, existential
   crisis, despair, love, hate, grief, death and rebirth. NPCs never give methods or
   encourage self-harm.
+
+### 16.12 Mushroom expeditions (v1; Azia approved plan B, 2026-12-20)
+With hunting, cooking and hunger off in v1, mushrooms are what you go out for. Each part is data plus a small rule in the core; the decision files (docs/design/decisions/2026-12-21-backend1-*.md) hold the details and numbers.
+- **Use (bag → Use):** uses up one mushroom on yourself for a short effect (at most 10 minutes) from a closed set of primitives, `content/rules/effects.json`. It is not eating: no hunger, no poison. Others see visible effects. Death by mushroom is held until Azia answers (B4). *(mushroom-effects)*
+- **The field guide (J):** a page for each mushroom species you have found or heard of, always with its picture; its name shows only once Hank has named it (data switch `names`). Facts come from what you do (effects, where, when). **Tell** passes on what you found out yourself to a settler within 10 m; they keep it marked as heard until they confirm it. *(field-guide)*
+- **Conditions:** some species come up only in or after rain (seeded three-hour blocks per New York day, nothing stored), some are shy (not while another settler is near), some need a neighbour or a flush. Data on the species in `fungi.json`. *(mushroom-conditions)*
+- **Witnesses:** an NPC within 15 m of a visible effect saw it, remembers it without your name, and says one prewritten line about it next time it opens a conversation. Nobody explains the mushroom. *(witnesses)*
+- **Simone's tip:** once you have found a mushroom, Simone may add a hint where an unfound one is showing, by look and place, never by name; at most one every 20 hours. *(simone-tip)*
+- **Voice:** proximity voice between players is a v1 feature too; rules in multiplayer.md §12, security in security.md. *(voice, voice-moderation, voice-copy)*
