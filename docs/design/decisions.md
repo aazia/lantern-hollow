@@ -3163,6 +3163,11 @@ Part of the design docs. Section numbers (§) match across all files; CLAUDE.md 
   - The server sends `effect` to you (with the line) and, if the effect is visible, to everyone connected (without the line); a new arrival gets the ones in force. Clients end an effect themselves at `endsAt`. The server's speed cap moves with the effect's `speed`. Reach, talk and tent distances do not change with size; colliders stay on the client.
   - The client draws the primitives later (visuals); this PR carries the data, the rules, the bag button and the frog's help answer.
   - Held back until Azia answers: death by mushroom (B4); built so toxin conditions can plug in.
+- 2026-12-21 [backend1]: # The frog's farewell when no tent is standing (backend1)
+
+  - A new arrival is given a ready-made tent when a site is free (giveHome). If none is, they keep their tent kit and pitch it themselves; the tutorial state now records `homeless`, and the frog's farewell uses `frog.farewellNoTent` instead of "go up to your tent". Nothing else in the tutorial mentions the tent.
+  - New line, written by backend1 while Characters is paused, **for Characters to review** in the frog's voice: "find yourself a quiet spot, press **A** and pitch your tent. Then **A** again to rest." It names the real action labels, not "Save and Quit" (the open label question from the gap list).
+  - No migration: the lesson state is JSON with an optional flag.
 - 2026-12-21 [backend1]: # Simone's tip (backend1, plan B6)
 
   - Once you have found a mushroom, when Simone opens a conversation she would have opened anyway (never a forced one), she may add a tip: where something you haven't found grows, and what it looks like, never its name. At most one every 20 hours, never a species you have found or been pointed at.
