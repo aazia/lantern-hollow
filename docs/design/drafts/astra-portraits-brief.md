@@ -68,3 +68,23 @@ Each brief names (a) similar-game references, to take only the stated quality, a
 1. They read at 48 px as a disc: each looks like itself with the face's key feature (Bagel's brow, Simone's flowers, Hank's ears, Lune's antennae, Augie's scarf, Bernardo's spectacles).
 2. No corner content, transparent background, 256 px after downscale.
 3. Colours stay inside the sheet palettes. Then the visuals session builds them into `assets/` with ids passed and the client swaps the initials.
+
+# Addition: the lacepipe card picture (`lesson-lacepipe`)
+
+For the "Something special" lesson card (find two lacepipes, 0/2): a painted picture shown under the objective text. The key is `LESSON_IMAGES` in `shared/lessons.ts` (`lesson-lacepipe`) and stays as it is. One image, same batch as the portraits.
+
+## Spec
+- **Size:** shown at **96 × 96 px** left of the card text (the card is 352 px wide). Deliver a **192 × 192 px (2×) WebP**, square, **transparent background**, no frame and no round mask (the card draws its own leaf border). Ask Astra for 768 px and we downscale. It lands at `src/ui/art/lesson/lesson-lacepipe.webp`; the client draws nothing if the file is missing.
+- **Subject:** a small stand of two or three lacepipes (the lesson needs two) centred with a little margin, in damp moss. It has to read at 96 px: big simple shapes, the gold cups the brightest thing,, seen from slightly above and in front, so the cups face the viewer. Nothing else: no player, no pond, no text.
+- **What a lacepipe is** (`docs/design/drafts/mushrooms.md` #4, Latin-style id 12.36.13): tall pale-blue pipes, each with a lace-like net skin (a fine web pattern like a lace collar partway up) and a wide golden scalloped cup on top. The cups open after dusk and glow gold. Pipes stand a pipe's width apart. Ankle-deep damp moss `#5f9a48`/`#86b84a` at the base.
+- **Palette:** pipe `#a8c8e8` to `#cfe0f0` highlight, net skin a slightly darker blue `#7aa0c8`, cup `#f2c14e` with a warm glow `#ffd877` inside, light teal fill, a few drifting gold motes. Glow only in the cups, never the whole frame.
+- **Style:** same hand-painted, chunky, soft look as the tent frog and the portraits: rounded shapes, painted-in light, warm rim from the upper left. Not photoreal. Not a diagram: it should say "pretty, rare, worth finding".
+- **Light:** the scene is lit as at night: the cups glow, the pipes catch teal fill, the moss is dark and rich. No hard shadows.
+- **Don't:** text, labels, arrows, hands, a stem count above five, a mushroom that looks edible-red or poisonous-spotted (it is neither).
+
+## References
+- **Similar games:** the glowing mushroom stands in *Ori and the Blind Forest* and *Hollow Knight* (Fungal Wastes) for glow and moss; *Spiritfarer* and *Tunic* for the soft painted rim light; *Animal Crossing*'s flat item icons only for how a single collectable reads at a glance (not for its face or outline style).
+- **Real photos:** the blue ghost fungus (*Mycena interrupta*, pale blue stems in damp moss), *Dictyophora* / veiled lady stinkhorns (lace skirt on a stem; take the net-lace idea only), and the cup of *Cookeina* (a scalloped cup on a stalk). A night macro shot of any of them, lit with a warm lamp.
+
+## Check when it comes back
+It reads at 96 px from a glance as "blue pipes with gold cups"; the cups are the brightest thing; the background is clean; palette within the list above.
