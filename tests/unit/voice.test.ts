@@ -1,193 +1,348 @@
-// Proximity voice (plan A1/A2): who hears whom (pure), then the hub with a fake media server: joining, publishing,
-// pulling only what is in earshot, closing what is left behind, blocks, bans, the dead, and the HTTP bodies.
+// Proximity voice on the client (plan A3), against a fake media server: no network, no microphone, no WebRTC.
 import { describe, expect, it } from 'vitest';
-import type { ServerMessage } from '../../shared/messages.ts';
-import { handleVoice } from '../../server/core/voice-http.ts';
-import { audibleSets, VOICE } from '../../src/sim/voice.ts';
-import { FakeSfu } from './fake-sfu.ts';
-import { makeTown, reply } from './harness.ts';
+import { gainAt, panOf, planHearing, VOICE_FAR_M, VOICE_NEAR_M } from '../../src/voice/rules.ts';
+import { VoiceController, type Mic, type Peer, type VoiceDeps } from '../../src/voice/controller.ts';
 
-const none = () => false;
-const all = () => true;
-const at = (id: string, x: number) => ({ id, x, z: 0 });
+/** The server's side as far as the client can tell: sessions, who may be pulled, and the order of calls. */
+function rig(opts: { allowed?: string[]; micFails?: string } = {}) {
+  const calls: { op: string; body: Record<string, unknown> }[] = [];
+  const allowed = new Set(opts.allowed ?? []);
+  const sent: string[] = [];
+  const out = new Map<string, { gain: number; pan: number }>();
+  const peers: FakePeer[] = [];
+  let mics = 0;
+  let nextMid = 1;
+  const stopped: Mic[] = [];
+  const live: boolean[] = [];
 
-describe('who hears whom (pure)', () => {
-  it('within range, both ways; out of range, nobody', () => {
-    const s = audibleSets([at('a', 0), at('b', 10), at('c', 40)], new Map(), none, all);
-    expect([...s.get('a')!]).toEqual(['b']);
-    expect([...s.get('b')!]).toEqual(['a']);
-    expect([...s.get('c')!]).toEqual([]);
+  class FakePeer implements Peer {
+    cb: (mid: string, stream: unknown) => void = () => {};
+    closed = false;
+    answered: string[] = [];
+    mic: Mic | null = null;
+    async publishOffer(mic: Mic) {
+      this.mic = mic;
+      return { sdp: 'offer-sdp-0123456789', mid: '0' };
+    }
+    async setAnswer() {}
+    async answerOffer(sdp: string) {
+      this.answered.push(sdp);
+      // the media server's offer carries the tracks: they arrive as the offer is applied
+      for (const mid of sdp.split(':').slice(1)) this.cb(mid, `stream-${mid}`);
+      return 'answer-sdp-0123456789';
+    }
+    async replaceMic(mic: Mic) {
+      this.mic = mic;
+    }
+    onTrack(cb: (mid: string, stream: unknown) => void) {
+      this.cb = cb;
+    }
+    close() {
+      this.closed = true;
+    }
+  }
+
+  const deps: VoiceDeps = {
+    async call(op, body) {
+      calls.push({ op, body: body as Record<string, unknown> });
+      if (op === 'start')
+        return {
+          status: 200,
+          body: { pubSessionId: 'p', subSessionId: 's', iceServers: [{ urls: 'turn:x' }] },
+        };
+      if (op === 'publish') return { status: 200, body: { answer: 'answer-sdp-0123456789' } };
+      if (op === 'pull') {
+        const speakers = (body as { speakers: string[] }).speakers;
+        if (speakers.some((s) => !allowed.has(s)))
+          return { status: 403, body: { reason: 'not within earshot' } };
+        const tracks = speakers.map((speaker) => ({ speaker, mid: String(nextMid++) }));
+        return {
+          status: 200,
+          body: { offer: 'offer:' + tracks.map((t) => t.mid).join(':'), tracks, renegotiate: true },
+        };
+      }
+      return { status: 200, body: {} };
+    },
+    async openMic() {
+      if (opts.micFails) throw Object.assign(new Error('no'), { name: opts.micFails });
+      mics++;
+      const mic: Mic = {
+        setLive: (on) => void live.push(on),
+        stop: () => void stopped.push(mic),
+      };
+      return mic;
+    },
+    peer() {
+      const p = new FakePeer();
+      peers.push(p);
+      return p;
+    },
+    out: {
+      add: (id) => void out.set(id, { gain: 1, pan: 0 }),
+      level: (id, gain, pan) => {
+        if (out.has(id)) out.set(id, { gain, pan });
+      },
+      remove: (id) => void out.delete(id),
+    },
+    sendTalk: (t) => void sent.push(t ? 'talk' : 'stop'),
+    sendBlock: (id, b) => void sent.push(`${b ? 'block' : 'unblock'} ${id}`),
+  };
+  const v = new VoiceController(deps);
+  v.onWelcome(true, 'me');
+  return { v, calls, sent, out, peers, stopped, live, allowed, mics: () => mics };
+}
+const ops = (r: { calls: { op: string }[] }) => r.calls.map((c) => c.op);
+
+describe('voice rules', () => {
+  it('is loudest up close and silent at the far edge, getting quieter all the way', () => {
+    expect(gainAt(0)).toBe(1);
+    expect(gainAt(VOICE_NEAR_M)).toBe(1);
+    expect(gainAt(VOICE_FAR_M)).toBe(0);
+    expect(gainAt(40)).toBe(0);
+    let last = 1;
+    for (let d = VOICE_NEAR_M; d <= VOICE_FAR_M; d += 0.5) {
+      const g = gainAt(d);
+      expect(g).toBeLessThanOrEqual(last);
+      last = g;
+    }
+    expect(gainAt(8)).toBeGreaterThan(0.1);
+    expect(gainAt(8)).toBeLessThan(0.9);
   });
-
-  it('hysteresis: you keep hearing someone to leaveM, but only start inside rangeM', () => {
-    const prev = new Map([['a', new Set(['b'])]]);
-    const mid = VOICE.rangeM + 1;
-    expect([...audibleSets([at('a', 0), at('b', mid)], prev, none, all).get('a')!]).toEqual(['b']);
-    expect([...audibleSets([at('a', 0), at('b', mid)], new Map(), none, all).get('a')!]).toEqual([]);
-    expect([...audibleSets([at('a', 0), at('b', VOICE.leaveM + 1)], prev, none, all).get('a')!]).toEqual([]);
+  it('puts a voice on the side it is on, as you face (yaw 0 faces −z; forward is (−sin, −cos))', () => {
+    expect(panOf(5, 0, 0)).toBeGreaterThan(0.5); // to your right
+    expect(panOf(-5, 0, 0)).toBeLessThan(-0.5);
+    expect(Math.abs(panOf(0, -5, 0))).toBeLessThan(0.01); // dead ahead
+    expect(panOf(0, 0.2, 0)).toBe(0); // on top of you
+    // turn right (yaw −90°): what was to your right is now behind you, what was ahead is now to your left
+    expect(Math.abs(panOf(5, 0, -Math.PI / 2))).toBeLessThan(0.01);
+    expect(panOf(0, -5, -Math.PI / 2)).toBeLessThan(-0.5);
   });
-
-  it('a block hides both ways; someone who cannot take part hears and is heard by nobody', () => {
-    const blocked = (a: string, b: string) => [a, b].sort().join() === 'a,b';
-    const s = audibleSets([at('a', 0), at('b', 1), at('c', 2)], new Map(), blocked, all);
-    expect([...s.get('a')!]).toEqual(['c']);
-    expect([...s.get('b')!]).toEqual(['c']);
-    const dead = audibleSets([at('a', 0), at('b', 1)], new Map(), none, (id) => id !== 'b');
-    expect([...dead.get('a')!]).toEqual([]);
-    expect([...dead.get('b')!]).toEqual([]);
-  });
-
-  it('at most maxHear voices, the nearest', () => {
-    const crowd = Array.from({ length: 10 }, (_, i) => at(`p${i}`, i + 1));
-    const s = audibleSets([at('me', 0), ...crowd], new Map(), none, all);
-    expect([...s.get('me')!]).toEqual(['p0', 'p1', 'p2', 'p3', 'p4', 'p5']);
+  it('plans who to pull and drop, never yourself or someone blocked', () => {
+    const plan = planHearing(['me', 'a', 'b', 'c'], new Set(['c', 'd']), new Set(['b']), 'me');
+    expect(plan).toEqual({ pull: ['a'], drop: ['d'] });
   });
 });
 
-describe('the hub (fake media server)', () => {
-  function world(opts: { off?: boolean } = {}) {
-    const sfu = new FakeSfu();
-    const t = makeTown({
-      busy: {},
-      ...(!opts.off && { sfu }),
-      script: async () =>
-        reply({
-          say: 'Mm.',
-          intent: false,
-          scores: { relevance: 2, recognition: 1, continuity: 1, warmth: 2 },
-          flags: [],
-          reason: 'fine',
-        }),
-    });
-    const voice = t.core.voice;
-    const sent = (to: string, type: ServerMessage['type']) =>
-      t.sent
-        .filter((s) => s.to === to && s.m.type === type)
-        .map((s) => s.m as never as Record<string, unknown>);
-    const joinVoice = async (id: string) => {
-      const s = await voice.start(id);
-      if (!s.ok) throw new Error(s.reason);
-      const p = await voice.publish(id, 'offer-sdp-0123456789', '0');
-      if (!p.ok) throw new Error(p.reason);
+describe('joining voice', () => {
+  it('asks for the microphone, then starts and publishes, in that order, and stays quiet until you push to talk', async () => {
+    const r = rig();
+    expect(r.v.state).toBe('idle');
+    expect(await r.v.join(null)).toEqual({ ok: true });
+    expect(ops(r)).toEqual(['start', 'publish']);
+    expect(r.calls[1]?.body).toEqual({ sdp: 'offer-sdp-0123456789', mid: '0' });
+    expect(r.v.state).toBe('on');
+    expect(r.live).toEqual([]); // the microphone is closed until the key goes down
+  });
+
+  it('does nothing where voice is off, and says so', async () => {
+    const r = rig();
+    r.v.onWelcome(false, 'me');
+    expect(r.v.state).toBe('off');
+    await r.v.join(null);
+    expect(r.calls).toEqual([]);
+    expect(r.mics()).toBe(0);
+  });
+
+  it('a refused microphone is not a server call, and leaves you able to try again', async () => {
+    const denied = rig({ micFails: 'NotAllowedError' });
+    expect(await denied.v.join(null)).toEqual({ ok: false, why: 'denied' });
+    expect(denied.calls).toEqual([]);
+    expect(denied.v.state).toBe('idle');
+    const none = rig({ micFails: 'NotFoundError' });
+    expect(await none.v.join(null)).toEqual({ ok: false, why: 'nomic' });
+  });
+
+  it('a server that says no (banned, not now) lets the microphone go', async () => {
+    const r = rig();
+    const d = (r.v as unknown as { d: VoiceDeps }).d;
+    (r.v as unknown as { d: VoiceDeps }).d = {
+      ...d,
+      call: async (op, body) =>
+        op === 'start' ? { status: 403, body: { reason: 'voice is closed to you' } } : d.call(op, body),
     };
-    return { ...t, sfu, voice, sent, joinVoice };
-  }
+    expect(await r.v.join(null)).toEqual({ ok: false, why: 'refused', reason: 'voice is closed to you' });
+    expect(r.v.state).toBe('idle');
+    expect(r.stopped.length).toBe(1);
+  });
+});
 
-  it('is off without a media server: no calls, no welcome flag', async () => {
-    const w = world({ off: true });
-    const kip = w.join('Kip');
-    expect(w.voice.on).toBe(false);
-    expect(await w.voice.start(kip)).toMatchObject({ ok: false, status: 404 });
+describe('push to talk', () => {
+  it('opens the microphone and tells the server only while the key is down, and only once joined', async () => {
+    const r = rig();
+    r.v.ptt(true); // not joined: nothing
+    r.v.ptt(false);
+    expect(r.sent).toEqual([]);
+    await r.v.join(null);
+    r.v.ptt(true);
+    r.v.ptt(true); // a held key repeats: still one message
+    expect(r.live).toEqual([true]);
+    expect(r.sent).toEqual(['talk']);
+    expect(r.v.iAmTalking).toBe(true);
+    r.v.ptt(false);
+    expect(r.live).toEqual([true, false]);
+    expect(r.sent).toEqual(['talk', 'stop']);
   });
 
-  it('start gives two sessions and relay credentials; publish names the track itself', async () => {
-    const w = world();
-    const kip = w.join('Kip');
-    const s = await w.voice.start(kip);
-    expect(s).toMatchObject({ ok: true });
-    if (!s.ok) return;
-    expect(s.pubSessionId).not.toBe(s.subSessionId);
-    expect(s.iceServers.length).toBeGreaterThan(0);
-    await w.voice.publish(kip, 'offer-sdp-0123456789', '0');
-    expect(w.sfu.published.get(s.pubSessionId)).toEqual([VOICE.trackName]);
-    expect(await w.voice.publish(kip, 'offer-sdp-0123456789', '0')).toMatchObject({ ok: false, status: 409 });
+  it('holding the key while the call is still being made starts talking as soon as it is up', async () => {
+    const r = rig();
+    const joining = r.v.join(null);
+    r.v.ptt(true);
+    await joining;
+    expect(r.sent).toEqual(['talk']);
   });
 
-  it('you may pull only people in earshot; others are refused; then it tells you who you hear', async () => {
-    const w = world();
-    const kip = w.join('Kip');
-    const mo = w.join('Mo'); // both stand by Hank
-    await w.joinVoice(kip);
-    await w.joinVoice(mo);
-    expect(await w.voice.pull(kip, [mo])).toMatchObject({ ok: false, status: 403 }); // before the first tick
-    await w.voice.tick();
-    expect(w.voice.hearing(kip)).toEqual([mo]);
-    expect(w.sent(kip, 'voice').at(-1)).toMatchObject({ hear: [mo] });
-    const r = await w.voice.pull(kip, [mo]);
-    expect(r).toMatchObject({ ok: true, tracks: [{ speaker: mo, mid: '0' }] });
-    expect(await w.voice.pull(kip, ['nobody'])).toMatchObject({ ok: false, status: 403 });
+  it('leaving while talking stops the talk and lets the microphone go', async () => {
+    const r = rig();
+    await r.v.join(null);
+    r.v.ptt(true);
+    await r.v.leave();
+    expect(r.sent).toEqual(['talk', 'stop']);
+    expect(r.stopped.length).toBe(1);
+    expect(ops(r)).toEqual(['start', 'publish', 'leave']);
+    expect(r.v.state).toBe('idle');
+  });
+});
+
+describe('hearing people', () => {
+  it('pulls whoever the server says is in earshot, answers the media server, and plays them', async () => {
+    const r = rig({ allowed: ['a', 'b'] });
+    await r.v.join(null);
+    r.v.onVoice(['a', 'b']);
+    await Promise.resolve();
+    await new Promise((x) => setTimeout(x, 0));
+    expect(ops(r)).toEqual(['start', 'publish', 'pull', 'renegotiate']);
+    expect(r.calls[2]?.body).toEqual({ speakers: ['a', 'b'] });
+    expect(r.calls[3]?.body).toEqual({ which: 'sub', sdp: 'answer-sdp-0123456789' });
+    expect([...r.out.keys()].sort()).toEqual(['a', 'b']);
+    expect(r.v.hearing().sort()).toEqual(['a', 'b']);
   });
 
-  it('walk away and the pulled track is closed on the media server', async () => {
-    const w = world();
-    const kip = w.join('Kip');
-    const mo = w.join('Mo');
-    await w.joinVoice(kip);
-    await w.joinVoice(mo);
-    await w.voice.tick();
-    await w.voice.pull(kip, [mo]);
-    // Mo is far away now
-    const far = w.core.move(mo, {
-      type: 'move',
-      v: 1,
-      msgId: 'far',
-      seqAck: 0,
-      x: 500,
-      y: 0,
-      z: 500,
-      rotY: 0,
-    });
-    void far;
-    w.core.leave(mo);
-    await w.voice.tick();
-    expect(w.sfu.calls.some((c) => c.startsWith('close'))).toBe(true);
-    expect(w.sent(kip, 'voiceTalking').at(-1)).toMatchObject({ playerId: mo, talking: false });
+  it('pulls only the new ones, and lets go of those who walk out of earshot', async () => {
+    const r = rig({ allowed: ['a', 'b', 'c'] });
+    await r.v.join(null);
+    r.v.onVoice(['a', 'b']);
+    await new Promise((x) => setTimeout(x, 0));
+    r.v.onVoice(['b', 'c']);
+    await new Promise((x) => setTimeout(x, 0));
+    const pulls = r.calls.filter((c) => c.op === 'pull').map((c) => c.body.speakers);
+    expect(pulls).toEqual([['a', 'b'], ['c']]);
+    expect([...r.out.keys()].sort()).toEqual(['b', 'c']);
   });
 
-  it('push to talk shows a ring to the people who hear you, and is written down (no audio)', async () => {
-    const w = world();
-    const kip = w.join('Kip');
-    const mo = w.join('Mo');
-    await w.joinVoice(kip);
-    await w.joinVoice(mo);
-    await w.voice.tick();
-    w.voice.talk(kip, true);
-    expect(w.sent(mo, 'voiceTalking').at(-1)).toMatchObject({ playerId: kip, talking: true });
-    w.voice.talk(kip, false);
-    const log = w.sql.all<{ kind: string; detail: string | null }>(
-      'SELECT kind, detail FROM voice_log WHERE player_id = ? ORDER BY id',
-      kip,
-    );
-    expect(log.map((l) => l.kind)).toEqual(['join', 'talk', 'stop']);
-    expect(JSON.parse(log[1]!.detail!)).toEqual({ heard: [mo] });
+  it('never pulls yourself or someone you blocked, and drops them when you block them', async () => {
+    const r = rig({ allowed: ['a', 'b', 'me'] });
+    await r.v.join(null);
+    r.v.onBlocks([{ playerId: 'b', name: 'Bea' }]);
+    r.v.onVoice(['me', 'a', 'b']);
+    await new Promise((x) => setTimeout(x, 0));
+    expect(r.calls.find((c) => c.op === 'pull')?.body).toEqual({ speakers: ['a'] });
+    r.v.onBlocks([
+      { playerId: 'a', name: 'Ann' },
+      { playerId: 'b', name: 'Bea' },
+    ]);
+    await new Promise((x) => setTimeout(x, 0));
+    expect([...r.out.keys()]).toEqual([]);
+    expect(r.v.isBlocked('a')).toBe(true);
   });
 
-  it('a block, a ban and a ghost keep voices apart; a ban refuses joining', async () => {
-    const w = world();
-    const kip = w.join('Kip');
-    const mo = w.join('Mo');
-    await w.joinVoice(kip);
-    await w.joinVoice(mo);
-    w.sql.run('INSERT INTO voice_blocks (player_id, blocked_id, at) VALUES (?, ?, 0)', kip, mo);
-    await w.voice.tick();
-    expect(w.voice.hearing(kip)).toEqual([]);
-    expect(w.voice.hearing(mo)).toEqual([]);
-    w.sql.run('DELETE FROM voice_blocks');
-    await w.voice.tick();
-    expect(w.voice.hearing(kip)).toEqual([mo]);
-    w.sql.run('INSERT INTO voice_bans (player_id, at, until, by) VALUES (?, 0, NULL, ?)', mo, 'azia');
-    await w.voice.tick();
-    expect(w.voice.hearing(kip)).toEqual([]);
-    expect(await w.voice.start(mo)).toMatchObject({ ok: false, status: 403 });
+  it('a pull the server refuses is asked again at the next update, and breaks nothing', async () => {
+    const r = rig();
+    await r.v.join(null);
+    r.v.onVoice(['a']);
+    await new Promise((x) => setTimeout(x, 0));
+    expect(r.out.size).toBe(0);
+    r.allowed.add('a');
+    r.v.onVoice(['a']);
+    await new Promise((x) => setTimeout(x, 0));
+    expect([...r.out.keys()]).toEqual(['a']);
   });
 
-  it('a media server that is down is a plain refusal, not a crash', async () => {
-    const w = world();
-    const kip = w.join('Kip');
-    w.sfu.down = true;
-    expect(await w.voice.start(kip)).toMatchObject({ ok: false, status: 502 });
+  it('hears nothing before joining', async () => {
+    const r = rig({ allowed: ['a'] });
+    r.v.onVoice(['a']);
+    await new Promise((x) => setTimeout(x, 0));
+    expect(r.calls).toEqual([]);
   });
 
-  it('the HTTP bodies are checked', async () => {
-    const w = world();
-    const kip = w.join('Kip');
-    expect(await handleVoice(w.voice, kip, 'nope', {})).toMatchObject({ status: 404 });
-    expect(await handleVoice(w.voice, kip, 'publish', { sdp: 'x' })).toMatchObject({ status: 400 });
-    expect(await handleVoice(w.voice, kip, 'pull', { speakers: [], extra: 1 })).toMatchObject({
-      status: 400,
-    });
-    const started = await handleVoice(w.voice, kip, 'start', {});
-    expect(started.status).toBe(200);
-    expect(JSON.stringify(started.body)).not.toMatch(/secret|token/i);
+  it('shows who is speaking, and forgets them when they leave earshot', async () => {
+    const r = rig({ allowed: ['a'] });
+    await r.v.join(null);
+    r.v.onVoice(['a']);
+    await new Promise((x) => setTimeout(x, 0));
+    let changes = 0;
+    r.v.onChange = () => changes++;
+    r.v.onTalking('a', true);
+    r.v.onTalking('a', true); // the same again changes nothing
+    expect([...r.v.speaking]).toEqual(['a']);
+    expect(changes).toBe(1);
+    r.v.onVoice([]);
+    await new Promise((x) => setTimeout(x, 0));
+    expect([...r.v.speaking]).toEqual([]);
+  });
+});
+
+describe('how it sounds', () => {
+  it('is quieter and leans to the side with distance and direction, and a muted voice is silent', async () => {
+    const r = rig({ allowed: ['near', 'far'] });
+    await r.v.join(null);
+    r.v.onVoice(['near', 'far']);
+    await new Promise((x) => setTimeout(x, 0));
+    const where: Record<string, { x: number; z: number }> = { near: { x: 2, z: 0 }, far: { x: -10, z: 0 } };
+    r.v.update({ x: 0, z: 0, yaw: 0 }, (id) => where[id] ?? null);
+    const near = r.out.get('near');
+    const far = r.out.get('far');
+    expect(near?.gain).toBe(1);
+    expect(near?.pan).toBeGreaterThan(0);
+    expect(far?.gain).toBeLessThan(0.6);
+    expect(far?.pan).toBeLessThan(0);
+    r.v.mute('near', true);
+    r.v.update({ x: 0, z: 0, yaw: 0 }, (id) => where[id] ?? null);
+    expect(r.out.get('near')?.gain).toBe(0);
+    r.v.mute('near', false);
+    r.v.update({ x: 0, z: 0, yaw: 0 }, (id) => where[id] ?? null);
+    expect(r.out.get('near')?.gain).toBe(1);
+    // someone not drawn (out of sight) is silent
+    r.v.update({ x: 0, z: 0, yaw: 0 }, () => null);
+    expect(r.out.get('near')?.gain).toBe(0);
+  });
+
+  it("blocking is the server's: it is sent, and nothing local pretends it happened", () => {
+    const r = rig();
+    r.v.block('x', true);
+    r.v.block('x', false);
+    expect(r.sent).toEqual(['block x', 'unblock x']);
+    expect(r.v.isBlocked('x')).toBe(false); // until the server's list says so
+  });
+});
+
+describe('connection and devices', () => {
+  it('a reconnect while joined starts the call again, keeping the open microphone', async () => {
+    const r = rig();
+    await r.v.join(null);
+    r.v.onWelcome(true, 'me');
+    await new Promise((x) => setTimeout(x, 0));
+    expect(ops(r)).toEqual(['start', 'publish', 'start', 'publish']);
+    expect(r.mics()).toBe(1);
+    expect(r.peers.slice(0, 2).every((p) => p.closed)).toBe(true);
+    expect(r.v.state).toBe('on');
+  });
+
+  it('voice switched off by the server while joined lets everything go, without a leave call', async () => {
+    const r = rig();
+    await r.v.join(null);
+    r.v.onWelcome(false, 'me');
+    expect(r.v.state).toBe('off');
+    expect(ops(r)).toEqual(['start', 'publish']);
+  });
+
+  it('another microphone replaces the old one under the same call and keeps the push to talk state', async () => {
+    const r = rig();
+    await r.v.join(null);
+    r.v.ptt(true);
+    expect(await r.v.useDevice('usb-1')).toEqual({ ok: true });
+    expect(r.mics()).toBe(2);
+    expect(r.stopped.length).toBe(1);
+    expect(r.live).toEqual([true, true]); // the new one is open too, as the key is still down
+    expect(ops(r)).toEqual(['start', 'publish']); // no new call
   });
 });

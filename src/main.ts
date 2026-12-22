@@ -99,6 +99,7 @@ import { updWild, wildState } from './npc/wild.ts';
 import { bagNow, initInventory, setInventory, setJournal, showBar } from './ui/inventory.ts';
 import { initFullscreen } from './ui/fullscreen.ts';
 import { initSettings } from './ui/settings.ts';
+import { initVoice, updVoice, voice } from './ui/voice.ts';
 import { cursorFxState, initCursorFx } from './ui/cursorFx.ts';
 import { cursorEdgeState } from './ui/cursors.ts';
 import { fakeConnection, feed, initOnline, sentState, updOnline } from './player/online.ts';
@@ -121,6 +122,7 @@ import { initQuality1, setQuality } from './render/quality.ts';
 import { initIntro1, start } from './ui/intro.ts';
 import { arrivalState, initArrival, updArrival } from './ui/arrival.ts';
 import { frogState, initFrog, updFrogCard } from './ui/frog.ts';
+import { frogHops } from './npc/frog.ts';
 import { frogPos } from './npc/frog.ts';
 import { initAnim1, tmpV } from './npc/anim.ts';
 import { initReef1, uwH } from './world/reef.ts';
@@ -147,6 +149,7 @@ function step(dt: number, draw = true): void {
   const t = uT.value;
   G.frame++;
   updOthers(dt);
+  updVoice(performance.now());
   updEffectLook(dt);
   updTownsfolk(dt);
   updWild(dt);
@@ -430,6 +433,7 @@ function initMain2() {
       firstSettler: firstSettlerState,
       arrival: arrivalState,
       frog: frogState,
+      frogHops,
       exportData: exportState,
       deleteAccount: deleteState,
       frogAt: frogPos,
@@ -471,6 +475,8 @@ function initMain2() {
       talk: talkState,
       map: mapState,
       effectLook: effectLookState,
+      /** The voice controller, and a way to put fake deps in (no microphone, no media server). */
+      voice,
       settlerScale,
       clock: clockState,
       lesson: lessonState,
@@ -566,6 +572,7 @@ function build() {
   initCursorFx();
   initBug();
   initSettings();
+  initVoice();
   initOnline();
   initLook();
   initChess3d(scene);

@@ -3,7 +3,7 @@
 // follows as you walk, warm where the spot will do and dim where it won't, with the reason. Enter or A pitches it
 // (a claim now; the tent goes up at dawn); Esc puts the kit away. The spot is checked with the server's own rules
 // (src/sim/tents.ts pitchProblem, with the ground from src/core/), and the server decides.
-// A → "Sleep in your tent" (in your standing tent's circle): the safe way to log off. The server saves you and
+// A → "Save and Quit" (in your standing tent's circle): the safe way to log off. The server saves you and
 // answers `slept`; the screen says goodnight and the connection closes.
 import { memorials } from '../player/memorials.ts';
 import { allCamps, myCamp, tentKit } from '../player/camps.ts';

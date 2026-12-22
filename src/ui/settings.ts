@@ -8,6 +8,7 @@ import { makePanel } from './panel.ts';
 import { showPrivacy } from './notices.ts';
 import { openBug } from './bug.ts';
 import { currentView, onView, setView, type View } from '../player/view.ts';
+import { chooseMic, micChoices, NOTICE, voiceAvailable, voicePttKey } from './voice.ts';
 
 export const CURSOR_SIZES = { normal: 1, big: 1.5, huge: 2 } as const;
 export type CursorSize = keyof typeof CURSOR_SIZES;
@@ -31,6 +32,32 @@ export function setCursorSize(s: CursorSize): void {
   applyCursorSet(s);
   setCursorFxScale(CURSOR_SIZES[s]);
   write('lh_cursor_size', s);
+}
+
+/** Voice: the microphone to use, and the one-line promise. Only where voice is on. */
+function voiceSet(): HTMLElement {
+  const set = document.createElement('fieldset');
+  set.id = 'voiceSet';
+  const legend = document.createElement('legend');
+  legend.textContent = 'Voice';
+  const label = document.createElement('label');
+  label.textContent = 'Microphone ';
+  const pick = document.createElement('select');
+  pick.name = 'voice-mic';
+  const def = new Option('Default microphone', '');
+  pick.append(def);
+  pick.addEventListener('change', () => void chooseMic(pick.value || null));
+  label.append(pick);
+  const hint = document.createElement('p');
+  hint.className = 'hint';
+  hint.textContent = `Hold ${voicePttKey.replace('Key', '')} to talk to people near you. ${NOTICE}`;
+  set.append(legend, label, hint);
+  // the names show once the browser has let the page use a microphone
+  void micChoices().then(({ current, list }) => {
+    for (const d of list) pick.append(new Option(d.label, d.id));
+    pick.value = list.some((d) => d.id === current) ? (current ?? '') : '';
+  });
+  return set;
 }
 
 let offView: (() => void) | null = null;
@@ -110,7 +137,9 @@ function render(el: HTMLElement): void {
   bug.id = 'bugOpen';
   bug.textContent = 'Report a bug';
   bug.addEventListener('click', openBug);
-  el.replaceChildren(title, size, fx, viewSet, help, priv, bug);
+  const parts: HTMLElement[] = [title, size, fx, viewSet];
+  if (voiceAvailable()) parts.push(voiceSet());
+  el.replaceChildren(...parts, help, priv, bug);
 }
 
 let toggle: () => void = () => {};

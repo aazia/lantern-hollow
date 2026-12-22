@@ -73,8 +73,15 @@ test('the farewell stays until it is closed, then the server hears dialogueClose
   await net(page, lesson(2, { step: 'farewell', say: { sayId: 'frog-farewell', speaker: 'frog', lines: ['You know where I am.'] } }));
   await step(2);
   await expect(page.locator('#sayCard')).toBeVisible();
+  expect(await page.evaluate(() => __h.frogHops())).toBe(0);
   await page.locator('.say-close').click();
   expect(await sent(page)).toContainEqual({ op: 'report', step: 'farewell', what: 'dialogueClosed' });
+  // the frog hops home, and nothing else marks the end: no banner, no note, no card (the frog's brief)
+  expect(await page.evaluate(() => __h.frogHops())).toBe(1);
+  await step(2);
+  await expect(page.locator('#sayCard')).toBeHidden();
+  expect(await page.locator('#notes p').count()).toBe(0);
+  await expect(page.locator('#fade')).not.toHaveClass(/on/);
 });
 
 test('V, M and I are reported on the lesson step; nothing is sent once the lessons are over', async ({ page }) => {
@@ -137,5 +144,27 @@ test('A → Offer when someone near you asked for what you carry; A → Take mus
   await page.keyboard.press('KeyA');
   await step(2);
   await expect(page.locator('#actions button').filter({ hasText: /Take mushrooms|Offer/ })).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+test('the pair step shows the count from 0 / 2, and the maps never show individual mushrooms', async ({ page }) => {
+  const { errors, step } = await start(page);
+  await net(page, welcome());
+  await net(page, {
+    type: 'fungi', ...env(2),
+    spots: [{ id: 'lesson-pair-1', species: 'lacepipe', at: { x: 3, z: 3 }, label: 'a small glowing blue mushroom', caps: 2 }],
+  });
+  await net(page, lesson(3, { step: 'pair', title: 'Find two', line: 'Two lacepipes.', count: { n: 0, of: 2 } }));
+  await step(2);
+  await expect(page.locator('#lessonCard .lesson-count')).toHaveText('0 / 2');
+  // the whole map and the minimap name places, people, tents, bridges; not what grows or what is hidden
+  await page.keyboard.press('KeyM');
+  const m = await page.evaluate(() => __h.map());
+  expect(m.open).toBe(true);
+  const kinds = new Set([...m.marks, ...m.things].map((x) => x.kind));
+  for (const k of kinds) expect(['npc', 'player', 'tent', 'memorial', 'npc-tent', 'bridge', 'bridge broken', 'cave']).toContain(k);
+  // the fallen mushroom stem is a bridge by that name; a find would be named by what it looks like
+  expect(JSON.stringify([m.marks, m.things])).not.toMatch(/glowing blue|lacepipe|lesson-pair/i);
+  await page.keyboard.press('KeyM');
   expect(errors).toEqual([]);
 });

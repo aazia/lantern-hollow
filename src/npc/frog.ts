@@ -3,6 +3,7 @@
 // opens its help card (src/ui/frog.ts). No frog (no standing tent, or its model didn't load): ⚙ → Help still works.
 import * as THREE from 'three';
 import { myCamp, tentFrogOf } from '../player/camps.ts';
+import { playFrog } from '../world/tentFrog.ts';
 import { P } from '../player/player.ts';
 import { CONFIG } from '../config.ts';
 import { G } from '../state.ts';
@@ -14,6 +15,16 @@ export function myFrog(): THREE.Object3D | null {
   const c = myCamp();
   return c?.tent ? tentFrogOf(c.playerId) : null;
 }
+
+let hops = 0;
+/** The frog's farewell is closed: it hops home (to its pad by your tent), if it is drawn. */
+export function frogHop(): void {
+  hops++;
+  const f = myFrog();
+  if (f) playFrog(f, 'hop');
+}
+/** For tests: how many times the frog was sent home. */
+export const frogHops = (): number => hops;
 
 /** Where your frog sits on the ground (its pad's centre), or null. */
 export function frogPos(): { x: number; z: number } | null {

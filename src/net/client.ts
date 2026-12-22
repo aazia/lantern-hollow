@@ -178,6 +178,14 @@ export class NetClient {
     return msgId;
   }
 
+  /** Voice: push to talk went down or up (only counts once joined), and blocking or unblocking someone's voice. */
+  voiceTalk(talking: boolean): void {
+    this.raw({ type: 'voiceTalk', talking });
+  }
+  voiceBlock(playerId: string, blocked: boolean): void {
+    this.raw({ type: 'voiceBlock', playerId, blocked });
+  }
+
   /** Report a player to the wishing well (specs/trials.md §2). Answered by `reportDone` or `error report_refused`;
    *  retried with the same msgId after a reconnect. */
   report(playerId: string, reason: string): string {

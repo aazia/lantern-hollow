@@ -7,6 +7,7 @@ import { settlerAt } from '../player/others.ts';
 import { G } from '../state.ts';
 import { openChat } from './chat.ts';
 import { note } from './notes.ts';
+import { voiceBlock, voiceMenuFor, voiceMute } from './voice.ts';
 
 export const MAX_REPORT_CHARS = 500;
 let send: ((playerId: string, reason: string) => string) | null = null;
@@ -17,6 +18,8 @@ export function setReportSender(f: ((playerId: string, reason: string) => string
 
 let menu: HTMLElement,
   menuName: HTMLElement,
+  muteBtn: HTMLButtonElement,
+  blockBtn: HTMLButtonElement,
   box: HTMLElement,
   title: HTMLElement,
   text: HTMLTextAreaElement,
@@ -32,6 +35,13 @@ function place(el: HTMLElement, x: number, y: number): void {
 function openMenu(who: { id: string; name: string }, x: number, y: number): void {
   about = who;
   menuName.textContent = who.name;
+  // voice: only where it is on
+  const v = voiceMenuFor(who.id);
+  muteBtn.hidden = blockBtn.hidden = !v;
+  if (v) {
+    muteBtn.textContent = v.muted ? 'Unmute their voice' : 'Mute their voice';
+    blockBtn.textContent = v.blocked ? 'Unblock their voice' : 'Block their voice';
+  }
   menu.hidden = false;
   place(menu, x, y);
   G.ui = 'report';
@@ -99,7 +109,26 @@ export function initReport(): void {
     G.ui = 'none';
     openChat(`/w ${name} `);
   });
-  menu.append(menuName, whisper, item);
+  // their voice: muting is for you, for now; blocking is both ways, and kept (the server's list)
+  const menuItem = (id: string, on: () => void): HTMLButtonElement => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.id = id;
+    b.hidden = true;
+    b.setAttribute('role', 'menuitem');
+    b.addEventListener('click', () => {
+      if (!about) return;
+      on();
+      closeReport();
+    });
+    return b;
+  };
+  muteBtn = menuItem('voiceMute', () => about && voiceMute(about.id, voiceMenuFor(about.id)?.muted !== true));
+  blockBtn = menuItem(
+    'voiceBlock',
+    () => about && voiceBlock(about.id, voiceMenuFor(about.id)?.blocked !== true),
+  );
+  menu.append(menuName, whisper, muteBtn, blockBtn, item);
 
   box = document.createElement('section');
   box.id = 'report';

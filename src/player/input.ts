@@ -25,12 +25,17 @@ import { closeDeal } from '../ui/deal.ts';
 import { closeRelationships } from '../ui/admin-relationships.ts';
 import { closeOps } from '../ui/admin-ops.ts';
 import { closeReport } from '../ui/report.ts';
+import { voicePtt, voicePttKey } from '../ui/voice.ts';
 import { G } from '../state.ts';
 
 export function initInput1(): void {
   addEventListener('keydown', (e) => {
     // keys typed into a field (chat, the tuning panel) don't move you or open things (CLAUDE.md §3)
     if (typingIn(e.target)) return;
+    if (e.code === voicePttKey) {
+      if (!e.repeat) voicePtt(true);
+      return;
+    }
     if (e.code === 'KeyN') toggleSound();
     // settler creation has its own keys (1–9, Enter); only fullscreen and sound work there
     if (G.ui === 'creation') {
@@ -89,11 +94,20 @@ export function initInput1(): void {
     }
   });
   // releases always count, even inside a field, so no key stays stuck down
-  addEventListener('keyup', (e) => ctl.key(e.code, false, false, e.timeStamp));
-  addEventListener('blur', () => ctl.clear());
+  addEventListener('keyup', (e) => {
+    ctl.key(e.code, false, false, e.timeStamp);
+    if (e.code === voicePttKey) voicePtt(false);
+  });
+  addEventListener('blur', () => {
+    ctl.clear();
+    voicePtt(false); // a key let go while another window had the focus never reports its release
+  });
   // focusing a field (chat, tuning panel) lets go of the movement keys
   addEventListener('focusin', (e) => {
-    if (typingIn(e.target)) ctl.clear();
+    if (typingIn(e.target)) {
+      ctl.clear();
+      voicePtt(false);
+    }
   });
   // a click anywhere outside the open panel closes it (Esc is taken by the browser in fullscreen); a drag (to look
   // around, ./look.ts) is not a click, so it never closes anything
